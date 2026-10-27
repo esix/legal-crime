@@ -12,6 +12,7 @@ import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectAc
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
+import { HUD_PORTRAIT, HUD_SPRITE, UNIT_COMMAND } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { tickRandomCountdown } from "./random.ts";
@@ -1384,9 +1385,9 @@ export class CCharacter extends CMobileObject {
       }
       const tgt = ISSUE_COMMAND_JUMP_TABLE[cmd];
       switch (tgt) {
-        case 0x42c0f2:                        // command 3
-        case 0x42c11b:                        // command 10
-        case 0x42c144: {                      // commands 11, 12
+        case 0x42c0f2:                        // UNIT_COMMAND.STAND_GROUND
+        case 0x42c11b:                        // DISGUISE
+        case 0x42c144: {                      // ASK_COPS_TO_ARREST, PAY_SNITCH
           // The three case bodies are identical in the original.
           const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
           return this.world.issueCommand(command);
@@ -1452,7 +1453,7 @@ export class CCharacter extends CMobileObject {
       }
       const tgt = ISSUE_COMMAND_AT_CELL_JUMP_TABLE[cmd];
       switch (tgt) {
-        case 0x42c258: {                      // command 0
+        case 0x42c258: {                      // UNIT_COMMAND.GO_TO
           let boardCar = false;
           if (targetObj.getKind() === KIND.CHARACTER) {
             if (targetObj.getUnitType() === UNIT_TYPE.CADILLAC) {
@@ -1487,7 +1488,7 @@ export class CCharacter extends CMobileObject {
           }
           return this.world.issueCommand(orderCommand);
         }
-        case 0x42c357: {                      // command 1
+        case 0x42c357: {                      // ATTACK
           let command;
           if (this.unitType !== UNIT_TYPE.TERRORIST) {
             command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 3);
@@ -1496,30 +1497,30 @@ export class CCharacter extends CMobileObject {
           }
           return this.world.issueCommand(command);
         }
-        case 0x42c3be: {                      // command 5
+        case 0x42c3be: {                      // FORCE_GO_TO
           const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 0);
           return this.world.issueCommand(command);
         }
-        case 0x42c3ec: {                      // command 6
+        case 0x42c3ec: {                      // FORCE_ATTACK
           const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 1);
           return this.world.issueCommand(command);
         }
-        case 0x42c41a: {                      // command 4
+        case 0x42c41a: {                      // FRENZY
           const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, targetObj, this, 4);
           return this.world.issueCommand(command);
         }
-        case 0x42c445: {                      // command 2
+        case 0x42c445: {                      // EXTORT
           // the original passes the cell object without a kind test
           const command = new CExtortCommand().initExtortCommand(this.world, cellObj as CBusinessBuilding, this);
           return this.world.issueCommand(command);
         }
-        case 0x42c470: {                      // command 8
+        case 0x42c470: {                      // PATROL
           let command = new CPatrolCommand();
           const host = this.getHostObject();
           command = command.initPatrolCommand(this.world, this, host, cellObj);
           return this.world.issueCommand(command);
         }
-        case 0x42c4a4:                        // commands 3, 7
+        case 0x42c4a4:                        // STAND_GROUND, 7
           return result;
         default:
           throw new Error('sub_42c1f6: unexpected jump-table target 0x' + tgt.toString(16));
@@ -1527,12 +1528,13 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42c503 at 0x42c503
-    // Notifications (16-bit code): 3 cancels the current command, 0xa starts a disguise (costs favours),
-    // 0xb has the police arrest the unit (sender spends favours), 0xc lets sender buy the unit for 200000.
+    // Notifications (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
+    // (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
+    // sender buy the unit for 200000.
     handleNotification(eventCode: number, sender: CPlayer | 0): any {
       let message = "";
       const code = eventCode & 0xffff;
-      if (code === 3) {
+      if (code === UNIT_COMMAND.STAND_GROUND) {
         let result = this.currentCommand;
         if (result) {
           result = result.cancelCommand();
@@ -1540,7 +1542,7 @@ export class CCharacter extends CMobileObject {
         this.commandFlagB4 = 0;
         return result;
       }
-      if (code === 0xa) {
+      if (code === UNIT_COMMAND.DISGUISE) {
         const owner = this.owner;
         if (!owner) return owner;
         const paid = owner.spendFavoursFor(FAVOUR.DISGUISE);
@@ -1549,7 +1551,7 @@ export class CCharacter extends CMobileObject {
         this.disguiseStartTime = now | 0;
         return now;
       }
-      if (code === 0xb) {
+      if (code === UNIT_COMMAND.ASK_COPS_TO_ARREST) {
         if (!sender) {
           // UNVERIFIED: the original sets only the low 16 bits of the result (0xb); the upper bits are stale.
           return code;
@@ -1573,7 +1575,7 @@ export class CCharacter extends CMobileObject {
         const now = this.world.getGameTimeValue();
         return this.world.scheduleEvent(arrestCommand, 1, now);
       }
-      if (code !== 0xc) {
+      if (code !== UNIT_COMMAND.PAY_SNITCH) {
         // UNVERIFIED: the original sets only the low 16 bits of the result (the code); the upper bits are stale.
         return code;
       }
@@ -1606,13 +1608,13 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42c760 at 0x42c760
     // Default order on a clicked object: attack an enemy, extort a rival's business, or go there; modifier
-    // selects the alternative commands (6 / 5).
+    // selects the alternative commands (FORCE_ATTACK / FORCE_GO_TO).
     issueOrderOnTarget(target: CStaticObject, modifier: number) {
       if (this.getUnitType() === UNIT_TYPE.THIEF) {
         const pos = target.getPosition();
-        return this.issueCommandAtCell(0, pos);
+        return this.issueCommandAtCell(UNIT_COMMAND.GO_TO, pos);
       }
-      let order = 1;                          // 1 = move/attack, 0 = extort (command 2)
+      let order = 1;                          // 1 = move/attack, 0 = extort (UNIT_COMMAND.EXTORT)
       if (target.getKind() === KIND.BUSINESS && target.getOwner() !== this.owner &&
           (target as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.FORTIFICATION) {   // KIND.BUSINESS is a CBusinessBuilding
         const player = this.owner;
@@ -1625,16 +1627,16 @@ export class CCharacter extends CMobileObject {
       if (order) {
         if (this.isEnemyAt(target.getPosition()) !== 0) {
           if (modifier !== 0) {
-            return this.issueCommandAtCell(6, target.getPosition());
+            return this.issueCommandAtCell(UNIT_COMMAND.FORCE_ATTACK, target.getPosition());
           }
-          return this.issueCommandAtCell(1, target.getPosition());
+          return this.issueCommandAtCell(UNIT_COMMAND.ATTACK, target.getPosition());
         }
         if (modifier !== 0) {
-          return this.issueCommandAtCell(5, target.getPosition());
+          return this.issueCommandAtCell(UNIT_COMMAND.FORCE_GO_TO, target.getPosition());
         }
-        return this.issueCommandAtCell(0, target.getPosition());
+        return this.issueCommandAtCell(UNIT_COMMAND.GO_TO, target.getPosition());
       }
-      return this.issueCommandAtCell(2, target.getPosition());
+      return this.issueCommandAtCell(UNIT_COMMAND.EXTORT, target.getPosition());
     }
 
     // Original: sub_42c868 at 0x42c868
@@ -1728,12 +1730,14 @@ export class CCharacter extends CMobileObject {
       if (this.getHostObject().getKind() === KIND.COP) return 0;
       if (this.world.getLocalPlayer() === this.owner) {
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
-          if (cmd === 1 || cmd === 2 || cmd === 8) return 0;
+          if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return 0;
         }
-        if (cmd === 0 || cmd === 1 || cmd === 5 || cmd === 3 || cmd === 6 || cmd === 4 || cmd === 2 || cmd === 8) {
+        if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.FORCE_GO_TO ||
+            cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND.FORCE_ATTACK || cmd === UNIT_COMMAND.FRENZY ||
+            cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) {
           return 1;
         }
-        if (cmd !== 0xa) return 0;
+        if (cmd !== UNIT_COMMAND.DISGUISE) return 0;
         if ((this.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
         // the previous disguise has run out
         const now = this.world.getGameTimeValue();
@@ -1741,7 +1745,7 @@ export class CCharacter extends CMobileObject {
         if ((now | 0) > disguiseEnd) return 1;
         return 0;
       }
-      if (cmd === 0xb) {
+      if (cmd === UNIT_COMMAND.ASK_COPS_TO_ARREST) {
         // Ask the cops to arrest a rival unit: the favour cost depends on the unit type.
         let type = this.unitType;
         if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
@@ -1754,7 +1758,7 @@ export class CCharacter extends CMobileObject {
         if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH) === 0) return 0;
         return 1;
       }
-      if (cmd !== 0xc) return 0;
+      if (cmd !== UNIT_COMMAND.PAY_SNITCH) return 0;
       if (this.isInformant() === 0) return 0;
       return 1;
     }
@@ -1770,13 +1774,14 @@ export class CCharacter extends CMobileObject {
       if (this.getHostObject().getKind() === KIND.COP) return 0;
       if (this.world.getLocalPlayer() === this.owner) {
         if ((this.getMaxDamage(this) & 0xffff) === 0) {
-          if (cmd === 1 || cmd === 2 || cmd === 8) return 0;
+          if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return 0;
         }
-        if (cmd === 2) {
+        if (cmd === UNIT_COMMAND.EXTORT) {
           if (((this.owner as CPlayer).isBribePanelEnabled() & 0xffff) === 0) return 0;
         }
-        if (cmd === 0 || cmd === 1 || cmd === 2 || cmd === 8) return 1;
-        if (cmd !== 0xa) return 0;
+        if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT ||
+            cmd === UNIT_COMMAND.PATROL) return 1;
+        if (cmd !== UNIT_COMMAND.DISGUISE) return 0;
         if ((this.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
         // the previous disguise has run out
         const now = this.world.getGameTimeValue();
@@ -1784,7 +1789,7 @@ export class CCharacter extends CMobileObject {
         if ((now | 0) > disguiseEnd) return 1;
         return 0;
       }
-      if (cmd === 0xb) {
+      if (cmd === UNIT_COMMAND.ASK_COPS_TO_ARREST) {
         // Ask the cops to arrest a rival unit: the favour cost depends on the unit type.
         let type = this.unitType;
         if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
@@ -1797,7 +1802,7 @@ export class CCharacter extends CMobileObject {
         if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH) === 0) return 0;
         return 1;
       }
-      if (cmd !== 0xc) return 0;
+      if (cmd !== UNIT_COMMAND.PAY_SNITCH) return 0;
       if (this.isInformant() === 0) return 0;
       return 1;
     }
@@ -1899,52 +1904,52 @@ export class CCharacter extends CMobileObject {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
       if (this.world.getLocalPlayer() === this.owner) {
-        if (this.hasCommandButton(0) !== 0) {
+        if (this.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[5]);
+            setGameHudButton(UNIT_COMMAND.FORCE_GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
           } else {
-            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
+            setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
           }
         } else {
           clearGameHudButton(0);
         }
-        if (this.hasCommandButton(1) !== 0) {
+        if (this.hasCommandButton(UNIT_COMMAND.ATTACK) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.commandLabelForceAttack, COMMAND_HOTKEYS[6]);
+            setGameHudButton(UNIT_COMMAND.FORCE_ATTACK, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_ATTACK][this.unitType], G.commandLabelForceAttack, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_ATTACK]);
           } else {
-            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.commandLabelAttack, COMMAND_HOTKEYS[1]);
+            setGameHudButton(UNIT_COMMAND.ATTACK, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.ATTACK][this.unitType], G.commandLabelAttack, COMMAND_HOTKEYS[UNIT_COMMAND.ATTACK]);
           }
         } else {
           clearGameHudButton(1);
         }
-        if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.commandLabelExtort, COMMAND_HOTKEYS[2]);
+        if (this.hasCommandButton(UNIT_COMMAND.EXTORT) !== 0) {
+          setGameHudButton(UNIT_COMMAND.EXTORT, 2, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.EXTORT][this.unitType], G.commandLabelExtort, COMMAND_HOTKEYS[UNIT_COMMAND.EXTORT]);
         } else {
           clearGameHudButton(2);
         }
-        if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[3]);
+        if (this.hasCommandButton(UNIT_COMMAND.STAND_GROUND) !== 0) {
+          setGameHudButton(UNIT_COMMAND.STAND_GROUND, 3, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.STAND_GROUND][this.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[UNIT_COMMAND.STAND_GROUND]);
         } else {
           clearGameHudButton(3);
         }
-        if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.commandLabelDisguise, COMMAND_HOTKEYS[10]);
+        if (this.hasCommandButton(UNIT_COMMAND.DISGUISE) !== 0) {
+          setGameHudButton(UNIT_COMMAND.DISGUISE, 4, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.DISGUISE][this.unitType], G.commandLabelDisguise, COMMAND_HOTKEYS[UNIT_COMMAND.DISGUISE]);
         } else {
           clearGameHudButton(4);
         }
-        if (this.hasCommandButton(8) !== 0) {
-          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.commandLabelPatrol, COMMAND_HOTKEYS[8]);
+        if (this.hasCommandButton(UNIT_COMMAND.PATROL) !== 0) {
+          setGameHudButton(UNIT_COMMAND.PATROL, 5, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.PATROL][this.unitType], G.commandLabelPatrol, COMMAND_HOTKEYS[UNIT_COMMAND.PATROL]);
         } else {
           clearGameHudButton(5);
         }
       } else {
-        if (this.hasCommandButton(0xb) !== 0) {
-          setGameHudButton(0xb, 0, 0xad8, G.commandLabelAskCopsToArrest, COMMAND_HOTKEYS[5]);
+        if (this.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
+          setGameHudButton(UNIT_COMMAND.ASK_COPS_TO_ARREST, 0, HUD_SPRITE.POLICE, G.commandLabelAskCopsToArrest, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
         } else {
           clearGameHudButton(0);
         }
-        if (this.hasCommandButton(0xc) !== 0) {
-          setGameHudButton(0xc, 1, COMMAND_BUTTON_SPRITES[10][this.unitType], G.commandLabelPaySnitch, COMMAND_HOTKEYS[5]);
+        if (this.hasCommandButton(UNIT_COMMAND.PAY_SNITCH) !== 0) {
+          setGameHudButton(UNIT_COMMAND.PAY_SNITCH, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.DISGUISE][this.unitType], G.commandLabelPaySnitch, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
         } else {
           clearGameHudButton(1);
         }
@@ -1956,10 +1961,10 @@ export class CCharacter extends CMobileObject {
       const state = this.actionState;
       if (state >= 0xc && state <= 0x1b) {
         const sprite = this.getSpriteId();
-        return surface.drawSprite(int16(sprite), 0x113, 0x1e8, 0);
+        return surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, 0);
       }
       const portrait = this.getPortraitSprite();
-      return surface.drawSprite(int16(portrait), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(portrait), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_42d5e8 at 0x42d5e8..0x42d886
@@ -1967,47 +1972,48 @@ export class CCharacter extends CMobileObject {
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
       // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
       if (this.world.getLocalPlayer() === this.owner) {
-        if (this.hasCommandButton(0) !== 0) {
+        if (this.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(5, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[5]);
+            setGameHudButton(UNIT_COMMAND.FORCE_GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
           } else {
-            setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
+            setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
           }
         } else {
           clearGameHudButton(0);
         }
-        if (this.hasCommandButton(1) !== 0) {
+        if (this.hasCommandButton(UNIT_COMMAND.ATTACK) !== 0) {
           if (shiftHeld !== 0) {
-            setGameHudButton(6, 1, COMMAND_BUTTON_SPRITES[6][this.unitType], G.commandLabelForceAttack, COMMAND_HOTKEYS[6]);
+            setGameHudButton(UNIT_COMMAND.FORCE_ATTACK, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_ATTACK][this.unitType], G.commandLabelForceAttack, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_ATTACK]);
           } else {
-            setGameHudButton(1, 1, COMMAND_BUTTON_SPRITES[1][this.unitType], G.commandLabelAttack, COMMAND_HOTKEYS[1]);
+            setGameHudButton(UNIT_COMMAND.ATTACK, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.ATTACK][this.unitType], G.commandLabelAttack, COMMAND_HOTKEYS[UNIT_COMMAND.ATTACK]);
           }
         } else {
           clearGameHudButton(1);
         }
-        if (this.hasCommandButton(2) !== 0) {
-          setGameHudButton(2, 2, COMMAND_BUTTON_SPRITES[2][this.unitType], G.commandLabelExtort, COMMAND_HOTKEYS[2]);
+        if (this.hasCommandButton(UNIT_COMMAND.EXTORT) !== 0) {
+          setGameHudButton(UNIT_COMMAND.EXTORT, 2, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.EXTORT][this.unitType], G.commandLabelExtort, COMMAND_HOTKEYS[UNIT_COMMAND.EXTORT]);
         } else {
           clearGameHudButton(2);
         }
-        if (this.hasCommandButton(3) !== 0) {
-          setGameHudButton(3, 3, COMMAND_BUTTON_SPRITES[3][this.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[3]);
+        if (this.hasCommandButton(UNIT_COMMAND.STAND_GROUND) !== 0) {
+          setGameHudButton(UNIT_COMMAND.STAND_GROUND, 3, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.STAND_GROUND][this.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[UNIT_COMMAND.STAND_GROUND]);
         } else {
           clearGameHudButton(3);
         }
-        if (this.hasCommandButton(0xa) !== 0) {
-          setGameHudButton(0xa, 4, COMMAND_BUTTON_SPRITES[10][this.unitType], G.commandLabelDisguise, COMMAND_HOTKEYS[10]);
+        if (this.hasCommandButton(UNIT_COMMAND.DISGUISE) !== 0) {
+          setGameHudButton(UNIT_COMMAND.DISGUISE, 4, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.DISGUISE][this.unitType], G.commandLabelDisguise, COMMAND_HOTKEYS[UNIT_COMMAND.DISGUISE]);
         } else {
           clearGameHudButton(4);
         }
-        if (this.hasCommandButton(8) !== 0) {
-          setGameHudButton(8, 5, COMMAND_BUTTON_SPRITES[8][this.unitType], G.commandLabelPatrol, COMMAND_HOTKEYS[8]);
+        if (this.hasCommandButton(UNIT_COMMAND.PATROL) !== 0) {
+          setGameHudButton(UNIT_COMMAND.PATROL, 5, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.PATROL][this.unitType], G.commandLabelPatrol, COMMAND_HOTKEYS[UNIT_COMMAND.PATROL]);
         } else {
           clearGameHudButton(5);
         }
       } else {
-        if (this.hasCommandButton(0xb) !== 0) {
-          setGameHudButton(0xb, 0, COMMAND_BUTTON_SPRITES[5][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[5]);
+        if (this.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
+          // (the force-go-to sprite, label and hotkey, as in the original)
+          setGameHudButton(UNIT_COMMAND.ASK_COPS_TO_ARREST, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][this.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
         } else {
           clearGameHudButton(0);
         }

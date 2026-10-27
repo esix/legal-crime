@@ -7,6 +7,7 @@ import { highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, CMobileObject, COP_REPORT, setClass } from "./classes.ts";
+import { HUD_PORTRAIT } from "./hudIds.ts";
 import { FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -167,7 +168,7 @@ export class CCop extends CMobileObject {
         i = (i + 1) | 0;
       } while ((i >>> 0) < 9);
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_423e61 at 0x423e61

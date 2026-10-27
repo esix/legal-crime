@@ -8,6 +8,7 @@ import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
+import { HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND, RELATION } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
@@ -480,7 +481,7 @@ export abstract class CMapObject extends CGameObject {
         buttonIndex = (buttonIndex + 1) & 0xffff;
       } while (buttonIndex < 6);
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_438b50 at 0x438b50

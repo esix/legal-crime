@@ -6,6 +6,7 @@ import { int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
+import { HUD_PORTRAIT } from "./hudIds.ts";
 import { STRUCTURE_KIND } from "./ids.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
@@ -30,7 +31,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
         clearGameHudButton(i);
       }
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_4027d6 at 0x4027d6

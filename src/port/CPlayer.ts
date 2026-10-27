@@ -12,6 +12,7 @@ import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./cla
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
+import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
 import { SOUND } from "./soundIds.ts";
@@ -975,62 +976,62 @@ export class CPlayer extends CGameObject {
       let priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
       let fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
       message = format(fmt, priceText);
-      setGameHudButton(0, 6, 0x3a, message, 0x62);
+      setGameHudButton(RECRUIT_SLOT.THUG, 6, HUD_SPRITE.RECRUIT_THUG, message, 0x62);   // 'b'
       if (this.hasFavoursFor(FAVOUR.RECRUIT_PISTOL_MAN) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_PISTOL_MAN].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x12);   // "Recruit gun man ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(1, 7, 0x3c, message, 0x67);
+        setGameHudButton(RECRUIT_SLOT.PISTOL_MAN, 7, HUD_SPRITE.RECRUIT_PISTOL_MAN, message, 0x67);   // 'g'
       }
       if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_THOMPSON_MAN].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THOMPSON_MAN].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x13);   // "Recruit thompson man ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(2, 8, 0x3e, message, 0x74);
+        setGameHudButton(RECRUIT_SLOT.THOMPSON_MAN, 8, HUD_SPRITE.RECRUIT_THOMPSON_MAN, message, 0x74);   // 't'
       }
       if (this.hasFavoursFor(FAVOUR.RECRUIT_TERRORIST) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_TERRORIST].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.TERRORIST].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x14);   // "Recruit terrorist ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(3, 9, 0x34, message, 0x72);
+        setGameHudButton(RECRUIT_SLOT.TERRORIST, 9, HUD_SPRITE.RECRUIT_TERRORIST, message, 0x72);   // 'r'
       }
       if (this.hasFavoursFor(FAVOUR.RECRUIT_SNIPER) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_SNIPER].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.SNIPER].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x15);   // "Recruit sniper ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(4, 0xa, 0x40, message, 0x73);
+        setGameHudButton(RECRUIT_SLOT.SNIPER, 0xa, HUD_SPRITE.RECRUIT_SNIPER, message, 0x73);   // 's'
       }
       if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_SHOTGUN_MAN].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.SHOTGUN_MAN].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x16);   // "Recruit shotgun man ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(5, 0xb, 0x9b6, message, 0x6c);
+        setGameHudButton(RECRUIT_SLOT.SHOTGUN_MAN, 0xb, HUD_SPRITE.RECRUIT_SHOTGUN_MAN, message, 0x6c);   // 'l'
       }
       if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_HITMAN].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.HITMAN].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x17);   // "Recruit hitman ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(6, 0xc, 0xab2, message, 0x6b);
+        setGameHudButton(RECRUIT_SLOT.HITMAN, 0xc, HUD_SPRITE.RECRUIT_HITMAN, message, 0x6b);   // 'k'
       }
       if (this.hasFavoursFor(FAVOUR.RECRUIT_CADILLAC) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_CADILLAC].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.CADILLAC].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x18);   // "Recruit cadillac ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(7, 0xd, 0xae7, message, 0x63);
+        setGameHudButton(RECRUIT_SLOT.CADILLAC, 0xd, HUD_SPRITE.RECRUIT_CADILLAC, message, 0x63);   // 'c'
       }
       if (this.hasFavoursFor(FAVOUR.RECRUIT_THIEF) !== 0) {
         const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_THIEF].points));
         priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THIEF].cost);
         fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x19);   // "Recruit thief ..."
         message = format(fmt, priceText, dbl);
-        setGameHudButton(8, 0xe, 0xd8b, message, 0x69);
+        setGameHudButton(RECRUIT_SLOT.THIEF, 0xe, HUD_SPRITE.RECRUIT_THIEF, message, 0x69);   // 'i'
       }
       return;                               // the original returns a stale value here
     }
@@ -1053,7 +1054,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4323f0
     // slot is read as int16. The case bodies of the original's jump table are ported inline.
-    /** Post a recruit command on the HQ for the unit type of recruit-menu slot 0..8. */
+    /** Post a recruit command on the HQ for the unit type of a RECRUIT_SLOT (0..8). */
     orderRecruit(slot: number) {
       let res = this.isAlive();
       if (res === 0) {

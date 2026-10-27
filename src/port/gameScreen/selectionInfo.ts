@@ -7,6 +7,7 @@ import { GetKeyState } from "../../runtime/win32.ts";
 import { fromDouble, mul, toDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { cString, crtFtol, format } from "../crt.ts";
+import { HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
 import { drawShadowedText, formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -54,7 +55,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
   const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
   (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
   if (int16(screen.selectionList.items.getCount()) > 1) {
-    (screen.sprites as CTileSet).drawSprite(0xdba, 0x113, 0x1e8, -1);
+    (screen.sprites as CTileSet).drawSprite(HUD_SPRITE.GROUP_PORTRAIT, HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     selected.drawGroupPanel(screen.sprites, shiftHeld);
     return;
   }

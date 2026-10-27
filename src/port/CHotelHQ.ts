@@ -10,6 +10,7 @@ import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setCl
 import { crtFtol, format } from "./crt.ts";
 import { FAVOUR_ACTIONS } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -149,7 +150,7 @@ export class CHotelHQ extends CStaticObject {
           } else {
             line = format(G.stringTable.getString(TEXT_GROUP.HQ, 4));
           }
-          setGameHudButton(0x19, 0, 0xdb7, line, 0x72);
+          setGameHudButton(BUILDING_COMMAND.BRIBING_INVESTIGATION, 0, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
         }
         const plrCat1Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
         if (plrCat1Lv0.hasFavoursFor(FAVOUR.LEGALIZE_LEVEL1)) {
@@ -161,7 +162,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 6));
             }
-            setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_BOOTLEGGING, 1, HUD_SPRITE.BOOTLEGGING, line, 0x72);   // 'r'
           }
         }
         const plrCat1Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -174,7 +175,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 8));
             }
-            setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_BOOTLEGGING, 1, HUD_SPRITE.BOOTLEGGING, line, 0x72);   // 'r'
           }
         }
         const plrCat1Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -187,7 +188,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xa));
             }
-            setGameHudButton(0x1a, 1, 0xadc, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_BOOTLEGGING, 1, HUD_SPRITE.BOOTLEGGING, line, 0x72);   // 'r'
           }
         }
         const plrCat2Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -200,7 +201,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xc));
             }
-            setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT, 2, HUD_SPRITE.ENTERTAINMENT, line, 0x72);   // 'r'
           }
         }
         const plrCat2Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -213,7 +214,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0xe));
             }
-            setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT, 2, HUD_SPRITE.ENTERTAINMENT, line, 0x72);   // 'r'
           }
         }
         const plrCat2Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -226,7 +227,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x10));
             }
-            setGameHudButton(0x1b, 2, 0xae2, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT, 2, HUD_SPRITE.ENTERTAINMENT, line, 0x72);   // 'r'
           }
         }
         const plrCat3Lv0 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -239,7 +240,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x12));
             }
-            setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_GAMBLING, 3, HUD_SPRITE.GAMBLING, line, 0x72);   // 'r'
           }
         }
         const plrCat3Lv1 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -252,7 +253,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x14));
             }
-            setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_GAMBLING, 3, HUD_SPRITE.GAMBLING, line, 0x72);   // 'r'
           }
         }
         const plrCat3Lv2 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -265,7 +266,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x16));
             }
-            setGameHudButton(0x1c, 3, 0xae0, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.LEGALIZE_GAMBLING, 3, HUD_SPRITE.GAMBLING, line, 0x72);   // 'r'
           }
         }
         if (this.world.getLocalPlayer() === this.owner) {
@@ -273,7 +274,7 @@ export class CHotelHQ extends CStaticObject {
           const maxHp = this.getMaxHitPoints();
           if (ult(hp, maxHp)) {
             repairText = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x17));   // "Repair"
-            setGameHudButton(1, 5, 0xad6, repairText, 0x72);
+            setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, repairText, 0x72);   // 'r'
           }
         }
         if (this.owner.findHeadquarters() !== this) {
@@ -288,7 +289,7 @@ export class CHotelHQ extends CStaticObject {
           }
           if (showMsg) {
             const label = G.stringTable.getString(TEXT_GROUP.HQ, 0x18);   // "Set as primary training center"
-            setGameHudButton(0xc, 4, 0xd45, label, 0x70);
+            setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);   // 'p'
           }
         }
       } else {
@@ -303,7 +304,7 @@ export class CHotelHQ extends CStaticObject {
               } else {
                 line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1a));
               }
-              setGameHudButton(0x14, 0, 0xdb5, line, 0x72);
+              setGameHudButton(BUILDING_COMMAND.FBI_TALK_TO_BOSS, 0, HUD_SPRITE.FBI, line, 0x72);   // 'r'
             }
           }
           const plrInvestig = this.world.getLocalPlayer() as CLocalPlayer;
@@ -316,7 +317,7 @@ export class CHotelHQ extends CStaticObject {
               } else {
                 line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1c));
               }
-              setGameHudButton(0x15, 1, 0xdb7, line, 0x72);
+              setGameHudButton(BUILDING_COMMAND.INVESTIGATION, 1, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
             }
           }
           const plrRumour = this.world.getLocalPlayer() as CLocalPlayer;
@@ -329,7 +330,7 @@ export class CHotelHQ extends CStaticObject {
               } else {
                 line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x1e));
               }
-              setGameHudButton(0x16, 2, 0xdb7, line, 0x72);
+              setGameHudButton(BUILDING_COMMAND.EVIL_RUMOUR, 2, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
             }
           }
           const plrFav20 = this.world.getLocalPlayer() as CLocalPlayer;
@@ -341,7 +342,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x20));
             }
-            setGameHudButton(0x17, 3, 0xdb7, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.SNITCH_RUMOUR, 3, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
           }
           const plrFav22 = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrFav22.hasFavoursFor(FAVOUR.ANNOUNCE_DEATH)) {
@@ -352,7 +353,7 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x22));
             }
-            setGameHudButton(0x18, 4, 0xdb7, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.ANNOUNCE_DEATH, 4, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
           }
           const plrFavE = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrFavE.hasFavoursFor(FAVOUR.FBI_SNITCH)) {
@@ -363,12 +364,12 @@ export class CHotelHQ extends CStaticObject {
             } else {
               line = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x24));
             }
-            setGameHudButton(0x1d, 5, 0xdb5, line, 0x72);
+            setGameHudButton(BUILDING_COMMAND.FBI_SNITCH, 5, HUD_SPRITE.FBI, line, 0x72);   // 'r'
           }
         }
       }
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_415d24 at 0x415d24
@@ -383,13 +384,16 @@ export class CHotelHQ extends CStaticObject {
         return alive;
       }
       const commandCode = int16(commandId);
-      if (commandCode === 1) {
+      if (commandCode === BUILDING_COMMAND.REPAIR) {
         const command = new CRepairCommand().initRepairCommand(this.world, this);
         return this.world.issueCommand(command);
       }
-      if (commandCode === 0xc || commandCode === 0x14 || commandCode === 0x15 || commandCode === 0x16 ||
-          commandCode === 0x17 || commandCode === 0x18 || commandCode === 0x1a || commandCode === 0x1b ||
-          commandCode === 0x1c || commandCode === 0x19 || commandCode === 0x1d) {
+      if (commandCode === BUILDING_COMMAND.SET_TRAINING_CENTER || commandCode === BUILDING_COMMAND.FBI_TALK_TO_BOSS ||
+          commandCode === BUILDING_COMMAND.INVESTIGATION || commandCode === BUILDING_COMMAND.EVIL_RUMOUR ||
+          commandCode === BUILDING_COMMAND.SNITCH_RUMOUR || commandCode === BUILDING_COMMAND.ANNOUNCE_DEATH ||
+          commandCode === BUILDING_COMMAND.LEGALIZE_BOOTLEGGING || commandCode === BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT ||
+          commandCode === BUILDING_COMMAND.LEGALIZE_GAMBLING || commandCode === BUILDING_COMMAND.BRIBING_INVESTIGATION ||
+          commandCode === BUILDING_COMMAND.FBI_SNITCH) {
         const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, commandId);
         return this.world.issueCommand(command);
       }
@@ -479,13 +483,13 @@ export class CHotelHQ extends CStaticObject {
       const code = eventCode & 0xffff;
       // The original uses the sender without a NULL test.
       const player = sender as CPlayer;
-      // UNVERIFIED: on the default path with no prior call (code is not 0xd or there is no current command) the
-      // original returns a stale value; here retVal is still unassigned. No caller that can reach a CHotelHQ
-      // reads the result.
+      // UNVERIFIED: on the default path with no prior call (code is not CANCEL_RECRUIT or there is no current
+      // command) the original returns a stale value; here retVal is still unassigned. No caller that can reach a
+      // CHotelHQ reads the result.
       let retVal: any;
       let message;
       let messagePos;
-      if (code === 0xd) {
+      if (code === BUILDING_COMMAND.CANCEL_RECRUIT) {
         const command = this.currentCommand;
         if (command !== 0) {
           retVal = command.getFactoryId();
@@ -496,14 +500,14 @@ export class CHotelHQ extends CStaticObject {
           }
         }
       }
-      if (code === 0xc) {
+      if (code === BUILDING_COMMAND.SET_TRAINING_CENTER) {
         retVal = this.owner;
         if (retVal !== 0) {
           retVal = retVal.setHeadquarters(this);
         }
         return retVal;
       }
-      if (code === 0x14) {
+      if (code === BUILDING_COMMAND.FBI_TALK_TO_BOSS) {
         retVal = this.owner.isFbiRaidActive();
         if (retVal !== 0) return retVal;
         retVal = player.spendFavoursFor(FAVOUR.FBI_TALK_TO_BOSS);
@@ -511,7 +515,7 @@ export class CHotelHQ extends CStaticObject {
         retVal = this.owner.startFbiRaid();
         return retVal;
       }
-      if (code === 0x15) {
+      if (code === BUILDING_COMMAND.INVESTIGATION) {
         retVal = this.owner.isInvestigationActive();
         if (retVal !== 0) return retVal;
         retVal = player.spendFavoursFor(FAVOUR.INVESTIGATION);
@@ -519,7 +523,7 @@ export class CHotelHQ extends CStaticObject {
         retVal = this.owner.startInvestigation();
         return retVal;
       }
-      if (code === 0x16) {
+      if (code === BUILDING_COMMAND.EVIL_RUMOUR) {
         retVal = this.owner.isRumourActive();
         if (retVal !== 0) return retVal;
         retVal = player.spendFavoursFor(FAVOUR.EVIL_RUMOUR);
@@ -527,19 +531,19 @@ export class CHotelHQ extends CStaticObject {
         retVal = this.owner.startBlackmailRumour();
         return retVal;
       }
-      if (code === 0x17) {
+      if (code === BUILDING_COMMAND.SNITCH_RUMOUR) {
         retVal = player.spendFavoursFor(FAVOUR.SNITCH_RUMOUR);
         if (retVal === 0) return retVal;
         retVal = this.owner.exposeAsSnitch();
         return retVal;
       }
-      if (code === 0x18) {
+      if (code === BUILDING_COMMAND.ANNOUNCE_DEATH) {
         retVal = player.spendFavoursFor(FAVOUR.ANNOUNCE_DEATH);
         if (retVal === 0) return retVal;
         retVal = this.owner.announceDeath();
         return retVal;
       }
-      if (code === 0x1a) {
+      if (code === BUILDING_COMMAND.LEGALIZE_BOOTLEGGING) {
         retVal = this.world.getCategoryLevel(ILLEGAL_KIND.BOOTLEGGING);
         if ((retVal & 0xffff) === 0) {
           retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL1);
@@ -572,7 +576,7 @@ export class CHotelHQ extends CStaticObject {
         postGameMessage(0, messagePos, message);
         return;                                                // the original returns a stale value here
       }
-      if (code === 0x1b) {
+      if (code === BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT) {
         retVal = this.world.getCategoryLevel(ILLEGAL_KIND.ENTERTAINMENT);
         if ((retVal & 0xffff) === 0) {
           retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL1);
@@ -605,7 +609,7 @@ export class CHotelHQ extends CStaticObject {
         postGameMessage(0, messagePos, message);
         return;                                                // the original returns a stale value here
       }
-      if (code === 0x1c) {
+      if (code === BUILDING_COMMAND.LEGALIZE_GAMBLING) {
         retVal = this.world.getCategoryLevel(ILLEGAL_KIND.GAMBLING);
         if ((retVal & 0xffff) === 0) {
           retVal = player.spendFavoursFor(FAVOUR.LEGALIZE_LEVEL1);
@@ -638,7 +642,7 @@ export class CHotelHQ extends CStaticObject {
         postGameMessage(0, messagePos, message);
         return;                                                // the original returns a stale value here
       }
-      if (code === 0x19) {
+      if (code === BUILDING_COMMAND.BRIBING_INVESTIGATION) {
         retVal = player.spendFavoursFor(FAVOUR.BRIBING_INVESTIGATION);
         if (retVal === 0) return retVal;
         messagePos = NO_MESSAGE_POS;
@@ -658,7 +662,7 @@ export class CHotelHQ extends CStaticObject {
           if (rival === 0) return retVal;
         }
       }
-      if (code !== 0x1d) return retVal;
+      if (code !== BUILDING_COMMAND.FBI_SNITCH) return retVal;
       retVal = player.spendFavoursFor(FAVOUR.FBI_SNITCH);
       if (retVal === 0) return retVal;
       retVal = this.world.getLocalPlayer();

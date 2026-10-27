@@ -12,6 +12,7 @@ import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./cl
 import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
+import { HUD_PORTRAIT } from "./hudIds.ts";
 import { DISTRICT_CLASS, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -126,7 +127,7 @@ export class CResidentialBuilding extends CStaticObject {
         i = (i + 1) | 0;
       } while (ult(i, 6));
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_4026c1 at 0x4026c1

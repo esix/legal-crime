@@ -9,6 +9,7 @@ import { handleRankWindowCloseClick, playGameSound } from "../app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
+import { BUILDING_COMMAND } from "../hudIds.ts";
 import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -255,7 +256,8 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
           }
           screen.recruitButtonSlot = -1;
           screen.recruitIconSprite = -1;
-          const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findHeadquarters(), 0xd);
+          const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findHeadquarters(),
+            BUILDING_COMMAND.CANCEL_RECRUIT);
           screen.world.issueCommand(command);
           playGameSound(SOUND.CLICK, 0);
           return 0;

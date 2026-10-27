@@ -12,6 +12,7 @@ import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepair
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
+import { BLOCK_COMMAND, BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
@@ -262,22 +263,22 @@ export class CBusinessBuilding extends CStaticObject {
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xb);   // "Upgrade to %s ($%s and %ld Police favour points)"
                     message = format(fmt, bizEntry3.name, numStr, policePoints);
                   }
-                  setGameHudButton((bizType + 0x1e) & 0xffff, int16(row), 0xad4, message, 0x75);
+                  setGameHudButton((bizType + BUILDING_COMMAND.UPGRADE_FIRST) & 0xffff, int16(row), HUD_SPRITE.UPGRADE, message, 0x75);   // 'u'
                 }
                 row = (row + 1) & 0xffff;
               }
               bizType = (bizType + 1) & 0xffff;
             } while (bizType < 0xa1);
             const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xc);   // "Back"
-            setGameHudButton(8, 5, 0xade, label, 0x72);
+            setGameHudButton(BUILDING_COMMAND.MENU_BACK, 5, HUD_SPRITE.BACK, label, 0x72);   // 'r'
             break tail;
           }
           if (this.getIllegalKind() === ILLEGAL_KIND.LEGAL) {
-            setGameHudButton(3, 0, 0xadc, G.stringTable.getString(TEXT_GROUP.BUSINESS, 1), 0x72);   // "Upgrade to Bootlegging biz"
-            setGameHudButton(4, 1, 0xae2, G.stringTable.getString(TEXT_GROUP.BUSINESS, 2), 0x72);   // "Upgrade to Entertainment biz"
-            setGameHudButton(5, 2, 0xae0, G.stringTable.getString(TEXT_GROUP.BUSINESS, 3), 0x72);   // "Upgrade to Gambling biz"
-            setGameHudButton(6, 3, 0xada, G.stringTable.getString(TEXT_GROUP.BUSINESS, 4), 0x72);   // "Upgrade to Troubleshooting biz"
-            setGameHudButton(7, 4, 0xae4, G.stringTable.getString(TEXT_GROUP.BUSINESS, 5), 0x72);   // "Upgrade to Supporting biz"
+            setGameHudButton(BUILDING_COMMAND.MENU_BOOTLEGGING, 0, HUD_SPRITE.BOOTLEGGING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 1), 0x72);   // 'r': "Upgrade to Bootlegging biz"
+            setGameHudButton(BUILDING_COMMAND.MENU_ENTERTAINMENT, 1, HUD_SPRITE.ENTERTAINMENT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 2), 0x72);   // 'r': "Upgrade to Entertainment biz"
+            setGameHudButton(BUILDING_COMMAND.MENU_GAMBLING, 2, HUD_SPRITE.GAMBLING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 3), 0x72);   // 'r': "Upgrade to Gambling biz"
+            setGameHudButton(BUILDING_COMMAND.MENU_TROUBLESHOOTING, 3, HUD_SPRITE.TROUBLESHOOTING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 4), 0x72);   // 'r': "Upgrade to Troubleshooting biz"
+            setGameHudButton(BUILDING_COMMAND.MENU_SUPPORT, 4, HUD_SPRITE.SUPPORT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 5), 0x72);   // 'r': "Upgrade to Supporting biz"
           }
           const hp = this.getHitPoints();
           const maxHp = this.getMaxHitPoints();
@@ -290,7 +291,7 @@ export class CBusinessBuilding extends CStaticObject {
               const repairTotal = Math.imul(repairCostPerHp, missingHp);  // low 32 bits used
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 6);   // "Repair ($%ld)"
               message = format(fmt, repairTotal);
-              setGameHudButton(1, 5, 0xad6, message, 0x72);
+              setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);   // 'r'
             }
           }
           const hp2 = this.getHitPoints();
@@ -302,7 +303,7 @@ export class CBusinessBuilding extends CStaticObject {
               const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
               message = format(fmt, salePrice);
-              setGameHudButton(0xb, 5, 0xd47, message, 0x73);
+              setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);   // 's'
             }
           }
           if (this.getBusinessCategory() !== BUSINESS_CATEGORY.TRAINING_CENTER) {
@@ -319,7 +320,7 @@ export class CBusinessBuilding extends CStaticObject {
             }
           }
           const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 8);   // "Set as primary training center"
-          setGameHudButton(0xc, 4, 0xd45, label, 0x70);
+          setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);   // 'p'
           break tail;
         }
         if (this.world.getLocalPlayer() === this.owner) {
@@ -410,7 +411,7 @@ export class CBusinessBuilding extends CStaticObject {
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xe);
               message = format(fmt);
             }
-            setGameHudButton(2, 5, 0xad8, message, 0x75);
+            setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, message, 0x75);   // 'u'
           }
           L4216cc: {
             // DISTRICT_CLASS.SLUM, value tier 0: FAVOUR.DEMOLISH_SLUM_TIER0
@@ -460,7 +461,7 @@ export class CBusinessBuilding extends CStaticObject {
             const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x10);
             message = format(fmt);
           }
-          setGameHudButton(0xe, 4, 0xdb3, message, 0x75);
+          setGameHudButton(BUILDING_COMMAND.DEMOLISH, 4, HUD_SPRITE.DEMOLISH, message, 0x75);   // 'u'
         }
         const localPlayer3 = this.world.getLocalPlayer() as CLocalPlayer;
         if (localPlayer3.hasFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK) === 0) {
@@ -479,10 +480,10 @@ export class CBusinessBuilding extends CStaticObject {
           const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x12);
           message = format(fmt);
         }
-        setGameHudButton(9, 3, 0xd43, message, 0x75);
+        setGameHudButton(BUILDING_COMMAND.BROWNOUT, 3, HUD_SPRITE.BROWNOUT, message, 0x75);   // 'u'
       }
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_421c53 at 0x421c53
@@ -513,8 +514,10 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_421cf5
-    // Handles a HUD command (16-bit id): 1 repair, 2 police raid, 3..7 open business-type menu 1..5, 8 close it,
-    // 9 block action, 11 / 12 / 14 object actions, 0x1e + n convert to business type n.
+    // Handles a HUD command (16-bit BUILDING_COMMAND id): REPAIR, POLICE_RAID, MENU_BOOTLEGGING..MENU_SUPPORT open the
+    // business type menu of illegal kind 1..5 (id - 2), MENU_BACK closes it, BROWNOUT goes to the city block, SELL /
+    // SET_TRAINING_CENTER / DEMOLISH become object actions, UPGRADE_FIRST + n converts to business type n. The switch
+    // is on id - 1.
     issueCommand(commandId: number) {
       const cmd = int16(commandId);
       const tableIdx = cmd - 1;
@@ -523,40 +526,41 @@ export class CBusinessBuilding extends CStaticObject {
         caseIdx = tableIdx;
       }
       switch (caseIdx) {
-        case 0: {
+        case 0: {                           // REPAIR
           const command = new CRepairCommand().initRepairCommand(this.world, this);
           return this.world.issueCommand(command);
         }
-        case 1: {
+        case 1: {                           // POLICE_RAID
           const command = new CPoliceRaidCommand().initPoliceRaidCommand(this.world, this, 1);
           return this.world.issueCommand(command);
         }
-        case 2: case 3: case 4: case 5: case 6: {
+        case 2: case 3: case 4: case 5: case 6: {   // MENU_BOOTLEGGING .. MENU_SUPPORT
           G.businessMenuBuilding = this;
           G.businessMenuKind = ((cmd + -2) << 16) >> 16;
           return; // the original returns a stale value here
         }
-        case 7: {
+        case 7: {                           // MENU_BACK
           G.businessMenuBuilding = this;
           G.businessMenuKind = 0;
           return; // the original returns a stale value here
         }
-        case 8: {
+        case 8: {                           // BROWNOUT
           let command = new CObjectActionCommand();
           const block = this.getParentBlock() as CCityBlock;
-          command = command.initObjectActionCommand(this.world, block, 1);
+          command = command.initObjectActionCommand(this.world, block, BLOCK_COMMAND.BROWNOUT);
           return this.world.issueCommand(command);
         }
-        case 10: case 11: case 13: {
+        case 10: case 11: case 13: {        // SELL, SET_TRAINING_CENTER, DEMOLISH
           const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
           return this.world.issueCommand(command);
         }
         default: {
           // any other id
-          if (cmd < 0x1e) {
+          if (cmd < BUILDING_COMMAND.UPGRADE_FIRST) {
             return; // the original returns a stale value here
           }
-          const command = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, this, cmd + -0x1e);
+          const command = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, this,
+            cmd + -BUILDING_COMMAND.UPGRADE_FIRST);
           const result = this.world.issueCommand(command);
           G.businessMenuKind = 0;
           return result;
@@ -566,16 +570,16 @@ export class CBusinessBuilding extends CStaticObject {
 
 
     // Original: sub_421e40 at 0x421e40
-    // Events 0xb..0xe (16-bit): 0xb sell the business (owner gets half the price, the type is re-rolled),
-    // 0xc make it the headquarters, 0xd cancel a running recruit command, 0xe destroy it (paid with the sender's
-    // favours).
+    // BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half the price, the type is re-rolled),
+    // SET_TRAINING_CENTER makes it the headquarters, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH
+    // destroys it (paid with the sender's favours). The switch is on id - 0xb.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       const eventIndex = int16(eventCode) - 0xb;
       if (ugt(eventIndex, 3)) {
         return; // the original returns a stale value here
       }
       switch (eventIndex) {
-        case 0: {
+        case 0: {                           // SELL
           const ownerPlayer = this.owner;
           if (ownerPlayer === 0) {
             return;
@@ -593,7 +597,7 @@ export class CBusinessBuilding extends CStaticObject {
           this.setOwner(0);
           return;
         }
-        case 1: {
+        case 1: {                           // SET_TRAINING_CENTER
           if (this.owner === 0) {
             return; // the original returns a stale value here
           }
@@ -604,7 +608,7 @@ export class CBusinessBuilding extends CStaticObject {
           own.setHeadquarters(this);
           return;
         }
-        case 2: {
+        case 2: {                           // CANCEL_RECRUIT
           const command = this.currentCommand;
           if (command === 0) {
             return;
@@ -617,7 +621,7 @@ export class CBusinessBuilding extends CStaticObject {
           this.currentCommand = 0;
           return;
         }
-        case 3: {
+        case 3: {                           // DEMOLISH
           if (sender === 0) {
             return; // the original returns a stale value here
           }

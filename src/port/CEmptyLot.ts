@@ -5,6 +5,7 @@ import { int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CStaticObject, setClass } from "./classes.ts";
 import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.ts";
+import { HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND } from "./ids.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
@@ -33,7 +34,7 @@ export class CEmptyLot extends CStaticObject {
       // CEmptyLotSprite overrides getSpriteId.
       const spriteId = this.getSpriteId();
       // the drawSprite result is returned
-      return surface.drawSprite(int16(spriteId), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_420a70 at 0x420a70

@@ -8,6 +8,7 @@ import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
 import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, randomBelow, setClass } from "./classes.ts";
 import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
+import { BLOCK_COMMAND } from "./hudIds.ts";
 import { DISTRICT_CLASS, FAVOUR, KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess } from "./math.ts";
 // </imports>
@@ -240,11 +241,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420150 at 0x420150
-    // On event 1, once the cooldown has expired, the sender tries to spend the favours BROWNOUT_TWO_WEEKS,
-    // BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds sets a cooldown of two weeks, one week or
-    // 3.5 days. Returns nothing.
+    // On BLOCK_COMMAND.BROWNOUT, once the cooldown has expired, the sender tries to spend the favours
+    // BROWNOUT_TWO_WEEKS, BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds sets a cooldown of two
+    // weeks, one week or 3.5 days. Returns nothing.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
-      if (int16(eventCode) !== 1) {
+      if (int16(eventCode) !== BLOCK_COMMAND.BROWNOUT) {
         return;                               // the original returns a stale value
       }
       if (sender === 0) {

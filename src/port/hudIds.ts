@@ -1,0 +1,180 @@
+// Named ids of the game screen's HUD: the command ids of the HUD buttons, the sprites of the buttons and of the
+// info panel, and the info panel's portrait position. Each value is exactly the number the code passes or compares;
+// a constant only names it. The HUD rectangles and button positions are in gameScreen/layout.ts.
+//
+// How a HUD command flows: the selected object's drawInfoPanel / drawGroupPanel fills the large buttons with
+// setGameHudButton(command id, button index, sprite, label, hotkey); CPlayer.fillRecruitMenu fills the small recruit
+// buttons the same way. A click or hotkey on a large button arms it when isCommandEnabled(command) is nonzero (unit
+// commands that need a target: the next map click calls issueCommandAtCell(command, cell)); otherwise every selected
+// object gets issueCommand(command). Both build a command object for CWorld.issueCommand. For many ids that is a
+// CObjectActionCommand carrying the id, whose execution calls the target's handleNotification(id, issuing player);
+// so one id appears in drawInfoPanel, issueCommand and handleNotification. A recruit button calls
+// CPlayer.orderRecruit(RECRUIT_SLOT).
+
+// ---- Unit commands ----
+// Source of truth: CCharacter (issueCommand, issueCommandAtCell, canExecuteCommand, hasCommandButton,
+// handleNotification, drawInfoPanel) and CCadillac; the labels are GAME_TEXT group 0x1d (TEXT_GROUP.CHARACTER)
+// assigned in initCharacter. COMMAND_BUTTON_SPRITES and COMMAND_HOTKEYS (gameData.ts) are indexed by these ids. Id 7
+// has an empty label and is never enabled.
+/** HUD command ids of units (CCharacter, CCadillac): issueCommand, issueCommandAtCell, handleNotification. */
+export const UNIT_COMMAND = {
+    /** "Go To": move (board a cadillac, steal, extort or move-and-engage, by the target). */
+    GO_TO: 0,
+    /** "Attack". */
+    ATTACK: 1,
+    /** "Extort Business". */
+    EXTORT: 2,
+    /** "Stand Ground": handleNotification cancels the current command. */
+    STAND_GROUND: 3,
+    /** "Frency" (frenzy): on the way, attack the nearest enemy unit, or else the nearest enemy building. */
+    FRENZY: 4,
+    /** "Force Go To": move without engaging. */
+    FORCE_GO_TO: 5,
+    /** "Force Attack": attack the target only. */
+    FORCE_ATTACK: 6,
+    /** "Patrol". */
+    PATROL: 8,
+    /** "Unload": a cadillac drops its passengers (CCadillac). */
+    UNLOAD: 9,
+    /** "Disguise": costs FAVOUR.DISGUISE. */
+    DISGUISE: 0xa,
+    /** "Ask cops to arrest gangster": on a rival unit. */
+    ASK_COPS_TO_ARREST: 0xb,
+    /** "Pay snitch to switch sides ($200.000)": on a rival informant. */
+    PAY_SNITCH: 0xc,
+} as const;
+
+// ---- Building commands ----
+// Source of truth: CBusinessBuilding (drawInfoPanel, issueCommand, handleNotification) and CHotelHQ (the same three);
+// the labels are GAME_TEXT groups 0x1e (TEXT_GROUP.BUSINESS) and 0x11 (TEXT_GROUP.HQ). The two classes share one id
+// space: REPAIR, SET_TRAINING_CENTER and CANCEL_RECRUIT mean the same on both. Ids 0xa and 0xf..0x13 are unused.
+/** HUD command ids of businesses and HQs: issueCommand, handleNotification. */
+export const BUILDING_COMMAND = {
+    /** "Repair". */
+    REPAIR: 1,
+    /** "Ask Cops to raid the business" (a rival's business). */
+    POLICE_RAID: 2,
+    /** "Upgrade to Bootlegging biz": opens the business type menu of illegal kind 1 (ids 3..7 open kinds 1..5). */
+    MENU_BOOTLEGGING: 3,
+    /** "Upgrade to Entertainment biz": opens the menu of illegal kind 2. */
+    MENU_ENTERTAINMENT: 4,
+    /** "Upgrade to Gambling biz": opens the menu of illegal kind 3. */
+    MENU_GAMBLING: 5,
+    /** "Upgrade to Troubleshooting biz": opens the menu of illegal kind 4. */
+    MENU_TROUBLESHOOTING: 6,
+    /** "Upgrade to Supporting biz": opens the menu of illegal kind 5. */
+    MENU_SUPPORT: 7,
+    /** "Back": closes the business type menu. */
+    MENU_BACK: 8,
+    /** "Ask Mayor to arrange brownout": sends BLOCK_COMMAND.BROWNOUT to the city block. */
+    BROWNOUT: 9,
+    /** "Sell for $%ld": the owner gets half the price. */
+    SELL: 0xb,
+    /** "Set as primary training center". */
+    SET_TRAINING_CENTER: 0xc,
+    /** Cancels the running recruit command: sent when the pressed recruit button is clicked again. */
+    CANCEL_RECRUIT: 0xd,
+    /** "Ask Mayor to demolish the building". */
+    DEMOLISH: 0xe,
+    /** HQ: "Ask FBI to "talk" to boss" (FAVOUR.FBI_TALK_TO_BOSS). */
+    FBI_TALK_TO_BOSS: 0x14,
+    /** HQ: "Ask Mayor to start investigations". */
+    INVESTIGATION: 0x15,
+    /** HQ: "Ask Mayor to start an evil rumour". */
+    EVIL_RUMOUR: 0x16,
+    /** HQ: "Ask Mayor to start a snitch rumour". */
+    SNITCH_RUMOUR: 0x17,
+    /** HQ: "Ask Mayor to announce player death". */
+    ANNOUNCE_DEATH: 0x18,
+    /** HQ: "Ask Mayor to start bribing investigations". */
+    BRIBING_INVESTIGATION: 0x19,
+    /** HQ: legalize the next level of bootlegging (beer, wines, spirits). */
+    LEGALIZE_BOOTLEGGING: 0x1a,
+    /** HQ: legalize the next level of entertainment (dirty magazines, peep shows, bordellos). */
+    LEGALIZE_ENTERTAINMENT: 0x1b,
+    /** HQ: legalize the next level of gambling (lottery, bookmaking, gambling). */
+    LEGALIZE_GAMBLING: 0x1c,
+    /** HQ: "Ask FBI for snitch". */
+    FBI_SNITCH: 0x1d,
+    /** "Upgrade to %s": UPGRADE_FIRST + n converts the business to BUSINESS_TYPES entry n. */
+    UPGRADE_FIRST: 0x1e,
+} as const;
+
+// Source of truth: CBlockBase.handleNotification and its one sender, CBusinessBuilding.issueCommand
+// (BUILDING_COMMAND.BROWNOUT).
+/** Notification codes of a city block (CBlockBase.handleNotification), sent by a CObjectActionCommand. */
+export const BLOCK_COMMAND = {
+    /** Arrange a brownout: spends a brownout favour and starts the block's cooldown. */
+    BROWNOUT: 1,
+} as const;
+
+// ---- Recruit slots ----
+// Source of truth: CPlayer.fillRecruitMenu (buttons 6..14) and CPlayer.orderRecruit.
+/** Command ids of the recruit buttons: the slot passed to CPlayer.orderRecruit; each recruits one unit type. */
+export const RECRUIT_SLOT = {
+    THUG: 0,
+    PISTOL_MAN: 1,
+    THOMPSON_MAN: 2,
+    TERRORIST: 3,
+    SNIPER: 4,
+    SHOTGUN_MAN: 5,
+    HITMAN: 6,
+    CADILLAC: 7,
+    THIEF: 8,
+} as const;
+
+// ---- Sprites ----
+// Source of truth: the setGameHudButton calls (the button that shows each sprite) and the info panel drawing. Sprite
+// ids index the Chicago.tile sprite table (CTileSet). A recruit button's pressed icon is its sprite + 1.
+/** HUD sprites: command button icons and the multi-selection portrait. */
+export const HUD_SPRITE = {
+    /** "Upgrade to %s" (the business type menu entries). */
+    UPGRADE: 0xad4,
+    /** "Repair". */
+    REPAIR: 0xad6,
+    /** The police: "Ask Cops to raid the business" and "Ask cops to arrest gangster". */
+    POLICE: 0xad8,
+    /** Troubleshooting: its business type menu. */
+    TROUBLESHOOTING: 0xada,
+    /** Bootlegging: its business type menu and its legalization. */
+    BOOTLEGGING: 0xadc,
+    /** "Back" (closes the business type menu). */
+    BACK: 0xade,
+    /** Gambling: its business type menu and its legalization. */
+    GAMBLING: 0xae0,
+    /** Entertainment: its business type menu and its legalization. */
+    ENTERTAINMENT: 0xae2,
+    /** Support: its business type menu. */
+    SUPPORT: 0xae4,
+    /** "Ask Mayor to arrange brownout". */
+    BROWNOUT: 0xd43,
+    /** "Set as primary training center". */
+    TRAINING_CENTER: 0xd45,
+    /** "Sell for $%ld". */
+    SELL: 0xd47,
+    /** "Ask Mayor to demolish the building". */
+    DEMOLISH: 0xdb3,
+    /** The FBI: "Ask FBI to "talk" to boss" and "Ask FBI for snitch". */
+    FBI: 0xdb5,
+    /** The mayor: investigations, bribing investigations, the rumours and "announce player death". */
+    MAYOR: 0xdb7,
+    /** The info panel portrait when more than one object is selected. */
+    GROUP_PORTRAIT: 0xdba,
+    // recruit buttons
+    RECRUIT_TERRORIST: 0x34,
+    RECRUIT_THUG: 0x3a,
+    RECRUIT_PISTOL_MAN: 0x3c,
+    RECRUIT_THOMPSON_MAN: 0x3e,
+    RECRUIT_SNIPER: 0x40,
+    RECRUIT_SHOTGUN_MAN: 0x9b6,
+    RECRUIT_HITMAN: 0xab2,
+    RECRUIT_CADILLAC: 0xae7,
+    RECRUIT_THIEF: 0xd8b,
+} as const;
+
+// Source of truth: every drawInfoPanel (and drawSelectionInfo for a group) draws its portrait at this point.
+/** Screen position of the info panel's portrait sprite (inside HUD.selectionPanel). */
+export const HUD_PORTRAIT = {
+    X: 0x113,
+    Y: 0x1e8,
+} as const;

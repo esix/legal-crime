@@ -9,6 +9,7 @@ import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
 import { CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, randomBelow, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
+import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
 import { KIND, UNIT_TYPE } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -67,13 +68,13 @@ export class CCadillac extends CCharacter {
     // Command panel plus portrait. shiftHeld is never read. Returns the drawSprite result.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
-        if (this.hasCommandButton(0) !== 0) {
-          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
+        if (this.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
+          setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
         } else {
           clearGameHudButton(0);
         }
         if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[9]);
+          setGameHudButton(UNIT_COMMAND.UNLOAD, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.UNLOAD][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[UNIT_COMMAND.UNLOAD]);
         } else {
           clearGameHudButton(1);
         }
@@ -86,20 +87,20 @@ export class CCadillac extends CCharacter {
       clearGameHudButton(4);
       clearGameHudButton(5);
       const sprite = this.getPortraitSprite();
-      return surface.drawSprite(int16(sprite), 0x113, 0x1e8, -1);
+      return surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_42f003 at 0x42f003..0x42f0db
     // Command panel without portrait. shiftHeld is never read.
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
-        if (this.hasCommandButton(0) !== 0) {
-          setGameHudButton(0, 0, COMMAND_BUTTON_SPRITES[0][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[0]);
+        if (this.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
+          setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
         } else {
           clearGameHudButton(0);
         }
         if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(9, 1, COMMAND_BUTTON_SPRITES[9][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[9]);
+          setGameHudButton(UNIT_COMMAND.UNLOAD, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.UNLOAD][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[UNIT_COMMAND.UNLOAD]);
         } else {
           clearGameHudButton(1);
         }
@@ -115,7 +116,7 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f0e0
-    // Command request; commandId is a 16-bit value. Command 9 (unload) queues a CObjectActionCommand.
+    // Command request; commandId is a 16-bit value. UNIT_COMMAND.UNLOAD queues a CObjectActionCommand.
     issueCommand(commandId: number) {
       const cmd = int16(commandId);
       const result = this.canExecuteCommand(cmd);
@@ -127,7 +128,7 @@ export class CCadillac extends CCharacter {
       }
       const tgt = ISSUE_COMMAND_JUMP_TABLE[cmd];
       switch (tgt) {
-        case 0x42f10a: {                      // table entry 9
+        case 0x42f10a: {                      // table entry 9 (UNLOAD)
           const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
           return this.world.issueCommand(command);
         }
@@ -148,7 +149,7 @@ export class CCadillac extends CCharacter {
       if (result === 0) {
         return result;
       }
-      if (int16(commandId) !== 0) {
+      if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
         return result;
       }
       const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, 0);
@@ -170,8 +171,8 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f1d3 at 0x42f1d3..0x42f21c
-    // Returns 1 when the car belongs to the local player, is alive and the command is 0, or 9 with passengers
-    // aboard.
+    // Returns 1 when the car belongs to the local player, is alive and the command is GO_TO, or UNLOAD with
+    // passengers aboard.
     canExecuteCommand(commandId: number) {
       if (this.world.getLocalPlayer() !== this.owner) {
         return 0;
@@ -179,8 +180,8 @@ export class CCadillac extends CCharacter {
       if (this.isAlive() === 0) {
         return 0;
       }
-      if (int16(commandId) !== 0) {
-        if (int16(commandId) !== 9) {
+      if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
+        if (int16(commandId) !== UNIT_COMMAND.UNLOAD) {
           return 0;
         }
         if (int16(this.getPassengerCount()) === 0) {
@@ -199,8 +200,8 @@ export class CCadillac extends CCharacter {
       if (this.isAlive() === 0) {
         return 0;
       }
-      if (int16(commandId) !== 0) {
-        if (int16(commandId) !== 9) {
+      if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
+        if (int16(commandId) !== UNIT_COMMAND.UNLOAD) {
           return 0;
         }
         if (int16(this.getPassengerCount()) === 0) {
@@ -291,9 +292,9 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f475 at 0x42f475..0x42f491
-    // On event 9 it unloads the passengers. sender is never read.
+    // On UNIT_COMMAND.UNLOAD it unloads the passengers. sender is never read.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
-      if (int16(eventCode) === 9) {
+      if (int16(eventCode) === UNIT_COMMAND.UNLOAD) {
         this.unloadPassengers();
       }
       return;                                 // the original returns a stale value here
