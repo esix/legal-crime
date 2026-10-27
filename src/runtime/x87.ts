@@ -318,6 +318,49 @@ export function fcomSW(a: X87, b: X87): number {
     return c < 0 ? 0x100 : (c === 0 ? 0x4000 : 0);
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// FCOM tests
+// ---------------------------------------------------------------------------------------------------------------
+// The original compares floats with FCOM and then tests status-word bits: C0 (0x100) = below, C2 (0x400) =
+// unordered, C3 (0x4000) = equal. fcomSW gives 0x100 (a < b), 0x4000 (a == b), 0 (a > b) or 0x4500 (unordered,
+// a NaN operand). Each helper below is exactly one of the test sequences the code uses.
+
+/** a < b, ordered: `(sw & 0x100) !== 0 && (sw & 0x400) === 0`. */
+export function x87Lt(a: X87, b: X87): boolean {
+    return fcomSW(a, b) === 0x100;
+}
+
+/** a > b, ordered: `(sw & 0x4100) === 0`. */
+export function x87Gt(a: X87, b: X87): boolean {
+    return fcomSW(a, b) === 0;
+}
+
+/** a >= b, ordered: `(sw & 0x100) === 0`. */
+export function x87Ge(a: X87, b: X87): boolean {
+    return (fcomSW(a, b) & 0x100) === 0;
+}
+
+/** a <= b, ordered: `(sw & 0x4100) !== 0 && (sw & 0x400) === 0`. */
+export function x87Le(a: X87, b: X87): boolean {
+    const sw = fcomSW(a, b);
+    return (sw & 0x4100) !== 0 && (sw & 0x400) === 0;
+}
+
+/** a == b, ordered: `(sw & 0x4000) !== 0 && (sw & 0x400) === 0`. */
+export function x87Eq(a: X87, b: X87): boolean {
+    return fcomSW(a, b) === 0x4000;
+}
+
+/** a < b or unordered: `(sw & 0x100) !== 0` alone. */
+export function x87LtOrUnordered(a: X87, b: X87): boolean {
+    return (fcomSW(a, b) & 0x100) !== 0;
+}
+
+/** Unordered (a NaN operand): `(sw & 0x400) !== 0`. */
+export function x87Unordered(a: X87, b: X87): boolean {
+    return (fcomSW(a, b) & 0x400) !== 0;
+}
+
 // signed ordering of two non-NaN X87 values: -1 / 0 / +1.
 function cmpX87(a: X87, b: X87): number {
     const za = a.k === 1, zb = b.k === 1;
