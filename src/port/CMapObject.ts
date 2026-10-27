@@ -20,7 +20,7 @@ export abstract class CMapObject extends CGameObject {
     declare world: CWorld;
     declare selected: number;
     declare owner: CPlayer | 0;
-    declare localRelation: number;      // of the local player to the owner
+    declare localRelation: number;      // RELATION of the local player to the owner
     declare lastSeenTime: number;
     declare hitPoints: number;
     declare selectionMarkerFrame: number;
@@ -238,7 +238,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438630 at 0x438630
-    // Recomputes localRelation: 0 when the object is a KIND.CHARACTER owned by the local player, else 5.
+    // Recomputes localRelation: SELF when the object is a KIND.CHARACTER owned by the local player, else UNSEEN.
     // Returns the last value computed (the kind, or the local player).
     onAddedToWorld() {
       let result: any = this.getKind();

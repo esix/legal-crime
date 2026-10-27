@@ -16,8 +16,9 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CList, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
-// The four drop zones { x, y, x2, y2 } (at 0x48e1e8, 16-byte rows): top row = the player allies us, bottom row = it
-// does not; left column = we ally it (OK sends relation 1), right column = we do not (relation 2).
+// The four drop zones { x, y, x2, y2 } (at 0x48e1e8, 16-byte rows), as AllyWin.bmp labels them: top row = the player
+// does not cooperate with us (its relation to us is ENEMY), bottom row = it does; left column = we do not cooperate
+// (OK sends RELATION.ENEMY), right column = we do (RELATION.ALLY).
 const ZONES = [
   { x: 228, y: 197, x2: 356, y2: 304 },   // 0: top left
   { x: 403, y: 197, x2: 531, y2: 304 },   // 1: top right
@@ -26,22 +27,22 @@ const ZONES = [
 ];
 // Start positions { x, y } of the icons, 13 per zone, used in turn (table at 0x48e010, 4 x 13 entries of 8 bytes).
 const ICON_SLOTS = [
-  [ // 0: both allied (top left)
+  [ // 0: neither cooperates (top left)
     { x: 238, y: 197 }, { x: 238, y: 247 }, { x: 238, y: 297 }, { x: 288, y: 197 }, { x: 288, y: 247 },
     { x: 288, y: 297 }, { x: 338, y: 197 }, { x: 338, y: 247 }, { x: 338, y: 297 }, { x: 263, y: 223 },
     { x: 263, y: 273 }, { x: 313, y: 223 }, { x: 313, y: 273 },
   ],
-  [ // 1: they ally us only (top right)
+  [ // 1: we cooperate only (top right)
     { x: 413, y: 197 }, { x: 413, y: 247 }, { x: 413, y: 297 }, { x: 463, y: 197 }, { x: 463, y: 247 },
     { x: 463, y: 297 }, { x: 513, y: 197 }, { x: 513, y: 247 }, { x: 513, y: 297 }, { x: 438, y: 223 },
     { x: 438, y: 273 }, { x: 488, y: 223 }, { x: 488, y: 273 },
   ],
-  [ // 2: we ally them only (bottom left)
+  [ // 2: they cooperate only (bottom left)
     { x: 238, y: 345 }, { x: 238, y: 395 }, { x: 238, y: 445 }, { x: 288, y: 345 }, { x: 288, y: 395 },
     { x: 288, y: 445 }, { x: 338, y: 345 }, { x: 338, y: 395 }, { x: 338, y: 445 }, { x: 263, y: 370 },
     { x: 263, y: 420 }, { x: 313, y: 370 }, { x: 313, y: 420 },
   ],
-  [ // 3: neither (bottom right)
+  [ // 3: both cooperate (bottom right)
     { x: 413, y: 345 }, { x: 413, y: 395 }, { x: 413, y: 445 }, { x: 463, y: 345 }, { x: 463, y: 395 },
     { x: 463, y: 445 }, { x: 513, y: 345 }, { x: 513, y: 395 }, { x: 513, y: 445 }, { x: 438, y: 370 },
     { x: 438, y: 420 }, { x: 488, y: 370 }, { x: 488, y: 420 },
@@ -61,7 +62,7 @@ export class CAllyWindow {
 
     // Original: sub_45b796 at 0x45b796
     // Builds one list item per CWorld list-2 entry that is not the local player and is alive; each item gets a
-    // start position from one of four 13-entry tables chosen by the two mutual alliance tests (one counter per
+    // start position from one of four 13-entry tables chosen by the two mutual ENEMY tests (one counter per
     // table, each advanced mod 13). Returns this.
     /** Constructor: builds a draggable icon per other living player, placed by mutual alliance zone. */
     initAllyWin(world: CWorld): this {
@@ -252,7 +253,7 @@ export class CAllyWindow {
 
     // Original: sub_45bd30 at 0x45bd30
     // x and y are read as 16-bit values. Button 1 (x in (0xfa,0x15e)) plays Click.wav and issues a
-    // CSetAllianceCommand per item (relation 1 if the item's x < split, else 2) to CWorld; returns 1. Button 2
+    // CSetAllianceCommand per item (ENEMY if the item's x < split, else ALLY) to CWorld; returns 1. Button 2
     // plays Click.wav and returns 2. Otherwise starts dragging the item under the cursor and returns 0.
     /** OK sends alliance commands (1), Cancel returns 2, else starts dragging the clicked icon (0). */
     handleMouseDown(x: number, y: number) {

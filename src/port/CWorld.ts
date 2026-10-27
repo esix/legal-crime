@@ -1087,7 +1087,7 @@ export class CWorld {
             return this;
         }
         n = 0;
-        let alliedFound = 0;
+        let enemiesFound = 0;               // some living player is an ENEMY of another
         let hasMore = 1;
         let index = 0;                      // 16-bit
         for (;;) {
@@ -1116,9 +1116,9 @@ export class CWorld {
                 while (other !== 0) {
                     if (other.isAlive() !== 0) {
                         if ((other.getRelation(cand) | 0) === RELATION.ENEMY) {
-                            alliedFound = 1;
+                            enemiesFound = 1;
                         } else if ((cand.getRelation(other) | 0) === RELATION.ENEMY) {
-                            alliedFound = 1;
+                            enemiesFound = 1;
                         }
                     }
                     other = players.seek(5, 0);
@@ -1127,11 +1127,11 @@ export class CWorld {
                 hasMore = 0;
             }
             n = int16(index + 1);
-            if (hasMore === 0 || alliedFound !== 0) {
+            if (hasMore === 0 || enemiesFound !== 0) {
                 break;
             }
         }
-        if (alliedFound !== 0) {
+        if (enemiesFound !== 0) {
             // the original returns the 0 left by the last list call
             return 0;
         }
