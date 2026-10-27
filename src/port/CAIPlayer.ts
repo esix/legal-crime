@@ -10,7 +10,7 @@ import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUni
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
@@ -69,7 +69,7 @@ export class CAIPlayer extends CPlayer {
         return 0;
       }
       const owner = building.getOwner();
-      if (this.getRelation(owner) === 2) {
+      if (this.getRelation(owner) === RELATION.ALLY) {
         return 0;
       }
       // The original tests rnd % 2 (signed), which is non-zero exactly when rnd is odd.
@@ -169,7 +169,7 @@ export class CAIPlayer extends CPlayer {
         }
         if (this.isAttackingLocalPlayer !== 0) {
           const localPlayer = this.world.getLocalPlayer();
-          if (this.getRelation(localPlayer) !== 2) {
+          if (this.getRelation(localPlayer) !== RELATION.ALLY) {
             const localPlayerAgain = this.world.getLocalPlayer() as CLocalPlayer;
             const localHq = localPlayerAgain.findHeadquarters();
             if (localHq === 0) {
@@ -182,7 +182,7 @@ export class CAIPlayer extends CPlayer {
           }
         }
         if (this.isAttackingRival !== 0) {
-          if (this.getRelation(this.rivalTarget) !== 2) {
+          if (this.getRelation(this.rivalTarget) !== RELATION.ALLY) {
             const rivalHq = (this.rivalTarget as CPlayer).findHeadquarters();   // set whenever isAttackingRival is
             if (rivalHq === 0) {
               return rivalHq;

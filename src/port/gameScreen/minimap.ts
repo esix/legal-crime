@@ -6,7 +6,7 @@ import { rgbaFromRgb565 } from "../../host/colors.ts";
 import { G } from "../../runtime/globals.ts";
 import { highInt16, idiv32, int16, pack16 } from "../../runtime/mem.ts";
 import { CTileSet, Rect } from "../classes.ts";
-import { KIND, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { HUD, TILE } from "./layout.ts";
 // </imports>
 import type { CCharacter, CGameScreen, CLocalPlayer, CMapObject, CStaticObject, CWorld } from "../classes.ts";
@@ -276,11 +276,11 @@ function minimapBuildingColor(building: CMapObject, colors: number[]) {
         return colors[7];
     }
     switch (relation) {
-    case 1:
+    case RELATION.ENEMY:
         return colors[2];
-    case 2:
+    case RELATION.ALLY:
         return colors[8];
-    case 3:
+    case RELATION.NO_OWNER:
         return colors[4];
     default:                                                // 0 and 4
         return colors[3];
@@ -307,7 +307,7 @@ function minimapUnitColor(unit: CCharacter, world: CWorld, colors: number[]) {
             return colors[7];
         }
         const owner = unit.getOwner();
-        return (world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === 2 ? colors[8] : colors[2];
+        return (world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === RELATION.ALLY ? colors[8] : colors[2];
     }
     if (unit.getKind() !== KIND.COP) {
         return null;

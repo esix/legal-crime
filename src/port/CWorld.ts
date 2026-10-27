@@ -31,7 +31,7 @@ import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { FACTORY_ID, KIND, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -1115,9 +1115,9 @@ export class CWorld {
                 let other = players.seek(4, 0);
                 while (other !== 0) {
                     if (other.isAlive() !== 0) {
-                        if ((other.getRelation(cand) | 0) === 1) {
+                        if ((other.getRelation(cand) | 0) === RELATION.ENEMY) {
                             alliedFound = 1;
-                        } else if ((cand.getRelation(other) | 0) === 1) {
+                        } else if ((cand.getRelation(other) | 0) === RELATION.ENEMY) {
                             alliedFound = 1;
                         }
                     }
@@ -1912,8 +1912,8 @@ export class CWorld {
             if (first === 0 || second === 0) {
                 return fail("Syntax error in alliance desc.", 0x116);
             }
-            first.setRelation(second, 2);
-            second.setRelation(first, 2);
+            first.setRelation(second, RELATION.ALLY);
+            second.setRelation(first, RELATION.ALLY);
             word = readWord(" %s ");
         }
 

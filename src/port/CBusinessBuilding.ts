@@ -12,7 +12,7 @@ import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepair
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -325,7 +325,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (this.world.getLocalPlayer() === this.owner) {
           break tail;
         }
-        if (this.localRelation === 5) {
+        if (this.localRelation === RELATION.UNSEEN) {
           break tail;
         }
         if (this.displayedBusinessType !== this.businessType) {
@@ -506,7 +506,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421cc0 at 0x421cc0
     // Returns the type name (a string-table string or a constant); unknown businesses get a generic name.
     getTypeName() {
-      if (this.localRelation !== 5) {
+      if (this.localRelation !== RELATION.UNSEEN) {
         return BUSINESS_TYPES[this.displayedBusinessType].name;
       }
       return G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x13);   // "Building"
@@ -722,7 +722,7 @@ export class CBusinessBuilding extends CStaticObject {
         return 0xc1e;
       }
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
-        if (this.localRelation !== 5) {
+        if (this.localRelation !== RELATION.UNSEEN) {
           const t = BUSINESS_TYPES[this.businessType].tier;
           if (t === 3) return 0xc13;
           if (t === 2) return 0xc16;
@@ -732,7 +732,7 @@ export class CBusinessBuilding extends CStaticObject {
         return 0xc1d;
       }
       if (districtClass === DISTRICT_CLASS.CENTER) {
-        if (this.localRelation !== 5) {
+        if (this.localRelation !== RELATION.UNSEEN) {
           const t = BUSINESS_TYPES[this.businessType].tier;
           if (t === 4) return 0xc1b;
           if (t === 3) return 0xc17;
@@ -770,7 +770,7 @@ export class CBusinessBuilding extends CStaticObject {
       let baseResult = blk0.getCellSpriteIndex(blockSpriteArg);
       baseResult = tileDrawer.drawSprite(int16(baseResult), x, y, -1);
 
-      if (this.localRelation === 3) {
+      if (this.localRelation === RELATION.NO_OWNER) {
         if (animate !== 0) {
           const n = (this.buildingAnimFrame + 1) | 0;
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70a), 0x4222c5);
@@ -782,7 +782,7 @@ export class CBusinessBuilding extends CStaticObject {
 
       if (BUSINESS_TYPES[this.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL) {
         const relation = this.localRelation;
-        if (relation === 0) {
+        if (relation === RELATION.SELF) {
           if (animate !== 0) {
             const n = (this.buildingAnimFrame + 1) | 0;
             this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70e), 0x42245f);
@@ -796,7 +796,7 @@ export class CBusinessBuilding extends CStaticObject {
           }
           return tileDrawer.drawSprite(0x70e, x, (y + -0x1e) | 0, 0);
         }
-        if (relation === 1) {
+        if (relation === RELATION.ENEMY) {
           if (animate !== 0) {
             const n = (this.buildingAnimFrame + 1) | 0;
             this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70f), 0x4224da);
@@ -807,7 +807,7 @@ export class CBusinessBuilding extends CStaticObject {
           }
           return tileDrawer.drawSprite(0x70f, x, (y + -0x1e) | 0, this.buildingAnimFrame);
         }
-        if (relation !== 2) {
+        if (relation !== RELATION.ALLY) {
           return baseResult;
         }
         if (animate !== 0) {
@@ -822,7 +822,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
 
       const relation = this.localRelation;
-      if (relation === 0) {
+      if (relation === RELATION.SELF) {
         if (animate !== 0) {
           const n = (this.buildingAnimFrame + 1) | 0;
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x710), 0x422532);
@@ -874,7 +874,7 @@ export class CBusinessBuilding extends CStaticObject {
           default: return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, 0);
         }
       }
-      if (relation === 1) {
+      if (relation === RELATION.ENEMY) {
         if (animate !== 0) {
           const n = (this.buildingAnimFrame + 1) | 0;
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x711), 0x422808);
@@ -904,7 +904,7 @@ export class CBusinessBuilding extends CStaticObject {
           default: return tileDrawer.drawSprite(0xdaa, x, (y + -0x1e) | 0, this.buildingAnimFrame);
         }
       }
-      if (relation !== 2) {
+      if (relation !== RELATION.ALLY) {
         return baseResult;
       }
       if (animate !== 0) {
@@ -1000,7 +1000,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Plays the selection sound for the business category.
     setSelected(selected: number) {
       this.selected = selected | 0;
-      if (this.localRelation !== 5 && selected === 1) {
+      if (this.localRelation !== RELATION.UNSEEN && selected === 1) {
         if (BUSINESS_TYPES[this.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL) {
           playGameSound(SOUND.BUSINESS, 0);
         } else {
@@ -1037,7 +1037,7 @@ export class CBusinessBuilding extends CStaticObject {
     /** Picks a new random business type from the block, resets income and owner. */
     rerollBusinessType() {
       if (this.world.getLocalPlayer() !== this.owner) {
-        this.localRelation = 5;
+        this.localRelation = RELATION.UNSEEN;
       }
       const t = BUSINESS_TYPES[this.businessType].tier;
       const blk = this.parentBlock as CCityBlock;
@@ -1323,11 +1323,11 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4234d0 at 0x4234d0
     getPickHeight() {
-      if (this.localRelation === 5) {
+      if (this.localRelation === RELATION.UNSEEN) {
         return 0;
       }
       let height = 0x1c;
-      if (this.localRelation !== 3) {
+      if (this.localRelation !== RELATION.NO_OWNER) {
         height = (height & 0xffffff00) | 0x2c;
       }
       return height;
@@ -1390,7 +1390,7 @@ export class CBusinessBuilding extends CStaticObject {
                           if (this.owner !== 0) {
                             const occupantOwner = occupant.getOwner();
                             const owner = this.owner;
-                            if (owner.getRelation(occupantOwner) === 1) {
+                            if (owner.getRelation(occupantOwner) === RELATION.ENEMY) {
                               take = true;
                             }
                           }

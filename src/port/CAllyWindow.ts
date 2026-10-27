@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
-import { WORLD_LIST } from "./ids.ts";
+import { RELATION, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -89,8 +89,8 @@ export class CAllyWindow {
             let item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
             if ((item as CAllyWindowIcon | 0) !== 0) {
               if (uint16(items.insertItem(8, item)) === 1) {
-                if (player.getRelation(localPlayer) === 1) {
-                  if (localPlayer.getRelation(player) === 1) {
+                if (player.getRelation(localPlayer) === RELATION.ENEMY) {
+                  if (localPlayer.getRelation(player) === RELATION.ENEMY) {
                     item.setIconPosition(ICON_SLOTS[0][zoneCounters[0]].x, ICON_SLOTS[0][zoneCounters[0]].y);
                     zoneCounters[0] = ((zoneCounters[0] + 1) | 0) % 0xd;
                   } else {
@@ -98,7 +98,7 @@ export class CAllyWindow {
                     zoneCounters[1] = ((zoneCounters[1] + 1) | 0) % 0xd;
                   }
                 } else {
-                  if (localPlayer.getRelation(player) === 1) {
+                  if (localPlayer.getRelation(player) === RELATION.ENEMY) {
                     item.setIconPosition(ICON_SLOTS[2][zoneCounters[2]].x, ICON_SLOTS[2][zoneCounters[2]].y);
                     zoneCounters[2] = ((zoneCounters[2] + 1) | 0) % 0xd;
                   } else {
@@ -273,12 +273,12 @@ export class CAllyWindow {
             if ((item.getIconX() | 0) < splitX) {
               let newCmd = new CSetAllianceCommand();
               const iconPlayer = item.getAllianceIconPlayer() as CPlayer;
-              newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer, 1);
+              newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer, RELATION.ENEMY);
               cmd = newCmd;
             } else {
               let newCmd = new CSetAllianceCommand();
               const iconPlayer2 = item.getAllianceIconPlayer() as CPlayer;
-              newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer2, 2);
+              newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer2, RELATION.ALLY);
               cmd = newCmd;
             }
             if (cmd !== 0) {

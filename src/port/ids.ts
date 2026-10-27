@@ -331,3 +331,30 @@ export const WORLD_LIST = {
     /** Finished commands and removed objects waiting to be deleted (CTurnSyncTimer deletes one per period). */
     DELETE_QUEUE: 0xf,
 } as const;
+
+// ---- Relations ----
+// Source of truth: CPlayer.getRelation (0 for itself, 3 for no player, the stored value, else 1), its setRelation
+// callers and CMapObject.localRelation. CAllyWindow's OK sends 1 for an icon in AllyWin.bmp's "Не сотрудничаем"
+// ("we do not cooperate") column and 2 for one in its "Сотрудничаем" ("we cooperate") column; an episode's ALLIANCE
+// line stores 2 both ways. localRelation holds 5 until the local player has seen the object. The info panel draws
+// names in text colour = relation (0 green, 1 red, 2 yellow, 3 light blue); the minimap uses the same colours.
+// Relation 4 is tested together with 0 everywhere (same name colour, minimap colour and hover text), but nothing
+// stores it: setRelation only ever receives 1 or 2. It is left unnamed.
+/** Relations: CPlayer.getRelation(other) and CMapObject.localRelation (the local player's view of the owner). */
+export const RELATION = {
+    /** The player itself (getRelation(this)); also the local player's own objects. */
+    SELF: 0,
+    /** Not cooperating: the default for a player with no stored entry. Units target the units and buildings of
+     *  such players, the FBI reports their businesses and HQ, and an allied victory needs no living player to
+     *  have it toward another. */
+    ENEMY: 1,
+    /** Cooperating (allied): set from the alliance window or an episode's ALLIANCE line. Such units use the "ally"
+     *  sprites, and the AI does not attack players it has this relation to. */
+    ALLY: 2,
+    /** No player: getRelation(0), the relation to an ownerless object. */
+    NO_OWNER: 3,
+    /** localRelation only: the local player has not seen the object yet (the CMapObject constructors' value, and
+     *  every object but the local player's own units on entering the world). Its business type and owner stay
+     *  hidden and the minimap does not draw it. */
+    UNSEEN: 5,
+} as const;

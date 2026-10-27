@@ -7,7 +7,7 @@ import { GetKeyState } from "../../runtime/win32.ts";
 import { fromDouble, mul, toDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { cString, crtFtol, format } from "../crt.ts";
-import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, UNIT_TYPE } from "../ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, RELATION, UNIT_TYPE } from "../ids.ts";
 import { drawShadowedText, formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";
@@ -122,9 +122,9 @@ export function drawSelectionInfo(screen: CGameScreen) {
         continue;
       case 0x40acc8: {
         const relation = selected.getRelation();
-        if (relation === 1) {
+        if (relation === RELATION.ENEMY) {
           drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);   // "Headquarters"
-        } else if (relation === 2) {
+        } else if (relation === RELATION.ALLY) {
           drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x20), 0x140, 0x1a3, 0xa5, 3, 2);   // "Headquarters"
         }
         pc = 0x40ad3e;
@@ -159,7 +159,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
           pc = 0x40b37b;
           continue;
         }
-        if (selected.getRelation() === 5) {
+        if (selected.getRelation() === RELATION.UNSEEN) {
           pc = 0x40af11;
           continue;
         }
@@ -170,7 +170,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         }
         const ownerName = owner.getName();
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x27), ownerName);   // "Owner: %s"
-        if ((screen.world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === 2) {
+        if ((screen.world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === RELATION.ALLY) {
           drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
         } else {
           drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 1);
@@ -359,7 +359,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         continue;
       }
       case 0x40b5fd:
-        if (selected.getRelation() === 0) {
+        if (selected.getRelation() === RELATION.SELF) {
           pc = 0x40b748;
           continue;
         }
@@ -367,11 +367,11 @@ export function drawSelectionInfo(screen: CGameScreen) {
           pc = 0x40b748;
           continue;
         }
-        if (selected.getRelation() === 1) {
+        if (selected.getRelation() === RELATION.ENEMY) {
           pc = 0x40b748;
           continue;
         }
-        if (selected.getRelation() === 3) {
+        if (selected.getRelation() === RELATION.NO_OWNER) {
           pc = 0x40b748;
           continue;
         }

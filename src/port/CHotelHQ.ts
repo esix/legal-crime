@@ -10,7 +10,7 @@ import { CObjectActionCommand, CRepairCommand, CStaticObject, randomBelow, setCl
 import { crtFtol, format } from "./crt.ts";
 import { FAVOUR_ACTIONS } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -101,7 +101,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415258 at 0x415258
     getSpriteId() {
       const relation = this.localRelation;
-      if (relation === 0 || relation === 1 || relation === 2) {
+      if (relation === RELATION.SELF || relation === RELATION.ENEMY || relation === RELATION.ALLY) {
         return 0xd8d;
       }
       if (this.parentBlock !== 0) {
@@ -292,7 +292,7 @@ export class CHotelHQ extends CStaticObject {
           }
         }
       } else {
-        if (this.world.getLocalPlayer() !== this.owner && this.localRelation !== 5) {
+        if (this.world.getLocalPlayer() !== this.owner && this.localRelation !== RELATION.UNSEEN) {
           const plrFbiRaid = this.world.getLocalPlayer() as CLocalPlayer;
           if (plrFbiRaid.hasFavoursFor(FAVOUR.FBI_TALK_TO_BOSS)) {
             if (!this.owner.isFbiRaidActive()) {
@@ -409,18 +409,18 @@ export class CHotelHQ extends CStaticObject {
       const p = this.parentBlock as CCityBlock;
       const cellSprite = p.getCellSpriteIndex(blockSpriteArg);
       const result = tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
-      if (this.localRelation === 0) {
+      if (this.localRelation === RELATION.SELF) {
         if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
           return tileDrawer.drawSprite(0xdc9, x, (y + -0x1e) | 0, -1);
         }
       } else {
         const relation = this.localRelation;
-        if (relation === 1) {
+        if (relation === RELATION.ENEMY) {
           if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
             return tileDrawer.drawSprite(0xdca, x, (y + -0x1e) | 0, -1);
           }
         } else {
-          if (relation !== 2) {
+          if (relation !== RELATION.ALLY) {
             return result;
           }
           if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
@@ -466,7 +466,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415fd0 at 0x415fd0
     getPickHeight() {
       let height = 0;
-      if (this.localRelation !== 5) {
+      if (this.localRelation !== RELATION.UNSEEN) {
         height = 0x37;
       }
       return height;
@@ -695,7 +695,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_416660 at 0x416660
     setSelected(selected: number) {
       this.selected = selected | 0;
-      if (this.localRelation !== 5 && selected === 1) {
+      if (this.localRelation !== RELATION.UNSEEN && selected === 1) {
         playGameSound(SOUND.HQ, 0);
       } else if (selected === 1) {
         playGameSound(SOUND.SELECT, 0);

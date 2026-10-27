@@ -12,7 +12,7 @@ import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./cla
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
@@ -505,14 +505,14 @@ export class CPlayer extends CGameObject {
     getRelation(otherPlayer: CPlayer | 0) {
       let idx = 0;
       if (otherPlayer === 0) {
-        return 3;
+        return RELATION.NO_OWNER;
       }
       if (otherPlayer === this) {
-        return 0;
+        return RELATION.SELF;
       }
       const otherId = otherPlayer.getObjectId();
       if (uint16(this.relationTable[0].playerId) === 0) {
-        return 1;
+        return RELATION.ENEMY;
       }
       for (;;) {
         if (uint16(this.relationTable[int16(idx)].playerId) === uint16(otherId)) {
@@ -524,10 +524,10 @@ export class CPlayer extends CGameObject {
         // is modelled.
         const w = (idx === 0x10) ? uint16(this.skillEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
         if (w === 0) {
-          return 1;
+          return RELATION.ENEMY;
         }
         if (!(idx < 0x10)) {
-          return 1;
+          return RELATION.ENEMY;
         }
       }
     }
@@ -653,8 +653,8 @@ export class CPlayer extends CGameObject {
                 for (;;) {
                   if (item.getKind() === KIND.BUSINESS && (item as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
                     const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-                    if (o.isAlive() !== 0 && item.getRelation() !== 1) {
-                      if (this.getRelation(item.getOwner()) === 1) {
+                    if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
+                      if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
                         playGameSound(SOUND.FBI_INFORMS, 0);
                         item.updateRelation();
                         const owner = item.getOwner() as CPlayer;
@@ -824,8 +824,8 @@ export class CPlayer extends CGameObject {
                   if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
                       (item.getHostObject() as CMapObject | 0) !== 0 && item.getOwner() === rival) {
                     const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-                    if (o.isAlive() !== 0 && item.getRelation() !== 1) {
-                      if (this.getRelation(item.getOwner()) === 1) {
+                    if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
+                      if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
                         playGameSound(SOUND.FBI_INFORMS, 0);
                         const delayMin = Math.imul(getBaseTimeInterval(), 0x1e);
                         const delayVal = delayMin >>> 0;
@@ -855,8 +855,8 @@ export class CPlayer extends CGameObject {
                 const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
                 let item = buildings.seek(4, 0);
                 while (item !== 0) {
-                  if (item.getKind() === KIND.HQ && item.getRelation() !== 1 &&
-                      this.getRelation(item.getOwner()) === 1) {
+                  if (item.getKind() === KIND.HQ && item.getRelation() !== RELATION.ENEMY &&
+                      this.getRelation(item.getOwner()) === RELATION.ENEMY) {
                     playGameSound(SOUND.FBI_INFORMS, 0);
                     item.updateRelation();
                     const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x10);   // "Enemy Hq location ..."

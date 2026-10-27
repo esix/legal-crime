@@ -8,7 +8,7 @@ import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
 import { CPacket, Point, Rect } from "../classes.ts";
 import { crtFloor, format } from "../crt.ts";
-import { KIND, WORLD_LIST } from "../ids.ts";
+import { KIND, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -130,10 +130,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           const relation = hovered.getRelation();
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
-            case 0: case 4:
+            case RELATION.SELF: case 4:
               tail = 0x64;
               break;
-            case 1: {
+            case RELATION.ENEMY: {
               tail = 0x65;
               const lst = screen.selectionList;
               const b = lst.seek(4, 0);
@@ -175,7 +175,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               }
               break;
             }
-            case 2: {
+            case RELATION.ALLY: {
               tail = 0x66;
               const lst = screen.selectionList;
               const b = lst.seek(4, 0);
@@ -216,7 +216,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               }
               break;
             }
-            case 3: {
+            case RELATION.NO_OWNER: {
               tail = 0x67;
               const lst = screen.selectionList;
               const b = lst.seek(4, 0);
@@ -285,13 +285,13 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           const relation = hovered.getRelation();
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
-            case 0: case 4:
+            case RELATION.SELF: case 4:
               tail = 0x64;
               break;
-            case 3:
+            case RELATION.NO_OWNER:
               tail = 0x67;
               break;
-            case 1: {
+            case RELATION.ENEMY: {
               const lst = screen.selectionList;
               const b = lst.seek(4, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedButtonIndex > -1) {
@@ -330,7 +330,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               tail = 0x65;
               break;
             }
-            case 2: {
+            case RELATION.ALLY: {
               const lst = screen.selectionList;
               const b = lst.seek(4, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedButtonIndex > -1) {

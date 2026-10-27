@@ -12,7 +12,7 @@ import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectAc
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
-import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { tickRandomCountdown } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -604,7 +604,7 @@ export class CCharacter extends CMobileObject {
                 }
                 if (this.owner !== 0) {
                   const objOwner = cellObj.getOwner();
-                  if (this.owner.getRelation(objOwner) === 1) {
+                  if (this.owner.getRelation(objOwner) === RELATION.ENEMY) {
                     const distance = this.getDistanceTo(cellObj);
                     const distanceX87 = fromDouble(distance);
                     const dist = toFloat32(distanceX87);
@@ -643,7 +643,7 @@ export class CCharacter extends CMobileObject {
                 isTarget: {
                   if (this.owner !== 0) {
                     const unitOwner = unit.getOwner();
-                    if (this.owner.getRelation(unitOwner) === 1) {
+                    if (this.owner.getRelation(unitOwner) === RELATION.ENEMY) {
                       break isTarget;
                     }
                     if (!unit.getOwner()) {
@@ -2072,7 +2072,7 @@ export class CCharacter extends CMobileObject {
       if (this.world.getLocalPlayer() === this.owner || this.isDisguised() !== 0) {
         return "own";
       }
-      return (this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner) === 2 ? "ally" : "enemy";
+      return (this.world.getLocalPlayer() as CLocalPlayer).getRelation(this.owner) === RELATION.ALLY ? "ally" : "enemy";
     }
 
     /** Looks up this unit's type in one of getSpriteId's tables for the given view. */

@@ -8,7 +8,7 @@ import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
-import { KIND } from "./ids.ts";
+import { KIND, RELATION } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CTileSet, CWorld } from "./classes.ts";
@@ -245,11 +245,11 @@ export abstract class CMapObject extends CGameObject {
       if (result === KIND.CHARACTER) {
         result = this.world.getLocalPlayer();
         if (result === this.owner) {
-          this.localRelation = 0;
+          this.localRelation = RELATION.SELF;
           return result;
         }
       }
-      this.localRelation = 5;
+      this.localRelation = RELATION.UNSEEN;
       return result;
     }
 
@@ -536,7 +536,7 @@ export abstract class CMapObject extends CGameObject {
       setClass(this, CMapObject);
       this.selected = 0;
       this.owner = 0;                  // NULL owner
-      this.localRelation = 5;
+      this.localRelation = RELATION.UNSEEN;
       this.hitPoints = 0;
       this.lastSeenTime = -1000;
       this.selectionMarkerFrame = 0;
@@ -551,7 +551,7 @@ export abstract class CMapObject extends CGameObject {
       setClass(this, CMapObject);
       this.selected = 0;
       this.owner = 0;                  // NULL owner
-      this.localRelation = 5;
+      this.localRelation = RELATION.UNSEEN;
       this.hitPoints = 0;
       this.lastSeenTime = -1000;
       this.selectionMarkerFrame = 0;
