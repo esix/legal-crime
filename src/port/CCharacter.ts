@@ -229,11 +229,12 @@ const DRAW_OFFSET_JUMP_TABLE = [0x42e5d1, 0x42e5af, 0x42e590, 0x42e573];   // ac
 const ANIMATION_KIND_JUMP_TABLE = [
     0x42e654, 0x42e626, 0x42e626, 0x42e626, 0x42e626, 0x42e62b, 0x42e62b, 0x42e62b, 0x42e62b,
 ];
-const ADVANCE_ANIMATION_JUMP_TABLE = [0x42e6a1, 0x42e6be, 0x42e712, 0x42e8a7];   // animation kind 0..3
-// Indexed by unit type 0..11.
-const IDLE_VOICE_JUMP_TABLE = [
-    0x42e7a2, 0x42e7c8, 0x42e863, 0x42e825, 0x42e806, 0x42e7a2, 0x42e7a2, 0x42e7a2, 0x42e7e7, 0x42e844, 0x42e7a2,
-    0x42e885,
+// advanceAnimation's idle voices: first of five sounds per unit type 0..11 (a jump table in the original); other
+// types use the thug's.
+const IDLE_VOICE_SOUNDS = [
+    SOUND.THUG_IDLE1, SOUND.PISTOL_IDLE1, SOUND.THOMPSON_IDLE1, SOUND.BOMBMAN_IDLE1, SOUND.SNIPER_IDLE1,
+    SOUND.THUG_IDLE1, SOUND.THUG_IDLE1, SOUND.THUG_IDLE1, SOUND.SHOTGUN_IDLE1, SOUND.HITMAN_IDLE1, SOUND.THUG_IDLE1,
+    SOUND.THIEF_IDLE1,
 ];
 // Indexed by unit type 0..9.
 const ATTACK_DRAW_JUMP_TABLE = [
@@ -2276,105 +2277,87 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42e660 at 0x42e660..0x42e8c5
     // Animation tick: advances animFrame per animation class; idle units occasionally fidget and the local
-    // player's idle units sometimes say a random line.
+    // player's idle units sometimes say a random line. Returns nothing (the original returns a stale value).
     advanceAnimation(tileSet: CTileSet, force: number): any {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
       const spriteId = int16(this.getSpriteId());
-      const animKind = int16(this.getAnimationKind());
-      let L = ugt(animKind, 3) ? 0x42e7bf : ADVANCE_ANIMATION_JUMP_TABLE[animKind];
-      let idleFrame = 0;                      // animFrame as read by block 0x42e712, used by 0x42e72e
-      for (;;) {
-        switch (L) {
-          case 0x42e6a1: {                    // walking
-            this.idleFidgetCount = 0;
-            const frameCount = tileSet.getTileFrameCount(spriteId);
-            if (frameCount > this.animFrame) { L = 0x42e73c; continue; }
-            L = 0x42e722; continue;
-          }
-          case 0x42e6be: {                    // attacking
-            this.idleFidgetCount = 0;
-            if (getAppTicksPerSecond() <= this.animFrame) { L = 0x42e722; continue; }
-            if (int16(this.getFireInterval()) > this.fireAnimCounter) { L = 0x42e722; continue; }
-            const ticksPerSecond = getAppTicksPerSecond();
-            if (ticksPerSecond === ((this.animFrame + 1) | 0)) {
-              this.fireAnimCounter = 0;
-            }
-            const nextFrame = (this.animFrame + 1) | 0;
-            this.animFrame = irem32(nextFrame, getAppTicksPerSecond(), 0x42e708);
-            L = 0x42e7bf; continue;
-          }
-          case 0x42e712: {                    // idle
-            const frameCount = tileSet.getTileFrameCount(spriteId);
-            idleFrame = this.animFrame;
-            if (frameCount > idleFrame) { L = 0x42e72e; continue; }
-            L = 0x42e722; continue;
-          }
-          case 0x42e722:
+      switch (int16(this.getAnimationKind())) {
+        case 0:                               // walking (0x42e6a1): loop through the sprite's frames
+          this.idleFidgetCount = 0;
+          if (tileSet.getTileFrameCount(spriteId) > this.animFrame) {
+            this.advanceTileFrame(tileSet, spriteId);
+          } else {
             this.animFrame = 0;
-            L = 0x42e7bf; continue;
-          case 0x42e72e:
-            if (idleFrame <= 0) { L = 0x42e755; continue; }
-            if (force === 0) { L = 0x42e7bf; continue; }
-            L = 0x42e73c; continue;
-          case 0x42e73c: {
-            const nextFrame = (this.animFrame + 1) | 0;
-            this.animFrame = irem32(nextFrame, tileSet.getTileFrameCount(spriteId), 0x42e74e);
-            L = 0x42e7bf; continue;
           }
-          case 0x42e755: {
-            // idle on frame 0: now and then start a fidget
-            if ((tickRandomCountdown() & 0xffff) === 0) { L = 0x42e7bf; continue; }
-            this.idleFidgetCount = ((this.idleFidgetCount + 1) << 16) >> 16;
-            this.animFrame = 1;
-            if (this.world.getLocalPlayer() !== this.owner) { L = 0x42e7bf; continue; }
-            if (this.idleFidgetCount <= 0xf) { L = 0x42e7bf; continue; }
-            this.idleFidgetCount = 0;
-            const unitKind = this.unitType;
-            L = ugt(unitKind, 0xb) ? 0x42e7a2 : IDLE_VOICE_JUMP_TABLE[unitKind];
-            continue;
+          return;
+        case 1: {                             // attacking (0x42e6be): steps once fireAnimCounter reaches the fire interval
+          this.idleFidgetCount = 0;
+          if (getAppTicksPerSecond() <= this.animFrame || int16(this.getFireInterval()) > this.fireAnimCounter) {
+            this.animFrame = 0;
+            return;
           }
-          // Idle voice: one of 5 sounds from a per-type base. (The original passes a register that is 0 here as
-          // the second argument.)
-          case 0x42e7a2:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.THUG_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e7c8:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.PISTOL_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e7e7:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.SHOTGUN_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e806:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.SNIPER_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e825:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.BOMBMAN_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e844:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.HITMAN_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e863:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.THOMPSON_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e885:
-            playGameSound((((readTickCount() | 0) % 5) + SOUND.THIEF_IDLE1) | 0, 0);
-            L = 0x42e7bf; continue;
-          case 0x42e8a7:                      // dying
-            this.idleFidgetCount = 0;
-            if (this.animFrame >= 4) {
-              this.animFrame = 4;
-            } else {
-              this.animFrame = (this.animFrame + 1) | 0;
-            }
-            L = 0x42e7bf; continue;
-          case 0x42e7bf:
-            return; // the original returns a stale value here
-          default:
-            throw new Error('sub_42e660: no block at 0x' + (L >>> 0).toString(16));
+          const ticksPerSecond = getAppTicksPerSecond();
+          if (ticksPerSecond === ((this.animFrame + 1) | 0)) {
+            this.fireAnimCounter = 0;
+          }
+          const nextFrame = (this.animFrame + 1) | 0;
+          this.animFrame = irem32(nextFrame, getAppTicksPerSecond(), 0x42e708);
+          return;
         }
+        case 2: {                             // idle (0x42e712)
+          const frameCount = tileSet.getTileFrameCount(spriteId);
+          const frame = this.animFrame;
+          if (!(frameCount > frame)) {
+            this.animFrame = 0;
+          } else if (frame <= 0) {
+            this.startIdleFidget();
+          } else if (force !== 0) {
+            this.advanceTileFrame(tileSet, spriteId);
+          }
+          return;
+        }
+        case 3:                               // dying (0x42e8a7): run up to frame 4 and stay there
+          this.idleFidgetCount = 0;
+          if (this.animFrame >= 4) {
+            this.animFrame = 4;
+          } else {
+            this.animFrame = (this.animFrame + 1) | 0;
+          }
+          return;
+        default:
+          return;
       }
+    }
+
+    /** Steps animFrame to the next frame of the sprite, wrapping at its frame count (advanceAnimation, 0x42e73c). */
+    advanceTileFrame(tileSet: CTileSet, spriteId: number) {
+      const nextFrame = (this.animFrame + 1) | 0;
+      this.animFrame = irem32(nextFrame, tileSet.getTileFrameCount(spriteId), 0x42e74e);
+    }
+
+    /**
+     * Idle unit on frame 0 (advanceAnimation, 0x42e755): now and then starts a fidget; every 16th fidget of a local
+     * player's unit plays one of its five idle voices.
+     */
+    startIdleFidget() {
+      if ((tickRandomCountdown() & 0xffff) === 0) {
+        return;
+      }
+      this.idleFidgetCount = ((this.idleFidgetCount + 1) << 16) >> 16;
+      this.animFrame = 1;
+      if (this.world.getLocalPlayer() !== this.owner) {
+        return;
+      }
+      if (this.idleFidgetCount <= 0xf) {
+        return;
+      }
+      this.idleFidgetCount = 0;
+      const type = this.unitType;
+      const firstSound = type >= 0 && type < IDLE_VOICE_SOUNDS.length ? IDLE_VOICE_SOUNDS[type] : SOUND.THUG_IDLE1;
+      // (The original passes a register that is 0 here as the second argument.)
+      playGameSound((((readTickCount() | 0) % 5) + firstSound) | 0, 0);
     }
 
     // Original: sub_42e8d0 at 0x42e8d0..0x42eb6b
