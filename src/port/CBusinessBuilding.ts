@@ -51,6 +51,86 @@ const CAPTURE_HP_RATIO = 0.15;
 // Base capture chance by business income: piecewise linear over {income, chance} points (table at 0x47fcac).
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
+// Building sprites are drawn this many pixels from the cell's bottom (unowned businesses use -0xf).
+export const BUILDING_Y_OFFSET = -0x1e;
+
+/** The building sprites of an illegal business (drawIllegalBuilding), by category, then by illegal kind. */
+interface IllegalBuildingSprites {
+    trainingCenter: number;
+    collectionCenter: number;
+    fortification: number;
+    other: number;                   // illegal kind 5 (support), and anything above 4
+    bootlegging: number;
+    entertainment: number;
+    gambling: number;
+    troubleshooting: number;
+}
+const OWN_SPRITES: IllegalBuildingSprites = {
+    trainingCenter: 0xd95, collectionCenter: 0xd99, fortification: 0xda9, other: 0x710,
+    bootlegging: 0xda5, entertainment: 0xda1, gambling: 0xd9d, troubleshooting: 0xda9,
+};
+const ENEMY_SPRITES: IllegalBuildingSprites = {
+    trainingCenter: 0xd96, collectionCenter: 0xd9a, fortification: 0xdaa, other: 0x711,
+    bootlegging: 0xda6, entertainment: 0xda2, gambling: 0xd9e, troubleshooting: 0xdaa,
+};
+const ALLY_SPRITES: IllegalBuildingSprites = {
+    trainingCenter: 0xd97, collectionCenter: 0xd9b, fortification: 0xdab, other: 0x9d3,
+    bootlegging: 0xda7, entertainment: 0xda3, gambling: 0xd9f, troubleshooting: 0xdab,
+};
+// While the block's favour cooldown runs (any relation; drawn with frame -1).
+const COOLDOWN_SPRITES: IllegalBuildingSprites = {
+    trainingCenter: 0xd98, collectionCenter: 0xd9c, fortification: 0xdac, other: 0xd88,
+    bootlegging: 0xda8, entertainment: 0xda4, gambling: 0xda0, troubleshooting: 0xdac,
+};
+
+// The (district class, value tier) → favour ladders of the raid and demolish buttons (drawInfoPanel) and of DEMOLISH
+// (handleNotification), in the order the original tests them. Middle-class tier 2 and the center have no raid
+// favour, and only slum businesses can be demolished.
+interface FavourLadderStep {
+    districtClass: number;
+    tier: number;                    // getBusinessValueTier
+    favour: number;
+}
+const RAID_FAVOURS: FavourLadderStep[] = [
+    { districtClass: DISTRICT_CLASS.SLUM, tier: 0, favour: FAVOUR.RAID_SLUM_TIER0 },
+    { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.RAID_SLUM_TIER1 },
+    { districtClass: DISTRICT_CLASS.SLUM, tier: 2, favour: FAVOUR.RAID_SLUM_TIER2 },
+    { districtClass: DISTRICT_CLASS.MIDDLE_CLASS, tier: 0, favour: FAVOUR.RAID_MIDDLE_TIER0 },
+    { districtClass: DISTRICT_CLASS.MIDDLE_CLASS, tier: 1, favour: FAVOUR.RAID_MIDDLE_TIER1 },
+];
+const DEMOLISH_FAVOURS: FavourLadderStep[] = [
+    { districtClass: DISTRICT_CLASS.SLUM, tier: 0, favour: FAVOUR.DEMOLISH_SLUM_TIER0 },
+    { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.DEMOLISH_SLUM_TIER1 },
+    { districtClass: DISTRICT_CLASS.SLUM, tier: 2, favour: FAVOUR.DEMOLISH_SLUM_TIER2 },
+];
+
+// Helper (not an original function): walks a favour ladder as the original's if-chains do. For each step it asks
+// the building's district class, then its value tier, then calls tryFavour (hasFavoursFor or spendFavoursFor);
+// returns true at the first step where all three match.
+function matchesFavourLadder(building: CBusinessBuilding, ladder: FavourLadderStep[], tryFavour: (favour: number) => number) {
+  for (const step of ladder) {
+    if (building.getDistrictClass() === step.districtClass) {
+      if (getBusinessValueTier(building.businessType) === step.tier) {
+        if (tryFavour(step.favour) !== 0) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+// Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
+// CHotelHQ build it. A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else
+// singularMsg.
+export function favourButtonText(favour: number, group: number, pluralMsg: number, singularMsg: number): string {
+  const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[favour].points));
+  if (favourCost > 1) {
+    return format(G.stringTable.getString(group, pluralMsg), favourCost);
+  }
+  return format(G.stringTable.getString(group, singularMsg));
+}
+
 export class CBusinessBuilding extends CStaticObject {
     declare businessName: string;
     declare accumulatedIncome: number;
@@ -215,7 +295,6 @@ export class CBusinessBuilding extends CStaticObject {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       // UNVERIFIED: the original can overflow the 0x100-byte buffer in the sprintf calls below (unbounded sprintf);
       // an overflow would run into other locals.
-      let message = "";
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
@@ -252,6 +331,7 @@ export class CBusinessBuilding extends CStaticObject {
                 }
                 if (row < 5) {
                   const policePoints = own.getPermitFavourCost(int16(bizType));
+                  let message;
                   if (policePoints < 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 9);   // "Upgrade to %s ($%s)"
@@ -292,7 +372,7 @@ export class CBusinessBuilding extends CStaticObject {
               const missingHp = (maxHp3 - hp3) | 0;
               const repairTotal = Math.imul(repairCostPerHp, missingHp);  // low 32 bits used
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 6);   // "Repair ($%ld)"
-              message = format(fmt, repairTotal);
+              const message = format(fmt, repairTotal);
               setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);   // 'r'
             }
           }
@@ -304,7 +384,7 @@ export class CBusinessBuilding extends CStaticObject {
               // float64 0.5; truncated to int32
               const salePrice = crtFtol(mul(st0, fromDouble(SALE_PRICE_FACTOR)));
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
-              message = format(fmt, salePrice);
+              const message = format(fmt, salePrice);
               setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);   // 's'
             }
           }
@@ -334,155 +414,46 @@ export class CBusinessBuilding extends CStaticObject {
         if (this.displayedBusinessType !== this.businessType) {
           break tail;
         }
-        L42176e: {
-          if (this.getIllegalKind() === ILLEGAL_KIND.LEGAL) {
-            break L42176e;
-          }
-          L42160e: {
-            L421532: {
-              // DISTRICT_CLASS.SLUM, value tier 0: FAVOUR.RAID_SLUM_TIER0
-              if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-                if (getBusinessValueTier(this.businessType) === 0) {
-                  const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
-                  if (localPlayer.hasFavoursFor(FAVOUR.RAID_SLUM_TIER0) !== 0) {
-                    break L421532;
-                  }
-                }
-              }
-              // DISTRICT_CLASS.SLUM, value tier 1: FAVOUR.RAID_SLUM_TIER1
-              if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-                if (getBusinessValueTier(this.businessType) === 1) {
-                  const localPlayer2 = this.world.getLocalPlayer() as CLocalPlayer;
-                  if (localPlayer2.hasFavoursFor(FAVOUR.RAID_SLUM_TIER1) !== 0) {
-                    break L421532;
-                  }
-                }
-              }
-              // DISTRICT_CLASS.SLUM, value tier 2: FAVOUR.RAID_SLUM_TIER2
-              if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-                if (getBusinessValueTier(this.businessType) === 2) {
-                  if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.RAID_SLUM_TIER2) !== 0) {
-                    break L421532;
-                  }
-                }
-              }
-              // DISTRICT_CLASS.MIDDLE_CLASS, value tier 0: FAVOUR.RAID_MIDDLE_TIER0
-              if (this.getDistrictClass() === DISTRICT_CLASS.MIDDLE_CLASS) {
-                if (getBusinessValueTier(this.businessType) === 0) {
-                  if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.RAID_MIDDLE_TIER0) !== 0) {
-                    break L421532;
-                  }
-                }
-              }
-              // DISTRICT_CLASS.MIDDLE_CLASS, value tier 1: FAVOUR.RAID_MIDDLE_TIER1
-              if (this.getDistrictClass() !== DISTRICT_CLASS.MIDDLE_CLASS) {
-                break L42160e;
-              }
-              if (getBusinessValueTier(this.businessType) !== 1) {
-                break L42160e;
-              }
-              if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.RAID_MIDDLE_TIER1) === 0) {
-                break L42160e;
-              }
-            }
-            let favourPrice;
+        if (this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+          const localHasFavours = (favour: number) => (this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour);
+          if (matchesFavourLadder(this, RAID_FAVOURS, localHasFavours)) {
+            // The favour of the button text: tier 2 always shows the slum price.
+            let favour;
             const valueTier = getBusinessValueTier(this.businessType);
             if (valueTier === 0) {
-              if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-                // float32 18.0
-                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.RAID_SLUM_TIER0].points));
-              } else {
-                // float32 100.0
-                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.RAID_MIDDLE_TIER0].points));
-              }
+              favour = this.getDistrictClass() === DISTRICT_CLASS.SLUM ? FAVOUR.RAID_SLUM_TIER0 : FAVOUR.RAID_MIDDLE_TIER0;
             } else if (valueTier === 1) {
-              if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-                // float32 30.0
-                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.RAID_SLUM_TIER1].points));
-              } else {
-                // float32 160.0
-                favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.RAID_MIDDLE_TIER1].points));
-              }
+              favour = this.getDistrictClass() === DISTRICT_CLASS.SLUM ? FAVOUR.RAID_SLUM_TIER1 : FAVOUR.RAID_MIDDLE_TIER1;
             } else {
-              favourPrice = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.RAID_SLUM_TIER2].points));
+              favour = FAVOUR.RAID_SLUM_TIER2;
             }
-            if (favourPrice > 1) {
-              const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xd);   // "Ask Cops to raid the business"
-              message = format(fmt, favourPrice);
+            const raidLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xd, 0xe);   // "Ask Cops to raid the business"
+            setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, raidLabel, 0x75);   // 'u'
+          }
+          if (matchesFavourLadder(this, DEMOLISH_FAVOURS, localHasFavours)) {
+            let favour;
+            const tier = getBusinessValueTier(this.businessType);
+            if (tier === 0) {
+              favour = FAVOUR.DEMOLISH_SLUM_TIER0;
+            } else if (tier === 1) {
+              favour = FAVOUR.DEMOLISH_SLUM_TIER1;
             } else {
-              const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xe);
-              message = format(fmt);
+              favour = FAVOUR.DEMOLISH_SLUM_TIER2;
             }
-            setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, message, 0x75);   // 'u'
+            const demolishLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xf, 0x10);   // "Ask Mayor to demolish the building"
+            setGameHudButton(BUILDING_COMMAND.DEMOLISH, 4, HUD_SPRITE.DEMOLISH, demolishLabel, 0x75);   // 'u'
           }
-          L4216cc: {
-            // DISTRICT_CLASS.SLUM, value tier 0: FAVOUR.DEMOLISH_SLUM_TIER0
-            if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-              if (getBusinessValueTier(this.businessType) === 0) {
-                const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
-                if (localPlayer.hasFavoursFor(FAVOUR.DEMOLISH_SLUM_TIER0) !== 0) {
-                  break L4216cc;
-                }
-              }
-            }
-            // DISTRICT_CLASS.SLUM, value tier 1: FAVOUR.DEMOLISH_SLUM_TIER1
-            if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-              if (getBusinessValueTier(this.businessType) === 1) {
-                const localPlayer2 = this.world.getLocalPlayer() as CLocalPlayer;
-                if (localPlayer2.hasFavoursFor(FAVOUR.DEMOLISH_SLUM_TIER1) !== 0) {
-                  break L4216cc;
-                }
-              }
-            }
-            // DISTRICT_CLASS.SLUM, value tier 2: FAVOUR.DEMOLISH_SLUM_TIER2
-            if (this.getDistrictClass() !== DISTRICT_CLASS.SLUM) {
-              break L42176e;
-            }
-            if (getBusinessValueTier(this.businessType) !== 2) {
-              break L42176e;
-            }
-            if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.DEMOLISH_SLUM_TIER2) === 0) {
-              break L42176e;
-            }
-          }
-          let favourPrice2;
-          const tier = getBusinessValueTier(this.businessType);
-          if (tier === 0) {
-            // float32 36.0
-            favourPrice2 = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.DEMOLISH_SLUM_TIER0].points));
-          } else if (tier === 1) {
-            // float32 60.0
-            favourPrice2 = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.DEMOLISH_SLUM_TIER1].points));
-          } else {
-            favourPrice2 = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.DEMOLISH_SLUM_TIER2].points));
-          }
-          if (favourPrice2 > 1) {
-            const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xf);   // "Ask Mayor to demolish the building"
-            message = format(fmt, favourPrice2);
-          } else {
-            const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x10);
-            message = format(fmt);
-          }
-          setGameHudButton(BUILDING_COMMAND.DEMOLISH, 4, HUD_SPRITE.DEMOLISH, message, 0x75);   // 'u'
         }
-        const localPlayer3 = this.world.getLocalPlayer() as CLocalPlayer;
-        if (localPlayer3.hasFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK) === 0) {
+        const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
+        if (localPlayer.hasFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK) === 0) {
           break tail;
         }
-        const blk2 = this.parentBlock as CCityBlock;
-        if (blk2.isBlockTimerExpired() === 0) {
+        const blk = this.parentBlock as CCityBlock;
+        if (blk.isBlockTimerExpired() === 0) {
           break tail;
         }
-        // float32 60.0
-        const favourPrice3 = crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.BROWNOUT_HALF_WEEK].points));
-        if (favourPrice3 > 1) {
-          const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x11);   // "Ask Mayor to arrange brownout"
-          message = format(fmt, favourPrice3);
-        } else {
-          const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x12);
-          message = format(fmt);
-        }
-        setGameHudButton(BUILDING_COMMAND.BROWNOUT, 3, HUD_SPRITE.BROWNOUT, message, 0x75);   // 'u'
+        const brownoutLabel = favourButtonText(FAVOUR.BROWNOUT_HALF_WEEK, TEXT_GROUP.BUSINESS, 0x11, 0x12);   // "Ask Mayor to arrange brownout"
+        setGameHudButton(BUILDING_COMMAND.BROWNOUT, 3, HUD_SPRITE.BROWNOUT, brownoutLabel, 0x75);   // 'u'
       }
       const spriteId = this.getSpriteId();
       return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
@@ -630,33 +601,9 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.isAlive() === 0) {
             return;
           }
-          L421fbb: {
-            // DISTRICT_CLASS.SLUM, value tier 0: FAVOUR.DEMOLISH_SLUM_TIER0
-            if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-              if (getBusinessValueTier(this.businessType) === 0) {
-                if (sender.spendFavoursFor(FAVOUR.DEMOLISH_SLUM_TIER0) !== 0) {
-                  break L421fbb;
-                }
-              }
-            }
-            // DISTRICT_CLASS.SLUM, value tier 1: FAVOUR.DEMOLISH_SLUM_TIER1
-            if (this.getDistrictClass() === DISTRICT_CLASS.SLUM) {
-              if (getBusinessValueTier(this.businessType) === 1) {
-                if (sender.spendFavoursFor(FAVOUR.DEMOLISH_SLUM_TIER1) !== 0) {
-                  break L421fbb;
-                }
-              }
-            }
-            // DISTRICT_CLASS.SLUM, value tier 2: FAVOUR.DEMOLISH_SLUM_TIER2
-            if (this.getDistrictClass() !== DISTRICT_CLASS.SLUM) {
-              return;
-            }
-            if (getBusinessValueTier(this.businessType) !== 2) {
-              return;
-            }
-            if (sender.spendFavoursFor(FAVOUR.DEMOLISH_SLUM_TIER2) === 0) {
-              return;
-            }
+          const payer = sender;
+          if (!matchesFavourLadder(this, DEMOLISH_FAVOURS, (favour) => payer.spendFavoursFor(favour))) {
+            return;
           }
           if (this.world.getLocalPlayer() === sender) {
             const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x14);   // "Building has been demolished ..."
@@ -778,8 +725,7 @@ export class CBusinessBuilding extends CStaticObject {
 
       if (this.localRelation === RELATION.NO_OWNER) {
         if (animate !== 0) {
-          const n = (this.buildingAnimFrame + 1) | 0;
-          this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70a), 0x4222c5);
+          advanceBuildingAnimFrame(this, tileDrawer, 0x70a, 0x4222c5);
         }
         const blk = this.parentBlock as CCityBlock;
         blk.isBlockTimerExpired();   // the original calls it here and ignores the result (it only reads the clock)
@@ -790,157 +736,77 @@ export class CBusinessBuilding extends CStaticObject {
         const relation = this.localRelation;
         if (relation === RELATION.SELF) {
           if (animate !== 0) {
-            const n = (this.buildingAnimFrame + 1) | 0;
-            this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70e), 0x42245f);
+            advanceBuildingAnimFrame(this, tileDrawer, 0x70e, 0x42245f);
           }
           const blk = this.parentBlock as CCityBlock;
           if (blk.isBlockTimerExpired() === 0) {
-            return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);
+            return tileDrawer.drawSprite(0xd87, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
           if (this.collectorActive !== 0) {
-            return tileDrawer.drawSprite(0x70e, x, (y + -0x1e) | 0, this.buildingAnimFrame);
+            return tileDrawer.drawSprite(0x70e, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
           }
-          return tileDrawer.drawSprite(0x70e, x, (y + -0x1e) | 0, 0);
+          return tileDrawer.drawSprite(0x70e, x, (y + BUILDING_Y_OFFSET) | 0, 0);
         }
         if (relation === RELATION.ENEMY) {
           if (animate !== 0) {
-            const n = (this.buildingAnimFrame + 1) | 0;
-            this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70f), 0x4224da);
+            advanceBuildingAnimFrame(this, tileDrawer, 0x70f, 0x4224da);
           }
           const blk = this.parentBlock as CCityBlock;
           if (blk.isBlockTimerExpired() === 0) {
-            return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);
+            return tileDrawer.drawSprite(0xd87, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
-          return tileDrawer.drawSprite(0x70f, x, (y + -0x1e) | 0, this.buildingAnimFrame);
+          return tileDrawer.drawSprite(0x70f, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
         }
         if (relation !== RELATION.ALLY) {
           return baseResult;
         }
         if (animate !== 0) {
-          const n = (this.buildingAnimFrame + 1) | 0;
-          this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70d), 0x42234c);
+          advanceBuildingAnimFrame(this, tileDrawer, 0x70d, 0x42234c);
         }
         const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() !== 0) {
-          return tileDrawer.drawSprite(0x70d, x, (y + -0x1e) | 0, this.buildingAnimFrame);
+          return tileDrawer.drawSprite(0x70d, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
         }
-        return tileDrawer.drawSprite(0xd87, x, (y + -0x1e) | 0, -1);
+        return tileDrawer.drawSprite(0xd87, x, (y + BUILDING_Y_OFFSET) | 0, -1);
       }
 
+      // Illegal businesses: the sprite set of the relation, or COOLDOWN_SPRITES while the block's favour cooldown runs.
       const relation = this.localRelation;
       if (relation === RELATION.SELF) {
         if (animate !== 0) {
-          const n = (this.buildingAnimFrame + 1) | 0;
-          this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x710), 0x422532);
+          advanceBuildingAnimFrame(this, tileDrawer, 0x710, 0x422532);
         }
         const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() === 0) {
-          return drawDuringBlockCooldown(this, tileDrawer, x, y);
+          return drawIllegalBuilding(this, tileDrawer, x, y, COOLDOWN_SPRITES, -1);
         }
+        // without an active collector the building does not animate
         if (this.collectorActive !== 0) {
-          const t = BUSINESS_TYPES[this.displayedBusinessType].category;
-          if (t === BUSINESS_CATEGORY.TRAINING_CENTER) {
-            return tileDrawer.drawSprite(0xd95, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          }
-          if (t === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-            return tileDrawer.drawSprite(0xd99, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          }
-          if (t === BUSINESS_CATEGORY.FORTIFICATION) {
-            return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          }
-          const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
-          if (ugt(idx, 3)) {
-            return tileDrawer.drawSprite(0x710, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          }
-          switch (idx) {
-            case 0: return tileDrawer.drawSprite(0xda5, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-            case 1: return tileDrawer.drawSprite(0xda1, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-            case 2: return tileDrawer.drawSprite(0xd9d, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-            default: return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          }
+          return drawIllegalBuilding(this, tileDrawer, x, y, OWN_SPRITES, this.buildingAnimFrame);
         }
-        const t = BUSINESS_TYPES[this.displayedBusinessType].category;
-        if (t === BUSINESS_CATEGORY.TRAINING_CENTER) {
-          return tileDrawer.drawSprite(0xd95, x, (y + -0x1e) | 0, 0);
-        }
-        if (t === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-          return tileDrawer.drawSprite(0xd99, x, (y + -0x1e) | 0, 0);
-        }
-        if (t === BUSINESS_CATEGORY.FORTIFICATION) {
-          return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, 0);
-        }
-        const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
-        if (ugt(idx, 3)) {
-          return tileDrawer.drawSprite(0x710, x, (y + -0x1e) | 0, 0);
-        }
-        switch (idx) {
-          case 0: return tileDrawer.drawSprite(0xda5, x, (y + -0x1e) | 0, 0);
-          case 1: return tileDrawer.drawSprite(0xda1, x, (y + -0x1e) | 0, 0);
-          case 2: return tileDrawer.drawSprite(0xd9d, x, (y + -0x1e) | 0, 0);
-          default: return tileDrawer.drawSprite(0xda9, x, (y + -0x1e) | 0, 0);
-        }
+        return drawIllegalBuilding(this, tileDrawer, x, y, OWN_SPRITES, 0);
       }
       if (relation === RELATION.ENEMY) {
         if (animate !== 0) {
-          const n = (this.buildingAnimFrame + 1) | 0;
-          this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x711), 0x422808);
+          advanceBuildingAnimFrame(this, tileDrawer, 0x711, 0x422808);
         }
         const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() === 0) {
-          return drawDuringBlockCooldown(this, tileDrawer, x, y);
+          return drawIllegalBuilding(this, tileDrawer, x, y, COOLDOWN_SPRITES, -1);
         }
-        const t = BUSINESS_TYPES[this.displayedBusinessType].category;
-        if (t === BUSINESS_CATEGORY.TRAINING_CENTER) {
-          return tileDrawer.drawSprite(0xd96, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        }
-        if (t === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-          return tileDrawer.drawSprite(0xd9a, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        }
-        if (t === BUSINESS_CATEGORY.FORTIFICATION) {
-          return tileDrawer.drawSprite(0xdaa, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        }
-        const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
-        if (ugt(idx, 3)) {
-          return tileDrawer.drawSprite(0x711, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        }
-        switch (idx) {
-          case 0: return tileDrawer.drawSprite(0xda6, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          case 1: return tileDrawer.drawSprite(0xda2, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          case 2: return tileDrawer.drawSprite(0xd9e, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-          default: return tileDrawer.drawSprite(0xdaa, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        }
+        return drawIllegalBuilding(this, tileDrawer, x, y, ENEMY_SPRITES, this.buildingAnimFrame);
       }
       if (relation !== RELATION.ALLY) {
         return baseResult;
       }
       if (animate !== 0) {
-        const n = (this.buildingAnimFrame + 1) | 0;
-        this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x9d3), 0x4223da);
+        advanceBuildingAnimFrame(this, tileDrawer, 0x9d3, 0x4223da);
       }
       const blk = this.parentBlock as CCityBlock;
       if (blk.isBlockTimerExpired() === 0) {
-        return drawDuringBlockCooldown(this, tileDrawer, x, y);
+        return drawIllegalBuilding(this, tileDrawer, x, y, COOLDOWN_SPRITES, -1);
       }
-      const t = BUSINESS_TYPES[this.displayedBusinessType].category;
-      if (t === BUSINESS_CATEGORY.TRAINING_CENTER) {
-        return tileDrawer.drawSprite(0xd97, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-      }
-      if (t === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-        return tileDrawer.drawSprite(0xd9b, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-      }
-      if (t === BUSINESS_CATEGORY.FORTIFICATION) {
-        return tileDrawer.drawSprite(0xdab, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-      }
-      const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
-      if (ugt(idx, 3)) {
-        return tileDrawer.drawSprite(0x9d3, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-      }
-      switch (idx) {
-        case 0: return tileDrawer.drawSprite(0xda7, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        case 1: return tileDrawer.drawSprite(0xda3, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        case 2: return tileDrawer.drawSprite(0xd9f, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-        default: return tileDrawer.drawSprite(0xdab, x, (y + -0x1e) | 0, this.buildingAnimFrame);
-      }
+      return drawIllegalBuilding(this, tileDrawer, x, y, ALLY_SPRITES, this.buildingAnimFrame);
     }
 
     // Original: sub_422af4 at 0x422af4
@@ -951,24 +817,13 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let product = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
-      product = mul(product, fromInt32(BUSINESS_TYPES[businessType].income));
-      let acc = product;
-      let factor = this.getConditionIncomeFactor();
-      product = mul(fromDouble(factor), acc);
-      let income = crtFtol(product);
-      if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.LEGAL) {
-        acc = fromInt32(income);
-        factor = this.getDistrictIncomeFactor();
-        product = mul(fromDouble(factor), acc);
-        income = crtFtol(product);
-      }
+      let income = computeIncomeBeforeOwnerBonus(this, businessType);
       if (this.owner !== 0) {
-        acc = fromInt32(income);
+        const acc = fromInt32(income);
         const illegalKind = this.getIllegalKind();
         const owner = this.owner;
-        factor = owner.getCategoryMultiplier(illegalKind);
-        product = mul(fromDouble(factor), acc);
+        const factor = owner.getCategoryMultiplier(illegalKind);
+        const product = mul(fromDouble(factor), acc);
         income = crtFtol(product);
       }
       return income;
@@ -981,19 +836,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let product = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
-      product = mul(product, fromInt32(BUSINESS_TYPES[this.businessType].income));
-      let acc = product;
-      let factor = this.getConditionIncomeFactor();
-      product = mul(fromDouble(factor), acc);
-      let income = crtFtol(product);
-      if (BUSINESS_TYPES[this.businessType].illegalKind === ILLEGAL_KIND.LEGAL) {
-        acc = fromInt32(income);
-        factor = this.getDistrictIncomeFactor();
-        product = mul(fromDouble(factor), acc);
-        income = crtFtol(product);
-      }
-      return income;
+      return computeIncomeBeforeOwnerBonus(this, this.businessType);
     }
 
     // Original: sub_422c60 at 0x422c60
@@ -1631,10 +1474,29 @@ export class CBusinessBuilding extends CStaticObject {
 
 }
 
-// BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability (from 0x42101f).
-// The week is split into INCOME_SLOTS_PER_WEEK slots: positive income accrues 1/INCOME_SLOTS_PER_WEEK per slot (while the block timer has expired,
-// no command runs and a collector is active); negative income is paid by the owner. Reschedules for the next slot
-// with a random jitter. Returns 1.
+// Helper (not an original function): the part that computeIncomeForType and computeIncomeWithoutOwnerBonus share
+// after their negative-income test: income * incomePercent / 100, times the condition factor, times the district
+// factor for legal businesses, each product truncated to an int.
+function computeIncomeBeforeOwnerBonus(building: CBusinessBuilding, businessType: number) {
+  let product = div(fromInt32(int16(building.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
+  product = mul(product, fromInt32(BUSINESS_TYPES[businessType].income));
+  let acc = product;
+  let factor = building.getConditionIncomeFactor();
+  product = mul(fromDouble(factor), acc);
+  let income = crtFtol(product);
+  if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.LEGAL) {
+    acc = fromInt32(income);
+    factor = building.getDistrictIncomeFactor();
+    product = mul(fromDouble(factor), acc);
+    income = crtFtol(product);
+  }
+  return income;
+}
+
+// BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
+// (from 0x42101f). The week is split into INCOME_SLOTS_PER_WEEK slots: each slot adds that share of a positive weekly
+// income (while the block timer has expired, no command runs and a collector is active); a negative income is paid
+// by the owner. Reschedules for the next slot with a random jitter. Returns 1.
 function onIncomeSlotEvent(building: CBusinessBuilding) {
   const nowValue = building.world.getGameTimeValue() >>> 0;
   const minutesPerWeek = getMinutesPerWeek();
@@ -1651,22 +1513,7 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
         }
       }
     }
-
-    const weekLen = getMinutesPerWeek();
-    const curTime = nowValue;
-    const weekLen2 = getMinutesPerWeek();
-    const weeks = udiv32(curTime, weekLen2, 0x4210e6);
-    // low 32 bits kept
-    const weekStart = Math.imul(weekLen, weeks) >>> 0;
-    const slotLen2 = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
-    const nextSlot = (slot + 1) | 0;
-    const slotOffset = Math.imul(slotLen2, nextSlot) >>> 0;
-    const nextSlotTime = (weekStart + slotOffset) | 0;
-    const jitterRange = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
-    const jitter = randomBelow(jitterRange);
-    const wakeTime = (nextSlotTime + int16(jitter)) | 0;
-    const wakeValue = wakeTime >>> 0;
-    building.world.scheduleEvent(building, BUSINESS_EVENT.INCOME_SLOT, wakeValue);
+    scheduleNextIncomeSlot(building, nowValue, slot, 0x4210e6);
     return 1;
   }
   const netIncome = building.computeIncome();
@@ -1676,46 +1523,59 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
   if (owner) {
     owner.spendMoney(upkeep);
   }
-  // same rescheduling as above
-  const weekLenN = getMinutesPerWeek();
-  const curTimeN = nowValue;
-  const weekLen2N = getMinutesPerWeek();
-  const weeksN = udiv32(curTimeN, weekLen2N, 0x421187);
-  // low 32 bits kept
-  const weekStartN = Math.imul(weekLenN, weeksN) >>> 0;
-  const slotLenN = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
-  const nextSlotN = (slot + 1) | 0;
-  const slotOffsetN = Math.imul(slotLenN, nextSlotN) >>> 0;
-  const nextSlotTimeN = (weekStartN + slotOffsetN) | 0;
-  const jitterRangeN = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
-  const jitterN = randomBelow(jitterRangeN);
-  const wakeTimeN = (nextSlotTimeN + int16(jitterN)) | 0;
-  const wakeValueN = wakeTimeN >>> 0;
-  building.world.scheduleEvent(building, BUSINESS_EVENT.INCOME_SLOT, wakeValueN);
+  scheduleNextIncomeSlot(building, nowValue, slot, 0x421187);
   return 1;
 }
 
-// Helper (not an original function): the shared tail of draw() at 0x422aac, used for illegal businesses while the
-// block's favour cooldown runs (isBlockTimerExpired returns 0). Draws with frame -1 and returns the drawSprite result.
-function drawDuringBlockCooldown(building: CBusinessBuilding, surface: CTileSet, x: number, y: number) {
+// Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths. Schedules
+// the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
+// slot. faultAddress is the original's div site of the week count, for the divide fault.
+function scheduleNextIncomeSlot(building: CBusinessBuilding, nowValue: number, slot: number, faultAddress: number) {
+  const weekLen = getMinutesPerWeek();
+  const weekLen2 = getMinutesPerWeek();
+  const weeks = udiv32(nowValue, weekLen2, faultAddress);
+  // low 32 bits kept
+  const weekStart = Math.imul(weekLen, weeks) >>> 0;
+  const slotLen = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
+  const nextSlot = (slot + 1) | 0;
+  const slotOffset = Math.imul(slotLen, nextSlot) >>> 0;
+  const nextSlotTime = (weekStart + slotOffset) | 0;
+  const jitterRange = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
+  const jitter = randomBelow(jitterRange);
+  const wakeTime = (nextSlotTime + int16(jitter)) | 0;
+  const wakeValue = wakeTime >>> 0;
+  building.world.scheduleEvent(building, BUSINESS_EVENT.INCOME_SLOT, wakeValue);
+}
+
+// Helper (not an original function): the animation step of draw(): the next frame of spriteId, wrapping at its frame
+// count. faultAddress is the original's idiv site, for the divide fault.
+function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet, spriteId: number, faultAddress: number) {
+  const n = (building.buildingAnimFrame + 1) | 0;
+  building.buildingAnimFrame = irem32(n, surface.getTileFrameCount(spriteId), faultAddress);
+}
+
+// Helper (not an original function): the category ladder that draw() repeats for each relation of an illegal
+// business (0x422aac is the shared copy for the block's favour cooldown). Picks the sprite by business category,
+// then by illegal kind, and returns the drawSprite result.
+function drawIllegalBuilding(building: CBusinessBuilding, surface: CTileSet, x: number, y: number, sprites: IllegalBuildingSprites, frame: number) {
   const t = BUSINESS_TYPES[building.displayedBusinessType].category;
   if (t === BUSINESS_CATEGORY.TRAINING_CENTER) {
-    return surface.drawSprite(0xd98, x, (y + -0x1e) | 0, -1);
+    return surface.drawSprite(sprites.trainingCenter, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
   if (t === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-    return surface.drawSprite(0xd9c, x, (y + -0x1e) | 0, -1);
+    return surface.drawSprite(sprites.collectionCenter, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
   if (t === BUSINESS_CATEGORY.FORTIFICATION) {
-    return surface.drawSprite(0xdac, x, (y + -0x1e) | 0, -1);
+    return surface.drawSprite(sprites.fortification, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
   const idx = (BUSINESS_TYPES[building.displayedBusinessType].illegalKind - 1) | 0;
   if (ugt(idx, 3)) {
-    return surface.drawSprite(0xd88, x, (y + -0x1e) | 0, -1);
+    return surface.drawSprite(sprites.other, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
   switch (idx) {
-    case 0: return surface.drawSprite(0xda8, x, (y + -0x1e) | 0, -1);
-    case 1: return surface.drawSprite(0xda4, x, (y + -0x1e) | 0, -1);
-    case 2: return surface.drawSprite(0xda0, x, (y + -0x1e) | 0, -1);
-    default: return surface.drawSprite(0xdac, x, (y + -0x1e) | 0, -1);
+    case 0: return surface.drawSprite(sprites.bootlegging, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    case 1: return surface.drawSprite(sprites.entertainment, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    case 2: return surface.drawSprite(sprites.gambling, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    default: return surface.drawSprite(sprites.troubleshooting, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
 }
