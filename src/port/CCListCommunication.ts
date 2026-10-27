@@ -9,7 +9,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
-import { CDatagram, CNetAddress, SockAddrIn } from "./classes.ts";
+import { CDatagram, CNetAddress, DATAGRAM_TYPE, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -424,8 +424,8 @@ export class CCListCommunication {
             pc = 0x4409ba; break;
           case 0x4409ba:
             result = msg.getMessageType();
-            if (result === 0x86) { pc = 0x4409d3; break; }
-            if (result === 0x15) { pc = 0x440a43; break; }
+            if (result === DATAGRAM_TYPE.LICENCE_CHALLENGE) { pc = 0x4409d3; break; }
+            if (result === DATAGRAM_TYPE.LICENCE_REPLY) { pc = 0x440a43; break; }
             pc = 0x440720; break;
           case 0x4409d3:
             const challengeReply = msg.readMsg86();
@@ -912,8 +912,8 @@ export class CCListCommunication {
           case 0x4416e3:
             pc = 0x441701; break;
           case 0x441701:
-            if (msg.getMessageType() === 0x16) { pc = 0x441a27; break; }
-            if (msg.getMessageType() !== 0x15) { pc = 0x44173c; break; }
+            if (msg.getMessageType() === DATAGRAM_TYPE.LICENCE_CHECK) { pc = 0x441a27; break; }
+            if (msg.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) { pc = 0x44173c; break; }
             this.challengeWord = -1;
             if (msg !== 0) {
               msg.destroy(1);
@@ -992,17 +992,17 @@ export class CCListCommunication {
             pc = 0x4419a9; break;
           case 0x44193d: {
             const msgType = msg.getMessageType();
-            if (msgType === 0x29) {
+            if (msgType === DATAGRAM_TYPE.DISCOVERY_COUNTS) {
               const counts = msg.readMsg29();
               if (counts === null) { pc = 0x4419a9; break; }
               expectedAddrs = (counts.peerCount + counts.serverCount) | 0;
               pc = 0x4419a9; break;
             }
-            if (msgType === 0x2a) {
+            if (msgType === DATAGRAM_TYPE.DISCOVERY_PEER) {
               this.addPeerAddressFromMessage(msg);
               pc = 0x4415bc; break;
             }
-            if (msgType === 0x2b) {
+            if (msgType === DATAGRAM_TYPE.DISCOVERY_SERVER) {
               this.addServerAddressFromMessage(msg);
               pc = 0x4415bc; break;
             }
@@ -1066,13 +1066,17 @@ export class CCListCommunication {
       let peer: CNetAddress | 0 = 0;
       let result = message.getMessageType();
       let pc;
-      if (result === 1 || result === 2 || result === 3 || result === 0x3c || result === 0x3d || result === 0x3e ||
-          result === 0x3f || result === 0x40) {
+      if (result === DATAGRAM_TYPE.JOIN_REQUEST || result === 2 || result === 3 ||
+          result === DATAGRAM_TYPE.LOBBY_JOIN || result === DATAGRAM_TYPE.LOBBY_LEAVE ||
+          result === DATAGRAM_TYPE.LOBBY_PLAYER || result === DATAGRAM_TYPE.LOBBY_CHAT ||
+          result === DATAGRAM_TYPE.LOBBY_ACK) {
         pc = 0x441b20;
-      } else if (result === 0x66) {
+      } else if (result === DATAGRAM_TYPE.GAME_STARTED) {
         pc = 0x441b46;
-      } else if (result === 0x78 || result === 0x79 || result === 0x7a || result === 0x7b || result === 0x7c || result === 0x7d ||
-                 result === 0x7e) {
+      } else if (result === DATAGRAM_TYPE.SERVER_LOGIN || result === DATAGRAM_TYPE.SERVER_PRESENCE ||
+                 result === DATAGRAM_TYPE.LIST_RECORD || result === DATAGRAM_TYPE.LIST_REMOVE ||
+                 result === DATAGRAM_TYPE.GAME_REGISTERED || result === DATAGRAM_TYPE.GAME_ANNOUNCE ||
+                 result === DATAGRAM_TYPE.SERVER_ACK) {
         pc = 0x441b7a;
       } else {
         pc = 0x441bc4;
@@ -1153,9 +1157,11 @@ export class CCListCommunication {
       let pc;
       if (result === 3) {
         pc = 0x441c7c;
-      } else if (result === 0x3c || result === 0x3d || result === 0x3e || result === 0x3f || result === 0x40) {
+      } else if (result === DATAGRAM_TYPE.LOBBY_JOIN || result === DATAGRAM_TYPE.LOBBY_LEAVE ||
+                 result === DATAGRAM_TYPE.LOBBY_PLAYER || result === DATAGRAM_TYPE.LOBBY_CHAT ||
+                 result === DATAGRAM_TYPE.LOBBY_ACK) {
         pc = 0x441c9d;
-      } else if (result === 0x66) {
+      } else if (result === DATAGRAM_TYPE.GAME_STARTED) {
         pc = 0x441cee;
       } else {
         pc = 0x441d23;
@@ -1348,7 +1354,7 @@ export class CCListCommunication {
               result = receive();
               if (result !== 0) {
                 result = msg.getMessageType();
-                if (result === 0x19) {
+                if (result === DATAGRAM_TYPE.LOGOUT_ACK) {
                   done = 1;
                   if (msg !== 0) {
                     result = msg.destroy(done);
@@ -1356,7 +1362,7 @@ export class CCListCommunication {
                   continue;
                 }
                 result = msg.getMessageType();
-                if (result === 0x79) {
+                if (result === DATAGRAM_TYPE.SERVER_PRESENCE) {
                   result = packetQueue.handleServerReply(msg);
                   continue;
                 }
@@ -1414,10 +1420,10 @@ export class CCListCommunication {
       const datagram = new CDatagram().initDatagram();
       datagram.loadRawPayload(recvBuf, recvLen);
       datagram.setPeerAddress(fromAddr);
-      if (datagram.getMessageType() !== 0x65) {
-        if ((datagram.getMessageType() | 0) < 0x78) return datagram;
-        if ((datagram.getMessageType() | 0) > 0x7f) return datagram;
-        if ((datagram.getMessageType() | 0) === 0x7e) return datagram;
+      if (datagram.getMessageType() !== DATAGRAM_TYPE.PEER_STATUS) {
+        if ((datagram.getMessageType() | 0) < DATAGRAM_TYPE.SERVER_LOGIN) return datagram;
+        if ((datagram.getMessageType() | 0) > DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST) return datagram;
+        if ((datagram.getMessageType() | 0) === DATAGRAM_TYPE.SERVER_ACK) return datagram;
         // UNVERIFIED: readMsg78to7fDword returns nothing when the payload is shorter than 6 bytes; the original
         // then sends stack garbage, the port sends 0.
         const sequence = datagram.readMsg78to7fDword() ?? 0;

@@ -7,7 +7,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { int16, ugt } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
-import { CGameSessionInfo, CList } from "./classes.ts";
+import { CGameSessionInfo, CList, DATAGRAM_TYPE } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -192,7 +192,7 @@ export class CGameList {
       let pkt: CDatagram | 0 = packet;
       let record: CGameSessionInfo | 0;
       let result: any = pkt.getMessageType();
-      if (result === 0x7a) {
+      if (result === DATAGRAM_TYPE.LIST_RECORD) {
         record = this.gameRecords.moveFirst();
         result = record;
         while (record !== 0) {
@@ -229,7 +229,7 @@ export class CGameList {
           return this.insertSorted(record);
         }
 
-      } else if (result === 0x7b) {
+      } else if (result === DATAGRAM_TYPE.LIST_REMOVE) {
         record = this.gameRecords.moveFirst();
         result = record;
         while (record !== 0) {

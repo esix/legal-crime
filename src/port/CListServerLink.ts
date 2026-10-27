@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { CDatagram, CPendingServerPacket } from "./classes.ts";
+import { CDatagram, CPendingServerPacket, DATAGRAM_TYPE } from "./classes.ts";
 import { memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -104,7 +104,7 @@ export class CListServerLink {
     /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
     handleServerReply(packet: CDatagram) {
       let result: any = packet.getMessageType();
-      if (result === 0x7e) {
+      if (result === DATAGRAM_TYPE.SERVER_ACK) {
         let entry = this.pendingPackets.moveFirst();
         result = entry;
         while (entry !== 0) {
@@ -122,7 +122,7 @@ export class CListServerLink {
           entry = this.pendingPackets.moveNext();
           result = entry;
         }
-      } else if (result === 0x79) {
+      } else if (result === DATAGRAM_TYPE.SERVER_PRESENCE) {
         const reply = packet.readMsg79();
         result = reply !== null ? 1 : 0;
         if (reply !== null) {

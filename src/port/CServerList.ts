@@ -3,7 +3,7 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
-import { CGameServerEntry, CList } from "./classes.ts";
+import { CGameServerEntry, CList, DATAGRAM_TYPE } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { LIST_INSERT } from "./ids.ts";
 import type { CDatagram } from "./classes.ts";
@@ -111,7 +111,7 @@ export class CServerList {
       let pkt: CDatagram | 0 = packet;
       let record: CGameServerEntry | 0;
       const msgType = pkt.getMessageType();
-      if (msgType !== 0x7a) {
+      if (msgType !== DATAGRAM_TYPE.LIST_RECORD) {
         record = this.records.moveFirst();
         while (record !== 0) {
           if (record.isPacketFromHostAddress(pkt as CDatagram) !== 0) {

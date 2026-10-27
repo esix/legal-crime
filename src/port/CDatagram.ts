@@ -19,6 +19,51 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./winsock.ts";
 // </imports>
 
+// Message types: the first payload word. The game talks to a list server (server discovery, the licence check,
+// the game list), to lobby chat servers and to game hosts; the names say what the messages carry, as the senders
+// and readers use them.
+export const DATAGRAM_TYPE = {
+    JOIN_REQUEST: 1,              // to a game host: the session id and the client id
+    HOST_ADDRESS: 6,              // a host name and port
+    VERSION_TOO_OLD: 9,
+    GAME_DELETED: 0xa,            // the game the player is joining was removed
+    TICKER_NAME: 0xb,             // a name for the net screen's ticker
+    LICENCE_REPLY: 0x15,          // the licence server's verdict: status word, client id, session id
+    LICENCE_CHECK: 0x16,          // a check word from the licence server ...
+    LICENCE_CHECK_REPLY: 0x17,    // ... answered with the word and the licence id
+    LOGOUT: 0x18,                 // licence id and session id, resent until LOGOUT_ACK arrives
+    LOGOUT_ACK: 0x19,
+    DISCOVERY_REQUEST: 0x28,      // version and usage counters: asks the server for addresses
+    DISCOVERY_COUNTS: 0x29,       // how many peer and server addresses follow
+    DISCOVERY_PEER: 0x2a,         // one peer address (name, host, port)
+    DISCOVERY_SERVER: 0x2b,       // one server address (host, port)
+    LOBBY_JOIN: 0x3c,             // lobby messages carry a sequence number first; the lobby answers each with
+    LOBBY_LEAVE: 0x3d,            // a LOBBY_ACK
+    LOBBY_PLAYER: 0x3e,           // a lobby member's slot, name and location (also the keepalive)
+    LOBBY_CHAT: 0x3f,             // a chat line
+    LOBBY_ACK: 0x40,
+    KEEPALIVE: 0x64,              // to the peers or the secondary server every 120 s
+    PEER_STATUS: 0x65,            // a peer's active flag and version
+    GAME_STARTED: 0x66,           // the player count of a game that starts, to the licence server
+    SERVER_LOGIN: 0x78,           // licence id, client id, player name, location; resent until SERVER_PRESENCE
+    SERVER_PRESENCE: 0x79,        // status word (1 online, 0 leaving); the server's reply adds the online count
+    LIST_RECORD: 0x7a,            // a game list record (its sub-word: 0 a game session, 1 a server entry)
+    LIST_REMOVE: 0x7b,            // removes a game list record
+    GAME_REGISTERED: 0x7c,        // the peer id and game key the server gave the game being hosted
+    GAME_ANNOUNCE: 0x7d,          // the game being hosted, for the game list
+    SERVER_ACK: 0x7e,             // acknowledges a message typed 0x78..0x7f by its sequence number
+    GAME_ANNOUNCE_WITH_HOST: 0x7f, // GAME_ANNOUNCE plus the host address and port
+    LICENCE_RESPONSE: 0x80,       // licence id, challenge and response
+    LICENCE_REQUEST: 0x85,        // licence id
+    LICENCE_CHALLENGE: 0x86,      // status word and challenge
+    // Posted by the list communication's receive thread to its own incoming queue, for the screens:
+    CONNECT_STATUS: 0x100,        // progress word of the discovery and the licence check
+    LICENCE_UNVERIFIED: 0x101,    // no server answered
+    LICENCE_INVALID: 0x102,
+    LICENCE_NOT_FOUND: 0x103,     // CApp handles it, but its builder (sub_43f2c0) has no callers
+    LICENCE_IN_USE: 0x104,        // another game with the same licence is running
+} as const;
+
 // The fields of a type-0x7a game record, named after the CGameSessionInfo fields they are stored in.
 export interface GameRecord {
     sessionId: number;
@@ -148,7 +193,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x7e message holding one htonl dword; length 6. */
     buildMsg7e(value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x7e));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.SERVER_ACK));
       wr32(this.payload, 2, htonl(value));
       this.payloadLength = 6;
       // the original returns no value
@@ -160,7 +205,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x80 message with the version word and three htonl dwords; length 0x12. */
     buildMsg80(value0: number, value1: number, value2: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x80));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_RESPONSE));
       wr16(this.payload, 2, htons(0));
       // version word
       wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
@@ -178,7 +223,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3e message with id, value, player name and location; returns length. */
     buildMsg3ePlayerInfo(playerId: number, value: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x3e));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_PLAYER));
       wr32(this.payload, 2, htonl(playerId));
       wr32(this.payload, 6, htonl(0));
       wr32(this.payload, 0xa, htonl(value));
@@ -198,7 +243,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty type-0x102 message; length 2. */
     buildMsg102() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x102));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_INVALID));
       this.payloadLength = 2;
       // the original returns no value
       return;
@@ -208,7 +253,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x40 message holding one htonl dword; length 6. */
     buildMsg40(playerId: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x40));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_ACK));
       wr32(this.payload, 2, htonl(playerId));
       this.payloadLength = 6;
       // the original returns no value
@@ -221,7 +266,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3f message with id, value, player name, location and text; returns length. */
     buildMsg3fPlayerInfo(playerId: number, value: number, playerName: string, locationName: string, text: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x3f));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_CHAT));
       wr32(this.payload, 2, htonl(playerId));
       wr32(this.payload, 6, htonl(0));
       wr32(this.payload, 0xa, htonl(value));
@@ -244,7 +289,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty type-0x104 message; length 2. */
     buildMsg104() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x104));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_IN_USE));
       this.payloadLength = 2;
       // the original returns no value
       return;
@@ -254,7 +299,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x18 message holding two htonl dwords; length 0xa. */
     buildMsg18(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x18));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOGOUT));
       wr32(this.payload, 2, htonl(value0));
       wr32(this.payload, 6, htonl(value1));
       this.payloadLength = 0xa;
@@ -266,7 +311,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x85 message with the version word and one htonl dword; length 0xa. */
     buildMsg85(value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x85));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_REQUEST));
       wr16(this.payload, 2, htons(0));
       // version word
       wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
@@ -280,7 +325,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x66 message holding one htons word at +0xc; length 6. */
     buildMsg66(word: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x66));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.GAME_STARTED));
       wr16(this.payload, 2, htons(0));
       wr16(this.payload, 4, htons(word));
       this.payloadLength = 6;
@@ -293,7 +338,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x17 message with one htons word and one htonl dword; length 8. */
     buildMsg17(word: number, value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x17));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_CHECK_REPLY));
       wr16(this.payload, 2, htons(word));
       wr32(this.payload, 4, htonl(value));
       this.payloadLength = 8;
@@ -307,7 +352,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3c message with id, player name and location; returns length. */
     buildMsg3cPlayerInfo(playerId: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x3c));
+      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_JOIN));
       wr32(this.payload, 2, htonl(playerId));
       wr32(this.payload, 6, htonl(0));
       // UNVERIFIED: the original can overflow the payload here.
@@ -326,7 +371,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-1 message holding two htonl dwords; length 0xa. */
     buildMsg01(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(1));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.JOIN_REQUEST));
       wr32(this.payload, 2, unportedHtonl(value0));
       wr32(this.payload, 6, unportedHtonl(value1));
       this.payloadLength = 0xa;
@@ -337,7 +382,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3d message with dwords (id, 0, value); length 0xe. */
     buildMsg3d(playerId: number, value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x3d));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LOBBY_LEAVE));
       wr32(this.payload, 2, unportedHtonl(playerId));
       wr32(this.payload, 6, unportedHtonl(0));
       wr32(this.payload, 0xa, unportedHtonl(value));
@@ -353,7 +398,7 @@ export class CDatagram extends CRefItem {
     buildMsg7dGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
         word2: number, longText: string, shortText: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x7d));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
       wr32(this.payload, 8, unportedHtonl(gameId));
@@ -399,7 +444,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x79 message with a zero dword and one htons word; length 8. */
     buildMsg79(word: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x79));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.SERVER_PRESENCE));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(word));
       this.payloadLength = 8;
@@ -414,7 +459,7 @@ export class CDatagram extends CRefItem {
     buildMsg7fGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
         word2: number, longText: string, shortText: string, extraText: string, extraWord: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x7f));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
       wr32(this.payload, 8, unportedHtonl(gameId));
@@ -466,7 +511,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty type-0x101 message; length 2. */
     buildMsg101() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x101));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LICENCE_UNVERIFIED));
       this.payloadLength = 2;
       return; // the original returns no value
     }
@@ -476,7 +521,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x7b message with two htonl dwords; length 0x22. */
     buildMsg7b(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x7b));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LIST_REMOVE));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
       wr32(this.payload, 8, unportedHtonl(value0));
@@ -490,7 +535,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x78 message with version, two dwords, player name and location; length 0x32. */
     buildMsg78(value0: number, value1: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x78));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.SERVER_LOGIN));
       wr32(this.payload, 2, unportedHtonl(0));
       // version word
       wr16(this.payload, 6, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
@@ -512,7 +557,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x64 message holding htons word 1; length 4. */
     buildMsg64() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x64));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.KEEPALIVE));
       wr16(this.payload, 2, unportedHtons(1));
       this.payloadLength = 4;
       return; // the original returns no value
@@ -522,7 +567,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x100 message holding one htons word; length 4. */
     buildMsg100(word: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x100));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.CONNECT_STATUS));
       wr16(this.payload, 2, unportedHtons(word));
       this.payloadLength = 4;
       return; // the original returns no value
@@ -533,7 +578,7 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x28 message with version and four words from the app's object; length 0x10. */
     buildMsg28() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(0x28));
+      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.DISCOVERY_REQUEST));
       wr16(this.payload, 2, unportedHtons(0));
       // version word
       wr16(this.payload, 4, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
@@ -574,7 +619,7 @@ export class CDatagram extends CRefItem {
     // Requires length >= 5; copies length-2 bytes and terminates them.
     /** Returns a type-0xb message's text (the bytes after the type word), or null. */
     readMsg0bText(): string | null {
-      if (this.payloadLength < 5 || this.getMessageType() !== 0xb) {
+      if (this.payloadLength < 5 || this.getMessageType() !== DATAGRAM_TYPE.TICKER_NAME) {
         return null;
       }
       const text = this.payloadText(2, this.payloadLength - 2);
@@ -586,7 +631,7 @@ export class CDatagram extends CRefItem {
     // length-0x1e bytes (terminated).
     /** Reads a type-0x3e message: two dwords, a 20-byte name and trailing text, or null. */
     readMsg3ePlayerInfo(): { playerId: number; value: number; name: string; text: string } | null {
-      if (this.payloadLength < 0xa || this.getMessageType() !== 0x3e) {
+      if (this.payloadLength < 0xa || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_PLAYER) {
         return null;
       }
       const playerId = unportedNtohl(rd32(this.payload, 2));
@@ -601,7 +646,7 @@ export class CDatagram extends CRefItem {
     // Requires length >= 0xb.
     /** Reads a type-0x15 message: one word and two dwords, or null. */
     readMsg15(): { status: number; clientId: number; sessionId: number } | null {
-      if (this.payloadLength < 0xb || this.getMessageType() !== 0x15) {
+      if (this.payloadLength < 0xb || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
         return null;
       }
       // ntohs reads only the low 16 bits, so the word +0xa is read.
@@ -615,7 +660,7 @@ export class CDatagram extends CRefItem {
     // Requires length >= 8.
     /** Reads a type-0x86 message: one word and one dword, or null. */
     readMsg86(): { status: number; challenge: number } | null {
-      if (this.payloadLength < 8 || this.getMessageType() !== 0x86) {
+      if (this.payloadLength < 8 || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_CHALLENGE) {
         return null;
       }
       // ntohs reads only the low 16 bits, so the word +0xa is read.
@@ -628,7 +673,7 @@ export class CDatagram extends CRefItem {
     // Requires length >= 6.
     /** Reads a type-0x40 message's dword, or null. */
     readMsg40(): number | null {
-      if (this.payloadLength < 6 || this.getMessageType() !== 0x40) {
+      if (this.payloadLength < 6 || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_ACK) {
         return null;
       }
       const playerId = unportedNtohl(rd32(this.payload, 2));
@@ -639,7 +684,7 @@ export class CDatagram extends CRefItem {
     // Requires length >= 0x1e. The three strings are terminated at [0x13], [9] and [0x4f].
     /** Reads a type-0x3f message: two dwords and three strings, or null. */
     readMsg3fPlayerInfo(): { playerId: number; value: number; name: string; location: string; text: string } | null {
-      if (this.payloadLength < 0x1e || this.getMessageType() !== 0x3f) {
+      if (this.payloadLength < 0x1e || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_CHAT) {
         return null;
       }
       const playerId = unportedNtohl(rd32(this.payload, 2));
@@ -655,7 +700,7 @@ export class CDatagram extends CRefItem {
     readMsg7aTexts(): { name: string; port: number; comment: string } | null {
       const buf = this.payload;                                  // payload +0x8..+0x107
       if (this.payloadLength < 0x4a) return null;
-      if ((this.getMessageType() | 0) !== 0x7a) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
       if ((ntohs(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
       const name = this.payloadText(0x28 - 8, 0x25);
       const port = int16(ntohs(rd16u(buf, 0x50 - 8)));
@@ -668,7 +713,7 @@ export class CDatagram extends CRefItem {
     readMsg7aHostPort(): { port: number; hostName: string } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
-      if ((this.getMessageType() | 0) !== 0x7a) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
       if ((ntohs(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
       const hostName = this.payloadText(0x16 - 8, 0xf);
       const port = int16(ntohs(rd16u(buf, 0x26 - 8)));
@@ -680,7 +725,7 @@ export class CDatagram extends CRefItem {
     readMsg16Word(): number | null {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
-      if ((this.getMessageType() | 0) !== 0x16) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LICENCE_CHECK) return null;
       const word = int16(ntohs(rd16u(buf, 0xa - 8)));
       return word;
     }
@@ -691,7 +736,7 @@ export class CDatagram extends CRefItem {
       let port: number;
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
-      if ((this.getMessageType() | 0) !== 6) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.HOST_ADDRESS) return null;
       const host = this.payloadText(0xa - 8);
       port = 0x2a08;
       if (this.payloadLength > 0x14) {
@@ -705,7 +750,7 @@ export class CDatagram extends CRefItem {
     readMsg2b(): { host: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x14) return null;
-      if ((this.getMessageType() | 0) !== 0x2b) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.DISCOVERY_SERVER) return null;
       const host = this.payloadText(0xa - 8, 0x10);
       const port = ntohs(rd16u(buf, 0x1b - 8)) & 0xffff;
       return { host, port };
@@ -716,7 +761,7 @@ export class CDatagram extends CRefItem {
     readMsg2a(): { name: string; host: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x46) return null;
-      if ((this.getMessageType() | 0) !== 0x2a) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.DISCOVERY_PEER) return null;
       const name = this.payloadText(0xa - 8, 0x31);
       const host = this.payloadText(0x3c - 8, 0x10);
       const port = ntohs(rd16u(buf, 0x4d - 8)) & 0xffff;
@@ -728,7 +773,7 @@ export class CDatagram extends CRefItem {
     readMsg79(): { status: number; count: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return null;
-      if ((this.getMessageType() | 0) !== 0x79) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.SERVER_PRESENCE) return null;
       const status = int16(ntohs(rd16u(buf, 0xe - 8)));
       const count = ntohl(rd32(buf, 0x10 - 8)) | 0;
       return { status, count };
@@ -739,7 +784,7 @@ export class CDatagram extends CRefItem {
     readMsg7aGameRecord(): GameRecord | null {
       const buf = this.payload;
       if (this.payloadLength < 0x79) return null;
-      if ((this.getMessageType() | 0) !== 0x7a) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
       const sessionId = ntohl(rd32(buf, 0x10 - 8)) | 0;
       const versionCode = int16(ntohs(rd16u(buf, 0x14 - 8)));
       const hostName = this.payloadText(0x16 - 8, 0xf);
@@ -765,7 +810,8 @@ export class CDatagram extends CRefItem {
     readMsg7aOr7bSubWord(): number | null {
       const buf = this.payload;
       if (this.payloadLength < 8) return null;
-      if ((this.getMessageType() | 0) !== 0x7a && (this.getMessageType() | 0) !== 0x7b) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD &&
+          (this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
       const word = int16(ntohs(rd16u(buf, 0xe - 8)));
       return word;
     }
@@ -775,7 +821,7 @@ export class CDatagram extends CRefItem {
     readMsg7bHostKey(): { gameId: number; hostName: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x22) return null;
-      if ((this.getMessageType() | 0) !== 0x7b) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
       const gameId = ntohl(rd32(buf, 0x10 - 8)) | 0;
       const hostName = this.payloadText(0x18 - 8, 0xf);
       const port = int16(ntohs(rd16u(buf, 0x28 - 8)));
@@ -787,8 +833,8 @@ export class CDatagram extends CRefItem {
     readMsg78to7fDword(): number | null {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
-      if ((this.getMessageType() | 0) < 0x78) return null;
-      if ((this.getMessageType() | 0) > 0x7f) return null;
+      if ((this.getMessageType() | 0) < DATAGRAM_TYPE.SERVER_LOGIN) return null;
+      if ((this.getMessageType() | 0) > DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST) return null;
       const value = ntohl(rd32(buf, 0xa - 8)) | 0;
       return value;
     }
@@ -798,7 +844,7 @@ export class CDatagram extends CRefItem {
     readMsg7c(): { peerId: number; gameKey: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x10) return null;
-      if ((this.getMessageType() | 0) !== 0x7c) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.GAME_REGISTERED) return null;
       const peerId = ntohl(rd32(buf, 0x10 - 8)) | 0;
       const gameKey = ntohl(rd32(buf, 0x14 - 8)) | 0;
       return { peerId, gameKey };
@@ -809,7 +855,7 @@ export class CDatagram extends CRefItem {
     readMsg65Words(): { flag: number; level: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
-      if ((this.getMessageType() | 0) !== 0x65) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.PEER_STATUS) return null;
       const flag = int16(ntohs(rd16u(buf, 0xa - 8)));
       const level = int16(ntohs(rd16u(buf, 0xc - 8)));
       return { flag, level };
@@ -820,7 +866,7 @@ export class CDatagram extends CRefItem {
     readMsg100Word(): number | null {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
-      if ((this.getMessageType() | 0) !== 0x100) return null;
+      if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.CONNECT_STATUS) return null;
       const word = int16(ntohs(rd16u(buf, 0xa - 8)));
       return word;
     }
