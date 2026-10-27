@@ -299,7 +299,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_4392f0 at 0x4392f0
-    // Removes occupant from the list, then inserts it at the front (mode 4).
+    // Removes occupant from the list, then inserts it at the front (LIST_INSERT.FRONT).
     addOccupant(occupant: CMapObject) {
       const list = this.occupants;
       list.removeAll(occupant);
@@ -307,7 +307,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439320 at 0x439320
-    /** Removes occupant from the child list and re-inserts it at the back (mode 8). */
+    /** Removes occupant from the occupant list and re-inserts it at the back (LIST_INSERT.BACK). */
     moveOccupantToBack(occupant: CCharacter) {
       const list = this.occupants;
       list.removeAll(occupant);
@@ -408,8 +408,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_4395a0 at 0x4395a0
-    // Forwards to the parent block.
-    /** District class of the containing block (block table +8); statics forward to parent. */
+    /** District class of the containing block (the block type's BLOCK_TYPES districtClass). */
     getDistrictClass() {
       const parent = this.parentBlock as CCityBlock;
       return parent.getDistrictClass();
@@ -430,7 +429,6 @@ export abstract class CStaticObject extends CMapObject {
     initStaticObject(world: CWorld, packedPos: number): this {
       this.initMapObject(world);
       this.cellPos = packedPos | 0;
-      // CList init of the embedded CObList
       this.occupants.items.initList();
       setClass(this.occupants, CObList);
       this.parentBlock = 0;
@@ -445,7 +443,6 @@ export abstract class CStaticObject extends CMapObject {
     /** Default constructor (CStaticObject). */
     initStaticObjectDefault(): this {
       this.initMapObjectDefault();
-      // CList init
       this.occupants.items.initList();
       setClass(this.occupants, CObList);
       setClass(this, CStaticObject);

@@ -55,7 +55,6 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402753 at 0x402753
     /** Constructor (CResidentialBuilding2). */
     initResidentialBuilding2(world: CWorld, packedPos: number, inhabitants: number): this {
-      // CResidentialBuilding ctor
       this.initResidentialBuilding(world, packedPos, inhabitants);
       setClass(this, CResidentialBuilding2);
       return this;

@@ -14,7 +14,6 @@ export class CEmptyLot_G extends CEmptyLot {
     // Original: sub_420bb0 at 0x420bb0
     /** Constructor (CEmptyLot_G). */
     initEmptyLotG(world: CWorld, packedPos: number): this {
-      // CEmptyLot ctor
       this.initEmptyLot(world, packedPos);
       setClass(this, CEmptyLot_G);
       return this;

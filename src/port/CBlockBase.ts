@@ -102,7 +102,6 @@ export class CBlockBase extends CStaticObject {
     /** Marks the collector record inactive and stamps the time, starting its respawn delay. */
     onCollectorLost(collector: CCharacter) {
       const records = this.collectorRecords;
-      // op 4 = first
       let record = records.seek(LIST_OP.FIRST, 0);
       if (record === 0) {
         return record;
@@ -113,7 +112,6 @@ export class CBlockBase extends CStaticObject {
         if ((collectorId & 0xffff) === (record.collectorId & 0xffff)) {
           break;
         }
-        // op 5 = next
         record = records.seek(LIST_OP.NEXT, 0);
         if (record === 0) {
           return record;
@@ -129,7 +127,6 @@ export class CBlockBase extends CStaticObject {
     /** Marks the record of this collector unit active (flag = 1). */
     onCollectorStarted(collector: CCharacter) {
       const records = this.collectorRecords;
-      // op 4 = first
       let record = records.seek(LIST_OP.FIRST, 0);
       if (record === 0) {
         return record;
@@ -140,7 +137,6 @@ export class CBlockBase extends CStaticObject {
         if ((collectorId & 0xffff) === (record.collectorId & 0xffff)) {
           break;
         }
-        // op 5 = next
         record = records.seek(LIST_OP.NEXT, 0);
         if (record === 0) {
           return record;
@@ -158,7 +154,6 @@ export class CBlockBase extends CStaticObject {
         return 1;
       }
       const records = this.collectorRecords;
-      // op 4 = first
       let record = records.seek(LIST_OP.FIRST, 0);
       if (record === 0) {
         return 1;
@@ -168,7 +163,6 @@ export class CBlockBase extends CStaticObject {
         if ((ownerId & 0xffff) === (record.ownerId & 0xffff)) {
           return record.collectorActive;
         }
-        // op 5 = next
         record = records.seek(LIST_OP.NEXT, 0);
         if (record === 0) {
           return 1;
@@ -181,7 +175,6 @@ export class CBlockBase extends CStaticObject {
     // never read.
     onTimerEvent(eventCode: number) {
       const records = this.collectorRecords;
-      // op 4 = first
       let record = records.seek(LIST_OP.FIRST, 0);
       if (record !== 0) {
         do {
@@ -218,7 +211,6 @@ export class CBlockBase extends CStaticObject {
               }
             }
           }
-          // op 5 = next
           record = records.seek(LIST_OP.NEXT, 0);
         } while (record !== 0);
       }
@@ -337,7 +329,7 @@ export class CBlockBase extends CStaticObject {
     /** Returns the first world object of KIND.HQ owned by owner, else 0. */
     findHeadquartersOfOwner(owner: CPlayer | 0): CHotelHQ | 0 {
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let candidate = list.seek(LIST_OP.FIRST, 0);   // op 4 = first
+      let candidate = list.seek(LIST_OP.FIRST, 0);
       if (candidate === 0) {
         return 0;
       }
@@ -347,7 +339,6 @@ export class CBlockBase extends CStaticObject {
             return candidate as CHotelHQ;
           }
         }
-        // op 5 = next
         candidate = list.seek(LIST_OP.NEXT, 0);
         if (candidate === 0) {
           return 0;
@@ -361,7 +352,7 @@ export class CBlockBase extends CStaticObject {
     initBlockBase(world: CWorld, packedPos: number): this {
       this.initStaticObject(world, packedPos);
       const records = this.collectorRecords;             // embedded CCollectorList
-      records.items.initList();              // CList ctor
+      records.items.initList();
       setClass(records, CCollectorList);
       this.favourCooldownUntil.clearValue();
       setClass(this, CBlockBase);

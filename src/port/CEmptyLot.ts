@@ -51,7 +51,6 @@ export class CEmptyLot extends CStaticObject {
     // Original: sub_420940 at 0x420940
     /** Constructor (CEmptyLot). */
     initEmptyLot(world: CWorld, packedPos: number): this {
-      // CStaticObject ctor
       this.initStaticObject(world, packedPos);
       setClass(this, CEmptyLot);
       return this;
@@ -61,7 +60,7 @@ export class CEmptyLot extends CStaticObject {
     // Deserialisation constructor.
     /** Default constructor (CEmptyLot). */
     initEmptyLotDefault(): this {
-      this.initStaticObjectDefault();                       // CStaticObject default ctor
+      this.initStaticObjectDefault();
       setClass(this, CEmptyLot);
       return this;
     }

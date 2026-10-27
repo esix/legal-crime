@@ -71,7 +71,8 @@ export class CRoad extends CStaticObject {
     }
 
     // Original: sub_430260 at 0x430260
-    /** Constructor (CRoad). */
+    // Used by the deserialise factory.
+    /** Default constructor (CRoad). */
     initRoadDefault(): this {
       this.initStaticObjectDefault();
       setClass(this, CRoad);

@@ -45,7 +45,6 @@ export class CHotelHQ extends CStaticObject {
     // local player owns it).
     onAddedToWorld() {
       super.onAddedToWorld();
-      // HP, stored as u16
       this.hitPoints = this.getMaxHitPoints() & 0xffff;
       const now = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, HQ_EVENT.PERIODIC_SCAN, now);
@@ -441,7 +440,6 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415ed7 at 0x415ed7
     // Returns 1 when the object at the cell is closer than 2.1, else 0 (also for NaN).
     isInRangeOfCell(cellPos: number) {
-      // map cell object id
       const objectId = this.world.getCellObjectId(cellPos);
       const target = this.world.getObjectById(objectId) as CStaticObject;
       const distance = this.getDistanceTo(target);
@@ -756,7 +754,6 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415090 at 0x415090
     /** Constructor (CHotelHQ). */
     initHotelHQ(world: CWorld, packedPos: number, ownerPlayer: CPlayer): this {
-      // CStaticObject ctor
       this.initStaticObject(world, packedPos);
       setClass(this, CHotelHQ);
       this.auxFlag = 1;
