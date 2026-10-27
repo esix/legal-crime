@@ -4,8 +4,11 @@
 // The tables, all keyed by layout name (a class name, a Win32 / CRT struct name such as "W32_MSG" or "CRT_tm", or a
 // synthetic "<Owner>@0xNN" (an inline struct member) / "<Owner>@0xNN[]" (an element of an inline struct array)):
 //   INIT           base layout + an initializer that sets the layout's own fields to their zero values. The order
-//                  of the assignments is the objects' property order, which the replay digest hashes, so never
-//                  reorder or rename them.
+//                  of the assignments is the objects' property order, which the replay digest walks, so never
+//                  reorder, add or remove them. Renaming a field is safe: the digest (test/replay.mjs stateDigest)
+//                  hashes the values in key order, not the names (only a key named "vtable" is skipped). A rename
+//                  must change the INIT assignment, the layout's FIELD_NAMES entry if it has one, the class's
+//                  `declare` and every use together.
 //   LAYOUT_SIZE    sizeof in bytes.
 //   LAYOUT_FIELDS  every field of the layout and its bases by byte offset, with width and type: the byte map that
 //                  the CRT block functions (memmove / memset / char* into a struct, port/crt.ts) work from.

@@ -135,7 +135,6 @@ export class CCoarseScheduler extends CScheduler {
                 if (this.slotPages[i][j]) {
                     let k = 0;
                     do {
-                        // re-read every iteration
                         const bucket = (this.slotPages[i][j] as CCoarseSchedulerBucket[])[k];
                         bucket.removeAll(target);
                         k = int16(k + 1);

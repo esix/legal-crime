@@ -23,9 +23,9 @@ export function GetTickCount(): number {
     return hostTickMs();
 }
 
-// Sleep — 21 call sites (250 ms, 1000 ms, 500 ms, ...). Busy-waits on hostTickMs() until `ms` have elapsed,
-// without yielding. Input arriving meanwhile is queued by the browser and delivered when the current task returns;
-// timers coalesce (one WM_TIMER at most).
+// Sleep — called by the menu screens, CApp, crtSleep and the network code (250 ms, 1000 ms, 500 ms, ...).
+// Busy-waits on hostTickMs() until `ms` have elapsed, without yielding. Input arriving meanwhile is queued by the
+// browser and delivered when the current task returns; timers coalesce (one WM_TIMER at most).
 // Returns undefined (VOID; one caller uses the stale return value, UNVERIFIED there).
 export function Sleep(dwMilliseconds: number): void {
     const ms = dwMilliseconds >>> 0;
@@ -57,8 +57,8 @@ export function OutputDebugStringA(lpOutputString: CText): void {
     console.debug(cstrToJs(lpOutputString));
 }
 
-// GlobalAlloc — used by sub_439830 GlobalAlloc(GMEM_FIXED 0, cbExtra + 0x12) and sub_439fa0
-// GlobalAlloc(0, data cksize) as raw byte buffers; the result is tested for 0.
+// GlobalAlloc — not called by the port. The original's wave loaders, sub_439830 GlobalAlloc(GMEM_FIXED 0,
+// cbExtra + 0x12) and sub_439fa0 GlobalAlloc(0, data cksize), are replaced by host/audio.ts loadSound.
 // GMEM_FIXED → new Uint8Array(n) (UNVERIFIED: the original block is uninitialised; zero here).
 // Other flags only on dead paths: GMEM_MOVEABLE (0x2) → { mem: Uint8Array(n), lock: 0 } handle object.
 const GMEM_MOVEABLE = 0x2;      // winbase.h
@@ -73,7 +73,8 @@ export function GlobalAlloc(uFlags: number, dwBytes: number): Uint8Array | Globa
     return h;
 }
 
-// GlobalFree — 19 call sites (CSoundSlot, sub_439830, sub_439fa0); the result is ignored.
+// GlobalFree — not called by the port (the original's callers are CSoundSlot, sub_439830 and sub_439fa0, which
+// load and free the wave data that host/audio.ts holds instead).
 // No-op; returns 0 (NULL = success).
 export function GlobalFree(hMem: Uint8Array | GlobalHandleObject | 0): number {
     return 0;

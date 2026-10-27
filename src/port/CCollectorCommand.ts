@@ -165,7 +165,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
 
     // Original: sub_429146 at 0x429146
     // Scans the block's cells starting at blockScanIndex for a business (KIND.BUSINESS) owned by the actor's owner
-    // whose business type earns income (a non-zero BUSINESS_TYPES income). Returns it or 0.
+    // whose business type has a non-zero income (BUSINESS_TYPES[type].income). Returns it or 0.
     /** Scans block cells from the scan index for the next owned business with income; returns it or 0. */
     findNextIncomeBusinessInBlock(): CBusinessBuilding | 0 {
       // rectX packs x0 (low 16 bits) and x1 (high 16 bits); rectY likewise packs y0 and y1.

@@ -31,8 +31,9 @@
 //   lists      CRefItem: base of list records (most small records extend it); CList: doubly linked list of
 //              CListNode with a cursor; CObList: list of object pointers (CObjectRef); list wrappers such as
 //              CGameList, CServerList, CMapList, CLobbyPlayerList; CPtr: a 32-bit value member (game times).
-//   scheduler  CScheduler (one bucket per game minute) / CCoarseScheduler (10-minute buckets), their
-//              CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent (target, time, code).
+//   scheduler  CScheduler (one bucket per game minute) → CCoarseScheduler (10-minute buckets; it keeps using its
+//              base's cursor fields), their CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent
+//              (target, time, code).
 //   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
 //   comm       the GameCommunication interface (CGameCommunication.ts), implemented by CGameCommunication →
@@ -55,11 +56,25 @@
 //   deletes; it frees nothing.
 // Fields: src/runtime/layouts.ts is the source of truth for which fields a class has and in which order. A class
 //   declares its own layout's fields with `declare` (`declare foo: number;`), in layout order. Never write a plain
-//   `foo: number;` or `foo = 0;`: it creates an own property, which changes the layout and the replay digest.
+//   `foo: number;` or `foo = 0;`: it creates an own property, which changes the layout and the replay digest. A
+//   subclass may re-`declare` a base field to narrow its type (CPlayer's `world: CWorld`, CHotelHQ's
+//   `owner: CPlayer`); that adds no field, so a class can have more `declare` lines than its layout entry.
+//   Renaming a field is safe if layouts.ts (INIT and FIELD_NAMES) changes with it; see its header.
 // NULL is 0: a pointer that can be NULL is typed `X | 0`; the target style tests it with `!== 0`, but truthiness
 //   tests (`if (screen)`) also occur, mirroring the original's code. A field set by every constructor
 //   and never cleared has a non-zero type and a comment saying so. Where the original uses a pointer without a NULL
 //   test, the port casts at the point of use: `(this.foo as Foo).bar()`.
+// null is not a game value. Where the original returns 1 or 0 and stores its result through a pointer argument,
+//   the port returns the result, or null for "none" (CWorld.findDetourWaypoint, CWorld.pickFreeStartPosition, the
+//   CDatagram read* methods).
+// Virtual and direct calls: `this.m(...)` is a virtual call (through the vtable in the original).
+//   `X.prototype.m.call(this, ...)` ports a direct call of X's method, which a subclass override must not replace:
+//   in a constructor or destructor, where C++ calls the class's own methods (CCharacter.initCharacter,
+//   CBusinessBuilding.initBusinessBuilding, the stop calls of the CCUDP* destructors), and where the original
+//   calls a base method directly, skipping the classes in between (CCharacter and CCop call
+//   CGameObject.onRemovedFromWorld, not CMapObject's; CResidentialBuilding2 calls CMapObject.onAddedToWorld). Do
+//   not turn these into `this.m()` or `super.m()`. Some direct calls target a method that nothing overrides
+//   (CCommand.allocArgLists, CPlayer.setBribeShare); they behave as `this.m()` would.
 // "Original: sub_xxxxxx at 0xADDR" before a function or method names the function of Capone.exe it ports; a class
 //   header gives the original vtable and size. Keep these lines. Most code without one is a helper of the port; the
 //   exceptions are pieces of an original function split up for the host (winMainBegin / winMainPump / winMainEnd).
@@ -73,8 +88,9 @@
 //   toFloat32, x87Lt, ...), which models each x87 step at 64-bit-significand precision; JS doubles give different
 //   results.
 // Named constants: ids.ts (KIND, UNIT_TYPE, FACTORY_ID, WORLD_LIST, ...), soundIds.ts (SOUND in the game,
-//   MENU_SOUND in the menus) and textGroups.ts (TEXT_GROUP for CStringTable.getString). A timer event code belongs
-//   to the class that handles it (FACTORY_EVENT, CHARACTER_EVENT, ...). A constant only names the original number.
+//   MENU_SOUND in the menus) and textGroups.ts (TEXT_GROUP for CStringTable.getString). A timer event code is
+//   named in the file of the class that handles it: a local `const X_EVENT = N`, or an exported object
+//   (FACTORY_EVENT, CHARACTER_EVENT, ...) when other files schedule it. A constant only names the original number.
 // Safety net: test/replay.mjs plays the scenarios in test/scenarios headless and compares frames, audio and
 //   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation
 //   (some goldens were re-recorded from the port after equivalence was checked; frame pictures may differ, and

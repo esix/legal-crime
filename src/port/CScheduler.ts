@@ -46,7 +46,6 @@ export class CScheduler {
         let minuteIdx = int16(this.cursorMinute);
         if (minuteIdx < 0x3c) {
             do {
-                // re-read every iteration
                 const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
                 if (dayBuckets) {
                     const idx = (Math.imul(this.cursorHour, 0x3c) + minuteIdx) | 0;
@@ -144,7 +143,6 @@ export class CScheduler {
                 if (this.pages[i][j]) {
                     let k = 0;
                     do {
-                        // re-read every iteration
                         const bucket = (this.pages[i][j] as CSchedulerBucket[])[k];
                         bucket.removeAll(target);
                         k = int16(k + 1);

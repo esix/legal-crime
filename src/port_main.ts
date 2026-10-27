@@ -5,10 +5,11 @@
 // from the original binary and the browser stands in for Windows. Three layers:
 //   src/host/     the browser emulation of what the exe imports from Windows: the window, message queue and timers
 //                 (user32.ts, msgqueue.ts), DirectDraw surfaces as canvases (display.ts), GDI text and shapes
-//                 (draw.ts, dc.ts), DirectSound on WebAudio (audio.ts), DOM events as window messages (input.ts), the
-//                 game directory as an in-memory file store (files.ts, pictures.ts), CD audio / video / registry
-//                 (mm.ts, registry.ts), and the boot sequence with the message loop (winmain.ts). Host state is the
-//                 object H (state.ts); it is not game state.
+//                 (draw.ts; fonts and stock objects in dc.ts), DirectSound on WebAudio (audio.ts), DOM events as
+//                 window messages (input.ts), the game directory as an in-memory file store (files.ts; the game
+//                 pictures are decoded separately, pictures.ts), CD audio / video / registry (mm.ts, registry.ts),
+//                 and the boot sequence with the message loop (winmain.ts). Host state is the object H (state.ts);
+//                 it is not game state.
 //   src/runtime/  the machine model the game code is written against: integer widths and memory aliasing (mem.ts),
 //                 x87 80-bit float emulation (x87.ts), the field layout of every class and struct (layouts.ts), the
 //                 original's global variables in the one object G (globals.ts), the Win32 import table (win32.ts,
@@ -37,23 +38,29 @@
 //   4. while active: the info window and flipPrimarySurface (shows the frame on the page canvas); in every case
 //      retuneFrameTimer (adapts the timer period and the scheduler's time budget to the measured durations).
 // Input: an open info window gets clicks and mouse moves first. Otherwise CApp.windowProc hands clicks and keys to
-// the open screen (in a game, to CGameScreen), except the keys CApp handles itself: F1..F8 (CVoiceMessageCommand;
-// F1 without a comm object opens an info window instead), Ctrl / Shift + PageUp, PageDown, End, Home (sound / music
-// volume), Esc and Scroll Lock.
+// the open screen (in a game, to CGameScreen); a focused text widget gets the typed characters and editing keys.
+// CApp handles these keys itself: any key while the intro video plays (skips it); Enter and Esc (chat entry; Esc
+// in the main menu quits); Tab (selects the next own unit in a game, unless Ctrl is held); the arrow keys (scroll
+// the game view); PageUp, PageDown, End, Home (with Ctrl: sound volume, with Shift: music volume, otherwise the
+// game view zoom); F1..F8 (CVoiceMessageCommand; F1 without a comm object opens an info window instead); F9, F11,
+// F12 (private chat entry); Scroll Lock (switches the keyboard layout translation of typed characters).
 // Game tick: the game logic runs as scheduled events. CWorld owns a scheduler: a CScheduler (one event list per game
-// minute), or a CCoarseScheduler (10-minute buckets) when queryCommError() is non-zero at world creation. Objects
-// schedule events for themselves (CWorld.scheduleEvent) and act in onTimerEvent(code). runSchedulerTick fires
-// events from the scheduler cursor in time order, setting gameTime to each event's time. It works in passes of at
-// most timeBudget ms each, until the current game hour has no pending events, a handler returns 0, or the per-tick
-// quota is reached. The quota is the hour's events spread over one second of ticks, recomputed when the sync phase
-// changes, which also advances the scheduler one hour. Player orders are CCommand objects passed to
-// CWorld.issueCommand, which runs them at once or schedules them for the next game hour (in a network game it sends
-// them out instead, and CTurnSyncTimer feeds the received ones back in).
+// minute), or its subclass CCoarseScheduler (10-minute buckets) when queryCommError() is non-zero at world
+// creation. Objects schedule events for themselves (CWorld.scheduleEvent) and act in onTimerEvent(code).
+// runSchedulerTick fires events from the scheduler cursor in time order, setting gameTime to each event's time. It
+// works in passes of at most timeBudget ms each, until the current game hour has no pending events, a handler
+// returns 0, or the per-tick quota is reached. The quota is the hour's events spread over one second of ticks,
+// recomputed when the sync phase changes, which also advances the scheduler one hour (except on the world's first
+// tick). Player orders are CCommand objects passed to CWorld.issueCommand, which runs them at once or schedules
+// them for the next game hour (in a network game it sends them out instead, and CTurnSyncTimer feeds the received
+// ones back in).
 // World → UI: CWorld calls a notify callback in CApp with a NOTIFY code (port/ids.ts). NOTIFY.WORLD_LOADED (map and
 // episode loaded, local player joined) creates the CGameScreen; after that, every code except SELECTION_REMOVED is
 // posted as window message 0x3e9, which reaches CGameScreen.handleObjectNotification while isInGame is set. The
-// world clears the callback when the episode ends (checkVictoryConditionsAndEndEpisode) or the game is decided
-// (removePlayerAndCheckVictory).
+// game screen acts on UNIT_REMOVED and BUILDING_DESTROYED, which an object sends about itself (notifyChange): the
+// object leaves the selection, and a removed unit also its unit group; and on PLAYER_ELIMINATED: in a network game
+// the player's slot is deactivated. The world clears the callback when the episode ends
+// (checkVictoryConditionsAndEndEpisode) or the game is decided (removePlayerAndCheckVictory).
 //
 // ---- Where to look ----
 //   frame loop, menus, sound, game start/end    port/CApp.ts (windowProc)
@@ -85,7 +92,8 @@ function fit(): void {
 window.addEventListener('resize', fit);
 fit();
 
-// Load errors (EXE / asset fetch, image size check) are shown as text; nothing is shown otherwise.
+// Errors that stop the boot (a failed asset, picture or sound fetch, or an exception before the message loop
+// starts) are shown as text; nothing is shown otherwise.
 boot(canvas).catch((e) => {
     const el = document.getElementById('err') as HTMLElement;
     el.textContent = String(e && e.stack ? e.stack : e);

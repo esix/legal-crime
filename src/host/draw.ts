@@ -20,7 +20,8 @@ export function createFont(height: number, weight: number): Font {
     return makeFont(height, weight, 0, 'Arial');
 }
 
-// cp1251 decoding, done only here. One character per byte (single-byte charset).
+// cp1251 byte -> character, for measuring and drawing text one byte at a time (runtime/cp1251.ts converts whole
+// strings). One character per byte (single-byte charset).
 export const CP1251 = (() => {
     const all = new Uint8Array(256);
     for (let i = 0; i < 256; i++) all[i] = i;
