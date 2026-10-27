@@ -12,7 +12,7 @@ export const SCREEN_H = 600;
 const realSetImmediate = setImmediate;
 const realSetTimeout = setTimeout;
 const tasks = [];               // ready macrotasks (MessageChannel messages), FIFO
-let timers = [];                // { id, due, seq, fn }
+let timers = [];                // { id, due, seq, fn, period } (period: setInterval only)
 let timerSeq = 0;
 let vnow = 0;
 let spin = 0;                   // clock reads inside the current task
@@ -32,7 +32,15 @@ globalThis.setTimeout = (fn, d = 0, ...args) => {
     return id;
 };
 globalThis.clearTimeout = (id) => { timers = timers.filter((t) => t.id !== id); };
-globalThis.setInterval = () => { throw new Error('env: setInterval is not emulated'); };
+// An interval is a timer that re-arms itself (same id, now + period) just before its callback runs, so a
+// clearInterval from inside the callback stops it. A period under 4 ms repeats every 4 ms (HTML timer clamping).
+globalThis.setInterval = (fn, d = 0, ...args) => {
+    const id = ++timerSeq;
+    const delay = Math.max(0, +d || 0);
+    timers.push({ id, due: vnow + delay, seq: id, fn: () => fn(...args), period: Math.max(4, delay) });
+    return id;
+};
+globalThis.clearInterval = globalThis.clearTimeout;
 
 globalThis.MessageChannel = class {
     constructor() {
@@ -215,6 +223,7 @@ export async function runUntil(until, inputs, afterTask = () => {}) {
         if (nextInput && nextInput.t <= vnow) { inputs.shift(); runTask(nextInput.fire); continue; }
         if (nextTimer && nextTimer.due <= vnow) {
             timers = timers.filter((x) => x !== nextTimer);
+            if (nextTimer.period) timers.push({ ...nextTimer, due: vnow + nextTimer.period, seq: ++timerSeq });
             runTask(nextTimer.fn);
             continue;
         }

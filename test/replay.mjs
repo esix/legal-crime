@@ -270,16 +270,26 @@ function hashStr(s) {
 }
 
 // Scenario steps: { t, move:[x,y] } | { t, click:[x,y] } | { t, rclick:[x,y] } | { t, drag:[x1,y1,x2,y2] } | { t, key:"KeyA", char?:"a",
-// shift?:true } | { t, cheat:"addMoney", args?:[...] } (developer console, src/dev/cheat.ts) | { t, shot:"label" }. Clicks are move, down, and up 50 ms later; keys are down and up 50 ms later.
+// shift?:true, ctrl?:true, alt?:true } | { t, down:"ControlLeft" } | { t, up:"ControlLeft" } | { t, cheat:"addMoney", args?:[...] }
+// (developer console, src/dev/cheat.ts) | { t, shot:"label" }. Clicks are move, down, and up 50 ms later; keys are down and up 50 ms later.
+// Modifiers: shift/ctrl/alt on a key step set that flag on its two events. ctrl also presses ControlLeft around the key
+// (down at t just before it, up at t + 50 just after it), since the game reads Ctrl with GetKeyState and every event
+// reporting Ctrl released clears its key state (src/host/input.ts). down/up press or release one key on its own; a
+// modifier held that way (Shift/Control/Alt, Left or Right) is reported by every later mouse and key event until its up.
 function buildInputs(sc, env) {
     const inputs = [], shotAt = [];
-    let x = 0, y = 0, shift = false;
-    const mouse = (t, target, type, extra) => inputs.push({ t, fire: () => target.dispatch(type, { clientX: x, clientY: y, shiftKey: shift, ctrlKey: false, altKey: false, ...extra }) });
+    let x = 0, y = 0;
+    const held = { shiftKey: false, ctrlKey: false, altKey: false };
+    const MODS = { ShiftLeft: 'shiftKey', ShiftRight: 'shiftKey', ControlLeft: 'ctrlKey', ControlRight: 'ctrlKey', AltLeft: 'altKey', AltRight: 'altKey' };
+    const KEY_NAMES = { shiftKey: 'Shift', ctrlKey: 'Control', altKey: 'Alt' };
+    const mods = () => ({ shiftKey: held.shiftKey, ctrlKey: held.ctrlKey, altKey: held.altKey });
+    const mouse = (t, target, type, extra) => inputs.push({ t, fire: () => target.dispatch(type, { clientX: x, clientY: y, ...mods(), ...extra }) });
+    const keyEvent = (type, code, key, extra = {}) => env.win.dispatch(type, { code, key, ...mods(), repeat: false, ...extra });
     for (const s of sc.steps) {
         const t = s.t;
         if (s.move || s.click || s.rclick) {
             const p = s.move || s.click || s.rclick;
-            inputs.push({ t, fire: () => { x = p[0]; y = p[1]; env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 0, shiftKey: shift, ctrlKey: false, altKey: false }); } });
+            inputs.push({ t, fire: () => { x = p[0]; y = p[1]; env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 0, ...mods() }); } });
             if (s.click || s.rclick) {
                 const button = s.click ? 0 : 2;
                 mouse(t + 1, env.win, 'mousedown', { button, buttons: button === 0 ? 1 : 2 });      // capture phase (audio unlock)
@@ -288,17 +298,25 @@ function buildInputs(sc, env) {
             }
         } else if (s.drag) {
             const [x1, y1, x2, y2] = s.drag;
-            inputs.push({ t, fire: () => { x = x1; y = y1; env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 0, shiftKey: shift, ctrlKey: false, altKey: false }); } });
+            inputs.push({ t, fire: () => { x = x1; y = y1; env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 0, ...mods() }); } });
             mouse(t + 1, env.win, 'mousedown', { button: 0, buttons: 1 });
             mouse(t + 1, env.screen, 'mousedown', { button: 0, buttons: 1 });
             for (let k = 1; k <= 5; k++) {
-                inputs.push({ t: t + 1 + k * 40, fire: () => { x = Math.round(x1 + (x2 - x1) * k / 5); y = Math.round(y1 + (y2 - y1) * k / 5); env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 1, shiftKey: shift, ctrlKey: false, altKey: false }); } });
+                inputs.push({ t: t + 1 + k * 40, fire: () => { x = Math.round(x1 + (x2 - x1) * k / 5); y = Math.round(y1 + (y2 - y1) * k / 5); env.win.dispatch('mousemove', { clientX: x, clientY: y, buttons: 1, ...mods() }); } });
             }
             mouse(t + 260, env.win, 'mouseup', { button: 0, buttons: 0 });
         } else if (s.key) {
-            const ev = (up) => ({ code: s.key, key: s.char ?? s.key, shiftKey: !!s.shift, ctrlKey: false, altKey: false, repeat: false });
-            inputs.push({ t, fire: () => env.win.dispatch('keydown', ev(false)) });
-            inputs.push({ t: t + 50, fire: () => env.win.dispatch('keyup', ev(true)) });
+            const flags = () => ({ shiftKey: !!s.shift || held.shiftKey, ctrlKey: !!s.ctrl || held.ctrlKey, altKey: !!s.alt || held.altKey });
+            if (s.ctrl) inputs.push({ t, fire: () => keyEvent('keydown', 'ControlLeft', 'Control', { ctrlKey: true }) });
+            inputs.push({ t, fire: () => keyEvent('keydown', s.key, s.char ?? s.key, flags()) });
+            inputs.push({ t: t + 50, fire: () => keyEvent('keyup', s.key, s.char ?? s.key, flags()) });
+            if (s.ctrl) inputs.push({ t: t + 50, fire: () => keyEvent('keyup', 'ControlLeft', 'Control', { ctrlKey: held.ctrlKey }) });
+        } else if (s.down || s.up) {
+            const code = s.down || s.up, mod = MODS[code];
+            inputs.push({ t, fire: () => {
+                if (mod) held[mod] = !!s.down;       // a modifier's keydown reports it held, its keyup released
+                keyEvent(s.down ? 'keydown' : 'keyup', code, s.char ?? (mod ? KEY_NAMES[mod] : code));
+            } });
         } else if (s.cheat) {
             inputs.push({ t, fire: () => { globalThis.window.cheat[s.cheat](...(s.args || [])); } });
         } else if (s.shot) {
