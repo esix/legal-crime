@@ -7,8 +7,17 @@ import { queryCommStatus } from "./app.ts";
 import { CGameObject, CTurnAckControl, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
+import { KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
+
+/** Timer event codes of CTurnSyncTimer. */
+export const TURN_SYNC_EVENT = {
+    /** Relay a received command and return whether the game is still running (CWorld schedules it at start). */
+    RELAY_COMMAND: 1,
+    /** The per-period update. */
+    PERIOD: 2,
+} as const;
 
 // vtable 0x488cbc
 export class CTurnSyncTimer extends CGameObject {
@@ -27,16 +36,16 @@ export class CTurnSyncTimer extends CGameObject {
       this.isSyncTimedOut = 0;
       this.hasLocalNotice = 0;
       this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
-      return this.world.scheduleEvent(this, 2, periodTime);
+      return this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
     }
 
     // Original: sub_437000 at 0x437000
-    // Event handler. Code 2: per-period update; code 1: relay a command and return the game-over state.
+    // Event handler. PERIOD: per-period update; RELAY_COMMAND: relay a command and return the game-over state.
     // Other codes return 0.
     onTimerEvent(eventCode: number) {
       let result = 0;
       const code = int16(eventCode);
-      if (code === 2) {
+      if (code === TURN_SYNC_EVENT.PERIOD) {
         if (this.world.isGameRunning() === 0) {
           this.world.receiveRelayedCommand();
           return 0;
@@ -74,7 +83,7 @@ export class CTurnSyncTimer extends CGameObject {
           const periodTime = roundUpToNextPeriod(timeRef);
           this.syncStartTick = readTickCount() | 0;
           // result unused
-          this.world.scheduleEvent(this, 2, periodTime);
+          this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
           if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
             const ack = new CTurnAckControl();
             const syncPhase = this.world.getSyncPhase();
@@ -85,8 +94,8 @@ export class CTurnSyncTimer extends CGameObject {
           this.world.checkVictoryConditionsAndEndEpisode();          // result unused
           result = 1;
         } else {
-          // Otherwise delete the first entry of category list 0xf.
-          const list = this.world.getCategoryList(0xf);
+          // Otherwise delete the first entry of the world's delete queue.
+          const list = this.world.getCategoryList(WORLD_LIST.DELETE_QUEUE);
           const entry = list.seek(4, 0);
           if (entry) {
             list.removeCurrent();             // result unused
@@ -95,7 +104,7 @@ export class CTurnSyncTimer extends CGameObject {
             }
           }
         }
-      } else if (code === 1) {
+      } else if (code === TURN_SYNC_EVENT.RELAY_COMMAND) {
         this.world.receiveRelayedCommand();            // result unused
         result = this.world.isGameRunning();
       }
@@ -104,7 +113,7 @@ export class CTurnSyncTimer extends CGameObject {
 
     // Original: sub_437250 at 0x437250
     getKind() {
-      return 8;
+      return KIND.TURN_SYNC_TIMER;
     }
 
     // Original: sub_436f80 at 0x436f80
