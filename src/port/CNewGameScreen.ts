@@ -488,23 +488,17 @@ export class CNewGameScreen {
       }
       const optSpin = this.newGameOptionSpinner;
       optSpin.draw();
-      const w_10 = this.maxPlayersSpinner;
-      w_10.draw();
-      const w_290 = this.playerInfoTextInput;
-      w_290.draw();
-      const w_4c0 = this.gameDescriptionInput;
-      w_4c0.draw();
-      const w_1f0 = this.mapListScrollBar;
-      w_1f0.draw();
-      const w_150 = this.playerListScrollBar;
-      w_150.draw();
-      const w_2d8 = this.startingMoneySpinner;
-      w_2d8.draw();
+      this.maxPlayersSpinner.draw();
+      this.playerInfoTextInput.draw();
+      this.gameDescriptionInput.draw();
+      this.mapListScrollBar.draw();
+      this.playerListScrollBar.draw();
+      this.startingMoneySpinner.draw();
       // The original's stack text buffer is 0x54 bytes.
       let text = "";
-      const w_c = (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0;
+      const nameColumnWidth = (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0;
       const playerName = config.getPlayerName();
-      drawShadowedTextAligned(backBuf, playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, w_c, 2, 2);
+      drawShadowedTextAligned(backBuf, playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, nameColumnWidth, 2, 2);
       const savedOpt = config.getNewGameOption();
       const curOpt = optSpin.getValue();
       if (savedOpt !== curOpt) {
@@ -1037,43 +1031,44 @@ export class CNewGameScreen {
         if (announce === 0) {
           return 0;
         }
+        // each argument list is evaluated last argument first, as the original pushes it
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-          const a9 = this.gameDescriptionInput.getText();
-          const a8 = this.getSelectedMapName(0);
-          const a6 = announceConfig.getLocationName();
-          const a5 = this.getFirstSpinnerValue();
-          const a4 = this.getPlayerEntryCount();
-          const a3 = announceConfig.getPlayerName();
-          const a2 = this.registeredGameKey;
-          const a1 = this.registeredPeerId;
-          const a0 = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(a0, a1, a2, a3, a4, a5, a6, 5, a8, a9);
+          const description = this.gameDescriptionInput.getText();
+          const mapName = this.getSelectedMapName(0);
+          const locationName = announceConfig.getLocationName();
+          const maxPlayers = this.getFirstSpinnerValue();
+          const playerCount = this.getPlayerEntryCount();
+          const playerName = announceConfig.getPlayerName();
+          const gameKey = this.registeredGameKey;
+          const peerId = this.registeredPeerId;
+          const clientId = (listComm as CCListCommunication).getClientId();
+          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, 5, mapName, description);
         } else if (G.app.shouldUseServerComm() !== 0) {
-          const a11 = announceConfig.getServerPort();
-          const a10 = announceConfig.getHostAddress();
-          const a9 = this.gameDescriptionInput.getText();
-          const a8 = this.getSelectedMapName(0);
-          const a7 = announceConfig.getNewGameOption();
-          const a6 = announceConfig.getLocationName();
-          const a5 = this.getFirstSpinnerValue();
-          const a4 = this.getPlayerEntryCount();
-          const a3 = announceConfig.getPlayerName();
-          const a2 = this.registeredGameKey;
-          const a1 = this.registeredPeerId;
-          const a0 = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounceWithHost(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
+          const serverPort = announceConfig.getServerPort();
+          const hostAddress = announceConfig.getHostAddress();
+          const description = this.gameDescriptionInput.getText();
+          const mapName = this.getSelectedMapName(0);
+          const newGameOption = announceConfig.getNewGameOption();
+          const locationName = announceConfig.getLocationName();
+          const maxPlayers = this.getFirstSpinnerValue();
+          const playerCount = this.getPlayerEntryCount();
+          const playerName = announceConfig.getPlayerName();
+          const gameKey = this.registeredGameKey;
+          const peerId = this.registeredPeerId;
+          const clientId = (listComm as CCListCommunication).getClientId();
+          announce.buildGameAnnounceWithHost(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, newGameOption, mapName, description, hostAddress, serverPort);
         } else {
-          const a9 = this.gameDescriptionInput.getText();
-          const a8 = this.getSelectedMapName(0);
-          const a7 = announceConfig.getNewGameOption();
-          const a6 = announceConfig.getLocationName();
-          const a5 = this.getFirstSpinnerValue();
-          const a4 = this.getPlayerEntryCount();
-          const a3 = announceConfig.getPlayerName();
-          const a2 = this.registeredGameKey;
-          const a1 = this.registeredPeerId;
-          const a0 = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
+          const description = this.gameDescriptionInput.getText();
+          const mapName = this.getSelectedMapName(0);
+          const newGameOption = announceConfig.getNewGameOption();
+          const locationName = announceConfig.getLocationName();
+          const maxPlayers = this.getFirstSpinnerValue();
+          const playerCount = this.getPlayerEntryCount();
+          const playerName = announceConfig.getPlayerName();
+          const gameKey = this.registeredGameKey;
+          const peerId = this.registeredPeerId;
+          const clientId = (listComm as CCListCommunication).getClientId();
+          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, newGameOption, mapName, description);
         }
         packetQueue.enqueuePacket(announce);
         this.lastAnnounceTick = readTickCount() | 0;

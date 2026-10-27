@@ -210,10 +210,8 @@ export class CJoinGameScreen {
         this.blinkTick = readTickCount() >>> 0;
         this.blinkState = (1 - this.blinkState) | 0;
       }
-      const w_b0 = this.nameInput;
-      w_b0.draw();
-      const w_10 = this.playerListScrollBar;
-      w_10.draw();
+      this.nameInput.draw();
+      this.playerListScrollBar.draw();
       // 0x54-byte stack buffer in the original
       let text = "";
       drawShadowedTextAligned(backBuffer, G.gameTypeNames[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);

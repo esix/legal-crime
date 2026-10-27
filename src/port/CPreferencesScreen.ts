@@ -216,16 +216,12 @@ export class CPreferencesScreen {
         // buttonSurface is re-read every pass
         hr = backBuffer.drawSurface(this.buttonSurface, srcRect, dstX, dstY);
       }
-      const w_10 = this.playerNameInput;
-      w_10.draw();                             // CTextWidget slot 0
-      const w_58 = this.locationNameInput;
-      w_58.draw();                             // CTextWidget slot 0
-      const w_a0 = this.viewInsetSlider;
-      w_a0.draw();                             // CScrollBar slot 0
+      this.playerNameInput.draw();
+      this.locationNameInput.draw();
+      this.viewInsetSlider.draw();
       const soundSlider = this.soundVolumeSlider;
       soundSlider.draw();                           // CScrollBar slot 0
-      const w_1e0 = this.musicVolumeSlider;
-      w_1e0.draw();                           // CScrollBar slot 0
+      this.musicVolumeSlider.draw();
       result = soundSlider.getValue();
       if ((result | 0) !== this.lastSoundVolume) {
         result = soundSlider.getValue();
