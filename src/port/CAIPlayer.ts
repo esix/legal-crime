@@ -26,7 +26,8 @@ const PERCENT = 100;
 // Army strength value per unit type 0..12 (int16 table at 0x491188).
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 
-// Timer events, each scheduled every three base intervals; the handler indexes them from ORDER_UNITS_EVENT.
+// Timer events (all but APPLY_BRIBES_EVENT repeat every three base intervals); the handler indexes them from
+// ORDER_UNITS_EVENT.
 // Give orders to the idle units.
 const ORDER_UNITS_EVENT = 0x44d;
 // Carry out the plan.

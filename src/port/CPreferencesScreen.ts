@@ -234,7 +234,7 @@ export class CPreferencesScreen {
         result = soundSlider.getValue();
         this.lastSoundVolume = result | 0;
         G.app.setSoundVolume(result);
-        result = G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
+        result = G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);   // a preview of the new sound volume
       }
       result = this.musicVolumeSlider.getValue();
       if ((result | 0) !== this.lastMusicVolume) {
