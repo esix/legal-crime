@@ -3,7 +3,7 @@
 // <imports>
 import { highInt16, int16, pack16, ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Le, x87Lt } from "../../runtime/x87.ts";
-import { ACTION_STATE, CUnitOrderCommand, ORDER_ACTION, ORDER_MODE, randomBelow } from "../classes.ts";
+import { ACTION_STATE, CUnitOrderCommand, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE, randomBelow } from "../classes.ts";
 import { FACTORY_ID, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
@@ -395,7 +395,7 @@ function issueAttackOrder(character: CCharacter, target: CMapObject) {
     command = new CUnitOrderCommand().initUnitOrderCommand(character.world, target, character, ORDER_ACTION.ATTACK);
   }
   const when = character.world.getGameTimeValue() >>> 0;
-  return character.world.scheduleEvent(command, 1, when);
+  return character.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, when);
 }
 
 // Original: sub_42b500 at 0x42b500

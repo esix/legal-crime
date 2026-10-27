@@ -11,7 +11,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
-import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, MOBILE_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
+import { CBoardCarCommand, CExtortCommand, CGameObject, FACTORY_EVENT, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, MOBILE_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
@@ -992,7 +992,7 @@ export class CCharacter extends CMobileObject {
         }
         const arrestCommand = new CPoliceArrestCommand().initPoliceArrestCommand(this.world, this, 1);
         const now = this.world.getGameTimeValue();
-        return this.world.scheduleEvent(arrestCommand, 1, now);
+        return this.world.scheduleEvent(arrestCommand, FACTORY_EVENT.EXECUTE, now);
       }
       if (code !== UNIT_COMMAND.PAY_SNITCH) {
         // UNVERIFIED: the original sets only the low 16 bits of the result (the code); the upper bits are stale.
