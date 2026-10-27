@@ -30,7 +30,7 @@ export class CObList {
     // Returns the CList insertItem result.
     /** Wrap pointer in a new list element and insert it with the given mode */
     insert(mode: number, item: CGameObject | CVictoryCondition) {
-        let refItem = new CObjectRef().initObjectRef(item);
+        const refItem = new CObjectRef().initObjectRef(item);
         return this.items.insertItem(mode, refItem);
     }
 
@@ -81,14 +81,14 @@ export class CObList {
     // Original: sub_43afa5 at 0x43afa5
     // A free function in the original, called on one of the world's category lists. owner may be 0.
     /** Returns 1 if any element has the given owner and display name, else 0. */
-    containsNamedObjectOfOwner(name_: string | 0, owner: CPlayer | 0) {
+    containsNamedObjectOfOwner(name: string | 0, owner: CPlayer | 0) {
         let found = 0;
         let entry = this.seek(4, found);
         while (entry) {
             const entryOwner = entry.getOwner();
             if (entryOwner === owner) {
-                const name = entry.getDisplayName();
-                if (strcmp(name_, name) === 0) {
+                const entryName = entry.getDisplayName();
+                if (strcmp(name, entryName) === 0) {
                     found = 1;
                 }
             }
@@ -98,9 +98,8 @@ export class CObList {
     }
 
     // Original: sub_414bc0 at 0x414bc0
-    // Returns this.
     /** Constructor (CObList). */
-    initObList(): any {
+    initObList(): this {
         this.items.initList();         // CList init
         setClass(this, CObList);
         return this;
@@ -109,7 +108,7 @@ export class CObList {
     // Original: sub_43af56 at 0x43af56
     // A free function in the original, called on one of the world's category lists.
     /** Returns 1 if any list element's type name equals typeName, else 0. */
-    containsTypeName(typeName: any) {
+    containsTypeName(typeName: string | 0) {
         let found = 0;
         let entry = this.seek(4, found);
         while (entry) {

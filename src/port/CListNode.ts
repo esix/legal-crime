@@ -14,17 +14,16 @@ export class CListNode extends CRefItem {
     // Original: sub_41f7c0 at 0x41f7c0
     // Deleting destructor.
     destroy(flags: number) {
-            this.destructNode();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        this.destructNode();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
     // Original: sub_41f1e0 at 0x41f1e0
-    // Returns this.
-    /** Non-virtual dtor: releases the held item and runs the CRefItem dtor. */
-    destructNode(): any {
+    /** Non-virtual dtor: releases the held item and runs the CRefItem dtor; returns this. */
+    destructNode(): this {
         setClass(this, CListNode);
         this.item.release();
         return this.destructRefItem();             // CRefItem dtor
@@ -66,7 +65,7 @@ export class CListNode extends CRefItem {
 
     // Original: sub_41f1a0 at 0x41f1a0
     /** Constructor (CListNode). */
-    initListNode(tag: number, refItem: CRefItem, key: number): any {
+    initListNode(tag: number, refItem: CRefItem, key: number): this {
         this.initRefItem(tag);              // CRefItem ctor
         setClass(this, CListNode);
         this.next = 0;

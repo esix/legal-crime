@@ -15,12 +15,12 @@ export class CScheduledEvent extends CObjectRef {
     // Original: sub_417680 at 0x417680
     // Deleting destructor. The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
     destroy(flags: number) {
-            setClass(this, CScheduledEvent);
-            setClass(this, CObjectRef);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CScheduledEvent);
+        setClass(this, CObjectRef);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
@@ -41,7 +41,7 @@ export class CScheduledEvent extends CObjectRef {
     // Original: sub_417620 at 0x417620
     // Only the low 16 bits of code are kept.
     /** Constructor (CScheduledEvent). */
-    initScheduledEvent(targetObj: CGameObject, code: number, time: number): any {
+    initScheduledEvent(targetObj: CGameObject, code: number, time: number): this {
         this.initObjectRef(targetObj);
         this.scheduledTime.value = time >>> 0;  // CPtr u32
         this.eventCode = int16(code);

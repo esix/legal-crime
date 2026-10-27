@@ -19,9 +19,9 @@ export class CMapListEntry extends CRefItem {
         setClass(this, CMapListEntry);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
+            crtOperatorDelete(this);
         }
-      return this;
+        return this;
     }
 
     // Original: sub_426910 at 0x426910

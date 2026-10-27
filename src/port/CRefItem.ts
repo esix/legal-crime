@@ -23,17 +23,17 @@ export class CRefItem {
 
     // Original: sub_417730 at 0x417730
     /** Scalar deleting destructor; frees memory when flags bit 0 set */
-    destroy(flags: any) {
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+    destroy(flags: number) {
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
     // Original: sub_417710 at 0x417710
     /** Non-deleting destructor: resets vtable to CRefItem and clears the tag. */
-    destructRefItem(): any {
+    destructRefItem(): this {
         setClass(this, CRefItem);
         this.tag = 0;
         return this;
@@ -57,7 +57,7 @@ export class CRefItem {
     // Original: sub_4176c0 at 0x4176c0
     // Only the low 16 bits of the tag are used.
     /** Constructor (CRefItem). */
-    initRefItem(tagValue: number): any {
+    initRefItem(tagValue: number): this {
         setClass(this, CRefItem);
         this.tag = int16(tagValue);
         this.refCount = 0;

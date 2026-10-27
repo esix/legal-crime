@@ -16,18 +16,18 @@ export class CCollectorRecord extends CRefItem {
     declare unknown14: number;
     // Original: sub_420ae0 at 0x420ae0
     // Deleting destructor (vtable slot +0).
-    destroy(flags: any) {
-            setClass(this, CCollectorRecord);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+    destroy(flags: number) {
+        setClass(this, CCollectorRecord);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
     // Original: sub_420ab0 at 0x420ab0
     /** Constructor (CCollectorRecord). */
-    initCollectorRecord(): any {
+    initCollectorRecord(): this {
         this.initRefItem(0);
         this.timeStamp.clearValue();
         setClass(this, CCollectorRecord);

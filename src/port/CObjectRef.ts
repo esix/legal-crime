@@ -14,11 +14,11 @@ export class CObjectRef extends CRefItem {
     // Original: sub_4176e0 at 0x4176e0
     // Deleting destructor.
     destroy(flags: number) {
-            setClass(this, CObjectRef);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CObjectRef);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
@@ -36,7 +36,7 @@ export class CObjectRef extends CRefItem {
 
     // Original: sub_417650 at 0x417650
     /** Constructor (CObjectRef). */
-    initObjectRef(targetObj: CGameObject | CVictoryCondition): any {
+    initObjectRef(targetObj: CGameObject | CVictoryCondition): this {
         this.initRefItem(0);
         this.target = targetObj;
         setClass(this, CObjectRef);
