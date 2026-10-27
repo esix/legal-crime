@@ -5,7 +5,7 @@ import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int16, int8, setByteN, ugt, ule } from "../../runtime/mem.ts";
 import { GetKeyState, KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { setCdMusicMode } from "../app.ts";
-import { CGameEndScreen, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, prepareStartNetScreen } from "../classes.ts";
+import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, prepareStartNetScreen } from "../classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { MENU_SOUND } from "../soundIds.ts";
@@ -257,98 +257,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         }
     }
     if ((lParam & 0x1000000) !== 0) {
-        // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
-        const navKey = (keyCode - 0x21) | 0;
-        if (ugt(navKey, 7)) {
-            return;
-        }
-        switch (navKey) {
-            case 4: {                           // VK_LEFT
-                const gameScreen = app.gameScreen;
-                if (gameScreen) {
-                    gameScreen.scrollViewHalfPage(3);
-                }
-                return;
-            }
-            case 5: {                           // VK_UP
-                const gameScreen = app.gameScreen;
-                if (gameScreen) {
-                    gameScreen.scrollViewHalfPage(0);
-                }
-                return;
-            }
-            case 6: {                           // VK_RIGHT
-                const gameScreen = app.gameScreen;
-                if (gameScreen) {
-                    gameScreen.scrollViewHalfPage(1);
-                }
-                return;
-            }
-            case 7: {                           // VK_DOWN
-                const gameScreen = app.gameScreen;
-                if (gameScreen) {
-                    gameScreen.scrollViewHalfPage(2);
-                }
-                return;
-            }
-        }
-        // entries 0..3: VK_PRIOR, VK_NEXT, VK_END, VK_HOME
-        if ((int16(GetKeyState(0x11)) >>> 16) !== 0) {
-            if (!ugt(navKey, 3)) {
-                switch (navKey) {
-                    case 0:
-                        app.soundVolume = (app.soundVolume + 1) | 0;
-                        if (app.soundVolume > 0xf) {
-                            app.soundVolume = 0xf;
-                        }
-                        break;
-                    case 1:
-                        app.soundVolume = (app.soundVolume - 1) | 0;
-                        if (app.soundVolume < 0) {
-                            app.soundVolume = 0;
-                        }
-                        break;
-                    case 2:
-                        app.soundVolume = 0;
-                        break;
-                    case 3:
-                        app.soundVolume = 0xf;
-                        break;
-                }
-            }
-            applySoundVolume(app);
-            return;
-        }
-        if ((int16(GetKeyState(0x10)) >>> 16) !== 0) {
-            if (!ugt(navKey, 3)) {
-                switch (navKey) {
-                    case 0:
-                        app.musicVolume = (app.musicVolume + 1) | 0;
-                        if (app.musicVolume > 0xf) {
-                            app.musicVolume = 0xf;
-                        }
-                        break;
-                    case 1:
-                        app.musicVolume = (app.musicVolume - 1) | 0;
-                        if (app.musicVolume < 0) {
-                            app.musicVolume = 0;
-                        }
-                        break;
-                    case 2:
-                        app.musicVolume = 0;
-                        break;
-                    case 3:
-                        app.musicVolume = 0xf;
-                        break;
-                }
-            }
-            applyMusicVolume(app);
-            return;
-        }
-        const screen = app.gameScreen;
-        if (screen) {
-            screen.zoomViewByKey(keyCode);
-        }
+        onNavigationKey(app, keyCode);
         return;
     }
     if (keyCode === 0x1b) {                         // VK_ESCAPE
@@ -411,187 +320,106 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
 }
 
+/** Extended keys: the arrow keys scroll the map; with Ctrl / Shift, PageUp / PageDown / End / Home set the sound / music volume; else zoom. */
+function onNavigationKey(app: CApp, keyCode: number) {
+    // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
+    const navKey = (keyCode - 0x21) | 0;
+    if (ugt(navKey, 7)) {
+        return;
+    }
+    switch (navKey) {
+        case 4: {                           // VK_LEFT
+            const gameScreen = app.gameScreen;
+            if (gameScreen) {
+                gameScreen.scrollViewHalfPage(3);
+            }
+            return;
+        }
+        case 5: {                           // VK_UP
+            const gameScreen = app.gameScreen;
+            if (gameScreen) {
+                gameScreen.scrollViewHalfPage(0);
+            }
+            return;
+        }
+        case 6: {                           // VK_RIGHT
+            const gameScreen = app.gameScreen;
+            if (gameScreen) {
+                gameScreen.scrollViewHalfPage(1);
+            }
+            return;
+        }
+        case 7: {                           // VK_DOWN
+            const gameScreen = app.gameScreen;
+            if (gameScreen) {
+                gameScreen.scrollViewHalfPage(2);
+            }
+            return;
+        }
+    }
+    // entries 0..3: VK_PRIOR, VK_NEXT, VK_END, VK_HOME
+    if ((int16(GetKeyState(0x11)) >>> 16) !== 0) {
+        if (!ugt(navKey, 3)) {
+            switch (navKey) {
+                case 0:
+                    app.soundVolume = (app.soundVolume + 1) | 0;
+                    if (app.soundVolume > 0xf) {
+                        app.soundVolume = 0xf;
+                    }
+                    break;
+                case 1:
+                    app.soundVolume = (app.soundVolume - 1) | 0;
+                    if (app.soundVolume < 0) {
+                        app.soundVolume = 0;
+                    }
+                    break;
+                case 2:
+                    app.soundVolume = 0;
+                    break;
+                case 3:
+                    app.soundVolume = 0xf;
+                    break;
+            }
+        }
+        applySoundVolume(app);
+        return;
+    }
+    if ((int16(GetKeyState(0x10)) >>> 16) !== 0) {
+        if (!ugt(navKey, 3)) {
+            switch (navKey) {
+                case 0:
+                    app.musicVolume = (app.musicVolume + 1) | 0;
+                    if (app.musicVolume > 0xf) {
+                        app.musicVolume = 0xf;
+                    }
+                    break;
+                case 1:
+                    app.musicVolume = (app.musicVolume - 1) | 0;
+                    if (app.musicVolume < 0) {
+                        app.musicVolume = 0;
+                    }
+                    break;
+                case 2:
+                    app.musicVolume = 0;
+                    break;
+                case 3:
+                    app.musicVolume = 0xf;
+                    break;
+            }
+        }
+        applyMusicVolume(app);
+        return;
+    }
+    const screen = app.gameScreen;
+    if (screen) {
+        screen.zoomViewByKey(keyCode);
+    }
+}
+
 /** WM_LBUTTONDOWN: to the open info window first, else to the game screen or the open menu screen. */
 export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
-    let clickResult = 0;
     if (app.infoWindow !== 0) {
-        clickResult = app.infoWindow.handleClick(lParam, mouseY);
-        if (clickResult === 0) {
-            return;
-        }
-        const oldWindow = app.infoWindow;
-        if (oldWindow) {
-            oldWindow.releaseSurface();
-            crtOperatorDelete(app.infoWindow);
-        }
-        app.infoWindow = 0;
-        const modeIndex = (app.infoWindowMode - 1) | 0;
-        if (ugt(modeIndex, 0xb)) {
-            return;
-        }
-        // dispatch on infoWindowMode 1..12
-        switch (modeIndex) {
-            case 0: {
-                app.clearScreen(1, 0, 0);
-                const netScreen = app.startNetScreen;
-                if (netScreen) {
-                    netScreen.destroyStartNetScreen();
-                    crtOperatorDelete(app.startNetScreen);
-                }
-                app.startNetScreen = 0;
-                const menu = new CMainMenuScreen().initMainMenu();
-                app.mainMenu = menu;
-                if (menu && menu.openScreen() !== 0) {
-                    return;
-                }
-                postCloseToHwnd(hwnd);
-                return;
-            }
-            case 1:
-                if (teardownGameSession(app, 0) !== 0) {
-                    postCloseToHwnd(hwnd);
-                    return;
-                }
-                setCdMusicMode(1, 1);
-                openStartNetScreen(app);
-                return;
-            case 2:
-                if (teardownGameSession(app, 0) !== 0) {
-                    postCloseToMainWindow();
-                    return;
-                }
-                app.isJoinPending = 0;
-                app.joinViaServer = 0;
-                openStartNetScreen(app);
-                return;
-            case 3:
-                postCloseToMainWindow();
-                return;
-            case 4: {
-                if (clickResult !== 1) {
-                    return;
-                }
-                if (app.gameComm !== 0) {
-                    const packet = new CPacket().initPacket();
-                    if (packet) {
-                        const str = G.stringTable.getString(TEXT_GROUP.APP, 2);   // "I left game!"
-                        const playerName = app.config.getPlayerName();
-                        packet.writeNoticeMessage(playerName, str, 0);
-                        const sent = app.gameComm.sendPacket(packet);
-                        if (sent === 0 && packet) {
-                            packet.destroy(1);
-                        }
-                        Sleep(0x3e8);
-                    }
-                }
-                teardownGameSession(app, 0);
-                const menu = new CMainMenuScreen().initMainMenu();
-                app.mainMenu = menu;
-                if (menu && menu.openScreen() !== 0) {
-                    return;
-                }
-                postCloseToHwnd(hwnd);
-                return;
-            }
-            case 5: {
-                const startingMoney = (app.world as CWorld).getStartingMoney();
-                teardownGameSession(app, 1);
-                const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
-                app.gameEndScreen = newEndScreen;
-                if (newEndScreen && newEndScreen.openScreen() !== 0) {
-                    return;
-                }
-                postCloseToHwnd(hwnd);
-                return;
-            }
-            case 6: {
-                if (teardownGameSession(app, 0) !== 0) {
-                    postCloseToHwnd(hwnd);
-                    return;
-                }
-                const netScreen = app.startNetScreen;
-                if (netScreen) {
-                    if (netScreen) {
-                        netScreen.destroyStartNetScreen();
-                        crtOperatorDelete(app.startNetScreen);
-                    }
-                    app.startNetScreen = 0;
-                    const listComm = app.listCommunication;
-                    if (listComm) {
-                        listComm.stop();
-                        const stoppedComm = app.listCommunication;
-                        if (stoppedComm) {
-                            stoppedComm.destroyListCommunication();
-                            crtOperatorDelete(app.listCommunication);
-                        }
-                        app.listCommunication = 0;
-                    }
-                }
-                const menu = new CMainMenuScreen().initMainMenu();
-                app.mainMenu = menu;
-                if (menu && menu.openScreen() !== 0) {
-                    return;
-                }
-                postCloseToHwnd(hwnd);
-                return;
-            }
-            case 7: {
-                if (clickResult !== 1) {
-                    return;
-                }
-                if (teardownGameSession(app, 0) !== 0) {
-                    postCloseToHwnd(hwnd);
-                    return;
-                }
-                const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
-                app.clearScreen(1, str, 0);
-                const world = new CWorld().initWorldC(1, 0, 0);
-                app.world = world;
-                if (!world) {
-                    // "Game world creation failed!"
-                    appendErrorLog("Game world creation failed!", 1);
-                    PostMessageA(hwnd, 0x10, 0, 0);
-                    return;
-                }
-                world.setNotifyCallback(onWorldLoadNotify, app);
-                app.isHost = 1;
-                app.playerList.clearItems();
-                if (G.selectedScenario === 0xa) {
-                    // G.selectedMapPath is the map path
-                    clickResult = (app.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
-                } else {
-                    clickResult = (app.world as CWorld).loadEpisode(G.selectedScenario, 0);
-                }
-                if (clickResult === 0) {
-                    // "Episode initialization failed!"
-                    appendErrorLog("Episode initialization failed!", 0x8b0);
-                    PostMessageA(hwnd, 0x10, 0, 0);
-                    return;
-                }
-                app.clearScreen(0, 0, 0);
-                return;
-            }
-            case 8:
-            case 9:
-            case 10:
-                return;
-            case 11: {
-                (app.world as CWorld).getStartingMoney();
-                teardownGameSession(app, 1);
-                shutdownAudio(app);
-                Sleep(0x3e8);
-                const player = new CVideoPlayer().initVideoPlayer("Final.avi");
-                app.videoPlayer = player;
-                if (player) {
-                    if (player.openVideoWindow(G.mainWindow, G.hInstance) !== 0) {
-                        return;
-                    }
-                }
-                // "Out of memory while allocation memory to video display!"
-                appendErrorLog("Out of memory while allocation memory to video display!", 0x8c0);
-                return;
-            }
-        }
+        onInfoWindowClick(app, hwnd, lParam, mouseY);
         return;
     }
     if (app.isInGame !== 0) {
@@ -657,6 +485,188 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY:
     }
     if (app.gameEndScreen !== 0 && handled === 0) {
         handleGameEndScreenClick(app, hwnd, lParam, mouseY);
+    }
+}
+
+/** A click while an info window is open: when the window closes, acts on infoWindowMode (1..12). */
+function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
+    let clickResult = 0;
+    clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
+    if (clickResult === 0) {
+        return;
+    }
+    const oldWindow = app.infoWindow;
+    if (oldWindow) {
+        oldWindow.releaseSurface();
+        crtOperatorDelete(app.infoWindow);
+    }
+    app.infoWindow = 0;
+    const modeIndex = (app.infoWindowMode - 1) | 0;
+    if (ugt(modeIndex, 0xb)) {
+        return;
+    }
+    // dispatch on infoWindowMode 1..12
+    switch (modeIndex) {
+        case 0: {
+            app.clearScreen(1, 0, 0);
+            const netScreen = app.startNetScreen;
+            if (netScreen) {
+                netScreen.destroyStartNetScreen();
+                crtOperatorDelete(app.startNetScreen);
+            }
+            app.startNetScreen = 0;
+            const menu = new CMainMenuScreen().initMainMenu();
+            app.mainMenu = menu;
+            if (menu && menu.openScreen() !== 0) {
+                return;
+            }
+            postCloseToHwnd(hwnd);
+            return;
+        }
+        case 1:
+            if (teardownGameSession(app, 0) !== 0) {
+                postCloseToHwnd(hwnd);
+                return;
+            }
+            setCdMusicMode(1, 1);
+            openStartNetScreen(app);
+            return;
+        case 2:
+            if (teardownGameSession(app, 0) !== 0) {
+                postCloseToMainWindow();
+                return;
+            }
+            app.isJoinPending = 0;
+            app.joinViaServer = 0;
+            openStartNetScreen(app);
+            return;
+        case 3:
+            postCloseToMainWindow();
+            return;
+        case 4: {
+            if (clickResult !== 1) {
+                return;
+            }
+            if (app.gameComm !== 0) {
+                const packet = new CPacket().initPacket();
+                if (packet) {
+                    const str = G.stringTable.getString(TEXT_GROUP.APP, 2);   // "I left game!"
+                    const playerName = app.config.getPlayerName();
+                    packet.writeNoticeMessage(playerName, str, 0);
+                    const sent = app.gameComm.sendPacket(packet);
+                    if (sent === 0 && packet) {
+                        packet.destroy(1);
+                    }
+                    Sleep(0x3e8);
+                }
+            }
+            teardownGameSession(app, 0);
+            const menu = new CMainMenuScreen().initMainMenu();
+            app.mainMenu = menu;
+            if (menu && menu.openScreen() !== 0) {
+                return;
+            }
+            postCloseToHwnd(hwnd);
+            return;
+        }
+        case 5: {
+            const startingMoney = (app.world as CWorld).getStartingMoney();
+            teardownGameSession(app, 1);
+            const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
+            app.gameEndScreen = newEndScreen;
+            if (newEndScreen && newEndScreen.openScreen() !== 0) {
+                return;
+            }
+            postCloseToHwnd(hwnd);
+            return;
+        }
+        case 6: {
+            if (teardownGameSession(app, 0) !== 0) {
+                postCloseToHwnd(hwnd);
+                return;
+            }
+            const netScreen = app.startNetScreen;
+            if (netScreen) {
+                if (netScreen) {
+                    netScreen.destroyStartNetScreen();
+                    crtOperatorDelete(app.startNetScreen);
+                }
+                app.startNetScreen = 0;
+                const listComm = app.listCommunication;
+                if (listComm) {
+                    listComm.stop();
+                    const stoppedComm = app.listCommunication;
+                    if (stoppedComm) {
+                        stoppedComm.destroyListCommunication();
+                        crtOperatorDelete(app.listCommunication);
+                    }
+                    app.listCommunication = 0;
+                }
+            }
+            const menu = new CMainMenuScreen().initMainMenu();
+            app.mainMenu = menu;
+            if (menu && menu.openScreen() !== 0) {
+                return;
+            }
+            postCloseToHwnd(hwnd);
+            return;
+        }
+        case 7: {
+            if (clickResult !== 1) {
+                return;
+            }
+            if (teardownGameSession(app, 0) !== 0) {
+                postCloseToHwnd(hwnd);
+                return;
+            }
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
+            app.clearScreen(1, str, 0);
+            const world = new CWorld().initWorldC(1, 0, 0);
+            app.world = world;
+            if (!world) {
+                // "Game world creation failed!"
+                appendErrorLog("Game world creation failed!", 1);
+                PostMessageA(hwnd, 0x10, 0, 0);
+                return;
+            }
+            world.setNotifyCallback(onWorldLoadNotify, app);
+            app.isHost = 1;
+            app.playerList.clearItems();
+            if (G.selectedScenario === 0xa) {
+                // G.selectedMapPath is the map path
+                clickResult = (app.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
+            } else {
+                clickResult = (app.world as CWorld).loadEpisode(G.selectedScenario, 0);
+            }
+            if (clickResult === 0) {
+                // "Episode initialization failed!"
+                appendErrorLog("Episode initialization failed!", 0x8b0);
+                PostMessageA(hwnd, 0x10, 0, 0);
+                return;
+            }
+            app.clearScreen(0, 0, 0);
+            return;
+        }
+        case 8:
+        case 9:
+        case 10:
+            return;
+        case 11: {
+            (app.world as CWorld).getStartingMoney();
+            teardownGameSession(app, 1);
+            shutdownAudio(app);
+            Sleep(0x3e8);
+            const player = new CVideoPlayer().initVideoPlayer("Final.avi");
+            app.videoPlayer = player;
+            if (player) {
+                if (player.openVideoWindow(G.mainWindow, G.hInstance) !== 0) {
+                    return;
+                }
+            }
+            // "Out of memory while allocation memory to video display!"
+            appendErrorLog("Out of memory while allocation memory to video display!", 0x8c0);
+            return;
+        }
     }
 }
 
