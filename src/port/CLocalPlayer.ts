@@ -7,6 +7,9 @@ import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
+// Timer event: issue a bribe allocation command (every 30 base intervals).
+const BRIBE_ALLOCATION_EVENT = 0x65;
+
 export class CLocalPlayer extends CPlayer {
 
     // Original: sub_438437 at 0x438437
@@ -21,14 +24,14 @@ export class CLocalPlayer extends CPlayer {
       const phase = urem32(thisAddr, period, 0x438462);
       const wakeTime = (now + phase) | 0;
       const wakeTimeRef = wakeTime >>> 0;
-      this.world.scheduleEvent(this, 0x65, wakeTimeRef);
+      this.world.scheduleEvent(this, BRIBE_ALLOCATION_EVENT, wakeTimeRef);
       return super.onAddedToWorld();
     }
 
     // Original: sub_438490 at 0x438490
     // vtable slot +0x2c. eventCode is compared as a 16-bit value.
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) !== 0x65) {
+      if (int16(eventCode) !== BRIBE_ALLOCATION_EVENT) {
         // the base class result is returned (not 1)
         return super.onTimerEvent(eventCode);
       }
@@ -42,7 +45,7 @@ export class CLocalPlayer extends CPlayer {
       const gameTime = this.world.getGameTimeValue();
       const wakeTime = addGameTime(gameTime, delay);
       const wakeTimeRef = wakeTime >>> 0;
-      this.world.scheduleEvent(this, 0x65, wakeTimeRef);
+      this.world.scheduleEvent(this, BRIBE_ALLOCATION_EVENT, wakeTimeRef);
       return 1;
     }
 

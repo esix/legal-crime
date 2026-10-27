@@ -12,8 +12,11 @@ import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./cla
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
+import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CHotelHQ, CTileSet, CWorld } from "./classes.ts";
 
@@ -40,10 +43,13 @@ const BANKRUPTCY_MESSAGE_POS = 0;
 const NO_MESSAGE_POS = -1;
 const NO_MESSAGE_POS_U32 = 0xffffffff;
 // Timed favour effects, slots 0..7: the favour action (= event code) each slot fires and its interval in days.
-const TIMED_EFFECT_ACTIONS = [7, 8, 9, 10, 11, 12, 13, 15];
+const TIMED_EFFECT_ACTIONS = [            // action 12 has no effect
+    FAVOUR.REVEAL_BUSINESS, FAVOUR.REPORT_FUNDS, FAVOUR.REPORT_INCOME, FAVOUR.REPORT_GANG_SIZE,
+    FAVOUR.REPORT_MARKET_SHARE, 12, FAVOUR.REVEAL_GANGSTER, FAVOUR.REVEAL_HQ
+];
 const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
 // Jump tables of the original's switches (code addresses of the case blocks).
-// Indexed by event code - 7 (0..8).
+// Indexed by event code - REVEAL_BUSINESS (0..8).
 const TIMED_EFFECT_JUMP_TABLE = [
     0x431652, 0x431744, 0x4317ec, 0x431894, 0x431989, 0x431c00, 0x431a73, 0x431c00, 0x431b80,
 ];
@@ -57,6 +63,14 @@ export interface PlayerRelation {
     playerId: number;
     relation: number;
 }
+
+// Timer events of the player.
+// Recompute the economy, every base interval.
+const ECONOMY_EVENT = 0x64;
+// Pay off a tenth of a negative balance, every tenth of a week.
+const DEBT_PAYMENT_EVENT = 0x66;
+// Run the timed favour effects (local player only), every day.
+const TIMED_EFFECTS_EVENT = 0x67;
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
@@ -138,8 +152,8 @@ export class CPlayer extends CGameObject {
         doSub = 1;
       } else {
         if (this.isLocalPlayer()) {
-          playGameSound(0x18, 0);
-          const msg = G.stringTable.getString(0x14, 0);
+          playGameSound(SOUND.OUT_OF_FUNDS, 0);
+          const msg = G.stringTable.getString(TEXT_GROUP.PLAYER, 0);   // "You're out of funds."
           postGameMessage(1, msgPos, msg);
         }
         this.world.eliminatePlayerWithMessage(this);
@@ -152,16 +166,16 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4308f0 at 0x4308f0
-    /** True if the player owns any unit that is not a money collector (type 7). */
+    /** True if the player owns any unit that is not a money collector. */
     hasGangsters() {
-      const list = this.world.getCategoryList(1);
+      const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = list.seek(4, 0);
       if (unit === 0) {
         return 0;
       }
       do {
         if (unit.getOwner() === this) {
-          if (unit.getUnitType() !== 7) {
+          if (unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
             return 1;
           }
         }
@@ -185,22 +199,22 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430980 at 0x430980
-    // Schedules events 0x64, 0x66, 0x67.
+    // Schedules ECONOMY_EVENT, DEBT_PAYMENT_EVENT and TIMED_EFFECTS_EVENT.
     onAddedToWorld() {
-      this.world.addToCategoryList(this, 2);
+      this.world.addToCategoryList(this, WORLD_LIST.PLAYERS);
       const time1 = this.world.getGameTimeValue();
       const due1 = ((time1 + 1) | 0) >>> 0;
-      this.world.scheduleEvent(this, 0x64, due1);
+      this.world.scheduleEvent(this, ECONOMY_EVENT, due1);
       const time2 = this.world.getGameTimeValue();
       const due2 = ((time2 + 1) | 0) >>> 0;
-      this.world.scheduleEvent(this, 0x66, due2);
+      this.world.scheduleEvent(this, DEBT_PAYMENT_EVENT, due2);
       const now = this.world.getGameTimeValue();
       const tick = readTickCount();
       const weekMinutes = getMinutesPerWeek();
       const jitter = urem32(tick, weekMinutes, 0x430a1b);
       const dueTime = (now + jitter) | 0;
       const due3 = dueTime >>> 0;
-      return this.world.scheduleEvent(this, 0x67, due3);
+      return this.world.scheduleEvent(this, TIMED_EFFECTS_EVENT, due3);
     }
 
     // Original: sub_430a40 at 0x430a40
@@ -213,7 +227,7 @@ export class CPlayer extends CGameObject {
     // Scheduled-event handler (event code read as a 16-bit value). Returns 1.
     onTimerEvent(eventCode: number) {
       const code = uint16(eventCode);
-      if (code === 0x66) {
+      if (code === DEBT_PAYMENT_EVENT) {
         let debt = this.cash;
         if (debt < 0) {
           debt = (-debt) | 0;
@@ -226,14 +240,14 @@ export class CPlayer extends CGameObject {
         const now = this.world.getGameTimeValue();
         const due = addGameTime(now, interval);
         const dueRef = due >>> 0;
-        this.world.scheduleEvent(this, 0x66, dueRef);
+        this.world.scheduleEvent(this, DEBT_PAYMENT_EVENT, dueRef);
         return 1;
       }
-      if (code === 0x64) {
+      if (code === ECONOMY_EVENT) {
         this.recomputeEconomy();
         if (this.isLocalPlayer()) {
           if (this.isFbiRaidActive() !== 0) {
-            showBannerText(G.stringTable.getString(0x14, 2));
+            showBannerText(G.stringTable.getString(TEXT_GROUP.PLAYER, 2));   // "FBI \"visits\" you ..."
           } else {
             hideBannerText();
           }
@@ -243,10 +257,10 @@ export class CPlayer extends CGameObject {
         const now2 = this.world.getGameTimeValue();
         const due2 = addGameTime(now2, interval);
         const dueRef2 = due2 >>> 0;
-        this.world.scheduleEvent(this, 0x64, dueRef2);
+        this.world.scheduleEvent(this, ECONOMY_EVENT, dueRef2);
         return 1;
       }
-      if (code === 0x67) {
+      if (code === TIMED_EFFECTS_EVENT) {
         if (this.isLocalPlayer()) {
           this.runTimedSkillEffects();                          // timed tech events
           const minutesPerDay = getMinutesPerDay();
@@ -254,7 +268,7 @@ export class CPlayer extends CGameObject {
           const now3 = this.world.getGameTimeValue();
           const due3 = addGameTime(now3, interval);
           const dueRef3 = due3 >>> 0;
-          this.world.scheduleEvent(this, 0x67, dueRef3);
+          this.world.scheduleEvent(this, TIMED_EFFECTS_EVENT, dueRef3);
         }
       }
       return 1;
@@ -279,7 +293,7 @@ export class CPlayer extends CGameObject {
       } while (idx < 5);
       this.salaryExpenses = 0;
       this.grossIncome = 0;
-      let list = this.world.getCategoryList(1);
+      let list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let item = list.seek(4, 0);
       if (item !== 0) {
         do {
@@ -291,11 +305,11 @@ export class CPlayer extends CGameObject {
         } while (item !== 0);
       }
       this.totalPropertyValue = 0;
-      list = this.world.getCategoryList(0);
+      list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       item = list.seek(4, 0);
       if (item !== 0) {
         do {
-          if (item.getOwner() === this && item.getKind() === 0) {
+          if (item.getOwner() === this && item.getKind() === KIND.BUSINESS) {
             if (item.getCollectorStatus() !== 0) {
               const block = item.getParentBlock();
               if (block.isBlockTimerExpired() !== 0) {
@@ -329,7 +343,7 @@ export class CPlayer extends CGameObject {
         totals[int16(idx)] = 0;
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
-      const players = this.world.getCategoryList(2);
+      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       item = players.seek(4, 0);
       if (item !== 0) {
         do {
@@ -361,8 +375,8 @@ export class CPlayer extends CGameObject {
         this.categoryIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
-      this.categoryIncomeMultiplier[0] = toFloat32(fromInt32(1));
-      this.categoryIncomeMultiplier[4] = toFloat32(fromInt32(1));
+      this.categoryIncomeMultiplier[ILLEGAL_KIND.LEGAL] = toFloat32(fromInt32(1));
+      this.categoryIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = toFloat32(fromInt32(1));
       idx = 1;
       let level = 0;
       do {
@@ -523,18 +537,18 @@ export class CPlayer extends CGameObject {
       const districtClass = BUSINESS_TYPES[businessType].districtClass;
       let allowed;
       decide: {
-        if (districtClass === 0) {
+        if (districtClass === DISTRICT_CLASS.SLUM) {
           if (getBusinessValueTier(businessType) === 0) { allowed = 1; break decide; }
         }
-        if (districtClass === 0 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x23) !== 0) { allowed = 1; break decide; }
-        if (districtClass === 0 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x28) !== 0) { allowed = 1; break decide; }
-        if (districtClass === 1 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x25) !== 0) { allowed = 1; break decide; }
-        if (districtClass === 1 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x2a) !== 0) { allowed = 1; break decide; }
-        if (districtClass === 1 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x30) !== 0) { allowed = 1; break decide; }
-        if (districtClass === 2 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x2e) !== 0) { allowed = 1; break decide; }
-        if (districtClass === 2 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x33) !== 0) { allowed = 1; break decide; }
-        if (districtClass === 2 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x1f) !== 0) { allowed = 1; break decide; }
-        if (BUSINESS_TYPES[businessType].illegalKind === 5) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(FAVOUR.PERMIT_SLUM_TIER1) !== 0) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(FAVOUR.PERMIT_SLUM_TIER2) !== 0) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER0) !== 0) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER1) !== 0) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER2) !== 0) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(FAVOUR.PERMIT_CENTER_TIER0) !== 0) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(FAVOUR.PERMIT_CENTER_TIER1) !== 0) { allowed = 1; break decide; }
+        if (districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(FAVOUR.PERMIT_CENTER_TIER2) !== 0) { allowed = 1; break decide; }
+        if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.SUPPORT) { allowed = 1; break decide; }
         allowed = 0;
       }
       return allowed;
@@ -543,36 +557,36 @@ export class CPlayer extends CGameObject {
     // Original: sub_4313c6 at 0x4313c6
     /** Return the favour-point constant required for a business type and level. */
     getBusinessPolicePoints(businessType: number) {
-      if (BUSINESS_TYPES[businessType].districtClass === 0 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x23].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 1) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_SLUM_TIER1].points));
       }
-      if (BUSINESS_TYPES[businessType].districtClass === 0 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x28].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 2) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_SLUM_TIER2].points));
       }
-      if (BUSINESS_TYPES[businessType].districtClass === 1 && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x25].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 0) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_MIDDLE_TIER0].points));
       }
-      if (BUSINESS_TYPES[businessType].districtClass === 1 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x2a].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 1) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_MIDDLE_TIER1].points));
       }
-      if (BUSINESS_TYPES[businessType].districtClass === 1 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x30].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 2) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_MIDDLE_TIER2].points));
       }
-      if (BUSINESS_TYPES[businessType].districtClass === 2 && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x2e].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 0) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_CENTER_TIER0].points));
       }
-      if (BUSINESS_TYPES[businessType].districtClass === 2 && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x33].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 1) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_CENTER_TIER1].points));
       }
-      if (BUSINESS_TYPES[businessType].districtClass === 2 && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[0x1f].points));
+      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 2) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_CENTER_TIER2].points));
       }
       return 0;
     }
 
     // Original: sub_431542
     // Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
-    // for it. The case bodies of the original's jump table (indexed by code - 7) are ported inline.
+    // for it. The case bodies of the original's jump table (indexed by code - REVEAL_BUSINESS) are ported inline.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedSkillEffects() {
       // char[0x100] stack buffers
@@ -602,15 +616,15 @@ export class CPlayer extends CGameObject {
           if (fire) {
             const nowVal = this.world.getGameTimeValue();
             this.skillEffectTimes[slotIdx].setValue(nowVal);
-            const caseIdx = (TIMED_EFFECT_ACTIONS[slotIdx] - 7) | 0;
+            const caseIdx = (TIMED_EFFECT_ACTIONS[slotIdx] - FAVOUR.REVEAL_BUSINESS) | 0;
             if (ugt(caseIdx, 8)) {
               return;                       // the original returns a stale value here
             }
-            // read-only jump table indexed by code - 7
+            // read-only jump table indexed by code - REVEAL_BUSINESS
             switch (TIMED_EFFECT_JUMP_TABLE[caseIdx]) {
               case 0x431652: {
                 // ---- code 7: update the relation of an illegal business of a random rival and report it ----
-                const players = this.world.getCategoryList(2);
+                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
                 if (uint16(players.items.getCount()) === 1) {
                   return;                   // the original returns a stale value here
                 }
@@ -630,26 +644,26 @@ export class CPlayer extends CGameObject {
                     }
                   } while (count < skipCount);
                 }
-                const buildings = this.world.getCategoryList(0);
+                const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
                 let item = buildings.seek(4, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
                 }
                 for (;;) {
-                  if (item.getKind() === 0 && item.getIllegalKind() !== 0 && item.getOwner() === rival) {
+                  if (item.getKind() === KIND.BUSINESS && item.getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
                     const o = item.getOwner();
                     if (o.isAlive() !== 0 && item.getRelation() !== 1) {
                       if (this.getRelation(item.getOwner()) === 1) {
-                        playGameSound(0x15, 0);
+                        playGameSound(SOUND.FBI_INFORMS, 0);
                         item.updateRelation();
                         const owner = item.getOwner();
                         const name = owner.getName();
-                        const fmt = G.stringTable.getString(0x14, 9);
+                        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 9);   // "%s has a business at ..."
                         message7 = format(fmt, name);
                         const pos = item.getPosition();
                         // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
                         // reads only the first three
-                        postGameMessage(0, pos, message7, message7, fmt, name, 0x15, 0);
+                        postGameMessage(0, pos, message7, message7, fmt, name, SOUND.FBI_INFORMS, 0);
                         return;             // the original returns a stale value here
                       }
                     }
@@ -662,9 +676,9 @@ export class CPlayer extends CGameObject {
               }
               case 0x431744: {
                 // ---- code 8: report every rival's cash ----
-                const players = this.world.getCategoryList(2);
+                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
                 let item = players.seek(4, 0);
-                playGameSound(0x15, 0);
+                playGameSound(SOUND.FBI_INFORMS, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
                 }
@@ -674,7 +688,7 @@ export class CPlayer extends CGameObject {
                     const noPos8 = NO_MESSAGE_POS;
                     const numStr = formatNumberWithSpaces(item.getCash());
                     const name = item.getName();
-                    const fmt = G.stringTable.getString(0x14, 0xa);
+                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xa);   // "%s's funds are %s"
                     message8 = format(fmt, name, numStr);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos8, message8, message8, fmt, name, numStr);
@@ -687,9 +701,9 @@ export class CPlayer extends CGameObject {
               }
               case 0x4317ec: {
                 // ---- code 9: report every rival's net income ----
-                const players = this.world.getCategoryList(2);
+                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
                 let item = players.seek(4, 0);
-                playGameSound(0x15, 0);
+                playGameSound(SOUND.FBI_INFORMS, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
                 }
@@ -699,7 +713,7 @@ export class CPlayer extends CGameObject {
                     const noPos9 = NO_MESSAGE_POS;
                     const numStr = formatNumberWithSpaces(item.getNetIncome());
                     const name = item.getName();
-                    const fmt = G.stringTable.getString(0x14, 0xb);
+                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xb);   // "%s's income is %s"
                     message9 = format(fmt, name, numStr);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos9, message9, message9, fmt, name, numStr);
@@ -712,9 +726,9 @@ export class CPlayer extends CGameObject {
               }
               case 0x431894: {
                 // ---- code 10: report every rival's gang size ----
-                const playerList = this.world.getCategoryList(2);
+                const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
                 let rival = playerList.seek(4, 0);
-                playGameSound(0x15, 0);
+                playGameSound(SOUND.FBI_INFORMS, 0);
                 if (rival === 0) {
                   return;                   // the original returns a stale value here
                 }
@@ -722,11 +736,11 @@ export class CPlayer extends CGameObject {
                   const player = rival;
                   if (player !== this && player.isAlive() !== 0) {
                     let gangSize = 0;
-                    const units = this.world.getCategoryList(1);
+                    const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
                     let item = units.seek(4, 0);
                     if (item !== 0) {
                       do {
-                        if (item.isAlive() !== 0 && item.getUnitType() !== 7 &&
+                        if (item.isAlive() !== 0 && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
                             item.getOwner() === rival) {
                           gangSize = int16(gangSize + 1);
                         }
@@ -737,7 +751,7 @@ export class CPlayer extends CGameObject {
                     const noPos10 = NO_MESSAGE_POS;
                     const gangCount = gangSize;
                     const name = rival.getName();
-                    const fmt = G.stringTable.getString(0x14, 0xc);
+                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xc);   // "%s has %d gangsters."
                     message10 = format(fmt, name, gangCount);
                     // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
                     postGameMessage(0, noPos10, message10, message10, fmt, name, gangCount);
@@ -750,9 +764,9 @@ export class CPlayer extends CGameObject {
               }
               case 0x431989: {
                 // ---- code 11: report every rival's market share in a random category ----
-                const players = this.world.getCategoryList(2);
+                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
                 let item = players.seek(4, 0);
-                playGameSound(0x15, 0);
+                playGameSound(SOUND.FBI_INFORMS, 0);
                 const category = ((clock() | 0) % 4 + 1) | 0;
                 if (item === 0) {
                   return;                   // the original returns a stale value here
@@ -766,7 +780,7 @@ export class CPlayer extends CGameObject {
                     const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
                     const name = item.getName();
                     const str = G.businessCategoryNames[catNameIdx];
-                    const fmt = G.stringTable.getString(0x14, 0xd);
+                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);   // "%s's market share in %s is ..."
                     message11 = format(fmt, str, name, dbl);
                     // the extra arguments are stale stack slots left by sprintf (the double is one argument);
                     // postGameMessage reads only the first three
@@ -780,7 +794,7 @@ export class CPlayer extends CGameObject {
               }
               case 0x431a73: {
                 // ---- code 13: expose a gangster of a random rival ----
-                const players = this.world.getCategoryList(2);
+                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
                 if (uint16(players.items.getCount()) === 1) {
                   return;                   // the original returns a stale value here
                 }
@@ -800,18 +814,18 @@ export class CPlayer extends CGameObject {
                     }
                   } while (count13 < skip13);
                 }
-                const units = this.world.getCategoryList(1);
+                const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
                 let item = units.seek(4, 0);
                 if (item === 0) {
                   return;                   // the original returns a stale value here
                 }
                 for (;;) {
-                  if (item.getKind() === 5 && item.getUnitType() !== 7 && item.isAlive() !== 0 &&
+                  if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
                       item.getHostObject() !== 0 && item.getOwner() === rival) {
                     const o = item.getOwner();
                     if (o.isAlive() !== 0 && item.getRelation() !== 1) {
                       if (this.getRelation(item.getOwner()) === 1) {
-                        playGameSound(0x15, 0);
+                        playGameSound(SOUND.FBI_INFORMS, 0);
                         const delayMin = Math.imul(getBaseTimeInterval(), 0x1e);
                         const delayVal = delayMin >>> 0;
                         const nowVal13 = this.world.getGameTimeValue();
@@ -819,12 +833,12 @@ export class CPlayer extends CGameObject {
                         item.setExposedTime(exposeUntil);
                         const unitOwner = item.getOwner();
                         const name = unitOwner.getName();
-                        const fmt = G.stringTable.getString(0x14, 0xe);
+                        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xe);   // "%s has a gangster at ..."
                         message13 = format(fmt, name);
                         const pos = item.getPosition();
                         // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
                         // reads only the first three
-                        postGameMessage(0, pos, message13, message13, fmt, name, 0x15, 0);
+                        postGameMessage(0, pos, message13, message13, fmt, name, SOUND.FBI_INFORMS, 0);
                         return;             // the original returns a stale value here
                       }
                     }
@@ -837,18 +851,18 @@ export class CPlayer extends CGameObject {
               }
               case 0x431b80: {
                 // ---- code 15: update the relation of a rival HQ and report it ----
-                const buildings = this.world.getCategoryList(0);
+                const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
                 let item = buildings.seek(4, 0);
                 while (item !== 0) {
-                  if (item.getKind() === 9 && item.getRelation() !== 1 &&
+                  if (item.getKind() === KIND.HQ && item.getRelation() !== 1 &&
                       this.getRelation(item.getOwner()) === 1) {
-                    playGameSound(0x15, 0);
+                    playGameSound(SOUND.FBI_INFORMS, 0);
                     item.updateRelation();
-                    const fmt = G.stringTable.getString(0x14, 0x10);
+                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x10);   // "Enemy Hq location ..."
                     const pos = item.getPosition();
                     // the extra arguments are stale stack slots left by playGameSound; postGameMessage reads only the
                     // first three
-                    postGameMessage(0, pos, fmt, 0x15, 0);
+                    postGameMessage(0, pos, fmt, SOUND.FBI_INFORMS, 0);
                     return;                 // the original returns a stale value here
                   }
                   item = buildings.seek(5, 0);
@@ -869,13 +883,13 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431df3 at 0x431df3
     // The count is incremented as a 16-bit value.
-    /** Return 1 plus number of owned buildings of business kind 4 (HQ-capable). */
+    /** Return 1 plus the number of owned training centres. */
     countBases() {
       let count = 1;
-      const list = this.world.getCategoryList(0);
+      const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let entry = list.seek(4, 0);
       while (entry !== 0) {
-        if (entry.getKind() === 0 && entry.getBusinessCategory() === 4 && entry.getOwner() === this) {
+        if (entry.getKind() === KIND.BUSINESS && entry.getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
           count = setLo16(count, count + 1);      // 16-bit; upper half kept
         }
         entry = list.seek(5, 0);
@@ -894,28 +908,28 @@ export class CPlayer extends CGameObject {
           return hq;
         }
         const command = hq.getCurrentCommand();
-        if ((command.getFactoryId() & 0xff) === 0x16) {
+        if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
           return hq;
         }
       }
-      const buildings = this.world.getCategoryList(0);
+      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       hq = buildings.seek(4, 0);
       let found = false;
       while (hq !== 0) {
-        if (hq.getOwner() === this && hq.getKind() === 9) {
+        if (hq.getOwner() === this && hq.getKind() === KIND.HQ) {
           if (hq.getCurrentCommand() === 0) { found = true; break; }
           const command = hq.getCurrentCommand();
-          if ((command.getFactoryId() & 0xff) === 0x16) { found = true; break; }
+          if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
         }
         hq = buildings.seek(5, 0);
       }
       if (!found) {
         hq = buildings.seek(4, 0);
         while (hq !== 0) {
-          if (hq.getOwner() === this && hq.getKind() === 0 && hq.getBusinessCategory() === 4) {
+          if (hq.getOwner() === this && hq.getKind() === KIND.BUSINESS && hq.getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER) {
             if (hq.getCurrentCommand() === 0) { found = true; break; }
             const command = hq.getCurrentCommand();
-            if ((command.getFactoryId() & 0xff) === 0x16) { found = true; break; }
+            if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
           }
           hq = buildings.seek(5, 0);
         }
@@ -955,63 +969,63 @@ export class CPlayer extends CGameObject {
       if (!x87Lt(fromDouble(p), fromInt32(0))) {
         return;                             // the original returns a stale value here
       }
-      let priceText = formatNumberWithSpaces(UNIT_TYPES[0].cost);
-      let fmt = G.stringTable.getString(0x14, 0x11);
+      let priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
+      let fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
       message = format(fmt, priceText);
       setGameHudButton(0, 6, 0x3a, message, 0x62);
-      if (this.hasFavoursFor(0) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[0].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[1].cost);
-        fmt = G.stringTable.getString(0x14, 0x12);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_PISTOL_MAN) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_PISTOL_MAN].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x12);   // "Recruit gun man ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(1, 7, 0x3c, message, 0x67);
       }
-      if (this.hasFavoursFor(6) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[6].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[2].cost);
-        fmt = G.stringTable.getString(0x14, 0x13);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_THOMPSON_MAN].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THOMPSON_MAN].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x13);   // "Recruit thompson man ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(2, 8, 0x3e, message, 0x74);
       }
-      if (this.hasFavoursFor(4) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[4].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[3].cost);
-        fmt = G.stringTable.getString(0x14, 0x14);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_TERRORIST) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_TERRORIST].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.TERRORIST].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x14);   // "Recruit terrorist ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(3, 9, 0x34, message, 0x72);
       }
-      if (this.hasFavoursFor(1) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[1].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[4].cost);
-        fmt = G.stringTable.getString(0x14, 0x15);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_SNIPER) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_SNIPER].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.SNIPER].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x15);   // "Recruit sniper ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(4, 0xa, 0x40, message, 0x73);
       }
-      if (this.hasFavoursFor(2) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[2].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[8].cost);
-        fmt = G.stringTable.getString(0x14, 0x16);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_SHOTGUN_MAN].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.SHOTGUN_MAN].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x16);   // "Recruit shotgun man ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(5, 0xb, 0x9b6, message, 0x6c);
       }
-      if (this.hasFavoursFor(3) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[3].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[9].cost);
-        fmt = G.stringTable.getString(0x14, 0x17);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_HITMAN].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.HITMAN].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x17);   // "Recruit hitman ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(6, 0xc, 0xab2, message, 0x6b);
       }
-      if (this.hasFavoursFor(5) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[5].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[5].cost);
-        fmt = G.stringTable.getString(0x14, 0x18);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_CADILLAC) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_CADILLAC].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.CADILLAC].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x18);   // "Recruit cadillac ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(7, 0xd, 0xae7, message, 0x63);
       }
-      if (this.hasFavoursFor(0x13) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[0x13].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[0xb].cost);
-        fmt = G.stringTable.getString(0x14, 0x19);
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_THIEF) !== 0) {
+        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_THIEF].points));
+        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THIEF].cost);
+        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x19);   // "Recruit thief ..."
         message = format(fmt, priceText, dbl);
         setGameHudButton(8, 0xe, 0xd8b, message, 0x69);
       }
@@ -1025,7 +1039,7 @@ export class CPlayer extends CGameObject {
       if (hq !== 0) {
         const command = hq.getCurrentCommand();
         if (command !== 0) {
-          if ((command.getFactoryId() & 0xff) === 0x16) {
+          if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
             const p = command.getProgress();
             return toFloat32(fromDouble(p));
           }
@@ -1054,15 +1068,15 @@ export class CPlayer extends CGameObject {
       // read-only jump table; every case issues a CRecruitCommand for one unit type id
       let id;
       switch (RECRUIT_SLOT_JUMP_TABLE[slotIdx]) {
-        case 0x432439: id = 0; break;
-        case 0x432466: id = 1; break;
-        case 0x432493: id = 2; break;
-        case 0x4324c0: id = 3; break;
-        case 0x4324ed: id = 4; break;
-        case 0x43251a: id = 8; break;
-        case 0x432544: id = 9; break;
-        case 0x43256e: id = 5; break;
-        case 0x432598: id = 0xb; break;
+        case 0x432439: id = UNIT_TYPE.THUG; break;
+        case 0x432466: id = UNIT_TYPE.PISTOL_MAN; break;
+        case 0x432493: id = UNIT_TYPE.THOMPSON_MAN; break;
+        case 0x4324c0: id = UNIT_TYPE.TERRORIST; break;
+        case 0x4324ed: id = UNIT_TYPE.SNIPER; break;
+        case 0x43251a: id = UNIT_TYPE.SHOTGUN_MAN; break;
+        case 0x432544: id = UNIT_TYPE.HITMAN; break;
+        case 0x43256e: id = UNIT_TYPE.CADILLAC; break;
+        case 0x432598: id = UNIT_TYPE.THIEF; break;
         default:
           // not reachable: the table holds only the nine targets above
           throw new Error('sub_4323f0: unexpected jump-table target');
@@ -1129,26 +1143,26 @@ export class CPlayer extends CGameObject {
     /** Announce blackmail rumour about this player and timestamp its start. */
     startBlackmailRumour() {
       // UNVERIFIED: the original can overflow this 0x100-byte stack buffer (unbounded sprintf).
-      playGameSound(0x15, 0);
+      playGameSound(SOUND.FBI_INFORMS, 0);
       const msgPos = NO_MESSAGE_POS;
       const name = this.getName();
-      const fmt = G.stringTable.getString(0x14, 0x1a);
+      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1a);   // "A rumour : %s blackmails ..."
       const message = format(fmt, name);
       // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage reads only
       // the first three
-      postGameMessage(0, msgPos, message, message, fmt, name, 0x15, 0);
+      postGameMessage(0, msgPos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
       const now = this.world.getGameTimeValue();
       this.rumourStartTime = now | 0;
       return now;
     }
 
     // Original: sub_432793 at 0x432793
-    // Posts message 0x14/0x1b, then investigationStartTime = now.
+    // Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
     /** Announce mayor's investigation of this player and timestamp its start. */
     startInvestigation() {
       const msgPos = NO_MESSAGE_POS_U32;
       const name = this.getName();
-      const fmt = G.stringTable.getString(0x14, 0x1b);
+      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
       const message = format(fmt, name);
       postGameMessage(0, msgPos, message);
       const now = this.world.getGameTimeValue();
@@ -1157,23 +1171,23 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432800 at 0x432800
-    // Posts message 0x14/0x1c, then every living unit except money collectors (type 7) of this player loses its owner with a 30% roll
-    // (sound 0x2c first if this is the local player).
+    // Posts message TEXT_GROUP.PLAYER 0x1c, then every living unit except money collectors of this player loses its
+    // owner with a 30% roll (silent sound 0x2c first if this is the local player).
     /** Announce player was a snitch; each owned gangster defects with 30% chance. */
     exposeAsSnitch() {
       const msgParam = NO_MESSAGE_POS_U32;
       const name = this.getName();
-      const fmt = G.stringTable.getString(0x14, 0x1c);
+      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1c);   // "Former FBI agent reveals ..."
       const message = format(fmt, name);
       postGameMessage(0, msgParam, message);
-      const list = this.world.getCategoryList(1);
+      const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let entry = list.seek(4, 0);
       if (entry !== 0) {
         do {
-          if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
+          if (entry.isAlive() !== 0 && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
             if (int16(randomBelow(0x64)) < 0x1e) {
               if (this.isLocalPlayer()) {
-                playGameSound(0x2c, 0);
+                playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
               }
               entry.setOwner(0);
             }
@@ -1185,23 +1199,23 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4328e7 at 0x4328e7
-    // Posts message 0x14/0x1d. Units: like exposeAsSnitch with a 50% roll and sound 0x2d. Buildings: every
-    // business (getKind() == 0) of this player loses its owner with a 25% roll.
+    // Posts message TEXT_GROUP.PLAYER 0x1d. Units: like exposeAsSnitch with a 50% roll and silent sound 0x2d.
+    // Buildings: every business (KIND.BUSINESS) of this player loses its owner with a 25% roll.
     /** Announce player's death; gangsters defect 50%, businesses lost 25% each. */
     announceDeath() {
       const msgParam = NO_MESSAGE_POS_U32;
       const name = this.getName();
-      const fmt = G.stringTable.getString(0x14, 0x1d);
+      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1d);   // "Mayor announces that ... died ..."
       const message = format(fmt, name);
       postGameMessage(0, msgParam, message);
-      let list = this.world.getCategoryList(1);
+      let list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let entry = list.seek(4, 0);
       if (entry !== 0) {
         do {
-          if (entry.isAlive() !== 0 && entry.getUnitType() !== 7 && entry.getOwner() === this) {
+          if (entry.isAlive() !== 0 && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
             if (int16(randomBelow(0x64)) < 0x32) {
               if (this.isLocalPlayer()) {
-                playGameSound(0x2d, 0);
+                playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
               }
               entry.setOwner(0);
             }
@@ -1209,11 +1223,11 @@ export class CPlayer extends CGameObject {
           entry = list.seek(5, 0);
         } while (entry !== 0);
       }
-      list = this.world.getCategoryList(0);
+      list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       entry = list.seek(4, 0);
       if (entry !== 0) {
         do {
-          if (entry.getKind() === 0 && entry.getOwner() === this) {
+          if (entry.getKind() === KIND.BUSINESS && entry.getOwner() === this) {
             if (int16(randomBelow(0x64)) < 0x19) {
               entry.setOwner(0);
             }
@@ -1253,7 +1267,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432b50 at 0x432b50
     getKind() {
-      return 6;
+      return KIND.PLAYER;
     }
 
     // Original: sub_432b60 at 0x432b60
@@ -1406,13 +1420,13 @@ export class CPlayer extends CGameObject {
       // construct the 8 CPtr skill-effect timestamps
       crtVecCtor(this.skillEffectTimes, 4, 8, (time: CPtr) => time.clearValue(), 0);
       setClass(this, CPlayer);
-      // six string-table lookups (group 0x14, idx 3..8) into the char*[6] global 0x4a139c
-      G.businessCategoryNames[0] = G.stringTable.getString(0x14, 3);
-      G.businessCategoryNames[1] = G.stringTable.getString(0x14, 4);
-      G.businessCategoryNames[2] = G.stringTable.getString(0x14, 5);
-      G.businessCategoryNames[3] = G.stringTable.getString(0x14, 6);
-      G.businessCategoryNames[4] = G.stringTable.getString(0x14, 7);
-      G.businessCategoryNames[5] = G.stringTable.getString(0x14, 8);
+      // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
+      G.businessCategoryNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
+      G.businessCategoryNames[1] = G.stringTable.getString(TEXT_GROUP.PLAYER, 4);   // "Bootlegging"
+      G.businessCategoryNames[2] = G.stringTable.getString(TEXT_GROUP.PLAYER, 5);   // "Entertainment"
+      G.businessCategoryNames[3] = G.stringTable.getString(TEXT_GROUP.PLAYER, 6);   // "Gambling"
+      G.businessCategoryNames[4] = G.stringTable.getString(TEXT_GROUP.PLAYER, 7);   // "Troubleshooting"
+      G.businessCategoryNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
       this.playerName = "Unknown";
       this.world = world;
       this.auxFlag = 1;

@@ -10,6 +10,7 @@ import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUni
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
+import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CLocalPlayer, CWorld } from "./classes.ts";
@@ -25,6 +26,16 @@ const PERCENT = 100;
 // Army strength value per unit type 0..12 (int16 table at 0x491188).
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 
+// Timer events, each scheduled every three base intervals; the handler indexes them from ORDER_UNITS_EVENT.
+// Give orders to the idle units.
+const ORDER_UNITS_EVENT = 0x44d;
+// Carry out the plan.
+const EXECUTE_PLAN_EVENT = 0x44e;
+// Recompute the plan.
+const UPDATE_PLAN_EVENT = 0x44f;
+// Post the bribe allocation (once).
+const APPLY_BRIBES_EVENT = 0x450;
+
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
     // The plan flags recomputed by updatePlan (0/1).
@@ -37,12 +48,12 @@ export class CAIPlayer extends CPlayer {
     declare isAttackingLocalPlayer: number;
     declare rivalTarget: CPlayer | 0;
     declare intruderTarget: CCharacter | 0;
-    declare businessPreference: number;  // 1..3
+    declare businessPreference: number;  // 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
     declare aiParams: Int32Array;
     // Original: sub_461690 at 0x461690
-    // cell is packed (x | y<<16). If the cell holds a business (kind 0) owned by another player who is not an ally
-    // (relation != 2), a 50% AI roll passes and the building's district class != 2: posts a CExtortCommand and
-    // returns 1.
+    // cell is packed (x | y<<16). If the cell holds a business (KIND.BUSINESS) owned by another player who is not
+    // an ally (relation != 2), a 50% AI roll passes and the building's district class is not CENTER: posts a
+    // CExtortCommand and returns 1.
     /** If cell holds a non-allied rival business, 50% chance to send unit against it. */
     tryTargetBusinessAt(cell: number, unit: CCharacter) {
       if (this.world.isCellInMapBounds(cell) === 0) {
@@ -50,7 +61,7 @@ export class CAIPlayer extends CPlayer {
       }
       const objId = this.world.getCellObjectId(cell);
       const building = this.world.getObjectById(objId);
-      if (building.getKind() !== 0) {
+      if (building.getKind() !== KIND.BUSINESS) {
         return 0;
       }
       if (building.getOwner() === this) {
@@ -65,7 +76,7 @@ export class CAIPlayer extends CPlayer {
       if ((rnd & 1) !== 0) {
         return 0;
       }
-      if (building.getDistrictClass() === 2) {
+      if (building.getDistrictClass() === DISTRICT_CLASS.CENTER) {
         return 0;
       }
       const cmd = new CExtortCommand().initExtortCommand(this.world, building, unit);
@@ -146,7 +157,7 @@ export class CAIPlayer extends CPlayer {
       }
       res = unit.getUnitType();
       let toBusinessSearch = false;
-      if (res === 0) {
+      if (res === UNIT_TYPE.THUG) {
         toBusinessSearch = true;
       } else {
         if (this.isAttackingIntruder !== 0) {
@@ -182,7 +193,7 @@ export class CAIPlayer extends CPlayer {
           }
         }
         if ((this.getNetIncome() | 0) < (this.aiParams[4] | 0)) {
-          if (unit.getUnitType() !== 5) {
+          if (unit.getUnitType() !== UNIT_TYPE.CADILLAC) {
             toBusinessSearch = true;
           }
         }
@@ -191,7 +202,7 @@ export class CAIPlayer extends CPlayer {
         return this.searchBusinessTargetNear(unit);
       }
       res = unit.getUnitType();
-      if (res === 5) {
+      if (res === UNIT_TYPE.CADILLAC) {
         return res;
       }
       const hq = this.findHeadquarters();
@@ -214,33 +225,33 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461b80 at 0x461b80
-    /** Post a recruit command for unit type 0 (thug) on the HQ. */
+    /** Post a recruit command for a thug on the HQ. */
     recruitThug() {
       const hq = this.findHeadquarters();
       if (hq === 0) {
         return hq;
       }
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, 0);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, UNIT_TYPE.THUG);
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
     }
 
     // Original: sub_461bd7 at 0x461bd7
-    // Favour category 6 -> type 2, 3 -> 9, 2 -> 8, else (hasFavoursFor(0) != 0).
+    // Thompson man, hit man, shotgun man or pistol man, the first whose recruit favour the player has; else thug.
     /** Choose the best recruitable unit type available from current favours. */
     chooseRecruitType() {
-      if (this.hasFavoursFor(6) !== 0) {
-        return 2;
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN) !== 0) {
+        return UNIT_TYPE.THOMPSON_MAN;
       }
-      if (this.hasFavoursFor(3) !== 0) {
-        return 9;
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN) !== 0) {
+        return UNIT_TYPE.HITMAN;
       }
-      if (this.hasFavoursFor(2) !== 0) {
-        return 8;
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN) !== 0) {
+        return UNIT_TYPE.SHOTGUN_MAN;
       }
-      const favours = this.hasFavoursFor(0);
-      return favours === 0 ? 0 : 1;
+      const favours = this.hasFavoursFor(FAVOUR.RECRUIT_PISTOL_MAN);
+      return favours === 0 ? UNIT_TYPE.THUG : UNIT_TYPE.PISTOL_MAN;
     }
 
     // Original: sub_461c40 at 0x461c40
@@ -258,14 +269,14 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461ca8 at 0x461ca8
-    // Skips money collectors (type 7), units of type aiParams[12], busy units and units under attack.
+    // Skips money collectors, units of type aiParams[12], busy units and units under attack.
     /** Give orders to every idle owned unit via assignUnitOrder. */
     orderIdleUnits() {
-      const objList = this.world.getCategoryList(1);
+      const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(4, 0);
       if (unit !== 0) {
         do {
-          if (unit.isAlive() !== 0 && unit.getUnitType() !== 7 &&
+          if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
               unit.getUnitType() !== this.aiParams[12] && unit.getOwner() === this &&
               unit.getCurrentCommand() === 0 && unit.isUnderAttack() === 0) {
             this.assignUnitOrder(unit);
@@ -278,7 +289,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461d40 at 0x461d40
     // Scans the 161 BUSINESS_TYPES and returns the index of the most expensive type (price) that matches the
-    // building (districtClass == 3 or == the building's district class; tier equal to the building's current
+    // building (districtClass == ANY or == the building's district class; tier equal to the building's current
     // type's tier), this AI's businessPreference (illegalKind), passes canOpenBusiness and is affordable
     // (cash + 100000 > price, unsigned); else 0.
     /** Pick the most expensive affordable business type fitting building and AI personality. */
@@ -291,7 +302,7 @@ export class CAIPlayer extends CPlayer {
         const bizEntry = BUSINESS_TYPES[int16(bizType)];
         const districtClass = bizEntry.districtClass;
         let match = true;
-        if (districtClass !== 3) {
+        if (districtClass !== DISTRICT_CLASS.ANY) {
           if (building.getDistrictClass() !== districtClass) {
             match = false;
           }
@@ -314,9 +325,9 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461e10 at 0x461e10
-    // Among this player's idle legal businesses (list 0, kind 0), picks the one nearest to the HQ (start distance
-    // 10000000.0f) for which chooseBusinessType returns nonzero, and posts a CUpgradeBusinessCommand on it with
-    // that type.
+    // Among this player's idle legal businesses (WORLD_LIST.BUILDINGS, KIND.BUSINESS), picks the one nearest to the
+    // HQ (start distance 10000000.0f) for which chooseBusinessType returns nonzero, and posts a
+    // CUpgradeBusinessCommand on it with that type.
     /** Open the best affordable business in the empty owned building nearest the HQ. */
     openBusinessNearHq() {
       let bestBuilding: CBusinessBuilding | 0 = 0;
@@ -326,11 +337,11 @@ export class CAIPlayer extends CPlayer {
       if (hq === 0) {
         return hq;
       }
-      const objList = this.world.getCategoryList(0);
+      const objList = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let building = objList.seek(4, 0);
       let dist = 0;                            // float32, always written before it is read
       while (building !== 0) {
-        if (building.getOwner() === this && building.getKind() === 0 && building.getIllegalKind() === 0 &&
+        if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && building.getIllegalKind() === ILLEGAL_KIND.LEGAL &&
             building.getCurrentCommand() === 0) {
           const distance = building.getDistanceTo(hq);
           const distanceFp = fromDouble(distance);
@@ -379,14 +390,14 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461f88 at 0x461f88
     // Over the player's alive units: the sum of the int16 strength table 0x491188[unit type], the sum of the
-    // salaries and the number of thugs (type 0, int16). (The original returns the strength and stores the other
+    // salaries and the number of thugs (int16). (The original returns the strength and stores the other
     // two through pointers.)
     /** Measures a player's army: unit strength total, thug count and salary total. */
     measureArmyStrength(player: CPlayer): { strength: number; thugCount: number; salaryTotal: number } {
       let strength = 0;
       let thugCount = 0;
       let salaryTotal = 0;
-      const objList = this.world.getCategoryList(1);
+      const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(4, 0);
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() === player) {
@@ -394,7 +405,7 @@ export class CAIPlayer extends CPlayer {
           strength = (strength + UNIT_STRENGTH[unitType]) | 0;
           const salary = unit.getSalary();
           salaryTotal = (salaryTotal + salary) | 0;
-          if (unit.getUnitType() === 0) {
+          if (unit.getUnitType() === UNIT_TYPE.THUG) {
             thugCount = int16(thugCount + 1);
           }
         }
@@ -407,7 +418,7 @@ export class CAIPlayer extends CPlayer {
     // Returns the last matching unit in the list.
     /** Return a rival unit that is not a money collector within 30 cells of the HQ, or 0. */
     findIntruderNearHq(): CCharacter | 0 {
-      const objList = this.world.getCategoryList(1);
+      const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(4, 0);
       const hq = this.findHeadquarters();
       if (hq === 0) {
@@ -415,7 +426,7 @@ export class CAIPlayer extends CPlayer {
       }
       let intruder: CCharacter | 0 = 0;
       while (unit !== 0) {
-        if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== 7) {
+        if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
           const distance = hq.getDistanceTo(unit);
           const distanceFp = fromDouble(distance);
           if (x87Lt(distanceFp, fromDouble(INTRUDER_DISTANCE))) {
@@ -442,7 +453,7 @@ export class CAIPlayer extends CPlayer {
       this.rivalTarget = 0;
       const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
       let incomeGap = 0x540be400;
-      const objList = this.world.getCategoryList(2);
+      const objList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = objList.seek(4, 0);
       if (player !== 0) {
         const halfStrength = ((strength | 0) / 2) | 0;
@@ -466,7 +477,7 @@ export class CAIPlayer extends CPlayer {
       this.intruderTarget = this.findIntruderNearHq();
       // cash left after the planned recruits
       let budget = this.getCash();
-      if (this.chooseRecruitType() !== 0) {
+      if (this.chooseRecruitType() !== UNIT_TYPE.THUG) {
         if ((this.isOutgunned !== 0 && this.aiParams[2] !== 0) || this.aiParams[10] !== 0) {
           const minCash = this.aiParams[11];
           if ((minCash | 0) < (budget | 0) || ((budget | 0) > -60000 && this.intruderTarget !== 0)) {
@@ -477,7 +488,7 @@ export class CAIPlayer extends CPlayer {
       }
       if (thugCount < (this.aiParams[1] | 0) && (this.aiParams[11] | 0) < (budget | 0) && this.wantsRecruitBest === 0) {
         this.wantsRecruitThug = 1;
-        budget = (budget - UNIT_TYPES[0].cost) | 0;
+        budget = (budget - UNIT_TYPES[UNIT_TYPE.THUG].cost) | 0;
       }
       if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && (this.aiParams[11] | 0) < (budget | 0)) {
         // Recruit while the salaries stay below aiParams[3] percent of the gross income.
@@ -540,73 +551,74 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462480 at 0x462480
-    // Calls the CPlayer base, then schedules events 0x44d..0x450 at world time + 60/120/180/180.
+    // Calls the CPlayer base, then schedules ORDER_UNITS_EVENT .. APPLY_BRIBES_EVENT at world time +
+    // 60/120/180/180.
     onAddedToWorld() {
       super.onAddedToWorld();
       let time = this.world.getGameTimeValue();
       let interval = getBaseTimeInterval();
       time = (time + interval) | 0;
       let dueTime = time >>> 0;
-      this.world.scheduleEvent(this, 0x44d, dueTime);
+      this.world.scheduleEvent(this, ORDER_UNITS_EVENT, dueTime);
       time = this.world.getGameTimeValue();
       interval = getBaseTimeInterval();
       time = (time + Math.imul(2, interval)) | 0;
       dueTime = time >>> 0;
-      this.world.scheduleEvent(this, 0x44e, dueTime);
+      this.world.scheduleEvent(this, EXECUTE_PLAN_EVENT, dueTime);
       time = this.world.getGameTimeValue();
       interval = getBaseTimeInterval();
       interval = Math.imul(3, interval);
       time = (time + interval) | 0;
       dueTime = time >>> 0;
-      this.world.scheduleEvent(this, 0x44f, dueTime);
+      this.world.scheduleEvent(this, UPDATE_PLAN_EVENT, dueTime);
       time = this.world.getGameTimeValue();
       interval = getBaseTimeInterval();
       interval = Math.imul(3, interval);
       time = (time + interval) | 0;
       dueTime = time >>> 0;
-      return this.world.scheduleEvent(this, 0x450, dueTime);
+      return this.world.scheduleEvent(this, APPLY_BRIBES_EVENT, dueTime);
     }
 
     // Original: sub_462590 at 0x462590
-    // Events 0x44d..0x450 run orderIdleUnits / executePlan / updatePlan / applyBribeAllocation (the first three
-    // reschedule themselves); other codes go to the CPlayer base handler.
+    // Events ORDER_UNITS_EVENT .. APPLY_BRIBES_EVENT run orderIdleUnits / executePlan / updatePlan /
+    // applyBribeAllocation (the first three reschedule themselves); other codes go to the CPlayer base handler.
     onTimerEvent(eventCode: number) {
-      const eventIdx = int16(eventCode) - 0x44d;
+      const eventIdx = int16(eventCode) - ORDER_UNITS_EVENT;
       if (ugt(eventIdx, 3)) {
         return super.onTimerEvent(eventCode);
       }
       switch (eventIdx) {
-        case 0: {
+        case 0: {                                // ORDER_UNITS_EVENT
           this.orderIdleUnits();
           let time = this.world.getGameTimeValue();
           let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
           const dueTime = time >>> 0;
-          this.world.scheduleEvent(this, 0x44d, dueTime);
+          this.world.scheduleEvent(this, ORDER_UNITS_EVENT, dueTime);
           break;
         }
-        case 1: {
+        case 1: {                                // EXECUTE_PLAN_EVENT
           this.executePlan();
           let time = this.world.getGameTimeValue();
           let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
           const dueTime = time >>> 0;
-          this.world.scheduleEvent(this, 0x44e, dueTime);
+          this.world.scheduleEvent(this, EXECUTE_PLAN_EVENT, dueTime);
           break;
         }
-        case 2: {
+        case 2: {                                // UPDATE_PLAN_EVENT
           this.updatePlan();
           let time = this.world.getGameTimeValue();
           let interval = getBaseTimeInterval();
           interval = Math.imul(3, interval);
           time = (time + interval) | 0;
           const dueTime = time >>> 0;
-          this.world.scheduleEvent(this, 0x44f, dueTime);
+          this.world.scheduleEvent(this, UPDATE_PLAN_EVENT, dueTime);
           break;
         }
-        case 3: {
+        case 3: {                                // APPLY_BRIBES_EVENT
           this.applyBribeAllocation();
           break;
         }
@@ -717,7 +729,7 @@ export class CAIPlayer extends CPlayer {
       this.aiParams[4] = 0x61a80;
       this.aiParams[10] = 0;
       this.aiParams[11] = 0;
-      this.aiParams[12] = 0xc;
+      this.aiParams[12] = UNIT_TYPE.GODFATHER;      // a unit type orderIdleUnits skips
       this.aiParams[5] = 0x3c;
       this.aiParams[6] = 0x1e;
       this.aiParams[7] = 0;
