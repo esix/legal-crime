@@ -9,7 +9,7 @@ import { loadPictureSurface } from "../host/display.ts";
 import { fillRect, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.js";
-import { cadd, cbyte, highInt16, highUint16, int16, ugt, uint16, ult } from "../runtime/mem.js";
+import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16, ult } from "../runtime/mem.js";
 import { Sleep } from "../runtime/win32.js";
 import { CDatagram, CInfoWindow, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.js";
@@ -775,13 +775,15 @@ export class CStartNetScreen {
       }
 
       // ---- comment of the server list entry whose address matches the packet queue's server address ----
+      // The packet queue keeps the server's SOCKADDR_IN as 16 raw bytes; the original compares the dword at offset 4
+      // (sin_addr) with the entry's sin_addr.
       // (the original tests packetQueue for NULL: never, it is a CApp member)
       const serverAddr = packetQueue.getServerAddress();
       item = this.serverList.iterateEntries(1);
       if (item !== 0) {
         do {
           const entryAddr = item.getSockAddr();
-          if (serverAddr.sinAddr === entryAddr.sinAddr) {
+          if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
             drawShadowedTextAligned(backBuffer, item.getEntryComment(), 0x1e, 0x202, 0x2bc, 3, 0);
             item = 0;
           } else {

@@ -22,6 +22,8 @@ import type { CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
 
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
+// The heap address used where the original reads an object's address as a number.
+const HEAP_ADDRESS_STAND_IN = 0;
 
 // Rectangles (RECT table at 0x48d4a4, stride 0x10): [0] the exit button (inclusive hit-test bounds; its picture is
 // blitted at left, top), [1] and [2] not referenced directly, [3..5] the positions (left, top) of the three win
@@ -551,8 +553,12 @@ export class CGameEndScreen {
           }
           if (hasComm !== 0) {
             const pingPlayer = stats.getPlayer(cur);
-            // The original passes the stats player pointer where getPlayerPing expects a player id.
-            if (((commObj as GameCommunication).getPlayerPing(pingPlayer as unknown as number) | 0) > 0) {
+            // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
+            // slot lookup compares the slot ids' low byte with the low byte of the player's heap address.
+            // UNVERIFIED: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids start
+            // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
+            const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
+            if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
               const pingName = stats.getPlayerName(cur);
               drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, 3, 2);
               playerListY = (playerListY + 0xf) | 0;
