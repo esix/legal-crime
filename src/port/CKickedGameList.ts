@@ -11,7 +11,7 @@ import { readTickCount } from "./gameTime.js";
 
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
 export class CKickedGameList {
-    declare entries: CList;   // of CKickedGameEntry
+    declare entries: CList<CKickedGameEntry>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -29,7 +29,7 @@ export class CKickedGameList {
       if (entry !== 0) {
         do {
           this.entries.removeCurrent();
-          if (entry !== 0) {
+          if ((entry as CKickedGameEntry | 0) !== 0) {
             entry.destroy(1);
           }
           entry = this.entries.moveFirst();
@@ -96,7 +96,7 @@ export class CKickedGameList {
         const expiry = (entry.getHistoryTimestamp() + 0x927c0) | 0;
         if ((t | 0) > expiry) {
           this.entries.removeCurrent();
-          if (entry !== 0) {
+          if ((entry as CKickedGameEntry | 0) !== 0) {
             entry.destroy(1);
           }
           entry = this.entries.moveFirst();

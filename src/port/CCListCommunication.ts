@@ -25,11 +25,11 @@ export class CCListCommunication {
     declare serverPort: number;
     declare serverAddress: SockAddrIn;
     declare queueMutex: number;   // mutex HANDLE, 0 when none
-    declare outgoingQueue: CList;   // of CDatagram
-    declare incomingQueue: CList;   // of CDatagram
+    declare outgoingQueue: CList<CDatagram>;
+    declare incomingQueue: CList<CDatagram>;
     declare isRunning: number;
-    declare peerList: CList;   // of CNetAddress
-    declare serverAddressList: CList;   // of CNetAddress
+    declare peerList: CList<CNetAddress>;
+    declare serverAddressList: CList<CNetAddress>;
     declare receiveThread: any;   // thread handle from _beginthread
     declare clientId: number;
     declare sessionId: number;
@@ -89,7 +89,7 @@ export class CCListCommunication {
       if (item !== 0) {
         do {
           outQueue.removeCurrent();
-          if (item !== 0) {
+          if ((item as CDatagram | 0) !== 0) {
             item.destroy(1);
           }
           item = outQueue.moveFirst();
@@ -100,7 +100,7 @@ export class CCListCommunication {
       if (item !== 0) {
         do {
           inQueue.removeCurrent();
-          if (item !== 0) {
+          if ((item as CDatagram | 0) !== 0) {
             item.destroy(1);
           }
           item = inQueue.moveFirst();

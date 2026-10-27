@@ -12,7 +12,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CList, CLocalPlayer, CWorld } from "./classes.ts";
+import type { CList, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
 // The four drop zones { x, y, x2, y2 } (at 0x48e1e8, 16-byte rows): top row = the player allies us, bottom row = it
 // does not; left column = we ally it (OK sends relation 1), right column = we do not (relation 2).
@@ -53,7 +53,7 @@ export class CAllyWindow {
     declare hoveredButton: number;
     declare world: CWorld;                         // set by the constructor
     declare draggedItem: CAllyWindowIcon | 0;
-    declare playerItems: CList;
+    declare playerItems: CList<CAllyWindowIcon>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -125,7 +125,7 @@ export class CAllyWindow {
       if (item !== 0) {
         do {
           items.removeCurrent();
-          if (item !== 0) {
+          if ((item as CAllyWindowIcon | 0) !== 0) {
             item.destroy(1);
           }
           item = items.moveFirst();
@@ -275,12 +275,12 @@ export class CAllyWindow {
             let cmd: any;
             if ((item.getIconX() | 0) < splitX) {
               let newCmd = new CSetAllianceCommand();
-              const iconPlayer = item.getAllianceIconPlayer();
+              const iconPlayer = item.getAllianceIconPlayer() as CPlayer;
               newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer, 1);
               cmd = newCmd;
             } else {
               let newCmd = new CSetAllianceCommand();
-              const iconPlayer2 = item.getAllianceIconPlayer();
+              const iconPlayer2 = item.getAllianceIconPlayer() as CPlayer;
               newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer2, 2);
               cmd = newCmd;
             }

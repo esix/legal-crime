@@ -19,7 +19,7 @@ import { drawShadowedTextAligned } from "./text.js";
 import { appendErrorLog } from "./textLog.js";
 import { htons } from "./winsock.js";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CList, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
+import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
 
 // Screen areas and button sprite rectangles { x, y, x2, y2 } (table at 0x488a48, 16-byte rows).
@@ -91,11 +91,11 @@ export class CStartNetScreen {
     declare joinedSlot: number;
     declare keepaliveCounter: number;
     declare pruneCounter: number;
-    declare chatLines: CList;
+    declare chatLines: CList<CLobbyChatLine>;
     declare hostSockAddr: SockAddrIn;
-    declare lobbyPlayers: CList;
+    declare lobbyPlayers: CList<CLobbyPlayer>;
     declare messageSequence: number;
-    declare pendingMessages: CList;
+    declare pendingMessages: CList<CPendingLobbyMessage>;
     declare lastKeepaliveTick: number;
     declare leaveState: number;
     declare chosenButton: number;

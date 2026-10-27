@@ -42,8 +42,8 @@ export class CCUDPGameServerComm implements GameCommunication {
     declare retryTimeouts: Int32Array;
     declare sendWindow: number;
     declare receiveQueue: CList;   // of CPacketAck
-    declare sendQueue: CList;   // of CPacketAck
-    declare gamePacketInbox: CList;   // of CPacketAck
+    declare sendQueue: CList<CPacketAck>;
+    declare gamePacketInbox: CList<CPacketAck>;
     declare messagePacketInbox: CList;   // of CPacketAck and CPacket
     declare awaitingAckList: CList;   // of CPacketAck
     declare localPlayerId: number;
@@ -212,7 +212,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       const data = inPacket.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       this.gamePacketInbox.removeCurrent();
-      if (inPacket !== 0) {
+      if ((inPacket as CPacketAck | 0) !== 0) {
         inPacket.destroy(1);
       }
       this.unlock();
@@ -736,7 +736,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     moveSentToAwaitingAck() {
       const sendQ = this.sendQueue;
       const packet = sendQ.moveFirst();
-      let result = packet;
+      let result: any = packet;
       if (packet !== 0) {
         packet.stampSendTimes();
         sendQ.removeCurrent();

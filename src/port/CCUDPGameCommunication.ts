@@ -54,9 +54,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     declare statsState: number;
     declare keepAlivesSent: number;
     declare unusedPacketList: CList;
-    declare gamePacketQueue: CList;   // of CPacketAck
+    declare gamePacketQueue: CList<CPacketAck>;
     declare messagePacketQueue: CList;   // of CPacketAck and CPacket
-    declare playerSlots: CList;   // of CNetPlayerSlot
+    declare playerSlots: CList<CNetPlayerSlot>;
     declare nextPlayerId: number;
     declare playerTableParam: number;
     declare isThreadRunning: number;
@@ -236,7 +236,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const data = queued.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       queue.removeCurrent();
-      if (queued !== 0) {
+      if ((queued as CPacketAck | 0) !== 0) {
         queued.destroy(1);
       }
       this.unlock();
@@ -808,9 +808,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             // UNVERIFIED: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
             const drop = packet.readPlayerDroppedNotice();
             const droppedSlot = this.findSlotById(drop.slotId);
-            const localSlot = this.findSlotById(this.localPlayerId);
+            const localSlot = this.findSlotById(this.localPlayerId) as CNetPlayerSlot;
             result = packet.getPlayerId();
-            const senderSlot = this.findSlotById(result & 0xff);
+            const senderSlot = this.findSlotById(result & 0xff) as CNetPlayerSlot;
             result = packet.getPlayerId();
             if ((result & 0xff) === (this.localPlayerId & 0xff)) break;
             if (droppedSlot === 0) break;
@@ -1201,7 +1201,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     broadcastPacket(packet: CPacketAck) {
       const slots = this.playerSlots;
       let slot = slots.moveFirst();
-      let result = slot;
+      let result: any = slot;
       if (slot !== 0) {
         do {
           let copy = new CPacketAck().initPacketAck();
