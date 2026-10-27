@@ -1,7 +1,7 @@
 // Host bootstrap and the inverted WinMain message loop.
 //
-// The game runs on the browser main thread, so the ported WinMain (winMain in src/port/app.ts) is not called;
-// this file mirrors it statement for statement, split at the GetMessageA loop:
+// The game runs on the browser main thread, so WinMain cannot block in its GetMessageA loop. It is ported here
+// statement for statement, split at that loop:
 //   winMainBegin(hInstance, hPrevInstance, lpCmdLine, nCmdShow) = everything up to the first GetMessageA call,
 //   winMainPump()                = one loop iteration: GetMessageA → TranslateMessage → DispatchMessageA,
 //   winMainEnd(msg)              = after the loop (destroy the app, return MSG.wParam).

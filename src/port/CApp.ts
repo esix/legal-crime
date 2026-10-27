@@ -2,6 +2,21 @@
 // cursors, the menu/game screens, sound effects, settings (CAppConfig) and the network session startup.
 // Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by the layout initializer.
 // Original: size 0x10844, no vtable.
+//
+// The one instance is G.app, created by WinMain (host/winmain.ts) with new CApp().initApp(); initWindowAndDisplay
+// then makes the window, fonts and display, starts the intro video (or a network game from the command line) and
+// sets window timer 1. From then on everything happens in windowProc, which mainWindowProc (app.ts) forwards to:
+//   WM_TIMER (one frame): CWorld.runSchedulerTick when a world exists, network packets, then, while the app is active,
+//     either CGameScreen.runFrame or the draw method of each open menu screen, then the info window, the flip
+//     (flipPrimarySurface) and retuneFrameTimer, which adapts the timer period and the scheduler's time budget.
+//   Mouse and keyboard: given to the open screen (handle*Click for clicks); in a game, to CGameScreen.
+//   0x3e9: a CWorld notification (posted by forwardWorldNotify), passed to CGameScreen.handleObjectNotification.
+// Screens: one field per screen, 0 = not open. The handle*Click and poll methods open the next screen and delete
+// the old one; teardownGameSession deletes the game screen, the world and (unless kept) the comm object.
+// Game start: CApp creates the CWorld (initWorldC for a single-player episode, initWorld / initWorldB for a network
+// game) and registers onWorldLoadNotify; when the world signals 0x400 (loaded), createGameScreen creates the
+// CGameScreen and switches the callback to forwardWorldNotify. When a started game stops running, the WM_TIMER
+// handler tears the session down and opens the CGameEndScreen.
 // <imports>
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";

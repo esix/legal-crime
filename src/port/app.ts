@@ -1,5 +1,6 @@
 // Helpers that go through the global app object: messages, sounds, banner, HUD buttons, comm status,
-// the window procedure, WinMain and the CD audio global.
+// the window procedure, WinMain's command-line parser and the CD audio global. (WinMain itself is in
+// host/winmain.ts.)
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";

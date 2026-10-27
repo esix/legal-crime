@@ -2,6 +2,77 @@
 // class file) from here, never from the class file directly: the exports below are listed base-first, and ES
 // module evaluation follows this order, so a base class is always defined before a class that extends it.
 // An object's class is set by its constructor with setClass, as C++ constructors and destructors set the vtable.
+// (src/port_main.ts gives the overall architecture and the frame / tick flow.)
+//
+// ---- Class map (indentation = extends) ----
+// CGameObject: anything the world tracks: an id in CWorld's object table, onTimerEvent for scheduled events.
+//   CMapObject: on the map: owner, hit points, selection, attack.
+//     CStaticObject: fixed to a cell: CRoad (CRoad_S), CEmptyLot (_G, _I, Sprite), CBusinessBuilding, CHotelHQ (a
+//       player's HQ), CPoliceStation, CResidentialBuilding (2), CFootprintObject (dead code), CBlockBase →
+//       CCityBlock (a city block of cells).
+//     CMobileObject: moves between cells: CCharacter (gangster units; CCadillac, the car), CCop, CPoliceCar.
+//   CPlayer: cash, economy, bribes and favours, relations; CLocalPlayer (the human here), CAIPlayer.
+//   CFactoryObject: objects that CWorld.issueCommand runs or schedules and that travel in network / file streams,
+//     created from their factory id by objectFactory.ts.
+//     CCommand: player orders (C*Command), e.g. CMovementCommand → CUnitOrderCommand → CExtortCommand, ...
+//     CControl: game setup and turn sync (C*Control): map setup and chunks, add / join player, start game, turns.
+//   CTurnSyncTimer: the world's per-period timer: turn sync, relaying received commands, victory checks.
+// CVictoryCondition: episode goals (C*Condition), checked by CWorld.checkVictoryConditionsAndEndEpisode.
+// Screens (each a CApp field, 0 = not open): CMainMenuScreen, CCreditsScreen, CPreferencesScreen, CLicenceScreen,
+//   CScenarioScreen, CNewGameScreen, CJoinGameScreen, CStartNetScreen, CGameEndScreen, CVideoPlayer and the
+//   in-game CGameScreen. In-game windows: CInfoWindow, CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow
+//   (and helpWindow.ts). Widgets: CTextWidgetBase → CTextWidget, CScrollBar; CHudButton; CMsgLog.
+// App and resources: CApp (the application object, G.app), CAppConfig, CAppStats, CTileSet / CTile (sprites of
+//   Chicago.tile), CStringTable (game text), CSoundSlot, CCDAudio.
+// Infrastructure:
+//   lists      CRefItem: base of list records (most small records extend it); CList: doubly linked list of
+//              CListNode with a cursor; CObList: list of object pointers (CObjectRef); list wrappers such as
+//              CGameList, CServerList, CMapList, CLobbyPlayerList; CPtr: a 32-bit value member (game times).
+//   scheduler  CScheduler (one bucket per game minute) / CCoarseScheduler (10-minute buckets), their
+//              CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent (target, time, code).
+//   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
+//   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
+//   comm       CGameCommunication → CCUDPGameCommunication (game traffic, with CNetPlayerSlot per peer),
+//              CCUDPGameServerComm, CCListCommunication + CListServerLink (list server), CRelayGame / CRelayPlayer
+//              / CTcpClientConnection (relay server). Real sockets are not ported (winsock.ts), so network play
+//              does not run in the browser.
+// Structs (structs.ts): Rect, Point, WinMsg, WndClass, SockAddrIn. Files: TextFile, BinaryFile (gameFiles.ts).
+//
+// ---- Conventions for modifying the code ----
+// Faithfulness: the game logic must stay identical to the original; the replays below check it.
+// Construction: `new X()` only creates the object with every field of X's layout set to its zero value, in layout
+//   order (the root constructors call initLayout). The ported C++ constructor is a method, `initX(...)`, so objects
+//   are made with `new X().initX(...)`. Like the original, it typically calls the base constructor (initBase) first,
+//   then setClass(this, X), then sets fields, and returns this. Why not real constructors: the property order must be
+//   the layout's whatever order the constructor writes in (the replay digest hashes it); embedded objects and array
+//   elements already exist and are constructed in place (`this.config.initAppConfig()`, crtVecCtor); each level sets
+//   the class itself, so during a base constructor the object is of the base class, as in C++; and some classes have
+//   several constructors (CWorld.initWorld / initWorldB / initWorldC). crtOperatorDelete stays where the original
+//   deletes; it frees nothing.
+// Fields: src/runtime/layouts.ts is the source of truth for which fields a class has and in which order. A class
+//   declares its own layout's fields with `declare` (`declare foo: number;`), in layout order. Never write a plain
+//   `foo: number;` or `foo = 0;`: it creates an own property, which changes the layout and the replay digest.
+// NULL is 0: a pointer that can be NULL is typed `X | 0` and tested with `!== 0`. A field set by every constructor
+//   and never cleared has a non-zero type and a comment saying so. Where the original uses a pointer without a NULL
+//   test, the port casts at the point of use: `(this.foo as Foo).bar()`.
+// "Original: sub_xxxxxx at 0xADDR" before a function or method names the function of Capone.exe it ports; a class
+//   header gives the original vtable and size. Keep these lines; code without one is a helper of the port.
+// UNVERIFIED notes mark the places where the port cannot reproduce the original exactly or its behaviour could not
+//   be confirmed (stale register bits, uninitialised stack values, host behaviour). Keep them.
+// Integer semantics: values are int32 (`| 0`). runtime/mem.ts has the C-width helpers: int16 / uint16 / int8 /
+//   uint8 truncate as a store and reload does, highInt16 / setLo16 / pack16 handle packed x | y << 16 positions,
+//   ult / ugt / ... compare unsigned, idiv32 / irem32 divide (and fault) like x86. Do not drop a truncation unless a
+//   typed-array store repeats it.
+// Floats: what the original computes on the x87 FPU goes through runtime/x87.ts (fromInt32, add, mul, sqrt,
+//   toFloat32, x87Lt, ...), which models each x87 step at 64-bit-significand precision; JS doubles give different
+//   results.
+// Named constants: ids.ts (KIND, UNIT_TYPE, FACTORY_ID, WORLD_LIST, ...), soundIds.ts (SOUND in the game,
+//   MENU_SOUND in the menus) and textGroups.ts (TEXT_GROUP for CStringTable.getString). A timer event code belongs
+//   to the class that handles it (FACTORY_EVENT, CHARACTER_EVENT, ...). A constant only names the original number.
+// Safety net: test/replay.mjs plays the scenarios in test/scenarios headless and compares frames, audio and
+//   game-state checkpoints with test/golden, recorded from the reference implementation, so a FAIL means the game
+//   now behaves differently (--logic leaves out the frame pictures, for rendering changes). Before committing run
+//   `npx tsc -p .`, `node test/replay.mjs`, and `npm run build && node test/replay.mjs --dist`.
 import * as classes from './classes.ts';
 import { registerClasses } from '../runtime/layouts.ts';
 

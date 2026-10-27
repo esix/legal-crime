@@ -4,6 +4,16 @@
 // Cell positions are packed in one dword: low int16 x (column), high int16 y (row), built with pack16.
 // notifyCallback is a function fn(notifyContext, value, code), or 0.
 // Original: vtable 0x48d2f0, size 0x50c.
+//
+// How it fits in: CApp creates the world (initWorldC for a single-player episode, initWorld / initWorldB for a
+// network game) and deletes it when the session ends. Each WM_TIMER, CApp calls runSchedulerTick, the simulation
+// step: it fires the scheduler's due events in time order (setting gameTime to each event's time) by calling
+// target.onTimerEvent(code), until the time budget or the per-tick event quota is used up. Their creators add new
+// objects with registerObject (object table, and cell grid for static objects); objects join the category lists
+// (WORLD_LIST) and schedule their own events with scheduleEvent. Commands and controls enter through issueCommand: run at once or scheduled
+// for the next game hour, or, in relay mode (network games), written to commandOutput; received ones come back
+// through receiveRelayedCommand, called by timerObject (CTurnSyncTimer), which also runs the victory checks.
+// The world reports to CApp through notifyCallback (0x400 = loaded: map, episode and local player all ready).
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
