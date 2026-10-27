@@ -13,7 +13,7 @@ import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
@@ -34,7 +34,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_402490 at 0x402490
     // Shopping event: spends at the cheapest business, then reschedules for next week plus a random delay. The
     // event code is never read.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const now = this.world.getGameTimeValue();
       this.spendAtCheapestBusiness();
       const delayValue = this.rollShoppingDelay();
@@ -58,7 +58,7 @@ export class CResidentialBuilding extends CStaticObject {
       //    The original's calls also leave the stack unbalanced, so after a few qualifying
       //    items its registers and locals are corrupted. That corruption is not reproduced; the JS passes
       //    exactly the arguments the compiler pushed for each call.
-      let bestPrice: any = 0x2710;
+      let bestPrice = 0x2710;
       let found = 0;
       let bestBusiness: any = 0;                            // uninitialised in the original; only read when found != 0
       let price = 0;                            // uninitialised in the original
@@ -87,7 +87,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4025b8 at 0x4025b8
     /** Returns inhabitants * 50 (resident spending); arguments are ignored. */
-    getResidentSpending(income: any, unused: any) {
+    getResidentSpending(income: number, unused: number) {
       return Math.imul(this.inhabitants, 0x32);
     }
 
@@ -113,7 +113,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402680 at 0x402680
     // Clears the six HUD buttons and draws the building's sprite. shiftHeld is never read.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       let i = 0;
       do {
         clearGameHudButton(i);
@@ -130,7 +130,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4026d0 at 0x4026d0
     // Appends inhabitants (4 bytes) after the base class data; returns the new offset.
-    saveToBuffer(buffer: any) {
+    saveToBuffer(buffer: Uint8Array) {
       const offset = super.saveToBuffer(buffer);
       // fieldPtr(this, 0x44) is inhabitants
       memmove(buffer.subarray(int16(offset)), fieldPtr(this, 0x44), 4);
@@ -139,7 +139,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_402707 at 0x402707
     // Reads inhabitants (4 bytes) after the base class data; returns the new offset.
-    loadFromBuffer(buffer: any) {
+    loadFromBuffer(buffer: Uint8Array) {
       const offset = super.loadFromBuffer(buffer);
       // fieldPtr(this, 0x44) is inhabitants
       memmove(fieldPtr(this, 0x44), buffer.subarray(int16(offset)), 4);
@@ -159,7 +159,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4025d0 at 0x4025d0
     /** Whether residents may spend at the given business (always 1). */
-    canShopAt(business: any) {
+    canShopAt(business: CStaticObject) {
       return 1;
     }
 
@@ -183,7 +183,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4023d0 at 0x4023d0
     /** Constructor (CResidentialBuilding). */
-    initResidentialBuilding(world: CWorld, packedPos: number, inhabitants: number): any {
+    initResidentialBuilding(world: CWorld, packedPos: number, inhabitants: number): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CResidentialBuilding);
       this.inhabitants = inhabitants >>> 0;
@@ -193,7 +193,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_430200 at 0x430200
     // Used by the deserialise factory. Does not set inhabitants (loadFromBuffer loads it).
     /** Default constructor (CResidentialBuilding). */
-    initResidentialBuildingDefault(): any {
+    initResidentialBuildingDefault(): this {
       this.initStaticObjectDefault();
       setClass(this, CResidentialBuilding);
       return this;

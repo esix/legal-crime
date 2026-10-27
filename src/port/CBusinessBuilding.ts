@@ -1582,7 +1582,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420c90 at 0x420c90
     /** Constructor (CBusinessBuilding). */
-    initBusinessBuilding(world: CWorld, packedPos: number, owner: CPlayer | 0, businessIdx: number): any {
+    initBusinessBuilding(world: CWorld, packedPos: number, owner: CPlayer | 0, businessIdx: number): this {
       this.initStaticObject(world, packedPos);
       this.unusedTimeB8.clearValue();
       this.lastDamageTime.clearValue();

@@ -743,7 +743,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415090 at 0x415090
     /** Constructor (CHotelHQ). */
-    initHotelHQ(world: CWorld, packedPos: number, ownerPlayer: CPlayer): any {
+    initHotelHQ(world: CWorld, packedPos: number, ownerPlayer: CPlayer): this {
       // CStaticObject ctor
       this.initStaticObject(world, packedPos);
       setClass(this, CHotelHQ);

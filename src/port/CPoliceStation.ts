@@ -6,7 +6,7 @@ import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, randomBelow, setClass } from "./classes.ts";
 // </imports>
-import type { CCityBlock, CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
 // Jump table of the patrol destination switch (code addresses of the case blocks), indexed by direction 0..3.
 const PATROL_DIRECTION_JUMP_TABLE = [0x429e63, 0x429e7e, 0x429ebf, 0x429ed7];
@@ -38,7 +38,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429c60 at 0x429c60
     // The event code is read as int16.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       if (int16(eventCode) !== 0x3ea) {
         return super.onTimerEvent(eventCode);
       }
@@ -57,7 +57,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d13 at 0x429d13
     // Police stations have no owner; the argument is unused.
-    setOwner(owner: any) {
+    setOwner(owner: CPlayer | 0) {
       this.owner = 0;
       return this;
     }
@@ -74,7 +74,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d53 at 0x429d53
     // shiftHeld is unused.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
@@ -84,12 +84,12 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d94 at 0x429d94
     // Empty; commandId is unused.
-    issueCommand(commandId: any) {
+    issueCommand(commandId: number) {
       return; // the original returns a stale value here
     }
 
     // Original: sub_429da0 at 0x429da0
-    drawSprite(tileDrawer: any, x: any, y: any) {
+    drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       const result = this.isVisible();
       if (!result) {
         return result;
@@ -108,21 +108,22 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429e02 at 0x429e02
-    // The event code is read as int16.
+    // The event code is read as int16. Events 4 / 6 send the cop to a random cell about 25 cells away, 1 / 3 back
+    // to the station, 2 / 5 cancel its order and send it after target (a building or a unit under attack).
     /** Handles a cop's report event and schedules a new patrol/pursuit order for it. */
-    issueCopOrders(cop: any, eventCode: any, target_: any) {
+    issueCopOrders(cop: CCop, eventCode: number, target: CMapObject | 0) {
       const code = int16(eventCode);
       if ((code === 4 || code === 6) && int16(this.isCancellingOrder) === 0) {
         // destX / destY are uninitialised stack words in the original, but every jump-table case writes both and
         // randomBelow(4) is always 0..3, so the uninitialised values are never observed.
         let destX = 0;
         let destY = 0;
-        let i;
+        let inBounds;
         do {
           const direction = int16(randomBelow(4));
           if (!ugt(direction, 3)) {
-            const target = PATROL_DIRECTION_JUMP_TABLE[direction];
-            switch (target) {
+            const caseAddress = PATROL_DIRECTION_JUMP_TABLE[direction];
+            switch (caseAddress) {
               case 0x429e63:
                 destX = int16(int16(this.cellPos) + -0x19);
                 if (destX < 0) {
@@ -158,12 +159,11 @@ export class CPoliceStation extends CStaticObject {
             }
           }
           // x = lo16, y = hi16
-          i = this.world.isCellInMapBounds(pack16(destX, destY));
-        } while (!i);
+          inBounds = this.world.isCellInMapBounds(pack16(destX, destY));
+        } while (!inBounds);
         const destId = this.world.getCellObjectId(pack16(destX, destY));   // one packed slot
-        const world = this.world;
-        const destObj = world.getObjectById(destId);
-        let cmd1 = new CCopMoveCommand().initCopMoveCommand(this.world, destObj, cop);
+        const destObj = this.world.getObjectById(destId);
+        const cmd1 = new CCopMoveCommand().initCopMoveCommand(this.world, destObj, cop);
         const when1 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd1, 1, when1);
         return;
@@ -171,16 +171,16 @@ export class CPoliceStation extends CStaticObject {
       if (code === 2) {
         this.isCancellingOrder = 1;
         if (cop.getCurrentCommand()) {
-          cop.getCurrentCommand().cancelCommand();
+          (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
         }
         this.isCancellingOrder = 0;
-        let cmd2 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);
+        const cmd2 = new CCopMoveCommand().initCopMoveCommand(this.world, target as CMapObject, cop);
         const when2 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd2, 1, when2);
         return;
       }
       if ((code === 3 || code === 1) && int16(this.isCancellingOrder) === 0) {
-        let cmd3 = new CCopMoveCommand().initCopMoveCommand(this.world, this, cop);
+        const cmd3 = new CCopMoveCommand().initCopMoveCommand(this.world, this, cop);
         const when3 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd3, 1, when3);
         return;
@@ -188,17 +188,17 @@ export class CPoliceStation extends CStaticObject {
       if (code === 5) {
         this.isCancellingOrder = 1;
         if (cop.getCurrentCommand()) {
-          cop.getCurrentCommand().cancelCommand();
+          (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
         }
         this.isCancellingOrder = 0;
-        let cmd4 = new CCopMoveCommand().initCopMoveCommand(this.world, target_, cop);
+        const cmd4 = new CCopMoveCommand().initCopMoveCommand(this.world, target as CMapObject, cop);
         const when4 = this.world.getGameTimeValue() >>> 0;
         this.world.scheduleEvent(cmd4, 1, when4);
       }
     }
 
     // Original: sub_42a143 at 0x42a143
-    canBeEnteredBy(mobile: any) {
+    canBeEnteredBy(mobile: CMobileObject) {
       return 0;
     }
 
@@ -209,7 +209,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_420910 at 0x420910
     /** Constructor (CPoliceStation). */
-    initPoliceStation(world: CWorld, packedPos: number): any {
+    initPoliceStation(world: CWorld, packedPos: number): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CPoliceStation);
       this.isCancellingOrder = 0;            // int16

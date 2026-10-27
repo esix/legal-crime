@@ -348,7 +348,7 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_420b30 at 0x420b30
     // Does not initialise cellRangeX / cellRangeY (the CCityBlock constructor sets them).
     /** Constructor (CBlockBase). */
-    initBlockBase(world: CWorld, packedPos: number): any {
+    initBlockBase(world: CWorld, packedPos: number): this {
       this.initStaticObject(world, packedPos);
       const records = this.collectorRecords;             // embedded CCollectorList
       records.items.initList();              // CList ctor

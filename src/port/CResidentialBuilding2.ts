@@ -7,7 +7,7 @@ import { clearGameHudButton } from "./app.ts";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CTileSet, CWorld } from "./classes.ts";
 
 export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402740 at 0x402740
@@ -18,13 +18,13 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
 
     // Original: sub_402782 at 0x402782
     // vtable slot +0x154; this is never read.
-    computeIncomeForType(businessType: any) {
+    computeIncomeForType(businessType: number) {
       return BUSINESS_TYPES[businessType].income;
     }
 
     // Original: sub_402795 at 0x402795
     // vtable slot +0x10; shiftHeld is never read.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
@@ -34,13 +34,13 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
 
     // Original: sub_4027d6 at 0x4027d6
     // vtable slot +0xbc; reads neither this nor its argument.
-    issueCommand(commandId: any) {
+    issueCommand(commandId: number) {
       return; // the original returns no value
     }
 
     // Original: sub_402776 at 0x402776
     // vtable slot +0x2c; reads neither this nor its argument.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       return 1;
     }
 
@@ -52,7 +52,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
 
     // Original: sub_402753 at 0x402753
     /** Constructor (CResidentialBuilding2). */
-    initResidentialBuilding2(world: CWorld, packedPos: number, inhabitants: number): any {
+    initResidentialBuilding2(world: CWorld, packedPos: number, inhabitants: number): this {
       // CResidentialBuilding ctor
       this.initResidentialBuilding(world, packedPos, inhabitants);
       setClass(this, CResidentialBuilding2);
