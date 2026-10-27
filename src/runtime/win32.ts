@@ -52,10 +52,10 @@ export { SetTimer } from '../host/user32.ts';
 export { ShowWindow } from '../host/user32.ts';
 export { TranslateMessage } from '../host/user32.ts';
 export { UpdateWindow } from '../host/user32.ts';
-export { Ordinal_WSOCK32_14 } from '../host/wsock.ts';
-export { Ordinal_WSOCK32_15 } from '../host/wsock.ts';
-export { Ordinal_WSOCK32_8 } from '../host/wsock.ts';
-export { Ordinal_WSOCK32_9 } from '../host/wsock.ts';
+export { htonl } from '../host/wsock.ts';
+export { htons } from '../host/wsock.ts';
+export { ntohl } from '../host/wsock.ts';
+export { ntohs } from '../host/wsock.ts';
 
 export const CreateSemaphoreA = unported('CreateSemaphoreA'); // CRT-internal: crt.ts implements the effect directly
 export const CreateThread = unported('CreateThread'); // CRT-internal: crt.ts implements the effect directly
@@ -81,25 +81,6 @@ export const InitializeCriticalSection = unported('InitializeCriticalSection'); 
 export const LeaveCriticalSection = unported('LeaveCriticalSection'); // CRT-internal: crt.ts implements the effect directly
 export const LoadResource = unported('LoadResource'); // dead code
 export const LockResource = unported('LockResource'); // dead code
-export const Ordinal_WSOCK32_1 = unported('Ordinal_WSOCK32_1'); // deferred: network
-export const Ordinal_WSOCK32_10 = unported('Ordinal_WSOCK32_10'); // deferred: network
-export const Ordinal_WSOCK32_111 = unported('Ordinal_WSOCK32_111'); // deferred: network
-export const Ordinal_WSOCK32_115 = unported('Ordinal_WSOCK32_115'); // deferred: network
-export const Ordinal_WSOCK32_116 = unported('Ordinal_WSOCK32_116'); // deferred: network
-export const Ordinal_WSOCK32_12 = unported('Ordinal_WSOCK32_12'); // deferred: network
-export const Ordinal_WSOCK32_13 = unported('Ordinal_WSOCK32_13'); // deferred: network
-export const Ordinal_WSOCK32_16 = unported('Ordinal_WSOCK32_16'); // deferred: network
-export const Ordinal_WSOCK32_17 = unported('Ordinal_WSOCK32_17'); // deferred: network
-export const Ordinal_WSOCK32_18 = unported('Ordinal_WSOCK32_18'); // deferred: network
-export const Ordinal_WSOCK32_19 = unported('Ordinal_WSOCK32_19'); // deferred: network
-export const Ordinal_WSOCK32_2 = unported('Ordinal_WSOCK32_2'); // deferred: network
-export const Ordinal_WSOCK32_20 = unported('Ordinal_WSOCK32_20'); // deferred: network
-export const Ordinal_WSOCK32_23 = unported('Ordinal_WSOCK32_23'); // deferred: network
-export const Ordinal_WSOCK32_3 = unported('Ordinal_WSOCK32_3'); // deferred: network
-export const Ordinal_WSOCK32_4 = unported('Ordinal_WSOCK32_4'); // deferred: network
-export const Ordinal_WSOCK32_52 = unported('Ordinal_WSOCK32_52'); // deferred: network
-export const Ordinal_WSOCK32_57 = unported('Ordinal_WSOCK32_57'); // deferred: network
-export const Ordinal_WSOCK32_6 = unported('Ordinal_WSOCK32_6'); // deferred: network
 export const RaiseException = unported('RaiseException'); // CRT-internal: crt.ts implements the effect directly
 export const ReleaseSemaphore = unported('ReleaseSemaphore'); // CRT-internal: crt.ts implements the effect directly
 export const ResumeThread = unported('ResumeThread'); // CRT-internal: crt.ts implements the effect directly
@@ -129,3 +110,25 @@ export const midiStreamRestart = unported('midiStreamRestart'); // dead code
 export const midiStreamStop = unported('midiStreamStop'); // dead code
 export const mmioCreateChunk = unported('mmioCreateChunk'); // dead code
 export const mmioWrite = unported('mmioWrite'); // dead code
+
+// WinSock 1.1 (WSOCK32), which the exe imports by ordinal (kept in each placeholder's error text): not ported, network play
+// needs real sockets.
+export const accept = unported('Ordinal_WSOCK32_1'); // deferred: network
+export const bind = unported('Ordinal_WSOCK32_2'); // deferred: network
+export const closesocket = unported('Ordinal_WSOCK32_3'); // deferred: network
+export const connect = unported('Ordinal_WSOCK32_4'); // deferred: network
+export const getsockname = unported('Ordinal_WSOCK32_6'); // deferred: network
+export const inet_addr = unported('Ordinal_WSOCK32_10'); // deferred: network
+export const ioctlsocket = unported('Ordinal_WSOCK32_12'); // deferred: network
+export const listen = unported('Ordinal_WSOCK32_13'); // deferred: network
+export const recv = unported('Ordinal_WSOCK32_16'); // deferred: network
+export const recvfrom = unported('Ordinal_WSOCK32_17'); // deferred: network
+export const select = unported('Ordinal_WSOCK32_18'); // deferred: network
+export const send = unported('Ordinal_WSOCK32_19'); // deferred: network
+export const sendto = unported('Ordinal_WSOCK32_20'); // deferred: network
+export const socket = unported('Ordinal_WSOCK32_23'); // deferred: network
+export const gethostbyname = unported('Ordinal_WSOCK32_52'); // deferred: network
+export const gethostname = unported('Ordinal_WSOCK32_57'); // deferred: network
+export const WSAGetLastError = unported('Ordinal_WSOCK32_111'); // deferred: network
+export const WSAStartup = unported('Ordinal_WSOCK32_115'); // deferred: network
+export const WSACleanup = unported('Ordinal_WSOCK32_116'); // deferred: network

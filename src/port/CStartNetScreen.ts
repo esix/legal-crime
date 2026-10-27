@@ -19,7 +19,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { htons } from "./winsock.ts";
+import { unportedHtons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
@@ -191,7 +191,7 @@ export class CStartNetScreen {
       serverBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
       this.onlinePlayerCount = 0;
       memset(this.hostSockAddr, 0, 0x10);
-      this.hostSockAddr.sinPort = htons(0x31df) & 0xffff;
+      this.hostSockAddr.sinPort = unportedHtons(0x31df) & 0xffff;
       const lobbyBar = this.lobbyScrollBar;
       lobbyBar.setMaxValue(0);
       lobbyBar.setValue(0);
@@ -325,7 +325,7 @@ export class CStartNetScreen {
         this.chatLines.deleteAllItems();
         this.joinedSlot = -1;
         memset(this.hostSockAddr, 0, 0x10);
-        result = htons(0x31df);
+        result = unportedHtons(0x31df);
         this.hostSockAddr.sinPort = result & 0xffff;
         this.leaveState = -1;
         return result;
@@ -1226,7 +1226,7 @@ export class CStartNetScreen {
       const entryAddr = entry.getSockAddr();
       const hostAddr = this.hostSockAddr;
       memmove(hostAddr, entryAddr, 0x10);
-      result = htons(0x31df);
+      result = unportedHtons(0x31df);
       this.hostSockAddr.sinPort = result & 0xffff;
       this.joinedSlot = 0;
       const msg = new CDatagram().initDatagram();

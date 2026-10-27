@@ -9,7 +9,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, ugt, uint8, wr32 } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.ts";
+import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
 import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -81,27 +81,27 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if ((this.socket | 0) !== -1) {
         return 0;
       }
-      let rc: any = Ordinal_WSOCK32_115(0x101, wsaData);
+      let rc: any = WSAStartup(0x101, wsaData);
       if (rc !== 0) {
         return 1;
       }
       // wVersion low byte
       if (wsaData[0] !== 1 || ((rd16u(wsaData, 0) >> 8) & 0xff) !== 1) {
-        Ordinal_WSOCK32_116();
+        WSACleanup();
         return 2;
       }
-      rc = Ordinal_WSOCK32_23(2, 2, 0);
+      rc = socket(2, 2, 0);
       this.socket = rc | 0;
       if ((rc | 0) === -1) {
-        Ordinal_WSOCK32_116();
+        WSACleanup();
         return 3;
       }
-      rc = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
+      rc = gethostname(hostNameBuf, 0xff);
       let fail = false;
       if ((rc | 0) === -1) {
         fail = true;
       } else {
-        rc = Ordinal_WSOCK32_52(hostNameBuf);
+        rc = gethostbyname(hostNameBuf);
         hostEnt = rc;
         if (rc === 0) fail = true;
       }
@@ -118,8 +118,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         let bound = 0;
         let portNo = 0x2a08;
         do {
-          bindAddr.sinPort = Ordinal_WSOCK32_9(portNo) & 0xffff;
-          rc = Ordinal_WSOCK32_2(this.socket, bindAddr, 0x10);
+          bindAddr.sinPort = htons(portNo) & 0xffff;
+          rc = bind(this.socket, bindAddr, 0x10);
           if (rc === 0) {
             bound = 1;
           }
@@ -128,9 +128,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         } while ((portNo & 0xffff) < 0x2a09);
         if ((bound) !== 0) {
           // ntohs
-          rc = Ordinal_WSOCK32_15(bindAddr.sinPort);
+          rc = ntohs(bindAddr.sinPort);
           if ((rc & 0xffff) > 0x2a08) {
-            rc = Ordinal_WSOCK32_15(bindAddr.sinPort) & 0xffff;
+            rc = ntohs(bindAddr.sinPort) & 0xffff;
             // "Default port is not selected!"
             appendErrorLog("Default port is not selected!", rc);
           }
@@ -139,8 +139,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           return 0;
         }
       }
-      Ordinal_WSOCK32_3(this.socket);
-      Ordinal_WSOCK32_116();
+      closesocket(this.socket);
+      WSACleanup();
       return 3;
     }
 
@@ -157,14 +157,14 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.port = port | 0;
       memset(serverAddr, 0, 0x10);
       serverAddr.sinFamily = 2;
-      serverAddr.sinPort = Ordinal_WSOCK32_9(this.port) & 0xffff;
+      serverAddr.sinPort = htons(this.port) & 0xffff;
       let result: any;
       if (hostName === 0) {
-        result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
+        result = gethostname(hostNameBuf, 0xff);
         if ((result | 0) === -1) {
           return 1;
         }
-        result = Ordinal_WSOCK32_52(hostNameBuf);
+        result = gethostbyname(hostNameBuf);
         if (result === 0) {
           return 2;
         }
@@ -173,7 +173,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         // memmove's struct<->bytes rule.
         memmove(fieldPtr(serverAddr, 4), result.h_addr_list[0], int16(result.h_length));
       } else {
-        result = Ordinal_WSOCK32_10(this.hostName);
+        result = inet_addr(this.hostName);
         serverAddr.sinAddr = result >>> 0;
       }
       if ((serverAddr.sinAddr | 0) === -1) {
@@ -209,8 +209,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       result = crtBeginThread(runUdpCommReceiveThread, 0, this);
       this.threadHandle = result;
       if ((result | 0) === -1) {
-        Ordinal_WSOCK32_3(this.socket);
-        Ordinal_WSOCK32_116();
+        closesocket(this.socket);
+        WSACleanup();
         this.socket = -1;
         return 6;
       }
@@ -674,7 +674,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const fromLenRef = localRef(0x10);
       const fromAddr = new SockAddrIn();
       const recvBuf = new Uint8Array(0x10a);
-      let result = Ordinal_WSOCK32_17(this.socket, recvBuf, 0x10a, 0, fromAddr, fromLenRef);
+      let result = recvfrom(this.socket, recvBuf, 0x10a, 0, fromAddr, fromLenRef);
       const recvLen = result | 0;
       if (recvLen <= 0) {
         return 0;
@@ -1075,7 +1075,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const addrOut = new SockAddrIn();
       const to = addressSource.copyAddressTo(addrOut);
       const sendLength = (packet.getPayloadLength() + 9) | 0;
-      const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, sendLength, 0, to, 0x10);
+      const sent = sendto(this.socket, sendBuf, sendLength, 0, to, 0x10);
       // carry = sent != 0
       const carry = (sent | 0) !== 0 ? 1 : 0;
       return ((((-(sent | 0)) | 0) - carry) >>> 31);
@@ -1177,7 +1177,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
       const sock = this.socket;
       if ((sock | 0) !== -1) {
-        Ordinal_WSOCK32_3(sock);
+        closesocket(sock);
         this.socket = -1;
       }
       const mutex = this.mutex;
@@ -1230,7 +1230,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       memmove(sendBuf.subarray(9), src, len);
       const to = slot.getAddress();
       const sendLength = (packet.getPayloadLength() + 9) | 0;
-      const sent = Ordinal_WSOCK32_20(this.socket, sendBuf, sendLength, 0, to, 0x10);
+      const sent = sendto(this.socket, sendBuf, sendLength, 0, to, 0x10);
       if (!((sent | 0) > 0)) {
         return 0;
       }

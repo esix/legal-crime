@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highUint16, int16, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
+import { htons, inet_addr } from "../runtime/win32.ts";
 import { CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -629,8 +629,8 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnEndCount = 0;
       memset(this.peerAddress, 0, 0x10);
       this.peerAddress.sinFamily = 2;
-      this.peerAddress.sinPort = Ordinal_WSOCK32_9(port) & 0xffff;
-      this.peerAddress.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
+      this.peerAddress.sinPort = htons(port) & 0xffff;
+      this.peerAddress.sinAddr = inet_addr(host) >>> 0;
       let flag = 1;
       this.inGameFlag = flag;
       this.connectedFlag = flag;

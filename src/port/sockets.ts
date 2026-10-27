@@ -1,7 +1,7 @@
 // Socket helpers: opening listening sockets and sending/receiving length-prefixed messages.
 // <imports>
 import { localRef } from "../runtime/mem.ts";
-import { Ordinal_WSOCK32_12 } from "../runtime/win32.ts";
+import { ioctlsocket } from "../runtime/win32.ts";
 import { crtEndThread } from "./crt.ts";
 // </imports>
 import type { CCListCommunication } from "./classes.ts";
@@ -12,7 +12,7 @@ import type { CCListCommunication } from "./classes.ts";
 /** Puts a socket into non-blocking mode; returns the socket or -1 on error. */
 export function setSocketNonBlocking(socket: number): number {
     const argp = localRef(1);
-    let result: number = Ordinal_WSOCK32_12(socket, 0x8004667e, argp);
+    let result: number = ioctlsocket(socket, 0x8004667e, argp);
     if ((result | 0) < 0) {
         result = -1;
         return result;

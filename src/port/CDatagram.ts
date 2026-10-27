@@ -11,12 +11,12 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highUint16, int16, rd16u, rd32, wr16, wr32 } from "../runtime/mem.ts";
-import { Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
+import { htonl, htons, ntohl, ntohs } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import type { SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
-import { htonl, htons, ntohl, ntohs } from "./winsock.ts";
+import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./winsock.ts";
 // </imports>
 
 // The fields of a type-0x7a game record, named after the CGameSessionInfo fields they are stored in.
@@ -88,7 +88,7 @@ export class CDatagram extends CRefItem {
         return -1;
       }
       // ntohs of the payload word +0x8
-      const r = Ordinal_WSOCK32_15(rd16u(this.payload, 0));
+      const r = ntohs(rd16u(this.payload, 0));
       return r & 0xffff;
     }
 
@@ -111,7 +111,7 @@ export class CDatagram extends CRefItem {
       }
       value = this.getMessageType();
       if (value === 0x7a) {
-        value = Ordinal_WSOCK32_14(rd32(this.payload, 8));
+        value = ntohl(rd32(this.payload, 8));
         if ((value | 0) !== (gameId | 0)) {
           return 0;
         }
@@ -122,13 +122,13 @@ export class CDatagram extends CRefItem {
         }
         const expectedPort = int16(port);
         // ntohs of the payload word +0x26
-        const msgPort = Ordinal_WSOCK32_15(rd16u(this.payload, 0x1e)) & 0xffff;
+        const msgPort = ntohs(rd16u(this.payload, 0x1e)) & 0xffff;
         if (expectedPort !== msgPort) {
           return 0;
         }
         return 1;
       }
-      value = Ordinal_WSOCK32_14(rd32(this.payload, 8));
+      value = ntohl(rd32(this.payload, 8));
       if ((value | 0) !== (gameId | 0)) {
         return 0;
       }
@@ -137,7 +137,7 @@ export class CDatagram extends CRefItem {
       }
       const expectedPort = int16(port);
       // ntohs of the payload word +0x28
-      const msgPort = Ordinal_WSOCK32_15(rd16u(this.payload, 0x20)) & 0xffff;
+      const msgPort = ntohs(rd16u(this.payload, 0x20)) & 0xffff;
       if (expectedPort === msgPort) {
         return 1;
       }
@@ -148,8 +148,8 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x7e message holding one htonl dword; length 6. */
     buildMsg7e(value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x7e));
-      wr32(this.payload, 2, Ordinal_WSOCK32_8(value));
+      wr16(this.payload, 0, htons(0x7e));
+      wr32(this.payload, 2, htonl(value));
       this.payloadLength = 6;
       // the original returns no value
       return;
@@ -160,13 +160,13 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x80 message with the version word and three htonl dwords; length 0x12. */
     buildMsg80(value0: number, value1: number, value2: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x80));
-      wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
+      wr16(this.payload, 0, htons(0x80));
+      wr16(this.payload, 2, htons(0));
       // version word
-      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.versionAndUnlicensedFlag)));
-      wr32(this.payload, 6, Ordinal_WSOCK32_8(value0));
-      wr32(this.payload, 0xa, Ordinal_WSOCK32_8(value1));
-      wr32(this.payload, 0xe, Ordinal_WSOCK32_8(value2));
+      wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
+      wr32(this.payload, 6, htonl(value0));
+      wr32(this.payload, 0xa, htonl(value1));
+      wr32(this.payload, 0xe, htonl(value2));
       this.payloadLength = 0x12;
       // the original returns no value
       return;
@@ -178,10 +178,10 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3e message with id, value, player name and location; returns length. */
     buildMsg3ePlayerInfo(playerId: number, value: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x3e));
-      wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
-      wr32(this.payload, 6, Ordinal_WSOCK32_8(0));
-      wr32(this.payload, 0xa, Ordinal_WSOCK32_8(value));
+      wr16(this.payload, 0, htons(0x3e));
+      wr32(this.payload, 2, htonl(playerId));
+      wr32(this.payload, 6, htonl(0));
+      wr32(this.payload, 0xa, htonl(value));
       // UNVERIFIED: the original can overflow the payload (into +0x108 and beyond) here.
       strcpy(this.payload.subarray(0xe), playerName);
       this.payload[0x21] = 0;
@@ -198,7 +198,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty type-0x102 message; length 2. */
     buildMsg102() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x102));
+      wr16(this.payload, 0, htons(0x102));
       this.payloadLength = 2;
       // the original returns no value
       return;
@@ -208,8 +208,8 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x40 message holding one htonl dword; length 6. */
     buildMsg40(playerId: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x40));
-      wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
+      wr16(this.payload, 0, htons(0x40));
+      wr32(this.payload, 2, htonl(playerId));
       this.payloadLength = 6;
       // the original returns no value
       return;
@@ -221,10 +221,10 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3f message with id, value, player name, location and text; returns length. */
     buildMsg3fPlayerInfo(playerId: number, value: number, playerName: string, locationName: string, text: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x3f));
-      wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
-      wr32(this.payload, 6, Ordinal_WSOCK32_8(0));
-      wr32(this.payload, 0xa, Ordinal_WSOCK32_8(value));
+      wr16(this.payload, 0, htons(0x3f));
+      wr32(this.payload, 2, htonl(playerId));
+      wr32(this.payload, 6, htonl(0));
+      wr32(this.payload, 0xa, htonl(value));
       // UNVERIFIED: the original can overflow the payload here.
       strcpy(this.payload.subarray(0xe), playerName);
       this.payload[0x21] = 0;
@@ -244,7 +244,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty type-0x104 message; length 2. */
     buildMsg104() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x104));
+      wr16(this.payload, 0, htons(0x104));
       this.payloadLength = 2;
       // the original returns no value
       return;
@@ -254,9 +254,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x18 message holding two htonl dwords; length 0xa. */
     buildMsg18(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x18));
-      wr32(this.payload, 2, Ordinal_WSOCK32_8(value0));
-      wr32(this.payload, 6, Ordinal_WSOCK32_8(value1));
+      wr16(this.payload, 0, htons(0x18));
+      wr32(this.payload, 2, htonl(value0));
+      wr32(this.payload, 6, htonl(value1));
       this.payloadLength = 0xa;
       // the original returns no value
       return;
@@ -266,11 +266,11 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x85 message with the version word and one htonl dword; length 0xa. */
     buildMsg85(value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x85));
-      wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
+      wr16(this.payload, 0, htons(0x85));
+      wr16(this.payload, 2, htons(0));
       // version word
-      wr16(this.payload, 4, Ordinal_WSOCK32_9(highUint16(G.versionAndUnlicensedFlag)));
-      wr32(this.payload, 6, Ordinal_WSOCK32_8(value));
+      wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
+      wr32(this.payload, 6, htonl(value));
       this.payloadLength = 0xa;
       // the original returns no value
       return;
@@ -280,9 +280,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x66 message holding one htons word at +0xc; length 6. */
     buildMsg66(word: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x66));
-      wr16(this.payload, 2, Ordinal_WSOCK32_9(0));
-      wr16(this.payload, 4, Ordinal_WSOCK32_9(word));
+      wr16(this.payload, 0, htons(0x66));
+      wr16(this.payload, 2, htons(0));
+      wr16(this.payload, 4, htons(word));
       this.payloadLength = 6;
       // the original returns no value
       return;
@@ -293,9 +293,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x17 message with one htons word and one htonl dword; length 8. */
     buildMsg17(word: number, value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x17));
-      wr16(this.payload, 2, Ordinal_WSOCK32_9(word));
-      wr32(this.payload, 4, Ordinal_WSOCK32_8(value));
+      wr16(this.payload, 0, htons(0x17));
+      wr16(this.payload, 2, htons(word));
+      wr32(this.payload, 4, htonl(value));
       this.payloadLength = 8;
       // the original returns no value
       return;
@@ -307,9 +307,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3c message with id, player name and location; returns length. */
     buildMsg3cPlayerInfo(playerId: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, Ordinal_WSOCK32_9(0x3c));
-      wr32(this.payload, 2, Ordinal_WSOCK32_8(playerId));
-      wr32(this.payload, 6, Ordinal_WSOCK32_8(0));
+      wr16(this.payload, 0, htons(0x3c));
+      wr32(this.payload, 2, htonl(playerId));
+      wr32(this.payload, 6, htonl(0));
       // UNVERIFIED: the original can overflow the payload here.
       strcpy(this.payload.subarray(0xa), playerName);
       this.payload[0x1d] = 0;
@@ -326,9 +326,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-1 message holding two htonl dwords; length 0xa. */
     buildMsg01(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(1));
-      wr32(this.payload, 2, htonl(value0));
-      wr32(this.payload, 6, htonl(value1));
+      wr16(this.payload, 0, unportedHtons(1));
+      wr32(this.payload, 2, unportedHtonl(value0));
+      wr32(this.payload, 6, unportedHtonl(value1));
       this.payloadLength = 0xa;
       return; // the original returns no value
     }
@@ -337,10 +337,10 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x3d message with dwords (id, 0, value); length 0xe. */
     buildMsg3d(playerId: number, value: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x3d));
-      wr32(this.payload, 2, htonl(playerId));
-      wr32(this.payload, 6, htonl(0));
-      wr32(this.payload, 0xa, htonl(value));
+      wr16(this.payload, 0, unportedHtons(0x3d));
+      wr32(this.payload, 2, unportedHtonl(playerId));
+      wr32(this.payload, 6, unportedHtonl(0));
+      wr32(this.payload, 0xa, unportedHtonl(value));
       this.payloadLength = 0xe;
       return; // the original returns no value
     }
@@ -353,26 +353,26 @@ export class CDatagram extends CRefItem {
     buildMsg7dGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
         word2: number, longText: string, shortText: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x7d));
-      wr32(this.payload, 2, htonl(0));
-      wr16(this.payload, 6, htons(0));
-      wr32(this.payload, 8, htonl(gameId));
-      wr32(this.payload, 0xc, htonl(value0));
-      wr32(this.payload, 0x10, htonl(value1));
+      wr16(this.payload, 0, unportedHtons(0x7d));
+      wr32(this.payload, 2, unportedHtonl(0));
+      wr16(this.payload, 6, unportedHtons(0));
+      wr32(this.payload, 8, unportedHtonl(gameId));
+      wr32(this.payload, 0xc, unportedHtonl(value0));
+      wr32(this.payload, 0x10, unportedHtonl(value1));
       // version word
-      wr16(this.payload, 0x14, htons(highUint16(G.versionAndUnlicensedFlag)));
+      wr16(this.payload, 0x14, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x16), title);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x3e), playerName);
       this.payload[0x51] = 0;
-      wr16(this.payload, 0x52, htons(word0));
-      wr16(this.payload, 0x54, htons(word1));
+      wr16(this.payload, 0x52, unportedHtons(word0));
+      wr16(this.payload, 0x54, unportedHtons(word1));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x56), locationName);
       this.payload[0x5f] = 0;
-      wr16(this.payload, 0x60, htons(word2));
+      wr16(this.payload, 0x60, unportedHtons(word2));
       strcpy(this.payload.subarray(0x62), VERSION_STRING);
       this.payload[0x6b] = 0;
       let len = strlen(longText);
@@ -399,9 +399,9 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x79 message with a zero dword and one htons word; length 8. */
     buildMsg79(word: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x79));
-      wr32(this.payload, 2, htonl(0));
-      wr16(this.payload, 6, htons(word));
+      wr16(this.payload, 0, unportedHtons(0x79));
+      wr32(this.payload, 2, unportedHtonl(0));
+      wr16(this.payload, 6, unportedHtons(word));
       this.payloadLength = 8;
       return; // the original returns no value
     }
@@ -414,32 +414,32 @@ export class CDatagram extends CRefItem {
     buildMsg7fGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
         word2: number, longText: string, shortText: string, extraText: string, extraWord: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x7f));
-      wr32(this.payload, 2, htonl(0));
-      wr16(this.payload, 6, htons(0));
-      wr32(this.payload, 8, htonl(gameId));
-      wr32(this.payload, 0xc, htonl(value0));
-      wr32(this.payload, 0x10, htonl(value1));
+      wr16(this.payload, 0, unportedHtons(0x7f));
+      wr32(this.payload, 2, unportedHtonl(0));
+      wr16(this.payload, 6, unportedHtons(0));
+      wr32(this.payload, 8, unportedHtonl(gameId));
+      wr32(this.payload, 0xc, unportedHtonl(value0));
+      wr32(this.payload, 0x10, unportedHtonl(value1));
       // The original computes only the low 16 bits of this argument; the upper bits are whatever the htonl import
       // left in the register. htons reads only the low 16 bits, so the 16-bit value is passed.
       // UNVERIFIED: the stale upper bits are not reproduced.
       const versionWord = (highUint16(G.versionAndUnlicensedFlag) + 1) & 0xffff;
-      wr16(this.payload, 0x14, htons(versionWord));
+      wr16(this.payload, 0x14, unportedHtons(versionWord));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x16), extraText);
-      wr16(this.payload, 0x26, htons(extraWord));
+      wr16(this.payload, 0x26, unportedHtons(extraWord));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x28), title);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x50), playerName);
       this.payload[0x63] = 0;
-      wr16(this.payload, 0x64, htons(word0));
-      wr16(this.payload, 0x66, htons(word1));
+      wr16(this.payload, 0x64, unportedHtons(word0));
+      wr16(this.payload, 0x66, unportedHtons(word1));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x68), locationName);
       this.payload[0x71] = 0;
-      wr16(this.payload, 0x72, htons(word2));
+      wr16(this.payload, 0x72, unportedHtons(word2));
       strcpy(this.payload.subarray(0x74), VERSION_STRING);
       this.payload[0x7d] = 0;
       let len = strlen(longText);
@@ -466,7 +466,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty type-0x101 message; length 2. */
     buildMsg101() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x101));
+      wr16(this.payload, 0, unportedHtons(0x101));
       this.payloadLength = 2;
       return; // the original returns no value
     }
@@ -476,11 +476,11 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x7b message with two htonl dwords; length 0x22. */
     buildMsg7b(value0: number, value1: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x7b));
-      wr32(this.payload, 2, htonl(0));
-      wr16(this.payload, 6, htons(0));
-      wr32(this.payload, 8, htonl(value0));
-      wr32(this.payload, 0xc, htonl(value1));
+      wr16(this.payload, 0, unportedHtons(0x7b));
+      wr32(this.payload, 2, unportedHtonl(0));
+      wr16(this.payload, 6, unportedHtons(0));
+      wr32(this.payload, 8, unportedHtonl(value0));
+      wr32(this.payload, 0xc, unportedHtonl(value1));
       this.payloadLength = 0x22;
       return; // the original returns no value
     }
@@ -490,20 +490,20 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x78 message with version, two dwords, player name and location; length 0x32. */
     buildMsg78(value0: number, value1: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x78));
-      wr32(this.payload, 2, htonl(0));
+      wr16(this.payload, 0, unportedHtons(0x78));
+      wr32(this.payload, 2, unportedHtonl(0));
       // version word
-      wr16(this.payload, 6, htons(highUint16(G.versionAndUnlicensedFlag)));
-      wr32(this.payload, 8, htonl(value0));
-      wr32(this.payload, 0xc, htonl(value1));
-      wr16(this.payload, 0x10, htons(0));
+      wr16(this.payload, 6, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
+      wr32(this.payload, 8, unportedHtonl(value0));
+      wr32(this.payload, 0xc, unportedHtonl(value1));
+      wr16(this.payload, 0x10, unportedHtons(0));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x12), playerName);
       this.payload[0x25] = 0;
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x26), locationName);
       this.payload[0x2f] = 0;
-      wr16(this.payload, 0x30, htons(1));
+      wr16(this.payload, 0x30, unportedHtons(1));
       this.payloadLength = 0x32;
       return; // the original returns no value
     }
@@ -512,8 +512,8 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x64 message holding htons word 1; length 4. */
     buildMsg64() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x64));
-      wr16(this.payload, 2, htons(1));
+      wr16(this.payload, 0, unportedHtons(0x64));
+      wr16(this.payload, 2, unportedHtons(1));
       this.payloadLength = 4;
       return; // the original returns no value
     }
@@ -522,8 +522,8 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x100 message holding one htons word; length 4. */
     buildMsg100(word: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x100));
-      wr16(this.payload, 2, htons(word));
+      wr16(this.payload, 0, unportedHtons(0x100));
+      wr16(this.payload, 2, unportedHtons(word));
       this.payloadLength = 4;
       return; // the original returns no value
     }
@@ -533,17 +533,17 @@ export class CDatagram extends CRefItem {
     /** Builds a type-0x28 message with version and four words from the app's object; length 0x10. */
     buildMsg28() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(0x28));
-      wr16(this.payload, 2, htons(0));
+      wr16(this.payload, 0, unportedHtons(0x28));
+      wr16(this.payload, 2, unportedHtons(0));
       // version word
-      wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
+      wr16(this.payload, 4, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
       const config = G.app.getConfig();
-      wr16(this.payload, 6, htons(config.getUsageCounter(0)));
-      wr16(this.payload, 8, htons(config.getUsageCounter(1)));
-      wr16(this.payload, 0xa, htons(config.getUsageCounter(2)));
-      wr16(this.payload, 0xc, htons(config.getUsageCounter(3)));
+      wr16(this.payload, 6, unportedHtons(config.getUsageCounter(0)));
+      wr16(this.payload, 8, unportedHtons(config.getUsageCounter(1)));
+      wr16(this.payload, 0xa, unportedHtons(config.getUsageCounter(2)));
+      wr16(this.payload, 0xc, unportedHtons(config.getUsageCounter(3)));
       // the whole int32 is passed; htons uses its low 16 bits.
-      wr16(this.payload, 0xe, htons(G.versionAndUnlicensedFlag));
+      wr16(this.payload, 0xe, unportedHtons(G.versionAndUnlicensedFlag));
       this.payloadLength = 0x10;
       return; // the original returns no value
     }
@@ -589,8 +589,8 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0xa || this.getMessageType() !== 0x3e) {
         return null;
       }
-      const playerId = ntohl(rd32(this.payload, 2));
-      const value = ntohl(rd32(this.payload, 6));
+      const playerId = unportedNtohl(rd32(this.payload, 2));
+      const value = unportedNtohl(rd32(this.payload, 6));
       const name = this.payloadText(0xa, 0x13);
       // UNVERIFIED: a length in 0xa..0x1d makes the original copy a huge count; here the text is empty.
       const text = this.payloadText(0x1e, this.payloadLength - 0x1e);
@@ -605,9 +605,9 @@ export class CDatagram extends CRefItem {
         return null;
       }
       // ntohs reads only the low 16 bits, so the word +0xa is read.
-      const word = ntohs(rd16u(this.payload, 2)) & 0xffff;
-      const value0 = ntohl(rd32(this.payload, 4));
-      const value1 = ntohl(rd32(this.payload, 8));
+      const word = unportedNtohs(rd16u(this.payload, 2)) & 0xffff;
+      const value0 = unportedNtohl(rd32(this.payload, 4));
+      const value1 = unportedNtohl(rd32(this.payload, 8));
       return { status: word, clientId: value0, sessionId: value1 };
     }
 
@@ -619,8 +619,8 @@ export class CDatagram extends CRefItem {
         return null;
       }
       // ntohs reads only the low 16 bits, so the word +0xa is read.
-      const word = ntohs(rd16u(this.payload, 2)) & 0xffff;
-      const value = ntohl(rd32(this.payload, 4));
+      const word = unportedNtohs(rd16u(this.payload, 2)) & 0xffff;
+      const value = unportedNtohl(rd32(this.payload, 4));
       return { status: word, challenge: value };
     }
 
@@ -631,7 +631,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 6 || this.getMessageType() !== 0x40) {
         return null;
       }
-      const playerId = ntohl(rd32(this.payload, 2));
+      const playerId = unportedNtohl(rd32(this.payload, 2));
       return playerId;
     }
 
@@ -642,8 +642,8 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0x1e || this.getMessageType() !== 0x3f) {
         return null;
       }
-      const playerId = ntohl(rd32(this.payload, 2));
-      const value = ntohl(rd32(this.payload, 6));
+      const playerId = unportedNtohl(rd32(this.payload, 2));
+      const value = unportedNtohl(rd32(this.payload, 6));
       const name = this.payloadText(0xa, 0x13);
       const location = this.payloadText(0x1e, 9);
       const text = this.payloadText(0x28, 0x4f);
@@ -656,9 +656,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;                                  // payload +0x8..+0x107
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== 0x7a) return null;
-      if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
+      if ((ntohs(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
       const name = this.payloadText(0x28 - 8, 0x25);
-      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x50 - 8)));
+      const port = int16(ntohs(rd16u(buf, 0x50 - 8)));
       const comment = this.payloadText(0x52 - 8, 0x4f);
       return { name, port, comment };
     }
@@ -669,9 +669,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== 0x7a) return null;
-      if ((Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
+      if ((ntohs(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
       const hostName = this.payloadText(0x16 - 8, 0xf);
-      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8)));
+      const port = int16(ntohs(rd16u(buf, 0x26 - 8)));
       return { port, hostName };
     }
 
@@ -681,7 +681,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
       if ((this.getMessageType() | 0) !== 0x16) return null;
-      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
+      const word = int16(ntohs(rd16u(buf, 0xa - 8)));
       return word;
     }
 
@@ -695,7 +695,7 @@ export class CDatagram extends CRefItem {
       const host = this.payloadText(0xa - 8);
       port = 0x2a08;
       if (this.payloadLength > 0x14) {
-        port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)));
+        port = int16(ntohs(rd16u(buf, 0x1b - 8)));
       }
       return { host, port };
     }
@@ -707,7 +707,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0x14) return null;
       if ((this.getMessageType() | 0) !== 0x2b) return null;
       const host = this.payloadText(0xa - 8, 0x10);
-      const port = Ordinal_WSOCK32_15(rd16u(buf, 0x1b - 8)) & 0xffff;
+      const port = ntohs(rd16u(buf, 0x1b - 8)) & 0xffff;
       return { host, port };
     }
 
@@ -719,7 +719,7 @@ export class CDatagram extends CRefItem {
       if ((this.getMessageType() | 0) !== 0x2a) return null;
       const name = this.payloadText(0xa - 8, 0x31);
       const host = this.payloadText(0x3c - 8, 0x10);
-      const port = Ordinal_WSOCK32_15(rd16u(buf, 0x4d - 8)) & 0xffff;
+      const port = ntohs(rd16u(buf, 0x4d - 8)) & 0xffff;
       return { name, host, port };
     }
 
@@ -729,8 +729,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return null;
       if ((this.getMessageType() | 0) !== 0x79) return null;
-      const status = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
-      const count = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      const status = int16(ntohs(rd16u(buf, 0xe - 8)));
+      const count = ntohl(rd32(buf, 0x10 - 8)) | 0;
       return { status, count };
     }
 
@@ -740,16 +740,16 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x79) return null;
       if ((this.getMessageType() | 0) !== 0x7a) return null;
-      const sessionId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
-      const versionCode = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x14 - 8)));
+      const sessionId = ntohl(rd32(buf, 0x10 - 8)) | 0;
+      const versionCode = int16(ntohs(rd16u(buf, 0x14 - 8)));
       const hostName = this.payloadText(0x16 - 8, 0xf);
-      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x26 - 8)));
+      const port = int16(ntohs(rd16u(buf, 0x26 - 8)));
       const gameTitle = this.payloadText(0x28 - 8, 0x27);
       const hostPlayerName = this.payloadText(0x50 - 8, 0x13);
-      const playerCount = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x64 - 8)));
-      const maxPlayers = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x66 - 8)));
+      const playerCount = int16(ntohs(rd16u(buf, 0x64 - 8)));
+      const maxPlayers = int16(ntohs(rd16u(buf, 0x66 - 8)));
       const hostLocation = this.payloadText(0x68 - 8, 9);
-      const gameOption = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x72 - 8)));
+      const gameOption = int16(ntohs(rd16u(buf, 0x72 - 8)));
       const versionText = this.payloadText(0x74 - 8, 9);
       const description = this.payloadText(0x7e - 8, 0x35);
       let comment = this.payloadText(0xb5 - 8, 0x27);
@@ -766,7 +766,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 8) return null;
       if ((this.getMessageType() | 0) !== 0x7a && (this.getMessageType() | 0) !== 0x7b) return null;
-      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xe - 8)));
+      const word = int16(ntohs(rd16u(buf, 0xe - 8)));
       return word;
     }
 
@@ -776,9 +776,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x22) return null;
       if ((this.getMessageType() | 0) !== 0x7b) return null;
-      const gameId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
+      const gameId = ntohl(rd32(buf, 0x10 - 8)) | 0;
       const hostName = this.payloadText(0x18 - 8, 0xf);
-      const port = int16(Ordinal_WSOCK32_15(rd16u(buf, 0x28 - 8)));
+      const port = int16(ntohs(rd16u(buf, 0x28 - 8)));
       return { gameId, hostName, port };
     }
 
@@ -789,7 +789,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) < 0x78) return null;
       if ((this.getMessageType() | 0) > 0x7f) return null;
-      const value = Ordinal_WSOCK32_14(rd32(buf, 0xa - 8)) | 0;
+      const value = ntohl(rd32(buf, 0xa - 8)) | 0;
       return value;
     }
 
@@ -799,8 +799,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x10) return null;
       if ((this.getMessageType() | 0) !== 0x7c) return null;
-      const peerId = Ordinal_WSOCK32_14(rd32(buf, 0x10 - 8)) | 0;
-      const gameKey = Ordinal_WSOCK32_14(rd32(buf, 0x14 - 8)) | 0;
+      const peerId = ntohl(rd32(buf, 0x10 - 8)) | 0;
+      const gameKey = ntohl(rd32(buf, 0x14 - 8)) | 0;
       return { peerId, gameKey };
     }
 
@@ -810,8 +810,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== 0x65) return null;
-      const flag = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
-      const level = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xc - 8)));
+      const flag = int16(ntohs(rd16u(buf, 0xa - 8)));
+      const level = int16(ntohs(rd16u(buf, 0xc - 8)));
       return { flag, level };
     }
 
@@ -821,7 +821,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
       if ((this.getMessageType() | 0) !== 0x100) return null;
-      const word = int16(Ordinal_WSOCK32_15(rd16u(buf, 0xa - 8)));
+      const word = int16(ntohs(rd16u(buf, 0xa - 8)));
       return word;
     }
 
@@ -840,7 +840,7 @@ export class CDatagram extends CRefItem {
       if (value > 0x40) {
         return null;
       }
-      value = Ordinal_WSOCK32_14(rd32(this.payload, 2));
+      value = ntohl(rd32(this.payload, 2));
       const playerId = value;
       return playerId;
     }
@@ -856,9 +856,9 @@ export class CDatagram extends CRefItem {
       if (value !== 0x29) {
         return null;
       }
-      value = Ordinal_WSOCK32_14(rd32(this.payload, 2));
+      value = ntohl(rd32(this.payload, 2));
       const peerCount = value;
-      value = Ordinal_WSOCK32_14(rd32(this.payload, 6));
+      value = ntohl(rd32(this.payload, 6));
       const serverCount = value;
       return { peerCount, serverCount };
     }
@@ -866,7 +866,7 @@ export class CDatagram extends CRefItem {
     // Original: sub_43ffe6 at 0x43ffe6
     /** Overwrites the payload dword at +0xa with htonl(value). */
     patchPayloadDwordAt0a(value: number) {
-      const netValue = Ordinal_WSOCK32_8(value);
+      const netValue = htonl(value);
       wr32(this.payload, 2, netValue);
       return;                                             // the original returns no value
     }

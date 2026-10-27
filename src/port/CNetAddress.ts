@@ -2,7 +2,7 @@
 // Original: vtable 0x48d6b0, size 0x1c.
 // <imports>
 import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
+import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
 // </imports>
@@ -42,7 +42,7 @@ export class CNetAddress extends CRefItem {
       let hostEnt: any = 0;
       let ch0 = csbyte(host, 0);
       if (ch0 < 0x30 || ch0 > 0x39) {
-        hostEnt = Ordinal_WSOCK32_52(host);
+        hostEnt = gethostbyname(host);
         if (hostEnt === 0) {
           return 0;
         }
@@ -53,9 +53,9 @@ export class CNetAddress extends CRefItem {
         // Copies h_addr_list[0] into sinAddr. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub.
         memmove(fieldPtr(this, 0xc), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
       } else {
-        this.sinAddr = Ordinal_WSOCK32_10(host) | 0;
+        this.sinAddr = inet_addr(host) | 0;
       }
-      this.sinPort = (Ordinal_WSOCK32_9(port) << 16) >> 16;
+      this.sinPort = (htons(port) << 16) >> 16;
       return 1;
     }
 }

@@ -5,7 +5,7 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, wr32 } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_14, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_8, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.ts";
+import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
 import { CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -71,27 +71,27 @@ export class CCUDPGameServerComm implements GameCommunication {
       if ((this.socket | 0) !== -1) {
         return 0;
       }
-      let rc: any = Ordinal_WSOCK32_115(0x101, wsaData);
+      let rc: any = WSAStartup(0x101, wsaData);
       if (rc !== 0) {
         return 1;
       }
       // wVersion low byte
       if (wsaData[0] !== 1 || ((rd16u(wsaData, 0) >> 8) & 0xff) !== 1) {
-        Ordinal_WSOCK32_116();
+        WSACleanup();
         return 2;
       }
-      rc = Ordinal_WSOCK32_23(2, 2, 0);
+      rc = socket(2, 2, 0);
       this.socket = rc | 0;
       if ((rc | 0) === -1) {
-        Ordinal_WSOCK32_116();
+        WSACleanup();
         return 3;
       }
       let fail = false;
-      rc = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
+      rc = gethostname(hostNameBuf, 0xff);
       if ((rc | 0) === -1) {
         fail = true;
       } else {
-        rc = Ordinal_WSOCK32_52(hostNameBuf);
+        rc = gethostbyname(hostNameBuf);
         hostEnt = rc;
         if (rc === 0) fail = true;
       }
@@ -105,8 +105,8 @@ export class CCUDPGameServerComm implements GameCommunication {
         let bound = 0;
         let portNum = 0x2a08;
         do {
-          this.localAddress.sinPort = Ordinal_WSOCK32_9(portNum) & 0xffff;
-          rc = Ordinal_WSOCK32_2(this.socket, this.localAddress, 0x10);
+          this.localAddress.sinPort = htons(portNum) & 0xffff;
+          rc = bind(this.socket, this.localAddress, 0x10);
           if (rc === 0) {
             bound = 1;
           }
@@ -117,17 +117,17 @@ export class CCUDPGameServerComm implements GameCommunication {
           fail = true;
         } else {
           // ntohs reads only the low 16 bits, so the port word is passed.
-          rc = Ordinal_WSOCK32_15(this.localAddress.sinPort);
+          rc = ntohs(this.localAddress.sinPort);
           if ((rc & 0xffff) > 0x2a08) {
-            rc = Ordinal_WSOCK32_15(this.localAddress.sinPort) & 0xffff;
+            rc = ntohs(this.localAddress.sinPort) & 0xffff;
             // "Default port is not selected!"
             appendErrorLog("Default port is not selected!", rc);
           }
           return 0;
         }
       }
-      Ordinal_WSOCK32_3(this.socket);
-      Ordinal_WSOCK32_116();
+      closesocket(this.socket);
+      WSACleanup();
       return 3;
     }
 
@@ -145,16 +145,16 @@ export class CCUDPGameServerComm implements GameCommunication {
       this.serverPort = port | 0;
       memset(this.serverAddress, 0, 0x10);
       this.serverAddress.sinFamily = 2;
-      this.serverAddress.sinPort = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
+      this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
       let result: any;
       if (hostName !== 0) {
-        this.serverAddress.sinAddr = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
+        this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
       } else {
-        result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
+        result = gethostname(hostNameBuf, 0xff);
         if ((result | 0) === -1) {
           return 1;
         }
-        result = Ordinal_WSOCK32_52(hostNameBuf);
+        result = gethostbyname(hostNameBuf);
         if (result === 0) {
           return 2;
         }
@@ -177,8 +177,8 @@ export class CCUDPGameServerComm implements GameCommunication {
       result = crtBeginThread(runUdpServerCommThread, 0, this);
       this.threadHandle = result | 0;
       if ((result | 0) === -1) {
-        Ordinal_WSOCK32_3(this.socket);
-        Ordinal_WSOCK32_116();
+        closesocket(this.socket);
+        WSACleanup();
         this.socket = -1;
         return 6;
       }
@@ -503,15 +503,15 @@ export class CCUDPGameServerComm implements GameCommunication {
       const fromAddr = new SockAddrIn();                    // sender address
       const recvBuf = new Uint8Array(0x10a);
       let playerId = 0;                                      // header byte
-      const bytesRead = Ordinal_WSOCK32_17(this.socket, recvBuf, 0x10a, 0, fromAddr, fromLen) | 0;
+      const bytesRead = recvfrom(this.socket, recvBuf, 0x10a, 0, fromAddr, fromLen) | 0;
       if (bytesRead <= 0) {
         return 0;
       }
       const packet = new CPacketAck().initPacketAckFromAddr(pack16(fromAddr.sinFamily, fromAddr.sinPort), fromAddr.sinAddr | 0,
         rd32(fromAddr.sinZero, 0), rd32(fromAddr.sinZero, 4));
-      const sequence = Ordinal_WSOCK32_14(rd32(recvBuf, 0));
+      const sequence = ntohl(rd32(recvBuf, 0));
       playerId = recvBuf[4];
-      const ackNumber = Ordinal_WSOCK32_14(rd32(recvBuf, 5));
+      const ackNumber = ntohl(rd32(recvBuf, 5));
       // In the original the upper three bytes of the id argument are uninitialised; setHeader reads only the low
       // byte, so the byte is passed.
       packet.setHeader(sequence, playerId, ackNumber);
@@ -606,12 +606,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     transmitToServer(packet: CPacketAck) {
       const sendBuf = new Uint8Array(0x10c);
       let value = packet.getSequence();
-      value = Ordinal_WSOCK32_8(value);
+      value = htonl(value);
       wr32(sendBuf, 0, value);
       value = packet.getPlayerId();
       sendBuf[4] = value & 0xff;
       value = packet.getAckNumber();
-      value = Ordinal_WSOCK32_8(value);
+      value = htonl(value);
       wr32(sendBuf, 5, value);
       const len = packet.getPayloadLength();
       const data = packet.getPayloadBuffer();
@@ -619,7 +619,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       // exceeds 0x103 (the length is stored unclamped).
       memmove(sendBuf.subarray(9), data, len);
       const sendLength = (packet.getPayloadLength() + 9) | 0;
-      value = Ordinal_WSOCK32_20(this.socket, sendBuf, sendLength, 0, this.serverAddress, 0x10);
+      value = sendto(this.socket, sendBuf, sendLength, 0, this.serverAddress, 0x10);
       if ((value | 0) <= 0) {
         return 0;
       }
@@ -887,7 +887,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       }
       const sock = this.socket;
       if ((sock | 0) !== -1) {
-        Ordinal_WSOCK32_3(sock);
+        closesocket(sock);
         this.socket = -1;
       }
       const mutex = this.mutex;

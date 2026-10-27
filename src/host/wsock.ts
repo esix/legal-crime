@@ -10,7 +10,7 @@ function bswap16(v: number): number {
     return ((v & 0xff) << 8) | ((v >>> 8) & 0xff);
 }
 
-export function Ordinal_WSOCK32_8(hostlong: number): number { return bswap32(hostlong); }   // htonl
-export function Ordinal_WSOCK32_9(hostshort: number): number { return bswap16(hostshort); } // htons (reads the low 16 bits)
-export function Ordinal_WSOCK32_14(netlong: number): number { return bswap32(netlong); }    // ntohl
-export function Ordinal_WSOCK32_15(netshort: number): number { return bswap16(netshort); }  // ntohs (reads the low 16 bits)
+export function htonl(hostlong: number): number { return bswap32(hostlong); }   // ordinal 8
+export function htons(hostshort: number): number { return bswap16(hostshort); } // ordinal 9 (reads the low 16 bits)
+export function ntohl(netlong: number): number { return bswap32(netlong); }    // ordinal 14
+export function ntohs(netshort: number): number { return bswap16(netshort); }  // ordinal 15 (reads the low 16 bits)

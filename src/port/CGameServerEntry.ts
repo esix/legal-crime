@@ -4,7 +4,7 @@
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
 import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
+import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
 import { CRefItem, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
 import type { CDatagram } from "./classes.ts";
@@ -58,7 +58,7 @@ export class CGameServerEntry extends CRefItem {
         const host = hostPort.hostName;
         let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
-            hostEnt = Ordinal_WSOCK32_52(host);
+            hostEnt = gethostbyname(host);
             if (hostEnt === 0) {
                 this.isValid = 0;
                 return this;
@@ -74,10 +74,10 @@ export class CGameServerEntry extends CRefItem {
             // memmove's struct<->bytes rule.
             memmove(fieldPtr(this.address, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         } else {
-            this.address.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
+            this.address.sinAddr = inet_addr(host) >>> 0;
         }
         // htons; reads the low word
-        this.address.sinPort = Ordinal_WSOCK32_9(hostPort.port) & 0xffff;
+        this.address.sinPort = htons(hostPort.port) & 0xffff;
         this.selectedFlag = 0;
         return this;
     }
@@ -133,7 +133,7 @@ export class CGameServerEntry extends CRefItem {
         const host = hostKey.hostName;
         let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
-            hostEnt = Ordinal_WSOCK32_52(host);
+            hostEnt = gethostbyname(host);
             if (hostEnt === 0) {
                 return 0;
             }
@@ -148,11 +148,11 @@ export class CGameServerEntry extends CRefItem {
             // memmove's struct<->bytes rule.
             memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         } else {
-            addr.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
+            addr.sinAddr = inet_addr(host) >>> 0;
         }
 
         // htons
-        const netPort = Ordinal_WSOCK32_9(hostKey.port);
+        const netPort = htons(hostKey.port);
         addr.sinPort = netPort & 0xffff;
         if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
             return 0;
@@ -178,7 +178,7 @@ export class CGameServerEntry extends CRefItem {
       const host = hostPort.hostName;
       let firstChar = csbyte(host, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
-        hostEnt = Ordinal_WSOCK32_52(host);
+        hostEnt = gethostbyname(host);
         if (hostEnt === 0) {
           return 0;
         }
@@ -193,10 +193,10 @@ export class CGameServerEntry extends CRefItem {
         // memmove's struct<->bytes rule.
         memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
       } else {
-        addr.sinAddr = Ordinal_WSOCK32_10(host) >>> 0;
+        addr.sinAddr = inet_addr(host) >>> 0;
       }
       // htons
-      const netPort = Ordinal_WSOCK32_9(hostPort.port);
+      const netPort = htons(hostPort.port);
       addr.sinPort = netPort & 0xffff;
       if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
         return 0;

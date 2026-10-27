@@ -7,7 +7,7 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, setLo16, uge, ult } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, Ordinal_WSOCK32_10, Ordinal_WSOCK32_115, Ordinal_WSOCK32_116, Ordinal_WSOCK32_15, Ordinal_WSOCK32_17, Ordinal_WSOCK32_2, Ordinal_WSOCK32_20, Ordinal_WSOCK32_23, Ordinal_WSOCK32_3, Ordinal_WSOCK32_52, Ordinal_WSOCK32_57, Ordinal_WSOCK32_9, ReleaseMutex, Sleep, WaitForSingleObject } from "../runtime/win32.ts";
+import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CNetAddress, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
@@ -109,7 +109,7 @@ export class CCListCommunication {
       }
       const sock = this.socket;
       if (sock !== -1) {
-        Ordinal_WSOCK32_3(sock);                           // closesocket
+        closesocket(sock);                           // closesocket
         this.socket = -1;
       }
       const mutex = this.queueMutex;
@@ -587,34 +587,34 @@ export class CCListCommunication {
       if ((this.socket | 0) !== -1) {
         return 0;
       }
-      let result: any = Ordinal_WSOCK32_115(0x101, wsaData);
+      let result: any = WSAStartup(0x101, wsaData);
       if (result !== 0) {
         return 1;
       }
       // wVersion must be 1.1
       if (wsaData[0] !== 1 || ((rd16u(wsaData, 0) >> 8) & 0xff) !== 1) {
-        Ordinal_WSOCK32_116();
+        WSACleanup();
         return 2;
       }
-      result = Ordinal_WSOCK32_23(2, 2, 0);
+      result = socket(2, 2, 0);
       this.socket = result | 0;
       if ((result | 0) === -1) {
-        Ordinal_WSOCK32_116();
+        WSACleanup();
         return 3;
       }
       localAddr.sinFamily = 2;
-      result = Ordinal_WSOCK32_57(hostNameBuf, 0xff);
+      result = gethostname(hostNameBuf, 0xff);
       let lookupFailed = false;
       if ((result | 0) === -1) {
         lookupFailed = true;
       } else {
-        result = Ordinal_WSOCK32_52(hostNameBuf);
+        result = gethostbyname(hostNameBuf);
         hostEnt = result;
         if (result === 0) lookupFailed = true;
       }
       if (lookupFailed) {
-        Ordinal_WSOCK32_3(this.socket);
-        Ordinal_WSOCK32_116();
+        closesocket(this.socket);
+        WSACleanup();
         return 3;
       }
       localAddr.sinAddr = 0;                                 // INADDR_ANY
@@ -622,8 +622,8 @@ export class CCListCommunication {
       let port = 0x29fe;
       let isBound = 0;
       do {
-        localAddr.sinPort = Ordinal_WSOCK32_9(port) & 0xffff;
-        result = Ordinal_WSOCK32_2(this.socket, localAddr, 0x10);
+        localAddr.sinPort = htons(port) & 0xffff;
+        result = bind(this.socket, localAddr, 0x10);
         if (result === 0) {
           isBound = 1;
         }
@@ -642,7 +642,7 @@ export class CCListCommunication {
           case 0x440d80: {
             let firstChar = csbyte(this.serverHostName, 0);
             if (firstChar < 0x30 || firstChar > 0x39) {
-              result = Ordinal_WSOCK32_52(this.serverHostName);
+              result = gethostbyname(this.serverHostName);
               hostEnt = result;
               if (result === 0) { pc = 0x440e37; break; }
             }
@@ -652,22 +652,22 @@ export class CCListCommunication {
               // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4)
               memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
             } else {
-              this.serverAddress.sinAddr = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
+              this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
             }
-            this.serverAddress.sinPort = Ordinal_WSOCK32_9(this.serverPort) & 0xffff;
+            this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
             secondaryHost = G.app.getConfig().getLocalAddress();
             if (cbyte(secondaryHost, 0) === 0) { pc = 0x440eec; break; }
             let ch = csbyte(secondaryHost, 0);
             if (ch < 0x30 || ch > 0x39) {
-              result = Ordinal_WSOCK32_52(secondaryHost);
+              result = gethostbyname(secondaryHost);
               hostEnt = result;
               if (result === 0) { pc = 0x440e37; break; }
             }
             pc = 0x440e55; break;
           }
           case 0x440e37:
-            Ordinal_WSOCK32_3(this.socket);
-            Ordinal_WSOCK32_116();
+            closesocket(this.socket);
+            WSACleanup();
             this.socket = -1;
             return 4;
           case 0x440e55: {
@@ -677,9 +677,9 @@ export class CCListCommunication {
               // h_addr_list[0] into sin_addr, as above
               memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
             } else {
-              this.secondaryServerAddress.sinAddr = Ordinal_WSOCK32_10(secondaryHost) >>> 0;
+              this.secondaryServerAddress.sinAddr = inet_addr(secondaryHost) >>> 0;
             }
-            this.secondaryServerAddress.sinPort = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
+            this.secondaryServerAddress.sinPort = htons(0x31dc) & 0xffff;
             const peerAddr = new CNetAddress().initNetAddress();
             if ((peerAddr as CNetAddress | 0) === 0) { pc = 0x440eec; break; }
             result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
@@ -695,8 +695,8 @@ export class CCListCommunication {
           case 0x440eec:
             result = setSocketNonBlocking(this.socket);
             if ((result | 0) === -1) {
-              Ordinal_WSOCK32_3(this.socket);
-              Ordinal_WSOCK32_116();
+              closesocket(this.socket);
+              WSACleanup();
               this.socket = -1;
               return 5;
             }
@@ -706,8 +706,8 @@ export class CCListCommunication {
             if ((result | 0) === -1) { pc = 0x440fa8; break; }
             return 0;
           case 0x440fa8:
-            Ordinal_WSOCK32_3(this.socket);
-            Ordinal_WSOCK32_116();
+            closesocket(this.socket);
+            WSACleanup();
             this.socket = -1;
             return 6;
         }
@@ -812,7 +812,7 @@ export class CCListCommunication {
             if (msg === 0) { pc = 0x4414a0; break; }
             pc = 0x441443; break;
           case 0x441443:
-            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort) & 0xffff) === 0) { pc = 0x441a7b; break; }
+            if ((ntohs(this.secondaryServerAddress.sinPort) & 0xffff) === 0) { pc = 0x441a7b; break; }
             if (this.sendToSecondaryServer(msg, 0) !== 0) { pc = 0x441a8f; break; }
             pc = 0x441467; break;
           case 0x441467:
@@ -845,7 +845,7 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x441552; break; }
             msg.buildMsg64();
-            if ((Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort) & 0xffff) !== 0) {
+            if ((ntohs(this.secondaryServerAddress.sinPort) & 0xffff) !== 0) {
               this.sendToSecondaryServer(msg, 0);
             } else {
               this.sendToPeers(msg, 0);
@@ -963,13 +963,13 @@ export class CCListCommunication {
             // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
             this.serverHostName = G.app.getConfig().getServerAddress(serverIdx);
             if (csbyte(this.serverHostName, 0) < 0x30 || csbyte(this.serverHostName, 0) > 0x39) {
-              const hostEnt: any = Ordinal_WSOCK32_52(this.serverHostName);
+              const hostEnt: any = gethostbyname(this.serverHostName);
               if (hostEnt !== 0) {
                 // h_addr_list[0] into sin_addr, as in start()
                 memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
               }
             } else {
-              this.serverAddress.sinAddr = Ordinal_WSOCK32_10(this.serverHostName) >>> 0;
+              this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
             }
             pc = 0x44189d; break;
           }
@@ -1082,7 +1082,7 @@ export class CCListCommunication {
           case 0x441b20: {
             // the address stored in the message
             message.copyPeerAddressTo(peerAddr);
-            result = Ordinal_WSOCK32_15(peerAddr.sinPort);
+            result = ntohs(peerAddr.sinPort);
             if ((result & 0xffff) !== 0) { pc = 0x441b92; break; }
             pc = 0x441b38;
             break;
@@ -1092,7 +1092,7 @@ export class CCListCommunication {
           case 0x441b46: {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
-            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
+            result = sendto(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
             const messageLength = message.getPayloadLength();
             if ((result | 0) === (messageLength | 0)) { pc = 0x441b38; break; }
             pc = 0x441c10;
@@ -1100,7 +1100,7 @@ export class CCListCommunication {
           }
           case 0x441b7a: {
             message.copyPeerAddressTo(peerAddr);
-            result = Ordinal_WSOCK32_15(peerAddr.sinPort);
+            result = ntohs(peerAddr.sinPort);
             if ((result & 0xffff) === 0) { pc = 0x441b38; break; }
             pc = 0x441b92;
             break;
@@ -1108,7 +1108,7 @@ export class CCListCommunication {
           case 0x441b92: {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
-            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, peerAddr, 0x10);
+            result = sendto(this.socket, buf, len, 0, peerAddr, 0x10);
             const messageLength = message.getPayloadLength();
             if ((result | 0) === (messageLength | 0)) { pc = 0x441b38; break; }
             pc = 0x441c10;
@@ -1123,7 +1123,7 @@ export class CCListCommunication {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             // the peer item's SOCKADDR_IN part
-            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, fieldPtr(peer, 8), 0x10);
+            result = sendto(this.socket, buf, len, 0, fieldPtr(peer, 8), 0x10);
             const messageLength = message.getPayloadLength();
             if ((result | 0) === (messageLength | 0)) { pc = 0x441c1b; break; }
             pc = 0x441c10;
@@ -1163,7 +1163,7 @@ export class CCListCommunication {
       for (;;) {
         switch (pc) {
           case 0x441c7c:
-            result = Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort);
+            result = ntohs(this.secondaryServerAddress.sinPort);
             if ((result & 0xffff) !== 0) { pc = 0x441d37; break; }
             pc = 0x441c90;
             break;
@@ -1171,10 +1171,10 @@ export class CCListCommunication {
             return 1;
           case 0x441c9d: {
             memmove(addr, this.secondaryServerAddress, 0x10);
-            addr.sinPort = Ordinal_WSOCK32_9(0x31df) & 0xffff;
+            addr.sinPort = htons(0x31df) & 0xffff;
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
-            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, addr, 0x10);
+            result = sendto(this.socket, buf, len, 0, addr, 0x10);
             const messageLength = message.getPayloadLength();
             if ((result | 0) === (messageLength | 0)) { pc = 0x441c90; break; }
             pc = 0x441d6a;
@@ -1183,21 +1183,21 @@ export class CCListCommunication {
           case 0x441cee: {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
-            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
+            result = sendto(this.socket, buf, len, 0, this.licenceServerAddress, 0x10);
             const messageLength = message.getPayloadLength();
             if ((result | 0) === (messageLength | 0)) { pc = 0x441c90; break; }
             pc = 0x441d6a;
             break;
           }
           case 0x441d23:
-            result = Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort);
+            result = ntohs(this.secondaryServerAddress.sinPort);
             if ((result & 0xffff) === 0) { pc = 0x441c90; break; }
             pc = 0x441d37;
             break;
           case 0x441d37: {
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
-            result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.secondaryServerAddress, 0x10);
+            result = sendto(this.socket, buf, len, 0, this.secondaryServerAddress, 0x10);
             const messageLength = message.getPayloadLength();
             if ((result | 0) === (messageLength | 0)) { pc = 0x441c90; break; }
             pc = 0x441d6a;
@@ -1238,7 +1238,7 @@ export class CCListCommunication {
         message.copyPeerAddressTo(addr);
         const len = message.getPayloadLength();
         const buf = message.getPayloadBytes();
-        result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, addr, 0x10);
+        result = sendto(this.socket, buf, len, 0, addr, 0x10);
         const messageLength = message.getPayloadLength();
         if ((result | 0) !== (messageLength | 0)) {
           return 0;
@@ -1247,7 +1247,7 @@ export class CCListCommunication {
       }
       const len = message.getPayloadLength();
       const buf = message.getPayloadBytes();
-      result = Ordinal_WSOCK32_20(this.socket, buf, len, 0, this.serverAddress, 0x10);
+      result = sendto(this.socket, buf, len, 0, this.serverAddress, 0x10);
       const messageLength = message.getPayloadLength();
       if ((result | 0) === (messageLength | 0)) {
         return 1;
@@ -1307,7 +1307,7 @@ export class CCListCommunication {
         result = outQueue.moveFirst();
         msg = result;
         if (result !== 0) {
-          result = Ordinal_WSOCK32_15(this.secondaryServerAddress.sinPort);
+          result = ntohs(this.secondaryServerAddress.sinPort);
           if ((result & 0xffff) !== 0) {
             result = this.sendToSecondaryServer(msg, 0);
           } else {
@@ -1406,7 +1406,7 @@ export class CCListCommunication {
       const fromLen = localRef(0x10);
       const fromAddr = new SockAddrIn();                   // sender address
       const recvBuf = new Uint8Array(0x100);
-      const result = Ordinal_WSOCK32_17(this.socket, recvBuf, 0xff, 0, fromAddr, fromLen);
+      const result = recvfrom(this.socket, recvBuf, 0xff, 0, fromAddr, fromLen);
       const recvLen = result | 0;
       if (recvLen <= 0) {
         return 0;
@@ -1426,7 +1426,7 @@ export class CCListCommunication {
         ack.buildMsg7e(sequence);
         const len = ack.getPayloadLength();
         const buf = ack.getPayloadBytes();
-        Ordinal_WSOCK32_20(this.socket, buf, len, 0, fromAddr, 0x10);
+        sendto(this.socket, buf, len, 0, fromAddr, 0x10);
         if (ack !== 0) {
           ack.destroy(1);
         }

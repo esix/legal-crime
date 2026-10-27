@@ -3,7 +3,7 @@
 // Original: vtable 0x48d620, size 0x11c.
 // <imports>
 import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
-import { Ordinal_WSOCK32_10, Ordinal_WSOCK32_52, Ordinal_WSOCK32_9 } from "../runtime/win32.ts";
+import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
 import type { CDatagram, SockAddrIn } from "./classes.ts";
@@ -55,7 +55,7 @@ export class CGameSessionInfo extends CRefItem {
       let hostEnt: any = 0;
       const firstChar = csbyte(this.hostName, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
-        hostEnt = Ordinal_WSOCK32_52(this.hostName);
+        hostEnt = gethostbyname(this.hostName);
         if (hostEnt === 0) {
           this.isValid = 0;
           return this;
@@ -67,10 +67,10 @@ export class CGameSessionInfo extends CRefItem {
         // Copies h_addr_list[0] into sin_addr. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub.
         memmove(fieldPtr(this.address, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
       } else {
-        this.address.sinAddr = Ordinal_WSOCK32_10(this.hostName) >>> 0;
+        this.address.sinAddr = inet_addr(this.hostName) >>> 0;
       }
       // htons reads only the low 16 bits of the port dword.
-      this.address.sinPort = Ordinal_WSOCK32_9(this.port) & 0xffff;
+      this.address.sinPort = htons(this.port) & 0xffff;
       if ((packet as CDatagram | 0) !== 0) {
         packet.destroy(1);
       }
