@@ -12,10 +12,12 @@
 //     (flipPrimarySurface); in every case retuneFrameTimer, which adapts the timer period and the scheduler's time
 //     budget.
 //   Mouse and keyboard: an open info window gets clicks and mouse moves first; otherwise they go to the open screen
-//     (handle*Click for clicks), in a game to CGameScreen. windowProc handles some keys itself: F1..F8
-//     (CVoiceMessageCommand), Ctrl / Shift + PageUp, PageDown, End, Home (sound / music volume), Esc, Scroll Lock.
-//   WM_WORLD_NOTIFY (0x3e9): a CWorld notification (posted by forwardWorldNotify), passed to CGameScreen.handleObjectNotification
-//     while isInGame is set.
+//     (handle*Click for clicks), in a game to CGameScreen. windowProc handles some keys itself: Enter, Esc, F1..F8
+//     (CVoiceMessageCommand), F9 / F11 / F12 (private chat), the arrow keys and PageUp, PageDown, End, Home (map view;
+//     with Ctrl / Shift the sound / music volume), Tab (next object) and Scroll Lock (character translation).
+//   WM_WORLD_NOTIFY (0x3e9): a CWorld notification (posted by forwardWorldNotify), passed to
+//     CGameScreen.handleObjectNotification while isInGame is set.
+//   Info windows: infoWindowMode (INFO_WINDOW_MODE) says what the click that closes the open info window does.
 // Screens: one field per screen, 0 = not open. The handle*Click and poll functions open the next screen and delete
 // the old one; teardownGameSession deletes the game, new-game and join-game screens, the world and (unless kept)
 // the comm object.

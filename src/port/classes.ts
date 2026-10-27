@@ -22,11 +22,12 @@
 // CVictoryCondition: episode goals (C*Condition), checked by CWorld.checkVictoryConditionsAndEndEpisode.
 // Screens (each a CApp field, 0 = not open): CMainMenuScreen, CCreditsScreen, CPreferencesScreen, CLicenceScreen,
 //   CScenarioScreen, CNewGameScreen, CJoinGameScreen, CStartNetScreen, CGameEndScreen, CVideoPlayer and the
-//   in-game CGameScreen. Windows: CInfoWindow (message box, also used by the menu and network screens); in-game
-//   CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow (and helpWindow.ts). Widgets: CTextWidgetBase →
-//   CTextWidget, CScrollBar; CHudButton; CMsgLog.
-// App and resources: CApp (the application object, G.app), CAppConfig, CAppStats, CTileSet / CTile (sprites of
-//   Chicago.tile), CStringTable (game text), CSoundSlot, CCDAudio.
+//   in-game CGameScreen (its parts are functions in gameScreen/). Windows: CInfoWindow (message box, also used by
+//   the menu and network screens); in-game CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow (and
+//   helpWindow.ts). Widgets: CTextWidgetBase → CTextWidget, CScrollBar; CHudButton; CMsgLog.
+// App and resources: CApp (the application object, G.app; its message handlers, sound slots and session code are
+//   functions in application/), CAppConfig, CAppStats, CTileSet / CTile (sprites of Chicago.tile), CStringTable
+//   (game text), CSoundSlot, CCDAudio.
 // Infrastructure:
 //   lists      CRefItem: base of list records (most small records extend it); CList: doubly linked list of
 //              CListNode with a cursor; CObList: list of object pointers (CObjectRef); list wrappers such as

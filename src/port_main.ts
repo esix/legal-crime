@@ -27,7 +27,7 @@
 // Message pump: GetMessageA cannot block on the browser main thread, so the loop is inverted: runPump dispatches the
 // queued messages (input, posted messages, WM_TIMER of a due timer) to mainWindowProc → CApp.windowProc, and yields
 // to the browser after each WM_TIMER and whenever the queue is empty.
-// One WM_TIMER is one frame (CApp.windowProc):
+// One WM_TIMER is one frame (CApp.windowProc → onTimerMessage in port/application/windowMessages.ts):
 //   1. if a CWorld exists, CWorld.runSchedulerTick: the simulation step (below);
 //   2. network packets and pending joins;
 //   3. while the app is active, drawing into the back buffer. In a game: CGameScreen.runFrame, unless the game has
@@ -37,13 +37,14 @@
 //      start-net screen, which is polled (pollStartNetScreen), and the video player, which does nothing here;
 //   4. while active: the info window and flipPrimarySurface (shows the frame on the page canvas); in every case
 //      retuneFrameTimer (adapts the timer period and the scheduler's time budget to the measured durations).
-// Input: an open info window gets clicks and mouse moves first. Otherwise CApp.windowProc hands clicks and keys to
-// the open screen (in a game, to CGameScreen); a focused text widget gets the typed characters and editing keys.
-// CApp handles these keys itself: any key while the intro video plays (skips it); Enter and Esc (chat entry; Esc
-// in the main menu quits); Tab (selects the next own unit in a game, unless Ctrl is held); the arrow keys (scroll
-// the game view); PageUp, PageDown, End, Home (with Ctrl: sound volume, with Shift: music volume, otherwise the
-// game view zoom); F1..F8 (CVoiceMessageCommand; F1 without a comm object opens an info window instead); F9, F11,
-// F12 (private chat entry); Scroll Lock (switches the keyboard layout translation of typed characters).
+// Input: an open info window gets clicks and mouse moves first. Otherwise CApp.windowProc (one handler per message in
+// port/application/windowMessages.ts) hands clicks and keys to the open screen (in a game, to CGameScreen); a focused
+// text widget gets the typed characters and editing keys. CApp handles these keys itself: any key while the intro video
+// plays (skips it); Enter and Esc (chat entry; Esc in the main menu quits); Tab (selects the next own unit in a game,
+// unless Ctrl is held); the arrow keys (scroll the game view); PageUp, PageDown, End, Home (with Ctrl: sound volume,
+// with Shift: music volume, otherwise the game view zoom); F1..F8 (CVoiceMessageCommand; F1 without a comm object opens
+// an info window instead); F9, F11, F12 (private chat entry); Scroll Lock (switches the keyboard layout translation of
+// typed characters).
 // Game tick: the game logic runs as scheduled events. CWorld owns a scheduler: a CScheduler (one event list per game
 // minute), or its subclass CCoarseScheduler (10-minute buckets) when queryCommError() is non-zero at world
 // creation. Objects schedule events for themselves (CWorld.scheduleEvent) and act in onTimerEvent(code).
@@ -56,16 +57,16 @@
 // ones back in).
 // World → UI: CWorld calls a notify callback in CApp with a NOTIFY code (port/ids.ts). NOTIFY.WORLD_LOADED (map and
 // episode loaded, local player joined) creates the CGameScreen; after that, every code except SELECTION_REMOVED is
-// posted as window message 0x3e9, which reaches CGameScreen.handleObjectNotification while isInGame is set. The
-// game screen acts on UNIT_REMOVED and BUILDING_DESTROYED, which an object sends about itself (notifyChange): the
-// object leaves the selection, and a removed unit also its unit group; and on PLAYER_ELIMINATED: in a network game
-// the player's slot is deactivated. The world clears the callback when the episode ends
+// posted as window message WM_WORLD_NOTIFY (0x3e9), which reaches CGameScreen.handleObjectNotification while isInGame
+// is set. The game screen acts on UNIT_REMOVED and BUILDING_DESTROYED, which an object sends about itself
+// (notifyChange): the object leaves the selection, and a removed unit also its unit group; and on PLAYER_ELIMINATED: in
+// a network game the player's slot is deactivated. The world clears the callback when the episode ends
 // (checkVictoryConditionsAndEndEpisode) or the game is decided (removePlayerAndCheckVictory).
 //
 // ---- Where to look ----
-//   frame loop, menus, sound, game start/end    port/CApp.ts (windowProc)
+//   frame loop, menus, sound, game start/end    port/CApp.ts (windowProc) and port/application/ (its handlers)
 //   simulation, map grid, objects, episodes     port/CWorld.ts (runSchedulerTick, issueCommand, parseEpisodeFile)
-//   in-game drawing and input                   port/CGameScreen.ts
+//   in-game drawing and input                   port/CGameScreen.ts and port/gameScreen/
 //   units / buildings / players / AI            port/CCharacter.ts, CBusinessBuilding.ts, CHotelHQ.ts, CPlayer.ts,
 //                                               CAIPlayer.ts; orders in the C*Command.ts files; victory rules in
 //                                               the C*Condition.ts files; map loading in CMapSetupControl.ts

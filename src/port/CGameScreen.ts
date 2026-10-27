@@ -4,18 +4,19 @@
 // other classes call delegate to those functions.
 // hudButtons is one array of 18 CHudButton: [0..5] are the large buttons, [6..17] the small ones (the
 // original constructs and destroys the two ranges separately; elemPtr(this.hudButtons, 6, 0x78) is element 6).
-// unitGroups is an array of 10 CObList; selectionList is an embedded CObList iterated with seek(4, 0) = first,
-// seek(5, 0) = next. colorTable is the u16[10] colour table.
+// unitGroups is an array of 10 CObList; selectionList is an embedded CObList iterated with seek(LIST_OP.FIRST, 0)
+// and seek(LIST_OP.NEXT, 0). colorTable is the u16[10] colour table.
 // Window-message coordinates are dwords whose low 16 bits are the coordinate; callees read only the low word.
 // G.app is the application object, G.stringTable the string table.
 // Original: size 0xaf4, no vtable.
 //
 // How it fits in: createGameScreen (application/gameSession.ts) creates it (new CGameScreen().initGameScreen(), then
 // startScreen) once the world reports it is loaded; it keeps a pointer to the world but does not own it. The
-// constructor switches the app's sound slots to the game sounds, destroyGameScreen switches them back. CApp.windowProc
-// drives it: runFrame on each WM_TIMER while the app is active and the game has not ended (draws the whole frame into
-// the back buffer; CApp flips it), the mouse and key handlers (onLeftButtonDown, onMouseMove, onKeyDown, ...), and
-// handleObjectNotification for world notifications (message 0x3e9). Orders from the HUD go to the selected map objects
+// constructor switches the app's sound slots to the game sounds, destroyGameScreen switches them back. CApp.windowProc's
+// message handlers (application/windowMessages.ts) drive it: runFrame on each WM_TIMER while the app is active and the
+// game has not ended (draws the whole frame into the back buffer; CApp flips it), the mouse and key handlers
+// (onLeftButtonDown, onMouseMove, onKeyDown, ...), and handleObjectNotification for world notifications
+// (WM_WORLD_NOTIFY). Orders from the HUD go to the selected map objects
 // (issueCommand, issueCommandAtCell), which build commands for CWorld.issueCommand. The screen itself issues only the
 // cancel-recruit command (a CObjectActionCommand to the HQ, BUILDING_COMMAND.CANCEL_RECRUIT); CAllyWindow and
 // CMoneyWindow issue their own. The command ids and the HUD sprites are named in hudIds.ts.
