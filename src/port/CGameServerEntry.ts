@@ -21,7 +21,7 @@ export class CGameServerEntry extends CRefItem {
     declare address: SockAddrIn;
     // Original: sub_45f290 at 0x45f290
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             setClass(this, CGameServerEntry);
             this.destructRefItem();
             if ((flags & 1) !== 0) {
@@ -116,7 +116,7 @@ export class CGameServerEntry extends CRefItem {
 
     // Original: sub_436f40 at 0x436f40
     /** Sets the selected flag (+0xb4) of a server address-book entry. */
-    setSelected(selected: any) {
+    setSelected(selected: number) {
         this.unknownB4 = selected | 0;
         return selected;
     }

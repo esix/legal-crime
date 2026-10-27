@@ -83,9 +83,9 @@ export class CGameList {
                 const curKey = cur.getHostLocation();
                 let order = strcmp(curKey, itemKey);
                 if (order === 0) {
-                  const t1 = item.getHostPlayerName();
-                  const t0 = cur.getHostPlayerName();
-                  order = strcmp(t0, t1);
+                  const itemName = item.getHostPlayerName();
+                  const curName = cur.getHostPlayerName();
+                  order = strcmp(curName, itemName);
                 }
                 greater = order > 0;
                 break;
@@ -102,9 +102,9 @@ export class CGameList {
                 const curKey = cur.getHostPlayerName();
                 let order = strcmp(curKey, itemKey);
                 if (order === 0) {
-                  const t1 = item.getHostLocation();
-                  const t0 = cur.getHostLocation();
-                  order = strcmp(t0, t1);
+                  const itemLocation = item.getHostLocation();
+                  const curLocation = cur.getHostLocation();
+                  order = strcmp(curLocation, itemLocation);
                 }
                 greater = order > 0;
                 break;

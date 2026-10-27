@@ -29,7 +29,7 @@ export class CGameSessionInfo extends CRefItem {
     declare port: number;
     // Original: sub_43e510 at 0x43e510
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
         setClass(this, CGameSessionInfo);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
@@ -119,7 +119,7 @@ export class CGameSessionInfo extends CRefItem {
     // Original: sub_436f60 at 0x436f60
     // CGameSessionInfo accessor.
     /** Sets the chosen-session flag (+0xf0) of this game-session record; returns it. */
-    setSessionChosen(chosen: any) {
+    setSessionChosen(chosen: number) {
         this.chosenFlag = chosen | 0;
         return chosen;
     }

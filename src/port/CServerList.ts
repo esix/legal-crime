@@ -65,10 +65,10 @@ export class CServerList {
             result = strcmp(curKey, itemKey);
             greater = result > 0;
           } else if (sortKind === 5) {
-            const a = item.getEntryNumber();
-            const c = cur.getEntryNumber();
-            result = a;
-            greater = (a | 0) > (c | 0);
+            const itemNumber = item.getEntryNumber();
+            const curNumber = cur.getEntryNumber();
+            result = itemNumber;
+            greater = (itemNumber | 0) > (curNumber | 0);
           }
           // any other mode: never greater
           if (greater) {

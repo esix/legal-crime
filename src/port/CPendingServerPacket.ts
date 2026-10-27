@@ -15,7 +15,7 @@ export class CPendingServerPacket extends CRefItem {
     declare sendCount: number;
     // Original: sub_4614c0 at 0x4614c0
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             this.destructPendingServerPacket();
             if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
@@ -75,8 +75,8 @@ export class CPendingServerPacket extends CRefItem {
             return rc;
         }
         rc = readTickCount();
-        const lim = (this.lastSendTick + 0x7d0) | 0;
-        if ((rc | 0) <= lim) {
+        const dueTick = (this.lastSendTick + 0x7d0) | 0;
+        if ((rc | 0) <= dueTick) {
             return rc;
         }
         let outMsg: any = new CDatagram();
@@ -86,9 +86,9 @@ export class CPendingServerPacket extends CRefItem {
         if (outMsg === 0) {
             return rc;
         }
-        const a = (this.packet as CDatagram).getPayloadLength();
-        const b = (this.packet as CDatagram).getPayloadBytes();
-        outMsg.loadRawPayload(b, a);
+        const payloadLength = (this.packet as CDatagram).getPayloadLength();
+        const payloadBytes = (this.packet as CDatagram).getPayloadBytes();
+        outMsg.loadRawPayload(payloadBytes, payloadLength);
         const peerAddr = new Int8Array(0x10);
         (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);

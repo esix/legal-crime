@@ -127,15 +127,15 @@ export class CLobbyPlayerList {
       const noticeId = 0;
       let res;
       let item: any;
-      b64: {
+      dropPacket: {
         res = msg.getControlMessageType();
         if (res === 7) {
           res = msg.readNoticeMessage().ok;
           if (res === 0) {
-            break b64;
+            break dropPacket;
           }
           if (int16(noticeId) < 1) {
-            break b64;
+            break dropPacket;
           }
         }
         res = this.items.moveFirst();
@@ -147,7 +147,7 @@ export class CLobbyPlayerList {
             }
             res = msg.getControlMessageType();
             if (res === 7) {
-              break b64;
+              break dropPacket;
             }
             res = new CGameSetupPlayer();
             item = res;

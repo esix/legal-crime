@@ -27,7 +27,7 @@ export class CDatagram extends CRefItem {
     declare peerAddress: Int8Array;   // the 16 bytes of a SOCKADDR_IN
     // Original: sub_442140 at 0x442140
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
         this.destructDatagram();
         if ((flags & 1) !== 0) {
           crtOperatorDelete(this);

@@ -18,7 +18,7 @@ export class CLobbyChatLine extends CRefItem {
     declare lines: string[];
     // Original: sub_45f980 at 0x45f980
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             setClass(this, CLobbyChatLine);
             this.destructRefItem();
             if ((flags & 1) !== 0) {
@@ -33,7 +33,7 @@ export class CLobbyChatLine extends CRefItem {
     // the character at the cut is dropped. Returns this.
     // UNVERIFIED: a text over 0xff characters overflows the original's buffer.
     /** Constructor (CLobbyChatLine). */
-    initLobbyChatLine(srcText: any, msgId: any): any {
+    initLobbyChatLine(srcText: string, msgId: number): any {
         this.initRefItem(1);                               // tag 1
         setClass(this, CLobbyChatLine);
         const text = cString(srcText);
@@ -80,7 +80,7 @@ export class CLobbyChatLine extends CRefItem {
     // Original: sub_436df0 at 0x436df0
     // Outside 0..lineCount-1 the original returns the start of text, which reads as the first line.
     /** Returns the given wrapped line of a chat text item. */
-    getLineText(lineIndex: any) {
+    getLineText(lineIndex: number) {
         return this.lines[lineIndex >= 0 && lineIndex < this.lineCount ? lineIndex : 0];
     }
 

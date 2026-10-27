@@ -4,7 +4,7 @@ import { cbyte, int16 } from "../runtime/mem.ts";
 import { CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 // </imports>
-import type { CList } from "./classes.ts";
+import type { CDatagram, CList } from "./classes.ts";
 
 // Original: sub_436c90 at 0x436c90
 /** Returns the number of unacknowledged packets in the pending-packet list. */
@@ -46,7 +46,7 @@ export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): v
 // Original: sub_45f460 at 0x45f460
 // Returns 1 if the item could not be built, 0 if inserted, 2 if the insert failed (item deleted).
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
-export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packet: any, sequenceId: number): number {
+export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packet: CDatagram, sequenceId: number): number {
     let item: CPendingLobbyMessage | 0 = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
     if (item === 0) {
         return 1;
@@ -63,14 +63,14 @@ export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packe
 
 // Original: sub_45f4d0 at 0x45f4d0
 /** Deletes the pending packet matched by an ack packet; the ack packet is always freed. */
-export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: any): any {
+export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: CDatagram): any {
     let result: any = pendingList.moveFirst();
     let item = result;
     if (item !== 0) {
         for (;;) {
             result = item.matchesAckPacket(ackPacket);
             if (result !== 0) {
-                if (ackPacket !== 0) {
+                if ((ackPacket as CDatagram | 0) !== 0) {
                     result = ackPacket.destroy(1);
                 }
                 result = pendingList.removeCurrent();
@@ -85,7 +85,7 @@ export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackP
         }
     }
     // result is 0 here
-    if (ackPacket !== 0) {
+    if ((ackPacket as CDatagram | 0) !== 0) {
         result = ackPacket.destroy(1);
     }
     return result;
@@ -134,7 +134,7 @@ export function destroyChatLineList(chatList: CList<CLobbyChatLine>): void {
 // Trims head nodes while both line totals (with and without the head) exceed 10.
 // Returns 1 if the item could not be built, 2 if the insert failed, else 0.
 /** Appends a word-wrapped chat line and trims old lines to keep at most 10 total. */
-export function addChatLine(chatList: CList<CLobbyChatLine>, text: any, messageId: number): number {
+export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messageId: number): number {
     if (!text) {
         return 0;
     }
@@ -246,9 +246,9 @@ export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLob
     let item = result;
     let found = false;
     while (item !== 0) {
-        const a = (player as CLobbyPlayer).getName();
-        const b = item.getName();
-        result = strcmp(b, a);
+        const playerName = (player as CLobbyPlayer).getName();
+        const itemName = item.getName();
+        result = strcmp(itemName, playerName);
         if (result > 0) {
             found = true;
             break;
@@ -292,8 +292,8 @@ export function iteratePlayerList(playerList: CList<CLobbyPlayer>, first: number
 // Offers the packet to every player; if none accepts it, builds a new CLobbyPlayer from it and inserts it in
 // name order.
 /** Updates the matching lobby player from a packet, or creates and inserts a new one. */
-export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: any): any {
-    let msg = packet;
+export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CDatagram): any {
+    let msg: CDatagram | 0 = packet;
     let result: any = playerList.moveFirst();
     let item: any = result;
     while (item !== 0) {
@@ -317,7 +317,7 @@ export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: any):
         result = insertPlayerSorted(playerList, item);
         return result;
     }
-    if (msg !== 0) {
+    if ((msg as CDatagram | 0) !== 0) {
         result = msg.destroy(1);
     }
     return result;

@@ -16,7 +16,7 @@ export class CTcpClientConnection extends CRefItem {
     declare state: number;
     // Original: sub_445900 at 0x445900
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
         this.destructTcpClientConnection();
         if ((flags & 1) !== 0) {
           crtOperatorDelete(this);

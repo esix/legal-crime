@@ -15,7 +15,7 @@ export class CPacket extends CRefItem {
     declare payloadLength: number;
     // Original: sub_444740 at 0x444740
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             this.destructPacket();
             if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);

@@ -16,7 +16,7 @@ export class CPendingLobbyMessage extends CRefItem {
     declare ackId: number;
     // Original: sub_45f570 at 0x45f570
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             this.destructPendingLobbyMessage();
             if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
@@ -78,9 +78,9 @@ export class CPendingLobbyMessage extends CRefItem {
             return outMsg;
         }
 
-        const r_d0 = (this.packet as CDatagram).getPayloadLength();
-        const r_f0 = (this.packet as CDatagram).getPayloadBytes();
-        outMsg.loadRawPayload(r_f0, r_d0);
+        const payloadLength = (this.packet as CDatagram).getPayloadLength();
+        const payloadBytes = (this.packet as CDatagram).getPayloadBytes();
+        outMsg.loadRawPayload(payloadBytes, payloadLength);
         (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         rc = (commList as CCListCommunication).queueOutgoingMessage(outMsg);

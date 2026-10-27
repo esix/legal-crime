@@ -15,7 +15,7 @@ export class CNetAddress extends CRefItem {
     declare unknown18: number;
     // Original: sub_442110 at 0x442110
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
         setClass(this, CNetAddress);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
@@ -36,7 +36,7 @@ export class CNetAddress extends CRefItem {
     // Original: sub_43e5a1 at 0x43e5a1
     // host is a dotted IP or a host name. Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
     /** Fills the socket address from a dotted IP or host name and port; 0 if lookup fails. */
-    resolveAddress(host: any, port: any) {
+    resolveAddress(host: string, port: number) {
       // hostEnt is set only on the gethostbyname path and read only when the first character is again not a
       // digit, i.e. after that path ran.
       let hostEnt: any = 0;

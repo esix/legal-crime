@@ -24,7 +24,7 @@ export class CPacketAck extends CPacket {
     declare firstSendTick: number;
     // Original: sub_45b410 at 0x45b410
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             this.destructPacketAck();
             if ((flags & 1) !== 0) {
                 crtOperatorDelete(this);
