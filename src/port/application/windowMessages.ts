@@ -204,7 +204,7 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
 }
 
 /** WM_CHAR / WM_DEADCHAR (keyCode already translated): to the focused text widget, or Tab selects the next object. */
-export function onCharMessage(app: CApp, keyCode: number, lParam: any) {
+export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
     const focused = app.focusedWidget;
     if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & 0x20) === 0) {
         (app.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
@@ -226,7 +226,7 @@ export function onCharMessage(app: CApp, keyCode: number, lParam: any) {
 }
 
 /** WM_KEYDOWN: skips the intro video, Enter / Esc, navigation keys, F1..F12 and Scroll Lock; other keys go to the game screen. */
-export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam: any) {
+export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam: number) {
     if (app.videoPlayer !== 0) {
         const player = app.videoPlayer;
         if (player) {
@@ -419,7 +419,7 @@ function onNavigationKey(app: CApp, keyCode: number) {
 }
 
 /** WM_LBUTTONDOWN: to the open info window first, else to the game screen or the open menu screen. */
-export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
+export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number) {
     if (app.infoWindow !== 0) {
         onInfoWindowClick(app, hwnd, lParam, mouseY);
         return;
@@ -489,7 +489,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY:
 }
 
 /** A click while an info window is open: when the window closes, acts on infoWindowMode (INFO_WINDOW_MODE). */
-function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
+function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number) {
     let clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
     if (clickResult === 0) {
         return;
@@ -668,7 +668,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
 }
 
 /** WM_LBUTTONUP: to the game screen or the open menu screens (ignored while an info window is open). */
-export function onLButtonUpMessage(app: CApp, keyCode: number, lParam: any, mouseY: number) {
+export function onLButtonUpMessage(app: CApp, keyCode: number, lParam: number, mouseY: number) {
     if (app.infoWindow !== 0) {
         return;
     }
@@ -697,7 +697,7 @@ export function onLButtonUpMessage(app: CApp, keyCode: number, lParam: any, mous
 }
 
 /** WM_MOUSEMOVE: to the open info window, else to the game screen or the open menu screens. */
-export function onMouseMoveMessage(app: CApp, lParam: any, mouseY: number) {
+export function onMouseMoveMessage(app: CApp, lParam: number, mouseY: number) {
     if (app.infoWindow !== 0) {
         app.infoWindow.updateHoveredButton(lParam, mouseY);
         return;
@@ -739,7 +739,7 @@ export function onMouseMoveMessage(app: CApp, lParam: any, mouseY: number) {
 }
 
 /** MCIWNDM_NOTIFYMODE from the video window: when the new mode (lParam) is MCI_MODE_STOP, opens the main menu. */
-export function onVideoNotifyMessage(app: CApp, hwnd: Hwnd, lParam: any) {
+export function onVideoNotifyMessage(app: CApp, hwnd: Hwnd, lParam: number) {
     if (lParam !== MCI_MODE_STOP) {
         return;
     }

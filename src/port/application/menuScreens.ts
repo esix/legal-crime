@@ -125,7 +125,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
 // Acts on the menu's choice 1..5. Each return keeps the original's return value; the caller ignores it.
 /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
 export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    let res: any = (app.mainMenu as CMainMenuScreen).handleClick(x, y);
+    let res: number = (app.mainMenu as CMainMenuScreen).handleClick(x, y);
     const choice = (res - 1) | 0;
     if (ugt(choice, 4)) {
         return res;
@@ -371,7 +371,7 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
 // WM_CLOSE to hwnd when the new screen fails.
 /** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
 export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    let res: any = (app.gameEndScreen as CGameEndScreen).handleClick(x, y);
+    let res: number = (app.gameEndScreen as CGameEndScreen).handleClick(x, y);
     if (res !== 1) {
         return res;
     }
