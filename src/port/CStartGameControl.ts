@@ -3,6 +3,7 @@
 // Original: vtable 0x4761ac, size 0x10.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import type { CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x4761ac
@@ -16,7 +17,7 @@ export class CStartGameControl extends CControl {
     // Original: sub_404630 at 0x404630
     // Execute. The event code is never read.
     onTimerEvent(eventCode: number) {
-      this.world.showWelcomeMessageAtLocalHq();
+      (this.world as CWorld).showWelcomeMessageAtLocalHq();
       return 1;
     }
 

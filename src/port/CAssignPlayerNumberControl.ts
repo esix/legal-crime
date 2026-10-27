@@ -2,10 +2,14 @@
 // Original: vtable 0x47635c, size 0x18.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import type { CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x47635c
 export class CAssignPlayerNumberControl extends CControl {
+    declare sessionId: number;
+    declare playerNumber: number;
+
     // Original: sub_404927 at 0x404927
     getFactoryId() {
       return 7;
@@ -13,8 +17,8 @@ export class CAssignPlayerNumberControl extends CControl {
 
     // Original: sub_404930 at 0x404930
     // Execute. The event code is not used.
-    onTimerEvent(eventCode: any) {
-      this.world.assignLocalPlayerNumber(this.sessionId, this.playerNumber);
+    onTimerEvent(eventCode: number) {
+      (this.world as CWorld).assignLocalPlayerNumber(this.sessionId, this.playerNumber);
       return 1;
     }
 
@@ -46,7 +50,7 @@ export class CAssignPlayerNumberControl extends CControl {
 
     // Original: sub_4049e0 at 0x4049e0
     /** Constructor (CAssignPlayerNumberControl). */
-    initAssignPlayerNumberControl(newSessionId: any, newPlayerNumber: any): any {
+    initAssignPlayerNumberControl(newSessionId: number, newPlayerNumber: number): any {
       this.initFactoryObject();
       setClass(this, CControl);
       setClass(this, CAssignPlayerNumberControl);

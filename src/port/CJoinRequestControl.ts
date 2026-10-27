@@ -2,10 +2,14 @@
 // Original: vtable 0x4762f0, size 0x18, factory id 6.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
+import type { CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x4762f0
 export class CJoinRequestControl extends CControl {
+    declare unused10: number;
+    declare sessionId: number;
+
     // Original: sub_404808 at 0x404808
     getFactoryId() {
       return 6;
@@ -13,8 +17,8 @@ export class CJoinRequestControl extends CControl {
 
     // Original: sub_404810 at 0x404810
     // Execute. The event code is never read.
-    onTimerEvent(eventCode: any) {
-      this.world.addNetworkPlayer(this.sessionId);
+    onTimerEvent(eventCode: number) {
+      (this.world as CWorld).addNetworkPlayer(this.sessionId);
       return 1;
     }
 

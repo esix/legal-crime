@@ -2,10 +2,13 @@
 // Original: vtable 0x476284, size 0x14.
 // <imports>
 import { CControl, randomBelow, setClass } from "./classes.ts";
+import type { CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x476284
 export class CTurnBeginControl extends CControl {
+    declare lockstepTurn: number;
+
     // Original: sub_404756 at 0x404756
     getFactoryId() {
       return 5;
@@ -16,7 +19,7 @@ export class CTurnBeginControl extends CControl {
     onTimerEvent(eventCode: number) {
       // Draws a random number and discards the result.
       randomBelow(0x7fff);
-      this.world.beginLockstepTurn(this.lockstepTurn);
+      (this.world as CWorld).beginLockstepTurn(this.lockstepTurn);
       return 1;
     }
 

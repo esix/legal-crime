@@ -13,7 +13,7 @@ export class CNoOpControl extends CControl {
     }
 
     // Original: sub_404a60 at 0x404a60
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       return 1;
     }
 

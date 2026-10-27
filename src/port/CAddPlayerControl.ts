@@ -7,9 +7,16 @@ import { isNetPlayerStatusNegative } from "./app.js";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
 import { cString } from "./crt.js";
 // </imports>
+import type { CWorld } from "./classes.ts";
 
 export class CAddPlayerControl extends CControl {
+    // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
+    // (CGameInput_Packet.readCommand) right after the factory's default constructor.
+    declare world: CWorld;
+    declare createdPlayerId: number;
+    declare createdPlayerKind: number;          // 0 local human, 1 AI
     declare createdPlayerName: string;
+
     // Original: sub_404091 at 0x404091
     // Factory type id.
     getFactoryId() {
@@ -19,7 +26,7 @@ export class CAddPlayerControl extends CControl {
     // Original: sub_404098 at 0x404098
     // Execute. eventCode is never read. Players other than the local machine's own become plain CPlayer
     // objects.
-    onTimerEvent(eventCode: any) {
+    onTimerEvent(eventCode: number) {
       const startPos = this.world.pickFreeStartPosition();
       if (startPos === null) {
         return 1;
@@ -119,7 +126,7 @@ export class CAddPlayerControl extends CControl {
 
     // Original: sub_404352 at 0x404352
     /** Constructor (CAddPlayerControl). */
-    initAddPlayerControl(id: number, kind: number, name: any): any {
+    initAddPlayerControl(id: number, kind: number, name: string): any {
       this.initFactoryObject();                       // CFactoryObject ctor
       setClass(this, CControl);                // CControl, inlined
       setClass(this, CAddPlayerControl);

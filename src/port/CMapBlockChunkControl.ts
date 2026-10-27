@@ -6,11 +6,14 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
-import type { CMapSetupControl } from "./classes.ts";
+import type { CMapSetupControl, MapBlockRecord } from "./classes.ts";
 // </imports>
 
 // vtable 0x475ff8
 export class CMapBlockChunkControl extends CControl {
+    declare blockRecords: MapBlockRecord[];     // 20 entries
+    declare blockRecordCount: number;
+
     // Original: sub_403e10 at 0x403e10
     // Returns the result of the last stream call.
     readFromStream(stream: any) {

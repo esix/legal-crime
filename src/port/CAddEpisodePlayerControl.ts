@@ -7,6 +7,10 @@ import { CAIPlayer, CAddPlayerControl, CCharacter, CHotelHQ, CLocalPlayer, CPlay
 // </imports>
 
 export class CAddEpisodePlayerControl extends CAddPlayerControl {
+    declare spawnsStartingHq: number;
+    declare aiDifficulty: number;
+    declare episodeFileId: number;
+
     // Original: sub_4043d0 at 0x4043d0
     // vtable slot +0x2c (Execute); eventCode is never read.
     onTimerEvent(eventCode: number) {

@@ -12,8 +12,33 @@ import { TextFile } from "./gameFiles.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
+/** One block of the map: the block type placed with its top-left corner at cell (x, y). */
+export interface MapBlockRecord {
+    x: number;
+    y: number;
+    blockType: number;
+}
+
+/** One start point of the map (cell x, y). */
+export interface MapStartPoint {
+    x: number;
+    y: number;
+}
+
 // vtable 0x475e3c
 export class CMapSetupControl extends CControl {
+    declare mapHeight: number;
+    declare mapWidth: number;
+    declare randomSeed: number;
+    declare blockRecordCount: number;
+    declare blockRecordCursor: number;      // next free blockRecords slot while chunks are appended
+    declare startPointCount: number;
+    declare startPointCursor: number;       // next free startPoints slot while chunks are appended
+    declare blockRecords: MapBlockRecord[]; // 5000 entries
+    declare startPoints: MapStartPoint[];   // 200 entries
+    declare alliedVictoryMode: number;
+    declare startingMoney: number;
+
     // Original: sub_403450 at 0x403450
     getFactoryId() {
       return 1;
@@ -38,11 +63,11 @@ export class CMapSetupControl extends CControl {
           const blockIdx = start;
           if (remaining > 0x14) {
             let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, blockIdx, 6), 0x14);
-            this.world.issueCommand(cmd);
+            (this.world as CWorld).issueCommand(cmd);
             start = (((start + 0x14) << 16) >> 16);
           } else {
             let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, start, 6), ((this.blockRecordCount - start) << 16) >> 16);
-            this.world.issueCommand(cmd);
+            (this.world as CWorld).issueCommand(cmd);
             start = this.blockRecordCount;
           }
         } while (this.blockRecordCount > start);
@@ -56,11 +81,11 @@ export class CMapSetupControl extends CControl {
         const pointIdx = start;
         if (remaining > 0x1e) {
           let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, pointIdx, 4), 0x1e);
-          this.world.issueCommand(cmd);
+          (this.world as CWorld).issueCommand(cmd);
           start = (((start + 0x1e) << 16) >> 16);
         } else {
           let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, start, 4), ((this.startPointCount - start) << 16) >> 16);
-          this.world.issueCommand(cmd);
+          (this.world as CWorld).issueCommand(cmd);
           start = this.startPointCount;
         }
       } while (this.startPointCount > start);
@@ -88,7 +113,7 @@ export class CMapSetupControl extends CControl {
       this.startPointCursor = ((this.startPointCursor + int16(count)) << 16) >> 16;
       if (this.startPointCursor === this.startPointCount) {
         this.buildCity();
-        this.world.addToCategoryList(this, 0xf);
+        (this.world as CWorld).addToCategoryList(this, 0xf);
       }
       // the original returns a stale value here
       return;
@@ -97,8 +122,8 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403690 at 0x403690
     /** Allocates the map grid, places start points and creates all city blocks. */
     buildCity() {
-      this.world.initMapGrid(this.mapWidth, this.mapHeight);
-      this.world.setStartPositions(elemPtr(this.startPoints, 0, 4), this.startPointCount);
+      (this.world as CWorld).initMapGrid(this.mapWidth, this.mapHeight);
+      (this.world as CWorld).setStartPositions(elemPtr(this.startPoints, 0, 4), this.startPointCount);
       let i = 0;
       if (this.blockRecordCount > i) {
         do {
@@ -107,21 +132,21 @@ export class CMapSetupControl extends CControl {
             const packedPos = pack16(rec.x, rec.y);
             let block = new CCityBlock();
             block = initCityBlock(block, this.world, packedPos, rec.blockType);
-            this.world.registerObject(block);
+            (this.world as CWorld).registerObject(block);
           } else {
             const rec = this.blockRecords[i];
             const packedPos = pack16(rec.x, rec.y);
             let cityBlock = new CCityBlock();
             cityBlock = initCityBlock(cityBlock, this.world, packedPos, rec.blockType);
-            this.world.registerObject(cityBlock);
+            (this.world as CWorld).registerObject(cityBlock);
           }
           i = ((i + 1) << 16) >> 16;
         } while (this.blockRecordCount > i);
       }
-      this.world.setAlliedVictoryMode(this.alliedVictoryMode);
-      this.world.setStartingMoney(this.startingMoney);
-      this.world.startWorldTimers();
-      this.world.markMapLoaded();
+      (this.world as CWorld).setAlliedVictoryMode(this.alliedVictoryMode);
+      (this.world as CWorld).setStartingMoney(this.startingMoney);
+      (this.world as CWorld).startWorldTimers();
+      (this.world as CWorld).markMapLoaded();
       // the original returns a stale value here
       return;
     }

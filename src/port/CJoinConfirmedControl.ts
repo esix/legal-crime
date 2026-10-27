@@ -4,6 +4,7 @@
 // <imports>
 import { uint16 } from "../runtime/mem.js";
 import { CAssignPlayerNumberControl, setClass } from "./classes.ts";
+import type { CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x485964
@@ -15,12 +16,12 @@ export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
 
     // Original: sub_404a17 at 0x404a17
     // Execute. The event code is not used.
-    onTimerEvent(eventCode: any) {
-      const localPlayer = this.world.getLocalPlayerNumber();
+    onTimerEvent(eventCode: number) {
+      const localPlayer = (this.world as CWorld).getLocalPlayerNumber();
       if (uint16(localPlayer) === uint16(this.playerNumber)) {
-        const localSession = this.world.getLocalSessionId();
+        const localSession = (this.world as CWorld).getLocalSessionId();
         if ((localSession | 0) === (this.sessionId | 0)) {
-          this.world.markLocalPlayerJoined();
+          (this.world as CWorld).markLocalPlayerJoined();
         }
       }
       return 1;
@@ -38,7 +39,7 @@ export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
     // Original: sub_43c340 at 0x43c340
     // Both arguments are forwarded unchanged to the base constructor.
     /** Constructor (CJoinConfirmedControl). */
-    initJoinConfirmedControl(newSessionId: any, newPlayerNumber: any): any {
+    initJoinConfirmedControl(newSessionId: number, newPlayerNumber: number): any {
       this.initAssignPlayerNumberControl(newSessionId, newPlayerNumber);
       setClass(this, CJoinConfirmedControl);
       return this;

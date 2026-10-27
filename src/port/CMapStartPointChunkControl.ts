@@ -7,11 +7,14 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16 } from "../runtime/mem.js";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.js";
-import type { CMapSetupControl } from "./classes.ts";
+import type { CMapSetupControl, MapStartPoint } from "./classes.ts";
 // </imports>
 
 // vtable 0x476064
 export class CMapStartPointChunkControl extends CControl {
+    declare startPoints: MapStartPoint[];       // 30 entries
+    declare startPointCount: number;
+
     // Original: sub_403fa0 at 0x403fa0
     // Reads the control from a stream. Returns the result of the last stream call.
     readFromStream(stream: any) {
