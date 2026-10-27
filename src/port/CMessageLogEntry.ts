@@ -50,7 +50,9 @@ export class CMessageLogEntry extends CRefItem {
     initMessageLogEntry(srcText: CText, packedLoc: number, kind: number): this {
         this.initRefItem(1);                                       // CRefItem ctor, tag 1
         setClass(this, CMessageLogEntry);
-        this.text = cString(srcText);
+        // The text is a char[0x100], so it keeps at most 0xff characters (cp1251: one byte each), as the reference
+        // port does. UNVERIFIED: the original's unbounded strcpy overflows the buffer for longer texts.
+        this.text = cString(srcText).slice(0, 0xff);
         this.location = setLo16(this.location, int16(packedLoc));
         this.location = setHi16(this.location, highInt16(packedLoc));
         this.messageKind = kind | 0;
