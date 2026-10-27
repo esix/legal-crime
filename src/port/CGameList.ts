@@ -196,7 +196,7 @@ export class CGameList {
         record = this.gameRecords.moveFirst();
         result = record;
         while (record !== 0) {
-          result = record.refreshSessionFromPacket(pkt as CDatagram)   // 0 only after the loop ends;
+          result = record.refreshSessionFromPacket(pkt as CDatagram);   // pkt becomes 0 only as the loop ends
           if (result !== 0) {
             pkt = 0;
             record = 0;

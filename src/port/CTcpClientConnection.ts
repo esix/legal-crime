@@ -31,7 +31,7 @@ export class CTcpClientConnection extends CRefItem {
       setClass(this, CTcpClientConnection);
       const sock = this.socket;
       if (sock !== -1) {
-        closesocket(sock);                           // WSOCK32 #3 = closesocket
+        closesocket(sock);
       }
       return this.destructRefItem();
     }

@@ -109,7 +109,7 @@ export class CCListCommunication {
       }
       const sock = this.socket;
       if (sock !== -1) {
-        closesocket(sock);                           // closesocket
+        closesocket(sock);
         this.socket = -1;
       }
       const mutex = this.queueMutex;
