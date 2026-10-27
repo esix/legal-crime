@@ -41,7 +41,7 @@ export class CSetAllianceCommand extends CCommand {
     initSetAllianceCommand(world: CWorld, targetPlayer: CPlayer, relation: number): this {
       this.initCommand(world);
       setClass(this, CSetAllianceCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);               // no actors, one target id, one param
+      this.allocArgLists(0, 1, 1);               // no actors, one target id, one param
       const id = targetPlayer.getObjectId();
       this.setTargetId(0, id);
       this.setParam(0, relation);

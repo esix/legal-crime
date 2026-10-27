@@ -56,7 +56,7 @@ export class CDemoTimeoutCommand extends CCommand {
     initDemoTimeoutCommand(world: CWorld, targetObj: CPlayer): this {
       this.initCommand(world);
       setClass(this, CDemoTimeoutCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 0);              // one target id
+      this.allocArgLists(0, 1, 0);              // one target id
       const targetId = targetObj.getObjectId();
       this.setTargetId(0, targetId);
       return this;

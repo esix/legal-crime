@@ -76,7 +76,7 @@ export class CGiveMoneyCommand extends CCommand {
     initGiveMoneyCommand(world: CWorld, targetObj: CPlayer, amount: number): this {
       this.initCommand(world);
       setClass(this, CGiveMoneyCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, 1 target, 1 param
+      this.allocArgLists(0, 1, 1);              // no actors, 1 target, 1 param
       const targetId = targetObj.getObjectId();
       this.setTargetId(0, targetId);
       this.setParam(0, amount);

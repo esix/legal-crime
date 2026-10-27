@@ -5,7 +5,7 @@
 // Original: vtable 0x483a60, size 0x60.
 // <imports>
 import { ugt } from "../runtime/mem.ts";
-import { CCommand, CMovementCommand, FACTORY_EVENT, ORDER_MODE, setClass } from "./classes.ts";
+import { CMovementCommand, FACTORY_EVENT, ORDER_MODE, setClass } from "./classes.ts";
 import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";
@@ -150,7 +150,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     initUnitOrderCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
       this.initMovementCommand(world);
       setClass(this, CUnitOrderCommand);
-      CCommand.prototype.allocArgLists.call(this, 1, 1, 1);               // 1 actor, 1 target, 1 param
+      this.allocArgLists(1, 1, 1);               // 1 actor, 1 target, 1 param
       const actorId = actor.getObjectId();
       this.setActorId(0, actorId);
       const targetId = target.getObjectId();

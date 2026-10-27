@@ -4,9 +4,8 @@
 // Original: vtable 0x4839d4, size 0x38.
 // <imports>
 import { idiv32, int16 } from "../runtime/mem.ts";
-import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
-import { CCadillac, CCharacter, CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCadillac, CCharacter, CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.ts";
 import { FACTORY_ID, FAVOUR, UNIT_TYPE } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -29,8 +28,11 @@ const RECRUIT_FAVOURS = [
     FAVOUR.RECRUIT_THIEF            // THIEF
 ];
 
-// Timer event: the recruit time is over; pay and create the unit.
-const RECRUIT_READY_EVENT = 0x3e8;
+/** Timer event codes of CRecruitCommand. */
+const RECRUIT_EVENT = {
+    /** The recruit time is over: pay and create the unit. */
+    READY: 0x3e8,
+} as const;
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
@@ -75,10 +77,10 @@ export class CRecruitCommand extends CCommand {
         this.endTime.setValue(endValue >>> 0);
         this.recruitSite.setCurrentCommand(this);
         const end = this.endTime.getValue();
-        this.world.scheduleEvent(this, RECRUIT_READY_EVENT, (end >>> 0));
+        this.world.scheduleEvent(this, RECRUIT_EVENT.READY, (end >>> 0));
         return 1;
       }
-      if (code !== RECRUIT_READY_EVENT) {
+      if (code !== RECRUIT_EVENT.READY) {
         return 1;
       }
       const player = this.getIssuingPlayer() as CPlayer;
@@ -157,16 +159,7 @@ export class CRecruitCommand extends CCommand {
 
     // Original: sub_427850 at 0x427850
     getProgress(): number {
-      const now = this.world.getGameTimeValue();
-      const start = this.startTime.getValue();
-      const elapsed = (now - start) | 0;
-      const elapsedFp = fromInt32(elapsed);     // kept at 80-bit precision
-      const end = this.endTime.getValue();
-      const start2 = this.startTime.getValue();
-      const total = (end - start2) | 0;
-      const totalFp = fromInt32(total);
-      const q = div(elapsedFp, totalFp);
-      return toFloat32(q);
+      return elapsedFraction(this.world, this.startTime, this.endTime);
     }
 
     // Original: sub_429830 at 0x429830
@@ -181,7 +174,7 @@ export class CRecruitCommand extends CCommand {
       this.startTime.clearValue();
       this.endTime.clearValue();
       setClass(this, CRecruitCommand);
-      CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 1 actor id, 0 target ids, 1 param
+      this.allocArgLists(1, 0, 1);              // 1 actor id, 0 target ids, 1 param
       const id = site.getObjectId();      // 16-bit id
       this.setActorId(0, id);
       this.setParam(0, unitType);

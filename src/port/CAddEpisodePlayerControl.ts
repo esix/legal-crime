@@ -3,8 +3,9 @@
 // Original: vtable 0x47613c, size 0x80.
 // <imports>
 import { isNetPlayerStatusNegative } from "./app.ts";
-import { CAIPlayer, CAddPlayerControl, CCharacter, CHotelHQ, CLocalPlayer, CPlayer, CPlayerEliminatedCondition, setClass } from "./classes.ts";
+import { CAddPlayerControl, CPlayerEliminatedCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CAIPlayer, CPlayer } from "./classes.ts";
 
 export class CAddEpisodePlayerControl extends CAddPlayerControl {
     declare spawnsStartingHq: number;
@@ -21,37 +22,9 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       const localNum = this.world.getLocalPlayerNumber();
       // A createdPlayerKind that is neither 0 nor 1 (which would leave player stale in the original) cannot occur:
       // this class is only constructed by the episode loader, which passes kind 0 or 1, and each instance is
-      // executed right away, so createdPlayerKind still holds the ctor value here. The 0 below is never observed.
-      let player: CPlayer | 0 = 0;
-      if ((localNum & 0xffff) !== (this.createdPlayerId & 0xffff)) {
-        const obj = new CPlayer();
-        const playerId = this.createdPlayerId;
-        const gameWorld = this.world;
-        const money = gameWorld.getStartingMoney();
-        player = obj.initPlayer(money, gameWorld, playerId);
-        this.world.registerObject(player);
-      } else {
-        if (this.createdPlayerKind === 0) {
-          const obj = new CLocalPlayer();
-          const playerId = this.createdPlayerId;
-          const gameWorld = this.world;
-          const money = gameWorld.getStartingMoney();
-          player = obj.initLocalPlayer(money, gameWorld, playerId);
-          this.world.registerObject(player);
-        } else if (this.createdPlayerKind === 1) {
-          const obj = new CAIPlayer();
-          const playerId = this.createdPlayerId;
-          const gameWorld = this.world;
-          const money = gameWorld.getStartingMoney();
-          player = obj.initAIPlayer(money, gameWorld, playerId);
-          this.world.registerObject(player);
-        }
-        if (!this.world.getLocalPlayer()) {
-          if (this.createdPlayerKind === 0) {
-            this.world.setLocalPlayer(player as CLocalPlayer);   // kind 0 made a CLocalPlayer above
-          }
-        }
-      }
+      // executed right away, so createdPlayerKind still holds the ctor value here. The 0 it would return is never
+      // observed.
+      const player = this.createPlayerObject((localNum & 0xffff) === (this.createdPlayerId & 0xffff));
       const newPlayer = player as CPlayer;   // never 0, see above
       // the id is read as a 16-bit value down the call chain
       const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
@@ -73,16 +46,7 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
         (newPlayer as CAIPlayer).applyDifficulty(difficulty);
       }
       if (this.spawnsStartingHq !== 0) {
-        const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
-        this.world.registerObject(hq);
-        let firstUnit = new CCharacter();
-        const firstCell = this.world.findFreeRoadCellNearObject(hq);
-        firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, newPlayer);
-        this.world.registerObject(firstUnit);
-        let secondUnit = new CCharacter();
-        const secondCell = this.world.findFreeRoadCellNearObject(hq);
-        secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, newPlayer);
-        this.world.registerObject(secondUnit);
+        this.createStartingHqAndUnits(startPos, newPlayer);
       } else {
         newPlayer.setBribePanelEnabled(0);
         const condition = new CPlayerEliminatedCondition().initPlayerEliminatedCondition(newPlayer);

@@ -50,7 +50,7 @@ export class CStealCommand extends CUnitOrderCommand {
             break end;
           }
           if ((this.destination as CMapObject).getKind() !== KIND.HQ) {
-            if ((this.destination as CMapObject).getKind()) {          // not KIND.BUSINESS
+            if ((this.destination as CMapObject).getKind() !== KIND.BUSINESS) {
               break end;
             }
             if ((this.destination as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.COLLECTION_CENTER) {
@@ -77,7 +77,7 @@ export class CStealCommand extends CUnitOrderCommand {
           break end;
         }
         let amount = 0;
-        if (!(this.destination as CMapObject).getKind()) {           // KIND.BUSINESS
+        if ((this.destination as CMapObject).getKind() === KIND.BUSINESS) {
           amount = (this.destination as CBusinessBuilding).collectIncome();
         } else if ((this.destination as CMapObject).getKind() === KIND.HQ) {
           let victim = (this.destination as CMapObject).getOwner() as CPlayer;

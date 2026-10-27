@@ -4,18 +4,20 @@
 // Original: vtable 0x483948, size 0x38.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { postGameMessage } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
-import { CCommand, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCommand, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, MESSAGE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPlayer, CPtr, CWorld } from "./classes.ts";
 // </imports>
 
-// Timer event: the upgrade time is over; convert the building.
-const UPGRADE_DONE_EVENT = 0x3e8;
+/** Timer event codes of CUpgradeBusinessCommand. */
+const UPGRADE_EVENT = {
+    /** The upgrade time is over: convert the building. */
+    DONE: 0x3e8,
+} as const;
 
 export class CUpgradeBusinessCommand extends CCommand {
     declare targetBuilding: CBusinessBuilding | 0;  // resolved from actorIds[0] at the start
@@ -113,10 +115,10 @@ export class CUpgradeBusinessCommand extends CCommand {
         this.targetBuilding.setCurrentCommand(this);
         const now2 = this.world.getGameTimeValue();
         const wakeTime = (now2 + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
-        this.world.scheduleEvent(this, UPGRADE_DONE_EVENT, (wakeTime >>> 0));
+        this.world.scheduleEvent(this, UPGRADE_EVENT.DONE, (wakeTime >>> 0));
         return 1;
       }
-      if ((eventCode & 0xffff) !== UPGRADE_DONE_EVENT) {
+      if ((eventCode & 0xffff) !== UPGRADE_EVENT.DONE) {
         return 1;
       }
       if (this.targetBuilding === 0) {
@@ -136,16 +138,7 @@ export class CUpgradeBusinessCommand extends CCommand {
 
     // Original: sub_427450 at 0x427450
     getProgress(): number {
-      const now = this.world.getGameTimeValue();
-      const start = this.startTime.getValue();
-      const elapsed = (now - start) | 0;
-      const elapsedFp = fromInt32(elapsed);
-      const end = this.endTime.getValue();
-      const start2 = this.startTime.getValue();
-      const total = (end - start2) | 0;
-      const totalFp = fromInt32(total);
-      const q = div(elapsedFp, totalFp);
-      return toFloat32(q);
+      return elapsedFraction(this.world, this.startTime, this.endTime);
     }
 
     // Original: sub_4297f0 at 0x4297f0
@@ -160,7 +153,7 @@ export class CUpgradeBusinessCommand extends CCommand {
       this.startTime.clearValue();
       this.endTime.clearValue();
       setClass(this, CUpgradeBusinessCommand);
-      CCommand.prototype.allocArgLists.call(this, 1, 0, 1);              // 1 actor, no targets, 1 param
+      this.allocArgLists(1, 0, 1);              // 1 actor, no targets, 1 param
       const id = building.getObjectId();
       this.setActorId(0, id);
       this.setParam(0, newType);

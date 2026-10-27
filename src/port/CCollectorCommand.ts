@@ -187,7 +187,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
         const objId = this.world.getCellObjectId(cellPos);
         const obj = this.world.getObjectById(objId) as CStaticObject;
         this.blockScanIndex = ((this.blockScanIndex + 1) << 16) >> 16;
-        if (obj.getKind()) {                        // not KIND.BUSINESS
+        if (obj.getKind() !== KIND.BUSINESS) {
           continue;
         }
         const business = obj as CBusinessBuilding;

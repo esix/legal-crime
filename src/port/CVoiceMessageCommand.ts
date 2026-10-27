@@ -72,7 +72,7 @@ export class CVoiceMessageCommand extends CCommand {
     initVoiceMessageCommand(world: CWorld, soundIndex: number): this {
       this.initCommand(world);
       setClass(this, CVoiceMessageCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 0, 1);               // no actors or targets, one param
+      this.allocArgLists(0, 0, 1);               // no actors or targets, one param
       this.setParam(0, soundIndex);
       return this;
     }

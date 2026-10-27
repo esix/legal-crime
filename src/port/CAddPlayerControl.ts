@@ -4,9 +4,9 @@
 // Original: vtable 0x4760d0, size 0x78.
 // <imports>
 import { isNetPlayerStatusNegative } from "./app.ts";
-import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, setClass } from "./classes.ts";
+import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, NAME_KIND, setClass } from "./classes.ts";
 import { cString } from "./crt.ts";
-import { FACTORY_ID } from "./ids.ts";
+import { FACTORY_ID, UNIT_TYPE } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -32,12 +32,35 @@ export class CAddPlayerControl extends CControl {
         return 1;
       }
       const localNum = this.world.getLocalPlayerNumber();
-      const zf = (localNum & 0xffff) === (this.createdPlayerId & 0xffff);
-      const isLocal = zf ? 1 : 0;
+      const isLocal = (localNum & 0xffff) === (this.createdPlayerId & 0xffff);
       // UNVERIFIED: for the local player with a kind other than 0 or 1, the original uses an uninitialized
       // player pointer below. Ported as 0.
+      const player = this.createPlayerObject(isLocal);
+      const newPlayer = player as CPlayer;   // 0 only in the UNVERIFIED case above
+      const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
+      if ((netStatus & 0xffff) !== 0) {
+        this.world.schedulePlayerTimeoutCommand(newPlayer);
+      }
+      if (this.createdPlayerKind === 0) {
+        newPlayer.setName(this.createdPlayerName);
+      } else {
+        const randomName = this.world.pickUniqueRandomName(NAME_KIND.BOSS, 0) as string;   // a boss name is always found
+        newPlayer.setName(randomName);
+      }
+      this.createStartingHqAndUnits(startPos, newPlayer);
+      if (isLocal) {
+        this.world.markEpisodeLoaded();
+      }
+      return 1;
+    }
+
+    // Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each). A player of
+    // another machine becomes a plain CPlayer; this machine's player a CLocalPlayer (kind 0) or a CAIPlayer (kind 1),
+    // and a CLocalPlayer becomes the world's local player if there is none yet.
+    /** Creates and registers the player object for createdPlayerId and createdPlayerKind; 0 for another kind. */
+    createPlayerObject(isLocal: boolean): CPlayer | 0 {
       let player: CPlayer | 0 = 0;
-      if (!zf) {
+      if (!isLocal) {
         const obj = new CPlayer();
         const playerId = this.createdPlayerId;
         const gameWorld = this.world;
@@ -66,31 +89,22 @@ export class CAddPlayerControl extends CControl {
           }
         }
       }
-      const newPlayer = player as CPlayer;   // 0 only in the UNVERIFIED case above
-      const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
-      if ((netStatus & 0xffff) !== 0) {
-        this.world.schedulePlayerTimeoutCommand(newPlayer);
-      }
-      if (this.createdPlayerKind === 0) {
-        newPlayer.setName(this.createdPlayerName);
-      } else {
-        const randomName = this.world.pickUniqueRandomName(6, 0) as string;   // kind 6 always yields a name
-        newPlayer.setName(randomName);
-      }
+      return player;
+    }
+
+    // Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each).
+    /** Creates the player's hotel HQ at the start position, and a thug and a pistol man on roads near it. */
+    createStartingHqAndUnits(startPos: number, newPlayer: CPlayer) {
       const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
       this.world.registerObject(hq);
       let firstUnit = new CCharacter();
       const firstCell = this.world.findFreeRoadCellNearObject(hq);
-      firstUnit = firstUnit.initCharacter(this.world, firstCell, 0, newPlayer);
+      firstUnit = firstUnit.initCharacter(this.world, firstCell, UNIT_TYPE.THUG, newPlayer);
       this.world.registerObject(firstUnit);
       let secondUnit = new CCharacter();
       const secondCell = this.world.findFreeRoadCellNearObject(hq);
-      secondUnit = secondUnit.initCharacter(this.world, secondCell, 1, newPlayer);
+      secondUnit = secondUnit.initCharacter(this.world, secondCell, UNIT_TYPE.PISTOL_MAN, newPlayer);
       this.world.registerObject(secondUnit);
-      if (isLocal !== 0) {
-        this.world.markEpisodeLoaded();
-      }
-      return 1;
     }
 
     // Original: sub_4042c6 at 0x4042c6

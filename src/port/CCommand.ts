@@ -3,15 +3,31 @@
 // allocArgLists: actor ids and target ids (Int16Array) and params (Int32Array).
 // Original: vtable 0x483830, size 0x28.
 // <imports>
-import { fromDouble, toFloat32 } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CGameInput, CGameOutput, CLocalPlayer, CMapObject, CPlayer, CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CLocalPlayer, CMapObject, CPlayer, CPtr, CWorld } from "./classes.ts";
 
 // Progress reported by commands without a duration (float32).
 const NO_PROGRESS = -1;
+
+// Original: the getProgress of CRepairCommand (sub_428b63), CRecruitCommand (sub_427850) and CUpgradeBusinessCommand
+// (sub_427450), which are the same code. The quotient is an x87 division of two int32 values, rounded to float32.
+/** The elapsed fraction (now - start) / (end - start) of a timed command. */
+export function elapsedFraction(world: CWorld, start: CPtr, end: CPtr): number {
+    const now = world.getGameTimeValue();
+    const startValue = start.getValue();
+    const elapsed = (now - startValue) | 0;
+    const elapsedFp = fromInt32(elapsed);       // kept at 80-bit precision
+    const endValue = end.getValue();
+    const startAgain = start.getValue();
+    const total = (endValue - startAgain) | 0;
+    const totalFp = fromInt32(total);
+    const q = div(elapsedFp, totalFp);
+    return toFloat32(q);
+}
 
 // vtable 0x483830
 export class CCommand extends CFactoryObject {

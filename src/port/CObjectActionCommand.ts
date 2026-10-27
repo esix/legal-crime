@@ -37,7 +37,7 @@ export class CObjectActionCommand extends CCommand {
     initObjectActionCommand(world: CWorld, target: CGameObject, notifyCode: number): this {
       this.initCommand(world);
       setClass(this, CObjectActionCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 1, 1);              // no actors, one target id, one param
+      this.allocArgLists(0, 1, 1);              // no actors, one target id, one param
       const id = target.getObjectId();      // 16-bit id
       this.setTargetId(0, id);
       this.setParam(0, (notifyCode << 16) >> 16);

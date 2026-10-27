@@ -44,7 +44,7 @@ export class CBribeAllocationCommand extends CCommand {
     initBribeAllocationCommand(world: CWorld, values: Float32Array): this {
       this.initCommand(world);
       setClass(this, CBribeAllocationCommand);
-      CCommand.prototype.allocArgLists.call(this, 0, 0, 5);              // no actors or targets, 5 params
+      this.allocArgLists(0, 0, 5);              // no actors or targets, 5 params
       let i = 0;
       do {
         const idx = (i << 16) >> 16;

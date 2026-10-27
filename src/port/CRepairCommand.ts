@@ -3,15 +3,17 @@
 // kept for the progress bar.
 // Original: vtable 0x483c98, size 0x30.
 // <imports>
-import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
-import { CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 import type { CStaticObject, CWorld } from "./classes.ts";
 // </imports>
 
-// Timer event: the next repair step.
-const REPAIR_STEP_EVENT = 0x3eb;
+/** Timer event codes of CRepairCommand. */
+const REPAIR_EVENT = {
+    /** The next repair step. */
+    STEP: 0x3eb,
+} as const;
 
 export class CRepairCommand extends CCommand {
     declare repairStartTime: CPtr;
@@ -55,22 +57,13 @@ export class CRepairCommand extends CCommand {
       const interval2 = getBaseTimeInterval();
       const wakeTime = (now2 + interval2) | 0;
       const wake = wakeTime >>> 0;
-      this.world.scheduleEvent(this, REPAIR_STEP_EVENT, wake);
+      this.world.scheduleEvent(this, REPAIR_EVENT.STEP, wake);
       return 1;
     }
 
     // Original: sub_428b63 at 0x428b63
     getProgress(): number {
-      const now = this.world.getGameTimeValue();
-      const start = this.repairStartTime.getValue();
-      const elapsed = (now - start) | 0;
-      const elapsedFp = fromInt32(elapsed);
-      const end = this.repairEndTime.getValue();
-      const start2 = this.repairStartTime.getValue();
-      const total = (end - start2) | 0;
-      const totalFp = fromInt32(total);
-      const q = div(elapsedFp, totalFp);
-      return toFloat32(q);
+      return elapsedFraction(this.world, this.repairStartTime, this.repairEndTime);
     }
 
     // Original: sub_429a10 at 0x429a10
@@ -85,7 +78,7 @@ export class CRepairCommand extends CCommand {
       this.repairStartTime.clearValue();
       this.repairEndTime.clearValue();
       setClass(this, CRepairCommand);
-      CCommand.prototype.allocArgLists.call(this, 1, 0, 0);               // one actor, no targets or params
+      this.allocArgLists(1, 0, 0);               // one actor, no targets or params
       const id = building.getObjectId();
       this.setActorId(0, id);
       return this;
