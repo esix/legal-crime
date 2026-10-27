@@ -139,10 +139,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
-              if (screen.armedButtonIndex <= -1) break;
+              if (screen.armedCommand <= -1) break;
               // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-              if (screen.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + screen.armedButtonIndex + ' is past the 18 CHudButton elements');
-              const t = int16(screen.hudButtons[screen.armedButtonIndex].getCommandCode());
+              if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+              const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
               switch (t) {
                 case 0: case 5:
@@ -181,10 +181,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
-              if (screen.armedButtonIndex <= -1) break;
+              if (screen.armedCommand <= -1) break;
               // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-              if (screen.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + screen.armedButtonIndex + ' is past the 18 CHudButton elements');
-              const t = int16(screen.hudButtons[screen.armedButtonIndex].getCommandCode());
+              if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+              const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
               switch (t) {
                 case 0: case 5:
@@ -222,10 +222,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
-              if (screen.armedButtonIndex <= -1) break;
+              if (screen.armedCommand <= -1) break;
               // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-              if (screen.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + screen.armedButtonIndex + ' is past the 18 CHudButton elements');
-              const t = int16(screen.hudButtons[screen.armedButtonIndex].getCommandCode());
+              if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+              const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
               switch (t) {
                 case 0: case 5:
@@ -294,10 +294,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             case RELATION.ENEMY: {
               const lst = screen.selectionList;
               const b = lst.seek(LIST_OP.FIRST, 0);
-              if (b !== 0 && b.isMobileObject() !== 0 && screen.armedButtonIndex > -1) {
+              if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
                 // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                if (screen.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + screen.armedButtonIndex + ' is past the 18 CHudButton elements');
-                const t = int16(screen.hudButtons[screen.armedButtonIndex].getCommandCode());
+                if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+                const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
                 if (!ugt(t, 6)) {
                   switch (t) {
                     case 0: case 5: {
@@ -333,10 +333,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             case RELATION.ALLY: {
               const lst = screen.selectionList;
               const b = lst.seek(LIST_OP.FIRST, 0);
-              if (b !== 0 && b.isMobileObject() !== 0 && screen.armedButtonIndex > -1) {
+              if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
                 // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
-                if (screen.armedButtonIndex >= 18) throw new Error('hudButtonAt: button index ' + screen.armedButtonIndex + ' is past the 18 CHudButton elements');
-                const t = int16(screen.hudButtons[screen.armedButtonIndex].getCommandCode());
+                if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+                const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
                 if (!ugt(t, 6)) {
                   switch (t) {
                     case 0: case 5: {

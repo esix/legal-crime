@@ -50,7 +50,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
 
   // Shared tail 0x412ee7: clear the pending command and mark the object at the target cell.
   const markTargetCell = (clickCell: number) => {
-    screen.armedButtonIndex = -1;
+    screen.armedCommand = -1;
     screen.markedObject = screen.world.getObjectById(screen.world.getCellObjectId(clickCell)) as CStaticObject;
     screen.markerAnimFrame = 0;
     return 0;
@@ -327,7 +327,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
             playGameSound(SOUND.CLICK, 0);
             btn.setPressed(1);
             const armedCode = btn.getCommandCode();
-            screen.armedButtonIndex = int16(armedCode);
+            screen.armedCommand = int16(armedCode);
             const cursorIndex = int16(armedCode) - 1;
             const target = ugt(cursorIndex, 5) ? 0x412a7d : CURSOR_BY_COMMAND[cursorIndex];
             switch (target) {
@@ -354,7 +354,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
                 unit = selection.seek(LIST_OP.NEXT, 0);
               } while (unit);
             }
-            screen.armedButtonIndex = -1;
+            screen.armedCommand = -1;
             G.app.setCursor(0);
             screen.hudButtons[k].setPressed(1);
           }
@@ -367,7 +367,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       if (shouldDisarm === 0) {
         return 0;
       }
-      screen.armedButtonIndex = -1;
+      screen.armedCommand = -1;
       G.app.setCursor(0);
       return 0;
     }
@@ -445,15 +445,16 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       if (int16(screen.world.getMapHeight()) <= cellY) {
         return 0;
       }
-      if (screen.armedButtonIndex === -1) {
+      if (screen.armedCommand === -1) {
         return scrollToClickedCell(clickCell);
       }
       G.app.setCursor(0);
       const selList = screen.selectionList;
       let unit = selList.seek(LIST_OP.FIRST, 0);
       while (unit) {
-        // the original passes armedButtonIndex itself here, not the armed button's command code
-        unit.issueCommandAtCell(screen.armedButtonIndex, clickCell);
+        // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
+        // as a HUD button index (below)
+        unit.issueCommandAtCell(screen.armedCommand, clickCell);
         unit = selList.seek(LIST_OP.NEXT, 0);
       }
       return markTargetCell(clickCell);
@@ -515,7 +516,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     if (int16(screen.world.getMapHeight()) <= cellY) {
       return 0;
     }
-    if (screen.armedButtonIndex === -1) {
+    if (screen.armedCommand === -1) {
       return scrollToClickedCell(clickCell);
     }
     G.app.setCursor(0);
@@ -525,7 +526,9 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       return markTargetCell(clickCell);
     }
     do {
-      const bi = int16(screen.armedButtonIndex);
+      // the original uses armedCommand as a HUD button index here and issues that button's command (see the
+      // declaration in CGameScreen)
+      const bi = int16(screen.armedCommand);
       // UNVERIFIED: an index outside 0..17 addresses memory outside the 18 hudButtons elements in the original.
       if (bi < 0 || bi >= 18) throw new Error('hudButtonAt: button index ' + bi + ' is outside the 18 CHudButton elements');
       const commandCode = screen.hudButtons[bi].getCommandCode();
@@ -559,7 +562,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
   if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= y) {
     return 0;
   }
-  if (screen.armedButtonIndex === -1) {
+  if (screen.armedCommand === -1) {
     screen.rubberBandState = 1;
     screen.rubberBandStartX = x;
     screen.rubberBandStartY = y;
@@ -579,8 +582,8 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     return markTargetCell(clickCell);
   }
   do {
-    // the original passes armedButtonIndex itself here, not the armed button's command code
-    unit.issueCommandAtCell(screen.armedButtonIndex, clickCell);
+    // armedCommand is passed as the command id here, as on the minimap of a map up to 100 cells wide
+    unit.issueCommandAtCell(screen.armedCommand, clickCell);
     unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
   return markTargetCell(clickCell);
@@ -1026,7 +1029,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   const my = uint16(mouseY);
   if (my < screen.mapViewTop) return;
   if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= my) return;
-  if (int16(screen.armedButtonIndex) !== -1) return;
+  if (int16(screen.armedCommand) !== -1) return;
   const clickedObj = findObjectAtScreen(screen, mx, uint16(mouseY), 0);
   if (clickedObj === 0) {
     return;

@@ -117,7 +117,7 @@ export function drawCommandPanel(screen: CGameScreen) {
       screen.tooltipButtonIndex = -1;
     }
   }
-  if (screen.armedButtonIndex === -1) {
+  if (screen.armedCommand === -1) {
     // release the 6 large buttons
     k = 0;
     do {

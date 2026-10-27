@@ -82,7 +82,9 @@ export class CGameScreen {
     declare rubberBandStartY: number;
     declare rubberBandEndX: number;
     declare rubberBandEndY: number;
-    declare armedButtonIndex: number;
+    // The command id of the armed large HUD button (getCommandCode() of the button clicked or hotkeyed), -1 = none.
+    // Some readers index hudButtons with it, as the original does (gameScreen/messages.ts, mouse.ts).
+    declare armedCommand: number;
     declare lastAnimTick: number;
     declare colorTable: Uint16Array;
     declare isMinimapTerrainReady: number;
@@ -176,7 +178,7 @@ export class CGameScreen {
       this.scrollY = 0;
       this.world = G.app.getWorld() as CWorld;
       this.rubberBandState = 0;
-      this.armedButtonIndex = -1;
+      this.armedCommand = -1;
       this.lastAnimTick = readTickCount() >>> 0;
       this.colorTable[0] = 0xf2;
       this.colorTable[1] = 7;

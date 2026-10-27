@@ -95,7 +95,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     const button = screen.hudButtons[buttonIndex];
     playGameSound(SOUND.CLICK, 0);
     button.setPressed(1);
-    screen.armedButtonIndex = (button.getCommandCode() << 16) >> 16;
+    screen.armedCommand = (button.getCommandCode() << 16) >> 16;
     G.app.setCursor(cursorIndex);
   };
   switch (KEY_HANDLERS[keyIndex]) {

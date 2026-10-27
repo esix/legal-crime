@@ -74,7 +74,7 @@ export function deselectObject(screen: CGameScreen, object: CCharacter) {
   if (int16(count) >= 1) {
     return count;
   }
-  screen.armedButtonIndex = -1;
+  screen.armedCommand = -1;
   return G.app.setCursor(0);
 }
 
