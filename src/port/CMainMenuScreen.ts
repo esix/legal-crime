@@ -9,6 +9,7 @@ import { readTickCount } from "./gameTime.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 // </imports>
 
 // Main menu button geometry (table at 0x47698c): the five buttons share one left/right x (exclusive bounds) and each
@@ -165,7 +166,7 @@ export class CMainMenuScreen {
 
     // Original: sub_4092a4 at 0x4092a4
     // x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed.
-    // On a button: blits the pressed button, plays sound 0 and sleeps 250 ms.
+    // On a button: blits the pressed button, plays ButtonClick.wav and sleeps 250 ms.
     /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
     handleClick(x: number, y: number) {
       const my = uint16(y);
@@ -188,7 +189,7 @@ export class CMainMenuScreen {
             blitRect.right = 0x11b;
             blitRect.bottom = (blitRect.top + 0x2a) | 0;
             primarySurf.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[btnIndex].top);
-            G.app.playSound(0, 0);
+            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
             Sleep(0xfa);
             return btnIndex + 1;
           }
@@ -200,7 +201,7 @@ export class CMainMenuScreen {
 
     // Original: sub_409380 at 0x409380
     // x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed. Takes the
-    // last matching button (no early exit), else -1; plays sound 9 when it changes to a button. Returns this.
+    // last matching button (no early exit), else -1; plays OverButton.wav when it changes to a button. Returns this.
     /** Sets the hovered menu button from the point, playing a sound when it changes. */
     handleMouseMove(x: number, y: number) {
       const my = uint16(y);
@@ -216,7 +217,7 @@ export class CMainMenuScreen {
         } while (ult(i, 5));
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.app.playSound(9, 0);
+        G.app.playSound(9, 0);   // OverButton.wav
       }
       this.hoveredButton = hovered;
       return this;

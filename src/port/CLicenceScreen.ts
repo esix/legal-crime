@@ -9,7 +9,9 @@ import { cbyte, setLo16, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { atol, crtVecCtor, format, strcmp } from "./crt.ts";
 import { writeTextFile } from "./gameFiles.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { destroyLicenceTextWidgets } from "./textWidgets.ts";
 import { Rect } from "./classes.ts";
@@ -234,7 +236,7 @@ export class CLicenceScreen {
         srcRect.bottom = 0x7e;
         res = backBuffer.drawSurface(res.buttonSurface, srcRect, 0x1f6, 0x217);
       }
-      const str = G.stringTable.getString(0xa, 0);
+      const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
       drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, 0x67, 2);
       return 0;
     }
@@ -269,7 +271,7 @@ export class CLicenceScreen {
           const input = this.numberInputs[i];
           G.app.setFocusedWidget(input);
           input.setFocused(1);
-          G.app.playSound(0, 0);
+          G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           return 0;
         }
 
@@ -285,7 +287,7 @@ export class CLicenceScreen {
       if (this.isLicenceValid !== 0) {
         coord = uint16(x);
         if (coord > 0x66 && coord < 0x12c) {
-          G.app.playSound(0, 0);
+          G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const srcRect = new Rect();
           srcRect.left = 0;
           srcRect.top = 0x7e;
@@ -309,7 +311,7 @@ export class CLicenceScreen {
         return 0;
       }
       G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
-      G.app.playSound(0, 0);
+      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0xa8;
@@ -323,7 +325,8 @@ export class CLicenceScreen {
     // Original: sub_45cfb0 at 0x45cfb0
     // x and y are used as unsigned 16-bit values. Hit-tests the two buttons inside y∈(0x217,0x241): button 0
     // x∈(0x66,0x12c) only when isLicenceValid is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins).
-    // Plays sound 9 when the hovered button changes to another button and stores the result (-1 none) in hoveredButton.
+    // Plays OverButton.wav when the hovered button changes to another button and stores the result (-1 none) in
+    // hoveredButton.
     /** Tracks the hovered button and plays a sound when it changes. */
     handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
@@ -339,7 +342,7 @@ export class CLicenceScreen {
         }
       }
       if (hover !== -1 && this.hoveredButton !== hover) {
-        G.app.playSound(9, 0);
+        G.app.playSound(9, 0);   // OverButton.wav
       }
       this.hoveredButton = hover;
       return; // the original returns no value

@@ -16,7 +16,9 @@ import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDP
 import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { emptyAppConfigDtor, emptyProcedure } from "./trivial.ts";
 import type { CText, Font } from "../host/draw.ts";
@@ -703,7 +705,7 @@ export class CApp {
         this.primarySurface = this.display.primary;
         this.backBuffer = this.display.back;
         this.clearScreen(1, 0, 0);
-        const loadingMsg = G.stringTable.getString(9, 0);
+        const loadingMsg = G.stringTable.getString(TEXT_GROUP.APP, 0);   // "Initializing screen. Please, wait!"
         this.clearScreen(1, loadingMsg, 0);
         if (launchNetwork !== 0) {
             if (this.startNetworkFromCommandLine(hostAddress) === 0) {
@@ -1009,11 +1011,11 @@ export class CApp {
         const postCloseToMainWindow = () => {
             PostMessageA(G.mainWindow, 0x10, 0, 0);
         };
-        // 0x41bb74: CD music level from the config, then sound 0xa
+        // 0x41bb74: CD music level from the config, then Welcome.wav
         const applyMusicVolumeAndWelcome = () => {
             const r = this.config.getMusicVolume();
             G.cdAudio.setMusicLevel(r);
-            this.playSound(0xa, 0);
+            this.playSound(MENU_SOUND.WELCOME, 0);
         };
         // 0x41b174: tail of the WM_TIMER handler
         const finishTimerTick = () => {
@@ -1142,7 +1144,7 @@ export class CApp {
                     }
                     if (this.hasGameStarted !== 0 && (this.world as CWorld).isGameRunning() === 0 && this.infoWindow === 0) {
                         const startingMoney = (this.world as CWorld).getStartingMoney();
-                        const str = G.stringTable.getString(9, 1);
+                        const str = G.stringTable.getString(TEXT_GROUP.APP, 1);   // "Unsolved!!"
                         this.gameEndMessage = cString(str);
                         if (this.gameComm !== 0) {
                             this.teardownGameSession(1);
@@ -1474,7 +1476,7 @@ export class CApp {
                             if (this.gameComm !== 0) {
                                 const packet = new CPacket().initPacket();
                                 if (packet) {
-                                    const str = G.stringTable.getString(9, 2);
+                                    const str = G.stringTable.getString(TEXT_GROUP.APP, 2);   // "I left game!"
                                     const playerName = this.config.getPlayerName();
                                     packet.writeNoticeMessage(playerName, str, 0);
                                     const sent = this.gameComm.sendPacket(packet);
@@ -1543,7 +1545,7 @@ export class CApp {
                                 postCloseToHwnd();
                                 break dflt;
                             }
-                            const str = G.stringTable.getString(9, 0x43);
+                            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
                             this.clearScreen(1, str, 0);
                             const world = new CWorld().initWorldC(1, 0, 0);
                             this.world = world;
@@ -1619,7 +1621,7 @@ export class CApp {
                     }
                     const r = this.config.getMusicVolume();
                     G.cdAudio.setMusicLevel(r);
-                    this.playSound(0xa, 0);
+                    this.playSound(MENU_SOUND.WELCOME, 0);
                 }
                 // offer the click to the open screen; handled is already 1 after the movie branch above
                 if (this.licenceScreen !== 0) {               // no handled test
@@ -1817,7 +1819,7 @@ export class CApp {
                 const port = int16(cfg.getServerPort());
                 const host = cfg.getHostAddress();
                 if (comm.start(host, port) !== 0) {
-                    const str = G.stringTable.getString(9, 7);
+                    const str = G.stringTable.getString(TEXT_GROUP.APP, 7);   // "Server setup failed!"
                     this.clearScreen(1, str, 1);
                     return 5;
                 }
@@ -1829,7 +1831,7 @@ export class CApp {
                 udpComm.setKeepAliveInterval(0x5dc);
                 udpComm.setSendWindow(2);
                 if (udpComm.start(0, 0x2a08) !== 0) {
-                    const str = G.stringTable.getString(9, 8);
+                    const str = G.stringTable.getString(TEXT_GROUP.APP, 8);   // "Server setup failed!"
                     this.clearScreen(1, str, 1);
                     return 5;
                 }
@@ -1882,15 +1884,15 @@ export class CApp {
         if (this.kickedGames.isKickedFrom(session) !== 0) {
             // CInfoWindow with strings (9, 9..0xd)
             const newWindow = new CInfoWindow();
-            const str = G.stringTable.getString(9, 9);
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
             const infoWin = newWindow.initInfoWindow(str, 1);
             if (!infoWin || infoWin.openInfoWindow() === 0) {
                 return discardInfoWindow(infoWin);
             }
-            infoWin.setBodyLine(0, G.stringTable.getString(9, 0xa));
-            infoWin.setBodyLine(1, G.stringTable.getString(9, 0xb));
-            infoWin.setBodyLine(2, G.stringTable.getString(9, 0xc));
-            infoWin.setBodyLine(4, G.stringTable.getString(9, 0xd));
+            infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xa));   // "You have been kicked from this game!"
+            infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0xb));   // "You can't join again to this game within"
+            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0xc));   // "next ten minutes!"
+            infoWin.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0xd));   // "Try another game!"
             this.replaceInfoWindow(infoWin, 0);
             (this.startNetScreen as CStartNetScreen).clearChosenButton();
             return 0;
@@ -1898,17 +1900,17 @@ export class CApp {
         // Shared block (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
         const showVersionMismatch = () => {
             const newWindow = new CInfoWindow();
-            const str = G.stringTable.getString(9, 0xe);
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
             const infoWin = newWindow.initInfoWindow(str, 1);
             if (!infoWin || infoWin.openInfoWindow() === 0) {
                 return discardInfoWindow(infoWin);
             }
-            infoWin.setBodyLine(0, G.stringTable.getString(9, 0xf));
-            infoWin.setBodyLine(1, G.stringTable.getString(9, 0x10));
-            infoWin.setBodyLine(2, G.stringTable.getString(9, 0x11));
-            infoWin.setBodyLine(3, G.stringTable.getString(9, 0x12));
-            infoWin.setBodyLine(5, G.stringTable.getString(9, 0x13));
-            infoWin.setBodyLine(6, G.stringTable.getString(9, 0x14));
+            infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xf));   // "Your game client and game starter's client are n..."
+            infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x10));   // "compatible! Demo game can't join to server game(..."
+            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x11));   // "Use the same version of the game!"
+            infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x12));   // "Compatible games are listed with yellow or green..."
+            infoWin.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x13));   // "Get current version from our www server."
+            infoWin.setBodyLine(6, G.stringTable.getString(TEXT_GROUP.APP, 0x14));   // "http://www.byteenchanters.net"
             this.replaceInfoWindow(infoWin, 0);
             (this.startNetScreen as CStartNetScreen).clearChosenButton();
             return 0;
@@ -2054,11 +2056,11 @@ export class CApp {
                 // connect failed
                 this.isJoinPending = 0;
                 this.joinViaServer = 0;
-                const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(9, 0x15), 1);
+                const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x15), 1);   // "Error!"
                 if (infoWin.openInfoWindow() !== 0) {
-                    textBuf = format(G.stringTable.getString(9, 0x16), this.hostAddress);
+                    textBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x16), this.hostAddress);   // "Target game in address %s do not answer!"
                     infoWin.setBodyLine(0, textBuf);
-                    infoWin.setBodyLine(2, G.stringTable.getString(9, 0x17));
+                    infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x17));   // "Try another game!"
                     return this.replaceInfoWindow(infoWin, 3);
                 }
                 return discardInfoWindow(infoWin);
@@ -2073,11 +2075,11 @@ export class CApp {
         }
         this.isJoinPending = 0;
         this.joinViaServer = 0;
-        const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(9, 0x18), 1);
+        const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x18), 1);   // "Error!"
         if (infoWin.openInfoWindow() !== 0) {
-            infoWin.setBodyLine(0, G.stringTable.getString(9, 0x19));
-            infoWin.setBodyLine(2, G.stringTable.getString(9, 0x1a));
-            infoWin.setBodyLine(3, G.stringTable.getString(9, 0x1b));
+            infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x19));   // "Can't get game address!"
+            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x1a));   // "Game list server might be busy!"
+            infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x1b));   // "Try another game!"
             return this.replaceInfoWindow(infoWin, 3);
         }
         return discardInfoWindow(infoWin);
@@ -2111,7 +2113,7 @@ export class CApp {
             const comm = new CCUDPGameCommunication().initCUDPGameCommunication();
             this.gameComm = comm;
             if (!comm) {
-                const str = G.stringTable.getString(9, 0x1f);
+                const str = G.stringTable.getString(TEXT_GROUP.APP, 0x1f);   // "Game communication creation failed!"
                 appendErrorLog(str, 1);
                 return 0;
             }
@@ -2131,14 +2133,14 @@ export class CApp {
             r = hostCfg.getCommSetting(4);
             comm.setSendWindow(r);
             if (comm.start(0, 0x2a08) !== 0) {
-                const str = G.stringTable.getString(9, 0x20);
+                const str = G.stringTable.getString(TEXT_GROUP.APP, 0x20);   // "Server setup failed!"
                 this.clearScreen(1, str, 1);
                 return 0;
             }
             const newGameScreen = new CNewGameScreen().initNewGameScreen();
             this.newGameScreen = newGameScreen;
             if (!newGameScreen || newGameScreen.loadMapListAndBitmaps() === 0) {
-                const str = G.stringTable.getString(9, 0x21);
+                const str = G.stringTable.getString(TEXT_GROUP.APP, 0x21);   // "New game display creation failed!"
                 appendErrorLog(str, 1);
                 return 0;
             }
@@ -2188,12 +2190,12 @@ export class CApp {
         this.joinViaServer = 0;
         this.joinRetryCount = 0;
         const newWindow = new CInfoWindow();
-        const str = G.stringTable.getString(9, 0x22);
+        const str = G.stringTable.getString(TEXT_GROUP.APP, 0x22);   // "Error!"
         const infoWin = newWindow.initInfoWindow(str, 1);
         if (infoWin && infoWin.openInfoWindow() !== 0) {
-            msgBuf = format(G.stringTable.getString(9, 0x23), this.hostAddress);
+            msgBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x23), this.hostAddress);   // "Target game in address %s do not answer!"
             infoWin.setBodyLine(0, msgBuf);
-            infoWin.setBodyLine(2, G.stringTable.getString(9, 0x24));
+            infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x24));   // "Try another game!"
             this.replaceInfoWindow(infoWin, 3);
             return 0;
         }
@@ -2323,7 +2325,7 @@ export class CApp {
             }
             this.gameEndMessage = " ";
             const newWindow = new CInfoWindow();
-            const str = G.stringTable.getString(9, 0x25);
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x25);   // "Game Over!"
             const infoWin = newWindow.initInfoWindow(str, 1);
             this.infoWindow = infoWin;
             if (infoWin) {
@@ -2502,7 +2504,7 @@ export class CApp {
     /** Creates the CWorld and players for a hosted or joined game; returns 0 or an error code. */
     createNetworkGameWorld() {
         if (this.isHost === 0) {
-            const str = G.stringTable.getString(9, 0x42);
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
             this.clearScreen(1, str, 0);
             const world = new CWorld().initWorldB(this.gameComm, 0);
             this.world = world;
@@ -2552,7 +2554,7 @@ export class CApp {
         const playerCount = playerEntries.items.getSignedCount();
         listMsg.buildMsg66(playerCount);
         (this.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
-        const str = G.stringTable.getString(9, 0x41);
+        const str = G.stringTable.getString(TEXT_GROUP.APP, 0x41);   // "Starting game! Building city! Please, wait!"
         this.clearScreen(1, str, 1);
         const quitPacket = new CPacket().initPacket();
         if (!quitPacket) {
@@ -2625,7 +2627,7 @@ export class CApp {
                 crtOperatorDelete(this.scenarioScreen);
             }
             this.scenarioScreen = 0;
-            const str = G.stringTable.getString(9, 0x43);
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
             this.clearScreen(1, str, 0);
             const world = new CWorld().initWorldC(1, 0, 0);
             this.world = world;
@@ -2690,7 +2692,7 @@ export class CApp {
         this.setSoundVolume(soundVolume);
         this.musicVolume = cfg.getMusicVolume();
         this.soundVolume = cfg.getSoundVolume();
-        this.playSound(0, 0);
+        this.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         this.clearScreen(1, 0, 0);
         const prefs = this.preferencesScreen;
         if (prefs) {
@@ -2966,7 +2968,7 @@ export class CApp {
         // new CInfoWindow with title string (9, strId) and an OK button
         const newInfoWindow = (strId: number) => {
             let win = new CInfoWindow();
-            const str = G.stringTable.getString(9, strId);
+            const str = G.stringTable.getString(TEXT_GROUP.APP, strId);
             win = win.initInfoWindow(str, 1);
             return win;
         };
@@ -2989,8 +2991,8 @@ export class CApp {
                     const win = newInfoWindow(0x27);             // string 9/0x27
                     infoWin = win;
                     if (win && win.openInfoWindow() !== 0) {
-                        win.setBodyLine(0, G.stringTable.getString(9, 0x28));
-                        win.setBodyLine(2, G.stringTable.getString(9, 0x29));
+                        win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
+                        win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
                         this.replaceInfoWindow(win, 3);
                     } else {
                         discardNewInfoWindow();
@@ -3000,13 +3002,13 @@ export class CApp {
                 if (this.infoWindow === 0) {
                     const win = newInfoWindow(0x2a);             // string 9/0x2a
                     if (win && win.openInfoWindow() !== 0) {
-                        win.setBodyLine(0, G.stringTable.getString(9, 0x2b));
-                        const fmt = G.stringTable.getString(9, 0x2c);
+                        win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
+                        const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
                         textBuf = format(fmt, MSG9_NAME_STRING);
                         win.setBodyLine(1, textBuf);
-                        win.setBodyLine(3, G.stringTable.getString(9, 0x2d));
-                        win.setBodyLine(4, G.stringTable.getString(9, 0x2e));
-                        win.setBodyLine(5, G.stringTable.getString(9, 0x2f));
+                        win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x2d));   // "Your must update your game before you may play a..."
+                        win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x2e));   // "Get current version from our www server."
+                        win.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x2f));   // "http://www.byteenchanters.net"
                         this.replaceInfoWindow(win, 4);
                     } else {
                         if (win) {
@@ -3023,9 +3025,9 @@ export class CApp {
                 const win = newInfoWindow(0x30);             // string 9/0x30
                 infoWin = win;
                 if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(9, 0x31));
-                    win.setBodyLine(1, G.stringTable.getString(9, 0x32));
-                    win.setBodyLine(4, G.stringTable.getString(9, 0x33));
+                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x31));   // "There is already instance of game which has"
+                    win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x32));   // "same license number as you."
+                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x33));   // "License permits only one instance of game."
                     this.replaceInfoWindow(win, 4);
                 } else {
                     discardNewInfoWindow();
@@ -3035,9 +3037,9 @@ export class CApp {
                 const win = newInfoWindow(0x34);             // string 9/0x34
                 infoWin = win;
                 if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(9, 0x35));
-                    win.setBodyLine(3, G.stringTable.getString(9, 0x36));
-                    win.setBodyLine(4, G.stringTable.getString(9, 0x37));
+                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x35));   // "Your game license is invalid!"
+                    win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x36));   // "Please, contact your license reseller."
+                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x37));   // "Or our web site http://www.byteenchanters.net"
                     this.replaceInfoWindow(win, 4);
                 } else {
                     discardNewInfoWindow();
@@ -3047,9 +3049,9 @@ export class CApp {
                 const win = newInfoWindow(0x38);             // string 9/0x38
                 infoWin = win;
                 if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(9, 0x39));
-                    win.setBodyLine(1, G.stringTable.getString(9, 0x3a));
-                    win.setBodyLine(4, G.stringTable.getString(9, 0x3b));
+                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x39));   // "Can't find your license!"
+                    win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3a));   // "Network game requires that you have obtained lic..."
+                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x3b));   // "Contact your reseller or sales@byteenchanters.co..."
                     this.replaceInfoWindow(win, 7);
                 } else {
                     discardNewInfoWindow();
@@ -3059,10 +3061,10 @@ export class CApp {
                 const win = newInfoWindow(0x3c);             // string 9/0x3c
                 infoWin = win;
                 if (win && win.openInfoWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(9, 0x3d));
-                    win.setBodyLine(1, G.stringTable.getString(9, 0x3e));
-                    win.setBodyLine(2, G.stringTable.getString(9, 0x3f));
-                    win.setBodyLine(4, G.stringTable.getString(9, 0x40));
+                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x3d));   // "Can't verify your license!"
+                    win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3e));   // "Make sure that you have access to internet."
+                    win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x3f));   // "Firewall may prevent also your access to our ser..."
+                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x40));   // "Check our web site http://www.byteenchanters.net"
                     this.replaceInfoWindow(win, 7);
                 } else {
                     discardNewInfoWindow();

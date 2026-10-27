@@ -13,6 +13,7 @@ import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { crtChkstk } from "./crt.ts";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
@@ -279,7 +280,7 @@ export class CScenarioScreen {
             const highestEpisode = G.app.getConfig().getHighestEpisode();
             if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
               this.selectedScenario = (this.selectedScenario + 1) | 0;
-              G.app.playSound(0, 0);
+              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
             }
           }
           return 0;
@@ -290,7 +291,7 @@ export class CScenarioScreen {
         if (!(my < SCEN_INDEX_DOWN.top) && my <= SCEN_INDEX_DOWN.bottom) {
           if ((this.selectedScenario | 0) > 0) {
             this.selectedScenario = (this.selectedScenario - 1) | 0;
-            G.app.playSound(0, 0);
+            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           }
           return 0;
         }
@@ -300,7 +301,7 @@ export class CScenarioScreen {
         // left <= x <= right, top <= y <= bottom (signed)
         const r = SCEN_BUTTONS[btnIndex];
         if (!(r.left > mx) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
-          G.app.playSound(0, 0);
+          G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const blitRect = new Rect();                      // stack-local SDK struct
           blitRect.left = 0;
           blitRect.top = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
@@ -331,7 +332,7 @@ export class CScenarioScreen {
     // Original: sub_465040 at 0x465040
     // x and y are read as zero-extended words; the compares against the int32 button table are signed.
     // Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries, -1 none),
-    // plays sound 9 when it changes to a button, stores it in hoveredButton and returns it.
+    // plays OverButton.wav when it changes to a button, stores it in hoveredButton and returns it.
     /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
     updateHoveredButton(x: number, y: number) {
       const my = uint16(y);
@@ -350,7 +351,7 @@ export class CScenarioScreen {
       const newHover = hovered;
       if (newHover !== -1) {
         if (this.hoveredButton !== newHover) {
-          G.app.playSound(9, 0);
+          G.app.playSound(9, 0);   // OverButton.wav
         }
       }
       this.hoveredButton = hovered;

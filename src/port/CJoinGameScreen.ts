@@ -11,7 +11,9 @@ import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CLobbyPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
@@ -223,9 +225,9 @@ export class CJoinGameScreen {
       drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, 2, 2);
       if (this.hostOptionFlag !== 0) {
         // sprintf with the table string as format, no further arguments
-        text = format(G.stringTable.getString(8, 0));
+        text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0));   // "Yes"
       } else {
-        text = format(G.stringTable.getString(8, 1));
+        text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 1));   // "No"
       }
       drawShadowedTextAligned(backBuffer, text, 0x147, 0x1bb, 0x64, 2, 2);
       drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
@@ -246,7 +248,7 @@ export class CJoinGameScreen {
         const rowList = this.playerList;
         for (;;) {
           if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
-            text = format(G.stringTable.getString(8, 5));
+            text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
             drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, 2, 2);
           } else {
             let nameColor;
@@ -260,19 +262,19 @@ export class CJoinGameScreen {
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
                 // packet string)
                 const entryName = entry.getPlayerName();
-                text = format(G.stringTable.getString(8, 2), entryName);
+                text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 2), entryName);   // "%s (demo)"
               } else {
                 // "%s"
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
                 text = format("%s", entry.getPlayerName());
               }
             } else {
-              text = format(G.stringTable.getString(8, 3));
+              text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 3));   // "Unknown"
             }
             drawShadowedTextAligned(backBuffer, text, 0x4f, rowY, 0xdc, 1, nameColor);
             let ping = 0;
             if (comm === 0) {
-              text = format(G.stringTable.getString(8, 4));
+              text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 4));   // "None"
             } else {
               const playerId = entry.getPlayerId();
               ping = comm.getPlayerPing(playerId);
@@ -366,14 +368,14 @@ export class CJoinGameScreen {
         const input = this.nameInput;
         G.app.setFocusedWidget(input);
         input.setFocused(1);
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
       if (this.playerListScrollBar.handleMouseDown(mx, my) !== 0) {
         return 0;
       }
       if (mx >= JOIN_LAYOUT.leaveButton.left && mx <= JOIN_LAYOUT.leaveButton.right && my >= JOIN_LAYOUT.leaveButton.top && my <= JOIN_LAYOUT.leaveButton.bottom) {
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         const srcRect = new Rect();                        // left, top, right, bottom
         srcRect.left = 0;
         srcRect.top = 0x2a;
@@ -385,11 +387,11 @@ export class CJoinGameScreen {
           if (packet !== 0) {
             const slotId = int16(this.playerSlotId);             // signed 16-bit test below
             if (slotId > 0) {
-              const str = G.stringTable.getString(8, 6);
+              const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 6);   // "Neah, leaving!"
               const playerName = G.app.getConfig().getPlayerName();
               packet.writeNoticeMessage(playerName, str, slotId);
             } else {
-              const str = G.stringTable.getString(8, 7);
+              const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 7);   // "Neah, leaving!"
               const playerName = G.app.getConfig().getPlayerName();
               packet.writeNoticeMessage(playerName, str, 0);
             }
@@ -404,7 +406,7 @@ export class CJoinGameScreen {
         return 1;
       }
       if (mx >= JOIN_LAYOUT.readyBox.left && mx <= JOIN_LAYOUT.readyBox.right && my >= JOIN_LAYOUT.readyBox.top && my <= JOIN_LAYOUT.readyBox.bottom) {
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         // only the low word of the result is stored
         this.isReady = ((1 - this.isReady) << 16) >> 16;
         return 0;
@@ -419,7 +421,7 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_418765 at 0x418765
-    // hoveredButton = 0 inside JOIN_LAYOUT.leaveButton, else -1 (sound 9 on entering).
+    // hoveredButton = 0 inside JOIN_LAYOUT.leaveButton, else -1 (OverButton.wav on entering).
     /** Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar. */
     handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
@@ -429,7 +431,7 @@ export class CJoinGameScreen {
         hover = 0;
       }
       if (hover !== -1 && (this.hoveredButton | 0) !== hover) {
-        G.app.playSound(9, 0);
+        G.app.playSound(9, 0);   // OverButton.wav
       }
       this.hoveredButton = hover;
       return this.playerListScrollBar.dragThumb(mx, uint16(y), 0);
@@ -486,7 +488,7 @@ export class CJoinGameScreen {
           if (uint16(this.playerSlotId) !== uint16(kickedId)) break;
           obj = new CInfoWindow();
           res = obj;
-          const str = G.stringTable.getString(8, 8);
+          const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 8);   // "Info"
           obj = obj.initInfoWindow(str, 1);
           res = obj;
           infoWin = obj;
@@ -496,8 +498,8 @@ export class CJoinGameScreen {
             res = discardPacketInfoWindow(infoWin, res);
             break;
           }
-          obj.setBodyLine(0, G.stringTable.getString(8, 9));
-          obj.setBodyLine(2, G.stringTable.getString(8, 0xa));
+          obj.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 9));   // "You were kicked out from game!"
+          obj.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xa));   // "Click OK to return to game list"
           res = G.app.replaceInfoWindow(obj, 2);
           if (comm !== 0) {
             obj = new CPacket();
@@ -507,11 +509,11 @@ export class CJoinGameScreen {
             if (obj !== 0) {
               const slotId = int16(this.playerSlotId);           // signed 16-bit test below
               if (slotId > 0) {
-                const str = G.stringTable.getString(8, 0xb);
+                const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xb);   // "Neah, leaving!"
                 const playerName = G.app.getConfig().getPlayerName();
                 res = obj.writeNoticeMessage(playerName, str, slotId);
               } else {
-                const str = G.stringTable.getString(8, 0xc);
+                const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xc);   // "Neah, leaving!"
                 const playerName = G.app.getConfig().getPlayerName();
                 res = obj.writeNoticeMessage(playerName, str, 0);
               }
@@ -543,7 +545,7 @@ export class CJoinGameScreen {
         case 0x418a57: {                                  // type 10
           obj = new CInfoWindow();
           res = obj;
-          const str = G.stringTable.getString(8, 0xd);
+          const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xd);   // "Info"
           obj = obj.initInfoWindow(str, 1);
           res = obj;
           infoWin = obj;
@@ -553,9 +555,9 @@ export class CJoinGameScreen {
             res = discardPacketInfoWindow(infoWin, res);
             break;
           }
-          obj.setBodyLine(0, G.stringTable.getString(8, 0xe));
-          obj.setBodyLine(1, G.stringTable.getString(8, 0xf));
-          obj.setBodyLine(3, G.stringTable.getString(8, 0x10));
+          obj.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xe));   // "You can't join game. Maximum"
+          obj.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xf));   // "player amount exceeded!"
+          obj.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x10));   // "Click OK to return to game list!"
           res = G.app.replaceInfoWindow(obj, 2);
           break;
         }
@@ -592,7 +594,7 @@ export class CJoinGameScreen {
           res = new CInfoWindow();
           obj = res;
           if (obj) {
-            res = G.stringTable.getString(8, 0x11);
+            res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11);   // "Error"
             res = obj.initInfoWindow(res, 1);
             obj = res;
           }
@@ -604,11 +606,11 @@ export class CJoinGameScreen {
           if (res === 0) {
             return discardHandshakeInfoWindow(self, res);
           }
-          res = G.stringTable.getString(8, 0x12);
+          res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x12);   // "Problem with list server!"
           res = obj.setBodyLine(0, res);
-          res = G.stringTable.getString(8, 0x13);
+          res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x13);   // "Can't get game's ip address!"
           res = obj.setBodyLine(1, res);
-          res = G.stringTable.getString(8, 0x14);
+          res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x14);   // "Click OK to return to game list"
           res = obj.setBodyLine(3, res);
           res = G.app.replaceInfoWindow(obj, 2);
           return res;
@@ -712,7 +714,7 @@ export class CJoinGameScreen {
         res = new CInfoWindow();
         obj = res;
         if (obj) {
-          res = G.stringTable.getString(8, 0x15);
+          res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15);   // "Error"
           res = obj.initInfoWindow(res, 1);
           obj = res;
         }
@@ -724,9 +726,9 @@ export class CJoinGameScreen {
         if (res === 0) {
           return discardHandshakeInfoWindow(self, res);
         }
-        res = G.stringTable.getString(8, 0x16);
+        res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x16);   // "Can't get connection to game!"
         res = obj.setBodyLine(0, res);
-        res = G.stringTable.getString(8, 0x17);
+        res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x17);   // "Click OK to return to game list"
         res = obj.setBodyLine(2, res);
         res = G.app.replaceInfoWindow(obj, 2);
         return res;

@@ -11,7 +11,9 @@ import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CLobbyPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
@@ -204,10 +206,10 @@ export class CNewGameScreen {
       infoInput.setPrevWidget(descInput);
       G.app.setFocusedWidget(infoInput);
       if (G.networkFromCommandLine !== 0) {
-        const title0 = G.stringTable.getString(0xc, 0);
+        const title0 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 0);   // "Welcome to KALI game heaven!"
         this.titleText = format(title0);
       } else {
-        const title1 = G.stringTable.getString(0xc, 1);
+        const title1 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 1);   // "Welcome to Byte Enchanters game heaven!"
         this.titleText = format(title1);
       }
       this.hoveredButton = -1;
@@ -541,7 +543,7 @@ export class CNewGameScreen {
         const rowEntries2 = this.playerEntries;
         for (;;) {
           if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
-            text = format(G.stringTable.getString(0xc, 5));
+            text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 5));   // "None"
             drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, 2, 2);
           } else {
             let textColor;
@@ -558,18 +560,18 @@ export class CNewGameScreen {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
                 // entry string)
                 const entryName = item.getPlayerName();
-                text = format(G.stringTable.getString(0xc, 2), entryName);
+                text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 2), entryName);   // "%s (demo)"
               } else {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
                 text = format("%s", item.getPlayerName());
               }
             } else {
-              text = format(G.stringTable.getString(0xc, 3));
+              text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 3));   // "Unknown"
             }
             drawShadowedTextAligned(backBuf, text, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, 1, textColor);
             let ping = 0;
             if (comm === 0) {
-              text = format(G.stringTable.getString(0xc, 4));
+              text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 4));   // "None"
             } else {
               const peerId = item.getPlayerId();
               ping = comm.getPlayerPing(peerId);
@@ -713,7 +715,7 @@ export class CNewGameScreen {
         const infoInput = this.playerInfoTextInput;
         G.app.setFocusedWidget(infoInput);
         infoInput.setFocused(1);
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
       if (this.gameDescriptionInput.containsPoint(xPos, clickY) !== 0) {
@@ -724,7 +726,7 @@ export class CNewGameScreen {
         const descInput = this.gameDescriptionInput;
         G.app.setFocusedWidget(descInput);
         descInput.setFocused(1);
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
       let index = 0;
@@ -745,7 +747,7 @@ export class CNewGameScreen {
               return 0;
             }
           }
-          G.app.playSound(0, 0);
+          G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const srcRect = new Rect();
           if ((index) <= 0) {
             const entryList = this.playerEntries;
@@ -801,7 +803,7 @@ export class CNewGameScreen {
             }
             const notice = new CPacket().initPacket();
             if (notice !== 0) {
-              const noticeText = G.stringTable.getString(0xc, 6);
+              const noticeText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 6);   // "I don't create game!"
               const playerName = G.app.getConfig().getPlayerName();
               notice.writeNoticeMessage(playerName, noticeText, 0);
               if ((comm as GameCommunication).sendPacket(notice) === 0) {
@@ -840,7 +842,7 @@ export class CNewGameScreen {
         for (;;) {
           if (index === mapIndex) {
             if (item.isSelected() === 0) {
-              G.app.playSound(0, 0);
+              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
               this.isAnnounceDirty = 1;
               item.setSelected(1);
               const mapPlayers = item.getMapPlayerCount();
@@ -873,7 +875,7 @@ export class CNewGameScreen {
         for (;;) {
           if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
             if (index === rowIndex) {
-              G.app.playSound(0, 0);
+              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
               if (item.isSelected() !== 0) {
                 item.setSelected(0);
               } else {
@@ -897,7 +899,7 @@ export class CNewGameScreen {
         return 0;
       }
       this.tickBoxState = (1 - this.tickBoxState) | 0;
-      G.app.playSound(0, 0);
+      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       return 0;
     }
 
@@ -919,9 +921,9 @@ export class CNewGameScreen {
     // Original: sub_426150 at 0x426150
     // Only the low 16 bits of x and y are used. Hit-tests the point against the three button rectangles
     // (x0,y0,x1,y1 per 16-byte entry): entry 0 counts only when hasSelectedPlayer != 0, entry 1 only when
-    // canStartGame != 0, entry 2 always; the last hit index (or -1) becomes hoveredButton, with sound 9 when it is a
-    // hit that differs from the old one. Then forwards the point with flag 0 to the five widgets.
-    // Returns the last dragThumb() result.
+    // canStartGame != 0, entry 2 always; the last hit index (or -1) becomes hoveredButton, with OverButton.wav when it
+    // is a hit that differs from the old one. Then forwards the point with flag 0 to the five widgets. Returns the last
+    // dragThumb() result.
     /** Updates the hovered button (with sound) and forwards the mouse move to the widgets. */
     handleMouseMove(x: number, y: number) {
       const px = uint16(x);
@@ -948,7 +950,7 @@ export class CNewGameScreen {
       } while (ult(i, 3));
       if (hit !== -1) {
         if (this.hoveredButton !== hit) {
-          G.app.playSound(9, 0);
+          G.app.playSound(9, 0);   // OverButton.wav
         }
       }
       this.hoveredButton = hit;
@@ -1000,7 +1002,7 @@ export class CNewGameScreen {
           return result;
         }
         const newWindow = new CInfoWindow();             // new memory is zero-filled
-        const msgText = G.stringTable.getString(0xc, 7);
+        const msgText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 7);   // "Error!"
         const infoWin = newWindow.initInfoWindow(msgText, 1);
         if ((infoWin as CInfoWindow | 0) === 0) {
           return 0;                                       // allocation or initInfoWindow failed
@@ -1014,9 +1016,9 @@ export class CNewGameScreen {
           result = crtOperatorDelete(infoWin);
           return result;
         }
-        result = G.stringTable.getString(0xc, 8);
+        result = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 8);   // "Game list server doesn't answer!"
         infoWin.setBodyLine(0, result);
-        result = G.stringTable.getString(0xc, 9);
+        result = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 9);   // "Click OK to return to game list"
         infoWin.setBodyLine(2, result);
         G.app.replaceInfoWindow(infoWin, 2);
         result = G.app.setFocusedWidget(0);

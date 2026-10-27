@@ -1,7 +1,7 @@
 // The "start network game" screen: the game sessions and servers lists, the joined game's player list and chat,
 // a scrolling ticker text, and the reliable message queue to the joined host.
 // serverStatus and joinedSlot are int16 fields. The ticker text is the global G.netTickerText;
-// G.gameTypeNames holds 6 strings of string group 0xe.
+// G.gameTypeNames holds 6 strings of TEXT_GROUP.START_NET.
 // AREAS (below) holds the screen areas and button sprite rectangles { x, y, x2, y2 }; every compare on it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
@@ -15,7 +15,9 @@ import { CDatagram, CInfoWindow, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { htons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
@@ -111,7 +113,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_433db0 at 0x433db0
-    // Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of string group 0xe.
+    // Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
     /** Ctor: builds widgets/lists, loads string table 0xe, sets scroll bars and default sockaddr port. */
     initStartNetScreen(): this {
       this.peerScrollBar.initScrollBar();
@@ -123,12 +125,12 @@ export class CStartNetScreen {
       initPlayerList(this.lobbyPlayers);
       initReliableMessageList(this.pendingMessages);
       const gameList = G.app.getGameList();
-      G.gameTypeNames[0] = G.stringTable.getString(0xe, 0);
-      G.gameTypeNames[1] = G.stringTable.getString(0xe, 1);
-      G.gameTypeNames[2] = G.stringTable.getString(0xe, 2);
-      G.gameTypeNames[3] = G.stringTable.getString(0xe, 3);
-      G.gameTypeNames[4] = G.stringTable.getString(0xe, 4);
-      G.gameTypeNames[5] = G.stringTable.getString(0xe, 5);
+      G.gameTypeNames[0] = G.stringTable.getString(TEXT_GROUP.START_NET, 0);   // "Newbie"
+      G.gameTypeNames[1] = G.stringTable.getString(TEXT_GROUP.START_NET, 1);   // "Intermediate"
+      G.gameTypeNames[2] = G.stringTable.getString(TEXT_GROUP.START_NET, 2);   // "Any"
+      G.gameTypeNames[3] = G.stringTable.getString(TEXT_GROUP.START_NET, 3);   // "Professional"
+      G.gameTypeNames[4] = G.stringTable.getString(TEXT_GROUP.START_NET, 4);   // "Ranked"
+      G.gameTypeNames[5] = G.stringTable.getString(TEXT_GROUP.START_NET, 5);   // "Demo game"
       this.backgroundSurface = 0;
       this.buttonsSurface = 0;
       this.palette = 0;
@@ -171,7 +173,7 @@ export class CStartNetScreen {
       this.tickerCharIndex = 0;
       const localAddress = G.app.getConfig().getLocalAddress();
       if (cbyte(localAddress, 0) !== 0) {
-        G.netTickerText = cString(G.stringTable.getString(0xe, 6));
+        G.netTickerText = cString(G.stringTable.getString(TEXT_GROUP.START_NET, 6));   // "This game client is run local list server mode!..."
       } else {
         G.netTickerText = cString(this.tickerNames.getCurrentName());
       }
@@ -794,9 +796,9 @@ export class CStartNetScreen {
       // ---- online player count text ----
       const onlineCount = this.onlinePlayerCount;
       if (onlineCount > 1) {
-        textBuf = format(G.stringTable.getString(0xe, 7), onlineCount);
+        textBuf = format(G.stringTable.getString(TEXT_GROUP.START_NET, 7), onlineCount);   // "%ld players online!"
       } else {
-        textBuf = format(G.stringTable.getString(0xe, 8), this.onlinePlayerCount);
+        textBuf = format(G.stringTable.getString(TEXT_GROUP.START_NET, 8), this.onlinePlayerCount);   // "%ld player online!"
       }
       if (this.onlinePlayerCount > 0) {
         drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, 3, 2);
@@ -867,7 +869,7 @@ export class CStartNetScreen {
         } else {
           idx = 0xc;
         }
-        drawShadowedTextAligned(backBuffer, G.stringTable.getString(0xe, idx), 0x190, 0x118, 0x244, 0x68, 0);
+        drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, 0x68, 0);
       }
 
       if (this.leaveState >= 0) {
@@ -881,9 +883,9 @@ export class CStartNetScreen {
         rect.bottom = 0x2b6;
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         if (this.chosenButton < 0) {
-          drawShadowedTextAligned(backBuffer, G.stringTable.getString(0xe, 0xd), 0x190, 0x118, 0x244, 0x68, 0);
+          drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, 0x68, 0);   // "Changing chat channel! Please wait!"
         } else {
-          drawShadowedTextAligned(backBuffer, G.stringTable.getString(0xe, 0xe), 0x190, 0x118, 0x244, 0x68, 0);
+          drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 0x190, 0x118, 0x244, 0x68, 0);   // "Deregistering chat channel! Please wait!"
         }
       } else {
         if ((countLobbyPlayers(this.lobbyPlayers) | 0) > 0 && G.app.getFocusedWidget() === 0) {
@@ -926,7 +928,7 @@ export class CStartNetScreen {
           }
           for (;;) {
             if (i === index) {
-              G.app.playSound(0, 0);
+              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
               // sign of the 16-bit value
               if (entry.isSelected() === 0 && int16(this.joinedSlot) >= 0) {
                 this.serverSelectTick = readTickCount() >>> 0;
@@ -958,7 +960,7 @@ export class CStartNetScreen {
           }
         }
         this.isServerListOpen = (1 - this.isServerListOpen) | 0;
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
       this.isServerListOpen = 0;
@@ -985,7 +987,7 @@ export class CStartNetScreen {
             if (entry === 0) break;
           }
         }
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
       if (this.lobbyScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
@@ -1016,7 +1018,7 @@ export class CStartNetScreen {
             } else if (i === 2) {
               spriteRow = 9;
             }
-            G.app.playSound(0, 0);
+            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
             const srcRect = new Rect();                    // stack-local SDK struct
             srcRect.left = AREAS[spriteRow].x;
             srcRect.top = AREAS[spriteRow].y;
@@ -1034,7 +1036,7 @@ export class CStartNetScreen {
       const headerX = uint16(x);
       // sort mode buttons
       if (headerX >= SORT_HOST_HEADER.x && headerX <= SORT_HOST_HEADER.x2 && mouseY >= SORT_HOST_HEADER.y && mouseY <= SORT_HOST_HEADER.y2) {
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         if (gameList.getSortMode() !== 0) {
           gameList.setSortMode(0);
         } else {
@@ -1043,19 +1045,19 @@ export class CStartNetScreen {
         return 0;
       }
       if (headerX >= SORT_PLAYERS_HEADER.x && headerX <= SORT_PLAYERS_HEADER.x2 && mouseY >= SORT_PLAYERS_HEADER.y && mouseY <= SORT_PLAYERS_HEADER.y2) {
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         gameList.setSortMode(3);
         return 0;
       }
       if (headerX >= SORT_OPTION_HEADER.x && headerX <= SORT_OPTION_HEADER.x2 && mouseY >= SORT_OPTION_HEADER.y && mouseY <= SORT_OPTION_HEADER.y2) {
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         gameList.setSortMode(5);
         return 0;
       }
       if (headerX < SORT_COMMENT_HEADER.x || headerX > SORT_COMMENT_HEADER.x2 || mouseY < SORT_COMMENT_HEADER.y || mouseY > SORT_COMMENT_HEADER.y2) {
         return 0;
       }
-      G.app.playSound(0, 0);
+      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       gameList.setSortMode(4);
       return 0;
     }
@@ -1100,7 +1102,7 @@ export class CStartNetScreen {
       }
       const newHover = hovered;
       if (newHover !== -1 && (this.hoveredButton | 0) !== newHover) {
-        G.app.playSound(9, 0);
+        G.app.playSound(9, 0);   // OverButton.wav
       }
       this.hoveredButton = hovered;
       this.peerScrollBar.dragThumb(mouseX, mouseY, 0);
@@ -1267,7 +1269,7 @@ export class CStartNetScreen {
       this.isUnreachableWindowShown = 1;
       const newWindow = new CInfoWindow();
       result = newWindow;
-      const titleText = G.stringTable.getString(0xe, 0xf);
+      const titleText = G.stringTable.getString(TEXT_GROUP.START_NET, 0xf);   // "Error!"
       const infoWindow = newWindow.initInfoWindow(titleText, 1);
       result = infoWindow;
       if ((infoWindow as CInfoWindow | 0) === 0) {
@@ -1282,11 +1284,11 @@ export class CStartNetScreen {
         result = crtOperatorDelete(infoWindow);
         return result;
       }
-      const firstLineFormat = G.stringTable.getString(0xe, 0x10);
+      const firstLineFormat = G.stringTable.getString(TEXT_GROUP.START_NET, 0x10);   // "Game list server doesn't answer!"
       const message = format(firstLineFormat);
       // sprintf with no extra arguments
       infoWindow.setBodyLine(0, message);
-      const thirdLine = G.stringTable.getString(0xe, 0x11);
+      const thirdLine = G.stringTable.getString(TEXT_GROUP.START_NET, 0x11);   // "Press OK to return to main menu!"
       infoWindow.setBodyLine(2, thirdLine);
       result = G.app.replaceInfoWindow(infoWindow, 1);
       return result;

@@ -5,6 +5,8 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
+import { MENU_SOUND } from "./soundIds.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
@@ -31,12 +33,12 @@ export class CCreditsScreen {
       this.hoveredButton = -1;
       this.unknown10 = -10;
       this.unknown14 = 0;
-      G.creditLines[0] = G.stringTable.getString(3, 0);
-      G.creditLines[5] = G.stringTable.getString(3, 1);
-      G.creditLines[12] = G.stringTable.getString(3, 2);
-      G.creditLines[17] = G.stringTable.getString(3, 3);
-      G.creditLines[22] = G.stringTable.getString(3, 4);
-      G.creditLines[29] = G.stringTable.getString(3, 5);
+      G.creditLines[0] = G.stringTable.getString(TEXT_GROUP.CREDITS, 0);   // "Music"
+      G.creditLines[5] = G.stringTable.getString(TEXT_GROUP.CREDITS, 1);   // "Voices"
+      G.creditLines[12] = G.stringTable.getString(TEXT_GROUP.CREDITS, 2);   // "Sound Effects"
+      G.creditLines[17] = G.stringTable.getString(TEXT_GROUP.CREDITS, 3);   // "Graphics Assistant"
+      G.creditLines[22] = G.stringTable.getString(TEXT_GROUP.CREDITS, 4);   // "Quality Assurance"
+      G.creditLines[29] = G.stringTable.getString(TEXT_GROUP.CREDITS, 5);   // "Spanish Version"
       return this;
     }
 
@@ -125,7 +127,8 @@ export class CCreditsScreen {
 
     // Original: sub_4076c0 at 0x4076c0
     // x and y are compared as unsigned 16-bit values. Inside the button box (0x12c < x < 0x1f4,
-    // 0x21c < y < 0x246): plays sound 0, blits the pressed button, sleeps 250 ms and returns 1. Otherwise returns 0.
+    // 0x21c < y < 0x246): plays ButtonClick.wav, blits the pressed button, sleeps 250 ms and returns 1. Otherwise
+    // returns 0.
     /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
     handleClick(x: number, y: number) {
       const primarySurf = G.app.getPrimarySurface();
@@ -143,7 +146,7 @@ export class CCreditsScreen {
       if (coord >= 0x1f4) {
         return 0;
       }
-      G.app.playSound(0, 0);
+      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
@@ -157,7 +160,7 @@ export class CCreditsScreen {
 
     // Original: sub_407760 at 0x407760
     // x and y are compared as unsigned 16-bit values. Sets hoveredButton to 0 inside the button box, else -1;
-    // plays sound 9 when it changes to the button. Returns this.
+    // plays OverButton.wav when it changes to the button. Returns this.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
@@ -169,7 +172,7 @@ export class CCreditsScreen {
         }
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.app.playSound(9, 0);
+        G.app.playSound(9, 0);   // OverButton.wav
       }
       this.hoveredButton = hovered;
       return this;

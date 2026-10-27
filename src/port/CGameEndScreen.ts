@@ -13,7 +13,9 @@ import { playGameSound, setCdMusicMode } from "./app.ts";
 import { CPacket, Rect } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
@@ -123,7 +125,8 @@ export class CGameEndScreen {
     // Original: sub_43c930 at 0x43c930
     // On a win plays setCdMusicMode(0, 1) and, in single player, advances the config's
     // current episode (and the highest episode) and writes the config file; on a loss setCdMusicMode(4, 1).
-    // Then loads the bitmaps. Returns 1 after playing sound 0x18 or 0x19, or 0 when loadSurfaces returned 0.
+    // Then loads the bitmaps. Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned
+    // 0.
     /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
     openScreen() {
       if (G.app.isGameWon() !== 0) {
@@ -147,9 +150,9 @@ export class CGameEndScreen {
         return 0;
       }
       if (G.app.isGameWon() !== 0) {
-        playGameSound(0x18, 0);
+        playGameSound(MENU_SOUND.WIN_EFFECT, 0);
       } else {
-        playGameSound(0x19, 0);
+        playGameSound(MENU_SOUND.LOSE_EFFECT, 0);
       }
       return 1;
     }
@@ -341,7 +344,7 @@ export class CGameEndScreen {
         } while (msg !== null);
       }
       if (commObj !== 0) {
-        const commLabel = G.stringTable.getString(6, 0);
+        const commLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0);   // "Message:"
         drawShadowedTextAligned(backBuffer, commLabel, 5, 0x23f, 0x5b, 3, 2);
       }
       const endText = G.app.getGameEndText();
@@ -568,9 +571,9 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43db50 at 0x43db50
-    // x and y are used as unsigned 16-bit values. On the button (EXIT_BUTTON, signed compares): plays sound 0,
+    // x and y are used as unsigned 16-bit values. On the button (EXIT_BUTTON, signed compares): plays ButtonClick.wav,
     // blits the pressed button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa)
-    // switches the graph mode by x and plays sound 0 when it changed; returns 0.
+    // switches the graph mode by x and plays ButtonClick.wav when it changed; returns 0.
     /** Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0). */
     handleClick(x: number, y: number) {
       const clickX = uint16(x);
@@ -578,7 +581,7 @@ export class CGameEndScreen {
       const primarySurf = G.app.getPrimarySurface();
       const oldMode = this.graphMode;
       if (clickX >= EXIT_BUTTON.left && clickX <= EXIT_BUTTON.right && clickY >= EXIT_BUTTON.top && clickY <= EXIT_BUTTON.bottom) {
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         const srcRect = new Rect();
         srcRect.left = 0;
         srcRect.top = 0x2a;
@@ -620,14 +623,14 @@ export class CGameEndScreen {
         }
       }
       if (this.graphMode !== oldMode) {
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       }
       return 0;
     }
 
     // Original: sub_43dcc0 at 0x43dcc0
     // x and y are used as unsigned 16-bit values; compares against the int32 button table are signed.
-    // Sets hoveredButton to 0 over the button, else -1; plays sound 9 when entering the button. Returns this.
+    // Sets hoveredButton to 0 over the button, else -1; plays OverButton.wav when entering the button. Returns this.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
@@ -643,7 +646,7 @@ export class CGameEndScreen {
         }
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.app.playSound(9, 0);
+        G.app.playSound(9, 0);   // OverButton.wav
       }
       this.hoveredButton = hovered;
       return this;

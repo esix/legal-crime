@@ -4,6 +4,7 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { CTickerText } from "./classes.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CDatagram, CList } from "./classes.ts";
 
@@ -20,15 +21,15 @@ export class CTickerTextList {
       this.names.initList();
       const zero = 0;
       this.selectedIndex = zero;
-      // The 8 default names are strings 0..7 of string group 0
-      G.tickerNames[0] = G.stringTable.getString(0, 0);
-      G.tickerNames[1] = G.stringTable.getString(0, 1);
-      G.tickerNames[2] = G.stringTable.getString(0, 2);
-      G.tickerNames[3] = G.stringTable.getString(0, 3);
-      G.tickerNames[4] = G.stringTable.getString(0, 4);
-      G.tickerNames[5] = G.stringTable.getString(0, 5);
-      G.tickerNames[6] = G.stringTable.getString(0, 6);
-      G.tickerNames[7] = G.stringTable.getString(0, 7);
+      // The 8 default names are strings 0..7 of TEXT_GROUP.TICKER
+      G.tickerNames[0] = G.stringTable.getString(TEXT_GROUP.TICKER, 0);   // "Welcome to Byte Enchanters gamers heaven!"
+      G.tickerNames[1] = G.stringTable.getString(TEXT_GROUP.TICKER, 1);   // "BadgerNet: We're fast, so you can tame the Inter..."
+      G.tickerNames[2] = G.stringTable.getString(TEXT_GROUP.TICKER, 2);   // "Remember check regularly that you have latest ve..."
+      G.tickerNames[3] = G.stringTable.getString(TEXT_GROUP.TICKER, 3);   // "Read latest news. Legal Crime Bulletin Board: ht..."
+      G.tickerNames[4] = G.stringTable.getString(TEXT_GROUP.TICKER, 4);   // "Visit our web site! http://www.byteenchanters.ne..."
+      G.tickerNames[5] = G.stringTable.getString(TEXT_GROUP.TICKER, 5);   // "Try Legal Crime at Warzone"
+      G.tickerNames[6] = G.stringTable.getString(TEXT_GROUP.TICKER, 6);   // "Legal Crime rock's!"
+      G.tickerNames[7] = G.stringTable.getString(TEXT_GROUP.TICKER, 7);   // "Police cars look good!"
       return this;
     }
 

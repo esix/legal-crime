@@ -8,7 +8,9 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
+import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
+import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
@@ -166,7 +168,7 @@ export class CPreferencesScreen {
 
     // Original: sub_4334b7 at 0x4334b7
     // Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
-    // sound / music values to the app (plus sound 9) and the CD audio, and with the "-name" command-line flag
+    // sound / music values to the app (plus OverButton.wav) and the CD audio, and with the "-name" command-line flag
     // (G.playerNameFromCommandLine) draws string-table text 0xd/0 (and returns 0). Returns the result of the last call (tracked in
     // `result`; callers ignore it).
     /** Draws background, hovered button and widgets; applies changed slider values to app and CD audio. */
@@ -232,7 +234,7 @@ export class CPreferencesScreen {
         result = soundSlider.getValue();
         this.lastSoundVolume = result | 0;
         G.app.setSoundVolume(result);
-        result = G.app.playSound(9, 0);
+        result = G.app.playSound(9, 0);   // OverButton.wav
       }
       result = this.musicVolumeSlider.getValue();
       if ((result | 0) !== this.lastMusicVolume) {
@@ -241,7 +243,7 @@ export class CPreferencesScreen {
         result = G.cdAudio.setMusicLevel(result);
       }
       if (G.playerNameFromCommandLine !== 0) {
-        const str = G.stringTable.getString(0xd, 0);
+        const str = G.stringTable.getString(TEXT_GROUP.PREFERENCES, 0);   // "(locked)"
         drawShadowedTextAligned(backBuffer, str, 0x2d0, 0x91, 0x32, 3, 2);
         result = 0;                                          // the original returns ReleaseDC's DD_OK here
       }
@@ -265,7 +267,7 @@ export class CPreferencesScreen {
         const nameInput = this.playerNameInput;
         G.app.setFocusedWidget(nameInput);
         nameInput.setFocused(1);
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
       if (this.locationNameInput.containsPoint(px, py) !== 0) {
@@ -276,7 +278,7 @@ export class CPreferencesScreen {
         const locInput = this.locationNameInput;
         G.app.setFocusedWidget(locInput);
         locInput.setFocused(1);
-        G.app.playSound(0, 0);
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
       let button = 0;
@@ -324,7 +326,7 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_4339e7 at 0x4339e7
-    // x and y are read as 16-bit values. Hit-tests the 2 PREFS_BUTTONS (the last hit wins), plays sound 9
+    // x and y are read as 16-bit values. Hit-tests the 2 PREFS_BUTTONS (the last hit wins), plays OverButton.wav
     // when the hovered button changes to another button, stores it and forwards (x, y, 0) to the three sliders.
     // Returns the last slider's result.
     /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
@@ -341,7 +343,7 @@ export class CPreferencesScreen {
         i = (i + 1) | 0;
       } while (ult(i, 2));
       if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.app.playSound(9, 0);
+        G.app.playSound(9, 0);   // OverButton.wav
       }
       this.hoveredButton = hovered;
       this.viewInsetSlider.dragThumb(px, py, 0);
