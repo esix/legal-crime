@@ -33,9 +33,6 @@ export const COP_REPORT = {
     ARREST_DONE: 6,
 } as const;
 
-// Jump table of the patrol destination switch (code addresses of the case blocks), indexed by direction 0..3.
-const PATROL_DIRECTION_JUMP_TABLE = [0x429e63, 0x429e7e, 0x429ebf, 0x429ed7];
-
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
     declare isCancellingOrder: number;
@@ -149,9 +146,9 @@ export class CPoliceStation extends CStaticObject {
         do {
           const direction = int16(randomBelow(4));
           if (!ugt(direction, 3)) {
-            const caseAddress = PATROL_DIRECTION_JUMP_TABLE[direction];
-            switch (caseAddress) {
-              case 0x429e63:
+            // The original switches through a jump table indexed by the direction.
+            switch (direction) {
+              case 0:                          // x - 25
                 destX = int16(int16(this.cellPos) + -0x19);
                 if (destX < 0) {
                   destX = 0;
@@ -159,7 +156,7 @@ export class CPoliceStation extends CStaticObject {
                 // Only the low 16 bits are kept, so this is the y arithmetic truncated to 16 bits.
                 destY = int16(randomBelow(0x32) + highInt16(this.cellPos) + 0xffe7);
                 break;
-              case 0x429e7e:
+              case 1:                          // x + 25
                 destX = int16(int16(this.cellPos) + 0x19);
                 if (!(int16(this.world.getMapWidth()) > destX)) {
                   destX = int16(this.world.getMapWidth() + 0xffff);
@@ -167,7 +164,7 @@ export class CPoliceStation extends CStaticObject {
                 // as in the first case
                 destY = int16(randomBelow(0x32) + highInt16(this.cellPos) + 0xffe7);
                 break;
-              case 0x429ebf:
+              case 2:                          // y - 25
                 destY = int16(highInt16(this.cellPos) + -0x19);
                 if (destY < 0) {
                   destY = 0;
@@ -175,7 +172,7 @@ export class CPoliceStation extends CStaticObject {
                 // the whole packed position is read, truncated to 16 bits
                 destX = int16(randomBelow(0x32) + this.cellPos + 0xffe7);
                 break;
-              case 0x429ed7:
+              case 3:                          // y + 25
                 destY = int16(highInt16(this.cellPos) + 0x19);
                 if (!(int16(this.world.getMapWidth()) > destY)) {
                   destY = int16(this.world.getMapWidth() + 0xffff);

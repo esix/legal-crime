@@ -185,7 +185,7 @@ export class CBusinessBuilding extends CStaticObject {
             if (own.isAlive() !== 0) {
               this.world.removeFromCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
               const typeName = this.getTypeName();
-              const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, changed);
+              const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0);   // "'%s' is lost."
               // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
               const message = format(fmt, typeName);
               postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, message);
@@ -251,22 +251,19 @@ export class CBusinessBuilding extends CStaticObject {
                   break next;
                 }
                 if (row < 5) {
-                  const own2 = this.owner as CPlayer;
-                  const policePoints = own2.getPermitFavourCost(int16(bizType));
+                  const policePoints = own.getPermitFavourCost(int16(bizType));
                   if (policePoints < 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 9);   // "Upgrade to %s ($%s)"
                     message = format(fmt, bizEntry.name, numStr);
                   } else if (policePoints === 1) {
-                    const bizEntry2 = BUSINESS_TYPES[int16(bizType)];
-                    const numStr = formatNumberWithSpaces(bizEntry2.price);
+                    const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xa);   // "Upgrade to %s ($%s and 1 Police favour point)"
-                    message = format(fmt, bizEntry2.name, numStr);
+                    message = format(fmt, bizEntry.name, numStr);
                   } else {
-                    const bizEntry3 = BUSINESS_TYPES[int16(bizType)];
-                    const numStr = formatNumberWithSpaces(bizEntry3.price);
+                    const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xb);   // "Upgrade to %s ($%s and %ld Police favour points)"
-                    message = format(fmt, bizEntry3.name, numStr, policePoints);
+                    message = format(fmt, bizEntry.name, numStr, policePoints);
                   }
                   setGameHudButton((bizType + BUILDING_COMMAND.UPGRADE_FIRST) & 0xffff, int16(row), HUD_SPRITE.UPGRADE, message, 0x75);   // 'u'
                 }
@@ -785,7 +782,7 @@ export class CBusinessBuilding extends CStaticObject {
           this.buildingAnimFrame = irem32(n, tileDrawer.getTileFrameCount(0x70a), 0x4222c5);
         }
         const blk = this.parentBlock as CCityBlock;
-        blk.isBlockTimerExpired();
+        blk.isBlockTimerExpired();   // the original calls it here and ignores the result (it only reads the clock)
         return tileDrawer.drawSprite(0xdc8, x, (y + -0xf) | 0, this.buildingAnimFrame);
       }
 
@@ -1156,10 +1153,12 @@ export class CBusinessBuilding extends CStaticObject {
         return 1;
       }
       let value = this.computeCaptureChance(attacker);
-      let flag = (attempts > 0) ? 1 : 0;
-      value = (value - (flag * 0x2d)) | 0;
-      flag = (this.owner !== 0) ? 1 : 0;
-      value = (value - (flag * (-0xf))) | 0;
+      if (attempts > 0) {
+        value = (value - 0x2d) | 0;
+      }
+      if (this.owner !== 0) {
+        value = (value + 0xf) | 0;
+      }
       let chance = int16(value);
       const hp = this.getHitPoints();
       const hpX87 = fromInt32(hp);
@@ -1339,7 +1338,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       let height = 0x1c;
       if (this.localRelation !== RELATION.NO_OWNER) {
-        height = (height & 0xffffff00) | 0x2c;
+        height = 0x2c;
       }
       return height;
     }
@@ -1611,8 +1610,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
       this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
       this.currentCommand = 0;
-      const zeroTime = 0;
-      this.unusedTimeB8.setValue(zeroTime);
+      this.unusedTimeB8.setValue(0);
       this.buildingAnimFrame = 0;
       this.collectorActive = 1;
       const damageTime = (-0xa) >>> 0;
