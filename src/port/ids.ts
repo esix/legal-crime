@@ -337,7 +337,8 @@ export const WORLD_LIST = {
 // callers and CMapObject.localRelation. CAllyWindow's OK sends 1 for an icon in AllyWin.bmp's "Не сотрудничаем"
 // ("we do not cooperate") column and 2 for one in its "Сотрудничаем" ("we cooperate") column; an episode's ALLIANCE
 // line stores 2 both ways. localRelation holds 5 until the local player has seen the object. The info panel draws
-// names in text colour = relation (0 green, 1 red, 2 yellow, 3 light blue; 5 and above are drawn like 3); the minimap uses the same colours.
+// names in text colour = relation (0 green, 1 red, 2 yellow, 3 light blue; 5 and above are drawn like 3); the
+// minimap uses the same colours.
 // Relation 4 is tested together with 0 everywhere (same name colour, minimap colour and hover text), but nothing
 // stores it: setRelation only ever receives 1 or 2. It is left unnamed.
 /** Relations: CPlayer.getRelation(other) and CMapObject.localRelation (the local player's view of the owner). */
