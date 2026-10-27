@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
-import { add, div, fcomSW, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
+import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32, x87Ge, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CGameObject, CPtr, CRecruitCommand, randomBelow, setClass } from "./classes.ts";
@@ -15,7 +15,7 @@ import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, 
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 // </imports>
-import type { CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CHotelHQ, CTileSet, CWorld } from "./classes.ts";
 
 // 100 (float32): bribe shares and market shares are percentages.
 const PERCENT = 100;
@@ -95,10 +95,10 @@ export class CPlayer extends CGameObject {
     // Returns the adjusted amount.
     /** Add income to cash after diverting bribe shares into per-body bribe totals and favour points. */
     addIncome(amount: number) {
-      let arg = amount | 0;
+      let adjusted = amount | 0;
       const net = this.netIncome;
       if (net > 0) {
-        const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(arg)));
+        const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(adjusted)));
         let remaining = bribePool;
         let category = 1;                                      // the loop starts at category 1
         const poolF32 = toFloat32(fromInt32(bribePool));
@@ -114,11 +114,11 @@ export class CPlayer extends CGameObject {
           remaining = leftover;
           category = (category + 1) & 0xffff;
         } while (category < 5);
-        arg = (arg - bribePool) | 0;
-        arg = (arg + leftover) | 0;
+        adjusted = (adjusted - bribePool) | 0;
+        adjusted = (adjusted + leftover) | 0;
       }
-      this.cash = (this.cash + arg) | 0;
-      return arg;
+      this.cash = (this.cash + adjusted) | 0;
+      return adjusted;
     }
 
     // Original: sub_430860 at 0x430860
@@ -354,11 +354,11 @@ export class CPlayer extends CGameObject {
         } else {
           this.categoryMarketShare[int16(idx)] = toFloat32(fromInt32(0));
         }
-        const st0_a = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, this.categoryBuildingCount[i]);
+        const countFactor = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, this.categoryBuildingCount[i]);
         const sharePct = crtFtol(mul(fromDouble(this.categoryMarketShare[i]), fromDouble(PERCENT)));
-        // st0_a is kept at full x87 precision
-        const st0_b = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
-        this.categoryIncomeMultiplier[i] = toFloat32(mul(st0_b, st0_a));
+        // countFactor is kept at full x87 precision
+        const shareFactor = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
+        this.categoryIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
         idx = (idx + 1) & 0xffff;
       } while (idx < 5);
       this.categoryIncomeMultiplier[0] = toFloat32(fromInt32(1));
@@ -430,23 +430,17 @@ export class CPlayer extends CGameObject {
       let result;
       if (minTotal > this.bribeTotals[category]) {
         result = 0;
+      } else if (x87Ge(fromDouble(this.favourPoints[category]), fromDouble(FAVOUR_ACTIONS[actionId].points))) {
+        result = 1;
       } else {
-        // favour points >= table minimum (C0 clear)
-        const sw = fcomSW(fromDouble(this.favourPoints[category]), fromDouble(FAVOUR_ACTIONS[actionId].points));
-        if ((sw & 0x100) === 0) {
-          result = 1;
-        } else {
-          result = 0;
-        }
+        result = 0;
       }
-      const cf = (result < 1) ? 1 : 0;
-      result = (0 - cf) + 1;
       return result;
     }
 
     // Original: sub_4310f6 at 0x4310f6
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
-    spendFavoursFor(actionId: any) {
+    spendFavoursFor(actionId: number) {
       if (this.hasFavoursFor(actionId) !== 0) {
         const st0 = fromDouble(FAVOUR_ACTIONS[actionId].points);
         const catIdx = FAVOUR_ACTIONS[actionId].category;
@@ -462,7 +456,7 @@ export class CPlayer extends CGameObject {
     // relationTable: 16 entries {int16 id, int32 value}, keyed by the other player's object id.
     // Returns the other player's id (a stale value on the NULL path in the original).
     /** Store the relation value toward another player in the 16-entry table. */
-    setRelation(otherPlayer: any, relation: any) {
+    setRelation(otherPlayer: CPlayer | 0, relation: number) {
       let idx = 0;
       if (otherPlayer === 0) {
         return; // the original returns a stale value here
@@ -525,30 +519,30 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431244 at 0x431244
     /** True if the player's favours allow opening this business type at its wealth level. */
-    canOpenBusiness(businessType: any) {
+    canOpenBusiness(businessType: number) {
       const districtClass = BUSINESS_TYPES[businessType].districtClass;
       let allowed;
-      L: {
+      decide: {
         if (districtClass === 0) {
-          if (getBusinessValueTier(businessType) === 0) { allowed = 1; break L; }
+          if (getBusinessValueTier(businessType) === 0) { allowed = 1; break decide; }
         }
-        if (districtClass === 0 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x23) !== 0) { allowed = 1; break L; }
-        if (districtClass === 0 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x28) !== 0) { allowed = 1; break L; }
-        if (districtClass === 1 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x25) !== 0) { allowed = 1; break L; }
-        if (districtClass === 1 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x2a) !== 0) { allowed = 1; break L; }
-        if (districtClass === 1 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x30) !== 0) { allowed = 1; break L; }
-        if (districtClass === 2 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x2e) !== 0) { allowed = 1; break L; }
-        if (districtClass === 2 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x33) !== 0) { allowed = 1; break L; }
-        if (districtClass === 2 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x1f) !== 0) { allowed = 1; break L; }
-        if (BUSINESS_TYPES[businessType].illegalKind === 5) { allowed = 1; break L; }
+        if (districtClass === 0 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x23) !== 0) { allowed = 1; break decide; }
+        if (districtClass === 0 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x28) !== 0) { allowed = 1; break decide; }
+        if (districtClass === 1 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x25) !== 0) { allowed = 1; break decide; }
+        if (districtClass === 1 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x2a) !== 0) { allowed = 1; break decide; }
+        if (districtClass === 1 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x30) !== 0) { allowed = 1; break decide; }
+        if (districtClass === 2 && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(0x2e) !== 0) { allowed = 1; break decide; }
+        if (districtClass === 2 && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(0x33) !== 0) { allowed = 1; break decide; }
+        if (districtClass === 2 && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(0x1f) !== 0) { allowed = 1; break decide; }
+        if (BUSINESS_TYPES[businessType].illegalKind === 5) { allowed = 1; break decide; }
         allowed = 0;
       }
-      return (allowed < 1) ? 0 : 1;
+      return allowed;
     }
 
     // Original: sub_4313c6 at 0x4313c6
     /** Return the favour-point constant required for a business type and level. */
-    getBusinessPolicePoints(businessType: any) {
+    getBusinessPolicePoints(businessType: number) {
       if (BUSINESS_TYPES[businessType].districtClass === 0 && getBusinessValueTier(businessType) === 1) {
         return crtFtol(fromDouble(FAVOUR_ACTIONS[0x23].points));
       }
@@ -936,7 +930,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_431fb4 at 0x431fb4
     // Returns the building's object id.
     /** Cache the given building's id as the player's HQ. */
-    setHeadquarters(building: any) {
+    setHeadquarters(building: CHotelHQ | CBusinessBuilding) {
       const hqId = building.getObjectId();
       this.cachedHqId = hqId & 0xffff;
       return hqId;
@@ -956,12 +950,9 @@ export class CPlayer extends CGameObject {
       if (this.findHeadquarters() === 0) {
         return;                             // the original returns a stale value here
       }
+      // Only while no recruit command runs (progress -1).
       const p = this.getRecruitProgress();
-      const sw = fcomSW(fromDouble(p), fromInt32(0));
-      if ((sw & 0x100) === 0) {             // C0 clear: not below 0
-        return;                             // the original returns a stale value here
-      }
-      if ((sw & 0x400) !== 0) {             // C2 set: unordered
+      if (!x87Lt(fromDouble(p), fromInt32(0))) {
         return;                             // the original returns a stale value here
       }
       let priceText = formatNumberWithSpaces(UNIT_TYPES[0].cost);
@@ -1046,7 +1037,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_4323f0
     // slot is read as int16. The case bodies of the original's jump table are ported inline.
     /** Post a recruit command on the HQ for the unit type of recruit-menu slot 0..8. */
-    orderRecruit(slot: any) {
+    orderRecruit(slot: number) {
       let res = this.isAlive();
       if (res === 0) {
         return res;
@@ -1076,7 +1067,7 @@ export class CPlayer extends CGameObject {
           // not reachable: the table holds only the nine targets above
           throw new Error('sub_4323f0: unexpected jump-table target');
       }
-      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, id);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, id);
       return this.world.issueCommand(cmd);
     }
 
@@ -1102,7 +1093,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432650 at 0x432650
     // now < fbiRaidStartTime + 30 base time intervals (signed).
-    /** True while the FBI raid period (1800 ticks) has not expired. */
+    /** True while the FBI raid period (30 base time intervals, 1800 game minutes) has not expired. */
     isFbiRaidActive() {
       const now = this.world.getGameTimeValue();
       let raidEnd = Math.imul(getBaseTimeInterval(), 0x1e);
@@ -1120,17 +1111,14 @@ export class CPlayer extends CGameObject {
       // (double)(uint32)elapsed
       let st0 = crtLoadDouble(crtUint32ToDouble(elapsed));
       let ratio = toDouble(st0);
-      const sw1 = fcomSW(st0, fromInt32(0));
-      if (!((sw1 & 0x100) === 0) && !((sw1 & 0x400) !== 0)) {
+      if (x87Lt(st0, fromInt32(0))) {
         return toDouble(fromInt32(0));
       }
       const raidDuration = Math.imul(getBaseTimeInterval(), 0x1e);
       st0 = crtLoadDouble(crtUint32ToDouble(raidDuration));
       st0 = div(fromDouble(ratio), st0);
       ratio = toDouble(st0);
-      // 1.0 vs ratio
-      const sw2 = fcomSW(fromInt32(1), fromDouble(ratio));
-      if (!((sw2 & 0x100) === 0) && !((sw2 & 0x400) !== 0)) {
+      if (x87Lt(fromInt32(1), fromDouble(ratio))) {
         return toDouble(fromInt32(1));
       }
       return toDouble(fromDouble(ratio));
@@ -1141,12 +1129,11 @@ export class CPlayer extends CGameObject {
     /** Announce blackmail rumour about this player and timestamp its start. */
     startBlackmailRumour() {
       // UNVERIFIED: the original can overflow this 0x100-byte stack buffer (unbounded sprintf).
-      let message = "";
       playGameSound(0x15, 0);
       const msgPos = NO_MESSAGE_POS;
       const name = this.getName();
       const fmt = G.stringTable.getString(0x14, 0x1a);
-      message = format(fmt, name);
+      const message = format(fmt, name);
       // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage reads only
       // the first three
       postGameMessage(0, msgPos, message, message, fmt, name, 0x15, 0);
@@ -1160,10 +1147,9 @@ export class CPlayer extends CGameObject {
     /** Announce mayor's investigation of this player and timestamp its start. */
     startInvestigation() {
       const msgPos = NO_MESSAGE_POS_U32;
-      let message = "";
       const name = this.getName();
       const fmt = G.stringTable.getString(0x14, 0x1b);
-      message = format(fmt, name);
+      const message = format(fmt, name);
       postGameMessage(0, msgPos, message);
       const now = this.world.getGameTimeValue();
       this.investigationStartTime = now | 0;
@@ -1176,10 +1162,9 @@ export class CPlayer extends CGameObject {
     /** Announce player was a snitch; each owned gangster defects with 30% chance. */
     exposeAsSnitch() {
       const msgParam = NO_MESSAGE_POS_U32;
-      let message = "";
       const name = this.getName();
       const fmt = G.stringTable.getString(0x14, 0x1c);
-      message = format(fmt, name);
+      const message = format(fmt, name);
       postGameMessage(0, msgParam, message);
       const list = this.world.getCategoryList(1);
       let entry = list.seek(4, 0);
@@ -1205,10 +1190,9 @@ export class CPlayer extends CGameObject {
     /** Announce player's death; gangsters defect 50%, businesses lost 25% each. */
     announceDeath() {
       const msgParam = NO_MESSAGE_POS_U32;
-      let message = "";
       const name = this.getName();
       const fmt = G.stringTable.getString(0x14, 0x1d);
-      message = format(fmt, name);
+      const message = format(fmt, name);
       postGameMessage(0, msgParam, message);
       let list = this.world.getCategoryList(1);
       let entry = list.seek(4, 0);
@@ -1291,7 +1275,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432bc0 at 0x432bc0
     /** Sets the player's name (up to 100 chars); returns it. */
-    setName(name: any) {
+    setName(name: string) {
       this.playerName = cString(name).slice(0, 0x64);       // strncpy into char[0x64]
       return this.playerName;
     }
@@ -1380,7 +1364,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432d40 at 0x432d40
     /** Set the favour points accumulated with a body. */
-    setFavourPoints(body: any, points: any) {
+    setFavourPoints(body: number, points: number) {
       const st0 = fromDouble(points);           // a float32 value; exact
       this.favourPoints[body] = toFloat32(st0);
       return body;
@@ -1388,7 +1372,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432d60 at 0x432d60
     /** Set the cumulative money bribed to a body. */
-    setBribeTotal(body: any, amount: any) {
+    setBribeTotal(body: number, amount: number) {
       this.bribeTotals[body] = amount | 0;
       return amount;
     }
@@ -1403,7 +1387,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432da0 at 0x432da0
     /** Set the MessSend dialog drop-zone index (0..3) for this player. */
-    setMessageGroup(group: any) {
+    setMessageGroup(group: number) {
       const group16 = int16(group);
       this.messageGroup = group16;
       return group16;                              // the original returns only 16 defined bits
@@ -1420,7 +1404,7 @@ export class CPlayer extends CGameObject {
       this.salaryExpenses = 0;
       this.totalPropertyValue = 0;
       // construct the 8 CPtr skill-effect timestamps
-      crtVecCtor(this.skillEffectTimes, 4, 8, (time: any) => time.clearValue(), 0);
+      crtVecCtor(this.skillEffectTimes, 4, 8, (time: CPtr) => time.clearValue(), 0);
       setClass(this, CPlayer);
       // six string-table lookups (group 0x14, idx 3..8) into the char*[6] global 0x4a139c
       G.businessCategoryNames[0] = G.stringTable.getString(0x14, 3);

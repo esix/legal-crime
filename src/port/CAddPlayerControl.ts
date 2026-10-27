@@ -74,7 +74,7 @@ export class CAddPlayerControl extends CControl {
       if (this.createdPlayerKind === 0) {
         newPlayer.setName(this.createdPlayerName);
       } else {
-        const randomName = this.world.pickUniqueRandomName(6, 0);
+        const randomName = this.world.pickUniqueRandomName(6, 0) as string;   // kind 6 always yields a name
         newPlayer.setName(randomName);
       }
       const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
