@@ -166,7 +166,6 @@ export class CAllyWindow {
     // buffer (0 when there is none, or the window has no surface) or 0 once drawn.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
-      let obj: any = this;
       const backBuffer = G.app.getBackBuffer();
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
@@ -176,79 +175,76 @@ export class CAllyWindow {
       if (backBuffer === 0) {
         return backBuffer;
       }
-      if (obj.surface === 0) {
+      if (this.surface === 0) {
         return backBuffer;
       }
-      let value;
-      value = backBuffer.drawSurface(obj.surface, srcRect, 0xc8, 0x96);
-      const hovered = obj.hoveredButton;
+      backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
+      const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
         srcRect.top = 0x17c;
         srcRect.right = 0x64;
         srcRect.bottom = 0x195;
-        backBuffer.drawSurface(obj.surface, srcRect, 0xfa, 0x1f2);
+        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1f2);
       } else if (hovered === 1) {
         srcRect.left = 0x64;
         srcRect.top = 0x17c;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x195;
-        backBuffer.drawSurface(obj.surface, srcRect, 0x1c2, 0x1f2);
+        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1f2);
       }
-      const pruneList = obj.playerItems;
-      value = pruneList.moveFirst();
-      if (value !== 0) {
+      const pruneList = this.playerItems;
+      let item = pruneList.moveFirst();
+      if (item !== 0) {
         do {
-          if (value.getPlayerNameIfPresent() === 0) {
+          if (item.getPlayerNameIfPresent() === 0) {
             pruneList.removeCurrent();
-            if (value !== 0) {
-              value.destroy(1);
+            if ((item as CAllyWindowIcon | 0) !== 0) {
+              item.destroy(1);
             }
-            value = pruneList.moveFirst();
+            item = pruneList.moveFirst();
           } else {
-            value = pruneList.moveNext();
+            item = pruneList.moveNext();
           }
-        } while (value !== 0);
+        } while (item !== 0);
       }
       srcRect.left = 0xd2;
       srcRect.top = 0x17c;
       srcRect.right = 0xf0;
       srcRect.bottom = 0x19a;
-      const iconList = obj.playerItems;
-      value = iconList.moveFirst();
-      if (value !== 0) {
+      const iconList = this.playerItems;
+      item = iconList.moveFirst();
+      if (item !== 0) {
         // draggedItem is re-read per pass
-        const self = obj;
         do {
-          if (self.draggedItem === value) {
+          if (this.draggedItem === item) {
             srcRect.left = 0xf0;
             srcRect.right = 0x10e;
-            const y_1 = value.getIconY();
-            const x_1 = value.getIconX();
-            backBuffer.drawSurface(obj.surface, srcRect, x_1, y_1);
+            const iconY = item.getIconY();
+            const iconX = item.getIconX();
+            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
             srcRect.left = 0xd2;
             srcRect.right = 0xf0;
           } else {
-            const y_2 = value.getIconY();
-            const x_2 = value.getIconX();
-            backBuffer.drawSurface(obj.surface, srcRect, x_2, y_2);
+            const iconY = item.getIconY();
+            const iconX = item.getIconX();
+            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
           }
-          value = iconList.moveNext();
-        } while (value !== 0);
+          item = iconList.moveNext();
+        } while (item !== 0);
       }
-      const nameList = obj.playerItems;
-      value = nameList.moveFirst();
-      if (value !== 0) {
+      const nameList = this.playerItems;
+      item = nameList.moveFirst();
+      if (item !== 0) {
         do {
-          // obj no longer holds `this` from here on
-          obj = value.getPlayerNameIfPresent();
-          if (obj !== 0) {
-            const y_3 = (value.getIconY() + 0x1e) | 0;
-            const x_3 = (value.getIconX() + 0xf) | 0;
-            drawShadowedTextAligned(backBuffer, obj, x_3, y_3, 0x96, 0x65, 0);
+          const name = item.getPlayerNameIfPresent();
+          if (name !== 0) {
+            const nameY = (item.getIconY() + 0x1e) | 0;
+            const nameX = (item.getIconX() + 0xf) | 0;
+            drawShadowedTextAligned(backBuffer, name, nameX, nameY, 0x96, 0x65, 0);
           }
-          value = nameList.moveNext();
-        } while (value !== 0);
+          item = nameList.moveNext();
+        } while (item !== 0);
       }
       return 0;
     }

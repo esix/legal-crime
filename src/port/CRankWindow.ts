@@ -47,13 +47,13 @@ export class CRankWindow {
       // Pair i = (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32.
       const mm = new Int32Array(10);
       let mmIdx = 1;                                        // index into mm
-      let tmp = 0;                                        // index into this.rankBarLengths
+      let slot = 0;                                         // index into this.rankBarLengths
       do {
-        this.rankBarLengths[tmp] = 0x78;
+        this.rankBarLengths[slot] = 0x78;
         mm[mmIdx - 1] = 0x7fffffff;
         mm[mmIdx] = 0x80000000 | 0;
         mmIdx = mmIdx + 2;
-        tmp = tmp + 1;
+        slot = slot + 1;
       } while (mmIdx < 11);
       const playerList = world.getCategoryList(2);
       let player = playerList.seek(4, 0);
@@ -72,57 +72,57 @@ export class CRankWindow {
             if ((player.getCash() | 0) < mm[0]) {
               mm[0] = player.getCash();
             }
-            let n = 0;
-            let objList = world.getCategoryList(1);
-            let obj = objList.seek(4, 0);
-            if (obj !== 0) {
+            let unitCount = 0;
+            const units = world.getCategoryList(1);
+            let unit = units.seek(4, 0);
+            if (unit !== 0) {
               do {
-                if (obj.getOwner() === player && (obj.getUnitType() | 0) !== 7) {
-                  n = (n + 1) | 0;
+                if (unit.getOwner() === player && (unit.getUnitType() | 0) !== 7) {
+                  unitCount = (unitCount + 1) | 0;
                 }
-                obj = objList.seek(5, 0);
-              } while (obj !== 0);
+                unit = units.seek(5, 0);
+              } while (unit !== 0);
             }
-            if (n > mm[5]) {
-              mm[5] = n;
+            if (unitCount > mm[5]) {
+              mm[5] = unitCount;
             }
-            if (n < mm[4]) {
-              mm[4] = n;
+            if (unitCount < mm[4]) {
+              mm[4] = unitCount;
             }
-            n = 0;
-            let tally = 0;
-            objList = world.getCategoryList(0);
-            obj = objList.seek(4, 0);
-            if (obj !== 0) {
+            let illegalCount = 0;
+            let legalCount = 0;
+            const buildings = world.getCategoryList(0);
+            let building = buildings.seek(4, 0);
+            if (building !== 0) {
               do {
-                if (obj.getOwner() === player && obj.getKind() === 0) {
-                  if (obj.isIllegal() !== 0) {
-                    n = (n + 1) | 0;
+                if (building.getOwner() === player && building.getKind() === 0) {
+                  if (building.isIllegal() !== 0) {
+                    illegalCount = (illegalCount + 1) | 0;
                   } else {
-                    tally = (tally + 1) | 0;
+                    legalCount = (legalCount + 1) | 0;
                   }
                 }
-                obj = objList.seek(5, 0);
-              } while (obj !== 0);
+                building = buildings.seek(5, 0);
+              } while (building !== 0);
             }
-            if (n > mm[9]) {
-              mm[9] = n;
+            if (illegalCount > mm[9]) {
+              mm[9] = illegalCount;
             }
-            if (n < mm[8]) {
-              mm[8] = n;
+            if (illegalCount < mm[8]) {
+              mm[8] = illegalCount;
             }
-            if (tally > mm[7]) {
-              mm[7] = tally;
+            if (legalCount > mm[7]) {
+              mm[7] = legalCount;
             }
-            if (tally < mm[6]) {
-              mm[6] = tally;
+            if (legalCount < mm[6]) {
+              mm[6] = legalCount;
             }
           }
           player = playerList.seek(5, 0);
         } while (player !== 0);
       }
       const localPlayer = world.getLocalPlayer();
-      let n = 0;
+      let statIdx = 0;                                      // 0 cash, 1 net income, 2 units, 3 legal, 4 illegal businesses
       // Full bar length: the height of the first bar.
       const barMax = (RANK_BARS[0].bottom - RANK_BARS[0].top) | 0;
       const barMaxD = toDouble(fromInt32(barMax));
@@ -130,69 +130,69 @@ export class CRankWindow {
       let pairIdx = 0;                                      // index into mm
       do {
         const range = (mm[pairIdx + 1] - mm[pairIdx]) | 0;
-        if (range > 0 && ule(n, 4)) {
-          switch (n) {
+        if (range > 0 && ule(statIdx, 4)) {
+          switch (statIdx) {
             case 0: {
               const stat = (localPlayer as CLocalPlayer).getCash() | 0;
               // float result truncated to int32
-              tmp = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[0])), fromDouble(barMaxD)), fromInt32(range)));
-              this.rankBarLengths[0] = (barMax - tmp) | 0;
+              const offset = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[0])), fromDouble(barMaxD)), fromInt32(range)));
+              this.rankBarLengths[0] = (barMax - offset) | 0;
               break;
             }
             case 1: {
               const stat = (localPlayer as CLocalPlayer).getNetIncome() | 0;
               // float result truncated to int32
-              tmp = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[2])), fromDouble(barMaxD)), fromInt32(range)));
-              this.rankBarLengths[1] = (barMax - tmp) | 0;
+              const offset = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[2])), fromDouble(barMaxD)), fromInt32(range)));
+              this.rankBarLengths[1] = (barMax - offset) | 0;
               break;
             }
             case 2: {
               let tally = 0;
-              const objList = world.getCategoryList(1);
-              let obj = objList.seek(4, 0);
-              if (obj !== 0) {
+              const units = world.getCategoryList(1);
+              let unit = units.seek(4, 0);
+              if (unit !== 0) {
                 do {
-                  if (obj.getOwner() === localPlayer && (obj.getUnitType() | 0) !== 7) {
+                  if (unit.getOwner() === localPlayer && (unit.getUnitType() | 0) !== 7) {
                     tally = (tally + 1) | 0;
                   }
-                  obj = objList.seek(5, 0);
-                } while (obj !== 0);
+                  unit = units.seek(5, 0);
+                } while (unit !== 0);
               }
               // signed, truncating; range > 0 here
-              tmp = idiv32(Math.imul((tally - mm[4]) | 0, barMax), range, 0x45feae);
-              this.rankBarLengths[2] = (barMax - tmp) | 0;
+              const offset = idiv32(Math.imul((tally - mm[4]) | 0, barMax), range, 0x45feae);
+              this.rankBarLengths[2] = (barMax - offset) | 0;
               break;
             }
             case 3: {
               let tally = 0;
-              const objList = world.getCategoryList(0);
-              let obj = objList.seek(4, 0);
-              if (obj !== 0) {
+              const buildings = world.getCategoryList(0);
+              let building = buildings.seek(4, 0);
+              if (building !== 0) {
                 do {
-                  if (obj.getOwner() === localPlayer && obj.getKind() === 0 && obj.isIllegal() === 0) {
+                  if (building.getOwner() === localPlayer && building.getKind() === 0 && building.isIllegal() === 0) {
                     tally = (tally + 1) | 0;
                   }
-                  obj = objList.seek(5, 0);
-                } while (obj !== 0);
+                  building = buildings.seek(5, 0);
+                } while (building !== 0);
               }
-              tmp = idiv32(Math.imul((tally - mm[6]) | 0, barMax), range, 0x45feeb);
-              this.rankBarLengths[3] = (barMax - tmp) | 0;
+              const offset = idiv32(Math.imul((tally - mm[6]) | 0, barMax), range, 0x45feeb);
+              this.rankBarLengths[3] = (barMax - offset) | 0;
               break;
             }
             case 4: {
               let tally = 0;
-              const objList = world.getCategoryList(0);
-              let obj = objList.seek(4, 0);
-              if (obj !== 0) {
+              const buildings = world.getCategoryList(0);
+              let building = buildings.seek(4, 0);
+              if (building !== 0) {
                 do {
-                  if (obj.getOwner() === localPlayer && obj.getKind() === 0 && obj.isIllegal() !== 0) {
+                  if (building.getOwner() === localPlayer && building.getKind() === 0 && building.isIllegal() !== 0) {
                     tally = (tally + 1) | 0;
                   }
-                  obj = objList.seek(5, 0);
-                } while (obj !== 0);
+                  building = buildings.seek(5, 0);
+                } while (building !== 0);
               }
-              tmp = idiv32(Math.imul((tally - mm[8]) | 0, barMax), range, 0x45ff28);
-              this.rankBarLengths[4] = (barMax - tmp) | 0;
+              const offset = idiv32(Math.imul((tally - mm[8]) | 0, barMax), range, 0x45ff28);
+              this.rankBarLengths[4] = (barMax - offset) | 0;
               break;
             }
           }
@@ -206,8 +206,8 @@ export class CRankWindow {
         }
         barIdx = barIdx + 1;
         pairIdx = pairIdx + 2;
-        n = (n + 1) | 0;
-      } while (ult(n, 5));
+        statIdx = (statIdx + 1) | 0;
+      } while (ult(statIdx, 5));
       return this;
     }
 

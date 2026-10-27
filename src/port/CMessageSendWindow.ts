@@ -12,7 +12,7 @@ import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CList, CWorld } from "./classes.ts";
+import type { CList, CPlayer, CWorld } from "./classes.ts";
 
 // OK / Cancel button boxes { x, y, x2, y2 } (compared exclusively).
 const OK_BUTTON = { x: 250, y: 468, x2: 350, y2: 493 };
@@ -33,7 +33,7 @@ export class CMessageSendWindow {
     declare hoveredButton: number;
     declare world: CWorld;                         // set by the constructor
     declare draggedItem: CMessageSendIcon | 0;
-    declare playerItems: CList;
+    declare playerItems: CList<CMessageSendIcon>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -70,14 +70,14 @@ export class CMessageSendWindow {
                 // two columns per zone: row = (t / 2) % 6, column = t % 2 (signed, truncating)
                 let pos = Math.imul(((t - (t >> 31)) >> 1) % 6, 0x32);
                 group = int16(otherPlayer.getMessageGroup());
-                const var_y = (pos + ZONES[group].y) | 0;
+                const iconY = (pos + ZONES[group].y) | 0;
                 group = int16(otherPlayer.getMessageGroup());
                 t = zoneCounters[group];
                 const sgn = t >> 31;
                 pos = (sgn + ((t ^ sgn) & 1)) * 0x49;
                 group = int16(otherPlayer.getMessageGroup());
                 pos = (((pos + ZONES[group].x) | 0) + 0x16) | 0;
-                item.setIconPosition(pos, var_y);
+                item.setIconPosition(pos, iconY);
                 group = int16(otherPlayer.getMessageGroup());
                 const nextCount = ((zoneCounters[group] + 1) | 0) % 12;
                 group = int16(otherPlayer.getMessageGroup());
@@ -101,7 +101,7 @@ export class CMessageSendWindow {
       if (item !== 0) {
         do {
           items.removeCurrent();
-          if (item !== 0) {
+          if ((item as CMessageSendIcon | 0) !== 0) {
             item.destroy(1);
           }
           item = items.moveFirst();
@@ -141,7 +141,6 @@ export class CMessageSendWindow {
     // surface) or 0 once drawn.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
-      let obj: any = this;
       const backBuffer = G.app.getBackBuffer();
       // Win32 RECT (field_0x0 left, field_0x4 top, field_0x8 right, field_0xc bottom), passed to drawSurface.
       const srcRect = new Rect();
@@ -152,76 +151,75 @@ export class CMessageSendWindow {
       if (backBuffer === 0) {
         return backBuffer;
       }
-      if (obj.surface === 0) {
+      if (this.surface === 0) {
         return backBuffer;
       }
-      let value;
-      value = backBuffer.drawSurface(obj.surface, srcRect, 0x64, 0x64);
-      const hovered = obj.hoveredButton;
+      backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
+      const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
         srcRect.top = 0x190;
         srcRect.right = 0x64;
         srcRect.bottom = 0x1a9;
-        backBuffer.drawSurface(obj.surface, srcRect, 0xfa, 0x1d4);
+        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1d4);
       } else if (hovered === 1) {
         srcRect.left = 0x64;
         srcRect.top = 0x190;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x1a9;
-        backBuffer.drawSurface(obj.surface, srcRect, 0x1c2, 0x1d4);
+        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1d4);
       }
-      const pruneList = obj.playerItems;
-      value = pruneList.moveFirst();
-      if (value !== 0) {
+      const pruneList = this.playerItems;
+      let item = pruneList.moveFirst();
+      if (item !== 0) {
         do {
-          if (value.getPlayerNameIfPresent() !== 0) {
-            value = pruneList.moveNext();
+          if (item.getPlayerNameIfPresent() !== 0) {
+            item = pruneList.moveNext();
           } else {
             pruneList.removeCurrent();
-            if (value !== 0) {
-              value.destroy(1);
+            if ((item as CMessageSendIcon | 0) !== 0) {
+              item.destroy(1);
             }
-            value = pruneList.moveFirst();
+            item = pruneList.moveFirst();
           }
-        } while (value !== 0);
+        } while (item !== 0);
       }
       srcRect.left = 0xc8;
       srcRect.top = 0x190;
       srcRect.right = 0xe6;
       srcRect.bottom = 0x1ae;
-      const iconList = obj.playerItems;
-      value = iconList.moveFirst();
-      if (value !== 0) {
+      const iconList = this.playerItems;
+      item = iconList.moveFirst();
+      if (item !== 0) {
         do {
-          if (obj.draggedItem === value) {
+          if (this.draggedItem === item) {
             srcRect.left = 0xe6;
             srcRect.right = 0x104;
-            const y_1 = value.getIconY();
-            const x_1 = value.getIconX();
-            backBuffer.drawSurface(obj.surface, srcRect, x_1, y_1);
+            const iconY = item.getIconY();
+            const iconX = item.getIconX();
+            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
             srcRect.left = 0xc8;
             srcRect.right = 0xe6;
           } else {
-            const y_2 = value.getIconY();
-            const x_2 = value.getIconX();
-            backBuffer.drawSurface(obj.surface, srcRect, x_2, y_2);
+            const iconY = item.getIconY();
+            const iconX = item.getIconX();
+            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
           }
-          value = iconList.moveNext();
-        } while (value !== 0);
+          item = iconList.moveNext();
+        } while (item !== 0);
       }
-      const nameList = obj.playerItems;
-      value = nameList.moveFirst();
-      if (value !== 0) {
+      const nameList = this.playerItems;
+      item = nameList.moveFirst();
+      if (item !== 0) {
         do {
-          obj = value.getPlayerNameIfPresent();
-          if (obj !== 0) {
-            const nameY = (value.getIconY() + 0x1e) | 0;
-            const nameX = (value.getIconX() + 0xf) | 0;
-            drawShadowedTextAligned(backBuffer, obj, nameX, nameY, 0x96, 0x65, 0);
+          const name = item.getPlayerNameIfPresent();
+          if (name !== 0) {
+            const nameY = (item.getIconY() + 0x1e) | 0;
+            const nameX = (item.getIconX() + 0xf) | 0;
+            drawShadowedTextAligned(backBuffer, name, nameX, nameY, 0x96, 0x65, 0);
           }
-          value = nameList.moveNext();
-        } while (value !== 0);
+          item = nameList.moveNext();
+        } while (item !== 0);
       }
       return 0;
     }
@@ -234,34 +232,34 @@ export class CMessageSendWindow {
       const clickX = uint16(x);
       const clickY = uint16(y);
       let coord = clickY;
-      let box1 = false;
+      let okClicked = false;
       if (coord > OK_BUTTON.y && coord < OK_BUTTON.y2) {
         coord = clickX;
         if (coord > OK_BUTTON.x && coord < OK_BUTTON.x2) {
-          box1 = true;
+          okClicked = true;
         } else if (coord > CANCEL_BUTTON.x && coord < CANCEL_BUTTON.x2) {
           G.app.playSound(0, 0);
           return 2;
         }
       }
-      if (box1) {
+      if (okClicked) {
         G.app.playSound(0, 0);
         const okList = this.playerItems;
         let item = okList.moveFirst();
         if (item !== 0) {
           do {
-            let recipient;
+            let recipient;                                     // (every icon was made for a player)
             if ((item.getIconX() | 0) < ZONES[0].x2) {
-              recipient = item.getDraggedRecipientPlayer();
+              recipient = item.getDraggedRecipientPlayer() as CPlayer;
               recipient.setMessageGroup(0);
             } else if ((item.getIconX() | 0) < ZONES[1].x2) {
-              recipient = item.getDraggedRecipientPlayer();
+              recipient = item.getDraggedRecipientPlayer() as CPlayer;
               recipient.setMessageGroup(1);
             } else if ((item.getIconX() | 0) < ZONES[2].x2) {
-              recipient = item.getDraggedRecipientPlayer();
+              recipient = item.getDraggedRecipientPlayer() as CPlayer;
               recipient.setMessageGroup(2);
             } else {
-              recipient = item.getDraggedRecipientPlayer();
+              recipient = item.getDraggedRecipientPlayer() as CPlayer;
               recipient.setMessageGroup(3);
             }
             item = okList.moveNext();
