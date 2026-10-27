@@ -11,7 +11,7 @@ import { cString, crtOperatorDelete, ctypeFlags } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import type { CApp } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
-import type { Font } from "../host/draw.ts";
+import type { CText, Font } from "../host/draw.ts";
 // </imports>
 
 export class CTextWidget extends CTextWidgetBase {
@@ -192,7 +192,7 @@ export class CTextWidget extends CTextWidgetBase {
 
     // Original: sub_406114 at 0x406114
     /** Non-virtual dtor: restores the vtable and frees the text. */
-    destructTextBox(): any {
+    destructTextBox() {
         setClass(this, CTextWidget);
         // UNVERIFIED: the original returns a heap pointer left over from operator delete (or 0 without a text).
         return 0;
@@ -202,7 +202,7 @@ export class CTextWidget extends CTextWidgetBase {
     // A fontIndex above 0x63 selects the alternate colour and has 0x64 subtracted. The original returns 1 when
     // the buffer allocation fails.
     /** Sets position/size/font and the capacity, and empties the text; returns 0. */
-    initLayout(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number): any {
+    initLayout(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number) {
         const font = fontIndex | 0;
         this.x = x | 0;
         this.y = y | 0;
@@ -241,7 +241,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Returns 0 when the box has no text yet, the text when text is 0, else the length of the new text.
     // UNVERIFIED: a text longer than the capacity overflows the buffer in the original (strcpy).
     /** Sets the text, puts the caret at its end and scrolls to the start; returns the new length. */
-    setText(text: any) {
+    setText(text: CText | 0) {
         if (this.text === 0) {
             return 0;
         }
@@ -294,7 +294,7 @@ export class CTextWidget extends CTextWidgetBase {
 
     // Original: sub_4060a1 at 0x4060a1
     /** Constructor (CTextWidget). */
-    initTextWidget(): any {
+    initTextWidget(): this {
         this.initTextWidgetBase(0);
         setClass(this, CTextWidget);
         this.text = 0;

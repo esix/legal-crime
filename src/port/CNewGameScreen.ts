@@ -126,7 +126,7 @@ export class CNewGameScreen {
     // Original: sub_424360 at 0x424360
     // Returns this.
     /** Constructor: builds the widgets and lists and initializes all screen fields. */
-    initNewGameScreen(): any {
+    initNewGameScreen(): this {
       this.maxPlayersSpinner.initScrollBar();
       this.newGameOptionSpinner.initScrollBar();
       this.playerListScrollBar.initScrollBar();

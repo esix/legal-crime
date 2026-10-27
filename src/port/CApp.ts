@@ -252,7 +252,7 @@ export class CApp {
 
     // Original: sub_419337 at 0x419337
     /** CApp constructor: builds embedded sub-objects and zeroes the fields; returns this. */
-    initApp(): any {
+    initApp(): this {
         this.gameList.initSortedList();
         // 0xcd CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
         crtVecCtor(this.soundSlots, 0x108, 0xcd, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
@@ -1973,7 +1973,7 @@ export class CApp {
         this.gameScreen = screen;
         let res: any = screen;
         if (screen) {
-            res = screen.startScreen(this.display);
+            res = screen.startScreen(this.display as Display);   // the display exists from initWindowAndDisplay on
             if (res !== 0) {
                 if (this.isHost !== 0) {
                     res = (this.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());

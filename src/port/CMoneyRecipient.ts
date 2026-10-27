@@ -12,7 +12,7 @@ export class CMoneyRecipient extends CRefItem {
     declare checked: number;
     // Original: sub_463520 at 0x463520
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             setClass(this, CMoneyRecipient);
             this.destructRefItem();
             if ((flags & 1) !== 0) {
@@ -24,8 +24,7 @@ export class CMoneyRecipient extends CRefItem {
     // Original: sub_462990 at 0x462990
     /** Returns the name of the recipient player. */
     getPlayerName() {
-        const ecx2 = this.player;
-        return ecx2.getName();
+        return this.player.getName();
     }
 
     // Original: sub_463550 at 0x463550
@@ -37,7 +36,7 @@ export class CMoneyRecipient extends CRefItem {
     // Original: sub_462960 at 0x462960
     // Returns this.
     /** Constructor (CMoneyRecipient). */
-    initMoneyRecipient(playerObj: CPlayer): any {
+    initMoneyRecipient(playerObj: CPlayer): this {
         this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CMoneyRecipient);
         this.player = playerObj;
@@ -53,7 +52,7 @@ export class CMoneyRecipient extends CRefItem {
 
     // Original: sub_463590 at 0x463590
     /** Sets the recipient's checked flag (+0xc) in the money-transfer window; returns it. */
-    setRecipientChecked(checked: any) {
+    setRecipientChecked(checked: number) {
         this.checked = checked | 0;
         return checked | 0;
     }

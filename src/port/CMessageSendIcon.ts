@@ -39,9 +39,9 @@ export class CMessageSendIcon extends CRefItem {
                 }
             } while (this.player !== item);
         }
-        const ecx2 = this.player;
-        if (ecx2 === item) {
-            return ecx2.getName();
+        const player = this.player;
+        if (player === item) {
+            return player.getName();
         }
         return 0;
     }
@@ -68,7 +68,7 @@ export class CMessageSendIcon extends CRefItem {
 
     // Original: sub_45d0b0 at 0x45d0b0
     /** Constructor (CMessageSendIcon). */
-    initMessageSendIcon(playerObj: CPlayer, worldObj: CWorld): any {
+    initMessageSendIcon(playerObj: CPlayer, worldObj: CWorld): this {
         this.initRefItem(0);                 // tag 0
         setClass(this, CMessageSendIcon);
         // player and world are object references, stored as-is (no `| 0`).

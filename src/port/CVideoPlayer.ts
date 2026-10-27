@@ -9,18 +9,20 @@ import { sprintf } from "./crt.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 // </imports>
+import type { MciWindow } from "../host/mm.ts";
+import type { Hwnd } from "../host/state.ts";
 
 // CVideoPlayer has no vtable; its member functions are methods of this class (create one with new CVideoPlayer()).
 export class CVideoPlayer {
     // Fields in layout order (runtime/layouts.ts "CVideoPlayer").
-    declare hwnd: any;                             // MCI window handle (MCIWndCreateA)
+    declare hwnd: MciWindow | 0;                   // MCI window handle (MCIWndCreateA)
     declare fileName: string;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_4681e0 at 0x4681e0
     /** Constructor: stores the video file name pointer; returns this. */
-    initVideoPlayer(fileName: string): any {
+    initVideoPlayer(fileName: string): this {
       this.fileName = fileName;
       return this;
     }
@@ -35,7 +37,7 @@ export class CVideoPlayer {
     // Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
     // window for "<dir><file>", centres it on (0x190, 0x12c) and sends message 0x806. Returns 1 / 0.
     /** Creates and centres the MCI window for the video from the registry path; returns 1/0. */
-    openVideoWindow(parentHwnd: any, hInstance: any) {
+    openVideoWindow(parentHwnd: Hwnd, hInstance: any) {
       // cbData (out-param of RegQueryValueExA)
       const dataSize = localRef(0xff);
       // Only byte 0 is initialised by the original.

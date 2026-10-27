@@ -12,7 +12,7 @@ export class CTickerText extends CRefItem {
     declare nameText: string;
     // Original: sub_45c590 at 0x45c590
     // Deleting destructor.
-    destroy(flags: any) {
+    destroy(flags: number) {
             setClass(this, CTickerText);
             this.destructRefItem();
             if ((flags & 1) !== 0) {
@@ -24,7 +24,7 @@ export class CTickerText extends CRefItem {
     // Original: sub_45c2c0 at 0x45c2c0
     // Takes ownership of the CDatagram and deletes it.
     /** Constructor (CTickerText). */
-    initTickerText(packet: CDatagram): any {
+    initTickerText(packet: CDatagram): this {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CTickerText);
         this.nameText = packet.readMsg0bText() ?? this.nameText;

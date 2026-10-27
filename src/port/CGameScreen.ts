@@ -216,7 +216,7 @@ export class CGameScreen {
 
     // Original: sub_4094b0 at 0x4094b0
     /** Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this. */
-    initGameScreen(): any {
+    initGameScreen(): this {
       // Construct the 6 large buttons (elements 0..5).
       crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
       // Construct the 12 small buttons (elements 6..17).
@@ -3942,7 +3942,7 @@ export class CGameScreen {
             }
             const widget = new CTextWidget().initTextWidget();
             this.textEntryWidget = widget;
-            if (widget === 0) {
+            if ((widget as CTextWidget | 0) === 0) {
                 return fieldPtr(this, 0x93c);
             }
             widget.initLayout(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, 3, 0xa);
@@ -4160,7 +4160,7 @@ export class CGameScreen {
       const widget = new CTextWidget().initTextWidget();
       retVal = widget;
       this.textEntryWidget = widget;
-      if (widget === 0) {
+      if ((widget as CTextWidget | 0) === 0) {
         return retVal;                                         // operator new / ctor result
       }
 
@@ -4280,14 +4280,14 @@ export class CGameScreen {
             }
             const newWin = new CMessageSendWindow().initMessSend(this.world);
             this.messageSendWindow = newWin;
-            if (newWin === 0) {
+            if ((newWin as CMessageSendWindow | 0) === 0) {
               return;
             }
             if ((this.messageSendWindow as CMessageSendWindow).openWindow() !== 0) {
               return;
             }
             const oldMsgWin = this.messageSendWindow;
-            if (oldMsgWin !== 0) {
+            if ((oldMsgWin as CMessageSendWindow | 0) !== 0) {
               oldMsgWin.destroyMessSend();
               crtOperatorDelete(this.messageSendWindow);
             }
@@ -4324,14 +4324,14 @@ export class CGameScreen {
             }
             const newWin = new CRankWindow().initGameRank(this.world);
             this.rankWindow = newWin;
-            if (newWin === 0) {
+            if ((newWin as CRankWindow | 0) === 0) {
               return;
             }
             if ((this.rankWindow as CRankWindow).openScreen() !== 0) {
               return;
             }
             const oldRankWin = this.rankWindow;
-            if (oldRankWin !== 0) {
+            if ((oldRankWin as CRankWindow | 0) !== 0) {
               oldRankWin.releaseSurface();
               crtOperatorDelete(this.rankWindow);
             }
@@ -4348,14 +4348,14 @@ export class CGameScreen {
             }
             const newWin = new CMoneyWindow().initMoneyWin(this.world);
             this.moneyWindow = newWin;
-            if (newWin === 0) {
+            if ((newWin as CMoneyWindow | 0) === 0) {
               return;
             }
             if ((this.moneyWindow as CMoneyWindow).openWindow() !== 0) {
               return;
             }
             const oldMoneyWin = this.moneyWindow;
-            if (oldMoneyWin !== 0) {
+            if ((oldMoneyWin as CMoneyWindow | 0) !== 0) {
               oldMoneyWin.destroyMoneyWin();
               crtOperatorDelete(this.moneyWindow);
             }
@@ -4372,14 +4372,14 @@ export class CGameScreen {
             }
             const newWin = new CAllyWindow().initAllyWin(this.world);
             this.allyWindow = newWin;
-            if (newWin === 0) {
+            if ((newWin as CAllyWindow | 0) === 0) {
               return;
             }
             if ((this.allyWindow as CAllyWindow).openWindow() !== 0) {
               return;
             }
             const oldAllyWin = this.allyWindow;
-            if (oldAllyWin !== 0) {
+            if ((oldAllyWin as CAllyWindow | 0) !== 0) {
               oldAllyWin.destroyAllyWin();
               crtOperatorDelete(this.allyWindow);
             }

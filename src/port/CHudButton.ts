@@ -9,6 +9,7 @@ import { ugt } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
 import { emptyHudButtonBaseDtor } from "./trivial.ts";
 import type { Surface } from "../host/display.ts";
+import type { CText } from "../host/draw.ts";
 // </imports>
 import type { CTileSet } from "./classes.ts";
 
@@ -30,7 +31,7 @@ export class CHudButton {
 
     // Original: sub_402010 at 0x402010
     /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */
-    initHudButton(): any {
+    initHudButton(): this {
       const zero = 0;
       this.buttonId = zero;
       this.commandCode = zero;
@@ -174,7 +175,7 @@ export class CHudButton {
     // Original: sub_402374 at 0x402374
     // Only the low 16 bits of the command code and the hotkey are used; text may be 0.
     /** Assigns command code, sprite, tooltip text and lower/upper-case hotkey. */
-    setCommand(commandCode: number, spriteIndex: number, text: any, hotkey: number) {
+    setCommand(commandCode: number, spriteIndex: number, text: CText | 0, hotkey: number) {
       this.spriteIndex = spriteIndex | 0;
       this.commandCode = (commandCode << 16) >> 16;
       if (text !== 0) {

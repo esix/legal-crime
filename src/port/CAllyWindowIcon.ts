@@ -65,7 +65,7 @@ export class CAllyWindowIcon extends CRefItem {
 
     // Original: sub_45b700 at 0x45b700
     /** Constructor (CAllyWindowIcon). */
-    initAllyWindowIcon(playerObj: CPlayer, worldObj: CWorld): any {
+    initAllyWindowIcon(playerObj: CPlayer, worldObj: CWorld): this {
       this.initRefItem(0);
       setClass(this, CAllyWindowIcon);
       this.player = playerObj;

@@ -45,7 +45,7 @@ export class CPreferencesScreen {
     // Original: sub_432ee0 at 0x432ee0
     // Returns this.
     /** Constructs the two name text boxes and three volume/speed sliders from the app config. */
-    initPreferencesScreen(): any {
+    initPreferencesScreen(): this {
       this.playerNameInput.initTextWidget();                         // CTextWidget ctor
       this.locationNameInput.initTextWidget();                         // CTextWidget ctor
       this.viewInsetSlider.initScrollBar();                         // CScrollBar ctor

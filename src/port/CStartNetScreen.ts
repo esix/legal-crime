@@ -113,7 +113,7 @@ export class CStartNetScreen {
     // Original: sub_433db0 at 0x433db0
     // Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of string group 0xe.
     /** Ctor: builds widgets/lists, loads string table 0xe, sets scroll bars and default sockaddr port. */
-    initStartNetScreen(): any {
+    initStartNetScreen(): this {
       this.peerScrollBar.initScrollBar();
       this.tickerNames.initTickerTextList();
       this.serverScrollBar.initScrollBar();

@@ -59,7 +59,7 @@ export class CJoinGameScreen {
 
     // Original: sub_417860 at 0x417860
     /** Ctor: builds scroll bar, chat input and player list; resets game info and timers. */
-    initJoinGameScreen(): any {
+    initJoinGameScreen(): this {
       this.playerListScrollBar.initScrollBar();
       this.nameInput.initTextWidget();
       this.playerList.initObjList();
@@ -572,10 +572,12 @@ export class CJoinGameScreen {
     // Returns the last value computed on each path; the only caller ignores it.
     /** Polls joining: resends connect/join requests on timers, shows timeout info windows. */
     updateJoinHandshake() {
-      let self = this;
-      let res;
-      let obj;
-      let ptr;
+      // res, obj and ptr each hold values of several types (one register each in the original); self holds this,
+      // then the info window.
+      let self: any = this;
+      let res: any;
+      let obj: any;
+      let ptr: any;
       const comm = G.app.getCommObject();
       const config = G.app.getConfig();
       const listComm = G.app.getListCommunication();

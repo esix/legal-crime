@@ -13,17 +13,17 @@ import type { Rect } from "./classes.ts";
 
 // Helper (not in the original): one iteration of the constructor's zeroing loop. `off` is the byte offset of a
 // 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.
-function ctorZeroGroup16(obj: CScrollBar, off: number) {
+function ctorZeroGroup16(bar: CScrollBar, off: number) {
   if (off === 0x30) {
-    obj.barLeft = 0;
-    obj.barTop = 0;
-    obj.barRight = 0;
-    obj.barBottom = 0;
+    bar.barLeft = 0;
+    bar.barTop = 0;
+    bar.barRight = 0;
+    bar.barBottom = 0;
     return;
   }
   // embedded RECT at this+off
-  const r = [obj.decButtonSrcRect, obj.incButtonSrcRect, obj.thumbSrcRect, obj.decButtonPressedSrcRect,
-    obj.incButtonPressedSrcRect][(off - 0x40) >> 4];
+  const r = [bar.decButtonSrcRect, bar.incButtonSrcRect, bar.thumbSrcRect, bar.decButtonPressedSrcRect,
+    bar.incButtonPressedSrcRect][(off - 0x40) >> 4];
   r.left = 0;
   r.top = 0;
   r.right = 0;
@@ -603,7 +603,7 @@ export class CScrollBar extends CTextWidgetBase {
     // Original: sub_406996 at 0x406996
     // Returns this.
     /** Constructor (CScrollBar). */
-    initScrollBar(): any {
+    initScrollBar(): this {
       this.initTextWidgetBase(1);
       setClass(this, CScrollBar);
       const zero = 0;

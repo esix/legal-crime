@@ -62,7 +62,7 @@ export class CAllyWindow {
     // start position from one of four 13-entry tables chosen by the two mutual alliance tests (one counter per
     // table, each advanced mod 13). Returns this.
     /** Constructor: builds a draggable icon per other living player, placed by mutual alliance zone. */
-    initAllyWin(world: CWorld): any {
+    initAllyWin(world: CWorld): this {
       this.playerItems.initList();                      // CList ctor
       this.surface = 0;
       this.hoveredButton = -1;
@@ -85,7 +85,7 @@ export class CAllyWindow {
         if (player !== localPlayer) {
           if (player.isAlive() !== 0) {
             let item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
-            if (item !== 0) {
+            if ((item as CAllyWindowIcon | 0) !== 0) {
               if (uint16(items.insertItem(8, item)) === 1) {
                 if (player.getRelation(localPlayer) === 1) {
                   if (localPlayer.getRelation(player) === 1) {
@@ -105,7 +105,7 @@ export class CAllyWindow {
                   }
                 }
               } else {
-                if (item !== 0) {
+                if ((item as CAllyWindowIcon | 0) !== 0) {
                   item.destroy(1);
                 }
               }

@@ -7,6 +7,7 @@ import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
+import type { CText } from "../host/draw.ts";
 
 // vtable 0x48d48c
 export class CMessageLogEntry extends CRefItem {
@@ -46,7 +47,7 @@ export class CMessageLogEntry extends CRefItem {
     // Original: sub_43c4b0 at 0x43c4b0
     // packedLoc is stored as two 16-bit words. Returns this.
     /** Constructor (CMessageLogEntry). */
-    initMessageLogEntry(srcText: any, packedLoc: number, kind: number): any {
+    initMessageLogEntry(srcText: CText, packedLoc: number, kind: number): this {
         this.initRefItem(1);                                       // CRefItem ctor, tag 1
         setClass(this, CMessageLogEntry);
         this.text = cString(srcText);

@@ -9,6 +9,7 @@ import { CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
 import type { CList } from "./classes.ts";
+import type { CText } from "../host/draw.ts";
 
 // CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
 export class CMsgLog {
@@ -18,7 +19,7 @@ export class CMsgLog {
 
     // Original: sub_43c505 at 0x43c505
     /** Constructs the embedded empty message list; returns this. */
-    initMsgLog(): any {
+    initMsgLog(): this {
       this.messages.initList();
       return this;
     }
@@ -42,7 +43,7 @@ export class CMsgLog {
     // Original: sub_43c563 at 0x43c563
     // `location` is a packed map cell (two 16-bit words). An empty text is ignored and returns 0.
     /** Appends a non-empty message, trimming to 20 entries; returns 0 ok, 1 alloc fail, 2 append fail. */
-    addMessage(text: any, location: number, kind: number) {
+    addMessage(text: CText | 0, location: number, kind: number) {
       if (text === 0) {
         return 0;
       }
@@ -50,12 +51,12 @@ export class CMsgLog {
       if (cbyte(text, 0) === 0) {
         return 0;
       }
-      let msgItem = new CMessageLogEntry().initMessageLogEntry(text, location, kind);
+      let msgItem: CMessageLogEntry | 0 = new CMessageLogEntry().initMessageLogEntry(text, location, kind);
       if (!msgItem) {
         return 1;
       }
       if (uint16(this.messages.insertItem(8, msgItem)) !== 1) {
-        if (msgItem !== 0) {
+        if ((msgItem as CMessageLogEntry | 0) !== 0) {
           msgItem.destroy(1);
         }
         return 2;
@@ -116,7 +117,7 @@ export class CMsgLog {
 
     // Original: sub_43c620 at 0x43c620
     /** Returns the map cell stored with the index-th message, or -1 if none. */
-    getMessageCell(index: any) {
+    getMessageCell(index: number) {
       let location = -1;
       if (int16(this.messages.getCount()) > index) {
         let i = 0;

@@ -24,7 +24,7 @@ export class CCreditsScreen {
     // Original: sub_407300 at 0x407300
     // Returns this. Also fills six entries of the string-pointer list G.creditLines from string-table section 3.
     /** Clears fields and fills six credits string pointers from string-table section 3. */
-    initCreditsScreen(): any {
+    initCreditsScreen(): this {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;

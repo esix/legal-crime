@@ -41,7 +41,7 @@ export class CMessageSendWindow {
     // For every living player except the local one, creates a CMessageSendIcon, appends it to playerItems and
     // positions it from the zone-origin table of the player's message group and a per-group running counter.
     /** Constructor: builds a draggable icon per other living player, placed by its message zone. */
-    initMessSend(world: CWorld): any {
+    initMessSend(world: CWorld): this {
       this.playerItems.initList();
       this.surface = 0;
       this.hoveredButton = -1;
@@ -62,7 +62,7 @@ export class CMessageSendWindow {
         do {
           if (otherPlayer !== localPlayer && otherPlayer.isAlive() !== 0) {
             let item = new CMessageSendIcon().initMessageSendIcon(otherPlayer, this.world);
-            if (item !== 0) {
+            if ((item as CMessageSendIcon | 0) !== 0) {
               if (uint16(items.insertItem(8, item)) === 1) {
                 let group = int16(otherPlayer.getMessageGroup());
                 // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown).
@@ -82,7 +82,7 @@ export class CMessageSendWindow {
                 const nextCount = ((zoneCounters[group] + 1) | 0) % 12;
                 group = int16(otherPlayer.getMessageGroup());
                 zoneCounters[group] = nextCount;
-              } else if (item !== 0) {
+              } else if ((item as CMessageSendIcon | 0) !== 0) {
                 item.destroy(1);
               }
             }

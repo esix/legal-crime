@@ -5,7 +5,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { CTickerText } from "./classes.ts";
 // </imports>
-import type { CList } from "./classes.ts";
+import type { CDatagram, CList } from "./classes.ts";
 
 // CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
 export class CTickerTextList {
@@ -16,7 +16,7 @@ export class CTickerTextList {
 
     // Original: sub_45c350 at 0x45c350
     /** Constructs the list and loads the 8 default player-name strings into the global table. */
-    initTickerTextList(): any {
+    initTickerTextList(): this {
       this.names.initList();
       const zero = 0;
       this.selectedIndex = zero;
@@ -71,15 +71,16 @@ export class CTickerTextList {
     }
 
     // Original: sub_45c4e4 at 0x45c4e4
-    /** Appends a new ref item for the item unless a duplicate exists, else deletes it. */
-    addItemIfAbsent(item: any) {
-      let record = item;
+    // A duplicate record is not deleted here.
+    /** Appends a CTickerText made from the record (it takes the record and deletes it) unless one with the same name exists. */
+    addItemIfAbsent(item: CDatagram) {
+      let record: CDatagram | 0 = item;
       let value: any = this.names.moveFirst();
       let nameItem: CTickerText | 0 = value;
       let state = nameItem !== 0 ? 0x45c536 : 0x45c4fe;
       for (;;) {
         if (state === 0x45c536) {
-          value = (nameItem as CTickerText).matchesRecord(record);
+          value = (nameItem as CTickerText).matchesRecord(record as CDatagram);   // record is still set in this state
           if (value === 0) {
             value = this.names.moveNext();
             nameItem = value;

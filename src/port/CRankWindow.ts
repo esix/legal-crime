@@ -41,7 +41,7 @@ export class CRankWindow {
     // income, the count of their units (list 1) whose unit type is not 7, and the counts of their legal and
     // illegal businesses (list 0, kind 0). Phase 2 places the local player on each range as a bar length.
     /** Computes the local player's rank bar lengths relative to all players' min/max stats. */
-    initGameRank(world: CWorld): any {
+    initGameRank(world: CWorld): this {
       this.surface = 0;
       this.hoveredButton = -1;
       // Pair i = (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32.

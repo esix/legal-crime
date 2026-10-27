@@ -63,7 +63,7 @@ export class CScenarioScreen {
     // On the first construction (G.scenarioTextsLoaded == 0) it fills the 21 episode text records from the episode files
     // (sections SCENARIONAME / STORYTEXT / OBJECTIVETEXT, and the map name).
     /** Constructor: builds map list and scroll bar, and loads scenario texts from episode files once. */
-    initScenarioScreen(): any {
+    initScenarioScreen(): this {
       crtChkstk();
       this.mapList.initMapList();
       this.scrollBar.initScrollBar();

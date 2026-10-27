@@ -35,7 +35,7 @@ export class CLicenceScreen {
     // numbers, places each field at x 0x194 with y 0xb6 + 0x2c*i, links them into a ring 0→1→…→6→0, focuses element
     // 0. Returns this.
     /** Constructor: builds the 7 licence input fields in a focus ring and clears state. */
-    initLicenceScreen(): any {
+    initLicenceScreen(): this {
       // CTextWidget ctor on each of the 7 fields
       crtVecCtor(this.numberInputs, 0x48, 7, (widget: any) => widget.initTextWidget(), 0);
       this.backgroundSurface = 0;

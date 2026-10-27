@@ -15,6 +15,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
+import type { CText } from "../host/draw.ts";
 
 // char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep21.epi" whose TIPTEXT sections fill the
 // tip table (one row per file). Table at 0x48dcf4.
@@ -37,7 +38,7 @@ export class CInfoWindow {
 
     // Original: sub_447a41 at 0x447a41
     /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */
-    initInfoWindow(title: any, buttonMode: number): any {
+    initInfoWindow(title: CText | 0, buttonMode: number): this {
       this.surface = 0;
       this.buttonMode = buttonMode | 0;
       this.hoveredButton = 0;
@@ -53,7 +54,7 @@ export class CInfoWindow {
     // 18 heap 0x100-byte lines per row, parsed from the "TIPTEXT" episode section; empty lines are freed and set
     // to NULL.
     /** Constructor with tip index; builds the shared TIPTEXT table on first use; returns this. */
-    initTipWindow(title: any, buttonMode: number, tipIndex: number): any {
+    initTipWindow(title: CText | 0, buttonMode: number, tipIndex: number): this {
       crtChkstk();
       this.surface = 0;
       this.buttonMode = buttonMode | 0;
@@ -259,7 +260,7 @@ export class CInfoWindow {
     // Original: sub_4481a5 at 0x4481a5
     // lineIndex is compared signed. Returns the line's text when set, else lineIndex.
     /** Sets body line lineIndex if it is below 10. */
-    setBodyLine(lineIndex: number, text: any) {
+    setBodyLine(lineIndex: number, text: CText | 0) {
       const lineIdx = lineIndex | 0;
       if (lineIdx < 10) {
         // UNVERIFIED: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);

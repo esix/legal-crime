@@ -80,7 +80,7 @@ export class CGameEndScreen {
     // Original: sub_43c7f0 at 0x43c7f0
     // Returns this.
     /** Constructs the chat text box and message log; stores starting money as money-graph maximum. */
-    initGameEndScreen(startingMoney: number): any {
+    initGameEndScreen(startingMoney: number): this {
       this.chatInput.initTextWidget();
       this.chatLog.initMsgLog();
       this.backgroundSurface = 0;

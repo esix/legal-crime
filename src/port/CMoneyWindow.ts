@@ -25,7 +25,7 @@ export class CMoneyWindow {
 
     // Original: sub_4629a6 at 0x4629a6
     /** Constructor: sets up the amount slider and the recipient list from other players; returns this. */
-    initMoneyWin(world: CWorld): any {
+    initMoneyWin(world: CWorld): this {
       this.amountSlider.initScrollBar();                       // CScrollBar ctor
       this.recipientItems.initList();                      // CList init
       const localPlayer = world.getLocalPlayer();
@@ -49,9 +49,9 @@ export class CMoneyWindow {
       do {
         if (player !== localPlayer && player.isAlive() !== 0) {
           let item = new CMoneyRecipient().initMoneyRecipient(player);
-          if (item !== 0) {
+          if ((item as CMoneyRecipient | 0) !== 0) {
             if (uint16(items.insertItem(8, item)) !== 1) {
-              if (item !== 0) {
+              if ((item as CMoneyRecipient | 0) !== 0) {
                 item.destroy(1);
               }
               return this;

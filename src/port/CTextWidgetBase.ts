@@ -30,7 +30,7 @@ export class CTextWidgetBase {
 
     // Original: sub_406080 at 0x406080
     /** Constructor (CTextWidgetBase). */
-    initTextWidgetBase(kind: number): any {
+    initTextWidgetBase(kind: number): this {
       setClass(this, CTextWidgetBase);
       this.isFocused = 0;
       this.widgetKind = kind | 0;

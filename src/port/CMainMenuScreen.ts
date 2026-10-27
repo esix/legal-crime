@@ -41,7 +41,7 @@ export class CMainMenuScreen {
     // Original: sub_408ea0 at 0x408ea0
     // Returns this.
     /** Clears surfaces, hover and animation slots and records the current tick. */
-    initMainMenu(): any {
+    initMainMenu(): this {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
