@@ -4,13 +4,18 @@
 import { int16 } from "../runtime/mem.js";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x4913c4
 export class CBusinessCountCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare requiredCount: number;
+    declare illegalKind: number;
+
     // Original: sub_463a40 at 0x463a40
     // Counts (16-bit) the objects of world list 0 of kind 0 owned by this player with this illegal kind;
     // returns 1 if the required count (signed 16-bit) <= count, else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       let count = 0;
       const objList = world.getCategoryList(0);
       let obj = objList.seek(4, 0);
@@ -34,7 +39,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
 
     // Original: sub_463ac0 at 0x463ac0
     // Returns 1 if the condition belongs to the given player, else 0.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       if (this.player === player) {                       // player object identity compare
         return 1;
       }
@@ -44,7 +49,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
     // Original: sub_463a13 at 0x463a13
     // Constructor. Stores the player, the required count (low 16 bits) and the illegal kind. Returns this.
     /** Constructor (CBusinessCountCondition). */
-    initBusinessCountCondition(ownerPlayer: any, required: any, kind: any): any {
+    initBusinessCountCondition(ownerPlayer: CPlayer | 0, required: number, kind: number): any {
       this.initVictoryCondition();                                    // CVictoryCondition ctor
       setClass(this, CBusinessCountCondition);
       this.player = ownerPlayer;

@@ -4,12 +4,16 @@
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x491394
 export class CRecruitUnitTypeCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare unitType: number;
+
     // Original: sub_463774 at 0x463774
     // Walks world list 1; returns 1 as soon as an object's unit type equals this.unitType, else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(1);
       let unit = objList.seek(4, 0);
       if (unit === 0) {
@@ -26,14 +30,14 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
 
     // Original: sub_4637e0 at 0x4637e0
     // Always 1; the player is not looked at.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       return 1;
     }
 
     // Original: sub_463750 at 0x463750
     // Returns this.
     /** Constructor (CRecruitUnitTypeCondition). */
-    initRecruitUnitTypeCondition(ownerPlayer: any, unitTypeId: any): any {
+    initRecruitUnitTypeCondition(ownerPlayer: CPlayer | 0, unitTypeId: number): any {
       this.initVictoryCondition();
       setClass(this, CRecruitUnitTypeCondition);
       this.player = ownerPlayer;

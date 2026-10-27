@@ -6,13 +6,19 @@
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CReachLocationCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare targetPosition: number;     // packed x/y
+    declare maxDistance: number;        // float32
+    declare unitType: number;           // 0xd = any type
+
     // Original: sub_463bc3 at 0x463bc3
     // Looks up the world object at the target position, then walks the world's unit list: returns 1 for the
     // first living unit of this player whose distance to the target is not above maxDistance (an unordered
     // compare also fails) and whose type matches (0xd = any type); else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(1);
       let unit = objList.seek(4, 0);
       const targetId = world.getCellObjectId(this.targetPosition);
@@ -43,7 +49,7 @@ export class CReachLocationCondition extends CVictoryCondition {
 
     // Original: sub_463c80 at 0x463c80
     // Returns 1 if this condition belongs to the given player.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       if (this.player === player) {
         return 1;
       }
@@ -53,7 +59,7 @@ export class CReachLocationCondition extends CVictoryCondition {
     // Original: sub_463b93 at 0x463b93
     // maxDist is a float32. Returns this.
     /** Constructor (CReachLocationCondition). */
-    initReachLocationCondition(ownerPlayer: any, targetPos: any, maxDist: any, unitTypeId: any): any {
+    initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: number, maxDist: number, unitTypeId: number): any {
       this.initVictoryCondition();                                    // CVictoryCondition ctor
       setClass(this, CReachLocationCondition);
       this.player = ownerPlayer;

@@ -4,12 +4,16 @@
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x49137c
 export class CNetIncomeCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare netIncomeThreshold: number;
+
     // Original: sub_463610 at 0x463610
     // Returns 1 if the first player in world list 2 has net income above the threshold (signed), else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(2);
       const playerObj = objList.seek(4, 0);
       // the original does not check for a null player
@@ -22,13 +26,13 @@ export class CNetIncomeCondition extends CVictoryCondition {
 
     // Original: sub_463650 at 0x463650
     // Always true; neither this nor the player is read.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       return 1;
     }
 
     // Original: sub_4635e7 at 0x4635e7
     /** Constructor (CNetIncomeCondition). */
-    initNetIncomeCondition(ownerPlayer: any, threshold: any): any {
+    initNetIncomeCondition(ownerPlayer: CPlayer | 0, threshold: number): any {
       this.initVictoryCondition();
       setClass(this, CNetIncomeCondition);
       this.player = ownerPlayer;

@@ -4,12 +4,16 @@
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CCaptureInDistrictCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare districtClass: number;
+
     // Original: sub_4638d0 at 0x4638d0
     // Walks the world's building list; returns 1 for the first building of kind 0 owned by this player whose
     // illegal kind is neither 0 nor 5 and whose district class matches; else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(0);
       let obj = objList.seek(4, 0);
       if (obj === 0) {
@@ -34,7 +38,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
 
     // Original: sub_463960 at 0x463960
     // Returns 1 if this condition belongs to the given player.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       if (this.player === player) {
         return 1;
       }
@@ -44,7 +48,7 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     // Original: sub_4638a6 at 0x4638a6
     // Returns this.
     /** Constructor (CCaptureInDistrictCondition). */
-    initCaptureInDistrictCondition(ownerPlayer: any, district: any): any {
+    initCaptureInDistrictCondition(ownerPlayer: CPlayer | 0, district: number): any {
       this.initVictoryCondition();                                    // CVictoryCondition ctor
       setClass(this, CCaptureInDistrictCondition);
       this.player = ownerPlayer;

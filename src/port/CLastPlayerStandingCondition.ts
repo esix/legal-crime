@@ -5,7 +5,7 @@
 import { int16 } from "../runtime/mem.js";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CLastPlayerStandingCondition extends CVictoryCondition {
     // Original: sub_463f97 at 0x463f97
@@ -36,8 +36,8 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
 
     // Original: sub_464010 at 0x464010
     // Returns 1 if the player is alive, else 0.
-    isVictoryFor(player: any) {
-      const alive = player.isAlive();
+    isVictoryFor(player: CPlayer | 0) {
+      const alive = (player as CPlayer).isAlive();
       return (alive >>> 0) < 1 ? 0 : 1;
     }
 

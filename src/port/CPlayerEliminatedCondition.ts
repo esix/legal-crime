@@ -4,9 +4,11 @@
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
-import type { CLocalPlayer, CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CPlayerEliminatedCondition extends CVictoryCondition {
+    declare player: CPlayer;            // set by the constructor, never cleared
+
     // Original: sub_463f00 at 0x463f00
     // vtable slot +0x0. Returns 0 if some object of world list 1 is owned by player, else 1.
     isEpisodeEndMet(world: CWorld) {
@@ -26,7 +28,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
 
     // Original: sub_463f62 at 0x463f62
     // vtable slot +0x4. Returns this.player != player.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       if (this.player !== player) {
         return 1;
       }
@@ -35,7 +37,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
 
     // Original: sub_463ee0 at 0x463ee0
     /** Constructor (CPlayerEliminatedCondition). */
-    initPlayerEliminatedCondition(ownerPlayer: CLocalPlayer): any {
+    initPlayerEliminatedCondition(ownerPlayer: CPlayer): any {
       this.initVictoryCondition();
       setClass(this, CPlayerEliminatedCondition);
       this.player = ownerPlayer;

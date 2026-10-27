@@ -4,7 +4,7 @@
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x491424
 export class CLocalPlayerDeadCondition extends CVictoryCondition {
@@ -23,8 +23,8 @@ export class CLocalPlayerDeadCondition extends CVictoryCondition {
 
     // Original: sub_464140 at 0x464140
     // Returns 1 if the player is alive, else 0.
-    isVictoryFor(player: any) {
-      const alive = player.isAlive();
+    isVictoryFor(player: CPlayer | 0) {
+      const alive = (player as CPlayer).isAlive();
       return (alive >>> 0) < 1 ? 0 : 1;
     }
 

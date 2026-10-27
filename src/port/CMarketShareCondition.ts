@@ -5,10 +5,14 @@
 import { fcomSW, fromDouble, toFloat32 } from "../runtime/x87.js";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
-import type { CLocalPlayer, CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x4913b8
 export class CMarketShareCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare marketShareThreshold: number; // float32
+    declare marketIndex: number;
+
     // Original: sub_4639b0 at 0x4639b0
     // Takes the FIRST object of world list 2 (no NULL check), reads its share of marketIndex and returns 1 if
     // marketShareThreshold < share (ordered), else 0.
@@ -31,14 +35,14 @@ export class CMarketShareCondition extends CVictoryCondition {
     }
 
     // Original: sub_463a07 at 0x463a07
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       return 1;
     }
 
     // Original: sub_463980 at 0x463980
     // Returns this.
     /** Constructor (CMarketShareCondition). */
-    initMarketShareCondition(ownerPlayer: CLocalPlayer, threshold: number, market: number): any {
+    initMarketShareCondition(ownerPlayer: CPlayer | 0, threshold: number, market: number): any {
       this.initVictoryCondition();                                    // CVictoryCondition ctor
       setClass(this, CMarketShareCondition);
       this.player = ownerPlayer;

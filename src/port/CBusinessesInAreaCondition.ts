@@ -6,14 +6,21 @@
 import { highInt16, int16 } from "../runtime/mem.js";
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CBusinessesInAreaCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare boxMin: number;             // packed x/y
+    declare boxMax: number;             // packed x/y
+    declare illegalKind: number;
+    declare requiredCount: number;
+
     // Original: sub_463cd8 at 0x463cd8
     // vtable slot +0x0. Walks world list 0; counts objects of kind 0 owned by player whose illegal kind equals
     // illegalKind (or is nonzero when illegalKind == 6) and whose position lies inside the box
     // [x(boxMin)..x(boxMax)] x [y(boxMin)..y(boxMax)] (signed words). Returns 1 once the count reaches
     // requiredCount, else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       let count = 0;
       const objList = world.getCategoryList(0);
       let obj = objList.seek(4, 0);
@@ -57,7 +64,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
 
     // Original: sub_463db8 at 0x463db8
     // vtable slot +0x4. Returns this.player == player.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       if (this.player === player) {
         return 1;
       }
@@ -67,7 +74,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     // Original: sub_463ca0 at 0x463ca0
     // Only the low word of required is kept.
     /** Constructor (CBusinessesInAreaCondition). */
-    initBusinessesInAreaCondition(ownerPlayer: any, minCorner: any, maxCorner: any, kind: any, required: any): any {
+    initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: number, maxCorner: number, kind: number, required: number): any {
       this.initVictoryCondition();
       setClass(this, CBusinessesInAreaCondition);
       this.player = ownerPlayer;

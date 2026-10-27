@@ -4,13 +4,18 @@
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
 // </imports>
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x491418
 export class CUnitTypeBelowCountCondition extends CVictoryCondition {
+    declare player: CPlayer | 0;        // 0 when the episode file names no such player
+    declare unitType: number;
+    declare countLimit: number;
+
     // Original: sub_464051 at 0x464051
     // Counts (as int16) the living objects of world list 1 whose unit type matches; returns 1 if the limit is
     // greater than that count, else 0.
-    isEpisodeEndMet(world: any) {
+    isEpisodeEndMet(world: CWorld) {
       let aliveCount = 0;
       const objList = world.getCategoryList(1);
       let unit = objList.seek(4, 0);
@@ -32,7 +37,7 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
 
     // Original: sub_4640d0 at 0x4640d0
     // Returns 1 if this condition belongs to the given player.
-    isVictoryFor(player: any) {
+    isVictoryFor(player: CPlayer | 0) {
       if (this.player === player) {
         return 1;
       }
@@ -42,7 +47,7 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     // Original: sub_464025 at 0x464025
     // The limit is stored as a 16-bit value.
     /** Constructor (CUnitTypeBelowCountCondition). */
-    initUnitTypeBelowCountCondition(ownerPlayer: any, unitTypeId: any, limit: any): any {
+    initUnitTypeBelowCountCondition(ownerPlayer: CPlayer | 0, unitTypeId: number, limit: number): any {
       this.initVictoryCondition();
       setClass(this, CUnitTypeBelowCountCondition);
       this.player = ownerPlayer;
