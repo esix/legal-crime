@@ -10,6 +10,19 @@ import { KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, STRUCTURE_KIND } from "./id
 // </imports>
 import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";
 
+// The fog-of-war edge sprites a visible road cell draws towards each neighbour cell that is not visible, in the
+// original's order (clockwise from x-1, y-1).
+const FOG_EDGES = [
+    { dx: -1, dy: -1, sprite: 0x9c8 },
+    { dx: 0, dy: -1, sprite: 0x9c9 },
+    { dx: 1, dy: -1, sprite: 0x9ca },
+    { dx: 1, dy: 0, sprite: 0x9cb },
+    { dx: 1, dy: 1, sprite: 0x9cc },
+    { dx: 0, dy: 1, sprite: 0x9cd },
+    { dx: -1, dy: 1, sprite: 0x9ce },
+    { dx: -1, dy: 0, sprite: 0x9cf },
+];
+
 export abstract class CStaticObject extends CMapObject {
     declare cellPos: number;            // packed x | y << 16
     declare occupants: CObList;         // the mobiles in the cell
@@ -101,7 +114,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_438c20 at 0x438c20
-    // Draws the cell: the block's ground sprite, fog-of-war sprites for kind-2 cells, then the mobiles of this
+    // Draws the cell: the block's ground sprite, fog-of-war sprites for road cells, then the mobiles of this
     // cell and of the four neighbouring cells that overlap it. blockSpriteArg is the packed cell position.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
@@ -123,76 +136,14 @@ export abstract class CStaticObject extends CMapObject {
         if (result === 0) {
           tileDrawer.drawSprite(0x49, x, y, -1);
         } else {
-          // --- neighbour (x-1, y-1) → sprite 0x9c8 ---
-          neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) - 1);
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9c8, x, y, -1);
-            }
-          }
-          // --- neighbour (x, y-1) → sprite 0x9c9 ---
-          neighbourPos = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) - 1);
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9c9, x, y, -1);
-            }
-          }
-          // --- neighbour (x+1, y-1) → sprite 0x9ca ---
-          neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) - 1);
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9ca, x, y, -1);
-            }
-          }
-          // --- neighbour (x+1, y) → sprite 0x9cb ---
-          neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg));
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9cb, x, y, -1);
-            }
-          }
-          // --- neighbour (x+1, y+1) → sprite 0x9cc ---
-          neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) + 1);
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9cc, x, y, -1);
-            }
-          }
-          // --- neighbour (x, y+1) → sprite 0x9cd ---
-          neighbourPos = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) + 1);
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9cd, x, y, -1);
-            }
-          }
-          // --- neighbour (x-1, y+1) → sprite 0x9ce ---
-          neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) + 1);
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9ce, x, y, -1);
-            }
-          }
-          // --- neighbour (x-1, y) → sprite 0x9cf ---
-          neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg));
-          if (this.world.isCellInMapBounds(neighbourPos)) {
-            objectId = this.world.getCellObjectId(neighbourPos);
-            cellObj = this.world.getObjectById(objectId) as CStaticObject;
-            if (cellObj.isVisible() === 0) {
-              tileDrawer.drawSprite(0x9cf, x, y, -1);
+          // the fog edge towards each neighbour cell that is not visible
+          for (const edge of FOG_EDGES) {
+            const edgePos = pack16(int16(blockSpriteArg) + edge.dx, highInt16(blockSpriteArg) + edge.dy);
+            if (this.world.isCellInMapBounds(edgePos)) {
+              const edgeCell = this.world.getObjectById(this.world.getCellObjectId(edgePos)) as CStaticObject;
+              if (edgeCell.isVisible() === 0) {
+                tileDrawer.drawSprite(edge.sprite, x, y, -1);
+              }
             }
           }
         }
