@@ -1,5 +1,6 @@
 // Mutable global variables of the original executable with their initial values; each comment ends with the
-// original address.
+// original address. They all live in the one object G, which the replay digest walks (in property order) as the
+// root of the game state, so initGlobals must assign them in a fixed order.
 import { zeroInit } from './layouts.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapSetupControl, CRelayGame, CRelayPlayer,
     CStringTable } from '../port/classes.ts';
@@ -79,9 +80,11 @@ export interface Globals {
     commandLinePlayerName: string;
 }
 
+/** The original's global variables; empty until initGlobals runs. */
 export const G = {} as Globals;
 
-export function initGlobals() {
+/** Gives every global its initial value (the original's static data). */
+export function initGlobals(): void {
     // Credits lines (char*[32], 0 separates the sections); the section titles are replaced from the string table.
     G.creditLines = ["Music", 0, "Miikka Soini", 0, 0, "Voices", 0, "David Doerr", "Mike Nolan", "Keith Pillow", 0, 0,
         "Sound Effects", 0, "Olli Huhtanen", 0, 0, "Graphics Assistant", 0, "Ari Lindblad", 0, 0, "Quality Assurance", 0,
@@ -129,7 +132,7 @@ export function initGlobals() {
     G.commandLabelDisguise = 0; // ptr -> char (string-table entry) (0x4a1390)
     G.commandLabelAskCopsToArrest = 0; // ptr -> char (string-table entry) (0x4a1394)
     G.commandLabelPaySnitch = 0; // ptr -> char (string-table entry) (0x4a1398)
-    G.businessCategoryNames = Array.from({ length: 6 }, (_, i) => 0); // the six business category names (char*[6], from the string table) (0x4a139c)
+    G.businessCategoryNames = Array.from({ length: 6 }, () => 0); // the six business category names (char*[6], from the string table) (0x4a139c)
     G.netTickerText = ""; // the scrolling ticker text of the net screen (0x4a13b4)
     G.staticObjectVisionGrid = new Uint8Array(964); // uint8[31*31] vision scratch grid of the static objects (0x4a14b4)
     G.bigNumberOpBuffer = new Uint8Array(256); // uint8[0x100] ("OPBUF") (0x4a1878)
@@ -138,7 +141,7 @@ export function initGlobals() {
     G.visibilityShapeGrid = new Uint8Array(964); // uint8[31*31] scratch grid of computeVisibilityShape (0x4e3058)
     G.infoTipLines = Array.from({ length: 21 }, () => new Array(18).fill(0)); // TIPTEXT of the 21 episodes for the info window (char*[21][18]) (0x4e341c)
     G.udpGameComm = 0; // the UDP game communication object (CCUDPGameCommunication), or 0 (0x4e3a04)
-    G.tickerNames = Array.from({ length: 8 }, (_, i) => 0); // the eight names of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
+    G.tickerNames = Array.from({ length: 8 }, () => 0); // the eight names of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
     G.scenarioTexts = Array.from({ length: 21 }, () => zeroInit({}, 'ScenarioText')); // array struct ScenarioText[21] (0x4c each) (0x4e3a2c)
     G.helpTipLines = Array.from({ length: 22 }, () => new Array(18).fill(0)); // TIPTEXT of the 22 episodes for the help window (char*[22][18]) (0x4e4068)
     G.crtClockBase = 0; // tick count at startup, the base of clock() (uint32) (0x4e469c)

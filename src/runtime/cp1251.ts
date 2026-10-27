@@ -3,6 +3,7 @@
 const DECODER = new TextDecoder('windows-1251');
 let encodeTable: Map<string, number> | null = null;     // character -> byte
 
+/** cp1251 bytes -> text (every byte decodes to one character). */
 export function decodeCp1251(bytes: AllowSharedBufferSource): string {
     return DECODER.decode(bytes);
 }
@@ -20,6 +21,7 @@ export function cp1251Byte(ch: string): number {
     return b === undefined ? -1 : b;
 }
 
+/** Text -> cp1251 bytes, one per character; a character with no cp1251 byte throws. */
 export function encodeCp1251(text: string): Uint8Array {
     const out = new Uint8Array(text.length);
     for (let i = 0; i < text.length; i++) {
