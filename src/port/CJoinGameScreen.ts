@@ -445,7 +445,7 @@ export class CJoinGameScreen {
       const peers = G.app.getGameList();
       let res: any = packet.getControlMessageType();
       let obj: any = (res - 2) | 0;
-      let infoWin = 0;                                     // written before every read
+      let infoWin: CInfoWindow | 0 = 0;                    // written before every read
       let target = 0x418af8;
       if (!ugt(obj, 8)) {
         target = PACKET_JUMP_TABLE[obj];
@@ -493,7 +493,7 @@ export class CJoinGameScreen {
           if (obj === 0) break;
           res = obj.openInfoWindow();
           if (res === 0) {
-            res = cleanupInfoWindow_418b10(infoWin, res);
+            res = discardPacketInfoWindow(infoWin, res);
             break;
           }
           obj.setBodyLine(0, G.stringTable.getString(8, 9));
@@ -550,7 +550,7 @@ export class CJoinGameScreen {
           if (obj === 0) break;
           res = obj.openInfoWindow();
           if (res === 0) {
-            res = cleanupInfoWindow_418b10(infoWin, res);
+            res = discardPacketInfoWindow(infoWin, res);
             break;
           }
           obj.setBodyLine(0, G.stringTable.getString(8, 0xe));
@@ -602,7 +602,7 @@ export class CJoinGameScreen {
           }
           res = obj.openInfoWindow();
           if (res === 0) {
-            return cleanupInfoWindow_418eec(self, res);
+            return discardHandshakeInfoWindow(self, res);
           }
           res = G.stringTable.getString(8, 0x12);
           res = obj.setBodyLine(0, res);
@@ -722,7 +722,7 @@ export class CJoinGameScreen {
         }
         res = obj.openInfoWindow();
         if (res === 0) {
-          return cleanupInfoWindow_418eec(self, res);
+          return discardHandshakeInfoWindow(self, res);
         }
         res = G.stringTable.getString(8, 0x16);
         res = obj.setBodyLine(0, res);
@@ -762,8 +762,9 @@ export class CJoinGameScreen {
     }
 }
 
-// Helper (not an original function): the shared tail of handleNetworkPacket when opening an info window failed.
-function cleanupInfoWindow_418b10(infoWin: any, res: any) {
+// Helper (not an original function): the shared tail of handleNetworkPacket (at 0x418b10) when opening an info
+// window failed.
+function discardPacketInfoWindow(infoWin: CInfoWindow | 0, res: any) {
   if (infoWin === 0) {
     return res;
   }
@@ -774,9 +775,9 @@ function cleanupInfoWindow_418b10(infoWin: any, res: any) {
   return 0;
 }
 
-// Helper (not an original function): the shared tail of updateJoinHandshake when opening an info window failed
-// (res is that result, 0).
-function cleanupInfoWindow_418eec(infoWin: any, res: any) {
+// Helper (not an original function): the shared tail of updateJoinHandshake (at 0x418eec) when opening an info
+// window failed (res is that result, 0).
+function discardHandshakeInfoWindow(infoWin: CInfoWindow | 0, res: any) {
   if (infoWin) {
     res = infoWin.releaseSurface();
     crtOperatorDelete(infoWin);

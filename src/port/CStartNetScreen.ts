@@ -1266,29 +1266,29 @@ export class CStartNetScreen {
         return result;
       }
       this.isUnreachableWindowShown = 1;
-      let infoWindow: any = new CInfoWindow();
+      const newWindow = new CInfoWindow();
+      result = newWindow;
+      const titleText = G.stringTable.getString(0xe, 0xf);
+      const infoWindow = newWindow.initInfoWindow(titleText, 1);
       result = infoWindow;
-      const s_f = G.stringTable.getString(0xe, 0xf);
-      result = infoWindow.initInfoWindow(s_f, 1);
-      infoWindow = result;
-      if (infoWindow === 0) {
+      if ((infoWindow as CInfoWindow | 0) === 0) {
         return result;
       }
       result = infoWindow.openInfoWindow();
       if (result === 0) {
-        if (infoWindow === 0) {
+        if ((infoWindow as CInfoWindow | 0) === 0) {
           return result;
         }
         infoWindow.releaseSurface();
         result = crtOperatorDelete(infoWindow);
         return result;
       }
-      const s_10 = G.stringTable.getString(0xe, 0x10);
-      const message = format(s_10);
+      const firstLineFormat = G.stringTable.getString(0xe, 0x10);
+      const message = format(firstLineFormat);
       // sprintf with no extra arguments
       infoWindow.setBodyLine(0, message);
-      const s_11 = G.stringTable.getString(0xe, 0x11);
-      infoWindow.setBodyLine(2, s_11);
+      const thirdLine = G.stringTable.getString(0xe, 0x11);
+      infoWindow.setBodyLine(2, thirdLine);
       result = G.app.replaceInfoWindow(infoWindow, 1);
       return result;
     }
@@ -1303,7 +1303,7 @@ export class CStartNetScreen {
 // Original: sub_434340 at 0x434340
 // The second argument is never read.
 /** Loads the start-net screen surfaces; returns 1 on success, else 0. */
-export function prepareStartNetScreen(screen: any) {
+export function prepareStartNetScreen(screen: CStartNetScreen) {
   const loaded = screen.loadScreenSurfaces();
   // 0 if loaded == 0, else 1
   return ult(loaded, 1) ? 0 : 1;

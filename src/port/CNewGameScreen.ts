@@ -999,15 +999,15 @@ export class CNewGameScreen {
         if (result !== 0) {
           return result;
         }
-        let infoWin: any = new CInfoWindow(); // new memory is zero-filled
+        const newWindow = new CInfoWindow();             // new memory is zero-filled
         const msgText = G.stringTable.getString(0xc, 7);
-        infoWin = infoWin.initInfoWindow(msgText, 1);
-        if (infoWin === 0) {
+        const infoWin = newWindow.initInfoWindow(msgText, 1);
+        if ((infoWin as CInfoWindow | 0) === 0) {
           return 0;                                       // allocation or initInfoWindow failed
         }
         result = infoWin.openInfoWindow();
         if (result === 0) {
-          if (infoWin === 0) {
+          if ((infoWin as CInfoWindow | 0) === 0) {
             return result;
           }
           infoWin.releaseSurface();
@@ -1173,8 +1173,8 @@ export class CNewGameScreen {
 // Network message handler. Message 0x7c → reads registeredPeerId and registeredGameKey from it.
 // The message is always deleted.
 /** Reads message 0x7c into the new-game screen's fields, then deletes the message. */
-export function handleNewGameScreenMessage(screen: any, message: any) {
-  let result = message.getMessageType();
+export function handleNewGameScreenMessage(screen: CNewGameScreen, message: CDatagram) {
+  let result: any = message.getMessageType();       // the message type, then the destructor's result
   if (result === 0x7c) {
     const registration = message.readMsg7c();
     if (registration !== null) {
@@ -1182,7 +1182,7 @@ export function handleNewGameScreenMessage(screen: any, message: any) {
       screen.registeredGameKey = registration.gameKey;
     }
   }
-  if (message !== 0) {
+  if ((message as CDatagram | 0) !== 0) {
     result = message.destroy(1);
   }
   return result;
