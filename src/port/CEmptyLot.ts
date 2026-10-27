@@ -6,7 +6,7 @@ import { clearGameHudButton } from "./app.ts";
 import { CStaticObject, setClass } from "./classes.ts";
 import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.ts";
 // </imports>
-import type { CWorld } from "./classes.ts";
+import type { CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x47cdb0
 export class CEmptyLot extends CStaticObject {
@@ -16,14 +16,14 @@ export class CEmptyLot extends CStaticObject {
     }
 
     // Original: sub_409450 at 0x409450
-    // Pointer to the "FRPL" tag.
+    // The "FRPL" tag.
     getSaveTag() {
       return MAP_OBJECT_TAG_FREE_LOT;
     }
 
     // Original: sub_409460 at 0x409460
     // shiftHeld is never read.
-    drawInfoPanel(surface: any, shiftHeld: any) {
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       let i = 0;
       do {
         clearGameHudButton(i);
@@ -48,7 +48,7 @@ export class CEmptyLot extends CStaticObject {
 
     // Original: sub_420940 at 0x420940
     /** Constructor (CEmptyLot). */
-    initEmptyLot(world: CWorld, packedPos: number): any {
+    initEmptyLot(world: CWorld, packedPos: number): this {
       // CStaticObject ctor
       this.initStaticObject(world, packedPos);
       setClass(this, CEmptyLot);
@@ -58,7 +58,7 @@ export class CEmptyLot extends CStaticObject {
     // Original: sub_430280 at 0x430280
     // Deserialisation constructor.
     /** Default constructor (CEmptyLot). */
-    initEmptyLotDefault(): any {
+    initEmptyLotDefault(): this {
       this.initStaticObjectDefault();                       // CStaticObject default ctor
       setClass(this, CEmptyLot);
       return this;

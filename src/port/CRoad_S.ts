@@ -27,7 +27,7 @@ export class CRoad_S extends CRoad {
 
     // Original: sub_420b90 at 0x420b90
     /** Constructor (CRoad_S). */
-    initRoadS(world: CWorld, packedPos: number): any {
+    initRoadS(world: CWorld, packedPos: number): this {
       // CRoad ctor
       this.initRoad(world, packedPos);
       setClass(this, CRoad_S);

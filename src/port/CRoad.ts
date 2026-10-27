@@ -43,7 +43,7 @@ export class CRoad extends CStaticObject {
     // Returns 0 if any live occupant is under attack, else 1. The unit is not looked at.
     canBeEnteredBy(mobile: CMobileObject) {
       const list = this.getOccupantList();
-      let occupant = list.seek(4, 0);
+      let occupant: CMobileObject | 0 = list.seek(4, 0);
       if (!occupant) {
         return 1;
       }
@@ -62,7 +62,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_420b70 at 0x420b70
     /** Constructor (CRoad). */
-    initRoad(world: CWorld, packedPos: number): any {
+    initRoad(world: CWorld, packedPos: number): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CRoad);
       return this;
@@ -70,7 +70,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_430260 at 0x430260
     /** Constructor (CRoad). */
-    initRoadDefault(): any {
+    initRoadDefault(): this {
       this.initStaticObjectDefault();
       setClass(this, CRoad);
       return this;

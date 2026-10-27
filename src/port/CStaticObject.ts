@@ -66,7 +66,7 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_402c30 at 0x402c30
     /** One capture attempt by a unit; returns 1 when done (captured or not capturable). */
-    attemptCapture(attacker: any, attemptCount: any) {
+    attemptCapture(attacker: CCharacter, attemptCount: number) {
       return 1;
     }
 
@@ -78,13 +78,13 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_438bb1 at 0x438bb1
     // Draws this object's sprite, then its first occupant's.
-    drawSprite(tileDrawer: any, x: any, y: any) {
+    drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       let result = this.isVisible();
       if (result === 0) {
         return result;
       }
       const list = this.occupants;
-      const occupant = list.seek(4, 0);
+      const occupant: CMobileObject | 0 = list.seek(4, 0);
       const spriteId = this.getSpriteId();
       result = tileDrawer.drawSprite(int16(spriteId), x, y, -1);
       if (occupant === 0) {
@@ -94,8 +94,8 @@ export abstract class CStaticObject extends CMapObject {
       if (result === 0) {
         return result;
       }
-      const ax2 = occupant.getSpriteId();
-      result = tileDrawer.drawSprite(int16(ax2), x, y, -1);
+      const occupantSpriteId = occupant.getSpriteId();
+      result = tileDrawer.drawSprite(int16(occupantSpriteId), x, y, -1);
       return result;
     }
 
@@ -104,10 +104,13 @@ export abstract class CStaticObject extends CMapObject {
     // cell and of the four neighbouring cells that overlap it. blockSpriteArg is the packed cell position.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
-      let v3c;                               // packed neighbour cell position
-      let result, occList, obj, idx, list;
-      list = this.occupants;
-      let occupant = list.seek(8, 0);
+      let neighbourPos: number;              // packed neighbour cell position
+      let result: any;                       // the last call's result, which is returned
+      let occupantList: CObList;
+      let cellObj: CStaticObject;
+      let objectId: number;
+      const list = this.occupants;
+      let occupant: CMobileObject | 0 = list.seek(8, 0);
       // The parent is always a CCityBlock here. A missing parent crashes the original; here it throws a TypeError
       // at the same point.
       const parent = this.parentBlock as CCityBlock;
@@ -120,101 +123,99 @@ export abstract class CStaticObject extends CMapObject {
           tileDrawer.drawSprite(0x49, x, y, -1);
         } else {
           // --- neighbour (x-1, y-1) → sprite 0x9c8 ---
-          v3c = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) - 1);
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) - 1);
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9c8, x, y, -1);
             }
           }
           // --- neighbour (x, y-1) → sprite 0x9c9 ---
-          v3c = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) - 1);
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) - 1);
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9c9, x, y, -1);
             }
           }
           // --- neighbour (x+1, y-1) → sprite 0x9ca ---
-          v3c = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) - 1);
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) - 1);
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9ca, x, y, -1);
             }
           }
           // --- neighbour (x+1, y) → sprite 0x9cb ---
-          v3c = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg));
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg));
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cb, x, y, -1);
             }
           }
           // --- neighbour (x+1, y+1) → sprite 0x9cc ---
-          v3c = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) + 1);
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg) + 1, highInt16(blockSpriteArg) + 1);
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cc, x, y, -1);
             }
           }
           // --- neighbour (x, y+1) → sprite 0x9cd ---
-          v3c = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) + 1);
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg), highInt16(blockSpriteArg) + 1);
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cd, x, y, -1);
             }
           }
           // --- neighbour (x-1, y+1) → sprite 0x9ce ---
-          v3c = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) + 1);
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg) + 1);
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9ce, x, y, -1);
             }
           }
           // --- neighbour (x-1, y) → sprite 0x9cf ---
-          v3c = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg));
-          if (this.world.isCellInMapBounds(v3c)) {
-            idx = this.world.getCellObjectId(v3c);
-            obj = this.world.getObjectById(idx);
-            if (obj.isVisible() === 0) {
+          neighbourPos = pack16(int16(blockSpriteArg) - 1, highInt16(blockSpriteArg));
+          if (this.world.isCellInMapBounds(neighbourPos)) {
+            objectId = this.world.getCellObjectId(neighbourPos);
+            cellObj = this.world.getObjectById(objectId);
+            if (cellObj.isVisible() === 0) {
               tileDrawer.drawSprite(0x9cf, x, y, -1);
             }
           }
         }
       }
-      // dead store, overwritten below
-      v3c = pack16(int16(this.cellPos), highInt16(this.cellPos));
       if (occupant !== 0) {
         // --- own occupants: draw those whose two draw offsets coincide ---
-        occList = this.occupants;
+        occupantList = this.occupants;
         do {
           const a = occupant.getDrawOffset(0);
           const b = occupant.getDrawOffset(1);
           if (a.dx === b.dx && a.dy === b.dy) {
             occupant.drawMobile(tileDrawer, x, y, animate);
           }
-          result = occList.seek(6, 0);
+          result = occupantList.seek(6, 0);
           occupant = result;
         } while (occupant !== 0);
       }
       // --- neighbour cell (x-1, y): children whose a.dx < b.dx and a.dy < b.dy ---
-      v3c = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
-      if (int16(v3c) >= 0) {
-        idx = this.world.getCellObjectId(v3c);
-        obj = this.world.getObjectById(idx);
-        occList = obj.getOccupantList();
-        result = occList.seek(8, 0);
+      neighbourPos = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
+      if (int16(neighbourPos) >= 0) {
+        objectId = this.world.getCellObjectId(neighbourPos);
+        cellObj = this.world.getObjectById(objectId);
+        occupantList = cellObj.getOccupantList();
+        result = occupantList.seek(8, 0);
         occupant = result;
         if (occupant !== 0) {
           do {
@@ -223,18 +224,18 @@ export abstract class CStaticObject extends CMapObject {
             if (a.dx < b.dx && a.dy < b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
-            result = occList.seek(6, 0);
+            result = occupantList.seek(6, 0);
             occupant = result;
           } while (occupant !== 0);
         }
       }
       // --- neighbour cell (x, y-1): children whose a.dx > b.dx and a.dy < b.dy ---
-      v3c = pack16(int16(this.cellPos), highInt16(this.cellPos) - 1);
-      if (highInt16(v3c) >= 0) {
-        idx = this.world.getCellObjectId(v3c);
-        obj = this.world.getObjectById(idx);
-        occList = obj.getOccupantList();
-        result = occList.seek(8, 0);
+      neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) - 1);
+      if (highInt16(neighbourPos) >= 0) {
+        objectId = this.world.getCellObjectId(neighbourPos);
+        cellObj = this.world.getObjectById(objectId);
+        occupantList = cellObj.getOccupantList();
+        result = occupantList.seek(8, 0);
         occupant = result;
         if (occupant !== 0) {
           do {
@@ -243,19 +244,19 @@ export abstract class CStaticObject extends CMapObject {
             if (a.dx > b.dx && a.dy < b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
-            result = occList.seek(6, 0);
+            result = occupantList.seek(6, 0);
             occupant = result;
           } while (occupant !== 0);
         }
       }
       // --- neighbour cell (x+1, y): children whose a.dx > b.dx and a.dy > b.dy ---
-      v3c = pack16(int16(this.cellPos) + 1, highInt16(this.cellPos));
+      neighbourPos = pack16(int16(this.cellPos) + 1, highInt16(this.cellPos));
       result = this.world.getMapWidth();
-      if (int16(result) > int16(v3c)) {
-        idx = this.world.getCellObjectId(v3c);
-        obj = this.world.getObjectById(idx);
-        occList = obj.getOccupantList();
-        result = occList.seek(8, 0);
+      if (int16(result) > int16(neighbourPos)) {
+        objectId = this.world.getCellObjectId(neighbourPos);
+        cellObj = this.world.getObjectById(objectId);
+        occupantList = cellObj.getOccupantList();
+        result = occupantList.seek(8, 0);
         occupant = result;
         if (occupant !== 0) {
           do {
@@ -264,23 +265,23 @@ export abstract class CStaticObject extends CMapObject {
             if (a.dx > b.dx && a.dy > b.dy) {
               occupant.drawMobile(tileDrawer, x, y, animate);
             }
-            result = occList.seek(6, 0);
+            result = occupantList.seek(6, 0);
             occupant = result;
           } while (occupant !== 0);
         }
       }
       // --- neighbour cell (x, y+1): children whose a.dx < b.dx and a.dy > b.dy ---
-      v3c = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
+      neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
       result = this.world.getMapHeight();
-      if (!(int16(result) > highInt16(v3c))) {
+      if (!(int16(result) > highInt16(neighbourPos))) {
         // UNVERIFIED: the original returns only the low 16 bits of getMapHeight here (upper half garbage).
         // Callers ignore the result.
         return result;
       }
-      idx = this.world.getCellObjectId(v3c);
-      obj = this.world.getObjectById(idx);
-      occList = obj.getOccupantList();
-      result = occList.seek(8, 0);
+      objectId = this.world.getCellObjectId(neighbourPos);
+      cellObj = this.world.getObjectById(objectId);
+      occupantList = cellObj.getOccupantList();
+      result = occupantList.seek(8, 0);
       occupant = result;
       if (occupant !== 0) {
         do {
@@ -289,7 +290,7 @@ export abstract class CStaticObject extends CMapObject {
           if (a.dx < b.dx && a.dy > b.dy) {
             occupant.drawMobile(tileDrawer, x, y, animate);
           }
-          result = occList.seek(6, 0);
+          result = occupantList.seek(6, 0);
           occupant = result;
         } while (occupant !== 0);
       }
@@ -319,9 +320,9 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439370 at 0x439370
-    // Shares its vtable slot with the mobiles' getDrawOffset; draw() calls it on occupants with three arguments.
+    // Shares its vtable slot with the mobiles' getDrawOffset, which draw() calls on occupants.
     /** Income of a business-table entry, scaled by condition, district and owner bonuses (0 default). */
-    computeIncomeForType(businessType: any) {
+    computeIncomeForType(businessType: number) {
       return 0;
     }
 
@@ -366,10 +367,8 @@ export abstract class CStaticObject extends CMapObject {
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
               const idx = ((2 * radius + 1) * gridY) + gridX;
               if (cbyte(G.staticObjectVisionGrid, idx) !== 0) {
-                const w = this.world;
-                const objectId = w.getCellObjectId(pack16(scanX, scanY));
-                const w2 = this.world;
-                const cellObj = w2.getObjectById(objectId);
+                const objectId = this.world.getCellObjectId(pack16(scanX, scanY));
+                const cellObj = this.world.getObjectById(objectId);
                 cellObj.markSeen();
                 cellObj.updateRelation();
                 const occupant = cellObj.getFirstOccupant();
@@ -394,16 +393,15 @@ export abstract class CStaticObject extends CMapObject {
     countLiveOccupants() {
       let count = 0;
       const list = this.occupants;
-      let occupant = list.seek(4, count);
+      let occupant: CMobileObject | 0 = list.seek(4, count);
       if (occupant === 0) {
         return count;
       }
-      const occupantList = this.occupants;
       do {
         if (occupant.isAlive() !== 0) {
           count = (count & 0xffff0000) | ((count + 1) & 0xffff);  // 16-bit; the upper half stays 0
         }
-        occupant = occupantList.seek(5, 0);
+        occupant = list.seek(5, 0);
       } while (occupant !== 0);
       return count;
     }
@@ -428,7 +426,7 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_4027e0 at 0x4027e0
     /** Constructor (CStaticObject). */
-    initStaticObject(world: CWorld, packedPos: number): any {
+    initStaticObject(world: CWorld, packedPos: number): this {
       this.initMapObject(world);
       this.cellPos = packedPos | 0;
       // CList init of the embedded CObList
@@ -444,7 +442,7 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_430220 at 0x430220
     // Used for deserialisation. Does not set cellPos / parentBlock and leaves hitPoints at 0.
     /** Default constructor (CStaticObject). */
-    initStaticObjectDefault(): any {
+    initStaticObjectDefault(): this {
       this.initMapObjectDefault();
       // CList init
       this.occupants.items.initList();
