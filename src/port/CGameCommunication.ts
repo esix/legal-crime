@@ -11,21 +11,35 @@ import type { CPacket } from "./classes.ts";
 /**
  * What the game uses of its comm object (CApp.gameComm): a CCUDPGameCommunication, or a CCUDPGameServerComm when it
  * hosts through a relay server. The original makes the setMaxPlayers, deactivatePlayer, getCommStatus and
- * getCommError calls through CGameCommunication's vtable, which CCUDPGameServerComm does not share (see there).
+ * getCommError calls through CGameCommunication's vtable, which CCUDPGameServerComm does not share (see there): on a
+ * server comm those four slots set the keep-alive interval, set the send window, return the send window and do
+ * nothing. The return types cover both meanings.
  */
 export interface GameCommunication {
-    openSocket(): any;
-    start(host: string | 0, port: number): any;
-    stop(): any;
-    destroy(flags: number): any;
-    sendPacket(packet: CPacket): any;
-    receiveGamePacket(): any;
-    receiveMessagePacket(): any;
-    getPlayerPing(playerId: number): any;
-    setMaxPlayers(count: number): any;
-    deactivatePlayer(playerId: number): any;
-    getCommStatus(): any;
-    getCommError(): any;
+    /** WSAStartup, create and bind the socket: 0, or an error code 1..3. */
+    openSocket(): number;
+    /** Start the network thread (host 0 = local host): 0, or an error code 1..6. */
+    start(host: string | 0, port: number): number;
+    /** Stop the network thread. */
+    stop(): void;
+    /** Deleting destructor (frees the object when flags bit 0 is set); returns the object. */
+    destroy(flags: number): this;
+    /** Queue a copy of the packet: 1, or 0 when the mutex was not taken. */
+    sendPacket(packet: CPacket): number;
+    /** The next queued game packet as a new CPacket, or 0. */
+    receiveGamePacket(): CPacket | 0;
+    /** The next queued message/control packet as a new CPacket, or 0. */
+    receiveMessagePacket(): CPacket | 0;
+    /** Average round-trip time of the player (the server comm: of the server), 0 when unknown. */
+    getPlayerPing(playerId: number): number;
+    /** Client: store the player count (the mutex result, 0 when not taken). Server: set the keep-alive interval. */
+    setMaxPlayers(count: number): number;
+    /** Client: take the player's slots out of the game (the unlock result). Server: set the send window. */
+    deactivatePlayer(playerId: number): number;
+    /** Client: always 0. Server: the send window. */
+    getCommStatus(): number;
+    /** Client: always 0. Server: an empty function, whose stale return value is undefined here. */
+    getCommError(): number | void;
 }
 
 // vtable 0x48d86c
