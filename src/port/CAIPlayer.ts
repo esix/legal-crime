@@ -13,7 +13,7 @@ import { getBaseTimeInterval } from "./gameTime.ts";
 import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
 
 // Indices of aiParams. Source of truth: the reads in updatePlan, assignUnitOrder, orderIdleUnits and
 // applyBribeAllocation; the defaults are set in initAIPlayer and overwritten per difficulty by applyDifficulty.
@@ -45,7 +45,7 @@ const AI_PARAM = {
 // A unit closer than this to the HQ triggers the response (float32).
 const HQ_ALERT_DISTANCE = 10;
 // Initial "nearest so far" distance of openBusinessNearHq (float32).
-const FAR_DISTANCE = 10000000;
+const BUSINESS_SEARCH_START_DISTANCE = 10000000;
 // Intruder search radius around the HQ (float32).
 const INTRUDER_DISTANCE = 30;
 // AI_PARAM.SALARY_PERCENT is a percentage (float32 100).
@@ -61,16 +61,20 @@ const PERCENT = 100;
 // Army strength value per unit type 0..12 (int16 table at 0x491188).
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 
-// Timer events (all but APPLY_BRIBES_EVENT repeat every three base intervals); the handler indexes them from
-// ORDER_UNITS_EVENT.
-// Give orders to the idle units.
-const ORDER_UNITS_EVENT = 0x44d;
-// Carry out the plan.
-const EXECUTE_PLAN_EVENT = 0x44e;
-// Recompute the plan.
-const UPDATE_PLAN_EVENT = 0x44f;
-// Post the bribe allocation (once).
-const APPLY_BRIBES_EVENT = 0x450;
+/**
+ * Timer event codes of CAIPlayer (all but APPLY_BRIBES repeat every three game hours); the handler indexes them from
+ * ORDER_UNITS.
+ */
+const AI_EVENT = {
+    /** Give orders to the idle units. */
+    ORDER_UNITS: 0x44d,
+    /** Carry out the plan. */
+    EXECUTE_PLAN: 0x44e,
+    /** Recompute the plan. */
+    UPDATE_PLAN: 0x44f,
+    /** Post the bribe allocation (once). */
+    APPLY_BRIBES: 0x450,
+} as const;
 
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
@@ -88,7 +92,7 @@ export class CAIPlayer extends CPlayer {
     declare aiParams: Int32Array;
     // Original: sub_461690 at 0x461690
     // cell is packed (x | y<<16). If the cell holds a business (KIND.BUSINESS) owned by another player who is not
-    // an ally (relation != 2), a 50% AI roll passes and the building's district class is not CENTER: posts a
+    // an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not CENTER: posts a
     // CExtortCommand and returns 1.
     /** If cell holds a non-allied rival business, 50% chance to send unit against it. */
     tryTargetBusinessAt(cell: number, unit: CCharacter) {
@@ -116,9 +120,7 @@ export class CAIPlayer extends CPlayer {
         return 0;
       }
       const cmd = new CExtortCommand().initExtortCommand(this.world, building as CBusinessBuilding, unit);   // KIND.BUSINESS
-      const issuerId = this.getObjectId();
-      cmd.setIssuingPlayerId(issuerId);
-      this.world.issueCommand(cmd);
+      this.issueAsSelf(cmd);
       return 1;
     }
 
@@ -199,22 +201,18 @@ export class CAIPlayer extends CPlayer {
       } else {
         if (this.isAttackingIntruder !== 0) {
           const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, ORDER_ACTION.ATTACK);
-          const issuerId = this.getObjectId();
-          cmd.setIssuingPlayerId(issuerId);
-          return this.world.issueCommand(cmd);
+          return this.issueAsSelf(cmd);
         }
         if (this.isAttackingLocalPlayer !== 0) {
           const localPlayer = this.world.getLocalPlayer();
           if (this.getRelation(localPlayer) !== RELATION.ALLY) {
-            const localPlayerAgain = this.world.getLocalPlayer() as CLocalPlayer;
-            const localHq = localPlayerAgain.findRecruitBase();
+            // (The original reads the world's local player again here.)
+            const localHq = (localPlayer as CLocalPlayer).findRecruitBase();
             if (localHq === 0) {
               return localHq;
             }
             const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localHq, unit, ORDER_ACTION.ATTACK);
-            const issuerId2 = this.getObjectId();
-            cmd.setIssuingPlayerId(issuerId2);
-            return this.world.issueCommand(cmd);
+            return this.issueAsSelf(cmd);
           }
         }
         if (this.isAttackingRival !== 0) {
@@ -224,9 +222,7 @@ export class CAIPlayer extends CPlayer {
               return rivalHq;
             }
             const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalHq, unit, ORDER_ACTION.ATTACK);
-            const issuerId3 = this.getObjectId();
-            cmd.setIssuingPlayerId(issuerId3);
-            return this.world.issueCommand(cmd);
+            return this.issueAsSelf(cmd);
           }
         }
         if ((this.getNetIncome() | 0) < (this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME] | 0)) {
@@ -256,9 +252,7 @@ export class CAIPlayer extends CPlayer {
         }
       }
       const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, hq, unit, ORDER_ACTION.MOVE_ENGAGE);
-      const issuerId4 = this.getObjectId();
-      cmd.setIssuingPlayerId(issuerId4);
-      return this.world.issueCommand(cmd);
+      return this.issueAsSelf(cmd);
     }
 
     // Original: sub_461b80 at 0x461b80
@@ -269,9 +263,7 @@ export class CAIPlayer extends CPlayer {
         return hq;
       }
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, UNIT_TYPE.THUG);
-      const issuerId = this.getObjectId();
-      cmd.setIssuingPlayerId(issuerId);
-      return this.world.issueCommand(cmd);
+      return this.issueAsSelf(cmd);
     }
 
     // Original: sub_461bd7 at 0x461bd7
@@ -300,9 +292,7 @@ export class CAIPlayer extends CPlayer {
       }
       const unitType = this.chooseRecruitType();
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, unitType);
-      const issuerId = this.getObjectId();
-      cmd.setIssuingPlayerId(issuerId);
-      return this.world.issueCommand(cmd);
+      return this.issueAsSelf(cmd);
     }
 
     // Original: sub_461ca8 at 0x461ca8
@@ -368,7 +358,7 @@ export class CAIPlayer extends CPlayer {
     /** Open the best affordable business in the empty owned building nearest the HQ. */
     openBusinessNearHq() {
       let bestBuilding: CBusinessBuilding | 0 = 0;
-      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
+      let bestDist = toFloat32(fromDouble(BUSINESS_SEARCH_START_DISTANCE));
       let bestType = 0;
       const hq = this.findRecruitBase();
       if (hq === 0) {
@@ -398,9 +388,7 @@ export class CAIPlayer extends CPlayer {
         return building;
       }
       const cmd = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);
-      const issuerId = this.getObjectId();
-      cmd.setIssuingPlayerId(issuerId);
-      return this.world.issueCommand(cmd);
+      return this.issueAsSelf(cmd);
     }
 
     // Original: sub_461f24 at 0x461f24
@@ -477,7 +465,9 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4620d7 at 0x4620d7
-    // Recomputes the AI plan flags (wantsRecruitBest .. isAttackingLocalPlayer) and the targets.
+    // Recomputes the AI plan flags (wantsRecruitBest .. isAttackingLocalPlayer) and the targets. Only the local
+    // (human) player counts as a rival: the strength and income comparisons, and so rivalTarget, skip every other
+    // player, so AIs never target each other.
     /** Recompute AI plan flags and target unit/player from strength, cash and income. */
     updatePlan() {
       // isAttackingLocalPlayer is not cleared
@@ -579,9 +569,7 @@ export class CAIPlayer extends CPlayer {
       shares[3] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLITICIAN_SHARE]));
       shares[4] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLICE_SHARE]));
       const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
-      const issuerId = this.getObjectId();
-      cmd.setIssuingPlayerId(issuerId);
-      return this.world.issueCommand(cmd);
+      return this.issueAsSelf(cmd);
     }
 
     // Original: sub_462460 at 0x462460
@@ -593,77 +581,56 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462480 at 0x462480
-    // Calls the CPlayer base, then schedules ORDER_UNITS_EVENT .. APPLY_BRIBES_EVENT at world time +
-    // 60/120/180/180.
+    // Calls the CPlayer base, then schedules AI_EVENT.ORDER_UNITS .. APPLY_BRIBES 1, 2, 3 and 3 game hours from now.
     onAddedToWorld() {
       super.onAddedToWorld();
-      let time = this.world.getGameTimeValue();
-      let interval = getBaseTimeInterval();
-      time = (time + interval) | 0;
-      let dueTime = time >>> 0;
-      this.world.scheduleEvent(this, ORDER_UNITS_EVENT, dueTime);
-      time = this.world.getGameTimeValue();
-      interval = getBaseTimeInterval();
-      time = (time + Math.imul(2, interval)) | 0;
-      dueTime = time >>> 0;
-      this.world.scheduleEvent(this, EXECUTE_PLAN_EVENT, dueTime);
-      time = this.world.getGameTimeValue();
-      interval = getBaseTimeInterval();
-      interval = Math.imul(3, interval);
-      time = (time + interval) | 0;
-      dueTime = time >>> 0;
-      this.world.scheduleEvent(this, UPDATE_PLAN_EVENT, dueTime);
-      time = this.world.getGameTimeValue();
-      interval = getBaseTimeInterval();
-      interval = Math.imul(3, interval);
-      time = (time + interval) | 0;
-      dueTime = time >>> 0;
-      return this.world.scheduleEvent(this, APPLY_BRIBES_EVENT, dueTime);
+      this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, 1);
+      this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, 2);
+      this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, 3);
+      return this.scheduleAfterHours(AI_EVENT.APPLY_BRIBES, 3);
+    }
+
+    // The rescheduling code of onAddedToWorld and onTimerEvent (the original repeats it at each place).
+    /** Schedules eventCode for this player the given number of game hours from now. */
+    private scheduleAfterHours(eventCode: number, hours: number) {
+      const time = this.world.getGameTimeValue();
+      const interval = getBaseTimeInterval();
+      const dueTime = ((time + Math.imul(hours, interval)) | 0) >>> 0;
+      return this.world.scheduleEvent(this, eventCode, dueTime);
+    }
+
+    // The command issuing code of the AI (the original repeats it at each place).
+    /** Issues the command on behalf of this player. */
+    private issueAsSelf(cmd: CCommand) {
+      const issuerId = this.getObjectId();
+      cmd.setIssuingPlayerId(issuerId);
+      return this.world.issueCommand(cmd);
     }
 
     // Original: sub_462590 at 0x462590
-    // Events ORDER_UNITS_EVENT .. APPLY_BRIBES_EVENT run orderIdleUnits / executePlan / updatePlan /
+    // Events AI_EVENT.ORDER_UNITS .. APPLY_BRIBES run orderIdleUnits / executePlan / updatePlan /
     // applyBribeAllocation (the first three reschedule themselves); other codes go to the CPlayer base handler.
     onTimerEvent(eventCode: number) {
-      const eventIdx = int16(eventCode) - ORDER_UNITS_EVENT;
+      const eventIdx = int16(eventCode) - AI_EVENT.ORDER_UNITS;
       if (ugt(eventIdx, 3)) {
         return super.onTimerEvent(eventCode);
       }
       switch (eventIdx) {
-        case 0: {                                // ORDER_UNITS_EVENT
+        case 0:                                  // AI_EVENT.ORDER_UNITS
           this.orderIdleUnits();
-          let time = this.world.getGameTimeValue();
-          let interval = getBaseTimeInterval();
-          interval = Math.imul(3, interval);
-          time = (time + interval) | 0;
-          const dueTime = time >>> 0;
-          this.world.scheduleEvent(this, ORDER_UNITS_EVENT, dueTime);
+          this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, 3);
           break;
-        }
-        case 1: {                                // EXECUTE_PLAN_EVENT
+        case 1:                                  // AI_EVENT.EXECUTE_PLAN
           this.executePlan();
-          let time = this.world.getGameTimeValue();
-          let interval = getBaseTimeInterval();
-          interval = Math.imul(3, interval);
-          time = (time + interval) | 0;
-          const dueTime = time >>> 0;
-          this.world.scheduleEvent(this, EXECUTE_PLAN_EVENT, dueTime);
+          this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, 3);
           break;
-        }
-        case 2: {                                // UPDATE_PLAN_EVENT
+        case 2:                                  // AI_EVENT.UPDATE_PLAN
           this.updatePlan();
-          let time = this.world.getGameTimeValue();
-          let interval = getBaseTimeInterval();
-          interval = Math.imul(3, interval);
-          time = (time + interval) | 0;
-          const dueTime = time >>> 0;
-          this.world.scheduleEvent(this, UPDATE_PLAN_EVENT, dueTime);
+          this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, 3);
           break;
-        }
-        case 3: {                                // APPLY_BRIBES_EVENT
+        case 3:                                  // AI_EVENT.APPLY_BRIBES
           this.applyBribeAllocation();
           break;
-        }
       }
       return 1;
     }
@@ -759,11 +726,9 @@ export class CAIPlayer extends CPlayer {
       CPlayer.prototype.setBribeShare.call(this, 2, 0);
       CPlayer.prototype.setBribeShare.call(this, 3, 0);
       CPlayer.prototype.setBribeShare.call(this, 4, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
-      let i = 0;
-      do {
-        this.aiParams[int16(i)] = 0;
-        i = (i + 1) & 0xffff;
-      } while (i < 0xd);
+      for (let i = 0; i < 0xd; i++) {
+        this.aiParams[i] = 0;
+      }
       this.aiParams[AI_PARAM.OPEN_BUSINESSES] = 1;
       this.aiParams[AI_PARAM.THUG_TARGET] = 5;
       this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] = 1;
