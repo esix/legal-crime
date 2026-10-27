@@ -19,7 +19,7 @@ import type { CList, GameCommunication } from "./classes.ts";
 // Original: sub_4654a1 at 0x4654a1
 // Thread procedure started by start(). Runs the receive/send loop, then _endthread (does not return).
 /** Server comm thread entry: runs the object's loop, then ends the thread. */
-export function runUdpServerCommThread(comm: any) {
+export function runUdpServerCommThread(comm: CCUDPGameServerComm) {
   comm.runThreadLoop();
   crtEndThread();
   return;
@@ -41,11 +41,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     declare keepAliveInterval: number;
     declare retryTimeouts: Int32Array;
     declare sendWindow: number;
-    declare receiveQueue: CList;   // of CPacketAck
+    declare receiveQueue: CList<CPacketAck>;
     declare sendQueue: CList<CPacketAck>;
     declare gamePacketInbox: CList<CPacketAck>;
-    declare messagePacketInbox: CList;   // of CPacketAck and CPacket
-    declare awaitingAckList: CList;   // of CPacketAck
+    declare messagePacketInbox: CList<CPacket>;   // of CPacketAck and CPacket
+    declare awaitingAckList: CList<CPacketAck>;
     declare localPlayerId: number;
     declare maxPlayers: number;
     declare isThreadRunning: number;
@@ -138,7 +138,6 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Returns 0 on success, 1 (gethostname), 2 (gethostbyname), 3 (inet_addr), 5 (ioctlsocket), 6 (thread start).
     /** Resolve server address, queue hello packet, start the network thread. */
     start(hostName: string | 0, port: number) {
-      let joinPacket: any = 0;
       const hostNameBuf = new Uint8Array(0x100);
       if (hostName !== 0) {
         this.serverHostName = cString(hostName);
@@ -167,9 +166,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if ((this.serverAddress.sinAddr | 0) === -1) {
         return 3;
       }
-      result = new CPacketAck();
-      joinPacket = result;
-      joinPacket = result.initPacketAck();
+      const joinPacket = new CPacketAck().initPacketAck();
       joinPacket.buildJoinRequest();
       this.sendPacket(joinPacket);
       result = setSocketNonBlocking(this.socket);
@@ -193,7 +190,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // decremented (when nonzero). Returns a new CPacket holding a copy of the item's payload (the item is deleted),
     // or 0 when the inbox is empty. (The original stores the packet through a pointer and returns 1.)
     /** Pops the next queued game ("5 ") packet as a new CPacket, or 0. */
-    receiveGamePacket(): any {
+    receiveGamePacket(): CPacket | 0 {
       let result = this.lock();
       if (result === 0) {
         return 0;
@@ -222,8 +219,8 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Original: sub_465897 at 0x465897
     // Same as receiveGamePacket for messagePacketInbox, without the "5 " counter.
     /** Pops the next queued control/message packet as a new CPacket, or 0. */
-    receiveMessagePacket(): any {
-      let locked = this.lock();
+    receiveMessagePacket(): CPacket | 0 {
+      const locked = this.lock();
       if (locked === 0) {
         return 0;
       }
@@ -238,7 +235,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       const data = inPacket.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       inbox.removeCurrent();
-      if (inPacket !== 0) {
+      if ((inPacket as CPacket | 0) !== 0) {
         inPacket.destroy(1);
       }
       this.unlock();
@@ -373,14 +370,14 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Only the low 16 bits of the result are meaningful in the original.
     /** Store resend timeout for retry index (0..2). */
     setRetryTimeout(index: number, ms: number) {
-      const slot = (index << 16) >> 16;
-      if (slot >= 3) {
+      const idx = (index << 16) >> 16;
+      if (idx >= 3) {
         // 16-bit result: the index; the upper half is stale in the original.
-        return slot;
+        return idx;
       }
       // UNVERIFIED: a negative index makes the original write before retryTimeouts (into keepAliveInterval and lower fields);
       // ported literally as an out-of-range Int32Array index.
-      this.retryTimeouts[slot] = ms;
+      this.retryTimeouts[idx] = ms;
       // UNVERIFIED: the original returns the low 16 bits of the object pointer, which cannot be represented; the
       // object itself is returned instead.
       return this;
@@ -457,13 +454,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Returns the division quotient.
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: number) {
-      let result = timestamp;
-      const slot = this.pingRingIndex;
-      this.pingSentTicks[slot] = result;
+      this.pingSentTicks[this.pingRingIndex] = timestamp;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
-      result = (this.pingRingIndex / 10) | 0;
+      const quotient = (this.pingRingIndex / 10) | 0;
       this.pingRingIndex = this.pingRingIndex % 10;
-      return result;
+      return quotient;
     }
 
     // Original: sub_466395 at 0x466395
@@ -474,15 +469,14 @@ export class CCUDPGameServerComm implements GameCommunication {
     recordPingReply(timestamp: number) {
       let i = 0;
       const count = 10;
-      let value;
+      let value: number;
       do {
         value = this.pingSentTicks[i];
         if ((value | 0) === (timestamp | 0)) {
           const now = readTickCount();
-          const slot = i;
-          value = (now - this.pingSentTicks[slot]) | 0;
-          this.roundTripSamples[slot] = value;
-          this.pingSentTicks[slot] = -1000;
+          value = (now - this.pingSentTicks[i]) | 0;
+          this.roundTripSamples[i] = value;
+          this.pingSentTicks[i] = -1000;
           return value;
         }
         i = i + 1;
@@ -597,8 +591,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     enqueueGamePacket(packet: CPacketAck) {
       let result: any = packet.isTurnSequenceMessage();
       if ((result & 0xffff) !== 0) {
-        result = this;
-        result.queuedGamePacketCount = (result.queuedGamePacketCount + 1) | 0;
+        this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }
       result = this.gamePacketInbox.insertItem(8, packet);
       if ((result & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
@@ -626,8 +619,8 @@ export class CCUDPGameServerComm implements GameCommunication {
       // UNVERIFIED: original can overflow the 0x103-byte tail of the stack buffer here when the payload length
       // exceeds 0x103 (the length is stored unclamped).
       memmove(sendBuf.subarray(9), data, len);
-      const n = (packet.getPayloadLength() + 9) | 0;
-      value = Ordinal_WSOCK32_20(this.socket, sendBuf, n, 0, this.serverAddress, 0x10);
+      const sendLength = (packet.getPayloadLength() + 9) | 0;
+      value = Ordinal_WSOCK32_20(this.socket, sendBuf, sendLength, 0, this.serverAddress, 0x10);
       if ((value | 0) <= 0) {
         return 0;
       }
@@ -655,10 +648,9 @@ export class CCUDPGameServerComm implements GameCommunication {
       this.releaseAckedPackets(ackSequence);
       result = isSequenceAtOrBefore(sequence, this.receiveSequence);
       if ((result & 0xffff) === 0) {
-        let queued;
-        let list = this.receiveQueue;
-        const queue = list;
-        queued = list.moveFirst();
+        let queued: CPacketAck | 0;
+        const queue = this.receiveQueue;
+        queued = queue.moveFirst();
         result = queued;
         if (queued !== 0) {
           result = isSequenceBefore(queued.getSequence(), sequence);
@@ -672,21 +664,19 @@ export class CCUDPGameServerComm implements GameCommunication {
             }
           }
         }
-        let goto_46615a = false;
+        let isDuplicate = false;
         if (queued === 0) {
           result = this.receiveQueue.insertItem(8, packet);
         } else {
           result = queued.getSequence();
           if ((result | 0) === (sequence | 0)) {
-            goto_46615a = true;
+            isDuplicate = true;
           } else {
             result = this.receiveQueue.insertItem(6, packet);
           }
         }
-        if (!goto_46615a) {
-          list = this.receiveQueue;
-          const queue2 = list;
-          queued = list.moveFirst();
+        if (!isDuplicate) {
+          queued = queue.moveFirst();
           result = queued;
           if (queued !== 0) {
             do {
@@ -696,7 +686,7 @@ export class CCUDPGameServerComm implements GameCommunication {
                 result = Math.floor((this.receiveSequence >>> 0) / 0xffffffff);
                 this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
               }
-              queued = queue2.moveNext();
+              queued = queue.moveNext();
               result = queued;
             } while (queued !== 0);
           }
@@ -756,9 +746,9 @@ export class CCUDPGameServerComm implements GameCommunication {
       }
       for (;;) {
         const now = readTickCount();
-        const t = packet.getLastSendTick();
-        const lim = (t + 0x5dc) | 0;
-        if ((now | 0) > lim) break;
+        const lastSend = packet.getLastSendTick();
+        const dueTick = (lastSend + 0x5dc) | 0;
+        if ((now | 0) > dueTick) break;
         packet = ackList.moveNext();
         if (packet === 0) {
           return 0;
@@ -774,7 +764,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     releaseAckedPackets(ackSequence: number) {
       const list = this.awaitingAckList;
       let packet = list.moveFirst();
-      let result = packet;
+      let result: any = packet;
       if (packet !== 0) {
         result = isSequenceAtOrBefore(packet.getSequence(), ackSequence);
         if ((result & 0xffff) !== 0) {
@@ -838,11 +828,11 @@ export class CCUDPGameServerComm implements GameCommunication {
       CCUDPGameServerComm.prototype.stop.call(this);
       // receiveQueue
       const recvQueue = this.receiveQueue;
-      let item = recvQueue.moveFirst();
+      let item: CPacket | 0 = recvQueue.moveFirst();
       if (item !== 0) {
         do {
           recvQueue.removeCurrent();
-          if (item !== 0) {
+          if ((item as CPacket | 0) !== 0) {
             item.destroy(1);
           }
           item = recvQueue.moveFirst();
@@ -854,7 +844,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if (item !== 0) {
         do {
           gameInbox.removeCurrent();
-          if (item !== 0) {
+          if ((item as CPacket | 0) !== 0) {
             item.destroy(1);
           }
           item = gameInbox.moveFirst();
@@ -866,7 +856,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if (item !== 0) {
         do {
           msgInbox.removeCurrent();
-          if (item !== 0) {
+          if ((item as CPacket | 0) !== 0) {
             item.destroy(1);
           }
           item = msgInbox.moveFirst();
@@ -878,7 +868,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if (item !== 0) {
         do {
           sendQ.removeCurrent();
-          if (item !== 0) {
+          if ((item as CPacket | 0) !== 0) {
             item.destroy(1);
           }
           item = sendQ.moveFirst();
@@ -890,7 +880,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if (item !== 0) {
         do {
           ackList.removeCurrent();
-          if (item !== 0) {
+          if ((item as CPacket | 0) !== 0) {
             item.destroy(1);
           }
           item = ackList.moveFirst();
@@ -901,9 +891,9 @@ export class CCUDPGameServerComm implements GameCommunication {
         Ordinal_WSOCK32_3(sock);
         this.socket = -1;
       }
-      const h = this.mutex;
-      if (h !== 0) {
-        CloseHandle(h);
+      const mutex = this.mutex;
+      if (mutex !== 0) {
+        CloseHandle(mutex);
         this.mutex = 0;
       }
       this.awaitingAckList.destroyList();
