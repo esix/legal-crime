@@ -19,7 +19,7 @@ import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCityBlock, CCommand, CHotelHQ, CMapObject, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCityBlock, CCommand, CHotelHQ, CMapObject, CObList, CTileSet, CWorld } from "./classes.ts";
 
 // 100 (float32): bribe shares and market shares are percentages.
 const PERCENT = 100;
@@ -59,14 +59,23 @@ const TIMED_EFFECT_ACTIONS = [            // action 12 has no effect
     FAVOUR.REPORT_MARKET_SHARE, 12, FAVOUR.REVEAL_GANGSTER, FAVOUR.REVEAL_HQ
 ];
 const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
-// Jump tables of the original's switches (code addresses of the case blocks).
-// Indexed by event code - REVEAL_BUSINESS (0..8).
-const TIMED_EFFECT_JUMP_TABLE = [
-    0x431652, 0x431744, 0x4317ec, 0x431894, 0x431989, 0x431c00, 0x431a73, 0x431c00, 0x431b80,
+// The unit type each recruit menu slot recruits, indexed by RECRUIT_SLOT (orderRecruit dispatches on the slot through
+// a jump table, one case per unit type).
+const RECRUIT_SLOT_UNIT_TYPES = [
+    UNIT_TYPE.THUG, UNIT_TYPE.PISTOL_MAN, UNIT_TYPE.THOMPSON_MAN, UNIT_TYPE.TERRORIST, UNIT_TYPE.SNIPER,
+    UNIT_TYPE.SHOTGUN_MAN, UNIT_TYPE.HITMAN, UNIT_TYPE.CADILLAC, UNIT_TYPE.THIEF,
 ];
-// Indexed by recruit menu slot 0..8.
-const RECRUIT_SLOT_JUMP_TABLE = [
-    0x432439, 0x432466, 0x432493, 0x4324c0, 0x4324ed, 0x43251a, 0x432544, 0x43256e, 0x432598,
+// The recruit buttons after the thug's, in the order fillRecruitMenu adds them: the slot, the HUD button, the favour
+// that unlocks it, the label (TEXT_GROUP.PLAYER message), the sprite and the hotkey.
+const RECRUIT_MENU_BUTTONS = [
+    { slot: RECRUIT_SLOT.PISTOL_MAN, button: 7, favour: FAVOUR.RECRUIT_PISTOL_MAN, text: 0x12, sprite: HUD_SPRITE.RECRUIT_PISTOL_MAN, hotkey: 0x67 },          // "Recruit gun man ...", 'g'
+    { slot: RECRUIT_SLOT.THOMPSON_MAN, button: 8, favour: FAVOUR.RECRUIT_THOMPSON_MAN, text: 0x13, sprite: HUD_SPRITE.RECRUIT_THOMPSON_MAN, hotkey: 0x74 },  // "Recruit thompson man ...", 't'
+    { slot: RECRUIT_SLOT.TERRORIST, button: 9, favour: FAVOUR.RECRUIT_TERRORIST, text: 0x14, sprite: HUD_SPRITE.RECRUIT_TERRORIST, hotkey: 0x72 },           // "Recruit terrorist ...", 'r'
+    { slot: RECRUIT_SLOT.SNIPER, button: 0xa, favour: FAVOUR.RECRUIT_SNIPER, text: 0x15, sprite: HUD_SPRITE.RECRUIT_SNIPER, hotkey: 0x73 },                  // "Recruit sniper ...", 's'
+    { slot: RECRUIT_SLOT.SHOTGUN_MAN, button: 0xb, favour: FAVOUR.RECRUIT_SHOTGUN_MAN, text: 0x16, sprite: HUD_SPRITE.RECRUIT_SHOTGUN_MAN, hotkey: 0x6c },   // "Recruit shotgun man ...", 'l'
+    { slot: RECRUIT_SLOT.HITMAN, button: 0xc, favour: FAVOUR.RECRUIT_HITMAN, text: 0x17, sprite: HUD_SPRITE.RECRUIT_HITMAN, hotkey: 0x6b },                  // "Recruit hitman ...", 'k'
+    { slot: RECRUIT_SLOT.CADILLAC, button: 0xd, favour: FAVOUR.RECRUIT_CADILLAC, text: 0x18, sprite: HUD_SPRITE.RECRUIT_CADILLAC, hotkey: 0x63 },            // "Recruit cadillac ...", 'c'
+    { slot: RECRUIT_SLOT.THIEF, button: 0xe, favour: FAVOUR.RECRUIT_THIEF, text: 0x19, sprite: HUD_SPRITE.RECRUIT_THIEF, hotkey: 0x69 },                     // "Recruit thief ...", 'i'
 ];
 
 /** One entry of a player's relation table: another player's id and the relation to them. */
@@ -593,17 +602,11 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431542
     // Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
-    // for it. The case bodies of the original's jump table (indexed by code - REVEAL_BUSINESS) are ported inline.
+    // for it. The original dispatches the action through a jump table (indexed by action - REVEAL_BUSINESS) to the
+    // case bodies, ported as the report methods below. Every action except REVEAL_HQ without a rival HQ to reveal ends
+    // the run, so at most one effect fires per call.
     /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
     runTimedFavourEffects() {
-      // char[0x100] stack buffers
-      // UNVERIFIED: the original can overflow these 0x100-byte buffers (unbounded sprintf with names).
-      let message7 = "";
-      let message8 = "";
-      let message9 = "";
-      let message10 = "";
-      let message11 = "";
-      let message13 = "";
       // int16 loop counter
       let slot = 7;
       do {
@@ -622,269 +625,297 @@ export class CPlayer extends CGameObject {
           if (fire) {
             const nowVal = this.world.getGameTimeValue();
             this.timedEffectTimes[slotIdx].setValue(nowVal);
-            const caseIdx = (TIMED_EFFECT_ACTIONS[slotIdx] - FAVOUR.REVEAL_BUSINESS) | 0;
+            const action = TIMED_EFFECT_ACTIONS[slotIdx];
+            const caseIdx = (action - FAVOUR.REVEAL_BUSINESS) | 0;
             if (ugt(caseIdx, 8)) {
               return;                       // the original returns a stale value here
             }
-            // read-only jump table indexed by code - REVEAL_BUSINESS
-            switch (TIMED_EFFECT_JUMP_TABLE[caseIdx]) {
-              case 0x431652: {
-                // ---- code 7: update the relation of an illegal business of a random rival and report it ----
-                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                if (uint16(players.items.getCount()) === 1) {
-                  return;                   // the original returns a stale value here
+            // The original returns a stale value after each effect.
+            switch (action) {
+              case FAVOUR.REVEAL_BUSINESS:
+                this.revealRivalBusiness();
+                return;
+              case FAVOUR.REPORT_FUNDS:
+                this.reportRivalFunds();
+                return;
+              case FAVOUR.REPORT_INCOME:
+                this.reportRivalIncomes();
+                return;
+              case FAVOUR.REPORT_GANG_SIZE:
+                this.reportRivalGangSizes();
+                return;
+              case FAVOUR.REPORT_MARKET_SHARE:
+                this.reportRivalMarketShares();
+                return;
+              case FAVOUR.REVEAL_GANGSTER:
+                this.revealRivalGangster();
+                return;
+              case FAVOUR.REVEAL_HQ:
+                if (this.revealRivalHq()) {
+                  return;
                 }
-                let count = 0;
-                let rival: CPlayer | 0 = 0;
-                const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
-                const skipCount = int16(rnd);
-                if (skipCount > 0) {
-                  do {
-                    if (rival === 0) {
-                      rival = players.seek(LIST_OP.FIRST, 0);
-                    } else {
-                      rival = players.seek(LIST_OP.NEXT, 0);
-                    }
-                    if (rival !== 0 && rival !== this) {
-                      count = int16(count + 1);
-                    }
-                  } while (count < skipCount);
-                }
-                const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-                let item = buildings.seek(LIST_OP.FIRST, 0);
-                if (item === 0) {
-                  return;                   // the original returns a stale value here
-                }
-                for (;;) {
-                  if (item.getKind() === KIND.BUSINESS && (item as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
-                    const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-                    if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
-                      if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
-                        playGameSound(SOUND.FBI_INFORMS, 0);
-                        item.updateRelation();
-                        const owner = item.getOwner() as CPlayer;
-                        const name = owner.getName();
-                        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 9);   // "%s has a business at ..."
-                        message7 = format(fmt, name);
-                        const pos = item.getPosition();
-                        // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
-                        // reads only the first three
-                        postGameMessage(MESSAGE_KIND.INFO, pos, message7, message7, fmt, name, SOUND.FBI_INFORMS, 0);
-                        return;             // the original returns a stale value here
-                      }
-                    }
-                  }
-                  item = buildings.seek(LIST_OP.NEXT, 0);
-                  if (item === 0) {
-                    return;                 // the original returns a stale value here
-                  }
-                }
-              }
-              case 0x431744: {
-                // ---- code 8: report every rival's cash ----
-                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let item = players.seek(LIST_OP.FIRST, 0);
-                playGameSound(SOUND.FBI_INFORMS, 0);
-                if (item === 0) {
-                  return;                   // the original returns a stale value here
-                }
-                for (;;) {
-                  if (item !== this && item.isAlive() !== 0) {
-                    // read-only dword 0xffffffff
-                    const noPos8 = NO_MESSAGE_POS;
-                    const numStr = formatNumberWithSpaces(item.getCash());
-                    const name = item.getName();
-                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xa);   // "%s's funds are %s"
-                    message8 = format(fmt, name, numStr);
-                    // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-                    postGameMessage(MESSAGE_KIND.INFO, noPos8, message8, message8, fmt, name, numStr);
-                  }
-                  item = players.seek(LIST_OP.NEXT, 0);
-                  if (item === 0) {
-                    return;                 // the original returns a stale value here
-                  }
-                }
-              }
-              case 0x4317ec: {
-                // ---- code 9: report every rival's net income ----
-                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let item = players.seek(LIST_OP.FIRST, 0);
-                playGameSound(SOUND.FBI_INFORMS, 0);
-                if (item === 0) {
-                  return;                   // the original returns a stale value here
-                }
-                for (;;) {
-                  if (item !== this && item.isAlive() !== 0) {
-                    // read-only dword 0xffffffff
-                    const noPos9 = NO_MESSAGE_POS;
-                    const numStr = formatNumberWithSpaces(item.getNetIncome());
-                    const name = item.getName();
-                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xb);   // "%s's income is %s"
-                    message9 = format(fmt, name, numStr);
-                    // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-                    postGameMessage(MESSAGE_KIND.INFO, noPos9, message9, message9, fmt, name, numStr);
-                  }
-                  item = players.seek(LIST_OP.NEXT, 0);
-                  if (item === 0) {
-                    return;                 // the original returns a stale value here
-                  }
-                }
-              }
-              case 0x431894: {
-                // ---- code 10: report every rival's gang size ----
-                const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let rival = playerList.seek(LIST_OP.FIRST, 0);
-                playGameSound(SOUND.FBI_INFORMS, 0);
-                if (rival === 0) {
-                  return;                   // the original returns a stale value here
-                }
-                for (;;) {
-                  const player = rival;
-                  if (player !== this && player.isAlive() !== 0) {
-                    let gangSize = 0;
-                    const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-                    let item = units.seek(LIST_OP.FIRST, 0);
-                    if (item !== 0) {
-                      do {
-                        if (item.isAlive() !== 0 && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
-                            item.getOwner() === rival) {
-                          gangSize = int16(gangSize + 1);
-                        }
-                        item = units.seek(LIST_OP.NEXT, 0);
-                      } while (item !== 0);
-                    }
-                    // read-only dword 0xffffffff
-                    const noPos10 = NO_MESSAGE_POS;
-                    const gangCount = gangSize;
-                    const name = rival.getName();
-                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xc);   // "%s has %d gangsters."
-                    message10 = format(fmt, name, gangCount);
-                    // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-                    postGameMessage(MESSAGE_KIND.INFO, noPos10, message10, message10, fmt, name, gangCount);
-                  }
-                  rival = playerList.seek(LIST_OP.NEXT, 0);
-                  if (rival === 0) {
-                    return;                 // the original returns a stale value here
-                  }
-                }
-              }
-              case 0x431989: {
-                // ---- code 11: report every rival's market share in a random category ----
-                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                let item = players.seek(LIST_OP.FIRST, 0);
-                playGameSound(SOUND.FBI_INFORMS, 0);
-                const category = ((clock() | 0) % 4 + 1) | 0;
-                if (item === 0) {
-                  return;                   // the original returns a stale value here
-                }
-                const catNameIdx = int16(category);
-                for (;;) {
-                  if (item !== this && item.isAlive() !== 0) {
-                    // read-only dword 0xffffffff
-                    const noPos11 = NO_MESSAGE_POS;
-                    const p = item.getMarketShare(category);
-                    const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
-                    const name = item.getName();
-                    const str = G.businessCategoryNames[catNameIdx];
-                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);   // "%s's market share in %s is ..."
-                    message11 = format(fmt, str, name, dbl);
-                    // the extra arguments are stale stack slots left by sprintf (the double is one argument);
-                    // postGameMessage reads only the first three
-                    postGameMessage(MESSAGE_KIND.INFO, noPos11, message11, message11, fmt, str, name, dbl);
-                  }
-                  item = players.seek(LIST_OP.NEXT, 0);
-                  if (item === 0) {
-                    return;                 // the original returns a stale value here
-                  }
-                }
-              }
-              case 0x431a73: {
-                // ---- code 13: expose a gangster of a random rival ----
-                const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-                if (uint16(players.items.getCount()) === 1) {
-                  return;                   // the original returns a stale value here
-                }
-                let count13 = 0;
-                let rival: CPlayer | 0 = 0;
-                const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
-                const skip13 = int16(rnd);
-                if (skip13 > 0) {
-                  do {
-                    if (rival === 0) {
-                      rival = players.seek(LIST_OP.FIRST, 0);
-                    } else {
-                      rival = players.seek(LIST_OP.NEXT, 0);
-                    }
-                    if (rival !== 0 && rival !== this) {
-                      count13 = int16(count13 + 1);
-                    }
-                  } while (count13 < skip13);
-                }
-                const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-                let item = units.seek(LIST_OP.FIRST, 0);
-                if (item === 0) {
-                  return;                   // the original returns a stale value here
-                }
-                for (;;) {
-                  if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
-                      (item.getHostObject() as CMapObject | 0) !== 0 && item.getOwner() === rival) {
-                    const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-                    if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
-                      if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
-                        playGameSound(SOUND.FBI_INFORMS, 0);
-                        const delayMin = Math.imul(getBaseTimeInterval(), GANGSTER_REVEAL_HOURS);
-                        const delayVal = delayMin >>> 0;
-                        const nowVal13 = this.world.getGameTimeValue();
-                        const exposeUntil = addGameTime(nowVal13, delayVal);
-                        item.setExposedTime(exposeUntil);
-                        const unitOwner = item.getOwner() as CPlayer;
-                        const name = unitOwner.getName();
-                        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xe);   // "%s has a gangster at ..."
-                        message13 = format(fmt, name);
-                        const pos = item.getPosition();
-                        // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
-                        // reads only the first three
-                        postGameMessage(MESSAGE_KIND.INFO, pos, message13, message13, fmt, name, SOUND.FBI_INFORMS, 0);
-                        return;             // the original returns a stale value here
-                      }
-                    }
-                  }
-                  item = units.seek(LIST_OP.NEXT, 0);
-                  if (item === 0) {
-                    return;                 // the original returns a stale value here
-                  }
-                }
-              }
-              case 0x431b80: {
-                // ---- code 15: update the relation of a rival HQ and report it ----
-                const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-                let item = buildings.seek(LIST_OP.FIRST, 0);
-                while (item !== 0) {
-                  if (item.getKind() === KIND.HQ && item.getRelation() !== RELATION.ENEMY &&
-                      this.getRelation(item.getOwner()) === RELATION.ENEMY) {
-                    playGameSound(SOUND.FBI_INFORMS, 0);
-                    item.updateRelation();
-                    const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x10);   // "Enemy Hq location ..."
-                    const pos = item.getPosition();
-                    // the extra arguments are stale stack slots left by playGameSound; postGameMessage reads only the
-                    // first three
-                    postGameMessage(MESSAGE_KIND.INFO, pos, fmt, SOUND.FBI_INFORMS, 0);
-                    return;                 // the original returns a stale value here
-                  }
-                  item = buildings.seek(LIST_OP.NEXT, 0);
-                }
-                break;                      // next loop iteration
-              }
-              case 0x431c00:
+                break;                      // next slot
               default:
-                // codes 12 and 14: nothing
-                return;                     // the original returns a stale value here
+                // actions 12 and 14: nothing
+                return;
             }
           }
         }
         slot = int16(slot - 1);
       } while (slot >= 0);
       return;                               // the original returns a stale value here
+    }
+
+    // Part of runTimedFavourEffects (sub_431542; the original has a copy in the REVEAL_BUSINESS and REVEAL_GANGSTER
+    // cases). Walks the player list from its start, skipping this player, until it has passed 20..39 (clock()) other
+    // players; the list cursor wraps to 0 after the last player and the walk then restarts at the first.
+    /** Picks a random other player of the list (or 0) for the FBI reports. */
+    private pickRandomRival(players: CObList<CPlayer>): CPlayer | 0 {
+      let count = 0;
+      let rival: CPlayer | 0 = 0;
+      const rnd = ((clock() | 0) % 0x14 + 0x14) | 0;
+      const skipCount = int16(rnd);
+      if (skipCount > 0) {
+        do {
+          if (rival === 0) {
+            rival = players.seek(LIST_OP.FIRST, 0);
+          } else {
+            rival = players.seek(LIST_OP.NEXT, 0);
+          }
+          if (rival !== 0 && rival !== this) {
+            count = int16(count + 1);
+          }
+        } while (count < skipCount);
+      }
+      return rival;
+    }
+
+    // FAVOUR.REVEAL_BUSINESS case of runTimedFavourEffects (sub_431542).
+    /** Reveals an illegal business of a random hostile rival (updates its relation) and reports it. */
+    private revealRivalBusiness() {
+      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+      if (uint16(players.items.getCount()) === 1) {
+        return;
+      }
+      const rival = this.pickRandomRival(players);
+      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+      let item = buildings.seek(LIST_OP.FIRST, 0);
+      if (item === 0) {
+        return;
+      }
+      for (;;) {
+        if (item.getKind() === KIND.BUSINESS && (item as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
+          const o = item.getOwner() as CPlayer;     // the rival, never 0 here
+          if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
+            if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
+              playGameSound(SOUND.FBI_INFORMS, 0);
+              item.updateRelation();
+              const owner = item.getOwner() as CPlayer;
+              const name = owner.getName();
+              const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 9);   // "%s has a business at ..."
+              // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+              const message = format(fmt, name);
+              const pos = item.getPosition();
+              // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
+              // reads only the first three
+              postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
+              return;
+            }
+          }
+        }
+        item = buildings.seek(LIST_OP.NEXT, 0);
+        if (item === 0) {
+          return;
+        }
+      }
+    }
+
+    // FAVOUR.REPORT_FUNDS case of runTimedFavourEffects (sub_431542).
+    /** Reports every living rival's cash. */
+    private reportRivalFunds() {
+      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+      let item = players.seek(LIST_OP.FIRST, 0);
+      playGameSound(SOUND.FBI_INFORMS, 0);
+      if (item === 0) {
+        return;
+      }
+      for (;;) {
+        if (item !== this && item.isAlive() !== 0) {
+          const numStr = formatNumberWithSpaces(item.getCash());
+          const name = item.getName();
+          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xa);   // "%s's funds are %s"
+          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          const message = format(fmt, name, numStr);
+          // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, name, numStr);
+        }
+        item = players.seek(LIST_OP.NEXT, 0);
+        if (item === 0) {
+          return;
+        }
+      }
+    }
+
+    // FAVOUR.REPORT_INCOME case of runTimedFavourEffects (sub_431542).
+    /** Reports every living rival's net income. */
+    private reportRivalIncomes() {
+      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+      let item = players.seek(LIST_OP.FIRST, 0);
+      playGameSound(SOUND.FBI_INFORMS, 0);
+      if (item === 0) {
+        return;
+      }
+      for (;;) {
+        if (item !== this && item.isAlive() !== 0) {
+          const numStr = formatNumberWithSpaces(item.getNetIncome());
+          const name = item.getName();
+          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xb);   // "%s's income is %s"
+          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          const message = format(fmt, name, numStr);
+          // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, name, numStr);
+        }
+        item = players.seek(LIST_OP.NEXT, 0);
+        if (item === 0) {
+          return;
+        }
+      }
+    }
+
+    // FAVOUR.REPORT_GANG_SIZE case of runTimedFavourEffects (sub_431542).
+    /** Reports every living rival's number of living gangsters (money collectors not counted). */
+    private reportRivalGangSizes() {
+      const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+      let rival = playerList.seek(LIST_OP.FIRST, 0);
+      playGameSound(SOUND.FBI_INFORMS, 0);
+      if (rival === 0) {
+        return;
+      }
+      for (;;) {
+        const player = rival;
+        if (player !== this && player.isAlive() !== 0) {
+          let gangSize = 0;
+          const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+          let item = units.seek(LIST_OP.FIRST, 0);
+          if (item !== 0) {
+            do {
+              if (item.isAlive() !== 0 && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
+                  item.getOwner() === rival) {
+                gangSize = int16(gangSize + 1);
+              }
+              item = units.seek(LIST_OP.NEXT, 0);
+            } while (item !== 0);
+          }
+          const name = rival.getName();
+          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xc);   // "%s has %d gangsters."
+          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          const message = format(fmt, name, gangSize);
+          // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, name, gangSize);
+        }
+        rival = playerList.seek(LIST_OP.NEXT, 0);
+        if (rival === 0) {
+          return;
+        }
+      }
+    }
+
+    // FAVOUR.REPORT_MARKET_SHARE case of runTimedFavourEffects (sub_431542).
+    /** Reports every living rival's market share in a random illegal category (1..4, from clock()). */
+    private reportRivalMarketShares() {
+      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+      let item = players.seek(LIST_OP.FIRST, 0);
+      playGameSound(SOUND.FBI_INFORMS, 0);
+      const category = ((clock() | 0) % 4 + 1) | 0;
+      if (item === 0) {
+        return;
+      }
+      const catNameIdx = int16(category);
+      for (;;) {
+        if (item !== this && item.isAlive() !== 0) {
+          const p = item.getMarketShare(category);
+          const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
+          const name = item.getName();
+          const str = G.businessCategoryNames[catNameIdx];
+          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);   // "%s's market share in %s is ..."
+          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          const message = format(fmt, str, name, dbl);
+          // the extra arguments are stale stack slots left by sprintf (the double is one argument);
+          // postGameMessage reads only the first three
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, str, name, dbl);
+        }
+        item = players.seek(LIST_OP.NEXT, 0);
+        if (item === 0) {
+          return;
+        }
+      }
+    }
+
+    // FAVOUR.REVEAL_GANGSTER case of runTimedFavourEffects (sub_431542).
+    /** Exposes a gangster of a random hostile rival for GANGSTER_REVEAL_HOURS and reports it. */
+    private revealRivalGangster() {
+      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+      if (uint16(players.items.getCount()) === 1) {
+        return;
+      }
+      const rival = this.pickRandomRival(players);
+      const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+      let item = units.seek(LIST_OP.FIRST, 0);
+      if (item === 0) {
+        return;
+      }
+      for (;;) {
+        if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
+            (item.getHostObject() as CMapObject | 0) !== 0 && item.getOwner() === rival) {
+          const o = item.getOwner() as CPlayer;     // the rival, never 0 here
+          if (o.isAlive() !== 0 && item.getRelation() !== RELATION.ENEMY) {
+            if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
+              playGameSound(SOUND.FBI_INFORMS, 0);
+              const delayMin = Math.imul(getBaseTimeInterval(), GANGSTER_REVEAL_HOURS);
+              const delayVal = delayMin >>> 0;
+              const now = this.world.getGameTimeValue();
+              const exposeUntil = addGameTime(now, delayVal);
+              item.setExposedTime(exposeUntil);
+              const unitOwner = item.getOwner() as CPlayer;
+              const name = unitOwner.getName();
+              const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xe);   // "%s has a gangster at ..."
+              // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+              const message = format(fmt, name);
+              const pos = item.getPosition();
+              // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
+              // reads only the first three
+              postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
+              return;
+            }
+          }
+        }
+        item = units.seek(LIST_OP.NEXT, 0);
+        if (item === 0) {
+          return;
+        }
+      }
+    }
+
+    // FAVOUR.REVEAL_HQ case of runTimedFavourEffects (sub_431542).
+    /** Reveals the first hostile HQ not yet revealed (updates its relation) and reports it; false if there is none. */
+    private revealRivalHq(): boolean {
+      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+      let item = buildings.seek(LIST_OP.FIRST, 0);
+      while (item !== 0) {
+        if (item.getKind() === KIND.HQ && item.getRelation() !== RELATION.ENEMY &&
+            this.getRelation(item.getOwner()) === RELATION.ENEMY) {
+          playGameSound(SOUND.FBI_INFORMS, 0);
+          item.updateRelation();
+          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x10);   // "Enemy Hq location ..."
+          const pos = item.getPosition();
+          // the extra arguments are stale stack slots left by playGameSound; postGameMessage reads only the
+          // first three
+          postGameMessage(MESSAGE_KIND.INFO, pos, fmt, SOUND.FBI_INFORMS, 0);
+          return true;
+        }
+        item = buildings.seek(LIST_OP.NEXT, 0);
+      }
+      return false;
     }
 
     // Original: sub_431df3 at 0x431df3
@@ -965,8 +996,7 @@ export class CPlayer extends CGameObject {
     // menu and reserved are not read.
     /** Populate the recruit buttons with the unit types the player has the favours for, and their prices. */
     fillRecruitMenu(menu: CTileSet, reserved: number) {
-      // UNVERIFIED: the original can overflow this 0x98-byte stack buffer (unbounded sprintf).
-      let message = "";
+      // UNVERIFIED: the original can overflow its 0x98-byte message buffer (unbounded sprintf).
       let button = 6;
       do {
         clearGameHudButton(button);
@@ -980,65 +1010,19 @@ export class CPlayer extends CGameObject {
       if (!x87Lt(fromDouble(p), fromInt32(0))) {
         return;                             // the original returns a stale value here
       }
-      let priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
-      let fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
-      message = format(fmt, priceText);
-      setGameHudButton(RECRUIT_SLOT.THUG, 6, HUD_SPRITE.RECRUIT_THUG, message, 0x62);   // 'b'
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_PISTOL_MAN) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_PISTOL_MAN].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x12);   // "Recruit gun man ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.PISTOL_MAN, 7, HUD_SPRITE.RECRUIT_PISTOL_MAN, message, 0x67);   // 'g'
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_THOMPSON_MAN].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THOMPSON_MAN].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x13);   // "Recruit thompson man ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.THOMPSON_MAN, 8, HUD_SPRITE.RECRUIT_THOMPSON_MAN, message, 0x74);   // 't'
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_TERRORIST) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_TERRORIST].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.TERRORIST].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x14);   // "Recruit terrorist ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.TERRORIST, 9, HUD_SPRITE.RECRUIT_TERRORIST, message, 0x72);   // 'r'
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_SNIPER) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_SNIPER].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.SNIPER].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x15);   // "Recruit sniper ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.SNIPER, 0xa, HUD_SPRITE.RECRUIT_SNIPER, message, 0x73);   // 's'
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_SHOTGUN_MAN].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.SHOTGUN_MAN].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x16);   // "Recruit shotgun man ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.SHOTGUN_MAN, 0xb, HUD_SPRITE.RECRUIT_SHOTGUN_MAN, message, 0x6c);   // 'l'
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_HITMAN].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.HITMAN].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x17);   // "Recruit hitman ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.HITMAN, 0xc, HUD_SPRITE.RECRUIT_HITMAN, message, 0x6b);   // 'k'
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_CADILLAC) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_CADILLAC].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.CADILLAC].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x18);   // "Recruit cadillac ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.CADILLAC, 0xd, HUD_SPRITE.RECRUIT_CADILLAC, message, 0x63);   // 'c'
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_THIEF) !== 0) {
-        const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[FAVOUR.RECRUIT_THIEF].points));
-        priceText = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THIEF].cost);
-        fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x19);   // "Recruit thief ..."
-        message = format(fmt, priceText, dbl);
-        setGameHudButton(RECRUIT_SLOT.THIEF, 0xe, HUD_SPRITE.RECRUIT_THIEF, message, 0x69);   // 'i'
+      const thugPrice = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
+      const thugFmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
+      const thugMessage = format(thugFmt, thugPrice);
+      setGameHudButton(RECRUIT_SLOT.THUG, 6, HUD_SPRITE.RECRUIT_THUG, thugMessage, 0x62);   // 'b'
+      // (The original has a copy of this code for each button.)
+      for (const entry of RECRUIT_MENU_BUTTONS) {
+        if (this.hasFavoursFor(entry.favour) !== 0) {
+          const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[entry.favour].points));
+          const priceText = formatNumberWithSpaces(UNIT_TYPES[RECRUIT_SLOT_UNIT_TYPES[entry.slot]].cost);
+          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, entry.text);
+          const message = format(fmt, priceText, dbl);
+          setGameHudButton(entry.slot, entry.button, entry.sprite, message, entry.hotkey);
+        }
       }
       return;                               // the original returns a stale value here
     }
@@ -1060,7 +1044,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4323f0
-    // slot is read as int16. The case bodies of the original's jump table are ported inline.
+    // slot is read as int16.
     /** Post a recruit command at the recruit base for the unit type of a RECRUIT_SLOT (0..8). */
     orderRecruit(slot: number) {
       const alive = this.isAlive();
@@ -1076,23 +1060,7 @@ export class CPlayer extends CGameObject {
       if (ugt(slotIdx, 8)) {
         return hq;
       }
-      // read-only jump table; every case issues a CRecruitCommand for one unit type id
-      let id;
-      switch (RECRUIT_SLOT_JUMP_TABLE[slotIdx]) {
-        case 0x432439: id = UNIT_TYPE.THUG; break;
-        case 0x432466: id = UNIT_TYPE.PISTOL_MAN; break;
-        case 0x432493: id = UNIT_TYPE.THOMPSON_MAN; break;
-        case 0x4324c0: id = UNIT_TYPE.TERRORIST; break;
-        case 0x4324ed: id = UNIT_TYPE.SNIPER; break;
-        case 0x43251a: id = UNIT_TYPE.SHOTGUN_MAN; break;
-        case 0x432544: id = UNIT_TYPE.HITMAN; break;
-        case 0x43256e: id = UNIT_TYPE.CADILLAC; break;
-        case 0x432598: id = UNIT_TYPE.THIEF; break;
-        default:
-          // not reachable: the table holds only the nine targets above
-          throw new Error('sub_4323f0: unexpected jump-table target');
-      }
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, id);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
       return this.world.issueCommand(cmd);
     }
 
