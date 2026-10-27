@@ -16,7 +16,7 @@ import { readEpisodeMapName, readEpisodeSection } from "./episode.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { CONFIG_FILE_PATH, Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, Rect, SCENARIO } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { CMapList, CScrollBar } from "./classes.ts";
 // </imports>
@@ -262,7 +262,7 @@ export class CScenarioScreen {
 
     // Original: sub_464e46 at 0x464e46
     // x and y are read as zero-extended words; the compares against the int32 tables are signed.
-    // Up area: increments selectedScenario while it is < 0x14 and below the highest unlocked episode. Down area:
+    // Up area: increments selectedScenario while it is below SCENARIO.FINAL_EPISODE and below the highest unlocked episode. Down area:
     // decrements it while > 0. Button areas: blits the pressed button; button 0 also stores selectedScenario into the
     // config and writes "Capone.config". Then sleeps 250 ms and returns button index + 1. Otherwise returns 0.
     /** Handles a click: steps scenario index up/down or presses a button; returns button index + 1. */
@@ -273,7 +273,7 @@ export class CScenarioScreen {
       // index-up area (signed compares)
       if (!(mx < SCEN_INDEX_UP.left) && !(mx > SCEN_INDEX_UP.right)) {
         if (!(my < SCEN_INDEX_UP.top) && !(my > SCEN_INDEX_UP.bottom)) {
-          if ((this.selectedScenario | 0) < 0x14) {
+          if ((this.selectedScenario | 0) < SCENARIO.FINAL_EPISODE) {
             const highestEpisode = G.app.getConfig().getHighestEpisode();
             if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
               this.selectedScenario = (this.selectedScenario + 1) | 0;

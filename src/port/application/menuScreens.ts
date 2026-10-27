@@ -5,7 +5,7 @@ import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { ugt } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
-import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, prepareStartNetScreen } from "../classes.ts";
+import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { TextFile } from "../gameFiles.ts";
 import { MENU_SOUND } from "../soundIds.ts";
@@ -84,7 +84,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
         app.isHost = 1;
         app.playerList.clearItems();
         let loaded;
-        if (G.selectedScenario === 0xa) {
+        if (G.selectedScenario === SCENARIO.WITH_MAP_PATH) {
             // G.selectedMapPath is the map path
             loaded = (app.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
         } else {

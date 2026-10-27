@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CPacket, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -1017,7 +1017,7 @@ export class CNewGameScreen {
         infoWin.setBodyLine(0, result);
         result = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 9);   // "Click OK to return to game list"
         infoWin.setBodyLine(2, result);
-        G.app.replaceInfoWindow(infoWin, 2);
+        G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
         result = G.app.setFocusedWidget(0);
         return result;
       }

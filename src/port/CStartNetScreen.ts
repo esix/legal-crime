@@ -11,7 +11,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, Rect, SockAddrIn } from "./classes.ts";
+import { CDatagram, CInfoWindow, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.ts";
@@ -1261,7 +1261,7 @@ export class CStartNetScreen {
       if (!((result | 0) > 5 && this.hasServerReply === 0 && this.isUnreachableWindowShown === 0)) {
         result = G.app.hasInfoWindow();
         if (result !== 0 && this.hasServerReply !== 0 && this.isUnreachableWindowShown === 1) {
-          result = G.app.replaceInfoWindow(0, 0);
+          result = G.app.replaceInfoWindow(0, INFO_WINDOW_MODE.NONE);
           this.isUnreachableWindowShown = 0;
         }
         return result;
@@ -1290,7 +1290,7 @@ export class CStartNetScreen {
       infoWindow.setBodyLine(0, message);
       const thirdLine = G.stringTable.getString(TEXT_GROUP.START_NET, 0x11);   // "Press OK to return to main menu!"
       infoWindow.setBodyLine(2, thirdLine);
-      result = G.app.replaceInfoWindow(infoWindow, 1);
+      result = G.app.replaceInfoWindow(infoWindow, INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU);
       return result;
     }
 

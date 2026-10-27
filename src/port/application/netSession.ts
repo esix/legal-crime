@@ -5,7 +5,7 @@ import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
-import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, CPacket, CStartNetScreen, CWorld } from "../classes.ts";
+import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, CPacket, CStartNetScreen, CWorld, INFO_WINDOW_MODE } from "../classes.ts";
 import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
 import { MESSAGE_KIND } from "../ids.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -120,7 +120,7 @@ export function startNetSession(app: CApp, isHost: number) {
         infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0xb));   // "You can't join again to this game within"
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0xc));   // "next ten minutes!"
         infoWin.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0xd));   // "Try another game!"
-        app.replaceInfoWindow(infoWin, 0);
+        app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.NONE);
         (app.startNetScreen as CStartNetScreen).clearChosenButton();
         return 0;
     }
@@ -138,7 +138,7 @@ export function startNetSession(app: CApp, isHost: number) {
         infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x12));   // "Compatible games are listed with yellow or green..."
         infoWin.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x13));   // "Get current version from our www server."
         infoWin.setBodyLine(6, G.stringTable.getString(TEXT_GROUP.APP, 0x14));   // "http://www.byteenchanters.net"
-        app.replaceInfoWindow(infoWin, 0);
+        app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.NONE);
         (app.startNetScreen as CStartNetScreen).clearChosenButton();
         return 0;
     };
@@ -239,7 +239,7 @@ export function tryJoinByAddress(app: CApp) {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x16), app.hostAddress);   // "Target game in address %s do not answer!"
                 infoWin.setBodyLine(0, textBuf);
                 infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x17));   // "Try another game!"
-                return app.replaceInfoWindow(infoWin, 3);
+                return app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
             }
             return discardInfoWindow(infoWin);
         }
@@ -258,7 +258,7 @@ export function tryJoinByAddress(app: CApp) {
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x19));   // "Can't get game address!"
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x1a));   // "Game list server might be busy!"
         infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x1b));   // "Try another game!"
-        return app.replaceInfoWindow(infoWin, 3);
+        return app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
     }
     return discardInfoWindow(infoWin);
 }
@@ -374,7 +374,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
         msgBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x23), app.hostAddress);   // "Target game in address %s do not answer!"
         infoWin.setBodyLine(0, msgBuf);
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x24));   // "Try another game!"
-        app.replaceInfoWindow(infoWin, 3);
+        app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
         return 0;
     }
     if (infoWin) {

@@ -6,7 +6,7 @@ import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
 import { GetKeyState } from "../../runtime/win32.ts";
 import { handleRankWindowCloseClick, playGameSound } from "../app.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet } from "../classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { BUILDING_COMMAND } from "../hudIds.ts";
@@ -212,7 +212,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       }
       confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
       confirmWindow.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x54));   // "** Are you sure? **"
-      G.app.replaceInfoWindow(confirmWindow, 8);
+      G.app.replaceInfoWindow(confirmWindow, INFO_WINDOW_MODE.RESTART_EPISODE);
       return 0;
     }
   }
@@ -228,7 +228,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     }
     confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
     confirmWindow.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x54));   // "** Are you sure? **"
-    G.app.replaceInfoWindow(confirmWindow, 5);
+    G.app.replaceInfoWindow(confirmWindow, INFO_WINDOW_MODE.LEAVE_GAME);
     return 0;
   }
   if (screen.isSyncWindowShown !== 0) {

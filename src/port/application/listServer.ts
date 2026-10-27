@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
-import { CCListCommunication, CDatagram, CInfoWindow, handleNewGameScreenMessage } from "../classes.ts";
+import { CCListCommunication, CDatagram, CInfoWindow, INFO_WINDOW_MODE, handleNewGameScreenMessage } from "../classes.ts";
 import { crtOperatorDelete, format, memmove } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -127,7 +127,7 @@ export function dispatchListCommPackets(app: CApp) {
                 if (win && win.openInfoWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
                     win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
-                    app.replaceInfoWindow(win, 3);
+                    app.replaceInfoWindow(win, INFO_WINDOW_MODE.JOIN_FAILED);
                 } else {
                     discardNewInfoWindow();
                 }
@@ -143,7 +143,7 @@ export function dispatchListCommPackets(app: CApp) {
                     win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x2d));   // "Your must update your game before you may play a..."
                     win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x2e));   // "Get current version from our www server."
                     win.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x2f));   // "http://www.byteenchanters.net"
-                    app.replaceInfoWindow(win, 4);
+                    app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
                 } else {
                     if (win) {
                         win.releaseSurface();
@@ -160,7 +160,7 @@ export function dispatchListCommPackets(app: CApp) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x31));   // "There is already instance of game which has"
                 win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x32));   // "same license number as you."
                 win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x33));   // "License permits only one instance of game."
-                app.replaceInfoWindow(win, 4);
+                app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
             } else {
                 discardNewInfoWindow();
             }
@@ -172,7 +172,7 @@ export function dispatchListCommPackets(app: CApp) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x35));   // "Your game license is invalid!"
                 win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x36));   // "Please, contact your license reseller."
                 win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x37));   // "Or our web site http://www.byteenchanters.net"
-                app.replaceInfoWindow(win, 4);
+                app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
             } else {
                 discardNewInfoWindow();
             }
@@ -184,7 +184,7 @@ export function dispatchListCommPackets(app: CApp) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x39));   // "Can't find your license!"
                 win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3a));   // "Network game requires that you have obtained lic..."
                 win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x3b));   // "Contact your reseller or sales@byteenchanters.co..."
-                app.replaceInfoWindow(win, 7);
+                app.replaceInfoWindow(win, INFO_WINDOW_MODE.BACK_TO_MAIN_MENU);
             } else {
                 discardNewInfoWindow();
             }
@@ -197,7 +197,7 @@ export function dispatchListCommPackets(app: CApp) {
                 win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3e));   // "Make sure that you have access to internet."
                 win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x3f));   // "Firewall may prevent also your access to our ser..."
                 win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x40));   // "Check our web site http://www.byteenchanters.net"
-                app.replaceInfoWindow(win, 7);
+                app.replaceInfoWindow(win, INFO_WINDOW_MODE.BACK_TO_MAIN_MENU);
             } else {
                 discardNewInfoWindow();
             }

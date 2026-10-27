@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, int16, ugt, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -500,7 +500,7 @@ export class CJoinGameScreen {
           }
           obj.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 9));   // "You were kicked out from game!"
           obj.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xa));   // "Click OK to return to game list"
-          res = G.app.replaceInfoWindow(obj, 2);
+          res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
           if (comm !== 0) {
             obj = new CPacket();
             res = obj;
@@ -558,7 +558,7 @@ export class CJoinGameScreen {
           obj.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xe));   // "You can't join game. Maximum"
           obj.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xf));   // "player amount exceeded!"
           obj.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x10));   // "Click OK to return to game list!"
-          res = G.app.replaceInfoWindow(obj, 2);
+          res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
           break;
         }
         default:                                          // types 5, 8, 9 and out-of-range
@@ -612,7 +612,7 @@ export class CJoinGameScreen {
           res = obj.setBodyLine(1, res);
           res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x14);   // "Click OK to return to game list"
           res = obj.setBodyLine(3, res);
-          res = G.app.replaceInfoWindow(obj, 2);
+          res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
           return res;
         }
         res = readTickCount();
@@ -730,7 +730,7 @@ export class CJoinGameScreen {
         res = obj.setBodyLine(0, res);
         res = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x17);   // "Click OK to return to game list"
         res = obj.setBodyLine(2, res);
-        res = G.app.replaceInfoWindow(obj, 2);
+        res = G.app.replaceInfoWindow(obj, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
         return res;
       }
       self.pollAttempts = (self.pollAttempts + 1) | 0;

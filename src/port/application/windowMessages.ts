@@ -7,7 +7,7 @@ import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int16, int8, setByteN, ugt, ule } from "../../runtime/mem.ts";
 import { GetKeyState, KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { setCdMusicMode } from "../app.ts";
-import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, prepareStartNetScreen } from "../classes.ts";
+import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { MENU_SOUND } from "../soundIds.ts";
@@ -488,7 +488,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: any, mouseY:
     }
 }
 
-/** A click while an info window is open: when the window closes, acts on infoWindowMode (1..12). */
+/** A click while an info window is open: when the window closes, acts on infoWindowMode (INFO_WINDOW_MODE). */
 function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
     let clickResult = 0;
     clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
@@ -505,9 +505,9 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
     if (ugt(modeIndex, 0xb)) {
         return;
     }
-    // dispatch on infoWindowMode 1..12
+    // dispatch on infoWindowMode 1..12 (case = mode - 1)
     switch (modeIndex) {
-        case 0: {
+        case 0: {                                   // INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU
             app.clearScreen(1, 0, 0);
             const netScreen = app.startNetScreen;
             if (netScreen) {
@@ -523,7 +523,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             postCloseToHwnd(hwnd);
             return;
         }
-        case 1:
+        case 1:                                     // INFO_WINDOW_MODE.BACK_TO_GAME_LIST
             if (teardownGameSession(app, 0) !== 0) {
                 postCloseToHwnd(hwnd);
                 return;
@@ -531,7 +531,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             setCdMusicMode(1, 1);
             openStartNetScreen(app);
             return;
-        case 2:
+        case 2:                                     // INFO_WINDOW_MODE.JOIN_FAILED
             if (teardownGameSession(app, 0) !== 0) {
                 postCloseToMainWindow();
                 return;
@@ -540,10 +540,10 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             app.joinViaServer = 0;
             openStartNetScreen(app);
             return;
-        case 3:
+        case 3:                                     // INFO_WINDOW_MODE.QUIT
             postCloseToMainWindow();
             return;
-        case 4: {
+        case 4: {                                   // INFO_WINDOW_MODE.LEAVE_GAME
             if (clickResult !== 1) {
                 return;
             }
@@ -569,7 +569,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             postCloseToHwnd(hwnd);
             return;
         }
-        case 5: {
+        case 5: {                                   // INFO_WINDOW_MODE.GAME_OVER
             const startingMoney = (app.world as CWorld).getStartingMoney();
             teardownGameSession(app, 1);
             const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
@@ -580,7 +580,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             postCloseToHwnd(hwnd);
             return;
         }
-        case 6: {
+        case 6: {                                   // INFO_WINDOW_MODE.BACK_TO_MAIN_MENU
             if (teardownGameSession(app, 0) !== 0) {
                 postCloseToHwnd(hwnd);
                 return;
@@ -609,7 +609,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             postCloseToHwnd(hwnd);
             return;
         }
-        case 7: {
+        case 7: {                                   // INFO_WINDOW_MODE.RESTART_EPISODE
             if (clickResult !== 1) {
                 return;
             }
@@ -630,7 +630,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
             world.setNotifyCallback(onWorldLoadNotify, app);
             app.isHost = 1;
             app.playerList.clearItems();
-            if (G.selectedScenario === 0xa) {
+            if (G.selectedScenario === SCENARIO.WITH_MAP_PATH) {
                 // G.selectedMapPath is the map path
                 clickResult = (app.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
             } else {
@@ -649,7 +649,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: any, mouseY: number) {
         case 9:
         case 10:
             return;
-        case 11: {
+        case 11: {                                  // INFO_WINDOW_MODE.FINAL_VIDEO
             (app.world as CWorld).getStartingMoney();
             teardownGameSession(app, 1);
             shutdownAudio(app);

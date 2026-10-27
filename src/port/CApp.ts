@@ -65,6 +65,38 @@ const MM_MCINOTIFY = 0x3b9;
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
 
+/** G.selectedScenario values (episode indices into EPISODE_FILE_NAMES) that the app tests. */
+export const SCENARIO = {
+    /** The only index for which loadEpisode is passed G.selectedMapPath (loadEpisode does not read it). */
+    WITH_MAP_PATH: 0xa,
+    /** The last episode of the scenario screen; winning it in single-player plays Final.avi. */
+    FINAL_EPISODE: 0x14,
+} as const;
+
+/** CApp.infoWindowMode: what the click that closes the info window does (onInfoWindowClick). Modes 9..11 do nothing. */
+export const INFO_WINDOW_MODE = {
+    /** Nothing. */
+    NONE: 0,
+    /** Closes the start-net screen and opens the main menu ("Game list server doesn't answer!"). */
+    START_NET_TO_MAIN_MENU: 1,
+    /** Ends the session, restarts the CD music and opens the start-net screen (back to the game list). */
+    BACK_TO_GAME_LIST: 2,
+    /** Ends the session, drops the pending join and opens the start-net screen ("Try another game!"). */
+    JOIN_FAILED: 3,
+    /** Closes the main window (version too old, licence errors). */
+    QUIT: 4,
+    /** On OK: tells the other players "I left game!", ends the session and opens the main menu. */
+    LEAVE_GAME: 5,
+    /** Ends the session (keeping the comm object) and opens the game-end screen. */
+    GAME_OVER: 6,
+    /** Ends the session, closes the start-net screen and the list server link, and opens the main menu. */
+    BACK_TO_MAIN_MENU: 7,
+    /** On OK: ends the session and reloads the single-player episode (the game menu's restart item). */
+    RESTART_EPISODE: 8,
+    /** Ends the session and plays Final.avi (the final episode won). */
+    FINAL_VIDEO: 0xc,
+} as const;
+
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
 export class CApp {
     // Fields in layout order (runtime/layouts.ts "CApp", 0x10844 bytes in the original).
@@ -110,7 +142,7 @@ export class CApp {
     declare isHost: number;
     declare hasGameStarted: number;
     declare infoWindow: CInfoWindow | 0;
-    declare infoWindowMode: number;
+    declare infoWindowMode: number;                 // INFO_WINDOW_MODE
     declare gameEndMessage: string;
     declare hasWon: number;
     declare schedulerStepMs: number;
@@ -707,10 +739,10 @@ export class CApp {
                             }
                         }
                     }
-                    if (this.hasWon !== 0 && G.selectedScenario === 0x14 && (this.world as CWorld).isCommandRelayEnabled() === 0) {
-                        this.infoWindowMode = 0xc;
+                    if (this.hasWon !== 0 && G.selectedScenario === SCENARIO.FINAL_EPISODE && (this.world as CWorld).isCommandRelayEnabled() === 0) {
+                        this.infoWindowMode = INFO_WINDOW_MODE.FINAL_VIDEO;
                     } else {
-                        this.infoWindowMode = 6;
+                        this.infoWindowMode = INFO_WINDOW_MODE.GAME_OVER;
                     }
                 }
             }
@@ -749,7 +781,7 @@ export class CApp {
     setSoundVolume(level: number) { return setSoundVolume(this, level); }
 
     // Original: sub_41ea00 at 0x41ea00
-    /** Deletes the current info window and stores the new one and its mode; returns mode. */
+    /** Deletes the current info window and stores the new one and its mode (INFO_WINDOW_MODE); returns mode. */
     replaceInfoWindow(infoWindow: CInfoWindow | 0, mode: number) {
         const oldWindow = this.infoWindow;
         if (oldWindow) {
