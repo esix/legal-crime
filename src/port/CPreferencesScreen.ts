@@ -12,13 +12,10 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { CScrollBar, CTextWidget } from "./classes.ts";
 // </imports>
-
-// The settings file.
-const CONFIG_FILE_PATH = "Capone.config";
 
 // OK / Cancel button rectangles (inclusive bounds; RECT[2] table at 0x4889a4). The button picture is blitted at
 // (left, top).

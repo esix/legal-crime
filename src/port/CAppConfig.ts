@@ -10,6 +10,9 @@ import { atol, cString, format, scanText } from "./crt.ts";
 import { TextFile, writeTextFile } from "./gameFiles.ts";
 // </imports>
 
+// The settings file, in the game directory.
+export const CONFIG_FILE_PATH = "Capone.config";
+
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig {
     declare playerName: string;

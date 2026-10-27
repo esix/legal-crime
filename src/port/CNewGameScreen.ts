@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CPacket, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CPacket, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -18,9 +18,6 @@ import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CLobbyPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
-
-// The settings file.
-const CONFIG_FILE_PATH = "Capone.config";
 
 // The three buttons (RECT table at 0x480c4c; inclusive hit-test bounds, picture blitted at left, top) with their
 // source rectangles in the buttons picture: hoverSrc / pressedSrc (table at 0x480cec, 2 RECTs per button).

@@ -16,13 +16,10 @@ import { readEpisodeMapName, readEpisodeSection } from "./episode.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { CMapList, CScrollBar } from "./classes.ts";
 // </imports>
-
-// The settings file.
-const CONFIG_FILE_PATH = "Capone.config";
 
 // The 21 episode files (pointer table at 0x491638).
 const EPISODE_FILE_NAMES = [

@@ -10,7 +10,7 @@ import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Gt, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
-import { CPacket, Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, CPacket, Rect } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND } from "./ids.ts";
@@ -23,8 +23,6 @@ import type { Surface } from "../host/display.ts";
 import type { CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
-// The settings file.
-const CONFIG_FILE_PATH = "Capone.config";
 // The heap address used where the original reads an object's address as a number.
 const HEAP_ADDRESS_STAND_IN = 0;
 
