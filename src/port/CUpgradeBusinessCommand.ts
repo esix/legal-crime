@@ -20,8 +20,7 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Original: sub_427050 at 0x427050
     // Execute. Event 1 checks the price, spends the favour needed for the new type's district and value tier, pays and
     // schedules event 0x3e8 after the type's upgrade time; event 0x3e8 converts the building (and can spend favour
-    // 0x1f). Only the low 16 bits
-    // of eventCode are read.
+    // 0x1f). Only the low 16 bits of eventCode are read.
     onTimerEvent(eventCode: number) {
       if ((eventCode & 0xffff) === 1) {
         const player = this.getIssuingPlayer();
