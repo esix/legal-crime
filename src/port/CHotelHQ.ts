@@ -254,7 +254,9 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415d24 at 0x415d24
-    // Command request; commandId is read as int16.
+    // A clicked HUD button (BUILDING_COMMAND id, read as int16). REPAIR starts a repair command; the panel's other
+    // commands are wrapped in a CObjectActionCommand, so that they run in step in network games, and come back
+    // unchanged as handleNotification(commandId, issuing player).
     issueCommand(commandId: number) {
       const owner = this.owner as CPlayer | 0;
       if (!owner) {
@@ -357,8 +359,9 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415ff0 at 0x415ff0
-    // eventCode is read as a 16-bit value; sender is the acting player. Most paths of the original return
-    // whatever the last call returned; retVal mirrors that.
+    // Runs a HUD command that issueCommand sent through a CObjectActionCommand. eventCode (the BUILDING_COMMAND id) is
+    // read as a 16-bit value; sender is the acting player. Most paths of the original return whatever the last call
+    // returned; retVal mirrors that.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       const code = eventCode & 0xffff;
       // The original uses the sender without a NULL test.

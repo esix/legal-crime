@@ -489,8 +489,9 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421cf5
     // Handles a HUD command (16-bit BUILDING_COMMAND id): REPAIR, POLICE_RAID, MENU_BOOTLEGGING..MENU_SUPPORT open the
     // business type menu of illegal kind 1..5 (id - 2), MENU_BACK closes it, BROWNOUT goes to the city block, SELL /
-    // SET_TRAINING_CENTER / DEMOLISH become object actions, UPGRADE_FIRST + n converts to business type n. The switch
-    // is on id - 1.
+    // SET_TRAINING_CENTER / DEMOLISH become object actions (CObjectActionCommand, which runs in step in network games
+    // and calls handleNotification with the same id), UPGRADE_FIRST + n converts to business type n. The switch is on
+    // id - 1.
     issueCommand(commandId: number) {
       const cmd = int16(commandId);
       const tableIdx = cmd - 1;
@@ -543,7 +544,7 @@ export class CBusinessBuilding extends CStaticObject {
 
 
     // Original: sub_421e40 at 0x421e40
-    // BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half the price, the type is re-rolled),
+    // The object actions of issueCommand, BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half the price, the type is re-rolled),
     // SET_TRAINING_CENTER makes it the headquarters, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH
     // destroys it (paid with the sender's favours). The switch is on id - 0xb.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
