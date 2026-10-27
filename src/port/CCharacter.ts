@@ -5,9 +5,10 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, idiv32, int16, irem32, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
+import { highInt16, idiv32, int16, pack16, rd16s, setLo16, uge, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
+import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { getSpriteId } from "./character/sprites.ts";
 import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, MOBILE_EVENT, ORDER_ACTION, randomBelow, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
@@ -16,7 +17,6 @@ import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDa
 import { HUD_PORTRAIT, HUD_SPRITE, UNIT_COMMAND } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, LIST_OP, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
-import { tickRandomCountdown } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -107,65 +107,6 @@ const UNIT_SHOT_SOUNDS = [
     SOUND.SHOTGUN, SOUND.HITMAN, SOUND.HITMAN, SOUND.HIT, SOUND.HIT
 ];
 
-// Attack animation frames per unit-type group, indexed [ticksPerSecond][animFrame]; ticksPerSecond is always 3..10
-// (CApp clamps it), animFrame 0..9.
-const ATTACK_FRAMES_TYPE0 = [
-    [], [], [],   // 0..2 never occur
-    [1, 3, 4, 0, 0, 0, 0, 0, 0, 0],   // 3
-    [0, 2, 3, 4, 0, 0, 0, 0, 0, 0],   // 4
-    [0, 1, 2, 3, 4, 0, 0, 0, 0, 0],   // 5
-    [0, 1, 2, 3, 4, 5, 0, 0, 0, 0],   // 6
-    [0, 0, 1, 2, 3, 4, 5, 0, 0, 0],   // 7
-    [0, 0, 1, 2, 3, 3, 4, 5, 0, 0],   // 8
-    [0, 0, 1, 2, 3, 3, 4, 5, 5, 0],   // 9
-    [0, 0, 1, 2, 2, 3, 3, 4, 5, 5],   // 10
-];
-const ATTACK_FRAMES_TYPE1 = [
-    [], [], [],   // 0..2 never occur
-    [0, 2, 3, 0, 0, 0, 0, 0, 0, 0],   // 3
-    [0, 1, 2, 3, 0, 0, 0, 0, 0, 0],   // 4
-    [0, 1, 1, 2, 3, 0, 0, 0, 0, 0],   // 5
-    [0, 0, 1, 1, 2, 3, 0, 0, 0, 0],   // 6
-    [0, 0, 1, 1, 1, 2, 3, 0, 0, 0],   // 7
-    [0, 0, 1, 1, 1, 2, 2, 3, 0, 0],   // 8
-    [0, 0, 0, 1, 1, 1, 2, 2, 3, 0],   // 9
-    [0, 0, 0, 1, 1, 1, 2, 2, 3, 3],   // 10
-];
-const ATTACK_FRAMES_TYPE2 = [
-    [], [], [],   // 0..2 never occur
-    [0, 4, 9, 0, 0, 0, 0, 0, 0, 0],   // 3
-    [0, 4, 7, 9, 0, 0, 0, 0, 0, 0],   // 4
-    [0, 3, 4, 7, 9, 0, 0, 0, 0, 0],   // 5
-    [0, 2, 4, 6, 7, 9, 0, 0, 0, 0],   // 6
-    [0, 2, 3, 4, 6, 7, 9, 0, 0, 0],   // 7
-    [0, 2, 3, 4, 5, 6, 7, 9, 0, 0],   // 8
-    [0, 1, 2, 3, 4, 5, 6, 7, 9, 0],   // 9
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],   // 10
-];
-const ATTACK_FRAMES_TYPE9 = [
-    [], [], [],   // 0..2 never occur
-    [0, 2, 3, 0, 0, 0, 0, 0, 0, 0],   // 3
-    [0, 1, 2, 3, 0, 0, 0, 0, 0, 0],   // 4
-    [0, 1, 2, 3, 4, 0, 0, 0, 0, 0],   // 5
-    [0, 0, 1, 2, 3, 4, 0, 0, 0, 0],   // 6
-    [0, 0, 1, 1, 2, 3, 4, 0, 0, 0],   // 7
-    [0, 0, 1, 1, 2, 2, 3, 4, 0, 0],   // 8
-    [0, 0, 1, 1, 2, 2, 3, 3, 4, 0],   // 9
-    [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],   // 10
-];
-// Death animation frames, indexed [ticksPerSecond][animFrame]; animFrame is reset to 0 at death and stays <= 4.
-const DEATH_FRAMES = [
-    [], [], [],   // 0..2 never occur
-    [0, 1, 1, 1, 1],   // 3
-    [0, 1, 1, 1, 1],   // 4
-    [0, 0, 1, 1, 1],   // 5
-    [0, 0, 1, 1, 1],   // 6
-    [0, 0, 1, 1, 1],   // 7
-    [0, 0, 0, 1, 1],   // 8
-    [0, 0, 0, 1, 1],   // 9
-    [0, 0, 0, 1, 1],   // 10
-];
-
 // Jump tables of the original's switches (code addresses of the case blocks). Each is indexed as noted; out-of-range
 // indexes are caught by the range check before the lookup.
 // Indexed by unit type 0..12.
@@ -210,13 +151,6 @@ const DRAW_OFFSET_JUMP_TABLE = [0x42e5d1, 0x42e5af, 0x42e590, 0x42e573];   // ac
 // Indexed by actionState 0..8.
 const ANIMATION_KIND_JUMP_TABLE = [
     0x42e654, 0x42e626, 0x42e626, 0x42e626, 0x42e626, 0x42e62b, 0x42e62b, 0x42e62b, 0x42e62b,
-];
-// advanceAnimation's idle voices: first of five sounds per unit type 0..11 (a jump table in the original); other
-// types use the thug's.
-const IDLE_VOICE_SOUNDS = [
-    SOUND.THUG_IDLE1, SOUND.PISTOL_IDLE1, SOUND.THOMPSON_IDLE1, SOUND.BOMBMAN_IDLE1, SOUND.SNIPER_IDLE1,
-    SOUND.THUG_IDLE1, SOUND.THUG_IDLE1, SOUND.THUG_IDLE1, SOUND.SHOTGUN_IDLE1, SOUND.HITMAN_IDLE1, SOUND.THUG_IDLE1,
-    SOUND.THIEF_IDLE1,
 ];
 // Indexed by unit type 0..12.
 const PORTRAIT_JUMP_TABLE = [
@@ -2187,174 +2121,11 @@ export class CCharacter extends CMobileObject {
       }
     }
 
-    // Original: sub_42e660 at 0x42e660..0x42e8c5
-    // Animation tick: advances animFrame per animation class; idle units occasionally fidget and the local
-    // player's idle units sometimes say a random line. Returns nothing (the original returns a stale value).
-    advanceAnimation(tileSet: CTileSet, force: number): any {
-      if (this.stepCountdown > 0) {
-        this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
-      }
-      const spriteId = int16(this.getSpriteId());
-      switch (int16(this.getAnimationKind())) {
-        case 0:                               // walking (0x42e6a1): loop through the sprite's frames
-          this.idleFidgetCount = 0;
-          if (tileSet.getTileFrameCount(spriteId) > this.animFrame) {
-            this.advanceTileFrame(tileSet, spriteId);
-          } else {
-            this.animFrame = 0;
-          }
-          return;
-        case 1: {                             // attacking (0x42e6be): steps once fireAnimCounter reaches the interval
-          this.idleFidgetCount = 0;
-          if (getAppTicksPerSecond() <= this.animFrame || int16(this.getFireInterval()) > this.fireAnimCounter) {
-            this.animFrame = 0;
-            return;
-          }
-          const ticksPerSecond = getAppTicksPerSecond();
-          if (ticksPerSecond === ((this.animFrame + 1) | 0)) {
-            this.fireAnimCounter = 0;
-          }
-          const nextFrame = (this.animFrame + 1) | 0;
-          this.animFrame = irem32(nextFrame, getAppTicksPerSecond(), 0x42e708);
-          return;
-        }
-        case 2: {                             // idle (0x42e712)
-          const frameCount = tileSet.getTileFrameCount(spriteId);
-          const frame = this.animFrame;
-          if (!(frameCount > frame)) {
-            this.animFrame = 0;
-          } else if (frame <= 0) {
-            this.startIdleFidget();
-          } else if (force !== 0) {
-            this.advanceTileFrame(tileSet, spriteId);
-          }
-          return;
-        }
-        case 3:                               // dying (0x42e8a7): run up to frame 4 and stay there
-          this.idleFidgetCount = 0;
-          if (this.animFrame >= 4) {
-            this.animFrame = 4;
-          } else {
-            this.animFrame = (this.animFrame + 1) | 0;
-          }
-          return;
-        default:
-          return;
-      }
-    }
+    /** Animation tick (character/animation.ts). */
+    advanceAnimation(tileSet: CTileSet, force: number): any { return advanceAnimation(this, tileSet, force); }
 
-    /** Steps animFrame to the next frame of the sprite, wrapping at its frame count (advanceAnimation, 0x42e73c). */
-    advanceTileFrame(tileSet: CTileSet, spriteId: number) {
-      const nextFrame = (this.animFrame + 1) | 0;
-      this.animFrame = irem32(nextFrame, tileSet.getTileFrameCount(spriteId), 0x42e74e);
-    }
-
-    /**
-     * Idle unit on frame 0 (advanceAnimation, 0x42e755): now and then starts a fidget. The fidget counter (reset by
-     * the walking, attacking and dying animations) makes every 16th fidget in a row of a local player's unit play
-     * one of its five idle voices.
-     */
-    startIdleFidget() {
-      if ((tickRandomCountdown() & 0xffff) === 0) {
-        return;
-      }
-      this.idleFidgetCount = ((this.idleFidgetCount + 1) << 16) >> 16;
-      this.animFrame = 1;
-      if (this.world.getLocalPlayer() !== this.owner) {
-        return;
-      }
-      if (this.idleFidgetCount <= 0xf) {
-        return;
-      }
-      this.idleFidgetCount = 0;
-      const type = this.unitType;
-      const firstSound = type >= 0 && type < IDLE_VOICE_SOUNDS.length ? IDLE_VOICE_SOUNDS[type] : SOUND.THUG_IDLE1;
-      // (The original passes a register that is 0 here as the second argument.)
-      playGameSound((((readTickCount() | 0) % 5) + firstSound) | 0, 0);
-    }
-
-    // Original: sub_42e8d0 at 0x42e8d0..0x42eb6b
-    // Draws the unit at (drawX, drawY) with its walk offset; attacking units pick their frame from the
-    // per-type attack tables or the shot effect counter. animate is never read.
-    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) {
-      let baseY = drawY;
-      if ((this.getAnimationKind() & 0xffff) === 3) {
-        baseY = (baseY + -4) | 0;
-      } else {
-        baseY = (baseY + -8) | 0;
-      }
-      const offset = this.getDrawOffset(0);
-      const visible = this.isVisible();
-      if (visible === 0) {
-        return visible;
-      }
-      let frame: number;
-      let showsShotEffect = false;            // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
-      if (int16(this.getAnimationKind()) === 1) {
-        switch (this.unitType) {              // attacking: a jump table for types 0..9
-          case UNIT_TYPE.THUG:                // 0x42e947
-            frame = this.attackFrame(ATTACK_FRAMES_TYPE0);
-            break;
-          case UNIT_TYPE.PISTOL_MAN:          // 0x42e98b
-            frame = this.attackFrame(ATTACK_FRAMES_TYPE1);
-            break;
-          case UNIT_TYPE.THOMPSON_MAN:        // 0x42e9cf
-            frame = this.attackFrame(ATTACK_FRAMES_TYPE2);
-            break;
-          case UNIT_TYPE.HITMAN:              // 0x42ea65
-            frame = this.attackFrame(ATTACK_FRAMES_TYPE9);
-            break;
-          case UNIT_TYPE.SNIPER:              // 0x42ea13
-            if (this.animFrame > 9) {
-              this.animFrame = 0;
-            }
-            if (this.shotEffectFrame > 0xb) {
-              this.shotEffectFrame = -1;
-            }
-            showsShotEffect = this.shotEffectFrame > 0;
-            frame = showsShotEffect ? this.shotEffectFrame : 0;
-            break;
-          case UNIT_TYPE.SHOTGUN_MAN:         // 0x42eb14
-            if (this.animFrame > 9) {
-              this.animFrame = 0;
-            }
-            if (this.shotEffectFrame > 2) {
-              this.shotEffectFrame = -1;
-            }
-            showsShotEffect = this.shotEffectFrame > 0;
-            frame = showsShotEffect ? this.shotEffectFrame : 0;
-            break;
-          default:                            // 0x42eaea: the other types (and types past 9)
-            frame = this.animFrame;
-            break;
-        }
-      } else {
-        // 0x42eaa6: dying units use the death table (the original's test includes state 0x1b here).
-        const state = this.actionState;
-        if (state < ACTION_STATE.DYING_FIRST || state > ACTION_STATE.GONE) {
-          frame = this.animFrame;
-        } else {
-          frame = DEATH_FRAMES[getAppTicksPerSecond()][this.animFrame];
-        }
-      }
-      // 0x42eb06 (0x42eb41 with the muzzle flash)
-      const y = (baseY + offset.dy) | 0;
-      const x = (drawX + offset.dx) | 0;
-      const spriteId = this.getSpriteId();
-      const result = tileSet.drawSprite(int16(spriteId), x, y, frame);
-      if (showsShotEffect) {
-        this.shotEffectFrame = (this.shotEffectFrame + 1) | 0;
-      }
-      return result;
-    }
-
-    /** drawMobile's attack frame from a per-type table, indexed [ticksPerSecond][animFrame]; animFrame wraps past 9. */
-    attackFrame(frames: number[][]): number {
-      if (this.animFrame > 9) {
-        this.animFrame = 0;
-      }
-      return frames[getAppTicksPerSecond()][this.animFrame];
-    }
+    /** Draws the unit at (drawX, drawY) (character/animation.ts). */
+    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { return drawMobile(this, tileSet, drawX, drawY, animate); }
 
     // Original: sub_42eb70 at 0x42eb70
     // Portrait sprite per unit type; unknown types fall back to getSpriteId().
