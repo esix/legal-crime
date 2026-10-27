@@ -1,4 +1,5 @@
-// The city block type table, the map object tag table and factories, and business value tiers.
+// Accessors for the city block type table (BLOCK_TYPES in gameData.ts), the map object tag table and its factories,
+// and business value tiers.
 // <imports>
 import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
@@ -38,9 +39,9 @@ export function getBlockTypeHeight(blockType: number): number {
 
 // Original: sub_420806 at 0x420806
 // Stamps the block's character grid (BLOCK_TYPES[type].rows) into grid at (column, row);
-// returns 0 as soon as a destination byte is already non-zero, 1 when done. The fourth argument is never read.
+// returns 0 as soon as a destination byte is already non-zero, 1 when done. mapHeight is never read.
 /** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
-export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Array, rowStride: number, unused1: any, column: number, row: number): number {
+export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Array, rowStride: number, mapHeight: number, column: number, row: number): number {
     let colIdx = 0;
     if (int16(getBlockTypeWidth(blockType)) > 0) {
         const baseRow = int16(row);
@@ -52,12 +53,11 @@ export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Arr
             if (int16(getBlockTypeHeight(blockType)) > rowIdx) {
                 const col = colIdx;
                 do {
-                    let off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;
+                    const off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;
                     if (cbyte(grid, (off + col) | 0) !== 0) {
                         return 0;
                     }
                     const code = rows[rowIdx].charCodeAt(col);
-                    off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;   // same address recomputed
                     grid[(off + col) | 0] = code;
                     rowIdx = int16(rowIdx + 1);
                 } while (int16(getBlockTypeHeight(blockType)) > rowIdx);
@@ -72,32 +72,30 @@ export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Arr
 // Reads the business type's districtClass ("category" below) and price (compared unsigned).
 /** Returns a 0/1/2 value tier for a business from its category and price. */
 export function getBusinessValueTier(businessIndex: number): number {
-    let tmp = BUSINESS_TYPES[businessIndex].districtClass;
-    const category = tmp;
-    tmp = (tmp === 0) ? 1 : 0;
-    const val = BUSINESS_TYPES[businessIndex].price >>> 0;   // compared unsigned
-    if (tmp !== 0) {
-        if (ult(val, 0x186a0)) return 0;
+    const category = BUSINESS_TYPES[businessIndex].districtClass;
+    const isCategory0 = (category === 0) ? 1 : 0;
+    const price = BUSINESS_TYPES[businessIndex].price >>> 0;   // compared unsigned
+    if (isCategory0 !== 0) {
+        if (ult(price, 0x186a0)) return 0;
     }
-    if (tmp !== 0) {
-        if (ult(val, 0x30d40)) return 1;
+    if (isCategory0 !== 0) {
+        if (ult(price, 0x30d40)) return 1;
     }
     if (category === 0) return 2;
-    tmp = category;
     let expected = 1;
-    if (tmp === expected) {
-        if (ult(val, 0xb71b0)) return 0;
+    if (category === expected) {
+        if (ult(price, 0xb71b0)) return 0;
     }
-    if (tmp === expected) {
-        if (ult(val, 0xf4240)) return 1;
+    if (category === expected) {
+        if (ult(price, 0xf4240)) return 1;
     }
-    if (tmp === expected) return 2;
+    if (category === expected) return 2;
     expected++;
-    if (tmp === expected) {
-        if (ult(val, 0x16e360)) return 0;
+    if (category === expected) {
+        if (ult(price, 0x16e360)) return 0;
     }
-    if (tmp !== expected) return 2;
-    if (uge(val, 0x1e8480)) return 2;
+    if (category !== expected) return 2;
+    if (uge(price, 0x1e8480)) return 2;
     return 1;
 }
 
@@ -130,11 +128,11 @@ export function initMapObjectTagTable(): string {
     G.mapObjectTagTable[0].factory = codePointer(createResidentialBuilding, 0x42fd50);
     G.mapObjectTagTable[1].factory = codePointer(createRoad, 0x42fd72);
     G.mapObjectTagTable[2].factory = codePointer(createEmptyLot, 0x42fd94);
-    let ptr = MAP_OBJECT_TAG_BUILDING;
-    G.mapObjectTagTable[0].tag = ptr;
-    ptr = MAP_OBJECT_TAG_ROAD;
-    G.mapObjectTagTable[1].tag = ptr;
-    ptr = MAP_OBJECT_TAG_FREE_LOT;
-    G.mapObjectTagTable[2].tag = ptr;
-    return ptr;
+    let tag = MAP_OBJECT_TAG_BUILDING;
+    G.mapObjectTagTable[0].tag = tag;
+    tag = MAP_OBJECT_TAG_ROAD;
+    G.mapObjectTagTable[1].tag = tag;
+    tag = MAP_OBJECT_TAG_FREE_LOT;
+    G.mapObjectTagTable[2].tag = tag;
+    return tag;
 }

@@ -452,7 +452,7 @@ export const BLOCK_TYPES: BlockType[] = [
     ] },
 ];
 
-// Image addresses of the map object tag strings "BUIL", "ROAD" and "FRPL" (char* at 0x475764, 0x488990, 0x476ae0).
+// The map object tag strings "BUIL", "ROAD" and "FRPL" (char* at 0x475764, 0x488990, 0x476ae0).
 export const MAP_OBJECT_TAG_BUILDING = "BUIL";
 export const MAP_OBJECT_TAG_ROAD = "ROAD";
 export const MAP_OBJECT_TAG_FREE_LOT = "FRPL";
