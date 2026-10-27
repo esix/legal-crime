@@ -7,14 +7,20 @@ import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../r
 import { CMapObject, randomBelow, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
-import type { CTileSet, CRoad, CWorld } from "./classes.ts";
+import type { CTileSet, CWorld } from "./classes.ts";
 
 // The direction table stepInDirection copies onto the stack: the y step for directions 0..3, then the x step.
 const DIRECTION_STEPS = [0, 1, 0, -1, -1, 0, 1, 0];
 
 export abstract class CMobileObject extends CMapObject {
-    [key: string]: any;   // fields are not declared yet
-    declare world: any;   // untyped here until then
+    // The building, road or vehicle it stands or rides in. Never 0 for a live object: the constructors and
+    // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
+    declare hostObject: CMapObject;
+    declare mobileCellPos: number;      // packed x | y << 16
+    declare auxValue: number;
+    declare stepCountdown: number;
+    declare animFrame: number;
+
     // Original: sub_423fd0 at 0x423fd0
     getPlacementKind() {
       return 2;
@@ -50,7 +56,7 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_424140 at 0x424140
     /** Sets the map object the mobile stands in or rides in. */
-    setHostObject(host: any) {
+    setHostObject(host: CMapObject) {
       this.hostObject = host;
       return host;
     }
@@ -192,7 +198,7 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_423f80 at 0x423f80
     /** Constructor (CMobileObject). */
-    initMobileObject(world: CWorld, host: CRoad): any {
+    initMobileObject(world: CWorld, host: CMapObject): any {
       this.initMapObject(world);
       this.hostObject = host;
       this.stepCountdown = 0;

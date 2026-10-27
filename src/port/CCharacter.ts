@@ -16,7 +16,7 @@ import { isUnsignedGreater, isUnsignedLess } from "./math.js";
 import { tickRandomCountdown } from "./random.js";
 import { formatNumberWithSpaces } from "./text.js";
 // </imports>
-import type { CBusinessBuilding, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCityBlock, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;
@@ -204,6 +204,8 @@ const PORTRAIT_JUMP_TABLE = [
 ];
 
 export class CCharacter extends CMobileObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     declare unitName: string;
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: 3 for unit type 3, else 1. */
@@ -463,7 +465,7 @@ export class CCharacter extends CMobileObject {
       let nearestEnemy = 0;                       // nearest enemy not under attack
       let nearestFighter = 0;                       // nearest enemy under attack
       let nearestCellObj = 0;                       // nearest cell object
-      let unit = this.getHostObject();
+      let unit: any = this.getHostObject();
       if (unit.getKind() === 5) {
         unit = this.getHostObject();
         this.mobileCellPos = unit.getPosition() | 0;
@@ -847,7 +849,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b490 at 0x42b490
     /** Returns 1 unless another live idle unit (no current command) stands in the cell. */
-    isCellFreeOfIdleUnits(cell: CRoad) {
+    isCellFreeOfIdleUnits(cell: CStaticObject) {
       let isFree = 1;
       const list = cell.getOccupantList();
       let unit = list.seek(4, 0);
@@ -884,7 +886,7 @@ export class CCharacter extends CMobileObject {
       if (res === 5) {
         return res;
       }
-      res = this.isCellFreeOfIdleUnits(this.hostObject);
+      res = this.isCellFreeOfIdleUnits(this.hostObject as CStaticObject);   // not kind 5: a static object
       if (res !== 0) {
         return res;
       }
@@ -956,7 +958,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b6f0 at 0x42b6f0
     /** Returns 1 if another object in the cell is in combat (isUnderAttack). */
-    isCombatInCell(cell: CRoad) {
+    isCombatInCell(cell: CStaticObject) {
       const list = cell.getOccupantList();
       let unit = list.seek(4, 0);
       if (unit === 0) {
@@ -979,7 +981,7 @@ export class CCharacter extends CMobileObject {
     isTargetInRange(target: any) {
       const host = this.hostObject;
       if (host.getKind() !== 5) {
-        if (this.isCombatInCell(this.hostObject) !== 0) {
+        if (this.isCombatInCell(this.hostObject as CStaticObject) !== 0) {   // not kind 5: a static object
           return 0;
         }
       }
@@ -1123,7 +1125,7 @@ export class CCharacter extends CMobileObject {
       const host = this.hostObject;
       let res = host.getKind();
       if (res !== 5) {
-        const hostC = this.hostObject;
+        const hostC = this.hostObject as CStaticObject;   // not kind 5: a static object
         res = hostC.moveOccupantToBack(this);
       }
       return res;
@@ -1685,7 +1687,7 @@ export class CCharacter extends CMobileObject {
       const cmd = int16(commandId);
       if (this.unitType === 7) return 0;
       if (this.isAlive() === 0) return 0;
-      if (this.getHostObject() === 0) return 0;
+      if ((this.getHostObject() as CMapObject | 0) === 0) return 0;
       const h1 = this.getHostObject();
       if (h1.getKind() === 5) return 0;
       const h2 = this.getHostObject();
@@ -1731,7 +1733,7 @@ export class CCharacter extends CMobileObject {
       const cmd = int16(commandId);
       if (this.unitType === 7) return 0;
       if (this.isAlive() === 0) return 0;
-      if (this.getHostObject() === 0) return 0;
+      if ((this.getHostObject() as CMapObject | 0) === 0) return 0;
       const h1 = this.getHostObject();
       if (h1.getKind() === 5) return 0;
       const h2 = this.getHostObject();
@@ -2064,7 +2066,7 @@ export class CCharacter extends CMobileObject {
           case 0x42e2c2: return 0xa71;
           case 0x42e2cd: return 0xdce;
           case 0x42e2d8: {
-            const obj = this.hostObject.getParentBlock();
+            const obj = this.hostObject.getParentBlock() as CCityBlock;
             [rectLo, rectHi] = obj.getBlockRect();
             // obj is always a CCityBlock (the parent block is only ever set to one). A null parent crashes the
             // original and throws here.
@@ -2097,7 +2099,7 @@ export class CCharacter extends CMobileObject {
           case 0x42ddb1: return 0xa76;
           case 0x42ddbc: return 0xa77;
           case 0x42ddc7: {
-            const obj = this.hostObject.getParentBlock();
+            const obj = this.hostObject.getParentBlock() as CCityBlock;
             [rectLo, rectHi] = obj.getBlockRect();
             const x1 = highInt16(rectLo);
             const toRight = (x1 - int16(this.mobileCellPos)) | 0;
@@ -2117,7 +2119,7 @@ export class CCharacter extends CMobileObject {
           case 0x42de6a: return 0xa2c;
           case 0x42de75: return 0xa59;
           case 0x42de80: {
-            const obj = this.hostObject.getParentBlock();
+            const obj = this.hostObject.getParentBlock() as CCityBlock;
             [rectLo, rectHi] = obj.getBlockRect();
             const x1 = highInt16(rectLo);
             const toRight = (x1 - int16(this.mobileCellPos)) | 0;
@@ -2160,7 +2162,7 @@ export class CCharacter extends CMobileObject {
           case 0x42e00f: return 0xa74;
           case 0x42e01a: return 0xdcd;
           case 0x42e025: {
-            const obj = this.hostObject.getParentBlock();
+            const obj = this.hostObject.getParentBlock() as CCityBlock;
             [rectLo, rectHi] = obj.getBlockRect();
             const x1 = highInt16(rectLo);
             const toRight = (x1 - int16(this.mobileCellPos)) | 0;
@@ -2204,7 +2206,7 @@ export class CCharacter extends CMobileObject {
           case 0x42d975: return 0xa58;
           case 0x42d980: return 0xdcf;
           case 0x42d98b: {
-            const obj = this.hostObject.getParentBlock();
+            const obj = this.hostObject.getParentBlock() as CCityBlock;
             [rectLo, rectHi] = obj.getBlockRect();
             const x1 = highInt16(rectLo);
             const toRight = (x1 - int16(this.mobileCellPos)) | 0;
@@ -2236,7 +2238,7 @@ export class CCharacter extends CMobileObject {
           case 0x42e0f3: return 0xa2d;
           case 0x42e0fe: return 0xa5a;
           case 0x42e109: {
-            const obj = this.hostObject.getParentBlock();
+            const obj = this.hostObject.getParentBlock() as CCityBlock;
             [rectLo, rectHi] = obj.getBlockRect();
             const x1 = highInt16(rectLo);
             const toRight = (x1 - int16(this.mobileCellPos)) | 0;
@@ -2793,7 +2795,7 @@ export class CCharacter extends CMobileObject {
       } else {
         L = 0x42eaa6;
       }
-      let frame;
+      let frame = 0;                      // every block sets it before 0x42eb06
       for (;;) {
         switch (L) {
           case 0x42e947:

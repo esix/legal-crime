@@ -11,6 +11,8 @@ import { CGameObject, CMobileObject, setClass } from "./classes.ts";
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_423af1 at 0x423af1
     onAddedToWorld() {
       return super.onAddedToWorld();

@@ -6,6 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtr, highInt16, idiv32, int16, ugt } from "../runtime/mem.js";
 import { CMobileObject, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.js";
+import type { CCityBlock } from "./classes.ts";
 // </imports>
 
 // Jump tables of the original's switches (code addresses of the case blocks), indexed by direction 0..3.
@@ -15,6 +16,8 @@ const STEP_JUMP_TABLE = [0x445c0d, 0x445c1f, 0x445c31, 0x445c43];
 
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
+    [key: string]: any;   // fields are not declared yet
+    declare world: any;   // untyped here until then
     // Original: sub_445a10 at 0x445a10..0x445bb2
     // Draw offset for the facing direction.
     getDrawOffset(flag: any): { dx: number; dy: number } {
@@ -70,7 +73,7 @@ export class CPoliceCar extends CMobileObject {
           dy = (dy + -0xa) | 0;
           return { dx, dy };
         case 0x445b1d: {
-          const parentBlock = this.hostObject.getParentBlock();
+          const parentBlock = this.hostObject.getParentBlock() as CCityBlock;
           // The block rect comes back as two packed dwords: [x0 lo16 / x1 hi16, y0 lo16 / y1 hi16].
           const [rectX, rectY] = parentBlock.getBlockRect();
           // The parent block is always a CCityBlock or 0. A null parent crashes the original; here it throws.

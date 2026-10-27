@@ -10,7 +10,7 @@ import { CCharacter, CObjectActionCommand, CUnitOrderCommand, randomBelow, setCl
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.js";
 import { getAppTicksPerSecond } from "./gameTime.js";
 // </imports>
-import type { CTileSet, CLocalPlayer, CRoad, CWorld } from "./classes.ts";
+import type { CCityBlock, CLocalPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
 
 // Jump tables of the original's switches (code addresses of the case blocks).
 // Indexed by command 0..9.
@@ -401,7 +401,7 @@ export class CCadillac extends CCharacter {
         }
       }
       const host = this.hostObject;
-      const block = host.getParentBlock();
+      const block = host.getParentBlock() as CCityBlock;
       // getBlockRect returns two packed words: xs = x0 | x1 << 16, ys = y0 | y1 << 16.
       const [rectXs, rectYs] = block.getBlockRect();
       // The block is always a CCityBlock. A null block crashes the original and throws here.

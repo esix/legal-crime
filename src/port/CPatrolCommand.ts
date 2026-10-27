@@ -5,7 +5,7 @@
 import { CCommand, CUnitOrderCommand, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.js";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CRoad, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CMapObject, CWorld } from "./classes.ts";
 
 // vtable 0x483e54
 export class CPatrolCommand extends CUnitOrderCommand {
@@ -59,7 +59,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
 
     // Original: sub_4292e0 at 0x4292e0
     /** Constructor (CPatrolCommand). */
-    initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CRoad, secondPoint: CBusinessBuilding): any {
+    initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CBusinessBuilding): any {
       // The only caller passes a CCharacter as unit.
       const host = unit.getHostObject();
       this.initUnitOrderCommand(world, host, unit, 3);
