@@ -49,10 +49,11 @@
 // changes, which also advances the scheduler one hour. Player orders are CCommand objects passed to
 // CWorld.issueCommand, which runs them at once or schedules them for the next game hour (in a network game it sends
 // them out instead, and CTurnSyncTimer feeds the received ones back in).
-// World → UI: CWorld calls a notify callback in CApp. Code 0x400 (map and episode loaded, local player joined)
-// creates the CGameScreen; after that, every code except 0x800 is posted as window message 0x3e9, which reaches
-// CGameScreen.handleObjectNotification while isInGame is set. The world clears the callback when the episode ends
-// (checkVictoryConditionsAndEndEpisode) or the game is decided (removePlayerAndCheckVictory).
+// World → UI: CWorld calls a notify callback in CApp with a NOTIFY code (port/ids.ts). NOTIFY.WORLD_LOADED (map and
+// episode loaded, local player joined) creates the CGameScreen; after that, every code except SELECTION_REMOVED is
+// posted as window message 0x3e9, which reaches CGameScreen.handleObjectNotification while isInGame is set. The
+// world clears the callback when the episode ends (checkVictoryConditionsAndEndEpisode) or the game is decided
+// (removePlayerAndCheckVictory).
 //
 // ---- Where to look ----
 //   frame loop, menus, sound, game start/end    port/CApp.ts (windowProc)

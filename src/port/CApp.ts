@@ -14,13 +14,13 @@
 //   Mouse and keyboard: an open info window gets clicks and mouse moves first; otherwise they go to the open screen
 //     (handle*Click for clicks), in a game to CGameScreen. windowProc handles some keys itself: F1..F8
 //     (CVoiceMessageCommand), Ctrl / Shift + PageUp, PageDown, End, Home (sound / music volume), Esc, Scroll Lock.
-//   0x3e9: a CWorld notification (posted by forwardWorldNotify), passed to CGameScreen.handleObjectNotification
+//   WM_WORLD_NOTIFY (0x3e9): a CWorld notification (posted by forwardWorldNotify), passed to CGameScreen.handleObjectNotification
 //     while isInGame is set.
 // Screens: one field per screen, 0 = not open. The handle*Click and poll methods open the next screen and delete
 // the old one; teardownGameSession deletes the game, new-game and join-game screens, the world and (unless kept)
 // the comm object.
 // Game start: CApp creates the CWorld (initWorldC for a single-player episode, initWorld / initWorldB for a network
-// game) and registers onWorldLoadNotify. When the world signals 0x400 (loaded), createGameScreen switches the
+// game) and registers onWorldLoadNotify. When the world signals NOTIFY.WORLD_LOADED, createGameScreen switches the
 // callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a CStartGameControl. The
 // WM_TIMER handler polls for the game's end (started, isGameRunning() 0, no info window open); it then tears the
 // session down and opens the CGameEndScreen.
@@ -38,6 +38,7 @@ import { CAddPlayerControl, CCDAudio, CCListCommunication, CCreditsScreen, CCUDP
 import { cString, crtOperatorDelete, ctypeFlags, crtSleep, crtVecCtor, format, memmove, strlen } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
+import { NOTIFY } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -49,6 +50,8 @@ import type { CursorHandle, Hwnd } from "../host/state.ts";
 // </imports>
 import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CLocalPlayer, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
 
+// Window message carrying a CWorld notification (NOTIFY code, object) to windowProc; posted by forwardWorldNotify.
+const WM_WORLD_NOTIFY = 0x3e9;
 // The settings file.
 const CONFIG_FILE_PATH = "Capone.config";
 // Read-only string used in the message-9 info window (the tail of the game title).
@@ -250,24 +253,25 @@ export class CApp {
     }
 
     // Original: sub_4192f5 at 0x4192f5
-    // CWorld notification callback, registered while a world loads. On code 0x400 it creates the game screen.
-    /** World callback: on notification code 0x400 creates the game screen. */
+    // CWorld notification callback, registered while a world loads. On NOTIFY.WORLD_LOADED it creates the game screen.
+    /** World callback: on NOTIFY.WORLD_LOADED creates the game screen. */
     onWorldLoadNotify(unused1: CGameObject | 0, code: number) {
-        if ((code & 0xffff) === 0x400) {
+        if ((code & 0xffff) === NOTIFY.WORLD_LOADED) {
             this.createGameScreen();
         }
         return; // the original returns no value here
     }
 
     // Original: sub_419310 at 0x419310
-    // CWorld notification callback used once the game screen exists. Unless the low word of code is 0x800, posts
-    // message 0x3e9 to the main window with wParam = (int16)code sign-extended and lParam = value.
+    // CWorld notification callback used once the game screen exists. Unless the low word of code is
+    // NOTIFY.SELECTION_REMOVED, posts WM_WORLD_NOTIFY to the main window with wParam = (int16)code sign-extended and
+    // lParam = value.
     // Returns a 16-bit value.
-    /** World callback: posts message 0x3e9 (code, value) to the main window unless code is 0x800. */
+    /** World callback: posts WM_WORLD_NOTIFY (code, value) to the main window unless code is SELECTION_REMOVED. */
     forwardWorldNotify(value: CGameObject | 0, code: number) {
         const code16 = code & 0xffff;
-        if (code16 !== 0x800) {
-            const postResult = PostMessageA(G.mainWindow, 0x3e9, (code16 << 16) >> 16, value);
+        if (code16 !== NOTIFY.SELECTION_REMOVED) {
+            const postResult = PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, (code16 << 16) >> 16, value);
             // UNVERIFIED: on this path the original returns the low word of PostMessageA's result (no caller uses it).
             return postResult & 0xffff;
         }
@@ -1766,7 +1770,7 @@ export class CApp {
                 }
                 break dflt;
             }
-            if (msg === 0x3e9) {                             // app message 0x3e9
+            if (msg === WM_WORLD_NOTIFY) {
                 if (this.isInGame === 0) {
                     break dflt;
                 }

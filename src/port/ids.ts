@@ -393,3 +393,20 @@ export const LIST_INSERT = {
     /** After the tail. */
     BACK: 8,
 } as const;
+
+// ---- World notifications ----
+// Source of truth: the invokeNotifyCallback and notifyChange calls, the CApp callbacks that receive them
+// (onWorldLoadNotify, forwardWorldNotify) and the game screen's handleObjectNotification, which tests them as flags.
+/** Codes of the world's notify callback: CWorld.invokeNotifyCallback, CGameObject.notifyChange. */
+export const NOTIFY = {
+    /** A unit is gone (its death animation ended, or it was arrested): it leaves the selection and the unit groups. */
+    UNIT_REMOVED: 8,
+    /** A business was destroyed: it leaves the selection. */
+    BUILDING_DESTROYED: 0x40,
+    /** The map and the episode are loaded and the local player has joined: CApp creates the game screen. */
+    WORLD_LOADED: 0x400,
+    /** A selected object was removed from the world. CApp does not forward this one to the game screen. */
+    SELECTION_REMOVED: 0x800,
+    /** A player was eliminated (or ran out of demo time): a network game deactivates the player's slot. */
+    PLAYER_ELIMINATED: 0x1000,
+} as const;

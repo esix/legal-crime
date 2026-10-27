@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { byteN, int16, ult } from "../../runtime/mem.ts";
-import { LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { LIST_INSERT, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { centerViewOnCell } from "./mapView.ts";
 // </imports>
@@ -83,10 +83,10 @@ export function deselectObject(screen: CGameScreen, object: CCharacter) {
 /** On object-change message: drops it from selection/groups by flags and may notify the network. */
 export function handleObjectNotification(screen: CGameScreen, flags: number, object: any) {
   let retVal: any = flags;
-  if ((retVal & 0x48) !== 0) {
+  if ((retVal & 0x48) !== 0) {                          // NOTIFY.UNIT_REMOVED | NOTIFY.BUILDING_DESTROYED
     deselectObject(screen, object);
     retVal = flags;
-    if ((retVal & 8) !== 0) {
+    if ((retVal & NOTIFY.UNIT_REMOVED) !== 0) {
       let groupOffset = 0;                                  // byte offset into unitGroups
       do {
         const group = screen.unitGroups[(groupOffset / 0x14) | 0];
@@ -107,7 +107,7 @@ export function handleObjectNotification(screen: CGameScreen, flags: number, obj
       } while (ult(groupOffset, 0xc8));
     }
   }
-  if ((byteN(flags, 1) & 0x10) !== 0) {
+  if ((byteN(flags, 1) & 0x10) !== 0) {                // NOTIFY.PLAYER_ELIMINATED (0x1000)
     screen.notifyFlag910 = 1;
     retVal = G.app.getCommObject();
     const comm = retVal;

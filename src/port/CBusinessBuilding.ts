@@ -13,7 +13,7 @@ import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from 
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -1055,7 +1055,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422de0 at 0x422de0
     onDestroyed(killer: CCharacter | 0): any {
       playGameSound(SOUND.CRASH, 0);
-      this.notifyChange(0x40);
+      this.notifyChange(NOTIFY.BUILDING_DESTROYED);
       return this.world.replaceBuildingWithEmptyLots(this);
     }
 

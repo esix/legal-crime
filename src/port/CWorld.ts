@@ -17,7 +17,7 @@
 // Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in relay
 // mode (network games), written to commandOutput; received ones come back through receiveRelayedCommand, called by
 // timerObject (CTurnSyncTimer), which also runs the victory checks.
-// The world reports to CApp through notifyCallback (0x400 = loaded: map, episode and local player all ready); it
+// The world reports to CApp through notifyCallback (NOTIFY.WORLD_LOADED: map, episode and local player all ready); it
 // clears the callback when the episode ends or the game is decided.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -31,7 +31,7 @@ import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -880,22 +880,22 @@ export class CWorld {
     }
 
     // Original: sub_43b1d8 at 0x43b1d8
-    /** Sets ready flag A; notifies callback(0,0x400) when all three ready flags are set */
+    /** Sets ready flag A; notifies callback(0, NOTIFY.WORLD_LOADED) when all three ready flags are set */
     markEpisodeLoaded() {
         this.isEpisodeLoaded = 1;
         if (this.isLocalPlayerJoined !== 0 && this.isMapLoaded !== 0) {
-            this.invokeNotifyCallback(0, 0x400);
+            this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
         return; // the original returns a stale value here
     }
 
     // Original: sub_43b210 at 0x43b210
-    /** Sets ready flag C; notifies callback(0,0x400) when all three ready flags are set */
+    /** Sets ready flag C; notifies callback(0, NOTIFY.WORLD_LOADED) when all three ready flags are set */
     markMapLoaded() {
         this.isMapLoaded = 1;
         let result = 1;
         if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0) {
-            result = this.invokeNotifyCallback(0, 0x400);
+            result = this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
         return result;
     }
@@ -1025,11 +1025,11 @@ export class CWorld {
     }
 
     // Original: sub_43b677 at 0x43b677
-    // The callback gets code 0x1000; messages are posted only in relay mode.
+    // The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in relay mode.
     /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
     eliminatePlayerWithMessage(player: CPlayer) {
         const msgPos = NO_MESSAGE_POS;
-        this.invokeNotifyCallback(player, 0x1000);
+        this.invokeNotifyCallback(player, NOTIFY.PLAYER_ELIMINATED);
         if (this.isRelayMode !== 0) {
             if (this.getLocalPlayer() === player) {
                 postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
@@ -2169,12 +2169,12 @@ export class CWorld {
     }
 
     // Original: sub_43b1a0 at 0x43b1a0
-    /** Sets ready flag B; notifies callback(0, 0x400) when all three ready flags are set. */
+    /** Sets ready flag B; notifies callback(0, NOTIFY.WORLD_LOADED) when all three ready flags are set. */
     markLocalPlayerJoined() {
         this.isLocalPlayerJoined = 1;
         let result = 1;
         if (this.isEpisodeLoaded !== 0 && this.isMapLoaded !== 0) {
-            result = this.invokeNotifyCallback(0, 0x400);
+            result = this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
         return result;
     }

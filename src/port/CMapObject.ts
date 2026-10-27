@@ -9,7 +9,7 @@ import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, randomBelow, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
-import { KIND, RELATION } from "./ids.ts";
+import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CTileSet, CWorld } from "./classes.ts";
@@ -255,12 +255,12 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438661 at 0x438661
-    // Removes the object from the world lists; if it was selected, notifies the world (code 0x800).
+    // Removes the object from the world lists; if it was selected, notifies the world (NOTIFY.SELECTION_REMOVED).
     onRemovedFromWorld() {
       super.onRemovedFromWorld();
       let result: any = this.isSelected();
       if (result) {
-        result = this.world.invokeNotifyCallback(0, 0x800);
+        result = this.world.invokeNotifyCallback(0, NOTIFY.SELECTION_REMOVED);
       }
       return result;
     }

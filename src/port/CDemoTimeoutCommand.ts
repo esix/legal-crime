@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
-import { FACTORY_ID } from "./ids.ts";
+import { FACTORY_ID, NOTIFY } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
@@ -22,7 +22,7 @@ export class CDemoTimeoutCommand extends CCommand {
       const loser = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
       if (loser) {
         const msgPos = NO_MESSAGE_POS;
-        this.world.invokeNotifyCallback(loser, 0x1000);
+        this.world.invokeNotifyCallback(loser, NOTIFY.PLAYER_ELIMINATED);
         if (this.world.getLocalPlayer() === loser) {
           postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 5));   // "Game over. Your demo time ..."
           postGameMessage(2, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 6));   // "Register Legal Crime ..."

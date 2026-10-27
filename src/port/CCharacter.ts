@@ -13,7 +13,7 @@ import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
 import { HUD_PORTRAIT, HUD_SPRITE, UNIT_COMMAND } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, FACTORY_ID, FAVOUR, KIND, LIST_OP, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { tickRandomCountdown } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -450,7 +450,7 @@ export class CCharacter extends CMobileObject {
           this.actionState = (this.actionState + 1) | 0;
           if (this.actionState >= ACTION_STATE.GONE) {
             this.world.unregisterObject(this);
-            this.notifyChange(8);
+            this.notifyChange(NOTIFY.UNIT_REMOVED);
             break;
           }
           const now = this.world.getGameTimeValue();
@@ -2218,14 +2218,14 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e4c1 at 0x42e4c1
-    /** Zeroes HP, notifies current command, posts event 8, removes unit from world. */
+    /** Zeroes HP, notifies current command, posts NOTIFY.UNIT_REMOVED, removes unit from world. */
     arrest() {
       this.hitPoints = 0;
       const command = this.currentCommand;
       if (command) {
         command.cancelCommand();
       }
-      this.notifyChange(8);
+      this.notifyChange(NOTIFY.UNIT_REMOVED);
       return this.world.unregisterObject(this);
     }
 
