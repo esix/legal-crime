@@ -35,11 +35,11 @@ import { CreateWindowExA, DefWindowProcA, GetKeyState, GetStockObject, GetSystem
 import { mainWindowProc, setCdMusicMode, shutdownAppWindow } from "./app.ts";
 import { createGameScreen, onWorldLoadNotify, teardownGameSession } from "./application/gameSession.ts";
 import { dispatchListCommPackets } from "./application/listServer.ts";
-import { createNetworkGameWorld, processCommPackets, startNetSession, startNetworkFromCommandLine, tryJoinByAddress } from "./application/netSession.ts";
+import { handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, pollStartNetScreen } from "./application/menuScreens.ts";
+import { processCommPackets, startNetworkFromCommandLine, tryJoinByAddress } from "./application/netSession.ts";
 import { loadSoundSlots, playSound, setSoundVolume, shutdownAudio, startAudio, stopSound } from "./application/sound.ts";
 import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, destroySoundSlotArray, prepareStartNetScreen, WndClass } from "./classes.ts";
-import { cString, crtOperatorDelete, ctypeFlags, crtVecCtor, format, strlen } from "./crt.ts";
-import { TextFile } from "./gameFiles.ts";
+import { cString, crtOperatorDelete, ctypeFlags, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -492,33 +492,6 @@ export class CApp {
         return SetTimer(G.mainWindow, 1, this.timerPeriodMs, 0);
     }
 
-    // Original: sub_4199f0 at 0x4199f0
-    // x and y are read as 16-bit values by the credits screen.
-    /** Forwards a click to the credits screen; on exit returns to the main menu. */
-    handleCreditsClick(hwnd: Hwnd, x: number, y: number) {
-        // No null test of creditsScreen before the call.
-        let res = (this.creditsScreen as CCreditsScreen).handleClick(x, y);
-        if (res !== 1) {
-            return res;
-        }
-        this.clearScreen(1, 0, 0);
-        const credits = this.creditsScreen;
-        if (credits) {
-            credits.releaseSurfaces();
-            crtOperatorDelete(this.creditsScreen);
-        }
-        this.creditsScreen = 0;
-        let menu = new CMainMenuScreen().initMainMenu();
-        this.mainMenu = menu;
-        if (menu) {
-            res = menu.openScreen();
-            if (res !== 0) {
-                return res;
-            }
-        }
-        return PostMessageA(hwnd, 0x10, 0, 0);
-    }
-
     // Original: sub_419c00 at 0x419c00
     // Clears the back buffer to black; if present, optionally draws message centred, flips, clears
     // again and optionally sleeps 1 s.
@@ -624,148 +597,6 @@ export class CApp {
         return 1;
     }
 
-    // Original: sub_41a7d6 at 0x41a7d6
-    // Acts on the menu's choice 1..5. Each return keeps the original's return value; the caller ignores it.
-    /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
-    handleMainMenuClick(hwnd: Hwnd, x: number, y: number) {
-        let res: any = (this.mainMenu as CMainMenuScreen).handleClick(x, y);
-        const choice = (res - 1) | 0;
-        if (ugt(choice, 4)) {
-            return res;
-        }
-        switch (choice) {
-        case 1: {
-            const licenceFile = TextFile.open("LCData.bin");
-            if (licenceFile === null) {
-                this.licenceScreen = new CLicenceScreen().initLicenceScreen();
-                this.clearScreen(1, 0, 0);
-                if (this.mainMenu) {
-                    this.mainMenu.releaseSurfaces();
-                    crtOperatorDelete(this.mainMenu);
-                }
-                this.mainMenu = 0;
-                const screen = this.licenceScreen;
-                if (!screen) {
-                    return appendErrorLog("Out of memory while allocation memory to licence input!", 0x576);
-                }
-                res = screen.setupLicenceScreen();
-                if (res !== 0) {
-                    return res;
-                }
-                return appendErrorLog("Licence input initialization failed!", 0x57b);
-            }
-            licenceFile.close();
-            let skipToPost = false;                         // skip straight to the WM_CLOSE post below
-            if (this.listCommunication === 0) {
-                const listComm = new CCListCommunication().initListCommunication(0x31de);
-                this.listCommunication = listComm;
-                if (!listComm) {
-                    skipToPost = true;
-                } else {
-                    res = listComm.start();
-                    if (res !== 0) {
-                        skipToPost = true;
-                    }
-                }
-            }
-            if (!skipToPost) {
-                this.startNetScreen = new CStartNetScreen().initStartNetScreen();
-                this.clearScreen(1, 0, 0);
-                if (this.mainMenu) {
-                    this.mainMenu.releaseSurfaces();
-                    crtOperatorDelete(this.mainMenu);
-                }
-                this.mainMenu = 0;
-                const screen = this.startNetScreen;
-                if (screen) {
-                    res = prepareStartNetScreen(screen);
-                    if (res !== 0) {
-                        return res;
-                    }
-                }
-            }
-            break;
-        }
-        case 0: {
-            if (this.mainMenu) {
-                this.mainMenu.releaseSurfaces();
-                crtOperatorDelete(this.mainMenu);
-            }
-            this.mainMenu = 0;
-            this.clearScreen(1, 0, 0);
-            const screen = new CScenarioScreen().initScenarioScreen();
-            this.scenarioScreen = screen;
-            if (screen) {
-                res = screen.openScenarioScreen();
-                if (res !== 0) {
-                    return res;
-                }
-            }
-            break;
-        }
-        case 2: {
-            this.clearScreen(1, 0, 0);
-            if (this.mainMenu) {
-                this.mainMenu.releaseSurfaces();
-                crtOperatorDelete(this.mainMenu);
-            }
-            this.mainMenu = 0;
-            const screen = new CPreferencesScreen().initPreferencesScreen();
-            this.preferencesScreen = screen;
-            if (screen) {
-                res = screen.openScreen();
-                if (res !== 0) {
-                    return res;
-                }
-            }
-            break;
-        }
-        case 3: {
-            this.clearScreen(1, 0, 0);
-            if (this.mainMenu) {
-                this.mainMenu.releaseSurfaces();
-                crtOperatorDelete(this.mainMenu);
-            }
-            this.mainMenu = 0;
-            const screen = new CCreditsScreen().initCreditsScreen();
-            this.creditsScreen = screen;
-            if (screen) {
-                res = screen.openScreen();
-                if (res !== 0) {
-                    return res;
-                }
-            }
-            // falls through to the WM_CLOSE post
-            break;
-        }
-        case 4: {
-            if (this.listCommunication) {
-                this.listCommunication.stop();
-                if (this.listCommunication) {
-                    this.listCommunication.destroyListCommunication();
-                    crtOperatorDelete(this.listCommunication);
-                }
-                this.listCommunication = 0;
-            }
-            CCDAudio.prototype.stop.call(G.cdAudio);
-            res = PostMessageA(hwnd, 0x10, 0, 0);
-            return res;
-        }
-        }
-        res = PostMessageA(hwnd, 0x10, 0, 0);
-        return res;
-    }
-
-    // Original: sub_41ab30 at 0x41ab30
-    /** Forwards a click to the game screen; posts WM_CLOSE when it returns 1. */
-    handleGameScreenClick(hwnd: Hwnd, x: number, y: number) {
-        let res = (this.gameScreen as CGameScreen).onLeftButtonDown(x, y);
-        if (res === 1) {
-            res = PostMessageA(hwnd, 0x10, 0, 0);
-        }
-        return res;
-    }
-
     // Original: sub_41ab62 at 0x41ab62
     /** Returns the back-buffer surface. */
     getBackBuffer() {
@@ -779,85 +610,6 @@ export class CApp {
             return this.font16 as Font;
         }
         return [this.font14, this.font16, this.font24Bold, this.font16Bold, this.font28Bold][fontIndex] as Font;
-    }
-
-    // Original: sub_41abb0 at 0x41abb0
-    // On result 1: if a comm object exists it sends a CPacket, stops and deletes the comm object; deletes the
-    // game-end screen; then opens either the start-net screen (after the comm path) or the scenario screen. Posts
-    // WM_CLOSE to hwnd when the new screen fails.
-    /** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
-    handleGameEndScreenClick(hwnd: Hwnd, x: number, y: number) {
-        let res: any = (this.gameEndScreen as CGameEndScreen).handleClick(x, y);
-        if (res !== 1) {
-            return res;
-        }
-        this.clearScreen(1, 0, 0);
-        let hadComm = false;
-        if (this.gameComm !== 0) {
-            const packet = new CPacket().initPacket();
-            if (packet) {
-                const playerName = this.config.getPlayerName();
-                packet.writeNoticeMessage(playerName, this.gameEndMessage, 0);
-                const comm = this.gameComm;
-                res = comm.sendPacket(packet);
-                if (res === 0 && packet) {
-                    packet.destroy(1);
-                }
-                Sleep(0x1f4);
-            }
-            const comm = this.gameComm;
-            comm.stop();
-            const oldComm = this.gameComm;
-            if (oldComm) {
-                oldComm.destroy(1);
-            }
-            this.gameComm = 0;
-            hadComm = true;
-        }
-        if (this.gameEndScreen) {
-            this.gameEndScreen.destroyGameEndScreen();
-            crtOperatorDelete(this.gameEndScreen);
-        }
-        this.gameEndScreen = 0;
-        if (!hadComm) {
-            this.scenarioScreen = new CScenarioScreen().initScenarioScreen();
-            this.clearScreen(1, 0, 0);
-            const scenarioScreen = this.scenarioScreen;
-            if (scenarioScreen) {
-                res = scenarioScreen.openScenarioScreen();
-                if (res !== 0) {
-                    return res;
-                }
-            }
-            res = PostMessageA(hwnd, 0x10, 0, 0);
-            return res;
-        }
-        let skipToPost = false;                             // skip straight to the WM_CLOSE post below
-        if (this.listCommunication === 0) {
-            const listComm = new CCListCommunication().initListCommunication(0x31de);
-            this.listCommunication = listComm;
-            if (!listComm) {
-                skipToPost = true;
-            } else {
-                res = listComm.start();
-                if (res !== 0) {
-                    skipToPost = true;
-                }
-            }
-        }
-        if (!skipToPost) {
-            this.startNetScreen = new CStartNetScreen().initStartNetScreen();
-            this.clearScreen(1, 0, 0);
-            const netScreen = this.startNetScreen;
-            if (netScreen) {
-                res = prepareStartNetScreen(netScreen);
-                if (res !== 0) {
-                    return res;
-                }
-            }
-        }
-        res = PostMessageA(hwnd, 0x10, 0, 0);
-        return res;
     }
 
     // Original: sub_41ad91 at 0x41ad91
@@ -1074,7 +826,7 @@ export class CApp {
                     emptyProcedure();
                 }
                 if (this.startNetScreen !== 0) {
-                    this.pollStartNetScreen();
+                    pollStartNetScreen(this);
                 }
                 if (this.gameEndScreen) {
                     this.gameEndScreen.drawScreen();
@@ -1478,7 +1230,7 @@ export class CApp {
                     if (this.gameScreen === 0) {
                         break dflt;
                     }
-                    this.handleGameScreenClick(hwnd, lParam, mouseY);
+                    handleGameScreenClick(this, hwnd, lParam, mouseY);
                     break dflt;
                 }
                 let handled = 0;                            // set once a screen has taken the click
@@ -1504,31 +1256,31 @@ export class CApp {
                 // offer the click to the open screen; handled is already 1 after the movie branch above
                 if (this.licenceScreen !== 0) {               // no handled test
                     handled = 1;
-                    this.handleLicenceScreenClick(hwnd, lParam, mouseY);
+                    handleLicenceScreenClick(this, hwnd, lParam, mouseY);
                 }
                 if (this.scenarioScreen !== 0 && handled === 0) {
                     handled = 1;
-                    this.handleScenarioScreenClick(hwnd, lParam, mouseY);
+                    handleScenarioScreenClick(this, hwnd, lParam, mouseY);
                 }
                 if (this.mainMenu !== 0 && handled === 0) {
                     handled = 1;
-                    this.handleMainMenuClick(hwnd, lParam, mouseY);
+                    handleMainMenuClick(this, hwnd, lParam, mouseY);
                 }
                 if (this.creditsScreen !== 0 && handled === 0) {
                     handled = 1;
-                    this.handleCreditsClick(hwnd, lParam, mouseY);
+                    handleCreditsClick(this, hwnd, lParam, mouseY);
                 }
                 if (this.preferencesScreen !== 0 && handled === 0) {
                     handled = 1;
-                    this.handlePreferencesScreenClick(hwnd, lParam, mouseY);
+                    handlePreferencesScreenClick(this, hwnd, lParam, mouseY);
                 }
                 if (this.newGameScreen !== 0 && handled === 0) {
                     handled = 1;
-                    this.handleNewGameScreenClick(hwnd, lParam, mouseY);
+                    handleNewGameScreenClick(this, hwnd, lParam, mouseY);
                 }
                 if (this.joinGameScreen !== 0 && handled === 0) {
                     handled = 1;
-                    this.handleJoinScreenClick(hwnd, lParam, mouseY);
+                    handleJoinScreenClick(this, hwnd, lParam, mouseY);
                 }
                 const netScreen = this.startNetScreen;
                 if (netScreen && handled === 0) {
@@ -1536,7 +1288,7 @@ export class CApp {
                     netScreen.handleMouseDown(lParam, mouseY);
                 }
                 if (this.gameEndScreen !== 0 && handled === 0) {
-                    this.handleGameEndScreenClick(hwnd, lParam, mouseY);
+                    handleGameEndScreenClick(this, hwnd, lParam, mouseY);
                 }
                 break dflt;
             }
@@ -1665,66 +1417,6 @@ export class CApp {
         return DefWindowProcA(hwnd, msg, keyCode, lParam);
     }
 
-    // Original: sub_41c951 at 0x41c951
-    // On failure posts WM_CLOSE to hwnd. Returns the result of the last call.
-    /** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
-    handleJoinScreenClick(hwnd: Hwnd, x: number, y: number) {
-        let res = (this.joinGameScreen as CJoinGameScreen).handleMouseDown(x, y);
-        if (res !== 1) {
-            return res;
-        }
-        res = teardownGameSession(this, 0);
-        if (res === 0) {
-            let screen = new CStartNetScreen().initStartNetScreen();
-            this.startNetScreen = screen;
-            if (screen) {
-                res = prepareStartNetScreen(screen);
-                if (res !== 0) {
-                    return res;
-                }
-            }
-        }
-        return PostMessageA(hwnd, 0x10, 0, 0);
-    }
-
-    // Original: sub_41d170 at 0x41d170
-    /** Forwards a click to the licence screen; on accept opens the start-net screen. */
-    handleLicenceScreenClick(hwnd: Hwnd, x: number, y: number) {
-        let res = (this.licenceScreen as CLicenceScreen).handleClick(x, y);
-        if (res <= 0) {
-            return res;
-        }
-        let toClose = false;                                     // skip to the WM_CLOSE post
-        if (this.listCommunication === 0) {
-            const listComm = new CCListCommunication().initListCommunication(0x31de);
-            this.listCommunication = listComm;
-            if (!listComm) {
-                toClose = true;
-            } else if (listComm.start() !== 0) {
-                toClose = true;
-            }
-        }
-        if (!toClose) {
-            const netScreen = new CStartNetScreen().initStartNetScreen();
-            this.startNetScreen = netScreen;
-            this.clearScreen(1, 0, 0);
-            const licence = this.licenceScreen;
-            if (licence) {
-                licence.destroyLicenceScreen();
-                crtOperatorDelete(this.licenceScreen);
-            }
-            this.licenceScreen = 0;
-            const screen = this.startNetScreen;
-            if (screen) {
-                res = prepareStartNetScreen(screen);
-                if (res !== 0) {
-                    return res;
-                }
-            }
-        }
-        return PostMessageA(hwnd, 0x10, 0, 0);
-    }
-
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
     loadSoundSlots(mode: number) { return loadSoundSlots(this, mode); }
 
@@ -1792,178 +1484,8 @@ export class CApp {
         return gameScreen;
     }
 
-    // Original: sub_41d5c0 at 0x41d5c0
-    /** Forwards a click to the new-game screen; starts the net game or goes back. */
-    handleNewGameScreenClick(hwnd: Hwnd, x: number, y: number) {
-        let res = (this.newGameScreen as CNewGameScreen).handleClick(x, y);
-        if (res === 1) {
-            return res;
-        }
-        if (res === 2) {
-            res = createNetworkGameWorld(this);
-            if (res !== 0) {
-                res = PostMessageA(hwnd, 0x10, 0, 0);
-            }
-            return res;
-        }
-        if (res !== 3) {
-            return res;
-        }
-        if (teardownGameSession(this, 0) !== 0) {
-            PostMessageA(hwnd, 0x10, 0, 0);
-        }
-        let screen = new CStartNetScreen().initStartNetScreen();
-        this.startNetScreen = screen;
-        if (screen) {
-            res = prepareStartNetScreen(screen);
-            if (res !== 0) {
-                return res;
-            }
-        }
-        return PostMessageA(G.mainWindow, 0x10, 0, 0);
-    }
-
     /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
     playSound(slotIndex: number, loop: number) { return playSound(this, slotIndex, loop); }
-
-    // Original: sub_41e590 at 0x41e590
-    /** Forwards a click to the scenario screen; loads the chosen episode or returns to the menu. */
-    handleScenarioScreenClick(hwnd: Hwnd, x: number, y: number) {
-        let res: any = (this.scenarioScreen as CScenarioScreen).handleClick(x, y);
-        if (res === 1) {
-            G.selectedScenario = (this.scenarioScreen as CScenarioScreen).getSelectedScenario();
-            const name = (this.scenarioScreen as CScenarioScreen).getSelectedMapText(0);
-            G.selectedMapPath = format("Maps\\%s.map", name);
-            const screen = this.scenarioScreen;
-            if (screen) {
-                screen.destroyScenarioScreen();
-                crtOperatorDelete(this.scenarioScreen);
-            }
-            this.scenarioScreen = 0;
-            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
-            this.clearScreen(1, str, 0);
-            const world = new CWorld().initWorldC(1, 0, 0);
-            this.world = world;
-            if (!world) {
-                // "Game world creation failed!"
-                appendErrorLog("Game world creation failed!", 1);
-                res = PostMessageA(hwnd, 0x10, 0, 0);
-                return res;
-            }
-            world.setNotifyCallback(onWorldLoadNotify, this);
-            this.isHost = 1;
-            this.playerList.clearItems();
-            let loaded;
-            if (G.selectedScenario === 0xa) {
-                // G.selectedMapPath is the map path
-                loaded = (this.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
-            } else {
-                loaded = (this.world as CWorld).loadEpisode(G.selectedScenario, 0);
-            }
-            if (loaded === 0) {
-                // "Episode initialization failed!"
-                appendErrorLog("Episode initialization failed!", 0xe0f);
-                res = PostMessageA(hwnd, 0x10, 0, 0);
-                return res;
-            }
-            res = this.clearScreen(0, 0, 0);
-            return res;
-        }
-        if (res === 2) {
-            this.clearScreen(1, 0, 0);
-            const screen = this.scenarioScreen;
-            if (screen) {
-                screen.destroyScenarioScreen();
-                crtOperatorDelete(this.scenarioScreen);
-            }
-            this.scenarioScreen = 0;
-            const menu = new CMainMenuScreen().initMainMenu();
-            this.mainMenu = menu;
-            if (menu) {
-                res = menu.openScreen();
-                if (res !== 0) {
-                    return res;
-                }
-            }
-            res = PostMessageA(hwnd, 0x10, 0, 0);
-            return res;
-        }
-        return res;
-    }
-
-    // Original: sub_41e790 at 0x41e790
-    /** Forwards a click to preferences; on exit applies volumes and returns to the main menu. */
-    handlePreferencesScreenClick(hwnd: Hwnd, x: number, y: number) {
-        let res: any = (this.preferencesScreen as CPreferencesScreen).handleMouseDown(x, y);
-        if (res !== 1) {
-            return res;
-        }
-        const cfg = this.config;
-        const musicVolume = cfg.getMusicVolume();
-        G.cdAudio.setMusicLevel(musicVolume);
-        const soundVolume = cfg.getSoundVolume();
-        setSoundVolume(this, soundVolume);
-        this.musicVolume = cfg.getMusicVolume();
-        this.soundVolume = cfg.getSoundVolume();
-        playSound(this, MENU_SOUND.BUTTON_CLICK, 0);
-        this.clearScreen(1, 0, 0);
-        const prefs = this.preferencesScreen;
-        if (prefs) {
-            prefs.destroyPreferencesScreen();
-            crtOperatorDelete(this.preferencesScreen);
-        }
-        this.preferencesScreen = 0;
-        let menu = new CMainMenuScreen().initMainMenu();
-        this.mainMenu = menu;
-        if (menu && menu.openScreen() !== 0) {
-            res = this.clearScreen(0, 0, 0);
-            return res;
-        }
-        res = PostMessageA(hwnd, 0x10, 0, 0);
-        return res;
-    }
-
-    // Original: sub_41e893 at 0x41e893
-    /** Polls the start-net screen: joins, hosts or returns to the main menu. */
-    pollStartNetScreen() {
-        let res = (this.startNetScreen as CStartNetScreen).updateAndDraw();
-        if (res === 1) {
-            res = startNetSession(this, 0);
-            if (res === 0) {
-                return res;
-            }
-            res = PostMessageA(G.mainWindow, 0x10, 0, 0);
-            return res;
-        }
-        if (res === 2) {
-            res = startNetSession(this, 1);
-            if (res === 0) {
-                return res;
-            }
-            res = PostMessageA(G.mainWindow, 0x10, 0, 0);
-            return res;
-        }
-        if (res === 3) {
-            this.clearScreen(1, 0, 0);
-            const screen = this.startNetScreen;
-            if (screen) {
-                screen.destroyStartNetScreen();
-                crtOperatorDelete(this.startNetScreen);
-            }
-            this.startNetScreen = 0;
-            let menu = new CMainMenuScreen().initMainMenu();
-            this.mainMenu = menu;
-            if (menu) {
-                res = menu.openScreen();
-                if (res !== 0) {
-                    return res;
-                }
-            }
-            res = PostMessageA(G.mainWindow, 0x10, 0, 0);
-            return res;
-        }
-        return res;
-    }
 
     // Original: sub_41e970 at 0x41e970
     // Returns SetCursor's result.
