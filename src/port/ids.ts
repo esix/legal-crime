@@ -1,0 +1,333 @@
+// Named game ids: the numbers the original uses for object kinds, unit types, business categories, favour actions,
+// command/control factory ids and world lists. Each value is exactly the number the code compares or passes; a
+// constant only names it. Sound ids are in soundIds.ts, string table groups in textGroups.ts.
+// Timer event codes belong to the class that handles them and stay in that class's file.
+
+// ---- Object kinds ----
+// Source of truth: the getKind() overrides (CMapObject declares it; CPlayer and CTurnSyncTimer also have one).
+// Subclasses inherit their base's kind: CCadillac is a CHARACTER, CResidentialBuilding2 RESIDENTIAL, CRoad_S
+// ROAD, CEmptyLot_G / CEmptyLot_I / CEmptyLotSprite and CCityBlock EMPTY_LOT. Kinds 4 and 0xa are never returned.
+/** getKind() values: what kind of game object this is. */
+export const KIND = {
+    /** CBusinessBuilding: a business (legal or racket). */
+    BUSINESS: 0,
+    /** CResidentialBuilding and CResidentialBuilding2. */
+    RESIDENTIAL: 1,
+    /** CRoad and CRoad_S. */
+    ROAD: 2,
+    /** CEmptyLot and its subclasses; CBlockBase (city blocks) returns it too. */
+    EMPTY_LOT: 3,
+    /** CCharacter and CCadillac: a gang unit. */
+    CHARACTER: 5,
+    /** CPlayer and its subclasses. */
+    PLAYER: 6,
+    /** CFactoryObject: every command and control. */
+    FACTORY_OBJECT: 7,
+    /** CTurnSyncTimer. */
+    TURN_SYNC_TIMER: 8,
+    /** CHotelHQ: a player headquarters. */
+    HQ: 9,
+    /** CPoliceStation. */
+    POLICE_STATION: 0xb,
+    /** CCop and CPoliceCar. */
+    COP: 0xc,
+} as const;
+
+// ---- Structure kinds ----
+// Source of truth: the getStructureKind() overrides of the CStaticObject subclasses.
+/** getStructureKind() values of static map objects. */
+export const STRUCTURE_KIND = {
+    /** CStaticObject's default: empty lots and CResidentialBuilding. */
+    OTHER: 0,
+    /** CRoad and CRoad_S. */
+    ROAD: 1,
+    /** CResidentialBuilding2 (CResidentialBuilding itself keeps OTHER). */
+    RESIDENTIAL_2: 2,
+    /** CHotelHQ. */
+    HQ: 3,
+    /** CBusinessBuilding. */
+    BUSINESS: 4,
+    /** CPoliceStation. */
+    POLICE_STATION: 5,
+} as const;
+
+// ---- Unit types ----
+// Source of truth: the indices of UNIT_TYPES (gameData.ts) and the unit names the info panel shows for each type
+// (CGameScreen INFO_BY_UNIT_TYPE -> GAME_TEXT group 5, messages 1..11 and 0x57). Types 6 and 10 show "Unknown" and
+// are left out.
+/** Unit types: indices into UNIT_TYPES (getUnitType(), unitType). */
+export const UNIT_TYPE = {
+    /** "Thug". */
+    THUG: 0,
+    /** "Pistol man" (the recruit menu calls him "gun man"). */
+    PISTOL_MAN: 1,
+    /** "Thompson man". */
+    THOMPSON_MAN: 2,
+    /** "Terrorist" (the bomb man; his voices are the Bombman*.wav files). */
+    TERRORIST: 3,
+    /** "Sniper". */
+    SNIPER: 4,
+    /** "Cadillac": the gang car; a unit of this type is always a CCadillac. */
+    CADILLAC: 5,
+    /** "Collector": the money collector, not counted as a gangster. */
+    COLLECTOR: 7,
+    /** "Shotgun man". */
+    SHOTGUN_MAN: 8,
+    /** "Hit man". */
+    HITMAN: 9,
+    /** "Thief". */
+    THIEF: 11,
+    /** "Godfather". */
+    GODFATHER: 12,
+} as const;
+
+// ---- Businesses ----
+// Source of truth: BUSINESS_TYPES (gameData.ts) and the category names of GAME_TEXT group 0x14 (messages 3..8).
+/** Illegal kinds: BUSINESS_TYPES illegalKind, getIllegalKind(); also the market share categories. */
+export const ILLEGAL_KIND = {
+    /** A legal business. */
+    LEGAL: 0,
+    /** "Bootlegging". */
+    BOOTLEGGING: 1,
+    /** "Entertainment". */
+    ENTERTAINMENT: 2,
+    /** "Gambling". */
+    GAMBLING: 3,
+    /** "Troubleshooting". */
+    TROUBLESHOOTING: 4,
+    /** "Support": the special buildings (collection centres, training centres, fortifications). */
+    SUPPORT: 5,
+} as const;
+
+// No business type has category 1, 5 or 6.
+/** Business categories: BUSINESS_TYPES category, getBusinessCategory(). */
+export const BUSINESS_CATEGORY = {
+    /** Legal businesses. */
+    LEGAL: 0,
+    /** Rackets: illegal kinds 1..4. */
+    RACKET: 2,
+    /** "Обналичивание денег": the collection centre where collectors deliver money (CollectionCenter.wav). */
+    COLLECTION_CENTER: 3,
+    /** "Тренировочный центр": the training centre (TraningCenter.wav). */
+    TRAINING_CENTER: 4,
+    /** "Укрепление": a fortification, which shoots like unit type 1. No English name in the game text. */
+    FORTIFICATION: 7,
+} as const;
+
+// Source of truth: BUSINESS_TYPES districtClass and the info panel labels of GAME_TEXT group 5 (messages 15..17).
+/** District wealth classes: BUSINESS_TYPES districtClass, getDistrictClass(). */
+export const DISTRICT_CLASS = {
+    /** "Slum". */
+    SLUM: 0,
+    /** "Middle class". */
+    MIDDLE_CLASS: 1,
+    /** "Center". */
+    CENTER: 2,
+    /** A business type that fits any district (BUSINESS_TYPES only). */
+    ANY: 3,
+} as const;
+
+// ---- Favour actions ----
+// Source of truth: FAVOUR_ACTIONS (gameData.ts; body 1 army, 2 FBI, 3 politician, 4 police) and the menu texts
+// and effects at the hasFavoursFor / spendFavoursFor call sites. "Tier" is getBusinessValueTier() (0..2) and the
+// district names are DISTRICT_CLASS. Actions 0xc, 0x10 and 0x2d have no effect in the code and are left out.
+/** Favour actions: indices into FAVOUR_ACTIONS, passed to hasFavoursFor / spendFavoursFor. */
+export const FAVOUR = {
+    // army
+    /** Recruit a pistol man. */
+    RECRUIT_PISTOL_MAN: 0x0,
+    /** Recruit a sniper. */
+    RECRUIT_SNIPER: 0x1,
+    /** Recruit a shotgun man. */
+    RECRUIT_SHOTGUN_MAN: 0x2,
+    /** Recruit a hit man. */
+    RECRUIT_HITMAN: 0x3,
+    /** Recruit a terrorist. */
+    RECRUIT_TERRORIST: 0x4,
+    /** Recruit a cadillac. */
+    RECRUIT_CADILLAC: 0x5,
+    /** Recruit a thompson man. */
+    RECRUIT_THOMPSON_MAN: 0x6,
+    // FBI: 7..0xf are timed reports (CPlayer runTimedSkillEffects: every 28 days for 7, weekly for the others)
+    /** Report: "%s has a business at ..." (a rival's racket is revealed). */
+    REVEAL_BUSINESS: 0x7,
+    /** Report: "%s's funds are %s". */
+    REPORT_FUNDS: 0x8,
+    /** Report: "%s's income is %s". */
+    REPORT_INCOME: 0x9,
+    /** Report: "%s has %d gangsters." */
+    REPORT_GANG_SIZE: 0xa,
+    /** Report: "%s's market share in %s is ...". */
+    REPORT_MARKET_SHARE: 0xb,
+    /** Report: "%s has a gangster at ...". */
+    REVEAL_GANGSTER: 0xd,
+    /** HQ menu: "Ask FBI for snitch". */
+    FBI_SNITCH: 0xe,
+    /** Report: "Enemy Hq location ...". */
+    REVEAL_HQ: 0xf,
+    /** HQ menu: "Ask FBI to "talk" to boss". */
+    FBI_TALK_TO_BOSS: 0x11,
+    /** Unit command: "Disguise". */
+    DISGUISE: 0x12,
+    // politician
+    /** Recruit a thief (the menu text says "Army favour point", but the table entry is a politician favour). */
+    RECRUIT_THIEF: 0x13,
+    /** Business menu: "Ask Mayor to demolish the building", slum, tier 0. */
+    DEMOLISH_SLUM_TIER0: 0x14,
+    /** Business menu: "Ask Mayor to arrange brownout": the block's 3.5-day cooldown. */
+    BROWNOUT_HALF_WEEK: 0x15,
+    /** HQ menu: "Ask Mayor to start investigations". */
+    INVESTIGATION: 0x16,
+    /** HQ menu: "Ask Mayor to start bribing investigations". */
+    BRIBING_INVESTIGATION: 0x17,
+    /** Demolish, slum, tier 1. */
+    DEMOLISH_SLUM_TIER1: 0x18,
+    /** Brownout with a one-week cooldown (tried before BROWNOUT_HALF_WEEK). */
+    BROWNOUT_ONE_WEEK: 0x19,
+    /** HQ menu: "Ask Mayor to start an evil rumour". */
+    EVIL_RUMOUR: 0x1a,
+    /** HQ menu: legalize the first level (beer, dirty magazines or lottery). */
+    LEGALIZE_LEVEL1: 0x1b,
+    /** Brownout with a two-week cooldown (tried first). */
+    BROWNOUT_TWO_WEEKS: 0x1c,
+    /** Demolish, slum, tier 2. */
+    DEMOLISH_SLUM_TIER2: 0x1d,
+    /** HQ menu: legalize the second level (wines, peep shows or bookmaking). */
+    LEGALIZE_LEVEL2: 0x1e,
+    /** Permit for a center tier 2 business; also the favour of BUSINESS_TYPES needsFavour. */
+    PERMIT_CENTER_TIER2: 0x1f,
+    /** HQ menu: "Ask Mayor to start a snitch rumour". */
+    SNITCH_RUMOUR: 0x20,
+    /** HQ menu: legalize the third level (spirits, bordellos or gambling). */
+    LEGALIZE_LEVEL3: 0x21,
+    /** HQ menu: "Ask Mayor to announce player death". */
+    ANNOUNCE_DEATH: 0x22,
+    // police
+    /** Permit for a slum tier 1 business (canOpenBusiness, upgrade). */
+    PERMIT_SLUM_TIER1: 0x23,
+    /** An arrest: the cops release the gangster on a roll of 0..30 out of 100. */
+    ARREST_RELEASE_LOW: 0x24,
+    /** Permit, middle class, tier 0. */
+    PERMIT_MIDDLE_TIER0: 0x25,
+    /** Business menu: "Ask Cops to raid the business", slum, tier 0. */
+    RAID_SLUM_TIER0: 0x26,
+    /** Arrest release on a roll of 0..50 out of 100. */
+    ARREST_RELEASE_MID: 0x27,
+    /** Permit, slum, tier 2. */
+    PERMIT_SLUM_TIER2: 0x28,
+    /** Arrest release on a roll of 0..70 out of 100 (tried first). */
+    ARREST_RELEASE_HIGH: 0x29,
+    /** Permit, middle class, tier 1. */
+    PERMIT_MIDDLE_TIER1: 0x2a,
+    /** Raid, slum, tier 1. */
+    RAID_SLUM_TIER1: 0x2b,
+    /** "Ask cops to arrest gangster": a thug or pistol man. */
+    ARREST_LOW: 0x2c,
+    /** Permit, center, tier 0. */
+    PERMIT_CENTER_TIER0: 0x2e,
+    /** Raid, slum, tier 2. */
+    RAID_SLUM_TIER2: 0x2f,
+    /** Permit, middle class, tier 2. */
+    PERMIT_MIDDLE_TIER2: 0x30,
+    /** Arrest a shotgun man, terrorist or thompson man. */
+    ARREST_MID: 0x31,
+    /** Raid, middle class, tier 0. */
+    RAID_MIDDLE_TIER0: 0x32,
+    /** Permit, center, tier 1. */
+    PERMIT_CENTER_TIER1: 0x33,
+    /** Arrest any other unit type, and the fallback when the cheaper arrest favour is short. */
+    ARREST_HIGH: 0x34,
+    /** Raid, middle class, tier 1. */
+    RAID_MIDDLE_TIER1: 0x35,
+    /** One past the table: "no favour needed" in CRecruitCommand's RECRUIT_FAVOURS. */
+    NONE: 0x36,
+} as const;
+
+// ---- Factory ids ----
+// Source of truth: the getFactoryId() overrides and createObjectByTypeId (objectFactory.ts). The code compares
+// the low byte only: (getFactoryId() & 0xff). Two pairs of classes share an id: CUnitOrderCommand and
+// CCollectorCommand (0x17), CPoliceRaidCommand and CPoliceArrestCommand (0x21); the factory builds the first of
+// each pair. COP_MOVE has no factory case.
+/** Command and control type ids: getFactoryId(), createObjectByTypeId(). */
+export const FACTORY_ID = {
+    /** CMapSetupControl. */
+    MAP_SETUP: 1,
+    /** CAddPlayerControl and CAddEpisodePlayerControl. */
+    ADD_PLAYER: 2,
+    /** CStartGameControl. */
+    START_GAME: 3,
+    /** CTurnAckControl. */
+    TURN_ACK: 4,
+    /** CTurnBeginControl. */
+    TURN_BEGIN: 5,
+    /** CJoinRequestControl. */
+    JOIN_REQUEST: 6,
+    /** CAssignPlayerNumberControl. */
+    ASSIGN_PLAYER_NUMBER: 7,
+    /** CJoinConfirmedControl. */
+    JOIN_CONFIRMED: 0x13,
+    /** CBuyBusinessCommand. */
+    BUY_BUSINESS: 0x14,
+    /** CUpgradeBusinessCommand. */
+    UPGRADE_BUSINESS: 0x15,
+    /** CRecruitCommand. */
+    RECRUIT: 0x16,
+    /** CUnitOrderCommand and CCollectorCommand. */
+    UNIT_ORDER: 0x17,
+    /** CObjectActionCommand. */
+    OBJECT_ACTION: 0x18,
+    /** CBribeAllocationCommand. */
+    BRIBE_ALLOCATION: 0x1a,
+    /** CBuildHQCommand. */
+    BUILD_HQ: 0x1b,
+    /** CCopMoveCommand. */
+    COP_MOVE: 0x1c,
+    /** CRepairCommand. */
+    REPAIR: 0x1e,
+    /** CMapBlockChunkControl. */
+    MAP_BLOCK_CHUNK: 0x1f,
+    /** CMapStartPointChunkControl. */
+    MAP_START_POINT_CHUNK: 0x20,
+    /** CPoliceRaidCommand and CPoliceArrestCommand. */
+    POLICE_RAID: 0x21,
+    /** CExtortCommand. */
+    EXTORT: 0x22,
+    /** CVoiceMessageCommand. */
+    VOICE_MESSAGE: 0x24,
+    /** CSetAllianceCommand. */
+    SET_ALLIANCE: 0x25,
+    /** CBoardCarCommand. */
+    BOARD_CAR: 0x26,
+    /** CPatrolCommand. */
+    PATROL: 0x27,
+    /** CStealCommand. */
+    STEAL: 0x28,
+    /** CGiveMoneyCommand. */
+    GIVE_MONEY: 0x29,
+    /** CDemoTimeoutCommand. */
+    DEMO_TIMEOUT: 0x2a,
+    /** CNoOpControl. */
+    NO_OP: 0x32,
+} as const;
+
+// ---- World category lists ----
+// Source of truth: the addToCategoryList calls (CWorld keeps 0x14 lists; the others are never used).
+/** Indices of CWorld's category lists: addToCategoryList / getCategoryList / removeFromCategoryList. */
+export const WORLD_LIST = {
+    /** Every business and HQ. */
+    BUILDINGS: 0,
+    /** Every character. */
+    CHARACTERS: 1,
+    /** Every player. */
+    PLAYERS: 2,
+    /** The local player's characters. */
+    LOCAL_CHARACTERS: 3,
+    /** The local player's businesses and HQs. */
+    LOCAL_BUILDINGS: 4,
+    /** Every police station. */
+    POLICE_STATIONS: 0xd,
+    /** The episode's victory conditions. */
+    VICTORY_CONDITIONS: 0xe,
+    /** Finished commands and removed objects waiting to be deleted (CTurnSyncTimer deletes one per period). */
+    DELETE_QUEUE: 0xf,
+} as const;
