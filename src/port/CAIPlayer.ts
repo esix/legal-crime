@@ -5,14 +5,14 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
-import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
+import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
 import { aiRand } from "./random.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CLocalPlayer, CWorld } from "./classes.ts";
 
 // A unit closer than this to the HQ triggers the response (float32).
 const HQ_ALERT_DISTANCE = 10;
@@ -60,16 +60,15 @@ export class CAIPlayer extends CPlayer {
       if (this.getRelation(owner) === 2) {
         return 0;
       }
+      // The original tests rnd % 2 (signed), which is non-zero exactly when rnd is odd.
       const rnd = aiRand();               // AI LCG
-      const cdq = rnd >> 31;
-      const parity = cdq + ((rnd ^ cdq) & 1);
-      if (parity !== 0) {
+      if ((rnd & 1) !== 0) {
         return 0;
       }
       if (building.getDistrictClass() === 2) {
         return 0;
       }
-      let cmd = new CExtortCommand().initExtortCommand(this.world, building, unit);
+      const cmd = new CExtortCommand().initExtortCommand(this.world, building, unit);
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       this.world.issueCommand(cmd);
@@ -141,7 +140,6 @@ export class CAIPlayer extends CPlayer {
     // (searchBusinessTargetNear) or a CUnitOrderCommand mode 2 on its own HQ when the HQ distance >= 10.0f.
     /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
     assignUnitOrder(unit: CCharacter) {
-      let cmd: any;
       let res = unit.isAiControlDisabled();
       if (uint16(res) !== 0) {
         return res;
@@ -152,7 +150,7 @@ export class CAIPlayer extends CPlayer {
         toBusinessSearch = true;
       } else {
         if (this.isAttackingIntruder !== 0) {
-          cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, 3);
+          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, 3);
           const issuerId = this.getObjectId();
           cmd.setIssuingPlayerId(issuerId);
           return this.world.issueCommand(cmd);
@@ -160,12 +158,12 @@ export class CAIPlayer extends CPlayer {
         if (this.isAttackingLocalPlayer !== 0) {
           const localPlayer = this.world.getLocalPlayer();
           if (this.getRelation(localPlayer) !== 2) {
-            cmd = this.world.getLocalPlayer();
-            const localHq = cmd.findHeadquarters();
+            const localPlayerAgain = this.world.getLocalPlayer() as CLocalPlayer;
+            const localHq = localPlayerAgain.findHeadquarters();
             if (localHq === 0) {
               return localHq;
             }
-            cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localHq, unit, 3);
+            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localHq, unit, 3);
             const issuerId2 = this.getObjectId();
             cmd.setIssuingPlayerId(issuerId2);
             return this.world.issueCommand(cmd);
@@ -177,7 +175,7 @@ export class CAIPlayer extends CPlayer {
             if (rivalHq === 0) {
               return rivalHq;
             }
-            cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalHq, unit, 3);
+            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalHq, unit, 3);
             const issuerId3 = this.getObjectId();
             cmd.setIssuingPlayerId(issuerId3);
             return this.world.issueCommand(cmd);
@@ -200,17 +198,16 @@ export class CAIPlayer extends CPlayer {
       if (hq === 0) {
         return hq;
       }
-      // Float local written by the callee, which returns the same reference
       const distance = hq.getDistanceTo(unit);
       const st0 = fromDouble(distance);
       const sw = fcomSW(st0, fromDouble(HQ_ALERT_DISTANCE));
-      if ((sw & 0x400) === 0) {                 // PF = C2, unordered → create
-        if ((sw & 0x100) !== 0) {               // CF = C0: value < 10.0
+      if ((sw & 0x400) === 0) {                 // ordered (an unordered compare sends the unit home)
+        if ((sw & 0x100) !== 0) {               // distance < 10.0: already near the HQ
           // UNVERIFIED: the original returns the FPU status word here; its upper 16 bits are stale.
           return sw;
         }
       }
-      cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, hq, unit, 2);
+      const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, hq, unit, 2);
       const issuerId4 = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId4);
       return this.world.issueCommand(cmd);
@@ -223,7 +220,7 @@ export class CAIPlayer extends CPlayer {
       if (hq === 0) {
         return hq;
       }
-      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, 0);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, 0);
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
@@ -254,7 +251,7 @@ export class CAIPlayer extends CPlayer {
         return hq;
       }
       const unitType = this.chooseRecruitType();
-      let cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, unitType);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, unitType);
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);
@@ -285,7 +282,7 @@ export class CAIPlayer extends CPlayer {
     // type's tier), this AI's businessPreference (illegalKind), passes canOpenBusiness and is affordable
     // (cash + 100000 > price, unsigned); else 0.
     /** Pick the most expensive affordable business type fitting building and AI personality. */
-    chooseBusinessType(building: any) {
+    chooseBusinessType(building: CBusinessBuilding) {
       const curType = building.getBusinessType();
       let bestCost = 0;
       let bestType = 0;
@@ -331,7 +328,6 @@ export class CAIPlayer extends CPlayer {
       }
       const objList = this.world.getCategoryList(0);
       let building = objList.seek(4, 0);
-      // Float local written by getDistanceTo, which returns the same reference
       let dist = 0;                            // float32, always written before it is read
       while (building !== 0) {
         if (building.getOwner() === this && building.getKind() === 0 && building.getIllegalKind() === 0 &&
@@ -339,9 +335,7 @@ export class CAIPlayer extends CPlayer {
           const distance = building.getDistanceTo(hq);
           const st0 = fromDouble(distance);
           dist = toFloat32(st0);
-          const sw = fcomSW(st0, fromDouble(bestDist));
-          // C0 set (less than) and C2 clear (ordered)
-          if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+          if (x87Lt(st0, fromDouble(bestDist))) {
             const bizType = this.chooseBusinessType(building);
             if (bizType !== 0) {
               bestType = bizType;
@@ -355,10 +349,10 @@ export class CAIPlayer extends CPlayer {
       if (bestBuilding === 0) {
         return building;
       }
-      let p = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);
+      const cmd = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);
       const issuerId = this.getObjectId();
-      p.setIssuingPlayerId(issuerId);
-      return this.world.issueCommand(p);
+      cmd.setIssuingPlayerId(issuerId);
+      return this.world.issueCommand(cmd);
     }
 
     // Original: sub_461f24 at 0x461f24
@@ -411,7 +405,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_462028 at 0x462028
     // Returns the last matching unit in the list.
-    /** Return a rival unit that is not a money collector within 30 cells of the HQ, or null. */
+    /** Return a rival unit that is not a money collector within 30 cells of the HQ, or 0. */
     findIntruderNearHq(): CCharacter | 0 {
       const objList = this.world.getCategoryList(1);
       let unit = objList.seek(4, 0);
@@ -420,14 +414,11 @@ export class CAIPlayer extends CPlayer {
         return 0;
       }
       let intruder: CCharacter | 0 = 0;
-      // Float local written by getDistanceTo, which returns the same reference
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== 7) {
           const distance = hq.getDistanceTo(unit);
           const st0 = fromDouble(distance);
-          const sw = fcomSW(st0, fromDouble(INTRUDER_DISTANCE));
-          // C0 set (less than) and C2 clear (ordered)
-          if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+          if (x87Lt(st0, fromDouble(INTRUDER_DISTANCE))) {
             intruder = unit;
           }
         }
@@ -460,7 +451,7 @@ export class CAIPlayer extends CPlayer {
             const rivalStrength = this.measureArmyStrength(player).strength;
             if (((rivalStrength + 5) | 0) > (strength | 0)) {
               this.isOutgunned = 1;
-            } else if ((halfStrength) > (rivalStrength | 0)) {
+            } else if (halfStrength > (rivalStrength | 0)) {
               this.rivalTarget = player;
             }
             const myIncome = this.getNetIncome();
@@ -489,12 +480,10 @@ export class CAIPlayer extends CPlayer {
         budget = (budget - UNIT_TYPES[0].cost) | 0;
       }
       if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && (this.aiParams[11] | 0) < (budget | 0)) {
-        const st1 = div(fromInt32(this.aiParams[3]), fromDouble(PERCENT));
-        const st0p = mul(st1, fromInt32(this.grossIncome));
-        // salaryTotal vs product
-        const sw = fcomSW(fromInt32(salaryTotal | 0), st0p);
-        // C0 set (less than) and C2 clear (ordered)
-        if ((sw & 0x100) !== 0 && (sw & 0x400) === 0) {
+        // Recruit while the salaries stay below aiParams[3] percent of the gross income.
+        const fraction = div(fromInt32(this.aiParams[3]), fromDouble(PERCENT));
+        const salaryBudget = mul(fraction, fromInt32(this.grossIncome));
+        if (x87Lt(fromInt32(salaryTotal | 0), salaryBudget)) {
           this.wantsRecruitBest = 1;
           budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
         }
@@ -536,7 +525,7 @@ export class CAIPlayer extends CPlayer {
       shares[2] = toFloat32(fromInt32(this.aiParams[7]));
       shares[3] = toFloat32(fromInt32(this.aiParams[8]));
       shares[4] = toFloat32(fromInt32(this.aiParams[9]));
-      let cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
+      const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
       return this.world.issueCommand(cmd);

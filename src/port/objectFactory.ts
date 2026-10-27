@@ -23,119 +23,90 @@ export function createObjectByTypeId(typeId: number): CFactoryObject | 0 {
     let obj: CFactoryObject | 0 = 0;
     const caseIndex = (typeId & 0xff) - 1;
     const target = ugt(caseIndex, 0x31) ? 0x4301bc : TYPE_ID_JUMP_TABLE[caseIndex];
-    let p: CFactoryObject;
     switch (target) {
         case 0x42fe3f:                                   // id 1
-            p = new CMapSetupControl().initMapSetupControlDefault();
-            obj = p;
+            obj = new CMapSetupControl().initMapSetupControlDefault();
             break;
         case 0x42fe62:                                   // id 2
-            p = new CAddPlayerControl().initAddPlayerControlDefault();
-            obj = p;
+            obj = new CAddPlayerControl().initAddPlayerControlDefault();
             break;
         case 0x42fe82:                                   // id 3
-            p = new CStartGameControl().initStartGameControl();
-            obj = p;
+            obj = new CStartGameControl().initStartGameControl();
             break;
         case 0x42fea2:                                   // id 4
-            p = new CTurnAckControl().initTurnAckControlDefault();
-            obj = p;
+            obj = new CTurnAckControl().initTurnAckControlDefault();
             break;
         case 0x42fec2:                                   // id 5
-            p = new CTurnBeginControl().initTurnBeginControlDefault();
-            obj = p;
+            obj = new CTurnBeginControl().initTurnBeginControlDefault();
             break;
         case 0x42fee2:                                   // id 6
-            p = new CJoinRequestControl().initJoinRequestControlDefault();
-            obj = p;
+            obj = new CJoinRequestControl().initJoinRequestControlDefault();
             break;
         case 0x42ff02:                                   // id 7
-            p = new CAssignPlayerNumberControl().initAssignPlayerNumberControlDefault();
-            obj = p;
+            obj = new CAssignPlayerNumberControl().initAssignPlayerNumberControlDefault();
             break;
         case 0x42ff22:                                   // id 19
-            p = new CJoinConfirmedControl().initJoinConfirmedControlDefault();
-            obj = p;
+            obj = new CJoinConfirmedControl().initJoinConfirmedControlDefault();
             break;
         case 0x42ff42:                                   // id 20
-            p = new CBuyBusinessCommand().initBuyBusinessCommandDefault();
-            obj = p;
+            obj = new CBuyBusinessCommand().initBuyBusinessCommandDefault();
             break;
         case 0x42ff62:                                   // id 21
-            p = new CUpgradeBusinessCommand().initUpgradeBusinessCommandDefault();
-            obj = p;
+            obj = new CUpgradeBusinessCommand().initUpgradeBusinessCommandDefault();
             break;
         case 0x42ff82:                                   // id 22
-            p = new CRecruitCommand().initRecruitCommandDefault();
-            obj = p;
+            obj = new CRecruitCommand().initRecruitCommandDefault();
             break;
         case 0x42ffa2:                                   // id 23
-            p = new CUnitOrderCommand().initUnitOrderCommandDefault();
-            obj = p;
+            obj = new CUnitOrderCommand().initUnitOrderCommandDefault();
             break;
         case 0x42ffc2:                                   // id 24
-            p = new CObjectActionCommand().initObjectActionCommandDefault();
-            obj = p;
+            obj = new CObjectActionCommand().initObjectActionCommandDefault();
             break;
         case 0x42ffe2:                                   // id 26
-            p = new CBribeAllocationCommand().initBribeAllocationCommandDefault();
-            obj = p;
+            obj = new CBribeAllocationCommand().initBribeAllocationCommandDefault();
             break;
         case 0x430002:                                   // id 27
-            p = new CBuildHQCommand().initBuildHQCommandDefault();
-            obj = p;
+            obj = new CBuildHQCommand().initBuildHQCommandDefault();
             break;
         case 0x430022:                                   // id 30
-            p = new CRepairCommand().initRepairCommandDefault();
-            obj = p;
+            obj = new CRepairCommand().initRepairCommandDefault();
             break;
         case 0x430042:                                   // id 31
-            p = new CMapBlockChunkControl().initMapBlockChunkControlDefault();
-            obj = p;
+            obj = new CMapBlockChunkControl().initMapBlockChunkControlDefault();
             break;
         case 0x430065:                                   // id 32
-            p = new CMapStartPointChunkControl().initMapStartPointChunkControlDefault();
-            obj = p;
+            obj = new CMapStartPointChunkControl().initMapStartPointChunkControlDefault();
             break;
         case 0x430088:                                   // id 33
-            p = new CPoliceRaidCommand().initPoliceRaidCommandDefault();
-            obj = p;
+            obj = new CPoliceRaidCommand().initPoliceRaidCommandDefault();
             break;
         case 0x4300a8:                                   // id 34
-            p = new CExtortCommand().initExtortCommandDefault();
-            obj = p;
+            obj = new CExtortCommand().initExtortCommandDefault();
             break;
         case 0x4300c8:                                   // id 36
-            p = new CVoiceMessageCommand().initVoiceMessageCommandDefault();
-            obj = p;
+            obj = new CVoiceMessageCommand().initVoiceMessageCommandDefault();
             break;
         case 0x4300e8:                                   // id 37
-            p = new CSetAllianceCommand().initSetAllianceCommandDefault();
-            obj = p;
+            obj = new CSetAllianceCommand().initSetAllianceCommandDefault();
             break;
         case 0x430108:                                   // id 38
-            p = new CBoardCarCommand().initBoardCarCommandDefault();
-            obj = p;
+            obj = new CBoardCarCommand().initBoardCarCommandDefault();
             break;
         case 0x430128:                                   // id 39
-            p = new CPatrolCommand().initPatrolCommandDefault();
-            obj = p;
+            obj = new CPatrolCommand().initPatrolCommandDefault();
             break;
         case 0x430148:                                   // id 40
-            p = new CStealCommand().initStealCommandDefault();
-            obj = p;
+            obj = new CStealCommand().initStealCommandDefault();
             break;
         case 0x430165:                                   // id 41
-            p = new CGiveMoneyCommand().initGiveMoneyCommandDefault();
-            obj = p;
+            obj = new CGiveMoneyCommand().initGiveMoneyCommandDefault();
             break;
         case 0x430182:                                   // id 42
-            p = new CDemoTimeoutCommand().initDemoTimeoutCommandDefault();
-            obj = p;
+            obj = new CDemoTimeoutCommand().initDemoTimeoutCommandDefault();
             break;
         case 0x43019f:                                   // id 50
-            p = new CNoOpControl().initNoOpControl();
-            obj = p;
+            obj = new CNoOpControl().initNoOpControl();
             break;
         case 0x4301bc:                                   // default (ids 8..18, 25, 28, 29, 35, 43..49, other)
             // assert never returns (throws HostExit)
