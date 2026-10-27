@@ -262,7 +262,7 @@ export class CCUDPGameServerComm implements GameCommunication {
             result = readTickCount();
             if ((result | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
               let ping = new CPacketAck().initPacketAck();
-              if (ping !== 0) {
+              if ((ping as CPacketAck | 0) !== 0) {
                 result = readTickCount();
                 this.lastPingTick = result | 0;
                 ping.buildPingRequest(this.localPlayerId & 0xff, result);
@@ -782,7 +782,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_4651e4 at 0x4651e4
     /** Constructor (CCUDPGameServerComm). */
-    initCUDPGameServerComm(): any {
+    initCUDPGameServerComm(): this {
       this.receiveQueue.initList();
       this.sendQueue.initList();
       this.gamePacketInbox.initList();
@@ -822,7 +822,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Stops the thread, drains the five queues (deleting each item), closes the socket and the mutex, then destroys
     // the five CLists.
     /** Destructor (CCUDPGameServerComm); does not free the object. */
-    destructCUDPGameServerComm(): any {
+    destructCUDPGameServerComm(): void {
       setClass(this, CCUDPGameServerComm);
       CCUDPGameServerComm.prototype.stop.call(this);
       // receiveQueue

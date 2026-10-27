@@ -21,7 +21,7 @@ export class CRelayPlayer {
     // Original: sub_442930 at 0x442930
     // Called for every pool entry at startup.
     /** Element constructor: clears the in-use flag; returns this. */
-    initPoolEntry(): any {
+    initPoolEntry(): this {
         this.nodeState = 0;
         return this;
     }

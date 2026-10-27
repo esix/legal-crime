@@ -4,6 +4,7 @@
 // matters to the replay harness: test/replay.mjs names globals in its SKIP_GLOBALS, UNUSED_GLOBALS, TEXT_GLOBALS and
 // STRING_POINTER_GLOBALS sets, so renaming one listed there means renaming it in those sets too.
 import { zeroInit } from './layouts.ts';
+import type { MainWindow } from '../host/state.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapSetupControl, CRelayGame, CRelayPlayer,
     CStringTable } from '../port/classes.ts';
 
@@ -25,7 +26,7 @@ export interface Globals {
     blinkPhase: number;
     /** 0 until WinMain creates the app, before any game code runs; typed as always present. */
     app: CApp;
-    mainWindow: any;
+    mainWindow: MainWindow | 0;
     networkFromCommandLine: number;
     playerNameFromCommandLine: number;
     housekeepingCounter: number;

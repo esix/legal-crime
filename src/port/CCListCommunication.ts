@@ -56,7 +56,7 @@ export class CCListCommunication {
     // Original: sub_440001 at 0x440001
     // The port is 0x31de at every allocation.
     /** Constructor: inits queues, picks a random server host, stores port, creates the mutex. */
-    initListCommunication(port: number): any {
+    initListCommunication(port: number): this {
       this.outgoingQueue.initList();
       this.incomingQueue.initList();
       this.peerList.initList();
@@ -681,13 +681,13 @@ export class CCListCommunication {
             }
             this.secondaryServerAddress.sinPort = Ordinal_WSOCK32_9(0x31dc) & 0xffff;
             const peerAddr = new CNetAddress().initNetAddress();
-            if (peerAddr === 0) { pc = 0x440eec; break; }
+            if ((peerAddr as CNetAddress | 0) === 0) { pc = 0x440eec; break; }
             result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
             if (result !== 0) {
               result = this.peerList.insertItem(LIST_INSERT.FRONT, peerAddr);
               if ((result & 0xffff) === 1) { pc = 0x440eec; break; }
             }
-            if (peerAddr !== 0) {
+            if ((peerAddr as CNetAddress | 0) !== 0) {
               peerAddr.destroy(1);
             }
             pc = 0x440eec; break;

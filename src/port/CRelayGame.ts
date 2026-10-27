@@ -30,7 +30,7 @@ export class CRelayGame {
     // Original: sub_442432 at 0x442432
     // Array element constructor, run for all 1000 sessions.
     /** Element constructor: clears the in-use flag at +0x88; returns this. */
-    initPoolEntry(): any {
+    initPoolEntry(): this {
         this.useState = 0;
         return this;
     }

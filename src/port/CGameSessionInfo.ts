@@ -42,7 +42,7 @@ export class CGameSessionInfo extends CRefItem {
     // Parses the received CDatagram record into the fields, resolves the host name into the socket address and
     // deletes the datagram.
     /** Constructor (CGameSessionInfo). */
-    initGameSessionInfo(packet: CDatagram): any {
+    initGameSessionInfo(packet: CDatagram): this {
       this.initRefItem(0);
       setClass(this, CGameSessionInfo);
       const record = packet.readMsg7aGameRecord();

@@ -26,7 +26,7 @@ export class CPendingServerPacket extends CRefItem {
     // Original: sub_461030 at 0x461030
     // Returns this.
     /** Constructor (CPendingServerPacket). */
-    initPendingServerPacket(pkt: CDatagram): any {
+    initPendingServerPacket(pkt: CDatagram): this {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingServerPacket);
         this.lastSendTick = 0xffffec78 | 0;

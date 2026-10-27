@@ -37,7 +37,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a000 at 0x45a000
     // peerAddress is left uninitialised.
     /** Constructor (CPacketAck). */
-    initPacketAck(): any {
+    initPacketAck(): this {
         this.initPacket();
         setClass(this, CPacketAck);
         const zero = 0;

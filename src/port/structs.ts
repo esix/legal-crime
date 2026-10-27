@@ -4,6 +4,9 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 // </imports>
+import type { CText } from "../host/draw.ts";
+import type { GdiBrush, GdiFont, GdiPen } from "../host/dc.ts";
+import type { CursorHandle, HostModule, Hwnd, IconHandle, LParam, WParam } from "../host/state.ts";
 
 /** RECT. */
 export class Rect {
@@ -23,10 +26,10 @@ export class Point {
 
 /** MSG. */
 export class WinMsg {
-    declare hwnd: any;
+    declare hwnd: Hwnd;
     declare message: number;
-    declare wParam: any;
-    declare lParam: any;
+    declare wParam: WParam;
+    declare lParam: LParam;
     declare time: number;
     declare pt: Point;
     constructor() { initLayout(this, new.target); }
@@ -35,15 +38,15 @@ export class WinMsg {
 /** WNDCLASSA. */
 export class WndClass {
     declare style: number;
-    declare lpfnWndProc: any;
+    declare lpfnWndProc: any;   // mainWindowProc, whose parameters are typed narrower than WndProc's
     declare cbClsExtra: number;
     declare cbWndExtra: number;
-    declare hInstance: any;
-    declare hIcon: any;
-    declare hCursor: any;
-    declare hbrBackground: any;
-    declare lpszMenuName: any;
-    declare lpszClassName: any;
+    declare hInstance: HostModule | 0;
+    declare hIcon: IconHandle | 0;
+    declare hCursor: CursorHandle | 0;
+    declare hbrBackground: GdiBrush | GdiPen | GdiFont | 0;
+    declare lpszMenuName: CText | 0;
+    declare lpszClassName: CText | 0;
     constructor() { initLayout(this, new.target); }
 }
 

@@ -21,7 +21,7 @@ export class CLobbyPlayerList {
 
     // Original: sub_444920 at 0x444920
     /** Constructor: initializes the embedded CList; returns this. */
-    initObjList(): any {
+    initObjList(): this {
       this.items.initList();          // CList init
       return this;
     }

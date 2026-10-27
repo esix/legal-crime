@@ -18,7 +18,7 @@ export class CKickedGameList {
 
     // Original: sub_4641b4 at 0x4641b4
     /** Constructor: initializes the kicked-games list; returns this. */
-    initKickedGameList(): any {
+    initKickedGameList(): this {
       this.entries.initList();
       return this;
     }

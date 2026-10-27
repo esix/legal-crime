@@ -436,7 +436,7 @@ export class CStartNetScreen {
 
       // ---- hasChosenSession = any game list entry has its session chosen ----
       this.hasChosenSession = 0;
-      let item = gameList.getFirstOrNextItem(1);
+      let item: any = gameList.getFirstOrNextItem(1);   // reused for the server entries and lobby players below
       if (item !== 0 && this.hasChosenSession === 0) {
         for (;;) {
           if (item.isSessionChosen() !== 0) {

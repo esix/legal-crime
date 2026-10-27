@@ -83,14 +83,14 @@ export class CGameCommunication {
 
     // Original: sub_444770 at 0x444770
     /** Constructor (CGameCommunication). */
-    initGameCommunication(): any {
+    initGameCommunication(): this {
       setClass(this, CGameCommunication);
       return this;
     }
 
     // Original: sub_444840 at 0x444840
     /** Destructor (CGameCommunication); does not free the object. */
-    destructGameCommunication(): any {
+    destructGameCommunication(): this {
       setClass(this, CGameCommunication);
       return this;
     }

@@ -33,7 +33,7 @@ export class CLobbyChatLine extends CRefItem {
     // the character at the cut is dropped. Returns this.
     // UNVERIFIED: a text over 0xff characters overflows the original's buffer.
     /** Constructor (CLobbyChatLine). */
-    initLobbyChatLine(srcText: string, msgId: number): any {
+    initLobbyChatLine(srcText: string, msgId: number): this {
         this.initRefItem(1);                               // tag 1
         setClass(this, CLobbyChatLine);
         const text = cString(srcText);

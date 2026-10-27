@@ -120,7 +120,7 @@ export function winMainPump(): number {
 // WinMain after the loop.
 export function winMainEnd(msg: WinMsg): number {
     destroyGlobalApp();
-    return msg.wParam;                               // MSG.wParam
+    return msg.wParam as number;                     // MSG.wParam: the WM_QUIT exit code
 }
 
 // ---- CRT pieces of the startup that have no JS port ----

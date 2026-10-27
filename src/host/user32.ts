@@ -18,6 +18,7 @@ import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, W
 import { cursorCss, loadCursor, loadIcon } from './cursor.ts';
 import { cp1251Byte, cstrToJs } from './text.ts';
 import type { CText } from './draw.ts';
+import type { GdiBrush, GdiFont, GdiPen } from './dc.ts';
 import type { ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam } from './state.ts';
 import type { Point, WinMsg, WndClass } from '../port/structs.ts';
 
@@ -42,13 +43,13 @@ export function hostRegisterChildWindow(parent: MainWindow | 0, child: Partial<C
 // +0x24 lpszClassName "Legal Crime". The game ignores the result.
 export function RegisterClassA(wc: WndClass): number {
     H.wndClass = {
-        name: cstrToJs(wc.lpszClassName),
+        name: cstrToJs(wc.lpszClassName as CText),
         style: wc.style,
         wndProc: wc.lpfnWndProc,
         hInstance: wc.hInstance,
         hIcon: wc.hIcon,
         hCursor: wc.hCursor,
-        hbrBackground: wc.hbrBackground,
+        hbrBackground: wc.hbrBackground as GdiBrush | GdiPen | GdiFont,
     };
     H.wndProc = wc.lpfnWndProc;                              // called by hostSend
     // UNVERIFIED: ATOM value; registered class atoms lie in 0xC000..0xFFFF (Win32 RegisterClass). Never read.
@@ -153,7 +154,7 @@ export function TranslateMessage(lpMsg: WinMsg): number {
     const rec = lastRetrievedMessage();
     // The record just returned by hostGetMessage is the one WinMain passes here.
     if (!rec || rec.message !== WM_KEYDOWN || rec.wParam !== lpMsg.wParam) return 0;
-    const vk = lpMsg.wParam & 0xff;
+    const vk = (lpMsg.wParam as number) & 0xff;
     let ch = -1;
     if (rec.ctrl && !rec.alt) {
         // Ctrl+letter → 0x01..0x1A, by virtual key (layout-independent, as Win32 ToAscii with Ctrl down).
@@ -181,7 +182,8 @@ export function TranslateMessage(lpMsg: WinMsg): number {
 export function DispatchMessageA(lpMsg: WinMsg): number {
     const hwnd = lpMsg.hwnd;
     if (lpMsg.message === WM_TIMER && lpMsg.lParam !== 0) {
-        return lpMsg.lParam(hwnd, WM_TIMER, lpMsg.wParam, lpMsg.time);
+        // A TIMERPROC returns nothing; DispatchMessageA passes its (undefined) result on.
+        return (lpMsg.lParam as TimerProc)(hwnd, WM_TIMER, lpMsg.wParam as number, lpMsg.time) as unknown as number;
     }
     if (hwnd === 0) return 0;
     return hostSend(hwnd, lpMsg.message, lpMsg.wParam, lpMsg.lParam);

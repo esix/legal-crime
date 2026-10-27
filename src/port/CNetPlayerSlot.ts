@@ -613,7 +613,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Constructor from a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and
     // the local player id byte stamped into outgoing packets.
     /** Constructor (CNetPlayerSlot). */
-    initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): any {
+    initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
       this.initRefItem(0);                               // CRefItem ctor
       this.outgoingQueue.initList();                        // CList ctor
       this.unackedList.initList();
@@ -652,7 +652,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
     // sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
     /** Constructor (CNetPlayerSlot). */
-    initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): any {
+    initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): this {
       this.initRefItem(0);                            // CRefItem ctor
       this.outgoingQueue.initList();                     // CList ctor
       this.unackedList.initList();

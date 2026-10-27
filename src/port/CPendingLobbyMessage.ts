@@ -27,7 +27,7 @@ export class CPendingLobbyMessage extends CRefItem {
     // Original: sub_45f2c0 at 0x45f2c0
     // Constructor. lastSendTick starts at -5000 so the first resend is due at once. Returns this.
     /** Constructor (CPendingLobbyMessage). */
-    initPendingLobbyMessage(pkt: CDatagram, id: number): any {
+    initPendingLobbyMessage(pkt: CDatagram, id: number): this {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingLobbyMessage);
         this.lastSendTick = 0xffffec78 | 0;

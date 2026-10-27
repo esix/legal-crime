@@ -19,7 +19,7 @@ const SORT_JUMP_TABLE = [0x43e16d, 0x43e1f9, 0x43e21a, 0x43e25c, 0x43e27e, 0x43e
 
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
 export class CGameList {
-    declare gameRecords: CList;   // of CGameSessionInfo
+    declare gameRecords: CList<CGameSessionInfo>;
     declare sortMode: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
@@ -27,7 +27,7 @@ export class CGameList {
     // Original: sub_43e0b0 at 0x43e0b0
     // Returns this.
     /** Constructor: initializes the record list and sets sort mode to 0. */
-    initSortedList(): any {
+    initSortedList(): this {
       this.gameRecords.initList();
       this.sortMode = 0;
       return this;
@@ -40,9 +40,7 @@ export class CGameList {
       if (record !== 0) {
         do {
           this.gameRecords.removeCurrent();
-          if (record !== 0) {
-            record.destroy(1);
-          }
+          record.destroy(1);
           record = this.gameRecords.moveFirst();
         } while (record !== 0);
       }
@@ -192,13 +190,13 @@ export class CGameList {
     /** Handles 0x7a (add/update game record, with sound) and 0x7b (remove record) packets. */
     handleGameListPacket(packet: CDatagram) {
       let pkt: CDatagram | 0 = packet;
-      let record;
+      let record: CGameSessionInfo | 0;
       let result: any = pkt.getMessageType();
       if (result === 0x7a) {
         record = this.gameRecords.moveFirst();
         result = record;
         while (record !== 0) {
-          result = record.refreshSessionFromPacket(pkt);
+          result = record.refreshSessionFromPacket(pkt as CDatagram)   // 0 only after the loop ends;
           if (result !== 0) {
             pkt = 0;
             record = 0;
@@ -227,7 +225,7 @@ export class CGameList {
 
         record = new CGameSessionInfo().initGameSessionInfo(pkt);
         result = record;
-        if (record !== 0) {
+        if ((record as CGameSessionInfo | 0) !== 0) {
           return this.insertSorted(record);
         }
 
@@ -256,7 +254,7 @@ export class CGameList {
     // Moves every item into a temporary list, then re-inserts each through insertSorted.
     /** Changes the sort mode and re-inserts every record in the new order. */
     setSortMode(mode: number) {
-      const tmpList = new CList(); // stack-local CList in the original
+      const tmpList = new CList<CGameSessionInfo>(); // stack-local CList in the original
       tmpList.initList();
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
@@ -266,9 +264,7 @@ export class CGameList {
             this.gameRecords.removeCurrent();
             const status = tmpList.insertItem(LIST_INSERT.BACK, record);
             if ((status & 0xffff) !== 1) {
-              if (record !== 0) {
-                record.destroy(1);
-              }
+              record.destroy(1);
             }
             record = this.gameRecords.moveFirst();
           } while (record !== 0);

@@ -26,7 +26,7 @@ export class CKickedGameEntry extends CRefItem {
     // Original: sub_464160 at 0x464160
     // Copies host into hostName and keeps the low 16 bits of portNum. Returns this.
     /** Constructor (CKickedGameEntry). */
-    initKickedGameEntry(id: number, host: string, portNum: number): any {
+    initKickedGameEntry(id: number, host: string, portNum: number): this {
         this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CKickedGameEntry);
         this.sessionId = id | 0;

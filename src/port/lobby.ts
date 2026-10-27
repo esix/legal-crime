@@ -49,7 +49,7 @@ export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): v
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
 export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packet: CDatagram, sequenceId: number): number {
     let item: CPendingLobbyMessage | 0 = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
-    if (item === 0) {
+    if ((item as CPendingLobbyMessage | 0) === 0) {
         return 1;
     }
     const r = pendingList.insertItem(LIST_INSERT.BACK, item);
@@ -143,7 +143,7 @@ export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messa
         return 0;
     }
     let item: CLobbyChatLine | 0 = new CLobbyChatLine().initLobbyChatLine(text, messageId);
-    if (item === 0) {
+    if ((item as CLobbyChatLine | 0) === 0) {
         return 1;
     }
     const r = chatList.insertItem(LIST_INSERT.BACK, item);

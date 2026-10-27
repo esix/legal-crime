@@ -35,7 +35,7 @@ export class CGameSetupPlayer extends CRefItem {
     // Original: sub_444860 at 0x444860
     // Parses the packet into the fields, then deletes it.
     /** Constructor (CGameSetupPlayer). */
-    initGameSetupPlayer(packet: CPacket): any {
+    initGameSetupPlayer(packet: CPacket): this {
       this.initRefItem(0);
       setClass(this, CGameSetupPlayer);
       this.presentFlag = 1;

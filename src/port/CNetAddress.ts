@@ -26,7 +26,7 @@ export class CNetAddress extends CRefItem {
 
     // Original: sub_43e580 at 0x43e580
     /** Constructor (CNetAddress). */
-    initNetAddress(): any {
+    initNetAddress(): this {
       this.initRefItem(0);
       setClass(this, CNetAddress);
       this.isActive = 0;

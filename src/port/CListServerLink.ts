@@ -26,7 +26,7 @@ export class CListServerLink {
     // Original: sub_461180 at 0x461180
     // replyTick is not written.
     /** Constructor: inits the pending-packet list, sequence counter, timers and data block. */
-    initPacketQueue(): any {
+    initPacketQueue(): this {
       this.pendingPackets.initList();
       this.sequenceNumber = 1;
       this.lastKeepaliveTick = 0;
@@ -84,7 +84,7 @@ export class CListServerLink {
         this.sequenceNumber = 1;
       }
       let entry = new CPendingServerPacket().initPendingServerPacket(packet);
-      if (entry === 0) {
+      if ((entry as CPendingServerPacket | 0) === 0) {
         return 1;
       }
       packet.setPeerAddress(this.serverAddressBlock);
@@ -92,7 +92,7 @@ export class CListServerLink {
       if ((status & 0xffff) === 1) {
         return 0;
       }
-      if (entry !== 0) {
+      if ((entry as CPendingServerPacket | 0) !== 0) {
         entry.destroy(1);
       }
       return 2;

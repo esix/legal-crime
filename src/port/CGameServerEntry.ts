@@ -34,7 +34,7 @@ export class CGameServerEntry extends CRefItem {
     // Constructor from a CDatagram holding a type-0x7a record. The packet is deleted only when readMsg7aTexts
     // succeeds (the early-out keeps it).
     /** Constructor (CGameServerEntry). */
-    initGameServerEntry(packet: CDatagram): any {
+    initGameServerEntry(packet: CDatagram): this {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CGameServerEntry);
         let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
