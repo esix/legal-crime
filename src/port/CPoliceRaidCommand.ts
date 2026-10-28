@@ -10,14 +10,11 @@ import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FACTORY_ID, FAR_DISTANCE, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
 // </imports>
-
-// Initial "nearest so far" distance of the police station search (float32).
-const FAR_DISTANCE = 10000;
 
 // The favour a raid paid with favours costs, by business value tier (getBusinessValueTier), for a business in the
 // slums and in the middle-class district. Other districts and tiers cost nothing.

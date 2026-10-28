@@ -9,7 +9,7 @@ import { fromDouble, fromInt32, toFloat32, x87Ge, x87Le, x87Lt } from "../runtim
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
-import { FACTORY_ID, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, FAR_DISTANCE, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -19,8 +19,6 @@ import type { CCharacter, CMapObject, CPoliceStation, CStaticObject, CUnitOrderC
 // The closing-in phase (arrestPhase 0xb) ends after this many game hours, even if the car has not reached the
 // suspect.
 const CLOSE_IN_HOURS = 0xc;
-// Initial "nearest so far" distance of the police station search (float32).
-const FAR_DISTANCE = 10000;
 // The arrest goes on while the police car is within this distance of the suspect (float32).
 const ARREST_DISTANCE = 5;
 

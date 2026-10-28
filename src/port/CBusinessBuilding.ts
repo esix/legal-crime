@@ -8,10 +8,10 @@ import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, pack16, setLo16, udi
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
-import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, FACTORY_EVENT, NAME_KIND, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { findFavourLadderStep } from "./favours.ts";
-import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
+import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -340,7 +340,7 @@ export class CBusinessBuilding extends CStaticObject {
                 row = (row + 1) & 0xffff;
               }
               bizType = (bizType + 1) & 0xffff;
-            } while (bizType < 0xa1);
+            } while (bizType < BUSINESS_TYPE_COUNT);
             const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xc);   // "Back"
             setGameHudButton(BUILDING_COMMAND.MENU_BACK, 5, HUD_SPRITE.BACK, label, 0x72);   // 'r'
             break tail;
@@ -1434,7 +1434,7 @@ export class CBusinessBuilding extends CStaticObject {
       setClass(this, CBusinessBuilding);
       this.owner = owner;
       this.businessType = businessIdx | 0;
-      const randomName = this.world.pickUniqueRandomName(2, owner) as string;   // kind 2 always picks a name
+      const randomName = this.world.pickUniqueRandomName(NAME_KIND.BUSINESS, owner) as string;   // a business name is always found
       CBusinessBuilding.prototype.setBusinessName.call(this, randomName);
       this.accumulatedIncome = 0;
       this.unusedAc = 0;

@@ -5,7 +5,7 @@
 // <imports>
 import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, setClass } from "./classes.ts";
-import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.ts";
+import { BLOCK_TYPES, BUSINESS_TYPES, BUSINESS_TYPE_COUNT } from "./gameData.ts";
 import { DISTRICT_CLASS, ILLEGAL_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 // </imports>
@@ -147,7 +147,7 @@ export class CCityBlock extends CBlockBase {
         let found = 0;
         let result = 0;                        // always written before the loop exits
         do {
-            const pick = randomBelow(0xa1);
+            const pick = randomBelow(BUSINESS_TYPE_COUNT);
             const bizType = BUSINESS_TYPES[int16(pick)];
             let key = bizType.districtClass;
             if (key === DISTRICT_CLASS.ANY || key === (districtKey | 0)) {

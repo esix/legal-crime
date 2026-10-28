@@ -5,12 +5,12 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
-import { div, fcomSW, fromDouble, fromInt32, mul, toFloat32, x87Lt } from "../runtime/x87.ts";
-import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, setClass } from "./classes.ts";
+import { FPU_C0, FPU_C2, div, fcomSW, fromDouble, fromInt32, mul, toFloat32, x87Lt } from "../runtime/x87.ts";
+import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, PERCENT, setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
-import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
+import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, UNIT_TYPES } from "./gameData.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
@@ -48,7 +48,6 @@ const HQ_ALERT_DISTANCE = 10;
 const BUSINESS_SEARCH_START_DISTANCE = 10000000;
 // Intruder search radius around the HQ (float32).
 const INTRUDER_DISTANCE = 30;
-// AI_PARAM.SALARY_PERCENT is a percentage (float32 100).
 // chooseBusinessType affords a business type whose price is below the cash plus this.
 const BUSINESS_BUDGET_SLACK = 0x186a0;
 // Start value of updatePlan's smallest income gap: 10000000000 truncated to 32 bits.
@@ -57,7 +56,6 @@ const INCOME_GAP_START = 0x540be400;
 const RECRUIT_DEBT_LIMIT = 60000;
 // Net income above which the AI recruits to close the income gap to the local player.
 const RICH_NET_INCOME = 0x1e8480;
-const PERCENT = 100;
 // Army strength value per unit type 0..12 (int16 table at 0x491188).
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 
@@ -245,8 +243,8 @@ export class CAIPlayer extends CPlayer {
       const distance = hq.getDistanceTo(unit);
       const distanceFp = fromDouble(distance);
       const sw = fcomSW(distanceFp, fromDouble(HQ_ALERT_DISTANCE));
-      if ((sw & 0x400) === 0) {                 // ordered (an unordered compare sends the unit home)
-        if ((sw & 0x100) !== 0) {               // distance < 10.0: already near the HQ
+      if ((sw & FPU_C2) === 0) {                // ordered (an unordered compare sends the unit home)
+        if ((sw & FPU_C0) !== 0) {              // distance < 10.0: already near the HQ
           // UNVERIFIED: the original returns the FPU status word here; its upper 16 bits are stale.
           return sw;
         }
@@ -347,7 +345,7 @@ export class CAIPlayer extends CPlayer {
           }
         }
         bizType = (bizType + 1) & 0xffff;
-      } while (bizType < 0xa1);
+      } while (bizType < BUSINESS_TYPE_COUNT);
       return bestType;
     }
 
@@ -562,12 +560,12 @@ export class CAIPlayer extends CPlayer {
     // world.
     /** Post a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE. */
     applyBribeAllocation() {
-      const shares = new Float32Array(5);                 // float[5] stack local
-      shares[0] = toFloat32(fromInt32(this.aiParams[AI_PARAM.SAVINGS_SHARE]));
-      shares[1] = toFloat32(fromInt32(this.aiParams[AI_PARAM.ARMY_SHARE]));
-      shares[2] = toFloat32(fromInt32(this.aiParams[AI_PARAM.FBI_SHARE]));
-      shares[3] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLITICIAN_SHARE]));
-      shares[4] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLICE_SHARE]));
+      const shares = new Float32Array(BRIBE_BODY_COUNT);  // float[5] stack local
+      shares[BRIBE_BODY.KEPT] = toFloat32(fromInt32(this.aiParams[AI_PARAM.SAVINGS_SHARE]));
+      shares[BRIBE_BODY.ARMY] = toFloat32(fromInt32(this.aiParams[AI_PARAM.ARMY_SHARE]));
+      shares[BRIBE_BODY.FBI] = toFloat32(fromInt32(this.aiParams[AI_PARAM.FBI_SHARE]));
+      shares[BRIBE_BODY.POLITICIAN] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLITICIAN_SHARE]));
+      shares[BRIBE_BODY.POLICE] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLICE_SHARE]));
       const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
       return this.issueAsSelf(cmd);
     }
@@ -721,11 +719,15 @@ export class CAIPlayer extends CPlayer {
       this.isAttackingIntruder = 0;
       this.isAttackingRival = 0;
       this.isAttackingLocalPlayer = 0;
-      CPlayer.prototype.setBribeShare.call(this, 0, Math.fround(0.6));     // float32 bits 0x3f19999a = 0.6f
-      CPlayer.prototype.setBribeShare.call(this, 1, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
-      CPlayer.prototype.setBribeShare.call(this, 2, 0);
-      CPlayer.prototype.setBribeShare.call(this, 3, 0);
-      CPlayer.prototype.setBribeShare.call(this, 4, Math.fround(0.2));     // float32 bits 0x3e4ccccd = 0.2f
+      // Quirk of the original: these starting shares are fractions, while bribe shares are percents everywhere else
+      // (initPlayer sets the kept share to 100; applyBribeAllocation later passes AI_PARAM.SAVINGS_SHARE..POLICE_SHARE,
+      // 60/30/0/0/10 by default). So until the first AI_EVENT.APPLY_BRIBES, three game hours in, an AI bribes the army
+      // and the police 0.2% of its bribe pool each (CPlayer.addIncome).
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.KEPT, Math.fround(0.6));        // float32 bits 0x3f19999a = 0.6f
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.ARMY, Math.fround(0.2));        // float32 bits 0x3e4ccccd = 0.2f
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.FBI, 0);
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLITICIAN, 0);
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLICE, Math.fround(0.2));      // float32 bits 0x3e4ccccd = 0.2f
       for (let i = 0; i < 0xd; i++) {
         this.aiParams[i] = 0;
       }

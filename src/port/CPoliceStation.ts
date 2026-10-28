@@ -34,6 +34,13 @@ export const COP_REPORT = {
     ARREST_DONE: 6,
 } as const;
 
+// A patrol goes PATROL_DISTANCE cells from the station in one of the four directions and up to PATROL_SPREAD - 1
+// cells across it, starting PATROL_DISTANCE cells to one side; the coordinates are 16-bit words, so the start is
+// written as the word PATROL_SPREAD_START (-PATROL_DISTANCE).
+const PATROL_DISTANCE = 0x19;
+const PATROL_SPREAD = 0x32;
+const PATROL_SPREAD_START = 0xffe7;
+
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
     declare isCancellingOrder: number;
@@ -150,36 +157,37 @@ export class CPoliceStation extends CStaticObject {
             // The original switches through a jump table indexed by the direction.
             switch (direction) {
               case 0:                          // x - 25
-                destX = int16(int16(this.cellPos) + -0x19);
+                destX = int16(int16(this.cellPos) + -PATROL_DISTANCE);
                 if (destX < 0) {
                   destX = 0;
                 }
                 // Only the low 16 bits are kept, so this is the y arithmetic truncated to 16 bits.
-                destY = int16(randomBelow(0x32) + highInt16(this.cellPos) + 0xffe7);
+                destY = int16(randomBelow(PATROL_SPREAD) + highInt16(this.cellPos) + PATROL_SPREAD_START);
                 break;
               case 1:                          // x + 25
-                destX = int16(int16(this.cellPos) + 0x19);
+                destX = int16(int16(this.cellPos) + PATROL_DISTANCE);
                 if (!(int16(this.world.getMapWidth()) > destX)) {
                   destX = int16(this.world.getMapWidth() + 0xffff);
                 }
                 // as in the first case
-                destY = int16(randomBelow(0x32) + highInt16(this.cellPos) + 0xffe7);
+                destY = int16(randomBelow(PATROL_SPREAD) + highInt16(this.cellPos) + PATROL_SPREAD_START);
                 break;
               case 2:                          // y - 25
-                destY = int16(highInt16(this.cellPos) + -0x19);
+                destY = int16(highInt16(this.cellPos) + -PATROL_DISTANCE);
                 if (destY < 0) {
                   destY = 0;
                 }
                 // the whole packed position is read, truncated to 16 bits
-                destX = int16(randomBelow(0x32) + this.cellPos + 0xffe7);
+                destX = int16(randomBelow(PATROL_SPREAD) + this.cellPos + PATROL_SPREAD_START);
                 break;
               case 3:                          // y + 25
-                destY = int16(highInt16(this.cellPos) + 0x19);
+                destY = int16(highInt16(this.cellPos) + PATROL_DISTANCE);
+                // Quirk of the original: y is clamped to the map width, not its height.
                 if (!(int16(this.world.getMapWidth()) > destY)) {
                   destY = int16(this.world.getMapWidth() + 0xffff);
                 }
                 // as in the previous case
-                destX = int16(randomBelow(0x32) + this.cellPos + 0xffe7);
+                destX = int16(randomBelow(PATROL_SPREAD) + this.cellPos + PATROL_SPREAD_START);
                 break;
             }
           }
