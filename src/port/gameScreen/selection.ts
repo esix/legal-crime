@@ -11,7 +11,7 @@ import { centerViewOnCell } from "./mapView.ts";
 import type { CCharacter, CGameObject, CGameScreen, CMapObject, CPlayer } from "../classes.ts";
 
 // The number of unit groups (CGameScreen.unitGroups, Ctrl+0..9).
-const UNIT_GROUP_COUNT = 0xa;
+export const UNIT_GROUP_COUNT = 0xa;
 
 // Original: sub_4146e0 at 0x4146e0
 // Also resets selectedGroupNumber to -1.

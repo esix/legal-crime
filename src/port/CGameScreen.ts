@@ -40,7 +40,7 @@ import { centerViewOnCell, drawMapView, scrollViewHalfPage, zoomViewByKey } from
 import { addChatPacketMessage, addMessage, drawMessagesAndTooltips } from "./gameScreen/messages.ts";
 import { drawMinimap } from "./gameScreen/minimap.ts";
 import { onLeftButtonDown, onMouseButtonUp, onMouseMove, onRightButtonDown } from "./gameScreen/mouse.ts";
-import { handleObjectNotification, selectNextObject, selectOnly } from "./gameScreen/selection.ts";
+import { UNIT_GROUP_COUNT, handleObjectNotification, selectNextObject, selectOnly } from "./gameScreen/selection.ts";
 import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
@@ -509,9 +509,9 @@ export class CGameScreen {
         }
       }
       const groups = this.unitGroups;
-      let groupOfs = 0;
+      let gi = 0;
       do {
-        const group = groups[groupOfs / 0x14];
+        const group = groups[gi];
         let member = group.seek(LIST_OP.FIRST, 0);
         if (member !== 0) {
           do {
@@ -523,8 +523,8 @@ export class CGameScreen {
             }
           } while (member !== 0);
         }
-        groupOfs = (groupOfs + 0x14) | 0;
-      } while (ult(groupOfs, 0xc8));
+        gi = (gi + 1) | 0;
+      } while (ult(gi, UNIT_GROUP_COUNT));
       drawSelectionInfo(this);
       drawCommandPanel(this);
       drawMapView(this);

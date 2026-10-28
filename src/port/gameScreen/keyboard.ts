@@ -13,7 +13,7 @@ import { isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { FIRST_SMALL_BUTTON } from "./layout.ts";
 import { centerViewOnCell } from "./mapView.ts";
-import { toggleObjectSelection } from "./selection.ts";
+import { UNIT_GROUP_COUNT, toggleObjectSelection } from "./selection.ts";
 // </imports>
 import type { CGameScreen } from "../classes.ts";
 
@@ -223,7 +223,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case KEY_ACTION.UNIT_GROUP: {                                    // '0'..'9': unit groups
-      const groupIdx = (keyCode & 0xffff) + -0x30;
+      const groupIdx = keyIndex;                                   // the digit
       if (isKeyDown(VK_CONTROL)) {
         // Ctrl held: assign the selection to group groupIdx.
         assignUnitGroup(screen, groupIdx);
@@ -425,10 +425,9 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
           for (;;) {
             targetGroup.insert(LIST_INSERT.BACK, entry);
             let gi = 0;
-            let groupOffset = 0;                       // byte offset gi*0x14
             do {
               if (gi !== groupIdx) {
-                const otherGroup = allGroups[(groupOffset / 0x14) | 0];
+                const otherGroup = allGroups[gi];
                 let member = otherGroup.seek(LIST_OP.FIRST, 0);
                 if (member !== 0) {
                   for (;;) {
@@ -444,9 +443,8 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
                   }
                 }
               }
-              groupOffset = (groupOffset + 0x14) | 0;
               gi = (gi + 1) | 0;
-            } while (ult(gi, 0xa));
+            } while (ult(gi, UNIT_GROUP_COUNT));
             entry = selList.seek(LIST_OP.NEXT, 0);
             if (entry === 0) {
               break;

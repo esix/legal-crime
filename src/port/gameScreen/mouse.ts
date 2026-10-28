@@ -15,7 +15,7 @@ import { isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { rebalanceSliders } from "./budget.ts";
-import { FIRST_SMALL_BUTTON, HUD, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
+import { FIRST_SMALL_BUTTON, HUD, LARGE_BUTTONS, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
 import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts";
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 // </imports>
@@ -328,7 +328,6 @@ function clickBudgetSliders(screen: CGameScreen, x: number, y: number): number {
 function clickCommandButtons(screen: CGameScreen, x: number, y: number): number {
   let shouldDisarm = 1;
   const selection = screen.selectionList;
-  let btnOffset = 0;                                                // byte offset k*0x78
   let k = 0;
   do {
     const cmdBtn = screen.hudButtons[k];
@@ -366,9 +365,8 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
     } else {
       cmdBtn.setPressed(0);
     }
-    btnOffset = (btnOffset + 0x78) | 0;
     k = k + 1;
-  } while (ult(btnOffset, 0x2d0));
+  } while (k < LARGE_BUTTONS.length);
   if (shouldDisarm === 0) {
     return 0;
   }
