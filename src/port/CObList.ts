@@ -55,14 +55,18 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     }
 
     // Original: sub_416a62 at 0x416a62
-    // Returns the result of the last call made (CList removeCurrent, or the wrapper's deleting destructor).
+    // Returns the result of the last call made (CList removeCurrent, or the wrapper's deleting destructor); no caller
+    // reads it.
     /** Unlink the cursor element and delete its wrapper */
     removeCurrent() {
         const list = this.items;
         const current = list.getCurrentItem();
+        // If the list is empty, CList.removeCurrent returns without setting a result (undefined here), so the original
+        // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
+        // and CObList do the same.
+        const listEmpty = list.itemCount === 0;
         let result: any = list.removeCurrent();
-        // UNVERIFIED: if the list is empty, the original CList removeCurrent returns without setting a result,
-        // so the original returns 0 (the navigate result) where the port returns undefined.
+        if (listEmpty) result = current;
         if (current) {
             result = current.destroy(1);
         }

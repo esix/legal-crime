@@ -62,13 +62,16 @@ export class CSchedulerBucket {
     }
 
     // Original: sub_416984 at 0x416984
-    // Removes the cursor node and deletes its event record. Returns the result of the last call made.
+    // Removes the cursor node and deletes its event record. Returns the result of the last call made (no caller reads it).
     /** Unlink the cursor event and delete its record */
     removeCurrent() {
         const record = this.seekRecord(LIST_OP.CURRENT, 0);
-        // UNVERIFIED: if the list is empty, CList.removeCurrent returns nothing (JS: undefined); the original then
-        // returns a stale value, the seekRecord() result. Callers using this result must be marked.
+        // If the list is empty, CList.removeCurrent returns without setting a result (undefined here), so the original
+        // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
+        // and CObList do the same.
+        const listEmpty = this.items.itemCount === 0;
         let result: any = this.items.removeCurrent();
+        if (listEmpty) result = record;
         if (record) {
             result = record.destroy(1);
         }

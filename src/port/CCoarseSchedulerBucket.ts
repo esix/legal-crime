@@ -64,8 +64,9 @@ export class CCoarseSchedulerBucket {
     /** Unlink the cursor event and delete its record */
     removeCurrent() {
         const current = this.seekRecord(LIST_OP.CURRENT, 0);
-        // If the list is empty, the original CList removeCurrent returns without setting a result, so the
-        // function still holds the seekRecord result.
+        // If the list is empty, CList.removeCurrent returns without setting a result (undefined here), so the original
+        // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
+        // and CObList do the same.
         const listEmpty = this.items.itemCount === 0;
         let result: any = this.items.removeCurrent();
         if (listEmpty) result = current;
