@@ -32,7 +32,7 @@
 //   CScenarioScreen, CNewGameScreen, CJoinGameScreen, CStartNetScreen, CGameEndScreen, CVideoPlayer and the
 //   in-game CGameScreen (its parts are functions in gameScreen/). Windows: CInfoWindow (message box, also used by
 //   the menu and network screens); in-game CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow. (The
-//   in-game help window is not ported: helpWindow.ts holds only its unused tip-file table and nothing imports it.)
+//   in-game help window is not ported.)
 //   Widgets: CTextWidgetBase → CTextWidget, CScrollBar; CHudButton; CMsgLog.
 // App and resources: CApp (the application object, G.app; its message handlers, sound slots and session code are
 //   functions in application/), CAppConfig, CAppStats, CTileSet / CTile (sprites of Chicago.tile), CStringTable
