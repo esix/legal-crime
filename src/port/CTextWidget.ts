@@ -15,6 +15,19 @@ import type { Surface } from "../host/display.ts";
 import type { CText, Font } from "../host/draw.ts";
 // </imports>
 
+// Key codes handleKey tests (winuser.h virtual keys). TODO(r13): move the VK_* names and KEY_EXTENDED_FLAG to
+// keyState.ts. KEY_PREV_FIELD moves the focus back; winuser.h reserves virtual key 0x0b and the WM_CHAR path filters
+// control characters out, so no key produces it.
+const VK_BACK = 0x08;
+const VK_TAB = 0x09;
+const KEY_PREV_FIELD = 0x0b;
+const VK_LEFT = 0x25;
+const VK_RIGHT = 0x27;
+// keyFlags bit 24: an extended key (the arrows).
+const KEY_EXTENDED_FLAG = 0x1000000;
+// The ctype bits of printable characters: UPPER | LOWER | DIGIT | PUNCT. TODO(r13): use crt.ts CTYPE.
+const CTYPE_PRINTABLE = 0x57;
+
 export class CTextWidget extends CTextWidgetBase {
     // Fields in layout order (runtime/layouts.ts "CTextWidget").
     declare text: string | 0;
@@ -112,32 +125,32 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_406470 at 0x406470
-    // Key input. keyFlags bit 0x1000000 marks an extended key (left/right arrow). Returns 1 after an extended
-    // key, else 0.
+    // Key input. keyFlags bit KEY_EXTENDED_FLAG marks an extended key (left/right arrow). Tab moves the focus to
+    // nextWidget, KEY_PREV_FIELD to prevWidget. Returns 1 after an extended key, else 0.
     handleKey(keyCode: number, keyFlags: number) {
         if ((G.app as CApp | 0) === 0) {   // (always set: the app exists before any widget)
             return 0;
         }
         const font = G.app.getFont(this.fontIndex);
         let text = this.text || "";
-        if ((keyFlags & 0x1000000) !== 0) {
+        if ((keyFlags & KEY_EXTENDED_FLAG) !== 0) {
             const key = keyCode & 0xffff;
-            if (key === 0x25) {
+            if (key === VK_LEFT) {
                 if (this.caretPos > 0) {
                     this.caretPos = (this.caretPos - 1) | 0;
                     if (this.caretPos <= this.scrollOffset) {
                         this.scrollOffset = Math.max(this.scrollOffset - 5, 0);
                     }
                 }
-            } else if (key === 0x27) {
+            } else if (key === VK_RIGHT) {
                 this.caretPos = Math.min(this.caretPos + 1, text.length);
             }
             this.scrollToCaret(font);
             return 1;
         }
         const key = keyCode & 0xffff;
-        // Printable (ctype flags 0x57) or >= 0x20. The host only produces codes up to 0xff.
-        if ((ctypeFlags(key) & 0x57) !== 0 || key >= 0x20) {
+        // Printable (CTYPE_PRINTABLE) or >= 0x20. The host only produces codes up to 0xff.
+        if ((ctypeFlags(key) & CTYPE_PRINTABLE) !== 0 || key >= 0x20) {
             if (this.isScrollWhenFull === 1 && this.caretPos > 0 && this.capacity === text.length) {
                 text = text.slice(1);                       // full: drop the first character
                 this.caretPos = (this.caretPos - 1) | 0;
@@ -149,7 +162,7 @@ export class CTextWidget extends CTextWidgetBase {
             }
             this.text = text;
             this.scrollToCaret(font);
-        } else if (key === 8) {
+        } else if (key === VK_BACK) {
             if (this.caretPos > 0) {
                 // UNVERIFIED: with an empty text the original writes buf[-1] here.
                 this.text = text.slice(0, this.caretPos - 1) + text.slice(this.caretPos);
@@ -159,11 +172,11 @@ export class CTextWidget extends CTextWidgetBase {
                 }
             }
             this.scrollToCaret(font);
-        } else if (key === 9) {
+        } else if (key === VK_TAB) {
             G.app.setFocusedWidget(this.nextWidget);
             this.setFocused(0);
             this.nextWidget.setFocused(1);
-        } else if (key === 0xb) {
+        } else if (key === KEY_PREV_FIELD) {
             G.app.setFocusedWidget(this.prevWidget);
             this.setFocused(0);
             this.prevWidget.setFocused(1);
