@@ -3,7 +3,7 @@
 // <imports>
 import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
-import { cbyte, int16, setLo16, uge, ult } from "../runtime/mem.ts";
+import { cbyte, int16, setLo16, ult } from "../runtime/mem.ts";
 import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
 import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.ts";
 import { DISTRICT_CLASS } from "./ids.ts";
@@ -69,35 +69,30 @@ export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Arr
     return 1;
 }
 
+// Price limits of the business value tiers, by district class (SLUM, MIDDLE_CLASS, CENTER): a price below limits[0]
+// is tier 0, below limits[1] tier 1, else tier 2 (compared unsigned). Two limits happen to equal other constants of
+// the game (0x30d40 = CPlayer's CREDIT_LIMIT, 0x1e8480 = CAIPlayer's RICH_NET_INCOME); they are unrelated.
+const VALUE_TIER_PRICE_LIMITS = [
+    [0x186a0, 0x30d40],
+    [0xb71b0, 0xf4240],
+    [0x16e360, 0x1e8480],
+];
+
 // Original: sub_4212c2 at 0x4212c2
-// Reads the business type's districtClass and price (compared unsigned).
+// Reads the business type's districtClass and price. A type of DISTRICT_CLASS.ANY is tier 2. (The original tests the
+// district classes in turn, some of them twice; the function is pure, so a table gives the same results.)
 /** Returns a 0/1/2 value tier for a business from its district class and price. */
 export function getBusinessValueTier(businessIndex: number): number {
     const districtClass = BUSINESS_TYPES[businessIndex].districtClass;
-    const isSlum = (districtClass === DISTRICT_CLASS.SLUM) ? 1 : 0;
     const price = BUSINESS_TYPES[businessIndex].price >>> 0;   // compared unsigned
-    if (isSlum !== 0) {
-        if (ult(price, 0x186a0)) return 0;
+    if (districtClass !== DISTRICT_CLASS.SLUM && districtClass !== DISTRICT_CLASS.MIDDLE_CLASS &&
+        districtClass !== DISTRICT_CLASS.CENTER) {
+        return 2;
     }
-    if (isSlum !== 0) {
-        if (ult(price, 0x30d40)) return 1;
-    }
-    if (districtClass === DISTRICT_CLASS.SLUM) return 2;
-    let expected = 1;                     // DISTRICT_CLASS.MIDDLE_CLASS, then CENTER
-    if (districtClass === expected) {
-        if (ult(price, 0xb71b0)) return 0;
-    }
-    if (districtClass === expected) {
-        if (ult(price, 0xf4240)) return 1;
-    }
-    if (districtClass === expected) return 2;
-    expected++;
-    if (districtClass === expected) {
-        if (ult(price, 0x16e360)) return 0;
-    }
-    if (districtClass !== expected) return 2;
-    if (uge(price, 0x1e8480)) return 2;
-    return 1;
+    const limits = VALUE_TIER_PRICE_LIMITS[districtClass];
+    if (ult(price, limits[0])) return 0;
+    if (ult(price, limits[1])) return 1;
+    return 2;
 }
 
 // Original: sub_42fd50 at 0x42fd50
