@@ -209,7 +209,7 @@ export const FAVOUR = {
     RECRUIT_THIEF: 0x13,
     /** Business menu: "Ask Mayor to demolish the building", slum, tier 0. */
     DEMOLISH_SLUM_TIER0: 0x14,
-    /** Business menu: "Ask Mayor to arrange brownout": the block's 3.5-day cooldown. */
+    /** Business menu: "Ask Mayor to arrange brownout": a 3.5-day brownout of the block (its businesses earn nothing). */
     BROWNOUT_HALF_WEEK: 0x15,
     /** HQ menu: "Ask Mayor to start investigations". */
     INVESTIGATION: 0x16,
@@ -217,13 +217,13 @@ export const FAVOUR = {
     BRIBING_INVESTIGATION: 0x17,
     /** Demolish, slum, tier 1. */
     DEMOLISH_SLUM_TIER1: 0x18,
-    /** Brownout with a one-week cooldown (tried before BROWNOUT_HALF_WEEK). */
+    /** A one-week brownout (tried before BROWNOUT_HALF_WEEK). */
     BROWNOUT_ONE_WEEK: 0x19,
     /** HQ menu: "Ask Mayor to start an evil rumour". */
     EVIL_RUMOUR: 0x1a,
     /** HQ menu: legalize the first level (beer, dirty magazines or lottery). */
     LEGALIZE_LEVEL1: 0x1b,
-    /** Brownout with a two-week cooldown (tried first). */
+    /** A two-week brownout (tried first). */
     BROWNOUT_TWO_WEEKS: 0x1c,
     /** Demolish, slum, tier 2. */
     DEMOLISH_SLUM_TIER2: 0x1d,

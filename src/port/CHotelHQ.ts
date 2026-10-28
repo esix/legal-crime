@@ -293,20 +293,20 @@ export class CHotelHQ extends CStaticObject {
       const cellSprite = parent.getCellSpriteIndex(blockSpriteArg);
       const result = tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
       if (this.localRelation === RELATION.SELF) {
-        if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
+        if ((this.parentBlock as CCityBlock).isBrownoutOver()) {
           return tileDrawer.drawSprite(MAP_SPRITE.HQ_OWN, x, (y + BUILDING_Y_OFFSET) | 0, -1);
         }
       } else {
         const relation = this.localRelation;
         if (relation === RELATION.ENEMY) {
-          if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
+          if ((this.parentBlock as CCityBlock).isBrownoutOver()) {
             return tileDrawer.drawSprite(MAP_SPRITE.HQ_ENEMY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
         } else {
           if (relation !== RELATION.ALLY) {
             return result;
           }
-          if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
+          if ((this.parentBlock as CCityBlock).isBrownoutOver()) {
             return tileDrawer.drawSprite(MAP_SPRITE.HQ_ALLY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
         }

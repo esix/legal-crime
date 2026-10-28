@@ -324,7 +324,7 @@ export class CPlayer extends CGameObject {
             const business = building as CBusinessBuilding;
             if (business.getCollectorStatus() !== 0) {
               const block = business.getParentBlock() as CCityBlock;
-              if (block.isBlockTimerExpired() !== 0) {
+              if (block.isBrownoutOver() !== 0) {
                 if (business.getCurrentCommand() === 0) {
                   net = (net + business.computeIncome()) | 0;
                   this.grossIncome = (this.grossIncome + business.computeIncome()) | 0;

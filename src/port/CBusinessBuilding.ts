@@ -80,14 +80,14 @@ const ALLY_SPRITES: IllegalBuildingSprites = {
     trainingCenter: 0xd97, collectionCenter: 0xd9b, fortification: 0xdab, other: 0x9d3,
     bootlegging: 0xda7, entertainment: 0xda3, gambling: 0xd9f, troubleshooting: 0xdab,
 };
-// While the block's favour cooldown runs (any relation; drawn with frame -1).
-const COOLDOWN_SPRITES: IllegalBuildingSprites = {
+// While the block's brownout runs (any relation; drawn with frame -1).
+const BROWNOUT_SPRITES: IllegalBuildingSprites = {
     trainingCenter: 0xd98, collectionCenter: 0xd9c, fortification: 0xdac, other: 0xd88,
     bootlegging: 0xda8, entertainment: 0xda4, gambling: 0xda0, troubleshooting: 0xdac,
 };
 
 // The building sprites of a legal business, by relation; brownout is drawn for any relation while the block's
-// favour cooldown runs (frame -1).
+// brownout runs (frame -1).
 const LEGAL_SPRITES = { own: 0x70e, enemy: 0x70f, ally: 0x70d, brownout: 0xd87 };
 // An unowned business: the frame counter wraps at the frame count of UNOWNED_FRAMES_SPRITE, but UNOWNED_SPRITE is
 // what gets drawn (with that frame).
@@ -408,7 +408,7 @@ export class CBusinessBuilding extends CStaticObject {
           break tail;
         }
         const block = this.parentBlock as CCityBlock;
-        if (block.isBlockTimerExpired() === 0) {
+        if (block.isBrownoutOver() === 0) {
           break tail;
         }
         const brownoutLabel = favourButtonText(FAVOUR.BROWNOUT_HALF_WEEK, TEXT_GROUP.BUSINESS, 0x11, 0x12);   // "Ask Mayor to arrange brownout"
@@ -689,7 +689,7 @@ export class CBusinessBuilding extends CStaticObject {
           advanceBuildingAnimFrame(this, tileDrawer, UNOWNED_FRAMES_SPRITE, 0x4222c5);
         }
         const blk = this.parentBlock as CCityBlock;
-        blk.isBlockTimerExpired();   // the original calls it here and ignores the result (it only reads the clock)
+        blk.isBrownoutOver();   // the original calls it here and ignores the result (it only reads the clock)
         return tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + -0xf) | 0, this.buildingAnimFrame);
       }
 
@@ -700,7 +700,7 @@ export class CBusinessBuilding extends CStaticObject {
             advanceBuildingAnimFrame(this, tileDrawer, LEGAL_SPRITES.own, 0x42245f);
           }
           const blk = this.parentBlock as CCityBlock;
-          if (blk.isBlockTimerExpired() === 0) {
+          if (blk.isBrownoutOver() === 0) {
             return tileDrawer.drawSprite(LEGAL_SPRITES.brownout, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
           if (this.collectorActive !== 0) {
@@ -713,7 +713,7 @@ export class CBusinessBuilding extends CStaticObject {
             advanceBuildingAnimFrame(this, tileDrawer, LEGAL_SPRITES.enemy, 0x4224da);
           }
           const blk = this.parentBlock as CCityBlock;
-          if (blk.isBlockTimerExpired() === 0) {
+          if (blk.isBrownoutOver() === 0) {
             return tileDrawer.drawSprite(LEGAL_SPRITES.brownout, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
           return tileDrawer.drawSprite(LEGAL_SPRITES.enemy, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
@@ -725,21 +725,21 @@ export class CBusinessBuilding extends CStaticObject {
           advanceBuildingAnimFrame(this, tileDrawer, LEGAL_SPRITES.ally, 0x42234c);
         }
         const blk = this.parentBlock as CCityBlock;
-        if (blk.isBlockTimerExpired() !== 0) {
+        if (blk.isBrownoutOver() !== 0) {
           return tileDrawer.drawSprite(LEGAL_SPRITES.ally, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
         }
         return tileDrawer.drawSprite(LEGAL_SPRITES.brownout, x, (y + BUILDING_Y_OFFSET) | 0, -1);
       }
 
-      // Illegal businesses: the sprite set of the relation, or COOLDOWN_SPRITES while the block's favour cooldown runs.
+      // Illegal businesses: the sprite set of the relation, or BROWNOUT_SPRITES while the block's brownout runs.
       const relation = this.localRelation;
       if (relation === RELATION.SELF) {
         if (animate !== 0) {
           advanceBuildingAnimFrame(this, tileDrawer, OWN_SPRITES.other, 0x422532);
         }
         const blk = this.parentBlock as CCityBlock;
-        if (blk.isBlockTimerExpired() === 0) {
-          return drawIllegalBuilding(this, tileDrawer, x, y, COOLDOWN_SPRITES, -1);
+        if (blk.isBrownoutOver() === 0) {
+          return drawIllegalBuilding(this, tileDrawer, x, y, BROWNOUT_SPRITES, -1);
         }
         // without an active collector the building does not animate
         if (this.collectorActive !== 0) {
@@ -752,8 +752,8 @@ export class CBusinessBuilding extends CStaticObject {
           advanceBuildingAnimFrame(this, tileDrawer, ENEMY_SPRITES.other, 0x422808);
         }
         const blk = this.parentBlock as CCityBlock;
-        if (blk.isBlockTimerExpired() === 0) {
-          return drawIllegalBuilding(this, tileDrawer, x, y, COOLDOWN_SPRITES, -1);
+        if (blk.isBrownoutOver() === 0) {
+          return drawIllegalBuilding(this, tileDrawer, x, y, BROWNOUT_SPRITES, -1);
         }
         return drawIllegalBuilding(this, tileDrawer, x, y, ENEMY_SPRITES, this.buildingAnimFrame);
       }
@@ -764,8 +764,8 @@ export class CBusinessBuilding extends CStaticObject {
         advanceBuildingAnimFrame(this, tileDrawer, ALLY_SPRITES.other, 0x4223da);
       }
       const blk = this.parentBlock as CCityBlock;
-      if (blk.isBlockTimerExpired() === 0) {
-        return drawIllegalBuilding(this, tileDrawer, x, y, COOLDOWN_SPRITES, -1);
+      if (blk.isBrownoutOver() === 0) {
+        return drawIllegalBuilding(this, tileDrawer, x, y, BROWNOUT_SPRITES, -1);
       }
       return drawIllegalBuilding(this, tileDrawer, x, y, ALLY_SPRITES, this.buildingAnimFrame);
     }
@@ -1455,7 +1455,7 @@ function computeIncomeBeforeOwnerBonus(building: CBusinessBuilding, businessType
 
 // BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
 // (from 0x42101f). The week is split into INCOME_SLOTS_PER_WEEK slots: each slot adds that share of a positive weekly
-// income (while the block timer has expired, no command runs and a collector is active); a negative income is paid
+// income (while no brownout runs in the block, no command runs and a collector is active); a negative income is paid
 // by the owner. Reschedules for the next slot with a random jitter. Returns 1.
 function onIncomeSlotEvent(building: CBusinessBuilding) {
   const nowValue = building.world.getGameTimeValue() >>> 0;
@@ -1465,7 +1465,7 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
   const slot = udiv32(minuteOfWeek, slotLen, 0x421074);
   if (BUSINESS_TYPES[building.businessType].income > 0) {
     const blk = building.parentBlock as CCityBlock;
-    if (blk.isBlockTimerExpired() !== 0) {
+    if (blk.isBrownoutOver() !== 0) {
       if (building.getCurrentCommand() === 0) {
         if (building.collectorActive !== 0) {
           const income = building.computeIncome();
@@ -1515,7 +1515,7 @@ function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet
 }
 
 // Helper (not an original function): the category ladder that draw() repeats for each relation of an illegal
-// business (0x422aac is the shared copy for the block's favour cooldown). Picks the sprite by business category,
+// business (0x422aac is the shared copy for the block's brownout). Picks the sprite by business category,
 // then by illegal kind, and returns the drawSprite result.
 function drawIllegalBuilding(building: CBusinessBuilding, surface: CTileSet, x: number, y: number, sprites: IllegalBuildingSprites, frame: number) {
   const category = BUSINESS_TYPES[building.displayedBusinessType].category;

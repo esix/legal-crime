@@ -266,7 +266,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.cellRangeX = 0;
         o.cellRangeY = 0;
         o.collectorRecords = zeroInit({}, "CCollectorList");
-        o.favourCooldownUntil = zeroInit({}, "CPtr");
+        o.brownoutUntil = zeroInit({}, "CPtr");
     }],
     // CDatagram — vtable 0x48d6b8, size 0x11c, base CRefItem
     "CDatagram": ["CRefItem", (o) => {
@@ -3979,7 +3979,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CServerList": { field_0x0: "records", field_0x10: "sortMode" },
     "CKickedGameList": { field_0x0: "entries" },
     "CGameList": { field_0x0: "gameRecords", field_0x10: "sortMode" },
-    "CBlockBase": { field_0x44: "cellRangeX", field_0x48: "cellRangeY", field_0x4c: "collectorRecords", field_0x60: "favourCooldownUntil" },
+    "CBlockBase": { field_0x44: "cellRangeX", field_0x48: "cellRangeY", field_0x4c: "collectorRecords", field_0x60: "brownoutUntil" },
     "CDatagram": { field_0x8: "payload", field_0x108: "payloadLength", field_0x10c: "peerAddress" },
     "CBusinessBuilding": { field_0x44: "businessName", field_0xa8: "accumulatedIncome", field_0xac: "unusedAc", field_0xb0: "unusedB0", field_0xb4: "businessType", field_0xb8: "unusedTimeB8", field_0xbc: "incomePercent", field_0xc0: "incomePercentF", field_0xc4: "currentCommand", field_0xc8: "buildingAnimFrame", field_0xcc: "collectorActive", field_0xd0: "lastDamageTime", field_0xd4: "displayedBusinessType" },
     "CCDAudio": { field_0x4: "musicMode", field_0x8: "musicLevel", field_0x10: "deviceId", field_0x14: "isDeviceOpen", field_0x18: "currentTrack", field_0x1c: "trackCount" },

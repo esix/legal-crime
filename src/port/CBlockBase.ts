@@ -1,5 +1,7 @@
 // Base of city blocks: keeps one money-collector record per player owning a business in the block (respawning
-// collectors weekly) and the cooldown after favours are spent on the block. Base CStaticObject.
+// collectors weekly) and the block's brownout, which the mayor arranges for brownout favours: until brownoutUntil the
+// block's businesses earn nothing (CBusinessBuilding's income slots, CPlayer.recomputeEconomy) and are drawn dark.
+// Base CStaticObject.
 // cellRangeX / cellRangeY are packed ranges: low 16 bits min, high 16 bits max.
 // Original: vtable 0x47caa8, size 0x64.
 // <imports>
@@ -22,8 +24,8 @@ const BLOCK_EVENT = {
     COLLECTOR_CHECK: 1,
 } as const;
 
-// Favour cooldown after FAVOUR.BROWNOUT_HALF_WEEK, in days (double 3.5).
-const FAVOUR_15_COOLDOWN_DAYS = 3.5;
+// Length of the brownout bought with FAVOUR.BROWNOUT_HALF_WEEK, in days (double 3.5).
+const BROWNOUT_HALF_WEEK_DAYS = 3.5;
 
 // The two dwords [lo, hi] of a double, as the original reloads a stored qword.
 const qwordView = new DataView(new ArrayBuffer(8));
@@ -37,14 +39,14 @@ export class CBlockBase extends CStaticObject {
     declare cellRangeX: number;
     declare cellRangeY: number;
     declare collectorRecords: CCollectorList;
-    declare favourCooldownUntil: CPtr;
+    declare brownoutUntil: CPtr;
 
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.
     onAddedToWorld() {
       const delay = randomBelow(getMinutesPerWeek());
       scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, int16(delay) >>> 0);
-      this.favourCooldownUntil.setValue(0);     // (the original returns a pointer to a temporary copy of the time; no caller reads it)
+      this.brownoutUntil.setValue(0);     // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }
 
     // Original: sub_41fc15 at 0x41fc15
@@ -216,20 +218,20 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420112 at 0x420112
-    // Returns 1 if favourCooldownUntil <= now (unsigned).
-    /** True when the block's game-time deadline has passed. */
-    isBlockTimerExpired() {
-      const cooldownEnd = this.favourCooldownUntil.getValue();
+    // Returns 1 if brownoutUntil <= now (unsigned).
+    /** True when no brownout runs in the block (brownoutUntil has passed). */
+    isBrownoutOver() {
+      const brownoutEnd = this.brownoutUntil.getValue();
       const now = this.world.getGameTimeValue();
-      if ((cooldownEnd >>> 0) <= (now >>> 0)) {
+      if ((brownoutEnd >>> 0) <= (now >>> 0)) {
         return 1;
       }
       return 0;
     }
 
     // Original: sub_420150 at 0x420150
-    // On BLOCK_COMMAND.BROWNOUT, once the cooldown has expired, the sender tries to spend the favours
-    // BROWNOUT_TWO_WEEKS, BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds sets a cooldown of two
+    // On BLOCK_COMMAND.BROWNOUT, unless a brownout already runs, the sender tries to spend the favours
+    // BROWNOUT_TWO_WEEKS, BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds starts a brownout of two
     // weeks, one week or 3.5 days. Returns nothing.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       if (int16(eventCode) !== BLOCK_COMMAND.BROWNOUT) {
@@ -238,7 +240,7 @@ export class CBlockBase extends CStaticObject {
       if (sender === 0) {
         return;                               // the original returns a stale value
       }
-      if (!this.isBlockTimerExpired()) {
+      if (!this.isBrownoutOver()) {
         return;                               // the original returns a stale value
       }
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_TWO_WEEKS)) {
@@ -246,29 +248,29 @@ export class CBlockBase extends CStaticObject {
         minutes = (minutes + minutes) | 0;
         const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const cooldownEnd = addGameTime(now, duration) >>> 0;
-        this.favourCooldownUntil.setValue(cooldownEnd);
+        const brownoutEnd = addGameTime(now, duration) >>> 0;
+        this.brownoutUntil.setValue(brownoutEnd);
         return;
       }
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_ONE_WEEK)) {
         const minutes = getMinutesPerWeek();
         const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const cooldownEnd = addGameTime(now, duration) >>> 0;
-        this.favourCooldownUntil.setValue(cooldownEnd);
+        const brownoutEnd = addGameTime(now, duration) >>> 0;
+        this.brownoutUntil.setValue(brownoutEnd);
         return;
       }
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK)) {
         const dayMinutes = getMinutesPerDay();
         // (double)(uint32) dayMinutes, loaded as an X87 value
         const dayMinutesX87 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
-        const scaled = toDouble(mul(dayMinutesX87, fromDouble(FAVOUR_15_COOLDOWN_DAYS)));
+        const scaled = toDouble(mul(dayMinutesX87, fromDouble(BROWNOUT_HALF_WEEK_DAYS)));
         const [lo, hi] = qwordHalves(scaled);
         const duration = crtDoubleToUint32(hi, lo) >>> 0;
         const now = this.world.getGameTimeValue();
         const endTime = addGameTime(now, duration);
-        const cooldownEnd = endTime >>> 0;
-        this.favourCooldownUntil.setValue(cooldownEnd);
+        const brownoutEnd = endTime >>> 0;
+        this.brownoutUntil.setValue(brownoutEnd);
       }
       return;                                 // the original returns the last callee's result
     }
@@ -346,7 +348,7 @@ export class CBlockBase extends CStaticObject {
       const records = this.collectorRecords;             // embedded CCollectorList
       records.items.initList();
       setClass(records, CCollectorList);
-      this.favourCooldownUntil.clearValue();
+      this.brownoutUntil.clearValue();
       setClass(this, CBlockBase);
       return this;
     }

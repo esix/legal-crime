@@ -21,7 +21,7 @@ export function initCityBlock(block: CCityBlock, world: CWorld | 0, packedPos: n
     block.initBlockBase(world as CWorld, packedPos);
     setClass(block, CCityBlock);
     block.blockType = int16(blockType);
-    block.favourCooldownUntil.setValue(0);
+    block.brownoutUntil.setValue(0);
     // only the low 16 bits of the following sums are stored
     const posX = int16(packedPos);
     block.cellRangeX = setLo16(block.cellRangeX, posX);   // first x

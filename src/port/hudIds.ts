@@ -104,7 +104,7 @@ export const BUILDING_COMMAND = {
 // (BUILDING_COMMAND.BROWNOUT).
 /** Notification codes of a city block (CBlockBase.handleNotification), sent by a CObjectActionCommand. */
 export const BLOCK_COMMAND = {
-    /** Arrange a brownout: spends a brownout favour and starts the block's cooldown. */
+    /** Arrange a brownout: spends a brownout favour; the block's businesses earn nothing until it ends. */
     BROWNOUT: 1,
 } as const;
 
