@@ -26,6 +26,9 @@ export const LARGE_BUTTONS = [
   { x: 230, y: 504 }, { x: 273, y: 504 }, { x: 316, y: 504 }, { x: 359, y: 504 }, { x: 402, y: 504 }, { x: 445, y: 504 },
 ];
 
+// The hudButtons index of small recruit button 0: recruit slot k is hudButtons[FIRST_SMALL_BUTTON + k].
+export const FIRST_SMALL_BUTTON = 6;
+
 // Top-left corners of the 12 small recruit buttons (hudButtons 6..17), indexed by recruit slot. Table at 0x476b48.
 export const SMALL_BUTTONS = [
   { x: 730, y: 392 }, { x: 730, y: 425 }, { x: 730, y: 458 }, { x: 730, y: 491 }, { x: 730, y: 524 }, { x: 730, y: 557 },

@@ -8,7 +8,7 @@ import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { VK_SHIFT, isKeyDown } from "../keyState.ts";
-import { HUD, SMALL_BUTTONS } from "./layout.ts";
+import { FIRST_SMALL_BUTTON, HUD, SMALL_BUTTONS } from "./layout.ts";
 // </imports>
 import type { CGameScreen } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -75,7 +75,7 @@ export function drawCommandPanel(screen: CGameScreen) {
         // the 12 small buttons (elements 6..17)
         let k = 0;
         do {
-          screen.hudButtons[6 + k].drawIcon((screen.sprites as CTileSet));
+          screen.hudButtons[FIRST_SMALL_BUTTON + k].drawIcon((screen.sprites as CTileSet));
           k = k + 1;
         } while (k < 12);
       }
@@ -93,7 +93,7 @@ export function drawCommandPanel(screen: CGameScreen) {
   // release the 12 small buttons
   let k = 0;
   do {
-    res = screen.hudButtons[6 + k].setPressed(0);
+    res = screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(0);
     k = k + 1;
   } while (k < 12);
   // selection count

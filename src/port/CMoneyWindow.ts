@@ -14,6 +14,9 @@ import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
+
+// The amount step of the slider: slider value v sends (v + 1) * MONEY_STEP.
+const MONEY_STEP = 0xc350;
 import type { CList, CScrollBar, CWorld } from "./classes.ts";
 
 export class CMoneyWindow {
@@ -219,7 +222,7 @@ export class CMoneyWindow {
           if (nameY3 >= 0x175) break;
         } while (item !== 0);
       }
-      const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0);
+      const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0);
       drawShadowedTextAligned(backBuffer, amountText, 0x1f5, 0x182, 0x50, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       return 0;
     }
@@ -242,7 +245,7 @@ export class CMoneyWindow {
           do {
             if (recipItem.isRecipientChecked() !== 0) {
               let command = new CGiveMoneyCommand();
-              const amount = (Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0;
+              const amount = (Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0;
               const recipient = recipItem.getRecipientPlayer();
               command = command.initGiveMoneyCommand(this.world, recipient, amount);
               this.world.issueCommand(command);

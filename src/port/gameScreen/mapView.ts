@@ -11,6 +11,9 @@ import { drawShadowedText } from "../text.ts";
 import { TILE } from "./layout.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
 // </imports>
+
+// The selection marker sprite (an animation). TODO(r13): use P2's MAP_SPRITE (hudIds.ts).
+const SELECTION_MARKER_SPRITE = 0xad3;
 import type { CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 
@@ -337,7 +340,7 @@ export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
 // Original: sub_40b914 at 0x40b914
 // Returns 0.
 // Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
-// 0xad3 marker animation, the group number above selected units and the rubber-band rectangle.
+// SELECTION_MARKER_SPRITE animation, the group number above selected units and the rubber-band rectangle.
 /** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
 export function drawMapView(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
@@ -428,9 +431,9 @@ export function drawMapView(screen: CGameScreen) {
     } else {
       posY = (posY + 1) | 0;
     }
-    (screen.sprites as CTileSet).drawSprite(0xad3, (drawX + posX) | 0, (drawY + posY) | 0, screen.markerAnimFrame);
+    (screen.sprites as CTileSet).drawSprite(SELECTION_MARKER_SPRITE, (drawX + posX) | 0, (drawY + posY) | 0, screen.markerAnimFrame);
     screen.markerAnimFrame = (screen.markerAnimFrame + 1) | 0;
-    if (!((screen.sprites as CTileSet).getTileFrameCount(0xad3) > screen.markerAnimFrame)) {
+    if (!((screen.sprites as CTileSet).getTileFrameCount(SELECTION_MARKER_SPRITE) > screen.markerAnimFrame)) {
       screen.markerAnimFrame = 0;
       screen.markedObject = 0;
     }

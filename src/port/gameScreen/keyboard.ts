@@ -9,6 +9,7 @@ import { crtOperatorDelete } from "../crt.ts";
 import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
+import { FIRST_SMALL_BUTTON } from "./layout.ts";
 import { centerViewOnCell } from "./mapView.ts";
 import { toggleObjectSelection } from "./selection.ts";
 // </imports>
@@ -59,22 +60,22 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
   }
   // The recruit and large-button hotkeys below each ran their own copy of one of these two blocks in the
   // original.
-  // Recruit hotkey: orders the unit of small button 6 + slot unless a recruit is pending.
+  // Recruit hotkey: orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending.
   const orderRecruitSlot = (slot: number) => {
     if (!(screen.recruitButtonSlot < 0)) {
       return;
     }
-    if (screen.hudButtons[6 + slot].hasCommand() === 0) {
+    if (screen.hudButtons[FIRST_SMALL_BUTTON + slot].hasCommand() === 0) {
       return;
     }
-    const button = screen.hudButtons[6 + slot];
+    const button = screen.hudButtons[FIRST_SMALL_BUTTON + slot];
     if (localPlayer !== 0) {
       screen.recruitButtonSlot = slot;
-      screen.recruitIconSprite = (screen.hudButtons[6 + slot].getSpriteIndex() + 1) | 0;
+      screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + slot].getSpriteIndex() + 1) | 0;
       localPlayer.orderRecruit(button.getCommandCode());
     }
     playGameSound(SOUND.CLICK, 0);
-    screen.hudButtons[6 + slot].setPressed(1);
+    screen.hudButtons[FIRST_SMALL_BUTTON + slot].setPressed(1);
   };
   // Large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit and
   // sets cursor cursorIndex.

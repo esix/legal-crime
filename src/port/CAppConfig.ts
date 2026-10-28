@@ -14,6 +14,9 @@ import { TextFile, writeTextFile } from "./gameFiles.ts";
 // The settings file, in the game directory.
 export const CONFIG_FILE_PATH = "Capone.config";
 
+// The largest view inset (the map view border; the preferences slider shows MAX_VIEW_INSET - inset).
+export const MAX_VIEW_INSET = 0xc8;
+
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig {
     declare playerName: string;
@@ -137,14 +140,14 @@ export class CAppConfig {
         this.newGameOption = value < 1 ? 1 : value > 4 ? 4 : value;
       }
 
-      // ---- line 3: viewInset (0..0xc8) ----
+      // ---- line 3: viewInset (0..MAX_VIEW_INSET) ----
       line = file.readLine(0xff);
       if (line === null) {
         return rewrite();
       }
       if (line.length > 1) {
         const value = atol(line.slice(0, -1));
-        this.viewInset = value < 0 ? 0 : value > 0xc8 ? 0xc8 : value;
+        this.viewInset = value < 0 ? 0 : value > MAX_VIEW_INSET ? MAX_VIEW_INSET : value;
       }
 
       // ---- line 4: address list (" LOCAL <addr>") ----
@@ -364,9 +367,9 @@ export class CAppConfig {
     }
 
     // Original: sub_405f64 at 0x405f64
-    /** Sets the view inset value if it is within 0..200. */
+    /** Sets the view inset value if it is within 0..MAX_VIEW_INSET. */
     setViewInset(inset: number) {
-      if (inset < 0 || inset > 0xc8) {
+      if (inset < 0 || inset > MAX_VIEW_INSET) {
         return;
       }
       this.viewInset = inset | 0;

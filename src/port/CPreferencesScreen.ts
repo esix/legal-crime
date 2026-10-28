@@ -13,7 +13,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { CONFIG_FILE_PATH, Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, MAX_VIEW_INSET, Rect } from "./classes.ts";
 import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CScrollBar, CTextWidget } from "./classes.ts";
@@ -88,9 +88,9 @@ export class CPreferencesScreen {
       }
       // Slider #1
       const insetSlider = this.viewInsetSlider;
-      insetSlider.setMaxValue(0xc8);
+      insetSlider.setMaxValue(MAX_VIEW_INSET);
       insetSlider.setStep(0x28);
-      insetSlider.setValue((0xc8 - G.app.getConfig().getViewInset()) | 0);
+      insetSlider.setValue((MAX_VIEW_INSET - G.app.getConfig().getViewInset()) | 0);
       insetSlider.setBarRect(0x190, 0x1b7, 0x2b2, 0x1cb, 0);
       insetSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
       insetSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
@@ -277,7 +277,7 @@ export class CPreferencesScreen {
           if (button === 0) {
             const cfg = G.app.getConfig();
             cfg.setPlayerName(this.playerNameInput.getText());
-            cfg.setViewInset((0xc8 - this.viewInsetSlider.getValue()) | 0);
+            cfg.setViewInset((MAX_VIEW_INSET - this.viewInsetSlider.getValue()) | 0);
             cfg.setSoundVolume(this.soundVolumeSlider.getValue());
             cfg.setMusicVolume(this.musicVolumeSlider.getValue());
             cfg.setLocationName(this.locationNameInput.getText());

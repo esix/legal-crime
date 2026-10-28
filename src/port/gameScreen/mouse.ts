@@ -14,7 +14,7 @@ import { VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { rebalanceSliders } from "./budget.ts";
-import { HUD, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
+import { FIRST_SMALL_BUTTON, HUD, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
 import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts";
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 // </imports>
@@ -244,7 +244,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     if (x >= HUD.recruitPanel.left && x <= HUD.recruitPanel.right && y >= HUD.recruitPanel.top && y <= HUD.recruitPanel.bottom) {
       const recruitSlot = screen.recruitButtonSlot;
       if (!(recruitSlot < 0)) {
-        if (screen.hudButtons[6 + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1) !== 0) {
+        if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1) !== 0) {
           if (!localPlayer) {
             return 0;
           }
@@ -264,19 +264,19 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       const hasPlayer = (localPlayer !== 0) ? 1 : 0;
       let k = 0;
       do {
-        const slotBtn = screen.hudButtons[6 + k];
+        const slotBtn = screen.hudButtons[FIRST_SMALL_BUTTON + k];
         if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
           if (hasPlayer !== 0) {
             screen.recruitButtonSlot = slot;
-            screen.recruitIconSprite = (screen.hudButtons[6 + k].getSpriteIndex() + 1) | 0;
-            const commandCode = screen.hudButtons[6 + k].getCommandCode();
+            screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
+            const commandCode = screen.hudButtons[FIRST_SMALL_BUTTON + k].getCommandCode();
             // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
             // the low 16 bits.
             (localPlayer as CLocalPlayer).orderRecruit(commandCode);
             screen.recruitOrderTick = readTickCount() >>> 0;
           }
           playGameSound(SOUND.CLICK, 0);
-          screen.hudButtons[6 + k].setPressed(1);
+          screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(1);
         } else {
           slotBtn.setPressed(0);
         }
