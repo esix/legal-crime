@@ -264,7 +264,6 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426f24 at 0x426f24
-    // No caller reads the result of cancelCommand or finishCommand (in the original, whatever the last call left).
     /** Removes the command from world table/scheduler, then finishes it. */
     cancelCommand(): void {
       this.world.unregisterObject(this);

@@ -26,8 +26,7 @@ interface ScanTargets {
 
 // Original: sub_42aa86 at 0x42aa86..0x42b3bd
 // Periodic vision and target scan: rebuilds the vision mask when the unit moved, reveals what it sees, and
-// picks the nearest enemy to act on: as its current order directs, or on its own initiative. (The original returns a
-// different value on each exit path; no caller reads it.)
+// picks the nearest enemy to act on: as its current order directs, or on its own initiative.
 export function scanSurroundings(character: CCharacter): void {
   if (!followHost(character)) {
     return;
@@ -459,7 +458,7 @@ function issueAttackOrder(character: CCharacter, target: CMapObject) {
 
 // Original: sub_42b500 at 0x42b500
 // Tries the 4 neighbouring cells starting at a random direction: first a road cell free of idle units,
-// then any road cell. (The original returns a different value on each path; no caller reads it.)
+// then any road cell.
 /** If idle in a cell shared with idle units, step to a free adjacent cell. */
 function moveOffCrowdedCell(character: CCharacter) {
   if (character.currentCommand !== 0) {

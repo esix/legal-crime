@@ -25,7 +25,7 @@ export class CObjectActionCommand extends CCommand {
 
     // Original: sub_4287e4 at 0x4287e4
     onBeforeIssue() {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_429950 at 0x429950

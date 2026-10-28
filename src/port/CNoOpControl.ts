@@ -21,13 +21,13 @@ export class CNoOpControl extends CControl {
     // Original: sub_404a70 at 0x404a70
     // Writes nothing.
     writeToStream(stream: CGameOutput) {
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_404a77 at 0x404a77
     // Reads nothing.
     readFromStream(stream: CGameInput) {
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_404a80 at 0x404a80

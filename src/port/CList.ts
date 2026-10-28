@@ -62,7 +62,7 @@ export class CList<T extends CRefItem = CRefItem> {
                 node = this.head;
             } while (node !== 0);
         }
-        return;                             // the original returns a stale value
+        return;
     }
 
     // Original: sub_41f300 at 0x41f300
@@ -249,7 +249,7 @@ export class CList<T extends CRefItem = CRefItem> {
     /** Unlinks and deletes the cursor node, moving the cursor to a neighbor. */
     removeCurrent() {
         if (this.itemCount === 0) {
-            return;                         // the original returns a stale value
+            return;
         }
         if (this.cursor === this.tail) {
             // tail case

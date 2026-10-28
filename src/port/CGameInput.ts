@@ -50,7 +50,7 @@ export class CGameInput {
     // Original: sub_404ce7 at 0x404ce7
     /** Ends a read pass (file: consume newline, save position, close). */
     endRead() {
-      return; // the original returns a stale value
+      return;
     }
 
     // Original: sub_404cf0 at 0x404cf0

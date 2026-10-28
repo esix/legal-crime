@@ -235,7 +235,7 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_439380 at 0x439380
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       if (this.selected === 0) {
-        return; // the original returns a stale value here
+        return;
       }
       tileDrawer.drawSprite(MAP_SPRITE.SELECTION_MARKER, x, y, this.selectionMarkerFrame);
       const lastFrame = (tileDrawer.getTileFrameCount(MAP_SPRITE.SELECTION_MARKER) - 1) | 0;

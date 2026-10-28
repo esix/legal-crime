@@ -461,7 +461,6 @@ export function playEventSound(character: CCharacter, eventId: number) {
     const type = character.unitType;
     if (type === UNIT_TYPE.COLLECTOR) return type;
     playGameSound(forType(OTHER_SELECT_SOUNDS, type), 0);
-    // the original returns a stale value here (left over from playGameSound)
     return;
   }
   if (evt === SOUND_EVENT.ORDER_ACK) {
@@ -531,7 +530,6 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
     clearGameHudButton(4);
     clearGameHudButton(5);
   }
-  // the original returns a stale value here
 }
 
 // Original: sub_42d890 at 0x42d890

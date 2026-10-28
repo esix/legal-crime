@@ -44,8 +44,7 @@ function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter:
 
 // Original: sub_4471d0 at 0x4471d0
 // The neighbours one step closer to the centre are tested in the original's order; the first lit one ends the test.
-// The only caller passes int16 offsets. (The original returns the lit neighbour's result, the x87 status word or a
-// pointer into the buffer; no caller reads it.)
+// The only caller passes int16 offsets.
 /** Clears buffer cell (dx,dy) unless a neighbour one step closer to the centre is visible. */
 function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCenter: number, dxArg: number, dyArg: number, radius: number): void {
     const rad = int16(radius);
@@ -120,8 +119,7 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
 }
 
 // Original: sub_447660 at 0x447660
-// Walks the square rings 2..r. (The original returns (2r+1)^2 when r < 2, else the last occludeVisibilityCell
-// result; no caller reads it.)
+// Walks the square rings 2..r.
 /** Fills a (2r+1)^2 visibility buffer, then clears occluded cells ring by ring outward. */
 function computeVisibilityByRings(world: CWorld, visBuffer: Uint8Array, packedCenter: number, radius: number): void {
     const r = int16(radius);
@@ -170,7 +168,7 @@ export function computeVisibilityArea(world: CWorld, visBuffer: Uint8Array, pack
     if (r === 8 || r === 4 || r === 3 || r === 9) {
         computeVisibilityShape(world, G.visibilityShapeGrid, packedCenter, r);
         spreadVisibility(visBuffer, G.visibilityShapeGrid, r);
-        return;                                       // (the original returns a value nobody reads)
+        return;
     }
     computeVisibilityByRings(world, visBuffer, packedCenter, r);
 }

@@ -26,12 +26,12 @@ export class CStartGameControl extends CControl {
 
     // Original: sub_404650 at 0x404650
     writeToStream(stream: CGameOutput) {
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_404657 at 0x404657
     readFromStream(stream: CGameInput) {
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_404660 at 0x404660

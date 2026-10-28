@@ -105,7 +105,7 @@ export class CMapSetupControl extends CControl {
         let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, first, START_POINT_SIZE), count);
         this.world.issueCommand(cmd);
       });
-      return;                         // the original returns a stale value here (last call's result)
+      return;
     }
 
     // Original: sub_403607 at 0x403607
@@ -133,7 +133,6 @@ export class CMapSetupControl extends CControl {
         this.buildCity();
         this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
       }
-      // the original returns a stale value here
       return;
     }
 
@@ -158,7 +157,6 @@ export class CMapSetupControl extends CControl {
       this.world.setStartingMoney(this.startingMoney);
       this.world.startWorldTimers();
       this.world.markMapLoaded();
-      // the original returns a stale value here
       return;
     }
 
@@ -269,7 +267,6 @@ export class CMapSetupControl extends CControl {
       stream.writeInt16(this.startPointCount);
       stream.writeInt16(this.alliedVictoryMode);
       stream.writeInt32(this.startingMoney);
-      // the original returns a stale value here (last call's result)
       return;
     }
 

@@ -71,7 +71,7 @@ export class CGameObject {
     // Empty in the base class.
     /** Draws the single-selection HUD panel: clears buttons, draws portrait/info and commands. */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_404ae0 at 0x404ae0
@@ -113,11 +113,10 @@ export class CGameObject {
     // Empty in the base class.
     /** Called after insertion into the world; schedules initial timer events. */
     onAddedToWorld() {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_414f55 at 0x414f55
-    // (The original returns the result of the last removeFromCategoryList call; no caller reads it.)
     /** Called on removal; removes the object from every world list but the delete queue (WORLD_LIST 0..14). */
     onRemovedFromWorld(): void {
         for (let category = 0; category < WORLD_LIST.DELETE_QUEUE; category++) {   // every list below the delete queue
@@ -142,14 +141,14 @@ export class CGameObject {
     // Empty in the base class.
     /** Writes network/command payload fields to an output stream. */
     writeToStream(stream: CGameOutput) {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_414fc0 at 0x414fc0
     // Empty in the base class.
     /** Reads network/command payload fields from an input stream. */
     readFromStream(stream: CGameInput) {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_414fc7 at 0x414fc7

@@ -29,7 +29,7 @@ export class CFactoryObject extends CGameObject {
     // Original: sub_4055e7 at 0x4055e7
     /** Hook run when the world issues the command, before sending/executing it. */
     onBeforeIssue() {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_4055f0 at 0x4055f0
@@ -41,7 +41,7 @@ export class CFactoryObject extends CGameObject {
     // Original: sub_405600 at 0x405600
     /** Hook run after the command is issued (e.g. map-setup control issues sub-chunks). */
     onAfterIssue() {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_404ba0 at 0x404ba0

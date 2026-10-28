@@ -288,7 +288,7 @@ export abstract class CMobileObject extends CMapObject {
           }
         }
       }
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_439764 at 0x439764

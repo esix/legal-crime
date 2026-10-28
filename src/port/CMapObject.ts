@@ -74,13 +74,13 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_4029e0 at 0x4029e0
     /** Reacts to a notification event code sent by another object or player. */
     handleNotification(eventCode: number, sender: CPlayer | 0) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_4029f0 at 0x4029f0
     /** Stores the command currently assigned to or targeting this object. */
     setCurrentCommand(command: CCommand | 0) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_402a00 at 0x402a00
@@ -102,7 +102,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_402a20 at 0x402a20
     /** Draws the command panel for a multi-object selection (no portrait). */
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_402a30 at 0x402a30
@@ -114,19 +114,19 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_402a40 at 0x402a40
     /** Executes a command-button request, creating and issuing a command object. */
     issueCommand(commandId: number) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_402a50 at 0x402a50
     /** Executes a command targeting a map cell. */
     issueCommandAtCell(commandId: number, cellPos: number) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_402a70 at 0x402a70
     /** Issues the default right-click order against a target object. */
     issueOrderOnTarget(target: CMapObject, modifier: number) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_402a90 at 0x402a90
@@ -192,13 +192,13 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_424050 at 0x424050
     /** Adds a unit to this static object's occupant list. */
     addOccupant(occupant: CMobileObject) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_424060 at 0x424060
     /** Removes a unit from this static object's occupant list. */
     removeOccupant(occupant: CGameObject) {   // CWorld passes a CGameObject-typed object
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_424070 at 0x424070
@@ -216,19 +216,19 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_4240e0 at 0x4240e0
     /** Draws the object on the map view at screen x, y. */
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_4240f0 at 0x4240f0
     /** Draws just the current sprite (and first occupant) if visible. */
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_424220 at 0x424220
     /** Periodic scan of nearby cells: reveals/marks seen objects and finds targets. */
     scanSurroundings() {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_4385d5 at 0x4385d5
@@ -324,7 +324,7 @@ export abstract class CMapObject extends CGameObject {
     adjustHitPoints(delta: number, source: CMapObject | 0) {
       const delta16 = int16(delta);
       if ((this.hitPoints & 0xffff) === 0) {
-        return; // the original returns a stale, unset value
+        return;
       }
       const newHp = int16(this.hitPoints) + delta16;
       if (newHp < 0) {
@@ -341,7 +341,7 @@ export abstract class CMapObject extends CGameObject {
       if ((this.hitPoints & 0xffff) === 0) {
         this.onDestroyed(source);
       }
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_4387a2 at 0x4387a2
@@ -528,7 +528,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_439820 at 0x439820
     /** Draws and animates the selection marker sprite (MAP_SPRITE.SELECTION_MARKER) when selected. */
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_402970 at 0x402970

@@ -14,37 +14,37 @@ export class CGameOutput {
     // Original: sub_405270 at 0x405270
     /** Terminates the message, wraps it in a packet and sends it. */
     endWrite() {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_405275 at 0x405275
     /** Writes an int8 value as a decimal text token. */
     writeInt8(value: number) {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_405280 at 0x405280
     /** Writes an int16 value as a decimal text token. */
     writeInt16(value: number) {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_405287 at 0x405287
     /** Writes an int32 value as a decimal text token. */
     writeInt32(value: number) {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_405290 at 0x405290
     /** Writes a length-prefixed string at the cursor. */
     writeString(text: string) {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_4052b0 at 0x4052b0
     /** Resets the output buffer write cursor for a new message. */
     beginWrite() {
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_405297 at 0x405297

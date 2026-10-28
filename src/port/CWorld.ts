@@ -588,7 +588,7 @@ export class CWorld {
         if (this.isLocalPlayerJoined !== 0 && this.isMapLoaded !== 0) {
             this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_43b210 at 0x43b210
@@ -697,7 +697,7 @@ export class CWorld {
                 }
             }
         }
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_43b460 at 0x43b460
@@ -727,7 +727,7 @@ export class CWorld {
                 this.issueCommand(control);
             }
         }
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_43b677 at 0x43b677
@@ -1017,7 +1017,7 @@ export class CWorld {
         const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);   // "Welcome to %s, %s !"
         const message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
         postGameMessage(MESSAGE_KIND.INFO, hqPos, message);
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_43bfb0 at 0x43bfb0
@@ -1099,7 +1099,7 @@ export class CWorld {
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
-        return; // the original returns a stale value here
+        return;
     }
 
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
@@ -1275,7 +1275,7 @@ export class CWorld {
             const confirmJoin = new CJoinConfirmedControl().initJoinConfirmedControl(sessionId, this.playerCount);
             this.issueCommand(confirmJoin);
         }
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_43b5b0 at 0x43b5b0
@@ -1286,7 +1286,7 @@ export class CWorld {
                 this.localPlayerNumber = int16(playerNumber);
             }
         }
-        return; // the original returns a stale value here
+        return;
     }
 
     // Original: sub_43b626 at 0x43b626
@@ -1359,5 +1359,5 @@ export class CWorld {
 /** Destroys the world's 16 embedded CObList elements. */
 export function destroyWorldObListArray(obLists: CObList[]) {
     crtVecDtor(obLists, 0x14, 0x10, (list: CObList, flags: number) => list.destroyList(flags));
-    return; // the original returns a stale value here
+    return;
 }

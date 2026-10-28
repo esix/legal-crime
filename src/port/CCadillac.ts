@@ -102,7 +102,7 @@ export class CCadillac extends CCharacter {
     // Command panel without portrait. shiftHeld is never read.
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
       setCarButtons(this);
-      return;                                 // the original returns a stale value here
+      return;
     }
 
     // Original: sub_42f0e0 at 0x42f0e0
@@ -217,8 +217,6 @@ export class CCadillac extends CCharacter {
       } else {
         this.damagePassengers(TERRORIST_CRASH_DAMAGE);
       }
-      // Divergence: unloadPassengers returns nothing, so the original returns a stale value here (with no passengers,
-      // a vtable pointer); the port returns undefined. No caller uses it.
       return this.unloadPassengers();
     }
 
@@ -234,7 +232,7 @@ export class CCadillac extends CCharacter {
           (this.passengers[slot] as CCharacter).adjustHitPoints(delta, 0);
         }
       }
-      return;                                 // the original returns a stale value here
+      return;
     }
 
     // Original: sub_42f3c2 at 0x42f3c2
@@ -255,7 +253,7 @@ export class CCadillac extends CCharacter {
         (this.passengers[slot] as CCharacter).setCellPosition(pos);
         this.passengers[slot] = 0;
       }
-      return;                                 // the original returns a stale value here
+      return;
     }
 
     // Original: sub_42f475 at 0x42f475
@@ -264,7 +262,7 @@ export class CCadillac extends CCharacter {
       if (int16(eventCode) === UNIT_COMMAND.UNLOAD) {
         this.unloadPassengers();
       }
-      return;                                 // the original returns a stale value here
+      return;
     }
 
     // Original: sub_42f494 at 0x42f494
