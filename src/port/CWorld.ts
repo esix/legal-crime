@@ -24,23 +24,23 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
-import { fromDouble, fromInt32, toFloat32, x87Eq, x87Lt } from "../runtime/x87.ts";
+import { fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.ts";
 import { CAddEpisodePlayerControl, CAddPlayerControl, CAssignPlayerNumberControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CNoOpControl, CReachLocationCondition, CRecruitUnitTypeCondition, CScheduler, CTurnBeginControl, CTurnSyncTimer, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { TextFile } from "./gameFiles.ts";
-import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
-import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
-import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
+import { getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
+import { KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { pickUniqueRandomName } from "./world/names.ts";
+import { chooseStepDirectionTowardGoal, findDetourWaypoint } from "./world/pathfinding.ts";
 import { computeVisibilityArea } from "./world/vision.ts";
 // </imports>
-import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CRoad, CScheduledEvent, CStaticObject, CUnitOrderCommand, CVictoryCondition, GameCommunication } from "./classes.ts";
+import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
 
 /**
@@ -251,249 +251,11 @@ export class CWorld {
         return this.halfMapWidth;
     }
 
-    // Original: sub_427be3 at 0x427be3
-    /** Returns 1 if the cell is in bounds and its grid object lets mover enter, else 0. */
-    canObjectEnterCell(mover: CMobileObject, packedCell: number) {
-        if (this.isCellInMapBounds(packedCell) !== 0) {
-            const objectId = this.getCellObjectId(packedCell);
-            const cellObj = this.getObjectById(objectId) as CStaticObject;
-            if (cellObj.canBeEnteredBy(mover) !== 0) {
-                return 1;
-            }
-        }
-        return 0;
-    }
+    /** Picks next step direction 0..3 toward goal (4 at goal/blocked, 5 no move), tie-broken by route line (world/pathfinding.ts). */
+    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) { return chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
 
-    // Original: sub_427c58 at 0x427c58
-    /** Returns whether mover can enter the cell one step from its position in direction. */
-    canObjectStepInDirection(mover: CMobileObject, direction: number) {
-        const pos = mover.getPosition();
-        const nextCell = stepCellInDirection(pos, direction);
-        return this.canObjectEnterCell(mover, nextCell);
-    }
-
-    // Original: sub_427cc0 at 0x427cc0
-    /** Classifies a path cell: 0 blocked, 1..5 occupancy classes, 6 when the cell is the goal. */
-    classifyPathCellForMover(mover: CMobileObject, packedCell: number, packedGoal: number) {
-        if (this.isCellInMapBounds(packedCell) === 0) {
-            return 0;
-        }
-        const objectId = this.getCellObjectId(packedCell);
-        const cellObj = this.getObjectById(objectId) as CStaticObject;
-        if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
-            return 6;
-        }
-        if (this.canObjectEnterCell(mover, packedCell) === 0) {
-            return 0;
-        }
-        const occupantCount = uint16(cellObj.countLiveOccupants());
-        if (occupantCount === 0) {
-            if (cellObj.getKind() === KIND.ROAD) {
-                return 5;
-            }
-            return 4;
-        }
-        if (occupantCount !== 1) {
-            return 1;
-        }
-        const occupant = cellObj.getFirstOccupant() as CMobileObject;   // occupantCount is 1
-        const command = occupant.getCurrentCommand();
-        if (!command) {
-            return 2;
-        }
-        if ((command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER) {
-            const nextPeriod = roundUpToNextPeriod(this.getGameTimeValue());
-            const interval = getBaseTimeInterval() >>> 0;
-            const deadline = addGameTime((command as CUnitOrderCommand).getTimestamp(), interval) >>> 0;
-            if (isUnsignedLess(deadline, nextPeriod) !== 0) {
-                return 4;
-            }
-        }
-        return 3;
-    }
-
-    // Original: sub_427df6 at 0x427df6
-    // Returns the first perpendicular direction whose step is passable and whose further step in the original
-    // direction is valid, else 5.
-    /** Tries both perpendicular directions (random order) to get around; returns one, or 5 if none. */
-    findSidestepDirection(mover: CMobileObject, packedCell: number, packedGoal: number, direction: number) {
-        const dir = int16(direction);
-        let turn = randomBelow(2);
-        turn = (turn + turn) | 0;
-        turn = (turn + 1) | 0;
-        const sideDir = ((dir + int16(turn)) % 4) | 0;     // signed remainder; | 0 avoids -0
-        const sideCell = stepCellInDirection(packedCell, sideDir);
-        const sideClass = this.classifyPathCellForMover(mover, sideCell, packedGoal);
-        if (int16(sideClass) > 3) {
-            const sideCell2 = stepCellInDirection(packedCell, sideDir);
-            const sideNext = stepCellInDirection(sideCell2, dir);
-            if (this.canObjectEnterCell(mover, sideNext) !== 0) {
-                return sideDir;
-            }
-        }
-        const altDir = (((dir + int16(turn)) + 2) % 4) | 0; // signed remainder; | 0 avoids -0
-        const altCell = stepCellInDirection(packedCell, altDir);
-        const altClass = this.classifyPathCellForMover(mover, altCell, packedGoal);
-        if (int16(altClass) > 3) {
-            const altCell2 = stepCellInDirection(packedCell, altDir);
-            const altNext = stepCellInDirection(altCell2, dir);
-            if (this.canObjectEnterCell(mover, altNext) !== 0) {
-                return altDir;
-            }
-        }
-        return 5;
-    }
-
-    // Original: sub_427ef5 at 0x427ef5
-    // Some paths of the original return only a 16-bit value with stale upper bits; they are returned as the
-    // 16-bit value here.
-    /** Picks next step direction 0..3 toward goal (4 at goal/blocked, 5 no move), tie-broken by route line. */
-    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) {
-        let dirCount = 0;                                          // 16-bit counter
-        const w = new Int16Array(4);
-        if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
-            return 4;
-        }
-        w[0] = 5;
-        w[1] = 5;
-        if (int16(packedCell) < int16(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 2;
-        }
-        if (int16(packedCell) > int16(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 0;
-        }
-        if (highInt16(packedCell) < highInt16(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 1;
-        }
-        if (highInt16(packedCell) > highInt16(packedGoal)) {
-            const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 3;
-        }
-        w[2] = 0;
-        w[3] = 0;
-        let j = 0;
-        if (int16(dirCount) > 0) {
-            do {
-                // stepCellInDirection reads only the low word (the direction w[slot])
-                const slot = int16(j);
-                const nextCell = stepCellInDirection(packedCell, pack16(w[slot], w[slot + 1]));
-                const cellClass = this.classifyPathCellForMover(mover, nextCell, packedGoal);
-                w[2 + slot] = cellClass;
-                j = (j + 1) & 0xffff;
-            } while (int16(j) < int16(dirCount));
-        }
-        if (w[2] < w[3]) {
-            const savedClass = w[2];
-            const savedDir = w[0];
-            w[2] = w[3];
-            w[0] = w[1];
-            w[3] = savedClass;
-            w[1] = savedDir;
-        }
-        if (w[2] === 6) {
-            if (this.canObjectStepInDirection(mover, pack16(w[0], w[1])) !== 0) {
-                return w[0];
-            }
-            return 4;
-        }
-        if (w[2] === 0) {
-            return 5;
-        }
-        if (w[2] !== w[3]) {
-            if (w[3] === 0 && w[2] < 4) {
-                const phaseMod = int8(this.getSyncPhase()) % 3;
-                if (phaseMod !== 0) {
-                    const sidestep = this.findSidestepDirection(mover, packedCell, packedGoal, pack16(w[0], w[1]));
-                    if (int16(sidestep) !== 5) {
-                        return sidestep;
-                    }
-                }
-            }
-            return w[0];
-        }
-        const pos = mover.getPosition();
-        const cellA = stepCellInDirection(pos, pack16(w[0], w[1]));
-        const cellB = stepCellInDirection(pos, pack16(w[1], w[2]));
-        const distA = toFloat32(pointToLineDistance(packedLineStart, packedLineEnd, cellA));
-        const distBUnrounded = pointToLineDistance(packedLineStart, packedLineEnd, cellB);
-        const distB = toFloat32(distBUnrounded);
-        // compares the rounded first distance with the unrounded second result
-        if (x87Eq(fromDouble(distA), distBUnrounded)) {
-            const pick = randomBelow(2);                 // 0 or 1
-            return w[int16(pick)];
-        }
-        if (x87Lt(fromDouble(distA), fromDouble(distB))) {
-            return w[0];
-        }
-        return w[1];
-    }
-
-    // Original: sub_428244 at 0x428244
-    // historyOwner is the CMovementCommand whose position history is checked, or 0.
-    // Up to four probes walk out from startPos, one per direction (0..3, as stepCellInDirection) that has a
-    // neighbouring direction leading toward the goal. Each round, every probe that has not stopped steps one cell;
-    // from an enterable cell it tries a sidestep in each neighbouring direction that leads toward the goal, and the
-    // first enterable sidestep cell the mover has not visited is the waypoint. A probe stops on a blocked cell, or
-    // when a sidestep it found was already visited. There are as many rounds as the map is wide.
-    // (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
-    // or 0 when there is none.)
-    /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
-    findDetourWaypoint(actor: CMobileObject, startPos: number, goalPos: number, historyOwner: CMovementCommand | 0): number | null {
-        const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
-        const stopped = [0, 0, 0, 0];                         // per probe
-        const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
-        if (highInt16(startPos) < highInt16(goalPos)) {
-            towardGoal[1] = 1;
-        }
-        if (highInt16(startPos) > highInt16(goalPos)) {
-            towardGoal[3] = 1;
-        }
-        if (int16(startPos) < int16(goalPos)) {
-            towardGoal[2] = 1;
-        }
-        if (int16(startPos) > int16(goalPos)) {
-            towardGoal[0] = 1;
-        }
-        const notVisited = (cell: number) => historyOwner === 0 || (historyOwner.countPositionInHistory(cell) & 0xffff) === 0;
-        for (let radius = 0; radius < int16(this.getMapWidth()); radius++) {
-            for (let dir = 0; dir < 4; dir++) {
-                if (stopped[dir] !== 0) {
-                    continue;
-                }
-                const sideA = (dir + 1) % 4;
-                const sideB = (dir + 3) % 4;
-                if (towardGoal[sideA] === 0 && towardGoal[sideB] === 0) {
-                    continue;
-                }
-                const next = stepCellInDirection(probe[dir], dir);
-                probe[dir] = next;
-                if (this.canObjectEnterCell(actor, next) === 0) {
-                    stopped[dir] = 1;
-                    continue;
-                }
-                if (towardGoal[sideA] !== 0) {
-                    const cell = stepCellInDirection(probe[dir], sideA);
-                    if (this.canObjectEnterCell(actor, cell) !== 0) {
-                        if (notVisited(cell)) {
-                            return cell;
-                        }
-                        stopped[dir] = 1;
-                    }
-                }
-                if (towardGoal[sideB] === 0) {
-                    continue;
-                }
-                const cell = stepCellInDirection(probe[dir], sideB);
-                if (this.canObjectEnterCell(actor, cell) === 0) {
-                    continue;
-                }
-                if (notVisited(cell)) {
-                    return cell;
-                }
-                stopped[dir] = 1;
-            }
-        }
-        return null;
-    }
+    /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts). */
+    findDetourWaypoint(actor: CMobileObject, startPos: number, goalPos: number, historyOwner: CMovementCommand | 0): number | null { return findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
 
     // Original: sub_437260 at 0x437260
     /** Returns the sync phase interval in ms (initially 1000) */
