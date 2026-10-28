@@ -1,0 +1,551 @@
+// The per-frame steps of CStartNetScreen.updateAndDraw (sub_434720), in call order: the list scroll ranges, the
+// status blink and the chosen-session flag, then the screen drawn back to front. Each text helper formats into its
+// own textBuf (a char[0x100] stack buffer in the original).
+// <imports>
+import { fillRect, textWidth } from "../../host/draw.ts";
+import { G } from "../../runtime/globals.ts";
+import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16 } from "../../runtime/mem.ts";
+import { CONNECT_STATUS } from "../classes.ts";
+import { cString, format, strlen } from "../crt.ts";
+import { readTickCount } from "../gameTime.ts";
+import { countLobbyPlayers, iterateChatLines, iteratePlayerList, sumChatLineCounts } from "../lobby.ts";
+import { drawShadowedTextAligned } from "../text.ts";
+import { TEXT_GROUP } from "../textGroups.ts";
+import { ALIGN_CENTER, ALIGNED_TEXT_COLOR, FONT } from "../textStyle.ts";
+import { ANIM_FRAME_MS, AREAS, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE, SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, TICKER_STRIP } from "./layout.ts";
+// </imports>
+import type { Surface } from "../../host/display.ts";
+import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect } from "../classes.ts";
+
+export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameList) {
+  if ((gameList.getItemCount() | 0) > 8) {
+    const sessionMax = (gameList.getItemCount() + -8) | 0;
+    const sessionBar = screen.sessionScrollBar;
+    sessionBar.setMaxValue(sessionMax);
+    if ((sessionBar.getValue() | 0) > sessionMax) {
+      sessionBar.setValue(sessionMax);
+    }
+  } else {
+    const sessionBar = screen.sessionScrollBar;
+    sessionBar.setValue(0);
+    sessionBar.setMaxValue(0);
+  }
+  screen.sessionScrollBar.autoRepeatPressedButton();
+
+  // ---- server scroll bar range from the server list ----
+  // serverList points to a CServerList whose CList is its records
+  if ((screen.serverList.records.getCountSigned() | 0) > 0xd) {
+    const serverMax = (screen.serverList.records.getCountSigned() + -0xd) | 0;
+    const serverBar = screen.serverScrollBar;
+    serverBar.setMaxValue(serverMax);
+    if ((serverBar.getValue() | 0) > serverMax) {
+      serverBar.setValue(serverMax);
+    }
+  } else {
+    const serverBar = screen.serverScrollBar;
+    serverBar.setValue(0);
+    serverBar.setMaxValue(0);
+  }
+  screen.serverScrollBar.autoRepeatPressedButton();
+
+  // ---- lobby scroll bar range from the lobby player list ----
+  const lobbyMax = (countLobbyPlayers(screen.lobbyPlayers) + -0xc) | 0;
+  if (lobbyMax > 0) {
+    const lobbyBar = screen.lobbyScrollBar;
+    lobbyBar.setMaxValue(lobbyMax);
+    if ((lobbyBar.getValue() | 0) > lobbyMax) {
+      lobbyBar.setValue(lobbyMax);
+    }
+  } else {
+    const lobbyBar = screen.lobbyScrollBar;
+    lobbyBar.setMaxValue(0);
+    lobbyBar.setValue(0);
+  }
+  screen.lobbyScrollBar.autoRepeatPressedButton();
+}
+
+export function updateServerStatusBlink(screen: CStartNetScreen) {
+  if ((readTickCount() | 0) < ((screen.serverSelectTick + SERVER_SELECT_LOCK_MS) | 0)) {
+    if ((countLobbyPlayers(screen.lobbyPlayers) | 0) >= 1 && (readTickCount() | 0) >= ((screen.serverSelectTick + SERVER_SELECT_BLINK_MS) | 0)) {
+      G.serverStatusBlinkCounter = 0;
+      screen.serverSelectTick = (-SERVER_SELECT_LOCK_MS) >>> 0;   // ends the lock
+    } else {
+      G.serverStatusBlinkCounter = (G.serverStatusBlinkCounter + 1) | 0;
+      G.serverStatusBlinkCounter = (G.serverStatusBlinkCounter % 6) | 0;
+    }
+  } else {
+    G.serverStatusBlinkCounter = 0;
+  }
+}
+
+export function updateHasChosenSession(screen: CStartNetScreen, gameList: CGameList) {
+  screen.hasChosenSession = 0;
+  let session = gameList.getFirstOrNextItem(1);
+  if (session !== 0 && screen.hasChosenSession === 0) {
+    for (;;) {
+      if (session.isSessionChosen() !== 0) {
+        screen.hasChosenSession = 1;
+      }
+      session = gameList.getFirstOrNextItem(0);
+      if (session === 0) break;
+      if (screen.hasChosenSession !== 0) break;
+    }
+  }
+}
+
+export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
+  // srcRow / dstRow: rows of AREAS. Both are uninitialised stack slots in the original, but they are
+  // always written before they are read: hoveredButton is only ever -1 or 0..2, so whenever the hover branch below
+  // is taken one of its cases sets both. The initial 0 is never read.
+  let srcRow = 0;
+  let dstRow = 0;
+  if (screen.hasChosenSession !== 0 && screen.hoveredButton !== 0) {
+    srcRow = 0xa;
+    dstRow = 0;
+    rect.left = AREAS[10].left;
+    rect.top = AREAS[10].top;
+    rect.right = AREAS[10].right;
+    rect.bottom = AREAS[10].bottom;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, AREAS[0].left, AREAS[0].top);
+  }
+  if (screen.isListServerConnected !== 0) {
+    srcRow = 0x11;
+    dstRow = 1;
+    rect.left = AREAS[17].left;
+    rect.top = AREAS[17].top;
+    rect.right = AREAS[17].right;
+    rect.bottom = AREAS[17].bottom;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, AREAS[1].left, AREAS[1].top);
+  }
+  let minHoverButton = 1;
+  if (screen.hasChosenSession !== 0) {
+    minHoverButton = 0;
+  }
+  const hovered = screen.hoveredButton;
+  if (hovered >= minHoverButton) {
+    if (hovered === 0) {
+      srcRow = 4;
+      dstRow = 0;
+    } else if (hovered === 1) {
+      srcRow = 6;
+      dstRow = 1;
+    } else if (hovered === 2) {
+      srcRow = 8;
+      dstRow = 2;
+    }
+    // rect = table row srcRow
+    rect.left = AREAS[srcRow].left;
+    rect.top = AREAS[srcRow].top;
+    rect.right = AREAS[srcRow].right;
+    rect.bottom = AREAS[srcRow].bottom;
+    const dstX = AREAS[dstRow].left;
+    const dstY = AREAS[dstRow].top;
+    if (screen.hoveredButton !== 1 || screen.isListServerConnected !== 0) {
+      backBuffer.drawSurface(screen.buttonsSurface, rect, dstX, dstY);
+    }
+  }
+}
+
+export function drawAnimation(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
+  if (screen.isListServerConnected === 0) {
+    if (screen.animFrame > 0x11) {
+      screen.animFrame = 0;
+    }
+    const frame = screen.animFrame;
+    if (frame < 6) {
+      rect.left = (Math.imul(screen.animFrame, 0x24) + 0x180) | 0;
+      rect.top = 0xd2;
+      rect.right = (rect.left + 0x24) | 0;
+      rect.bottom = 0x24;
+      backBuffer.drawSurface(screen.buttonsSurface, rect, 0xab, 0x13);
+    } else if (frame >= 0xc) {
+      rect.left = (Math.imul(screen.animFrame, 0x24) + -0x30) | 0;
+      rect.top = 0xd2;
+      rect.right = (rect.left + 0x24) | 0;
+      rect.bottom = 0x24;
+      backBuffer.drawSurface(screen.buttonsSurface, rect, 0x254, 0x13);
+    } else {
+      rect.left = 0;
+      const frameCase = (screen.animFrame - 7) | 0;
+      switch (ugt(frameCase, 4) ? -1 : frameCase) {
+      case 0:
+        rect.top = 0x42;
+        rect.right = 0x91;
+        break;
+      case 1:
+        rect.top = 0x84;
+        rect.right = 0xd1;
+        break;
+      case 2:
+        rect.top = 0xc6;
+        rect.right = 0x114;
+        break;
+      case 3:
+        rect.top = 0x108;
+        rect.right = 0x14f;
+        break;
+      case 4:
+        rect.top = 0x14a;
+        rect.right = 0x185;
+        break;
+      default:                                        // animFrame == 6
+        rect.top = 0;
+        rect.right = 0x49;
+        break;
+      }
+      rect.bottom = (rect.top + 0x42) | 0;
+      backBuffer.drawSurface(screen.buttonsSurface, rect, 0xcf, 5);
+    }
+  } else {
+    if (screen.animFrame > 5) {
+      screen.animFrame = 0;
+    }
+    rect.left = 0;
+    rect.top = (Math.imul((screen.animFrame % 3) | 0, 0x42) + 0x18c) | 0;
+    rect.right = 0x185;
+    rect.bottom = (rect.top + 0x42) | 0;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 0xcf, 5);
+    rect.left = (Math.imul(screen.animFrame, 0x24) + 0x180) | 0;
+    rect.top = 0xd2;
+    rect.right = (rect.left + 0x24) | 0;
+    rect.bottom = 0x24;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 0xab, 0x13);
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 0x254, 0x13);
+  }
+
+  if ((readTickCount() | 0) > ((screen.lastAnimTick + ANIM_FRAME_MS) | 0)) {
+    screen.lastAnimTick = readTickCount() >>> 0;
+    screen.animFrame = (screen.animFrame + 1) | 0;
+  }
+}
+
+export function drawSelectedServerStatus(screen: CStartNetScreen, backBuffer: Surface) {
+  let textBuf: string;
+  let selectedEntry = screen.serverList.iterateEntries(1);
+  if (selectedEntry !== 0) {
+    do {
+      if (selectedEntry.isSelected() !== 0) {
+        if (G.serverStatusBlinkCounter < 3) {
+          textBuf = format("%s", selectedEntry.getEntryName());
+          drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
+            (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
+          textBuf = format("%ld", selectedEntry.getEntryNumber());
+          drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.right + -0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
+            ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
+        }
+        textBuf = format("%s", selectedEntry.getEntryComment());
+        drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+        selectedEntry = 0;
+      } else {
+        selectedEntry = screen.serverList.iterateEntries(0);
+      }
+    } while (selectedEntry !== 0);
+  }
+}
+
+export function drawLobbyPlayers(screen: CStartNetScreen, backBuffer: Surface) {
+  let textBuf: string;
+  let player = iteratePlayerList(screen.lobbyPlayers, 1);
+  let skippedPlayers = 0;
+  if ((screen.lobbyScrollBar.getValue() | 0) > 0 && player !== 0) {
+    for (;;) {
+      skippedPlayers = (skippedPlayers + 1) | 0;
+      player = iteratePlayerList(screen.lobbyPlayers, 0);
+      if ((screen.lobbyScrollBar.getValue() | 0) <= skippedPlayers) break;
+      if (player === 0) break;
+    }
+  }
+  let textY = LOBBY_LIST.top;
+  if (player !== 0 && ((LOBBY_LIST.bottom + -0xe) | 0) > textY) {
+    for (;;) {
+      const playerInfo = player.getInfoText();
+      const playerName = player.getName();
+      textBuf = format("%s/%s", playerName, playerInfo);
+      drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.left, textY, (LOBBY_LIST.right - LOBBY_LIST.left) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+      textY = (textY + 0xf) | 0;
+      player = iteratePlayerList(screen.lobbyPlayers, 0);
+      if (player === 0) break;
+      if (!(((LOBBY_LIST.bottom + -0xe) | 0) > textY)) break;
+    }
+  }
+}
+
+export function drawChatLines(screen: CStartNetScreen, backBuffer: Surface) {
+  const lineTotal = sumChatLineCounts(screen.chatLines, 0);
+  let lineNo = 0;                                     // lines drawn or skipped so far
+  let textY = CHAT_LIST.top;
+  let lineGroup: CLobbyChatLine;                      // current line group
+  if ((lineTotal | 0) > 0xa) {
+    lineGroup = iterateChatLines(screen.chatLines, 1) as CLobbyChatLine;
+    const firstGroupLines = lineGroup.getLineCount();
+    lineNo = ((lineTotal | 0) + -0xa) | 0;
+    if ((firstGroupLines | 0) > lineNo) {
+      do {
+        const lineText = lineGroup.getLineText(lineNo);
+        const textX = (CHAT_LIST.left + 0x14) | 0;
+        drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+        lineNo = (lineNo + 1) | 0;
+        textY = (textY + 0xf) | 0;
+      } while ((lineGroup.getLineCount() | 0) > lineNo);
+    }
+    lineGroup = iterateChatLines(screen.chatLines, 0) as CLobbyChatLine;
+  } else {
+    lineGroup = iterateChatLines(screen.chatLines, 1) as CLobbyChatLine;
+  }
+  while (lineNo < (lineTotal | 0)) {
+    let lineIdx = 0;
+    if ((lineGroup.getLineCount() | 0) > 0) {
+      do {
+        const lineText = lineGroup.getLineText(lineIdx);
+        if (lineIdx !== 0) {
+          const textX = (CHAT_LIST.left + 0x14) | 0;
+          drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+        } else {
+          drawShadowedTextAligned(backBuffer, lineText, CHAT_LIST.left, textY, (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16,
+            ALIGNED_TEXT_COLOR.GREEN);
+          // the sender prefix up to and including the first ':' (the whole line without one), redrawn highlighted
+          const colon = lineText.indexOf(":");
+          const prefix = colon >= 0 ? lineText.slice(0, colon + 1) : lineText;
+          drawShadowedTextAligned(backBuffer, prefix, CHAT_LIST.left, textY,
+            (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+        }
+        lineNo = (lineNo + 1) | 0;
+        lineIdx = (lineIdx + 1) | 0;
+        textY = (textY + 0xf) | 0;
+      } while ((lineGroup.getLineCount() | 0) > lineIdx);
+    }
+    lineGroup = iterateChatLines(screen.chatLines, 0) as CLobbyChatLine;
+  }
+}
+
+export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, gameList: CGameList) {
+  let textBuf: string;
+  let rowY = SESSION_LIST.top;
+  let session = gameList.getFirstOrNextItem(1);
+  let skippedRows = 0;
+  if ((screen.sessionScrollBar.getValue() | 0) > 0 && session !== 0) {
+    do {
+      session = gameList.getFirstOrNextItem(0);
+      skippedRows = (skippedRows + 1) | 0;
+    } while ((screen.sessionScrollBar.getValue() | 0) > skippedRows && session !== 0);
+  }
+  if (session !== 0 && ((SESSION_LIST.bottom + -0xe) | 0) > rowY) {
+    for (;;) {
+      if (session.isSessionChosen() !== 0) {
+        fillRect(backBuffer, SESSION_LIST.left, rowY, SESSION_LIST.right, (rowY + 0xf) | 0, 0x000000);
+      }
+      // the row's colour: green for this version, yellow for a server game (version + 1, even), red otherwise
+      let textStyle;
+      if (uint16(session.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
+        textStyle = ALIGNED_TEXT_COLOR.GREEN;
+      } else {
+        const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
+        if (nextVersion === int16(session.getVersionCode())) {
+          // an odd version (the original computes the signed remainder v % 2 branch-free)
+          const v = int16(session.getVersionCode());
+          if ((v % 2) !== 0) {
+            textStyle = ALIGNED_TEXT_COLOR.RED;
+          } else {
+            textStyle = ALIGNED_TEXT_COLOR.YELLOW;
+          }
+        } else {
+          textStyle = ALIGNED_TEXT_COLOR.RED;
+        }
+      }
+      if (gameList.getSortMode() === 0) {
+        const hostName = session.getHostPlayerName();
+        const hostLocation = session.getHostLocation();
+        textBuf = format("%s/%s", hostLocation, hostName);
+      } else {
+        const hostLocation = session.getHostLocation();
+        const hostName = session.getHostPlayerName();
+        textBuf = format("%s/%s", hostName, hostLocation);
+      }
+      drawShadowedTextAligned(backBuffer, textBuf, 0x26, rowY, 0x96, FONT.ARIAL16, textStyle);
+      const description = session.getSessionDescription();
+      const maxPlayers = int16(session.getSessionMaxPlayers());
+      const playerCount = int16(session.getSessionPlayerCount());
+      textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, description);
+      drawShadowedTextAligned(backBuffer, textBuf, 0xbd, rowY, 0x82, FONT.ARIAL16, textStyle);
+      if (uint16(session.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
+        if (int16(session.getSessionGameOption()) >= 0 && int16(session.getSessionGameOption()) < 5) {
+          textBuf = format("%s", G.gameTypeNames[int16(session.getSessionGameOption())]);
+        } else {
+          textBuf = format("%s", G.gameTypeNames[5]);
+        }
+      } else {
+        let isEven = false;
+        const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
+        if (nextVersion === int16(session.getVersionCode())) {
+          const v = int16(session.getVersionCode());
+          isEven = (v % 2) === 0;
+        }
+        if (isEven) {
+          // Original bug: the index is not range-checked here; outside 0..5 the original reads past
+          // G.gameTypeNames[6].
+          textBuf = format("%s (S)", G.gameTypeNames[int16(session.getSessionGameOption())]);
+        } else {
+          textBuf = format("%s", session.getSessionVersionText());
+        }
+      }
+      drawShadowedTextAligned(backBuffer, textBuf, 0x144, rowY, 0x50, FONT.ARIAL16, textStyle);
+      textBuf = format("%s", session.getSessionComment());
+      drawShadowedTextAligned(backBuffer, textBuf, 0x199, rowY, 0x14f, FONT.ARIAL16, textStyle);
+      rowY = (rowY + 0xf) | 0;
+      session = gameList.getFirstOrNextItem(0);
+      if (session === 0) break;
+      if (!(((SESSION_LIST.bottom + -0xe) | 0) > rowY)) break;
+    }
+  }
+}
+
+export function drawTicker(screen: CStartNetScreen, backBuffer: Surface) {
+  const startX = screen.tickerX;
+  drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, screen.tickerCharIndex), startX, TICKER_STRIP.top, (0x320 - startX) | 0, FONT.ARIAL14,
+    ALIGNED_TEXT_COLOR.GREEN);
+  screen.tickerX = (screen.tickerX + -3) | 0;
+  if (screen.tickerX < 0) {
+    // advance by the width (in font 0) of the character that scrolled out
+    const charWidth = textWidth(G.app.getFont(0), cadd(G.netTickerText, screen.tickerCharIndex), 1);
+    screen.tickerX = (screen.tickerX + charWidth) | 0;
+    screen.tickerCharIndex = (screen.tickerCharIndex + 1) >>> 0;
+    if (!ugt(strlen(G.netTickerText), screen.tickerCharIndex)) {
+      screen.tickerX = TICKER_STRIP.right;
+      screen.tickerCharIndex = 0;
+      if (cbyte(G.app.getConfig().getLocalAddress(), 0) === 0) {
+        screen.tickerMessages.advanceSelection();
+        G.netTickerText = cString(screen.tickerMessages.getCurrentMessage());
+      }
+    }
+  }
+}
+
+export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Surface, packetQueue: CListServerLink) {
+  // The packet queue keeps the server's SOCKADDR_IN as 16 raw bytes; the original compares the dword at offset 4
+  // (sin_addr) with the entry's sin_addr.
+  // (the original tests packetQueue for NULL: never, it is a CApp member)
+  const serverAddr = packetQueue.getServerAddress();
+  let linkEntry = screen.serverList.iterateEntries(1);
+  if (linkEntry !== 0) {
+    do {
+      const entryAddr = linkEntry.getSockAddr();
+      if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
+        drawShadowedTextAligned(backBuffer, linkEntry.getEntryComment(), 0x1e, 0x202, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+        linkEntry = 0;
+      } else {
+        linkEntry = screen.serverList.iterateEntries(0);
+      }
+    } while (linkEntry !== 0);
+  }
+}
+
+export function drawOnlinePlayerCount(screen: CStartNetScreen, backBuffer: Surface) {
+  let textBuf: string;
+  const onlineCount = screen.onlinePlayerCount;
+  if (onlineCount > 1) {
+    textBuf = format(G.stringTable.getString(TEXT_GROUP.START_NET, 7), onlineCount);   // "%ld players online!"
+  } else {
+    textBuf = format(G.stringTable.getString(TEXT_GROUP.START_NET, 8), screen.onlinePlayerCount);   // "%ld player online!"
+  }
+  if (screen.onlinePlayerCount > 0) {
+    drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  }
+}
+
+export function redrawTickerStripEdges(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
+  rect.left = 0;
+  rect.top = TICKER_STRIP.top;
+  rect.right = TICKER_STRIP.left;
+  rect.bottom = TICKER_STRIP.bottom;
+  backBuffer.drawSurface(screen.backgroundSurface, rect, 0, TICKER_STRIP.top);
+  rect.left = TICKER_STRIP.right;
+  rect.top = TICKER_STRIP.top;
+  rect.right = 0x320;
+  rect.bottom = TICKER_STRIP.bottom;
+  backBuffer.drawSurface(screen.backgroundSurface, rect, TICKER_STRIP.right, TICKER_STRIP.top);
+}
+
+export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
+  let textBuf: string;
+  if (screen.isServerListOpen !== 0) {
+    rect.left = SERVER_PANEL_SPRITE.left;
+    rect.top = SERVER_PANEL_SPRITE.top;
+    rect.right = SERVER_PANEL_SPRITE.right;
+    rect.bottom = SERVER_PANEL_SPRITE.bottom;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, SERVER_BUTTON.left, SERVER_BUTTON.bottom);
+    const listBar = screen.serverScrollBar;
+    listBar.draw();
+    let serverRowY = SERVER_LIST.top;
+    let listEntry = screen.serverList.iterateEntries(1);
+    let skippedServers = 0;
+    if ((listBar.getValue() | 0) > 0 && listEntry !== 0) {
+      do {
+        listEntry = screen.serverList.iterateEntries(0);
+        skippedServers = (skippedServers + 1) | 0;
+      } while ((listBar.getValue() | 0) > skippedServers && listEntry !== 0);
+    }
+    if (listEntry !== 0 && ((SERVER_LIST.bottom + -0xe) | 0) > serverRowY) {
+      for (;;) {
+        textBuf = format("%s", listEntry.getEntryName());
+        drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.left, serverRowY,
+          (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+        textBuf = format("%ld", listEntry.getEntryNumber());
+        drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.right + -0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+        serverRowY = (serverRowY + 0xf) | 0;
+        listEntry = screen.serverList.iterateEntries(0);
+        if (listEntry === 0) break;
+        if (!(((SERVER_LIST.bottom + -0xe) | 0) > serverRowY)) break;
+      }
+    }
+  }
+}
+
+export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
+  if (G.app.isListServerConnected() === 0) {
+    if (G.app.getFocusedWidget() !== 0) {
+      G.app.setFocusedWidget(0);
+      screen.chatInput.setFocused(0);
+    }
+    rect.left = 0;
+    rect.top = 0x252;
+    rect.right = 0x258;
+    rect.bottom = 0x2b6;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 0x64, 0xfa);
+    const status = int16(screen.serverStatus);
+    let idx;
+    if (status === CONNECT_STATUS.AUTHENTICATING) {
+      idx = 9;                                        // "Doing authentication!! Please wait!"
+    } else if (status === CONNECT_STATUS.TRYING_ANOTHER_SERVER) {
+      idx = 0xa;                                      // "Trying another server!! Please wait!"
+    } else if (status === CONNECT_STATUS.REGISTERING) {
+      idx = 0xb;                                      // "Registering to server!! Please wait!"
+    } else {
+      idx = 0xc;                                      // "Searching servers!! Please wait!"
+    }
+    drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+  }
+}
+
+export function drawLeavePanelOrFocusChat(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
+  if (screen.leaveState >= 0) {
+    if (G.app.getFocusedWidget() !== 0) {
+      G.app.setFocusedWidget(0);
+      screen.chatInput.setFocused(0);
+    }
+    rect.left = 0;
+    rect.top = 0x252;
+    rect.right = 0x258;
+    rect.bottom = 0x2b6;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 0x64, 0xfa);
+    if (screen.chosenButton < 0) {
+      drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Changing chat channel! Please wait!"
+    } else {
+      drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Deregistering chat channel! Please wait!"
+    }
+  } else {
+    if ((countLobbyPlayers(screen.lobbyPlayers) | 0) > 0 && G.app.getFocusedWidget() === 0) {
+      G.app.setFocusedWidget(screen.chatInput);
+      screen.chatInput.setFocused(1);
+    }
+  }
+}
