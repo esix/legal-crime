@@ -4,22 +4,16 @@
 // Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { ult } from "../runtime/mem.ts";
-import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
-import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
+import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
+import { RAID_FAVOURS } from "./favours.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAR_DISTANCE, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
 // </imports>
-
-// The favour a raid paid with favours costs, by business value tier (getBusinessValueTier), for a business in the
-// slums and in the middle-class district. Other districts and tiers cost nothing.
-const RAID_FAVOURS_SLUM = [FAVOUR.RAID_SLUM_TIER0, FAVOUR.RAID_SLUM_TIER1, FAVOUR.RAID_SLUM_TIER2];
-const RAID_FAVOURS_MIDDLE_CLASS = [FAVOUR.RAID_MIDDLE_TIER0, FAVOUR.RAID_MIDDLE_TIER1];
 
 /** Values of raidPhase. */
 const RAID_PHASE = {
@@ -55,24 +49,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // below 10000.0f), or 0.
     /** Returns the police station nearest the raid target, within 10000. */
     findNearestPoliceStation() {
-      let best: CPoliceStation | 0 = 0;
-      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
-      const list = this.world.getCategoryList(WORLD_LIST.POLICE_STATIONS);
-      let station = list.seek(LIST_OP.FIRST, 0);
-      if (station === 0) {
-        return best;
-      }
-      do {
-        const distance = (this.raidTarget as CBusinessBuilding).getDistanceTo(station);
-        const distanceFp = fromDouble(distance);  // float32 value, exact
-        const dist = toFloat32(distanceFp);
-        if (x87Lt(distanceFp, fromDouble(bestDist))) {
-          bestDist = toFloat32(fromDouble(dist));
-          best = station;
-        }
-        station = list.seek(LIST_OP.NEXT, 0);
-      } while (station !== 0);
-      return best;
+      return findNearestPoliceStation(this.world, this.raidTarget as CBusinessBuilding);
     }
 
     // Original: sub_445d72 at 0x445d72
@@ -97,16 +74,12 @@ export class CPoliceRaidCommand extends CMovementCommand {
           if (!player) {
             return 1;
           }
-          const isLowDistrict = ult(district, DISTRICT_CLASS.MIDDLE_CLASS) ? 1 : 0;   // SLUM
-          // (The original tests each district and tier in turn; at most one of the tests matches.)
-          let favour: number | undefined;
-          if (isLowDistrict !== 0) {
-            favour = RAID_FAVOURS_SLUM[tier];
-          } else if (district === DISTRICT_CLASS.MIDDLE_CLASS) {
-            favour = RAID_FAVOURS_MIDDLE_CLASS[tier];
-          }
-          if (favour !== undefined) {
-            if (!player.spendFavoursFor(favour)) {
+          // The rung of the district class and tier read above, if any (the original tests each district and tier in
+          // turn, the slums as district < MIDDLE_CLASS unsigned; at most one test matches). Unlike the button's
+          // findFavourLadderStep walk, the district and tier are read once, before the issuing player.
+          const step = RAID_FAVOURS.find((rung) => rung.districtClass === district && rung.tier === tier);
+          if (step !== undefined) {
+            if (!player.spendFavoursFor(step.favour)) {
               return 1;
             }
           }

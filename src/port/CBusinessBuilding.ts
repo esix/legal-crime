@@ -10,7 +10,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, FACTORY_EVENT, NAME_KIND, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
-import { findFavourLadderStep } from "./favours.ts";
+import { DEMOLISH_FAVOURS, RAID_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
@@ -20,7 +20,6 @@ import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { FavourLadderStep } from "./favours.ts";
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
 
 /** Timer event codes of CBusinessBuilding. */
@@ -93,22 +92,6 @@ const LEGAL_SPRITES = { own: 0x70e, enemy: 0x70f, ally: 0x70d, brownout: 0xd87 }
 // what gets drawn (with that frame).
 const UNOWNED_SPRITE = 0xdc8;
 const UNOWNED_FRAMES_SPRITE = 0x70a;
-
-// The (district class, value tier) → favour ladders of the raid and demolish buttons (drawInfoPanel) and of DEMOLISH
-// (handleNotification), in the order the original tests them. Middle-class tier 2 and the center have no raid
-// favour, and only slum businesses can be demolished.
-const RAID_FAVOURS: FavourLadderStep[] = [
-    { districtClass: DISTRICT_CLASS.SLUM, tier: 0, favour: FAVOUR.RAID_SLUM_TIER0 },
-    { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.RAID_SLUM_TIER1 },
-    { districtClass: DISTRICT_CLASS.SLUM, tier: 2, favour: FAVOUR.RAID_SLUM_TIER2 },
-    { districtClass: DISTRICT_CLASS.MIDDLE_CLASS, tier: 0, favour: FAVOUR.RAID_MIDDLE_TIER0 },
-    { districtClass: DISTRICT_CLASS.MIDDLE_CLASS, tier: 1, favour: FAVOUR.RAID_MIDDLE_TIER1 },
-];
-const DEMOLISH_FAVOURS: FavourLadderStep[] = [
-    { districtClass: DISTRICT_CLASS.SLUM, tier: 0, favour: FAVOUR.DEMOLISH_SLUM_TIER0 },
-    { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.DEMOLISH_SLUM_TIER1 },
-    { districtClass: DISTRICT_CLASS.SLUM, tier: 2, favour: FAVOUR.DEMOLISH_SLUM_TIER2 },
-];
 
 // Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
 // CHotelHQ build it. A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else

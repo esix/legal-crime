@@ -3,10 +3,11 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
+import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
-import { KIND, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
+import { FAR_DISTANCE, KIND, LIST_OP, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -33,6 +34,30 @@ export const COP_REPORT = {
     /** The cop made an arrest: start a patrol. */
     ARREST_DONE: 6,
 } as const;
+
+// Helper (not an original function): the nearest-police-station search that CPoliceRaidCommand and
+// CPoliceArrestCommand each have a copy of (findNearestPoliceStation). Returns the station of
+// WORLD_LIST.POLICE_STATIONS with the smallest float32 distance from `from`, strictly below FAR_DISTANCE, or 0.
+export function findNearestPoliceStation(world: CWorld, from: CMapObject): CPoliceStation | 0 {
+  let nearest: CPoliceStation | 0 = 0;
+  let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
+  const stations = world.getCategoryList(WORLD_LIST.POLICE_STATIONS);
+  let station = stations.seek(LIST_OP.FIRST, 0);
+  if (station === 0) {
+    return nearest;
+  }
+  do {
+    const distance = from.getDistanceTo(station);
+    const distanceFp = fromDouble(distance);  // float32 value, exact
+    const dist = toFloat32(distanceFp);
+    if (x87Lt(distanceFp, fromDouble(bestDist))) {
+      bestDist = toFloat32(fromDouble(dist));
+      nearest = station;
+    }
+    station = stations.seek(LIST_OP.NEXT, 0);
+  } while (station !== 0);
+  return nearest;
+}
 
 // A patrol goes PATROL_DISTANCE cells from the station in one of the four directions and up to PATROL_SPREAD - 1
 // cells across it, starting PATROL_DISTANCE cells to one side; the coordinates are 16-bit words, so the start is

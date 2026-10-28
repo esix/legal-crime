@@ -5,11 +5,11 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { int16, ule } from "../runtime/mem.ts";
-import { fromDouble, fromInt32, toFloat32, x87Ge, x87Le, x87Lt } from "../runtime/x87.ts";
+import { fromDouble, fromInt32, x87Ge, x87Le } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
-import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, setClass } from "./classes.ts";
+import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
 import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
-import { FACTORY_ID, FAR_DISTANCE, FAVOUR, LIST_OP, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
+import { FACTORY_ID, FAVOUR, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -51,25 +51,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
     // Original: sub_446123 at 0x446123
     /** Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the target, within 10000. */
     findNearestPoliceStation() {
-      let nearest: CPoliceStation | 0 = 0;
-      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
-      let dist = 0;                          // float32
-      const stations = this.world.getCategoryList(WORLD_LIST.POLICE_STATIONS);
-      let station = stations.seek(LIST_OP.FIRST, 0);
-      if (station === 0) {
-        return nearest;
-      }
-      do {
-        const distance = (this.destination as CMapObject).getDistanceTo(station);
-        const distanceFp = fromDouble(distance);
-        dist = toFloat32(distanceFp);
-        if (x87Lt(distanceFp, fromDouble(bestDist))) {
-          bestDist = toFloat32(fromDouble(dist));
-          nearest = station;
-        }
-        station = stations.seek(LIST_OP.NEXT, 0);
-      } while (station !== 0);
-      return nearest;
+      return findNearestPoliceStation(this.world, this.destination as CMapObject);
     }
 
     // Original: sub_4461a4 at 0x4461a4
