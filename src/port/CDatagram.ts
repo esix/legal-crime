@@ -89,7 +89,7 @@ export const LIST_RECORD_KIND = {
     SERVER_ENTRY: 1,              // the server list (CServerList)
 } as const;
 
-// The fields of a type-0x7a game record, named after the CGameSessionInfo fields they are stored in.
+// The fields of a LIST_RECORD game record, named after the CGameSessionInfo fields they are stored in.
 export interface GameRecord {
     sessionId: number;
     versionCode: number;
@@ -165,10 +165,10 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e670 at 0x43e670
-    // Returns 1 when the message is type 0x7a/0x7b, length >= 0x1e, ntohl(+0x10) == gameId, the 16 name bytes (type
-    // 0x7a: +0x16, type 0x7b: +0x18) compare equal to hostName and ntohs(type 0x7a: +0x26, 0x7b: +0x28) == port (low
-    // word, signed); else 0.
-    /** Returns 1 if a 0x7a/0x7b message carries the given game id, 16-byte host name and port. */
+    // Returns 1 when the message is a LIST_RECORD / LIST_REMOVE, length >= 0x1e, ntohl(+0x10) == gameId, the 16 name
+    // bytes (LIST_RECORD: +0x16, LIST_REMOVE: +0x18) compare equal to hostName and ntohs(LIST_RECORD: +0x26,
+    // LIST_REMOVE: +0x28) == port (low word, signed); else 0.
+    /** Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given game id, 16-byte host name and port. */
     matchesGameHostKey(gameId: number, hostName: string, port: number) {
       let value;
       if (this.payloadLength < 0x1e) {

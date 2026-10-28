@@ -170,7 +170,7 @@ export class CPacket extends CRefItem {
 
     // Original: sub_442bc0 at 0x442bc0
     // Only the low 16 bits of the recipient id are used.
-    /** Appends " %d" recipient id to a type-9 chat message if it fits; returns 1 on success. */
+    /** Appends " %d" recipient id to a TARGETED_CHAT message if it fits; returns 1 on success. */
     appendChatRecipientId(recipientId: number) {
         const msgType = this.getControlMessageType();
         if (msgType !== CONTROL_MSG.TARGETED_CHAT) {
@@ -203,7 +203,7 @@ export class CPacket extends CRefItem {
     // Original: sub_442ce0 at 0x442ce0
     // playerSlot and readyFlag are used as int16. Both callers pass 0 for unusedValue (readPlayerInfoMessage reads it
     // back, and CGameSetupPlayer stores it in a field nothing reads).
-    /** Fills the payload with type-4 player-info control message; returns the new length. */
+    /** Fills the payload with a PLAYER_INFO control message; returns the new length. */
     writePlayerInfoMessage(playerSlot: number, playerName: string, unusedValue: number, infoText: string, readyFlag: number, clientId: number) {
         return this.setPayloadMessage(format("-1 %ld %d %d %s %ld %s %ld \n", CONTROL_MSG.PLAYER_INFO, int16(playerSlot), int16(readyFlag),
             lengthPrefixed(playerName), unusedValue, lengthPrefixed(infoText), clientId));
@@ -211,7 +211,7 @@ export class CPacket extends CRefItem {
 
     // Original: sub_442d60 at 0x442d60
     // value is used as int16.
-    /** Fills the payload with type-7 control message (name, text, value); returns new length. */
+    /** Fills the payload with a NOTICE control message (name, text, value); returns new length. */
     writeNoticeMessage(senderName: string, text: string, value: number) {
         return this.setPayloadMessage(format("-1 %ld %s %s %d\n", CONTROL_MSG.NOTICE, lengthPrefixed(senderName), lengthPrefixed(text), int16(value)));
     }
@@ -223,13 +223,13 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442ec6 at 0x442ec6
-    /** Fills the payload with type-5 chat control message (sender, text); returns new length. */
+    /** Fills the payload with a CHAT control message (sender, text); returns new length. */
     writeChatMessage(senderName: string, text: string) {
         return this.setPayloadMessage(format("-1 %ld %s %s \n", CONTROL_MSG.CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
 
     // Original: sub_442f34 at 0x442f34
-    /** Fills the payload with type-3 game-settings control message; returns the new length. */
+    /** Fills the payload with a GAME_SETTINGS control message; returns the new length. */
     writeGameSettingsMessage(gameMode: number, maxPlayers: number, mapName: string, description: string, startingCash: number,
         alliedVictory: number) {
         return this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", CONTROL_MSG.GAME_SETTINGS, gameMode, maxPlayers, lengthPrefixed(mapName),
@@ -237,7 +237,7 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442fb0 at 0x442fb0
-    /** Fills the payload with type-9 chat header (sender, text) awaiting recipient ids. */
+    /** Fills the payload with a TARGETED_CHAT header (sender, text) awaiting recipient ids. */
     writeTargetedChatMessage(senderName: string, text: string) {
         return this.setPayloadMessage(format("-1 %ld %s %s ", CONTROL_MSG.TARGETED_CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
@@ -328,9 +328,9 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_4431c0 at 0x4431c0
-    // For a type-2 message: skips past the second space of the text and returns atoi of the rest as an int16.
+    // For a PLAYER_ID message: skips past the second space of the text and returns atoi of the rest as an int16.
     // (The original stores it through a pointer and returns 1, or 0 for another message.)
-    /** Parses a "-1 2 <id>" control packet: the int16 player id, or null. */
+    /** Parses a PLAYER_ID ("-1 2 <id>") control packet: the int16 player id, or null. */
     readPlayerIdMessage(): number | null {
       const msgType = this.getControlMessageType();
       if (msgType !== CONTROL_MSG.PLAYER_ID) {
@@ -346,7 +346,7 @@ export class CPacket extends CRefItem {
 
     // Original: sub_443230 at 0x443230
     // (The original stores the two values through out-pointers and returns 1, or 0 for another message type.)
-    /** Parses a type-8 "-1 8 <a> <b>" control packet: its two numbers (undefined where missing), or null. */
+    /** Parses a DROP_PLAYER ("-1 8 <a> <b>") control packet: its two numbers (undefined where missing), or null. */
     readValuePairMessage(): (number | undefined)[] | null {
       const msgType = this.getControlMessageType();
       if (msgType !== CONTROL_MSG.DROP_PLAYER) {
@@ -359,7 +359,7 @@ export class CPacket extends CRefItem {
     // Message layout: "<x> <x> <slot> <ready> <len> <name> <unused> <len> <info text> <client id>" (fields separated by
     // single spaces; the two strings are length-prefixed and copied byte by byte, then NUL-terminated). ok is 1 on
     // success, 0 on a malformed message; the fields parsed before a failure are still set.
-    /** Parses a type-4 player-info control packet with its two length-prefixed strings. */
+    /** Parses a PLAYER_INFO control packet with its two length-prefixed strings. */
     readPlayerInfoMessage(): { ok: number; playerSlot?: number; readyFlag?: number; playerName?: string; unusedValue?: number;
         infoText?: string; clientId?: number } {
       let playerSlot: number | undefined;
@@ -403,7 +403,7 @@ export class CPacket extends CRefItem {
     // malformed message (the fields parsed before a failure are still set).
     // The original takes a third pointer for the trailing value, overwrites it with 0 and stores the value
     // through it, a word store to address 0; so the value is never returned.
-    /** Parses a type-7 notice packet: sender name and text. */
+    /** Parses a NOTICE control packet: sender name and text. */
     readNoticeMessage(): { ok: number; senderName?: string; text?: string } {
       let senderName: string | undefined;
       let text: string | undefined;
@@ -460,22 +460,22 @@ export class CPacket extends CRefItem {
 
     // Original: sub_443752 at 0x443752
     // (The original returns ok and stores the fields through pointers.)
-    /** Parses a type-11 ping control packet: player id and send tick. */
+    /** Parses a PING control packet: player id and send tick. */
     readPingMessage(): { ok: number; playerId?: number; sendTick?: number } {
       const ping = this.readIdAndTick(CONTROL_MSG.PING);
       return { ok: ping.ok, playerId: ping.playerId, sendTick: ping.tick };
     }
 
     // Original: sub_443814 at 0x443814
-    // Same as readPingMessage for a type-12 message.
-    /** Parses a type-12 ping reply control packet: player id and echoed tick. */
+    // Same as readPingMessage for a PING_REPLY message.
+    /** Parses a PING_REPLY control packet: player id and echoed tick. */
     readPingReplyMessage(): { ok: number; playerId?: number; echoedTick?: number } {
       const reply = this.readIdAndTick(CONTROL_MSG.PING_REPLY);
       return { ok: reply.ok, playerId: reply.playerId, echoedTick: reply.tick };
     }
 
     // Original: sub_4438d6 at 0x4438d6
-    // Same as readPlayerIdMessage for a type-6 message: skips past the second space and returns atoi of the rest.
+    // Same as readPlayerIdMessage for a KICK_PLAYER message: skips past the second space and returns atoi of the rest.
     // (The original stores it through a pointer and returns 1, or 0 for another message.)
     /** Parses a "-1 6 <id>" kick-player control packet: the int16 player id, or null. */
     readKickPlayerMessage(): number | null {
@@ -493,7 +493,7 @@ export class CPacket extends CRefItem {
     // Original: sub_443946 at 0x443946
     // Message layout: "<x> <x> <len> <sender> <len> <text>" (both strings copied byte by byte and NUL-terminated).
     // ok is 1 on success, else 0; the fields parsed before a failure are still set.
-    /** Parses a type-5 chat control packet: sender name and text. */
+    /** Parses a CHAT control packet: sender name and text. */
     readChatMessage(): { ok: number; senderName?: string; text?: string } {
       let senderName: string | undefined;
       let text: string | undefined;
@@ -523,7 +523,7 @@ export class CPacket extends CRefItem {
     // on success, 0 on a parse failure; the fields parsed before a failure are still set.
     // Original bug: indices are never bounded; the original can read past the payload into payloadLength here.
     // Original bug: the name/text copies are unbounded (the original can overflow the caller's buffers).
-    /** Parses a type-3 game-settings packet: mode, max players, map name, description, starting cash, allied victory. */
+    /** Parses a GAME_SETTINGS control packet: mode, max players, map name, description, starting cash, allied victory. */
     readGameSettingsMessage(): { ok: number; gameMode?: number; maxPlayers?: number; mapName?: string; description?: string;
         startingCash?: number; alliedVictory?: number } {
       let gameMode: number | undefined;
@@ -578,7 +578,7 @@ export class CPacket extends CRefItem {
     // else 0.
     // Original bug: indices are never bounded; the original can read past the payload into payloadLength here.
     // Original bug: the sender/text copies are unbounded (the original can overflow the caller's buffers).
-    /** Parses a type-9 chat packet: sender and text; ok is 1 if playerId is a recipient. */
+    /** Parses a TARGETED_CHAT control packet: sender and text; ok is 1 if playerId is a recipient. */
     readTargetedChatMessage(playerId: number): { ok: number; sender?: string; text?: string } {
       let sender: string | undefined;
       let text: string | undefined;

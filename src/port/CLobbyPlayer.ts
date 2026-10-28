@@ -30,7 +30,7 @@ export class CLobbyPlayer extends CRefItem {
 
     // Original: sub_45f9d0 at 0x45f9d0
     // Takes ownership of the packet (deleted here). Sets the default name from the string table, then decodes the
-    // player-info record (type 0x3e) into the fields. Returns this.
+    // player-info record (LOBBY_PLAYER) into the fields. Returns this.
     /** Constructor (CLobbyPlayer). */
     initLobbyPlayer(packet: CDatagram): this {
         this.initRefItem(0);                                 // CRefItem tag 0

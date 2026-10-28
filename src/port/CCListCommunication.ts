@@ -867,7 +867,7 @@ export class CCListCommunication {
       if (type === DATAGRAM_TYPE.GAME_STARTED) {
         return this.sendWhole(message, this.licenceServerAddress);
       }
-      // any other type (type 3 too, which the original tests first, to the same effect)
+      // any other type (UNUSED_3 too, which the original tests first, to the same effect)
       if ((ntohs(this.secondaryServerAddress.sinPort) & 0xffff) === 0) {
         return 1;
       }

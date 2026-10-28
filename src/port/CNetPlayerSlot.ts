@@ -60,9 +60,9 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45ac57 at 0x45ac57
     // Stamps the CPacketAck with (next send seq, local player id, last in-order seq), queues it in the outgoing
-    // queue, advances the send sequence modulo 0xffffffff, and for message types 0xb / 0xc (ping / ping reply)
+    // queue, advances the send sequence modulo 0xffffffff, and for CONTROL_MSG.PING / PING_REPLY messages
     // hands it straight to the communication object G.udpGameComm.
-    /** Stamp seq/sender/ack, queue in outgoing list; send types 0xb/0xc immediately. */
+    /** Stamp seq/sender/ack, queue in outgoing list; send PING / PING_REPLY immediately. */
     sendPacket(packet: CPacketAck) {
       // setHeader reads only the low byte of the player id.
       packet.setHeader(this.nextSendSeq, this.senderId, this.lastInOrderSeq);
@@ -152,8 +152,8 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45ae60 at 0x45ae60
     // Records the receive tick, acknowledges up to the packet's ack field, and if it is not already delivered
     // (seq <= last in-order seq) inserts it in order into the received list, then advances the last in-order seq over
-    // the in-order run. Message type 0xb (ping) is answered with a type-0xc CPacketAck sent through sendPacket;
-    // type 0xc (ping reply) is passed to recordPingReply. A packet already delivered is deleted.
+    // the in-order run. A CONTROL_MSG.PING is answered with a PING_REPLY CPacketAck sent through sendPacket; a
+    // PING_REPLY is passed to recordPingReply. A packet already delivered is deleted.
     /** Record receive, process ack, insert in order, answer pings. */
     receivePacket(packet: CPacketAck) {
       this.lastReceiveTick = readTickCount() | 0;

@@ -93,17 +93,17 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444aa0 at 0x444aa0
-    // Takes ownership of the packet. For a type-7 packet, parses it and requires id >= 1; then walks the list: a
-    // type-7 packet whose id matches an item removes and deletes that item; other packets are offered to each item
+    // Takes ownership of the packet. For a NOTICE packet, parses it and requires id >= 1; then walks the list: a
+    // NOTICE packet whose id matches an item removes and deletes that item; other packets are offered to each item
     // and consumed when one accepts. If nothing consumed it, a new CGameSetupPlayer is built from the packet and
     // appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
     // Returns the result of the last call made on the exit path taken.
-    /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
+    /** Routes a packet to matching player items, removing on NOTICE or appending a new item. */
     applyPlayerPacket(packet: CPacket) {
       let msg: CPacket | 0 = packet;
       // Original bug: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
       // it with 0 and stores its trailing atoi result through that NULL pointer, so both reads of the id see stack
-      // garbage. It is kept as 0 here, so every type-7 packet fails the id >= 1 check and is deleted.
+      // garbage. It is kept as 0 here, so every NOTICE packet fails the id >= 1 check and is deleted.
       const noticeId = 0;
       let res;
       let item: CGameSetupPlayer | 0;

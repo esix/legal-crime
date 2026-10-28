@@ -179,9 +179,9 @@ export class CGameList {
     }
 
     // Original: sub_43e332 at 0x43e332
-    // Type 0x7a: update matching items or insert a new CGameSessionInfo (with a sound / Beep); type 0x7b: remove
+    // LIST_RECORD: update matching items or insert a new CGameSessionInfo (with a sound / Beep); LIST_REMOVE: remove
     // matching items; the packet is deleted unless it was consumed. Returns the result of the last call made.
-    /** Handles 0x7a (add/update game record, with sound) and 0x7b (remove record) packets. */
+    /** Handles LIST_RECORD (add/update game record, with sound) and LIST_REMOVE (remove record) packets. */
     handleGameListPacket(packet: CDatagram) {
       let pkt: CDatagram | 0 = packet;
       let record: CGameSessionInfo | 0;

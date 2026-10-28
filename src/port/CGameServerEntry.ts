@@ -1,4 +1,4 @@
-// A game server in the network address book, built from a type-0x7a record; a CRefItem with tag 0.
+// A game server in the network address book, built from a LIST_RECORD record; a CRefItem with tag 0.
 // `address` is an embedded SOCKADDR_IN (sinPort, sinAddr).
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
@@ -31,7 +31,7 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_45ec80 at 0x45ec80
-    // Constructor from a CDatagram holding a type-0x7a record. The packet is deleted only when readServerEntryTexts
+    // Constructor from a CDatagram holding a LIST_RECORD record. The packet is deleted only when readServerEntryTexts
     // succeeds (the early-out keeps it).
     /** Constructor (CGameServerEntry). */
     initGameServerEntry(packet: CDatagram): this {
@@ -72,7 +72,7 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_436d50 at 0x436d50
-    /** Returns the int16 value from the type-0x7a record stored at +0xac (shown as %ld). */
+    /** Returns the int16 value from the LIST_RECORD record stored at +0xac (shown as %ld). */
     getEntryNumber() {
         return this.entryNumber;
     }
@@ -105,7 +105,7 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_45edb6 at 0x45edb6
-    // Server-entry method. The packet is a record of type 0x7b and is not deleted here.
+    // Server-entry method. The packet is a LIST_REMOVE record and is not deleted here.
     /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
     isPacketFromHostAddress(packet: CDatagram) {
         // Original bug: in the original the host and port are uninitialised locals when readListRemoveKey fails; ""

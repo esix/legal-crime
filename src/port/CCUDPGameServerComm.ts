@@ -9,7 +9,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { fieldPtr, int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
-import { ACK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
+import { LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -274,7 +274,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           packet = result;
           if (result !== 0) {
             do {
-              result = (packet as CPacketAck).isAckControlMessage();
+              result = (packet as CPacketAck).isLinkControlMessage();
               if (result !== 0) {
                 this.applyControlPacket(packet as CPacketAck);
               } else {
@@ -538,16 +538,17 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465a60 at 0x465a60
-    // Control message: type 0xb stores the parsed id byte in localPlayerId; type 0xd queues a new "-1 10" CPacket
-    // on messagePacketInbox (deleted if the insert fails); 0xe and others do nothing. The packet is always deleted.
+    // Link control message: JOIN_ACCEPTED stores the parsed id byte in localPlayerId; GAME_FULL queues a new
+    // CONTROL_MSG.GAME_FULL ("-1 10") CPacket on messagePacketInbox (deleted if the insert fails); PLAYER_DROPPED and
+    // the others do nothing. The packet is always deleted.
     // Returns the last callee's result (tracked below; the only caller ignores it).
-    /** Applies a control packet: type 0xb sets own id, 0xd queues a reply message; deletes it. */
+    /** Applies a link control packet: JOIN_ACCEPTED sets own id, GAME_FULL queues a message; deletes it. */
     applyControlPacket(packet: CPacketAck) {
       let result = packet.parseControlType();
-      if (result === ACK_CONTROL_MSG.JOIN_ACCEPTED) {
+      if (result === LINK_CONTROL_MSG.JOIN_ACCEPTED) {
         result = packet.readControlPlayerId();
         this.localPlayerId = int8(result);
-      } else if (result === ACK_CONTROL_MSG.GAME_FULL) {
+      } else if (result === LINK_CONTROL_MSG.GAME_FULL) {
         result = new CPacket();
         let newPacket = result;
         if (newPacket !== 0) {
@@ -625,7 +626,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465ff0 at 0x465ff0
     // Called from the network thread loop for each received datagram.
-    // A type-0xc message (ping reply) is forwarded to recordPingReply with its second number. Otherwise the
+    // A CONTROL_MSG.PING_REPLY message is forwarded to recordPingReply with its second number. Otherwise the
     // CPacketAck header is read, awaitingAckList is trimmed, and a packet with a new sequence number is inserted into
     // receiveQueue in order; then receiveSequence is advanced over consecutive items. A duplicate / old packet is
     // deleted.

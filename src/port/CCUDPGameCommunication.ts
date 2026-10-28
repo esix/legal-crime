@@ -12,7 +12,7 @@
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16, int8, localRef, pack16, rd32, setLo16, uint8, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
-import { ACK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
+import { LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -373,7 +373,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               srcAddr.sinZero.set(fromAddr.sinZero);
               slot = this.findSlotByAddress(srcAddr);
               if (slot === 0) {
-                if (packet.isAckControlMessage() !== 0 && packet.parseControlType() === ACK_CONTROL_MSG.JOIN_REQUEST) {
+                if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
                   this.dispatchControlPacket(packet);
                 } else if ((packet as CPacketAck | 0) !== 0) {
                   packet.destroy(1);
@@ -395,7 +395,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
                 packet = slot.popReceivedPacket();
                 if (packet !== 0) {
                   anyReceived = 1;
-                  if (packet.isAckControlMessage() !== 0) {
+                  if (packet.isLinkControlMessage() !== 0) {
                     this.dispatchControlPacket(packet);
                   } else if (packet.isTextControlMessage() !== 0) {
                     this.routeMessagePacket(packet);
@@ -714,7 +714,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     dispatchControlPacket(packet: CPacketAck) {
       let result: any = packet.parseControlType();   // any: reused for numbers, addresses, slots and packets
       switch (result) {
-        case ACK_CONTROL_MSG.JOIN_REQUEST: {
+        case LINK_CONTROL_MSG.JOIN_REQUEST: {
           const senderAddr = new SockAddrIn();
           result = packet.copyAddressTo(senderAddr);
           // find slot by address
@@ -758,7 +758,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           result = newSlot.setAckSequence(result);
           break;
         }
-        case ACK_CONTROL_MSG.JOIN_ACCEPTED: {
+        case LINK_CONTROL_MSG.JOIN_ACCEPTED: {
           const playerId = packet.readControlPlayerId();
           const slots2 = this.playerSlots;
           result = slots2.moveFirst();
@@ -774,10 +774,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           this.localPlayerId = int8(playerId);
           break;
         }
-        case ACK_CONTROL_MSG.PLAYER_TABLE:
+        case LINK_CONTROL_MSG.PLAYER_TABLE:
           result = packet.applyPlayerTable(this, this.localPlayerId);
           break;
-        case ACK_CONTROL_MSG.GAME_FULL: {
+        case LINK_CONTROL_MSG.GAME_FULL: {
           const message = new CPacket().initPacket();
           result = message;
           if (message === 0) break;
@@ -788,7 +788,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           result = message.destroy(1);
           break;
         }
-        case ACK_CONTROL_MSG.PLAYER_DROPPED: {
+        case LINK_CONTROL_MSG.PLAYER_DROPPED: {
           // Original bug: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
           const drop = packet.readPlayerDroppedNotice();
           const droppedSlot = this.findSlotById(drop.slotId);
@@ -840,7 +840,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           }
           break;
         }
-        case ACK_CONTROL_MSG.RELAY: {
+        case LINK_CONTROL_MSG.RELAY: {
           const relayed = packet.unwrapRelayedPacket();
           const turnPacket = relayed.packet;
           const srcSlot = this.findSlotById(relayed.recoveryPeerId);

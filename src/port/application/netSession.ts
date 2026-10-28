@@ -125,7 +125,7 @@ export function startNetSession(app: CApp, isHost: number) {
         return 1;
     };
     if (app.kickedGames.isKickedFrom(session) !== 0) {
-        // CInfoWindow with strings (9, 9..0xd)
+        // CInfoWindow with the APP strings 9..0xd
         const newWindow = new CInfoWindow();
         const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
         const infoWin = newWindow.initInfoWindow(str, 1);
@@ -140,7 +140,7 @@ export function startNetSession(app: CApp, isHost: number) {
         (app.startNetScreen as CStartNetScreen).clearChosenButton();
         return 0;
     }
-    // Shared block (version mismatch): CInfoWindow with strings (9, 0xe..0x14)
+    // Shared block (version mismatch): CInfoWindow with the APP strings 0xe..0x14
     const showVersionMismatch = () => {
         const newWindow = new CInfoWindow();
         const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"

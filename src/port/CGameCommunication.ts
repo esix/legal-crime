@@ -13,7 +13,7 @@
 //  3. Game traffic (NET_PORT.GAME): a GameCommunication, either the peer-to-peer comm CCUDPGameCommunication (every
 //     player, the host too, has one, with a CNetPlayerSlot per player; the host is player 1) or the server comm
 //     CCUDPGameServerComm (one link to a game server). They carry text CPackets: "-1 <type> ..." CONTROL_MSG (the
-//     game setup and session messages), "-2 <type> ..." ACK_CONTROL_MSG (the peer-to-peer comm's link control: join,
+//     game setup and session messages), "-2 <type> ..." LINK_CONTROL_MSG (the peer-to-peer comm's link control: join,
 //     player table, drop, relay) and "<factory id> ..." (the game's controls and commands, CGameOutput_Text).
 //     application/netSession.ts starts a session and dispatches the CONTROL_MSGs.
 //

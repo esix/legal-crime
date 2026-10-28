@@ -51,12 +51,12 @@ export class CPendingServerPacket extends CRefItem {
     }
 
     // Original: sub_461085 at 0x461085
-    // Reads a dword from the stored packet (+0xc) and from the given packet (record
-    // types 0x78..0x7f); returns 1 if the second read succeeded and both dwords are equal, else 0.
+    // Reads a dword from the stored packet (+0xc) and from the given packet (record types
+    // SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST); returns 1 if the second read succeeded and both dwords are equal, else 0.
     /** Returns 1 if the packet carries the same sequence dword as this pending packet. */
     matchesPendingPacketSequence(packet: CDatagram) {
         // This would be uninitialised in the original only if the first read failed, which cannot happen: the stored
-        // packet is always one of types 0x78..0x7f with length >= 6. The 0 is never observed.
+        // packet is always one of types SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST with length >= 6. The 0 is never observed.
         const pendingSeq = (this.packet as CDatagram).readServerSequence() ?? 0;
         const packetSeq = packet.readServerSequence();
         if (packetSeq !== null) {

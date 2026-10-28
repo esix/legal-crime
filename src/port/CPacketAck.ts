@@ -17,10 +17,10 @@ import { storeText } from "./packets.ts";
 import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // </imports>
 
-// Link control message types: the number after the "-2" of a link control message (isAckControlMessage,
+// Link control message types: the number after the "-2" of a link control message (isLinkControlMessage,
 // parseControlType). They manage the connections of the UDP game communication (CCUDPGameCommunication
-// .dispatchControlPacket on the host side, CCUDPGameServerComm.applyControlPacket).
-export const ACK_CONTROL_MSG = {
+// .dispatchControlPacket on the host and the joining side, CCUDPGameServerComm.applyControlPacket).
+export const LINK_CONTROL_MSG = {
     JOIN_REQUEST: 0xa,
     JOIN_ACCEPTED: 0xb,           // the player id the host assigned
     PLAYER_TABLE: 0xc,            // the slot count, then each slot's id and address
@@ -95,15 +95,15 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_442dd3 at 0x442dd3
-    // Builds "-1 %ld %d %ld\n" with type 0xb, (short)playerId, sendTick. A CPacket builder.
-    /** Formats a "-1" type-11 ping message with player id and send tick into the payload. */
+    // Builds "-1 %ld %d %ld\n" with CONTROL_MSG.PING, (short)playerId, sendTick. A CPacket builder.
+    /** Formats a PING control message with player id and send tick into the payload. */
     buildPingRequest(playerId: number, sendTick: number) {
         return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING, int16(playerId), sendTick));
     }
 
     // Original: sub_442e25 at 0x442e25
-    // Builds "-1 %ld %d %ld\n" with type 0xc, (short)playerId, echoedTick. A CPacket builder.
-    /** Formats a "-1" type-12 ping reply echoing the received tick into the payload. */
+    // Builds "-1 %ld %d %ld\n" with CONTROL_MSG.PING_REPLY, (short)playerId, echoedTick. A CPacket builder.
+    /** Formats a PING_REPLY control message echoing the received tick into the payload. */
     buildPingReply(playerId: number, echoedTick: number) {
         return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING_REPLY, int16(playerId), echoedTick));
     }
@@ -130,7 +130,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a110 at 0x45a110
     // Length >= 6 (signed) and the text starts with "-2".
     /** Returns 1 if the payload is at least 6 bytes and starts with the "-2" control prefix. */
-    isAckControlMessage() {
+    isLinkControlMessage() {
         if ((this.payloadLength | 0) >= 6) {
             if (this.payload[1] === 0x2d) {
                 if (this.payload[2] === 0x32) {
@@ -142,33 +142,34 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a133 at 0x45a133
-    // Builds "-2 %ld\n" with type 0xa.
-    /** Formats a "-2" type-10 join request control message into the payload. */
+    // Builds "-2 %ld\n" with LINK_CONTROL_MSG.JOIN_REQUEST.
+    /** Formats a JOIN_REQUEST link control message into the payload. */
     buildJoinRequest() {
-        return this.setPayloadMessage(format("-2 %ld\n", ACK_CONTROL_MSG.JOIN_REQUEST));
+        return this.setPayloadMessage(format("-2 %ld\n", LINK_CONTROL_MSG.JOIN_REQUEST));
     }
 
     // Original: sub_45a180 at 0x45a180
-    // Builds "-2 %ld %u\n" with type 0xb, (unsigned char)assignedPlayerId.
-    /** Formats a "-2" type-11 join-accepted control message carrying the assigned player id. */
+    // Builds "-2 %ld %u\n" with LINK_CONTROL_MSG.JOIN_ACCEPTED, (unsigned char)assignedPlayerId.
+    /** Formats a JOIN_ACCEPTED link control message carrying the assigned player id. */
     buildJoinAccepted(assignedPlayerId: number) {
-        return this.setPayloadMessage(format("-2 %ld %u\n", ACK_CONTROL_MSG.JOIN_ACCEPTED, assignedPlayerId & 0xff));
+        return this.setPayloadMessage(format("-2 %ld %u\n", LINK_CONTROL_MSG.JOIN_ACCEPTED, assignedPlayerId & 0xff));
     }
 
     // Original: sub_45a1d0 at 0x45a1d0
-    // Builds "-2 %ld %u %u %d\n" with type 0xe, (uchar)droppedPlayerId, (schar)turnSequence, (short)reason.
-    /** Formats a "-2" type-14 control message announcing a dropped player and the reason. */
+    // Builds "-2 %ld %u %u %d\n" with LINK_CONTROL_MSG.PLAYER_DROPPED, (uchar)droppedPlayerId, (schar)turnSequence,
+    // (short)reason.
+    /** Formats a PLAYER_DROPPED link control message announcing a dropped player and the reason. */
     buildPlayerDroppedNotice(droppedPlayerId: number, turnSequence: number, reason: number) {
-        return this.setPayloadMessage(format("-2 %ld %u %u %d\n", ACK_CONTROL_MSG.PLAYER_DROPPED, droppedPlayerId & 0xff, int8(turnSequence), int16(reason)));
+        return this.setPayloadMessage(format("-2 %ld %u %u %d\n", LINK_CONTROL_MSG.PLAYER_DROPPED, droppedPlayerId & 0xff, int8(turnSequence), int16(reason)));
     }
 
     // Original: sub_45a280 at 0x45a280
-    // Builds "-2 %ld %u %u\n" with type 0xf, (uchar)senderId, (uchar)targetId, then appends after the text's NUL
+    // Builds "-2 %ld %u %u\n" with LINK_CONTROL_MSG.RELAY, (uchar)senderId, (uchar)targetId, then appends after the text's NUL
     // a length byte and the payload of innerPacket.
-    /** Formats a "-2" type-15 message and appends another packet's length and payload after it. */
+    /** Formats a RELAY link control message and appends another packet's length and payload after it. */
     buildRelayedPacket(senderId: number, targetId: number, innerPacket: CPacket) {
         this.payload.fill(0);
-        const headerLength = storeText(this.payload, 1, format("-2 %ld %u %u\n", ACK_CONTROL_MSG.RELAY, senderId & 0xff, targetId & 0xff));
+        const headerLength = storeText(this.payload, 1, format("-2 %ld %u %u\n", LINK_CONTROL_MSG.RELAY, senderId & 0xff, targetId & 0xff));
         const innerLength = innerPacket.getPayloadLength();
         this.payload[headerLength + 2] = innerLength & 0xff;
         // Original bug: the original can overflow payload here (the inner length is not checked against the space
@@ -183,10 +184,10 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a3a4 at 0x45a3a4
-    // Builds "-2 %ld\n" with type 0xd.
-    /** Formats a "-2" type-13 reply telling a joining client the game is full. */
+    // Builds "-2 %ld\n" with LINK_CONTROL_MSG.GAME_FULL.
+    /** Formats a GAME_FULL link control reply telling a joining client the game is full. */
     buildGameFullReply() {
-        return this.setPayloadMessage(format("-2 %ld\n", ACK_CONTROL_MSG.GAME_FULL));
+        return this.setPayloadMessage(format("-2 %ld\n", LINK_CONTROL_MSG.GAME_FULL));
     }
 
     // Original: sub_45a3f0 at 0x45a3f0
@@ -215,12 +216,12 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a600 at 0x45a600
-    // The first argument is never read; slotList is a CList of CNetPlayerSlot items. Builds "-2 %ld\n" with type
-    // 0xc, then after the text's NUL the item count (word) and for each item its id byte and its 16-byte SOCKADDR_IN.
-    /** Formats a "-2" type-12 message followed by slot count and each slot's id and address. */
+    // The first argument is never read; slotList is a CList of CNetPlayerSlot items. Builds "-2 %ld\n" with
+    // LINK_CONTROL_MSG.PLAYER_TABLE, then after the text's NUL the item count (word) and for each item its id byte and its 16-byte SOCKADDR_IN.
+    /** Formats a PLAYER_TABLE link control message followed by slot count and each slot's id and address. */
     buildPlayerTable(unused1: number, slotList: CList<CNetPlayerSlot>) {
         this.payload.fill(0);
-        let value: any = storeText(this.payload, 1, format("-2 %ld\n", ACK_CONTROL_MSG.PLAYER_TABLE));   // any: an offset, then the slot count, slots, player ids and addresses
+        let value: any = storeText(this.payload, 1, format("-2 %ld\n", LINK_CONTROL_MSG.PLAYER_TABLE));   // any: an offset, then the slot count, slots, player ids and addresses
         // the original keeps the offset in a 16-bit register
         let offset = (value + 2) & 0xffff;
         value = slotList.getCount();
@@ -361,7 +362,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a230 at 0x45a230
     // A CPacket method. Parses the payload text with "%*d %*ld %u %u %d" and keeps the low byte / byte / word.
     // (The original stores them through pointers; its return value is not used.)
-    /** Parses a type-14 drop notice: slot id, drop turn and reason. */
+    /** Parses a PLAYER_DROPPED notice: slot id, drop turn and reason. */
     readPlayerDroppedNotice(): { slotId: number; dropTurn: number; reason: number } {
       // Original bug: the three values are uninitialised locals in the original (stack garbage where sscanf assigns
       // nothing); 0 here.
@@ -373,7 +374,7 @@ export class CPacketAck extends CPacket {
     // A CPacket method. Parses "%*d %*ld %u %u", then builds a CPacketAck and loads it from the bytes that follow
     // the text's NUL: length byte at payload[2 + len], data from payload[3 + len]. Returns the new packet and the
     // low bytes of the two numbers (which the original stores through pointers).
-    /** Parses a type-15 relay header: the recovery peer and slot ids, and a new CPacketAck of the embedded bytes. */
+    /** Parses a RELAY header: the recovery peer and slot ids, and a new CPacketAck of the embedded bytes. */
     unwrapRelayedPacket(): { packet: CPacketAck | 0; recoveryPeerId: number; slotId: number } {
       // Original bug: the two values are uninitialised locals in the original (garbage if sscanf does not assign
       // them); 0 here.
@@ -402,7 +403,7 @@ export class CPacketAck extends CPacket {
     // from a player-table packet: clears every slot's listed flag, then for each of the records after the text
     // (word count; each record = id byte + 16-byte SOCKADDR_IN) marks the slot found by id or creates one, then
     // deletes the slots that stayed unmarked.
-    /** Rebuilds the comm's player-slot list from a type-12 player table packet. */
+    /** Rebuilds the comm's player-slot list from a PLAYER_TABLE packet. */
     applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number) {
       let retVal: any = comm.getSlotList();   // any: the slot list, then slots and numbers
       const slotList: CList<CNetPlayerSlot> = retVal;
@@ -456,6 +457,8 @@ export class CPacketAck extends CPacket {
         }
       }
       // second pass: delete the slots that stayed unmarked
+      // Original bug: after a deletion the pass restarts at the head and then steps to the next slot at once, so the
+      // new head is never tested; an unlisted slot there survives this rebuild.
       retVal = slotList.moveFirst();
       slotItem = retVal;
       if (slotItem !== 0) {
