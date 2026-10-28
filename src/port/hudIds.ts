@@ -207,11 +207,11 @@ export const MAP_SPRITE = {
 // CBusinessBuilding picks a sprite per value tier for a seen business in a middle-class or center block.
 /** Info panel portraits of static map objects (getSpriteId). */
 export const BUILDING_PORTRAIT = {
-    /** A building without a city block, or in a block of no known district class. */
+    /** An HQ without a city block, or in a block of no known district class (a business shows 0xc14 there). */
     DEFAULT: 0xc19,
     /** A building in a slum block. */
     SLUM: 0xc1e,
-    /** A building in a middle-class block (for a business: one not seen yet, or of tier 0). */
+    /** A building in a middle-class block (for a business: one not seen yet, or of a tier other than 1..3). */
     MIDDLE_CLASS: 0xc1d,
     /** A building in a center block (for a business: one not seen yet, or of tier 4). */
     CENTER: 0xc1b,
