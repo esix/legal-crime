@@ -139,7 +139,7 @@ export function winMainEnd(msg: WinMsg): number {
 // so that clock() counts from the CRT start.
 // Divergence: hostTickMs() starts at page load and the asset preload runs before this point, so the clock base is
 // the tick after the preload rather than 0.
-function sub_46a398(): void {
+function initClockBase(): void {
     G.crtClockBase = clock();
 }
 
@@ -224,7 +224,7 @@ export async function boot(canvas: HTMLCanvasElement): Promise<void> {
         // Step 3: CRT clock base. The other CRT initializers (critical section, file handle table, std handles,
         // float I/O hooks) have nothing to set up in the port: crt.ts has no file handles and calls its float hooks
         // directly, so only the clock base runs here.
-        sub_46a398();
+        initClockBase();
         // Step 4: game static constructors in table order. The FPU init (control word 0x13BF) precedes them in
         // the table; the x87 emulation (src/runtime/x87.ts) always runs at PC=64, so it has no host counterpart.
         initPlayerNodePool();
