@@ -13,7 +13,8 @@
 //   src/runtime/  the machine model the game code is written against: integer widths and memory aliasing (mem.ts),
 //                 x87 80-bit float emulation (x87.ts), the field layout of every class and struct (layouts.ts), the
 //                 original's global variables in the one object G (globals.ts), the Win32 import table (win32.ts,
-//                 re-exporting the host functions), cp1251 text, code pointers and process exit.
+//                 re-exporting the host functions of USER32, KERNEL32, the registry, MCI and WinSock), cp1251
+//                 text, code pointers and process exit.
 //   src/port/     the game itself: one file per original class (C*.ts, imported through classes.ts, which also maps
 //                 the class hierarchy and the coding conventions), the C runtime (crt.ts), free functions, and the
 //                 read-only data of the exe (gameData.ts, gameText.ts) with named ids (ids.ts, soundIds.ts,
@@ -74,7 +75,12 @@
 //   class map and conventions                   port/classes.ts
 //   fields of a class, in order                 runtime/layouts.ts
 //   static tables, texts, ids                   port/gameData.ts, gameText.ts, ids.ts, soundIds.ts, textGroups.ts
-//   a Win32 / DirectX call                      runtime/win32.ts → the host module that implements it
+//   small helpers through the global app        port/app.ts (game messages and sounds, banner, HUD buttons, comm
+//                                               status, the window procedure, the command-line parser)
+//   a USER32 / KERNEL32 / registry / MCI /      runtime/win32.ts → the host module that implements it
+//     WinSock call
+//   DirectDraw, GDI text, DirectSound, files    imported from host/ directly: display.ts, draw.ts, audio.ts,
+//                                               files.ts (through port/gameFiles.ts)
 //   the safety net                              test/replay.mjs (headless replays compared with golden runs)
 import { boot } from './host/winmain.ts';
 import { cheat } from './dev/cheat.ts';   // user-requested developer cheat console (not part of the port)

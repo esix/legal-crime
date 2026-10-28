@@ -16,6 +16,14 @@
 //   CFactoryObject: objects that CWorld.issueCommand runs or schedules and that travel in network / file streams,
 //     created from their factory id by objectFactory.ts.
 //     CCommand: player orders (C*Command), e.g. CMovementCommand → CUnitOrderCommand → CExtortCommand, ...
+//       Lifecycle: CWorld.issueCommand calls onBeforeIssue, then runs onTimerEvent(FACTORY_EVENT.EXECUTE) at once
+//       or schedules it for the next game hour (in a network game it sends the command out instead, and
+//       CTurnSyncTimer issues the received copies); a movement command then steps toward its goal on its own timer
+//       events. finishCommand only queues the command on WORLD_LIST.DELETE_QUEUE, which CTurnSyncTimer drains. In
+//       the CMovementCommand family finishCommand is also the arrival hook: subclasses do their work there (steal,
+//       extort, board, collect, raid, arrest) and then call super.finishCommand(); cancelCommand calls
+//       finishCommand too, so cancelling such an order runs its action unless the class overrides cancelCommand
+//       (original behaviour).
 //     CControl: game setup and turn sync (C*Control): map setup and chunks, add / join player, start game, turns.
 //   CTurnSyncTimer: the world's per-period timer: turn sync, relaying received commands, victory checks.
 // CWorld (root class): the game world: map grid, object table, category lists, scheduler, players, episodes.
@@ -23,8 +31,9 @@
 // Screens (each a CApp field, 0 = not open): CMainMenuScreen, CCreditsScreen, CPreferencesScreen, CLicenceScreen,
 //   CScenarioScreen, CNewGameScreen, CJoinGameScreen, CStartNetScreen, CGameEndScreen, CVideoPlayer and the
 //   in-game CGameScreen (its parts are functions in gameScreen/). Windows: CInfoWindow (message box, also used by
-//   the menu and network screens); in-game CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow (and
-//   helpWindow.ts). Widgets: CTextWidgetBase → CTextWidget, CScrollBar; CHudButton; CMsgLog.
+//   the menu and network screens); in-game CAllyWindow, CMessageSendWindow, CRankWindow, CMoneyWindow. (The
+//   in-game help window is not ported: helpWindow.ts holds only its unused tip-file table and nothing imports it.)
+//   Widgets: CTextWidgetBase → CTextWidget, CScrollBar; CHudButton; CMsgLog.
 // App and resources: CApp (the application object, G.app; its message handlers, sound slots and session code are
 //   functions in application/), CAppConfig, CAppStats, CTileSet / CTile (sprites of Chicago.tile), CStringTable
 //   (game text), CSoundSlot, CCDAudio.
@@ -37,11 +46,21 @@
 //              (target, time, code).
 //   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
-//   comm       the GameCommunication interface (CGameCommunication.ts), implemented by CGameCommunication →
-//              CCUDPGameCommunication (game traffic, with CNetPlayerSlot per peer) and by the separate root class
-//              CCUDPGameServerComm; CCListCommunication + CListServerLink (list server), CRelayGame / CRelayPlayer
-//              / CTcpClientConnection (relay server). Real sockets are not ported (winsock.ts), so network play
-//              does not run in the browser.
+//   comm       network play. Real sockets are not ported (winsock.ts), so none of it runs in the browser. Three
+//              channels, all UDP:
+//              1. the list server (port 0x31de): CCListCommunication sends and receives binary CDatagram messages,
+//                 CListServerLink (in CApp) resends them until acknowledged, application/listServer.ts dispatches
+//                 what arrives;
+//              2. the lobby chat (port 0x31df): CStartNetScreen and lobby.ts, in the same datagram format, with the
+//                 CPendingLobbyMessage acknowledgement queue;
+//              3. game traffic (port 0x2a08): the GameCommunication interface (CGameCommunication.ts), implemented
+//                 by the peer-to-peer comm CGameCommunication → CCUDPGameCommunication (also used by the host; a
+//                 CNetPlayerSlot per peer) and by the server comm CCUDPGameServerComm (a separate root class, the
+//                 client of a game server). Both carry text CPackets: "-1 ..." control messages, "-2 ..." link
+//                 control messages (acks), and commands as "<factory id> <fields>" (CGameOutput_Text streams,
+//                 read back through objectFactory.ts).
+//              The relay server (CRelayGame, CRelayPlayer, CTcpClientConnection, relayServer.ts) is dead code: only
+//              its two pools are built at boot (host/winmain.ts); nothing calls the rest.
 // Structs (structs.ts): Rect, Point, WinMsg, WndClass, SockAddrIn. Files: TextFile, BinaryFile (gameFiles.ts).
 //
 // ---- Conventions for modifying the code ----
@@ -90,8 +109,14 @@
 //   results.
 // Named constants: ids.ts (KIND, UNIT_TYPE, FACTORY_ID, WORLD_LIST, ...), soundIds.ts (SOUND in the game,
 //   MENU_SOUND in the menus) and textGroups.ts (TEXT_GROUP for CStringTable.getString). A timer event code is
-//   named in the file of the class that handles it: a local `const X_EVENT = N`, or an exported object
-//   (FACTORY_EVENT, CHARACTER_EVENT, ...) when other files schedule it. A constant only names the original number.
+//   named in the file of the class that handles it, in an object `X_EVENT = { NAME: N, ... }`: module-local
+//   (BUSINESS_EVENT, HQ_EVENT, ...), or exported (FACTORY_EVENT, CHARACTER_EVENT, ...) when other files schedule
+//   it. A constant only names the original number.
+// Divisions: the last argument of idiv32 / irem32 / udiv32 / urem32 is the address of the original's div
+//   instruction; it is used only in the DivideError message (runtime/mem.ts).
+// Imports: a file's imports sit between `// <imports>` and `// </imports>` lines, sorted by path (the markers come
+//   from the tool that once rewrote these blocks; keep them and add new imports inside, in path order). `import
+//   type` lines may follow the closing marker.
 // Safety net: test/replay.mjs plays the scenarios in test/scenarios headless and compares frames, audio and
 //   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation
 //   (some goldens were re-recorded from the port after equivalence was checked; frame pictures may differ, and
