@@ -53,11 +53,9 @@ const GRAPH = {
     unitStartValue: 2,          // start value of every unit-count line (graph mode 2)
 };
 
-// Code addresses of two switch jump tables of the original drawScreen: the message-log text colour by
-// message kind - 2 (table at 0x48d5bc), and the graph line colour by player index % 11 (table at 0x48d5cc).
-const LOG_COLOR_JUMP_TABLE = [0x43d57d, 0x43d57d, 0x43d558, 0x43d57d];
-const LINE_COLOR_JUMP_TABLE = [
-    0x43d795, 0x43d7b0, 0x43d7cb, 0x43d7e6, 0x43d801, 0x43d819, 0x43d879, 0x43d831, 0x43d849, 0x43d861, 0x43d879,
+// The graph line colour of each player, by player index % 11.
+const PLAYER_LINE_COLORS = [
+    0x00ff00, 0x0000ff, 0xff0000, 0x00ffff, 0xff00ff, 0xffff00, 0x000080, 0x800000, 0x008080, 0x808000, 0x000080,
 ];
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
@@ -321,22 +319,19 @@ export class CGameEndScreen {
         do {
           const cur = msg.text;
           const kindIndex = (msg.kind - 2) | 0;
-          const tgt = ugt(kindIndex, 3) ? 0x43d5a2 : LOG_COLOR_JUMP_TABLE[kindIndex];
-          // The jump table picks the text colour by message kind.
-          switch (tgt) {
-            case 0x43d558:                                // entry 2 (MESSAGE_KIND.CHAT)
+          // The text colour by message kind.
+          switch (kindIndex) {
+            case MESSAGE_KIND.CHAT - 2:
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 0);
               break;
-            case 0x43d57d:                                // entries 0, 1, 3 (DEFEAT, VICTORY, ELIMINATED)
+            case MESSAGE_KIND.DEFEAT - 2:
+            case MESSAGE_KIND.VICTORY - 2:
+            case MESSAGE_KIND.ELIMINATED - 2:
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 1);
               break;
-            case 0x43d5a2:                                // default (kind out of range)
+            default:                                      // INFO, WARNING and unknown kinds
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 2);
               break;
-            default:
-              // Unreachable: the 4 table entries are 0x43d57d, 0x43d57d, 0x43d558, 0x43d57d (all handled above),
-              // and an index > 3 goes to 0x43d5a2.
-              throw new Error('sub_43ccd0: log colour jump table target ' + tgt);
           }
           logY = (logY + 0x10) | 0;
           msg = msgLog.iterateMessages(0);
@@ -470,25 +465,8 @@ export class CGameEndScreen {
             lineStyle = 'dash';
           }
           const colorIndex = cur % 0xb;
-          // The jump table picks the line colour by player index % 11.
-          if (!ugt(colorIndex, 0xa)) {
-            const tgt = LINE_COLOR_JUMP_TABLE[colorIndex];
-            switch (tgt) {
-              case 0x43d795: lineColor = 0x00ff00; break;
-              case 0x43d7b0: lineColor = 0x0000ff; break;
-              case 0x43d7cb: lineColor = 0xff0000; break;
-              case 0x43d7e6: lineColor = 0x00ffff; break;
-              case 0x43d801: lineColor = 0xff00ff; break;
-              case 0x43d819: lineColor = 0xffff00; break;
-              case 0x43d831: lineColor = 0x800000; break;
-              case 0x43d849: lineColor = 0x008080; break;
-              case 0x43d861: lineColor = 0x808000; break;
-              case 0x43d879: lineColor = 0x000080; break;
-              default:
-
-
-                throw new Error('sub_43ccd0: line colour jump table target ' + tgt);
-            }
+          if (!ugt(colorIndex, 0xa)) {                    // always true: cur is 0 or more here
+            lineColor = PLAYER_LINE_COLORS[colorIndex];
           }
           const legendName = stats.getPlayerName(cur);
           drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, 0, 2);
