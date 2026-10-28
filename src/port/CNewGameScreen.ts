@@ -333,9 +333,7 @@ export class CNewGameScreen {
       const config = G.app.getConfig();
       const comm = G.app.getCommObject();
       updateButtonFlags(this);
-
       updateListScrollRanges(this);
-
       clampMaxPlayersToMap(this, comm);
       this.newGameOptionSpinner.autoRepeatPressedButton();
       this.maxPlayersSpinner.autoRepeatPressedButton();

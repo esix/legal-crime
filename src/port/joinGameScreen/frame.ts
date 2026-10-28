@@ -15,6 +15,7 @@ import type { Surface } from "../../host/display.ts";
 import type { CGameSetupPlayer, CJoinGameScreen, GameCommunication, Rect } from "../classes.ts";
 // </imports>
 
+/** Sets the player list scroll bar's range (8 visible rows), clamps its value and repeats a held scroll button. */
 export function updatePlayerScrollRange(screen: CJoinGameScreen) {
   // count of the player list's embedded CList
   const res = (screen.playerList.items.getSignedCount() + -8) | 0;
@@ -33,6 +34,10 @@ export function updatePlayerScrollRange(screen: CJoinGameScreen) {
   screen.playerListScrollBar.autoRepeatPressedButton();
 }
 
+/**
+ * Blits the hovered leave button and the own ready mark (steady while ready, blinking otherwise), and toggles the
+ * blink every READY_BLINK_MS.
+ */
 export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer: Surface, srcRect: Rect) {
   if (screen.hoveredButton === 0) {
     srcRect.left = 0;
@@ -54,6 +59,10 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
   }
 }
 
+/**
+ * Draws the host's game settings (game type, map, max players, starting cash, allied victory, description) and the
+ * local player's name.
+ */
 export function drawGameInfo(screen: CJoinGameScreen, backBuffer: Surface) {
   // 0x54-byte stack buffer in the original
   let text = "";
@@ -77,6 +86,11 @@ export function drawGameInfo(screen: CJoinGameScreen, backBuffer: Surface) {
   drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
 }
 
+/**
+ * Draws the visible player rows from the scroll position: the name (red for a demo player), the ping (coloured by
+ * PING_GOOD_MS / PING_FAIR_MS) and the info text. The own entry takes no row; it draws "None" in the ping column of the
+ * name line instead.
+ */
 export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, comm: GameCommunication | 0) {
   let text: string;
   let rowY = JOIN_LAYOUT.playerList.top;
@@ -147,6 +161,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
   }
 }
 
+/** Blits a ready mark on the visible row of each other player that is ready. */
 export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, srcRect: Rect) {
   let rowY = JOIN_LAYOUT.playerList.top;
   let count = 0;
@@ -178,6 +193,10 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
   }
 }
 
+/**
+ * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk (the
+ * original deletes the list's first entry, not the silent one). Returns 0 when the walk ends; drawFrame returns it.
+ */
 export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommunication | 0) {
   const pruneList = screen.playerList;
   let entry: CGameSetupPlayer | 0 = pruneList.getFirstOrNextItem(1);

@@ -15,6 +15,10 @@ import type { Surface } from "../../host/display.ts";
 import type { CAppConfig, CNewGameScreen, CScrollBar, GameCommunication, Rect } from "../classes.ts";
 // </imports>
 
+/**
+ * Sets canStartGame (every player ready, the game registered or started from the command line, and the player
+ * count between the max-players spinner's minimum and its value) and hasSelectedPlayer (a player entry is selected).
+ */
 export function updateButtonFlags(screen: CNewGameScreen) {
   const entries = screen.playerEntries;
   let canStart = false;
@@ -49,6 +53,7 @@ export function updateButtonFlags(screen: CNewGameScreen) {
   }
 }
 
+/** Sets the ranges of the player and map list scroll bars (8 visible rows each) and clamps their values. */
 export function updateListScrollRanges(screen: CNewGameScreen) {
   let count = (screen.playerEntries.items.getSignedCount() + -8) | 0;
   if (count > 0) {
@@ -76,6 +81,7 @@ export function updateListScrollRanges(screen: CNewGameScreen) {
   }
 }
 
+/** Limits the max-players spinner to the selected map's player count and passes its value to the comm object. */
 export function clampMaxPlayersToMap(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const maps = screen.mapList;
   let mapEntry = maps.iterateMaps(1);
@@ -104,6 +110,10 @@ export function clampMaxPlayersToMap(screen: CNewGameScreen, comm: GameCommunica
   }
 }
 
+/**
+ * Blits button 0's enabled sprite while a player is selected and button 1's while the game can start (each unless
+ * hovered), then the hovered button.
+ */
 export function drawButtons(screen: CNewGameScreen, backBuf: Surface, srcRect: Rect) {
   if (screen.hasSelectedPlayer !== 0 && screen.hoveredButton !== 0) {
     srcRect.left = NG_BUTTON_ENABLED_SRC[0].left;
@@ -129,6 +139,10 @@ export function drawButtons(screen: CNewGameScreen, backBuf: Surface, srcRect: R
   }
 }
 
+/**
+ * Draws the host's name, the game type (saving a changed option to the config file), the max players and the
+ * starting money.
+ */
 export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, config: CAppConfig, optSpin: CScrollBar) {
   // The original's stack text buffer is 0x54 bytes.
   let text = "";
@@ -156,6 +170,11 @@ export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, confi
   drawShadowedTextAligned(backBuf, text, 0x125, 0x19c, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
 }
 
+/**
+ * Draws the visible player rows from the scroll position: the name (red for a demo player, on a black bar when
+ * selected), the ping (coloured by PING_GOOD_MS / PING_FAIR_MS) and the info text. The local player's entry takes no
+ * row; it draws "None" in the ping column of the name line instead.
+ */
 export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: GameCommunication | 0) {
   let text: string;
   let rowY = NG_LAYOUT.playerList.top;
@@ -228,6 +247,7 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
   }
 }
 
+/** Draws the visible map rows from the scroll position, the selected map on a black bar. */
 export function drawMapRows(screen: CNewGameScreen, backBuf: Surface) {
   const rowMaps = screen.mapList;
   let mapRow = rowMaps.iterateMaps(1);
@@ -256,6 +276,7 @@ export function drawMapRows(screen: CNewGameScreen, backBuf: Surface) {
   }
 }
 
+/** Blits a ready mark on the visible row of each ready player (the local player's entry has no row). */
 export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect: Rect) {
   const markEntries = screen.playerEntries;
   let item = markEntries.getFirstOrNextItem(1);
@@ -287,6 +308,7 @@ export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect
   }
 }
 
+/** Blits the tick into the allied-victory box when it is checked. */
 export function drawAlliedVictoryTick(screen: CNewGameScreen, backBuf: Surface, srcRect: Rect) {
   if (screen.alliedVictory !== 0) {
     srcRect.left = 0xbb;
@@ -297,6 +319,10 @@ export function drawAlliedVictoryTick(screen: CNewGameScreen, backBuf: Surface, 
   }
 }
 
+/**
+ * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk (the
+ * original deletes the list's first entry, not the silent one). Returns 0 when the walk ends; drawScreen returns it.
+ */
 export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const pruneEntries = screen.playerEntries;
   let item = pruneEntries.getFirstOrNextItem(1);
