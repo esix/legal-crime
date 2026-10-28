@@ -43,8 +43,10 @@
 //                   a == b -> 0x4000 (C3), unordered (NaN) -> 0x4500 (C3|C2|C0). C1 = 0.
 //                   Other status-word bits (TOP, exception flags) are not modelled; callers test
 //                   exactly the mask the original tests (e.g. test ah,0x41 -> (sw & 0x4100) === 0).
-//     x87Lt / x87Gt / x87Ge / x87Le / x87Eq / x87LtOrUnordered / x87Unordered(a,b): the common fcomSW tests
-//                   (see "FCOM tests" below); prefer them to a hand-written mask.
+//     x87Lt / x87Gt / x87Ge / x87Le / x87Eq / x87LtOrUnordered / x87LeOrUnordered / x87Unordered(a,b): the
+//                   common fcomSW tests (see "FCOM tests" below); prefer them to a hand-written mask. The one
+//                   deliberate raw status-word user is crt.ts pow, which ports the library's ftst / sahf flag
+//                   tests (ja, jp) one by one.
 //   Exponent range: the 15-bit x87 exponent is not clamped (no x87-format overflow/underflow);
 //   no game value comes near 2^±16383.
 //   pow primitives (used only by pow / crtPowCore in crt.ts):
@@ -380,6 +382,11 @@ export function x87Eq(a: X87, b: X87): boolean {
 /** a < b or unordered: `(sw & 0x100) !== 0` alone. */
 export function x87LtOrUnordered(a: X87, b: X87): boolean {
     return (fcomSW(a, b) & FPU_C0) !== 0;
+}
+
+/** a <= b or unordered: `(sw & 0x4100) !== 0` alone. */
+export function x87LeOrUnordered(a: X87, b: X87): boolean {
+    return (fcomSW(a, b) & (FPU_C3 | FPU_C0)) !== 0;
 }
 
 /** Unordered (a NaN operand): `(sw & 0x400) !== 0`. */
