@@ -127,6 +127,41 @@ export const DISTRICT_CLASS = {
     ANY: 3,
 } as const;
 
+// The market share categories are the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.
+/** Number of market share categories: the length of CPlayer's per-category arrays (categoryIncome, ...). */
+export const MARKET_CATEGORY_COUNT = 5;
+
+// ---- Bribes ----
+// Source of truth: CPlayer.addIncome (the bribe pool is split over bodies 1..4), FAVOUR_POINT_PRICE (gameData.ts,
+// indexed by body), the body column of FAVOUR_ACTIONS (1..4) and the bribe panel (gameScreen/budget.ts,
+// gameScreen/messages.ts), which draws the four bodies in this order.
+/** Bribed bodies: indices into CPlayer's bribeShares, bribeTotals and favourPoints, and FAVOUR_ACTIONS' body. */
+export const BRIBE_BODY = {
+    /** The share the player keeps (bribeShares[0]); not a body, it has no favour points. */
+    KEPT: 0,
+    /** The army. */
+    ARMY: 1,
+    /** The FBI. */
+    FBI: 2,
+    /** The politicians (the mayor). */
+    POLITICIAN: 3,
+    /** The police. */
+    POLICE: 4,
+} as const;
+/** Length of the per-body arrays: the kept share and the four bodies. */
+export const BRIBE_BODY_COUNT = 5;
+
+// Source of truth: CPlayer.isRumourActive / isInvestigationActive (now < start + 2 weeks) and initPlayer, which
+// backdates both start times by two weeks and a minute so neither runs at the start.
+/** How long the mayor's evil rumour lasts, in weeks of game time. */
+export const RUMOUR_WEEKS = 2;
+/** How long the mayor's investigation lasts, in weeks of game time. */
+export const INVESTIGATION_WEEKS = 2;
+
+// ---- Distances ----
+/** The initial "nearest so far" distance of the nearest-object searches (police station, depot, targets). */
+export const FAR_DISTANCE = 10000;
+
 // ---- Favour actions ----
 // Source of truth: FAVOUR_ACTIONS (gameData.ts; body 1 army, 2 FBI, 3 politician, 4 police) and the menu texts
 // and effects at the hasFavoursFor / spendFavoursFor call sites. "Tier" is getBusinessValueTier() (0..2) and the
@@ -311,7 +346,7 @@ export const FACTORY_ID = {
 } as const;
 
 // ---- World category lists ----
-// Source of truth: the addToCategoryList calls (CWorld keeps 0x14 lists; the others are never used).
+// Source of truth: the addToCategoryList calls (CWorld keeps 16 lists of 0x14 bytes each; the others are never used).
 /** Indices of CWorld's category lists: addToCategoryList / getCategoryList / removeFromCategoryList. */
 export const WORLD_LIST = {
     /** Every business and HQ. */

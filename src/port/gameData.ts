@@ -261,6 +261,9 @@ export const BUSINESS_TYPES: BusinessType[] = [
     { name: "Объект Х", price: 7500000, income: 8595000, tier: 4, illegalKind: 4, maxHitPoints: 800, baseRisk: 400, upgradeTime: 50000, visibility: 1, districtClass: 2, category: 2, needsFavour: 1 },   // 160 Объект Х
 ];
 
+/** Number of business types: the length of BUSINESS_TYPES. */
+export const BUSINESS_TYPE_COUNT = 0xa1;
+
 // Number of city block types (word at 0x47ca90).
 export const BLOCK_TYPE_COUNT = 38;
 

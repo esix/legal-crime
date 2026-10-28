@@ -178,3 +178,47 @@ export const HUD_PORTRAIT = {
     X: 0x113,
     Y: 0x1e8,
 } as const;
+
+// ---- Map sprites ----
+// Source of truth: the drawSprite calls of the map drawing (CStaticObject.draw, the drawSelectionMarker methods,
+// CHotelHQ.draw, gameScreen/mapView.ts) and CCop.getSpriteId. The business building sprites are tables in
+// CBusinessBuilding.ts.
+/** Sprites drawn on the map view. */
+export const MAP_SPRITE = {
+    /** The animated marker under a selected object (the drawSelectionMarker methods). */
+    SELECTION_MARKER: 0xad2,
+    /** The animation played once on the object a unit order targets (gameScreen/mapView.ts, markedObject). */
+    ORDER_TARGET_MARKER: 0xad3,
+    /** A road cell the local player cannot see (CStaticObject.draw). */
+    HIDDEN_ROAD: 0x49,
+    /** A cop (CCop.getSpriteId; also its info panel portrait). */
+    COP: 0x9dc,
+    /** The local player's HQ (CHotelHQ.draw). */
+    HQ_OWN: 0xdc9,
+    /** A rival's HQ. */
+    HQ_ENEMY: 0xdca,
+    /** An ally's HQ. */
+    HQ_ALLY: 0xdcb,
+    /** Any seen HQ while its block's brownout runs. */
+    HQ_BROWNOUT: 0xdcc,
+} as const;
+
+// Source of truth: the getSpriteId overrides of the buildings, roads and lots; drawInfoPanel draws it at HUD_PORTRAIT.
+// CBusinessBuilding picks a sprite per value tier for a seen business in a middle-class or center block.
+/** Info panel portraits of static map objects (getSpriteId). */
+export const BUILDING_PORTRAIT = {
+    /** A building without a city block, or in a block of no known district class. */
+    DEFAULT: 0xc19,
+    /** A building in a slum block. */
+    SLUM: 0xc1e,
+    /** A building in a middle-class block (for a business: one not seen yet, or of tier 0). */
+    MIDDLE_CLASS: 0xc1d,
+    /** A building in a center block (for a business: one not seen yet, or of tier 4). */
+    CENTER: 0xc1b,
+    /** A seen HQ (relation SELF, ENEMY or ALLY). */
+    HQ: 0xd8d,
+    /** A police station. */
+    POLICE_STATION: 0xc18,
+    /** A road or an empty lot. */
+    GROUND: 0xc1f,
+} as const;
