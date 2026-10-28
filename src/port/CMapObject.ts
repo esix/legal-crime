@@ -15,6 +15,20 @@ import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
+/** playEventSound events. */
+export const SOUND_EVENT = {
+    /** The object was selected (setSelected): select.wav, or the unit's click voice. */
+    SELECTED: 1,
+    /** An order was given to the unit (CUnitOrderCommand.onBeforeIssue): the unit's order voice. */
+    ORDER_ACK: 2,
+} as const;
+// lastSeenTime of an object never seen (the constructors' value): far enough in the past to be invisible.
+export const NEVER_SEEN_TIME = -1000;
+// Game minutes after markSeen during which an object stays visible (isVisible).
+const SEEN_VISIBLE_MINUTES = 0x3d;
+// The selection marker drawn under a selected object (drawSelectionMarker). TODO(r13): move to hudIds.ts MAP_SPRITE.
+export const SELECTION_MARKER_SPRITE = 0xad2;
+
 // vtable 0x48b768
 export abstract class CMapObject extends CGameObject {
     // Set by the constructor. The default constructor leaves it as allocated, but only the map-object tag table's
@@ -211,7 +225,7 @@ export abstract class CMapObject extends CGameObject {
     setSelected(selected: number): unknown {
       if (selected !== 0) {
         if (this.selected === 0) {
-          this.playEventSound(1);
+          this.playEventSound(SOUND_EVENT.SELECTED);
         }
       }
       this.selected = selected | 0;
@@ -220,14 +234,14 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438605 at 0x438605
-    // Event 1 plays select.wav.
-    /** Plays the selection/acknowledgement sound for an event. */
+    // SOUND_EVENT.SELECTED plays select.wav.
+    /** Plays the selection/acknowledgement sound for a SOUND_EVENT. */
     playEventSound(eventId: number): number | undefined {
       const eventCode = int16(eventId);
-      if (eventCode === 1) {
+      if (eventCode === SOUND_EVENT.SELECTED) {
         playGameSound(SOUND.SELECT, 0);
         // UNVERIFIED: when the app object exists, the original returns whatever playGameSound left behind
-        // instead of the event code (not representable). No caller reads the result for event 1.
+        // instead of the event code (not representable). No caller reads the result for SOUND_EVENT.SELECTED.
         return eventCode;
       }
       return eventCode;
@@ -494,10 +508,10 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438b80 at 0x438b80
-    /** True if seen within the last 0x3d ticks or owned by the local player. */
+    /** True if seen within the last SEEN_VISIBLE_MINUTES (61) game minutes or owned by the local player. */
     isVisible() {
       const now = this.world.getGameTimeValue();
-      const visibleUntil = (this.lastSeenTime + 0x3d) | 0;
+      const visibleUntil = (this.lastSeenTime + SEEN_VISIBLE_MINUTES) | 0;
       if ((now | 0) < visibleUntil) {
         return 1;
       }
@@ -514,7 +528,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_439820 at 0x439820
-    /** Draws and animates the selection marker sprite 0xad2 when selected. */
+    /** Draws and animates the selection marker sprite (SELECTION_MARKER_SPRITE) when selected. */
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       return; // the original returns a stale, unset value
     }
@@ -540,7 +554,7 @@ export abstract class CMapObject extends CGameObject {
       this.owner = 0;                  // NULL owner
       this.localRelation = RELATION.UNSEEN;
       this.hitPoints = 0;
-      this.lastSeenTime = -1000;
+      this.lastSeenTime = NEVER_SEEN_TIME;
       this.selectionMarkerFrame = 0;
       return this;
     }
@@ -555,7 +569,7 @@ export abstract class CMapObject extends CGameObject {
       this.owner = 0;                  // NULL owner
       this.localRelation = RELATION.UNSEEN;
       this.hitPoints = 0;
-      this.lastSeenTime = -1000;
+      this.lastSeenTime = NEVER_SEEN_TIME;
       this.selectionMarkerFrame = 0;
       return this;
     }

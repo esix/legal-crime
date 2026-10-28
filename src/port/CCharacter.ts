@@ -12,7 +12,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
-import { ANIMATION_KIND, CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, DIRECTION, FACTORY_EVENT, MOBILE_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
+import { ANIMATION_KIND, CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, DIRECTION, FACTORY_EVENT, MOBILE_EVENT, ORDER_ACTION, SOUND_EVENT, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
@@ -97,6 +97,8 @@ const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
 // Dying units: the vision radius shrinks by (DEATH_END_STATE - actionState) / DEATH_STATE_SPAN (float32).
 const DEATH_END_STATE = 27;
 const DEATH_STATE_SPAN = 15;
+// Milliseconds after an order voice within which the next order plays the "hurry" voice (QUICK_ORDER_SOUNDS).
+const QUICK_ORDER_WINDOW_MS = 0x3e8;
 // Shot sound per unit type 0..12.
 const UNIT_SHOT_SOUNDS = [
     SOUND.HIT, SOUND.GUN, SOUND.MACHGUN, SOUND.BANG, SOUND.RIFLE, SOUND.CAR_GO, SOUND.MACHGUN, SOUND.HIT,
@@ -122,7 +124,7 @@ const DEATH_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_DIE,
 };
-// playEventSound event 1: selecting one of the local player's units (0x42d1a7..0x42d23a; type 0 is the default).
+// playEventSound SOUND_EVENT.SELECTED: selecting one of the local player's units (0x42d1a7..0x42d23a; type 0 is the default).
 const OWN_SELECT_SOUNDS: TypeTable = {
     byType: [
         SOUND.THUG_CLICK, SOUND.PISTOL_CLICK, SOUND.THOMPSON_CLICK, SOUND.BOMBMAN_CLICK, SOUND.SNIPER_CLICK,
@@ -131,7 +133,7 @@ const OWN_SELECT_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_CLICK,
 };
-// playEventSound event 1: selecting another player's unit (0x42cf5c..0x42cfdf). The hit man uses the bomb man's sound,
+// playEventSound SOUND_EVENT.SELECTED: selecting another player's unit (0x42cf5c..0x42cfdf). The hit man uses the bomb man's sound,
 // as in the original.
 const OTHER_SELECT_SOUNDS: TypeTable = {
     byType: [
@@ -142,7 +144,7 @@ const OTHER_SELECT_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_CLICK_ENEMY,
 };
-// playEventSound event 2 within a second of the last order voice (0x42d022..0x42d0a8; the table ends at type 11).
+// playEventSound SOUND_EVENT.ORDER_ACK within QUICK_ORDER_WINDOW_MS of the last order voice (0x42d022..0x42d0a8; the table ends at type 11).
 const QUICK_ORDER_SOUNDS: TypeTable = {
     byType: [
         SOUND.THUG_ORDER_HURRY, SOUND.PISTOL_ORDER_HURRY, SOUND.THOMPSON_ORDER_HURRY, SOUND.BOMBMAN_ORDER_HURRY,
@@ -151,7 +153,7 @@ const QUICK_ORDER_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_ORDER_HURRY,
 };
-// playEventSound event 2 otherwise (0x42d0d2..0x42d162).
+// playEventSound SOUND_EVENT.ORDER_ACK otherwise (0x42d0d2..0x42d162).
 const ORDER_SOUNDS: TypeTable = {
     byType: [
         SOUND.THUG_ORDER, SOUND.PISTOL_ORDER, SOUND.THOMPSON_ORDER, SOUND.BOMBMAN_ORDER, SOUND.SNIPER_ORDER,
@@ -1266,11 +1268,11 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42cef8 at 0x42cef8..0x42d24d
-    // Selection / order acknowledgement voice for 16-bit events 1 and 2; other events go to the base class.
+    // Selection / order acknowledgement voice for the 16-bit SOUND_EVENTs; other events go to the base class.
     // (The per-type sounds are four jump-table switches in the original: the *_SOUNDS tables.)
     playEventSound(eventId: number) {
       const evt = int16(eventId);
-      if (evt === 1) {
+      if (evt === SOUND_EVENT.SELECTED) {
         if (this.world.getLocalPlayer() === this.owner && this.unitType !== UNIT_TYPE.COLLECTOR && this.isAlive() !== 0) {
           playGameSound(forType(OWN_SELECT_SOUNDS, this.unitType), 0);
           // UNVERIFIED: the original returns a stale value here (left over from playGameSound).
@@ -1282,9 +1284,9 @@ export class CCharacter extends CMobileObject {
         // the original returns a stale value here (left over from playGameSound)
         return;
       }
-      if (evt === 2) {
+      if (evt === SOUND_EVENT.ORDER_ACK) {
         const t = readTickCount();
-        if ((t | 0) < ((this.lastVoiceTick + 0x3e8) | 0)) {
+        if ((t | 0) < ((this.lastVoiceTick + QUICK_ORDER_WINDOW_MS) | 0)) {
           playGameSound(forType(QUICK_ORDER_SOUNDS, this.unitType), 0);
         } else {
           playGameSound(forType(ORDER_SOUNDS, this.unitType), 0);

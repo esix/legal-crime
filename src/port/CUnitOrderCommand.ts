@@ -5,7 +5,7 @@
 // Original: vtable 0x483a60, size 0x60.
 // <imports>
 import { ugt } from "../runtime/mem.ts";
-import { CMovementCommand, FACTORY_EVENT, ORDER_MODE, setClass } from "./classes.ts";
+import { CMovementCommand, FACTORY_EVENT, ORDER_MODE, SOUND_EVENT, setClass } from "./classes.ts";
 import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";
@@ -113,7 +113,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_428711 at 0x428711
-    // Plays the actor's sound event 2 when the actor belongs to the local player.
+    // Plays the actor's order voice (SOUND_EVENT.ORDER_ACK) when the actor belongs to the local player.
     onBeforeIssue() {
       const actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
       if (!actor) {
@@ -124,7 +124,7 @@ export class CUnitOrderCommand extends CMovementCommand {
       if (owner !== localPlayer) {
         return owner;
       }
-      return actor.playEventSound(2);
+      return actor.playEventSound(SOUND_EVENT.ORDER_ACK);
     }
 
     // Original: sub_4298e0 at 0x4298e0

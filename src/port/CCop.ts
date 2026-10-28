@@ -14,11 +14,25 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
+/** Values of CCop.pursuitState: what the cop has reported to its station; while not IDLE it does not scan. */
+export const COP_PURSUIT = {
+    /** Scanning: set by the constructor and when an order ends. */
+    IDLE: 0,
+    /** Reported an illegal business (COP_REPORT.SAW_RACKET). */
+    RACKET_REPORTED: 1,
+    /** Reported a fight (COP_REPORT.SAW_FIGHT). */
+    FIGHT_REPORTED: 2,
+} as const;
+// How far the scan reaches from the cop's cell along x and y (a 25 x 25 square).
+const COP_SCAN_RADIUS = 0xc;
+// The cop's sprite. TODO(r13): move to hudIds.ts MAP_SPRITE.
+const COP_SPRITE = 0x9dc;
+
 // vtable 0x480858
 export class CCop extends CMobileObject {
     declare assignedCommand: CCopMoveCommand | 0;
     declare policeStation: CPoliceStation;  // set by the constructor, never cleared
-    declare pursuitState: number;
+    declare pursuitState: number;           // COP_PURSUIT
 
     // Original: sub_423af1 at 0x423af1
     onAddedToWorld() {
@@ -76,7 +90,7 @@ export class CCop extends CMobileObject {
               }
             }
             if (target.getKind() === KIND.POLICE_STATION) {
-              this.pursuitState = 0;
+              this.pursuitState = COP_PURSUIT.IDLE;
               this.policeStation.issueCopOrders(this, COP_REPORT.PATROL, 0);
               break handled;
             }
@@ -85,11 +99,11 @@ export class CCop extends CMobileObject {
             }
             this.arrestTarget(target as CCharacter | CBusinessBuilding);   // under attack: a unit or a business
             this.policeStation.issueCopOrders(this, COP_REPORT.ARREST_DONE, 0);
-            this.pursuitState = 0;
+            this.pursuitState = COP_PURSUIT.IDLE;
             break handled;
           }
           this.policeStation.issueCopOrders(this, COP_REPORT.ORDER_DONE, 0);
-          this.pursuitState = 0;
+          this.pursuitState = COP_PURSUIT.IDLE;
         }
       }
       this.assignedCommand = command;
@@ -109,26 +123,26 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423c70 at 0x423c70
-    // Scans the 25x25 cells around the cop.
+    // Scans the 25x25 cells around the cop (COP_SCAN_RADIUS along each axis).
     scanSurroundings() {
       const state = this.pursuitState;
-      if (state === 1) {
+      if (state === COP_PURSUIT.RACKET_REPORTED) {
         return this;
       }
-      if (state === 2) {
+      if (state === COP_PURSUIT.FIGHT_REPORTED) {
         return this;
       }
       const centerX = int16(this.mobileCellPos);
-      let cellX = int16(centerX - 0xc);
-      if ((centerX + 0xc) < cellX) {
+      let cellX = int16(centerX - COP_SCAN_RADIUS);
+      if ((centerX + COP_SCAN_RADIUS) < cellX) {
         return this;
       }
       let cellY = 0;                           // written before its first use
       let xEnd;
       do {
         const centerY = highInt16(this.mobileCellPos);
-        cellY = int16(centerY - 0xc);
-        if (!((centerY + 0xc) < cellY)) {
+        cellY = int16(centerY - COP_SCAN_RADIUS);
+        if (!((centerY + COP_SCAN_RADIUS) < cellY)) {
           do {
             if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
               const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
@@ -140,14 +154,14 @@ export class CCop extends CMobileObject {
                   (cellObj as CBusinessBuilding).getIllegalKind() &&
                   (cellObj as CBusinessBuilding).isReportableToCops()) {   // always 0
                 this.policeStation.issueCopOrders(this, COP_REPORT.SAW_RACKET, cellObj);
-                this.pursuitState = 1;
+                this.pursuitState = COP_PURSUIT.RACKET_REPORTED;
                 return this;
               }
               const occupant = cellObj.getFirstOccupant();
               if (occupant) {
                 if (occupant.isUnderAttack()) {
                   this.policeStation.issueCopOrders(this, COP_REPORT.SAW_FIGHT, occupant);
-                  this.pursuitState = 2;
+                  this.pursuitState = COP_PURSUIT.FIGHT_REPORTED;
                   playGameSound(SOUND.POLICE_ARREST1, 0);
                   // UNVERIFIED: the original returns whatever playGameSound left as its return value.
                   return;
@@ -155,10 +169,10 @@ export class CCop extends CMobileObject {
               }
             }
             cellY = int16(cellY + 1);
-          } while ((highInt16(this.mobileCellPos) + 0xc) >= cellY);
+          } while ((highInt16(this.mobileCellPos) + COP_SCAN_RADIUS) >= cellY);
         }
         cellX = int16(cellX + 1);
-        xEnd = int16(this.mobileCellPos) + 0xc;
+        xEnd = int16(this.mobileCellPos) + COP_SCAN_RADIUS;
       } while (xEnd >= cellX);
       return xEnd;
     }
@@ -212,7 +226,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_424030 at 0x424030
     getSpriteId() {
-      return 0x9dc;
+      return COP_SPRITE;
     }
 
     // Original: sub_4240c0 at 0x4240c0
@@ -241,7 +255,7 @@ export class CCop extends CMobileObject {
       this.mobileCellPos = this.hostObject.getPosition() | 0;
       this.hostObject.addOccupant(this);
       this.hitPoints = 0xa;
-      this.pursuitState = 0;
+      this.pursuitState = COP_PURSUIT.IDLE;
       return this;
     }
 }
