@@ -25,6 +25,9 @@ const SLIDER_CURVE = {
   otherSliders: 4,                   // the sliders that share what the changed one leaves
 };
 
+// Cash from 20,000,000 on is shown in thousands ("%sK").
+const CASH_IN_THOUSANDS_FROM = 20000000;
+
 // Divisors of the four favour (green) bars under sliders 1..4: the bar is full at sqrt(points) / scale = 1.
 const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
 
@@ -193,7 +196,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
   let formatted = formatNumberWithSpaces(netIncome);
   textBuf = formatted;
   drawShadowedText(backBuffer, textBuf, 0x258, 0x1a9, 0x69, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
-  if (cash >= 0x1312d00) {
+  if (cash >= CASH_IN_THOUSANDS_FROM) {
     // truncating signed division
     formatted = formatNumberWithSpaces((cash / 0x3e8) | 0);
     textBuf = format("%sK", formatted);
