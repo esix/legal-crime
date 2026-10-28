@@ -5,7 +5,7 @@ import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
-import { HUD_PORTRAIT } from "./hudIds.ts";
+import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -88,7 +88,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d30 at 0x429d30
     getSpriteId() {
-      return 0xc18;
+      return BUILDING_PORTRAIT.POLICE_STATION;
     }
 
     // Original: sub_429d40 at 0x429d40

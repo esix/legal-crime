@@ -3,6 +3,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { CStaticObject, setClass } from "./classes.ts";
+import { BUILDING_PORTRAIT } from "./hudIds.ts";
 import { KIND, LIST_OP, STRUCTURE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -38,7 +39,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_432df0 at 0x432df0
     getSpriteId() {
-      return 0xc1f;
+      return BUILDING_PORTRAIT.GROUND;
     }
 
     // Original: sub_432e13 at 0x432e13

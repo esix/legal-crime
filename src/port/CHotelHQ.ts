@@ -9,7 +9,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { BUILDING_Y_OFFSET, CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, favourButtonText, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
-import { BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
+import { BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE, MAP_SPRITE } from "./hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -137,21 +137,21 @@ export class CHotelHQ extends CStaticObject {
     getSpriteId() {
       const relation = this.localRelation;
       if (relation === RELATION.SELF || relation === RELATION.ENEMY || relation === RELATION.ALLY) {
-        return 0xd8d;
+        return BUILDING_PORTRAIT.HQ;
       }
       if (this.parentBlock !== 0) {
         const districtClass = this.parentBlock.getDistrictClass();
         if (districtClass === DISTRICT_CLASS.SLUM) {
-          return 0xc1e;
+          return BUILDING_PORTRAIT.SLUM;
         }
         if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
-          return 0xc1d;
+          return BUILDING_PORTRAIT.MIDDLE_CLASS;
         }
         if (districtClass === DISTRICT_CLASS.CENTER) {
-          return 0xc1b;
+          return BUILDING_PORTRAIT.CENTER;
         }
       }
-      return 0xc19;
+      return BUILDING_PORTRAIT.DEFAULT;
     }
 
     // Original: sub_4152b8 at 0x4152b8
@@ -290,32 +290,32 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415e07 at 0x415e07
-    // Draws the ground sprite, then the HQ overlay for relations 0..2 (sprite 0xdcc while the block's favour cooldown
-    // runs). animate is not read.
+    // Draws the ground sprite, then the HQ overlay for relations 0..2 (MAP_SPRITE.HQ_BROWNOUT while the block's
+    // brownout runs). animate is not read.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       const parent = this.parentBlock as CCityBlock;
       const cellSprite = parent.getCellSpriteIndex(blockSpriteArg);
       const result = tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
       if (this.localRelation === RELATION.SELF) {
         if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
-          return tileDrawer.drawSprite(0xdc9, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+          return tileDrawer.drawSprite(MAP_SPRITE.HQ_OWN, x, (y + BUILDING_Y_OFFSET) | 0, -1);
         }
       } else {
         const relation = this.localRelation;
         if (relation === RELATION.ENEMY) {
           if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
-            return tileDrawer.drawSprite(0xdca, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            return tileDrawer.drawSprite(MAP_SPRITE.HQ_ENEMY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
         } else {
           if (relation !== RELATION.ALLY) {
             return result;
           }
           if ((this.parentBlock as CCityBlock).isBlockTimerExpired()) {
-            return tileDrawer.drawSprite(0xdcb, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            return tileDrawer.drawSprite(MAP_SPRITE.HQ_ALLY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
         }
       }
-      return tileDrawer.drawSprite(0xdcc, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+      return tileDrawer.drawSprite(MAP_SPRITE.HQ_BROWNOUT, x, (y + BUILDING_Y_OFFSET) | 0, -1);
     }
 
     // Original: sub_415ed7 at 0x415ed7

@@ -12,7 +12,7 @@ import { CPtr, CStaticObject, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
-import { HUD_PORTRAIT } from "./hudIds.ts";
+import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
 import { DISTRICT_CLASS, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { randomBelow, randomCoinFlip } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -106,20 +106,20 @@ export class CResidentialBuilding extends CStaticObject {
     // Returns a sprite index chosen by the parent block's district class.
     getSpriteId() {
       if (this.parentBlock === 0) {
-        return 0xc19;
+        return BUILDING_PORTRAIT.DEFAULT;
       }
       const parent = this.parentBlock;
       const districtClass = parent.getDistrictClass();
       if (districtClass === DISTRICT_CLASS.SLUM) {
-        return 0xc1e;
+        return BUILDING_PORTRAIT.SLUM;
       }
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
-        return 0xc1d;
+        return BUILDING_PORTRAIT.MIDDLE_CLASS;
       }
       if (districtClass === DISTRICT_CLASS.CENTER) {
-        return 0xc1b;
+        return BUILDING_PORTRAIT.CENTER;
       }
-      return 0xc19;
+      return BUILDING_PORTRAIT.DEFAULT;
     }
 
     // Original: sub_402680 at 0x402680

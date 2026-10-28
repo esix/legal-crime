@@ -13,7 +13,7 @@ import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from 
 import { findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
-import { BLOCK_COMMAND, BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
+import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -62,7 +62,7 @@ interface IllegalBuildingSprites {
     trainingCenter: number;
     collectionCenter: number;
     fortification: number;
-    other: number;                   // illegal kind 5 (support), and anything above 4
+    other: number;                   // illegal kind 5 (support), and anything above 4; also gives the frame count
     bootlegging: number;
     entertainment: number;
     gambling: number;
@@ -85,6 +85,14 @@ const COOLDOWN_SPRITES: IllegalBuildingSprites = {
     trainingCenter: 0xd98, collectionCenter: 0xd9c, fortification: 0xdac, other: 0xd88,
     bootlegging: 0xda8, entertainment: 0xda4, gambling: 0xda0, troubleshooting: 0xdac,
 };
+
+// The building sprites of a legal business, by relation; brownout is drawn for any relation while the block's
+// favour cooldown runs (frame -1).
+const LEGAL_SPRITES = { own: 0x70e, enemy: 0x70f, ally: 0x70d, brownout: 0xd87 };
+// An unowned business: the frame counter wraps at the frame count of UNOWNED_FRAMES_SPRITE, but UNOWNED_SPRITE is
+// what gets drawn (with that frame).
+const UNOWNED_SPRITE = 0xdc8;
+const UNOWNED_FRAMES_SPRITE = 0x70a;
 
 // The (district class, value tier) → favour ladders of the raid and demolish buttons (drawInfoPanel) and of DEMOLISH
 // (handleNotification), in the order the original tests them. Middle-class tier 2 and the center have no raid
@@ -647,7 +655,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422158 at 0x422158
-    // Sprite chosen from the block's district class, localRelation and the business tier.
+    // The info panel portrait, chosen from the block's district class, localRelation and the business tier.
     getSpriteId() {
       if (this.parentBlock === 0) {
         return 0xc14;
@@ -655,27 +663,28 @@ export class CBusinessBuilding extends CStaticObject {
       const blk = this.parentBlock;
       const districtClass = blk.getDistrictClass();
       if (districtClass === DISTRICT_CLASS.SLUM) {
-        return 0xc1e;
+        return BUILDING_PORTRAIT.SLUM;
       }
+      // a seen business in a middle-class or center block shows a portrait for its tier
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
         if (this.localRelation !== RELATION.UNSEEN) {
           const tier = BUSINESS_TYPES[this.businessType].tier;
           if (tier === 3) return 0xc13;
           if (tier === 2) return 0xc16;
           if (tier === 1) return 0xc1c;
-          return 0xc1d;
+          return BUILDING_PORTRAIT.MIDDLE_CLASS;
         }
-        return 0xc1d;
+        return BUILDING_PORTRAIT.MIDDLE_CLASS;
       }
       if (districtClass === DISTRICT_CLASS.CENTER) {
         if (this.localRelation !== RELATION.UNSEEN) {
           const tier = BUSINESS_TYPES[this.businessType].tier;
-          if (tier === 4) return 0xc1b;
+          if (tier === 4) return BUILDING_PORTRAIT.CENTER;
           if (tier === 3) return 0xc17;
           if (tier === 2) return 0xc15;
           return 0xc16;
         }
-        return 0xc1b;
+        return BUILDING_PORTRAIT.CENTER;
       }
       return 0xc14;
     }
@@ -708,56 +717,56 @@ export class CBusinessBuilding extends CStaticObject {
 
       if (this.localRelation === RELATION.NO_OWNER) {
         if (animate !== 0) {
-          advanceBuildingAnimFrame(this, tileDrawer, 0x70a, 0x4222c5);
+          advanceBuildingAnimFrame(this, tileDrawer, UNOWNED_FRAMES_SPRITE, 0x4222c5);
         }
         const blk = this.parentBlock as CCityBlock;
         blk.isBlockTimerExpired();   // the original calls it here and ignores the result (it only reads the clock)
-        return tileDrawer.drawSprite(0xdc8, x, (y + -0xf) | 0, this.buildingAnimFrame);
+        return tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + -0xf) | 0, this.buildingAnimFrame);
       }
 
       if (BUSINESS_TYPES[this.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL) {
         const relation = this.localRelation;
         if (relation === RELATION.SELF) {
           if (animate !== 0) {
-            advanceBuildingAnimFrame(this, tileDrawer, 0x70e, 0x42245f);
+            advanceBuildingAnimFrame(this, tileDrawer, LEGAL_SPRITES.own, 0x42245f);
           }
           const blk = this.parentBlock as CCityBlock;
           if (blk.isBlockTimerExpired() === 0) {
-            return tileDrawer.drawSprite(0xd87, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            return tileDrawer.drawSprite(LEGAL_SPRITES.brownout, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
           if (this.collectorActive !== 0) {
-            return tileDrawer.drawSprite(0x70e, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
+            return tileDrawer.drawSprite(LEGAL_SPRITES.own, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
           }
-          return tileDrawer.drawSprite(0x70e, x, (y + BUILDING_Y_OFFSET) | 0, 0);
+          return tileDrawer.drawSprite(LEGAL_SPRITES.own, x, (y + BUILDING_Y_OFFSET) | 0, 0);
         }
         if (relation === RELATION.ENEMY) {
           if (animate !== 0) {
-            advanceBuildingAnimFrame(this, tileDrawer, 0x70f, 0x4224da);
+            advanceBuildingAnimFrame(this, tileDrawer, LEGAL_SPRITES.enemy, 0x4224da);
           }
           const blk = this.parentBlock as CCityBlock;
           if (blk.isBlockTimerExpired() === 0) {
-            return tileDrawer.drawSprite(0xd87, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            return tileDrawer.drawSprite(LEGAL_SPRITES.brownout, x, (y + BUILDING_Y_OFFSET) | 0, -1);
           }
-          return tileDrawer.drawSprite(0x70f, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
+          return tileDrawer.drawSprite(LEGAL_SPRITES.enemy, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
         }
         if (relation !== RELATION.ALLY) {
           return baseResult;
         }
         if (animate !== 0) {
-          advanceBuildingAnimFrame(this, tileDrawer, 0x70d, 0x42234c);
+          advanceBuildingAnimFrame(this, tileDrawer, LEGAL_SPRITES.ally, 0x42234c);
         }
         const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() !== 0) {
-          return tileDrawer.drawSprite(0x70d, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
+          return tileDrawer.drawSprite(LEGAL_SPRITES.ally, x, (y + BUILDING_Y_OFFSET) | 0, this.buildingAnimFrame);
         }
-        return tileDrawer.drawSprite(0xd87, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+        return tileDrawer.drawSprite(LEGAL_SPRITES.brownout, x, (y + BUILDING_Y_OFFSET) | 0, -1);
       }
 
       // Illegal businesses: the sprite set of the relation, or COOLDOWN_SPRITES while the block's favour cooldown runs.
       const relation = this.localRelation;
       if (relation === RELATION.SELF) {
         if (animate !== 0) {
-          advanceBuildingAnimFrame(this, tileDrawer, 0x710, 0x422532);
+          advanceBuildingAnimFrame(this, tileDrawer, OWN_SPRITES.other, 0x422532);
         }
         const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() === 0) {
@@ -771,7 +780,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       if (relation === RELATION.ENEMY) {
         if (animate !== 0) {
-          advanceBuildingAnimFrame(this, tileDrawer, 0x711, 0x422808);
+          advanceBuildingAnimFrame(this, tileDrawer, ENEMY_SPRITES.other, 0x422808);
         }
         const blk = this.parentBlock as CCityBlock;
         if (blk.isBlockTimerExpired() === 0) {
@@ -783,7 +792,7 @@ export class CBusinessBuilding extends CStaticObject {
         return baseResult;
       }
       if (animate !== 0) {
-        advanceBuildingAnimFrame(this, tileDrawer, 0x9d3, 0x4223da);
+        advanceBuildingAnimFrame(this, tileDrawer, ALLY_SPRITES.other, 0x4223da);
       }
       const blk = this.parentBlock as CCityBlock;
       if (blk.isBlockTimerExpired() === 0) {
