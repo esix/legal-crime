@@ -14,9 +14,6 @@ import { MENU_SOUND } from "./soundIds.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 
-// Jump table of the sort switch (code addresses of the case blocks), indexed by sort mode 0..5.
-const SORT_JUMP_TABLE = [0x43e16d, 0x43e1f9, 0x43e21a, 0x43e25c, 0x43e27e, 0x43e2a0];
-
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
 export class CGameList {
     declare gameRecords: CList<CGameSessionInfo>;
@@ -76,9 +73,8 @@ export class CGameList {
           const sortKind = this.sortMode;
           let greater = false;              // true: item sorts before cur
           if (!ugt(sortKind, 5)) {
-            // The original dispatches through a 6-entry jump table.
-            switch (SORT_JUMP_TABLE[sortKind]) {
-              case 0x43e16d: {
+            switch (sortKind) {
+              case 0: {                     // host location, then host player name
                 const itemKey = item.getHostLocation();
                 const curKey = cur.getHostLocation();
                 let order = strcmp(curKey, itemKey);
@@ -90,14 +86,14 @@ export class CGameList {
                 greater = order > 0;
                 break;
               }
-              case 0x43e1f9: {
+              case 1: {                     // session version
                 const itemKey = item.getSessionVersionText();
                 const curKey = cur.getSessionVersionText();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              case 0x43e21a: {
+              case 2: {                     // host player name, then host location
                 const itemKey = item.getHostPlayerName();
                 const curKey = cur.getHostPlayerName();
                 let order = strcmp(curKey, itemKey);
@@ -109,29 +105,29 @@ export class CGameList {
                 greater = order > 0;
                 break;
               }
-              case 0x43e25c: {
+              case 3: {                     // session description
                 const itemKey = item.getSessionDescription();
                 const curKey = cur.getSessionDescription();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              case 0x43e27e: {
+              case 4: {                     // session comment
                 const itemKey = item.getSessionComment();
                 const curKey = cur.getSessionComment();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              case 0x43e2a0: {
+              case 5: {                     // game type name
                 const itemKey = G.gameTypeNames[int16(item.getSessionGameOption())];
                 const curKey = G.gameTypeNames[int16(cur.getSessionGameOption())];
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              default:
-                throw new Error('sub_43e113: unexpected jump target in table 0x48d608'); // UNVERIFIED: unreachable (table verified)
+              default:                      // not an int32 (never stored: setSortMode stores mode | 0)
+                throw new Error('CGameList.insertSorted: bad sort mode ' + sortKind);
             }
           }
           if (greater) {
