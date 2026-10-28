@@ -45,7 +45,7 @@ import { createGameScreen } from "./application/gameSession.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import { SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
-import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
+import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
@@ -594,8 +594,8 @@ export class CApp {
     /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
     // lParam is a number, except for WM_WORLD_NOTIFY (posted by forwardWorldNotify), where it is a CGameObject.
     // The larger message blocks are handlers in application/windowMessages.ts (onTimerMessage, onKeyDownMessage, ...).
+    // wParam is reassigned only by the WM_CHAR translation, which DefWindowProcA then sees too.
     windowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any) {
-        let keyCode = wParam;
         // The mouse y passed to the click handlers: the original pushes a dword whose low 16 bits are hi16(lParam).
         // UNVERIFIED: its high 16 bits come from the caller's stack and cannot be reproduced; 0 is used. The callees
         // read only the low word.
@@ -603,32 +603,14 @@ export class CApp {
 
         dflt: {
             if (msg === WM_ACTIVATEAPP) {
-                this.isActive = keyCode;
+                this.isActive = wParam;
                 break dflt;
             }
             if (msg === WM_CREATE) {
                 break dflt;
             }
             if (msg === WM_SETCURSOR) {
-                const cursor = this.cursorIndex;
-                if (ugt(cursor, CURSOR.PROTECT)) {
-                    SetCursor(this.arrowCursor);
-                    return 1;
-                }
-                switch (cursor) {
-                    case CURSOR.ARROW:
-                        SetCursor(this.arrowCursor);
-                        break;
-                    case CURSOR.GOTO:
-                        SetCursor(this.gotoCursor);
-                        break;
-                    case CURSOR.ATTACK:
-                        SetCursor(this.attackCursor);
-                        break;
-                    case CURSOR.PROTECT:
-                        SetCursor(this.protectCursor);
-                        break;
-                }
+                SetCursor(this.cursorHandle(this.cursorIndex));
                 return 1;
             }
             if (msg === WM_TIMER) {
@@ -637,13 +619,13 @@ export class CApp {
             }
             if (msg === WM_CHAR || msg === WM_DEADCHAR) {
                 if (this.isCharTranslationOn !== 0) {
-                    keyCode = translateCharCode(keyCode);
+                    wParam = translateCharCode(wParam);
                 }
-                onCharMessage(this, keyCode, lParam);
+                onCharMessage(this, wParam, lParam);
                 break dflt;
             }
             if (msg === WM_KEYDOWN) {
-                onKeyDownMessage(this, hwnd, keyCode, lParam);
+                onKeyDownMessage(this, hwnd, wParam, lParam);
                 break dflt;
             }
             if (msg === WM_LBUTTONDOWN) {
@@ -651,7 +633,7 @@ export class CApp {
                 break dflt;
             }
             if (msg === WM_LBUTTONUP) {
-                onLButtonUpMessage(this, keyCode, lParam, mouseY);
+                onLButtonUpMessage(this, wParam, lParam, mouseY);
                 break dflt;
             }
             if (msg === WM_RBUTTONDOWN) {
@@ -677,13 +659,13 @@ export class CApp {
                 }
                 const gameScreen = this.gameScreen;
                 if (gameScreen) {
-                    gameScreen.handleObjectNotification(keyCode, lParam);
+                    gameScreen.handleObjectNotification(wParam, lParam);
                 }
                 break dflt;
             }
             if (msg === WM_DESTROY) {
                 G.mainWindow = 0;
-                CCDAudio.prototype.stop.call(G.cdAudio);
+                G.cdAudio.stop();
                 loadSoundSlots(this, 2);
                 PostQuitMessage(0);
                 break dflt;
@@ -693,14 +675,14 @@ export class CApp {
                 break dflt;
             }
             if (msg === MM_MCINOTIFY) {                      // from the CD audio device
-                if (keyCode !== MCI_NOTIFY_SUCCESSFUL) {
+                if (wParam !== MCI_NOTIFY_SUCCESSFUL) {
                     break dflt;
                 }
                 G.cdAudio.setMusicMode(MUSIC_MODE.MENU, 1);
                 break dflt;
             }
         }
-        return DefWindowProcA(hwnd, msg, keyCode, lParam);
+        return DefWindowProcA(hwnd, msg, wParam, lParam);
     }
 
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
@@ -778,18 +760,24 @@ export class CApp {
     /** Records the cursor index (CURSOR) and shows that cursor. */
     setCursor(cursorIndex: number) {
         this.cursorIndex = cursorIndex | 0;
+        return SetCursor(this.cursorHandle(cursorIndex));
+    }
+
+    // The cursor handle of a CURSOR index; an index past PROTECT gives the arrow. (Inlined in setCursor and in
+    // windowProc's WM_SETCURSOR in the original; every index passed is an integer.)
+    cursorHandle(cursorIndex: number) {
         if (ugt(cursorIndex, CURSOR.PROTECT)) {
-            return SetCursor(this.arrowCursor);
+            return this.arrowCursor;
         }
         switch (cursorIndex) {
             case CURSOR.ARROW:
-                return SetCursor(this.arrowCursor);
+                return this.arrowCursor;
             case CURSOR.GOTO:
-                return SetCursor(this.gotoCursor);
+                return this.gotoCursor;
             case CURSOR.ATTACK:
-                return SetCursor(this.attackCursor);
-            case CURSOR.PROTECT:
-                return SetCursor(this.protectCursor);
+                return this.attackCursor;
+            default:                                // CURSOR.PROTECT
+                return this.protectCursor;
         }
     }
 
