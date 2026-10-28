@@ -43,7 +43,7 @@ export interface Globals {
     eventProcessingStart: number;
     eventProcessingTime: number;
     tipTableLoaded: number;
-    tickerNameIndex: number;
+    tickerMessageIndex: number;
     aiRandomState: number;
     scenarioTextsLoaded: number;
     crtRandomState: number;
@@ -77,7 +77,7 @@ export interface Globals {
     visibilityShapeGrid: Uint8Array;
     infoTipLines: TextPtr[][];
     udpGameComm: CCUDPGameCommunication | 0;
-    tickerNames: TextPtr[];
+    tickerMessages: TextPtr[];
     scenarioTexts: ScenarioText[];
     helpTipLines: TextPtr[][];
     crtClockBase: number;
@@ -113,7 +113,7 @@ export function initGlobals(): void {
     G.eventProcessingStart = 0; // tick when this round of event processing started (0x48d284)
     G.eventProcessingTime = 0; // ticks spent processing events in the current timing window (0x48d288)
     G.tipTableLoaded = 0; // 1 once infoTipLines has been filled from the episode files (int16) (0x48dd4c)
-    G.tickerNameIndex = 0; // next tickerNames entry to show (round robin 0..7) (0x48e230)
+    G.tickerMessageIndex = 0; // next tickerMessages entry to show (round robin 0..7) (0x48e230)
     G.aiRandomState = 0x18e5; // LCG state of the AI random numbers (uint32) (0x491178)
     G.scenarioTextsLoaded = 0; // 1 once scenarioTexts has been filled from the episode files (int16) (0x49169c)
     G.crtRandomState = 1; // LCG state of the C library rand() (uint32) (0x49f424)
@@ -148,7 +148,7 @@ export function initGlobals(): void {
     G.visibilityShapeGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) scratch grid of computeVisibilityShape (0x4e3058)
     G.infoTipLines = Array.from({ length: 21 }, () => new Array(18).fill(0)); // TIPTEXT of the 21 episodes for the info window (char*[21][18]) (0x4e341c)
     G.udpGameComm = 0; // the UDP game communication object (CCUDPGameCommunication), or 0 (0x4e3a04)
-    G.tickerNames = Array.from({ length: 8 }, () => 0); // the eight names of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
+    G.tickerMessages = Array.from({ length: 8 }, () => 0); // the eight default messages of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
     G.scenarioTexts = Array.from({ length: 21 }, () => zeroInit({}, 'ScenarioText')); // array struct ScenarioText[21] (0x4c each) (0x4e3a2c)
     G.helpTipLines = Array.from({ length: 22 }, () => new Array(18).fill(0)); // TIPTEXT of the 22 episodes for the help window (char*[22][18]) (0x4e4068)
     G.crtClockBase = 0; // tick count at startup, the base of clock() (uint32) (0x4e469c)

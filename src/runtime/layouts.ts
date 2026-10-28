@@ -879,7 +879,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     }],
     // CTickerTextList — no vtable, size 0x14
     "CTickerTextList": [null, (o) => {
-        o.names = zeroInit({}, "CList");
+        o.messages = zeroInit({}, "CList");
         o.selectedIndex = 0;
     }],
     // CVictoryCondition — vtable 0x491370, size 0x4 (abstract; vtable only)
@@ -1211,7 +1211,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     }],
     // CTickerText — vtable 0x48e234, size 0x108, base CRefItem
     "CTickerText": ["CRefItem", (o) => {
-        o.nameText = "";
+        o.messageText = "";
     }],
     // CMessageSendIcon — vtable 0x48e390, size 0x18, base CRefItem
     "CMessageSendIcon": ["CRefItem", (o) => {
@@ -4033,7 +4033,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CMapObject": { field_0x10: "selected", field_0x14: "owner", field_0x18: "localRelation", field_0x1c: "lastSeenTime", field_0x20: "hitPoints", field_0x24: "selectionMarkerFrame" },
     "CMobileObject": { field_0x28: "hostObject", field_0x2c: "mobileCellPos", field_0x30: "unused30", field_0x34: "stepCountdown", field_0x38: "animFrame" },
     "CMsgLog": { field_0x0: "messages" },
-    "CTickerTextList": { field_0x0: "names", field_0x10: "selectedIndex" },
+    "CTickerTextList": { field_0x0: "messages", field_0x10: "selectedIndex" },
     "CNetIncomeCondition": { field_0x4: "player", field_0x8: "netIncomeThreshold" },
     "CAnyMarketShareCondition": { field_0x4: "player", field_0x8: "marketShareThreshold" },
     "CRecruitUnitTypeCondition": { field_0x4: "player", field_0x8: "unitType" },
@@ -4071,7 +4071,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CTcpClientConnection": { field_0x8: "errorCode", field_0xc: "socket", field_0x10: "playerNode", field_0x14: "server", field_0x18: "state" },
     "CMapListEntry": { field_0x8: "mapName", field_0x108: "displayText", field_0x208: "selected", field_0x20c: "playerCount" },
     "CAllyWindowIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
-    "CTickerText": { field_0x8: "nameText" },
+    "CTickerText": { field_0x8: "messageText" },
     "CMessageSendIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
     "CGameServerEntry": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "flagB0", field_0xb4: "selectedFlag", field_0xb8: "isValid", field_0xbc: "address" },
     "CPendingLobbyMessage": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "ackId" },

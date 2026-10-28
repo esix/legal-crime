@@ -175,7 +175,7 @@ export class CStartNetScreen {
       if (cbyte(localAddress, 0) !== 0) {
         G.netTickerText = cString(G.stringTable.getString(TEXT_GROUP.START_NET, 6));   // "This game client is run local list server mode!..."
       } else {
-        G.netTickerText = cString(this.tickerNames.getCurrentName());
+        G.netTickerText = cString(this.tickerNames.getCurrentMessage());
       }
       this.animFrame = 0;
       this.lastAnimTick = readTickCount() >>> 0;
@@ -770,7 +770,7 @@ export class CStartNetScreen {
           this.tickerCharIndex = 0;
           if (cbyte(G.app.getConfig().getLocalAddress(), 0) === 0) {
             this.tickerNames.advanceSelection();
-            G.netTickerText = cString(this.tickerNames.getCurrentName());
+            G.netTickerText = cString(this.tickerNames.getCurrentMessage());
           }
         }
       }
