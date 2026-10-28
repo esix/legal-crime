@@ -8,7 +8,7 @@ import { add, fromDouble, fromInt32, sqrt, toFloat32, x87LtOrUnordered } from ".
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
-import { HUD_PORTRAIT } from "./hudIds.ts";
+import { HUD_PORTRAIT, MAP_SPRITE } from "./hudIds.ts";
 import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -26,9 +26,6 @@ export const SOUND_EVENT = {
 export const NEVER_SEEN_TIME = -1000;
 // Game minutes after markSeen during which an object stays visible (isVisible).
 const SEEN_VISIBLE_MINUTES = 0x3d;
-// The selection marker drawn under a selected object (drawSelectionMarker). TODO(r13): move to hudIds.ts MAP_SPRITE.
-export const SELECTION_MARKER_SPRITE = 0xad2;
-
 /**
  * True when the two objects are within one cell: 1.0 >= from.getDistanceTo(to) as an ordered x87 compare (an unordered
  * distance counts as farther). The arrival tests of the commands and the cop use it.
@@ -538,7 +535,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_439820 at 0x439820
-    /** Draws and animates the selection marker sprite (SELECTION_MARKER_SPRITE) when selected. */
+    /** Draws and animates the selection marker sprite (MAP_SPRITE.SELECTION_MARKER) when selected. */
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       return; // the original returns a stale, unset value
     }

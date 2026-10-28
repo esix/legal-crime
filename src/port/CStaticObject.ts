@@ -5,13 +5,12 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16, setLo16 } from "../runtime/mem.ts";
-import { CMapObject, CObList, NEVER_SEEN_TIME, SELECTION_MARKER_SPRITE, setClass } from "./classes.ts";
+import { CMapObject, CObList, NEVER_SEEN_TIME, setClass } from "./classes.ts";
+import { MAP_SPRITE } from "./hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, STRUCTURE_KIND } from "./ids.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";
 
-// The fog of war drawn over a road cell that is not visible. TODO(r13): move to hudIds.ts MAP_SPRITE.
-const FOG_SPRITE = 0x49;
 // The fog-of-war edge sprites a visible road cell draws towards each neighbour cell that is not visible, in the
 // original's order (clockwise from x-1, y-1).
 const FOG_EDGES = [
@@ -153,7 +152,7 @@ export abstract class CStaticObject extends CMapObject {
       tileDrawer.drawSprite(int16(groundSprite), x, y, -1);
       if (this.getKind() === KIND.ROAD) {
         if (this.isVisible() === 0) {
-          tileDrawer.drawSprite(FOG_SPRITE, x, y, -1);
+          tileDrawer.drawSprite(MAP_SPRITE.HIDDEN_ROAD, x, y, -1);
         } else {
           // the fog edge towards each neighbour cell that is not visible
           for (const edge of FOG_EDGES) {
@@ -241,8 +240,8 @@ export abstract class CStaticObject extends CMapObject {
       if (this.selected === 0) {
         return; // the original returns a stale value here
       }
-      tileDrawer.drawSprite(SELECTION_MARKER_SPRITE, x, y, this.selectionMarkerFrame);
-      const lastFrame = (tileDrawer.getTileFrameCount(SELECTION_MARKER_SPRITE) - 1) | 0;
+      tileDrawer.drawSprite(MAP_SPRITE.SELECTION_MARKER, x, y, this.selectionMarkerFrame);
+      const lastFrame = (tileDrawer.getTileFrameCount(MAP_SPRITE.SELECTION_MARKER) - 1) | 0;
       if (lastFrame > this.selectionMarkerFrame) {
         this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0;
       }

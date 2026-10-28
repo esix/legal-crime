@@ -6,7 +6,7 @@ import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, CMobileObject, COP_REPORT, isWithinOneCell, setClass } from "./classes.ts";
-import { HUD_PORTRAIT } from "./hudIds.ts";
+import { HUD_PORTRAIT, MAP_SPRITE } from "./hudIds.ts";
 import { FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -24,8 +24,6 @@ export const COP_PURSUIT = {
 } as const;
 // How far the scan reaches from the cop's cell along x and y (a 25 x 25 square).
 const COP_SCAN_RADIUS = 0xc;
-// The cop's sprite. TODO(r13): move to hudIds.ts MAP_SPRITE.
-const COP_SPRITE = 0x9dc;
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
@@ -221,7 +219,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_424030 at 0x424030
     getSpriteId() {
-      return COP_SPRITE;
+      return MAP_SPRITE.COP;
     }
 
     // Original: sub_4240c0 at 0x4240c0

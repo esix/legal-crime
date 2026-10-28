@@ -4,8 +4,9 @@
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
 import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
-import { CMapObject, SELECTION_MARKER_SPRITE, setClass } from "./classes.ts";
+import { CMapObject, setClass } from "./classes.ts";
 import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { MAP_SPRITE } from "./hudIds.ts";
 import { PLACEMENT_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 // </imports>
@@ -259,12 +260,12 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439710 at 0x439710
-    // Draws SELECTION_MARKER_SPRITE with frame selectionMarkerFrame and advances the frame until the last one.
+    // Draws MAP_SPRITE.SELECTION_MARKER with frame selectionMarkerFrame and advances the frame until the last one.
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       if (this.selected !== 0) {
         if (this.isVisible() !== 0) {
-          tileDrawer.drawSprite(SELECTION_MARKER_SPRITE, x, y, this.selectionMarkerFrame);
-          const lastFrame = (tileDrawer.getTileFrameCount(SELECTION_MARKER_SPRITE) - 1) | 0;
+          tileDrawer.drawSprite(MAP_SPRITE.SELECTION_MARKER, x, y, this.selectionMarkerFrame);
+          const lastFrame = (tileDrawer.getTileFrameCount(MAP_SPRITE.SELECTION_MARKER) - 1) | 0;
           if (lastFrame > this.selectionMarkerFrame) {
             this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0;
           }
