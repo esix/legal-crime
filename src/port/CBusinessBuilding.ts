@@ -9,13 +9,13 @@ import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16, udiv32, uge, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
-import { attemptCapture } from "./business/capture.ts";
-import { draw } from "./business/drawing.ts";
-import { drawInfoPanel } from "./business/infoPanel.ts";
+import { attemptBusinessCapture } from "./business/capture.ts";
+import { drawBusiness } from "./business/drawing.ts";
+import { drawBusinessInfoPanel } from "./business/infoPanel.ts";
 import { CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
-import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
+import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, BUSINESS_PORTRAIT } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -52,21 +52,6 @@ const CONDITION_ZERO_FRACTION = 0.75;
 const CONDITION_RAMP_FRACTION = 0.25;
 // Repair cost per HP is (price / max HP) * REPAIR_COST_FACTOR (float32).
 const REPAIR_COST_FACTOR = 0.5;
-
-// Building sprites are drawn this many pixels from the cell's bottom (unowned businesses use UNOWNED_Y_OFFSET,
-// business/drawing.ts).
-export const BUILDING_Y_OFFSET = -0x1e;
-
-// Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
-// CHotelHQ build it. A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else
-// singularMsg.
-export function favourButtonText(favour: number, group: number, pluralMsg: number, singularMsg: number): string {
-  const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[favour].points));
-  if (favourCost > 1) {
-    return format(G.stringTable.getString(group, pluralMsg), favourCost);
-  }
-  return format(G.stringTable.getString(group, singularMsg));
-}
 
 export class CBusinessBuilding extends CStaticObject {
     declare businessName: string;
@@ -157,7 +142,7 @@ export class CBusinessBuilding extends CStaticObject {
       // they always continue.
       if (code === BUSINESS_EVENT.INCOME_SLOT) {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
-          return onIncomeSlotEvent(this);
+          return this.onIncomeSlotEvent();
         }
       }
       if (code === BUSINESS_EVENT.WEEKLY_RESET) {
@@ -214,7 +199,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /** Sets up this building's HUD buttons and draws its portrait in the info panel (business/infoPanel.ts). */
-    drawInfoPanel(surface: CTileSet, shiftHeld: number) { return drawInfoPanel(this, surface, shiftHeld); }
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) { return drawBusinessInfoPanel(this, surface, shiftHeld); }
 
     // Original: sub_421c53 at 0x421c53
     getKind() {
@@ -469,7 +454,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /** Draws the ground sprite, then the building sprite for its relation and category (business/drawing.ts). */
-    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) { return draw(this, tileDrawer, x, y, blockSpriteArg, animate); }
+    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) { return drawBusiness(this, tileDrawer, x, y, blockSpriteArg, animate); }
 
     // Original: sub_422af4 at 0x422af4
     // Income of businessType scaled by incomePercent / 100, the condition factor, the district factor (legal
@@ -479,7 +464,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      let income = computeIncomeBeforeOwnerBonus(this, businessType);
+      let income = this.computeIncomeBeforeOwnerBonus(businessType);
       if (this.owner !== 0) {
         const acc = fromInt32(income);
         const illegalKind = this.getIllegalKind();
@@ -498,7 +483,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (baseIncome < 0) {
         return baseIncome;
       }
-      return computeIncomeBeforeOwnerBonus(this, this.businessType);
+      return this.computeIncomeBeforeOwnerBonus(this.businessType);
     }
 
     // Original: sub_422c60 at 0x422c60
@@ -616,7 +601,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /** A capture attempt by attacker: 1 if not capturable or captured, else 0 (business/capture.ts). */
-    attemptCapture(attacker: CCharacter, attemptCount: number) { return attemptCapture(this, attacker, attemptCount); }
+    attemptCapture(attacker: CCharacter, attemptCount: number) { return attemptBusinessCapture(this, attacker, attemptCount); }
 
     // Original: sub_4234a3 at 0x4234a3
     // BUSINESS_TYPES maxHitPoints.
@@ -929,58 +914,75 @@ export class CBusinessBuilding extends CStaticObject {
         ' (an access violation in the original)');
     }
 
-}
-
-// Helper (not an original function): the part that computeIncomeForType and computeIncomeWithoutOwnerBonus share
-// after their negative-income test: income * incomePercent / 100, times the condition factor, times the district
-// factor for legal businesses, each product truncated to an int.
-function computeIncomeBeforeOwnerBonus(building: CBusinessBuilding, businessType: number) {
-  let product = div(fromInt32(int16(building.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
-  product = mul(product, fromInt32(BUSINESS_TYPES[businessType].income));
-  let acc = product;
-  let factor = building.getConditionIncomeFactor();
-  product = mul(fromDouble(factor), acc);
-  let income = crtFtol(product);
-  if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.LEGAL) {
-    acc = fromInt32(income);
-    factor = building.getDistrictIncomeFactor();
-    product = mul(fromDouble(factor), acc);
-    income = crtFtol(product);
-  }
-  return income;
-}
-
-// BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
-// (from 0x42101f). The week is split into INCOME_SLOTS_PER_WEEK slots: each slot adds that share of a positive weekly
-// income (while no brownout runs in the block, no command runs and a collector is active); a negative income is paid
-// by the owner. Reschedules for the next slot with a random jitter. Returns 1.
-function onIncomeSlotEvent(building: CBusinessBuilding) {
-  const nowValue = building.world.getGameTimeValue() >>> 0;
-  const minutesPerWeek = getMinutesPerWeek();
-  const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
-  const slot = udiv32(minuteOfWeek, incomeSlotLength(), 0x421074);
-  if (BUSINESS_TYPES[building.businessType].income > 0) {
-    const blk = building.parentBlock as CCityBlock;
-    if (blk.isBrownoutOver() !== 0) {
-      if (building.getCurrentCommand() === 0) {
-        if (building.collectorActive !== 0) {
-          const income = building.computeIncome();
-          building.accumulatedIncome = (building.accumulatedIncome + (((income >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0)) | 0;
-        }
+    // Helper (not an original function): the part that computeIncomeForType and computeIncomeWithoutOwnerBonus share
+    // after their negative-income test: income * incomePercent / 100, times the condition factor, times the district
+    // factor for legal businesses, each product truncated to an int.
+    private computeIncomeBeforeOwnerBonus(businessType: number) {
+      let product = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
+      product = mul(product, fromInt32(BUSINESS_TYPES[businessType].income));
+      let acc = product;
+      let factor = this.getConditionIncomeFactor();
+      product = mul(fromDouble(factor), acc);
+      let income = crtFtol(product);
+      if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.LEGAL) {
+        acc = fromInt32(income);
+        factor = this.getDistrictIncomeFactor();
+        product = mul(fromDouble(factor), acc);
+        income = crtFtol(product);
       }
+      return income;
     }
-    scheduleNextIncomeSlot(building, nowValue, slot, 0x4210e6);
-    return 1;
-  }
-  const netIncome = building.computeIncome();
-  // signed, truncates toward 0
-  const upkeep = (((-netIncome) | 0) / INCOME_SLOTS_PER_WEEK) | 0;
-  const owner = building.owner;
-  if (owner) {
-    owner.spendMoney(upkeep);
-  }
-  scheduleNextIncomeSlot(building, nowValue, slot, 0x421187);
-  return 1;
+
+    // BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
+    // (from 0x42101f). The week is split into INCOME_SLOTS_PER_WEEK slots: each slot adds that share of a positive weekly
+    // income (while no brownout runs in the block, no command runs and a collector is active); a negative income is paid
+    // by the owner. Reschedules for the next slot with a random jitter. Returns 1.
+    private onIncomeSlotEvent() {
+      const nowValue = this.world.getGameTimeValue() >>> 0;
+      const minutesPerWeek = getMinutesPerWeek();
+      const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
+      const slot = udiv32(minuteOfWeek, incomeSlotLength(), 0x421074);
+      if (BUSINESS_TYPES[this.businessType].income > 0) {
+        const blk = this.parentBlock as CCityBlock;
+        if (blk.isBrownoutOver() !== 0) {
+          if (this.getCurrentCommand() === 0) {
+            if (this.collectorActive !== 0) {
+              const income = this.computeIncome();
+              this.accumulatedIncome = (this.accumulatedIncome + (((income >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0)) | 0;
+            }
+          }
+        }
+        this.scheduleNextIncomeSlot(nowValue, slot, 0x4210e6);
+        return 1;
+      }
+      const netIncome = this.computeIncome();
+      // signed, truncates toward 0
+      const upkeep = (((-netIncome) | 0) / INCOME_SLOTS_PER_WEEK) | 0;
+      const owner = this.owner;
+      if (owner) {
+        owner.spendMoney(upkeep);
+      }
+      this.scheduleNextIncomeSlot(nowValue, slot, 0x421187);
+      return 1;
+    }
+
+    // Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths. Schedules
+    // the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
+    // slot. faultAddress is the original's div site of the week count, for the divide fault.
+    private scheduleNextIncomeSlot(nowValue: number, slot: number, faultAddress: number) {
+      const weekLen = getMinutesPerWeek();
+      const weeks = udiv32(nowValue, getMinutesPerWeek(), faultAddress);   // the week length read again
+      // low 32 bits kept
+      const weekStart = Math.imul(weekLen, weeks) >>> 0;
+      const slotLen = incomeSlotLength();
+      const nextSlot = (slot + 1) | 0;
+      const slotOffset = Math.imul(slotLen, nextSlot) >>> 0;
+      const nextSlotTime = (weekStart + slotOffset) | 0;
+      const jitter = randomBelow(incomeSlotLength());
+      const wakeTime = (nextSlotTime + int16(jitter)) | 0;
+      const wakeValue = wakeTime >>> 0;
+      this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, wakeValue);
+    }
 }
 
 // Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_SLOTS_PER_WEEK,
@@ -988,22 +990,3 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
 function incomeSlotLength() {
   return ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
 }
-
-// Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths. Schedules
-// the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
-// slot. faultAddress is the original's div site of the week count, for the divide fault.
-function scheduleNextIncomeSlot(building: CBusinessBuilding, nowValue: number, slot: number, faultAddress: number) {
-  const weekLen = getMinutesPerWeek();
-  const weeks = udiv32(nowValue, getMinutesPerWeek(), faultAddress);   // the week length read again
-  // low 32 bits kept
-  const weekStart = Math.imul(weekLen, weeks) >>> 0;
-  const slotLen = incomeSlotLength();
-  const nextSlot = (slot + 1) | 0;
-  const slotOffset = Math.imul(slotLen, nextSlot) >>> 0;
-  const nextSlotTime = (weekStart + slotOffset) | 0;
-  const jitter = randomBelow(incomeSlotLength());
-  const wakeTime = (nextSlotTime + int16(jitter)) | 0;
-  const wakeValue = wakeTime >>> 0;
-  building.world.scheduleEvent(building, BUSINESS_EVENT.INCOME_SLOT, wakeValue);
-}
-

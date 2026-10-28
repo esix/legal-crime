@@ -8,17 +8,16 @@ import { G } from "../runtime/globals.ts";
 import { int16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32, x87Ge, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
-import { getBusinessValueTier } from "./cityMap.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
-import { PERMIT_FAVOURS, findFavourLadderStep } from "./favours.ts";
+import { PERMIT_FAVOURS, findFavourLadderStep, getBusinessValueTier } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, UNIT_TYPES } from "./gameData.ts";
 import { getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { FIRST_SMALL_BUTTON } from "./gameScreen/layout.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
-import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_CATEGORY_COUNT, MESSAGE_KIND, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_CATEGORY_COUNT, MESSAGE_KIND, PERCENT, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { recomputeEconomy } from "./player/economy.ts";
-import { runTimedFavourEffects } from "./player/fbiReports.ts";
+import { NEVER_FIRED, runTimedFavourEffects } from "./player/fbiReports.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
@@ -27,8 +26,6 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CCommand, CHotelHQ, CTileSet, CWorld } from "./classes.ts";
 
-// 100 (float32): bribe shares and market shares are percentages.
-export const PERCENT = 100;
 // A negative cash balance is paid off at 1/DEBT_PAYMENT_DIVISOR per payment event (float32).
 const DEBT_PAYMENT_DIVISOR = 10;
 // Game hours an FBI "talk to boss" raid lasts (startFbiRaid).
@@ -74,8 +71,6 @@ export interface PlayerRelation {
     relation: number;
 }
 
-// A timedEffectTimes value meaning "never fired".
-export const NEVER_FIRED = 0xffffffff;
 
 /** Timer event codes of CPlayer. */
 const PLAYER_EVENT = {

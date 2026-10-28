@@ -5,10 +5,9 @@
 // <imports>
 import { int16 } from "../../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toFloat32 } from "../../runtime/x87.ts";
-import { PERCENT } from "../classes.ts";
 import { crtFtol } from "../crt.ts";
 import { INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE } from "../gameData.ts";
-import { BRIBE_BODY, ILLEGAL_KIND, KIND, LIST_OP, MARKET_CATEGORY_COUNT, WORLD_LIST } from "../ids.ts";
+import { BRIBE_BODY, ILLEGAL_KIND, KIND, LIST_OP, MARKET_CATEGORY_COUNT, PERCENT, WORLD_LIST } from "../ids.ts";
 import { lookupStepTable } from "../math.ts";
 // </imports>
 import type { CBusinessBuilding, CCityBlock, CPlayer } from "../classes.ts";

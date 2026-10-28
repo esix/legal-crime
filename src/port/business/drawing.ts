@@ -1,8 +1,7 @@
 // CBusinessBuilding's map drawing: the building sprite tables by relation, category and illegal kind, and
-// the draw method that picks and animates them.
+// drawBusiness (CBusinessBuilding.draw), which picks and animates them.
 // <imports>
 import { int16, irem32, ugt } from "../../runtime/mem.ts";
-import { BUILDING_Y_OFFSET } from "../classes.ts";
 import { BUSINESS_TYPES } from "../gameData.ts";
 import { BUSINESS_CATEGORY, ILLEGAL_KIND, RELATION } from "../ids.ts";
 // </imports>
@@ -43,14 +42,16 @@ const LEGAL_SPRITES = { own: 0x70e, enemy: 0x70f, ally: 0x70d, brownout: 0xd87 }
 // An unowned business: the frame counter wraps at the frame count of UNOWNED_FRAMES_SPRITE, but UNOWNED_SPRITE is
 // what gets drawn (with that frame).
 const UNOWNED_SPRITE = 0xdc8;
-// An unowned business is drawn this many pixels from the cell's bottom (the others BUILDING_Y_OFFSET).
-const UNOWNED_Y_OFFSET = -15;
 const UNOWNED_FRAMES_SPRITE = 0x70a;
+// Building sprites (of businesses and, in CHotelHQ.draw, HQs) are drawn this many pixels from the cell's bottom; an
+// unowned business uses UNOWNED_Y_OFFSET.
+export const BUILDING_Y_OFFSET = -0x1e;
+const UNOWNED_Y_OFFSET = -15;
 
 // Original: sub_422276 at 0x422276
 // Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
 // when animate is set. Returns the result of the last drawSprite call.
-export function draw(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
+export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
   const parent = building.parentBlock as CCityBlock;
   let baseResult = parent.getCellSpriteIndex(blockSpriteArg);
   baseResult = tileDrawer.drawSprite(int16(baseResult), x, y, -1);

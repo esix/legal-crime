@@ -130,6 +130,8 @@ export const DISTRICT_CLASS = {
 // The market share categories are the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.
 /** Number of market share categories: the length of CPlayer's per-category arrays (categoryIncome, ...). */
 export const MARKET_CATEGORY_COUNT = 5;
+/** 100 (float32 where it is loaded): bribe shares, market shares and the AI's salary limit are percentages. */
+export const PERCENT = 100;
 
 // ---- Bribes ----
 // Source of truth: CPlayer.addIncome (the bribe pool is split over bodies 1..4), FAVOUR_POINT_PRICE (gameData.ts,

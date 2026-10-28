@@ -6,9 +6,8 @@
 import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
-import { getBusinessValueTier } from "./cityMap.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
-import { RAID_FAVOURS } from "./favours.ts";
+import { RAID_FAVOURS, getBusinessValueTier } from "./favours.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";

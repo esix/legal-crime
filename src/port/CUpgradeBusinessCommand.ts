@@ -5,9 +5,8 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.ts";
-import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
-import { PERMIT_FAVOURS, findFavourLadderStep } from "./favours.ts";
+import { PERMIT_FAVOURS, findFavourLadderStep, getBusinessValueTier } from "./favours.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, MESSAGE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";

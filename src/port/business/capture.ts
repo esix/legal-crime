@@ -17,8 +17,8 @@ import type { CBusinessBuilding, CCharacter, CCityBlock, CMobileObject, CStaticO
 
 // A failed capture still succeeds below this hit-point ratio (double).
 const CAPTURE_HP_RATIO = 0.15;
-// attemptCapture's changes to the capture chance (percent): a retry (attempt count above 0), an owned business, and an
-// unowned business that has called the cops (at the alarm attempt and after it).
+// attemptBusinessCapture's changes to the capture chance (percent): a retry (attempt count above 0), an owned
+// business, and an unowned business that has called the cops (at the alarm attempt and after it).
 const CAPTURE_RETRY_PENALTY = 45;
 const OWNED_CAPTURE_BONUS = 15;
 const ALARM_CAPTURE_PENALTY = 100;
@@ -62,7 +62,7 @@ function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
 // Original: sub_422fb4 at 0x422fb4
 // attemptCount is read as 16 bits. Unowned businesses call the police after a number of attempts.
 // Returns 1 (not capturable, or captured by the attacker) or 0.
-export function attemptCapture(building: CBusinessBuilding, attacker: CCharacter, attemptCount: number) {
+export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CCharacter, attemptCount: number) {
   let attempts = int16(attemptCount);
   if (attacker.getKind() !== KIND.CHARACTER) {
     return 1;
@@ -181,7 +181,7 @@ function getUnitCaptureInfluence(building: CBusinessBuilding, unit: CMobileObjec
 // Base chance interpolated by income from CAPTURE_CHANCE_CURVE, then adjusted by getUnitCaptureInfluence of the units
 // in the 9x9 cells around the building (CAPTURE_SCAN_RADIUS): added for the attacker's units, subtracted for others.
 // Returns the int16 chance. (The original returns it in the low 16 bits with the last loop bound in the upper half;
-// attemptCapture, the only caller, reads only the low 16 bits.)
+// attemptBusinessCapture, the only caller, reads only the low 16 bits.)
 /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
 function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter) {
   const income = building.computeIncome();

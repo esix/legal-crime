@@ -42,8 +42,8 @@ export class CLocalPlayer extends CPlayer {
         return super.onTimerEvent(eventCode);
       }
       let command = new CBribeAllocationCommand();
-      const categoryFactors = this.world.getBribeSharePercents();
-      command = command.initBribeAllocationCommand(this.world, categoryFactors);
+      const bribeShares = this.world.getBribeSharePercents();
+      command = command.initBribeAllocationCommand(this.world, bribeShares);
       this.world.issueCommand(command);
       const period = Math.imul(getMinutesPerHour(), BRIBE_ALLOCATION_HOURS);
       scheduleAfter(this.world, this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, period >>> 0);

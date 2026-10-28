@@ -5,16 +5,18 @@ import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../../runtime/x87.ts";
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from "../app.ts";
-import { NEVER_FIRED, PERCENT } from "../classes.ts";
 import { clock, format } from "../crt.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerDay, isGameTimeEqual } from "../gameTime.ts";
-import { FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, PERCENT, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { isUnsignedLess } from "../math.ts";
 import { SOUND } from "../soundIds.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CMapObject, CObList, CPlayer } from "../classes.ts";
+
+// A timedEffectTimes value meaning "never fired" (CPlayer.initPlayer sets every slot to it).
+export const NEVER_FIRED = 0xffffffff;
 
 // Game hours an FBI report keeps a revealed gangster exposed (FAVOUR.REVEAL_GANGSTER).
 const GANGSTER_REVEAL_HOURS = 0x1e;

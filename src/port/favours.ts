@@ -1,8 +1,50 @@
-// Favour ladders: the (district class, value tier) → favour if-chains of the permit, raid and demolish checks.
+// Favours: the business value tiers, the favour ladders (the (district class, value tier) → favour if-chains of the
+// permit, raid and demolish checks) and the text of a favour button.
 // <imports>
-import { getBusinessValueTier } from "./cityMap.ts";
+import { G } from "../runtime/globals.ts";
+import { ult } from "../runtime/mem.ts";
+import { fromDouble } from "../runtime/x87.ts";
+import { crtFtol, format } from "./crt.ts";
+import { BUSINESS_TYPES, FAVOUR_ACTIONS } from "./gameData.ts";
 import { DISTRICT_CLASS, FAVOUR } from "./ids.ts";
 // </imports>
+
+// Price limits of the business value tiers, by district class (SLUM, MIDDLE_CLASS, CENTER): a price below limits[0]
+// is tier 0, below limits[1] tier 1, else tier 2 (compared unsigned). Two limits happen to equal other constants of
+// the game (0x30d40 = CPlayer's CREDIT_LIMIT, 0x1e8480 = CAIPlayer's RICH_NET_INCOME); they are unrelated.
+const VALUE_TIER_PRICE_LIMITS = [
+    [0x186a0, 0x30d40],
+    [0xb71b0, 0xf4240],
+    [0x16e360, 0x1e8480],
+];
+
+// Original: sub_4212c2 at 0x4212c2
+// Reads the business type's districtClass and price. A type of DISTRICT_CLASS.ANY is tier 2. (The original tests the
+// district classes in turn, some of them twice; the function is pure, so a table gives the same results.)
+/** Returns a 0/1/2 value tier for a business from its district class and price. */
+export function getBusinessValueTier(businessIndex: number): number {
+    const districtClass = BUSINESS_TYPES[businessIndex].districtClass;
+    const price = BUSINESS_TYPES[businessIndex].price >>> 0;   // compared unsigned
+    if (districtClass !== DISTRICT_CLASS.SLUM && districtClass !== DISTRICT_CLASS.MIDDLE_CLASS &&
+        districtClass !== DISTRICT_CLASS.CENTER) {
+        return 2;
+    }
+    const limits = VALUE_TIER_PRICE_LIMITS[districtClass];
+    if (ult(price, limits[0])) return 0;
+    if (ult(price, limits[1])) return 1;
+    return 2;
+}
+
+// Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
+// CHotelHQ build it. A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else
+// singularMsg.
+export function favourButtonText(favour: number, group: number, pluralMsg: number, singularMsg: number): string {
+  const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[favour].points));
+  if (favourCost > 1) {
+    return format(G.stringTable.getString(group, pluralMsg), favourCost);
+  }
+  return format(G.stringTable.getString(group, singularMsg));
+}
 
 /** One rung of a favour ladder: the favour that a business of this district class and value tier needs. */
 export interface FavourLadderStep {
