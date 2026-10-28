@@ -1,6 +1,11 @@
-// One slot per remote player of a UDP network game (owned by CCUDPGameCommunication), a CRefItem with tag 0.
-// Keeps the reliable-delivery state for that peer: outgoing / unacknowledged / received / turn / archived packet
-// lists, send and acknowledge sequence numbers, ping round-trip samples and drop/recovery bookkeeping.
+// One slot per player of a peer-to-peer network game (owned by CCUDPGameCommunication; the comm keeps a slot for this
+// player too), a CRefItem with tag 0. Keeps the reliable-delivery state for that peer: outgoing / unacknowledged /
+// received / turn / archived packet lists, send and acknowledge sequence numbers, ping round-trip samples and
+// drop/recovery bookkeeping.
+// UNVERIFIED (the narrow getters: getPlayerId, isTurnReady, isInGame, isConnected, getDropNoticeCount,
+// getRecoveryPeerId, getDropReason, isListed): the original sets only the low 8 or 16 bits of the return value and
+// the upper bits hold part of the object pointer; the port returns the narrow value only, so a caller that used the
+// upper bits would differ.
 // Original: vtable 0x48df50, size 0xe0.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -357,8 +362,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b250 at 0x45b250
-    // The original sets only the low byte of the return value; the upper bits hold part of the object pointer.
-    // UNVERIFIED: a caller that uses bits 8..31 of the result would see the pointer's upper bytes in the original.
+    // A narrow getter (8 bits; see the header's UNVERIFIED note).
     /** Return the remote player's id byte (+0x88). */
     getPlayerId() {
       return this.playerId & 0xff;
@@ -478,8 +482,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** If in game, return count of queued TURN_ACK packets; else 1. */
     isTurnReady() {
       if ((this.inGameFlag & 0xffff) !== 0) {
-        // UNVERIFIED: the original sets only the low 16 bits of the return value on this path; the upper bits hold
-        // part of the object pointer. JS returns the int16 value only; a caller using the upper bits would differ.
+        // a narrow (16-bit) value on this path; see the header's UNVERIFIED note
         return this.turnAckCount;
       }
       return 1;
@@ -495,8 +498,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b520 at 0x45b520
-    // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer. JS returns the int16 value
-    // only; a caller using the upper bits would differ.
+    // A narrow getter (16 bits; see the header's UNVERIFIED note).
     /** Return the in-game flag word (+0x6a). */
     isInGame() {
       return this.inGameFlag;
@@ -512,8 +514,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b560 at 0x45b560
-    // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer. JS returns the int16 value
-    // only; a caller using the upper bits would differ.
+    // A narrow getter (16 bits; see the header's UNVERIFIED note).
     /** Return the connected flag word (+0x6c). */
     isConnected() {
       return this.connectedFlag;
@@ -538,8 +539,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b5c0 at 0x45b5c0
     /** Return number of drop notices received for this player (+0x6e). */
     getDropNoticeCount() {
-      // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer.
-      // JS returns the int16 only; a caller that uses the upper bits must be marked there.
+      // a narrow (16-bit) getter; see the header's UNVERIFIED note
       return this.dropNoticeCount;
     }
 
@@ -563,16 +563,14 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b620 at 0x45b620
     /** Return id of peer resupplying this dropped player's turns (+0x71). */
     getRecoveryPeerId() {
-      // UNVERIFIED: the original sets only the low byte of the return value; the upper bits hold part of the object
-      // pointer. JS returns the int8 only; a caller that uses the upper bits must be marked there.
+      // a narrow (8-bit) getter; see the header's UNVERIFIED note
       return this.recoveryPeerId;
     }
 
     // Original: sub_45b640 at 0x45b640
     /** Return drop reason word (+0x72). */
     getDropReason() {
-      // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer.
-      // JS returns the int16 only; a caller that uses the upper bits must be marked there.
+      // a narrow (16-bit) getter; see the header's UNVERIFIED note
       return this.dropReason;
     }
 
@@ -594,8 +592,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b6a0 at 0x45b6a0
     /** Return mark word set while rebuilding from the player table (+0x74). */
     isListed() {
-      // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper bits hold part of the object pointer.
-      // JS returns the int16 only; a caller that uses the upper bits must be marked there.
+      // a narrow (16-bit) getter; see the header's UNVERIFIED note
       return this.listedMark;
     }
 

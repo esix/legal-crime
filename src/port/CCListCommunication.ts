@@ -2,6 +2,8 @@
 // and an incoming message queue guarded by a mutex, the list of server addresses and the peer list, and runs the
 // licence handshake. Messages are CDatagram objects. Some methods mirror the original's control flow with a
 // block-address dispatcher (pc = original block address).
+// See also: CListServerLink (reliable sends), application/listServer.ts (dispatch), the network map in
+// CGameCommunication.ts.
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -149,7 +151,8 @@ export class CCListCommunication {
     // Called once, from the receive thread. Reads "LCData.bin" ("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu")
     // into licenceId and six local dwords, then runs the licence handshake state machine (state 0/1/2) against the
     // server addresses, posting messages to the incoming queue under the mutex.
-    // Without the file: copies the first server address to licenceServerAddress and sets the word at 0x476970 to 1.
+    // Without the file: copies the first server address to licenceServerAddress and sets the low word of
+    // G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
     // Returns the result of the last call (the caller does not read it).
     /** Reads LCData.bin and runs the licence handshake state machine against server addresses. */
     runLicenceHandshake() {

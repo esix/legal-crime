@@ -1,5 +1,6 @@
 // Network game startup: hosting or joining a session, connecting by address or from the command line,
-// processing the game comm packets and creating the network game world.
+// processing the game comm packets and creating the network game world. (The network's channels are described in
+// the header of CGameCommunication.ts.)
 // <imports>
 import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";

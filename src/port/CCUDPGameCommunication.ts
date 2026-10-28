@@ -1,7 +1,9 @@
-// UDP implementation of CGameCommunication for network play: a socket, a receive thread (runThreadLoop) and a
-// mutex guarding the packet queues and the list of CNetPlayerSlot peers.
-// WSOCK32 imports are called by ordinal: 2 bind, 3 closesocket, 9 htons, 10 inet_addr, 15 ntohs, 17 recvfrom,
-// 20 sendto, 23 socket, 52 gethostbyname, 57 gethostname, 115 WSAStartup, 116 WSACleanup.
+// The peer-to-peer comm: the UDP implementation of CGameCommunication for network play without a game server (see
+// the network map in CGameCommunication.ts). A socket, a receive thread (runThreadLoop) and a mutex guarding the
+// packet queues and the list of CNetPlayerSlot peers. Every player, the host (player 1) included, talks to every
+// other one; the slot list also holds a slot for this player itself.
+// Datagrams are [dword sequence][byte player id][dword ack number][payload] in host byte order; the server comm
+// (CCUDPGameServerComm) byte-swaps the two dwords, so the two transports cannot talk to each other.
 // SOCKADDR_IN values are struct objects (+0x0 family, +0x2 port, +0x4 addr, +0x8 zero[8]); one passed by value is
 // passed as pack16(family, port), addr and the two sin_zero dwords. A HOSTENT has h_length (int16) and h_addr_list
 // (Array of buffers). Out-params are refs from mem.ts.
@@ -662,8 +664,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458a60 at 0x458a60
-    // Receives up to 0x10a bytes. Datagram header: dword [0..3], sender id byte [4], dword [5..8]; payload from
-    // byte 9. Datagrams from other players add (length + 0x14) to bytesReceived and count in packetsReceived.
+    // Receives up to 0x10a bytes. Datagram header: dword [0..3], sender id byte [4], dword [5..8], in host byte order
+    // (unlike the server comm's); payload from byte 9. Datagrams from other players add (length + 0x14) to bytesReceived and count in packetsReceived.
     // (The original stores the packet through a pointer and returns 1.)
     /** Receives one datagram (recvfrom) as a new CPacketAck, updating the receive stats; returns it, or 0. */
     receiveDatagram(): CPacketAck | 0 {

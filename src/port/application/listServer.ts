@@ -1,5 +1,7 @@
 // Lobby / list-server connection: draining and dispatching the list-comm packets, and the per-tick announce,
 // keep-alive and housekeeping of the menu screens.
+// See also: CCListCommunication (the socket and queues), CListServerLink (reliable sends), the network map in
+// CGameCommunication.ts.
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
@@ -99,7 +101,7 @@ export function dispatchListCommPackets(app: CApp) {
         app.infoWindow = 0;
     };
 
-    // new CInfoWindow with title string (9, strId) and an OK button
+    // new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button
     const newInfoWindow = (strId: number) => {
         let win = new CInfoWindow();
         const str = G.stringTable.getString(TEXT_GROUP.APP, strId);
@@ -122,7 +124,7 @@ export function dispatchListCommPackets(app: CApp) {
             }
         } else if (msgType === DATAGRAM_TYPE.GAME_DELETED) {
             if (app.isJoinPending !== 0) {
-                const win = newInfoWindow(0x27);             // string 9/0x27
+                const win = newInfoWindow(0x27);             // "Error!"
                 infoWin = win;
                 if (win && win.openWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
@@ -134,7 +136,7 @@ export function dispatchListCommPackets(app: CApp) {
             }
         } else if (msgType === DATAGRAM_TYPE.VERSION_TOO_OLD) {
             if (app.infoWindow === 0) {
-                const win = newInfoWindow(0x2a);             // string 9/0x2a
+                const win = newInfoWindow(0x2a);             // "Error!"
                 if (win && win.openWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
                     const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
@@ -154,7 +156,7 @@ export function dispatchListCommPackets(app: CApp) {
             deletePacket = true;
         } else if (msgType === DATAGRAM_TYPE.LICENCE_IN_USE) {
             deleteInfoWindow();
-            const win = newInfoWindow(0x30);             // string 9/0x30
+            const win = newInfoWindow(0x30);             // "Alert!"
             infoWin = win;
             if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x31));   // "There is already instance of game which has"
@@ -166,7 +168,7 @@ export function dispatchListCommPackets(app: CApp) {
             }
         } else if (msgType === DATAGRAM_TYPE.LICENCE_INVALID) {
             deleteInfoWindow();
-            const win = newInfoWindow(0x34);             // string 9/0x34
+            const win = newInfoWindow(0x34);             // "Alert!"
             infoWin = win;
             if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x35));   // "Your game license is invalid!"
@@ -178,7 +180,7 @@ export function dispatchListCommPackets(app: CApp) {
             }
         } else if (msgType === DATAGRAM_TYPE.LICENCE_NOT_FOUND) {
             deleteInfoWindow();
-            const win = newInfoWindow(0x38);             // string 9/0x38
+            const win = newInfoWindow(0x38);             // "Alert!"
             infoWin = win;
             if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x39));   // "Can't find your license!"
@@ -190,7 +192,7 @@ export function dispatchListCommPackets(app: CApp) {
             }
         } else if (msgType === DATAGRAM_TYPE.LICENCE_UNVERIFIED) {
             deleteInfoWindow();
-            const win = newInfoWindow(0x3c);             // string 9/0x3c
+            const win = newInfoWindow(0x3c);             // "Alert!"
             infoWin = win;
             if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x3d));   // "Can't verify your license!"

@@ -86,7 +86,7 @@ export class CJoinGameScreen {
       input.setPrevWidget(input);
       G.app.setFocusedWidget(input);
       this.pruneCounter = 0;
-      // empty string
+      // "?" until the host's game settings arrive
       this.mapName = "?";
       this.gameDescription = "?";
       this.gameMode = 0;

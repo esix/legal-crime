@@ -74,7 +74,7 @@ export class CStartNetScreen {
     declare palette: number;                       // only zeroed by the constructor
     declare hoveredButton: number;
     declare hasChosenSession: number;
-    declare isListServerConnected: number;         // the app's list-server link state (G.app.hasServerReply()), refreshed by the constructor and checkServerReachable
+    declare isListServerConnected: number;         // the app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and checkServerReachable
     declare silentTickCount: number;
     declare isUnreachableWindowShown: number;
     declare sessionScrollBar: CScrollBar;
@@ -114,7 +114,7 @@ export class CStartNetScreen {
 
     // Original: sub_433db0 at 0x433db0
     // Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
-    /** Ctor: builds widgets/lists, loads string table 0xe, sets scroll bars and default sockaddr port. */
+    /** Ctor: builds widgets/lists, loads the TEXT_GROUP.START_NET game type names, sets scroll bars and the chat port. */
     initStartNetScreen(): this {
       this.sessionScrollBar.initScrollBar();
       this.tickerNames.initTickerTextList();
@@ -248,7 +248,7 @@ export class CStartNetScreen {
     sendChatInput() {
       const text = this.chatInput.getText();
       const config = G.app.getConfig();
-      G.app.getListCommunication();
+      G.app.getListCommunication();                       // kept: the original calls it and ignores the result
       if (cbyte(text, 0) !== 0) {
         let msg = new CDatagram().initDatagram();
         if (msg !== 0) {
@@ -302,10 +302,13 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4345f1 at 0x4345f1
-    // State machine on leaveState (-1/0/1) while joinedSlot >= 0: state 0 queues a new CDatagram message in
-    // pendingMessages (state 1 if that fails); state 1 waits until pendingMessages has entries, then resets chatLines,
+    // State machine on leaveState (-1/0/1) while joinedSlot >= 0: state 0 queues a LOBBY_LEAVE message in
+    // pendingMessages and goes to state 1 (also when the datagram could not be allocated; it stays in state 0 when
+    // the queue insert fails); state 1 resets chatLines,
     // joinedSlot, hostSockAddr and the state. Returns the result of the last call on each path, as the original.
-    /** Leave state machine: queues msg 0x3d, then once acked resets chat, slot and host sockaddr. */
+    // Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
+    // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
+    /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and host sockaddr. */
     stepLeaveGameHandshake() {
       let result: any = readTickCount();
       // sign of the 16-bit value
@@ -319,7 +322,7 @@ export class CStartNetScreen {
           return result;
         }
         result = countPendingPackets(this.pendingMessages);
-        if ((result | 0) <= 0) {
+        if ((result | 0) <= 0) {                          // (sic) waits while nothing is pending; see above
           return result;
         }
         this.chatLines.deleteAllItems();
@@ -1172,7 +1175,7 @@ export class CStartNetScreen {
     /** Joins the chosen session (msg 0x3c) or every 5 s sends keepalive 0x3e and prunes players. */
     updateGameConnection() {
       const config = G.app.getConfig();
-      G.app.getListCommunication();
+      G.app.getListCommunication();                       // kept: the original calls it and ignores the result
       if ((this.leaveState | 0) >= 0) {
         return pruneAbsentPlayers(this.lobbyPlayers);
       }
@@ -1249,8 +1252,8 @@ export class CStartNetScreen {
     // Periodic state check. Returns the result of the last call on the path taken.
     /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
     checkServerReachable() {
-      G.app.getListCommunication();
-      G.app.getGameList();
+      G.app.getListCommunication();                       // kept: the original calls these two getters and
+      G.app.getGameList();                                // ignores the results
       if (G.app.isListServerConnected() !== 0) {
         this.silentTickCount = 0;
         this.isListServerConnected = 1;
@@ -1303,6 +1306,8 @@ export class CStartNetScreen {
 }
 
 // Original: sub_434340 at 0x434340
+// A member function of the screen in the original (like CJoinGameScreen.prepareSurfaces); a free function here,
+// called by application/menuScreens.ts and windowMessages.ts.
 /** Loads the start-net screen surfaces; returns 1 on success, else 0. */
 export function prepareStartNetScreen(screen: CStartNetScreen) {
   const loaded = screen.loadScreenSurfaces();

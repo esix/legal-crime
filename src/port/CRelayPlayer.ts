@@ -1,5 +1,7 @@
-// A player connected to the relay server: one entry of a fixed pool of 1000, linked into its game
+// A player connected to the relay server: one entry of a fixed pool of 1000 (G.relayPlayerPool), linked into its game
 // session's player list. nodeState: 0 free, 1 joining, 2 active, 3 disconnected.
+// Dead code: the game never runs the relay server. Only the pool's element constructor runs (at boot, from
+// relayServer.ts initPlayerNodePool); the other methods are called only by CRelayGame's, which are dead too.
 // Original: size 0x80, no vtable (static array of 1000 entries).
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";

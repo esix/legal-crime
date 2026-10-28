@@ -1,4 +1,6 @@
-// The relay server's pools of game sessions and player nodes.
+// The relay server's pools of game sessions and player nodes. The game never runs the relay server (CRelayGame,
+// CRelayPlayer and CTcpClientConnection are dead code); only these two static initializers run, at boot (host
+// winmain), and the objects they construct stay reachable from G.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { crtVecCtor } from "./crt.ts";

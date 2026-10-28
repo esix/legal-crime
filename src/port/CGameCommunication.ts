@@ -1,5 +1,19 @@
 // Abstract base of CCUDPGameCommunication, the game's network transport. No fields; the methods here are the
 // defaults it inherits or overrides.
+//
+// The network in a nutshell: three channels, all UDP.
+//  1. The list server (port 0x31de): CCListCommunication owns the socket, its receive thread and the in/out queues
+//     of binary CDatagram messages (DATAGRAM_TYPE); CListServerLink (embedded in CApp) stamps messages with a
+//     sequence number and resends them until the server's SERVER_ACK; application/listServer.ts drains the incoming
+//     queue and dispatches it to the screens and lists.
+//  2. The lobby chat (port 0x31df): the start-net screen (CStartNetScreen with the list helpers of lobby.ts) talks to
+//     a chat server in the same datagram format, through the list communication's queue; CPendingLobbyMessage
+//     resends each message until its LOBBY_ACK.
+//  3. Game traffic (port 0x2a08): a GameCommunication, either the peer-to-peer comm CCUDPGameCommunication (every
+//     player has a slot; the host is player 1) or the server comm CCUDPGameServerComm (one link to a game server).
+//     They carry text CPackets: "-1 <type> ..." CONTROL_MSG (the lobby and session messages), "-2 <type> ..."
+//     ACK_CONTROL_MSG (the peer-to-peer comm's link management) and "<factory id> ..." (the game's controls and
+//     commands, CGameOutput_Text). application/netSession.ts starts a session and dispatches the CONTROL_MSGs.
 // Original: vtable 0x48d86c, size 0x4.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
@@ -9,11 +23,11 @@ import type { CPacket } from "./classes.ts";
 // </imports>
 
 /**
- * What the game uses of its comm object (CApp.gameComm): a CCUDPGameCommunication, or a CCUDPGameServerComm when it
- * hosts through a relay server. The original makes the setMaxPlayers, deactivatePlayer, getCommStatus and
- * getCommError calls through CGameCommunication's vtable, which CCUDPGameServerComm does not share (see there): on a
- * server comm those four slots set the keep-alive interval, set the send window, return the send window and do
- * nothing. The return types cover both meanings.
+ * What the game uses of its comm object (CApp.gameComm): the peer-to-peer comm CCUDPGameCommunication, or the
+ * server comm CCUDPGameServerComm when the game goes through a game server. The original makes the setMaxPlayers,
+ * deactivatePlayer, getCommStatus and getCommError calls through CGameCommunication's vtable, which
+ * CCUDPGameServerComm does not share (see there): on a server comm those four slots set the keep-alive interval, set
+ * the send window, return the send window and do nothing. The return types cover both meanings.
  */
 export interface GameCommunication {
     /** WSAStartup, create and bind the socket: 0, or an error code 1..3. */
@@ -32,13 +46,13 @@ export interface GameCommunication {
     receiveMessagePacket(): CPacket | 0;
     /** Average round-trip time of the player (the server comm: of the server), 0 when unknown. */
     getPlayerPing(playerId: number): number;
-    /** Client: store the player count (the mutex result, 0 when not taken). Server: set the keep-alive interval. */
+    /** Peer-to-peer comm: store the player count (the mutex result, 0 when not taken). Server comm: set the keep-alive interval. */
     setMaxPlayers(count: number): number;
-    /** Client: take the player's slots out of the game (the unlock result). Server: set the send window. */
+    /** Peer-to-peer comm: take the player's slots out of the game (the unlock result). Server comm: set the send window. */
     deactivatePlayer(playerId: number): number;
-    /** Client: always 0. Server: the send window. */
+    /** Peer-to-peer comm: always 0. Server comm: the send window. */
     getCommStatus(): number;
-    /** Client: always 0. Server: an empty function, whose stale return value is undefined here. */
+    /** Peer-to-peer comm: always 0. Server comm: an empty function, whose stale return value is undefined here. */
     getCommError(): number | void;
 }
 

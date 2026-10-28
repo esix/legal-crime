@@ -1,6 +1,9 @@
-// Client side of the UDP game connection to the game server: a reliable, sequenced packet channel over a UDP
-// socket. A network thread sends keep-alives, receives datagrams, orders them by sequence number, resends
-// unacknowledged packets and fills the game and message inboxes. All queues are guarded by a mutex.
+// The server comm: the client side of the UDP game connection to a game server (see the network map in
+// CGameCommunication.ts), a reliable, sequenced packet channel over a UDP socket. A network thread sends
+// keep-alives, receives datagrams, orders them by sequence number, resends unacknowledged packets and fills the game
+// and message inboxes. All queues are guarded by a mutex.
+// Its datagram header is the peer-to-peer comm's with the sequence and ack dwords in network byte order
+// (htonl / ntohl); CCUDPGameCommunication sends them in host order, so the two are not wire-compatible.
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
@@ -495,7 +498,8 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465940 at 0x465940
     // Reads up to 0x10a bytes into a new CPacketAck (constructed with the sender SOCKADDR_IN by value) whose
-    // sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword) and whose payload is the rest.
+    // sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword: byte-swapped, unlike the
+    // peer-to-peer comm's) and whose payload is the rest.
     // (The original stores the packet through a pointer and returns 1.)
     /** Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read. */
     receiveDatagram(): CPacketAck | 0 {

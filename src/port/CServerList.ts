@@ -138,6 +138,8 @@ export class CServerList {
       if (pkt === 0) {
         const mode = this.sortMode;
         if (mode > 0) {
+          // Quirk of the original: setSortMode re-sorts only when the mode changes, so this does nothing and the
+          // refreshed record keeps its old position.
           this.setSortMode(mode);
         }
         return; // the original returns a stale value here

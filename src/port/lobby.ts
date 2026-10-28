@@ -1,4 +1,7 @@
 // Lobby lists: players, chat lines and messages waiting for acknowledgement.
+// The lobby lists are plain CList members of CStartNetScreen (lobbyPlayers, chatLines, pendingMessages); the
+// original's helpers for them are functions on such a CList, not methods of a class of their own, so they are free
+// functions here that take the list as their first argument.
 // <imports>
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
@@ -238,8 +241,8 @@ export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
 }
 
 // Original: sub_45fb13 at 0x45fb13
-// Inserts before the first node whose name compares greater (mode 4 at the head, mode 6 otherwise);
-// appends (mode 8) if there is none.
+// Inserts before the first node whose name compares greater (LIST_INSERT.FRONT at the head, BEFORE otherwise);
+// appends (BACK) if there is none.
 /** Inserts a lobby player into the list in name order; deletes it if insertion fails. */
 export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer | 0): any {
     let atHead = 1;

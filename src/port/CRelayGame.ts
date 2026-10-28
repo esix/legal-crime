@@ -1,5 +1,7 @@
 // One game session of the relay server: its linked list of players, turn counter and log file.
-// The sessions are elements of a static array of 1000.
+// The sessions are elements of a static array of 1000 (G.relayGamePool).
+// Dead code: the game never runs the relay server. Only the pool's element constructor runs (at boot, from
+// relayServer.ts initGameSessionPool); the other methods are called only by each other.
 // Original: size 0x8c, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";

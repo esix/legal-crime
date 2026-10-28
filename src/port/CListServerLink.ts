@@ -1,6 +1,8 @@
 // Reliable link to the list server, embedded in CApp: a queue of pending packets (CPendingServerPacket) that are
 // stamped with a sequence number and resent until acknowledged, plus a keepalive timer, a connected flag and the
 // 16-byte server address block.
+// See also: CCListCommunication (the socket and queues), application/listServer.ts (dispatch), the network map in
+// CGameCommunication.ts.
 // Original: size 0x30, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";

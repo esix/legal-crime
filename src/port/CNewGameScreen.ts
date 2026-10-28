@@ -976,7 +976,7 @@ export class CNewGameScreen {
 
     // Original: sub_426325 at 0x426325
     // Periodic update. Without a server reply and G.networkFromCommandLine == 0: unless an info window is already open, opens a
-    // CInfoWindow (string table 0xc / 7, 8, 9) and returns. Otherwise: re-sends the game announcement packet
+    // CInfoWindow (TEXT_GROUP.NEW_GAME strings 7, 8 and 9) and returns. Otherwise: re-sends the game announcement packet
     // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
     // (status / join request, pruning the player list after 16 sends); then copies the session comment of the game
     // list entry whose session id equals registeredPeerId into titleText.
@@ -987,7 +987,7 @@ export class CNewGameScreen {
       const config = G.app.getConfig();
       const packetQueue = G.app.getListServerLink();
       const listComm = G.app.getListCommunication();
-      const announceConfig = G.app.getConfig();  // a second getConfig() call
+      const announceConfig = G.app.getConfig();  // a second getConfig() call (kept: the original makes it)
       result = G.app.isListServerConnected();
       if (result === 0 && G.networkFromCommandLine === 0) {
         result = G.app.hasInfoWindow();

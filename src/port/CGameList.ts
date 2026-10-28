@@ -204,6 +204,8 @@ export class CGameList {
         if (pkt === 0) {
           result = this.sortMode;
           if (result > 2) {
+            // Quirk of the original: meant to re-sort the refreshed record, but setSortMode re-sorts only when the
+            // mode changes, so this does nothing and the record keeps its old position.
             this.setSortMode(result);
             // UNVERIFIED: setSortMode returns nothing, so the original returns a stale value here; not representable.
             return;

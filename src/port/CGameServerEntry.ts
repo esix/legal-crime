@@ -1,6 +1,5 @@
 // A game server in the network address book, built from a type-0x7a record; a CRefItem with tag 0.
 // `address` is an embedded SOCKADDR_IN (sinPort, sinAddr).
-// WSOCK32 ordinals used: #52 gethostbyname, #10 inet_addr, #9 htons.
 // Original: vtable 0x48e48c, size 0xcc.
 // <imports>
 import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";

@@ -1,5 +1,6 @@
 // One client connection of the TCP relay server (base CRefItem, tag 0): owns the socket, the relay player
 // slot it was assigned and a small receive/send state machine (state 0/1/2).
+// Dead code: nothing constructs it (the relay server is not ported and the game never runs it).
 // Original: vtable 0x48d8d0, size 0x1c.
 // <imports>
 import { closesocket } from "../runtime/win32.ts";
