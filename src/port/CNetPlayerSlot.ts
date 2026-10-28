@@ -2,8 +2,8 @@
 // player too), a CRefItem with tag 0. Keeps the reliable-delivery state for that peer: outgoing / unacknowledged /
 // received / turn / archived packet lists, send and acknowledge sequence numbers, ping round-trip samples and
 // drop/recovery bookkeeping.
-// Divergence (the narrow getters: getPlayerId, isTurnReady, isInGame, isConnected, getDropNoticeCount,
-// getRecoveryPeerId, getDropReason, isListed): the original sets only the low 8 or 16 bits of the return value and
+// Divergence: the narrow getters (getPlayerId, isTurnReady, isInGame, isConnected, getDropNoticeCount,
+// getRecoveryPeerId, getDropReason, isListed) set only the low 8 or 16 bits of the return value in the original, and
 // the upper bits hold part of the object pointer; the port returns the narrow value only, so a caller that used the
 // upper bits would differ.
 // Original: vtable 0x48df50, size 0xe0.

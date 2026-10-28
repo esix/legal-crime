@@ -469,7 +469,9 @@ export class CAppConfig {
     /** Returns the server address at the given index. */
     getServerAddress(index: number) {
       // Original bug: there is no bound check; an index outside 0..9 yields a pointer outside serverAddresses. That
-      // pointer cannot be represented here, so the port throws instead. All known callers pass a valid index.
+      // pointer cannot be represented here, so the port throws instead of yielding undefined. CCListCommunication
+      // passes irem32(GetTickCount(), 4), a signed remainder that is negative (-3..-1) once the tick count passes
+      // 2^31 ms (about 24.8 days of uptime); the original then reads before the array.
       if (index < 0 || index >= 10) throw new Error('CAppConfig.getServerAddress: row index ' + index + ' outside serverAddresses');
       return this.serverAddresses[index];
     }

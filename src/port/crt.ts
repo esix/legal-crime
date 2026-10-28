@@ -573,7 +573,8 @@ function crtLoadBytes(b: CrtBytes, n: number): Uint8Array {
 // b[i] = v, refusing a read-only string and a write outside the buffer.
 function crtWr(b: CrtBytes, i: number, v: number): void {
     if (b.readOnly) throw new Error('crt: write to a read-only JS string');
-    // Original bug: a write past the end is an overflow of the destination in the original; here it throws.
+    // Divergence: a write past the end overflows the destination in the original; JS has no adjacent memory, so it
+    // throws.
     if (i < 0 || i >= b.length) throw new Error('crt: write past the end of a buffer (index ' + i + ')');
     b[i] = v & 0xff;
 }

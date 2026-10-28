@@ -59,7 +59,8 @@ export class CResidentialBuilding extends CStaticObject {
     // Ties on price are broken by a random coin flip.
     /** Finds the cheapest eligible business in WORLD_LIST.BUILDINGS and transfers resident spending. */
     spendAtCheapestBusiness() {
-      // Original bug: the only objects inserted into WORLD_LIST.BUILDINGS are CHotelHQ and CBusinessBuilding.
+      // Original bug: this routine calls vtable slots that do not mean what it expects. The only objects inserted
+      // into WORLD_LIST.BUILDINGS are CHotelHQ and CBusinessBuilding:
       //  - CHotelHQ has no methods at the vtable slots used here (the original would jump into string bytes);
       //    in JS the call throws.
       //  - For CBusinessBuilding these vtable slots are setBusinessName, getFirstLinkedObject and getBusinessPrice:
