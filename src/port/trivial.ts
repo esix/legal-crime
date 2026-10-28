@@ -11,9 +11,9 @@ export function emptyHudButtonBaseDtor(): void {}
 export function emptyAppConfigDtor(): void {}
 
 // Original: sub_466288 at 0x466288
-/** Empty function with no effect. */
+/** Empty function; its one caller is CCUDPGameServerComm.runThreadLoop, after each resent packet. */
 export function doNothing(): void {}
 
 // Original: sub_468210 at 0x468210
-/** Empty function; does nothing. */
+/** Empty function; its one caller is onTimerMessage (windowMessages.ts), for the video player's frame step. */
 export function emptyProcedure(): void {}

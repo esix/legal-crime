@@ -128,7 +128,7 @@ export function appendTextFile(name: string, text: string) {
 }
 
 // A binary file created empty for reading and writing at any offset (fopen "wb+"). Only the relay server's
-// session logs use it.
+// session logs use it (dead code: the relay server never runs).
 export class BinaryFile {
     private name: string;
     private open = true;

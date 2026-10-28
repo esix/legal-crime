@@ -1,4 +1,8 @@
-// Pseudo-random generators (game, AI) and the random countdown.
+// Pseudo-random generators (game, AI), the random countdown, and the static constructor that sets up the string
+// table and seeds the countdown.
+// The game's draws come from the C library rand() (crt.ts), the AI's from its own LCG (aiRand). Every random draw
+// advances the generator, so adding or removing one rand() call shifts all later draws: the game diverges and the
+// replays fail.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highUint16, int16, irem32 } from "../runtime/mem.ts";
@@ -19,7 +23,7 @@ export function tickRandomCountdown(): number {
 }
 
 // Original: sub_408d50 at 0x408d50
-// No direct call site. Returns the tick count divided by 100.
+// A static constructor of the original (run at boot by host/winmain.ts). Returns the tick count divided by 100.
 /** Initializes the string table and seeds the global countdown from the tick count. */
 export function initStringTableAndCountdown(): number {
     G.stringTable.initStringTable(2);

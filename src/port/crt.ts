@@ -1,8 +1,11 @@
 // The C runtime library of the original game (Symantec C++ 7.x), as the game code calls it: memory and string
 // functions, printf / scanf formatting, the x87 float helpers and pow, 64-bit integer helpers, heap, time, rand and
-// process exit. Each exported function is a literal port of the library routine at the address its "Original:" line
-// gives. The internal library routines they depend on (_doprnt, _doscan, the float hooks, strtod, ...) are
-// module-local helpers. Every x87 ST value is an X87 (runtime/x87.ts).
+// process exit. Each exported function with an "Original:" line is a literal port of the library routine at that
+// address. The exports without one are port helpers that give the game code a JS interface to the same routines:
+// format and cString (printf to a JS string, a char* as text), scanFields (scanf over a character source),
+// ctypeFlags and CTYPE (the ctype table); scanText ports sscanf but returns the values instead of storing them. The
+// internal library routines they depend on (_doprnt, _doscan, the float hooks, strtod, ...) are module-local
+// helpers. Every x87 ST value is an X87 (runtime/x87.ts).
 //
 // Simplifications: callers zero-initialise objects after operator new, so delete / free are no-ops; unbounded string
 // copies are ported literally but cannot overwrite neighbouring memory (see crtStrSink); the network threads
@@ -1916,7 +1919,7 @@ export function crtVecDtor<E>(array: unknown[] | ElemPtr | 0, elemSize: number, 
 // ===================================================================================
 
 // Original: sub_46a388 at 0x46a388
-// GetTickCount() - [0x4e469c] (tick at startup; the host clock starts at 0, G.crtClockBase = 0).
+// GetTickCount() - [0x4e469c]: G.crtClockBase is the tick at CRT startup, stored by initClockBase (host/winmain.ts).
 /** CRT clock: milliseconds elapsed since program start. */
 export function clock(): number {
     return (hostTickMs() - G.crtClockBase) | 0;

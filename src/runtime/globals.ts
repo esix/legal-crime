@@ -150,7 +150,7 @@ export function initGlobals(): void {
     G.udpGameComm = 0; // the UDP game communication object (CCUDPGameCommunication), or 0 (0x4e3a04)
     G.tickerMessages = Array.from({ length: 8 }, () => 0); // the eight default messages of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
     G.scenarioTexts = Array.from({ length: 21 }, () => zeroInit({}, 'ScenarioText')); // array struct ScenarioText[21] (0x4c each) (0x4e3a2c)
-    G.helpTipLines = Array.from({ length: 22 }, () => new Array(18).fill(0)); // TIPTEXT of the 22 episodes for the help window (char*[22][18]) (0x4e4068)
+    G.helpTipLines = Array.from({ length: 22 }, () => new Array(18).fill(0)); // TIPTEXT of the 22 episodes for the in-game help window, which is not ported: no code reads it (char*[22][18]) (0x4e4068)
     G.crtClockBase = 0; // tick count at startup, the base of clock() (uint32) (0x4e469c)
     G.hInstance = 0; // HINSTANCE (0x4e49d0)
     G.fogColor = 0; // colour of the fogged minimap cells (RGB565, int16) (0x4e4dc8)

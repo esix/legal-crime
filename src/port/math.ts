@@ -1,4 +1,4 @@
-// Small math helpers: rectangle and line distances, unsigned compares, step tables, cell direction steps.
+// Small math helpers: point-to-line distance, unsigned compares, step tables, cell direction steps.
 // <imports>
 import { highInt16, int16, setHi16, setLo16, ugt, ult } from "../runtime/mem.ts";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
