@@ -391,111 +391,12 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   if (y > HUD.minimap.bottom) {
     return 0;
   }
-  const minimapLeft = HUD.minimap.left;
-  const minimapTop = HUD.minimap.top;
-  const minimapRight = HUD.minimap.right;
-  const minimapBottom = HUD.minimap.bottom;
-  let clickCell = 0;                                                  // both halves are written below before any read
-  if (!(int16(screen.world.getMapWidth()) > 0x64)) {
-    // ---- map width <= 100 ----
-    const minimapWidth = (minimapRight - minimapLeft) | 0;
-    const diamondSize = (int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight())) | 0;
-    const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
-    const diamondTop = (((((((minimapBottom - minimapTop) | 0) - diamondSize) | 0) / 2) | 0) + minimapTop) | 0;
-    const localY = (y - diamondTop) | 0;
-    const localX = (x - ((margin + minimapLeft) | 0)) | 0;
-    if (localX >= diamondSize) {
-      return 0;
-    }
-    if (localY >= diamondSize) {
-      return 0;
-    }
-    if (int16(screen.world.getMapHeight()) > localY) {
-      const fromLeftEdge = (int16(screen.world.getMapHeight()) - localY) | 0;
-      const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
-      const cellYWord = (localY - half) | 0;
-      clickCell = setHi16(clickCell, cellYWord);
-      clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
-    } else {
-      const overflow = (localY - (int16(screen.world.getMapHeight()) - 1)) | 0;
-      // only its low 16 bits reach the stores below
-      const mapHeight = screen.world.getMapHeight();
-      const half = (((localX - overflow) | 0) / 2) | 0;
-      const cellYWord = (mapHeight - half) | 0;
-      clickCell = setHi16(clickCell, cellYWord);
-      clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
-    }
-    // clamp negative halves to 0
-    if (int16(clickCell) < 0) {
-      clickCell = setLo16(clickCell, 0);
-    }
-    if (highInt16(clickCell) < 0) {
-      clickCell = setHi16(clickCell, 0);
-    }
-    if (!(int16(screen.world.getMapWidth()) > int16(clickCell))) {
-      clickCell = setLo16(clickCell, (screen.world.getMapWidth() + 0xffff) | 0);
-    }
-    if (!(int16(screen.world.getMapHeight()) > highInt16(clickCell))) {
-      clickCell = setHi16(clickCell, (screen.world.getMapHeight() + 0xffff) | 0);
-    }
-    const cellX = int16(clickCell);
-    if (cellX < 0) {
-      return 0;
-    }
-    const cellY = highInt16(clickCell);
-    if (cellY < 0) {
-      return 0;
-    }
-    if (int16(screen.world.getMapWidth()) <= int16(clickCell)) {
-      return 0;
-    }
-    if (int16(screen.world.getMapHeight()) <= cellY) {
-      return 0;
-    }
-    if (screen.armedCommand === -1) {
-      return scrollToClickedCell(screen, clickCell);
-    }
-    G.app.setCursor(CURSOR.ARROW);
-    const selList = screen.selectionList;
-    let unit = selList.seek(LIST_OP.FIRST, 0);
-    while (unit) {
-      // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
-      // as a HUD button index (below)
-      unit.issueCommandAtCell(screen.armedCommand, clickCell);
-      unit = selList.seek(LIST_OP.NEXT, 0);
-    }
-    return markTargetCell(screen, clickCell);
-  }
-  // ---- map width > 100 ----
-  const minimapWidth = (minimapRight - minimapLeft) | 0;
-  const diamondSize = int16(screen.world.getMapWidth());
-  const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
-  const diamondTop = (((((((minimapBottom - minimapTop) | 0) - diamondSize) | 0) / 2) | 0) + minimapTop) | 0;
-  let localY = (y - diamondTop) | 0;
-  let localX = (x - ((margin + minimapLeft) | 0)) | 0;
-  if (localX >= diamondSize) {
+  const big = int16(screen.world.getMapWidth()) > 0x64;
+  const cell = minimapPointToCell(screen, x, y, big);
+  if (cell === null) {
     return 0;
   }
-  if (localY >= diamondSize) {
-    return 0;
-  }
-  localX = (localX + localX) | 0;
-  localY = (localY + localY) | 0;
-  if (int16(screen.world.getMapHeight()) > localY) {
-    const fromLeftEdge = (int16(screen.world.getMapHeight()) - localY) | 0;
-    const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
-    const cellYWord = (localY - half) | 0;
-    clickCell = setHi16(clickCell, cellYWord);
-    clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
-  } else {
-    const overflow = (localY - (int16(screen.world.getMapHeight()) - 1)) | 0;
-    // only its low 16 bits reach the stores below
-    const mapHeight = screen.world.getMapHeight();
-    const half = (((localX - overflow) | 0) / 2) | 0;
-    const cellYWord = (mapHeight - half) | 0;
-    clickCell = setHi16(clickCell, cellYWord);
-    clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
-  }
+  let clickCell = cell;
   // clamp negative halves to 0
   if (int16(clickCell) < 0) {
     clickCell = setLo16(clickCell, 0);
@@ -529,6 +430,15 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   G.app.setCursor(CURSOR.ARROW);
   const selList = screen.selectionList;
   let unit = selList.seek(LIST_OP.FIRST, 0);
+  if (!big) {
+    while (unit) {
+      // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
+      // as a HUD button index (below)
+      unit.issueCommandAtCell(screen.armedCommand, clickCell);
+      unit = selList.seek(LIST_OP.NEXT, 0);
+    }
+    return markTargetCell(screen, clickCell);
+  }
   if (!unit) {
     return markTargetCell(screen, clickCell);
   }
@@ -545,6 +455,45 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
   return markTargetCell(screen, clickCell);
+}
+
+// The map cell under the minimap point (x, y). The minimap shows the map as a diamond centred in HUD.minimap: one
+// pixel per cell for a map up to 100 cells wide, one pixel per two cells for a wider one (big). Returns the cell
+// packed (x | y << 16; the left click clamps it, the right click range-checks it), or null when the point lies right
+// of or below the diamond's box. getMapWidth / getMapHeight are called in the original's order. (The original has
+// four copies: left and right click, each for both map sizes.)
+function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: boolean): number | null {
+  const minimapWidth = (HUD.minimap.right - HUD.minimap.left) | 0;
+  const diamondSize = big ? int16(screen.world.getMapWidth())
+    : (int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight())) | 0;
+  const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
+  const diamondTop = (((((((HUD.minimap.bottom - HUD.minimap.top) | 0) - diamondSize) | 0) / 2) | 0) + HUD.minimap.top) | 0;
+  let localY = (y - diamondTop) | 0;
+  let localX = (x - ((margin + HUD.minimap.left) | 0)) | 0;
+  if (localX >= diamondSize) {
+    return null;
+  }
+  if (localY >= diamondSize) {
+    return null;
+  }
+  if (big) {
+    localX = (localX + localX) | 0;
+    localY = (localY + localY) | 0;
+  }
+  let cellY;
+  if (int16(screen.world.getMapHeight()) > localY) {
+    const fromLeftEdge = (int16(screen.world.getMapHeight()) - localY) | 0;
+    const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
+    cellY = (localY - half) | 0;
+  } else {
+    const overflow = (localY - (int16(screen.world.getMapHeight()) - 1)) | 0;
+    // Divergence: in the original the upper 16 bits of the getMapHeight result are garbage (half of the world
+    // pointer); the port's value has none. Only the low 16 bits reach the result, so nothing differs.
+    const mapHeight = screen.world.getMapHeight();
+    const half = (((localX - overflow) | 0) / 2) | 0;
+    cellY = (mapHeight - half) | 0;
+  }
+  return pack16((localY - cellY) | 0, cellY);
 }
 
 // onLeftButtonDown, part 4: a message icon, then the map view: start a rubber band, or issue the armed command at
@@ -981,65 +930,11 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   if (!(mx < HUD.minimap.left) && !(mx > HUD.minimap.right)
       && !(uint16(mouseY) < HUD.minimap.top) && uint16(mouseY) <= HUD.minimap.bottom) {
     // click on the minimap rectangle
-    const rectLeft = HUD.minimap.left;
-    const rectTop = HUD.minimap.top;
-    const rectRight = HUD.minimap.right;
-    const rectBottom = HUD.minimap.bottom;
     const big = int16(screen.world.getMapWidth()) > 0x64;
-    let cellX;                                         // target cell x
-    let cellY;                                         // target cell y
-    let mapSpan;
-    if (!big) {
-      mapSpan = int16(screen.world.getMapWidth());
-      mapSpan = (mapSpan + int16(screen.world.getMapHeight())) | 0;
-      const marginX = ((((rectRight - rectLeft) | 0) - mapSpan) | 0) / 2 | 0;
-      const diamondTop = ((((((rectBottom - rectTop) | 0) - mapSpan) | 0) / 2 | 0) + rectTop) | 0;
-      const relY = (uint16(mouseY) - diamondTop) | 0;
-      const relX = (uint16(mouseX) - ((marginX + rectLeft) | 0)) | 0;
-      if (relX >= mapSpan) return;
-      if (relY >= mapSpan) return;
-      if (int16(screen.world.getMapHeight()) > relY) {
-        let half = (int16(screen.world.getMapHeight()) - relY) | 0;
-        half = (((relX - half) | 0) / 2) | 0;
-        const rowY = (relY - half) | 0;
-        cellY = int16(rowY);
-        cellX = int16((relY - rowY) | 0);
-      } else {
-        const overflow = (relY - (int16(screen.world.getMapHeight()) - 1)) | 0;
-        const mapHeight = screen.world.getMapHeight();
-        const half = (((relX - overflow) | 0) / 2) | 0;
-        // Divergence: in the original the upper 16 bits of the getMapHeight result are garbage (half of the world
-        // pointer); the port's value has none. Only the low 16 bits are stored below, so nothing differs.
-        const rowY = (mapHeight - half) | 0;
-        cellY = int16(rowY);
-        cellX = int16((relY - rowY) | 0);
-      }
-    } else {
-      mapSpan = int16(screen.world.getMapWidth());
-      const marginX = ((((rectRight - rectLeft) | 0) - mapSpan) | 0) / 2 | 0;
-      const diamondTop = ((((((rectBottom - rectTop) | 0) - mapSpan) | 0) / 2 | 0) + rectTop) | 0;
-      let relY = (uint16(mouseY) - diamondTop) | 0;
-      let relX = (uint16(mouseX) - ((marginX + rectLeft) | 0)) | 0;
-      if (relX >= mapSpan) return;
-      if (relY >= mapSpan) return;
-      relX = (relX + relX) | 0;
-      relY = (relY + relY) | 0;
-      if (int16(screen.world.getMapHeight()) > relY) {
-        let half = (int16(screen.world.getMapHeight()) - relY) | 0;
-        half = (((relX - half) | 0) / 2) | 0;
-        const rowY = (relY - half) | 0;
-        cellY = int16(rowY);
-        cellX = int16((relY - rowY) | 0);
-      } else {
-        const overflow = (relY - (int16(screen.world.getMapHeight()) - 1)) | 0;
-        const mapHeight = screen.world.getMapHeight();
-        const half = (((relX - overflow) | 0) / 2) | 0;
-        // Divergence: the same upper-16-bit garbage as above.
-        const rowY = (mapHeight - half) | 0;
-        cellY = int16(rowY);
-        cellX = int16((relY - rowY) | 0);
-      }
-    }
+    const cell = minimapPointToCell(screen, mx, uint16(mouseY), big);
+    if (cell === null) return;
+    const cellX = int16(cell);                         // target cell x
+    const cellY = highInt16(cell);                     // target cell y
     if (cellX < 0) return;
     if (cellY < 0) return;
     if (int16(screen.world.getMapWidth()) <= cellX) return;
