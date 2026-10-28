@@ -502,15 +502,7 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
 
 export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   if (G.app.isListServerConnected() === 0) {
-    if (G.app.getFocusedWidget() !== 0) {
-      G.app.setFocusedWidget(0);
-      screen.chatInput.setFocused(0);
-    }
-    rect.left = 0;
-    rect.top = 0x252;
-    rect.right = 0x258;
-    rect.bottom = 0x2b6;
-    backBuffer.drawSurface(screen.buttonsSurface, rect, 0x64, 0xfa);
+    openMessagePanel(screen, backBuffer, rect);
     const status = int16(screen.serverStatus);
     let idx;
     if (status === CONNECT_STATUS.AUTHENTICATING) {
@@ -528,15 +520,7 @@ export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surf
 
 export function drawLeavePanelOrFocusChat(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   if (screen.leaveState >= 0) {
-    if (G.app.getFocusedWidget() !== 0) {
-      G.app.setFocusedWidget(0);
-      screen.chatInput.setFocused(0);
-    }
-    rect.left = 0;
-    rect.top = 0x252;
-    rect.right = 0x258;
-    rect.bottom = 0x2b6;
-    backBuffer.drawSurface(screen.buttonsSurface, rect, 0x64, 0xfa);
+    openMessagePanel(screen, backBuffer, rect);
     if (screen.chosenButton < 0) {
       drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Changing chat channel! Please wait!"
     } else {
@@ -548,4 +532,16 @@ export function drawLeavePanelOrFocusChat(screen: CStartNetScreen, backBuffer: S
       screen.chatInput.setFocused(1);
     }
   }
+}
+
+function openMessagePanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
+  if (G.app.getFocusedWidget() !== 0) {
+    G.app.setFocusedWidget(0);
+    screen.chatInput.setFocused(0);
+  }
+  rect.left = 0;
+  rect.top = 0x252;
+  rect.right = 0x258;
+  rect.bottom = 0x2b6;
+  backBuffer.drawSurface(screen.buttonsSurface, rect, 0x64, 0xfa);
 }
