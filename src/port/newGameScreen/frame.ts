@@ -297,7 +297,7 @@ export function drawAlliedVictoryTick(screen: CNewGameScreen, backBuf: Surface, 
   }
 }
 
-export function pruneSilentPlayers(screen: CNewGameScreen, comm: GameCommunication | 0) {
+export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const pruneEntries = screen.playerEntries;
   let item = pruneEntries.getFirstOrNextItem(1);
   if (item === 0) {
