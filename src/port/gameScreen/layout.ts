@@ -44,6 +44,10 @@ export const SLIDERS = [
   { left: 546, top: 554, right: 680, bottom: 580 },
 ];
 
+// CGameScreen.hoveredMenuButton: the game menu is closed (CLOSED), open with no item hovered (NONE, also while the
+// menu button is pressed), or open with that item hovered.
+export const MENU_HOVER = { CLOSED: -1, NONE: 0, ALLIES: 1, MESSAGE: 2, RANK: 3, MONEY: 4, HELP: 5, RESTART: 6, QUIT: 7 };
+
 // Items of the drop-down game menu {left, top, right, bottom}, with the hoveredMenuButton value of each.
 // Table at 0x476c48 (in this order: restart, allies, message, rank, money, help, quit).
 export const MENU_ITEMS = {

@@ -14,7 +14,7 @@ import { isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { rebalanceSliders } from "./budget.ts";
-import { FIRST_SMALL_BUTTON, HUD, LARGE_BUTTONS, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
+import { FIRST_SMALL_BUTTON, HUD, LARGE_BUTTONS, MENU_HOVER, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
 import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts";
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 // </imports>
@@ -49,6 +49,78 @@ function markTargetCell(screen: CGameScreen, clickCell: number) {
   screen.markerAnimFrame = 0;
   return 0;
 }
+
+// The restart and quit menu items: opens the "Exit game!" / "** Are you sure? **" confirmation window, whose answer
+// acts as mode (an INFO_WINDOW_MODE); returns the click's result. (The original's two copies.)
+function openExitConfirmWindow(mode: number): number {
+  const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
+  if (!confirmWindow) {
+    return discardInfoWindow(confirmWindow);
+  }
+  if (confirmWindow.openWindow() === 0) {
+    return discardInfoWindow(confirmWindow);
+  }
+  confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
+  confirmWindow.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x54));   // "** Are you sure? **"
+  G.app.replaceInfoWindow(confirmWindow, mode);
+  return 0;
+}
+
+// Dragging a budget slider: sets the active slider to the mouse x (clamped to the slider track) and rebalances the
+// others. (The original's copies in onMouseButtonUp and onMouseMove.)
+function dragActiveSlider(screen: CGameScreen, mx: number) {
+  let value = (mx - SLIDERS[0].left) | 0;
+  if (value < 0) {
+    value = 0;
+  }
+  const sliderMax = (SLIDERS[0].right - SLIDERS[0].left) | 0;
+  if (sliderMax < value) {
+    value = sliderMax;
+  }
+  screen.sliderValues[screen.activeSlider] = value;
+  rebalanceSliders(screen, screen.activeSlider, 1);
+}
+
+// Whether (x, y) lies in the map view (left / top inclusive, right / bottom exclusive, signed). (The original's
+// copies in onMouseButtonUp and onMouseMove.)
+function isInMapView(screen: CGameScreen, x: number, y: number): boolean {
+  return !(x < screen.mapViewLeft) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
+      && !(y < screen.mapViewTop) && !(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y);
+}
+
+// Sets the rubber band's end point to the mouse position clamped to the map view. (The original's copies in
+// onMouseButtonUp and onMouseMove.)
+function setRubberBandEndInView(screen: CGameScreen, mx: number, mouseY: number) {
+  screen.rubberBandEndX = mx;
+  if (mx < screen.mapViewLeft) {
+    screen.rubberBandEndX = screen.mapViewLeft;
+  }
+  const viewRight = (screen.mapViewLeft + screen.mapViewWidth) | 0;
+  if (viewRight < screen.rubberBandEndX) {
+    screen.rubberBandEndX = viewRight;
+  }
+  const my = uint16(mouseY);
+  screen.rubberBandEndY = my;
+  if (my < screen.mapViewTop) {
+    screen.rubberBandEndY = screen.mapViewTop;
+  }
+  const viewBottom = (screen.mapViewTop + screen.mapViewHeight) | 0;
+  if (viewBottom < screen.rubberBandEndY) {
+    screen.rubberBandEndY = viewBottom;
+  }
+}
+
+// Mouse move over the open game menu: the items in the original's test order, with the hoveredMenuButton value each
+// sets.
+const MENU_HOVER_ZONES = [
+  { item: MENU_ITEMS.allies, hover: MENU_HOVER.ALLIES },
+  { item: MENU_ITEMS.message, hover: MENU_HOVER.MESSAGE },
+  { item: MENU_ITEMS.rank, hover: MENU_HOVER.RANK },
+  { item: MENU_ITEMS.money, hover: MENU_HOVER.MONEY },
+  { item: MENU_ITEMS.help, hover: MENU_HOVER.HELP },
+  { item: MENU_ITEMS.restart, hover: MENU_HOVER.RESTART },
+  { item: MENU_ITEMS.quit, hover: MENU_HOVER.QUIT },
+];
 
 // onLeftButtonDown, part 1: an open sub-window takes the click. Returns true when one is open.
 function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): boolean {
@@ -202,33 +274,13 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
   if (menuOpen !== 0 && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
     if (screen.world.isCommandRelayEnabled() === 0) {
       screen.hoveredMenuButton = noButton;
-      const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
-      if (!confirmWindow) {
-        return discardInfoWindow(confirmWindow);
-      }
-      if (confirmWindow.openWindow() === 0) {
-        return discardInfoWindow(confirmWindow);
-      }
-      confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
-      confirmWindow.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x54));   // "** Are you sure? **"
-      G.app.replaceInfoWindow(confirmWindow, INFO_WINDOW_MODE.RESTART_EPISODE);
-      return 0;
+      return openExitConfirmWindow(INFO_WINDOW_MODE.RESTART_EPISODE);
     }
   }
   // menu item: quit
   if (menuHover > noButton && x >= MENU_ITEMS.quit.left && x <= MENU_ITEMS.quit.right && y >= MENU_ITEMS.quit.top && y <= MENU_ITEMS.quit.bottom) {
     screen.hoveredMenuButton = noButton;
-    const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
-    if (!confirmWindow) {
-      return discardInfoWindow(confirmWindow);
-    }
-    if (confirmWindow.openWindow() === 0) {
-      return discardInfoWindow(confirmWindow);
-    }
-    confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
-    confirmWindow.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x54));   // "** Are you sure? **"
-    G.app.replaceInfoWindow(confirmWindow, INFO_WINDOW_MODE.LEAVE_GAME);
-    return 0;
+    return openExitConfirmWindow(INFO_WINDOW_MODE.LEAVE_GAME);
   }
   return null;
 }
@@ -610,31 +662,10 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
     return 0;
   }
   if (screen.activeSlider > -1) {
-    let value = (mx - SLIDERS[0].left) | 0;
-    if (value < 0) {
-      value = 0;
-    }
-    const sliderMax = (SLIDERS[0].right - SLIDERS[0].left) | 0;
-    if (sliderMax < value) {
-      value = sliderMax;
-    }
-    screen.sliderValues[screen.activeSlider] = value;
-    rebalanceSliders(screen, screen.activeSlider, 1);
+    dragActiveSlider(screen, mx);
     screen.activeSlider = -1;
   }
-  // inside the view rectangle?
-  let inView = false;
-  if (!(mx < screen.mapViewLeft)) {
-    if (!(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= mx)) {
-      const y = uint16(mouseY);
-      if (!(y < screen.mapViewTop)) {
-        if (((screen.mapViewTop + screen.mapViewHeight) | 0) > y) {
-          inView = true;
-        }
-      }
-    }
-  }
-  if (!inView) {
+  if (!isInMapView(screen, mx, uint16(mouseY))) {
     if (screen.rubberBandState !== 2) {
       screen.rubberBandState = 0;
       return 0;
@@ -682,23 +713,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
     return 0;
   }
   // rubber-band end point, clamped to the view rectangle
-  screen.rubberBandEndX = mx;
-  if (mx < screen.mapViewLeft) {
-    screen.rubberBandEndX = screen.mapViewLeft;
-  }
-  const viewRight = (screen.mapViewLeft + screen.mapViewWidth) | 0;
-  if (viewRight < screen.rubberBandEndX) {
-    screen.rubberBandEndX = viewRight;
-  }
-  const my = uint16(mouseY);
-  screen.rubberBandEndY = my;
-  if (my < screen.mapViewTop) {
-    screen.rubberBandEndY = screen.mapViewTop;
-  }
-  const viewBottom = (screen.mapViewTop + screen.mapViewHeight) | 0;
-  if (viewBottom < screen.rubberBandEndY) {
-    screen.rubberBandEndY = viewBottom;
-  }
+  setRubberBandEndInView(screen, mx, mouseY);
   // order the corners
   const startX = screen.rubberBandStartX;
   const endX = screen.rubberBandEndX;
@@ -767,42 +782,13 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
     return screen.moneyWindow.handleMouseMove(mx, mouseY);
   }
   if (screen.hoveredMenuButton > -1) {
-    screen.hoveredMenuButton = 0;
+    screen.hoveredMenuButton = MENU_HOVER.NONE;
     const y = uint16(mouseY);
-    // zone 1 = allies (inclusive bounds, signed)
-    if (!(mx < MENU_ITEMS.allies.left) && !(mx > MENU_ITEMS.allies.right)
-        && !(y < MENU_ITEMS.allies.top) && !(y > MENU_ITEMS.allies.bottom)) {
-      screen.hoveredMenuButton = 1;
-    }
-    // zone 2 = message
-    if (!(mx < MENU_ITEMS.message.left) && !(mx > MENU_ITEMS.message.right)
-        && !(y < MENU_ITEMS.message.top) && !(y > MENU_ITEMS.message.bottom)) {
-      screen.hoveredMenuButton = 2;
-    }
-    // zone 3 = rank
-    if (!(mx < MENU_ITEMS.rank.left) && !(mx > MENU_ITEMS.rank.right)
-        && !(y < MENU_ITEMS.rank.top) && !(y > MENU_ITEMS.rank.bottom)) {
-      screen.hoveredMenuButton = 3;
-    }
-    // zone 4 = money
-    if (!(mx < MENU_ITEMS.money.left) && !(mx > MENU_ITEMS.money.right)
-        && !(y < MENU_ITEMS.money.top) && !(y > MENU_ITEMS.money.bottom)) {
-      screen.hoveredMenuButton = 4;
-    }
-    // zone 5 = help
-    if (!(mx < MENU_ITEMS.help.left) && !(mx > MENU_ITEMS.help.right)
-        && !(y < MENU_ITEMS.help.top) && !(y > MENU_ITEMS.help.bottom)) {
-      screen.hoveredMenuButton = 5;
-    }
-    // zone 6 = restart
-    if (!(mx < MENU_ITEMS.restart.left) && !(mx > MENU_ITEMS.restart.right)
-        && !(y < MENU_ITEMS.restart.top) && !(y > MENU_ITEMS.restart.bottom)) {
-      screen.hoveredMenuButton = 6;
-    }
-    // zone 7 = quit
-    if (!(mx < MENU_ITEMS.quit.left) && !(mx > MENU_ITEMS.quit.right)
-        && !(y < MENU_ITEMS.quit.top) && !(y > MENU_ITEMS.quit.bottom)) {
-      screen.hoveredMenuButton = 7;
+    // the last item containing the point wins (inclusive bounds, signed)
+    for (const { item, hover } of MENU_HOVER_ZONES) {
+      if (!(mx < item.left) && !(mx > item.right) && !(y < item.top) && !(y > item.bottom)) {
+        screen.hoveredMenuButton = hover;
+      }
     }
   }
   if (screen.isSyncWindowShown !== 0 || screen.isBannerShown !== 0) {
@@ -827,30 +813,9 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
     buttonIndex = (buttonIndex + 1) | 0;
   } while (ult(buttonIndex, 0x12));
   if (screen.activeSlider > -1) {
-    let value = (mx - SLIDERS[0].left) | 0;
-    if (value < 0) {
-      value = 0;
-    }
-    const sliderMax = (SLIDERS[0].right - SLIDERS[0].left) | 0;
-    if (sliderMax < value) {
-      value = sliderMax;
-    }
-    screen.sliderValues[screen.activeSlider] = value;
-    rebalanceSliders(screen, screen.activeSlider, 1);
+    dragActiveSlider(screen, mx);
   }
-  // inside the view rectangle?
-  let inView = false;
-  if (!(mx < screen.mapViewLeft)) {
-    if (!(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= mx)) {
-      const y = uint16(mouseY);
-      if (!(y < screen.mapViewTop)) {
-        if (!(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y)) {
-          inView = true;
-        }
-      }
-    }
-  }
-  if (inView) {
+  if (isInMapView(screen, mx, uint16(mouseY))) {
     // (the original subtracts y from the x end point here; ported as written)
     let distY = (screen.rubberBandEndX - uint16(mouseY)) | 0;
     let distX = (screen.rubberBandStartX - mx) | 0;
@@ -867,23 +832,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
     }
   } else {
     if (screen.rubberBandState === 2) {
-      screen.rubberBandEndX = mx;
-      if (mx < screen.mapViewLeft) {
-        screen.rubberBandEndX = screen.mapViewLeft;
-      }
-      const viewRight = (screen.mapViewLeft + screen.mapViewWidth) | 0;
-      if (viewRight < screen.rubberBandEndX) {
-        screen.rubberBandEndX = viewRight;
-      }
-      const my = uint16(mouseY);
-      screen.rubberBandEndY = my;
-      if (my < screen.mapViewTop) {
-        screen.rubberBandEndY = screen.mapViewTop;
-      }
-      const viewBottom = (screen.mapViewTop + screen.mapViewHeight) | 0;
-      if (viewBottom < screen.rubberBandEndY) {
-        screen.rubberBandEndY = viewBottom;
-      }
+      setRubberBandEndInView(screen, mx, mouseY);
     } else {
       screen.rubberBandState = 0;
     }
