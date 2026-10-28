@@ -1,7 +1,7 @@
 // Game screen chat entry: opening and closing the text entry line for chat to all or one player.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { cbyte, fieldPtr, int16 } from "../../runtime/mem.ts";
+import { cbyte, int16 } from "../../runtime/mem.ts";
 import { CPacket, CTextWidget } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { LIST_OP, WORLD_LIST } from "../ids.ts";
@@ -10,31 +10,43 @@ import { HUD } from "./layout.ts";
 // </imports>
 import type { CGameScreen, CPlayer } from "../classes.ts";
 
+// The recipients of the chat entry (CGameScreen.textEntryMode; -1 while no entry is open): everybody (opened with
+// Enter), or the players of message group 1, 2 or 3 (opened with F9, F11 or F12). The value is the key's number,
+// which also prefixes a targeted message as "(F%ld)".
+export const CHAT_TARGET = { ALL: 0, GROUP_1: 9, GROUP_2: 0xb, GROUP_3: 0xc };
+
+// The message group (CPlayer.getMessageGroup) each chat target addresses. (The original tests the four targets in
+// turn.)
+const CHAT_TARGET_GROUPS: Record<number, number> = {
+    [CHAT_TARGET.ALL]: 0, [CHAT_TARGET.GROUP_1]: 1, [CHAT_TARGET.GROUP_2]: 2, [CHAT_TARGET.GROUP_3]: 3,
+};
+
 // Original: sub_40f2b7 at 0x40f2b7
 // With no textEntryWidget and cancel == 0 it creates and shows the text-entry CTextWidget; otherwise it closes
 // the widget and, when cancel == 0 and the text is not empty, sends the text as CPacket(s) through the comm
-// object. textEntryMode selects the recipients.
+// object. textEntryMode selects the recipients. The callers ignore the original's result, so the port returns
+// nothing.
 /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
-export function toggleChatEntry(screen: CGameScreen, cancel: number) {
+export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
     const comm = G.app.getCommObject();
     if (comm === 0) {
-        return 0;
+        return;
     }
 
     if (screen.textEntryWidget === 0) {
         if (cancel !== 0) {
-            return fieldPtr(screen, 0x93c);
+            return;
         }
         const widget = new CTextWidget().initTextWidget();
         screen.textEntryWidget = widget;
         if ((widget as CTextWidget | 0) === 0) {
-            return fieldPtr(screen, 0x93c);
+            return;
         }
         widget.configureTextBox(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
         (screen.textEntryWidget as CTextWidget).setFocused(1);
         G.app.setFocusedWidget(screen.textEntryWidget);
-        screen.textEntryMode = 0;
-        return screen;
+        screen.textEntryMode = CHAT_TARGET.ALL;
+        return;
     }
 
     G.app.setFocusedWidget(0);
@@ -64,23 +76,11 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
                 if (player !== 0) {
                     do {
                         let isRecipient = 0;
-                        const mode = int16(screen.textEntryMode);
-                        if (mode === 0) {
-                            if ((player.getMessageGroup() & 0xffff) === 0) {
-                                isRecipient = 1;
-                            }
-                        } else if (mode === 9) {
-                            if ((player.getMessageGroup() & 0xffff) === 1 && player.isAlive() !== 0) {
-                                isRecipient = 1;
-                            }
-                        } else if (mode === 0xb) {
-                            if ((player.getMessageGroup() & 0xffff) === 2 && player.isAlive() !== 0) {
-                                isRecipient = 1;
-                            }
-                        } else if (mode === 0xc) {
-                            if ((player.getMessageGroup() & 0xffff) === 3 && player.isAlive() !== 0) {
-                                isRecipient = 1;
-                            }
+                        // a player of the target's message group; for a group target only a live one
+                        const group = CHAT_TARGET_GROUPS[int16(screen.textEntryMode)];
+                        if (group !== undefined && (player.getMessageGroup() & 0xffff) === group &&
+                            (group === 0 || player.isAlive() !== 0)) {
+                            isRecipient = 1;
                         }
                         if (screen.world.getLocalPlayer() === player) {
                             isRecipient = 1;
@@ -91,15 +91,8 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
                             if (comm.sendPacket(packet as CPacket) !== 0) {
                                 packet = new CPacket().initPacket();
                                 if (packet === 0) {
-                                    // same cleanup as at the end
-                                    const p = screen.textEntryWidget as CTextWidget | 0;
-                                    if (p !== 0) {
-                                        p.destructTextBox();
-                                        crtOperatorDelete(screen.textEntryWidget);
-                                    }
-                                    screen.textEntryWidget = 0;
-                                    screen.textEntryMode = -1;
-                                    return screen;
+                                    closeChatEntry(screen);
+                                    return;
                                 }
                                 packet.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
                                 if (packet.appendChatRecipientId(player.getPlayerNumber()) !== 0) {
@@ -110,14 +103,8 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
                                 if (packet !== 0) {
                                     packet.destroy(1);
                                 }
-                                const p = screen.textEntryWidget as CTextWidget | 0;
-                                if (p !== 0) {
-                                    p.destructTextBox();
-                                    crtOperatorDelete(screen.textEntryWidget);
-                                }
-                                screen.textEntryWidget = 0;
-                                screen.textEntryMode = -1;
-                                return screen;
+                                closeChatEntry(screen);
+                                return;
                             }
                         }
                         player = players.seek(LIST_OP.NEXT, 0);
@@ -131,7 +118,11 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
             }
         }
     }
+    closeChatEntry(screen);
+}
 
+// Deletes the text-entry widget and marks the chat entry closed. (The original's three copies in toggleChatEntry.)
+function closeChatEntry(screen: CGameScreen) {
     const p = screen.textEntryWidget as CTextWidget | 0;
     if (p !== 0) {
         p.destructTextBox();
@@ -139,98 +130,83 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
     }
     screen.textEntryWidget = 0;
     screen.textEntryMode = -1;
-    return screen;
 }
 
 // Original: sub_410ae5 at 0x410ae5
 // In network games with no text entry active (textEntryMode < 0), keys 9 / 0xb / 0xc open the text-entry
 // CTextWidget addressed to the first other live player of message group 1 / 2 / 3 (WORLD_LIST.PLAYERS), and store
-// the key in textEntryMode.
+// the key in textEntryMode. The only caller ignores the original's result, so the port returns nothing.
 /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
-export function openPrivateChatEntry(screen: CGameScreen, keyCode: number) {
-  let retVal: any = G.app.getCommObject();   // any: the comm object, then players, widgets and numbers
-  if (retVal === 0) {
-    return retVal;
+export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void {
+  if (G.app.getCommObject() === 0) {
+    return;
   }
   if (!(int16(screen.textEntryMode) < 0)) {
-    return retVal;
+    return;
   }
-  retVal = int16(keyCode);
+  const mode = int16(keyCode);
   // The three keys run the same code (one copy per key in the original); they differ only in the message group
   // of the addressee and the x position of the text-entry widget.
   let messageGroup;
   let widgetX;
-  if (retVal === 9) {
+  if (mode === CHAT_TARGET.GROUP_1) {
     messageGroup = 1;
     widgetX = 0x64;
-  } else if (retVal === 0xb) {
+  } else if (mode === CHAT_TARGET.GROUP_2) {
     messageGroup = 2;
     widgetX = 0x69;
-  } else if (retVal === 0xc) {
+  } else if (mode === CHAT_TARGET.GROUP_3) {
     messageGroup = 3;
     widgetX = 0x69;
   } else {
-    return retVal;                                         // no case matched
+    return;                                                // no case matched
   }
-  const mode = retVal;
   if (screen.textEntryWidget !== 0) {
-    return retVal;
+    return;
   }
 
   // the first live player of the message group
   const players = screen.world.getCategoryList(WORLD_LIST.PLAYERS);
   let player = players.seek(LIST_OP.FIRST, 0);
-  retVal = player;
   if (player !== 0) {
     let found = false;
-    retVal = player.getMessageGroup();
-    if ((retVal & 0xffff) === messageGroup) {
-      retVal = player.isAlive();
-      if (retVal !== 0) found = true;
+    if ((player.getMessageGroup() & 0xffff) === messageGroup) {
+      if (player.isAlive() !== 0) found = true;
     }
     if (!found) {
       for (;;) {
         player = players.seek(LIST_OP.NEXT, 0);
-        retVal = player;
         if (player === 0) break;
-        retVal = player.getMessageGroup();
-        if ((retVal & 0xffff) !== messageGroup) continue;
-        retVal = player.isAlive();
-        if (retVal !== 0) break;
+        if ((player.getMessageGroup() & 0xffff) !== messageGroup) continue;
+        if (player.isAlive() !== 0) break;
       }
     }
   }
   if (player === 0) {
-    return retVal;                                         // the list call result
+    return;
   }
 
   // the local player itself: the next one
-  retVal = screen.world.getLocalPlayer();
-  if (retVal === player) {
+  if (screen.world.getLocalPlayer() === player) {
     for (;;) {
       player = players.seek(LIST_OP.NEXT, 0);
-      retVal = player;
       if (player === 0) break;
-      retVal = player.getMessageGroup();
-      if ((retVal & 0xffff) !== messageGroup) continue;
-      retVal = player.isAlive();
-      if (retVal !== 0) break;
+      if ((player.getMessageGroup() & 0xffff) !== messageGroup) continue;
+      if (player.isAlive() !== 0) break;
     }
   }
   if (player === 0) {
-    return retVal;                                         // the list call result
+    return;
   }
 
   const widget = new CTextWidget().initTextWidget();
-  retVal = widget;
   screen.textEntryWidget = widget;
   if ((widget as CTextWidget | 0) === 0) {
-    return retVal;                                         // operator new / ctor result
+    return;
   }
 
   widget.configureTextBox(0x5f, widgetX, (HUD.minimap.top + -0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
   (screen.textEntryWidget as CTextWidget).setFocused(1);
-  retVal = G.app.setFocusedWidget(screen.textEntryWidget);
+  G.app.setFocusedWidget(screen.textEntryWidget);
   screen.textEntryMode = mode;
-  return retVal;                                           // the setFocusedWidget result
 }

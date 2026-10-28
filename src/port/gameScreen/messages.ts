@@ -13,6 +13,7 @@ import { BRIBE_BODY, BRIBE_BODY_COUNT, KIND, LIST_OP, MESSAGE_KIND, RELATION, WO
 import { SOUND } from "../soundIds.ts";
 import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
+import { CHAT_TARGET } from "./chatEntry.ts";
 import { HUD, SLIDERS } from "./layout.ts";
 import { cellToScreen, findObjectAtScreen } from "./mapView.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
@@ -333,13 +334,13 @@ function drawTextEntryPrompt(screen: CGameScreen, backBuf: Surface) {
   if (screen.textEntryWidget !== 0) {
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4c));   // "Message:"
     const mode = screen.textEntryMode;
-    if (mode === 0) {
+    if (mode === CHAT_TARGET.ALL) {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4d));   // "Message (enter):"
-    } else if (mode === 9) {
+    } else if (mode === CHAT_TARGET.GROUP_1) {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4e));   // "Message (F9):"
-    } else if (mode === 0xb) {
+    } else if (mode === CHAT_TARGET.GROUP_2) {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4f));   // "Message (F11):"
-    } else if (mode === 0xc) {
+    } else if (mode === CHAT_TARGET.GROUP_3) {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x50));   // "Message (F12):"
     }
     drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);

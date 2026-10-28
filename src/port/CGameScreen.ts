@@ -766,13 +766,13 @@ export class CGameScreen {
     }
 
     /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
-    toggleChatEntry(cancel: number) { return toggleChatEntry(this, cancel); }
+    toggleChatEntry(cancel: number): void { toggleChatEntry(this, cancel); }
 
     /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
     addChatPacketMessage(packet: CPacket) { return addChatPacketMessage(this, packet); }
 
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
-    openPrivateChatEntry(keyCode: number) { return openPrivateChatEntry(this, keyCode); }
+    openPrivateChatEntry(keyCode: number): void { openPrivateChatEntry(this, keyCode); }
 
     /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
     onKeyDown(keyCode: number, unused1: number) { return onKeyDown(this, keyCode, unused1); }

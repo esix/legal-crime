@@ -8,6 +8,7 @@ import { KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11,
 import { setCdMusicMode } from "../app.ts";
 import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, INFO_WINDOW_MODE, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
+import { CHAT_TARGET } from "../gameScreen/chatEntry.ts";
 import { readTickCount } from "../gameTime.ts";
 import { isKeyDown } from "../keyState.ts";
 import { MENU_SOUND } from "../soundIds.ts";
@@ -320,7 +321,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     if (keyCode === VK_F9 || keyCode === VK_F11 || keyCode === VK_F12) {
         const gameScreen = app.gameScreen;
         if (gameScreen) {
-            gameScreen.openPrivateChatEntry(keyCode === VK_F9 ? 9 : (keyCode === VK_F11 ? 0xb : 0xc));
+            gameScreen.openPrivateChatEntry(keyCode === VK_F9 ? CHAT_TARGET.GROUP_1 : (keyCode === VK_F11 ? CHAT_TARGET.GROUP_2 : CHAT_TARGET.GROUP_3));
         }
         return;
     }
