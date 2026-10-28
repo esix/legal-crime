@@ -17,39 +17,39 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CList, CPlayer, CWorld } from "./classes.ts";
 
-// OK / Cancel button boxes { x, y, x2, y2 } (compared exclusively).
-const OK_BUTTON = { x: 250, y: 468, x2: 350, y2: 493 };
-const CANCEL_BUTTON = { x: 450, y: 468, x2: 550, y2: 493 };
-// The four message zones { x, y, x2, y2 }, indexed by message group 0..3 (table at 0x48e31c, 16-byte rows).
-// x2 of a zone is the x of the next one.
+// OK / Cancel button boxes { left, top, right, bottom } (compared exclusively).
+const OK_BUTTON = { left: 250, top: 468, right: 350, bottom: 493 };
+const CANCEL_BUTTON = { left: 450, top: 468, right: 550, bottom: 493 };
+// The four message zones { left, top, right, bottom }, indexed by message group 0..3 (table at 0x48e31c, 16-byte rows).
+// The right of a zone is the left of the next one.
 const ZONES = [
-  { x: 106, y: 150, x2: 251, y2: 400 },
-  { x: 251, y: 150, x2: 396, y2: 400 },
-  { x: 396, y: 150, x2: 541, y2: 400 },
-  { x: 541, y: 150, x2: 686, y2: 400 },
+  { left: 106, top: 150, right: 251, bottom: 400 },
+  { left: 251, top: 150, right: 396, bottom: 400 },
+  { left: 396, top: 150, right: 541, bottom: 400 },
+  { left: 541, top: 150, right: 686, bottom: 400 },
 ];
 
 // The index of the zone that x falls in.
 function zoneIndexOf(x: number): number {
-  return x < ZONES[0].x2 ? 0 : x < ZONES[1].x2 ? 1 : x < ZONES[2].x2 ? 2 : 3;
+  return x < ZONES[0].right ? 0 : x < ZONES[1].right ? 1 : x < ZONES[2].right ? 2 : 3;
 }
 
 // A dragged icon's top-left (x, y) clamped into the zone that x falls in: y to the zone rows (the same for every zone),
-// x to [zone.x + 0x16, zone.x2 - 0x34], as 16-bit values. (The original has one copy per zone in handleMouseUp and
+// x to [zone.left + 0x16, zone.right - 0x34], as 16-bit values. (The original has one copy per zone in handleMouseUp and
 // handleMouseMove.)
 function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
   const zone = ZONES[zoneIndexOf(x)];
-  if (y < ZONES[0].y) {
-    y = ZONES[0].y;
+  if (y < ZONES[0].top) {
+    y = ZONES[0].top;
   }
-  if (y > ZONES[0].y2) {
-    y = ZONES[0].y2;
+  if (y > ZONES[0].bottom) {
+    y = ZONES[0].bottom;
   }
-  if (((zone.x + 0x16) | 0) > x) {
-    x = (zone.x + 0x16) & 0xffff;
+  if (((zone.left + 0x16) | 0) > x) {
+    x = (zone.left + 0x16) & 0xffff;
   }
-  if (((zone.x2 - 0x34) | 0) < x) {
-    x = (zone.x2 - 0x34) & 0xffff;
+  if (((zone.right - 0x34) | 0) < x) {
+    x = (zone.right - 0x34) & 0xffff;
   }
   return { x, y };
 }
@@ -91,9 +91,9 @@ export class CMessageSendWindow {
                 // calls getMessageGroup again for each use of it, as here.
                 // Two columns per zone: row = (count / 2) % 6, column = count % 2 (signed, truncating).
                 const rowCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
-                const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 0x32) + ZONES[int16(otherPlayer.getMessageGroup())].y) | 0;
+                const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 0x32) + ZONES[int16(otherPlayer.getMessageGroup())].top) | 0;
                 const columnCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
-                const iconX = ((((columnCount % 2) * 0x49 + ZONES[int16(otherPlayer.getMessageGroup())].x) | 0) + 0x16) | 0;
+                const iconX = ((((columnCount % 2) * 0x49 + ZONES[int16(otherPlayer.getMessageGroup())].left) | 0) + 0x16) | 0;
                 item.setIconPosition(iconX, iconY);
                 const nextCount = ((zoneCounters[int16(otherPlayer.getMessageGroup())] + 1) | 0) % 12;
                 zoneCounters[int16(otherPlayer.getMessageGroup())] = nextCount;
@@ -234,11 +234,11 @@ export class CMessageSendWindow {
       const clickY = uint16(y);
       let coord = clickY;
       let okClicked = false;
-      if (coord > OK_BUTTON.y && coord < OK_BUTTON.y2) {
+      if (coord > OK_BUTTON.top && coord < OK_BUTTON.bottom) {
         coord = clickX;
-        if (coord > OK_BUTTON.x && coord < OK_BUTTON.x2) {
+        if (coord > OK_BUTTON.left && coord < OK_BUTTON.right) {
           okClicked = true;
-        } else if (coord > CANCEL_BUTTON.x && coord < CANCEL_BUTTON.x2) {
+        } else if (coord > CANCEL_BUTTON.left && coord < CANCEL_BUTTON.right) {
           G.app.playSound(SOUND.CLICK, 0);
           return 2;
         }
@@ -251,7 +251,7 @@ export class CMessageSendWindow {
           do {
             // the zone of the icon's x (the original reads the x once per zone it tests)
             let group = 0;
-            while (group < 3 && !((item.getIconX() | 0) < ZONES[group].x2)) {
+            while (group < 3 && !((item.getIconX() | 0) < ZONES[group].right)) {
               group++;
             }
             const recipient = item.getPlayer() as CPlayer;     // (every icon was made for a player)
@@ -312,13 +312,13 @@ export class CMessageSendWindow {
         return this.draggedItem.setIconPosition(moveX, moveY);
       }
       let coordY = moveY;
-      if (coordY > OK_BUTTON.y && coordY < OK_BUTTON.y2) {
+      if (coordY > OK_BUTTON.top && coordY < OK_BUTTON.bottom) {
         let coordX = moveX;
-        if (coordX > OK_BUTTON.x && coordX < OK_BUTTON.x2) {
+        if (coordX > OK_BUTTON.left && coordX < OK_BUTTON.right) {
           this.hoveredButton = 0;
         }
         coordX = moveX;
-        if (coordX > CANCEL_BUTTON.x && coordX < CANCEL_BUTTON.x2) {
+        if (coordX > CANCEL_BUTTON.left && coordX < CANCEL_BUTTON.right) {
           this.hoveredButton = 1;
         }
       }
