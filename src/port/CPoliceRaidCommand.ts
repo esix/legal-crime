@@ -4,6 +4,7 @@
 // Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
 import { G } from "../runtime/globals.ts";
+import { int16 } from "../runtime/mem.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
@@ -56,7 +57,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // Execute. FACTORY_EVENT.EXECUTE starts the raid, POLICE_RAID_EVENT.ARRIVED = the car arrived at the business,
     // POLICE_RAID_EVENT.REROLL = reroll the business type and drive back to the police station.
     onTimerEvent(eventCode: number) {
-      const code = (eventCode << 16) >> 16;
+      const code = int16(eventCode);
       if (code === FACTORY_EVENT.EXECUTE) {
         const target = this.world.getObjectById(this.targetId(0)) as CBusinessBuilding | 0;
         this.destination = target;

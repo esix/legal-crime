@@ -678,7 +678,7 @@ export class CAIPlayer extends CPlayer {
     getPlayerNumber() {
       // Divergence: the original computes only a 16-bit value and leaves the upper half of the return register
       // stale; the port returns the 16-bit value. Each caller extends it itself, so nothing differs.
-      return ((this.playerIndex + 1) << 16) >> 16;
+      return int16(this.playerIndex + 1);
     }
 
     // Original: sub_461510 at 0x461510

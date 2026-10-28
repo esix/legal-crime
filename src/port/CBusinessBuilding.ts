@@ -260,7 +260,7 @@ export class CBusinessBuilding extends CStaticObject {
         case BUILDING_COMMAND.MENU_BOOTLEGGING: case BUILDING_COMMAND.MENU_ENTERTAINMENT: case BUILDING_COMMAND.MENU_GAMBLING:
         case BUILDING_COMMAND.MENU_TROUBLESHOOTING: case BUILDING_COMMAND.MENU_SUPPORT: {
           G.businessMenuBuilding = this;
-          G.businessMenuKind = ((cmd + -2) << 16) >> 16;
+          G.businessMenuKind = int16(cmd + -2);
           return; // the original returns a stale value here
         }
         case BUILDING_COMMAND.MENU_BACK: {
