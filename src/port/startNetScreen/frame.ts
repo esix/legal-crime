@@ -454,11 +454,11 @@ export function drawTicker(screen: CStartNetScreen, backBuffer: Surface) {
 }
 
 /** Draws the comment of the server list entry that the list-server link is connected to (matched by IP address). */
-export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Surface, packetQueue: CListServerLink) {
-  // The packet queue keeps the server's SOCKADDR_IN as 16 raw bytes; the original compares the dword at offset 4
+export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Surface, listServerLink: CListServerLink) {
+  // The list-server link keeps the server's SOCKADDR_IN as 16 raw bytes; the original compares the dword at offset 4
   // (sin_addr) with the entry's sin_addr.
-  // (the original tests packetQueue for NULL: never, it is a CApp member)
-  const serverAddr = packetQueue.getServerAddress();
+  // (the original tests listServerLink for NULL: never, it is a CApp member)
+  const serverAddr = listServerLink.getServerAddress();
   let linkEntry = screen.serverList.iterateEntries(1);
   if (linkEntry !== 0) {
     do {

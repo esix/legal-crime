@@ -316,7 +316,7 @@ export class CStartNetScreen {
     updateAndDraw() {
       const backBuffer = G.app.getBackBuffer();
       const gameList = G.app.getGameList();
-      const packetQueue = G.app.getListServerLink();
+      const listServerLink = G.app.getListServerLink();
 
       updateListScrollRanges(this, gameList);
       updateServerStatusBlink(this);
@@ -347,7 +347,7 @@ export class CStartNetScreen {
       drawChatLines(this, backBuffer);
       drawSessionRows(this, backBuffer, gameList);
       drawTicker(this, backBuffer);
-      drawLinkedServerComment(this, backBuffer, packetQueue);
+      drawLinkedServerComment(this, backBuffer, listServerLink);
       drawOnlinePlayerCount(this, backBuffer);
       redrawTickerStripEdges(this, backBuffer, rect);
       drawServerListPanel(this, backBuffer, rect);
