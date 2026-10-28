@@ -198,11 +198,11 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
   if (pushToWorld !== 0) {
     i = 0;
     do {
-      retVal = screen.world.setCategoryFactor(i, percents[i]);
+      retVal = screen.world.setBribeSharePercent(i, percents[i]);
       i = i + 1;
     } while (ult(i, 5));
   }
-  // Returns the last setCategoryFactor result (pushToWorld != 0) or the last crtFtol result.
+  // Returns the last setBribeSharePercent result (pushToWorld != 0) or the last crtFtol result.
   return retVal;
 }
 

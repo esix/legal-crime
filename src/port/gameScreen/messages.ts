@@ -397,14 +397,14 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           let favour;
           switch (sliderIndex) {
             case 0: {
-              const p = screen.world.getCategoryFactor(0);
+              const p = screen.world.getBribeSharePercent(0);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3f), d);   // "%1.0f%% of income goes to savings"
               drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               break;
             }
             case 1: {
-              const p = screen.world.getCategoryFactor(1);
+              const p = screen.world.getBribeSharePercent(1);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x40), d);   // "%1.0f%% of income is used to bribe army"
               drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
@@ -422,7 +422,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               break;
             }
             case 2: {
-              const p = screen.world.getCategoryFactor(2);
+              const p = screen.world.getBribeSharePercent(2);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x43), d);   // "%1.0f%% of income is used to bribe FBI"
               drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
@@ -439,7 +439,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               break;
             }
             case 3: {
-              const p = screen.world.getCategoryFactor(3);
+              const p = screen.world.getBribeSharePercent(3);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x46), d);   // "%1.0f%% of income is used to bribe politician"
               drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
@@ -456,7 +456,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               break;
             }
             case 4: {
-              const p = screen.world.getCategoryFactor(4);
+              const p = screen.world.getBribeSharePercent(4);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x49), d);   // "%1.0f%% of income is used to bribe police"
               drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);

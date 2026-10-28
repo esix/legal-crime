@@ -80,8 +80,8 @@ export const NAME_KIND = {
 const NO_MESSAGE_POS = -1;
 // Initial HQ position of the local player before the scan (0).
 const NO_HQ_POS = 0;
-// categoryFactorTable[0] (float32 100).
-const CATEGORY0_FACTOR = 100;
+// The initial bribeSharePercents[0]: the local player keeps 100% of the income (the other shares start at 0).
+const INITIAL_KEPT_SHARE_PERCENT = 100;
 // Object id of an empty map cell (no static object): one past the last id, so getObjectById returns 0 for it.
 const EMPTY_CELL_ID = 0xea60;
 // Size of the object table: object ids are 0..MAX_OBJECTS - 1.
@@ -131,7 +131,9 @@ export class CWorld {
     // leaves them 0
     declare commandOutput: CGameOutput_Text | 0;
     declare commandInput: CGameInput_Packet | 0;
-    declare categoryFactorTable: Float32Array;
+    // The local player's income split in percent (float32), indexed by bribe body: 0 kept (savings), 1 army, 2 FBI,
+    // 3 politicians, 4 police. Set from the budget sliders (gameScreen/budget.ts), sent with CBribeAllocationCommand.
+    declare bribeSharePercents: Float32Array;
     declare isAlliedVictory: number;
     declare initError: number;
     declare categoryLevels: Int16Array;
@@ -219,9 +221,9 @@ export class CWorld {
     }
 
     // Original: sub_414de0 at 0x414de0
-    /** Returns the per-category float factor [index]. */
-    getCategoryFactor(index: number): number {
-        const value = fromDouble(this.categoryFactorTable[int16(index)]);
+    /** Returns the local player's income share in percent for a bribe body (bribeSharePercents). */
+    getBribeSharePercent(body: number): number {
+        const value = fromDouble(this.bribeSharePercents[int16(body)]);
         return toFloat32(value);
     }
 
@@ -247,9 +249,9 @@ export class CWorld {
     }
 
     // Original: sub_438540 at 0x438540
-    /** Returns the embedded array of 5 per-category float factors */
-    getCategoryFactors() {
-        return this.categoryFactorTable;
+    /** Returns the embedded array of the 5 income shares in percent (bribeSharePercents). */
+    getBribeSharePercents() {
+        return this.bribeSharePercents;
     }
 
     // Original: sub_43a7c0 at 0x43a7c0
@@ -1105,9 +1107,9 @@ export class CWorld {
         this.isRandomStart = 1;
         this.episodeIndex = 0;
         for (let i = 0; i < 5; i++) {
-            this.categoryFactorTable[i] = toFloat32(fromInt32(0));
+            this.bribeSharePercents[i] = toFloat32(fromInt32(0));
         }
-        this.categoryFactorTable[0] = toFloat32(fromDouble(CATEGORY0_FACTOR));
+        this.bribeSharePercents[0] = toFloat32(fromDouble(INITIAL_KEPT_SHARE_PERCENT));
         for (let i = 0; i < 6; i++) {
             this.categoryLevels[i] = 0;
         }
@@ -1202,12 +1204,12 @@ export class CWorld {
     }
 
     // Original: sub_414cb0 at 0x414cb0
-    /** Stores a float32 factor into the per-category factor array. */
-    setCategoryFactor(category: number, factor: number) {
-        const value = fromDouble(factor);     // factor holds a float32 value; exact
-        this.categoryFactorTable[int16(category)] = toFloat32(value);
+    /** Stores the local player's income share in percent (a float32 value) for a bribe body. */
+    setBribeSharePercent(body: number, percent: number) {
+        const value = fromDouble(percent);    // percent holds a float32 value; exact
+        this.bribeSharePercents[int16(body)] = toFloat32(value);
         // no caller uses the result
-        return int16(category);
+        return int16(body);
     }
 
     // Original: sub_41f140 at 0x41f140

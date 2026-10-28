@@ -42,7 +42,7 @@ export class CLocalPlayer extends CPlayer {
         return super.onTimerEvent(eventCode);
       }
       let command = new CBribeAllocationCommand();
-      const categoryFactors = this.world.getCategoryFactors();
+      const categoryFactors = this.world.getBribeSharePercents();
       command = command.initBribeAllocationCommand(this.world, categoryFactors);
       this.world.issueCommand(command);
       const period = Math.imul(getBaseTimeInterval(), BRIBE_ALLOCATION_HOURS);
