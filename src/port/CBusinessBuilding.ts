@@ -12,13 +12,13 @@ import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
 import { drawBusiness } from "./business/drawing.ts";
 import { drawBusinessInfoPanel } from "./business/infoPanel.ts";
-import { CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, setClass } from "./classes.ts";
+import { CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, isRecruitCommand, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, BUSINESS_PORTRAIT } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
@@ -45,7 +45,7 @@ const FULL_INCOME_PERCENT = 100;
 const DISTRICT1_INCOME_FACTOR = 1.25;
 const DISTRICT2_INCOME_FACTOR = 1.875;
 // A business sells for this fraction of its price (double).
-export const SALE_PRICE_FACTOR = 0.5;
+const SALE_PRICE_FACTOR = 0.5;
 // Condition income factor: 0 at or below CONDITION_ZERO_FRACTION of max HP, rising over CONDITION_RAMP_FRACTION
 // of max HP (doubles).
 const CONDITION_ZERO_FRACTION = 0.75;
@@ -293,17 +293,9 @@ export class CBusinessBuilding extends CStaticObject {
           if (ownerPlayer === 0) {
             return;
           }
-          const price = fromInt32(BUSINESS_TYPES[this.businessType].price);
-          // float64 0.5; truncated to int32
-          const salePrice = crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
+          const salePrice = this.getSalePrice();
           ownerPlayer.addIncome(salePrice);
-          const tier = BUSINESS_TYPES[this.businessType].tier;
-          const blk = this.parentBlock as CCityBlock;
-          const districtClass = blk.getDistrictClass();
-          const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(districtClass, tier);
-          this.setBusinessType(newType);
-          this.collectIncome();
-          this.setOwner(0);
+          this.rerollAndRelease();
           return;
         }
         case BUILDING_COMMAND.SET_TRAINING_CENTER: {
@@ -322,7 +314,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (command === 0) {
             return;
           }
-          if ((command.getFactoryId() & 0xff) !== FACTORY_ID.RECRUIT) {
+          if (!isRecruitCommand(command)) {
             return;
           }
           (this.currentCommand as CCommand).cancelCommand();
@@ -535,6 +527,13 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.world.getLocalPlayer() !== this.owner) {
         this.localRelation = RELATION.UNSEEN;
       }
+      return this.rerollAndRelease();
+    }
+
+    // Helper (not an original function): the tail that rerollBusinessType and handleNotification's SELL each have a
+    // copy of. Rerolls the business type for the block's district and the current tier, drops the accumulated income
+    // and releases the business to no owner; returns setOwner's result.
+    private rerollAndRelease() {
       const tier = BUSINESS_TYPES[this.businessType].tier;
       const blk = this.parentBlock as CCityBlock;
       const districtClass = blk.getDistrictClass();
@@ -542,6 +541,14 @@ export class CBusinessBuilding extends CStaticObject {
       this.setBusinessType(newType);
       this.collectIncome();
       return this.setOwner(0);
+    }
+
+    // Helper (not an original function): the sale price that handleNotification's SELL and the info panel's sell button
+    // each compute: price * SALE_PRICE_FACTOR (float64 0.5), truncated to int32.
+    /** The money the owner gets for selling the business. */
+    getSalePrice() {
+      const price = fromInt32(BUSINESS_TYPES[this.businessType].price);
+      return crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
     }
 
     // Original: sub_422de0 at 0x422de0

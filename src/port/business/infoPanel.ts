@@ -3,18 +3,17 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16, ult } from "../../runtime/mem.ts";
-import { fromDouble, fromInt32, mul } from "../../runtime/x87.ts";
 import { clearGameHudButton, setGameHudButton } from "../app.ts";
-import { SALE_PRICE_FACTOR } from "../classes.ts";
-import { crtFtol, format } from "../crt.ts";
+import { isIdleOrRecruiting } from "../classes.ts";
+import { format } from "../crt.ts";
 import { DEMOLISH_FAVOURS, RAID_FAVOURS, favourButtonText, findFavourLadderStep, getBusinessValueTier } from "../favours.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT } from "../gameData.ts";
 import { BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, RELATION } from "../ids.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, RELATION } from "../ids.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCityBlock, CCommand, CLocalPlayer, CPlayer, CTileSet } from "../classes.ts";
+import type { CBusinessBuilding, CCityBlock, CLocalPlayer, CPlayer, CTileSet } from "../classes.ts";
 
 // Original: sub_421370 at 0x421370
 // Sets up the HUD buttons for this building and draws its portrait in the panel: the business type menu while it
@@ -117,9 +116,7 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
   }
   if (building.getHitPoints() === building.getMaxHitPoints()) {   // both asked again
     if (building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-      const price = fromInt32(BUSINESS_TYPES[building.businessType].price);
-      // float64 0.5; truncated to int32
-      const salePrice = crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
+      const salePrice = building.getSalePrice();
       const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
       const message = format(fmt, salePrice);
       setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);   // 's'
@@ -132,11 +129,8 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
   if (ownerPlayer.findRecruitBase() === building) {
     return;
   }
-  if (building.getCurrentCommand() !== 0) {
-    const command = building.getCurrentCommand() as CCommand;
-    if ((command.getFactoryId() & 0xff) !== FACTORY_ID.RECRUIT) {
-      return;
-    }
+  if (!isIdleOrRecruiting(building)) {
+    return;
   }
   const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 8);   // "Set as primary training center"
   setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);   // 'p'

@@ -24,6 +24,12 @@ const OWNED_CAPTURE_BONUS = 15;
 const ALARM_CAPTURE_PENALTY = 100;
 // computeCaptureChance counts the units within this many cells of the building (a 9x9 square).
 const CAPTURE_SCAN_RADIUS = 4;
+// The voices of a business that pays (captured) or refuses (first failed attempt), picked by the tick count.
+const PAY_SOUNDS = [
+    SOUND.BUSINESS_PAY1, SOUND.BUSINESS_PAY2, SOUND.BUSINESS_PAY3, SOUND.BUSINESS_PAY4, SOUND.BUSINESS_PAY5, SOUND.BUSINESS_PAY6,
+];
+const REFUSE_SOUNDS = [SOUND.BUSINESS_REFUSE1, SOUND.BUSINESS_REFUSE2, SOUND.BUSINESS_REFUSE3, SOUND.BUSINESS_REFUSE4,
+    SOUND.BUSINESS_REFUSE5];
 // Base capture chance by business income: piecewise linear over {income, chance} points (table at 0x47fcac).
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
@@ -120,17 +126,8 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
     const attackerOwner = attacker.getOwner();
     if (attackerOwner === building.world.getLocalPlayer()) {
       const soundIndex = (readTickCount() % 6) | 0;
-      if (ugt(soundIndex, 4)) {
-        playGameSound(SOUND.BUSINESS_PAY6, 0);
-      } else {
-        switch (soundIndex) {
-          case 0: playGameSound(SOUND.BUSINESS_PAY1, 0); break;
-          case 1: playGameSound(SOUND.BUSINESS_PAY2, 0); break;
-          case 2: playGameSound(SOUND.BUSINESS_PAY3, 0); break;
-          case 3: playGameSound(SOUND.BUSINESS_PAY4, 0); break;
-          default: playGameSound(SOUND.BUSINESS_PAY5, 0); break;
-        }
-      }
+      // (The original switches on the index, with every index above 4, unsigned, playing the last sound.)
+      playGameSound(ugt(soundIndex, 4) ? PAY_SOUNDS[5] : PAY_SOUNDS[soundIndex], 0);
     }
     building.setOwner(attacker.getOwner());
     return 1;
@@ -140,16 +137,8 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
     const attackerOwner = attacker.getOwner();
     if (attackerOwner === building.world.getLocalPlayer()) {
       const soundIndex = (readTickCount() % 5) | 0;
-      if (ugt(soundIndex, 3)) {
-        playGameSound(SOUND.BUSINESS_REFUSE5, 0);
-      } else {
-        switch (soundIndex) {
-          case 0: playGameSound(SOUND.BUSINESS_REFUSE1, 0); break;
-          case 1: playGameSound(SOUND.BUSINESS_REFUSE2, 0); break;
-          case 2: playGameSound(SOUND.BUSINESS_REFUSE3, 0); break;
-          default: playGameSound(SOUND.BUSINESS_REFUSE4, 0); break;
-        }
-      }
+      // (as above: every index above 3, unsigned, plays the last sound)
+      playGameSound(ugt(soundIndex, 3) ? REFUSE_SOUNDS[4] : REFUSE_SOUNDS[soundIndex], 0);
     }
   }
   return 0;

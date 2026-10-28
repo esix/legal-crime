@@ -7,12 +7,12 @@ import { int16, uint16, ult } from "../runtime/mem.ts";
 import { fromDouble, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, NO_MESSAGE_POS, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET } from "./business/drawing.ts";
-import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, setClass } from "./classes.ts";
+import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, isIdleOrRecruiting, isRecruitCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
 import { favourButtonText } from "./favours.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE, MAP_SPRITE } from "./hudIds.ts";
-import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
@@ -64,6 +64,50 @@ const LEGALIZE_CATEGORIES: LegalizeCategory[] = [
         kind: ILLEGAL_KIND.GAMBLING, command: BUILDING_COMMAND.LEGALIZE_GAMBLING, slot: 3, sprite: HUD_SPRITE.GAMBLING,
         buttonTexts: [[0x11, 0x12], [0x13, 0x14], [0x15, 0x16]],   // "... lottery" / "... bookmaking" / "... gambling"
         announcements: [0x2d, 0x2e, 0x2f],                   // "Lottery has been legalized." / "Bookmaking ..." / "Gambling ..."
+    },
+];
+
+/** A favour-paid action against a rival's HQ: its HUD button, and what handleNotification does with it. */
+interface RivalHqAction {
+    favour: number;                  // FAVOUR the button needs and the action spends
+    command: number;                 // BUILDING_COMMAND of the button
+    slot: number;                    // HUD button slot
+    sprite: number;                  // HUD button sprite
+    buttonText: number[];            // [plural, singular] (favourButtonText, TEXT_GROUP.HQ)
+    isActive?: (owner: CPlayer) => number;   // while nonzero the button is hidden and the action does nothing
+    apply?: (owner: CPlayer) => void;        // the effect on the HQ's owner (FBI_SNITCH has its own code)
+}
+
+// The actions against a rival's HQ, in the order of the original's code (drawInfoPanel and handleNotification).
+const RIVAL_HQ_ACTIONS: RivalHqAction[] = [
+    {
+        favour: FAVOUR.FBI_TALK_TO_BOSS, command: BUILDING_COMMAND.FBI_TALK_TO_BOSS, slot: 0, sprite: HUD_SPRITE.FBI,
+        buttonText: [0x19, 0x1a],                            // "Ask FBI to "talk" to boss"
+        isActive: (owner) => owner.isFbiRaidActive(), apply: (owner) => { owner.startFbiRaid(); },
+    },
+    {
+        favour: FAVOUR.INVESTIGATION, command: BUILDING_COMMAND.INVESTIGATION, slot: 1, sprite: HUD_SPRITE.MAYOR,
+        buttonText: [0x1b, 0x1c],                            // "Ask Mayor to start investigations"
+        isActive: (owner) => owner.isInvestigationActive(), apply: (owner) => { owner.startInvestigation(); },
+    },
+    {
+        favour: FAVOUR.EVIL_RUMOUR, command: BUILDING_COMMAND.EVIL_RUMOUR, slot: 2, sprite: HUD_SPRITE.MAYOR,
+        buttonText: [0x1d, 0x1e],                            // "Ask Mayor to start an evil rumour"
+        isActive: (owner) => owner.isRumourActive(), apply: (owner) => { owner.startBlackmailRumour(); },
+    },
+    {
+        favour: FAVOUR.SNITCH_RUMOUR, command: BUILDING_COMMAND.SNITCH_RUMOUR, slot: 3, sprite: HUD_SPRITE.MAYOR,
+        buttonText: [0x1f, 0x20],                            // "Ask Mayor to start a snitch rumour"
+        apply: (owner) => { owner.exposeAsSnitch(); },
+    },
+    {
+        favour: FAVOUR.ANNOUNCE_DEATH, command: BUILDING_COMMAND.ANNOUNCE_DEATH, slot: 4, sprite: HUD_SPRITE.MAYOR,
+        buttonText: [0x21, 0x22],                            // "Ask Mayor to announce player death"
+        apply: (owner) => { owner.announceDeath(); },
+    },
+    {
+        favour: FAVOUR.FBI_SNITCH, command: BUILDING_COMMAND.FBI_SNITCH, slot: 5, sprite: HUD_SPRITE.FBI,
+        buttonText: [0x23, 0x24],                            // "Ask FBI for snitch"
     },
 ];
 
@@ -201,16 +245,7 @@ export class CHotelHQ extends CStaticObject {
           }
         }
         if (this.owner.findRecruitBase() !== this) {
-          let showMsg = false;
-          if (!this.getCurrentCommand()) {
-            showMsg = true;
-          } else {
-            const cmd = this.getCurrentCommand() as CCommand;
-            if ((cmd.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
-              showMsg = true;
-            }
-          }
-          if (showMsg) {
+          if (isIdleOrRecruiting(this)) {
             const label = G.stringTable.getString(TEXT_GROUP.HQ, 0x18);   // "Set as primary training center"
             setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);   // 'p'
           }
@@ -218,35 +253,14 @@ export class CHotelHQ extends CStaticObject {
       } else {
         if (this.world.getLocalPlayer() !== this.owner && this.localRelation !== RELATION.UNSEEN) {
           // ---- a rival's HQ that the local player has seen ----
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.FBI_TALK_TO_BOSS)) {
-            if (!this.owner.isFbiRaidActive()) {
-              const line = favourButtonText(FAVOUR.FBI_TALK_TO_BOSS, TEXT_GROUP.HQ, 0x19, 0x1a);   // "Ask FBI to "talk" to boss"
-              setGameHudButton(BUILDING_COMMAND.FBI_TALK_TO_BOSS, 0, HUD_SPRITE.FBI, line, 0x72);   // 'r'
+          // (The original writes out the code of each button.)
+          for (const action of RIVAL_HQ_ACTIONS) {
+            if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(action.favour)) {
+              if (action.isActive === undefined || !action.isActive(this.owner)) {
+                const line = favourButtonText(action.favour, TEXT_GROUP.HQ, action.buttonText[0], action.buttonText[1]);
+                setGameHudButton(action.command, action.slot, action.sprite, line, 0x72);   // 'r'
+              }
             }
-          }
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.INVESTIGATION)) {
-            if (!this.owner.isInvestigationActive()) {
-              const line = favourButtonText(FAVOUR.INVESTIGATION, TEXT_GROUP.HQ, 0x1b, 0x1c);   // "Ask Mayor to start investigations"
-              setGameHudButton(BUILDING_COMMAND.INVESTIGATION, 1, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
-            }
-          }
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.EVIL_RUMOUR)) {
-            if (!this.owner.isRumourActive()) {
-              const line = favourButtonText(FAVOUR.EVIL_RUMOUR, TEXT_GROUP.HQ, 0x1d, 0x1e);   // "Ask Mayor to start an evil rumour"
-              setGameHudButton(BUILDING_COMMAND.EVIL_RUMOUR, 2, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
-            }
-          }
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.SNITCH_RUMOUR)) {
-            const line = favourButtonText(FAVOUR.SNITCH_RUMOUR, TEXT_GROUP.HQ, 0x1f, 0x20);   // "Ask Mayor to start a snitch rumour"
-            setGameHudButton(BUILDING_COMMAND.SNITCH_RUMOUR, 3, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
-          }
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ANNOUNCE_DEATH)) {
-            const line = favourButtonText(FAVOUR.ANNOUNCE_DEATH, TEXT_GROUP.HQ, 0x21, 0x22);   // "Ask Mayor to announce player death"
-            setGameHudButton(BUILDING_COMMAND.ANNOUNCE_DEATH, 4, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
-          }
-          if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.FBI_SNITCH)) {
-            const line = favourButtonText(FAVOUR.FBI_SNITCH, TEXT_GROUP.HQ, 0x23, 0x24);   // "Ask FBI for snitch"
-            setGameHudButton(BUILDING_COMMAND.FBI_SNITCH, 5, HUD_SPRITE.FBI, line, 0x72);   // 'r'
           }
         }
       }
@@ -369,7 +383,7 @@ export class CHotelHQ extends CStaticObject {
       const player = sender as CPlayer;
       if (code === BUILDING_COMMAND.CANCEL_RECRUIT) {
         const command = this.currentCommand;
-        if (command !== 0 && (command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
+        if (command !== 0 && isRecruitCommand(command)) {
           (this.currentCommand as CCommand).cancelCommand();
           this.currentCommand = 0;
           return;
@@ -382,46 +396,18 @@ export class CHotelHQ extends CStaticObject {
         }
         return;
       }
-      if (code === BUILDING_COMMAND.FBI_TALK_TO_BOSS) {
-        if (this.owner.isFbiRaidActive() === 0 && player.spendFavoursFor(FAVOUR.FBI_TALK_TO_BOSS) !== 0) {
-          this.owner.startFbiRaid();
+      // FBI_TALK_TO_BOSS, INVESTIGATION, EVIL_RUMOUR, SNITCH_RUMOUR, ANNOUNCE_DEATH
+      const rivalAction = RIVAL_HQ_ACTIONS.find((action) => action.command === code && action.apply !== undefined);
+      if (rivalAction !== undefined) {
+        if ((rivalAction.isActive === undefined || rivalAction.isActive(this.owner) === 0) &&
+            player.spendFavoursFor(rivalAction.favour) !== 0) {
+          (rivalAction.apply as (owner: CPlayer) => void)(this.owner);
         }
         return;
       }
-      if (code === BUILDING_COMMAND.INVESTIGATION) {
-        if (this.owner.isInvestigationActive() === 0 && player.spendFavoursFor(FAVOUR.INVESTIGATION) !== 0) {
-          this.owner.startInvestigation();
-        }
-        return;
-      }
-      if (code === BUILDING_COMMAND.EVIL_RUMOUR) {
-        if (this.owner.isRumourActive() === 0 && player.spendFavoursFor(FAVOUR.EVIL_RUMOUR) !== 0) {
-          this.owner.startBlackmailRumour();
-        }
-        return;
-      }
-      if (code === BUILDING_COMMAND.SNITCH_RUMOUR) {
-        if (player.spendFavoursFor(FAVOUR.SNITCH_RUMOUR) !== 0) {
-          this.owner.exposeAsSnitch();
-        }
-        return;
-      }
-      if (code === BUILDING_COMMAND.ANNOUNCE_DEATH) {
-        if (player.spendFavoursFor(FAVOUR.ANNOUNCE_DEATH) !== 0) {
-          this.owner.announceDeath();
-        }
-        return;
-      }
-      if (code === BUILDING_COMMAND.LEGALIZE_BOOTLEGGING) {
-        this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[0]);
-        return;
-      }
-      if (code === BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT) {
-        this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[1]);
-        return;
-      }
-      if (code === BUILDING_COMMAND.LEGALIZE_GAMBLING) {
-        this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[2]);
+      const legalizeCategory = LEGALIZE_CATEGORIES.find((category) => category.command === code);
+      if (legalizeCategory !== undefined) {
+        this.legalizeNextLevel(player, legalizeCategory);
         return;
       }
       if (code === BUILDING_COMMAND.BRIBING_INVESTIGATION) {

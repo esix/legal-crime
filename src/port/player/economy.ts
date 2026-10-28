@@ -108,7 +108,7 @@ export function recomputeEconomy(player: CPlayer) {
       totals[i] = MIN_MARKET_TOTAL;
     }
     const total = totals[i];
-    if (total !== 0) {
+    if (total !== 0) {                 // always true after the clamp above
       player.categoryMarketShare[i] = toFloat32(div(fromInt32(player.categoryIncome[i]), fromInt32(total)));
     } else {
       player.categoryMarketShare[i] = toFloat32(fromInt32(0));

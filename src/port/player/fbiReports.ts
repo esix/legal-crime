@@ -64,10 +64,10 @@ export function runTimedFavourEffects(player: CPlayer) {
             revealRivalBusiness(player);
             return;
           case FAVOUR.REPORT_FUNDS:
-            reportRivalFunds(player);
+            reportRivalAmounts(player, (rival) => rival.getCash(), 0xa);        // "%s's funds are %s"
             return;
           case FAVOUR.REPORT_INCOME:
-            reportRivalIncomes(player);
+            reportRivalAmounts(player, (rival) => rival.getNetIncome(), 0xb);   // "%s's income is %s"
             return;
           case FAVOUR.REPORT_GANG_SIZE:
             reportRivalGangSizes(player);
@@ -157,9 +157,11 @@ function revealRivalBusiness(player: CPlayer) {
   }
 }
 
-// FAVOUR.REPORT_FUNDS case of runTimedFavourEffects (sub_431542).
-/** Reports every living rival's cash. */
-function reportRivalFunds(player: CPlayer) {
+// FAVOUR.REPORT_FUNDS and FAVOUR.REPORT_INCOME cases of runTimedFavourEffects (sub_431542), the same code apart from
+// the amount and the message: reportRivalAmounts(player, (rival) => rival.getCash(), 0xa) reports every living
+// rival's cash ("%s's funds are %s"), and with getNetIncome and 0xb its net income ("%s's income is %s").
+/** Reports an amount of every living rival, formatted into message textId of TEXT_GROUP.PLAYER. */
+function reportRivalAmounts(player: CPlayer, amountOf: (rival: CPlayer) => number, textId: number) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   let item = players.seek(LIST_OP.FIRST, 0);
   playGameSound(SOUND.FBI_INFORMS, 0);
@@ -168,35 +170,9 @@ function reportRivalFunds(player: CPlayer) {
   }
   for (;;) {
     if (item !== player && item.isAlive() !== 0) {
-      const numStr = formatNumberWithSpaces(item.getCash());
+      const numStr = formatNumberWithSpaces(amountOf(item));
       const name = item.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xa);   // "%s's funds are %s"
-      // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
-      // port formats into a JS string, so nothing is overwritten.
-      const message = format(fmt, name, numStr);
-      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
-    }
-    item = players.seek(LIST_OP.NEXT, 0);
-    if (item === 0) {
-      return;
-    }
-  }
-}
-
-// FAVOUR.REPORT_INCOME case of runTimedFavourEffects (sub_431542).
-/** Reports every living rival's net income. */
-function reportRivalIncomes(player: CPlayer) {
-  const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
-  let item = players.seek(LIST_OP.FIRST, 0);
-  playGameSound(SOUND.FBI_INFORMS, 0);
-  if (item === 0) {
-    return;
-  }
-  for (;;) {
-    if (item !== player && item.isAlive() !== 0) {
-      const numStr = formatNumberWithSpaces(item.getNetIncome());
-      const name = item.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xb);   // "%s's income is %s"
+      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, textId);
       // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
       // port formats into a JS string, so nothing is overwritten.
       const message = format(fmt, name, numStr);

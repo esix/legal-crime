@@ -24,7 +24,8 @@ import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCommand, CHotelHQ, CTileSet, CWorld } from "./classes.ts";
+import type { X87 } from "../runtime/x87.ts";
+import type { CBusinessBuilding, CCommand, CHotelHQ, CObList, CTileSet, CWorld } from "./classes.ts";
 
 // A negative cash balance is paid off at 1/DEBT_PAYMENT_DIVISOR per payment event (float32).
 const DEBT_PAYMENT_DIVISOR = 10;
@@ -64,6 +65,22 @@ const RECRUIT_MENU_BUTTONS = [
 const SMALL_BUTTON_END = 0x12;
 // Entries of relationTable.
 const RELATION_TABLE_SIZE = 16;
+
+// Helper (not an original function): the test the original writes out at each place.
+/** True if the command is a recruit command (CRecruitCommand: its factory id's low byte is FACTORY_ID.RECRUIT). */
+export function isRecruitCommand(command: CCommand): boolean {
+  return (command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT;
+}
+
+// Helper (not an original function): the test the original writes out at each place. Asks for the building's current
+// command, and if there is one, asks again and tests it with isRecruitCommand.
+/** True if the building runs no command, or a recruit command: it can be (or stay) the recruit base. */
+export function isIdleOrRecruiting(building: CHotelHQ | CBusinessBuilding): boolean {
+  if (building.getCurrentCommand() === 0) {
+    return true;
+  }
+  return isRecruitCommand(building.getCurrentCommand() as CCommand);
+}
 
 /** One entry of a player's relation table: another player's id and the relation to them. */
 export interface PlayerRelation {
@@ -132,12 +149,11 @@ export class CPlayer extends CGameObject {
         const poolF32 = toFloat32(fromInt32(bribePool));
         let leftover;
         do {
-          this.bribeTotals[body] = crtFtol(add(div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)),
-            fromDouble(PERCENT)), fromInt32(this.bribeTotals[body])));
-          this.favourPoints[body] = toFloat32(add(div(div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)),
-            fromDouble(PERCENT)), fromInt32(FAVOUR_POINT_PRICE[body])), fromDouble(this.favourPoints[body])));
-          leftover = crtFtol(sub(fromInt32(remaining), div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)),
-            fromDouble(PERCENT))));
+          this.bribeTotals[body] = crtFtol(add(this.bribeShareOfPool(body, poolF32),
+            fromInt32(this.bribeTotals[body])));
+          this.favourPoints[body] = toFloat32(add(div(this.bribeShareOfPool(body, poolF32),
+            fromInt32(FAVOUR_POINT_PRICE[body])), fromDouble(this.favourPoints[body])));
+          leftover = crtFtol(sub(fromInt32(remaining), this.bribeShareOfPool(body, poolF32)));
           remaining = leftover;
           body++;
         } while (body < BRIBE_BODY_COUNT);
@@ -146,6 +162,12 @@ export class CPlayer extends CGameObject {
       }
       this.cash = (this.cash + adjusted) | 0;
       return adjusted;
+    }
+
+    // Helper (not an original function): the x87 expression that addIncome computes three times per body: the body's
+    // share of the bribe pool, bribeShares[body] * pool / PERCENT, kept at x87 precision.
+    private bribeShareOfPool(body: number, poolF32: number): X87 {
+      return div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)), fromDouble(PERCENT));
     }
 
     // Original: sub_430860 at 0x430860
@@ -424,42 +446,39 @@ export class CPlayer extends CGameObject {
       // recruitBaseId names a building of this list (or a removed object, whose table slot is 0)
       const cached = world.getObjectById(this.recruitBaseId) as CHotelHQ | CBusinessBuilding | 0;
       if (cached !== 0 && cached.isAlive() !== 0 && cached.getOwner() === this) {
-        if (cached.getCurrentCommand() === 0) {
-          return cached;
-        }
-        const command = cached.getCurrentCommand() as CCommand;
-        if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
+        if (isIdleOrRecruiting(cached)) {
           return cached;
         }
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let candidate = buildings.seek(LIST_OP.FIRST, 0);
-      let found = false;
-      while (candidate !== 0) {
-        if (candidate.getOwner() === this && candidate.getKind() === KIND.HQ) {
-          if (candidate.getCurrentCommand() === 0) { found = true; break; }
-          const command = candidate.getCurrentCommand() as CCommand;
-          if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
-        }
-        candidate = buildings.seek(LIST_OP.NEXT, 0);
-      }
-      if (!found) {
-        candidate = buildings.seek(LIST_OP.FIRST, 0);
-        while (candidate !== 0) {
-          if (candidate.getOwner() === this && candidate.getKind() === KIND.BUSINESS && (candidate as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER) {
-            if (candidate.getCurrentCommand() === 0) { found = true; break; }
-            const command = candidate.getCurrentCommand() as CCommand;
-            if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
-          }
-          candidate = buildings.seek(LIST_OP.NEXT, 0);
-        }
-        if (!found) {
+      let base = this.findFirstBase(buildings,
+        (candidate) => candidate.getOwner() === this && candidate.getKind() === KIND.HQ);
+      if (base === 0) {
+        base = this.findFirstBase(buildings,
+          (candidate) => candidate.getOwner() === this && candidate.getKind() === KIND.BUSINESS &&
+            (candidate as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER);
+        if (base === 0) {
           return 0;
         }
       }
-      const base = candidate as CHotelHQ | CBusinessBuilding;   // found: the loop stopped on it
       this.recruitBaseId = base.getObjectId() & 0xffff;
       return base;
+    }
+
+    // Helper (not an original function): the two search loops of findRecruitBase. Walks the list from its head and
+    // returns the first building that passes isCandidate and isIdleOrRecruiting, or 0.
+    private findFirstBase(buildings: CObList<CHotelHQ | CBusinessBuilding>,
+        isCandidate: (candidate: CHotelHQ | CBusinessBuilding) => boolean): CHotelHQ | CBusinessBuilding | 0 {
+      let candidate = buildings.seek(LIST_OP.FIRST, 0);
+      while (candidate !== 0) {
+        if (isCandidate(candidate)) {
+          if (isIdleOrRecruiting(candidate)) {
+            return candidate;
+          }
+        }
+        candidate = buildings.seek(LIST_OP.NEXT, 0);
+      }
+      return 0;
     }
 
     // Original: sub_431fb4 at 0x431fb4
@@ -514,7 +533,7 @@ export class CPlayer extends CGameObject {
       if (base !== 0) {
         const command = base.getCurrentCommand();
         if (command !== 0) {
-          if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
+          if (isRecruitCommand(command)) {
             const p = command.getProgress();
             return toFloat32(fromDouble(p));
           }
