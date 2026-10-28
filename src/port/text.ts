@@ -94,7 +94,7 @@ function fittingLength(font: Font, text: CText, maxWidth: number): number {
 // Copies characters up to (not including) the first NUL or '\n', writes a terminating NUL and returns the
 // number of characters copied.
 /** Copies src up to the first NUL or newline into dest, NUL-terminates, returns length. */
-export function copyTextLineAlt(dest: Uint8Array | Int8Array, src: CText): number {
+export function copyTextLine(dest: Uint8Array | Int8Array, src: CText): number {
     let count = 0;
     let ch = cbyte(src, 0);
     if (ch !== 0 && ch !== 0xa) {

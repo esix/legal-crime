@@ -49,7 +49,7 @@ import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
-import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.ts";
+import { copyTextLine, drawShadowedTextAligned, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
@@ -700,7 +700,7 @@ export class CApp {
                             lineBuf[0] = 0;
                             // text is a string (e.g. a string-table entry) or a byte view (a caller's buffer)
                             const src = cadd(text, textOff);
-                            const n = copyTextLineAlt(lineBuf, src);
+                            const n = copyTextLine(lineBuf, src);
                             textOff = (textOff + n) | 0;
                             if (cbyte(text, textOff) === 0xa) {
                                 textOff = (textOff + 1) | 0;
