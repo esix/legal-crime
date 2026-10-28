@@ -17,8 +17,9 @@
 // The functions:
 //   zeroInit(obj, cls)     gives a plain object the fields of cls (base first), its class prototype and __cls.
 //   initLayout(obj, C)     the same for `new C()` of a registered class (called from the root class constructors).
-//   registerClasses(ns)    called once by port/classes.ts: maps layout names to classes and installs field_0xNN
-//                          accessors for the named fields.
+//   registerClasses(ns)    called once by port/classes.ts: maps layout names to classes, installs field_0xNN
+//                          accessors for the named fields and checks every INIT against LAYOUT_FIELDS +
+//                          FIELD_NAMES (checkFieldNames; it throws at load on a rename that missed one of them).
 //   slotKey(obj, key)      the property that holds layout field `key` of obj.
 // Every laid-out object records its layout name in the non-enumerable property __cls.
 /* eslint-disable */
@@ -4617,6 +4618,42 @@ export function registerClasses(namespace: Record<string, unknown>): void {
         if (!proto) { proto = {}; STRUCT_PROTOS.set(cls, proto); }
         for (const [key, name] of Object.entries(map)) {
             Object.defineProperty(proto, key, { get() { return this[name]; }, set(v) { this[name] = v; }, configurable: true });
+        }
+    }
+    checkFieldNames();
+}
+
+/**
+ * Load-time consistency check of FIELD_NAMES against INIT (run by registerClasses): for every layout, the
+ * properties its INIT initializer writes must be its own LAYOUT_FIELDS keys, in offset order, each mapped through
+ * FIELD_NAMES (a key without an entry keeps its field_0xNN name), followed by its PORT_ONLY_FIELDS; and every
+ * FIELD_NAMES key must be one of those own fields. A field renamed in INIT but not in FIELD_NAMES (or the reverse) would otherwise make slotKey fall
+ * back to the stale name, and a CRT block copy into the object would add a stray property. The initializers run
+ * on scratch objects, so no game state is touched. Throws on the first mismatch.
+ */
+// Properties that INIT gives a layout beyond the original's fields (they have no offset): the port's own state.
+const PORT_ONLY_FIELDS: Record<string, readonly string[]> = {
+    "CLobbyChatLine": ["lines"],   // the wrapped lines as strings, next to the original's lineOffsets
+};
+function checkFieldNames(): void {
+    for (const cls of Object.keys(FIELD_NAMES)) {
+        if (!INIT[cls]) throw new Error(`layouts: FIELD_NAMES names unknown layout ${cls}`);
+    }
+    for (const [cls, [base, init]] of Object.entries(INIT)) {
+        const fields = LAYOUT_FIELDS[cls];
+        if (!fields) continue;
+        const baseKeys = new Set((base && LAYOUT_FIELDS[base] || []).map((f) => f.key));
+        const ownKeys = fields.filter((f) => f.key !== 'vtable' && !baseKeys.has(f.key)).map((f) => f.key);
+        const names = FIELD_NAMES[cls] || {};
+        for (const key of Object.keys(names)) {
+            if (!ownKeys.includes(key)) throw new Error(`layouts: FIELD_NAMES["${cls}"].${key} is not an own field of the layout`);
+        }
+        const expected = ownKeys.map((key) => names[key] || key).concat(PORT_ONLY_FIELDS[cls] || []);
+        const scratch: Record<string, unknown> = {};
+        init(scratch);
+        const actual = Object.keys(scratch);
+        if (expected.join() !== actual.join()) {
+            throw new Error(`layouts: INIT["${cls}"] writes [${actual.join(', ')}], but LAYOUT_FIELDS + FIELD_NAMES give [${expected.join(', ')}]`);
         }
     }
 }
