@@ -49,7 +49,7 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR } from "./textStyle.ts";
 // </imports>
-import type { CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
+import type { CGameObject, CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
@@ -710,7 +710,7 @@ export class CGameScreen {
     onRightButtonDown(mouseX: number, mouseY: number) { return onRightButtonDown(this, mouseX, mouseY); }
 
     /** On object-change message: drops it from selection/groups by flags and may notify the network. */
-    handleObjectNotification(flags: number, object: any) { return handleObjectNotification(this, flags, object); }
+    handleObjectNotification(flags: number, object: CGameObject | 0) { return handleObjectNotification(this, flags, object); }
 
     // Original: sub_414683 at 0x414683
     // Forwards commandCode, spriteIndex, text and hotkey to setCommand of the HUD button.

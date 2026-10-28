@@ -595,11 +595,13 @@ export class CApp {
     // lParam is a number, except for WM_WORLD_NOTIFY (posted by forwardWorldNotify), where it is a CGameObject.
     // The larger message blocks are handlers in application/windowMessages.ts (onTimerMessage, onKeyDownMessage, ...).
     // wParam is reassigned only by the WM_CHAR translation, which DefWindowProcA then sees too.
-    windowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any) {
+    windowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: number | CGameObject | 0) {
+        // lParam as a number, for every message but WM_WORLD_NOTIFY (highUint16 of the object there gives 0, unused).
+        const lParamNum = lParam as number;
         // The mouse y passed to the click handlers: the original pushes a dword whose low 16 bits are hi16(lParam).
         // UNVERIFIED: its high 16 bits come from the caller's stack and cannot be reproduced; 0 is used. The callees
         // read only the low word.
-        const mouseY = highUint16(lParam);
+        const mouseY = highUint16(lParamNum);
 
         dflt: {
             if (msg === WM_ACTIVATEAPP) {
@@ -621,19 +623,19 @@ export class CApp {
                 if (this.isCharTranslationOn !== 0) {
                     wParam = translateCharCode(wParam);
                 }
-                onCharMessage(this, wParam, lParam);
+                onCharMessage(this, wParam, lParamNum);
                 break dflt;
             }
             if (msg === WM_KEYDOWN) {
-                onKeyDownMessage(this, hwnd, wParam, lParam);
+                onKeyDownMessage(this, hwnd, wParam, lParamNum);
                 break dflt;
             }
             if (msg === WM_LBUTTONDOWN) {
-                onLButtonDownMessage(this, hwnd, lParam, mouseY);
+                onLButtonDownMessage(this, hwnd, lParamNum, mouseY);
                 break dflt;
             }
             if (msg === WM_LBUTTONUP) {
-                onLButtonUpMessage(this, wParam, lParam, mouseY);
+                onLButtonUpMessage(this, wParam, lParamNum, mouseY);
                 break dflt;
             }
             if (msg === WM_RBUTTONDOWN) {
@@ -645,12 +647,12 @@ export class CApp {
                 }
                 const gameScreen = this.gameScreen;
                 if (gameScreen) {
-                    gameScreen.onRightButtonDown(lParam, mouseY);
+                    gameScreen.onRightButtonDown(lParamNum, mouseY);
                 }
                 break dflt;
             }
             if (msg === WM_MOUSEMOVE) {
-                onMouseMoveMessage(this, lParam, mouseY);
+                onMouseMoveMessage(this, lParamNum, mouseY);
                 break dflt;
             }
             if (msg === WM_WORLD_NOTIFY) {
@@ -659,7 +661,7 @@ export class CApp {
                 }
                 const gameScreen = this.gameScreen;
                 if (gameScreen) {
-                    gameScreen.handleObjectNotification(wParam, lParam);
+                    gameScreen.handleObjectNotification(wParam, lParam as CGameObject | 0);
                 }
                 break dflt;
             }
@@ -671,7 +673,7 @@ export class CApp {
                 break dflt;
             }
             if (msg === MCIWNDM_NOTIFYMODE) {                // from the video window
-                onVideoNotifyMessage(this, hwnd, lParam);
+                onVideoNotifyMessage(this, hwnd, lParamNum);
                 break dflt;
             }
             if (msg === MM_MCINOTIFY) {                      // from the CD audio device

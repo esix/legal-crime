@@ -2,13 +2,16 @@
 // changed objects from the selection and the unit groups.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { byteN, int16, ult } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { CURSOR } from "../classes.ts";
 import { LIST_INSERT, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { centerViewOnCell } from "./mapView.ts";
 // </imports>
-import type { CCharacter, CGameScreen, CMapObject } from "../classes.ts";
+import type { CCharacter, CGameObject, CGameScreen, CMapObject, CPlayer } from "../classes.ts";
+
+// The number of unit groups (CGameScreen.unitGroups, Ctrl+0..9).
+const UNIT_GROUP_COUNT = 0xa;
 
 // Original: sub_4146e0 at 0x4146e0
 // Also resets selectedGroupNumber to -1.
@@ -80,44 +83,35 @@ export function deselectObject(screen: CGameScreen, object: CCharacter) {
 }
 
 // Original: sub_4143e8 at 0x4143e8
-// flags is tested in its low byte and in its second byte.
+// flags are NOTIFY bits (the original tests them in the low byte and in the second byte). The object is a unit for
+// UNIT_REMOVED, a business for BUILDING_DESTROYED and a player for PLAYER_ELIMINATED. (The original returns the last
+// call's result; no caller reads it.)
 /** On object-change message: drops it from selection/groups by flags and may notify the network. */
-export function handleObjectNotification(screen: CGameScreen, flags: number, object: any) {
-  let retVal: any = flags;
-  if ((retVal & 0x48) !== 0) {                          // NOTIFY.UNIT_REMOVED | NOTIFY.BUILDING_DESTROYED
-    deselectObject(screen, object);
-    retVal = flags;
-    if ((retVal & NOTIFY.UNIT_REMOVED) !== 0) {
-      let groupOffset = 0;                                  // byte offset into unitGroups
-      do {
-        const group = screen.unitGroups[(groupOffset / 0x14) | 0];
+export function handleObjectNotification(screen: CGameScreen, flags: number, object: CGameObject | 0): void {
+  if ((flags & (NOTIFY.UNIT_REMOVED | NOTIFY.BUILDING_DESTROYED)) !== 0) {
+    deselectObject(screen, object as CCharacter);
+    if ((flags & NOTIFY.UNIT_REMOVED) !== 0) {
+      for (let groupIdx = 0; groupIdx < UNIT_GROUP_COUNT; groupIdx++) {
+        const group = screen.unitGroups[groupIdx];
         let member = group.seek(LIST_OP.FIRST, 0);
-        retVal = member;
-        if (member !== 0) {
-          do {
-            if (member === object) {
-              const groupIdx = (groupOffset / 0x14) | 0;
-              const hitGroup = screen.unitGroups[groupIdx];
-              return hitGroup.removeCurrent();
-            }
-            member = group.seek(LIST_OP.NEXT, 0);
-            retVal = member;
-          } while (member !== 0);
+        while (member !== 0) {
+          if (member === object) {
+            screen.unitGroups[groupIdx].removeCurrent();
+            return;
+          }
+          member = group.seek(LIST_OP.NEXT, 0);
         }
-        groupOffset = groupOffset + 0x14;
-      } while (ult(groupOffset, 0xc8));
+      }
     }
   }
-  if ((byteN(flags, 1) & 0x10) !== 0) {                // NOTIFY.PLAYER_ELIMINATED (0x1000)
+  if ((flags & NOTIFY.PLAYER_ELIMINATED) !== 0) {
     screen.unused910 = 1;
-    retVal = G.app.getCommObject();
-    const comm = retVal;
+    const comm = G.app.getCommObject();
     if (comm !== 0) {
-      const playerNumber = object.getPlayerNumber();
-      retVal = comm.deactivatePlayer(playerNumber);
+      const playerNumber = (object as CPlayer).getPlayerNumber();
+      comm.deactivatePlayer(playerNumber);
     }
   }
-  return retVal;
 }
 
 // Original: sub_414855 at 0x414855
