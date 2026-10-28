@@ -15,14 +15,10 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
-
-// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont) and the colour index of its table.
-// TODO(r13): move to P5's text style module (FONT, ALIGNED_TEXT_COLOR).
-const FONT = { ARIAL14: 0, ARIAL16: 1, ARIAL24_BOLD: 2, ARIAL16_BOLD: 3, ARIAL28_BOLD: 4 } as const;
-const ALIGNED_TEXT_COLOR = { GREEN: 0, RED: 1, YELLOW: 2, BLUE: 3, BROWN: 4, BROWN_NO_SHADOW: 5 } as const;
 
 // The three buttons (RECT table at 0x480c4c; inclusive hit-test bounds, picture blitted at left, top) with their
 // source rectangles in the buttons picture: hoverSrc / pressedSrc (table at 0x480cec, 2 RECTs per button).

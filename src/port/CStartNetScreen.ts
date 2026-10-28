@@ -21,17 +21,11 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGN_CENTER, ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import { unportedHtons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
-
-// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont), plus ALIGN_CENTER to centre the
-// text on x, and the colour index of its table.
-// TODO(r13): move to P5's text style module (FONT, ALIGN_CENTER, ALIGNED_TEXT_COLOR).
-const FONT = { ARIAL14: 0, ARIAL16: 1, ARIAL24_BOLD: 2, ARIAL16_BOLD: 3, ARIAL28_BOLD: 4 } as const;
-const ALIGN_CENTER = 100;
-const ALIGNED_TEXT_COLOR = { GREEN: 0, RED: 1, YELLOW: 2, BLUE: 3, BROWN: 4, BROWN_NO_SHADOW: 5 } as const;
 
 // Screen areas and button sprite rectangles { left, top, right, bottom } (table at 0x488a48, 16-byte rows).
 // Rows 0..2 are the three bottom buttons (the hover/click code indexes them by button number); the other rows used by
