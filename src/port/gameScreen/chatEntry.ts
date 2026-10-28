@@ -148,7 +148,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
 // the key in textEntryMode.
 /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
 export function openPrivateChatEntry(screen: CGameScreen, keyCode: number) {
-  let retVal: any = G.app.getCommObject();
+  let retVal: any = G.app.getCommObject();   // any: the comm object, then players, widgets and numbers
   if (retVal === 0) {
     return retVal;
   }

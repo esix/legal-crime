@@ -70,7 +70,7 @@ export class CSchedulerBucket {
         // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
         // and CObList do the same.
         const listEmpty = this.items.itemCount === 0;
-        let result: any = this.items.removeCurrent();
+        let result: any = this.items.removeCurrent();   // any: removeCurrent's result, the cursor item or the destructor's result
         if (listEmpty) result = record;
         if (record) {
             result = record.destroy(1);

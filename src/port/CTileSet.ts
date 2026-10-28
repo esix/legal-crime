@@ -83,7 +83,7 @@ export class CTileSet {
     // pointers stay in the object.
     /** Destroys all tiles and frees the tile and image-surface pointer arrays. */
     destroyTileSet() {
-      let result: any = this.tiles;
+      let result: any = this.tiles;   // any: the tile array, then call results
       if (result !== 0) {
         const tiles = result as (CTile | 0)[];
         for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {

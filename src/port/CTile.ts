@@ -35,7 +35,7 @@ export class CTile {
     // the original).
     /** Frees the per-frame X and Y offset arrays. */
     destroyTile() {
-      let ptr: any = this.frameX;
+      let ptr: any = this.frameX;   // any: the array, then operator delete's result
       if (ptr !== 0) {
         ptr = crtOperatorDelete(ptr);
       }

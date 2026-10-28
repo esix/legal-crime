@@ -314,7 +314,7 @@ export class CList<T extends CRefItem = CRefItem> {
     // Called on the CList at the start of a CTickerTextList.
     /** Appends item at the tail (LIST_INSERT.BACK); deletes the item if insertion fails. */
     appendOrDeleteItem(item: T) {
-        let result: any = this.insertItem(LIST_INSERT.BACK, item);
+        let result: any = this.insertItem(LIST_INSERT.BACK, item);   // any: the insert's status, then the destructor's result
         if ((result & 0xffff) !== 1) {
             if ((item as T | 0) !== 0) {
                 result = item.destroy(1);

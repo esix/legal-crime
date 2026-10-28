@@ -428,7 +428,7 @@ export class CCListCommunication {
         WSACleanup();
         return 3;
       }
-      let result: any;
+      let result: number;
       localAddr.sinAddr = 0;                                 // INADDR_ANY
       // UNVERIFIED: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
       let port: number = NET_PORT.LIST_CLIENT;
@@ -1100,7 +1100,7 @@ export class CCListCommunication {
 // same address (sinAddr) and port (sinPort) is already there; otherwise deletes it. The message is always deleted.
 // Returns the result of the last call.
 function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null) {
-  let result: any = address !== null ? 1 : 0;
+  let result: any = address !== null ? 1 : 0;   // any: a flag, the new item, then call results
   if (address !== null) {
     const addrItem = new CNetAddress().initNetAddress();
     result = addrItem;

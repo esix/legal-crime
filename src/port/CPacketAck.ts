@@ -219,7 +219,7 @@ export class CPacketAck extends CPacket {
     /** Formats a "-2" type-12 message followed by slot count and each slot's id and address. */
     buildPlayerTable(unused1: number, slotList: CList<CNetPlayerSlot>) {
         this.payload.fill(0);
-        let value: any = storeText(this.payload, 1, format("-2 %ld\n", ACK_CONTROL_MSG.PLAYER_TABLE));
+        let value: any = storeText(this.payload, 1, format("-2 %ld\n", ACK_CONTROL_MSG.PLAYER_TABLE));   // any: an offset, then slots and addresses
         // the original keeps the offset in a 16-bit register
         let offset = (value + 2) & 0xffff;
         value = slotList.getCount();
@@ -402,7 +402,7 @@ export class CPacketAck extends CPacket {
     // deletes the slots that stayed unmarked.
     /** Rebuilds the comm's player-slot list from a type-12 player table packet. */
     applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number) {
-      let retVal: any = comm.getSlotList();
+      let retVal: any = comm.getSlotList();   // any: the slot list, then slots and numbers
       const slotList: CList<CNetPlayerSlot> = retVal;
       retVal = slotList.moveFirst();
       let slotItem: CNetPlayerSlot | 0 = retVal;

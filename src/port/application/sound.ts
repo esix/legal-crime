@@ -144,7 +144,7 @@ export function shutdownAudio(app: CApp) {
 /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
 export function playSound(app: CApp, slotIndex: number, loop: number) {
     let slotIdx = slotIndex;
-    let res: any = app;
+    let res: any = app;   // any: the app, then call results
     if (app.audio === 0) {
         return res;
     }

@@ -209,7 +209,7 @@ export function startNetSession(app: CApp, isHost: number) {
 /** Creates a client comm object and connects to the host address; shows errors on failure. */
 export function tryJoinByAddress(app: CApp) {
     let textBuf = "";
-    let result: any = app.hostAddress;
+    let result: any = app.hostAddress;   // any: the host address text, then 0 for the flags
     // Shared tail: delete the InfoWindow, then return.
     const discardInfoWindow = (infoWin: CInfoWindow) => {
         infoWin.releaseSurface();

@@ -192,7 +192,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_424060 at 0x424060
     /** Removes a unit from this static object's occupant list. */
-    removeOccupant(occupant: any) {   // any: CWorld also passes a CGameObject
+    removeOccupant(occupant: CGameObject) {   // CWorld passes a CGameObject-typed object
       return; // the original returns a stale, unset value
     }
 
@@ -264,7 +264,7 @@ export abstract class CMapObject extends CGameObject {
     // Recomputes localRelation: SELF when the object is a KIND.CHARACTER owned by the local player, else UNSEEN.
     // Returns the last value computed (the kind, or the local player).
     onAddedToWorld() {
-      let result: any = this.getKind();
+      let result: any = this.getKind();   // any: the kind, then the local player
       if (result === KIND.CHARACTER) {
         result = this.world.getLocalPlayer();
         if (result === this.owner) {

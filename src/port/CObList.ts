@@ -67,7 +67,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
         // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
         // and CObList do the same.
         const listEmpty = list.itemCount === 0;
-        let result: any = list.removeCurrent();
+        let result: any = list.removeCurrent();   // any: removeCurrent's result, the cursor item or the destructor's result
         if (listEmpty) result = current;
         if (current) {
             result = current.destroy(1);

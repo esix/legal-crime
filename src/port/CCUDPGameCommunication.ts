@@ -148,7 +148,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       memset(serverAddr, 0, 0x10);
       serverAddr.sinFamily = 2;
       serverAddr.sinPort = htons(this.port) & 0xffff;
-      let result: any;
+      let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then statuses
       if (hostName === 0) {
         result = gethostname(hostNameBuf, 0xff);
         if ((result | 0) === -1) {
@@ -712,7 +712,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // switch on the type takes the same case.)
     /** Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet. */
     dispatchControlPacket(packet: CPacketAck) {
-      let result: any = packet.parseControlType();
+      let result: any = packet.parseControlType();   // any: reused for numbers, addresses, slots and packets
       switch (result) {
         case ACK_CONTROL_MSG.JOIN_REQUEST: {
           const senderAddr = new SockAddrIn();
@@ -877,7 +877,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // the packet is queued in messagePacketQueue (deleted if the insert fails).
     /** Drops pings; the host answers START_GAME with each slot's player-number controls; else queues the message. */
     routeMessagePacket(packet: CPacketAck) {
-      let result: any = packet.getControlMessageType();
+      let result: any = packet.getControlMessageType();   // any: reused for numbers, packets and slots
       let drop = false;
       if (result === CONTROL_MSG.PING) {
         drop = true;
@@ -954,7 +954,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_459300 at 0x459300
     /** Queues accepted-type packets in +0x168, otherwise hands them back to the player slot. */
     routeGamePacket(playerSlot: CNetPlayerSlot, packet: CPacketAck) {
-      let result: any = packet.isSetupControl();
+      let result: any = packet.isSetupControl();   // any: a flag, then the insert's status or a slot
       if (result !== 0) {
         result = this.gamePacketQueue.insertItem(LIST_INSERT.BACK, packet);
         return result;
@@ -1151,7 +1151,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     broadcastPacket(packet: CPacketAck) {
       const slots = this.playerSlots;
       let slot = slots.moveFirst();
-      let result: any = slot;
+      let result: any = slot;   // any: the slot, then the last call's result
       if (slot !== 0) {
         do {
           let copy = new CPacketAck().initPacketAck();

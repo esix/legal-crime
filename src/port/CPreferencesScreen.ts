@@ -166,7 +166,7 @@ export class CPreferencesScreen {
       const backBuffer = G.app.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
-      let result: any = this.musicVolumeSlider.autoRepeatPressedButton();
+      let result: any = this.musicVolumeSlider.autoRepeatPressedButton();   // any: reused for the results of calls of several types
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;

@@ -139,7 +139,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       memset(this.serverAddress, 0, 0x10);
       this.serverAddress.sinFamily = 2;
       this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
-      let result: any;
+      let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then statuses
       if (hostName !== 0) {
         this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
       } else {
@@ -243,7 +243,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
     runThreadLoop() {
       let packet: CPacketAck | 0 = 0;
-      let result: any = 1;
+      let result: any = 1;   // any: reused for numbers and the popped packets
       this.isThreadRunning = result;
       if (result === 0) {
         return;
@@ -572,7 +572,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Returns the last callee's result (the only caller ignores it).
     /** Appends a message packet to the message inbox; deletes it if insert fails. */
     enqueueMessagePacket(packet: CPacketAck) {
-      let result: any = this.messagePacketInbox.insertItem(LIST_INSERT.BACK, packet);
+      let result: any = this.messagePacketInbox.insertItem(LIST_INSERT.BACK, packet);   // any: the insert's status, then the destructor's result
       if ((result & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
         result = packet.destroy(1);
       }
@@ -584,7 +584,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // ignores it).
     /** Counts TURN_BEGIN packets, appends to the game inbox; deletes it if insert fails. */
     enqueueGamePacket(packet: CPacketAck) {
-      let result: any = packet.isTurnBegin();
+      let result: any = packet.isTurnBegin();   // any: a flag, the insert's status, then the destructor's result
       if ((result & 0xffff) !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }
@@ -631,7 +631,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // deleted.
     /** Handles ping replies, trims acked sends, inserts new packets in sequence order and advances seq. */
     acceptIncomingPacket(packet: CPacketAck) {
-      let result: any = packet.isTextControlMessage();
+      let result: any = packet.isTextControlMessage();   // any: reused for numbers and packets
       if (result !== 0) {
         result = packet.getControlMessageType();
         if (result === CONTROL_MSG.PING_REPLY) {
@@ -721,7 +721,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     moveSentToAwaitingAck() {
       const sendQ = this.sendQueue;
       const packet = sendQ.moveFirst();
-      let result: any = packet;
+      let result: any = packet;   // any: the packet, then the insert's status
       if (packet !== 0) {
         packet.stampSendTimes();
         sendQ.removeCurrent();
@@ -759,7 +759,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     releaseAckedPackets(ackSequence: number) {
       const list = this.awaitingAckList;
       let packet = list.moveFirst();
-      let result: any = packet;
+      let result: any = packet;   // any: the packet, then numbers
       if (packet !== 0) {
         result = isSequenceAtOrBefore(packet.getSequence(), ackSequence);
         if ((result & 0xffff) !== 0) {

@@ -37,7 +37,8 @@ import { int16, pack16 } from '../runtime/mem.ts';
 // </imports>
 
 // The CApp and the string table under the port's global names, or under the reference tree's address names, so the
-// cheats run in both trees.
+// cheats run in both trees. For the same reason the game objects in this module are typed any: the cheats are
+// duck-typed over both trees (whose names and return types differ, e.g. getEventTime below).
 const appObj = (): any => G.app ?? (G as any).data_477994;
 const strings = (): any => G.stringTable ?? (G as any).data_4a0cc0;
 

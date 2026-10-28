@@ -159,7 +159,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.lastReceiveTick = readTickCount() | 0;
       const { sequence, ackSequence } = packet.readHeader();
       this.acknowledgeUpTo(ackSequence);
-      let result: any = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);
+      let result: any = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);   // any: a flag, then numbers and packets
       let isDuplicate = (result & 0xffff) !== 0;               // already delivered
       if (!isDuplicate) {
         // insert it before the first queued packet that does not come before it

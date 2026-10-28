@@ -72,7 +72,7 @@ export class CGameSetupPlayerList {
     // Returns the result of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
     appendItem(item: CGameSetupPlayer) {
-      let result: any = this.items.insertItem(LIST_INSERT.BACK, item);
+      let result: any = this.items.insertItem(LIST_INSERT.BACK, item);   // any: the insert's status, then the destructor's result
       if ((result & 0xffff) !== 1) {
         if ((item as CGameSetupPlayer | 0) !== 0) {
           result = item.destroy(1);
@@ -198,7 +198,7 @@ export class CGameSetupPlayerList {
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
     areAllItemsReady() {
       let allReady = 1;
-      let result: any = this.items.getCount();
+      let result: any = this.items.getCount();   // any: the count, then an item
       if (int16(result) < allReady) {
         return 0;
       }

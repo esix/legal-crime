@@ -70,7 +70,7 @@ export class CResidentialBuilding extends CStaticObject {
       //    exactly the arguments the compiler pushed for each call.
       let bestPrice = 0x2710;
       let found = 0;
-      let bestBusiness: any = 0;                            // uninitialised in the original; only read when found != 0
+      let bestBusiness: any = 0;                            // uninitialised in the original; only read when found != 0; any as business below
       let price = 0;                            // uninitialised in the original
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       // any: the calls below use vtable slots whose names do not match what they do here (see above)

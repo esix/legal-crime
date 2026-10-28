@@ -94,7 +94,7 @@ export class CCommand extends CFactoryObject {
     // The pointers are not cleared after the free (the original leaves them dangling).
     /** Frees the actor-id, target-id and param heap buffers (pointers left dangling). */
     freeArgLists() {
-      let ptr: any = this.actorIds;
+      let ptr: any = this.actorIds;   // any: each array, then operator delete's result
       if (ptr) {
         ptr = crtOperatorDelete(ptr);
       }

@@ -284,7 +284,7 @@ export class CNewGameScreen {
     // Returns the last getFocusedWidget() result, or setText()'s result when the description input is cleared.
     /** Clears the text of whichever of the two text inputs currently has focus. */
     clearFocusedTextInput() {
-      let focused: any = G.app.getFocusedWidget();
+      let focused: any = G.app.getFocusedWidget();   // any: the focused widget, then setText's result
       let input = this.playerInfoTextInput;
       if (focused === input) {
         input.setText("");
@@ -967,7 +967,7 @@ export class CNewGameScreen {
     // Types 7/4 → the message is added to the player list (not deleted). Other types → the message is deleted.
     /** Handles a control packet: type 2 sets localPlayerId, types 7/4 join the player list. */
     handleControlMessage(message: CPacket) {
-      let result: any = message.getControlMessageType();
+      let result: any = message.getControlMessageType();   // any: the message type, then the destructor's result
       if (result === CONTROL_MSG.PLAYER_ID) {
         const playerId = message.readPlayerIdMessage();
         if (playerId !== null) {
