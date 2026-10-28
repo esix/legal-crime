@@ -14,7 +14,7 @@ import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./p
 import { setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { doNothing } from "./trivial.ts";
-import type { CList, GameCommunication } from "./classes.ts";
+import type { CList, GameCommunication, HostEnt } from "./classes.ts";
 // </imports>
 
 // Original: sub_4654a1 at 0x4654a1
@@ -65,7 +65,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     openSocket() {
       // WSADATA (0x190 bytes), raw buffer
       const wsaData = new Uint8Array(0x190);
-      let hostEnt: any = 0;                                    // HOSTENT* (gethostbyname result)
+      let hostEnt: HostEnt | 0 = 0;                            // HOSTENT* (gethostbyname result)
       const hostNameBuf = new Uint8Array(0x100);
       const hostAddr = new Uint8Array(4);                   // copy of the first host address
       if ((this.socket | 0) !== -1) {
@@ -100,8 +100,8 @@ export class CCUDPGameServerComm implements GameCommunication {
         // Copies h_addr_list[0] into the address field.
         // UNVERIFIED: HOSTENT is a host object. Destination is a struct field, source a host byte buffer: memmove
         // deserializes the bytes into the struct.
-        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
-        memmove(hostAddr, hostEnt.h_addr_list[0], 4);
+        memmove(fieldPtr(this.localAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
+        memmove(hostAddr, (hostEnt as HostEnt).h_addr_list[0], 4);
         let bound = 0;
         let portNum = 0x2a08;
         do {
@@ -249,7 +249,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(10).
     /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
     runThreadLoop() {
-      let packet: any = 0;
+      let packet: CPacketAck | 0 = 0;
       let result: any = 1;
       this.isThreadRunning = result;
       if (result === 0) {
@@ -281,15 +281,15 @@ export class CCUDPGameServerComm implements GameCommunication {
           packet = result;
           if (result !== 0) {
             do {
-              result = packet.isAckControlMessage();
+              result = (packet as CPacketAck).isAckControlMessage();
               if (result !== 0) {
-                this.applyControlPacket(packet);
+                this.applyControlPacket(packet as CPacketAck);
               } else {
-                result = packet.isTextControlMessage();
+                result = (packet as CPacketAck).isTextControlMessage();
                 if (result !== 0) {
-                  this.enqueueMessagePacket(packet);
+                  this.enqueueMessagePacket(packet as CPacketAck);
                 } else {
-                  this.enqueueGamePacket(packet);
+                  this.enqueueGamePacket(packet as CPacketAck);
                 }
               }
               result = this.popInOrderPacket();
@@ -301,7 +301,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           packet = result;
           if (result !== 0) {
             for (;;) {
-              result = this.transmitToServer(packet);
+              result = this.transmitToServer(packet as CPacketAck);
               if (result === 0) break;
               this.moveSentToAwaitingAck();
               result = this.peekOutgoingPacket();
@@ -498,7 +498,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword) and whose payload is the rest.
     // (The original stores the packet through a pointer and returns 1.)
     /** Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read. */
-    receiveDatagram(): any {
+    receiveDatagram(): CPacketAck | 0 {
       const fromLen = localRef(0x10);
       const fromAddr = new SockAddrIn();                    // sender address
       const recvBuf = new Uint8Array(0x10a);
