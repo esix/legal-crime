@@ -375,13 +375,20 @@ export class CCListCommunication {
       this.postAndFinish(msg);
     }
 
+    // Not an original function: the "queue it, or delete it if the insert fails" step the original writes inline
+    // (the caller holds the mutex).
+    /** Appends msg to the incoming queue; deletes it if the insert fails. */
+    private enqueueIncoming(msg: CDatagram) {
+      const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
+      if ((inserted & 0xffff) !== 1 && (msg as CDatagram | 0) !== 0) {
+        msg.destroy(1);
+      }
+    }
+
     // Queues msg on the incoming queue when the mutex can be taken (deleting it if the insert fails); else deletes it.
     postIfLocked(msg: CDatagram) {
       if (this.lockQueues() !== 0) {
-        const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-        if ((inserted & 0xffff) !== 1 && (msg as CDatagram | 0) !== 0) {
-          msg.destroy(1);
-        }
+        this.enqueueIncoming(msg);
         this.unlockQueues();
       } else if ((msg as CDatagram | 0) !== 0) {
         msg.destroy(1);
@@ -598,10 +605,7 @@ export class CCListCommunication {
               msg = new CDatagram().initDatagram();
               if (msg !== 0) {
                 msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
-                const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-                if ((inserted & 0xffff) !== 1 && msg !== 0) {
-                  msg.destroy(1);
-                }
+                this.enqueueIncoming(msg);
               }
             }
           } else {
@@ -623,10 +627,7 @@ export class CCListCommunication {
             } else if (msgType === DATAGRAM_TYPE.DISCOVERY_SERVER) {
               this.addServerAddressFromMessage(msg);
             } else {
-              const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-              if ((inserted & 0xffff) !== 1 && msg !== 0) {
-                msg.destroy(1);
-              }
+              this.enqueueIncoming(msg);
             }
           }
           if (pollCount > 5 && phase1Ticks < DISCOVERY_POLLS) {   // (the second test is always true, as above)
@@ -634,10 +635,7 @@ export class CCListCommunication {
             if (msg !== 0) {
               pollCount = 0;
               msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
-              const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-              if ((inserted & 0xffff) !== 1 && msg !== 0) {
-                msg.destroy(1);
-              }
+              this.enqueueIncoming(msg);
             }
           } else {
             pollCount = (pollCount + 1) | 0;
@@ -667,10 +665,7 @@ export class CCListCommunication {
         msg = new CDatagram().initDatagram();
         if (msg !== 0) {
           msg.buildLicenceUnverified();
-          const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-          if ((inserted & 0xffff) !== 1 && msg !== 0) {
-            msg.destroy(1);
-          }
+          this.enqueueIncoming(msg);
         }
         this.unlockQueues();
         return;
@@ -684,10 +679,7 @@ export class CCListCommunication {
           locked = this.lockQueues();
         } while (locked === 0);
         msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
-        const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-        if ((inserted & 0xffff) !== 1 && msg !== 0) {
-          msg.destroy(1);
-        }
+        this.enqueueIncoming(msg);
         this.unlockQueues();
       }
       // ---------------------------------------------------------------- phase 2: the main loop
@@ -736,10 +728,7 @@ export class CCListCommunication {
                 msg.destroy(1);
               }
             } else if (msg.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
-              const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-              if ((inserted & 0xffff) !== 1 && msg !== 0) {
-                msg.destroy(1);
-              }
+              this.enqueueIncoming(msg);
             } else {
               this.challengeWord = -1;
               if (msg !== 0) {

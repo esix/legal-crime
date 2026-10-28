@@ -71,6 +71,7 @@ export class CPendingServerPacket extends CRefItem {
     // CPendingServerPacket method (+0x8 last send tick, +0xc packet, +0x10 send count). Resends the packet when
     // more than RESEND_AFTER_MS have passed: builds a CDatagram copy and queues it on the app's list communication.
     // (The original returns the result of its last call; the only caller ignores it.)
+    // Near-twin of CPendingLobbyMessage.resendIfDue.
     /** Resends a copy of the pending packet if over RESEND_AFTER_MS passed; bumps the send count. */
     resendPendingPacketIfDue(): void {
         const commList = G.app.getListCommunication();

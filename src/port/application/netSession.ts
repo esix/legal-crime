@@ -527,16 +527,11 @@ export function createNetworkGameWorld(app: CApp) {
         return 2;
     }
     world.setNotifyCallback(onWorldLoadNotifyPtr, app);
-    let setupControl;
-    if ((app.newGameScreen as CNewGameScreen).isAlliedVictoryChecked() !== 0) {
-        const control = new CMapSetupControl();
-        const startingMoney = (app.newGameScreen as CNewGameScreen).getStartingMoney();
-        setupControl = control.initMapSetupControl((app.world as CWorld), startingMoney, 1);
-    } else {
-        const control = new CMapSetupControl();
-        const startingMoney = (app.newGameScreen as CNewGameScreen).getStartingMoney();
-        setupControl = control.initMapSetupControl((app.world as CWorld), startingMoney, 0);
-    }
+    // (the original writes the next three lines twice, once per allied-victory value)
+    const alliedVictory = (app.newGameScreen as CNewGameScreen).isAlliedVictoryChecked() !== 0 ? 1 : 0;
+    const control = new CMapSetupControl();
+    const startingMoney = (app.newGameScreen as CNewGameScreen).getStartingMoney();
+    const setupControl = control.initMapSetupControl((app.world as CWorld), startingMoney, alliedVictory);
     if (!setupControl || setupControl.loadMapFile(mapPath) === 0) {
         appendErrorLog("World creation failed!", 1);
         return 3;

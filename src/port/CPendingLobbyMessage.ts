@@ -67,6 +67,8 @@ export class CPendingLobbyMessage extends CRefItem {
     // When more than RESEND_AFTER_MS have passed since lastSendTick, builds a CDatagram copy of the packet (payload and
     // 16-byte address block) and queues it on the app's list communication; on success lastSendTick = now.
     // (The original returns the result of its last call; the only caller ignores it.)
+    // Near-twin of CPendingServerPacket.resendPendingPacketIfDue (which also tests the list communication for NULL
+    // and counts the sends).
     /** Resends a copy of the stored packet when RESEND_AFTER_MS have passed since the last send. */
     resendIfDue(): void {
         // Held as bytes because both copies are byte copies of the CDatagram's 16-byte peer address field.

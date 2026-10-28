@@ -112,18 +112,22 @@ export class CGameServerEntry extends CRefItem {
         // and 0 here.
         const addr = new SockAddrIn();
         const hostKey = packet.readListRemoveKey() ?? { hostName: "", port: 0 };
-        const host = hostKey.hostName;
+        return this.resolvesToOwnAddress(addr, hostKey.hostName, hostKey.port);
+    }
+
+    // Not an original function: the check isPacketFromHostAddress and refreshHostFromPacket write inline. Resolves
+    // host into addr (with htons(port)) and compares the address and the port with this entry's address.
+    /** Returns 1 if host:port resolves to this entry's address, else 0. */
+    private resolvesToOwnAddress(addr: SockAddrIn, host: string, port: number) {
         if (resolveHostInto(addr, host) === 0) {
             return 0;
         }
-
         // htons
-        const netPort = htons(hostKey.port);
+        const netPort = htons(port);
         addr.sinPort = netPort & 0xffff;
         if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
             return 0;
         }
-
         if ((this.address.sinPort & 0xffff) !== (netPort & 0xffff)) {
             return 0;
         }
@@ -131,7 +135,7 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_45ee60 at 0x45ee60
-    // updates the entry from a 0x7a packet if the packet's host/port matches the entry's
+    // updates the entry from a LIST_RECORD packet if the packet's host/port matches the entry's
     // address. Returns 0 when the host lookup fails or the address does not match (packet kept), else lastParseOk
     // after deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
@@ -140,17 +144,7 @@ export class CGameServerEntry extends CRefItem {
       // "" here.
       const addr = new SockAddrIn();
       const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };
-      const host = hostPort.hostName;
-      if (resolveHostInto(addr, host) === 0) {
-        return 0;
-      }
-      // htons
-      const netPort = htons(hostPort.port);
-      addr.sinPort = netPort & 0xffff;
-      if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
-        return 0;
-      }
-      if ((this.address.sinPort & 0xffff) !== (netPort & 0xffff)) {
+      if (this.resolvesToOwnAddress(addr, hostPort.hostName, hostPort.port) === 0) {
         return 0;
       }
       // the fields are CGameServerEntry's

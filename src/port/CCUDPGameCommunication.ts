@@ -363,27 +363,25 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               this.broadcastPacket(pingPkt);
             }
           }
-          if ((packet = this.receiveDatagram()) !== 0) {
-            do {
-              const fromAddr = packet.copyAddressTo(addrOut);
-              // copy the 16-byte SOCKADDR_IN
-              srcAddr.sinFamily = fromAddr.sinFamily;
-              srcAddr.sinPort = fromAddr.sinPort;
-              srcAddr.sinAddr = fromAddr.sinAddr;
-              srcAddr.sinZero.set(fromAddr.sinZero);
-              slot = this.findSlotByAddress(srcAddr);
-              if (slot === 0) {
-                if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
-                  this.dispatchControlPacket(packet);
-                } else if ((packet as CPacketAck | 0) !== 0) {
-                  packet.destroy(1);
-                }
-              } else if ((slot.isConnected() & 0xffff) !== 0) {
-                slot.receivePacket(packet);
+          while ((packet = this.receiveDatagram()) !== 0) {
+            const fromAddr = packet.copyAddressTo(addrOut);
+            // copy the 16-byte SOCKADDR_IN
+            srcAddr.sinFamily = fromAddr.sinFamily;
+            srcAddr.sinPort = fromAddr.sinPort;
+            srcAddr.sinAddr = fromAddr.sinAddr;
+            srcAddr.sinZero.set(fromAddr.sinZero);
+            slot = this.findSlotByAddress(srcAddr);
+            if (slot === 0) {
+              if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
+                this.dispatchControlPacket(packet);
               } else if ((packet as CPacketAck | 0) !== 0) {
                 packet.destroy(1);
               }
-            } while ((packet = this.receiveDatagram()) !== 0);
+            } else if ((slot.isConnected() & 0xffff) !== 0) {
+              slot.receivePacket(packet);
+            } else if ((packet as CPacketAck | 0) !== 0) {
+              packet.destroy(1);
+            }
           }
           slots = this.playerSlots;
           let anyReceived = 0;                                   // int16 flag
