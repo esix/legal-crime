@@ -73,7 +73,7 @@ export class CBlockBase extends CStaticObject {
       record.ownerId = ownerId;
       record.collectorId = int16(collector.getObjectId());
       record.collectorActive = 1;
-      record.unknown14 = 0;
+      record.unused14 = 0;
       record.timeStamp.setValue(0);
       return records.insert(LIST_INSERT.BACK, record);
     }
