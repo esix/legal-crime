@@ -19,7 +19,7 @@ import { teardownGameSession } from "./gameSession.ts";
 import { dispatchListCommPackets } from "./listServer.ts";
 import { deleteListCommunication, handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, openMainMenuOrClose, pollStartNetScreen, startSinglePlayerEpisode } from "./menuScreens.ts";
 import { processCommPackets, tryJoinByAddress } from "./netSession.ts";
-import { SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudio } from "./sound.ts";
+import { MAX_VOLUME_LEVEL, SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudio } from "./sound.ts";
 // </imports>
 import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CTextWidget } from "../classes.ts";
@@ -39,8 +39,6 @@ const VK_SCROLL = 0x91;
 const KEY_EXTENDED_FLAG = 0x1000000;
 // The ctype bit of control characters (crt.ts ctypeFlags). TODO(r13): use crt.ts CTYPE.CONTROL.
 const CTYPE_CONTROL = 0x20;
-// The highest sound / music volume level.
-const MAX_VOLUME_LEVEL = 0xf;
 // retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
 // uses (1011, not 1000) to turn a period into ticks per second and back.
 const MIN_SYNC_SAMPLES = 0xf;
@@ -239,7 +237,8 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
     finishTimerTick(app);
 }
 
-/** WM_CHAR / WM_DEADCHAR (keyCode already translated): to the focused text widget, or Tab selects the next object. */
+/** WM_CHAR / WM_DEADCHAR (keyCode is wParam, already translated): to the focused text widget, or Tab selects the next
+ *  object. */
 export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
     const focused = app.focusedWidget;
     if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & CTYPE_CONTROL) === 0) {
@@ -295,7 +294,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
     if (keyCode === VK_ESCAPE) {
         if (app.mainMenu !== 0) {
-            PostMessageA(hwnd, WM_CLOSE, 0, 0);
+            postCloseToHwnd(hwnd);
         }
         if (app.gameScreen) {
             app.gameScreen.toggleChatEntry(1);
@@ -372,54 +371,51 @@ function onNavigationKey(app: CApp, keyCode: number) {
         return;
     }
     // entries 0..3: VK_PRIOR, VK_NEXT, VK_END, VK_HOME
+    // (navKey is 0..3 here; the original tests it against 3 again before each switch.)
     if (isKeyDown(VK_CONTROL)) {
-        if (!ugt(navKey, 3)) {
-            switch (navKey) {
-                case 0:
-                    app.soundVolume = (app.soundVolume + 1) | 0;
-                    if (app.soundVolume > MAX_VOLUME_LEVEL) {
-                        app.soundVolume = MAX_VOLUME_LEVEL;
-                    }
-                    break;
-                case 1:
-                    app.soundVolume = (app.soundVolume - 1) | 0;
-                    if (app.soundVolume < 0) {
-                        app.soundVolume = 0;
-                    }
-                    break;
-                case 2:
-                    app.soundVolume = 0;
-                    break;
-                case 3:
+        switch (navKey) {
+            case 0:                             // PageUp: louder
+                app.soundVolume = (app.soundVolume + 1) | 0;
+                if (app.soundVolume > MAX_VOLUME_LEVEL) {
                     app.soundVolume = MAX_VOLUME_LEVEL;
-                    break;
-            }
+                }
+                break;
+            case 1:                             // PageDown: quieter
+                app.soundVolume = (app.soundVolume - 1) | 0;
+                if (app.soundVolume < 0) {
+                    app.soundVolume = 0;
+                }
+                break;
+            case 2:                             // End: off
+                app.soundVolume = 0;
+                break;
+            case 3:                             // Home: loudest
+                app.soundVolume = MAX_VOLUME_LEVEL;
+                break;
         }
         applySoundVolume(app);
         return;
     }
     if (isKeyDown(VK_SHIFT)) {
-        if (!ugt(navKey, 3)) {
-            switch (navKey) {
-                case 0:
-                    app.musicVolume = (app.musicVolume + 1) | 0;
-                    if (app.musicVolume > MAX_VOLUME_LEVEL) {
-                        app.musicVolume = MAX_VOLUME_LEVEL;
-                    }
-                    break;
-                case 1:
-                    app.musicVolume = (app.musicVolume - 1) | 0;
-                    if (app.musicVolume < 0) {
-                        app.musicVolume = 0;
-                    }
-                    break;
-                case 2:
-                    app.musicVolume = 0;
-                    break;
-                case 3:
+        switch (navKey) {
+            case 0:
+                app.musicVolume = (app.musicVolume + 1) | 0;
+                if (app.musicVolume > MAX_VOLUME_LEVEL) {
                     app.musicVolume = MAX_VOLUME_LEVEL;
-                    break;
-            }
+                }
+                break;
+            case 1:
+                app.musicVolume = (app.musicVolume - 1) | 0;
+                if (app.musicVolume < 0) {
+                    app.musicVolume = 0;
+                }
+                break;
+            case 2:
+                app.musicVolume = 0;
+                break;
+            case 3:
+                app.musicVolume = MAX_VOLUME_LEVEL;
+                break;
         }
         applyMusicVolume(app);
         return;
@@ -605,7 +601,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
         case 10:
             return;
         case 11: {                                  // INFO_WINDOW_MODE.FINAL_VIDEO
-            (app.world as CWorld).getStartingMoney();
+            (app.world as CWorld).getStartingMoney();          // (result unused; kept: the original calls it)
             teardownGameSession(app, 1);
             shutdownAudio(app);
             Sleep(0x3e8);
@@ -624,14 +620,14 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
 }
 
 /** WM_LBUTTONUP: to the game screen or the open menu screens (ignored while an info window is open). */
-export function onLButtonUpMessage(app: CApp, keyCode: number, lParam: number, mouseY: number) {
+export function onLButtonUpMessage(app: CApp, buttonFlags: number, lParam: number, mouseY: number) {
     if (app.infoWindow !== 0) {
         return;
     }
     if (app.isInGame !== 0) {
         const gameScreen = app.gameScreen;
         if (gameScreen) {
-            gameScreen.onMouseButtonUp(lParam, mouseY, keyCode);
+            gameScreen.onMouseButtonUp(lParam, mouseY, buttonFlags);
         }
         return;
     }

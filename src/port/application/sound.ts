@@ -10,6 +10,8 @@ import type { CApp } from "../classes.ts";
 
 // The number of CApp sound slots (CApp.soundSlots).
 export const SOUND_SLOT_COUNT = 0xcd;
+// The highest sound / music volume level (CApp.soundVolume, musicVolume and the config's volumes are 0..15).
+export const MAX_VOLUME_LEVEL = 0xf;
 
 // Sound file names (0 = no sound) for the SOUND_SLOT_COUNT sound slots. GAME_SOUND_FILES (pointer table at
 // 0x478700) is loaded for the game (mode 1): "Click.wav", "Crash.wav", 0, "Bang.wav", ...
@@ -43,7 +45,7 @@ const GAME_SOUND_FILES: (string | 0)[] = [
 ];
 // MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (any mode other than 1/2); only 7 slots used.
 const MENU_SOUND_FILES = (() => {
-    const t = new Array(0xcd).fill(0);
+    const t = new Array(SOUND_SLOT_COUNT).fill(0);
     t[0] = "ButtonClick.wav";
     t[9] = "OverButton.wav";
     t[10] = "Welcome.wav";

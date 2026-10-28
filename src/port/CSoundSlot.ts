@@ -5,6 +5,7 @@
 // <imports>
 import { loadSound } from "../host/audio.ts";
 import { initLayout } from "../runtime/layouts.ts";
+import { SOUND_SLOT_COUNT } from "./application/sound.ts";
 import { crtOperatorDelete, crtVecDtor, format } from "./crt.ts";
 // </imports>
 import type { Sound } from "../host/audio.ts";
@@ -120,9 +121,9 @@ export class CSoundSlot {
 }
 
 // Original: sub_41ee10 at 0x41ee10
-// Destructor of the application's CSoundSlot[0xcd] array.
-/** Destroys the application's 0xcd sound slots. */
+// Destructor of the application's CSoundSlot[SOUND_SLOT_COUNT] array.
+/** Destroys the application's SOUND_SLOT_COUNT sound slots. */
 export function destroySoundSlotArray(slots: CSoundSlot[]) {
-    crtVecDtor(slots, 0x108, 0xcd, (slot: CSoundSlot, flags: number) => slot.destroySoundSlot(flags));
+    crtVecDtor(slots, 0x108, SOUND_SLOT_COUNT, (slot: CSoundSlot, flags: number) => slot.destroySoundSlot(flags));
     return; // the original returns a stale value here
 }

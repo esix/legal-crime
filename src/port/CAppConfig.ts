@@ -6,6 +6,7 @@
 import { encodeCp1251 } from "../runtime/cp1251.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
+import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
 import { atol, cString, format, scanText } from "./crt.ts";
 import { TextFile, writeTextFile } from "./gameFiles.ts";
 // </imports>
@@ -47,8 +48,8 @@ export class CAppConfig {
       this.serverAddresses[2] = "194.100.92.102";
       this.serverAddresses[3] = "208.194.67.16";
       this.locationName = "Earth";
-      this.soundVolume = 0xf;
-      this.musicVolume = 0xf;
+      this.soundVolume = MAX_VOLUME_LEVEL;
+      this.musicVolume = MAX_VOLUME_LEVEL;
       this.commSettings[0] = 0x63;
       this.commSettings[1] = 0x7d0;
       this.commSettings[2] = 0x7d0;
@@ -164,24 +165,24 @@ export class CAppConfig {
         this.setLocationName(line.slice(0, -1));
       }
 
-      // ---- line 6: soundVolume (0..0xf) ----
+      // ---- line 6: soundVolume (0..MAX_VOLUME_LEVEL) ----
       line = file.readLine(0xff);
       if (line === null) {
         return rewrite();
       }
       if (line.length > 1) {
         const value = atol(line.slice(0, -1));
-        this.soundVolume = value < 0 ? 0 : value > 0xf ? 0xf : value;
+        this.soundVolume = value < 0 ? 0 : value > MAX_VOLUME_LEVEL ? MAX_VOLUME_LEVEL : value;
       }
 
-      // ---- line 7: musicVolume (0..0xf) ----
+      // ---- line 7: musicVolume (0..MAX_VOLUME_LEVEL) ----
       line = file.readLine(0xff);
       if (line === null) {
         return rewrite();
       }
       if (line.length > 1) {
         const value = atol(line.slice(0, -1));
-        this.musicVolume = value < 0 ? 0 : value > 0xf ? 0xf : value;
+        this.musicVolume = value < 0 ? 0 : value > MAX_VOLUME_LEVEL ? MAX_VOLUME_LEVEL : value;
       }
 
       // ---- line 8: commSettings[0..4] ----

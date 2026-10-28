@@ -8,6 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
+import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -96,7 +97,7 @@ export class CPreferencesScreen {
       insetSlider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
       // Slider #2
       const soundSlider = this.soundVolumeSlider;
-      soundSlider.setMaxValue(0xf);
+      soundSlider.setMaxValue(MAX_VOLUME_LEVEL);
       soundSlider.setValue(G.app.getConfig().getSoundVolume());
       soundSlider.setBarRect(0x190, 0x122, 0x2b2, 0x136, 0);
       soundSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
@@ -104,7 +105,7 @@ export class CPreferencesScreen {
       soundSlider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
       // Slider #3
       const musicSlider = this.musicVolumeSlider;
-      musicSlider.setMaxValue(0xf);
+      musicSlider.setMaxValue(MAX_VOLUME_LEVEL);
       musicSlider.setValue(G.app.getConfig().getMusicVolume());
       musicSlider.setBarRect(0x190, 0x16c, 0x2b2, 0x180, 0);
       musicSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
