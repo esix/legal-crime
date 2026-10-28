@@ -330,7 +330,7 @@ export class CStartNetScreen {
         this.leaveState = -1;
         return result;
       }
-      let msg: any = new CDatagram();
+      let msg: CDatagram | 0 = new CDatagram();
       result = msg;
       result = msg.initDatagram();
       msg = result;
@@ -341,7 +341,7 @@ export class CStartNetScreen {
         msg.setPeerAddress(this.hostSockAddr);
         result = addPendingPacket(this.pendingMessages, msg, seq);
         if (result !== 0) {
-          if (msg !== 0) {
+          if ((msg as CDatagram | 0) !== 0) {
             result = msg.destroy(1);
           }
           return result;
