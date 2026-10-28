@@ -19,6 +19,11 @@ import type { Surface } from "../host/display.ts";
 import type { CTextWidget } from "./classes.ts";
 // </imports>
 
+// The licence check of the licence screen, the same values as CCListCommunication's. TODO(r16): import
+// LICENCE_ID_FIRST_CHECKED and LICENCE_CHECKSUM_MODULUS from CCListCommunication.ts once they are exported.
+const LICENCE_ID_FIRST_CHECKED = 2500;
+const LICENCE_CHECKSUM_MODULUS = 12345;
+
 // Original: sub_45d060 at 0x45d060
 // The vector destructor of the screen's array of 7 CTextWidgets (a JS Array); only destroyLicenceScreen calls it.
 /** Destroys CLicenceScreen's array of 7 embedded CTextWidgets. */
@@ -140,11 +145,12 @@ export class CLicenceScreen {
         }
         input.draw();
       }
-      // Valid: the first number is 1000..2499 and the last is the checksum of numbers 1..5 (odd-numbered ones
-      // weighted 10) modulo 12345.
+      // Valid: the first number is at least LICENCE_ID_FIRST_CHECKED (the original also tests > 999, which is
+      // redundant), and the last is the checksum of numbers 1..5 (odd-numbered ones weighted 10) modulo
+      // LICENCE_CHECKSUM_MODULUS.
       const first = this.licenceNumbers[0];
       let valid = false;
-      if (first > 0x3e7 && !(first < 0x9c4)) {
+      if (first > 0x3e7 && !(first < LICENCE_ID_FIRST_CHECKED)) {
         let checksum = 0;
         for (let k = 1; k < 6; k++) {
           const v = this.licenceNumbers[k];
@@ -155,7 +161,7 @@ export class CLicenceScreen {
           }
         }
         if (checksum > 0) {
-          checksum = (checksum % 0x3039) | 0;
+          checksum = (checksum % LICENCE_CHECKSUM_MODULUS) | 0;
           if (this.licenceNumbers[6] === checksum) {
             this.isLicenceValid = 1;
             valid = true;
