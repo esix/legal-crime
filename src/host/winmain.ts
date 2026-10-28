@@ -11,12 +11,13 @@
 // static constructors in table order, WinMain, CRT exit (crtExit throws HostExit; only the top level here
 // catches it).
 // <imports>
-import { constructCDAudioGlobal, destroyGlobalApp, parseCommandLineOption } from '../port/app.ts';
+import { CMDLINE_OPTION, constructCDAudioGlobal, destroyGlobalApp, parseCommandLineOption } from '../port/app.ts';
 import { initMapObjectTagTable } from '../port/cityMap.ts';
 import { CApp, WinMsg } from '../port/classes.ts';
 import { clock, crtExit } from '../port/crt.ts';
 import { initStringTableAndCountdown } from '../port/random.ts';
 import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.ts';
+import { TEXT_GROUP } from '../port/textGroups.ts';
 import { G, initGlobals } from '../runtime/globals.ts';
 import { HostExit } from '../runtime/hostexit.ts';
 import { csbyte } from '../runtime/mem.ts';
@@ -36,6 +37,9 @@ const F: { msg: WinMsg | null, clientHost: string | 0 } = {
     clientHost: 0,      // the -client host name, or 0
 };
 
+// The caption of WinMain's message boxes: the game's title (also the window caption, CApp.initWindowAndDisplay).
+const MESSAGE_BOX_CAPTION = "«Чикаго, 1932: Дон Капоне»";
+
 export const PUMP_IDLE = -1;   // GetMessageA would block (yield to the browser)
 export const PUMP_DONE = -2;   // WM_QUIT retrieved; winMainEnd ran; result in winMainResult
 let winMainResult = 0;
@@ -47,47 +51,49 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
     F.msg = new WinMsg();
     F.clientHost = 0;
     G.hInstance = hInstance;
-    // "-host"
-    if (parseCommandLineOption(lpCmdLine, "-host", null).status !== 0) {
-        // "-client" and its argument
+    // without "-host": maybe "-client" and its argument
+    if (parseCommandLineOption(lpCmdLine, "-host", null).status !== CMDLINE_OPTION.FOUND) {
         const client = parseCommandLineOption(lpCmdLine, "-client", 0x14);
         switch (client.status) {
-            case 0: {
+            case CMDLINE_OPTION.FOUND: {
                 const firstChar = csbyte(client.value, 0);
                 if (firstChar < 0x30 || firstChar > 0x39) {           // the argument must start with a digit
-                    MessageBoxA(0, G.stringTable.getString(9, 0x44) as string, "«Чикаго, 1932: Дон Капоне»", 0);
+                    // "-client option needs address!"
+                    MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x44) as string, MESSAGE_BOX_CAPTION, 0);
                     return { done: true, ret: 1 };
                 }
                 F.clientHost = client.value;
                 G.networkFromCommandLine = 1;
                 break;
             }
-            case 1:
+            case CMDLINE_OPTION.MISSING:
                 break;
-            case 2:
-            case 3:
-            case 4:
-                MessageBoxA(0, G.stringTable.getString(9, 0x45) as string, "«Чикаго, 1932: Дон Капоне»", 0);
+            case CMDLINE_OPTION.NO_VALUE:
+            case CMDLINE_OPTION.NO_VALUE_AFTER_SPACES:
+            case CMDLINE_OPTION.UNTERMINATED_QUOTE:
+                // "-client option needs address!"
+                MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x45) as string, MESSAGE_BOX_CAPTION, 0);
                 return { done: true, ret: 1 };
             default:                                    // result > 4 (unsigned)
                 break;
         }
-    } else {
+    } else {                                            // "-host" given
         G.networkFromCommandLine = 1;
     }
     // "-name" and its argument
     const name = parseCommandLineOption(lpCmdLine, "-name", 0x13);
     switch (name.status) {
-        case 0:
+        case CMDLINE_OPTION.FOUND:
             G.commandLinePlayerName = name.value;
             G.playerNameFromCommandLine = 1;
             break;
-        case 1:
+        case CMDLINE_OPTION.MISSING:
             break;
-        case 2:
-        case 3:
-        case 4:
-            MessageBoxA(0, G.stringTable.getString(9, 0x46) as string, "«Чикаго, 1932: Дон Капоне»", 0);
+        case CMDLINE_OPTION.NO_VALUE:
+        case CMDLINE_OPTION.NO_VALUE_AFTER_SPACES:
+        case CMDLINE_OPTION.UNTERMINATED_QUOTE:
+            // "-name option needs name!"
+            MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x46) as string, MESSAGE_BOX_CAPTION, 0);
             return { done: true, ret: 1 };
         default:                                        // result > 4 (unsigned)
             break;
@@ -95,7 +101,8 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
     const app = new CApp().initApp();
     G.app = app;                                // the global app object
     if (app.initWindowAndDisplay(hInstance, nCmdShow, G.networkFromCommandLine, F.clientHost) === 0) {
-        MessageBoxA(0, G.stringTable.getString(9, 0x47) as string, "«Чикаго, 1932: Дон Капоне»", 0);
+        // "Initialization FAILED! Check lc.err file for detail!"
+        MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x47) as string, MESSAGE_BOX_CAPTION, 0);
         return { done: true, ret: 0 };
     }
     return { done: false };                             // the message loop follows (winMainPump)

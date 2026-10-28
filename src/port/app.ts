@@ -3,7 +3,7 @@
 //   - game messages (postGameMessage, NO_MESSAGE_POS), sounds, the banner, CD music mode, HUD buttons;
 //   - the comm status queries and the network player test of the setup controls;
 //   - destroying the app, the main window procedure (mainWindowProc, registered by CApp) and its WM_DESTROY helper;
-//   - WinMain's command-line parser (parseCommandLineOption; WinMain itself is in host/winmain.ts);
+//   - WinMain's command-line parser (parseCommandLineOption, CMDLINE_OPTION; WinMain itself is in host/winmain.ts);
 //   - the static constructor and atexit destructor of the CD audio object G.cdAudio;
 //   - the rank window's close-box test (handleRankWindowCloseClick).
 // <imports>
@@ -149,20 +149,33 @@ export function shutdownAppWindow(hwnd: Hwnd): number {
     return 0;
 }
 
+/** The status results of parseCommandLineOption. */
+export const CMDLINE_OPTION = {
+    /** The option is there (and so is its value, when one was asked for). */
+    FOUND: 0,
+    /** The option is not in the command line. */
+    MISSING: 1,
+    /** The command line ends right after the option. */
+    NO_VALUE: 2,
+    /** Only spaces follow the option. */
+    NO_VALUE_AFTER_SPACES: 3,
+    /** The value starts with a quote that is never closed. */
+    UNTERMINATED_QUOTE: 4,
+};
+
 // Original: sub_41eae8 at 0x41eae8
 // Finds optionName in cmdLine and reads the following word (or "quoted string"), at most maxLength chars; with
-// maxLength null only checks that the option is there. status: 0 = ok, 1 = option not found, 2/3 = no value after
-// it, 4 = unterminated quote. (The original copies the value into a buffer it is given, or none, and returns the
-// status; on status 4 the buffer holds the characters read so far.)
-/** Finds an option in the command line: { status 0-4, value (its word or quoted value) }. */
+// maxLength null only checks that the option is there. (The original copies the value into a buffer it is given,
+// or none, and returns the status; on UNTERMINATED_QUOTE the buffer holds the characters read so far.)
+/** Finds an option in the command line: { status (CMDLINE_OPTION), value (its word or quoted value) }. */
 export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLength: number | null): { status: number, value: string } {
     const bytes: number[] = [];
     const match = strstr(cmdLine, optionName);
     if (match === 0) {
-        return { status: 1, value: "" };
+        return { status: CMDLINE_OPTION.MISSING, value: "" };
     }
     if (maxLength === null) {
-        return { status: 0, value: "" };
+        return { status: CMDLINE_OPTION.FOUND, value: "" };
     }
     let p = 0;                                          // byte index into the strstr result
     let ch = cbyte(match, p);
@@ -174,7 +187,7 @@ export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLe
         } while (ch !== 0x20);
     }
     if (cbyte(match, p) === 0) {
-        return { status: 2, value: cString(Uint8Array.from(bytes)) };
+        return { status: CMDLINE_OPTION.NO_VALUE, value: cString(Uint8Array.from(bytes)) };
     }
     if (cbyte(match, p) === 0x20) {
         do {
@@ -182,7 +195,7 @@ export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLe
         } while (cbyte(match, p) === 0x20);
     }
     if (cbyte(match, p) === 0) {
-        return { status: 3, value: cString(Uint8Array.from(bytes)) };
+        return { status: CMDLINE_OPTION.NO_VALUE_AFTER_SPACES, value: cString(Uint8Array.from(bytes)) };
     }
     let len = 0;
     ch = 0x22;
@@ -202,7 +215,7 @@ export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLe
             }
         }
         if (cbyte(match, p) !== 0x22) {
-            return { status: 4, value: cString(Uint8Array.from(bytes)) };
+            return { status: CMDLINE_OPTION.UNTERMINATED_QUOTE, value: cString(Uint8Array.from(bytes)) };
         }
     } else {
         if (maxLength > len) {
@@ -219,7 +232,7 @@ export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLe
             }
         }
     }
-    return { status: 0, value: cString(Uint8Array.from(bytes)) };
+    return { status: CMDLINE_OPTION.FOUND, value: cString(Uint8Array.from(bytes)) };
 }
 
 // Original: sub_41ede4 at 0x41ede4
