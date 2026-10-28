@@ -112,11 +112,11 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
 }
 
 /**
- * The draw offset of a car that is not stepping: the side of its city block it stands on picks it, by comparing the
- * cell's distances to the block's right and bottom edges with the block width. (The original's two branches compute
- * the same distances from the same values.)
+ * The distances of a car's cell to the right and bottom edges of its city block, and the block's width (x1 - x0),
+ * from which carBlockSideOffset and the cadillac's sprite (character/sprites.ts) pick the side of the block the car
+ * stands on. (The original computes them in each place.)
  */
-export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number } {
+export function carBlockEdgeDistances(car: CMobileObject): { toRight: number; toBottom: number; width: number } {
     // The parent block is always a CCityBlock. A null block crashes the original; here it throws.
     const block = car.hostObject.getParentBlock() as CCityBlock;
     // getBlockRect returns two packed words: xs = x0 | x1 << 16, ys = y0 | y1 << 16.
@@ -125,6 +125,16 @@ export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number
     const toRight = (rightX - int16(car.mobileCellPos)) | 0;
     const toBottom = highInt16(rectYs) - highInt16(car.mobileCellPos);
     const width = (rightX - int16(rectXs)) | 0;
+    return { toRight, toBottom, width };
+}
+
+/**
+ * The draw offset of a car that is not stepping: the side of its city block it stands on picks it, by comparing the
+ * cell's distances to the block's right and bottom edges with the block width. (The original's two branches compute
+ * the same distances from the same values.)
+ */
+export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number } {
+    const { toRight, toBottom, width } = carBlockEdgeDistances(car);
     let offsetRight;
     if (toRight > toBottom) {
       offsetRight = ((toRight + toBottom) | 0) >= width;

@@ -194,7 +194,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // Original: sub_429221 at 0x429221
     // Iterates WORLD_LIST.BUILDINGS and returns the object nearest to the actor among those owned by the actor's owner
     // whose kind is KIND.HQ, or KIND.BUSINESS with business category COLLECTION_CENTER. Returns 0 if none is nearer
-    // than 10000.0.
+    // than 10000.0. The same nearest-object search as findNearestPoliceStation (CPoliceStation.ts), with its own
+    // filter.
     /** Returns the owner's HQ or collection centre nearest the actor (under 10000), or 0. */
     findNearestCashDepot() {
       let bestDist = toFloat32(fromDouble(FAR_DISTANCE));

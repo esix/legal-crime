@@ -303,7 +303,7 @@ export class CCadillac extends CCharacter {
     getDrawOffset(flag: number): { dx: number; dy: number } {
       // The divisors are never 0: getAppTicksPerSecond returns 3..10.
       const offX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x42f55f);
-      const offY = idiv32((this.stepCountdown * 5 * 2) | 0, getAppTicksPerSecond(), 0x42f577);
+      const offY = idiv32(Math.imul(this.stepCountdown, 0xa), getAppTicksPerSecond(), 0x42f577);
       // Walking states 1..4 (a jump table in the original): the car's facing is actionState - 1.
       const stepOffset = carStepOffset((this.actionState - 1) | 0, offX, offY, flag);
       if (stepOffset !== null) {

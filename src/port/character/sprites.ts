@@ -1,11 +1,11 @@
 // CCharacter's sprite choice: the sprite a unit shows for its state (dying, idle, walking or attacking), by
 // how the local player sees it (own, ally or enemy) and by its unit type.
 // <imports>
-import { highInt16, int16 } from "../../runtime/mem.ts";
-import { ACTION_STATE } from "../classes.ts";
+import { int16 } from "../../runtime/mem.ts";
+import { ACTION_STATE, carBlockEdgeDistances } from "../classes.ts";
 import { RELATION } from "../ids.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CLocalPlayer } from "../classes.ts";
+import type { CCharacter, CLocalPlayer } from "../classes.ts";
 
 // getSpriteId's sprite tables, one per jump table of the original (its address noted), indexed by unit type. A type
 // past the end of `byType` (or negative) uses `other`. An entry is a sprite id, a [withMoney, withoutMoney] pair
@@ -146,17 +146,10 @@ function spriteFromTable(character: CCharacter, tables: Record<SpriteView, Sprit
  * right and bottom edges of its city block with the block's width.
  */
 function cadillacSpriteId(character: CCharacter, first: number): number {
-  const block = character.hostObject.getParentBlock() as CCityBlock;
-  // block is always a CCityBlock (the parent block is only ever set to one). A null parent crashes the
-  // original and throws here.
-  const [rectLo, rectHi] = block.getBlockRect();   // packed x0 | x1 << 16, y0 | y1 << 16
-  const x1 = highInt16(rectLo);
-  const toRight = (x1 - int16(character.mobileCellPos)) | 0;
-  const toBottom = highInt16(rectHi) - highInt16(character.mobileCellPos);
+  const { toRight, toBottom, width } = carBlockEdgeDistances(character);
   const sum = (toRight + toBottom) | 0;
-  const widthMinusOne = (x1 - int16(rectLo)) | 0;
   if (toRight <= toBottom) {
-    return sum < ((widthMinusOne + 1) | 0) ? first + 1 : first + 2;
+    return sum < ((width + 1) | 0) ? first + 1 : first + 2;
   }
-  return sum < widthMinusOne ? first : first + 3;
+  return sum < width ? first : first + 3;
 }
