@@ -40,7 +40,7 @@
 // Infrastructure:
 //   lists      CRefItem: base of list records (most small records extend it); CList: doubly linked list of
 //              CListNode with a cursor; CObList: list of object pointers (CObjectRef); list wrappers such as
-//              CGameList, CServerList, CMapList, CLobbyPlayerList; CPtr: a 32-bit value member (game times).
+//              CGameList, CServerList, CMapList, CGameSetupPlayerList; CPtr: a 32-bit value member (game times).
 //   scheduler  CScheduler (one bucket per game minute) → CCoarseScheduler (10-minute buckets; it keeps using its
 //              base's cursor fields), their CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent
 //              (target, time, code).
@@ -276,7 +276,7 @@ export * from './CLicenceScreen.ts';
 export * from './CList.ts';
 export * from './CMapList.ts';
 export * from './CMsgLog.ts';
-export * from './CLobbyPlayerList.ts';
+export * from './CGameSetupPlayerList.ts';
 export * from './CPreferencesScreen.ts';
 export * from './CPtr.ts';
 export * from './CSoundSlot.ts';

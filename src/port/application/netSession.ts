@@ -507,7 +507,7 @@ export function createNetworkGameWorld(app: CApp) {
         return 1;
     }
     const playerEntries = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
-    // playerEntries is a CLobbyPlayerList; the count is read from its embedded CList
+    // playerEntries is a CGameSetupPlayerList; the count is read from its embedded CList
     const playerCount = playerEntries.items.getSignedCount();
     listMsg.buildGameStarted(playerCount);
     (app.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);

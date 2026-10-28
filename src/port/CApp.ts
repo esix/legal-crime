@@ -59,7 +59,7 @@ import type { CText, Font } from "../host/draw.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CursorHandle, HostModule, Hwnd } from "../host/state.ts";
 // </imports>
-import type { CAppConfig, CAppStats, CGameList, CGameObject, CKickedGameList, CListServerLink, CLobbyPlayerList, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CAppStats, CGameList, CGameObject, CGameSetupPlayerList, CKickedGameList, CListServerLink, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
 
 // Window message carrying a CWorld notification (NOTIFY code, object) to windowProc; posted by forwardWorldNotify.
 const WM_WORLD_NOTIFY = 0x3e9;
@@ -172,7 +172,7 @@ export class CApp {
     declare lastAnnounceTick: number;
     declare isCharTranslationOn: number;
     declare serverList: CServerList;
-    declare playerList: CLobbyPlayerList;
+    declare playerList: CGameSetupPlayerList;
     declare kickedGames: CKickedGameList;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
@@ -290,7 +290,7 @@ export class CApp {
         this.stats.initStats();
         this.listServerLink.initListServerLink();
         this.serverList.initSortedList();
-        this.playerList.initObjList();
+        this.playerList.initSetupPlayerList();
         this.kickedGames.initKickedGameList();
         this.display = 0;
         this.primarySurface = 0;
@@ -445,7 +445,7 @@ export class CApp {
         }
         // embedded member destructors, in reverse construction order
         this.kickedGames.destroyKickedGameList();
-        this.playerList.destroyObjList();
+        this.playerList.destroySetupPlayerList();
         this.serverList.destroySortedList();
         this.listServerLink.destroyListServerLink();
         // CAppConfig's destructor is empty

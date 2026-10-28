@@ -16,7 +16,7 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CLobbyPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The three buttons (RECT table at 0x480c4c; inclusive hit-test bounds, picture blitted at left, top) with their
@@ -74,7 +74,7 @@ export class CNewGameScreen {
     declare alliedVictory: number;
     declare titleText: string;
     declare localPlayerId: number;
-    declare playerEntries: CLobbyPlayerList;
+    declare playerEntries: CGameSetupPlayerList;
     declare pruneCounter: number;
     declare registeredPeerId: number;
     declare registeredGameKey: number;
@@ -103,7 +103,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_41f0e0 at 0x41f0e0
-    // Returns the embedded CLobbyPlayerList (the wrapper object; its CList is its items).
+    // Returns the embedded CGameSetupPlayerList (the wrapper object; its CList is its items).
     /** Returns the embedded joined-player list object. */
     getPlayerEntryList() {
       return this.playerEntries;
@@ -134,7 +134,7 @@ export class CNewGameScreen {
       this.mapListScrollBar.initScrollBar();
       this.playerInfoTextInput.initTextWidget();
       this.startingMoneySpinner.initScrollBar();
-      this.playerEntries.initObjList();
+      this.playerEntries.initSetupPlayerList();
       this.mapList.initMapList();
       this.gameDescriptionInput.initTextWidget();
       this.backgroundSurface = 0;
@@ -244,7 +244,7 @@ export class CNewGameScreen {
       this.buttonSurface = 0;
       this.gameDescriptionInput.destructTextBox();
       this.mapList.clearMaps();
-      this.playerEntries.destroyObjList();
+      this.playerEntries.destroySetupPlayerList();
       this.startingMoneySpinner.destructSlider();
       this.playerInfoTextInput.destructTextBox();
       this.mapListScrollBar.destructSlider();
@@ -313,7 +313,7 @@ export class CNewGameScreen {
     /** Returns the number of entries in the player list, or 1 when it is empty. */
     getPlayerEntryCount() {
       const entries = this.playerEntries;
-      // The count comes from the CList inside the CLobbyPlayerList (its items).
+      // The count comes from the CList inside the CGameSetupPlayerList (its items).
       const count = entries.items.getSignedCount();
       if (count !== 0) {
         return entries.items.getSignedCount();

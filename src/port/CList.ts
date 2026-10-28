@@ -349,7 +349,7 @@ export class CList<T extends CRefItem = any> {
     }
 
     // Original: sub_419040 at 0x419040
-    // Called on the CList at the start of a CLobbyPlayerList. A separate copy of getCount plus sign extension in the
+    // Called on the CList at the start of a CGameSetupPlayerList. A separate copy of getCount plus sign extension in the
     // original (see getCountSigned).
     /** Returns the list's item count sign-extended from 16 bits. */
     getSignedCount() {

@@ -1,5 +1,6 @@
-// The list of players in a network game lobby (CGameSetupPlayer items), wrapping a CList in `items`.
-// Instances live in CApp, CJoinGameScreen and CNewGameScreen.
+// The roster of a network game being set up (CGameSetupPlayer items), wrapping a CList in `items`. Instances live in
+// CApp (the players of the game that starts), CJoinGameScreen and CNewGameScreen. (The chat lobby of the start-net
+// screen is something else: lobby.ts, CLobbyPlayer, CLobbyChatLine.)
 // Original: size 0x10, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -13,22 +14,23 @@ import { MENU_SOUND } from "./soundIds.ts";
 import type { CList, CPacket } from "./classes.ts";
 // </imports>
 
-// CLobbyPlayerList has no vtable; its member functions are methods of this class (create one with new CLobbyPlayerList()).
-export class CLobbyPlayerList {
+// CGameSetupPlayerList has no vtable; its member functions are methods of this class (create one with
+// new CGameSetupPlayerList()).
+export class CGameSetupPlayerList {
     declare items: CList;   // of CGameSetupPlayer
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_444920 at 0x444920
     /** Constructor: initializes the embedded CList; returns this. */
-    initObjList(): this {
+    initSetupPlayerList(): this {
       this.items.initList();          // CList init
       return this;
     }
 
     // Original: sub_444936 at 0x444936
     /** Destructor: pops and deletes every item, then destroys the CList. */
-    destroyObjList() {
+    destroySetupPlayerList() {
       let item = this.items.moveFirst();
       if (item !== 0) {
         do {

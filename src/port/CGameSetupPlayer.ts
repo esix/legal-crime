@@ -126,7 +126,7 @@ export class CGameSetupPlayer extends CRefItem {
     // Original: sub_426990 at 0x426990
     /** Returns the selected flag of a network player list entry. */
     isSelected() {
-        // Every caller takes the item from a CLobbyPlayerList, whose items are always CGameSetupPlayer.
+        // Every caller takes the item from a CGameSetupPlayerList, whose items are always CGameSetupPlayer.
         return this.selectedFlag;
     }
 

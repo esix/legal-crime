@@ -16,7 +16,7 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CGameSessionInfo, CLobbyPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CGameList, CGameSessionInfo, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
@@ -39,7 +39,7 @@ export class CJoinGameScreen {
     declare playerListScrollBar: CScrollBar;
     declare nameInput: CTextWidget;
     declare playerSlotId: number;
-    declare playerList: CLobbyPlayerList;
+    declare playerList: CGameSetupPlayerList;
     declare pruneCounter: number;
     declare mapName: string;
     declare gameDescription: string;
@@ -61,7 +61,7 @@ export class CJoinGameScreen {
     initJoinGameScreen(): this {
       this.playerListScrollBar.initScrollBar();
       this.nameInput.initTextWidget();
-      this.playerList.initObjList();
+      this.playerList.initSetupPlayerList();
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
@@ -109,7 +109,7 @@ export class CJoinGameScreen {
       G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
-      this.playerList.destroyObjList();
+      this.playerList.destroySetupPlayerList();
       this.nameInput.destructTextBox();
       return this.playerListScrollBar.destructSlider();
     }

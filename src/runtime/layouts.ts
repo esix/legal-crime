@@ -203,7 +203,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lastAnnounceTick = 0;
         o.isCharTranslationOn = 0;
         o.serverList = zeroInit({}, "CServerList");
-        o.playerList = zeroInit({}, "CLobbyPlayerList");
+        o.playerList = zeroInit({}, "CGameSetupPlayerList");
         o.kickedGames = zeroInit({}, "CKickedGameList");
     }],
     // CAppConfig — no vtable, size 0x424
@@ -806,7 +806,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.playerListScrollBar = zeroInit({}, "CScrollBar");
         o.nameInput = zeroInit({}, "CTextWidget");
         o.playerSlotId = 0;
-        o.playerList = zeroInit({}, "CLobbyPlayerList");
+        o.playerList = zeroInit({}, "CGameSetupPlayerList");
         o.pruneCounter = 0;
         o.mapName = "";
         o.gameDescription = "";
@@ -1006,7 +1006,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.alliedVictory = 0;
         o.titleText = "";
         o.localPlayerId = 0;
-        o.playerEntries = zeroInit({}, "CLobbyPlayerList");
+        o.playerEntries = zeroInit({}, "CGameSetupPlayerList");
         o.pruneCounter = 0;
         o.registeredPeerId = 0;
         o.registeredGameKey = 0;
@@ -1036,8 +1036,8 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     "CCoarseSchedulerBucket": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CLobbyPlayerList — no vtable, size 0x10
-    "CLobbyPlayerList": [null, (o) => {
+    // CGameSetupPlayerList — no vtable, size 0x10
+    "CGameSetupPlayerList": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
     // CPacket — vtable 0x48d81c, size 0x10c, base CRefItem
@@ -1662,7 +1662,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CCollectorList": 0x14,
     "CSchedulerBucket": 0x14,
     "CCoarseSchedulerBucket": 0x14,
-    "CLobbyPlayerList": 0x10,
+    "CGameSetupPlayerList": 0x10,
     "CPacket": 0x10c,
     "CPacketAck": 0x134,
     "CPlayer": 0x1d4,
@@ -1926,7 +1926,7 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x10808, key: "field_0x10808", width: 4, type: "i32" },
         { off: 0x1080c, key: "field_0x1080c", width: 4, type: "i32" },
         { off: 0x10810, key: "field_0x10810", width: 20, type: "struct", nested: "CServerList" },
-        { off: 0x10824, key: "field_0x10824", width: 16, type: "struct", nested: "CLobbyPlayerList" },
+        { off: 0x10824, key: "field_0x10824", width: 16, type: "struct", nested: "CGameSetupPlayerList" },
         { off: 0x10834, key: "field_0x10834", width: 16, type: "struct", nested: "CKickedGameList" },
     ]),
     "CAppConfig": Object.freeze([
@@ -3055,7 +3055,7 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x10, key: "field_0x10", width: 160, type: "struct", nested: "CScrollBar" },
         { off: 0xb0, key: "field_0xb0", width: 72, type: "struct", nested: "CTextWidget" },
         { off: 0xf8, key: "field_0xf8", width: 2, type: "i16" },
-        { off: 0xfc, key: "field_0xfc", width: 16, type: "struct", nested: "CLobbyPlayerList" },
+        { off: 0xfc, key: "field_0xfc", width: 16, type: "struct", nested: "CGameSetupPlayerList" },
         { off: 0x10c, key: "field_0x10c", width: 4, type: "i32" },
         { off: 0x110, key: "field_0x110", width: 50, type: "array", count: 50, elem: { width: 1, type: "i8" } },
         { off: 0x174, key: "field_0x174", width: 256, type: "array", count: 256, elem: { width: 1, type: "i8" } },
@@ -3298,7 +3298,7 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x378, key: "field_0x378", width: 4, type: "i32" },
         { off: 0x37c, key: "field_0x37c", width: 256, type: "array", count: 256, elem: { width: 1, type: "i8" } },
         { off: 0x47c, key: "field_0x47c", width: 2, type: "i16" },
-        { off: 0x480, key: "field_0x480", width: 16, type: "struct", nested: "CLobbyPlayerList" },
+        { off: 0x480, key: "field_0x480", width: 16, type: "struct", nested: "CGameSetupPlayerList" },
         { off: 0x490, key: "field_0x490", width: 4, type: "i32" },
         { off: 0x494, key: "field_0x494", width: 4, type: "i32" },
         { off: 0x498, key: "field_0x498", width: 4, type: "i32" },
@@ -3328,7 +3328,7 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 16, type: "struct", nested: "CList" },
     ]),
-    "CLobbyPlayerList": Object.freeze([
+    "CGameSetupPlayerList": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 16, type: "struct", nested: "CList" },
     ]),
     "CPacket": Object.freeze([
@@ -4053,7 +4053,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CCollectorList": { field_0x4: "items" },
     "CSchedulerBucket": { field_0x4: "items" },
     "CCoarseSchedulerBucket": { field_0x4: "items" },
-    "CLobbyPlayerList": { field_0x0: "items" },
+    "CGameSetupPlayerList": { field_0x0: "items" },
     "CPacket": { field_0x8: "payload", field_0x108: "payloadLength" },
     "CPacketAck": { field_0x10c: "sequence", field_0x110: "playerId", field_0x114: "ackNumber", field_0x118: "resendCount", field_0x11c: "peerAddress", field_0x12c: "lastSendTick", field_0x130: "firstSendTick" },
     "CPlayer": { field_0x10: "cash", field_0x14: "netIncome", field_0x18: "grossIncome", field_0x1c: "salaryExpenses", field_0x20: "playerName", field_0x88: "alive", field_0x8c: "totalPropertyValue", field_0x90: "bribeShares", field_0xa4: "bribeTotals", field_0xb8: "favourPoints", field_0xcc: "playerIndex", field_0xce: "recruitBaseId", field_0xd0: "categoryIncome", field_0xe4: "categoryBuildingCount", field_0xf8: "categoryMarketShare", field_0x10c: "categoryIncomeMultiplier", field_0x120: "fbiRaidStartTime", field_0x124: "investigationStartTime", field_0x128: "rumourStartTime", field_0x12c: "episodePlayerId", field_0x130: "relationTable", field_0x1b0: "timedEffectTimes", field_0x1d0: "messageGroup", field_0x1d2: "bribePanelEnabled" },
