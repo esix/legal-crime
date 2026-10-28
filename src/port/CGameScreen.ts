@@ -29,7 +29,7 @@ import { elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
 import { SOUND_SLOT_COUNT } from "./application/sound.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, CURSOR, MUSIC_MODE, Rect, setClass } from "./classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
 import { openPrivateChatEntry, toggleChatEntry } from "./gameScreen/chatEntry.ts";
@@ -43,6 +43,7 @@ import { onLeftButtonDown, onMouseButtonUp, onMouseMove, onRightButtonDown } fro
 import { handleObjectNotification, selectNextObject, selectOnly } from "./gameScreen/selection.ts";
 import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
 import { readTickCount } from "./gameTime.ts";
+import { CURSOR } from "./hudIds.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import { drawShadowedText } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";

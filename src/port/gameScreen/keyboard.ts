@@ -4,8 +4,9 @@
 import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
 import { playGameSound } from "../app.ts";
-import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow, CURSOR } from "../classes.ts";
+import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
+import { CURSOR } from "../hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";

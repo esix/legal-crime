@@ -157,7 +157,7 @@ function stateDigest(G) {
         'commandLabelStandGround', 'commandLabelUnload', 'creditLines', 'data_476744', 'data_488c10', 'data_4a1368',
         'data_4a136c', 'data_4a1370', 'data_4a1374', 'data_4a1378', 'data_4a137c', 'data_4a1380', 'data_4a1384',
         'data_4a1388', 'data_4a138c', 'data_4a1390', 'data_4a1394', 'data_4a1398', 'data_4a139c', 'data_4e3a08',
-        'gameTypeNames', 'tickerNames']);
+        'gameTypeNames', 'tickerMessages']);
     let h = 0x811c9dc5;
     const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
     const seen = new Map();

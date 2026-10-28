@@ -5,10 +5,10 @@
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
 import { playGameSound } from "../app.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, CURSOR, INFO_WINDOW_MODE } from "../classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
-import { BUILDING_COMMAND } from "../hudIds.ts";
+import { BUILDING_COMMAND, CURSOR } from "../hudIds.ts";
 import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";

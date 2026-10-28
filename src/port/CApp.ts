@@ -48,6 +48,7 @@ import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessa
 import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { CURSOR } from "./hudIds.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -74,17 +75,6 @@ const SM_CXSCREEN = 0;
 const SM_CYSCREEN = 1;
 // MM_MCINOTIFY's wParam when the CD track played to its end.
 const MCI_NOTIFY_SUCCESSFUL = 1;
-
-/** CApp.cursorIndex and the argument of setCursor: the mouse cursor shown. An index past PROTECT shows ARROW. */
-export const CURSOR = {
-    ARROW: 0,
-    /** A move command is armed. */
-    GOTO: 1,
-    /** An attack command is armed. */
-    ATTACK: 2,
-    /** A protect (patrol / guard) command is armed. */
-    PROTECT: 3,
-};
 
 /** G.selectedScenario values (episode indices into EPISODE_FILE_NAMES) that the app tests. */
 export const SCENARIO = {

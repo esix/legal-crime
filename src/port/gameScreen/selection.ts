@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
-import { CURSOR } from "../classes.ts";
+import { CURSOR } from "../hudIds.ts";
 import { LIST_INSERT, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { centerViewOnCell } from "./mapView.ts";

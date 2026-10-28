@@ -222,3 +222,14 @@ export const BUILDING_PORTRAIT = {
     /** A road or an empty lot. */
     GROUND: 0xc1f,
 } as const;
+
+/** CApp.cursorIndex and the argument of setCursor: the mouse cursor shown. An index past PROTECT shows ARROW. */
+export const CURSOR = {
+    ARROW: 0,
+    /** A move command is armed. */
+    GOTO: 1,
+    /** An attack command is armed. */
+    ATTACK: 2,
+    /** A protect (patrol / guard) command is armed. */
+    PROTECT: 3,
+};
