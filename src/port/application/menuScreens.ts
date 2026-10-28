@@ -3,8 +3,7 @@
 // click dispatch (onLButtonDownMessage in windowMessages.ts); it forwards to CGameScreen.onLeftButtonDown.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { PostMessageA, Sleep } from "../../runtime/win32.ts";
-import { WM_CLOSE } from "../../runtime/winsdk.ts";
+import { Sleep } from "../../runtime/win32.ts";
 import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { TextFile } from "../gameFiles.ts";
@@ -12,7 +11,7 @@ import { NET_PORT } from "../sockets.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
-import { onWorldLoadNotifyPtr, teardownGameSession } from "./gameSession.ts";
+import { onWorldLoadNotifyPtr, postCloseToHwnd, postCloseToMainWindow, teardownGameSession } from "./gameSession.ts";
 import { createNetworkGameWorld, startNetSession } from "./netSession.ts";
 import { playSound, setSoundVolume } from "./sound.ts";
 // </imports>
@@ -70,7 +69,7 @@ export function openMainMenuOrClose(app: CApp, hwnd: Hwnd): boolean {
     if (menu && menu.openScreen() !== 0) {
         return true;
     }
-    PostMessageA(hwnd, WM_CLOSE, 0, 0);
+    postCloseToHwnd(hwnd);
     return false;
 }
 
@@ -96,7 +95,7 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
         const listComm = new CCListCommunication().initListCommunication(NET_PORT.LIST_SERVER);
         app.listCommunication = listComm;
         if (!listComm || listComm.start() !== 0) {
-            PostMessageA(hwnd, WM_CLOSE, 0, 0);
+            postCloseToHwnd(hwnd);
             return;
         }
     }
@@ -107,7 +106,7 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
     if (screen && prepareStartNetScreen(screen) !== 0) {
         return;
     }
-    PostMessageA(hwnd, WM_CLOSE, 0, 0);
+    postCloseToHwnd(hwnd);
 }
 
 // Creates the world of a single-player episode (G.selectedScenario) and starts loading it; on failure logs the
@@ -120,7 +119,7 @@ export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number)
     app.world = world;
     if (!world) {
         appendErrorLog("Game world creation failed!", 1);
-        PostMessageA(hwnd, WM_CLOSE, 0, 0);
+        postCloseToHwnd(hwnd);
         return;
     }
     world.setNotifyCallback(onWorldLoadNotifyPtr, app);
@@ -135,7 +134,7 @@ export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number)
     }
     if (loaded === 0) {
         appendErrorLog("Episode initialization failed!", logLine);
-        PostMessageA(hwnd, WM_CLOSE, 0, 0);
+        postCloseToHwnd(hwnd);
         return;
     }
     app.clearScreen(0, 0, 0);
@@ -262,7 +261,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
     default:
         return;
     }
-    PostMessageA(hwnd, WM_CLOSE, 0, 0);
+    postCloseToHwnd(hwnd);
 }
 
 // Original: sub_4199f0 at 0x4199f0
@@ -318,7 +317,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     }
     if (res === NEW_GAME_RESULT.START) {
         if (createNetworkGameWorld(app) !== 0) {
-            PostMessageA(hwnd, WM_CLOSE, 0, 0);
+            postCloseToHwnd(hwnd);
         }
         return;
     }
@@ -327,14 +326,14 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     }
     // As in the original, a failed teardown posts WM_CLOSE and still opens the start-net screen (no return).
     if (teardownGameSession(app, 0) !== 0) {
-        PostMessageA(hwnd, WM_CLOSE, 0, 0);
+        postCloseToHwnd(hwnd);
     }
     const screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
     if (screen && prepareStartNetScreen(screen) !== 0) {
         return;
     }
-    PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+    postCloseToMainWindow();
 }
 
 // Original: sub_41c951 at 0x41c951
@@ -351,7 +350,7 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
             return;
         }
     }
-    PostMessageA(hwnd, WM_CLOSE, 0, 0);
+    postCloseToHwnd(hwnd);
 }
 
 // Original: sub_41abb0 at 0x41abb0
@@ -397,7 +396,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
         if (scenarioScreen && scenarioScreen.openScreen() !== 0) {
             return;
         }
-        PostMessageA(hwnd, WM_CLOSE, 0, 0);
+        postCloseToHwnd(hwnd);
         return;
     }
     openStartNetWithListServer(app, hwnd, () => {});
@@ -407,7 +406,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
 /** Forwards a click to the game screen; posts WM_CLOSE when the game menu's quit item was chosen. */
 export function handleGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
     if ((app.gameScreen as CGameScreen).onLeftButtonDown(x, y) === EXIT_PRESSED) {
-        PostMessageA(hwnd, WM_CLOSE, 0, 0);
+        postCloseToHwnd(hwnd);
     }
 }
 
@@ -417,13 +416,13 @@ export function pollStartNetScreen(app: CApp) {
     const res = (app.startNetScreen as CStartNetScreen).updateAndDraw();
     if (res === START_NET_RESULT.JOIN) {
         if (startNetSession(app, 0) !== 0) {
-            PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+            postCloseToMainWindow();
         }
         return;
     }
     if (res === START_NET_RESULT.HOST) {
         if (startNetSession(app, 1) !== 0) {
-            PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+            postCloseToMainWindow();
         }
         return;
     }

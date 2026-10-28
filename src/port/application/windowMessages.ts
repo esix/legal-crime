@@ -3,8 +3,8 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int8, setByteN, uge, ugt } from "../../runtime/mem.ts";
-import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
-import { KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB, WM_CLOSE } from "../../runtime/winsdk.ts";
+import { KillTimer, SetTimer, Sleep } from "../../runtime/win32.ts";
+import { KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB } from "../../runtime/winsdk.ts";
 import { setCdMusicMode } from "../app.ts";
 import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, INFO_WINDOW_MODE, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
@@ -15,7 +15,7 @@ import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { emptyProcedure } from "../trivial.ts";
-import { teardownGameSession } from "./gameSession.ts";
+import { postCloseToHwnd, postCloseToMainWindow, teardownGameSession } from "./gameSession.ts";
 import { dispatchListCommPackets } from "./listServer.ts";
 import { deleteListCommunication, handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, openMainMenuOrClose, pollStartNetScreen, startSinglePlayerEpisode } from "./menuScreens.ts";
 import { processCommPackets, tryJoinByAddress } from "./netSession.ts";
@@ -42,15 +42,7 @@ export const TIMER_MS_PER_SECOND = 0x3f3;
 
 // Shared tail blocks (targets of several jumps in the original, at the address in each comment); each call
 // ends the message: the handlers below return right after it.
-// 0x41b063: WM_CLOSE to hwnd
-function postCloseToHwnd(hwnd: Hwnd) {
-    PostMessageA(hwnd, WM_CLOSE, 0, 0);
-}
-
-// 0x41be41: WM_CLOSE to the main window
-function postCloseToMainWindow() {
-    PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
-}
+// 0x41b063: WM_CLOSE to hwnd (postCloseToHwnd); 0x41be41: WM_CLOSE to the main window (postCloseToMainWindow).
 
 // 0x41bb74: CD music level from the config, then Welcome.wav
 function applyMusicVolumeAndWelcome(app: CApp) {

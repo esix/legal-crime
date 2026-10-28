@@ -9,7 +9,18 @@ import { CDatagram, CGameScreen, CStartGameControl, CWorld } from "../classes.ts
 import { crtOperatorDelete } from "../crt.ts";
 // </imports>
 import type { Display } from "../../host/display.ts";
+import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CGameObject, CLocalPlayer } from "../classes.ts";
+
+// Posting WM_CLOSE (the application then shuts down), shared by the application modules; the original writes the
+// PostMessage call inline at each site.
+export function postCloseToHwnd(hwnd: Hwnd) {
+    PostMessageA(hwnd, WM_CLOSE, 0, 0);
+}
+
+export function postCloseToMainWindow() {
+    PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+}
 
 // The world notification callbacks fn(app, value, code), registered with CWorld.setNotifyCallback: code pointers
 // (codePointer) standing for the code addresses of the two CApp methods of the same name, which the original registers.
@@ -36,7 +47,7 @@ export function createGameScreen(app: CApp) {
         app.isInGame = 1;
         return;
     }
-    PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+    postCloseToMainWindow();
 }
 
 // Original: sub_419d00 at 0x419d00
