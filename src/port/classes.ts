@@ -109,6 +109,9 @@
 //     works differently. The note says when, if ever, the difference shows.
 //   `Assumption:` a value or behaviour chosen without evidence from Capone.EXE: host details (font metrics, the
 //     exact result of a Windows call) or a case the game never exercises.
+// Unread results: where the original leaves a value in EAX that no caller reads (a stale register, the last
+//   callee's result), the port returns nothing (`void`, a bare `return;`) and says nothing about it; such returns
+//   carry no comment and no Divergence note.
 // Integer semantics: values are int32 (`| 0`). runtime/mem.ts has the C-width helpers: int16 / uint16 / int8 /
 //   uint8 truncate as a store and reload does, highInt16 / setLo16 / pack16 handle packed x | y << 16 positions,
 //   ult / ugt / ... compare unsigned, idiv32 / irem32 divide (and fault) like x86. Do not drop a truncation unless a

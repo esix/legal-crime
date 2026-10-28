@@ -79,7 +79,7 @@ export const ALIGNED_TEXT_COLOR = {
 /** Draws width-clipped text with a dark shadow in a palette colour, optionally centred. */
 export function drawShadowedText(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     if (surface === 0) {
-        return; // the original returns a stale value here
+        return;
     }
     let align: 'left' | 'center' | 'right' = 'left';
     if (colorIndex >= ALIGN_CENTER) {
@@ -114,7 +114,7 @@ function fittingLength(font: Font, text: CText, maxWidth: number): number {
 /** Draws text clipped to a width with a drop shadow, alignment and colour by index. */
 export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     if (surface === 0) {
-        return; // the original returns a stale value here
+        return;
     }
     let align: 'left' | 'center' | 'right' = 'left';
     if (fontIndex >= ALIGN_RIGHT) {
