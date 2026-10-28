@@ -66,7 +66,7 @@ export class CPacketAck extends CPacket {
     // Takes a SOCKADDR_IN by value as its four dwords (sin_family | sin_port << 16, sin_addr, sin_zero[0..3],
     // sin_zero[4..7]).
     /** Constructor (CPacketAck). */
-    initPacketAckFromAddr(familyPort: number, ipAddr: number, sinZeroLo: number, sinZeroHi: number): any {
+    initPacketAckFromAddr(familyPort: number, ipAddr: number, sinZeroLo: number, sinZeroHi: number): this {
         this.initPacket();
         setClass(this, CPacketAck);
         const zero = 0;
@@ -89,7 +89,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a0b0 at 0x45a0b0
     // Returns the CPacket destructor's result.
     /** Destructor (CPacketAck); does not free the object. */
-    destructPacketAck(): any {
+    destructPacketAck(): this {
         setClass(this, CPacketAck);
         return this.destructPacket();
     }
@@ -399,7 +399,7 @@ export class CPacketAck extends CPacket {
     /** Rebuilds the comm's player-slot list from a type-12 player table packet. */
     applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number) {
       let retVal: any = comm.getSlotList();
-      const slotList = retVal;
+      const slotList: CList<CNetPlayerSlot> = retVal;
       retVal = slotList.moveFirst();
       let slotItem: CNetPlayerSlot | 0 = retVal;
       // first pass: unmark every slot
