@@ -13,6 +13,7 @@ import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.ts";
 import { cbyte } from "../runtime/mem.ts";
 import { scanFields } from "./crt.ts";
 // </imports>
+import type { CText } from "../runtime/mem.ts";
 
 const MAX_OPEN_FILES = 57;
 let openFiles = 0;
@@ -144,7 +145,7 @@ export class BinaryFile {
     }
 
     /** Writes count bytes of a char* operand at offset (a gap before it is zero-filled); returns the end offset. */
-    writeAt(offset: number, buffer: any, count: number) {
+    writeAt(offset: number, buffer: CText, count: number) {
         const old = readFile(this.name)!;
         const end = offset + count;
         const bytes = new Uint8Array(Math.max(old.length, end));

@@ -4,9 +4,9 @@
 // matters to the replay harness: test/replay.mjs names globals in its SKIP_GLOBALS, UNUSED_GLOBALS, TEXT_GLOBALS and
 // STRING_POINTER_GLOBALS sets, so renaming one listed there means renaming it in those sets too.
 import { zeroInit } from './layouts.ts';
-import type { MainWindow } from '../host/state.ts';
-import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapSetupControl, CRelayGame, CRelayPlayer,
-    CStringTable } from '../port/classes.ts';
+import type { HostModule, MainWindow } from '../host/state.ts';
+import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObject, CMapSetupControl, CRelayGame,
+    CRelayPlayer, CStringTable } from '../port/classes.ts';
 
 /** A C string pointer: a string-table entry or another text, or 0 (NULL). */
 type TextPtr = string | 0;
@@ -24,7 +24,11 @@ export interface Globals {
     creditLines: TextPtr[];
     versionAndUnlicensedFlag: number;
     blinkPhase: number;
-    /** 0 until WinMain creates the app, before any game code runs; typed as always present. */
+    /**
+     * The app object: 0 until WinMain creates it (before any game code runs) and again after destroyGlobalApp
+     * (port/app.ts) at shutdown. Typed as always present; the few functions the original guards test it with
+     * `(G.app as CApp | 0) !== 0`.
+     */
     app: CApp;
     mainWindow: MainWindow | 0;
     networkFromCommandLine: number;
@@ -32,7 +36,7 @@ export interface Globals {
     housekeepingCounter: number;
     businessMenuBuilding: CBusinessBuilding | 0;
     businessMenuKind: number;
-    mapObjectTagTable: { tag: TextPtr; factory: ((...args: any[]) => any) | 0 }[];
+    mapObjectTagTable: { tag: TextPtr; factory: (() => CMapObject) | 0 }[];
     gameTypeNames: TextPtr[];
     serverStatusBlinkCounter: number;
     eventTimingWindowStart: number;
@@ -77,7 +81,7 @@ export interface Globals {
     scenarioTexts: ScenarioText[];
     helpTipLines: TextPtr[][];
     crtClockBase: number;
-    hInstance: any;
+    hInstance: HostModule | 0;
     fogColor: number;
     minimapFrameColor: number;
     commandLinePlayerName: string;
