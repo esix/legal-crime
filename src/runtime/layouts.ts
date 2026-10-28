@@ -637,26 +637,6 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.isMinimapFlashing = 0;
         o.facing = 0;
     }],
-    // CDSoundStream — vtable 0x49f26c, size 0x68 (minimum; dead code)
-    "CDSoundStream": [null, (o) => {
-        o.waveFormat = 0;
-        o.mmioHandle = 0;
-        o.dataChunk = zeroInit({}, "MMCKINFO");
-        o.riffChunk = zeroInit({}, "MMCKINFO");
-        o.timerBuffer = 0;
-        o.bufferSize = 0;
-        o.writeCursor = 0;
-        o.bytesPlayed = 0;
-        o.bytesAfterEof = 0;
-        o.isStopping = 0;
-        o.isLooping = 0;
-        o.isEof = 0;
-        o.isPlaying = 0;
-        o.playArg = 0;
-        o.soundBuffer = 0;
-        o.timerId = 0;
-        o.isTimerActive = 0;
-    }],
     // CEmptyLot — vtable 0x47cdb0, size 0x44, base CStaticObject
     "CEmptyLot": ["CStaticObject", (o) => {
     }],
@@ -884,47 +864,6 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lastSeenTime = 0;
         o.hitPoints = 0;
         o.selectionMarkerFrame = 0;
-    }],
-    // CMidiMusic — vtable 0x48e7b8, size 0x38, base CMidiStream (minimum; dead code)
-    "CMidiMusic": ["CMidiStream", (o) => {
-        o.songState = 0;
-        o.volumeLevel = 0;
-        o.savedVolume = 0;
-    }],
-    // CMidiStream — vtable 0x48db1c, size 0x2c (minimum; dead code)
-    "CMidiStream": [null, (o) => {
-        o.streamHandle = 0;
-        o.deviceId = 0;
-        o.timeFormat = 0;
-        o.maxBufferSize = 0;
-        o.formatFlags = 0;
-        o.bufferCount = 0;
-        o.bufferBlock = 0;
-        o.doneBufferCount = 0;
-        o.isPlaying = 0;
-        o.isLooping = 0;
-    }],
-    // CMmChunk — no vtable, size 0x14 (MMCKINFO)
-    "CMmChunk": [null, (o) => {
-        o.ckid = 0;
-        o.chunkSize = 0;
-        o.fccType = 0;
-    }],
-    // CMmio — no vtable, size 0x4
-    "CMmio": [null, (o) => {
-        o.hmmio = 0;
-    }],
-    // CMmioInfo — no vtable, size 0x48 (MMIOINFO)
-    "CMmioInfo": [null, (o) => {
-        o.flags = 0;
-        o.fccIOProc = 0;
-        o.ioProc = 0;
-        o.bufferSize = 0;
-        o.buffer = 0;
-        o.bufferNext = 0;
-        o.bufferEndRead = 0;
-        o.bufferEndWrite = 0;
-        o.userInfo = 0;
     }],
     // CMobileObject — vtable 0x4809c0, size 0x3c, base CMapObject (inferred)
     "CMobileObject": ["CMapObject", (o) => {
@@ -1513,31 +1452,6 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.eventsPerTickBudget = 0;
         o.episodeIndex = 0;
     }],
-    // DSBUFFERDESC — no vtable, size 0x14
-    "DSBUFFERDESC": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-    }],
-    // MIDIHDR_block — no vtable, size 0x40 (header; data follows at +0x40, record stride field_0x10+0x40)
-    "MIDIHDR_block": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = 0;
-    }],
-    // MMCKINFO — no vtable, size 0x14
-    "MMCKINFO": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-    }],
     // CRelayPlayer — no vtable, size 0x80
     "CRelayPlayer": [null, (o) => {
         o.session = 0;
@@ -1585,117 +1499,6 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.objectiveLines = new Array(3).fill(0);
         o.mapName = 0;
     }],
-    // W32_BITMAP — no vtable, size 0x18 (Win32 SDK BITMAP)
-    "W32_BITMAP": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x12 = 0;
-        o.field_0x14 = 0;
-    }],
-    // W32_BITMAPINFOHEADER — no vtable, size 0x28 (Win32 SDK BITMAPINFOHEADER)
-    "W32_BITMAPINFOHEADER": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0xe = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = 0;
-        o.field_0x18 = 0;
-        o.field_0x1c = 0;
-        o.field_0x20 = 0;
-        o.field_0x24 = 0;
-    }],
-    // W32_DDBLTFX — no vtable, size 0x64 (DirectX SDK DDBLTFX)
-    "W32_DDBLTFX": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = 0;
-        o.field_0x18 = 0;
-        o.field_0x1c = 0;
-        o.field_0x20 = 0;
-        o.field_0x24 = 0;
-        o.field_0x28 = 0;
-        o.field_0x2c = 0;
-        o.field_0x30 = 0;
-        o.field_0x34 = 0;
-        o.field_0x38 = 0;
-        o.field_0x3c = 0;
-        o.field_0x40 = 0;
-        o.field_0x44 = 0;
-        o.field_0x48 = 0;
-        o.field_0x4c = 0;
-        o.field_0x50 = 0;
-        o.field_0x54 = zeroInit({}, "W32_DDCOLORKEY");
-        o.field_0x5c = zeroInit({}, "W32_DDCOLORKEY");
-    }],
-    // W32_DDCOLORKEY — no vtable, size 0x8 (DirectX SDK DDCOLORKEY)
-    "W32_DDCOLORKEY": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-    }],
-    // W32_DDPIXELFORMAT — no vtable, size 0x20 (DirectX SDK DDPIXELFORMAT)
-    "W32_DDPIXELFORMAT": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = 0;
-        o.field_0x18 = 0;
-        o.field_0x1c = 0;
-    }],
-    // W32_DDSCAPS — no vtable, size 0x4 (DirectX SDK DDSCAPS)
-    "W32_DDSCAPS": [null, (o) => {
-        o.field_0x0 = 0;
-    }],
-    // W32_DDSURFACEDESC — no vtable, size 0x6c (DirectX 3/5 SDK DDSURFACEDESC)
-    "W32_DDSURFACEDESC": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-        o.field_0x14 = 0;
-        o.field_0x18 = 0;
-        o.field_0x1c = 0;
-        o.field_0x20 = 0;
-        o.field_0x24 = 0;
-        o.field_0x28 = zeroInit({}, "W32_DDCOLORKEY");
-        o.field_0x30 = zeroInit({}, "W32_DDCOLORKEY");
-        o.field_0x38 = zeroInit({}, "W32_DDCOLORKEY");
-        o.field_0x40 = zeroInit({}, "W32_DDCOLORKEY");
-        o.field_0x48 = zeroInit({}, "W32_DDPIXELFORMAT");
-        o.field_0x68 = 0;
-    }],
-    // W32_DSBUFFERDESC — no vtable, size 0x14 (dsound.h (DirectX 5 SDK) DSBUFFERDESC; same shape as DSBUFFERDESC above)
-    "W32_DSBUFFERDESC": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0x10 = 0;
-    }],
-    // W32_HOSTENT — no vtable, size 0x10 (winsock.h HOSTENT; returned by gethostbyname, host-owned)
-    "W32_HOSTENT": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xa = 0;
-        o.field_0xc = 0;
-    }],
-    // W32_LOGPALETTE — no vtable, size 0x404 (Win32 SDK LOGPALETTE with 256 entries = 0x404 bytes; the game allocates 0x408, and the 4 bytes past palPalEntry[255] have no field)
-    "W32_LOGPALETTE": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
-        o.field_0x4 = Array.from({ length: 256 }, () => zeroInit({}, "W32_PALETTEENTRY"));
-    }],
     // W32_MSG — no vtable, size 0x1c (Win32 SDK MSG)
     "W32_MSG": [null, (o) => {
         o.hwnd = 0;
@@ -1704,13 +1507,6 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lParam = 0;
         o.time = 0;
         o.pt = zeroInit({}, "W32_POINT");
-    }],
-    // W32_PALETTEENTRY — no vtable, size 0x4 (Win32 SDK PALETTEENTRY)
-    "W32_PALETTEENTRY": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x1 = 0;
-        o.field_0x2 = 0;
-        o.field_0x3 = 0;
     }],
     // W32_POINT — no vtable, size 0x8 (Win32 SDK POINT)
     "W32_POINT": [null, (o) => {
@@ -1724,18 +1520,6 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.right = 0;
         o.bottom = 0;
     }],
-    // W32_RGBQUAD — no vtable, size 0x4 (Win32 SDK RGBQUAD)
-    "W32_RGBQUAD": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x1 = 0;
-        o.field_0x2 = 0;
-        o.field_0x3 = 0;
-    }],
-    // W32_SIZE — no vtable, size 0x8 (Win32 SDK SIZE)
-    "W32_SIZE": [null, (o) => {
-        o.cx = 0;
-        o.cy = 0;
-    }],
     // W32_WNDCLASSA — no vtable, size 0x28 (Win32 SDK WNDCLASSA)
     "W32_WNDCLASSA": [null, (o) => {
         o.style = 0;
@@ -1748,26 +1532,6 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.hbrBackground = 0;
         o.lpszMenuName = 0;
         o.lpszClassName = 0;
-    }],
-    // W32_WSADATA — no vtable, size 0x190 (WinSock 1.1 SDK WSADATA; WSADESCRIPTION_LEN 256, WSASYS_STATUS_LEN 128, 2 bytes padding at +0x18a)
-    "W32_WSADATA": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
-        o.field_0x4 = new Uint8Array(257);
-        o.field_0x105 = new Uint8Array(129);
-        o.field_0x186 = 0;
-        o.field_0x188 = 0;
-        o.field_0x18c = 0;
-    }],
-    // WAVEFORMATEX — no vtable, size 0x12 (cbExtra follows)
-    "WAVEFORMATEX": [null, (o) => {
-        o.field_0x0 = 0;
-        o.field_0x2 = 0;
-        o.field_0x4 = 0;
-        o.field_0x8 = 0;
-        o.field_0xc = 0;
-        o.field_0xe = 0;
-        o.field_0x10 = 0;
     }],
 };
 
@@ -1844,7 +1608,6 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CNoOpControl": 0x10,
     "CCop": 0x48,
     "CPoliceCar": 0x44,
-    "CDSoundStream": 0x68,
     "CEmptyLot": 0x44,
     "CEmptyLotSprite": 0x48,
     "CEmptyLot_G": 0x44,
@@ -1872,11 +1635,6 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CLocalPlayer": 0x1d4,
     "CMapList": 0x10,
     "CMapObject": 0x28,
-    "CMidiMusic": 0x38,
-    "CMidiStream": 0x2c,
-    "CMmChunk": 0x14,
-    "CMmio": 0x4,
-    "CMmioInfo": 0x48,
     "CMobileObject": 0x3c,
     "CMsgLog": 0x10,
     "CTickerTextList": 0x14,
@@ -1946,33 +1704,15 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CTextWidgetBase": 0x14,
     "CTile": 0x18,
     "CWorld": 0x50c,
-    "DSBUFFERDESC": 0x14,
-    "MIDIHDR_block": 0x40,
-    "MMCKINFO": 0x14,
     "CRelayPlayer": 0x80,
     "CRelayGame": 0x8c,
     "RECT": 0x10,
     "SOCKADDR_IN": 0x10,
     "ScenarioText": 0x4c,
-    "W32_BITMAP": 0x18,
-    "W32_BITMAPINFOHEADER": 0x28,
-    "W32_DDBLTFX": 0x64,
-    "W32_DDCOLORKEY": 0x8,
-    "W32_DDPIXELFORMAT": 0x20,
-    "W32_DDSCAPS": 0x4,
-    "W32_DDSURFACEDESC": 0x6c,
-    "W32_DSBUFFERDESC": 0x14,
-    "W32_HOSTENT": 0x10,
-    "W32_LOGPALETTE": 0x404,
     "W32_MSG": 0x1c,
-    "W32_PALETTEENTRY": 0x4,
     "W32_POINT": 0x8,
     "W32_RECT": 0x10,
-    "W32_RGBQUAD": 0x4,
-    "W32_SIZE": 0x8,
     "W32_WNDCLASSA": 0x28,
-    "W32_WSADATA": 0x190,
-    "WAVEFORMATEX": 0x12,
 };
 
 /**
@@ -3064,26 +2804,6 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x3c, key: "field_0x3c", width: 4, type: "i32" },
         { off: 0x40, key: "field_0x40", width: 4, type: "i32" },
     ]),
-    "CDSoundStream": Object.freeze([
-        { off: 0x0, key: "vtable", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "ptr" },
-        { off: 0xc, key: "field_0xc", width: 20, type: "struct", nested: "MMCKINFO" },
-        { off: 0x20, key: "field_0x20", width: 20, type: "struct", nested: "MMCKINFO" },
-        { off: 0x34, key: "field_0x34", width: 4, type: "ptr" },
-        { off: 0x38, key: "field_0x38", width: 4, type: "u32" },
-        { off: 0x3c, key: "field_0x3c", width: 4, type: "u32" },
-        { off: 0x40, key: "field_0x40", width: 4, type: "u32" },
-        { off: 0x44, key: "field_0x44", width: 4, type: "u32" },
-        { off: 0x48, key: "field_0x48", width: 4, type: "i32" },
-        { off: 0x4c, key: "field_0x4c", width: 4, type: "i32" },
-        { off: 0x50, key: "field_0x50", width: 4, type: "i32" },
-        { off: 0x54, key: "field_0x54", width: 4, type: "i32" },
-        { off: 0x58, key: "field_0x58", width: 4, type: "i32" },
-        { off: 0x5c, key: "field_0x5c", width: 4, type: "ptr" },
-        { off: 0x60, key: "field_0x60", width: 4, type: "u32" },
-        { off: 0x64, key: "field_0x64", width: 4, type: "i32" },
-    ]),
     "CEmptyLot": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 2, type: "i16" },
@@ -3426,54 +3146,6 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x1c, key: "field_0x1c", width: 4, type: "i32" },
         { off: 0x20, key: "field_0x20", width: 2, type: "u16" },
         { off: 0x24, key: "field_0x24", width: 4, type: "i32" },
-    ]),
-    "CMidiMusic": Object.freeze([
-        { off: 0x0, key: "vtable", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "u32" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "u32" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "ptr" },
-        { off: 0x20, key: "field_0x20", width: 4, type: "u32" },
-        { off: 0x24, key: "field_0x24", width: 4, type: "i32" },
-        { off: 0x28, key: "field_0x28", width: 4, type: "i32" },
-        { off: 0x2c, key: "field_0x2c", width: 4, type: "u32" },
-        { off: 0x30, key: "field_0x30", width: 4, type: "i32" },
-        { off: 0x34, key: "field_0x34", width: 4, type: "u32" },
-    ]),
-    "CMidiStream": Object.freeze([
-        { off: 0x0, key: "vtable", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "u32" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "u32" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "ptr" },
-        { off: 0x20, key: "field_0x20", width: 4, type: "u32" },
-        { off: 0x24, key: "field_0x24", width: 4, type: "i32" },
-        { off: 0x28, key: "field_0x28", width: 4, type: "i32" },
-    ]),
-    "CMmChunk": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-    ]),
-    "CMmio": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
-    ]),
-    "CMmioInfo": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "i32" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "ptr" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "ptr" },
-        { off: 0x20, key: "field_0x20", width: 4, type: "ptr" },
-        { off: 0x24, key: "field_0x24", width: 4, type: "ptr" },
-        { off: 0x30, key: "field_0x30", width: 4, type: "u32" },
     ]),
     "CMobileObject": Object.freeze([
         { off: 0x0, key: "vtable", width: 4, type: "ptr" },
@@ -4195,28 +3867,6 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x506, key: "field_0x506", width: 4, type: "i32" },
         { off: 0x50a, key: "field_0x50a", width: 2, type: "i16" },
     ]),
-    "DSBUFFERDESC": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "ptr" },
-    ]),
-    "MIDIHDR_block": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "ptr" },
-    ]),
-    "MMCKINFO": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
-    ]),
     "CRelayPlayer": Object.freeze([
         { off: 0x64, key: "field_0x64", width: 4, type: "ptr" },
         { off: 0x68, key: "field_0x68", width: 4, type: "i32" },
@@ -4259,107 +3909,6 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x3c, key: "field_0x3c", width: 12, type: "array", count: 3, elem: { width: 4, type: "ptr" } },
         { off: 0x48, key: "field_0x48", width: 4, type: "ptr" },
     ]),
-    "W32_BITMAP": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "i32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
-        { off: 0x10, key: "field_0x10", width: 2, type: "u16" },
-        { off: 0x12, key: "field_0x12", width: 2, type: "u16" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "ptr" },
-    ]),
-    "W32_BITMAPINFOHEADER": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
-        { off: 0xc, key: "field_0xc", width: 2, type: "u16" },
-        { off: 0xe, key: "field_0xe", width: 2, type: "u16" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "u32" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "i32" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "i32" },
-        { off: 0x20, key: "field_0x20", width: 4, type: "u32" },
-        { off: 0x24, key: "field_0x24", width: 4, type: "u32" },
-    ]),
-    "W32_DDBLTFX": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "u32" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "u32" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "u32" },
-        { off: 0x20, key: "field_0x20", width: 4, type: "u32" },
-        { off: 0x24, key: "field_0x24", width: 4, type: "u32" },
-        { off: 0x28, key: "field_0x28", width: 4, type: "u32" },
-        { off: 0x2c, key: "field_0x2c", width: 4, type: "u32" },
-        { off: 0x30, key: "field_0x30", width: 4, type: "u32" },
-        { off: 0x34, key: "field_0x34", width: 4, type: "u32" },
-        { off: 0x38, key: "field_0x38", width: 4, type: "u32" },
-        { off: 0x3c, key: "field_0x3c", width: 4, type: "u32" },
-        { off: 0x40, key: "field_0x40", width: 4, type: "u32" },
-        { off: 0x44, key: "field_0x44", width: 4, type: "u32" },
-        { off: 0x48, key: "field_0x48", width: 4, type: "u32" },
-        { off: 0x4c, key: "field_0x4c", width: 4, type: "u32" },
-        { off: 0x50, key: "field_0x50", width: 4, type: "u32" },
-        { off: 0x54, key: "field_0x54", width: 8, type: "struct", nested: "W32_DDCOLORKEY" },
-        { off: 0x5c, key: "field_0x5c", width: 8, type: "struct", nested: "W32_DDCOLORKEY" },
-    ]),
-    "W32_DDCOLORKEY": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-    ]),
-    "W32_DDPIXELFORMAT": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "u32" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "u32" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "u32" },
-    ]),
-    "W32_DDSCAPS": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-    ]),
-    "W32_DDSURFACEDESC": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "i32" },
-        { off: 0x14, key: "field_0x14", width: 4, type: "u32" },
-        { off: 0x18, key: "field_0x18", width: 4, type: "u32" },
-        { off: 0x1c, key: "field_0x1c", width: 4, type: "u32" },
-        { off: 0x20, key: "field_0x20", width: 4, type: "u32" },
-        { off: 0x24, key: "field_0x24", width: 4, type: "ptr" },
-        { off: 0x28, key: "field_0x28", width: 8, type: "struct", nested: "W32_DDCOLORKEY" },
-        { off: 0x30, key: "field_0x30", width: 8, type: "struct", nested: "W32_DDCOLORKEY" },
-        { off: 0x38, key: "field_0x38", width: 8, type: "struct", nested: "W32_DDCOLORKEY" },
-        { off: 0x40, key: "field_0x40", width: 8, type: "struct", nested: "W32_DDCOLORKEY" },
-        { off: 0x48, key: "field_0x48", width: 32, type: "struct", nested: "W32_DDPIXELFORMAT" },
-        { off: 0x68, key: "field_0x68", width: 4, type: "u32" },
-    ]),
-    "W32_DSBUFFERDESC": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "u32" },
-        { off: 0x10, key: "field_0x10", width: 4, type: "ptr" },
-    ]),
-    "W32_HOSTENT": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "ptr" },
-        { off: 0x8, key: "field_0x8", width: 2, type: "i16" },
-        { off: 0xa, key: "field_0xa", width: 2, type: "i16" },
-        { off: 0xc, key: "field_0xc", width: 4, type: "ptr" },
-    ]),
-    "W32_LOGPALETTE": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 2, type: "u16" },
-        { off: 0x2, key: "field_0x2", width: 2, type: "u16" },
-        { off: 0x4, key: "field_0x4", width: 1024, type: "array", count: 256, elem: { width: 4, type: "struct", nested: "W32_PALETTEENTRY" } },
-    ]),
     "W32_MSG": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "ptr" },
         { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
@@ -4367,12 +3916,6 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
         { off: 0x10, key: "field_0x10", width: 4, type: "u32" },
         { off: 0x14, key: "field_0x14", width: 8, type: "struct", nested: "W32_POINT" },
-    ]),
-    "W32_PALETTEENTRY": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 1, type: "u8" },
-        { off: 0x1, key: "field_0x1", width: 1, type: "u8" },
-        { off: 0x2, key: "field_0x2", width: 1, type: "u8" },
-        { off: 0x3, key: "field_0x3", width: 1, type: "u8" },
     ]),
     "W32_POINT": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "i32" },
@@ -4383,16 +3926,6 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
         { off: 0x8, key: "field_0x8", width: 4, type: "i32" },
         { off: 0xc, key: "field_0xc", width: 4, type: "i32" },
-    ]),
-    "W32_RGBQUAD": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 1, type: "u8" },
-        { off: 0x1, key: "field_0x1", width: 1, type: "u8" },
-        { off: 0x2, key: "field_0x2", width: 1, type: "u8" },
-        { off: 0x3, key: "field_0x3", width: 1, type: "u8" },
-    ]),
-    "W32_SIZE": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 4, type: "i32" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "i32" },
     ]),
     "W32_WNDCLASSA": Object.freeze([
         { off: 0x0, key: "field_0x0", width: 4, type: "u32" },
@@ -4405,24 +3938,6 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
         { off: 0x1c, key: "field_0x1c", width: 4, type: "ptr" },
         { off: 0x20, key: "field_0x20", width: 4, type: "ptr" },
         { off: 0x24, key: "field_0x24", width: 4, type: "ptr" },
-    ]),
-    "W32_WSADATA": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 2, type: "u16" },
-        { off: 0x2, key: "field_0x2", width: 2, type: "u16" },
-        { off: 0x4, key: "field_0x4", width: 257, type: "array", count: 257, elem: { width: 1, type: "u8" } },
-        { off: 0x105, key: "field_0x105", width: 129, type: "array", count: 129, elem: { width: 1, type: "u8" } },
-        { off: 0x186, key: "field_0x186", width: 2, type: "u16" },
-        { off: 0x188, key: "field_0x188", width: 2, type: "u16" },
-        { off: 0x18c, key: "field_0x18c", width: 4, type: "ptr" },
-    ]),
-    "WAVEFORMATEX": Object.freeze([
-        { off: 0x0, key: "field_0x0", width: 2, type: "u16" },
-        { off: 0x2, key: "field_0x2", width: 2, type: "u16" },
-        { off: 0x4, key: "field_0x4", width: 4, type: "u32" },
-        { off: 0x8, key: "field_0x8", width: 4, type: "u32" },
-        { off: 0xc, key: "field_0xc", width: 2, type: "u16" },
-        { off: 0xe, key: "field_0xe", width: 2, type: "u16" },
-        { off: 0x10, key: "field_0x10", width: 2, type: "u16" },
     ]),
 };
 
@@ -4444,7 +3959,6 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
     "W32_RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
     "W32_POINT": { field_0x0: "x", field_0x4: "y" },
-    "W32_SIZE": { field_0x0: "cx", field_0x4: "cy" },
     "CCreditsScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "unknown10", field_0x14: "unknown14" },
     "CMainMenuScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "lastAnimTick", field_0x14: "slotAnimFrames", field_0x28: "slotAnimIds", field_0x3c: "unknown3c" },
     "CTileSet": { field_0x0: "imageSurfaces", field_0x4: "imageCount", field_0x8: "tiles", field_0xc: "tileCount", field_0x10: "globalFrame", field_0x14: "maxFrameCount", field_0x18: "clipLeft", field_0x1c: "clipTop", field_0x20: "clipRight", field_0x24: "clipBottom", field_0x28: "colorKey" },
@@ -4495,7 +4009,6 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CMapStartPointChunkControl": { field_0x10: "startPoints", field_0x88: "startPointCount" },
     "CCop": { field_0x3c: "assignedCommand", field_0x40: "policeStation", field_0x44: "pursuitState" },
     "CPoliceCar": { field_0x3c: "isMinimapFlashing", field_0x40: "facing" },
-    "CDSoundStream": { field_0x4: "waveFormat", field_0x8: "mmioHandle", field_0xc: "dataChunk", field_0x20: "riffChunk", field_0x34: "timerBuffer", field_0x38: "bufferSize", field_0x3c: "writeCursor", field_0x40: "bytesPlayed", field_0x44: "bytesAfterEof", field_0x48: "isStopping", field_0x4c: "isLooping", field_0x50: "isEof", field_0x54: "isPlaying", field_0x58: "playArg", field_0x5c: "soundBuffer", field_0x60: "timerId", field_0x64: "isTimerActive" },
     "CEmptyLotSprite": { field_0x44: "unknown44" },
     "CFootprintObject": { field_0x44: "footprintList", field_0x58: "unknown58", field_0x70: "unknown70", field_0x74: "unknown74" },
     "CGameInput": { field_0x4: "world" },
@@ -4516,11 +4029,6 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CStringKeyListNode": { field_0x18: "unknown18" },
     "CMapList": { field_0x0: "maps" },
     "CMapObject": { field_0x10: "selected", field_0x14: "owner", field_0x18: "localRelation", field_0x1c: "lastSeenTime", field_0x20: "hitPoints", field_0x24: "selectionMarkerFrame" },
-    "CMidiMusic": { field_0x2c: "songState", field_0x30: "volumeLevel", field_0x34: "savedVolume" },
-    "CMidiStream": { field_0x4: "streamHandle", field_0x8: "deviceId", field_0xc: "timeFormat", field_0x10: "maxBufferSize", field_0x14: "formatFlags", field_0x18: "bufferCount", field_0x1c: "bufferBlock", field_0x20: "doneBufferCount", field_0x24: "isPlaying", field_0x28: "isLooping" },
-    "CMmChunk": { field_0x0: "ckid", field_0x4: "chunkSize", field_0x8: "fccType" },
-    "CMmio": { field_0x0: "hmmio" },
-    "CMmioInfo": { field_0x0: "flags", field_0x4: "fccIOProc", field_0x8: "ioProc", field_0x14: "bufferSize", field_0x18: "buffer", field_0x1c: "bufferNext", field_0x20: "bufferEndRead", field_0x24: "bufferEndWrite", field_0x30: "userInfo" },
     "CMobileObject": { field_0x28: "hostObject", field_0x2c: "mobileCellPos", field_0x30: "auxValue", field_0x34: "stepCountdown", field_0x38: "animFrame" },
     "CMsgLog": { field_0x0: "messages" },
     "CTickerTextList": { field_0x0: "names", field_0x10: "selectedIndex" },
