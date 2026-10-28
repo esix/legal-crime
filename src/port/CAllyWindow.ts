@@ -241,18 +241,10 @@ export class CAllyWindow {
             return 1;
           }
           do {
-            let cmd: any;
-            if ((item.getIconX() | 0) < splitX) {
-              let newCmd = new CSetAllianceCommand();
-              const iconPlayer = item.getAllianceIconPlayer() as CPlayer;
-              newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer, RELATION.ENEMY);
-              cmd = newCmd;
-            } else {
-              let newCmd = new CSetAllianceCommand();
-              const iconPlayer2 = item.getAllianceIconPlayer() as CPlayer;
-              newCmd = newCmd.initSetAllianceCommand(this.world, iconPlayer2, RELATION.ALLY);
-              cmd = newCmd;
-            }
+            // left of the split: enemy, right of it: ally (one copy per side in the original)
+            const relation = (item.getIconX() | 0) < splitX ? RELATION.ENEMY : RELATION.ALLY;
+            const cmd = new CSetAllianceCommand().initSetAllianceCommand(this.world, item.getAllianceIconPlayer() as CPlayer,
+                relation) as CSetAllianceCommand | 0;   // (the original tests it)
             if (cmd !== 0) {
               this.world.issueCommand(cmd);
             }

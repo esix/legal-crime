@@ -63,7 +63,7 @@ export class CTileSet {
 
     // Original: sub_437693 at 0x437693
     /** Constructor: zeroes the tile set, frame max 1, colour key 0xf2; returns this. */
-    initTileSet(): any {   // any: CGameScreen tests the result against 0
+    initTileSet(): this | 0 {   // always this; CGameScreen tests the result against 0
       this.imageSurfaces = 0;
       this.imageCount = 0;
       this.tiles = 0;
