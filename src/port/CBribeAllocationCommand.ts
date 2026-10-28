@@ -3,6 +3,7 @@
 // divided by 1000 again when executed.
 // Original: vtable 0x483b80, size 0x28.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { crtFtol } from "./crt.ts";
@@ -23,7 +24,7 @@ export class CBribeAllocationCommand extends CCommand {
       }
       let i = 0;                            // 16-bit loop index
       do {
-        const idx = (i << 16) >> 16;
+        const idx = int16(i);
         const q = div(fromInt32(this.param(idx)), fromDouble(PARAM_SCALE));
         const share = toFloat32(q);            // passed as float32
         player.setBribeShare(i, share);
@@ -47,7 +48,7 @@ export class CBribeAllocationCommand extends CCommand {
       this.allocArgLists(0, 0, 5);              // no actors or targets, 5 params
       let i = 0;
       do {
-        const idx = (i << 16) >> 16;
+        const idx = int16(i);
         const product = mul(fromDouble(values[idx]), fromDouble(PARAM_SCALE));
         const scaled = crtFtol(product);          // truncates
         this.setParam(idx, scaled);

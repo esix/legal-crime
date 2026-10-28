@@ -2,6 +2,7 @@
 // player, optionally with a starting hotel HQ and two characters, and applies the AI difficulty.
 // Original: vtable 0x47613c, size 0x80.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { isNetPlayerDemo } from "./app.ts";
 import { CAddPlayerControl, CPlayerEliminatedCondition, setClass } from "./classes.ts";
 // </imports>
@@ -61,8 +62,8 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       this.initAddPlayerControl(id, kind, name);
       setClass(this, CAddEpisodePlayerControl);
       this.spawnsStartingHq = startsWithHq | 0;
-      this.aiDifficulty = (aiLevel << 16) >> 16;
-      this.episodeFileId = (episodeId << 16) >> 16;
+      this.aiDifficulty = int16(aiLevel);
+      this.episodeFileId = int16(episodeId);
       return this;
     }
 }

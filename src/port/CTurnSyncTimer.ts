@@ -4,7 +4,7 @@
 // one entry of the world's delete queue (WORLD_LIST.DELETE_QUEUE). Extends CGameObject.
 // Original: vtable 0x488cbc, size 0x20.
 // <imports>
-import { int16 } from "../runtime/mem.ts";
+import { int16, int8 } from "../runtime/mem.ts";
 import { queryCommStatus } from "./app.ts";
 import { CGameObject, CTurnAckControl, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
@@ -38,7 +38,7 @@ export class CTurnSyncTimer extends CGameObject {
       this.syncStartTick = readTickCount() | 0;
       this.isLocalTurnDone = 0;
       this.hasSentTurnAck = 0;
-      this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
+      this.lastSyncPhase = int8(this.world.getSyncPhase());
       return this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
     }
 
@@ -75,7 +75,7 @@ export class CTurnSyncTimer extends CGameObject {
             (this.world.isEpisodeLoadedAndJoined() === 0 || this.isLocalTurnDone !== 0)) {
           this.isLocalTurnDone = 0;
           this.hasSentTurnAck = 0;
-          this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
+          this.lastSyncPhase = int8(this.world.getSyncPhase());
           const timeRef = this.world.getGameTimeValue();
           const periodTime = roundUpToNextPeriod(timeRef);
           this.syncStartTick = readTickCount() | 0;

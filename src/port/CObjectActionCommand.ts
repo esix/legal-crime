@@ -2,6 +2,7 @@
 // no fields: the target object id is targetIds[0] and the notification code is params[0].
 // Original: vtable 0x483af4, size 0x28, factory id 0x18.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
 import type { CGameObject, CMapObject, CWorld } from "./classes.ts";
@@ -40,7 +41,7 @@ export class CObjectActionCommand extends CCommand {
       this.allocArgLists(0, 1, 1);              // no actors, one target id, one param
       const id = target.getObjectId();      // 16-bit id
       this.setTargetId(0, id);
-      this.setParam(0, (notifyCode << 16) >> 16);
+      this.setParam(0, int16(notifyCode));
       return this;
     }
 

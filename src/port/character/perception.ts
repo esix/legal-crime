@@ -107,7 +107,7 @@ function findTargets(character: CCharacter): ScanTargets {
   const radius = int16(character.getVisionRadius());
   const centerX = int16(character.mobileCellPos);
   const maxX = centerX + radius;
-  let cellX = ((centerX - radius) << 16) >> 16;
+  let cellX = int16(centerX - radius);
   if (maxX < cellX) {
     return found;
   }
@@ -115,15 +115,15 @@ function findTargets(character: CCharacter): ScanTargets {
     // outer loop (column x)
     const centerY = highInt16(character.mobileCellPos);
     const maxY = centerY + radius;
-    let cellY = ((centerY - radius) << 16) >> 16;
+    let cellY = int16(centerY - radius);
     if (!(maxY < cellY)) {
       const maskStride = 2 * radius + 1;
       do {
         // inner loop (row y)
         scanCell: {
           // only the low 16 bits are used
-          const maskX = ((cellX - character.mobileCellPos + radius) << 16) >> 16;
-          const maskY = ((cellY - highInt16(character.mobileCellPos) + radius) << 16) >> 16;
+          const maskX = int16(cellX - character.mobileCellPos + radius);
+          const maskY = int16(cellY - highInt16(character.mobileCellPos) + radius);
           // In bounds: the mask holds (2R+1)^2 bytes for the maximum vision radius R, and the current
           // radius never exceeds R.
           if (character.visionMask[((maskY * maskStride) + maskX)] === 0) {
@@ -211,10 +211,10 @@ function findTargets(character: CCharacter): ScanTargets {
             }
           }
         }
-        cellY = ((cellY + 1) << 16) >> 16;
+        cellY = int16(cellY + 1);
       } while ((highInt16(character.mobileCellPos) + radius) >= cellY);
     }
-    cellX = ((cellX + 1) << 16) >> 16;
+    cellX = int16(cellX + 1);
   } while ((int16(character.mobileCellPos) + radius) >= cellX);
   return found;
 }
@@ -478,11 +478,11 @@ function moveOffCrowdedCell(character: CCharacter) {
   do {
     const cellX = int16(character.mobileCellPos);
     dir = ((i + startDir) % 4) | 0;
-    const k = (dir << 16) >> 16;
+    const k = int16(dir);
     // k is always a DIRECTION 0..3: both i and startDir are 0..3.
-    const newX = ((cellX + DIRECTION_DX[k]) << 16) >> 16;
+    const newX = int16(cellX + DIRECTION_DX[k]);
     const cellY = highInt16(character.mobileCellPos);
-    const newY = ((cellY + DIRECTION_DY[k]) << 16) >> 16;
+    const newY = int16(cellY + DIRECTION_DY[k]);
     const newPos = pack16(newX, newY);
     if (character.world.isCellInMapBounds(newPos) !== 0) {
       const objId = character.world.getCellObjectId(newPos);
@@ -502,10 +502,10 @@ function moveOffCrowdedCell(character: CCharacter) {
     do {
       const cellX = int16(character.mobileCellPos);
       dir = ((i + startDir) % 4) | 0;
-      const k = (dir << 16) >> 16;
-      const newX = ((cellX + DIRECTION_DX[k]) << 16) >> 16;
+      const k = int16(dir);
+      const newX = int16(cellX + DIRECTION_DX[k]);
       const cellY = highInt16(character.mobileCellPos);
-      const newY = ((cellY + DIRECTION_DY[k]) << 16) >> 16;
+      const newY = int16(cellY + DIRECTION_DY[k]);
       const newPos = pack16(newX, newY);
       if (character.world.isCellInMapBounds(newPos) !== 0) {
         const objId = character.world.getCellObjectId(newPos);

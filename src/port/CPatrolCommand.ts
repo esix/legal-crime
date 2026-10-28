@@ -2,6 +2,7 @@
 // waypointA/waypointB are resolved from targetIds[1]/[2] when the command starts; neither constructor sets them.
 // Original: vtable 0x483e54, size 0x68.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CUnitOrderCommand, FACTORY_EVENT, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
 import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
@@ -15,7 +16,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Original: sub_429375 at 0x429375
     // Execute.
     onTimerEvent(eventCode: number) {
-      if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
+      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         this.waypointA = this.world.getObjectById(this.targetId(1)) as CMapObject | 0;
         const pointB = this.world.getObjectById(this.targetId(2)) as CMapObject | 0;
         this.waypointB = pointB;

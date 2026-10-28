@@ -3,6 +3,7 @@
 // CVictoryCondition.
 // Original: vtable 0x491418, size 0x10.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
@@ -25,7 +26,7 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
         do {
           if (unit.getUnitType() === this.unitType) {
             if (unit.isAlive() !== 0) {
-              aliveCount = ((aliveCount + 1) << 16) >> 16;
+              aliveCount = int16(aliveCount + 1);
             }
           }
           unit = objList.seek(LIST_OP.NEXT, 0);
@@ -54,7 +55,7 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
       setClass(this, CUnitTypeBelowCountCondition);
       this.player = ownerPlayer;
       this.unitType = unitTypeId | 0;
-      this.countLimit = (limit << 16) >> 16;
+      this.countLimit = int16(limit);
       return this;
     }
 }

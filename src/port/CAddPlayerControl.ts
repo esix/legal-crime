@@ -3,6 +3,7 @@
 // char[0x65].
 // Original: vtable 0x4760d0, size 0x78.
 // <imports>
+import { int16, int8 } from "../runtime/mem.ts";
 import { isNetPlayerDemo } from "./app.ts";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, NAME_KIND, setClass } from "./classes.ts";
 import { cString } from "./crt.ts";
@@ -149,8 +150,8 @@ export class CAddPlayerControl extends CControl {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CAddPlayerControl);
-      this.createdPlayerId = (id << 16) >> 16;
-      this.createdPlayerKind = (kind << 24) >> 24;
+      this.createdPlayerId = int16(id);
+      this.createdPlayerKind = int8(kind);
       this.createdPlayerName = cString(name);
       return this;
     }

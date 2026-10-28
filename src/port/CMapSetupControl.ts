@@ -53,9 +53,9 @@ function issueInChunks(getCount: () => number, chunkSize: number, issueChunk: (f
       const remaining = getCount() - start;
       if (remaining > chunkSize) {
         issueChunk(start, chunkSize);
-        start = (((start + chunkSize) << 16) >> 16);
+        start = int16(start + chunkSize);
       } else {
-        issueChunk(start, ((getCount() - start) << 16) >> 16);
+        issueChunk(start, int16(getCount() - start));
         start = getCount();
       }
     } while (getCount() > start);
@@ -111,7 +111,7 @@ export class CMapSetupControl extends CControl {
       // Original bug: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS); the
       // port's memmove has no memory past the array, so the overwrite is not reproduced.
       memmove(elemPtr(this.blockRecords, this.blockRecordCursor, BLOCK_RECORD_SIZE), records, int16(count) * BLOCK_RECORD_SIZE);
-      this.blockRecordCursor = ((this.blockRecordCursor + int16(count)) << 16) >> 16;
+      this.blockRecordCursor = int16(this.blockRecordCursor + int16(count));
       // Divergence: the original returns a pointer that has no JS equivalent; the port returns nothing. The known
       // caller (via G.currentMapSetupControl) discards it.
       return;
@@ -124,7 +124,7 @@ export class CMapSetupControl extends CControl {
       // Original bug: the original can overflow startPoints here (no bound check against MAX_START_POINTS); the
       // port's memmove has no memory past the array, so the overwrite is not reproduced.
       memmove(elemPtr(this.startPoints, this.startPointCursor, START_POINT_SIZE), points, int16(count) << 2);   // count * START_POINT_SIZE
-      this.startPointCursor = ((this.startPointCursor + int16(count)) << 16) >> 16;
+      this.startPointCursor = int16(this.startPointCursor + int16(count));
       if (this.startPointCursor === this.startPointCount) {
         this.buildCity();
         (this.world as CWorld).addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
@@ -147,7 +147,7 @@ export class CMapSetupControl extends CControl {
           let block = new CCityBlock();
           block = block.initCityBlock(this.world, packedPos, rec.blockType);
           (this.world as CWorld).registerObject(block);
-          i = ((i + 1) << 16) >> 16;
+          i = int16(i + 1);
         } while (this.blockRecordCount > i);
       }
       (this.world as CWorld).setAlliedVictoryMode(this.alliedVictoryMode);
@@ -310,7 +310,7 @@ export class CMapSetupControl extends CControl {
       this.blockRecordCursor = 0;
       this.startPointCount = 0;
       this.startPointCursor = 0;
-      this.randomSeed = (((clock() | 0) % 0x8000) << 16) >> 16;
+      this.randomSeed = int16((clock() | 0) % 0x8000);
       this.alliedVictoryMode = 0;
       this.startingMoney = 0;
       return this;
@@ -327,7 +327,7 @@ export class CMapSetupControl extends CControl {
       this.blockRecordCursor = 0;
       this.startPointCount = 0;
       this.startPointCursor = 0;
-      this.randomSeed = (((clock() | 0) % 0x8000) << 16) >> 16;
+      this.randomSeed = int16((clock() | 0) % 0x8000);
       this.alliedVictoryMode = alliedVictoryMode | 0;
       this.startingMoney = startingMoney | 0;
       return this;

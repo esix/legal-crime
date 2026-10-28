@@ -1,6 +1,7 @@
 // Order for a cop to walk to a destination (base CMovementCommand); adds no fields of its own.
 // Original: vtable 0x480b1c, size 0x5c.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CMovementCommand, FACTORY_EVENT, setClass } from "./classes.ts";
 import { FACTORY_ID, WORLD_LIST } from "./ids.ts";
 // </imports>
@@ -13,7 +14,7 @@ export class CCopMoveCommand extends CMovementCommand {
     // Original: sub_423ee0 at 0x423ee0
     // Execute.
     onTimerEvent(eventCode: number) {
-      if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
+      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         // replace the actor's current command
         if (this.actor.getCurrentCommand()) {
           const cmd = this.actor.getCurrentCommand() as CCopMoveCommand;

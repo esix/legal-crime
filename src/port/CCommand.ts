@@ -10,6 +10,7 @@
 // period. cancelCommand unschedules a running command and finishes it.
 // Original: vtable 0x483830, size 0x28.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
@@ -47,7 +48,7 @@ function writeArgList(stream: CGameOutput, list: Int16Array | Int32Array | 0, co
     if (count > i) {
       for (;;) {
         result = stream.writeInt32(element(list[i]));
-        i = ((i + 1) << 16) >> 16;
+        i = int16(i + 1);
         if (i >= count) {
           break;
         }
@@ -178,7 +179,7 @@ export class CCommand extends CFactoryObject {
             if (actor.getOwner() !== player) {
               return 0;
             }
-            i = ((i + 1) << 16) >> 16;
+            i = int16(i + 1);
           } while (i < count);
         }
       }
@@ -198,7 +199,7 @@ export class CCommand extends CFactoryObject {
         if (!target.isAlive()) {
           return 0;
         }
-        i = ((i + 1) << 16) >> 16;
+        i = int16(i + 1);
       } while (i < count);
       return 1;
     }
@@ -208,11 +209,11 @@ export class CCommand extends CFactoryObject {
     // defined in the original, the upper half being stale.
     /** Sets list counts and allocates actor-id, target-id (int16) and param (int32) buffers. */
     allocArgLists(actorCount: number, targetCount: number, paramCount: number) {
-      const numActors = (actorCount << 16) >> 16;
-      const numTargets = (targetCount << 16) >> 16;
+      const numActors = int16(actorCount);
+      const numTargets = int16(targetCount);
       this.actorCount = numActors;
       this.targetCount = numTargets;
-      const numParams = (paramCount << 16) >> 16;
+      const numParams = int16(paramCount);
       this.paramCount = numParams;
       if (numActors > 0) {
         this.actorIds = new Int16Array(numActors);
@@ -220,7 +221,7 @@ export class CCommand extends CFactoryObject {
       if (numTargets > 0) {
         this.targetIds = new Int16Array(numTargets);
       }
-      const paramLen = (paramCount << 16) >> 16;
+      const paramLen = int16(paramCount);
       if (paramLen > 0) {
         const buf = new Int32Array(paramLen);
         this.params = buf;

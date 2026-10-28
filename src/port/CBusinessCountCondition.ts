@@ -26,7 +26,7 @@ export class CBusinessCountCondition extends CVictoryCondition {
           if (obj.getKind() === KIND.BUSINESS) {
             if (obj.getOwner() === this.player) {   // owner object identity compare
               if (((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
-                count = ((count + 1) << 16) >> 16;
+                count = int16(count + 1);
               }
             }
           }

@@ -327,7 +327,7 @@ export class CCharacter extends CMobileObject {
           this.paySalaryAndHeal();
           break;
         case CHARACTER_EVENT.MONTH_OF_SERVICE: {
-          this.monthsServed = ((this.monthsServed + 1) << 16) >> 16;
+          this.monthsServed = int16(this.monthsServed + 1);
           const now = this.world.getGameTimeValue();
           const monthNext = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
           this.world.scheduleEvent(this, CHARACTER_EVENT.MONTH_OF_SERVICE, monthNext);
@@ -544,8 +544,8 @@ export class CCharacter extends CMobileObject {
       }
       const targetPos = target.getPosition();
       this.getVisionRadius();                 // result unused (kept: the original makes this virtual call)
-      const maskX = ((int16(targetPos) - this.visionCenterX + this.visionMaskRadius) << 16) >> 16;
-      const maskY = ((highInt16(targetPos) - this.visionCenterY + this.visionMaskRadius) << 16) >> 16;
+      const maskX = int16(int16(targetPos) - this.visionCenterX + this.visionMaskRadius);
+      const maskY = int16(highInt16(targetPos) - this.visionCenterY + this.visionMaskRadius);
       if (maskX < 0) {
         return 0;
       }
@@ -745,7 +745,7 @@ export class CCharacter extends CMobileObject {
       if (this.attackTickCount === 0) {
         this.animFrame = 0;
       }
-      this.attackTickCount = ((this.attackTickCount + 1) << 16) >> 16;
+      this.attackTickCount = int16(this.attackTickCount + 1);
       let advanceFireCounter = true;          // false: a shotgun man still reloading
       if (this.getUnitType() === UNIT_TYPE.SHOTGUN_MAN) {
         const reload = (int16(this.getReloadTime())) >>> 0;
@@ -756,7 +756,7 @@ export class CCharacter extends CMobileObject {
         }
       }
       if (advanceFireCounter) {
-        this.fireAnimCounter = ((this.fireAnimCounter + 1) << 16) >> 16;
+        this.fireAnimCounter = int16(this.fireAnimCounter + 1);
       }
       if (this.getUnitType() === UNIT_TYPE.SNIPER) {
         // signed /2, toward zero
@@ -808,10 +808,10 @@ export class CCharacter extends CMobileObject {
         }
       }
       const myX = int16(this.mobileCellPos);
-      const deltaX = ((myX - int16(target.getPosition())) << 16) >> 16;
+      const deltaX = int16(myX - int16(target.getPosition()));
       const myY = highInt16(this.mobileCellPos);
       // (The original calls getPosition again for y.)
-      const deltaY = ((myY - highInt16(target.getPosition())) << 16) >> 16;
+      const deltaY = int16(myY - highInt16(target.getPosition()));
       // face the target: actionState 5..8
       let facingState;
       if (deltaX === 0) {
@@ -1639,7 +1639,7 @@ export class CCharacter extends CMobileObject {
     /** Sets aiControlDisabled (scenario flag; nonzero makes AI skip ordering this unit). */
     setAiControlDisabled(flag: number) {
       const value = flag & 0xffff;
-      this.aiControlDisabled = (value << 16) >> 16;
+      this.aiControlDisabled = int16(value);
       return value;
     }
 

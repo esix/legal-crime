@@ -280,7 +280,7 @@ export abstract class CMobileObject extends CMapObject {
     /** Per-tick update: decrements step countdown and advances the animation frame. */
     advanceAnimation(tileSet: CTileSet, force: number): unknown {
       if (this.stepCountdown > 0) {
-        this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
+        this.stepCountdown = int16(this.stepCountdown - 1);
       }
       const spriteId = int16(this.getSpriteId());
       let result = this.getAnimationKind();

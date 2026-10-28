@@ -2,6 +2,7 @@
 // number (int16) and the sync phase (int8) that CTurnBeginControl began.
 // Original: vtable 0x476218, size 0x14, factory id 4.
 // <imports>
+import { int16, int8 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
@@ -60,8 +61,8 @@ export class CTurnAckControl extends CControl {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CTurnAckControl);
-      this.senderPlayerNumber = (playerNum << 16) >> 16;
-      this.syncPhase = (phase << 24) >> 24;
+      this.senderPlayerNumber = int16(playerNum);
+      this.syncPhase = int8(phase);
       return this;
     }
 }

@@ -3,6 +3,7 @@
 // kept for the progress bar.
 // Original: vtable 0x483c98, size 0x30.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
@@ -27,7 +28,7 @@ export class CRepairCommand extends CCommand {
       if (!building || !player) {
         return 1;
       }
-      if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
+      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         const start = this.world.getGameTimeValue();
         this.repairStartTime.setValue(start);
         building.setCurrentCommand(this);

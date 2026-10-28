@@ -4,7 +4,7 @@
 // Execute the mode is copied into actionMode.
 // Original: vtable 0x483a60, size 0x60.
 // <imports>
-import { ugt } from "../runtime/mem.ts";
+import { int16, ugt } from "../runtime/mem.ts";
 import { CMovementCommand, FACTORY_EVENT, ORDER_MODE, SOUND_EVENT, setClass } from "./classes.ts";
 import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
@@ -34,7 +34,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     // Execute. FACTORY_EVENT.EXECUTE resolves the ids, replaces the actor's current command with this one and sets
     // its order target and mode; then the movement runs until the target or actor dies.
     onTimerEvent(eventCode: number) {
-      if (((eventCode << 16) >> 16) === FACTORY_EVENT.EXECUTE) {
+      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         this.actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
         this.destination = this.world.getObjectById(this.targetId(0)) as CMapObject | 0;
         this.actionMode = this.param(0) | 0;

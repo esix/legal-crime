@@ -83,7 +83,7 @@ const IDLE_VOICE_SOUNDS = [
 // player's idle units sometimes say a random line. Returns nothing (the original returns a stale value).
 export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force: number): void {
   if (character.stepCountdown > 0) {
-    character.stepCountdown = ((character.stepCountdown - 1) << 16) >> 16;
+    character.stepCountdown = int16(character.stepCountdown - 1);
   }
   const spriteId = int16(character.getSpriteId());
   switch (int16(character.getAnimationKind())) {
@@ -149,7 +149,7 @@ function startIdleFidget(character: CCharacter) {
   if ((tickRandomCountdown() & 0xffff) === 0) {
     return;
   }
-  character.idleFidgetCount = ((character.idleFidgetCount + 1) << 16) >> 16;
+  character.idleFidgetCount = int16(character.idleFidgetCount + 1);
   character.animFrame = 1;
   if (character.world.getLocalPlayer() !== character.owner) {
     return;

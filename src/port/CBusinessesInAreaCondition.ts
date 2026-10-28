@@ -50,7 +50,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
                 if (!(int16(this.boxMax) < int16(pos))) {
                   if (!(highInt16(this.boxMin) > highInt16(pos))) {
                     if (!(highInt16(this.boxMax) < highInt16(pos))) {
-                      count = ((count + 1) << 16) >> 16;
+                      count = int16(count + 1);
                       if (!(this.requiredCount > count)) {
                         return 1;
                       }
@@ -86,7 +86,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
       this.boxMin = minCorner | 0;
       this.boxMax = maxCorner | 0;
       this.illegalKind = kind | 0;
-      this.requiredCount = (required << 16) >> 16;
+      this.requiredCount = int16(required);
       return this;
     }
 }

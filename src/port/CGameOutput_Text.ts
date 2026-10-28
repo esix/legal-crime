@@ -62,7 +62,7 @@ export class CGameOutput_Text extends CGameOutput {
         this.packetText[textLen + 1] = 0xa;
         this.packetText[textLen + 2] = 0;
         const packetLen = strlen(text);
-        this.packetText[0] = (packetLen << 24) >> 24;
+        this.packetText[0] = int8(packetLen);
         const buf = this.packetText;
         const packet = new CPacket().initPacket();
         // zero-extended length byte + 1

@@ -2,6 +2,7 @@
 // Factory id 5.
 // Original: vtable 0x476284, size 0x14.
 // <imports>
+import { int8 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
 import { randomBelow } from "./random.ts";
@@ -57,7 +58,7 @@ export class CTurnBeginControl extends CControl {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CTurnBeginControl);
-      this.syncPhase = (turn << 24) >> 24;
+      this.syncPhase = int8(turn);
       return this;
     }
 }

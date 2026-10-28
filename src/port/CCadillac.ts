@@ -276,7 +276,7 @@ export class CCadillac extends CCharacter {
     // if its low word is an ANIMATION_KIND, animFrame is reset first.
     advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
-        this.stepCountdown = ((this.stepCountdown + -3) << 16) >> 16;
+        this.stepCountdown = int16(this.stepCountdown + -3);
         if (this.stepCountdown < 0) {
           this.stepCountdown = 0;
         }

@@ -241,7 +241,7 @@ export class CList<T extends CRefItem = CRefItem> {
             }
         }
         // Quirk: a mode outside 4..8 skips linking but still increments count.
-        this.itemCount = ((this.itemCount + 1) << 16) >> 16;
+        this.itemCount = int16(this.itemCount + 1);
         return 1;
     }
 
@@ -254,7 +254,7 @@ export class CList<T extends CRefItem = CRefItem> {
         if (this.cursor === this.tail) {
             // tail case
             this.tail = (this.cursor as CListNode).getPrev();
-            this.itemCount = ((this.itemCount - 1) << 16) >> 16;
+            this.itemCount = int16(this.itemCount - 1);
             const oldTail = this.cursor;
             if (oldTail !== 0) {
                 oldTail.destroy(1);
@@ -267,7 +267,7 @@ export class CList<T extends CRefItem = CRefItem> {
             }
         } else if (this.cursor !== this.head) {
             // middle case
-            this.itemCount = ((this.itemCount - 1) << 16) >> 16;
+            this.itemCount = int16(this.itemCount - 1);
             const next = (this.cursor as CListNode).getNext();
             ((this.cursor as CListNode).getPrev() as CListNode).setNext(next);
             const prev = (this.cursor as CListNode).getPrev();
@@ -282,7 +282,7 @@ export class CList<T extends CRefItem = CRefItem> {
         } else {
             // head case
             this.head = (this.cursor as CListNode).getNext();
-            this.itemCount = ((this.itemCount - 1) << 16) >> 16;
+            this.itemCount = int16(this.itemCount - 1);
             const oldHead = this.cursor;
             if (oldHead !== 0) {
                 oldHead.destroy(1);
@@ -329,7 +329,7 @@ export class CList<T extends CRefItem = CRefItem> {
     /** Returns the list item count as a sign-extended int (name-list wrapper). */
     countItems() {
         const count = this.getCount();
-        return (count << 16) >> 16;
+        return int16(count);
     }
 
     // Original: sub_45f8b8 at 0x45f8b8
@@ -354,7 +354,7 @@ export class CList<T extends CRefItem = CRefItem> {
     /** Returns the list's item count sign-extended from 16 bits. */
     getSignedCount() {
         const count = this.getCount();
-        return (count << 16) >> 16;
+        return int16(count);
     }
 }
 

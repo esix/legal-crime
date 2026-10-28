@@ -2,6 +2,7 @@
 // capture succeeds, counting failed attempts. Extends CUnitOrderCommand (mode 2). Factory id 0x22.
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
@@ -28,7 +29,7 @@ export class CExtortCommand extends CUnitOrderCommand {
       if ((this.destination as CBusinessBuilding).attemptCapture(this.actor as CCharacter, this.attemptCount)) {
         return super.finishCommand();
       }
-      this.attemptCount = ((this.attemptCount + 1) << 16) >> 16;
+      this.attemptCount = int16(this.attemptCount + 1);
       (this.actor as CCharacter).attack(this.destination as CBusinessBuilding);
       const alive = (this.actor as CCharacter).isAlive();
       if (!alive) {
@@ -62,7 +63,7 @@ export class CExtortCommand extends CUnitOrderCommand {
     // Original: sub_429ac0 at 0x429ac0
     /** Sets the failed-attempt counter. */
     setAttemptCount(count: number) {
-      this.attemptCount = (count << 16) >> 16;
+      this.attemptCount = int16(count);
       return this.attemptCount;
     }
 

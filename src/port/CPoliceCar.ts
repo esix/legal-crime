@@ -51,19 +51,19 @@ export class CPoliceCar extends CMobileObject {
       switch (dir) {
         case DIRECTION.X_MINUS:
           this.facing = 3;
-          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case DIRECTION.Y_PLUS:
           this.facing = 2;
-          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case DIRECTION.X_PLUS:
           this.facing = 1;
-          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case DIRECTION.Y_MINUS:
           this.facing = 0;
-          this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
+          this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         default:
           this.facing = 1;
@@ -78,7 +78,7 @@ export class CPoliceCar extends CMobileObject {
     // Animation tick. Neither argument is used.
     advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
-        this.stepCountdown = ((this.stepCountdown + -3) << 16) >> 16;
+        this.stepCountdown = int16(this.stepCountdown + -3);
         if (this.stepCountdown < 0) {
           this.stepCountdown = 0;
         }

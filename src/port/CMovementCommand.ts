@@ -72,7 +72,7 @@ export class CMovementCommand extends CCommand {
       // The direction search also gets the line from the start position to the destination.
       let lineEnd = (this.destination as CMapObject).getPosition();
       let step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
-      let dir = (step << 16) >> 16;     // a DIRECTION or a STEP_RESULT
+      let dir = int16(step);     // a DIRECTION or a STEP_RESULT
       // Leaving this block early ends the movement: the actor has arrived or is stuck.
       move: {
         if (dir === STEP_RESULT.AT_GOAL) {
@@ -84,14 +84,14 @@ export class CMovementCommand extends CCommand {
           goalPos = (this.destination as CMapObject).getPosition();
           lineEnd = (this.destination as CMapObject).getPosition();
           step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
-          dir = (step << 16) >> 16;
+          dir = int16(step);
         }
         if (dir === STEP_RESULT.BLOCKED) {
           if (this.isDetouring !== 0) {
             break move;
           }
           const visits = this.countPositionInHistory(curPos);
-          if (((visits << 16) >> 16) > 1) {
+          if (int16(visits) > 1) {
             break move;
           }
           const waypoint = this.world.findDetourWaypoint(this.actor as CMobileObject, curPos, goalPos, this);
@@ -105,7 +105,7 @@ export class CMovementCommand extends CCommand {
           this.pushPositionHistory(curPos);
           lineEnd = (this.destination as CMapObject).getPosition();
           step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
-          dir = (step << 16) >> 16;
+          dir = int16(step);
         }
         // Divergence: the original passes the int16 direction to stepInDirection as a dword whose upper 16 bits are
         // stack garbage (the callee forwards the whole dword); the port passes the int16 value.
@@ -121,11 +121,11 @@ export class CMovementCommand extends CCommand {
         } else {
           stepTime = (this.actor as CMobileObject).stepInDirection(dir, 0);
         }
-        if (((stepTime << 16) >> 16) === 0) {
+        if (int16(stepTime) === 0) {
           this.finishCommand();
         } else {
           const nowVal = this.world.getGameTimeValue();
-          const wakeTime = (nowVal + ((stepTime << 16) >> 16)) | 0;
+          const wakeTime = (nowVal + int16(stepTime)) | 0;
           const wake = wakeTime >>> 0;
           this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
         }
@@ -155,8 +155,8 @@ export class CMovementCommand extends CCommand {
       this.isDetouring = 0;
       let i = 0;
       do {
-        this.positionHistory[(i << 16) >> 16].x = -1;
-        this.positionHistory[(i << 16) >> 16].y = -1;
+        this.positionHistory[int16(i)].x = -1;
+        this.positionHistory[int16(i)].y = -1;
         i = (i + 1) & 0xffff;
       } while (i < 6);
       return this;
@@ -188,7 +188,7 @@ export class CMovementCommand extends CCommand {
       let count = 0;
       let i = 0;
       do {
-        const e = this.positionHistory[(i << 16) >> 16];
+        const e = this.positionHistory[int16(i)];
         if (e.x === int16(packedPos)) {
           if (e.y === highInt16(packedPos)) {
             count++;                          // at most 6, so the original's 16-bit increment never wraps

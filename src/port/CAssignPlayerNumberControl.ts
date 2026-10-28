@@ -1,6 +1,7 @@
 // Network control that assigns the local player number for a session. Extends CControl. Factory id 7.
 // Original: vtable 0x47635c, size 0x18.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
@@ -59,7 +60,7 @@ export class CAssignPlayerNumberControl extends CControl {
       setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CAssignPlayerNumberControl);
       this.sessionId = newSessionId | 0;
-      this.playerNumber = (newPlayerNumber << 16) >> 16;
+      this.playerNumber = int16(newPlayerNumber);
       return this;
     }
 }
