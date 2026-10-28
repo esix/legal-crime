@@ -237,126 +237,148 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
 // onLeftButtonDown, part 3: a click below the map view (y > HUD.minimap.top): the recruit buttons, the budget
 // sliders, the large command buttons and the minimap.
 function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
-  let shouldDisarm = 1;
   // ---- lower HUD panel / minimap ----
   // the recruit panel: the small (recruit) buttons
   if (x >= HUD.recruitPanel.left && x <= HUD.recruitPanel.right && y >= HUD.recruitPanel.top && y <= HUD.recruitPanel.bottom) {
-    const recruitSlot = screen.recruitButtonSlot;
-    if (!(recruitSlot < 0)) {
-      if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1) !== 0) {
-        if (!localPlayer) {
-          return 0;
-        }
-        if (localPlayer.findRecruitBase() === 0) {
-          return 0;
-        }
-        screen.recruitButtonSlot = -1;
-        screen.recruitIconSprite = -1;
-        const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findRecruitBase() as CBusinessBuilding | CHotelHQ,
-          BUILDING_COMMAND.CANCEL_RECRUIT);
-        screen.world.issueCommand(command);
-        playGameSound(SOUND.CLICK, 0);
-        return 0;
-      }
-    }
-    let slot = 0;
-    const hasPlayer = (localPlayer !== 0) ? 1 : 0;
-    let k = 0;
-    do {
-      const slotBtn = screen.hudButtons[FIRST_SMALL_BUTTON + k];
-      if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
-        if (hasPlayer !== 0) {
-          screen.recruitButtonSlot = slot;
-          screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
-          const commandCode = screen.hudButtons[FIRST_SMALL_BUTTON + k].getCommandCode();
-          // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-          // the low 16 bits.
-          (localPlayer as CLocalPlayer).orderRecruit(commandCode);
-          screen.recruitOrderTick = readTickCount() >>> 0;
-        }
-        playGameSound(SOUND.CLICK, 0);
-        screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(1);
-      } else {
-        slotBtn.setPressed(0);
-      }
-      k = k + 1;
-      slot = (slot + 1) | 0;
-    } while (!uge(slot, 0xc));
-    return 0;
+    return clickRecruitPanel(screen, x, y, localPlayer);
   }
   // the budget panel: the sliders
   if (x >= HUD.budgetPanel.left && x <= HUD.budgetPanel.right && y >= HUD.budgetPanel.top && y <= HUD.budgetPanel.bottom) {
-    let sliderIndex = 0;                                            // index into SLIDER_HIT_RECTS
-    for (;;) {
-      // hit test against slider entry {left, top, right, bottom} (signed)
-      const rect = SLIDER_HIT_RECTS[sliderIndex];
-      if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
-        screen.activeSlider = sliderIndex;
-        const value = (x - rect.left) | 0;
-        // Original bug: the original writes past the end of sliderValues (int32[5]) for table entry 5
-        // (MENU_ITEMS.restart {5, 93, 96, 107}). Not reachable from the budget panel (x >= 507).
-        screen.sliderValues[sliderIndex] = value;
-        rebalanceSliders(screen, screen.activeSlider, 1);
-        return 0;
-      }
-      sliderIndex = sliderIndex + 1;
-      if (sliderIndex >= SLIDER_HIT_RECTS.length) {
-        return 0;
-      }
-    }
+    return clickBudgetSliders(screen, x, y);
   }
   // the selection panel: the large command buttons
   if (x >= HUD.selectionPanel.left && x <= HUD.selectionPanel.right && y >= HUD.selectionPanel.top && y <= HUD.selectionPanel.bottom) {
-    const selection = screen.selectionList;
-    let btnOffset = 0;                                                // byte offset k*0x78
-    let k = 0;
-    do {
-      const cmdBtn = screen.hudButtons[k];
-      if (cmdBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
-        let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
-        if (!unit) {
-          return 0;
-        }
-        const btn = screen.hudButtons[k];
-        const commandCode = btn.getCommandCode();
-        // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-        // the low 16 bits.
-        if (unit.needsTargetCell(commandCode) !== 0) {
-          playGameSound(SOUND.CLICK, 0);
-          btn.setPressed(1);
-          const armedCode = btn.getCommandCode();
-          screen.armedCommand = int16(armedCode);
-          const cursorIndex = int16(armedCode) - 1;
-          G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
-          shouldDisarm = 0;
-        } else {
-          if (unit !== 0) {
-            const issueBtn = screen.hudButtons[k];
-            do {
-              // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-              // the low 16 bits.
-              unit.issueCommand(issueBtn.getCommandCode());
-              unit = selection.seek(LIST_OP.NEXT, 0);
-            } while (unit);
-          }
-          screen.armedCommand = -1;
-          G.app.setCursor(CURSOR.ARROW);
-          screen.hudButtons[k].setPressed(1);
-        }
-      } else {
-        cmdBtn.setPressed(0);
-      }
-      btnOffset = (btnOffset + 0x78) | 0;
-      k = k + 1;
-    } while (ult(btnOffset, 0x2d0));
-    if (shouldDisarm === 0) {
-      return 0;
-    }
-    screen.armedCommand = -1;
-    G.app.setCursor(CURSOR.ARROW);
-    return 0;
+    return clickCommandButtons(screen, x, y);
   }
   // the minimap
+  return clickMinimap(screen, x, y);
+}
+
+// clickLowerHud, the recruit panel: a click on the pending recruit's button cancels it, a click on another small
+// button orders that recruit.
+function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
+  const recruitSlot = screen.recruitButtonSlot;
+  if (!(recruitSlot < 0)) {
+    if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1) !== 0) {
+      if (!localPlayer) {
+        return 0;
+      }
+      if (localPlayer.findRecruitBase() === 0) {
+        return 0;
+      }
+      screen.recruitButtonSlot = -1;
+      screen.recruitIconSprite = -1;
+      const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findRecruitBase() as CBusinessBuilding | CHotelHQ,
+        BUILDING_COMMAND.CANCEL_RECRUIT);
+      screen.world.issueCommand(command);
+      playGameSound(SOUND.CLICK, 0);
+      return 0;
+    }
+  }
+  let slot = 0;
+  const hasPlayer = (localPlayer !== 0) ? 1 : 0;
+  let k = 0;
+  do {
+    const slotBtn = screen.hudButtons[FIRST_SMALL_BUTTON + k];
+    if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
+      if (hasPlayer !== 0) {
+        screen.recruitButtonSlot = slot;
+        screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
+        const commandCode = screen.hudButtons[FIRST_SMALL_BUTTON + k].getCommandCode();
+        // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
+        // the low 16 bits.
+        (localPlayer as CLocalPlayer).orderRecruit(commandCode);
+        screen.recruitOrderTick = readTickCount() >>> 0;
+      }
+      playGameSound(SOUND.CLICK, 0);
+      screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(1);
+    } else {
+      slotBtn.setPressed(0);
+    }
+    k = k + 1;
+    slot = (slot + 1) | 0;
+  } while (!uge(slot, 0xc));
+  return 0;
+}
+
+// clickLowerHud, the budget panel: a click on a slider sets its value and rebalances the others.
+function clickBudgetSliders(screen: CGameScreen, x: number, y: number): number {
+  let sliderIndex = 0;                                            // index into SLIDER_HIT_RECTS
+  for (;;) {
+    // hit test against slider entry {left, top, right, bottom} (signed)
+    const rect = SLIDER_HIT_RECTS[sliderIndex];
+    if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
+      screen.activeSlider = sliderIndex;
+      const value = (x - rect.left) | 0;
+      // Original bug: the original writes past the end of sliderValues (int32[5]) for table entry 5
+      // (MENU_ITEMS.restart {5, 93, 96, 107}). Not reachable from the budget panel (x >= 507).
+      screen.sliderValues[sliderIndex] = value;
+      rebalanceSliders(screen, screen.activeSlider, 1);
+      return 0;
+    }
+    sliderIndex = sliderIndex + 1;
+    if (sliderIndex >= SLIDER_HIT_RECTS.length) {
+      return 0;
+    }
+  }
+}
+
+// clickLowerHud, the selection panel: a click on a large button arms its command (it needs a target cell) or issues
+// it to every selected object at once.
+function clickCommandButtons(screen: CGameScreen, x: number, y: number): number {
+  let shouldDisarm = 1;
+  const selection = screen.selectionList;
+  let btnOffset = 0;                                                // byte offset k*0x78
+  let k = 0;
+  do {
+    const cmdBtn = screen.hudButtons[k];
+    if (cmdBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
+      let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
+      if (!unit) {
+        return 0;
+      }
+      const btn = screen.hudButtons[k];
+      const commandCode = btn.getCommandCode();
+      // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
+      // the low 16 bits.
+      if (unit.needsTargetCell(commandCode) !== 0) {
+        playGameSound(SOUND.CLICK, 0);
+        btn.setPressed(1);
+        const armedCode = btn.getCommandCode();
+        screen.armedCommand = int16(armedCode);
+        const cursorIndex = int16(armedCode) - 1;
+        G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
+        shouldDisarm = 0;
+      } else {
+        if (unit !== 0) {
+          const issueBtn = screen.hudButtons[k];
+          do {
+            // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
+            // the low 16 bits.
+            unit.issueCommand(issueBtn.getCommandCode());
+            unit = selection.seek(LIST_OP.NEXT, 0);
+          } while (unit);
+        }
+        screen.armedCommand = -1;
+        G.app.setCursor(CURSOR.ARROW);
+        screen.hudButtons[k].setPressed(1);
+      }
+    } else {
+      cmdBtn.setPressed(0);
+    }
+    btnOffset = (btnOffset + 0x78) | 0;
+    k = k + 1;
+  } while (ult(btnOffset, 0x2d0));
+  if (shouldDisarm === 0) {
+    return 0;
+  }
+  screen.armedCommand = -1;
+  G.app.setCursor(CURSOR.ARROW);
+  return 0;
+}
+
+// clickLowerHud, the minimap: scrolls the view to the clicked cell, or issues the armed command there.
+function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   if (x < HUD.minimap.left) {
     return 0;
   }
