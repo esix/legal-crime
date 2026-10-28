@@ -73,12 +73,7 @@ export class CAllyWindow {
       this.world = world;
       this.draggedItem = 0;
       const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
-      const zoneCounters = new Int32Array(4);
-      let i = 0;
-      do {
-        zoneCounters[i] = 0;
-        i = i + 1;
-      } while (i < 4);
+      const zoneCounters = new Int32Array(4);            // icons placed so far per zone (the original zeroes them)
       const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = playerList.seek(LIST_OP.FIRST, 0);
       if (player === 0) {
@@ -91,27 +86,17 @@ export class CAllyWindow {
             let item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
             if ((item as CAllyWindowIcon | 0) !== 0) {
               if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
+                // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither
+                let zone;
                 if (player.getRelation(localPlayer) === RELATION.ENEMY) {
-                  if (localPlayer.getRelation(player) === RELATION.ENEMY) {
-                    item.setIconPosition(ICON_SLOTS[0][zoneCounters[0]].x, ICON_SLOTS[0][zoneCounters[0]].y);
-                    zoneCounters[0] = ((zoneCounters[0] + 1) | 0) % 0xd;
-                  } else {
-                    item.setIconPosition(ICON_SLOTS[1][zoneCounters[1]].x, ICON_SLOTS[1][zoneCounters[1]].y);
-                    zoneCounters[1] = ((zoneCounters[1] + 1) | 0) % 0xd;
-                  }
+                  zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 0 : 1;
                 } else {
-                  if (localPlayer.getRelation(player) === RELATION.ENEMY) {
-                    item.setIconPosition(ICON_SLOTS[2][zoneCounters[2]].x, ICON_SLOTS[2][zoneCounters[2]].y);
-                    zoneCounters[2] = ((zoneCounters[2] + 1) | 0) % 0xd;
-                  } else {
-                    item.setIconPosition(ICON_SLOTS[3][zoneCounters[3]].x, ICON_SLOTS[3][zoneCounters[3]].y);
-                    zoneCounters[3] = ((zoneCounters[3] + 1) | 0) % 0xd;
-                  }
+                  zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
                 }
+                item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
+                zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 0xd;
               } else {
-                if ((item as CAllyWindowIcon | 0) !== 0) {
-                  item.destroy(1);
-                }
+                item.destroy(1);                          // (the original tests item again)
               }
             }
           }

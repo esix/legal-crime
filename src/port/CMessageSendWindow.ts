@@ -52,12 +52,7 @@ export class CMessageSendWindow {
       this.draggedItem = 0;
       const localPlayer = this.world.getLocalPlayer();
       // Icons placed so far per message group.
-      const zoneCounters = new Int32Array(4);
-      let k = 0;
-      do {
-        zoneCounters[k] = 0;
-        k = k + 1;
-      } while (k < 4);
+      const zoneCounters = new Int32Array(4);            // (the original zeroes them)
       const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let otherPlayer = playerList.seek(LIST_OP.FIRST, 0);
       if (otherPlayer !== 0) {
@@ -67,26 +62,18 @@ export class CMessageSendWindow {
             let item = new CMessageSendIcon().initMessageSendIcon(otherPlayer, this.world);
             if ((item as CMessageSendIcon | 0) !== 0) {
               if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
-                let group = int16(otherPlayer.getMessageGroup());
-                // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown).
-                let t = zoneCounters[group];
-                // two columns per zone: row = (t / 2) % 6, column = t % 2 (signed, truncating)
-                let pos = Math.imul(((t - (t >> 31)) >> 1) % 6, 0x32);
-                group = int16(otherPlayer.getMessageGroup());
-                const iconY = (pos + ZONES[group].y) | 0;
-                group = int16(otherPlayer.getMessageGroup());
-                t = zoneCounters[group];
-                const sgn = t >> 31;
-                pos = (sgn + ((t ^ sgn) & 1)) * 0x49;
-                group = int16(otherPlayer.getMessageGroup());
-                pos = (((pos + ZONES[group].x) | 0) + 0x16) | 0;
-                item.setIconPosition(pos, iconY);
-                group = int16(otherPlayer.getMessageGroup());
-                const nextCount = ((zoneCounters[group] + 1) | 0) % 12;
-                group = int16(otherPlayer.getMessageGroup());
-                zoneCounters[group] = nextCount;
-              } else if ((item as CMessageSendIcon | 0) !== 0) {
-                item.destroy(1);
+                // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown). The original
+                // calls getMessageGroup again for each use of it, as here.
+                // Two columns per zone: row = (count / 2) % 6, column = count % 2 (signed, truncating).
+                const rowCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
+                const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 0x32) + ZONES[int16(otherPlayer.getMessageGroup())].y) | 0;
+                const columnCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
+                const iconX = ((((columnCount % 2) * 0x49 + ZONES[int16(otherPlayer.getMessageGroup())].x) | 0) + 0x16) | 0;
+                item.setIconPosition(iconX, iconY);
+                const nextCount = ((zoneCounters[int16(otherPlayer.getMessageGroup())] + 1) | 0) % 12;
+                zoneCounters[int16(otherPlayer.getMessageGroup())] = nextCount;
+              } else {
+                item.destroy(1);                          // (the original tests item again)
               }
             }
           }
