@@ -9,8 +9,10 @@ import { SOUND } from "./soundIds.ts";
 import type { CWorld } from "./classes.ts";
 // </imports>
 
-// Jump table of onTimerEvent's switch (code addresses of the case blocks), indexed by sound index 0..7.
-const SOUND_JUMP_TABLE = [0x44797e, 0x44798c, 0x44799a, 0x4479a8, 0x4479b6, 0x4479c4, 0x4479d2, 0x4479e0];
+// The sound of each voice message, by sound index 0..7.
+const VOICE_MESSAGE_SOUNDS = [
+    SOUND.MESSAGE1, SOUND.MESSAGE2, SOUND.MESSAGE3, SOUND.MESSAGE4, SOUND.MESSAGE5, SOUND.MESSAGE6, SOUND.MESSAGE7, SOUND.MESSAGE8,
+];
 
 // vtable 0x485a64
 export class CVoiceMessageCommand extends CCommand {
@@ -24,36 +26,12 @@ export class CVoiceMessageCommand extends CCommand {
     onTimerEvent(eventCode: number) {
       const soundIndex = this.param(0);
       if (!((soundIndex >>> 0) > 7)) {
-        // The original dispatches through an 8-entry jump table.
-        switch (SOUND_JUMP_TABLE[soundIndex]) {
-          case 0x44797e:
-            playGameSound(SOUND.MESSAGE1, 0);
-            break;
-          case 0x44798c:
-            playGameSound(SOUND.MESSAGE2, 0);
-            break;
-          case 0x44799a:
-            playGameSound(SOUND.MESSAGE3, 0);
-            break;
-          case 0x4479a8:
-            playGameSound(SOUND.MESSAGE4, 0);
-            break;
-          case 0x4479b6:
-            playGameSound(SOUND.MESSAGE5, 0);
-            break;
-          case 0x4479c4:
-            playGameSound(SOUND.MESSAGE6, 0);
-            break;
-          case 0x4479d2:
-            playGameSound(SOUND.MESSAGE7, 0);
-            break;
-          case 0x4479e0:
-            playGameSound(SOUND.MESSAGE8, 0);
-            break;
-          default:
-            // not reachable: the image table at 0x48db54 holds only the eight targets above
-            throw new Error('sub_447962: unexpected jump target in table 0x48db54');
+        const sound = VOICE_MESSAGE_SOUNDS[soundIndex];
+        if (sound === undefined) {
+          // not an index (a missing param): the original's jump table has only the eight entries
+          throw new Error('CVoiceMessageCommand: bad sound index ' + soundIndex);
         }
+        playGameSound(sound, 0);
       }
       return 1;
     }
