@@ -1,6 +1,6 @@
 // Police arrest (extends CMovementCommand, not created by the command factory): a police car leaves the nearest
 // police station, drives to the suspect, picks them up and brings them back, where favours may buy them free.
-// arrestPhase: 0xa driving to the suspect, 0xb closing in, 0xc returning to the station.
+// arrestPhase (ARREST_PHASE): driving to the suspect, closing in, returning to the station.
 // Original: vtable 0x48da88, size 0x78.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -16,7 +16,25 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import type { CCharacter, CMapObject, CPoliceStation, CStaticObject, CUnitOrderCommand, CWorld } from "./classes.ts";
 // </imports>
 
-// The closing-in phase (arrestPhase 0xb) ends after this many game hours, even if the car has not reached the
+/** Values of arrestPhase. */
+const ARREST_PHASE = {
+    /** The car drives to a road cell next to the suspect. */
+    DRIVE_TO_SUSPECT: 0xa,
+    /** The car follows the suspect until it is within one cell or CLOSE_IN_HOURS have passed. */
+    CLOSE_IN: 0xb,
+    /** The car drives back to the police station (with or without the suspect). */
+    RETURN: 0xc,
+} as const;
+
+// The favours that may buy an arrested gangster free at the station, tried in this order: the owner spends the first
+// one it has, and the gangster goes free when randomBelow(100) is at most releaseMax (71%, 51% and 31%).
+const ARREST_RELEASE_TIERS = [
+    { favour: FAVOUR.ARREST_RELEASE_HIGH, releaseMax: 0x46 },
+    { favour: FAVOUR.ARREST_RELEASE_MID, releaseMax: 0x32 },
+    { favour: FAVOUR.ARREST_RELEASE_LOW, releaseMax: 0x1e },
+];
+
+// The closing-in phase (ARREST_PHASE.CLOSE_IN) ends after this many game hours, even if the car has not reached the
 // suspect.
 const CLOSE_IN_HOURS = 0xc;
 // The arrest goes on while the police car is within this distance of the suspect (float32).
@@ -28,7 +46,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
     declare policeStation: CPoliceStation | 0;  // found at the start (0 when there is none)
     declare bypassFavours: number;
     declare hasSuspectAboard: number;
-    declare arrestPhase: number;            // 0xa, 0xb or 0xc
+    declare arrestPhase: number;            // ARREST_PHASE
     declare phaseStartTime: number;
     // Original: sub_446123 at 0x446123
     /** Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the target, within 10000. */
@@ -74,7 +92,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       if (evt !== MOVEMENT_EVENT.STEP) {
         return 1;
       }
-      if (this.arrestPhase === 0xb) {
+      if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
         const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
         const distanceFp = fromDouble(distance);
         const one = fromInt32(1);
@@ -97,30 +115,30 @@ export class CPoliceArrestCommand extends CMovementCommand {
     }
 
     // Original: sub_4462b4 at 0x4462b4
-    // State machine on arrestPhase. 0xa: head for the suspect (or give up if they are more than 5.0 away);
-    // 0xb: load the suspect into the police car; otherwise: arrest (or release) the suspect and remove the car.
+    // State machine on arrestPhase. DRIVE_TO_SUSPECT: close in on the suspect (or give up if they are more than 5.0
+    // away); CLOSE_IN: load the suspect into the police car; RETURN: arrest (or release) the suspect and remove the car.
     finishCommand() {
       this.resetPositionHistory();
-      if (this.arrestPhase === 0xa) {
+      if (this.arrestPhase === ARREST_PHASE.DRIVE_TO_SUSPECT) {
         const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
         const distanceFp = fromDouble(distance);
         // distance > 5.0, or unordered
         if (!x87Le(distanceFp, fromDouble(ARREST_DISTANCE))) {
           stopGameSound(SOUND.POLICE_S);
-          this.arrestPhase = 0xc;
+          this.arrestPhase = ARREST_PHASE.RETURN;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
           const timeVal2 = this.world.getGameTimeValue();
           const wake2 = timeVal2 >>> 0;
           return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake2);
         }
-        this.arrestPhase = 0xb;
+        this.arrestPhase = ARREST_PHASE.CLOSE_IN;
         this.destination = this.suspect;
         this.phaseStartTime = this.world.getGameTimeValue() | 0;
         const timeVal = this.world.getGameTimeValue();
         const wake = timeVal >>> 0;
         return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
       }
-      if (this.arrestPhase === 0xb) {
+      if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
         stopGameSound(SOUND.POLICE_S);
         const distance2 = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
         const distanceFp = fromDouble(distance2);
@@ -146,7 +164,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           }
           this.hasSuspectAboard = 1;
         }
-        this.arrestPhase = 0xc;
+        this.arrestPhase = ARREST_PHASE.RETURN;
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
         const timeVal3 = this.world.getGameTimeValue();
         const wake3 = timeVal3 >>> 0;
@@ -156,20 +174,14 @@ export class CPoliceArrestCommand extends CMovementCommand {
         let doArrest = 1;
         const owner = this.suspect.getOwner();
         if (owner && this.bypassFavours === 0) {
-          if (owner.hasFavoursFor(FAVOUR.ARREST_RELEASE_HIGH)) {
-            owner.spendFavoursFor(FAVOUR.ARREST_RELEASE_HIGH);
-            if (!(((randomBelow(0x64) << 16) >> 16) > 0x46)) {
-              doArrest = 0;
-            }
-          } else if (owner.hasFavoursFor(FAVOUR.ARREST_RELEASE_MID)) {
-            owner.spendFavoursFor(FAVOUR.ARREST_RELEASE_MID);
-            if (!(((randomBelow(0x64) << 16) >> 16) > 0x32)) {
-              doArrest = 0;
-            }
-          } else if (owner.hasFavoursFor(FAVOUR.ARREST_RELEASE_LOW)) {
-            owner.spendFavoursFor(FAVOUR.ARREST_RELEASE_LOW);
-            if (!(((randomBelow(0x64) << 16) >> 16) > 0x1e)) {
-              doArrest = 0;
+          // (The original has an if / else-if chain over the three tiers.)
+          for (const tier of ARREST_RELEASE_TIERS) {
+            if (owner.hasFavoursFor(tier.favour)) {
+              owner.spendFavoursFor(tier.favour);
+              if (!(((randomBelow(0x64) << 16) >> 16) > tier.releaseMax)) {
+                doArrest = 0;
+              }
+              break;
             }
           }
         }
@@ -209,7 +221,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       const cellObjectId = world.getCellObjectId(position);
       const cellObject = world.getObjectById(cellObjectId) as CStaticObject;
       this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(cellObject);
-      this.arrestPhase = 0xa;
+      this.arrestPhase = ARREST_PHASE.DRIVE_TO_SUSPECT;
       this.suspect = suspect;
       this.bypassFavours = bypassFavours | 0;
       this.hasSuspectAboard = 0;

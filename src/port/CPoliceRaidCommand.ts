@@ -21,6 +21,16 @@ import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
 const RAID_FAVOURS_SLUM = [FAVOUR.RAID_SLUM_TIER0, FAVOUR.RAID_SLUM_TIER1, FAVOUR.RAID_SLUM_TIER2];
 const RAID_FAVOURS_MIDDLE_CLASS = [FAVOUR.RAID_MIDDLE_TIER0, FAVOUR.RAID_MIDDLE_TIER1];
 
+/** Values of raidPhase. */
+const RAID_PHASE = {
+    /** The car drives to the business. */
+    DRIVE_TO_TARGET: 1,
+    /** The car is at the business: finishCommand moved to this phase and scheduled POLICE_RAID_EVENT.ARRIVED. */
+    AT_TARGET: 2,
+    /** The car drives back to the police station; its arrival ends the raid. */
+    RETURN: 3,
+} as const;
+
 /** Timer event codes of CPoliceRaidCommand (besides FACTORY_EVENT.EXECUTE and MOVEMENT_EVENT.STEP). */
 const POLICE_RAID_EVENT = {
     /** The car has arrived at the business: announce the raid and wait. */
@@ -34,7 +44,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     declare policeCar: CPoliceCar | 0;      // created at the start
     declare policeStation: CPoliceStation | 0;  // found at the start (0 when there is none)
     declare raidTarget: CBusinessBuilding | 0;  // the target business, from the start
-    declare raidPhase: number;              // 1..3
+    declare raidPhase: number;              // RAID_PHASE
     // Original: sub_4304d0 at 0x4304d0
     getFactoryId() {
       return FACTORY_ID.POLICE_RAID;
@@ -107,7 +117,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         const business = this.destination as CBusinessBuilding;
         this.raidTarget = business;
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);
-        this.raidPhase = 1;
+        this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
         // The original assumes a station exists; with none, the next call throws.
         const station = this.findNearestPoliceStation() as CPoliceStation;
         this.policeStation = station;
@@ -146,15 +156,15 @@ export class CPoliceRaidCommand extends CMovementCommand {
       }
       (this.raidTarget as CBusinessBuilding).rerollBusinessType();
       this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-      this.raidPhase = 3;
+      this.raidPhase = RAID_PHASE.RETURN;
       (this.policeCar as CPoliceCar).setMinimapFlash(0);
       return super.onTimerEvent(eventCode);
     }
 
     // Original: sub_446060 at 0x446060
     finishCommand() {
-      if (this.raidPhase === 1) {
-        this.raidPhase = 2;
+      if (this.raidPhase === RAID_PHASE.DRIVE_TO_TARGET) {
+        this.raidPhase = RAID_PHASE.AT_TARGET;
         const now = this.world.getGameTimeValue();
         const wake = now >>> 0;
         return this.world.scheduleEvent(this, POLICE_RAID_EVENT.ARRIVED, wake);
@@ -180,7 +190,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
       setClass(this, CPoliceRaidCommand);
       this.allocArgLists(0, 1, 1);               // one target id, one param
       this.destination = target;
-      this.raidPhase = 1;
+      this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
       const id = target.getObjectId();
       this.setTargetId(0, id);
       this.setParam(0, payWithFavours);
