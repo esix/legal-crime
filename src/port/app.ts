@@ -3,14 +3,12 @@
 //   - game messages (postGameMessage, NO_MESSAGE_POS), sounds, the banner, CD music mode, HUD buttons;
 //   - the comm status queries and the network player test of the setup controls;
 //   - destroying the app, the main window procedure (mainWindowProc, registered by CApp) and its WM_DESTROY helper;
-//   - WinMain's command-line parser (parseCommandLineOption, CMDLINE_OPTION; WinMain itself is in host/winmain.ts);
-//   - the rank window's close-box test (handleRankWindowCloseClick).
+//   - WinMain's command-line parser (parseCommandLineOption, CMDLINE_OPTION; WinMain itself is in host/winmain.ts).
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { DestroyWindow } from "../runtime/win32.ts";
 import { crtOperatorDelete, cString, strstr } from "./crt.ts";
-import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CApp, CGameScreen, GameCommunication } from "./classes.ts";
 import type { CText } from "../host/draw.ts";
@@ -249,23 +247,4 @@ export function clearGameHudButton(buttonIndex: number): void {
 export function setGameHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number): void {
     const screen = G.app.getGameScreen() as CGameScreen;
     screen.setHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey);
-}
-
-// The game-rank window's close box (exclusive bounds; RECT at 0x48e4dc).
-// TODO(r13): the same rectangle as CLOSE_BOX in CRankWindow.ts; move this test into CRankWindow and share it.
-const RANK_CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
-
-// Original: sub_4603a2 at 0x4603a2
-// Only the low 16 bits of x and y are used. If the point lies strictly inside RANK_CLOSE_BOX, plays Click.wav and
-// returns 1; else returns 0.
-/** If the point is inside the game-rank window's close box, plays a click and returns 1. */
-export function handleRankWindowCloseClick(x: number, y: number): number {
-    let coord = y & 0xffff;
-    if (coord <= RANK_CLOSE_BOX.top) return 0;
-    if (coord >= RANK_CLOSE_BOX.bottom) return 0;
-    coord = x & 0xffff;
-    if (coord <= RANK_CLOSE_BOX.left) return 0;
-    if (coord >= RANK_CLOSE_BOX.right) return 0;
-    G.app.playSound(SOUND.CLICK, 0);
-    return 1;
 }
