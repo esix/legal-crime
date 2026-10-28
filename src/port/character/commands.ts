@@ -535,8 +535,8 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
 }
 
 // Original: sub_42d890 at 0x42d890
-// Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND_EMPTY (7) need a target cell, if the unit can execute them (canExecuteCommand);
-// the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
+// Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND_EMPTY (7) need a target cell, if the unit can execute them
+// (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
 export function needsTargetCell(character: CCharacter, commandId: number) {
   if (character.canExecuteCommand(commandId) === 0) return 0;
   const cmd = int16(commandId);

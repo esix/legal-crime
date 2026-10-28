@@ -53,7 +53,7 @@ export class CMapBlockChunkControl extends CControl {
     // Appends the records to the map setup control. Returns 1.
     onTimerEvent(eventCode: number) {
         const mapSetup = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
-        // TODO(r16): fieldPtr(this, 0x10) is blockRecords; use fieldPtrOf(this, "blockRecords") once runtime/mem.ts has it.
+        // TODO(r16): fieldPtr(this, 0x10) is blockRecords: use fieldPtrOf(this, "blockRecords") once it exists.
         (mapSetup as CMapSetupControl).appendBlockRecords(fieldPtr(this, 0x10), this.blockRecordCount);
         return 1;
     }
@@ -76,7 +76,7 @@ export class CMapBlockChunkControl extends CControl {
         // Original bug: the original can overflow blockRecords here (no clamp: a count over 20 overwrites
         // blockRecordCount and memory past the object); the port's memmove has no memory past the object, so the
         // overwrite is not reproduced.
-        // TODO(r16): fieldPtr(this, 0x10) is blockRecords; use fieldPtrOf(this, "blockRecords") once runtime/mem.ts has it.
+        // TODO(r16): fieldPtr(this, 0x10) is blockRecords: use fieldPtrOf(this, "blockRecords") once it exists.
         memmove(fieldPtr(this, 0x10), records, byteCount);
         this.blockRecordCount = int16(count);
         return this;

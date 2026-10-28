@@ -8,15 +8,15 @@
 // Original: vtable 0x48d2f0, size 0x50c.
 //
 // How it fits in: CApp creates the world (initWorldC for a single-player episode; in a network game initWorld on the
-// hosting machine and initWorldB on a joining one) and deletes it when the session ends. Each WM_TIMER, CApp calls runSchedulerTick, the simulation
-// step: it fires events from the scheduler cursor in time order, setting gameTime to each event's time and calling
-// target.onTimerEvent(code). It works in passes of at most timeBudget ms each, until the current game hour has no
-// pending events, a handler returns 0, or the per-tick quota is reached. The quota (eventsPerTickBudget) is the
-// hour's events spread over one second of ticks, recomputed when the sync phase changes, which also advances the
-// scheduler one hour (except on the first change, while lastAppliedSyncPhase still holds its initial -1). The
-// scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at construction. Creators add
-// new map objects and players with registerObject (object table, and cell grid for static objects); objects join
-// the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
+// hosting machine and initWorldB on a joining one) and deletes it when the session ends. Each WM_TIMER, CApp calls
+// runSchedulerTick, the simulation step: it fires events from the scheduler cursor in time order, setting gameTime to
+// each event's time and calling target.onTimerEvent(code). It works in passes of at most timeBudget ms each, until the
+// current game hour has no pending events, a handler returns 0, or the per-tick quota is reached. The quota
+// (eventsPerTickBudget) is the hour's events spread over one second of ticks, recomputed when the sync phase changes,
+// which also advances the scheduler one hour (except on the first change, while lastAppliedSyncPhase still holds its
+// initial -1). The scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at construction.
+// Creators add new map objects and players with registerObject (object table, and cell grid for static objects);
+// objects join the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
 // Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in relay
 // mode (network games), written to commandOutput; received ones come back through receiveRelayedCommand, called by
 // timerObject (CTurnSyncTimer), which also runs the victory checks.
@@ -1236,7 +1236,7 @@ export class CWorld {
     // Original: sub_414cb0 at 0x414cb0
     /** Stores the local player's income share in percent (a float32 value) for a bribe body. */
     setBribeSharePercent(body: number, percent: number) {
-        // The Float32Array store rounds as the original's x87 store to a float32 does (percent already holds a float32).
+        // The Float32Array store rounds like the original's x87 store to a float32 (percent already holds a float32).
         this.bribeSharePercents[int16(body)] = percent;
         // no caller uses the result
         return int16(body);
@@ -1279,7 +1279,7 @@ export class CWorld {
     }
 
     // Original: sub_43b5b0 at 0x43b5b0
-    /** Only while startsOwnTurns is clear (network games): stores the player number when the session id matches the local one. */
+    /** Only while startsOwnTurns is clear (network games): stores the player number for the local session id. */
     assignLocalPlayerNumber(sessionId: number, playerNumber: number) {
         if (this.startsOwnTurns === 0) {
             if ((this.localSessionId | 0) === (sessionId | 0)) {

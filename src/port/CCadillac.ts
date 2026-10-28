@@ -1,5 +1,6 @@
 // The Cadillac: a car unit that carries up to four passengers of its owner (base CCharacter). Its only
-// commands are UNIT_COMMAND.GO_TO (an order at a cell) and UNIT_COMMAND.UNLOAD. mobileCellPos is packed: low 16 bits x, high 16 bits y.
+// commands are UNIT_COMMAND.GO_TO (an order at a cell) and UNIT_COMMAND.UNLOAD. mobileCellPos is packed: low 16
+// bits x, high 16 bits y.
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
 import { G } from "../runtime/globals.ts";

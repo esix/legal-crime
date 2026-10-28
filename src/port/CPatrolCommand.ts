@@ -1,4 +1,5 @@
-// Unit order to patrol back and forth between two points. Extends CUnitOrderCommand (ORDER_ACTION.ATTACK). Factory id 0x27.
+// Unit order to patrol back and forth between two points. Extends CUnitOrderCommand (ORDER_ACTION.ATTACK). Factory
+// id 0x27.
 // waypointA/waypointB are resolved from targetIds[1]/[2] when the command starts; neither constructor sets them.
 // Original: vtable 0x483e54, size 0x68.
 // <imports>

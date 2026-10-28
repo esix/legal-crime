@@ -479,10 +479,10 @@ export class CCharacter extends CMobileObject {
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
     issueCommandAtCell(commandId: number, cellPos: number) { return issueCommandAtCell(this, commandId, cellPos); }
 
-    /** A UNIT_COMMAND sent to this unit by a player: stand ground, disguise, arrest, buy a snitch (character/commands.ts). */
+    /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
     handleNotification(eventCode: number, sender: CPlayer | 0): number | void { return handleNotification(this, eventCode, sender); }
 
-    /** The default order on a clicked object (attack, extort or go); the modifier picks the forced one (character/commands.ts). */
+    /** The default order on a clicked object; the modifier picks the forced one (character/commands.ts). */
     issueOrderOnTarget(target: CStaticObject, modifier: number) { return issueOrderOnTarget(this, target, modifier); }
 
     // Original: sub_42c868 at 0x42c868
@@ -604,7 +604,7 @@ export class CCharacter extends CMobileObject {
       return 1;
     }
 
-    /** Zeroes HP, notifies current command, posts NOTIFY.UNIT_REMOVED, removes unit from world (character/combat.ts). */
+    /** Zeroes HP, cancels the command, posts NOTIFY.UNIT_REMOVED, leaves the world (character/combat.ts). */
     arrest() { return arrest(this); }
 
     // Original: sub_42e4f3 at 0x42e4f3
