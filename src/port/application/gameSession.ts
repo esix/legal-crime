@@ -64,13 +64,13 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             gameKey = app.newGameScreen.getRegisteredGameKey();
             peerId = app.newGameScreen.getRegisteredPeerId();
         }
-        if (gameKey !== -1 && peerId !== -1 && app.hasServerReply() !== 0) {
+        if (gameKey !== -1 && peerId !== -1 && app.isListServerConnected() !== 0) {
             const packet = new CDatagram().initDatagram();
             if (!packet) {
                 return 1;
             }
             packet.buildListRemove(peerId, gameKey);
-            app.packetQueue.enqueuePacket(packet);
+            app.listServerLink.enqueuePacket(packet);
         }
         if (app.gameScreen) {
             app.gameScreen.destroyGameScreen();

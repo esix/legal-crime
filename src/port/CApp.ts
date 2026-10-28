@@ -158,7 +158,7 @@ export class CApp {
     declare stats: CAppStats;
     declare soundVolume: number;
     declare musicVolume: number;
-    declare packetQueue: CListServerLink;
+    declare listServerLink: CListServerLink;
     declare lastAnnounceTick: number;
     declare isCharTranslationOn: number;
     declare serverList: CServerList;
@@ -278,7 +278,7 @@ export class CApp {
         crtVecCtor(this.soundSlots, 0x108, SOUND_SLOT_COUNT, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
         this.config.initAppConfig();
         this.stats.initStats();
-        this.packetQueue.initPacketQueue();
+        this.listServerLink.initPacketQueue();
         this.serverList.initSortedList();
         this.playerList.initObjList();
         this.kickedGames.initKickedGameList();
@@ -437,7 +437,7 @@ export class CApp {
         this.kickedGames.destroyKickedGameList();
         this.playerList.destroyObjList();
         this.serverList.destroySortedList();
-        this.packetQueue.destroyPacketQueue();
+        this.listServerLink.destroyPacketQueue();
         // CAppConfig's destructor is empty
         emptyAppConfigDtor();
         destroySoundSlotArray(this.soundSlots);
@@ -854,15 +854,15 @@ export class CApp {
     }
 
     // Original: sub_41ef30 at 0x41ef30
-    /** Returns the packet queue's server-reply flag (set by a 0x79 reply). */
-    hasServerReply() {
-        return this.packetQueue.isConnected();
+    /** Returns 1 once the list server has answered (the link's connected flag, set by a 0x79 reply), else 0. */
+    isListServerConnected() {
+        return this.listServerLink.isConnected();
     }
 
     // Original: sub_426a50 at 0x426a50
-    /** Returns the embedded pending-packet queue (CListServerLink). */
-    getPacketQueue() {
-        return this.packetQueue;
+    /** Returns the embedded list-server link (CListServerLink: the reliable send queue to the list server). */
+    getListServerLink() {
+        return this.listServerLink;
     }
 
     // Original: sub_436c30 at 0x436c30

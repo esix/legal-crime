@@ -1160,7 +1160,7 @@ export class CCListCommunication {
         return 1;
       };
       let waiting = 0;
-      const packetQueue = G.app.getPacketQueue();
+      const packetQueue = G.app.getListServerLink();
       let result: any = packetQueue;
       if (this.isRunning === 0) {
         return result;

@@ -983,10 +983,10 @@ export class CNewGameScreen {
       let result;
       const comm = G.app.getCommObject();
       const config = G.app.getConfig();
-      const packetQueue = G.app.getPacketQueue();
+      const packetQueue = G.app.getListServerLink();
       const listComm = G.app.getListCommunication();
       const announceConfig = G.app.getConfig();  // a second getConfig() call
-      result = G.app.hasServerReply();
+      result = G.app.isListServerConnected();
       if (result === 0 && G.networkFromCommandLine === 0) {
         result = G.app.hasInfoWindow();
         if (result !== 0) {

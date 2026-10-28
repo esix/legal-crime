@@ -494,13 +494,13 @@ export function createNetworkGameWorld(app: CApp) {
     const mapPath = format("Maps\\%s.map", map);
     const peerId = (app.newGameScreen as CNewGameScreen).getRegisteredPeerId();
     const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
-    if ((gameKey | 0) !== -1 && (peerId | 0) !== -1 && app.hasServerReply() !== 0) {
+    if ((gameKey | 0) !== -1 && (peerId | 0) !== -1 && app.isListServerConnected() !== 0) {
         const serverMsg = new CDatagram().initDatagram();
         if (!serverMsg) {
             return 1;
         }
         serverMsg.buildListRemove(peerId, gameKey);
-        app.packetQueue.enqueuePacket(serverMsg);
+        app.listServerLink.enqueuePacket(serverMsg);
     }
     const listMsg = new CDatagram().initDatagram();
     if (!listMsg) {

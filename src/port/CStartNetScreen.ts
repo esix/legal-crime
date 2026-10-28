@@ -152,7 +152,7 @@ export class CStartNetScreen {
         }
       }
       this.serverList = G.app.getServerList();
-      if (G.app.hasServerReply() !== 0) {
+      if (G.app.isListServerConnected() !== 0) {
         this.hasServerReply = 1;
       } else {
         this.hasServerReply = 0;
@@ -364,7 +364,7 @@ export class CStartNetScreen {
     updateAndDraw() {
       const backBuffer = G.app.getBackBuffer();
       const gameList = G.app.getGameList();
-      const packetQueue = G.app.getPacketQueue();
+      const packetQueue = G.app.getListServerLink();
 
       // ---- peer scroll bar range from the game list ----
       if ((gameList.getItemCount() | 0) > 8) {
@@ -848,7 +848,7 @@ export class CStartNetScreen {
       }
 
       // ---- bottom message panel while there is no server reply ----
-      if (G.app.hasServerReply() === 0) {
+      if (G.app.isListServerConnected() === 0) {
         if (G.app.getFocusedWidget() !== 0) {
           G.app.setFocusedWidget(0);
           this.chatInput.setFocused(0);
@@ -1250,7 +1250,7 @@ export class CStartNetScreen {
     checkServerReachable() {
       G.app.getListCommunication();
       G.app.getGameList();
-      if (G.app.hasServerReply() !== 0) {
+      if (G.app.isListServerConnected() !== 0) {
         this.silentTickCount = 0;
         this.hasServerReply = 1;
       } else {

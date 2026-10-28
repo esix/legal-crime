@@ -25,13 +25,13 @@ export function tickMenusAndNetwork(app: CApp) {
     }
 
     if (app.listCommunication !== 0) {
-        if (app.packetQueue.isConnected() === 0) {
+        if (app.listServerLink.isConnected() === 0) {
             const tick = readTickCount() | 0;
             const nextAnnounce = (app.lastAnnounceTick + 0x7d0) | 0;
             if (tick > nextAnnounce) {
                 const peerAddr = app.listCommunication.findFirstActivePeerAddress();
                 if (peerAddr) {
-                    memmove(app.packetQueue.getServerAddress(), peerAddr, 0x10);
+                    memmove(app.listServerLink.getServerAddress(), peerAddr, 0x10);
                     let packet = new CDatagram().initDatagram();
                     if (packet) {
                         const locationName = app.config.getLocationName();
@@ -40,13 +40,13 @@ export function tickMenusAndNetwork(app: CApp) {
                         // arguments are evaluated last to first, as in the original
                         const licenceId = app.listCommunication.getLicenceId();
                         packet.buildServerLogin(licenceId, clientId, playerName, locationName);
-                        app.packetQueue.enqueuePacket(packet);
+                        app.listServerLink.enqueuePacket(packet);
                         app.lastAnnounceTick = readTickCount() | 0;
                     }
                 }
             }
         }
-        app.packetQueue.updateQueue();
+        app.listServerLink.updateQueue();
     }
 
     if (((app.lastHousekeepingTick + 0x1388) | 0) < now) {
@@ -223,20 +223,20 @@ export function dispatchListCommPackets(app: CApp) {
                     if (netScreen) {
                         netScreen.setOnlinePlayerCount(reply.count);
                     }
-                    if (app.packetQueue.isConnected() === 0) {
-                        app.packetQueue.markConnected();
-                        const blk = app.packetQueue.getServerAddress();
+                    if (app.listServerLink.isConnected() === 0) {
+                        app.listServerLink.markConnected();
+                        const blk = app.listServerLink.getServerAddress();
                         message.copyPeerAddressTo(blk);
                     }
                 }
-                app.packetQueue.handleServerReply(message);
+                app.listServerLink.handleServerReply(message);
             }
         } else if (msgType === DATAGRAM_TYPE.GAME_REGISTERED) {
             if (app.newGameScreen !== 0) {
                 handleNewGameScreenMessage(app.newGameScreen, message);
             }
         } else if (msgType === DATAGRAM_TYPE.SERVER_ACK) {
-            app.packetQueue.handleServerReply(message);
+            app.listServerLink.handleServerReply(message);
         } else {
             if (app.newGameScreen !== 0) {
                 handleNewGameScreenMessage(app.newGameScreen, message);
