@@ -24,13 +24,10 @@ const NO_PROGRESS = -1;
 // (sub_427450), which are the same code. The quotient is an x87 division of two int32 values, rounded to float32.
 /** The elapsed fraction (now - start) / (end - start) of a timed command. */
 export function elapsedFraction(world: CWorld, start: CPtr, end: CPtr): number {
-    const now = world.getGameTimeValue();
-    const startValue = start.getValue();
-    const elapsed = (now - startValue) | 0;
+    const elapsed = (world.getGameTimeValue() - start.getValue()) | 0;
     const elapsedFp = fromInt32(elapsed);       // kept at 80-bit precision
-    const endValue = end.getValue();
-    const startAgain = start.getValue();
-    const total = (endValue - startAgain) | 0;
+    // (The original reads the start time again.)
+    const total = (end.getValue() - start.getValue()) | 0;
     const totalFp = fromInt32(total);
     const q = div(elapsedFp, totalFp);
     return toFloat32(q);

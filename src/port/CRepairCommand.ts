@@ -39,25 +39,17 @@ export class CRepairCommand extends CCommand {
         building.setCurrentCommand(0);
         return 1;
       }
+      // The repair ends after one game hour per 5 missing hit points (the original reads the hit points again).
       const interval = getBaseTimeInterval();
-      const maxHp2 = building.getMaxHitPoints();
-      const hp2 = building.getHitPoints();
-      const missingHp = (maxHp2 - hp2) | 0;
+      const missingHp = (building.getMaxHitPoints() - building.getHitPoints()) | 0;
       // unsigned multiply, low 32 bits kept
       const delay = ((Math.imul(interval, missingHp) >>> 0) / 5) >>> 0;
-      const delayTime = delay >>> 0;
-      const now = this.world.getGameTimeValue();
-      const endTime = addGameTime(now, delayTime);
-      const end = endTime >>> 0;
-      this.repairEndTime.setValue(end);
+      const endTime = addGameTime(this.world.getGameTimeValue(), delay);
+      this.repairEndTime.setValue(endTime >>> 0);
       building.adjustHitPoints(5, 0);
-      const cost = building.getRepairCost();
-      player.spendMoney(cost);
-      const now2 = this.world.getGameTimeValue();
-      const interval2 = getBaseTimeInterval();
-      const wakeTime = (now2 + interval2) | 0;
-      const wake = wakeTime >>> 0;
-      this.world.scheduleEvent(this, REPAIR_EVENT.STEP, wake);
+      player.spendMoney(building.getRepairCost());
+      const wakeTime = (this.world.getGameTimeValue() + getBaseTimeInterval()) | 0;
+      this.world.scheduleEvent(this, REPAIR_EVENT.STEP, wakeTime >>> 0);
       return 1;
     }
 

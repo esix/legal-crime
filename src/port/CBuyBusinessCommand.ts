@@ -18,8 +18,8 @@ export class CBuyBusinessCommand extends CCommand {
       const price = building.getBusinessPrice();
       if (player.canAfford(price)) {
         building.setOwner(player);
-        const price2 = building.getBusinessPrice();
-        player.spendMoney(price2);
+        // (The original asks for the price again, after the owner change.)
+        player.spendMoney(building.getBusinessPrice());
       }
       this.finishCommand();
       return 1;

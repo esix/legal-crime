@@ -68,9 +68,8 @@ export class CRecruitCommand extends CCommand {
         this.startTime.setValue(this.world.getGameTimeValue());
         const now = this.world.getGameTimeValue();
         const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
-        const player2 = this.getIssuingPlayer() as CPlayer;
-        const baseCount = player2.countRecruitSlots();
-        const bases = int16(baseCount);
+        // (The original asks for the issuing player again.)
+        const bases = int16((this.getIssuingPlayer() as CPlayer).countRecruitSlots());
         // signed 32-bit division, truncates toward zero
         const scaledDuration = idiv32(duration, bases, 0x42776b);
         const endValue = (now + scaledDuration) | 0;
@@ -111,9 +110,9 @@ export class CRecruitCommand extends CCommand {
             unit = newUnit;
           } else {
             let newUnit = new CCadillac();
-            const owner2 = this.getIssuingPlayer() as CPlayer;
-            const cell2 = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
-            newUnit = newUnit.initCadillac(this.world, cell2, owner2);
+            const owner = this.getIssuingPlayer() as CPlayer;
+            const cell = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
+            newUnit = newUnit.initCadillac(this.world, cell, owner);
             unit = newUnit;
           }
           this.world.registerObject(unit);

@@ -73,11 +73,10 @@ export class CUpgradeBusinessCommand extends CCommand {
             return 1;
           }
         }
-        const price2 = this.targetBuilding.getPriceOfType(this.newBusinessType);
-        player.spendMoney(price2);
+        // (The original asks for the price again.)
+        player.spendMoney(this.targetBuilding.getPriceOfType(this.newBusinessType));
         this.targetBuilding.setCurrentCommand(this);
-        const now2 = this.world.getGameTimeValue();
-        const wakeTime = (now2 + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
+        const wakeTime = (this.world.getGameTimeValue() + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
         this.world.scheduleEvent(this, UPGRADE_EVENT.DONE, (wakeTime >>> 0));
         return 1;
       }
@@ -88,8 +87,8 @@ export class CUpgradeBusinessCommand extends CCommand {
         return 1;
       }
       if (BUSINESS_TYPES[this.newBusinessType].needsFavour !== 0) {
-        const player2 = this.getIssuingPlayer() as CPlayer;   // no test in the original (0 if the player was eliminated)
-        if (!player2.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
+        const player = this.getIssuingPlayer() as CPlayer;   // no test in the original (0 if the player was eliminated)
+        if (!player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
           return 1;
         }
       }
