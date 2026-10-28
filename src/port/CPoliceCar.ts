@@ -3,12 +3,12 @@
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, highInt16, idiv32, int16 } from "../runtime/mem.ts";
-import { CMobileObject, DIRECTION, setClass } from "./classes.ts";
+import { fieldPtr, idiv32, int16 } from "../runtime/mem.ts";
+import { CMobileObject, DIRECTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
-import type { CCityBlock, CMapObject, CTileSet, CWorld } from "./classes.ts";
+import type { CMapObject, CTileSet, CWorld } from "./classes.ts";
 // </imports>
 
 // getSpriteId: the sprite for facing 0..3 (a jump table in the original); other facings use the facing-1 sprite.
@@ -23,73 +23,17 @@ export class CPoliceCar extends CMobileObject {
     // Original: sub_445a10 at 0x445a10..0x445bb2
     // Draw offset for the facing direction.
     getDrawOffset(flag: number): { dx: number; dy: number } {
-      let dx = 0;
-      let dy = 0;
       this.animFrame = (1 - this.animFrame) | 0;
       // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
       const stepX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x445a3a);
       const stepY = idiv32(Math.imul(this.stepCountdown, 0xa), getAppTicksPerSecond(), 0x445a52);
       // (A jump table for facings 0..3 in the original.)
-      switch (this.facing) {
-        case 3:
-          dx = (stepX + -0xc) | 0;
-          dy = stepY;
-          if (flag !== 0) return { dx, dy };
-          if (stepX <= 0xa) return { dx, dy };
-          dx = (dx + -0x14) | 0;
-          dy = (dy + -0xa) | 0;
-          return { dx, dy };
-        case 2:
-          dx = (stepX + 0xb) | 0;
-          dy = (-stepY) | 0;
-          if (flag !== 0) return { dx, dy };
-          if (stepX <= 0xa) return { dx, dy };
-          dx = (dx + -0x14) | 0;
-          dy = (dy + 0xa) | 0;
-          return { dx, dy };
-        case 1:
-          dx = (-((stepX + 0xc) | 0)) | 0;
-          dy = (-stepY) | 0;
-          if (flag !== 0) return { dx, dy };
-          if (stepX <= 0xa) return { dx, dy };
-          dx = (dx + 0x14) | 0;
-          dy = (dy + 0xa) | 0;
-          return { dx, dy };
-        case 0:
-          dx = (0xb - stepX) | 0;
-          dy = stepY;
-          if (flag !== 0) return { dx, dy };
-          if (stepX <= 0xa) return { dx, dy };
-          dx = (dx + 0x14) | 0;
-          dy = (dy + -0xa) | 0;
-          return { dx, dy };
-        default: {
-          // Facing outside 0..3 (stepInDirection never sets one): the side of the block the car is on picks the offset.
-          const parentBlock = this.hostObject.getParentBlock() as CCityBlock;
-          // The block rect comes back as two packed dwords: [x0 lo16 / x1 hi16, y0 lo16 / y1 hi16].
-          const [rectX, rectY] = parentBlock.getBlockRect();
-          // The parent block is always a CCityBlock or 0. A null parent crashes the original; here it throws.
-          const rightX = highInt16(rectX);
-          const toRight = (rightX - int16(this.mobileCellPos)) | 0;
-          const toBottom = highInt16(rectY) - highInt16(this.mobileCellPos);
-          const width = (rightX - int16(rectX)) | 0;
-          let offsetLeft;
-          // (The original's else branch recomputes the same distances from the same values.)
-          if (toRight > toBottom) {
-            offsetLeft = !(((toRight + toBottom) | 0) >= width);
-          } else {
-            offsetLeft = ((toRight + toBottom) | 0) >= ((width + 1) | 0);
-          }
-          if (offsetLeft) {
-            dx = -0xc;
-            dy = 0;
-            return { dx, dy };
-          }
-          dx = 0xb;
-          dy = 0;
-          return { dx, dy };
-        }
+      const stepOffset = carStepOffset(this.facing, stepX, stepY, flag);
+      if (stepOffset !== null) {
+        return stepOffset;
       }
+      // Facing outside 0..3 (stepInDirection never sets one).
+      return carBlockSideOffset(this);
     }
 
     // Original: sub_445bb4 at 0x445bb4

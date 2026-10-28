@@ -9,7 +9,7 @@ import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
 import { PLACEMENT_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 // </imports>
-import type { CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 // Source of truth: stepInDirection's direction table (DIRECTION_STEPS below) and the directions that
 // CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) picks toward a goal.
@@ -51,6 +51,78 @@ export const MOBILE_EVENT = {
     /** While alive, scan the surroundings and reschedule after one game hour (getBaseTimeInterval()). */
     SCAN: 5,
 } as const;
+
+/**
+ * The draw offset of a car (CPoliceCar, CCadillac) stepping with facing 0..3 (CPoliceCar.facing; CCadillac's walking
+ * actionState - 1), from its step offsets stepX / stepY; null for any other facing. With flag 0 a car more than half
+ * way through the step is drawn from the cell it is entering. The two classes have separate copies in the original.
+ */
+export function carStepOffset(facing: number, stepX: number, stepY: number, flag: number): { dx: number; dy: number } | null {
+    let dx;
+    let dy;
+    switch (facing) {
+      case 3:
+        dx = (stepX + -0xc) | 0;
+        dy = stepY;
+        if (flag === 0 && stepX > 0xa) {
+          dx = (dx + -0x14) | 0;
+          dy = (dy + -0xa) | 0;
+        }
+        return { dx, dy };
+      case 2:
+        dx = (stepX + 0xb) | 0;
+        dy = (-stepY) | 0;
+        if (flag === 0 && stepX > 0xa) {
+          dx = (dx + -0x14) | 0;
+          dy = (dy + 0xa) | 0;
+        }
+        return { dx, dy };
+      case 1:
+        dx = (-((stepX + 0xc) | 0)) | 0;
+        dy = (-stepY) | 0;
+        if (flag === 0 && stepX > 0xa) {
+          dx = (dx + 0x14) | 0;
+          dy = (dy + 0xa) | 0;
+        }
+        return { dx, dy };
+      case 0:
+        dx = (0xb - stepX) | 0;
+        dy = stepY;
+        if (flag === 0 && stepX > 0xa) {
+          dx = (dx + 0x14) | 0;
+          dy = (dy + -0xa) | 0;
+        }
+        return { dx, dy };
+      default:
+        return null;
+    }
+}
+
+/**
+ * The draw offset of a car that is not stepping: the side of its city block it stands on picks it, by comparing the
+ * cell's distances to the block's right and bottom edges with the block width. (The original's two branches compute
+ * the same distances from the same values.)
+ */
+export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number } {
+    // The parent block is always a CCityBlock. A null block crashes the original; here it throws.
+    const block = car.hostObject.getParentBlock() as CCityBlock;
+    // getBlockRect returns two packed words: xs = x0 | x1 << 16, ys = y0 | y1 << 16.
+    const [rectXs, rectYs] = block.getBlockRect();
+    const rightX = highInt16(rectXs);
+    const toRight = (rightX - int16(car.mobileCellPos)) | 0;
+    const toBottom = highInt16(rectYs) - highInt16(car.mobileCellPos);
+    const width = (rightX - int16(rectXs)) | 0;
+    let offsetRight;
+    if (toRight > toBottom) {
+      offsetRight = ((toRight + toBottom) | 0) >= width;
+    } else {
+      offsetRight = !(((toRight + toBottom) | 0) >= ((width + 1) | 0));
+    }
+    if (offsetRight) {
+      return { dx: 0xb, dy: 0 };
+    }
+    return { dx: -0xc, dy: 0 };
+}
 
 export abstract class CMobileObject extends CMapObject {
     // The building, road or vehicle it stands or rides in. Never 0 for a live object: the constructors and

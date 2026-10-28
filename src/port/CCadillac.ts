@@ -3,9 +3,9 @@
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, idiv32, int16, setLo16 } from "../runtime/mem.ts";
+import { idiv32, int16, setLo16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
-import { ACTION_STATE, ANIMATION_KIND, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, setClass } from "./classes.ts";
+import { ACTION_STATE, ANIMATION_KIND, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
@@ -14,7 +14,30 @@ import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CCityBlock, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+
+/** The command buttons of a car: GO_TO and UNLOAD for the local player's car (drawInfoPanel and drawGroupPanel). */
+function setCarButtons(car: CCadillac) {
+    if (car.world.getLocalPlayer() === car.owner) {
+      if (car.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
+        setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][car.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
+      } else {
+        clearGameHudButton(0);
+      }
+      if (int16(car.getPassengerCount()) !== 0) {
+        setGameHudButton(UNIT_COMMAND.UNLOAD, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.UNLOAD][car.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[UNIT_COMMAND.UNLOAD]);
+      } else {
+        clearGameHudButton(1);
+      }
+    } else {
+      clearGameHudButton(0);
+      clearGameHudButton(1);
+    }
+    clearGameHudButton(2);
+    clearGameHudButton(3);
+    clearGameHudButton(4);
+    clearGameHudButton(5);
+}
 
 export class CCadillac extends CCharacter {
     declare passengers: (CCharacter | 0)[];
@@ -59,25 +82,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42ef07 at 0x42ef07
     // Command panel plus portrait. shiftHeld is never read. Returns the drawSprite result.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      if (this.world.getLocalPlayer() === this.owner) {
-        if (this.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
-          setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
-        } else {
-          clearGameHudButton(0);
-        }
-        if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(UNIT_COMMAND.UNLOAD, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.UNLOAD][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[UNIT_COMMAND.UNLOAD]);
-        } else {
-          clearGameHudButton(1);
-        }
-      } else {
-        clearGameHudButton(0);
-        clearGameHudButton(1);
-      }
-      clearGameHudButton(2);
-      clearGameHudButton(3);
-      clearGameHudButton(4);
-      clearGameHudButton(5);
+      setCarButtons(this);
       const sprite = this.getPortraitSprite();
       return surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
@@ -85,25 +90,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f003 at 0x42f003
     // Command panel without portrait. shiftHeld is never read.
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
-      if (this.world.getLocalPlayer() === this.owner) {
-        if (this.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
-          setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][this.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
-        } else {
-          clearGameHudButton(0);
-        }
-        if (int16(this.getPassengerCount()) !== 0) {
-          setGameHudButton(UNIT_COMMAND.UNLOAD, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.UNLOAD][this.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[UNIT_COMMAND.UNLOAD]);
-        } else {
-          clearGameHudButton(1);
-        }
-      } else {
-        clearGameHudButton(0);
-        clearGameHudButton(1);
-      }
-      clearGameHudButton(2);
-      clearGameHudButton(3);
-      clearGameHudButton(4);
-      clearGameHudButton(5);
+      setCarButtons(this);
       return;                                 // the original returns a stale value here
     }
 
@@ -320,74 +307,16 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f540 at 0x42f540
     // (The original stores the offsets through pointers.)
     getDrawOffset(flag: number): { dx: number; dy: number } {
-      let dx = 0;
-      let dy = 0;
       // The divisors are never 0: getAppTicksPerSecond returns 3..10.
       const offX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x42f55f);
       const offY = idiv32((this.stepCountdown * 5 * 2) | 0, getAppTicksPerSecond(), 0x42f577);
-      // Walking states 1..4 (a jump table in the original).
-      switch (this.actionState) {
-        case ACTION_STATE.WALK_X_MINUS: {
-          dx = (offX + -0xc) | 0;
-          dy = offY;
-          if (flag === 0 && offX > 0xa) {
-            dx = (dx + -0x14) | 0;
-            dy = (dy + -0xa) | 0;
-          }
-          return { dx, dy };
-        }
-        case ACTION_STATE.WALK_Y_PLUS: {
-          dx = (offX + 0xb) | 0;
-          dy = (-offY) | 0;
-          if (flag === 0 && offX > 0xa) {
-            dx = (dx + -0x14) | 0;
-            dy = (dy + 0xa) | 0;
-          }
-          return { dx, dy };
-        }
-        case ACTION_STATE.WALK_X_PLUS: {
-          dx = (-((offX + 0xc) | 0)) | 0;
-          dy = (-offY) | 0;
-          if (flag === 0 && offX > 0xa) {
-            dx = (dx + 0x14) | 0;
-            dy = (dy + 0xa) | 0;
-          }
-          return { dx, dy };
-        }
-        case ACTION_STATE.WALK_Y_MINUS: {
-          dx = (0xb - offX) | 0;
-          dy = offY;
-          if (flag === 0 && offX > 0xa) {
-            dx = (dx + 0x14) | 0;
-            dy = (dy + -0xa) | 0;
-          }
-          return { dx, dy };
-        }
+      // Walking states 1..4 (a jump table in the original): the car's facing is actionState - 1.
+      const stepOffset = carStepOffset((this.actionState - 1) | 0, offX, offY, flag);
+      if (stepOffset !== null) {
+        return stepOffset;
       }
-      // Not walking (actionState outside 1..4): the side of the block the car is on picks the offset.
-      const block = this.hostObject.getParentBlock() as CCityBlock;
-      // getBlockRect returns two packed words: xs = x0 | x1 << 16, ys = y0 | y1 << 16.
-      const [rectXs, rectYs] = block.getBlockRect();
-      // The block is always a CCityBlock. A null block crashes the original and throws here.
-      const rightX = highInt16(rectXs);
-      const toRight = rightX - int16(this.mobileCellPos);
-      const toBottom = highInt16(rectYs) - highInt16(this.mobileCellPos);
-      const width = rightX - int16(rectXs);
-      let offsetRight;
-      // (The original's else branch recomputes the same distances from the same values.)
-      if (toRight > toBottom) {
-        offsetRight = ((toRight + toBottom) | 0) >= width;
-      } else {
-        offsetRight = !(((toRight + toBottom) | 0) >= width + 1);
-      }
-      if (offsetRight) {
-        dx = 0xb;
-        dy = 0;
-        return { dx, dy };
-      }
-      dx = -0xc;
-      dy = 0;
-      return { dx, dy };
+      // Not walking (actionState outside 1..4).
+      return carBlockSideOffset(this);
     }
 
     // Original: sub_42fd30 at 0x42fd30
