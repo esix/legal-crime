@@ -76,7 +76,8 @@ export const NAME_KIND = {
     /** A boss's name, for an AI player (CAddPlayerControl). */
     BOSS: 6,
 } as const;
-// Message position "none".
+// postGameMessage's position "none". TODO(r13): import NO_MESSAGE_POS from app.ts (P1 exports it next to
+// postGameMessage).
 const NO_MESSAGE_POS = -1;
 // Initial HQ position of the local player before the scan (0).
 const NO_HQ_POS = 0;
@@ -705,16 +706,15 @@ export class CWorld {
     // The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in relay mode.
     /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
     eliminatePlayerWithMessage(player: CPlayer) {
-        const msgPos = NO_MESSAGE_POS;
         this.invokeNotifyCallback(player, NOTIFY.PLAYER_ELIMINATED);
         if (this.isRelayMode !== 0) {
             if (this.getLocalPlayer() === player) {
-                postGameMessage(MESSAGE_KIND.DEFEAT, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
+                postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
             } else {
                 const playerName = player.getName();
                 const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 2);   // "%s has been eliminated."
                 const message = format(fmt, playerName);
-                postGameMessage(MESSAGE_KIND.ELIMINATED, msgPos, message);
+                postGameMessage(MESSAGE_KIND.ELIMINATED, NO_MESSAGE_POS, message);
             }
         }
         return this.removePlayerAndCheckVictory(player);
@@ -725,7 +725,6 @@ export class CWorld {
     // TEXT_GROUP.WORLD 3 and 4).
     /** Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks. */
     removePlayerAndCheckVictory(player: CPlayer) {
-        const msgPos = NO_MESSAGE_POS;
         this.unregisterObject(player);
         if (this.isRelayMode === 0) {
             return this;
@@ -753,7 +752,7 @@ export class CWorld {
                     }
                 }
                 if (print) {
-                    postGameMessage(MESSAGE_KIND.VICTORY, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
+                    postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
                 }
             }
             this.gameRunning = 0;
@@ -815,7 +814,7 @@ export class CWorld {
             return 0;
         }
         if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
-            postGameMessage(MESSAGE_KIND.VICTORY, msgPos, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
+            postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
@@ -1058,15 +1057,14 @@ export class CWorld {
                 return cond;
             }
         }
-        const msgParam = NO_MESSAGE_POS;
         if (cond.isVictoryFor(this.localPlayer) !== 0) {
             // UNVERIFIED: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); empty here.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            postGameMessage(MESSAGE_KIND.VICTORY, msgParam, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
+            postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
         } else {
             // UNVERIFIED: likewise without a FAILURETEXT.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            postGameMessage(MESSAGE_KIND.DEFEAT, msgParam, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
+            postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
@@ -1289,7 +1287,6 @@ export class CWorld {
     /** Prints a left/dropped message for a live player with that id and removes it. */
     dropPlayerById(playerId: number, reasonFlag: number) {
         const player = this.findPlayerById(playerId);
-        const msgParam = NO_MESSAGE_POS;
         if (player === 0) {
             return player;
         }
@@ -1303,12 +1300,12 @@ export class CWorld {
             const name = player.getName();
             const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 6);   // "%s has quit the game."
             const kickMsg = format(fmt, name);
-            postGameMessage(MESSAGE_KIND.WARNING, msgParam, kickMsg);
+            postGameMessage(MESSAGE_KIND.WARNING, NO_MESSAGE_POS, kickMsg);
         } else {
             const name = player.getName();
             const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 7);   // "%s has been dropped."
             const leaveMsg = format(fmt, name);
-            postGameMessage(MESSAGE_KIND.WARNING, msgParam, leaveMsg);
+            postGameMessage(MESSAGE_KIND.WARNING, NO_MESSAGE_POS, leaveMsg);
         }
 
         return this.removePlayerAndCheckVictory(player);
