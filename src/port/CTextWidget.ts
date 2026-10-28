@@ -9,6 +9,7 @@ import { G } from "../runtime/globals.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { TEXT_BOX_ALT_COLOR } from "./textStyle.ts";
 import type { CApp } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { CText, Font } from "../host/draw.ts";
@@ -199,7 +200,7 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_4068a6 at 0x4068a6
-    // A fontIndex above 0x63 selects the alternate colour and has 0x64 subtracted. The original returns 1 when
+    // fontIndex is a FONT; + TEXT_BOX_ALT_COLOR (100) selects the alternate colour. The original returns 1 when
     // the buffer allocation fails.
     /** Sets position/size/font and the capacity, and empties the text; returns 0. */
     initLayout(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number) {
@@ -208,9 +209,9 @@ export class CTextWidget extends CTextWidgetBase {
         this.y = y | 0;
         this.width = width | 0;
         this.height = height | 0;
-        if (font > 0x63) {
+        if (font > 0x63) {                                  // font >= TEXT_BOX_ALT_COLOR
             this.isAltColor = 1;
-            this.fontIndex = (font - 0x64) | 0;
+            this.fontIndex = (font - TEXT_BOX_ALT_COLOR) | 0;
         } else {
             this.fontIndex = font;
         }

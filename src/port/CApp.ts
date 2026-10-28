@@ -52,6 +52,7 @@ import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
 import { copyTextLineAlt, drawShadowedTextAligned, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import { emptyAppConfigDtor } from "./trivial.ts";
 import type { CText, Font } from "../host/draw.ts";
 import type { Display, Surface } from "../host/display.ts";
@@ -454,12 +455,12 @@ export class CApp {
             return res;
         }
         if (message) {
-            const font = G.app.getFont(2);
+            const font = G.app.getFont(FONT.ARIAL24_BOLD);
             const textW = textWidth(font, message, strlen(message));
             const boxW = (textW + 0xa) | 0;
             const half = (textW - (textW >> 31)) >> 1;
             const textX = 0x190 - half;
-            drawShadowedTextAligned(surface, message, textX, 0x122, boxW, 2, 2);
+            drawShadowedTextAligned(surface, message, textX, 0x122, boxW, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
         }
         this.flipPrimarySurface();
         res = (this.backBuffer as Surface).fill(0, 0);

@@ -12,6 +12,7 @@ import { LIST_INSERT, LIST_OP, RELATION, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CList, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
@@ -242,7 +243,7 @@ export class CAllyWindow {
           if (name !== 0) {
             const nameY = (item.getIconY() + 0x1e) | 0;
             const nameX = (item.getIconX() + 0xf) | 0;
-            drawShadowedTextAligned(backBuffer, name, nameX, nameY, 0x96, 0x65, 0);
+            drawShadowedTextAligned(backBuffer, name, nameX, nameY, 0x96, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
           }
           item = nameList.moveNext();
         } while (item !== 0);

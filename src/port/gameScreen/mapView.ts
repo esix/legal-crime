@@ -9,6 +9,7 @@ import { format } from "../crt.ts";
 import { KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
 import { drawShadowedText } from "../text.ts";
 import { TILE } from "./layout.ts";
+import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -458,7 +459,8 @@ export function drawMapView(screen: CGameScreen) {
           const labelY = (drawY + posY) | 0;
           const viewTop = screen.mapViewTop;
           if (((labelY + -0x1e) | 0) > viewTop && labelY < ((viewTop + screen.mapViewHeight) | 0)) {
-            drawShadowedText(backBuf, numText, labelX, (((drawY + posY) | 0) + -0x14) | 0, 0x19, 3, 0x64);
+            drawShadowedText(backBuf, numText, labelX, (((drawY + posY) | 0) + -0x14) | 0, 0x19,
+                FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
           }
         }
         selected = groupList.seek(LIST_OP.NEXT, 0);

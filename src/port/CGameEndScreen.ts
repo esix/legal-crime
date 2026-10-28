@@ -18,6 +18,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, ALIGN_RIGHT, FONT } from "./textStyle.ts";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
 import type { CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
@@ -91,7 +92,7 @@ export class CGameEndScreen {
       this.animId = -1;
       this.lastAnimTick = readTickCount() >>> 0;
       const input = this.chatInput;
-      input.initLayout(0x65, 0x5b, 0x23f, 0x2bc, 3, 0xa);
+      input.initLayout(0x65, 0x5b, 0x23f, 0x2bc, FONT.ARIAL16_BOLD, 0xa);
       if (G.app.getCommObject() !== 0) {
         input.setFocused(1);
         G.app.setFocusedWidget(input);
@@ -322,15 +323,15 @@ export class CGameEndScreen {
           // The text colour by message kind.
           switch (kindIndex) {
             case MESSAGE_KIND.CHAT - 2:
-              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 0);
+              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
               break;
             case MESSAGE_KIND.DEFEAT - 2:
             case MESSAGE_KIND.VICTORY - 2:
             case MESSAGE_KIND.ELIMINATED - 2:
-              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 1);
+              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.RED);
               break;
             default:                                      // INFO, WARNING and unknown kinds
-              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, 3, 2);
+              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
               break;
           }
           logY = (logY + 0x10) | 0;
@@ -339,10 +340,10 @@ export class CGameEndScreen {
       }
       if (commObj !== 0) {
         const commLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0);   // "Message:"
-        drawShadowedTextAligned(backBuffer, commLabel, 5, 0x23f, 0x5b, 3, 2);
+        drawShadowedTextAligned(backBuffer, commLabel, 5, 0x23f, 0x5b, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       }
       const endText = G.app.getGameEndText();
-      drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, 0x66, 2);
+      drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, FONT.ARIAL24_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
       // switch 0 / 1 / 2 (else min/max unchanged)
       {
         const rangeMode = this.graphMode;
@@ -407,9 +408,9 @@ export class CGameEndScreen {
       // char[0x14]; fully written by sprintf before each use
       let numText = "";
       numText = format("%ld", graphMin);
-      drawShadowedTextAligned(backBuffer, numText, 0xee, 0x1c2, 0x50, 0xc8, 2);
+      drawShadowedTextAligned(backBuffer, numText, 0xee, 0x1c2, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
       numText = format("%ld", graphMax);
-      drawShadowedTextAligned(backBuffer, numText, 0xee, 0xb4, 0x50, 0xc8, 2);
+      drawShadowedTextAligned(backBuffer, numText, 0xee, 0xb4, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
       // Axis and zero line: solid 0x848c7b.
       const axisColor = 0x848c7b;
       drawLine(backBuffer, 0xf1, 0xb9, 0xf1, 0x1d1, axisColor);
@@ -426,7 +427,7 @@ export class CGameEndScreen {
         const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
         const zeroLabelY = crtFtol(zeroLabelY80);
-        drawShadowedTextAligned(backBuffer, "0", 0xee, zeroLabelY, 0x50, 0xc8, 2);
+        drawShadowedTextAligned(backBuffer, "0", 0xee, zeroLabelY, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
         // 465.0 - (-min * 280.0) / (max - min)
         const zeroLineY80 = sub(fromDouble(GRAPH.bottom),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
@@ -469,7 +470,7 @@ export class CGameEndScreen {
             lineColor = PLAYER_LINE_COLORS[colorIndex];
           }
           const legendName = stats.getPlayerName(cur);
-          drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, 0, 2);
+          drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, FONT.ARIAL14, ALIGNED_TEXT_COLOR.YELLOW);
           drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
           if (this.graphMode === 0) {
             lineY = incomeRefY;
@@ -536,7 +537,7 @@ export class CGameEndScreen {
             const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
             if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
               const pingName = stats.getPlayerName(cur);
-              drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, 3, 2);
+              drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
               playerListY = (playerListY + 0xf) | 0;
             }
           }

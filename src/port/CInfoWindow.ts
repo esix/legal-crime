@@ -14,6 +14,7 @@ import { drawShadowedTextAligned, textLines } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
+import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";
@@ -161,23 +162,24 @@ export class CInfoWindow {
         // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
-      drawShadowedTextAligned(backBuffer, this.title, 0xcd, 0x98, 0x122, 2, 2);
+      drawShadowedTextAligned(backBuffer, this.title, 0xcd, 0x98, 0x122, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       if (this.buttonMode === 1) {
         const okLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 0);   // "OK"
-        drawShadowedTextAligned(backBuffer, okLabel, 0x17c, 0x1a2, 0x28, 2, 2);
+        drawShadowedTextAligned(backBuffer, okLabel, 0x17c, 0x1a2, 0x28, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       }
       if (this.buttonMode === 2) {
         const leftLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 1);   // "OK"
-        drawShadowedTextAligned(backBuffer, leftLabel, 0x118, 0x1a6, 0x28, 1, 2);
+        drawShadowedTextAligned(backBuffer, leftLabel, 0x118, 0x1a6, 0x28, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         const rightLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 2);   // "Cancel"
-        drawShadowedTextAligned(backBuffer, rightLabel, 0x1d1, 0x1a6, 0x46, 1, 2);
+        drawShadowedTextAligned(backBuffer, rightLabel, 0x1d1, 0x1a6, 0x46, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
       }
       if (this.tipIndex === -1) {
         let lineIdx = 0;                                    // each line is 0x51 bytes
         let lineY = 0xb4;
         for (;;) {
           if (this.bodyLines[lineIdx] !== "") {
-            drawShadowedTextAligned(backBuffer, this.bodyLines[lineIdx], 0xd2, lineY, 0x17c, 3, 0);
+            drawShadowedTextAligned(backBuffer, this.bodyLines[lineIdx], 0xd2, lineY, 0x17c,
+                FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
           }
           lineIdx = lineIdx + 1;
           lineY = (lineY + 0xf) | 0;
@@ -190,7 +192,7 @@ export class CInfoWindow {
           // UNVERIFIED: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
           const tipLine = G.infoTipLines[this.tipIndex][colOff >> 2];
           if (tipLine !== 0 && tipLine !== "") {
-            drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, 3, 0);
+            drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
           }
           colOff = (colOff + 4) | 0;
           tipY = (tipY + 0xf) | 0;

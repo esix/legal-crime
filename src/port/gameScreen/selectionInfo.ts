@@ -12,6 +12,7 @@ import { VK_SHIFT, isKeyDown } from "../keyState.ts";
 import { drawShadowedText, formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";
+import { FONT, TEXT_COLOR } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -73,19 +74,19 @@ export function drawSelectionInfo(screen: CGameScreen) {
   for (;;) {
     switch (pc) {
       case 0x40aa98:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 3);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, FONT.ARIAL24_BOLD, TEXT_COLOR.MINT);
         pc = 0x40aabf;
         continue;
       case 0x40b07f:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN);
         pc = 0x40aabf;
         continue;
       case 0x40b0ab:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 1);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, FONT.ARIAL24_BOLD, TEXT_COLOR.RED);
         pc = 0x40aabf;
         continue;
       case 0x40b0d7:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, 2, 2);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x18b, 0xa5, FONT.ARIAL24_BOLD, TEXT_COLOR.PALE_YELLOW);
         pc = 0x40aabf;
         continue;
       case 0x40aabf:
@@ -105,28 +106,31 @@ export function drawSelectionInfo(screen: CGameScreen) {
           pc = 0x40acc8;
           continue;
         }
-        drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), 0x140, 0x1a3, 0xa5, 3, 0);   // "Headquarters"
+        drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), 0x140, 0x1a3, 0xa5,
+            FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);   // "Headquarters"
         sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT_SCALE)));
         // sprintf(buf, fmt, double)
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1b), sharePercent);   // "Bootlegging: %3.0f%%"
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, 1, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT_SCALE)));
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1c), sharePercent);   // "Entertainment: %3.0f%%"
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, 1, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT_SCALE)));
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1d), sharePercent);   // "Gambling: %3.0f%%"
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, 1, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT_SCALE)));
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1e), sharePercent);   // "Troubleshooting: %3.0f%%"
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, 1, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         pc = 0x40ad3e;
         continue;
       case 0x40acc8: {
         const relation = selected.getLocalRelation();
         if (relation === RELATION.ENEMY) {
-          drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1f), 0x140, 0x1a3, 0xa5, 3, 1);   // "Headquarters"
+          drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1f), 0x140, 0x1a3, 0xa5,
+              FONT.ARIAL16_BOLD, TEXT_COLOR.RED);   // "Headquarters"
         } else if (relation === RELATION.ALLY) {
-          drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x20), 0x140, 0x1a3, 0xa5, 3, 2);   // "Headquarters"
+          drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x20), 0x140, 0x1a3, 0xa5,
+              FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);   // "Headquarters"
         }
         pc = 0x40ad3e;
         continue;
@@ -172,9 +176,9 @@ export function drawSelectionInfo(screen: CGameScreen) {
         const ownerName = owner.getName();
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x27), ownerName);   // "Owner: %s"
         if ((screen.world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === RELATION.ALLY) {
-          drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 2);
+          drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
         } else {
-          drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 1);
+          drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, FONT.ARIAL16, TEXT_COLOR.RED);
         }
         pc = 0x40af11;
         continue;
@@ -291,7 +295,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         pc = ugt(jumpIndex, 4) ? 0x40b34f : INFO_STATUS_BY_RELATION[jumpIndex];
         continue;
       case 0x40b34f:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 3);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, FONT.ARIAL16_BOLD, TEXT_COLOR.MINT);
         pc = 0x40ad3e;
         continue;
       case 0x40b37b:
@@ -302,7 +306,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         if (selected.getKind() !== KIND.HQ) {
           const income = formatNumberWithSpaces(selected.computeIncome());
           textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x22), income);   // "Income: $%s"
-          drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
+          drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         }
         pc = 0x40b3f1;
         continue;
@@ -314,7 +318,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         const accumulated = formatNumberWithSpaces(selected.getAccumulatedIncome());
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x23), accumulated);   // "Uncollected: $%s"
         if (selected.getIllegalKind() !== ILLEGAL_KIND.SUPPORT) {
-          drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
+          drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         }
         jumpIndex = (selected.getIllegalKind() - 1) | 0;
         if (ugt(jumpIndex, 3)) {
@@ -327,7 +331,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
       case 0x40b482:
         sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(selected.getIllegalKind())), fromDouble(PERCENT_SCALE)));
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x24), sharePercent);   // "Market share: %3.0f%%"
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, 1, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         pc = 0x40b4f0;
         continue;
       case 0x40b4f0:
@@ -335,7 +339,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
           if (selected.getUnitType() === UNIT_TYPE.COLLECTOR) {
             const carried = formatNumberWithSpaces(selected.getCarriedMoney());
             textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x25), carried);   // "Money carried: $%s"
-            drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
+            drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
           }
         }
         pc = 0x40b567;
@@ -355,7 +359,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         }
         const carried = formatNumberWithSpaces(selected.getCarriedMoney());
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x26), carried);   // "Money carried: $%s"
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, 1, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1c7, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         pc = 0x40af11;
         continue;
       }
@@ -384,11 +388,11 @@ export function drawSelectionInfo(screen: CGameScreen) {
         pc = ugt(jumpIndex, 5) ? 0x40b34f : INFO_BUILDING_STATUS_BY_RELATION[jumpIndex];
         continue;
       case 0x40b680:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 1);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
         pc = 0x40ad3e;
         continue;
       case 0x40b6ac:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 2);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
         pc = 0x40ad3e;
         continue;
       case 0x40b6d8: {
@@ -398,7 +402,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         }
         const salary = formatNumberWithSpaces(selected.getSalary());
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x21), salary);   // "Salary: $%s"
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, 1, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1b5, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
         pc = 0x40b3f1;
         continue;
       }
@@ -445,7 +449,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
         pc = 0x40b664;
         continue;
       case 0x40b8e8:
-        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, 3, 0);
+        drawShadowedText(backBuf, textBuf, 0x140, 0x1a3, 0xa5, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
         pc = 0x40ad3e;
         continue;
       default:

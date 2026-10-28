@@ -11,6 +11,7 @@ import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CList, CScrollBar, CWorld } from "./classes.ts";
@@ -187,7 +188,7 @@ export class CMoneyWindow {
         do {
           const playerName = item.getPlayerName();
           if ((playerName as string | 0) !== 0) {
-            drawShadowedTextAligned(backBuffer, playerName, 0xf8, nameY, 0x5a, 3, 2);
+            drawShadowedTextAligned(backBuffer, playerName, 0xf8, nameY, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
           }
           item = recipients.moveNext();
           nameY = (nameY + 0x1e) | 0;
@@ -200,7 +201,7 @@ export class CMoneyWindow {
         do {
           const playerName = item.getPlayerName();
           if ((playerName as string | 0) !== 0) {
-            drawShadowedTextAligned(backBuffer, playerName, 0x170, nameY2, 0x5a, 3, 2);
+            drawShadowedTextAligned(backBuffer, playerName, 0x170, nameY2, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
           }
           item = recipients.moveNext();
           nameY2 = (nameY2 + 0x1e) | 0;
@@ -213,7 +214,7 @@ export class CMoneyWindow {
         do {
           const playerName = item.getPlayerName();
           if ((playerName as string | 0) !== 0) {
-            drawShadowedTextAligned(backBuffer, playerName, 0x1e8, nameY3, 0x5a, 3, 2);
+            drawShadowedTextAligned(backBuffer, playerName, 0x1e8, nameY3, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
           }
           item = recipients.moveNext();
           nameY3 = (nameY3 + 0x1e) | 0;
@@ -221,7 +222,7 @@ export class CMoneyWindow {
         } while (item !== 0);
       }
       const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), 0xc350) + 0xc350) | 0);
-      drawShadowedTextAligned(backBuffer, amountText, 0x1f5, 0x182, 0x50, 3, 2);
+      drawShadowedTextAligned(backBuffer, amountText, 0x1f5, 0x182, 0x50, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       return 0;
     }
 

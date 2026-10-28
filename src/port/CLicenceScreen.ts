@@ -13,6 +13,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT } from "./textStyle.ts";
 import { destroyLicenceTextWidgets } from "./textWidgets.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
@@ -54,7 +55,7 @@ export class CLicenceScreen {
       const emptyText = format("0");
       // Element 0
       const input0 = this.numberInputs[0];
-      input0.initLayout(0xb, 0x194, 0xb6, 0xb4, 2, 0x18);
+      input0.initLayout(0xb, 0x194, 0xb6, 0xb4, FONT.ARIAL24_BOLD, 0x18);
       input0.setText(emptyText);
       input0.setFocused(1);
       const input1 = this.numberInputs[1];
@@ -62,41 +63,41 @@ export class CLicenceScreen {
       const input6 = this.numberInputs[6];
       input0.setPrevWidget(input6);
       // Element 1
-      input1.initLayout(0xb, 0x194, 0xe2, 0xb4, 2, 0x18);
+      input1.initLayout(0xb, 0x194, 0xe2, 0xb4, FONT.ARIAL24_BOLD, 0x18);
       input1.setText(emptyText);
       input1.setFocused(0);
       const input2 = this.numberInputs[2];
       input1.setNextWidget(input2);
       input1.setPrevWidget(input0);
       // Element 2
-      input2.initLayout(0xb, 0x194, 0x10e, 0xb4, 2, 0x18);
+      input2.initLayout(0xb, 0x194, 0x10e, 0xb4, FONT.ARIAL24_BOLD, 0x18);
       input2.setText(emptyText);
       input2.setFocused(0);
       const input3 = this.numberInputs[3];
       input2.setNextWidget(input3);
       input2.setPrevWidget(input1);
       // Element 3
-      input3.initLayout(0xb, 0x194, 0x13a, 0xb4, 2, 0x18);
+      input3.initLayout(0xb, 0x194, 0x13a, 0xb4, FONT.ARIAL24_BOLD, 0x18);
       input3.setText(emptyText);
       input3.setFocused(0);
       const input4 = this.numberInputs[4];
       input3.setNextWidget(input4);
       input3.setPrevWidget(input2);
       // Element 4
-      input4.initLayout(0xb, 0x194, 0x166, 0xb4, 2, 0x18);
+      input4.initLayout(0xb, 0x194, 0x166, 0xb4, FONT.ARIAL24_BOLD, 0x18);
       input4.setText(emptyText);
       input4.setFocused(0);
       const input5 = this.numberInputs[5];
       input4.setNextWidget(input5);
       input4.setPrevWidget(input3);
       // Element 5
-      input5.initLayout(0xb, 0x194, 0x192, 0xb4, 2, 0x18);
+      input5.initLayout(0xb, 0x194, 0x192, 0xb4, FONT.ARIAL24_BOLD, 0x18);
       input5.setText(emptyText);
       input5.setFocused(0);
       input5.setNextWidget(input6);
       input5.setPrevWidget(input4);
       // Element 6
-      input6.initLayout(0xb, 0x194, 0x1be, 0xb4, 2, 0x18);
+      input6.initLayout(0xb, 0x194, 0x1be, 0xb4, FONT.ARIAL24_BOLD, 0x18);
       input6.setText(emptyText);
       input6.setFocused(0);
       input6.setNextWidget(input0);
@@ -237,7 +238,7 @@ export class CLicenceScreen {
         res = backBuffer.drawSurface(res.buttonSurface, srcRect, 0x1f6, 0x217);
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
-      drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, 0x67, 2);
+      drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
       return 0;
     }
 

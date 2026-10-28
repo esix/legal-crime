@@ -7,6 +7,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { ugt } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
+import { FONT } from "./textStyle.ts";
 import { emptyHudButtonBaseDtor } from "./trivial.ts";
 import type { Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";
@@ -83,7 +84,7 @@ export class CHudButton {
       let line2Len = 0;
       let firstPass = 1;
       const backSurf = G.app.getBackBuffer() as Surface;
-      const font = G.app.getFont(1);
+      const font = G.app.getFont(FONT.ARIAL16);
       const text = this.tooltipText;
       let line1Len = text.length;
       let lineWidth = 0x122;

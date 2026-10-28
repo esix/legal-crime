@@ -47,6 +47,7 @@ import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import { drawShadowedText } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { ALIGN_CENTER, FONT, TEXT_COLOR } from "./textStyle.ts";
 // </imports>
 import type { CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
@@ -654,7 +655,7 @@ export class CGameScreen {
           const barTop = (0xd2 - barHeight) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-          drawShadowedText(backBuffer, this.syncWindowText, 0x190, 0xd7, 0xfa, 2, 0x64);
+          drawShadowedText(backBuffer, this.syncWindowText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
           return;
         }
         const bannerShown = this.isBannerShown;
@@ -680,7 +681,7 @@ export class CGameScreen {
           const barTop = (0xd2 - barHeight) | 0;
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
           backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-          drawShadowedText(backBuffer, this.bannerText, 0x190, 0xd7, 0xfa, 2, 0x64);
+          drawShadowedText(backBuffer, this.bannerText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
         }
         if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
           break L_restartSyncWait;

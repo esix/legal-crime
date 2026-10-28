@@ -14,6 +14,7 @@ import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD, SLIDERS } from "./layout.ts";
 import { cellToScreen, findObjectAtScreen } from "./mapView.ts";
+import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -88,15 +89,15 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
       const msgText = msg.text;
       const kindIndex = (msg.kind - 2) | 0;
       if (ugt(kindIndex, 3)) {                              // INFO, WARNING
-        drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 2);
+        drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
       } else {
         switch (kindIndex) {
           case 2:                                         // CHAT
-            drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 0);
+            drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
             break;
           case 0: case 1: case 3:                         // DEFEAT, VICTORY, ELIMINATED
             if (screen.world.isCommandRelayEnabled() !== 0) {
-              drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, 3, 1);
+              drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
             }
             break;
         }
@@ -113,8 +114,8 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
     if (cursor.y < 0x17c) {
       const hovered = findObjectAtScreen(screen, cursor.x, cursor.y, 0);
       if (hovered === 0) break L_hoverText;
-      // Tail selector: -1 = no hover label; otherwise the last argument of the shared drawShadowedText
-      // call at the end.
+      // The hover label's colour (a TEXT_COLOR, centred) for the shared drawShadowedText call at the end; -1 = no
+      // hover label.
       let tail = -1;
       L_tail: {
         if (hovered.getKind() === KIND.BUSINESS || hovered.getKind() === KIND.HQ) {
@@ -131,10 +132,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
             case RELATION.SELF: case 4:
-              tail = 0x64;
+              tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
               break;
             case RELATION.ENEMY: {
-              tail = 0x65;
+              tail = TEXT_COLOR.RED + ALIGN_CENTER;
               const lst = screen.selectionList;
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
@@ -176,7 +177,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               break;
             }
             case RELATION.ALLY: {
-              tail = 0x66;
+              tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
               const lst = screen.selectionList;
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
@@ -217,7 +218,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               break;
             }
             case RELATION.NO_OWNER: {
-              tail = 0x67;
+              tail = TEXT_COLOR.MINT + ALIGN_CENTER;
               const lst = screen.selectionList;
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b === 0) break;
@@ -269,7 +270,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
             if (screen.mapViewTop >= labelY) break L_tail;
             if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= labelY) break L_tail;
-            tail = 0x67;
+            tail = TEXT_COLOR.MINT + ALIGN_CENTER;
             break L_tail;
           }
           if (hovered.isMobileObject() === 0) break L_tail;
@@ -286,10 +287,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
             case RELATION.SELF: case 4:
-              tail = 0x64;
+              tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
               break;
             case RELATION.NO_OWNER:
-              tail = 0x67;
+              tail = TEXT_COLOR.MINT + ALIGN_CENTER;
               break;
             case RELATION.ENEMY: {
               const lst = screen.selectionList;
@@ -327,7 +328,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               }
               const owner = hovered.getHostObject();
               if (owner.isVisible() === 0) break L_tail;
-              tail = 0x65;
+              tail = TEXT_COLOR.RED + ALIGN_CENTER;
               break;
             }
             case RELATION.ALLY: {
@@ -366,14 +367,14 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               }
               const owner = hovered.getHostObject();
               if (owner.isVisible() === 0) break L_tail;
-              tail = 0x66;
+              tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
               break;
             }
           }
         }
       }
       if (tail !== -1) {
-        drawShadowedText(backBuf, textBuf, labelX, labelY, 0x96, 3, tail);
+        drawShadowedText(backBuf, textBuf, labelX, labelY, 0x96, FONT.ARIAL16_BOLD, tail);
       }
       break L_hoverText;
     }
@@ -398,14 +399,14 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const p = screen.world.getCategoryFactor(0);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3f), d);   // "%1.0f%% of income goes to savings"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               break;
             }
             case 1: {
               const p = screen.world.getCategoryFactor(1);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x40), d);   // "%1.0f%% of income is used to bribe army"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               const q = (localPlayer as CLocalPlayer).getFavourPoints(1);
               [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
               favourFloor = crtFloor(lo, hi);
@@ -416,14 +417,14 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
                 // same with string (5, 0x42)
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x42), favour);   // "Army own %1.0f point worth of favour"
               }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               break;
             }
             case 2: {
               const p = screen.world.getCategoryFactor(2);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x43), d);   // "%1.0f%% of income is used to bribe FBI"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               const q = (localPlayer as CLocalPlayer).getFavourPoints(2);
               [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
               favourFloor = crtFloor(lo, hi);
@@ -433,14 +434,14 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               } else {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x45), favour);   // "FBI own %1.0f point worth of favour"
               }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               break;
             }
             case 3: {
               const p = screen.world.getCategoryFactor(3);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x46), d);   // "%1.0f%% of income is used to bribe politician"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               const q = (localPlayer as CLocalPlayer).getFavourPoints(3);
               [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
               favourFloor = crtFloor(lo, hi);
@@ -450,14 +451,14 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               } else {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x48), favour);   // "Politician own %1.0f point worth of favour"
               }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               break;
             }
             case 4: {
               const p = screen.world.getCategoryFactor(4);
               const d = toDouble(fromDouble(p));
               textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x49), d);   // "%1.0f%% of income is used to bribe police"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               const q = (localPlayer as CLocalPlayer).getFavourPoints(4);
               [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
               favourFloor = crtFloor(lo, hi);
@@ -467,7 +468,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               } else {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4b), favour);   // "Police own %1.0f point worth of favour"
               }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, 1, 2);
+              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
               break;
             }
           }
@@ -488,7 +489,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
     } else if (mode === 0xc) {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x50));   // "Message (F12):"
     }
-    drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, 3, 2);
+    drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
   }
   let iconY = HUD.menuButton.bottom;
   const iconRect = new Rect();

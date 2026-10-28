@@ -13,6 +13,7 @@ import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { CONFIG_FILE_PATH, Rect } from "./classes.ts";
+import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CScrollBar, CTextWidget } from "./classes.ts";
 // </imports>
@@ -55,7 +56,7 @@ export class CPreferencesScreen {
       this.palette = 0;
       this.hoveredButton = -1;
       const nameInput = this.playerNameInput;
-      nameInput.initLayout(0x13, 0x12e, 0x8b, 0x1d4, 2, 0x18);
+      nameInput.initLayout(0x13, 0x12e, 0x8b, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
       nameInput.setText(G.app.getConfig().getPlayerName());
       if (G.playerNameFromCommandLine !== 0) {
         nameInput.setFocused(0);
@@ -69,7 +70,7 @@ export class CPreferencesScreen {
         nameInput2.setPrevWidget(locInput2);
       }
       const locInput = this.locationNameInput;
-      locInput.initLayout(9, 0x12e, 0xd4, 0x1d4, 2, 0x18);
+      locInput.initLayout(9, 0x12e, 0xd4, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
       locInput.setText(G.app.getConfig().getLocationName());
       if (G.playerNameFromCommandLine !== 0) {
         locInput.setFocused(1);
@@ -236,7 +237,7 @@ export class CPreferencesScreen {
       }
       if (G.playerNameFromCommandLine !== 0) {
         const str = G.stringTable.getString(TEXT_GROUP.PREFERENCES, 0);   // "(locked)"
-        drawShadowedTextAligned(backBuffer, str, 0x2d0, 0x91, 0x32, 3, 2);
+        drawShadowedTextAligned(backBuffer, str, 0x2d0, 0x91, 0x32, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
         result = 0;                                          // the original returns ReleaseDC's DD_OK here
       }
       return result;                                         // the result of the last call on the path

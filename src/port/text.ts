@@ -5,6 +5,7 @@ import { cp1251Byte } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
 import { cbyte } from "../runtime/mem.ts";
 import { ctypeFlags, format, strlen } from "./crt.ts";
+import { ALIGN_CENTER, ALIGN_RIGHT } from "./textStyle.ts";
 // </imports>
 import type { CText, Font } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
@@ -66,8 +67,8 @@ export function drawShadowedText(surface: Surface | 0, text: CText | 0, x: numbe
         return; // the original returns a stale value here
     }
     let align: 'left' | 'center' | 'right' = 'left';
-    if (colorIndex >= 100) {
-        colorIndex -= 100;
+    if (colorIndex >= ALIGN_CENTER) {
+        colorIndex -= ALIGN_CENTER;
         align = 'center';
     }
     const font = G.app.getFont(fontIndex);
@@ -125,11 +126,11 @@ export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x
         return; // the original returns a stale value here
     }
     let align: 'left' | 'center' | 'right' = 'left';
-    if (fontIndex >= 200) {
-        fontIndex -= 200;
+    if (fontIndex >= ALIGN_RIGHT) {
+        fontIndex -= ALIGN_RIGHT;
         align = 'right';
-    } else if (fontIndex >= 100) {
-        fontIndex -= 100;
+    } else if (fontIndex >= ALIGN_CENTER) {
+        fontIndex -= ALIGN_CENTER;
         align = 'center';
     }
     const font = G.app.getFont(fontIndex);

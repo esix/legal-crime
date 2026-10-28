@@ -17,6 +17,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { CONFIG_FILE_PATH, Rect, SCENARIO } from "./classes.ts";
+import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CMapList, CScrollBar } from "./classes.ts";
 // </imports>
@@ -235,13 +236,14 @@ export class CScenarioScreen {
           stepY = (stepY + 7) | 0;
         } while (Math.imul(this.selectedScenario, 7) > stepY);
       }
-      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].name, 0x19a, 0x46, 0x2bc, 0x68, 2);
+      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].name, 0x19a, 0x46, 0x2bc,
+          FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
       let lineOff = 0;                                    // byte offset into the story lines
       let textY = 0x6d;
       do {
         const storyLine = G.scenarioTexts[this.selectedScenario].storyLines[lineOff >> 2];
         if (storyLine !== 0) {
-          drawShadowedTextAligned(backBuffer, storyLine, 0xb7, textY, 0x20d, 3, 0);
+          drawShadowedTextAligned(backBuffer, storyLine, 0xb7, textY, 0x20d, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
         }
         lineOff = (lineOff + 4) | 0;
         textY = (textY + 0xf) | 0;
@@ -251,12 +253,13 @@ export class CScenarioScreen {
       do {
         const objLine = G.scenarioTexts[this.selectedScenario].objectiveLines[lineOff >> 2];
         if (objLine !== 0) {
-          drawShadowedTextAligned(backBuffer, objLine, 0xb7, textY, 0x20d, 3, 0);
+          drawShadowedTextAligned(backBuffer, objLine, 0xb7, textY, 0x20d, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
         }
         lineOff = (lineOff + 4) | 0;
         textY = (textY + 0xf) | 0;
       } while (ult(lineOff, 0xc));
-      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d, 2, 0);
+      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d,
+          FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.GREEN);
       return 0;
     }
 
