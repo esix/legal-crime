@@ -60,56 +60,17 @@ export class CLicenceScreen {
       } while (i < 7);
       // char buffer, 0x14 bytes
       const emptyText = format("0");
-      // Element 0
-      const input0 = this.numberInputs[0];
-      input0.configureTextBox(0xb, 0x194, 0xb6, 0xb4, FONT.ARIAL24_BOLD, 0x18);
-      input0.setText(emptyText);
-      input0.setFocused(1);
-      const input1 = this.numberInputs[1];
-      input0.setNextWidget(input1);
-      const input6 = this.numberInputs[6];
-      input0.setPrevWidget(input6);
-      // Element 1
-      input1.configureTextBox(0xb, 0x194, 0xe2, 0xb4, FONT.ARIAL24_BOLD, 0x18);
-      input1.setText(emptyText);
-      input1.setFocused(0);
-      const input2 = this.numberInputs[2];
-      input1.setNextWidget(input2);
-      input1.setPrevWidget(input0);
-      // Element 2
-      input2.configureTextBox(0xb, 0x194, 0x10e, 0xb4, FONT.ARIAL24_BOLD, 0x18);
-      input2.setText(emptyText);
-      input2.setFocused(0);
-      const input3 = this.numberInputs[3];
-      input2.setNextWidget(input3);
-      input2.setPrevWidget(input1);
-      // Element 3
-      input3.configureTextBox(0xb, 0x194, 0x13a, 0xb4, FONT.ARIAL24_BOLD, 0x18);
-      input3.setText(emptyText);
-      input3.setFocused(0);
-      const input4 = this.numberInputs[4];
-      input3.setNextWidget(input4);
-      input3.setPrevWidget(input2);
-      // Element 4
-      input4.configureTextBox(0xb, 0x194, 0x166, 0xb4, FONT.ARIAL24_BOLD, 0x18);
-      input4.setText(emptyText);
-      input4.setFocused(0);
-      const input5 = this.numberInputs[5];
-      input4.setNextWidget(input5);
-      input4.setPrevWidget(input3);
-      // Element 5
-      input5.configureTextBox(0xb, 0x194, 0x192, 0xb4, FONT.ARIAL24_BOLD, 0x18);
-      input5.setText(emptyText);
-      input5.setFocused(0);
-      input5.setNextWidget(input6);
-      input5.setPrevWidget(input4);
-      // Element 6
-      input6.configureTextBox(0xb, 0x194, 0x1be, 0xb4, FONT.ARIAL24_BOLD, 0x18);
-      input6.setText(emptyText);
-      input6.setFocused(0);
-      input6.setNextWidget(input0);
-      input6.setPrevWidget(input5);
-      G.app.setFocusedWidget(input0);
+      // The fields at x 0x194, y 0xb6 + 0x2c * field, in a focus ring; field 0 has the focus. (Written out per field
+      // in the original.)
+      for (let field = 0; field < 7; field++) {
+        const input = this.numberInputs[field];
+        input.configureTextBox(0xb, 0x194, (0xb6 + Math.imul(field, 0x2c)) | 0, 0xb4, FONT.ARIAL24_BOLD, 0x18);
+        input.setText(emptyText);
+        input.setFocused(field === 0 ? 1 : 0);
+        input.setNextWidget(this.numberInputs[(field + 1) % 7]);
+        input.setPrevWidget(this.numberInputs[(field + 6) % 7]);
+      }
+      G.app.setFocusedWidget(this.numberInputs[0]);
       return this;
     }
 
