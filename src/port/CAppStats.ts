@@ -156,13 +156,13 @@ export class CAppStats {
             for (let dst = 0; dst < 15; dst++) {
               const src = dst * 2;
               let value = (this.cashHistory[row][src] + this.cashHistory[row][src + 1]) | 0;
-              value = ((value - (value >> 31)) | 0) >> 1;   // / 2, toward zero
+              value = (value / 2) | 0;
               this.cashHistory[row][dst] = value;
               value = (this.unitCountHistory[row][src] + this.unitCountHistory[row][src + 1]) | 0;
-              value = ((value - (value >> 31)) | 0) >> 1;
+              value = (value / 2) | 0;
               this.unitCountHistory[row][dst] = value;
               value = (this.incomeHistory[row][src] + this.incomeHistory[row][src + 1]) | 0;
-              value = ((value - (value >> 31)) | 0) >> 1;
+              value = (value / 2) | 0;
               this.incomeHistory[row][dst] = value;
             }
             this.cashHistory[row][15] = this.cashHistory[row][30];

@@ -131,7 +131,7 @@ export class CTileSet {
       }
       const width = tileObj.getWidth();
       // x -= width / 2, signed, toward zero
-      destX = (destX - ((width - (width >> 31)) >> 1)) | 0;
+      destX = (destX - ((width / 2) | 0)) | 0;
       const height = tileObj.getHeight();
       destY = (destY - height) | 0;
       // The early exits return the last value the original computed.

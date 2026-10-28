@@ -452,7 +452,7 @@ export class CApp {
             const font = G.app.getFont(FONT.ARIAL24_BOLD);
             const textW = textWidth(font, message, strlen(message));
             const boxW = (textW + 0xa) | 0;
-            const half = (textW - (textW >> 31)) >> 1;
+            const half = (textW / 2) | 0;                    // textW: a sum of integer advances
             const textX = 0x190 - half;
             drawShadowedTextAligned(surface, message, textX, 0x122, boxW, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
         }

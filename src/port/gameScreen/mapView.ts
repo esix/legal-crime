@@ -352,7 +352,7 @@ export function drawMapView(screen: CGameScreen) {
   const endY = (bottomRowY + TILE.overhang) | 0;
   const viewLeftX = screen.scrollX;
   const viewRightX = (viewLeftX + screen.mapViewWidth) | 0;
-  const halfTileW = (TILE.width - (TILE.width >> 31)) >> 1;
+  const halfTileW = (TILE.width / 2) | 0;
   const startX = (viewRightX + ((halfTileW - irem32(viewRightX, halfTileW, 0x40b9d1)) | 0)) | 0;
   const endX = (((viewLeftX - irem32(viewLeftX, TILE.stepX, 0x40b9df)) | 0) - TILE.stepX) | 0;
   const startY = (((viewTopY - irem32(viewTopY, TILE.halfHeight, 0x40b9fc)) | 0) - TILE.height) | 0;

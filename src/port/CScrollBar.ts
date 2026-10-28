@@ -156,7 +156,7 @@ export class CScrollBar extends CTextWidgetBase {
           const pushed = value;
           value = this.stepSize;
           const stepY = value;
-          value = (value - (value >> 31)) >> 1;
+          value = (value / 2) | 0;                 // stepSize: an integer (setStep's callers pass 6, 7 or 0x28)
           halfStep = value;
           value = pushed;
           value = (value + halfStep) | 0;
@@ -186,7 +186,7 @@ export class CScrollBar extends CTextWidgetBase {
           const pushed = value;
           value = this.stepSize;
           const stepX = value;
-          value = (value - (value >> 31)) >> 1;
+          value = (value / 2) | 0;                 // stepSize: an integer (setStep's callers pass 6, 7 or 0x28)
           halfStep = value;
           value = pushed;
           value = (value + halfStep) | 0;
@@ -370,7 +370,7 @@ export class CScrollBar extends CTextWidgetBase {
           const offset = (mouseY - this.trackOrigin) | 0;
           const raw = idiv32(Math.imul(range, offset), this.trackLength, 0x407188);   // Math.imul: low 32 bits
           const step = this.stepSize;
-          const halfStep = (step - (step >> 31)) >> 1;
+          const halfStep = (step / 2) | 0;
           const steps = idiv32((raw + halfStep) | 0, step, 0x4071a0);
           const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
           this.currentValue = value;
@@ -393,7 +393,7 @@ export class CScrollBar extends CTextWidgetBase {
           const offset = (mouseX - this.trackOrigin) | 0;
           const raw = idiv32(Math.imul(range, offset), this.trackLength, 0x4070b7);   // Math.imul: low 32 bits
           const step = this.stepSize;
-          const halfStep = (step - (step >> 31)) >> 1;
+          const halfStep = (step / 2) | 0;
           const steps = idiv32((raw + halfStep) | 0, step, 0x4070cf);
           const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
           this.currentValue = value;
