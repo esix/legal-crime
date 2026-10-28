@@ -91,13 +91,13 @@ export class CBusinessBuilding extends CStaticObject {
       this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, now);
       scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek() >>> 0);
       this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, this.world.getGameTimeValue());   // the time read again
-      const added = this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
+      this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
       if (this.owner === 0) {
-        return added;
+        return;
       }
       const localPlayer = this.world.getLocalPlayer();
       if (localPlayer !== this.owner) {
-        return localPlayer;
+        return;
       }
       this.world.addToCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
       return this.updateRelation();
@@ -597,8 +597,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       const hpX87 = fromInt32(hp);
       maxHp = this.getMaxHitPoints();
-      const zeroLevel2 = mul(fromInt32(maxHp | 0), fromDouble(CONDITION_ZERO_FRACTION));
-      const aboveZeroLevel = sub(hpX87, zeroLevel2);
+      const aboveZeroLevel = sub(hpX87, mul(fromInt32(maxHp | 0), fromDouble(CONDITION_ZERO_FRACTION)));
       maxHp = this.getMaxHitPoints();
       const rampWidth = mul(fromInt32(maxHp | 0), fromDouble(CONDITION_RAMP_FRACTION));
       return toFloat32(div(aboveZeroLevel, rampWidth));

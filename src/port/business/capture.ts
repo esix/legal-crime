@@ -101,8 +101,7 @@ export function attemptCapture(building: CBusinessBuilding, attacker: CCharacter
         postGameMessage(MESSAGE_KIND.WARNING, pos, message);
       }
     } else {
-      const alarmAttempts2 = getAttemptsBeforeAlarm(building, attacker.getUnitType());   // asked again
-      if (int16(alarmAttempts2) < attempts) {
+      if (int16(getAttemptsBeforeAlarm(building, attacker.getUnitType())) < attempts) {   // asked again
         chance = int16(chance + -ALARM_CAPTURE_PENALTY);
       }
     }

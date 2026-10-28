@@ -16,7 +16,7 @@ import { isUnsignedLess } from "./math.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 // </imports>
-import type { CBusinessBuilding, CHotelHQ, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CHotelHQ, CPlayer, CPtr, CWorld } from "./classes.ts";
 
 /** Timer event codes of CBlockBase (onTimerEvent does not read the code). */
 const BLOCK_EVENT = {
@@ -84,11 +84,9 @@ export class CBlockBase extends CStaticObject {
     removeCollectorEntry(player: CPlayer | 0) {
       const playerId = (player as CPlayer).getObjectId();
       const records = this.collectorRecords;
-      let result: number | CListNode | undefined = records.containsObjectId(playerId);
-      if (result !== 0) {
-        result = records.removeCurrent();       // remove cursor item
+      if (records.containsObjectId(playerId) !== 0) {
+        records.removeCurrent();                // remove cursor item
       }
-      return result;
     }
 
     // Original: sub_41fda0 at 0x41fda0

@@ -116,7 +116,7 @@ export function createEmptyLot(): CEmptyLot {
 // The tags are the strings "BUIL", "ROAD" and "FRPL". (The factories are static data in the original; they are set
 // here too, before anything reads the table.)
 /** Fills the BUIL/ROAD/FRPL tag pointers (and factories) of the map object tag table. */
-export function initMapObjectTagTable(): string {
+export function initMapObjectTagTable(): void {
     G.mapObjectTagTable[0].factory = codePointer(createResidentialBuilding, 0x42fd50);
     G.mapObjectTagTable[1].factory = codePointer(createRoad, 0x42fd72);
     G.mapObjectTagTable[2].factory = codePointer(createEmptyLot, 0x42fd94);
@@ -126,5 +126,4 @@ export function initMapObjectTagTable(): string {
     G.mapObjectTagTable[1].tag = tag;
     tag = MAP_OBJECT_TAG_FREE_LOT;
     G.mapObjectTagTable[2].tag = tag;
-    return tag;
 }

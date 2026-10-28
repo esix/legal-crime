@@ -27,7 +27,7 @@ const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.110
 const MIN_MARKET_TOTAL = 0x4c4b40;
 
 // Original: sub_430c30 at 0x430c30
-// Returns the last category level read (sign-extended).
+// (The original returns the last category level read; the only caller ignores it.)
 /** Recompute net and gross income, salary expenses, per-category income, market share and multipliers. */
 export function recomputeEconomy(player: CPlayer) {
   let net = 0;
@@ -122,7 +122,6 @@ export function recomputeEconomy(player: CPlayer) {
   }
   player.categoryIncomeMultiplier[ILLEGAL_KIND.LEGAL] = toFloat32(fromInt32(1));
   player.categoryIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = toFloat32(fromInt32(1));
-  let level = 0;
   for (let cat = 1; cat < MARKET_CATEGORY_COUNT; cat++) {
     if (player.isRumourActive() !== 0) {
       player.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(player.categoryIncomeMultiplier[cat])));
@@ -130,10 +129,9 @@ export function recomputeEconomy(player: CPlayer) {
     if (player.isInvestigationActive() !== 0) {
       player.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(player.categoryIncomeMultiplier[cat])));
     }
-    level = int16(player.world.getLegalizationLevel(cat));
+    const level = int16(player.world.getLegalizationLevel(cat));
     player.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(CATEGORY_LEVEL_INCOME_FACTOR[level]), fromDouble(player.categoryIncomeMultiplier[cat])));
   }
-  return level;
 }
 
 // Original: sub_430fc6 at 0x430fc6

@@ -10,7 +10,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
-import { FPU_C0, FPU_C2, div, fcomSW, fromDouble, fromInt32, mul, toFloat32, x87Lt } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, PERCENT, setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, UNIT_TYPES } from "./gameData.ts";
@@ -178,7 +178,8 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461781 at 0x461781
     // Searches square rings of growing radius around the unit's cell and calls tryTargetBusinessAt on each
-    // cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings.
+    // cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings. (The original returns
+    // the last tryTargetBusinessAt result; no caller reads it.)
     /** Scan growing square rings around the unit for a rival business to target. */
     searchBusinessTargetNear(unit: CCharacter) {
       const pos = unit.getPosition();
@@ -187,7 +188,7 @@ export class CAIPlayer extends CPlayer {
       let ringMax = 1;
       let ringCount = 0;
       let ringMin = -1;
-      let lastResult = pos;               // returned after the last ring: the last tryTargetBusinessAt result
+      let lastResult;
       let coord;
       for (;;) {
         if (ringMin <= ringMax) {
@@ -199,11 +200,11 @@ export class CAIPlayer extends CPlayer {
           do {
             lastResult = this.tryTargetBusinessAt(pack16(coord, yTop), unit);
             if (lastResult !== 0) {
-              return lastResult;
+              return;
             }
             lastResult = this.tryTargetBusinessAt(pack16(coord, yBottom), unit);
             if (lastResult !== 0) {
-              return lastResult;
+              return;
             }
             coord = int16(coord + 1);
           } while (xEnd >= coord);
@@ -217,18 +218,18 @@ export class CAIPlayer extends CPlayer {
           do {
             lastResult = this.tryTargetBusinessAt(pack16(xLeft, coord), unit);
             if (lastResult !== 0) {
-              return lastResult;
+              return;
             }
             lastResult = this.tryTargetBusinessAt(pack16(xRight, coord), unit);
             if (lastResult !== 0) {
-              return lastResult;
+              return;
             }
             coord = int16(coord + 1);
           } while (yEnd >= coord);
         }
         ringCount = int16(ringCount + 1);
         if (ringCount > BUSINESS_SEARCH_RINGS) {
-          return lastResult;
+          return;
         }
         ringMin = int16(ringMin - 1);
         ringMax = int16(ringMax + 1);
@@ -240,11 +241,12 @@ export class CAIPlayer extends CPlayer {
     // rivalTarget's recruit base (all ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME,
     // either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
     // when the distance >= 10.0f. A thug always goes to the business search, so the AI never orders a thug to attack.
+    // The original returns the result of its last call or test; the only caller (orderIdleUnits) ignores it.
     /** Order a unit to attack targets, hunt businesses, or return to the recruit base. */
     assignUnitOrder(unit: CCharacter) {
       const disabled = unit.isAiControlDisabled();
       if (uint16(disabled) !== 0) {
-        return disabled;
+        return;
       }
       let unitType = unit.getUnitType();
       let toBusinessSearch = false;
@@ -261,7 +263,7 @@ export class CAIPlayer extends CPlayer {
             // (The original reads the world's local player again here.)
             const localBase = (localPlayer as CLocalPlayer).findRecruitBase();
             if (localBase === 0) {
-              return localBase;
+              return;
             }
             const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localBase, unit, ORDER_ACTION.ATTACK);
             return this.issueAsSelf(cmd);
@@ -271,7 +273,7 @@ export class CAIPlayer extends CPlayer {
           if (this.getRelation(this.rivalTarget) !== RELATION.ALLY) {
             const rivalBase = (this.rivalTarget as CPlayer).findRecruitBase();   // set whenever isAttackingRival is
             if (rivalBase === 0) {
-              return rivalBase;
+              return;
             }
             const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalBase, unit, ORDER_ACTION.ATTACK);
             return this.issueAsSelf(cmd);
@@ -288,21 +290,17 @@ export class CAIPlayer extends CPlayer {
       }
       unitType = unit.getUnitType();
       if (unitType === UNIT_TYPE.CADILLAC) {
-        return unitType;
+        return;
       }
       const base = this.findRecruitBase();
       if (base === 0) {
-        return base;
+        return;
       }
       const distance = base.getDistanceTo(unit);
       const distanceFp = fromDouble(distance);
-      const sw = fcomSW(distanceFp, fromDouble(BASE_RETURN_DISTANCE));
-      if ((sw & FPU_C2) === 0) {                // ordered (an unordered compare sends the unit home)
-        if ((sw & FPU_C0) !== 0) {              // distance < 10.0: already near the base
-          // Divergence: the original returns the FPU status word here with stale upper 16 bits; the port returns the
-          // status word alone.
-          return sw;
-        }
+      // distance < 10.0: already near the base (an unordered compare sends the unit home)
+      if (x87Lt(distanceFp, fromDouble(BASE_RETURN_DISTANCE))) {
+        return;
       }
       const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, base, unit, ORDER_ACTION.MOVE_ENGAGE);
       return this.issueAsSelf(cmd);
@@ -313,7 +311,7 @@ export class CAIPlayer extends CPlayer {
     recruitThug() {
       const base = this.findRecruitBase();
       if (base === 0) {
-        return base;
+        return;
       }
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, UNIT_TYPE.THUG);
       return this.issueAsSelf(cmd);
@@ -341,7 +339,7 @@ export class CAIPlayer extends CPlayer {
     recruitBestUnit() {
       const base = this.findRecruitBase();
       if (base === 0) {
-        return base;
+        return;
       }
       const unitType = this.chooseRecruitType();
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, unitType);
@@ -364,7 +362,6 @@ export class CAIPlayer extends CPlayer {
           unit = objList.seek(LIST_OP.NEXT, 0);
         } while (unit !== 0);
       }
-      return unit;
     }
 
     // Original: sub_461d40 at 0x461d40
@@ -414,7 +411,7 @@ export class CAIPlayer extends CPlayer {
       let bestType = 0;
       const base = this.findRecruitBase();
       if (base === 0) {
-        return base;
+        return;
       }
       const objList = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let building = objList.seek(LIST_OP.FIRST, 0);
@@ -437,7 +434,7 @@ export class CAIPlayer extends CPlayer {
         building = objList.seek(LIST_OP.NEXT, 0);
       }
       if (bestBuilding === 0) {
-        return building;
+        return;
       }
       const cmd = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);
       return this.issueAsSelf(cmd);
@@ -683,19 +680,17 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4626b5 at 0x4626b5
     // Only the low word of level is read. Sets the AI parameters of DIFFICULTY_PRESETS[level] through setAiParam, in
-    // order, and returns the last setAiParam result; other levels change nothing.
+    // order; other levels change nothing. (The original returns the last setAiParam result; no caller reads it.)
     /** Overwrite AI tuning parameters according to the difficulty level. */
     applyDifficulty(level: number) {
       const preset = DIFFICULTY_PRESETS[uint16(level)];
       if (preset === undefined) {
-        return;                                           // the original returns a stale value here
+        return;
       }
       // (The original writes out the setAiParam calls of each level.)
-      let result;
       for (const [param, value] of preset) {
-        result = this.setAiParam(param, value);
+        this.setAiParam(param, value);
       }
-      return result;
     }
 
     // Original: sub_462940 at 0x462940
@@ -719,9 +714,8 @@ export class CAIPlayer extends CPlayer {
       // CRT clock(), not rand()
       const ticks = clock();
       this.businessPreference = (((ticks | 0) % 3) + 1) | 0;
-      const ticks2 = clock();
-      // AI LCG seed (see aiRand)
-      G.aiRandomState = ((ticks2 | 0) % 0x270f) | 0;
+      // AI LCG seed (see aiRand), from clock() read again
+      G.aiRandomState = ((clock() | 0) % 0x270f) | 0;
       this.intruderTarget = 0;
       this.rivalTarget = 0;
       this.isAttackingIntruder = 0;

@@ -132,9 +132,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
               playGameSound(SOUND.POLICE_ARREST2, 0);
             }
           }
-          const captive = this.suspect;
-          const host = captive.getHostObject();
-          host.removeOccupant(captive);
+          const host = this.suspect.getHostObject();
+          host.removeOccupant(this.suspect);
           this.suspect.setHostObject(this.policeCar as CPoliceCar);
           if (this.suspect.getCurrentCommand()) {
             const cmd = this.suspect.getCurrentCommand() as CUnitOrderCommand;

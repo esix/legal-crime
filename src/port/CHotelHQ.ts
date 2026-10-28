@@ -86,7 +86,7 @@ export class CHotelHQ extends CStaticObject {
       this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
       const localPlayer = this.world.getLocalPlayer();
       if (localPlayer !== this.owner) {
-        return localPlayer;
+        return;
       }
       this.world.addToCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
       return this.updateRelation();
@@ -259,11 +259,11 @@ export class CHotelHQ extends CStaticObject {
     issueCommand(commandId: number) {
       const owner = this.owner as CPlayer | 0;
       if (!owner) {
-        return owner;
+        return;
       }
       const alive = owner.isAlive();
       if (!alive) {
-        return alive;
+        return;
       }
       const commandCode = int16(commandId);
       if (commandCode === BUILDING_COMMAND.REPAIR) {
@@ -279,7 +279,6 @@ export class CHotelHQ extends CStaticObject {
         const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, commandId);
         return this.world.issueCommand(command);
       }
-      return commandCode;
     }
 
     // Original: sub_415de0 at 0x415de0

@@ -468,12 +468,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431fb4 at 0x431fb4
-    // Returns the building's object id.
+    // (The original returns the building's object id; no caller reads it.)
     /** Make the given building (an HQ or a training centre) the player's recruit base. */
     setRecruitBase(building: CHotelHQ | CBusinessBuilding) {
       const baseId = building.getObjectId();
       this.recruitBaseId = baseId & 0xffff;
-      return baseId;
     }
 
     // Original: sub_431fd3 at 0x431fd3
@@ -535,16 +534,16 @@ export class CPlayer extends CGameObject {
     orderRecruit(slot: number) {
       const alive = this.isAlive();
       if (alive === 0) {
-        return alive;
+        return;
       }
       const base = this.findRecruitBase();
       if (base === 0) {
-        return base;
+        return;
       }
       const recruitBase = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
       const slotIdx = int16(slot);
       if (ugt(slotIdx, 8)) {
-        return recruitBase;
+        return;
       }
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, recruitBase, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
       return this.world.issueCommand(cmd);
@@ -605,7 +604,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432723 at 0x432723
-    // Shows a message, then rumourStartTime = now; returns now.
+    // Shows a message, then rumourStartTime = now.
     /** Announce blackmail rumour about this player and timestamp its start. */
     startBlackmailRumour() {
       // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer; the port formats into a JS
@@ -617,7 +616,6 @@ export class CPlayer extends CGameObject {
       postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
       const now = this.world.getGameTimeValue();
       this.rumourStartTime = now | 0;
-      return now;
     }
 
     // Original: sub_432793 at 0x432793
@@ -630,7 +628,6 @@ export class CPlayer extends CGameObject {
       postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
       const now = this.world.getGameTimeValue();
       this.investigationStartTime = now | 0;
-      return now;
     }
 
     // Original: sub_432800 at 0x432800
@@ -657,7 +654,6 @@ export class CPlayer extends CGameObject {
           entry = list.seek(LIST_OP.NEXT, 0);
         } while (entry !== 0);
       }
-      return entry;
     }
 
     // Original: sub_4328e7 at 0x4328e7
@@ -696,7 +692,6 @@ export class CPlayer extends CGameObject {
           building = buildings.seek(LIST_OP.NEXT, 0);
         } while (building !== 0);
       }
-      return building;                      // 0: the last list result
     }
 
     // Original: sub_432a35 at 0x432a35
@@ -704,7 +699,6 @@ export class CPlayer extends CGameObject {
     startFbiRaid() {
       const now = this.world.getGameTimeValue();
       this.fbiRaidStartTime = now | 0;
-      return now;
     }
 
     // Original: sub_432a61 at 0x432a61
@@ -721,8 +715,6 @@ export class CPlayer extends CGameObject {
         }
         body++;
       } while (body < BRIBE_BODY_COUNT);
-      // the original returns the last crtFtol result (i = 4)
-      return result;
     }
 
     // Original: sub_432b50 at 0x432b50
@@ -826,7 +818,6 @@ export class CPlayer extends CGameObject {
       const value = fromDouble(percent);         // a float32 value; exact
       const bodyIdx = int16(body);
       this.bribeShares[bodyIdx] = toFloat32(value);
-      return bodyIdx;
     }
 
     // Original: sub_432d20 at 0x432d20
