@@ -7,8 +7,8 @@
 // world/episodeFile.ts and the random names in world/names.ts.
 // Original: vtable 0x48d2f0, size 0x50c.
 //
-// How it fits in: CApp creates the world (initWorldC for a single-player episode, initWorld / initWorldB for a
-// network game) and deletes it when the session ends. Each WM_TIMER, CApp calls runSchedulerTick, the simulation
+// How it fits in: CApp creates the world (initWorldC for a single-player episode; in a network game initWorld on the
+// hosting machine and initWorldB on a joining one) and deletes it when the session ends. Each WM_TIMER, CApp calls runSchedulerTick, the simulation
 // step: it fires events from the scheduler cursor in time order, setting gameTime to each event's time and calling
 // target.onTimerEvent(code). It works in passes of at most timeBudget ms each, until the current game hour has no
 // pending events, a handler returns 0, or the per-tick quota is reached. The quota (eventsPerTickBudget) is the
@@ -22,6 +22,17 @@
 // timerObject (CTurnSyncTimer), which also runs the victory checks.
 // The world reports to CApp through notifyCallback (NOTIFY.WORLD_LOADED: map, episode and local player all ready); it
 // clears the callback when the episode ends or the game is decided.
+//
+// The game clock: game time moves on only when the sync phase changes. In single player (initWorldC with
+// startsOwnTurns set and relay mode off) the world starts its own turns:
+//   1. CTurnSyncTimer's PERIOD event issues the local CTurnAckControl, which acknowledgeSyncPhase counts, and once
+//      syncIntervalMs (1000) real milliseconds have passed since the period began it calls
+//      markLocalTurnDoneAndBroadcastNext;
+//   2. when every player has acknowledged, that issues CTurnBeginControl(syncPhase + 1 mod 0x80), which runs at once
+//      and calls beginLockstepTurn;
+//   3. the next runSchedulerTick sees the new phase and advances the scheduler one hour.
+// So a game hour takes about one real second. In a network game startsOwnTurns is 0 on every machine: the comm
+// builds the TURN_BEGIN control itself (CGameCommunication.ts) and it arrives through receiveRelayedCommand.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
@@ -76,7 +87,8 @@ export const NAME_KIND = {
     /** A boss's name, for an AI player (CAddPlayerControl). */
     BOSS: 6,
 } as const;
-// Initial HQ position of the local player before the scan (0).
+// Initial HQ position of the local player before the scan (0). It is cell (0,0): without an HQ the welcome message
+// points at the map corner, as in the original.
 const NO_HQ_POS = 0;
 // The initial bribeSharePercents[0]: the local player keeps 100% of the income (the other shares start at 0).
 const INITIAL_KEPT_SHARE_PERCENT = 100;
@@ -106,23 +118,26 @@ export class CWorld {
     declare unused15e: number;          // never read or written (only zeroed by the layout)
     declare localPlayer: CLocalPlayer | 0;
     declare gameTime: CPtr;
-    declare syncIntervalMs: number;
-    declare gameRunning: number;
+    declare syncIntervalMs: number;     // real milliseconds after which CTurnSyncTimer ends the local turn (1000)
+    declare gameRunning: number;        // set by showWelcomeMessageAtLocalHq, cleared when the game ends
     declare timerObject: CTurnSyncTimer;
     declare notifyCallback: WorldNotifyCallback | 0;
     declare notifyContext: CApp | 0;
-    declare isHost: number;
-    declare isRelayMode: number;
+    // Set only by initWorldC (single player, from the 1 the caller passes); 0 in both network constructors. While set,
+    // the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds network
+    // players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
+    declare startsOwnTurns: number;
+    declare isRelayMode: number;        // issued commands go to commandOutput (network games), see issueCommand
     declare localPlayerNumber: number;
-    declare playerCount: number;
-    declare phaseAckCount: number;
-    declare isLocalTurnDone: number;
-    declare localSessionId: number;
+    declare playerCount: number;        // players taking part in the turns: the acks a turn waits for
+    declare phaseAckCount: number;      // CTurnAckControls counted for the current sync phase
+    declare isLocalTurnDone: number;    // the local turn of the current sync phase has ended (CTurnSyncTimer)
+    declare localSessionId: number;     // compared with a CAssignPlayerNumberControl's session id; never set to anything but 0
     declare isEpisodeLoaded: number;
     declare isLocalPlayerJoined: number;
     declare isMapLoaded: number;
-    declare syncPhase: number;
-    declare startPositions: Uint32Array;
+    declare syncPhase: number;          // the current turn number (int8, wraps at 0x80), see "The game clock" above
+    declare startPositions: Uint32Array;    // packed cells of the map's start positions (setStartPositions)
     declare startPositionCount: number;
     declare isRandomStart: number;
     // commandOutput, commandInput: set by initWorld and initWorldB (the only classes they create); initWorldC
@@ -136,9 +151,9 @@ export class CWorld {
     declare initError: number;
     declare categoryLevels: Int16Array;
     declare startingMoney: number;
-    declare lastAppliedSyncPhase: number;
-    declare eventsPerTickBudget: number;
-    declare episodeIndex: number;
+    declare lastAppliedSyncPhase: number;   // the sync phase runSchedulerTick last advanced to (-1 before the first)
+    declare eventsPerTickBudget: number;    // runSchedulerTick's per-tick event quota
+    declare episodeIndex: number;           // index into EPISODE_FILE_NAMES of the loaded episode
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -174,7 +189,7 @@ export class CWorld {
     }
 
     // Original: sub_404c00 at 0x404c00
-    // The original returns only 16 bits; the upper half of the return register is stale.
+    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
     /** Returns the local player's number */
     getLocalPlayerNumber() {
         return this.localPlayerNumber;
@@ -194,22 +209,24 @@ export class CWorld {
     }
 
     // Original: sub_414ba0 at 0x414ba0
-    // The original returns only the low byte; the upper bytes of the return register are stale.
+    // Divergence: the original returns only the low byte; the upper bytes of its return register are stale.
     /** Returns the current lockstep sync phase byte */
     getSyncPhase() {
         return this.syncPhase;
     }
 
     // Original: sub_414cd0 at 0x414cd0
+    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
     /** Returns the map width in cells */
     getMapWidth() {
-        return this.mapWidth;              // 16 bits only in the original; the upper half is stale
+        return this.mapWidth;
     }
 
     // Original: sub_414cf0 at 0x414cf0
+    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
     /** Returns the map height in cells */
     getMapHeight() {
-        return this.mapHeight;              // 16 bits only in the original; the upper half is stale
+        return this.mapHeight;
     }
 
     // Original: sub_414da0 at 0x414da0
@@ -226,11 +243,10 @@ export class CWorld {
     }
 
     // Original: sub_414ed0 at 0x414ed0
-    // Every caller sign-extends the 16-bit result.
+    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. Every
+    // caller sign-extends the low 16 bits.
     /** Returns the int16 half map width (W/2). */
     getHalfMapWidth() {
-        // Divergence: the original writes only the low 16 bits of the return register; the upper half holds pointer
-        // bits. All callers use only the low 16 bits.
         return this.halfMapWidth;
     }
 
@@ -349,7 +365,7 @@ export class CWorld {
     /** Assigns the next object id, stores it in the table, stamps static footprints; returns id */
     registerObject(object: CGameObject) {
         if (!(uint16(this.objectCount) < MAX_OBJECTS)) {
-            appendErrorLog("Maximum number of objects exceeded.", 0x525);
+            appendErrorLog("Maximum number of objects exceeded.", 1317);
             crtExit(1);
         }
         object.setObjectId(this.objectCount);
@@ -408,6 +424,8 @@ export class CWorld {
     // Original: sub_43ab50 at 0x43ab50
     /** Clears the object's table slot, detaches it from its host and removes its events */
     unregisterObject(object: CGameObject) {
+        // Original bug: id 0 counts as "not registered", so the first registered object keeps its table slot after it
+        // is removed (getObjectById(0) still returns it).
         if (uint16(object.getObjectId()) !== 0) {
             const id = object.getObjectId() & 0xffff;
             (this.objectTable as (CGameObject | 0)[])[id] = 0;
@@ -553,7 +571,10 @@ export class CWorld {
         return context;
     }
 
-    /** Picks a random name of kind 1..6 not already used by owner's objects (max 5 tries) (world/names.ts) */
+    /**
+     * Picks a random name of kind 1..6 not already used by owner's objects, or for NAME_KIND.BOSS by any player
+     * (max 5 tries) (world/names.ts)
+     */
     pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) { return pickUniqueRandomName(this, nameKind, owner); }
 
     // Original: sub_43b1d8 at 0x43b1d8
@@ -657,9 +678,12 @@ export class CWorld {
 
     // Original: sub_43b3e1 at 0x43b3e1
     // The first argument is never read.
-    /** Counts a player ack of phase; when all acked and ready, issues next-phase command */
+    /**
+     * Single player only (startsOwnTurns): counts an ack of the current phase; when every player has acked and the
+     * local turn is done, issues CTurnBeginControl for the next phase.
+     */
     acknowledgeSyncPhase(unused1: number, phase: number) {
-        if (this.isHost !== 0) {
+        if (this.startsOwnTurns !== 0) {
             if ((this.syncPhase & 0xff) === (phase & 0xff)) {
                 this.phaseAckCount = int16(this.phaseAckCount + 1);
                 if (uint16(this.phaseAckCount) === uint16(this.playerCount)) {
@@ -675,7 +699,7 @@ export class CWorld {
     }
 
     // Original: sub_43b460 at 0x43b460
-    /** If turnIndex differs from the current sync turn, adopts it and resets ack count/ready flag. */
+    /** If turnIndex differs from the current sync phase, adopts it and resets phaseAckCount and isLocalTurnDone. */
     beginLockstepTurn(turnIndex: number) {
         let phase = this.syncPhase;
         if ((phase & 0xff) !== (turnIndex & 0xff)) {
@@ -688,9 +712,12 @@ export class CWorld {
     }
 
     // Original: sub_43b490 at 0x43b490
-    /** In net mode sets local-ready; if all players acked, issues CTurnBeginControl with the next turn index. */
+    /**
+     * Single player only (startsOwnTurns): sets isLocalTurnDone; if every player has acked, issues CTurnBeginControl
+     * with the next phase.
+     */
     markLocalTurnDoneAndBroadcastNext() {
-        if (this.isHost !== 0) {
+        if (this.startsOwnTurns !== 0) {
             this.isLocalTurnDone = 1;
             if (uint16(this.phaseAckCount) === uint16(this.playerCount)) {
                 const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
@@ -914,7 +941,8 @@ export class CWorld {
         memmove(this.startPositions, packedPositions, byteCount);
         const count16 = int16(count);
         this.startPositionCount = count16;
-        // The original's upper half holds pointer bits; no caller uses the result.
+        // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. No
+        // caller reads the result.
         return count16;
     }
 
@@ -1038,8 +1066,7 @@ export class CWorld {
 
     // Original: sub_43c1b2 at 0x43c1b2
     // Walks the victory conditions (WORLD_LIST.VICTORY_CONDITIONS) until one reports the episode end; whether it is
-    // a victory for the local player selects SUCCESSTEXT (message type 3) or FAILURETEXT (type 2) from the current
-    // episode file.
+    // a victory for the local player selects SUCCESSTEXT or FAILURETEXT from the current episode file.
     /** On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks. */
     checkVictoryConditionsAndEndEpisode() {
         crtChkstk();
@@ -1077,7 +1104,7 @@ export class CWorld {
 
     // The start of every constructor (initWorld, initWorldB, initWorldC; the original repeats the code in each).
     /** Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags. */
-    private initCoreState(isHost: number) {
+    private initCoreState(startsOwnTurns: number) {
         // 16 CObLists, constructor at 0x414bc0
         crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
         this.gameTime.clearValue();
@@ -1089,7 +1116,7 @@ export class CWorld {
         this.notifyCallback = 0;
         this.gameTime.setValue(0);
         this.syncIntervalMs = 0x3e8;
-        this.isHost = isHost;
+        this.startsOwnTurns = startsOwnTurns;
         this.gameRunning = 0;
         this.isEpisodeLoaded = 0;
         this.isLocalPlayerJoined = 0;
@@ -1176,12 +1203,12 @@ export class CWorld {
     // Original: sub_43a5a7 at 0x43a5a7
     // The second argument is never read.
     /** Constructor (CWorld). */
-    initWorldC(hostFlag: number, unused: number, relayFlag: number): this {
-        this.initCoreState(hostFlag | 0);
+    initWorldC(startsOwnTurns: number, unused: number, relayFlag: number): this {
+        this.initCoreState(startsOwnTurns | 0);
         this.initTablesAndTimer();
         if (relayFlag === 0) {
             this.isRelayMode = 0;
-            if (this.isHost !== 0) {
+            if (this.startsOwnTurns !== 0) {
                 this.localPlayerNumber = 1;
             } else {
                 this.localPlayerNumber = 0;
@@ -1231,9 +1258,12 @@ export class CWorld {
     // Original: sub_43b500 at 0x43b500
     // Issues CAssignPlayerNumberControl, CAddPlayerControl ("Player") and CJoinConfirmedControl with the
     // incremented player counter.
-    /** Host only: issues player-creation commands with the next player number for a session. */
+    /**
+     * Only while startsOwnTurns is set, that is never in a network game: issues player-creation commands with the next
+     * player number for a session.
+     */
     addNetworkPlayer(sessionId: number) {
-        if (this.isHost !== 0) {
+        if (this.startsOwnTurns !== 0) {
             const assignNumber = new CAssignPlayerNumberControl();
             this.playerCount = int16(this.playerCount + 1);
             assignNumber.initAssignPlayerNumberControl(sessionId, this.playerCount);
@@ -1247,9 +1277,9 @@ export class CWorld {
     }
 
     // Original: sub_43b5b0 at 0x43b5b0
-    /** Client only: stores the player number when the session id matches the local one. */
+    /** Only while startsOwnTurns is clear (network games): stores the player number when the session id matches the local one. */
     assignLocalPlayerNumber(sessionId: number, playerNumber: number) {
-        if (this.isHost === 0) {
+        if (this.startsOwnTurns === 0) {
             if ((this.localSessionId | 0) === (sessionId | 0)) {
                 this.localPlayerNumber = int16(playerNumber);
             }
