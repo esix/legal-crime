@@ -2,8 +2,8 @@
 // a scrolling ticker text, and the reliable message queue to the joined host.
 // serverStatus and joinedSlot are int16 fields. The ticker text is the global G.netTickerText;
 // G.gameTypeNames holds 6 strings of TEXT_GROUP.START_NET.
-// AREAS (below) holds the screen areas and button sprite rectangles { left, top, right, bottom } (inclusive); every
-// compare on it is signed.
+// AREAS (startNetScreen/layout.ts) holds the screen areas and button sprite rectangles { left, top, right, bottom }
+// (inclusive); every compare on it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
@@ -18,6 +18,7 @@ import { readTickCount } from "./gameTime.ts";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.ts";
 import { NET_PORT } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
+import { ANIM_FRAME_MS, AREAS, BUTTON_PRESS_SLEEP_MS, CHAT_LIST, LOBBY_KEEPALIVE_MS, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE, SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_COMMENT_HEADER, SORT_HOST_HEADER, SORT_OPTION_HEADER, SORT_PLAYERS_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -26,56 +27,6 @@ import { unportedHtons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
-
-// Screen areas and button sprite rectangles { left, top, right, bottom } (table at 0x488a48, 16-byte rows).
-// Rows 0..2 are the three bottom buttons (the hover/click code indexes them by button number); the other rows used by
-// index are source rectangles in buttonsSurface (4/5: button 0 hovered/pressed, 6/7: button 1, 8/9: button 2,
-// 10: button 0 enabled, 17: button 1 enabled). Rows 12 and 18 are not read.
-const AREAS = [
-  { left: 35, top: 539, right: 234, bottom: 581 },    // 0: button 0
-  { left: 301, top: 539, right: 500, bottom: 581 },   // 1: button 1
-  { left: 569, top: 539, right: 768, bottom: 581 },   // 2: button 2
-  { left: 36, top: 378, right: 747, bottom: 498 },    // 3: game session list
-  { left: 402, top: 288, right: 600, bottom: 330 },   // 4: sprite, button 0 hovered
-  { left: 402, top: 330, right: 600, bottom: 372 },   // 5: sprite, button 0 pressed
-  { left: 402, top: 414, right: 600, bottom: 456 },   // 6: sprite, button 1 hovered
-  { left: 402, top: 456, right: 600, bottom: 498 },   // 7: sprite, button 1 pressed
-  { left: 402, top: 498, right: 600, bottom: 540 },   // 8: sprite, button 2 hovered
-  { left: 402, top: 540, right: 600, bottom: 582 },   // 9: sprite, button 2 pressed
-  { left: 402, top: 246, right: 600, bottom: 288 },   // 10: sprite, button 0 enabled
-  { left: 35, top: 340, right: 141, bottom: 364 },    // 11: sort header, host/location column
-  { left: 705, top: 340, right: 753, bottom: 364 },   // 12: (not read)
-  { left: 190, top: 340, right: 243, bottom: 364 },   // 13: sort header, players column
-  { left: 322, top: 340, right: 381, bottom: 364 },   // 14: sort header, game option column
-  { left: 409, top: 340, right: 753, bottom: 364 },   // 15: sort header, comment column
-  { left: 25, top: 585, right: 775, bottom: 600 },    // 16: ticker strip
-  { left: 402, top: 372, right: 600, bottom: 414 },   // 17: sprite, button 1 enabled
-  { left: 36, top: 155, right: 747, bottom: 275 },    // 18: (not read)
-  { left: 350, top: 0, right: 600, bottom: 210 },     // 19: sprite, open server list panel
-  { left: 114, top: 86, right: 364, bottom: 106 },    // 20: server selector line (click toggles the server list)
-  { left: 120, top: 109, right: 337, bottom: 313 },   // 21: server list
-  { left: 38, top: 121, right: 211, bottom: 301 },    // 22: lobby player list
-  { left: 243, top: 121, right: 764, bottom: 271 },   // 23: chat text
-];
-const SESSION_LIST = AREAS[3];
-const SORT_HOST_HEADER = AREAS[11];
-const SORT_PLAYERS_HEADER = AREAS[13];
-const SORT_OPTION_HEADER = AREAS[14];
-const SORT_COMMENT_HEADER = AREAS[15];
-const TICKER_STRIP = AREAS[16];
-const SERVER_PANEL_SPRITE = AREAS[19];
-const SERVER_BUTTON = AREAS[20];
-const SERVER_LIST = AREAS[21];
-const LOBBY_LIST = AREAS[22];
-const CHAT_LIST = AREAS[23];
-
-// Timings, in ms. After a server is selected, the server list stays closed and the status line blinks for
-// SERVER_SELECT_LOCK_MS (the blink stops after SERVER_SELECT_BLINK_MS once lobby players arrive).
-const SERVER_SELECT_LOCK_MS = 10000;
-const SERVER_SELECT_BLINK_MS = 1000;
-const ANIM_FRAME_MS = 199;                // the animation advances when more than this has passed
-const LOBBY_KEEPALIVE_MS = 5000;          // the period of updateGameConnection's keep-alive / prune step
-const BUTTON_PRESS_SLEEP_MS = 250;        // the pressed button stays on screen this long
 
 // The setup the constructor gives each of the three list scroll bars (written out three times in the original): empty
 // range, the step, vertical, the bar rectangle and the sprite rectangles of the thumb and the two buttons.
