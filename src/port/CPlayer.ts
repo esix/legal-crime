@@ -17,6 +17,7 @@ import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_CATEGORY_COUNT, MESSAGE_KIND, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
 import { randomBelow } from "./random.ts";
+import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -261,13 +262,8 @@ export class CPlayer extends CGameObject {
           const payment = crtFtol(div(fromInt32(debt), fromDouble(DEBT_PAYMENT_DIVISOR)));
           this.spendMoney(payment);
         }
-        const minutesPerWeek = getMinutesPerWeek();
-        const q = ((minutesPerWeek >>> 0) / 0xa) >>> 0;
-        const interval = q >>> 0;
-        const now = this.world.getGameTimeValue();
-        const due = addGameTime(now, interval);
-        const dueRef = due >>> 0;
-        this.world.scheduleEvent(this, PLAYER_EVENT.DEBT_PAYMENT, dueRef);
+        const tenthOfWeek = ((getMinutesPerWeek() >>> 0) / 0xa) >>> 0;
+        scheduleAfter(this.world, this, PLAYER_EVENT.DEBT_PAYMENT, tenthOfWeek);
         return 1;
       }
       if (code === PLAYER_EVENT.ECONOMY) {
@@ -279,23 +275,13 @@ export class CPlayer extends CGameObject {
             hideBannerText();
           }
         }
-        const baseInterval = getBaseTimeInterval();
-        const interval = baseInterval >>> 0;
-        const now2 = this.world.getGameTimeValue();
-        const due2 = addGameTime(now2, interval);
-        const dueRef2 = due2 >>> 0;
-        this.world.scheduleEvent(this, PLAYER_EVENT.ECONOMY, dueRef2);
+        scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getBaseTimeInterval() >>> 0);
         return 1;
       }
       if (code === PLAYER_EVENT.TIMED_EFFECTS) {
         if (this.isLocalPlayer()) {
           this.runTimedFavourEffects();
-          const minutesPerDay = getMinutesPerDay();
-          const interval = minutesPerDay >>> 0;
-          const now3 = this.world.getGameTimeValue();
-          const due3 = addGameTime(now3, interval);
-          const dueRef3 = due3 >>> 0;
-          this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, dueRef3);
+          scheduleAfter(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, getMinutesPerDay() >>> 0);
         }
       }
       return 1;

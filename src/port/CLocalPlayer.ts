@@ -3,7 +3,8 @@
 // <imports>
 import { int16, urem32 } from "../runtime/mem.ts";
 import { CBribeAllocationCommand, CPlayer, setClass } from "./classes.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { getBaseTimeInterval } from "./gameTime.ts";
+import { scheduleAfter } from "./schedule.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -44,13 +45,8 @@ export class CLocalPlayer extends CPlayer {
       const categoryFactors = this.world.getCategoryFactors();
       command = command.initBribeAllocationCommand(this.world, categoryFactors);
       this.world.issueCommand(command);
-      const baseInterval = getBaseTimeInterval();           // returns 0x3c
-      const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);
-      const delay = period >>> 0;
-      const gameTime = this.world.getGameTimeValue();
-      const wakeTime = addGameTime(gameTime, delay);
-      const wakeTimeRef = wakeTime >>> 0;
-      this.world.scheduleEvent(this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, wakeTimeRef);
+      const period = Math.imul(getBaseTimeInterval(), BRIBE_ALLOCATION_HOURS);
+      scheduleAfter(this.world, this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, period >>> 0);
       return 1;
     }
 

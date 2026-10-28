@@ -16,6 +16,7 @@ import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } fr
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
+import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -125,12 +126,7 @@ export class CBusinessBuilding extends CStaticObject {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, now);
-      const minutesPerWeek = getMinutesPerWeek();
-      const week = minutesPerWeek >>> 0;
-      const now2 = this.world.getGameTimeValue();
-      const dueTime = addGameTime(now2, week);
-      const due = dueTime >>> 0;
-      this.world.scheduleEvent(this, BUSINESS_EVENT.WEEKLY_RESET, due);
+      scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek() >>> 0);
       const now3 = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, now3);
       const added = this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
@@ -192,12 +188,7 @@ export class CBusinessBuilding extends CStaticObject {
             this.adjustHitPoints(5, 0);
           }
         }
-        const interval = getBaseTimeInterval();
-        const intervalVal = interval >>> 0;
-        const now = this.world.getGameTimeValue();
-        const dueTime = addGameTime(now, intervalVal);
-        const due = dueTime >>> 0;
-        this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, due);
+        scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getBaseTimeInterval() >>> 0);
         return 1;
       }
       if (code === BUSINESS_EVENT.INCOME_SLOT) {
@@ -213,12 +204,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.owner === 0) {
             this.collectIncome();
           }
-          const minutesPerWeek = getMinutesPerWeek();
-          const week = minutesPerWeek >>> 0;
-          const now2 = this.world.getGameTimeValue();
-          const dueTime2 = addGameTime(now2, week);
-          const due2 = dueTime2 >>> 0;
-          this.world.scheduleEvent(this, BUSINESS_EVENT.WEEKLY_RESET, due2);
+          scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek() >>> 0);
         }
       }
       return 1;

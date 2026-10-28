@@ -12,6 +12,7 @@ import { BLOCK_COMMAND } from "./hudIds.ts";
 import { DISTRICT_CLASS, FAVOUR, KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess } from "./math.ts";
 import { randomBelow } from "./random.ts";
+import { scheduleAfter } from "./schedule.ts";
 // </imports>
 import type { CBusinessBuilding, CHotelHQ, CListNode, CPlayer, CPtr, CWorld } from "./classes.ts";
 
@@ -41,13 +42,8 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.
     onAddedToWorld() {
-      const minutesPerWeek = getMinutesPerWeek();
-      const delay = randomBelow(minutesPerWeek);
-      const delayTime = (int16(delay)) >>> 0;
-      const now = this.world.getGameTimeValue();
-      const wakeTime = addGameTime(now, delayTime);
-      const wakeValue = wakeTime >>> 0;
-      this.world.scheduleEvent(this, BLOCK_EVENT.COLLECTOR_CHECK, wakeValue);
+      const delay = randomBelow(getMinutesPerWeek());
+      scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, int16(delay) >>> 0);
       this.favourCooldownUntil.setValue(0);     // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }
 
@@ -215,12 +211,7 @@ export class CBlockBase extends CStaticObject {
           record = records.seek(LIST_OP.NEXT, 0);
         } while (record !== 0);
       }
-      const nextPeriod = getMinutesPerWeek();
-      const nextDelay = nextPeriod >>> 0;
-      const nextNow = this.world.getGameTimeValue();
-      const nextWake = addGameTime(nextNow, nextDelay);
-      const nextWakeValue = nextWake >>> 0;
-      this.world.scheduleEvent(this, BLOCK_EVENT.COLLECTOR_CHECK, nextWakeValue);
+      scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, getMinutesPerWeek() >>> 0);
       return 1;
     }
 

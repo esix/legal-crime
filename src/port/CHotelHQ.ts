@@ -8,10 +8,11 @@ import { fromDouble, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET, CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, favourButtonText, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { getBaseTimeInterval } from "./gameTime.ts";
 import { BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE, MAP_SPRITE } from "./hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
+import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -102,12 +103,7 @@ export class CHotelHQ extends CStaticObject {
       if (this.world.getLocalPlayer() === this.owner) {
         this.scanSurroundings();
       }
-      const interval = getBaseTimeInterval();
-      const intervalVal = interval >>> 0;
-      const nowVal = this.world.getGameTimeValue();
-      const sum = addGameTime(nowVal, intervalVal);
-      const nextTime = sum >>> 0;
-      this.world.scheduleEvent(this, HQ_EVENT.PERIODIC_SCAN, nextTime);
+      scheduleAfter(this.world, this, HQ_EVENT.PERIODIC_SCAN, getBaseTimeInterval() >>> 0);
       return 1;
     }
 
