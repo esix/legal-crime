@@ -34,17 +34,15 @@ export class CTile {
     // Frees the two per-frame arrays (operator delete is a no-op shim here; the pointers stay dangling, as in
     // the original).
     /** Frees the per-frame X and Y offset arrays. */
-    destroyTile() {
-      let ptr: any = this.frameX;   // any: each array, then operator delete's result
-      if (ptr !== 0) {
-        ptr = crtOperatorDelete(ptr);
+    destroyTile(): void {
+      const frameX = this.frameX;
+      if (frameX !== 0) {
+        crtOperatorDelete(frameX);
       }
-      ptr = this.frameY;
-      if (ptr !== 0) {
-        ptr = crtOperatorDelete(ptr);
+      const frameY = this.frameY;
+      if (frameY !== 0) {
+        crtOperatorDelete(frameY);
       }
-      // The original's return value is incidental: 0 (frameY was NULL) or whatever operator delete left.
-      return ptr;
     }
 
     // Original: sub_437310 at 0x437310

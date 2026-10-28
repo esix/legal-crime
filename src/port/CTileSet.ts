@@ -79,28 +79,26 @@ export class CTileSet {
     }
 
     // Original: sub_4376c3 at 0x4376c3
-    // The result is whatever the last call left (no caller reads it). operator delete is a no-op shim and the freed
-    // pointers stay in the object.
+    // No caller reads the original's result (whatever the last call left), so the port returns nothing. operator
+    // delete is a no-op shim and the freed pointers stay in the object.
     /** Destroys all tiles and frees the tile and image-surface pointer arrays. */
-    destroyTileSet() {
-      let result: any = this.tiles;   // any: the tile array, then call results
-      if (result !== 0) {
-        const tiles = result as (CTile | 0)[];
+    destroyTileSet(): void {
+      const tiles = this.tiles;
+      if (tiles !== 0) {
         for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {
           const tile = tiles[i];
           if (tile !== 0) {
             if ((tile as CTile | 0) !== 0) {            // redundant second test
               tile.destroyTile();
-              result = crtOperatorDelete(tiles[i]);
+              crtOperatorDelete(tiles[i]);
             }
           }
         }
-        result = crtOperatorDelete(this.tiles);
+        crtOperatorDelete(this.tiles);
       }
       if (this.imageSurfaces !== 0) {
-        result = crtOperatorDelete(this.imageSurfaces);
+        crtOperatorDelete(this.imageSurfaces);
       }
-      return result;
     }
 
     // Original: sub_437780 at 0x437780

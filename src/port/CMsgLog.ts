@@ -87,23 +87,20 @@ export class CMsgLog {
     // Original: sub_43c6e0 at 0x43c6e0
     // Drops leading items whose creation tick + 15000 ms is below the current tick.
     /** Drops leading messages older than 15 seconds. */
-    expireOldMessages() {
+    expireOldMessages(): void {
       const now = readTickCount();
-      let value: any = this.messages.moveFirst();   // any: an entry (moveFirst) or an entry's expiry tick, alternately
-      let msgItem: CMessageLogEntry | 0 = value;
+      let msgItem: CMessageLogEntry | 0 = this.messages.moveFirst();
       if (msgItem !== 0) {
         do {
-          value = (msgItem.getCreationTick() + 0x3a98) | 0;
-          if (value >= (now | 0)) break;
+          const expiryTick = (msgItem.getCreationTick() + 0x3a98) | 0;
+          if (expiryTick >= (now | 0)) break;
           this.messages.removeCurrent();
           if ((msgItem as CMessageLogEntry | 0) !== 0) {
             msgItem.destroy(1);
           }
-          value = this.messages.moveFirst();
-          msgItem = value;
+          msgItem = this.messages.moveFirst();
         } while (msgItem !== 0);
       }
-      return value;
     }
 
     // Original: sub_43c620 at 0x43c620
