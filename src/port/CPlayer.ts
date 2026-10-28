@@ -231,19 +231,13 @@ export class CPlayer extends CGameObject {
     // Schedules PLAYER_EVENT.ECONOMY, PLAYER_EVENT.DEBT_PAYMENT and PLAYER_EVENT.TIMED_EFFECTS.
     onAddedToWorld() {
       this.world.addToCategoryList(this, WORLD_LIST.PLAYERS);
-      const time1 = this.world.getGameTimeValue();
-      const due1 = ((time1 + 1) | 0) >>> 0;
-      this.world.scheduleEvent(this, PLAYER_EVENT.ECONOMY, due1);
-      const time2 = this.world.getGameTimeValue();
-      const due2 = ((time2 + 1) | 0) >>> 0;
-      this.world.scheduleEvent(this, PLAYER_EVENT.DEBT_PAYMENT, due2);
+      // one minute from now each (the time is read for each)
+      this.world.scheduleEvent(this, PLAYER_EVENT.ECONOMY, ((this.world.getGameTimeValue() + 1) | 0) >>> 0);
+      this.world.scheduleEvent(this, PLAYER_EVENT.DEBT_PAYMENT, ((this.world.getGameTimeValue() + 1) | 0) >>> 0);
+      // the timed effects start at a random minute of the coming week
       const now = this.world.getGameTimeValue();
-      const tick = readTickCount();
-      const weekMinutes = getMinutesPerWeek();
-      const jitter = urem32(tick, weekMinutes, 0x430a1b);
-      const dueTime = (now + jitter) | 0;
-      const due3 = dueTime >>> 0;
-      return this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, due3);
+      const jitter = urem32(readTickCount(), getMinutesPerWeek(), 0x430a1b);
+      return this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, ((now + jitter) | 0) >>> 0);
     }
 
     // Original: sub_430a40 at 0x430a40
