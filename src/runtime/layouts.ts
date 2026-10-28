@@ -986,7 +986,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.listedMark = 0;
         o.peerAddress = zeroInit({}, "SOCKADDR_IN");
         o.playerId = 0;
-        o.localPlayerId = 0;
+        o.senderId = 0;
         o.roundTripSamples = new Int32Array(10);
         o.pingSendTimes = new Int32Array(10);
         o.pingRingIndex = 0;
@@ -1225,7 +1225,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.nameText = "";
         o.commentText = "";
         o.entryNumber = 0;
-        o.flagB0 = 0;
+        o.lastParseOk = 0;
         o.selectedFlag = 0;
         o.isValid = 0;
         o.address = zeroInit({}, "SOCKADDR_IN");
@@ -1317,7 +1317,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.isListServerConnected = 0;
         o.silentTickCount = 0;
         o.isUnreachableWindowShown = 0;
-        o.peerScrollBar = zeroInit({}, "CScrollBar");
+        o.sessionScrollBar = zeroInit({}, "CScrollBar");
         o.tickerX = 0;
         o.tickerCharIndex = 0;
         o.tickerNames = zeroInit({}, "CTickerTextList");
@@ -1474,8 +1474,8 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.currentTurn = 0;
         o.lastPlayerId = 0;
         o.logLength = 0;
-        o.unknown80 = 0;
-        o.unknown84 = 0;
+        o.unused80 = 0;
+        o.unused84 = 0;
         o.useState = 0;
     }],
     // RECT — no vtable, size 0x10. The same fields as W32_RECT (the Rect class of structs.ts), kept separate: only
@@ -4047,7 +4047,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CExactUnitReachLocationCondition": { field_0x4: "player", field_0x8: "targetPosition", field_0xc: "maxDistance", field_0x10: "unitType" },
     "CPlayerEliminatedCondition": { field_0x4: "player" },
     "CUnitTypeBelowCountCondition": { field_0x4: "player", field_0x8: "unitType", field_0xc: "countLimit" },
-    "CNetPlayerSlot": { field_0x8: "outgoingQueue", field_0x18: "unackedList", field_0x28: "receivedList", field_0x38: "turnPacketList", field_0x48: "archivedTurnList", field_0x58: "nextSendSeq", field_0x5c: "lastInOrderSeq", field_0x60: "lastReceiveTick", field_0x64: "lastSendTick", field_0x68: "turnAckCount", field_0x6a: "inGameFlag", field_0x6c: "connectedFlag", field_0x6e: "dropNoticeCount", field_0x70: "dropTurn", field_0x71: "recoveryPeerId", field_0x72: "dropReason", field_0x74: "listedMark", field_0x78: "peerAddress", field_0x88: "playerId", field_0x89: "localPlayerId", field_0x8c: "roundTripSamples", field_0xb4: "pingSendTimes", field_0xdc: "pingRingIndex" },
+    "CNetPlayerSlot": { field_0x8: "outgoingQueue", field_0x18: "unackedList", field_0x28: "receivedList", field_0x38: "turnPacketList", field_0x48: "archivedTurnList", field_0x58: "nextSendSeq", field_0x5c: "lastInOrderSeq", field_0x60: "lastReceiveTick", field_0x64: "lastSendTick", field_0x68: "turnAckCount", field_0x6a: "inGameFlag", field_0x6c: "connectedFlag", field_0x6e: "dropNoticeCount", field_0x70: "dropTurn", field_0x71: "recoveryPeerId", field_0x72: "dropReason", field_0x74: "listedMark", field_0x78: "peerAddress", field_0x88: "playerId", field_0x89: "senderId", field_0x8c: "roundTripSamples", field_0xb4: "pingSendTimes", field_0xdc: "pingRingIndex" },
     "CNewGameScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "maxPlayersSpinner", field_0xb0: "newGameOptionSpinner", field_0x150: "playerListScrollBar", field_0x1f0: "mapListScrollBar", field_0x290: "playerInfoTextInput", field_0x2d8: "startingMoneySpinner", field_0x378: "alliedVictory", field_0x37c: "titleText", field_0x47c: "localPlayerId", field_0x480: "playerEntries", field_0x490: "pruneCounter", field_0x494: "registeredPeerId", field_0x498: "registeredGameKey", field_0x49c: "mapList", field_0x4ac: "isAnnounceDirty", field_0x4b0: "canStartGame", field_0x4b4: "hasSelectedPlayer", field_0x4b8: "lastAnnounceTick", field_0x4bc: "lastStatusTick", field_0x4c0: "gameDescriptionInput", field_0x508: "lastDescriptionLength", field_0x50c: "isJoinRequestSent" },
     "CObList": { field_0x4: "items" },
     "CCollectorList": { field_0x4: "items" },
@@ -4073,7 +4073,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CAllyWindowIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
     "CTickerText": { field_0x8: "messageText" },
     "CMessageSendIcon": { field_0x8: "player", field_0xc: "world", field_0x10: "iconX", field_0x14: "iconY" },
-    "CGameServerEntry": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "flagB0", field_0xb4: "selectedFlag", field_0xb8: "isValid", field_0xbc: "address" },
+    "CGameServerEntry": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "lastParseOk", field_0xb4: "selectedFlag", field_0xb8: "isValid", field_0xbc: "address" },
     "CPendingLobbyMessage": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "ackId" },
     "CLobbyChatLine": { field_0x8: "text", field_0x108: "lineOffsets", field_0x130: "lineCount", field_0x134: "messageId" },
     "CLobbyPlayer": { field_0x8: "nameText", field_0x59: "infoText", field_0x68: "playerKey", field_0x6c: "sequence", field_0x70: "presentMark", field_0x74: "isValid" },
@@ -4084,7 +4084,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CScheduler": { field_0x4: "pages", field_0x8: "yearOverflowCount", field_0xc: "currentDay", field_0x10: "currentHour", field_0x14: "currentMinute", field_0x18: "cursorPage", field_0x1c: "cursorDay", field_0x20: "cursorHour", field_0x24: "cursorMinute" },
     "CCoarseScheduler": { field_0x28: "slotPages", field_0x2c: "currentSlot" },
     "CSoundSlot": { field_0x0: "wavePath", field_0x100: "waveFormat", field_0x104: "soundBuffer" },
-    "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "isListServerConnected", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "peerScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerNames", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "joinedSlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "hostSockAddr", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
+    "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "isListServerConnected", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "sessionScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerNames", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "joinedSlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "hostSockAddr", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
     "CStaticObject": { field_0x28: "cellPos", field_0x2c: "occupants", field_0x40: "parentBlock" },
     "CStringTable": { field_0x128: "language" },
     "ScenarioText": { field_0x0: "name", field_0x4: "storyLines", field_0x3c: "objectiveLines", field_0x48: "mapName" },
@@ -4094,7 +4094,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CTile": { field_0x0: "width", field_0x4: "height", field_0x8: "frameCount", field_0xc: "imageIndex", field_0x10: "frameX", field_0x14: "frameY" },
     "CWorld": { field_0x6: "mapWidth", field_0x8: "mapHeight", field_0xa: "halfMapWidth", field_0xc: "halfMapHeight", field_0xe: "cellGridRows", field_0x12: "objectTable", field_0x16: "objectCount", field_0x1a: "categoryLists", field_0x15a: "scheduler", field_0x15e: "unused15e", field_0x162: "localPlayer", field_0x166: "gameTime", field_0x16a: "syncIntervalMs", field_0x16e: "gameRunning", field_0x172: "timerObject", field_0x17a: "notifyCallback", field_0x17e: "notifyContext", field_0x182: "isHost", field_0x186: "isRelayMode", field_0x18a: "localPlayerNumber", field_0x18c: "playerCount", field_0x18e: "phaseAckCount", field_0x192: "isLocalTurnDone", field_0x196: "localSessionId", field_0x19a: "isEpisodeLoaded", field_0x19e: "isLocalPlayerJoined", field_0x1a2: "isMapLoaded", field_0x1a6: "syncPhase", field_0x1a8: "startPositions", field_0x4c8: "startPositionCount", field_0x4ca: "isRandomStart", field_0x4ce: "commandOutput", field_0x4d2: "commandInput", field_0x4d6: "bribeSharePercents", field_0x4ea: "isAlliedVictory", field_0x4ee: "initError", field_0x4f2: "categoryLevels", field_0x4fe: "startingMoney", field_0x502: "lastAppliedSyncPhase", field_0x506: "eventsPerTickBudget", field_0x50a: "episodeIndex" },
     "CRelayPlayer": { field_0x64: "session", field_0x68: "sentOffset", field_0x6c: "prevNode", field_0x70: "nextNode", field_0x74: "nodeState", field_0x78: "ackedTurn", field_0x7a: "playerId", field_0x7c: "startOffset" },
-    "CRelayGame": { field_0x64: "logFile", field_0x68: "firstPlayer", field_0x6c: "lastPlayer", field_0x70: "playerNodeCount", field_0x72: "connectedPlayerCount", field_0x74: "turnDoneCount", field_0x76: "currentTurn", field_0x78: "lastPlayerId", field_0x7c: "logLength", field_0x80: "unknown80", field_0x84: "unknown84", field_0x88: "useState" },
+    "CRelayGame": { field_0x64: "logFile", field_0x68: "firstPlayer", field_0x6c: "lastPlayer", field_0x70: "playerNodeCount", field_0x72: "connectedPlayerCount", field_0x74: "turnDoneCount", field_0x76: "currentTurn", field_0x78: "lastPlayerId", field_0x7c: "logLength", field_0x80: "unused80", field_0x84: "unused84", field_0x88: "useState" },
 };
 // Per layout: field_0xNN -> property name, for the layout and its bases (built on first use).
 const STORAGE = new Map<string, Record<string, string>>();

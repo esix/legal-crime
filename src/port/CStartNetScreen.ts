@@ -54,7 +54,7 @@ const AREAS = [
   { x: 38, y: 121, x2: 211, y2: 301 },    // 22: lobby player list
   { x: 243, y: 121, x2: 764, y2: 271 },   // 23: chat text
 ];
-const PEER_LIST = AREAS[3];
+const SESSION_LIST = AREAS[3];
 const SORT_HOST_HEADER = AREAS[11];
 const SORT_PLAYERS_HEADER = AREAS[13];
 const SORT_OPTION_HEADER = AREAS[14];
@@ -77,7 +77,7 @@ export class CStartNetScreen {
     declare isListServerConnected: number;         // the app's list-server link state (G.app.hasServerReply()), refreshed by the constructor and checkServerReachable
     declare silentTickCount: number;
     declare isUnreachableWindowShown: number;
-    declare peerScrollBar: CScrollBar;
+    declare sessionScrollBar: CScrollBar;
     declare tickerX: number;
     declare tickerCharIndex: number;
     declare tickerNames: CTickerTextList;
@@ -116,7 +116,7 @@ export class CStartNetScreen {
     // Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
     /** Ctor: builds widgets/lists, loads string table 0xe, sets scroll bars and default sockaddr port. */
     initStartNetScreen(): this {
-      this.peerScrollBar.initScrollBar();
+      this.sessionScrollBar.initScrollBar();
       this.tickerNames.initTickerTextList();
       this.serverScrollBar.initScrollBar();
       this.lobbyScrollBar.initScrollBar();
@@ -140,14 +140,14 @@ export class CStartNetScreen {
       this.serverStatus = 0;
       this.leaveState = -1;
       this.chosenButton = -1;
-      let peer = gameList.getFirstOrNextItem(1);
-      if (peer !== 0 && this.hasChosenSession === 0) {
+      let session = gameList.getFirstOrNextItem(1);
+      if (session !== 0 && this.hasChosenSession === 0) {
         for (;;) {
-          if (peer.isSessionChosen() !== 0) {
+          if (session.isSessionChosen() !== 0) {
             this.hasChosenSession = 1;
           }
-          peer = gameList.getFirstOrNextItem(0);
-          if (peer === 0) break;
+          session = gameList.getFirstOrNextItem(0);
+          if (session === 0) break;
           if (this.hasChosenSession !== 0) break;
         }
       }
@@ -159,16 +159,16 @@ export class CStartNetScreen {
       }
       this.silentTickCount = 0;
       this.isUnreachableWindowShown = 0;
-      const peerBar = this.peerScrollBar;
-      peerBar.setMaxValue(0);
-      peerBar.setValue(0);
-      peerBar.setStep(7);
-      peerBar.setVertical(1);
-      peerBar.setBarRect((PEER_LIST.x2 + 5) | 0, PEER_LIST.y, (PEER_LIST.x2 + 0x19) | 0,
-        (PEER_LIST.y2 + 8) | 0, 1);
-      peerBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
-      peerBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
-      peerBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
+      const sessionBar = this.sessionScrollBar;
+      sessionBar.setMaxValue(0);
+      sessionBar.setValue(0);
+      sessionBar.setStep(7);
+      sessionBar.setVertical(1);
+      sessionBar.setBarRect((SESSION_LIST.x2 + 5) | 0, SESSION_LIST.y, (SESSION_LIST.x2 + 0x19) | 0,
+        (SESSION_LIST.y2 + 8) | 0, 1);
+      sessionBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
+      sessionBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
+      sessionBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
       this.tickerX = TICKER_STRIP.x2;
       this.tickerCharIndex = 0;
       const localAddress = G.app.getConfig().getLocalAddress();
@@ -231,7 +231,7 @@ export class CStartNetScreen {
       this.lobbyScrollBar.destructSlider();
       this.serverScrollBar.destructSlider();
       this.tickerNames.destroyTickerTextList();
-      return this.peerScrollBar.destructSlider();
+      return this.sessionScrollBar.destructSlider();
     }
 
     // Original: sub_434322 at 0x434322
@@ -290,7 +290,7 @@ export class CStartNetScreen {
         surface = loadPictureSurface("Pics\\StartNBu.bmp");
         this.buttonsSurface = surface;
         if (surface !== 0) {
-          this.peerScrollBar.setSourceSurface(this.buttonsSurface);
+          this.sessionScrollBar.setSourceSurface(this.buttonsSurface);
           this.serverScrollBar.setSourceSurface(this.buttonsSurface);
           this.lobbyScrollBar.setSourceSurface(this.buttonsSurface);
           return 1;
@@ -366,20 +366,20 @@ export class CStartNetScreen {
       const gameList = G.app.getGameList();
       const packetQueue = G.app.getListServerLink();
 
-      // ---- peer scroll bar range from the game list ----
+      // ---- session scroll bar range from the game list ----
       if ((gameList.getItemCount() | 0) > 8) {
-        const peerMax = (gameList.getItemCount() + -8) | 0;
-        const peerBar = this.peerScrollBar;
-        peerBar.setMaxValue(peerMax);
-        if ((peerBar.getValue() | 0) > peerMax) {
-          peerBar.setValue(peerMax);
+        const sessionMax = (gameList.getItemCount() + -8) | 0;
+        const sessionBar = this.sessionScrollBar;
+        sessionBar.setMaxValue(sessionMax);
+        if ((sessionBar.getValue() | 0) > sessionMax) {
+          sessionBar.setValue(sessionMax);
         }
       } else {
-        const peerBar2 = this.peerScrollBar;
-        peerBar2.setValue(0);
-        peerBar2.setMaxValue(0);
+        const sessionBar2 = this.sessionScrollBar;
+        sessionBar2.setValue(0);
+        sessionBar2.setMaxValue(0);
       }
-      this.peerScrollBar.autoRepeatPressedButton();
+      this.sessionScrollBar.autoRepeatPressedButton();
 
       // ---- server scroll bar range from the server list ----
       // serverList points to a CServerList whose CList is its records
@@ -574,7 +574,7 @@ export class CStartNetScreen {
         this.lastAnimTick = readTickCount() >>> 0;
         this.animFrame = (this.animFrame + 1) | 0;
       }
-      this.peerScrollBar.draw();
+      this.sessionScrollBar.draw();
       this.chatInput.draw();
       this.lobbyScrollBar.draw();
 
@@ -676,19 +676,19 @@ export class CStartNetScreen {
       }
 
       // ---- session rows of the game list ----
-      let rowY = PEER_LIST.y;
+      let rowY = SESSION_LIST.y;
       item = gameList.getFirstOrNextItem(1);
       let skippedRows = 0;
-      if ((this.peerScrollBar.getValue() | 0) > 0 && item !== 0) {
+      if ((this.sessionScrollBar.getValue() | 0) > 0 && item !== 0) {
         do {
           item = gameList.getFirstOrNextItem(0);
           skippedRows = (skippedRows + 1) | 0;
-        } while ((this.peerScrollBar.getValue() | 0) > skippedRows && item !== 0);
+        } while ((this.sessionScrollBar.getValue() | 0) > skippedRows && item !== 0);
       }
-      if (item !== 0 && ((PEER_LIST.y2 + -0xe) | 0) > rowY) {
+      if (item !== 0 && ((SESSION_LIST.y2 + -0xe) | 0) > rowY) {
         for (;;) {
           if (item.isSessionChosen() !== 0) {
-            fillRect(backBuffer, PEER_LIST.x, rowY, PEER_LIST.x2, (rowY + 0xf) | 0, 0x000000);
+            fillRect(backBuffer, SESSION_LIST.x, rowY, SESSION_LIST.x2, (rowY + 0xf) | 0, 0x000000);
           }
           // text colour/style for this row
           let textStyle;
@@ -751,7 +751,7 @@ export class CStartNetScreen {
           rowY = (rowY + 0xf) | 0;
           item = gameList.getFirstOrNextItem(0);
           if (item === 0) break;
-          if (!(((PEER_LIST.y2 + -0xe) | 0) > rowY)) break;
+          if (!(((SESSION_LIST.y2 + -0xe) | 0) > rowY)) break;
         }
       }
 
@@ -964,9 +964,9 @@ export class CStartNetScreen {
         return 0;
       }
       this.isServerListOpen = 0;
-      if (pointX >= PEER_LIST.x && pointX <= PEER_LIST.x2 && mouseY >= PEER_LIST.y && mouseY <= PEER_LIST.y2) {
-        let index = this.peerScrollBar.getValue();
-        const rowOffset = ((mouseY - PEER_LIST.y) | 0) / 0xf | 0;
+      if (pointX >= SESSION_LIST.x && pointX <= SESSION_LIST.x2 && mouseY >= SESSION_LIST.y && mouseY <= SESSION_LIST.y2) {
+        let index = this.sessionScrollBar.getValue();
+        const rowOffset = ((mouseY - SESSION_LIST.y) | 0) / 0xf | 0;
         index = (index + rowOffset) | 0;
         if ((gameList.getItemCount() | 0) <= index) {
           return 0;
@@ -993,7 +993,7 @@ export class CStartNetScreen {
       if (this.lobbyScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
         return 0;
       }
-      if (this.peerScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
+      if (this.sessionScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
         return 0;
       }
       let index = 1;
@@ -1068,7 +1068,7 @@ export class CStartNetScreen {
     handleMouseUp(x: number, y: number) {
       const mouseX = uint16(x);
       const mouseY = uint16(y);
-      this.peerScrollBar.dragThumb(mouseX, mouseY, 1);
+      this.sessionScrollBar.dragThumb(mouseX, mouseY, 1);
       this.serverScrollBar.dragThumb(mouseX, mouseY, 1);
       return this.lobbyScrollBar.dragThumb(mouseX, mouseY, 1);
     }
@@ -1105,7 +1105,7 @@ export class CStartNetScreen {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hovered;
-      this.peerScrollBar.dragThumb(mouseX, mouseY, 0);
+      this.sessionScrollBar.dragThumb(mouseX, mouseY, 0);
       this.serverScrollBar.dragThumb(mouseX, mouseY, 0);
       this.lobbyScrollBar.dragThumb(mouseX, mouseY, 0);
       return;

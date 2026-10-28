@@ -15,7 +15,7 @@ export class CGameServerEntry extends CRefItem {
     declare nameText: string;
     declare commentText: string;
     declare entryNumber: number;
-    declare flagB0: number;
+    declare lastParseOk: number;   // 1 when the last LIST_RECORD read into the entry parsed
     declare selectedFlag: number;
     declare isValid: number;
     declare address: SockAddrIn;
@@ -38,7 +38,7 @@ export class CGameServerEntry extends CRefItem {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CGameServerEntry);
         let hostEnt: HostEnt | 0 = 0;                // gethostbyname result; read only on the path that sets it
-        this.flagB0 = 1;
+        this.lastParseOk = 1;
         this.nameText = "No name given";
         this.commentText = "Have fun!";
         const texts = packet.readServerEntryTexts();
@@ -48,7 +48,7 @@ export class CGameServerEntry extends CRefItem {
         }
         this.nameText = texts.name;
         this.commentText = texts.comment;
-        this.entryNumber = int16(texts.port);
+        this.entryNumber = int16(texts.number);
         // readServerEntryHost cannot fail here: it makes the checks readServerEntryTexts already passed.
         const hostPort = packet.readServerEntryHost()!;
         this.isValid = 1;
@@ -166,8 +166,8 @@ export class CGameServerEntry extends CRefItem {
 
     // Original: sub_45ee60 at 0x45ee60
     // updates the entry from a 0x7a packet if the packet's host/port matches the entry's
-    // address. Returns 0 when the host lookup fails or the address does not match (packet kept), else +0xb0 after
-    // deleting the packet.
+    // address. Returns 0 when the host lookup fails or the address does not match (packet kept), else lastParseOk
+    // after deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
     refreshHostFromPacket(packet: CDatagram) {
       // UNVERIFIED: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
@@ -206,15 +206,15 @@ export class CGameServerEntry extends CRefItem {
       }
       // the fields are CGameServerEntry's
       const texts = packet.readServerEntryTexts();
-      this.flagB0 = texts !== null ? 1 : 0;
+      this.lastParseOk = texts !== null ? 1 : 0;
       if (texts !== null) {
         this.nameText = texts.name;
         this.commentText = texts.comment;
-        this.entryNumber = int16(texts.port);
+        this.entryNumber = int16(texts.number);
       }
       if ((packet as CDatagram | 0) !== 0) {
         packet.destroy(1);
       }
-      return this.flagB0;
+      return this.lastParseOk;
     }
 }

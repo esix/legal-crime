@@ -67,14 +67,14 @@ export class CKickedGameList {
     isKickedFrom(session: CGameSessionInfo) {
       let entry = this.entries.moveFirst();
       while (entry !== 0) {
-        const entryId = entry.getHistorySessionId();
+        const entryId = entry.getKickedSessionId();
         const msgId = session.getSessionId();
         if ((entryId | 0) === (msgId | 0)) {
-          const entryPort = entry.getHistorySessionPort();
+          const entryPort = entry.getKickedPort();
           const msgPort = session.getSessionPort();
           if ((entryPort & 0xffff) === (msgPort & 0xffff)) {
             const msgHost = session.getSessionHostName();
-            const entryHost = entry.getHistoryHostName();
+            const entryHost = entry.getKickedHostName();
             if (strcmp(entryHost, msgHost) === 0) {
               return 1;
             }
@@ -93,7 +93,7 @@ export class CKickedGameList {
       let result = entry;
       while (entry !== 0) {
         const t = readTickCount();
-        const expiry = (entry.getHistoryTimestamp() + 0x927c0) | 0;
+        const expiry = (entry.getKickTick() + 0x927c0) | 0;
         if ((t | 0) > expiry) {
           this.entries.removeCurrent();
           if ((entry as CKickedGameEntry | 0) !== 0) {

@@ -21,8 +21,8 @@ export class CRelayGame {
     declare currentTurn: number;
     declare lastPlayerId: number;
     declare logLength: number;
-    declare unknown80: number;
-    declare unknown84: number;
+    declare unused80: number;   // only zeroed by the layout initializer
+    declare unused84: number;   // only zeroed by the layout initializer
     declare useState: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }

@@ -322,8 +322,8 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424aa0 at 0x424aa0
-    /** Returns the current value of spinner widget #0 (max players). */
-    getFirstSpinnerValue() {
+    /** Returns the max-players spinner's value. */
+    getMaxPlayersValue() {
       return this.maxPlayersSpinner.getValue();
     }
 
@@ -1038,7 +1038,7 @@ export class CNewGameScreen {
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(0);
           const locationName = announceConfig.getLocationName();
-          const maxPlayers = this.getFirstSpinnerValue();
+          const maxPlayers = this.getMaxPlayersValue();
           const playerCount = this.getPlayerEntryCount();
           const playerName = announceConfig.getPlayerName();
           const gameKey = this.registeredGameKey;
@@ -1052,7 +1052,7 @@ export class CNewGameScreen {
           const mapName = this.getSelectedMapName(0);
           const newGameOption = announceConfig.getNewGameOption();
           const locationName = announceConfig.getLocationName();
-          const maxPlayers = this.getFirstSpinnerValue();
+          const maxPlayers = this.getMaxPlayersValue();
           const playerCount = this.getPlayerEntryCount();
           const playerName = announceConfig.getPlayerName();
           const gameKey = this.registeredGameKey;
@@ -1064,7 +1064,7 @@ export class CNewGameScreen {
           const mapName = this.getSelectedMapName(0);
           const newGameOption = announceConfig.getNewGameOption();
           const locationName = announceConfig.getLocationName();
-          const maxPlayers = this.getFirstSpinnerValue();
+          const maxPlayers = this.getMaxPlayersValue();
           const playerCount = this.getPlayerEntryCount();
           const playerName = announceConfig.getPlayerName();
           const gameKey = this.registeredGameKey;

@@ -34,7 +34,7 @@ export class CNetPlayerSlot extends CRefItem {
     declare listedMark: number;
     declare peerAddress: SockAddrIn;
     declare playerId: number;
-    declare localPlayerId: number;
+    declare senderId: number;   // this player's own id, stamped into the packets sent to the slot
     declare roundTripSamples: Int32Array;
     declare pingSendTimes: Int32Array;
     declare pingRingIndex: number;
@@ -53,7 +53,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Stamp seq/sender/ack, queue in outgoing list; send types 0xb/0xc immediately. */
     sendPacket(packet: CPacketAck) {
       // setHeader reads only the low byte of the player id.
-      packet.setHeader(this.nextSendSeq, this.localPlayerId, this.lastInOrderSeq);
+      packet.setHeader(this.nextSendSeq, this.senderId, this.lastInOrderSeq);
       this.outgoingQueue.insertItem(LIST_INSERT.BACK, packet);
       const t = (this.nextSendSeq + 1) >>> 0;
       this.nextSendSeq = (t % 0xffffffff) | 0;
@@ -204,7 +204,7 @@ export class CNetPlayerSlot extends CRefItem {
           // UNVERIFIED: when readPingMessage fails to parse the stamp, the original uses stack garbage; 0 here.
           const sendTick = packet.readPingMessage().sendTick ?? 0;
           let reply = new CPacketAck().initPacketAck();
-          reply.buildPingReply(this.localPlayerId & 0xff, sendTick);
+          reply.buildPingReply(this.senderId & 0xff, sendTick);
           return this.sendPacket(reply);
         }
         result = packet.getControlMessageType();
@@ -352,7 +352,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Set own player id byte stamped into packets sent to this slot. */
     setSenderId(id: number) {
       const idByte = id & 0xff;
-      this.localPlayerId = (idByte << 24) >> 24;
+      this.senderId = (idByte << 24) >> 24;
       return idByte;
     }
 
@@ -621,7 +621,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.archivedTurnList.initList();
       setClass(this, CNetPlayerSlot);
       this.playerId = (id << 24) >> 24;
-      this.localPlayerId = (senderId << 24) >> 24;
+      this.senderId = (senderId << 24) >> 24;
       this.nextSendSeq = 1;
       this.lastInOrderSeq = 0;
       this.lastReceiveTick = readTickCount() | 0;
@@ -660,7 +660,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.archivedTurnList.initList();
       setClass(this, CNetPlayerSlot);
       this.playerId = (id << 24) >> 24;
-      this.localPlayerId = (senderId << 24) >> 24;
+      this.senderId = (senderId << 24) >> 24;
       this.nextSendSeq = 1;
       this.lastInOrderSeq = 0;
       const tick = readTickCount();

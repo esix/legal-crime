@@ -38,28 +38,28 @@ export class CKickedGameEntry extends CRefItem {
 
     // Original: sub_4643e0 at 0x4643e0
     /** Returns the session id (+0x8) of this kicked-game record. */
-    getHistorySessionId() {
+    getKickedSessionId() {
         return this.sessionId;
     }
 
     // Original: sub_464400 at 0x464400
     // The original leaves garbage in the upper 16 bits; the only caller compares the low 16 bits.
     /** Returns the 16-bit port (+0x1c) of this kicked-game record. */
-    getHistorySessionPort() {
+    getKickedPort() {
         return this.port;
     }
 
     // Original: sub_464420 at 0x464420
     // Returns the embedded char[0x10].
     /** Returns the host name buffer (+0xc) of this kicked-game record. */
-    getHistoryHostName() {
+    getKickedHostName() {
         return this.hostName;
     }
 
     // Original: sub_464440 at 0x464440
     // The caller adds 0x927c0 (10 minutes).
     /** Returns the GetTickCount time (+0x20) when this kicked-game record was made. */
-    getHistoryTimestamp() {
+    getKickTick() {
         return this.timestamp;
     }
 }

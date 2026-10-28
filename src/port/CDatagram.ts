@@ -705,16 +705,18 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f833 at 0x43f833
-    /** Reads the name, port and comment of a LIST_RECORD (0x7a) server entry (sub-word 1), or null. */
-    readServerEntryTexts(): { name: string; port: number; comment: string } | null {
+    // The number at +0x50 is shown right of the name in the server list, which can sort on it (largest first); what
+    // it counts is not known.
+    /** Reads the name, number and comment of a LIST_RECORD (0x7a) server entry (sub-word 1), or null. */
+    readServerEntryTexts(): { name: string; number: number; comment: string } | null {
       const buf = this.payload;                                  // payload +0x8..+0x107
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
       if ((ntohs(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
       const name = this.payloadText(0x28 - 8, 0x25);
-      const port = int16(ntohs(rd16u(buf, 0x50 - 8)));
+      const number = int16(ntohs(rd16u(buf, 0x50 - 8)));
       const comment = this.payloadText(0x52 - 8, 0x4f);
-      return { name, port, comment };
+      return { name, number, comment };
     }
 
     // Original: sub_43f8b0 at 0x43f8b0
@@ -861,13 +863,13 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43fed0 at 0x43fed0
     /** Reads a PEER_STATUS (0x65): the active flag and version words, or null. */
-    readPeerStatus(): { flag: number; level: number } | null {
+    readPeerStatus(): { flag: number; version: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.PEER_STATUS) return null;
       const flag = int16(ntohs(rd16u(buf, 0xa - 8)));
-      const level = int16(ntohs(rd16u(buf, 0xc - 8)));
-      return { flag, level };
+      const version = int16(ntohs(rd16u(buf, 0xc - 8)));
+      return { flag, version };
     }
 
     // Original: sub_43ff18 at 0x43ff18

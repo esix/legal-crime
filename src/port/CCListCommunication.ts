@@ -1326,9 +1326,9 @@ export class CCListCommunication {
         sender = peers.moveNext();
         if (sender === 0) return datagram;
       }
-      // The flag and level keep 0 and 0x7530 when the message is too short.
-      const peerState = datagram.readPeerStatus() ?? { flag: 0, level: 0x7530 };
-      if (int16(peerState.level) > highInt16(G.versionAndUnlicensedFlag) || int16(peerState.flag) !== 1) {
+      // The flag and version keep 0 and 0x7530 when the message is too short.
+      const peerState = datagram.readPeerStatus() ?? { flag: 0, version: 0x7530 };
+      if (int16(peerState.version) > highInt16(G.versionAndUnlicensedFlag) || int16(peerState.flag) !== 1) {
         sender.isActive = 0;
         return datagram;
       }
