@@ -1,5 +1,5 @@
 // Unit order to extort (capture) a business: the unit walks to the building and keeps attacking until the
-// capture succeeds, counting failed attempts. Extends CUnitOrderCommand (mode 2). Factory id 0x22.
+// capture succeeds, counting failed attempts. Extends CUnitOrderCommand (ORDER_ACTION.MOVE_ENGAGE). Factory id 0x22.
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
 import { int16 } from "../runtime/mem.ts";

@@ -234,7 +234,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // Original: sub_428cf0 at 0x428cf0
     /** Constructor (CCollectorCommand). */
     initCollectorCommand(world: CWorld, area: CBlockBase, actor: CCharacter): this {
-      // The order's initial target is the map object hosting the actor; mode 0.
+      // The order's initial target is the map object hosting the actor.
       const host = actor.getHostObject();
       this.initUnitOrderCommand(world, host, actor, ORDER_ACTION.MOVE);
       this.collectionRoundTime.clearValue();

@@ -9,7 +9,7 @@ import type { CFactoryObject } from "./classes.ts";
 
 // Original: sub_42fe20 at 0x42fe20
 // typeId is a FACTORY_ID (ids.ts); only its low byte is used. Unknown ids (COP_MOVE among them: it has no factory)
-// hit assert("0", "World\\OBJCREAT.CPP", 0x103).
+// hit assert("0", "World\\OBJCREAT.CPP", 259).
 /** OBJCREAT.CPP factory: allocates and constructs the control/command class for a type id. */
 export function createObjectByTypeId(typeId: number): CFactoryObject | 0 {
     let obj: CFactoryObject | 0 = 0;
@@ -100,7 +100,7 @@ export function createObjectByTypeId(typeId: number): CFactoryObject | 0 {
             break;
         default:
             // assert never returns (throws HostExit)
-            crtAssert("0", "World\\OBJCREAT.CPP", 0x103);
+            crtAssert("0", "World\\OBJCREAT.CPP", 259);
             break;                                       // never reached
     }
     return obj;

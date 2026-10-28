@@ -163,6 +163,7 @@ export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObjec
     }
     if (w[2] !== w[3]) {
         if (w[3] === 0 && w[2] < 4) {
+            // As in the original, no sidestep is tried in every third turn (sync phase divisible by 3).
             const phaseMod = int8(world.getSyncPhase()) % 3;
             if (phaseMod !== 0) {
                 const sidestep = findSidestepDirection(world, mover, packedCell, packedGoal, pack16(w[0], w[1]));

@@ -238,6 +238,8 @@ export function computeVisibilityArea(world: CWorld, visBuffer: Uint8Array, pack
 // Fills the (2r+1)x(2r+1) grid around packedCenter, cell (dx, dy) at index (dy + r) * (2r + 1) + dx + r: 1 where
 // dx*dx + dy*dy < r*r and the cell is on the map and see-through, else 0. (The original has one fully unrolled
 // function per radius, probing the cells in its own order; the probes have no side effects.)
+// Every other radius takes the ring path, whose disc test is sqrt(dx^2 + dy^2) <= r on the x87 (isVisibilityCellLit):
+// the two paths draw different discs, as in the original (a precomputed shape leaves out the cells at distance r).
 /** Visibility shape of see-through cells within radius r (3, 4, 8 or 9) around the centre. */
 function computeVisibilityShape(world: CWorld, grid: Uint8Array, packedCenter: number, radius: number) {
     const size = 2 * radius + 1;

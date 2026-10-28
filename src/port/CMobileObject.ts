@@ -33,6 +33,17 @@ export const DIRECTION_DY = [0, 1, 0, -1];
 // The direction table stepInDirection copies onto the stack: the y steps of directions 0..3, then the x steps.
 const DIRECTION_STEPS = [...DIRECTION_DY, ...DIRECTION_DX];
 
+/**
+ * The facing of a car (CPoliceCar.facing, CCadillac's walking actionState - 1), named by the axis it moves along:
+ * 3 - DIRECTION for a police car.
+ */
+export const CAR_FACING = {
+    Y_MINUS: 0,
+    X_PLUS: 1,
+    Y_PLUS: 2,
+    X_MINUS: 3,
+} as const;
+
 // Source of truth: CMobileObject.advanceAnimation and the overrides of getAnimationKind and advanceAnimation
 // (CCharacter, character/animation.ts, CCadillac).
 /** getAnimationKind results: how advanceAnimation animates a mobile and how drawMobile picks its frame. */
@@ -54,7 +65,7 @@ export const MOBILE_EVENT = {
 } as const;
 
 /**
- * The draw offset of a car (CPoliceCar, CCadillac) stepping with facing 0..3 (CPoliceCar.facing; CCadillac's walking
+ * The draw offset of a car (CPoliceCar, CCadillac) stepping with a CAR_FACING (CPoliceCar.facing; CCadillac's walking
  * actionState - 1), from its step offsets stepX / stepY; null for any other facing. With flag 0 a car more than half
  * way through the step is drawn from the cell it is entering. The two classes have separate copies in the original.
  */
@@ -62,7 +73,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
     let dx;
     let dy;
     switch (facing) {
-      case 3:
+      case CAR_FACING.X_MINUS:
         dx = (stepX + -0xc) | 0;
         dy = stepY;
         if (flag === 0 && stepX > 0xa) {
@@ -70,7 +81,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
           dy = (dy + -0xa) | 0;
         }
         return { dx, dy };
-      case 2:
+      case CAR_FACING.Y_PLUS:
         dx = (stepX + 0xb) | 0;
         dy = (-stepY) | 0;
         if (flag === 0 && stepX > 0xa) {
@@ -78,7 +89,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
           dy = (dy + 0xa) | 0;
         }
         return { dx, dy };
-      case 1:
+      case CAR_FACING.X_PLUS:
         dx = (-((stepX + 0xc) | 0)) | 0;
         dy = (-stepY) | 0;
         if (flag === 0 && stepX > 0xa) {
@@ -86,7 +97,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
           dy = (dy + 0xa) | 0;
         }
         return { dx, dy };
-      case 0:
+      case CAR_FACING.Y_MINUS:
         dx = (0xb - stepX) | 0;
         dy = stepY;
         if (flag === 0 && stepX > 0xa) {

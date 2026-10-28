@@ -10,8 +10,9 @@ import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";
 
-// Source of truth: the switch in onTimerEvent (orderTarget and orderMode per action) and CCharacter.scanSurroundings,
-// which steers the unit by getActionMode() while the order runs.
+// Source of truth: the switch in onTimerEvent (orderTarget and orderMode per action) and steerByCurrentCommand
+// (character/perception.ts), which steers the unit by getActionMode() while the order runs. The order itself only
+// moves the unit: when the unit engages, the scan cancels the order and the unit attacks on its own.
 /** Action modes of a unit order (params[0], actionMode): what the unit does on the way and at the target. */
 export const ORDER_ACTION = {
     /** Move only: no order target; the scan does not engage (Force Go To, the terrorist's Go To, steal, collect). */

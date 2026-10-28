@@ -2,7 +2,22 @@
 // (base CMobileObject). Cell positions are packed: low 16 bits x, high 16 bits y. Per-type stats are read
 // from UNIT_TYPES (gameData.ts); the original's per-type switches are the tables below. The target scan lives
 // in character/perception.ts, the sprite choice in character/sprites.ts and the animation and drawing in
-// character/animation.ts.
+// character/animation.ts. The HUD command flow (buttons, arming, issueCommand / issueCommandAtCell) is described in
+// the hudIds.ts header.
+//
+// Combat in a nutshell:
+//   1. Every game hour onTimerEvent(MOBILE_EVENT.SCAN) runs scanSurroundings (character/perception.ts): findTargets,
+//      then steerByCurrentCommand (while an order runs) or actOnOwnInitiative.
+//   2. attack (here): the gates, the pacing (fire interval, reload time) and the facing; a unit ready to fire calls
+//      CMapObject.attack.
+//   3. CMapObject.attack: the volley, scatter, hit roll and damage, from this unit's damage getters against the
+//      victim (getMinDamage, getHitChance, ...).
+//   4. The victim's adjustHitPoints (here, then CMapObject.adjustHitPoints).
+//   5. onDestroyed, then the CHARACTER_EVENT.DEATH_ANIMATION events.
+//   6. The muzzle flash: shotEffectFrame, drawn by drawMobile (character/animation.ts).
+// Other attackers: fortified businesses (CBusinessBuilding), CExtortCommand, and a terrorist, who attacks his own
+// cell when killed and blows himself up at the end of every attack call. A unit order (CUnitOrderCommand) only moves
+// the unit; the scan cancels it when the unit engages.
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -435,6 +450,9 @@ export class CCharacter extends CMobileObject {
       }
       const maxHpInt = this.getMaxHitPoints() | 0;
       const healAmount = crtFtoUint16(mul(fromInt32(maxHpInt), fromDouble(HEAL_FRACTION)));  // truncated to uint16
+      // The heal goes to CMapObject's adjustHitPoints, skipping CCharacter's own, which would reset the attack
+      // counters, play the collector's hurt voice and set lastHitTime (which gates the next heal). Do not turn this
+      // into this.adjustHitPoints().
       super.adjustHitPoints(healAmount, 0);
     }
 
@@ -851,6 +869,7 @@ export class CCharacter extends CMobileObject {
         }
       }
       this.actionState = facingState;
+      // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.
       if (this.unitType === UNIT_TYPE.TERRORIST) {
         this.hitPoints = 0;
         this.onDestroyed(0);
@@ -1297,6 +1316,7 @@ export class CCharacter extends CMobileObject {
           clearGameHudButton(0);
         }
         if (this.hasCommandButton(UNIT_COMMAND.PAY_SNITCH) !== 0) {
+          // DISGUISE's sprite and FORCE_GO_TO's hotkey: the original's choice.
           setGameHudButton(UNIT_COMMAND.PAY_SNITCH, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.DISGUISE][this.unitType], G.commandLabelPaySnitch, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
         } else {
           clearGameHudButton(1);

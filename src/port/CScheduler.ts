@@ -128,7 +128,7 @@ export class CScheduler {
                     this.currentDay = (this.currentDay + 1) >>> 0;
                     if (ugt(this.currentDay, SCHED_LAST_DAY)) {
                         this.yearOverflowCount = (this.yearOverflowCount + 1) >>> 0;
-                        appendErrorLog("Bang: Full year!", 0x111);
+                        appendErrorLog("Bang: Full year!", 273);
                     }
                 }
             }
@@ -184,7 +184,7 @@ export class CScheduler {
         const secondsRef = localRef(Math.imul(time, SCHED_SECONDS_PER_MINUTE));
         const tm = gmtime(secondsRef);
         if (!tm) {
-            crtAssert("r != NULL", "World\\ITERATOR.CPP", 0x149);      // does not return
+            crtAssert("r != NULL", "World\\ITERATOR.CPP", 329);      // does not return
         }
         // tm_yday is read as a word.
         const yday = int16(tm.tm_yday);

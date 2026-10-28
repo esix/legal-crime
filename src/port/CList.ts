@@ -326,7 +326,7 @@ export class CList<T extends CRefItem = CRefItem> {
     // Original: sub_45c5e0 at 0x45c5e0
     // Called on the CList at the start of a CTickerTextList. A separate copy of getCount plus sign extension in the
     // original (see getCountSigned).
-    /** Returns the list item count as a sign-extended int (name-list wrapper). */
+    /** Returns the list item count as a sign-extended int. */
     countItems() {
         const count = this.getCount();
         return int16(count);

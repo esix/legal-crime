@@ -1,10 +1,10 @@
 // A police car driving along the roads; it can blink on the minimap. Extends CMobileObject.
-// mobileCellPos is packed: low 16 bits x, high 16 bits y. facing is 0..3.
+// mobileCellPos is packed: low 16 bits x, high 16 bits y. facing is a CAR_FACING.
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, idiv32, int16 } from "../runtime/mem.ts";
-import { CMobileObject, DIRECTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
+import { CAR_FACING, CMobileObject, DIRECTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -18,7 +18,7 @@ const OTHER_FACING_SPRITE = 0xacc;
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
     declare isMinimapFlashing: number;
-    declare facing: number;             // 0..3
+    declare facing: number;             // a CAR_FACING
 
     // Original: sub_445a10 at 0x445a10..0x445bb2
     // Draw offset for the facing direction.
@@ -50,23 +50,23 @@ export class CPoliceCar extends CMobileObject {
       // (A jump table for directions 0..3 in the original.) The facing is 3 - direction.
       switch (dir) {
         case DIRECTION.X_MINUS:
-          this.facing = 3;
+          this.facing = CAR_FACING.X_MINUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case DIRECTION.Y_PLUS:
-          this.facing = 2;
+          this.facing = CAR_FACING.Y_PLUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case DIRECTION.X_PLUS:
-          this.facing = 1;
+          this.facing = CAR_FACING.X_PLUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         case DIRECTION.Y_MINUS:
-          this.facing = 0;
+          this.facing = CAR_FACING.Y_MINUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
         default:
-          this.facing = 1;
+          this.facing = CAR_FACING.X_PLUS;
           this.stepCountdown = 0;
           break;
       }

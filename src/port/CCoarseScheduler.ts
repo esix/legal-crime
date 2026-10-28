@@ -37,6 +37,7 @@ export class CCoarseScheduler extends CScheduler {
     countPendingEventsInHour() {
         let result = 0;
         const slot = this.currentSlot;
+        // The base's cursorMinute serves as the slot cursor here.
         if (ugt(slot, this.cursorMinute)) {
             this.cursorMinute = slot >>> 0;
         }
@@ -108,7 +109,7 @@ export class CCoarseScheduler extends CScheduler {
                     this.currentDay = (this.currentDay + 1) >>> 0;
                     if (ugt(this.currentDay, SCHED_LAST_DAY)) {
                         this.yearOverflowCount = (this.yearOverflowCount + 1) >>> 0;
-                        appendErrorLog("Bang: Full year!", 0x1ab);
+                        appendErrorLog("Bang: Full year!", 427);
                     }
                 }
             }

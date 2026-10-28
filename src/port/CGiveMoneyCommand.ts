@@ -50,14 +50,13 @@ export class CGiveMoneyCommand extends CCommand {
         playGameSound(SOUND.BUSINESS, 0);
       } else {
         if (this.world.getLocalPlayer() === payee) {
-          const msgPos2 = NO_MESSAGE_POS_U32;
+          const msgPos = NO_MESSAGE_POS_U32;
           const amountText = formatNumberWithSpaces(amount);
           const name = payer.getName();
           const fmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 4);   // "$%s received from %s."
-          // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into
-          // a JS string, so nothing is overwritten.
-          const message2 = format(fmt, name, amountText);
-          postGameMessage(MESSAGE_KIND.INFO, msgPos2, message2);
+          // Original bug: the same unbounded sprintf as above.
+          const message = format(fmt, name, amountText);
+          postGameMessage(MESSAGE_KIND.INFO, msgPos, message);
           playGameSound(SOUND.BUSINESS, 0);
         }
       }

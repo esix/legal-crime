@@ -399,7 +399,7 @@ export abstract class CMapObject extends CGameObject {
     // (or its first occupant, if any) is the victim; with chance rand(100) < getScatterChance() the victim is
     // re-chosen at a random neighbouring cell (rand(3)-1 offsets) different from this object's position. Then,
     // unless the victim is this object or rand(100) > getHitChance(distance), the victim's hit points are
-    // adjusted by -min - rand(max - min) (getMinDamage / getMaxDamage of the victim).
+    // adjusted by -min - rand(max - min), from this attacker's getMinDamage(victim) / getMaxDamage(victim).
     /** Performs an attack volley against the target and its area. */
     attack(target: CMapObject): unknown {
       let shotsLeft = int16(this.getShotsPerAttack());

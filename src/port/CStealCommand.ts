@@ -121,7 +121,6 @@ export class CStealCommand extends CUnitOrderCommand {
     // The fourth argument is never read.
     /** Constructor (CStealCommand). */
     initStealCommand(world: CWorld, target: CMapObject, actor: CCharacter, unused: number): this {
-      // mode 0
       this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE);
       setClass(this, CStealCommand);
       return this;

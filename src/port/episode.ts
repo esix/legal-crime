@@ -1,4 +1,5 @@
-// Reading episode (.epi) files: named sections and the map name.
+// Reading episode (.epi) files: named sections and the map name. The PLAYER / VCOND / UNIT ... lines of the same files
+// are parsed by world/episodeFile.ts.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
@@ -15,7 +16,7 @@ import { appendErrorLog } from "./textLog.ts";
 export function readEpisodeSection(sectionName: string, fileName: string, maxLength: number): string {
     const file = TextFile.open(fileName);
     if (file === null) {
-        appendErrorLog("Couldn't open episode file.", 0x152);
+        appendErrorLog("Couldn't open episode file.", 338);
         return "";
     }
     // Original bug: the original reads tokens into a 0x104-byte buffer, which a longer token overflows.
@@ -46,7 +47,7 @@ export function readEpisodeSection(sectionName: string, fileName: string, maxLen
 export function readEpisodeMapName(fileName: string): string {
     const file = TextFile.open(fileName);
     if (file === null) {
-        appendErrorLog("Couldn't open episode file.", 0x179);
+        appendErrorLog("Couldn't open episode file.", 377);
         return "";
     }
     // Original bug: the original reads tokens into a 0x100-byte buffer, which a longer token overflows.
