@@ -6,7 +6,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, int16, ugt, uint16, ult } from "../runtime/mem.ts";
+import { cbyte, int16, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.ts";
@@ -28,9 +28,6 @@ const JOIN_LAYOUT = {
     textBox: { left: 406, top: 115, right: 764, bottom: 143 },         // chat/name input; also the info-text column
     playerList: { left: 36, top: 150, right: 749, bottom: 270 },       // only top and bottom are used
 };
-
-// Code addresses of the original handleNetworkPacket switch, indexed by message type - 2 (jump table at 0x477960).
-const PACKET_JUMP_TABLE = [0x418828, 0x418853, 0x41883c, 0x418af8, 0x4188b1, 0x41883c, 0x418af8, 0x418af8, 0x418a57];
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
@@ -436,8 +433,8 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_4187d7
-    // Dispatches on the control message type through the original's jump table PACKET_JUMP_TABLE (9 entries,
-    // index = type - 2). Except for types 4 and 7 (handed to the player list), the packet is deleted at the end.
+    // Dispatches on the control message type. Except for types 4 and 7 (handed to the player list), the packet is
+    // deleted at the end.
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
     handleNetworkPacket(packet: CPacket) {
       const comm = G.app.getCommObject();
@@ -445,24 +442,21 @@ export class CJoinGameScreen {
       const peers = G.app.getGameList();
       // res holds values of several types (one register in the original); most paths return its last value.
       let res: any = packet.getControlMessageType();
-      const typeIndex = (res - CONTROL_MSG.PLAYER_ID) | 0;
+      const typeIndex = (res - CONTROL_MSG.PLAYER_ID) | 0;  // the cases below are message type - 2
       let infoWin: CInfoWindow | 0 = 0;                    // written before every read
-      let target = 0x418af8;
-      if (!ugt(typeIndex, 8)) {
-        target = PACKET_JUMP_TABLE[typeIndex];
-      }
-      switch (target) {
-        case 0x418828: {                                  // type 2
+      switch (typeIndex) {
+        case 0: {                                         // type 2
           const slotId = packet.readPlayerIdMessage();
           if (slotId !== null) {
             this.playerSlotId = slotId;
           }
           break;
         }
-        case 0x41883c: {                                  // types 4 and 7
+        case 2:
+        case 5: {                                         // types 4 and 7
           return this.playerList.applyPlayerPacket(packet);          // the message is kept by the list
         }
-        case 0x418853: {                                  // type 3
+        case 1: {                                         // type 3
           // A field the message does not reach keeps its value.
           // UNVERIFIED: the option flag is an uninitialised local in the original when it is not reached; 0 here.
           const settings = packet.readGameSettingsMessage();
@@ -481,7 +475,7 @@ export class CJoinGameScreen {
           this.gameDescription = this.gameDescription.slice(0, 0xff);
           break;
         }
-        case 0x4188b1: {                                  // type 6
+        case 4: {                                         // type 6
           const kickedId = packet.readKickPlayerMessage();
           if (kickedId === null) break;
           if (uint16(this.playerSlotId) !== uint16(kickedId)) break;
@@ -541,7 +535,7 @@ export class CJoinGameScreen {
           res = kickedGames.recordKick(session);
           break;
         }
-        case 0x418a57: {                                  // type 10
+        case 8: {                                         // type 10
           const fullWindow = new CInfoWindow();
           res = fullWindow;
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xd);   // "Info"
