@@ -397,19 +397,20 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ee63 at 0x43ee63
-    // Layout: htonl 0, htons 0, htonl gameId/value0/value1, htons version word, the string-table title (TEXT_GROUP.DATAGRAM, 0),
-    // playerName, htons word0/word1, locationName, htons word2, the version string, longText (max 0x36 chars) and
-    // shortText (max 0x26 chars). Length = strlen(copied shortText) + 0xa5.
+    // Layout: htonl 0, htons 0, htonl clientId/peerId/gameKey, htons version word, the string-table title
+    // (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers, locationName, htons gameOption, the version
+    // string, mapName (max 0x36 chars) and description (max 0x26 chars). Length = strlen(copied description) + 0xa5.
+    // peerId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
     /** Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts); returns length. */
-    buildGameAnnounce(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
-        word2: number, longText: string, shortText: string) {
+    buildGameAnnounce(clientId: number, peerId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
+        locationName: string, gameOption: number, mapName: string, description: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
-      wr32(this.payload, 8, unportedHtonl(gameId));
-      wr32(this.payload, 0xc, unportedHtonl(value0));
-      wr32(this.payload, 0x10, unportedHtonl(value1));
+      wr32(this.payload, 8, unportedHtonl(clientId));
+      wr32(this.payload, 0xc, unportedHtonl(peerId));
+      wr32(this.payload, 0x10, unportedHtonl(gameKey));
       // version word
       wr16(this.payload, 0x14, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
@@ -418,28 +419,28 @@ export class CDatagram extends CRefItem {
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x3e), playerName);
       this.payload[0x51] = 0;
-      wr16(this.payload, 0x52, unportedHtons(word0));
-      wr16(this.payload, 0x54, unportedHtons(word1));
+      wr16(this.payload, 0x52, unportedHtons(playerCount));
+      wr16(this.payload, 0x54, unportedHtons(maxPlayers));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x56), locationName);
       this.payload[0x5f] = 0;
-      wr16(this.payload, 0x60, unportedHtons(word2));
+      wr16(this.payload, 0x60, unportedHtons(gameOption));
       strcpy(this.payload.subarray(0x62), VERSION_STRING);
       this.payload[0x6b] = 0;
-      let len = strlen(longText);
-      const maxLongLen = 0x36;
-      if ((len >>> 0) > (maxLongLen)) {
-        strncpy(this.payload.subarray(0x6c), longText, maxLongLen);
+      let len = strlen(mapName);
+      const maxMapNameLength = 0x36;
+      if ((len >>> 0) > (maxMapNameLength)) {
+        strncpy(this.payload.subarray(0x6c), mapName, maxMapNameLength);
         this.payload[0xa2] = 0;
       } else {
-        strcpy(this.payload.subarray(0x6c), longText);
+        strcpy(this.payload.subarray(0x6c), mapName);
       }
-      len = strlen(shortText);
+      len = strlen(description);
       if ((len >>> 0) > 0x26) {
-        strncpy(this.payload.subarray(0xa3), shortText, 0x26);
+        strncpy(this.payload.subarray(0xa3), description, 0x26);
         this.payload[0xc9] = 0;
       } else {
-        strcpy(this.payload.subarray(0xa3), shortText);
+        strcpy(this.payload.subarray(0xa3), description);
       }
       len = (strlen(this.payload.subarray(0xa3)) + 0xa5) | 0;
       this.payloadLength = len;
@@ -458,55 +459,56 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f020 at 0x43f020
-    // Layout: htonl 0, htons 0, htonl gameId/value0/value1, htons (version word + 1), extraText, htons extraWord,
-    // the string-table title (TEXT_GROUP.DATAGRAM, 0), playerName, htons word0/word1, locationName, htons word2, the version string,
-    // longText (max 0x36 chars) and shortText (max 0x26 chars). Length = strlen(copied shortText) + 0xb7.
+    // Layout: htonl 0, htons 0, htonl clientId/peerId/gameKey, htons (version word + 1), hostAddress, htons
+    // serverPort, the string-table title (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers,
+    // locationName, htons gameOption, the version string, mapName (max 0x36 chars) and description (max 0x26 chars).
+    // Length = strlen(copied description) + 0xb7.
     /** Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port; returns length. */
-    buildGameAnnounceWithHost(gameId: number, value0: number, value1: number, playerName: string, word0: number, word1: number, locationName: string,
-        word2: number, longText: string, shortText: string, extraText: string, extraWord: number) {
+    buildGameAnnounceWithHost(clientId: number, peerId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
+        locationName: string, gameOption: number, mapName: string, description: string, hostAddress: string, serverPort: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
-      wr32(this.payload, 8, unportedHtonl(gameId));
-      wr32(this.payload, 0xc, unportedHtonl(value0));
-      wr32(this.payload, 0x10, unportedHtonl(value1));
+      wr32(this.payload, 8, unportedHtonl(clientId));
+      wr32(this.payload, 0xc, unportedHtonl(peerId));
+      wr32(this.payload, 0x10, unportedHtonl(gameKey));
       // The original computes only the low 16 bits of this argument; the upper bits are whatever the htonl import
       // left in the register. htons reads only the low 16 bits, so the 16-bit value is passed.
       // UNVERIFIED: the stale upper bits are not reproduced.
       const versionWord = (highUint16(G.versionAndUnlicensedFlag) + 1) & 0xffff;
       wr16(this.payload, 0x14, unportedHtons(versionWord));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
-      strcpy(this.payload.subarray(0x16), extraText);
-      wr16(this.payload, 0x26, unportedHtons(extraWord));
+      strcpy(this.payload.subarray(0x16), hostAddress);
+      wr16(this.payload, 0x26, unportedHtons(serverPort));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x28), title);
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x50), playerName);
       this.payload[0x63] = 0;
-      wr16(this.payload, 0x64, unportedHtons(word0));
-      wr16(this.payload, 0x66, unportedHtons(word1));
+      wr16(this.payload, 0x64, unportedHtons(playerCount));
+      wr16(this.payload, 0x66, unportedHtons(maxPlayers));
       // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
       strcpy(this.payload.subarray(0x68), locationName);
       this.payload[0x71] = 0;
-      wr16(this.payload, 0x72, unportedHtons(word2));
+      wr16(this.payload, 0x72, unportedHtons(gameOption));
       strcpy(this.payload.subarray(0x74), VERSION_STRING);
       this.payload[0x7d] = 0;
-      let len = strlen(longText);
-      const maxLongLen = 0x36;
-      if ((len >>> 0) > (maxLongLen)) {
-        strncpy(this.payload.subarray(0x7e), longText, maxLongLen);
+      let len = strlen(mapName);
+      const maxMapNameLength = 0x36;
+      if ((len >>> 0) > (maxMapNameLength)) {
+        strncpy(this.payload.subarray(0x7e), mapName, maxMapNameLength);
         this.payload[0xb4] = 0;
       } else {
-        strcpy(this.payload.subarray(0x7e), longText);
+        strcpy(this.payload.subarray(0x7e), mapName);
       }
-      len = strlen(shortText);
+      len = strlen(description);
       if ((len >>> 0) > 0x26) {
-        strncpy(this.payload.subarray(0xb5), shortText, 0x26);
+        strncpy(this.payload.subarray(0xb5), description, 0x26);
         this.payload[0xdb] = 0;
       } else {
-        strcpy(this.payload.subarray(0xb5), shortText);
+        strcpy(this.payload.subarray(0xb5), description);
       }
       len = (strlen(this.payload.subarray(0xb5)) + 0xb7) | 0;
       this.payloadLength = len;
