@@ -170,9 +170,8 @@ export class CCoarseScheduler extends CScheduler {
             for (let n = 0; n < SLOT_BUCKETS_PER_DAY; n++) {
                 dayBuckets[n] = new CCoarseSchedulerBucket();
             }
-            if (dayBuckets) {                                // always true; kept as in the original
-                crtVecCtor(dayBuckets, SCHED_BUCKET_SIZE, SLOT_BUCKETS_PER_DAY, (bucket: CCoarseSchedulerBucket) => bucket.initCoarseSchedulerBucket(), 0);
-            }
+            // (The original tests new[]'s result for NULL first.)
+            crtVecCtor(dayBuckets, SCHED_BUCKET_SIZE, SLOT_BUCKETS_PER_DAY, (bucket: CCoarseSchedulerBucket) => bucket.initCoarseSchedulerBucket(), 0);
             this.slotPages[0][dayOfYear] = dayBuckets;
         }
         // unsigned division
@@ -206,13 +205,9 @@ export class CCoarseScheduler extends CScheduler {
         this.slotPages = new Array(SCHED_PAGE_COUNT).fill(0);
         i = 0;
         do {
+            // The day slots start empty (0); the original zeroes them in a loop.
             const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
             this.slotPages[i] = dayArray;
-            let j = 0;
-            do {
-                this.slotPages[i][j] = 0;
-                j = int16(j + 1);
-            } while (uint16(j) < SCHED_DAYS_PER_PAGE);
             i = int16(i + 1);
         } while (uint16(i) < SCHED_PAGE_COUNT);
         return this;

@@ -48,7 +48,7 @@ export class CSchedulerBucket {
     /** Remove every event whose target is item; return removed count */
     removeAll(item: CGameObject) {
         let count = 0;
-        let target = this.seek(LIST_OP.FIRST, count);
+        let target = this.seek(LIST_OP.FIRST, 0);
         if (target) {
             do {
                 if (target === item) {

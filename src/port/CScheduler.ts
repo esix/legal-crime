@@ -191,9 +191,8 @@ export class CScheduler {
         if (!this.pages[0][yday]) {
             // new[] of MINUTE_BUCKETS_PER_DAY CSchedulerBucket, constructed by the vector constructor below.
             const dayBuckets = Array.from({ length: MINUTE_BUCKETS_PER_DAY }, () => new CSchedulerBucket());
-            if (dayBuckets) {                                // always true; kept as in the original
-                crtVecCtor(dayBuckets, SCHED_BUCKET_SIZE, MINUTE_BUCKETS_PER_DAY, (bucket: CSchedulerBucket) => bucket.initSchedulerBucket(), 0);
-            }
+            // (The original tests new[]'s result for NULL first.)
+            crtVecCtor(dayBuckets, SCHED_BUCKET_SIZE, MINUTE_BUCKETS_PER_DAY, (bucket: CSchedulerBucket) => bucket.initSchedulerBucket(), 0);
             this.pages[0][yday] = dayBuckets;
         }
         const idx = (((time >>> 0) % SCHED_MINUTES_PER_HOUR) + Math.imul(tm.tm_hour, SCHED_MINUTES_PER_HOUR)) | 0;
@@ -223,13 +222,9 @@ export class CScheduler {
         this.pages = new Array(SCHED_PAGE_COUNT).fill(0);
         let i = 0;
         do {
+            // The day slots start empty (0); the original zeroes them in a loop.
             const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
             this.pages[i] = dayArray;
-            let j = 0;                      // int16 counter
-            do {
-                this.pages[i][j] = 0;
-                j = int16(j + 1);
-            } while (uint16(j) < SCHED_DAYS_PER_PAGE);
             i = int16(i + 1);
         } while (uint16(i) < SCHED_PAGE_COUNT);
         return this;

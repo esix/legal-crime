@@ -41,7 +41,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     /** Remove every element equal to item; return removed count */
     removeAll(item: T) {
         let removedCount = 0;
-        let entry = this.seek(LIST_OP.FIRST, removedCount);
+        let entry = this.seek(LIST_OP.FIRST, 0);
         if (entry) {
             do {
                 if (entry === item) {
@@ -85,7 +85,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     /** Returns 1 if any element has the given owner and display name, else 0. */
     containsNamedObjectOfOwner(this: CObList<CMapObject>, name: string | 0, owner: CPlayer | 0) {
         let found = 0;
-        let entry = this.seek(LIST_OP.FIRST, found);
+        let entry = this.seek(LIST_OP.FIRST, 0);
         while (entry) {
             const entryOwner = entry.getOwner();
             if (entryOwner === owner) {
@@ -112,7 +112,7 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     /** Returns 1 if any list element's type name equals typeName, else 0. */
     containsTypeName(this: CObList<CGameObject>, typeName: string | 0) {
         let found = 0;
-        let entry = this.seek(LIST_OP.FIRST, found);
+        let entry = this.seek(LIST_OP.FIRST, 0);
         while (entry) {
             const entryTypeName = entry.getTypeName();
             if (strcmp(typeName, entryTypeName) === 0) {

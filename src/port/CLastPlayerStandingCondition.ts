@@ -39,7 +39,7 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
     // Returns 1 if the player is alive, else 0.
     isVictoryFor(player: CPlayer | 0) {
       const alive = (player as CPlayer).isAlive();
-      return (alive >>> 0) < 1 ? 0 : 1;
+      return alive !== 0 ? 1 : 0;           // CPlayer.alive is 0 or 1
     }
 
     // Original: sub_463f81 at 0x463f81

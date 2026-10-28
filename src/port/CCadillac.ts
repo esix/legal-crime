@@ -3,7 +3,7 @@
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, idiv32, int16 } from "../runtime/mem.ts";
+import { highInt16, idiv32, int16, setLo16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
 import { ACTION_STATE, ANIMATION_KIND, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
@@ -147,7 +147,7 @@ export class CCadillac extends CCharacter {
       let slot = 0;
       do {
         if (this.passengers[slot] !== 0) {
-          count = (count & 0xffff0000) | ((count + 1) & 0xffff);
+          count = setLo16(count, count + 1);   // a 16-bit increment; the upper half stays 0
         }
         slot = (slot + 1) & 0xffff;
       } while (slot < 4);
