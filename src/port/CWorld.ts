@@ -376,42 +376,52 @@ export class CWorld {
         (this.objectTable as (CGameObject | 0)[])[newId] = object;
         object.onAddedToWorld();
         if (uint16(object.getPlacementKind()) === PLACEMENT_KIND.STATIC) {
-            const placed = object as CStaticObject;     // PLACEMENT_KIND.STATIC: a static object
-            let block: CCityBlock | 0 = 0;
-            const footSize = int16(placed.getFootprintSize());
-            const pos = placed.getPosition();
-            let cellX = int16(pos);
-            const originY = highInt16(pos);
-            const originX = cellX;
-            const minX = originX - footSize;
-            if (minX < originX) {
-                const hasRows = ((originY - footSize) < originY) ? 1 : 0;
-                do {
-                    let cellY = originY;
-                    if (hasRows !== 0) {
-                        const minY = originY - footSize;
-                        do {
-                            const cellId = this.getCellObjectId(pack16(cellX, cellY));
-                            if (uint16(cellId) !== EMPTY_CELL_ID) {
-                                const occupant = this.getObjectById(cellId) as CStaticObject;
-                                block = occupant.getParentBlock();
-                                if (block) {
-                                    block.removeOccupant(occupant);
-                                }
-                            }
-                            this.setCellObjectId(pack16(cellX, cellY), uint16(this.objectCount - 1));
-                            cellY = int16(cellY - 1);
-                        } while (cellY > minY);
-                    }
-                    cellX = int16(cellX - 1);
-                } while (cellX > minX);
-            }
-            placed.setParentBlock(block);
-            if (block) {
-                block.addOccupant(placed);
-            }
+            this.stampFootprint(object as CStaticObject);     // PLACEMENT_KIND.STATIC: a static object
         }
         return uint16(this.objectCount - 1);
+    }
+
+    // Part of registerObject in the original.
+    /**
+     * Stamps the new static object's id (objectCount - 1) over its footprint: the cells (x - size, x] x (y - size, y]
+     * from its position, column by column from x down. The object found in each covered cell is removed from its
+     * parent block, if it has one. The new object then gets the parent block of the last object found (or none,
+     * setParentBlock) and joins it (addOccupant).
+     */
+    private stampFootprint(placed: CStaticObject) {
+        let block: CCityBlock | 0 = 0;
+        const footSize = int16(placed.getFootprintSize());
+        const pos = placed.getPosition();
+        let cellX = int16(pos);
+        const originY = highInt16(pos);
+        const originX = cellX;
+        const minX = originX - footSize;
+        if (minX < originX) {
+            const hasRows = ((originY - footSize) < originY) ? 1 : 0;
+            do {
+                let cellY = originY;
+                if (hasRows !== 0) {
+                    const minY = originY - footSize;
+                    do {
+                        const cellId = this.getCellObjectId(pack16(cellX, cellY));
+                        if (uint16(cellId) !== EMPTY_CELL_ID) {
+                            const occupant = this.getObjectById(cellId) as CStaticObject;
+                            block = occupant.getParentBlock();
+                            if (block) {
+                                block.removeOccupant(occupant);
+                            }
+                        }
+                        this.setCellObjectId(pack16(cellX, cellY), uint16(this.objectCount - 1));
+                        cellY = int16(cellY - 1);
+                    } while (cellY > minY);
+                }
+                cellX = int16(cellX - 1);
+            } while (cellX > minX);
+        }
+        placed.setParentBlock(block);
+        if (block) {
+            block.addOccupant(placed);
+        }
     }
 
     // Original: sub_43ab00 at 0x43ab00
@@ -788,7 +798,8 @@ export class CWorld {
             return this;
         }
         // Each pass takes the first living player at or after list index firstIndex as the candidate, and tests it
-        // against every living player.
+        // against every living player. The inner loop moves the same list cursor, so each pass seeks the candidate
+        // again from the start of the list.
         let firstIndex = 0;
         let enemiesFound = 0;               // some living player is an ENEMY of another
         let hasMore = 1;
@@ -1154,6 +1165,25 @@ export class CWorld {
         this.scheduler.seekFirstEvent();
     }
 
+    // Part of every constructor (the original repeats the code in each), after localPlayerNumber.
+    /** Starts the turn bookkeeping: sync phase 0, one player, no acks, local turn not done, session id 0. */
+    private initTurnState() {
+        this.syncPhase = 0;
+        this.playerCount = 1;
+        this.phaseAckCount = 0;
+        this.isLocalTurnDone = 0;
+        this.localSessionId = 0;
+    }
+
+    // Part of initWorld and initWorldB (the original repeats the code in each).
+    /** Creates the command streams of a network game on the comm: commandInput, then commandOutput. */
+    private createCommandStreams(comm: GameCommunication | 0) {
+        const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
+        this.commandInput = input;
+        const output = new CGameOutput_Text().initGameOutputText(comm as GameCommunication);
+        this.commandOutput = output;
+    }
+
     // Original: sub_43a100 at 0x43a100
     /** Constructor (CWorld). */
     // comm is the app's communication object (0 only outside network games, which never create this world).
@@ -1162,15 +1192,8 @@ export class CWorld {
         this.initError = 0;
         this.initTablesAndTimer();
         this.localPlayerNumber = 1;
-        this.syncPhase = 0;
-        this.playerCount = 1;
-        this.phaseAckCount = 0;
-        this.isLocalTurnDone = 0;
-        this.localSessionId = 0;
-        const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
-        this.commandInput = input;
-        const output = new CGameOutput_Text().initGameOutputText(comm as GameCommunication);
-        this.commandOutput = output;
+        this.initTurnState();
+        this.createCommandStreams(comm);
         const control = new CNoOpControl().initNoOpControl();
         this.issueCommand(control);
         return this;
@@ -1185,15 +1208,8 @@ export class CWorld {
         this.initError = 0;
         this.initTablesAndTimer();
         this.localPlayerNumber = 0;
-        this.syncPhase = 0;
-        this.playerCount = 1;
-        this.phaseAckCount = 0;
-        this.isLocalTurnDone = 0;
-        this.localSessionId = 0;
-        const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
-        this.commandInput = input;
-        const output = new CGameOutput_Text().initGameOutputText(comm as GameCommunication);
-        this.commandOutput = output;
+        this.initTurnState();
+        this.createCommandStreams(comm);
         // sleep one second
         crtSleep(1);
         return this;
@@ -1212,11 +1228,7 @@ export class CWorld {
             } else {
                 this.localPlayerNumber = 0;
             }
-            this.syncPhase = 0;
-            this.playerCount = 1;
-            this.phaseAckCount = 0;
-            this.isLocalTurnDone = 0;
-            this.localSessionId = 0;
+            this.initTurnState();
             this.isLocalPlayerJoined = 1;
         }
         return this;
