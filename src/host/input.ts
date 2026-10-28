@@ -13,9 +13,8 @@ import {
     enqueueInput, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
     WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN,
 } from './msgqueue.ts';
+import { SCREEN_H, SCREEN_W, VK_CONTROL, VK_F10, VK_MENU, VK_SHIFT } from '../runtime/winsdk.ts';
 
-const SCREEN_W = 800;   // display mode 800x600
-const SCREEN_H = 600;
 
 // KeyboardEvent.code → [VK, Set-1 make code, KF_EXTENDED]. Keys the game uses: letters 0x41..0x5A, digits 0x30..0x39,
 // F1..F12 0x70..0x7B, Esc 0x1B, Enter 0x0D, Tab 0x09, Backspace 0x08, Space 0x20, PgUp/PgDn/End/Home/arrows
@@ -99,7 +98,7 @@ function mkFlags(e: MouseEvent): number {
 // would leave the key "down" for good; Win32 resynchronises a thread's key state with the physical keyboard, so the
 // game never sees that. Every DOM mouse / keydown event carries the physical Shift / Ctrl / Alt state, so a
 // modifier the event reports released has its down bit (0x80) cleared; the toggle bit is kept. No message is posted.
-const MOD_VKS: [number, 'shiftKey' | 'ctrlKey' | 'altKey'][] = [[0x10, 'shiftKey'], [0x11, 'ctrlKey'], [0x12, 'altKey']];   // VK_SHIFT, VK_CONTROL, VK_MENU
+const MOD_VKS: [number, 'shiftKey' | 'ctrlKey' | 'altKey'][] = [[VK_SHIFT, 'shiftKey'], [VK_CONTROL, 'ctrlKey'], [VK_MENU, 'altKey']];
 function resyncModifiers(e: MouseEvent | KeyboardEvent): void {
     for (const [vk, prop] of MOD_VKS) if (!e[prop]) H.keyState[vk] &= ~0x80;
 }
@@ -143,8 +142,8 @@ export function installInput(canvas: HTMLCanvasElement): void {
         if (!up) resyncModifiers(e);                   // keydown only: a modifier's own keyup reports it released
         const alt = e.altKey;
         const ctrl = e.ctrlKey;
-        // F10 (0x79) and any key with Alt held → WM_SYSKEY*. Alt with Ctrl (AltGr) stays WM_KEY* (Win32 rule).
-        const sys = k.vk === 0x79 || (k.vk === 0x12 && !ctrl) || (alt && !ctrl);
+        // F10 and any key with Alt held → WM_SYSKEY*. Alt with Ctrl (AltGr) stays WM_KEY* (Win32 rule).
+        const sys = k.vk === VK_F10 || (k.vk === VK_MENU && !ctrl) || (alt && !ctrl);
         const message = up ? (sys ? WM_SYSKEYUP : WM_KEYUP) : (sys ? WM_SYSKEYDOWN : WM_KEYDOWN);
         const lParam = keyLParam(k.sc, k.ext, sys && alt, up ? true : e.repeat, up);
         enqueueInput({ hwnd: H.hwnd, message, wParam: k.vk, lParam, key: up ? '' : e.key, ctrl, alt });

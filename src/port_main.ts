@@ -84,9 +84,8 @@
 //   the safety net                              test/replay.mjs (headless replays compared with golden runs)
 import { boot } from './host/winmain.ts';
 import { cheat } from './dev/cheat.ts';   // user-requested developer cheat console (not part of the port)
+import { SCREEN_H, SCREEN_W } from './runtime/winsdk.ts';
 
-const SCREEN_W = 800;   // the game's display mode is 800x600
-const SCREEN_H = 600;
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
 

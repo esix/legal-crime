@@ -4,9 +4,9 @@ import { int16 } from "../runtime/mem.ts";
 import { GetKeyState } from "../runtime/win32.ts";
 // </imports>
 
-// Virtual-key codes (winuser.h).
-export const VK_SHIFT = 0x10;
-export const VK_CONTROL = 0x11;
+// Virtual-key codes: the full set the game uses, KEY_EXTENDED_FLAG included, is in runtime/winsdk.ts; the two
+// modifiers are re-exported here for their users.
+export { VK_CONTROL, VK_SHIFT } from "../runtime/winsdk.ts";
 
 /**
  * True while the key is down: GetKeyState's SHORT result has its high bit set. The original sign-extends the

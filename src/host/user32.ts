@@ -15,6 +15,7 @@
 import { H } from './state.ts';
 import { int16 } from '../runtime/mem.ts';
 import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER, enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.ts';
+import { SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN } from '../runtime/winsdk.ts';
 import { cursorCss, loadCursor, loadIcon } from './cursor.ts';
 import { cp1251Byte, cstrToJs } from './text.ts';
 import type { CText } from './draw.ts';
@@ -283,8 +284,8 @@ export function GetKeyState(nVirtKey: number): number {
 // GetSystemMetrics — the game queries SM_CYSCREEN (1) and SM_CXSCREEN (0), used only as the popup window size:
 // 600 / 800.
 export function GetSystemMetrics(nIndex: number): number {
-    if (nIndex === 0) return 800;                          // SM_CXSCREEN
-    if (nIndex === 1) return 600;                          // SM_CYSCREEN
+    if (nIndex === SM_CXSCREEN) return SCREEN_W;
+    if (nIndex === SM_CYSCREEN) return SCREEN_H;
     // UNVERIFIED: no other index is queried by the game.
     return 0;
 }

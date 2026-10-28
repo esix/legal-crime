@@ -13,6 +13,7 @@
 import { H } from './state.ts';
 import { PostMessageA, hostRegisterChildWindow } from './user32.ts';
 import { cstrToJs } from './text.ts';
+import { MCI_MODE_NOT_READY, MCI_MODE_STOP, MCI_OPEN, MCI_OPEN_TYPE, MCI_OPEN_TYPE_ID, MCI_PLAY, MCIWNDM_NOTIFYMODE } from '../runtime/winsdk.ts';
 import type { ChildWindow, HostModule, Hwnd, LParam, MainWindow, WParam } from './state.ts';
 import type { CText } from './draw.ts';
 import type { Rect } from '../port/structs.ts';
@@ -33,9 +34,6 @@ export interface MciWindow extends ChildWindow {
 // MCI CD audio (CCDAudio) — no CD device
 // ---------------------------------------------------------------------------------------------
 
-const MCI_OPEN = 0x803;                       // used by CCDAudio
-const MCI_OPEN_TYPE = 0x2000;                 // mmsystem.h; CCDAudio opens with this flag
-const MCI_OPEN_TYPE_ID = 0x1000;              // mmsystem.h
 // UNVERIFIED: the exact MCIERR returned by Windows for "cdaudio" without a CD drive is not
 // recorded; any nonzero value is equivalent for the game (every result is only tested for 0).
 // MCIERR_INVALID_DEVICE_NAME = MCIERR_BASE (256) + 7 is used.
@@ -71,10 +69,9 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
 // MCIWnd video window (CVideoPlayer sub_468215) — the .avi cannot be opened
 // ---------------------------------------------------------------------------------------------
 
-const MCI_MODE_NOT_READY = 0x20c;             // mmsystem.h MCI_STRING_OFFSET (512) + 12
-export const MCI_MODE_STOP = 0x20d;           // mmsystem.h MCI_STRING_OFFSET (512) + 13; the game's handler tests for it
-export const MCIWNDM_NOTIFYMODE = 0x4c8;      // vfw.h WM_USER + 200
-export const MCI_PLAY = 0x806;                // MCIWndPlay = SendMessage(hwnd, MCI_PLAY, 0, 0)
+// MCI_MODE_STOP (the game's handler tests for it), MCIWNDM_NOTIFYMODE and MCI_PLAY (MCIWndPlay) are re-exported for
+// the port modules that import them from here.
+export { MCI_MODE_STOP, MCIWNDM_NOTIFYMODE, MCI_PLAY } from '../runtime/winsdk.ts';
 
 // MCIWndCreateA (MSVFW32) — sole call site sub_468215: MCIWndCreateA(parent HWND, hInstance, 0x10a, szFile).
 // The result is passed to GetWindowRect (0 → "Out of memory ..."), MoveWindow, SendMessageA(0x806) and later

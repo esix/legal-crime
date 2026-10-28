@@ -13,31 +13,18 @@
 //   TranslateMessage).
 import { H } from './state.ts';
 import { hostTickMs } from '../runtime/hosttime.ts';
+import { HTCLIENT, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_SETCURSOR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER } from '../runtime/winsdk.ts';
 import type { ChildWindow, Hwnd, LParam, QueuedMessage, TimerProc, WParam, WndProc } from './state.ts';
 import type { WinMsg } from '../port/structs.ts';
 
 // An input record before enqueueInput stamps its time and cursor position.
 export type InputRecord = Omit<QueuedMessage, 'time' | 'x' | 'y'> & Partial<Pick<QueuedMessage, 'time' | 'x' | 'y'>>;
 
-// Message numbers (Win32 SDK winuser.h values).
-export const WM_CREATE = 0x1;
-export const WM_DESTROY = 0x2;         // handler 0x41bac1
-export const WM_PAINT = 0xf;           // (UpdateWindow)
-export const WM_CLOSE = 0x10;
-export const WM_QUIT = 0x12;
-export const WM_ACTIVATEAPP = 0x1c;    // handler 0x41ae6e
-export const WM_SETCURSOR = 0x20;      // handler 0x41ae88
-export const WM_KEYDOWN = 0x100;       // handler 0x41b209
-export const WM_KEYUP = 0x101;         // (key-state table only)
-export const WM_CHAR = 0x102;          // handler 0x41b196 (TranslateMessage)
-export const WM_SYSKEYDOWN = 0x104;    // (F10, Alt+key; DefWindowProc only)
-export const WM_SYSKEYUP = 0x105;      // (key-state table only)
-export const WM_TIMER = 0x113;         // handler 0x41aeae
-export const WM_MOUSEMOVE = 0x200;     // handler 0x41b9c5
-export const WM_LBUTTONDOWN = 0x201;   // handler 0x41b709
-export const WM_LBUTTONUP = 0x202;     // handler 0x41b905
-export const WM_RBUTTONDOWN = 0x204;   // handler 0x41b995
-export const HTCLIENT = 1;             // WM_SETCURSOR lParam low word
+// Message numbers: defined in runtime/winsdk.ts, re-exported for the modules that import them from here.
+export {
+    WM_CREATE, WM_DESTROY, WM_PAINT, WM_CLOSE, WM_QUIT, WM_ACTIVATEAPP, WM_SETCURSOR, WM_KEYDOWN, WM_KEYUP, WM_CHAR,
+    WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER, WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, HTCLIENT,
+} from '../runtime/winsdk.ts';
 
 // ---- window send (SendMessage semantics) ----
 // Main game window: the registered window procedure (mainWindowProc, from RegisterClassA @0x419fe4) called
