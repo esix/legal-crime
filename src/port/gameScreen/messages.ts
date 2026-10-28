@@ -143,8 +143,25 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
 /** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
 export function drawMessagesAndTooltips(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
+  drawMessageLog(screen, backBuf);
+  const cursor = new Point();
+  GetCursorPos(cursor);
+  drawHoverText(screen, backBuf, cursor);
+  drawTextEntryPrompt(screen, backBuf);
+  drawMessageIcons(screen, backBuf);
+  const widget = screen.textEntryWidget;
+  if (widget !== 0) {
+    // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw. Divergence: on its early exits
+    // draw() returns nothing; the original returns a stale value (the CTextWidget vtable pointer) and the port
+    // returns undefined. The only caller ignores the result.
+    return widget.draw();
+  }
+  return 0;
+}
+
+// drawMessagesAndTooltips, part 1: the message log, one line per message, coloured by message kind.
+function drawMessageLog(screen: CGameScreen, backBuf: Surface) {
   let lineY = HUD.menuButton.bottom;
-  let textBuf = "";
   const msgLog = screen.messageLog;
   let msg = screen.messageLog.iterateMessages(1);
   if (msg !== null) {
@@ -170,129 +187,148 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
       msg = msgLog.iterateMessages(0);
     } while (msg !== null);
   }
-  const cursor = new Point();
-  GetCursorPos(cursor);
+}
+
+// drawMessagesAndTooltips, part 2: the hover text under the cursor. Above the HUD (y < 0x17c) it is the label of the map
+// object under the cursor; over the HUD, unless a HUD button shows its tooltip, the budget slider texts.
+function drawHoverText(screen: CGameScreen, backBuf: Surface, cursor: Point) {
+  if (cursor.y < 0x17c) {
+    drawMapHoverLabel(screen, backBuf, cursor);
+    return;
+  }
+  if (screen.tooltipButtonIndex !== -1) return;
+  drawBudgetSliderTexts(screen, backBuf, cursor);
+}
+
+// The label of the map object under the cursor: its type name, or the armed command's text for it, coloured by relation.
+function drawMapHoverLabel(screen: CGameScreen, backBuf: Surface, cursor: Point) {
   let labelX = 0;
   let labelY = 0;
-  L_hoverText: {
-    if (cursor.y < 0x17c) {
-      const hovered = findObjectAtScreen(screen, cursor.x, cursor.y, 0);
-      if (hovered === 0) break L_hoverText;
-      // The hover label's colour (a TEXT_COLOR, centred) for the shared drawShadowedText call at the end; -1 = no
-      // hover label.
-      let tail = -1;
-      L_tail: {
-        if (hovered.getKind() === KIND.BUSINESS || hovered.getKind() === KIND.HQ) {
-          ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
-          // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
-          // string, so nothing is overwritten.
-          textBuf = format("%s", hovered.getTypeName());
-          if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
-          const relation = hovered.getLocalRelation();
-          if (ugt(relation, 4)) break L_tail;
-          switch (relation) {
-            case RELATION.SELF: case 4:
-              tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
-              break;
-            case RELATION.ENEMY: {
-              tail = TEXT_COLOR.RED + ALIGN_CENTER;
-              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_ENEMY);
-              if (armedText !== null) textBuf = armedText;
-              break;
-            }
-            case RELATION.ALLY: {
-              tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
-              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_ALLY);
-              if (armedText !== null) textBuf = armedText;
-              break;
-            }
-            case RELATION.NO_OWNER: {
-              tail = TEXT_COLOR.MINT + ALIGN_CENTER;
-              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_NO_OWNER);
-              if (armedText !== null) textBuf = armedText;
-              break;
-            }
-          }
-        } else {
-          if (hovered.getKind() === KIND.POLICE_STATION) {
-            ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
-            // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
-            // string, so nothing is overwritten.
-            textBuf = format("%s", hovered.getTypeName());
-            if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
-            tail = TEXT_COLOR.MINT + ALIGN_CENTER;
-            break L_tail;
-          }
-          if (hovered.isMobileObject() === 0) break L_tail;
-          ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
-          // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
-          // string, so nothing is overwritten.
-          textBuf = format("%s", hovered.getTypeName());
-          if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
-          const relation = hovered.getLocalRelation();
-          if (ugt(relation, 4)) break L_tail;
-          switch (relation) {
-            case RELATION.SELF: case 4:
-              tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
-              break;
-            case RELATION.NO_OWNER:
-              tail = TEXT_COLOR.MINT + ALIGN_CENTER;
-              break;
-            case RELATION.ENEMY: {
-              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ENEMY);
-              if (armedText !== null) textBuf = armedText;
-              const owner = hovered.getHostObject();
-              if (owner.isVisible() === 0) break L_tail;
-              tail = TEXT_COLOR.RED + ALIGN_CENTER;
-              break;
-            }
-            case RELATION.ALLY: {
-              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ALLY);
-              if (armedText !== null) textBuf = armedText;
-              const owner = hovered.getHostObject();
-              if (owner.isVisible() === 0) break L_tail;
-              tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
-              break;
-            }
-          }
+  let textBuf = "";
+  const hovered = findObjectAtScreen(screen, cursor.x, cursor.y, 0);
+  if (hovered === 0) return;
+  // The hover label's colour (a TEXT_COLOR, centred) for the shared drawShadowedText call at the end; -1 = no
+  // hover label.
+  let tail = -1;
+  L_tail: {
+    if (hovered.getKind() === KIND.BUSINESS || hovered.getKind() === KIND.HQ) {
+      ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
+      // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
+      // string, so nothing is overwritten.
+      textBuf = format("%s", hovered.getTypeName());
+      if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
+      const relation = hovered.getLocalRelation();
+      if (ugt(relation, 4)) break L_tail;
+      switch (relation) {
+        case RELATION.SELF: case 4:
+          tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
+          break;
+        case RELATION.ENEMY: {
+          tail = TEXT_COLOR.RED + ALIGN_CENTER;
+          const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_ENEMY);
+          if (armedText !== null) textBuf = armedText;
+          break;
+        }
+        case RELATION.ALLY: {
+          tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
+          const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_ALLY);
+          if (armedText !== null) textBuf = armedText;
+          break;
+        }
+        case RELATION.NO_OWNER: {
+          tail = TEXT_COLOR.MINT + ALIGN_CENTER;
+          const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_NO_OWNER);
+          if (armedText !== null) textBuf = armedText;
+          break;
         }
       }
-      if (tail !== -1) {
-        drawShadowedText(backBuf, textBuf, labelX, labelY, 0x96, FONT.ARIAL16_BOLD, tail);
+    } else {
+      if (hovered.getKind() === KIND.POLICE_STATION) {
+        ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
+        // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
+        // string, so nothing is overwritten.
+        textBuf = format("%s", hovered.getTypeName());
+        if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
+        tail = TEXT_COLOR.MINT + ALIGN_CENTER;
+        break L_tail;
       }
-      break L_hoverText;
-    }
-    if (screen.tooltipButtonIndex !== -1) break L_hoverText;
-    const localPlayer = screen.world.getLocalPlayer();
-    // The budget sliders, one per bribe body: hovering one (its rectangle widened by 0x28 to the right) shows the
-    // body's income share and, for the four bribed bodies, the favour points it owes. (The original loops over
-    // "categories" 5..9 and switches on category - 5, one copy of the texts per case.)
-    for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
-      const slider = SLIDERS[body];
-      if (slider.left < cursor.x &&
-          ((slider.right + 0x28) | 0) > cursor.x &&
-          slider.top < cursor.y &&
-          slider.bottom > cursor.y) {
-        const texts = BRIBE_HOVER_TEXTS[body];
-        const p = screen.world.getBribeSharePercent(body);
-        const d = toDouble(fromDouble(p));
-        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.share), d);
-        drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-        if (body !== BRIBE_BODY.KEPT) {
-          const q = (localPlayer as CLocalPlayer).getFavourPoints(body);
-          const [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-          const favourFloor = crtFloor(lo, hi);
-          const favour = toDouble(favourFloor);
-          if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.points), favour);
-          } else {
-            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.point), favour);
-          }
-          drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
+      if (hovered.isMobileObject() === 0) break L_tail;
+      ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
+      // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
+      // string, so nothing is overwritten.
+      textBuf = format("%s", hovered.getTypeName());
+      if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
+      const relation = hovered.getLocalRelation();
+      if (ugt(relation, 4)) break L_tail;
+      switch (relation) {
+        case RELATION.SELF: case 4:
+          tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
+          break;
+        case RELATION.NO_OWNER:
+          tail = TEXT_COLOR.MINT + ALIGN_CENTER;
+          break;
+        case RELATION.ENEMY: {
+          const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ENEMY);
+          if (armedText !== null) textBuf = armedText;
+          const owner = hovered.getHostObject();
+          if (owner.isVisible() === 0) break L_tail;
+          tail = TEXT_COLOR.RED + ALIGN_CENTER;
+          break;
+        }
+        case RELATION.ALLY: {
+          const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ALLY);
+          if (armedText !== null) textBuf = armedText;
+          const owner = hovered.getHostObject();
+          if (owner.isVisible() === 0) break L_tail;
+          tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
+          break;
         }
       }
     }
   }
+  if (tail !== -1) {
+    drawShadowedText(backBuf, textBuf, labelX, labelY, 0x96, FONT.ARIAL16_BOLD, tail);
+  }
+  return;
+}
+
+// The budget slider under the cursor: its income share and, for a bribed body, the favour points owed.
+function drawBudgetSliderTexts(screen: CGameScreen, backBuf: Surface, cursor: Point) {
+  let textBuf: string;
+  const localPlayer = screen.world.getLocalPlayer();
+  // The budget sliders, one per bribe body: hovering one (its rectangle widened by 0x28 to the right) shows the
+  // body's income share and, for the four bribed bodies, the favour points it owes. (The original loops over
+  // "categories" 5..9 and switches on category - 5, one copy of the texts per case.)
+  for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+    const slider = SLIDERS[body];
+    if (slider.left < cursor.x &&
+        ((slider.right + 0x28) | 0) > cursor.x &&
+        slider.top < cursor.y &&
+        slider.bottom > cursor.y) {
+      const texts = BRIBE_HOVER_TEXTS[body];
+      const p = screen.world.getBribeSharePercent(body);
+      const d = toDouble(fromDouble(p));
+      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.share), d);
+      drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
+      if (body !== BRIBE_BODY.KEPT) {
+        const q = (localPlayer as CLocalPlayer).getFavourPoints(body);
+        const [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
+        const favourFloor = crtFloor(lo, hi);
+        const favour = toDouble(favourFloor);
+        if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
+          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.points), favour);
+        } else {
+          textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.point), favour);
+        }
+        drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
+      }
+    }
+  }
+}
+
+// drawMessagesAndTooltips, part 3: the prompt of the open chat entry ("Message:", or the mode's key).
+function drawTextEntryPrompt(screen: CGameScreen, backBuf: Surface) {
+  let textBuf: string;
   if (screen.textEntryWidget !== 0) {
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4c));   // "Message:"
     const mode = screen.textEntryMode;
@@ -307,6 +343,10 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
     }
     drawShadowedText(backBuf, textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
   }
+}
+
+// drawMessagesAndTooltips, part 4: one message icon per log line.
+function drawMessageIcons(screen: CGameScreen, backBuf: Surface) {
   let iconY = HUD.menuButton.bottom;
   const iconRect = new Rect();
   iconRect.left = 0;
@@ -320,14 +360,6 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
       iconY = (iconY + 0x10) | 0;
     } while (iconLog.iterateMessages(0) !== null);
   }
-  const widget = screen.textEntryWidget;
-  if (widget !== 0) {
-    // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw. Divergence: on its early exits
-    // draw() returns nothing; the original returns a stale value (the CTextWidget vtable pointer) and the port
-    // returns undefined. The only caller ignores the result.
-    return widget.draw();
-  }
-  return 0;
 }
 
 // The two 32-bit halves (low, high) of a double, for crtFloor, which takes them as separate arguments.
