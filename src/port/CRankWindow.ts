@@ -5,7 +5,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { idiv32, uint16, ule, ult } from "../runtime/mem.ts";
+import { idiv32, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.ts";
 import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -18,6 +18,11 @@ import type { CBusinessBuilding, CLocalPlayer, CWorld } from "./classes.ts";
 
 // Close box rectangle (exclusive bounds; RECT at 0x48e4dc).
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
+
+// The five ranked stats, in bar order: the index of RANK_BARS and rankBarLengths; stat i has its minimum over the
+// players in mm[2i] and its maximum in mm[2i + 1] (initGameRank).
+const RANK_STAT = { CASH: 0, NET_INCOME: 1, UNITS: 2, LEGAL_BUSINESSES: 3, ILLEGAL_BUSINESSES: 4 };
+const RANK_STAT_COUNT = 5;
 
 // The five rank bars (cash, net income, units, legal, illegal businesses): {left, top, right, bottom}.
 // Table at 0x48e4ec, 5 entries of 0x10 bytes.
@@ -46,17 +51,13 @@ export class CRankWindow {
     initGameRank(world: CWorld): this {
       this.surface = 0;
       this.hoveredButton = -1;
-      // Pair i = (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32.
-      const mm = new Int32Array(10);
-      let mmIdx = 1;                                        // index into mm
-      let slot = 0;                                         // index into this.rankBarLengths
-      do {
-        this.rankBarLengths[slot] = 0x78;
-        mm[mmIdx - 1] = 0x7fffffff;
-        mm[mmIdx] = 0x80000000 | 0;
-        mmIdx = mmIdx + 2;
-        slot = slot + 1;
-      } while (mmIdx < 11);
+      // Stat i (RANK_STAT): (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32.
+      const mm = new Int32Array(2 * RANK_STAT_COUNT);
+      for (let stat = 0; stat < RANK_STAT_COUNT; stat++) {
+        this.rankBarLengths[stat] = 0x78;
+        mm[2 * stat] = 0x7fffffff;
+        mm[2 * stat + 1] = 0x80000000 | 0;
+      }
       const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = playerList.seek(LIST_OP.FIRST, 0);
       if (player !== 0) {
@@ -124,31 +125,30 @@ export class CRankWindow {
         } while (player !== 0);
       }
       const localPlayer = world.getLocalPlayer();
-      let statIdx = 0;                                      // 0 cash, 1 net income, 2 units, 3 legal, 4 illegal businesses
       // Full bar length: the height of the first bar.
       const barMax = (RANK_BARS[0].bottom - RANK_BARS[0].top) | 0;
       const barMaxD = toDouble(fromInt32(barMax));
-      let barIdx = 0;                                      // index into rankBarLengths
-      let pairIdx = 0;                                      // index into mm
-      do {
-        const range = (mm[pairIdx + 1] - mm[pairIdx]) | 0;
-        if (range > 0 && ule(statIdx, 4)) {
-          switch (statIdx) {
-            case 0: {
-              const stat = (localPlayer as CLocalPlayer).getCash() | 0;
+      // (The original keeps three parallel counters here: the stat, the bar and the mm pair, and tests the stat
+      // against 4 again before the switch.)
+      for (let stat = 0; stat < RANK_STAT_COUNT; stat++) {
+        const range = (mm[2 * stat + 1] - mm[2 * stat]) | 0;
+        if (range > 0) {
+          switch (stat) {
+            case RANK_STAT.CASH: {
+              const cash = (localPlayer as CLocalPlayer).getCash() | 0;
               // float result truncated to int32
-              const offset = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[0])), fromDouble(barMaxD)), fromInt32(range)));
+              const offset = crtFtol(div(mul(sub(fromInt32(cash), fromInt32(mm[0])), fromDouble(barMaxD)), fromInt32(range)));
               this.rankBarLengths[0] = (barMax - offset) | 0;
               break;
             }
-            case 1: {
-              const stat = (localPlayer as CLocalPlayer).getNetIncome() | 0;
+            case RANK_STAT.NET_INCOME: {
+              const netIncome = (localPlayer as CLocalPlayer).getNetIncome() | 0;
               // float result truncated to int32
-              const offset = crtFtol(div(mul(sub(fromInt32(stat), fromInt32(mm[2])), fromDouble(barMaxD)), fromInt32(range)));
+              const offset = crtFtol(div(mul(sub(fromInt32(netIncome), fromInt32(mm[2])), fromDouble(barMaxD)), fromInt32(range)));
               this.rankBarLengths[1] = (barMax - offset) | 0;
               break;
             }
-            case 2: {
+            case RANK_STAT.UNITS: {
               let tally = 0;
               const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
               let unit = units.seek(LIST_OP.FIRST, 0);
@@ -165,7 +165,7 @@ export class CRankWindow {
               this.rankBarLengths[2] = (barMax - offset) | 0;
               break;
             }
-            case 3: {
+            case RANK_STAT.LEGAL_BUSINESSES: {
               let tally = 0;
               const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
               let building = buildings.seek(LIST_OP.FIRST, 0);
@@ -181,7 +181,7 @@ export class CRankWindow {
               this.rankBarLengths[3] = (barMax - offset) | 0;
               break;
             }
-            case 4: {
+            case RANK_STAT.ILLEGAL_BUSINESSES: {
               let tally = 0;
               const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
               let building = buildings.seek(LIST_OP.FIRST, 0);
@@ -200,16 +200,13 @@ export class CRankWindow {
           }
         }
         // clamp to [0, barMax]
-        if ((this.rankBarLengths[barIdx] | 0) < 0) {
-          this.rankBarLengths[barIdx] = 0;
+        if ((this.rankBarLengths[stat] | 0) < 0) {
+          this.rankBarLengths[stat] = 0;
         }
-        if ((this.rankBarLengths[barIdx] | 0) > barMax) {
-          this.rankBarLengths[barIdx] = barMax;
+        if ((this.rankBarLengths[stat] | 0) > barMax) {
+          this.rankBarLengths[stat] = barMax;
         }
-        barIdx = barIdx + 1;
-        pairIdx = pairIdx + 2;
-        statIdx = (statIdx + 1) | 0;
-      } while (ult(statIdx, 5));
+      }
       return this;
     }
 
