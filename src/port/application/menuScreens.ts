@@ -7,6 +7,7 @@ import { PostMessageA, Sleep } from "../../runtime/win32.ts";
 import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { TextFile } from "../gameFiles.ts";
+import { NET_PORT } from "../sockets.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
@@ -16,9 +17,6 @@ import { playSound, setSoundVolume } from "./sound.ts";
 // </imports>
 import type { Hwnd } from "../../host/state.ts";
 import type { CApp } from "../classes.ts";
-
-// The list server's UDP port. TODO(r13): use the network module's port constant (P4, NET_PORT.LIST_SERVER).
-const LIST_SERVER_PORT = 0x31de;
 
 /** CMainMenuScreen.handleMouseDown: the button clicked (0 = none). */
 export const MAIN_MENU_BUTTON = {
@@ -94,7 +92,7 @@ export function deleteListCommunication(app: CApp) {
 // multiplayer button and a network game's end screen.)
 function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () => void) {
     if (app.listCommunication === 0) {
-        const listComm = new CCListCommunication().initListCommunication(LIST_SERVER_PORT);
+        const listComm = new CCListCommunication().initListCommunication(NET_PORT.LIST_SERVER);
         app.listCommunication = listComm;
         if (!listComm || listComm.start() !== 0) {
             PostMessageA(hwnd, WM_CLOSE, 0, 0);

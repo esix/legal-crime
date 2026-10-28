@@ -17,6 +17,20 @@ export const CONFIG_FILE_PATH = "Capone.config";
 // The largest view inset (the map view border; the preferences slider shows MAX_VIEW_INSET - inset).
 export const MAX_VIEW_INSET = 0xc8;
 
+/** Indices of commSettings, the network tuning values (getCommSetting). */
+export const COMM_SETTING = {
+    /** Resend timeout 0, in milliseconds. */
+    RETRY0_MS: 0,
+    /** Resend timeout 1, in milliseconds. */
+    RETRY1_MS: 1,
+    /** Resend timeout 2, in milliseconds. */
+    RETRY2_MS: 2,
+    /** Keep-alive interval, in milliseconds. */
+    KEEPALIVE_MS: 3,
+    /** Send window (packets in flight). */
+    SEND_WINDOW: 4,
+} as const;
+
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig {
     declare playerName: string;
@@ -53,11 +67,11 @@ export class CAppConfig {
       this.locationName = "Earth";
       this.soundVolume = MAX_VOLUME_LEVEL;
       this.musicVolume = MAX_VOLUME_LEVEL;
-      this.commSettings[0] = 0x63;
-      this.commSettings[1] = 0x7d0;
-      this.commSettings[2] = 0x7d0;
-      this.commSettings[3] = 0x5dc;
-      this.commSettings[4] = 2;
+      this.commSettings[COMM_SETTING.RETRY0_MS] = 0x63;
+      this.commSettings[COMM_SETTING.RETRY1_MS] = 0x7d0;
+      this.commSettings[COMM_SETTING.RETRY2_MS] = 0x7d0;
+      this.commSettings[COMM_SETTING.KEEPALIVE_MS] = 0x5dc;
+      this.commSettings[COMM_SETTING.SEND_WINDOW] = 2;
       this.localAddress = "";
       this.currentEpisode = 0;
       this.highestEpisode = 0;

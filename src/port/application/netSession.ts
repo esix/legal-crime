@@ -6,7 +6,7 @@ import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
-import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, CONTROL_MSG, CPacket, CStartNetScreen, CWorld, INFO_WINDOW_MODE } from "../classes.ts";
+import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, COMM_SETTING, CONTROL_MSG, CPacket, CStartNetScreen, CWorld, INFO_WINDOW_MODE } from "../classes.ts";
 import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
 import { MESSAGE_KIND } from "../ids.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -23,9 +23,6 @@ const DEFAULT_RETRY1_MS = 1000;
 const DEFAULT_RETRY2_MS = 2000;
 const DEFAULT_KEEPALIVE_MS = 1500;
 const DEFAULT_SEND_WINDOW = 2;
-// The indices of the config's comm settings (CAppConfig.getCommSetting).
-// TODO(r13): move to CAppConfig (P5).
-const COMM_SETTING = { RETRY0_MS: 0, RETRY1_MS: 1, RETRY2_MS: 2, KEEPALIVE_MS: 3, SEND_WINDOW: 4 } as const;
 const COMM_SETUP_SLEEP_MS = 100;          // the pause after opening the socket
 
 // The default tuning of a peer-to-peer comm (the original repeats these five calls in two places).
