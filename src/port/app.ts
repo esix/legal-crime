@@ -4,13 +4,12 @@
 //   - the comm status queries and the network player test of the setup controls;
 //   - destroying the app, the main window procedure (mainWindowProc, registered by CApp) and its WM_DESTROY helper;
 //   - WinMain's command-line parser (parseCommandLineOption, CMDLINE_OPTION; WinMain itself is in host/winmain.ts);
-//   - the static constructor and atexit destructor of the CD audio object G.cdAudio;
 //   - the rank window's close-box test (handleRankWindowCloseClick).
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { DestroyWindow } from "../runtime/win32.ts";
-import { atexit, crtOperatorDelete, cString, strstr } from "./crt.ts";
+import { crtOperatorDelete, cString, strstr } from "./crt.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CApp, CGameScreen, GameCommunication } from "./classes.ts";
@@ -236,21 +235,6 @@ export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLe
         }
     }
     return { status: CMDLINE_OPTION.FOUND, value: cString(Uint8Array.from(bytes)) };
-}
-
-// Original: sub_41ede4 at 0x41ede4
-// Registered by constructCDAudioGlobal.
-/** atexit callback that destroys the static CD audio object. */
-export function destroyCdAudioAtExit(): void {
-    G.cdAudio.destroy();
-}
-
-// Original: sub_41edf3 at 0x41edf3
-// Returns the atexit result.
-/** Static initializer: constructs the global CD audio object and registers its atexit dtor. */
-export function constructCDAudioGlobal(): number {
-    G.cdAudio.initCDAudio();
-    return atexit(destroyCdAudioAtExit);
 }
 
 // Original: sub_437760 at 0x437760
