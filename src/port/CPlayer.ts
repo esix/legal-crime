@@ -11,40 +11,30 @@ import { getBusinessValueTier } from "./cityMap.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { PERMIT_FAVOURS, findFavourLadderStep } from "./favours.ts";
-import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
+import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_CATEGORY_COUNT, MESSAGE_KIND, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
-import { isUnsignedLess, lookupStepTable } from "./math.ts";
+import { isUnsignedLess } from "./math.ts";
+import { recomputeEconomy } from "./player/economy.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCityBlock, CCommand, CHotelHQ, CMapObject, CObList, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCommand, CHotelHQ, CMapObject, CObList, CTileSet, CWorld } from "./classes.ts";
 
 // 100 (float32): bribe shares and market shares are percentages.
 export const PERCENT = 100;
 // A negative cash balance is paid off at 1/DEBT_PAYMENT_DIVISOR per payment event (float32).
 const DEBT_PAYMENT_DIVISOR = 10;
-// Category income multipliers while a rumour / an investigation runs against the player (float32 0.7 / 0.85).
-const RUMOUR_INCOME_FACTOR = 0.699999988079071;
-const INVESTIGATION_INCOME_FACTOR = 0.8500000238418579;
-// Income multiplier per category level 0..3 (float32 table at 0x485b7c).
-const CATEGORY_LEVEL_INCOME_FACTOR = [1, 0.75, 0.5, 0.25];
-// Income multiplier by number of buildings in a category, and by market share percent: {key, value} step tables
-// (keys ascending, terminated by key -1; tables at 0x4881cc and 0x4881f4).
-const BUILDING_COUNT_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 3, value: 1 }, { key: 10, value: 1 }, { key: 20, value: 1 }, { key: -1, value: -1 }];
-const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.1100000143051147 }, { key: 20, value: 1.149999976158142 }, { key: 30, value: 1.3300000429153442 }, { key: 40, value: 1.3700000047683716 }, { key: 50, value: 1.559999942779541 }, { key: 60, value: 1.6100000143051147 }, { key: 70, value: 1.6399999856948853 }, { key: 80, value: 1.850000023841858 }, { key: 90, value: 1.909999966621399 }, { key: 100, value: 2.25 }, { key: -1, value: -1 }];
 // Game hours an FBI "talk to boss" raid lasts (startFbiRaid).
 const FBI_RAID_HOURS = 0x1e;
 // Game hours an FBI report keeps a revealed gangster exposed (FAVOUR.REVEAL_GANGSTER).
 const GANGSTER_REVEAL_HOURS = 0x1e;
 // A player may spend money down to a balance of -CREDIT_LIMIT (canAfford).
 const CREDIT_LIMIT = 0x30d40;
-// Market shares are computed against a category total of at least this much income.
-const MIN_MARKET_TOTAL = 0x4c4b40;
 // recruitBaseId until a recruit base is found: an id past the object table, for which getObjectById returns 0.
 const NO_RECRUIT_BASE_ID = 0xea61;
 // Recruit progress reported when no recruit command runs (float32).
@@ -257,7 +247,7 @@ export class CPlayer extends CGameObject {
         return 1;
       }
       if (code === PLAYER_EVENT.ECONOMY) {
-        this.recomputeEconomy();
+        recomputeEconomy(this);
         if (this.isLocalPlayer()) {
           if (this.isFbiRaidActive() !== 0) {
             showBannerText(G.stringTable.getString(TEXT_GROUP.PLAYER, 2));   // "FBI \"visits\" you ..."
@@ -281,155 +271,6 @@ export class CPlayer extends CGameObject {
     /** Return net income computed by the last economy recompute. */
     getNetIncome() {
       return this.netIncome;
-    }
-
-    // Original: sub_430c30 at 0x430c30
-    // Returns the last category level read (sign-extended).
-    /** Recompute income, salaries, net cash flow, per-category income, market share and multipliers. */
-    recomputeEconomy() {
-      let net = 0;
-      for (let cat = 0; cat < MARKET_CATEGORY_COUNT; cat++) {
-        this.categoryIncome[cat] = 0;
-        this.categoryBuildingCount[cat] = 0;
-      }
-      this.salaryExpenses = 0;
-      this.grossIncome = 0;
-      const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let character = characters.seek(LIST_OP.FIRST, 0);
-      if (character !== 0) {
-        do {
-          if (character.getOwner() === this) {
-            net = (net - character.getSalary()) | 0;
-            this.salaryExpenses = (this.salaryExpenses + character.getSalary()) | 0;
-          }
-          character = characters.seek(LIST_OP.NEXT, 0);
-        } while (character !== 0);
-      }
-      this.totalPropertyValue = 0;
-      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let building = buildings.seek(LIST_OP.FIRST, 0);
-      if (building !== 0) {
-        do {
-          if (building.getOwner() === this && building.getKind() === KIND.BUSINESS) {
-            const business = building as CBusinessBuilding;
-            if (business.getCollectorStatus() !== 0) {
-              const block = business.getParentBlock() as CCityBlock;
-              if (block.isBrownoutOver() !== 0) {
-                if (business.getCurrentCommand() === 0) {
-                  net = (net + business.computeIncome()) | 0;
-                  this.grossIncome = (this.grossIncome + business.computeIncome()) | 0;
-                  const baseIncome = business.computeIncomeWithoutOwnerBonus();
-                  const cat = business.getIllegalKind();
-                  // Original bug: the index is getIllegalKind(), with no range check, and it can be 5
-                  // (ILLEGAL_KIND.SUPPORT): an owned, finished training centre, collection centre or fortification
-                  // with an active collector in a block without a brownout passes every test above. The original
-                  // (sub_430c30) then writes past the 5-element arrays: categoryIncome[5] is categoryBuildingCount[0]
-                  // (+= the negative upkeep) and categoryBuildingCount[5] is categoryMarketShare[0] (+1 on its float
-                  // bits). The typed arrays here drop both writes. Nothing observes the difference:
-                  // categoryMarketShare[0] is rewritten below before any read (the total is at least
-                  // MIN_MARKET_TOTAL, never 0), and categoryBuildingCount[0] is read only for the LEGAL multiplier,
-                  // whose step table is all 1.0 and which is then set to 1. Only the constructor and this method
-                  // touch categoryBuildingCount (+0xe4), and this method zeroes it first. Only the value left in
-                  // categoryBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count
-                  // here).
-                  this.categoryIncome[cat] = (this.categoryIncome[cat] + baseIncome) | 0;
-                  const kind = business.getIllegalKind();
-                  this.categoryBuildingCount[kind] = (this.categoryBuildingCount[kind] + 1) | 0;
-                }
-              }
-            }
-            this.totalPropertyValue = (this.totalPropertyValue + business.getPropertyValue()) | 0;
-          }
-          building = buildings.seek(LIST_OP.NEXT, 0);
-        } while (building !== 0);
-      }
-      const curCash = this.cash;
-      if (curCash < 0) {
-        net = (net + crtFtol(fromInt32(curCash))) | 0;
-        // salaryExpenses - cash
-        this.salaryExpenses = crtFtol(sub(fromInt32(this.salaryExpenses), fromInt32(curCash)));
-      }
-      this.netIncome = net;
-      const totals = new Int32Array(MARKET_CATEGORY_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
-      const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let listedPlayer = players.seek(LIST_OP.FIRST, 0);
-      if (listedPlayer !== 0) {
-        do {
-          for (let cat = 0; cat < MARKET_CATEGORY_COUNT; cat++) {
-            totals[cat] = (totals[cat] + listedPlayer.getCategoryIncome(cat)) | 0;
-          }
-          listedPlayer = players.seek(LIST_OP.NEXT, 0);
-        } while (listedPlayer !== 0);
-      }
-      for (let i = 0; i < MARKET_CATEGORY_COUNT; i++) {
-        if (totals[i] < MIN_MARKET_TOTAL) {
-          totals[i] = MIN_MARKET_TOTAL;
-        }
-        const total = totals[i];
-        if (total !== 0) {
-          this.categoryMarketShare[i] = toFloat32(div(fromInt32(this.categoryIncome[i]), fromInt32(total)));
-        } else {
-          this.categoryMarketShare[i] = toFloat32(fromInt32(0));
-        }
-        const countFactor = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, this.categoryBuildingCount[i]);
-        const sharePct = crtFtol(mul(fromDouble(this.categoryMarketShare[i]), fromDouble(PERCENT)));
-        // countFactor is kept at full x87 precision
-        const shareFactor = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
-        this.categoryIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
-      }
-      this.categoryIncomeMultiplier[ILLEGAL_KIND.LEGAL] = toFloat32(fromInt32(1));
-      this.categoryIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = toFloat32(fromInt32(1));
-      let level = 0;
-      for (let cat = 1; cat < MARKET_CATEGORY_COUNT; cat++) {
-        if (this.isRumourActive() !== 0) {
-          this.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[cat])));
-        }
-        if (this.isInvestigationActive() !== 0) {
-          this.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(this.categoryIncomeMultiplier[cat])));
-        }
-        level = int16(this.world.getCategoryLevel(cat));
-        this.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(CATEGORY_LEVEL_INCOME_FACTOR[level]), fromDouble(this.categoryIncomeMultiplier[cat])));
-      }
-      return level;
-    }
-
-    // Original: sub_430fc6 at 0x430fc6
-    // Two piecewise-linear lookups: INCOME_HEAT_CURVE on grossIncome, POLICE_RELIEF_CURVE on the police bribe total. Both
-    // results are float32; tierBase is the last table base value (which the original returns, storing the other two
-    // through pointers). No caller.
-    /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
-    getHeatFactors(): { incomeHeat: number; policeRelief: number; tierBase: number } {
-      let tier = 0;
-      let key = this.grossIncome;
-      if (key > INCOME_HEAT_CURVE[1].key) {
-        do {
-          tier = int16(tier + 1);
-          key = INCOME_HEAT_CURVE[tier + 1].key;
-        } while (key < this.grossIncome);
-      }
-      let tierBase = INCOME_HEAT_CURVE[tier].key;
-      let diff = (this.grossIncome - tierBase) | 0;
-      let value = mul(fromDouble(INCOME_HEAT_CURVE[tier + 1].value), fromInt32(diff));
-      diff = (INCOME_HEAT_CURVE[tier + 1].key - tierBase) | 0;
-      value = div(value, fromInt32(diff));
-      value = add(value, fromDouble(INCOME_HEAT_CURVE[tier].value));
-      const incomeHeat = toFloat32(value);
-      tier = 0;
-      key = this.bribeTotals[BRIBE_BODY.POLICE];
-      if (key > POLICE_RELIEF_CURVE[1].key) {
-        do {
-          tier = int16(tier + 1);
-          key = POLICE_RELIEF_CURVE[tier + 1].key;
-        } while (key < this.bribeTotals[BRIBE_BODY.POLICE]);
-      }
-      tierBase = POLICE_RELIEF_CURVE[tier].key;
-      diff = (this.bribeTotals[BRIBE_BODY.POLICE] - tierBase) | 0;
-      value = mul(fromDouble(POLICE_RELIEF_CURVE[tier + 1].value), fromInt32(diff));
-      diff = (POLICE_RELIEF_CURVE[tier + 1].key - tierBase) | 0;
-      value = div(value, fromInt32(diff));
-      value = add(value, fromDouble(POLICE_RELIEF_CURVE[tier].value));
-      const policeRelief = toFloat32(value);
-      return { incomeHeat, policeRelief, tierBase };
     }
 
     // Original: sub_4310a0 at 0x4310a0
