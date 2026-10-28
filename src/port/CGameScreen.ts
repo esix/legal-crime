@@ -660,6 +660,11 @@ function pruneUnitGroups(screen: CGameScreen) {
   } while (ult(gi, UNIT_GROUP_COUNT));
 }
 
+// The map's width plus height in cells (its diamond's diagonal), from the two getters in this order.
+function mapDiagonalCells(screen: CGameScreen): number {
+  return int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight());
+}
+
 // runFrame: edge scrolling. The step (edgeScrollSpeed, pixels per frame) restarts at 0xc8 / ticks per second after
 // more than 0x15e ms without edge scrolling, and otherwise grows by that much each frame up to 0x3e8 / ticks per
 // second; the view then scrolls in edgeScrollDirX / edgeScrollDirY, clamped to the map.
@@ -668,17 +673,13 @@ function updateEdgeScroll(screen: CGameScreen) {
   // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
   // always >= 3.
   if (!((now | 0) <= ((screen.lastEdgeScrollTick + 0x15e) | 0))) {
-    const d0 = G.app.getTicksPerSecond();
-    screen.edgeScrollSpeed = idiv32(0xc8, d0, 0x4103db);
+    screen.edgeScrollSpeed = idiv32(0xc8, G.app.getTicksPerSecond(), 0x4103db);
   } else {
-    const d1 = G.app.getTicksPerSecond();
-    const speedStep = idiv32(0xc8, d1, 0x4103fa);
+    const speedStep = idiv32(0xc8, G.app.getTicksPerSecond(), 0x4103fa);
     screen.edgeScrollSpeed = (screen.edgeScrollSpeed + speedStep) | 0;
-    const d2 = G.app.getTicksPerSecond();
-    const maxSpeed = idiv32(0x3e8, d2, 0x410422);
+    const maxSpeed = idiv32(0x3e8, G.app.getTicksPerSecond(), 0x410422);
     if (!(maxSpeed >= screen.edgeScrollSpeed)) {
-      const d3 = G.app.getTicksPerSecond();
-      screen.edgeScrollSpeed = idiv32(0x3e8, d3, 0x410440);
+      screen.edgeScrollSpeed = idiv32(0x3e8, G.app.getTicksPerSecond(), 0x410440);
     }
   }
   if (screen.edgeScrollDirX >= 0 || screen.edgeScrollDirY >= 0) {
@@ -692,13 +693,9 @@ function updateEdgeScroll(screen: CGameScreen) {
     }
   } else if (dirX === 1) {
     screen.scrollX = (screen.scrollX + screen.edgeScrollSpeed) | 0;
-    let t0 = int16(screen.world.getMapWidth());
-    let t1 = int16(screen.world.getMapHeight());
-    const maxScrollX = (Math.imul(t0 + t1, TILE.halfWidth) - screen.mapViewWidth) | 0;
+    const maxScrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
     if (!(maxScrollX >= screen.scrollX)) {
-      t0 = int16(screen.world.getMapWidth());
-      t1 = int16(screen.world.getMapHeight());
-      screen.scrollX = (Math.imul(t0 + t1, TILE.halfWidth) - screen.mapViewWidth) | 0;
+      screen.scrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
     }
   }
   const dirY = screen.edgeScrollDirY;
@@ -710,13 +707,9 @@ function updateEdgeScroll(screen: CGameScreen) {
     }
   } else if (dirY === 1) {
     screen.scrollY = (screen.scrollY + screen.edgeScrollSpeed) | 0;
-    let t0 = int16(screen.world.getMapWidth());
-    let t1 = int16(screen.world.getMapHeight());
-    const maxScrollY = (Math.imul(t0 + t1, TILE.halfHeight) - screen.mapViewHeight) | 0;
+    const maxScrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
     if (!(maxScrollY >= screen.scrollY)) {
-      t0 = int16(screen.world.getMapWidth());
-      t1 = int16(screen.world.getMapHeight());
-      screen.scrollY = (Math.imul(t0 + t1, TILE.halfHeight) - screen.mapViewHeight) | 0;
+      screen.scrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
     }
   }
 }
