@@ -540,7 +540,7 @@ export class CNewGameScreen {
             drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, 2, 2);
           } else {
             let textColor;
-            if (item.isStatusNegative() !== 0) {
+            if (item.isDemoPlayer() !== 0) {
               textColor = 1;
             } else {
               textColor = 2;
@@ -549,7 +549,7 @@ export class CNewGameScreen {
               fillRect(backBuf, NG_LAYOUT.playerList.left, rowY, NG_LAYOUT.playerList.right, (rowY + 0xf) | 0, 0x000000);
             }
             if (cbyte(item.getPlayerName(), 0) !== 0) {
-              if (item.isStatusNegative() !== 0) {
+              if (item.isDemoPlayer() !== 0) {
                 // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
                 // entry string)
                 const entryName = item.getPlayerName();

@@ -1,5 +1,7 @@
 // A player entry of the network lobby list, built from a text CPacket. Base CRefItem.
-// Also holds accessors shared with other network player objects (getPlayerId, getReadyFlag, getStatus, ...).
+// Also holds accessors shared with other network player objects (getPlayerId, getReadyFlag, getClientId, ...).
+// clientId is the player's list-server client id; it is negative (the list communication's initial -1) for a game
+// without a verified licence, which the screens show as "<name> (demo)".
 //
 // In the original infoText is a char[0x3c] block that also holds the presence flag (byte 0x34) and the selected flag
 // (byte 0x38); here the flags are their own fields. UNVERIFIED: infoText is copied with a length taken from the
@@ -16,11 +18,11 @@ export class CGameSetupPlayer extends CRefItem {
     declare playerId: number;
     declare readyFlag: number;
     declare playerName: string;
-    declare infoValue20: number;
+    declare unusedValue20: number;   // written from every player-info message (always 0), never read
     declare infoText: string;
     declare presentFlag: number;
     declare selectedFlag: number;
-    declare infoValue60: number;
+    declare clientId: number;
     // Original: sub_444d20 at 0x444d20
     // Deleting destructor (vtable slot +0).
     destroy(flags: number) {
@@ -97,16 +99,16 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_408e40 at 0x408e40
-    // Getter on a network player slot.
-    /** Returns the dword at +0x60 of a network player slot. */
-    getStatus() {
-        return this.infoValue60;
+    // Getter on a network player slot (no caller).
+    /** Returns the player's list-server client id (+0x60). */
+    getClientId() {
+        return this.clientId;
     }
 
     // Original: sub_408e60 at 0x408e60
-    /** Returns the sign bit of a network player slot's +0x60 dword. */
-    isStatusNegative() {
-        return this.infoValue60 >>> 31;
+    /** Returns 1 for a demo player (a negative client id: the sign bit of +0x60), else 0. */
+    isDemoPlayer() {
+        return this.clientId >>> 31;
     }
 
     // Original: sub_4190a0 at 0x4190a0
@@ -140,9 +142,9 @@ export class CGameSetupPlayer extends CRefItem {
       this.playerId = info.playerSlot ?? this.playerId;
       this.readyFlag = info.readyFlag ?? this.readyFlag;
       this.playerName = info.playerName ?? this.playerName;
-      this.infoValue20 = info.unusedValue ?? this.infoValue20;
+      this.unusedValue20 = info.unusedValue ?? this.unusedValue20;
       this.infoText = info.infoText ?? this.infoText;
-      this.infoValue60 = info.clientId ?? this.infoValue60;
+      this.clientId = info.clientId ?? this.clientId;
     }
 }
 

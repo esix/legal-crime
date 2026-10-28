@@ -85,7 +85,7 @@ export function isNetPlayerStatusNegative(playerId: number): number {
     if ((G.app as CApp | 0) !== 0) {
         const player = G.app.findPlayerById(playerId);
         if (player !== 0) {
-            if (player.isStatusNegative() !== 0) {
+            if (player.isDemoPlayer() !== 0) {
                 return 1;
             }
         }

@@ -248,13 +248,13 @@ export class CJoinGameScreen {
             drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, 2, 2);
           } else {
             let nameColor;
-            if (entry.isStatusNegative() !== 0) {
+            if (entry.isDemoPlayer() !== 0) {
               nameColor = 1;
             } else {
               nameColor = 2;
             }
             if (cbyte(entry.getPlayerName(), 0) !== 0) {
-              if (entry.isStatusNegative() !== 0) {
+              if (entry.isDemoPlayer() !== 0) {
                 // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
                 // packet string)
                 const entryName = entry.getPlayerName();
