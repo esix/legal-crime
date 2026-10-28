@@ -20,8 +20,7 @@ export class CTickerTextList {
     /** Constructs the list and loads the 8 default ticker messages into the global table. */
     initTickerTextList(): this {
       this.messages.initList();
-      const zero = 0;
-      this.selectedIndex = zero;
+      this.selectedIndex = 0;
       // The 8 default messages are strings 0..7 of TEXT_GROUP.TICKER
       G.tickerMessages[0] = G.stringTable.getString(TEXT_GROUP.TICKER, 0);   // "Welcome to Byte Enchanters gamers heaven!"
       G.tickerMessages[1] = G.stringTable.getString(TEXT_GROUP.TICKER, 1);   // "BadgerNet: We're fast, so you can tame the Inter..."

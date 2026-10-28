@@ -304,13 +304,12 @@ export class CTextWidget extends CTextWidgetBase {
         this.y = 0;
         this.width = 0x64;
         this.height = 0xa;
-        const one = 1;
-        this.fontIndex = one;
+        this.fontIndex = 1;
         this.caretPos = 0;
         this.scrollOffset = 0;
         this.isAltColor = 0;
         this.isScrollWhenFull = 0;
-        this.isCaretVisible = one;
+        this.isCaretVisible = 1;
         this.lastBlinkTick = readTickCount() >>> 0;
         return this;
     }

@@ -606,15 +606,14 @@ export class CScrollBar extends CTextWidgetBase {
     initScrollBar(): this {
       this.initTextWidgetBase(1);
       setClass(this, CScrollBar);
-      const zero = 0;
-      this.minValue = zero;
+      this.minValue = 0;
       this.maxValue = 0xa;
-      this.currentValue = zero;
+      this.currentValue = 0;
       this.stepSize = 1;
-      this.isVertical = zero;
-      this.sourceSurface = zero;                   // NULL surface
+      this.isVertical = 0;
+      this.sourceSurface = 0;                   // NULL surface
       this.trackLength = 1;
-      this.trackOrigin = zero;
+      this.trackOrigin = 0;
       // Offsets below are byte offsets relative to this.
       let offset = 0x3c;
       const startOffset = offset;

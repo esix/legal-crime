@@ -43,10 +43,9 @@ const BRIBE_HOVER_TEXTS = [
 // messageLog and returns its result.
 /** Appends a message to the log, defaulting position to the HQ and playing a sound for a chat line. */
 export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, position: number) {
-  let zero = 0;
   if (int16(position) < 0 || highInt16(position) < 0) {
     const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
-    let object = list.seek(LIST_OP.FIRST, zero);
+    let object = list.seek(LIST_OP.FIRST, 0);
     if (object !== 0 && object.getKind() !== KIND.HQ) {
       do {
         object = list.seek(LIST_OP.NEXT, 0);
@@ -56,9 +55,8 @@ export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, p
     if (object !== 0) {
       position = object.getPosition();
     } else {
-      zero = 0;
-      position = setLo16(position, zero);
-      position = setHi16(position, zero);
+      position = setLo16(position, 0);
+      position = setHi16(position, 0);
     }
   }
   if (kind === MESSAGE_KIND.CHAT) {

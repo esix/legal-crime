@@ -33,19 +33,17 @@ export class CHudButton {
     // Original: sub_402010 at 0x402010
     /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */
     initHudButton(): this {
-      const zero = 0;
-      this.buttonId = zero;
-      this.commandCode = zero;
-      this.x = zero;
-      this.y = zero;
-      const size = 0x1e;
-      this.width = size;
-      this.height = size;
+      this.buttonId = 0;
+      this.commandCode = 0;
+      this.x = 0;
+      this.y = 0;
+      this.width = 0x1e;
+      this.height = 0x1e;
       this.spriteIndex = -1;
-      this.isPressed = zero;
+      this.isPressed = 0;
       this.tooltipText = "";
-      this.hotkeyLower = zero;
-      this.hotkeyUpper = zero;
+      this.hotkeyLower = 0;
+      this.hotkeyUpper = 0;
       return this;
     }
 
@@ -54,10 +52,9 @@ export class CHudButton {
     clearCommand() {
       this.spriteIndex = -1;
       this.tooltipText = "";
-      const zero = 0;
-      this.hotkeyLower = zero;
-      this.hotkeyUpper = zero;
-      return zero;
+      this.hotkeyLower = 0;
+      this.hotkeyUpper = 0;
+      return 0;
     }
 
     // Original: sub_402070 at 0x402070
