@@ -5,10 +5,11 @@
 // <imports>
 import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { CMapObject, setClass } from "./classes.ts";
-import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
+import { getMinutesPerHour } from "./gameTime.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
 import { PLACEMENT_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
+import { scheduleAfter } from "./schedule.ts";
 // </imports>
 import type { CCityBlock, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -230,12 +231,7 @@ export abstract class CMobileObject extends CMapObject {
       if (uint16(eventCode) === MOBILE_EVENT.SCAN) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
-          const baseInterval = getMinutesPerHour();
-          const delay = baseInterval >>> 0;
-          const now = this.world.getGameTimeValue();
-          const wakeTime = addGameTime(now, delay);
-          const wakeValue = wakeTime >>> 0;
-          this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, wakeValue);
+          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour() >>> 0);
         }
       }
       return 1;

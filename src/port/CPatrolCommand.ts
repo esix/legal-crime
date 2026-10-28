@@ -4,8 +4,9 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { CUnitOrderCommand, FACTORY_EVENT, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
-import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
+import { getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
+import { scheduleAfter } from "./schedule.ts";
 // </imports>
 import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
 
@@ -42,12 +43,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
       } else {
         this.destination = this.waypointB;
       }
-      const interval = getMinutesPerHour();
-      const intervalTime = interval >>> 0;
-      const nowTime = this.world.getGameTimeValue();
-      const wakeTime = addGameTime(nowTime, intervalTime);
-      const wakeAt = wakeTime >>> 0;
-      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wakeAt);
+      return scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, getMinutesPerHour() >>> 0);
     }
 
     // Original: sub_429450 at 0x429450

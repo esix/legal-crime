@@ -11,6 +11,7 @@ import { getAppTicksPerSecond } from "./gameTime.ts";
 import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
 import { KIND, UNIT_TYPE } from "./ids.ts";
 import { randomBelow } from "./random.ts";
+import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -208,9 +209,7 @@ export class CCadillac extends CCharacter {
       if (visible) {
         playGameSound(SOUND.CRASH, 0);
       }
-      const now = this.world.getGameTimeValue();
-      const due = (now + 1) >>> 0;
-      this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, due);
+      scheduleAfter(this.world, this, CHARACTER_EVENT.DEATH_ANIMATION, 1);
       this.actionState = ACTION_STATE.DYING_FIRST;
       this.animFrame = 0;
       let randomDamage = true;                // false: killed by a UNIT_TYPE.TERRORIST, passengers take 1000

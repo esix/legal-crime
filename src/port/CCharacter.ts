@@ -34,6 +34,7 @@ import { addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay,
 import { HUD_PORTRAIT, HUD_SPRITE, UNIT_COMMAND } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, FAVOUR, KIND, LIST_OP, MESSAGE_KIND, NOTIFY, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
+import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -335,8 +336,7 @@ export class CCharacter extends CMobileObject {
     // player's WORLD_LIST.LOCAL_CHARACTERS).
     onAddedToWorld() {
       super.onAddedToWorld();
-      const tickTime = (this.world.getGameTimeValue() + 1) >>> 0;
-      this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, tickTime);
+      scheduleAfter(this.world, this, CHARACTER_EVENT.PAY_SALARY, 1);
       const now = this.world.getGameTimeValue();
       const monthTime = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
       this.world.scheduleEvent(this, CHARACTER_EVENT.MONTH_OF_SERVICE, monthTime);
@@ -384,12 +384,7 @@ export class CCharacter extends CMobileObject {
             break;
           }
           this.scanSurroundings();
-          const scanInterval = getMinutesPerHour();
-          const scanDelay = scanInterval >>> 0;
-          const scanNow = this.world.getGameTimeValue();
-          const scanNext = addGameTime(scanNow, scanDelay);
-          const scanNextVal = scanNext >>> 0;
-          this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, scanNextVal);
+          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour() >>> 0);
           break;
         }
         default:
@@ -690,9 +685,7 @@ export class CCharacter extends CMobileObject {
           }
         }
       }
-      const now = this.world.getGameTimeValue();
-      const tickTime = (now + 1) >>> 0;
-      this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, tickTime);
+      scheduleAfter(this.world, this, CHARACTER_EVENT.DEATH_ANIMATION, 1);
       this.actionState = ACTION_STATE.DYING_FIRST;
       this.animFrame = 0;
       const host = this.hostObject;

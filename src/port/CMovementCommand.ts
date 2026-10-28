@@ -12,6 +12,7 @@
 import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
 import { CCommand, FACTORY_EVENT, setClass } from "./classes.ts";
 import { KIND, WORLD_LIST } from "./ids.ts";
+import { scheduleAfter } from "./schedule.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CPtr, CWorld } from "./classes.ts";
 
@@ -127,10 +128,7 @@ export class CMovementCommand extends CCommand {
         if (int16(stepTime) === 0) {
           this.finishCommand();
         } else {
-          const nowVal = this.world.getGameTimeValue();
-          const wakeTime = (nowVal + int16(stepTime)) | 0;
-          const wake = wakeTime >>> 0;
-          this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
+          scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, int16(stepTime));
         }
         return 1;
       }
