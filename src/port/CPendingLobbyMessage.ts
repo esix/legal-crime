@@ -66,19 +66,20 @@ export class CPendingLobbyMessage extends CRefItem {
     // Original: sub_45f350 at 0x45f350
     // When more than RESEND_AFTER_MS have passed since lastSendTick, builds a CDatagram copy of the packet (payload and
     // 16-byte address block) and queues it on the app's list communication; on success lastSendTick = now.
+    // (The original returns the result of its last call; the only caller ignores it.)
     /** Resends a copy of the stored packet when RESEND_AFTER_MS have passed since the last send. */
-    resendIfDue() {
+    resendIfDue(): void {
         // Held as bytes because both copies are byte copies of the CDatagram's 16-byte peer address field.
         const peerAddr = new Int8Array(0x10);
         const commList = G.app.getListCommunication();
-        let rc = readTickCount();
+        const now = readTickCount();
         const dueTick = (this.lastSendTick + RESEND_AFTER_MS) | 0;
-        if ((rc | 0) <= dueTick) {
-            return rc;
+        if ((now | 0) <= dueTick) {
+            return;
         }
-        let outMsg = new CDatagram().initDatagram();
+        const outMsg = new CDatagram().initDatagram();
         if (outMsg === 0) {
-            return outMsg;
+            return;
         }
 
         const payloadLength = (this.packet as CDatagram).getPayloadLength();
@@ -86,15 +87,12 @@ export class CPendingLobbyMessage extends CRefItem {
         outMsg.loadRawPayload(payloadBytes, payloadLength);
         (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
-        rc = (commList as CCListCommunication).queueOutgoingMessage(outMsg);
-        if (rc === 0) {
+        if ((commList as CCListCommunication).queueOutgoingMessage(outMsg) === 0) {
             if (outMsg !== 0) {
-                rc = outMsg.destroy(1);
+                outMsg.destroy(1);
             }
-            return rc;
+            return;
         }
-        rc = readTickCount();
-        this.lastSendTick = rc | 0;
-        return rc;
+        this.lastSendTick = readTickCount() | 0;
     }
 }

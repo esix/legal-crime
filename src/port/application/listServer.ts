@@ -47,8 +47,9 @@ const licenceWindows = () => [
 const MSG9_NAME_STRING = ": Дон Капоне»";
 
 // Original: sub_419a92 at 0x419a92
+// (The original returns the start-net screen's resend result, or 0; no caller reads it.)
 /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
-export function tickMenusAndNetwork(app: CApp) {
+export function tickMenusAndNetwork(app: CApp): void {
     const now = readTickCount() | 0;
     if (app.newGameScreen) {
         app.newGameScreen.updateNetworkAnnouncements();
@@ -98,15 +99,14 @@ export function tickMenusAndNetwork(app: CApp) {
     }
     const netScreen = app.startNetScreen;
     if (netScreen) {
-        return netScreen.resendPendingMessages();
+        netScreen.resendPendingMessages();
     }
-    return netScreen;
 }
 
 // Original: sub_41d8f0 at 0x41d8f0
 // Finally runs tickMenusAndNetwork.
 /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
-export function dispatchListCommPackets(app: CApp) {
+export function dispatchListCommPackets(app: CApp): void {
     let message: any = 0;                              // the current incoming message (a CDatagram), or 0
     let infoWin: CInfoWindow | 0 = 0;                  // info window under construction
     let textBuf = "";
@@ -255,5 +255,5 @@ export function dispatchListCommPackets(app: CApp) {
         more = (message = (app.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
     }
 
-    return tickMenusAndNetwork(app);
+    tickMenusAndNetwork(app);
 }

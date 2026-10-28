@@ -98,37 +98,31 @@ export class CListServerLink {
     }
 
     // Original: sub_461288 at 0x461288
-    // The received packet is deleted here. Returns the result of the last call on the taken path (the original
-    // has no constant return value).
+    // The received packet is deleted here. (The original returns the result of its last call; no caller reads it.)
     /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
-    handleServerReply(packet: CDatagram) {
-      let result: any = packet.getMessageType();
-      if (result === DATAGRAM_TYPE.SERVER_ACK) {
+    handleServerReply(packet: CDatagram): void {
+      const type = packet.getMessageType();
+      if (type === DATAGRAM_TYPE.SERVER_ACK) {
         let entry = this.pendingPackets.moveFirst();
-        result = entry;
         while (entry !== 0) {
-          result = entry.matchesPendingPacketSequence(packet);
-          if (result !== 0) {
+          if (entry.matchesPendingPacketSequence(packet) !== 0) {
             if ((packet as CDatagram | 0) !== 0) {
-              result = packet.destroy(1);
+              packet.destroy(1);
             }
-            result = this.pendingPackets.removeCurrent();
+            this.pendingPackets.removeCurrent();
             if ((entry as CPendingServerPacket | 0) !== 0) {
-              result = entry.destroy(1);
+              entry.destroy(1);
             }
-            return result;
+            return;
           }
           entry = this.pendingPackets.moveNext();
-          result = entry;
         }
-      } else if (result === DATAGRAM_TYPE.SERVER_PRESENCE) {
+      } else if (type === DATAGRAM_TYPE.SERVER_PRESENCE) {
         const reply = packet.readServerPresence();
-        result = reply !== null ? 1 : 0;
         if (reply !== null) {
           if ((reply.status & 0xffff) === 1) {
             this.connected = 1;
-            result = readTickCount();
-            this.replyTick = result | 0;
+            this.replyTick = readTickCount() | 0;
           } else {
             this.connected = 0;
           }
@@ -136,20 +130,18 @@ export class CListServerLink {
       }
       // any other packet type
       if ((packet as CDatagram | 0) !== 0) {
-        result = packet.destroy(1);
+        packet.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_461350 at 0x461350
-    // Every return path returns 0 (the last list navigation result, tested zero before returning).
+    // (The original returns 0, its last list navigation result; no caller reads it.)
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */
-    updateQueue() {
-      let rc: any = G.app.getListCommunication();
-      let entry;
-      if (rc === 0) {
+    updateQueue(): void {
+      if (G.app.getListCommunication() === 0) {
         // (the original's inline loops here and below make the calls of CList.deleteAllItems)
-        return this.pendingPackets.deleteAllItems();
+        this.pendingPackets.deleteAllItems();
+        return;
       }
       if (this.connected !== 0) {
         // The tick count is unsigned but the original compares it as signed 32-bit
@@ -157,39 +149,29 @@ export class CListServerLink {
           const keepalive = new CDatagram().initDatagram();
           if (keepalive !== 0) {
             keepalive.buildServerPresence(1);
-            rc = this.enqueuePacket(keepalive);
-            if (rc === 0) {
+            if (this.enqueuePacket(keepalive) === 0) {
               this.lastKeepaliveTick = readTickCount() | 0;
             }
           }
         }
       }
-      entry = this.pendingPackets.moveFirst();
+      let entry = this.pendingPackets.moveFirst();
       while (entry !== 0) {
         entry.resendPendingPacketIfDue();
         entry = this.pendingPackets.moveNext();
       }
       entry = this.pendingPackets.moveFirst();
-      rc = entry;
-      if (entry === 0) {
-        return rc;
-      }
-      for (;;) {
+      while (entry !== 0) {
         if (entry.getPendingResendCount() > MAX_RESENDS) {
+          // too many resends: the connection is lost and the whole queue dropped
           this.connected = 0;
           this.pendingPackets.removeCurrent();
           if ((entry as CPendingServerPacket | 0) !== 0) {
             entry.destroy(1);
           }
           entry = this.pendingPackets.deleteAllItems();
-          rc = entry;
         } else {
           entry = this.pendingPackets.moveNext();
-          rc = entry;
-        }
-
-        if (entry === 0) {
-          return rc;
         }
       }
     }

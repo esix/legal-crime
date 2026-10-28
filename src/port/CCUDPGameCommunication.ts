@@ -334,8 +334,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // received datagrams, drains every slot's received and outgoing packets, resends unacknowledged packets, sends
     // keep-alives, advances the turn, drops slots silent for DROP_SILENCE_MS and posts their drop notices; then
     // Sleep(LOOP_SLEEP_MS).
-    // Returns a pointer to isThreadRunning (fieldPtr), as the original does.
-    runThreadLoop() {
+    // (The original returns a pointer to isThreadRunning; the only caller ignores it.)
+    runThreadLoop(): void {
       this.isThreadRunning = 1;
       let packet: CPacketAck | 0 = 0;
       const srcAddr = new SockAddrIn();
@@ -506,7 +506,6 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         }
         Sleep(LOOP_SLEEP_MS);
       } while (this.isThreadRunning !== 0);
-      return fieldPtr(this, 0x1a0);
     }
 
     // Original: sub_459bb0 at 0x459bb0

@@ -900,9 +900,10 @@ export class CCListCommunication {
     // there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
     // on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
     // LOGOUT (licenceId, sessionId) with sendToServer, and poll up to 5 times (Sleep POLL_SLEEP_MS) for a LOGOUT_ACK.
-    // Returns the result of the last call (the 3 callers ignore it).
+    // UNVERIFIED: the original returns the result of its last call (after a final Sleep, whatever the API left); the
+    // port returns nothing. The 3 callers ignore it.
     /** Stops the receive thread and sends LOGOUT messages until a LOGOUT_ACK. */
-    stop() {
+    stop(): void {
       let attempt = 0;
       let done = 0;
       let msg: any = 0;                         // the current CDatagram
@@ -917,97 +918,85 @@ export class CCListCommunication {
       };
       let waiting = 0;
       const packetQueue = G.app.getListServerLink();
-      let result: any = packetQueue;
       if (this.isRunning === 0) {
-        return result;
+        return;
       }
-      result = packetQueue.isConnected();
-      if (result !== 0) {
+      if (packetQueue.isConnected() !== 0) {
         msg = new CDatagram().initDatagram();
-        result = msg;
         if (msg !== 0) {
           msg.buildServerPresence(0);                       // status 0: leaving
-          result = packetQueue.enqueuePacket(msg);
-          result = packetQueue.updateQueue();
+          packetQueue.enqueuePacket(msg);
+          packetQueue.updateQueue();
         }
       }
       this.isRunning = 0;
-      result = WaitForSingleObject(this.receiveThread, STOP_WAIT_MS);
-      if ((result | 0) === -1) {
-        result = GetLastError();
+      if ((WaitForSingleObject(this.receiveThread, STOP_WAIT_MS) | 0) === -1) {
         // "CCListCommunication::Stop wait failed"
-        result = appendErrorLog("CCListCommunication::Stop wait failed", result);
+        appendErrorLog("CCListCommunication::Stop wait failed", GetLastError());
       }
       if ((this.sessionId | 0) <= -1) {
-        return result;
+        return;
       }
       const outQueue = this.outgoingQueue;
       const licenceAddr = this.licenceServerAddress;
       do {
-        result = outQueue.moveFirst();
-        msg = result;
-        if (result !== 0) {
-          result = ntohs(this.secondaryServerAddress.sinPort);
-          if ((result & 0xffff) !== 0) {
-            result = this.sendToSecondaryServer(msg, 0);
+        msg = outQueue.moveFirst();
+        if (msg !== 0) {
+          let sent;
+          if ((ntohs(this.secondaryServerAddress.sinPort) & 0xffff) !== 0) {
+            sent = this.sendToSecondaryServer(msg, 0);
           } else {
-            result = msg.getMessageType();
-            if (result === DATAGRAM_TYPE.UNUSED_0 || result === DATAGRAM_TYPE.UNUSED_2 || result === DATAGRAM_TYPE.UNUSED_3) {
-              result = this.sendToPeers(msg, 1);
+            const type = msg.getMessageType();
+            if (type === DATAGRAM_TYPE.UNUSED_0 || type === DATAGRAM_TYPE.UNUSED_2 || type === DATAGRAM_TYPE.UNUSED_3) {
+              sent = this.sendToPeers(msg, 1);
             } else {
-              result = this.sendToPeers(msg, 0);
+              sent = this.sendToPeers(msg, 0);
             }
           }
-          if (result !== 0) {
-            result = outQueue.removeCurrent();
+          if (sent !== 0) {
+            outQueue.removeCurrent();
             if (msg !== 0) {
-              result = msg.destroy(1);
+              msg.destroy(1);
             }
           }
         }
         if (done === 0) {
           msg = new CDatagram().initDatagram();
-          result = msg;
           if (msg !== 0) {
             msg.buildLogout(this.licenceId, this.sessionId);
-            result = msg.setPeerAddress(licenceAddr);
-            result = this.sendToServer(msg);
+            msg.setPeerAddress(licenceAddr);
+            this.sendToServer(msg);
             if (msg !== 0) {
-              result = msg.destroy(1);
+              msg.destroy(1);
             }
           } else {
             done = 1;
           }
         }
-        result = packetQueue.updateQueue();
+        packetQueue.updateQueue();
         let sleepCount = 0;
         if (done === 0) {
           for (;;) {
             waiting = (done === 0) ? 1 : 0;
             if (waiting !== 0) {
-              result = receive();
-              if (result !== 0) {
-                result = msg.getMessageType();
-                if (result === DATAGRAM_TYPE.LOGOUT_ACK) {
+              if (receive() !== 0) {
+                if (msg.getMessageType() === DATAGRAM_TYPE.LOGOUT_ACK) {
                   done = 1;
                   if (msg !== 0) {
-                    result = msg.destroy(done);
+                    msg.destroy(done);
                   }
                   continue;
                 }
-                result = msg.getMessageType();
-                if (result === DATAGRAM_TYPE.SERVER_PRESENCE) {
-                  result = packetQueue.handleServerReply(msg);
+                if (msg.getMessageType() === DATAGRAM_TYPE.SERVER_PRESENCE) {
+                  packetQueue.handleServerReply(msg);
                   continue;
                 }
                 if (msg !== 0) {
-                  result = msg.destroy(1);
+                  msg.destroy(1);
                 }
                 continue;
               }
             }
-            // UNVERIFIED: Sleep returns nothing; in the original the return value after it is whatever the API left.
-            // The previous value is kept here (no caller reads the result).
             Sleep(POLL_SLEEP_MS);
             sleepCount = (sleepCount + 1) | 0;
             if (uge(sleepCount, 5)) break;
@@ -1016,7 +1005,6 @@ export class CCListCommunication {
         }
         attempt = (attempt + 1) | 0;
       } while (ult(attempt, 6));
-      return result;
     }
 
     // Original: sub_4420a5 at 0x4420a5

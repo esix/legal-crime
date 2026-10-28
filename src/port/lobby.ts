@@ -58,48 +58,38 @@ export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packe
 }
 
 // Original: sub_45f4d0 at 0x45f4d0
+// (The original returns the result of its last call; no caller reads it. So for the other void functions here.)
 /** Deletes the pending packet matched by an ack packet; the ack packet is always freed. */
-export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: CDatagram): any {
-    let result: any = pendingList.moveFirst();
-    let item: CPendingLobbyMessage | 0 = result;
-    if (item !== 0) {
-        for (;;) {
-            result = item.matchesAckPacket(ackPacket);
-            if (result !== 0) {
-                if ((ackPacket as CDatagram | 0) !== 0) {
-                    result = ackPacket.destroy(1);
-                }
-                result = pendingList.removeCurrent();
-                if ((item as CPendingLobbyMessage | 0) !== 0) {
-                    result = item.destroy(1);
-                }
-                return result;
+export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: CDatagram): void {
+    let item: CPendingLobbyMessage | 0 = pendingList.moveFirst();
+    while (item !== 0) {
+        if (item.matchesAckPacket(ackPacket) !== 0) {
+            if ((ackPacket as CDatagram | 0) !== 0) {
+                ackPacket.destroy(1);
             }
-            result = pendingList.moveNext();
-            item = result;
-            if (item === 0) break;
+            pendingList.removeCurrent();
+            if ((item as CPendingLobbyMessage | 0) !== 0) {
+                item.destroy(1);
+            }
+            return;
         }
+        item = pendingList.moveNext();
     }
-    // result is 0 here
     if ((ackPacket as CDatagram | 0) !== 0) {
-        result = ackPacket.destroy(1);
+        ackPacket.destroy(1);
     }
-    return result;
 }
 
 // Original: sub_45f540 at 0x45f540
 /** Resends every pending packet whose retry timeout has elapsed. */
-export function resendDuePackets(pendingList: CList<CPendingLobbyMessage>): CPendingLobbyMessage | 0 {
-    let result = pendingList.moveFirst();
-    let item = result;
+export function resendDuePackets(pendingList: CList<CPendingLobbyMessage>): void {
+    let item = pendingList.moveFirst();
     if (item !== 0) {
         do {
             item.resendIfDue();
-            result = pendingList.moveNext();
-            item = result;
+            item = pendingList.moveNext();
         } while (item !== 0);
     }
-    return result;
 }
 
 // Original: sub_45f730 at 0x45f730
@@ -220,43 +210,27 @@ export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
 // Inserts before the first node whose name compares greater (LIST_INSERT.FRONT at the head, BEFORE otherwise);
 // appends (BACK) if there is none.
 /** Inserts a lobby player into the list in name order; deletes it if insertion fails. */
-export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer | 0): any {
+export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer | 0): void {
     let atHead = 1;
-    let result: any = playerList.moveFirst();
-    let item: CLobbyPlayer | 0 = result;
+    let item: CLobbyPlayer | 0 = playerList.moveFirst();
     let found = false;
     while (item !== 0) {
         const playerName = (player as CLobbyPlayer).getName();
         const itemName = item.getName();
-        result = strcmp(itemName, playerName);
-        if (result > 0) {
+        if (strcmp(itemName, playerName) > 0) {
             found = true;
             break;
         }
         atHead = 0;
-        result = playerList.moveNext();
-        item = result;
+        item = playerList.moveNext();
     }
-    if (!found) {
-        result = playerList.insertItem(LIST_INSERT.BACK, player as CLobbyPlayer);
-        if ((result & 0xffff) === 1) {
-            return result;
-        }
-    } else if (atHead !== 0) {
-        result = playerList.insertItem(LIST_INSERT.FRONT, player as CLobbyPlayer);
-        if ((result & 0xffff) === 1) {
-            return result;
-        }
-    } else {
-        result = playerList.insertItem(LIST_INSERT.BEFORE, player as CLobbyPlayer);
-        if ((result & 0xffff) === 1) {
-            return result;
-        }
+    const insertMode = !found ? LIST_INSERT.BACK : (atHead !== 0 ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE);
+    if ((playerList.insertItem(insertMode, player as CLobbyPlayer) & 0xffff) === 1) {
+        return;
     }
     if (player !== 0) {
-        result = player.destroy(1);
+        player.destroy(1);
     }
-    return result;
 }
 
 // Original: sub_45fbb5 at 0x45fbb5
@@ -272,62 +246,50 @@ export function iteratePlayerList(playerList: CList<CLobbyPlayer>, first: number
 // Offers the packet to every player; if none accepts it, builds a new CLobbyPlayer from it and inserts it in
 // name order.
 /** Updates the matching lobby player from a packet, or creates and inserts a new one. */
-export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CDatagram): any {
+export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CDatagram): void {
     let msg: CDatagram | 0 = packet;
-    let result: any = playerList.moveFirst();
-    let item: CLobbyPlayer | 0 = result;
+    let item: CLobbyPlayer | 0 = playerList.moveFirst();
     while (item !== 0) {
-        result = item.updateFromPacket(msg as CDatagram);
-        if (result !== 0) {
+        if (item.updateFromPacket(msg as CDatagram) !== 0) {
             msg = 0;
             item = 0;
         } else {
-            result = playerList.moveNext();
-            item = result;
+            item = playerList.moveNext();
         }
     }
     if (msg === 0) {
-        return result;
+        return;
     }
     item = new CLobbyPlayer().initLobbyPlayer(msg);
-    result = item;
     if ((item as CLobbyPlayer | 0) !== 0) {
-        result = insertPlayerSorted(playerList, item);
-        return result;
+        insertPlayerSorted(playerList, item);
+        return;
     }
     if ((msg as CDatagram | 0) !== 0) {
-        result = msg.destroy(1);
+        msg.destroy(1);
     }
-    return result;
 }
 
 // Original: sub_45fc61 at 0x45fc61
 /** Deletes lobby players not marked present, then clears the mark on the rest. */
-export function pruneAbsentPlayers(playerList: CList<CLobbyPlayer>): any {
-    let result: any = playerList.moveFirst();
-    let item: CLobbyPlayer | 0 = result;
+export function pruneAbsentPlayers(playerList: CList<CLobbyPlayer>): void {
+    let item: CLobbyPlayer | 0 = playerList.moveFirst();
     while (item !== 0) {
-        result = item.isMarkedPresent();
-        if (result === 0) {
+        if (item.isMarkedPresent() === 0) {
             playerList.removeCurrent();
             if ((item as CLobbyPlayer | 0) !== 0) {
                 item.destroy(1);
             }
-            result = playerList.moveFirst();
-            item = result;
+            item = playerList.moveFirst();
         } else {
-            result = playerList.moveNext();
-            item = result;
+            item = playerList.moveNext();
         }
     }
-    result = playerList.moveFirst();
-    item = result;
+    item = playerList.moveFirst();
     if (item !== 0) {
         do {
             item.clearPresentMark();
-            result = playerList.moveNext();
-            item = result;
+            item = playerList.moveNext();
         } while (item !== 0);
     }
-    return result;
 }

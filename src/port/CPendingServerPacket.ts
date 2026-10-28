@@ -70,22 +70,21 @@ export class CPendingServerPacket extends CRefItem {
     // Original: sub_4610c8 at 0x4610c8
     // CPendingServerPacket method (+0x8 last send tick, +0xc packet, +0x10 send count). Resends the packet when
     // more than RESEND_AFTER_MS have passed: builds a CDatagram copy and queues it on the app's list communication.
+    // (The original returns the result of its last call; the only caller ignores it.)
     /** Resends a copy of the pending packet if over RESEND_AFTER_MS passed; bumps the send count. */
-    resendPendingPacketIfDue() {
-        let rc: any = G.app.getListCommunication();
-        const commList = rc;
+    resendPendingPacketIfDue(): void {
+        const commList = G.app.getListCommunication();
         if (commList === 0) {
-            return rc;
+            return;
         }
-        rc = readTickCount();
+        const now = readTickCount();
         const dueTick = (this.lastSendTick + RESEND_AFTER_MS) | 0;
-        if ((rc | 0) <= dueTick) {
-            return rc;
+        if ((now | 0) <= dueTick) {
+            return;
         }
         const outMsg = new CDatagram().initDatagram();
-        rc = outMsg;
         if (outMsg === 0) {
-            return rc;
+            return;
         }
         const payloadLength = (this.packet as CDatagram).getPayloadLength();
         const payloadBytes = (this.packet as CDatagram).getPayloadBytes();
@@ -93,17 +92,14 @@ export class CPendingServerPacket extends CRefItem {
         const peerAddr = new Int8Array(0x10);
         (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
-        rc = commList.queueOutgoingMessage(outMsg);
-        if (rc === 0) {
+        if (commList.queueOutgoingMessage(outMsg) === 0) {
             if (outMsg !== 0) {
-                rc = outMsg.destroy(1);
+                outMsg.destroy(1);
             }
-            return rc;
+            return;
         }
-        rc = readTickCount();
-        this.lastSendTick = rc | 0;
+        this.lastSendTick = readTickCount() | 0;
         this.sendCount = (this.sendCount + 1) | 0;
-        return rc;
     }
 
     // Original: sub_4614f0 at 0x4614f0
