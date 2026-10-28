@@ -115,7 +115,6 @@ export class CScenarioScreen {
     openScreen() {
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
-        // "Scenarion map list loading failed!"
         appendErrorLog("Scenarion map list loading failed!", 0x1e0);
         return 0;
       }
@@ -164,7 +163,6 @@ export class CScenarioScreen {
           return 1;
         }
       }
-      // "Couldn't load surface"
       appendErrorLog("Couldn't load surface", 0);
       return 0;
     }

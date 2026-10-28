@@ -119,19 +119,15 @@ export class CLicenceScreen {
     // failure.
     /** Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0. */
     loadSurfaces() {
-      // "Pics\Licence.bmp"
       let surf = loadPictureSurface("Pics\\Licence.bmp");
       this.backgroundSurface = surf;
       if (surf === 0) {
-        // "Couldn't load surface Pics\Licence.bmp"
         appendErrorLog("Couldn't load surface Pics\\Licence.bmp", 0);
         return 0;
       }
-      // "Pics\LicencB.bmp"
       surf = loadPictureSurface("Pics\\LicencB.bmp");
       this.buttonSurface = surf;
       if (surf === 0) {
-        // "Couldn't load surface Pics\LicencB.bmp"
         appendErrorLog("Couldn't load surface Pics\\LicencB.bmp", 0);
         return 0;
       }
@@ -163,8 +159,7 @@ export class CLicenceScreen {
       if (res.buttonSurface === 0) {
         return res;
       }
-      let hr;
-      hr = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
+      backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       // char buffer, 0x14 bytes
       let numText = "";
       let i = 0;
@@ -249,7 +244,7 @@ export class CLicenceScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       destroyLicenceTextWidgets(this.numberInputs);
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_45cd91 at 0x45cd91
@@ -346,7 +341,7 @@ export class CLicenceScreen {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hover;
-      return; // the original returns no value
+      return;
     }
 
 }

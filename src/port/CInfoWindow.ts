@@ -92,11 +92,9 @@ export class CInfoWindow {
     // Original: sub_447c36 at 0x447c36
     /** Loads Pics\InfoWin.bmp into a surface; returns 1 or 0. */
     loadWindowBitmap() {
-      // "Pics\InfoWin.bmp"
       const surf = loadPictureSurface("Pics\\InfoWin.bmp");
       this.surface = surf;
       if (surf === 0) {
-        // "Couldn't load bitmap Pics\InfoWin.bmp"
         appendErrorLog("Couldn't load bitmap Pics\\InfoWin.bmp", 0);
         return 0;
       }
@@ -121,22 +119,19 @@ export class CInfoWindow {
       if (this.surface === 0) {
         return backBuffer;
       }
-      let hr;
-      hr = backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
+      backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const mode = this.buttonMode;
       if (mode === 1) {
         srcRect.left = 0;
         srcRect.top = 0x12c;
         srcRect.right = 0x190;
         srcRect.bottom = 0x154;
-        // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
       } else if (mode === 2) {
         srcRect.left = 0;
         srcRect.top = 0x154;
         srcRect.right = 0x190;
         srcRect.bottom = 0x17c;
-        // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
       }
       const hovered = this.hoveredButton;
@@ -145,21 +140,18 @@ export class CInfoWindow {
         srcRect.top = 0x17c;
         srcRect.right = 0x64;
         srcRect.bottom = 0x195;
-        // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1a2);
       } else if (hovered === 2) {
         srcRect.left = 0;
         srcRect.top = 0x17c;
         srcRect.right = 0x64;
         srcRect.bottom = 0x195;
-        // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1a2);
       } else if (hovered === 3) {
         srcRect.left = 0;
         srcRect.top = 0x17c;
         srcRect.right = 0x64;
         srcRect.bottom = 0x195;
-        // result unused
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
       drawShadowedTextAligned(backBuffer, this.title, 0xcd, 0x98, 0x122, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);

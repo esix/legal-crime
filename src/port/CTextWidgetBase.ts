@@ -19,7 +19,7 @@ export class CTextWidgetBase {
     /** Draws the widget (text box with caret, or scroll bar). */
     draw() {
       // empty body
-      return; // the original returns no value here
+      return;
     }
 
     // Original: sub_4072b0 at 0x4072b0

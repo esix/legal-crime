@@ -85,18 +85,15 @@ export class CMainMenuScreen {
     // Original: sub_408f86 at 0x408f86
     /** Loads MainMenu.bmp and MainMeBu.bmp; returns 1 or 0. */
     loadSurfaces() {
-      // "Pics\MainMenu.bmp"
       let surf = loadPictureSurface("Pics\\MainMenu.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {
-        // "Pics\MainMeBu.bmp"
         surf = loadPictureSurface("Pics\\MainMeBu.bmp");
         this.buttonSurface = surf;
         if (surf !== 0) {
           return 1;
         }
       }
-      // "Couldn't load surface"
       appendErrorLog("Couldn't load surface", 0);
       return 0;
     }
@@ -107,7 +104,6 @@ export class CMainMenuScreen {
     /** Blits the menu and hovered button and advances the five animation slots every 200 ms. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
-      // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = new Rect();
       blitRect.left = 0;
       blitRect.top = 0;
@@ -181,7 +177,6 @@ export class CMainMenuScreen {
       do {
         if (MENU_BUTTONS.rows[btnIndex].top < my) {
           if (my < MENU_BUTTONS.rows[btnIndex].bottom) {
-            // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
             const blitRect = new Rect();
             blitRect.left = 0;
             blitRect.top = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;

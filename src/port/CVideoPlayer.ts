@@ -49,12 +49,10 @@ export class CVideoPlayer {
       const hKey = localRef(0);
       // HKEY_LOCAL_MACHINE, "SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime"
       if (RegOpenKeyA(0x80000002, "SOFTWARE\\Byte Enchanters Oy Inc.\\Legal Crime", hKey) !== 0) {
-        // "Couldn't open registry key ..."
         appendErrorLog("Couldn't open registry key ...", 0x72);
       } else {
         dataSize.set(0xff);
         if (RegQueryValueExA(hKey.get(), "VIDEOLOC", 0, 0, videoDir, dataSize) !== 0) {
-          // "Couldn't find video path."
           appendErrorLog("Couldn't find video path.", 0x78);
         }
       }

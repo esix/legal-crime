@@ -85,11 +85,9 @@ export class CMoneyWindow {
     // Original: sub_462b86 at 0x462b86
     /** Loads Pics\MoneyWin.bmp and gives it to the slider; returns 1 or 0. */
     loadSurface() {
-      // "Pics\MoneyWin.bmp"
       const loadedSurf = loadPictureSurface("Pics\\MoneyWin.bmp");
       this.surface = loadedSurf;
       if (loadedSurf === 0) {
-        // "Couldn't load surface"
         appendErrorLog("Couldn't load surface", 0);
         return 0;
       }

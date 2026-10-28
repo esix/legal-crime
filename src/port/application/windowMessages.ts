@@ -605,7 +605,6 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                     return;
                 }
             }
-            // "Out of memory while allocation memory to video display!"
             appendErrorLog("Out of memory while allocation memory to video display!", 0x8c0);
             return;
         }
@@ -698,7 +697,7 @@ export function onVideoNotifyMessage(app: CApp, hwnd: Hwnd, lParam: number) {
 /** Recomputes frame timing from sampled durations and re-arms window timer 1. */
 export function retuneFrameTimer(app: CApp) {
     if (app.syncPhaseSamples < MIN_SYNC_SAMPLES) {
-        return; // the original returns no value here
+        return;
     }
     const frameCount = app.frameSamples;
     if (frameCount > MIN_FRAME_SAMPLES) {

@@ -143,19 +143,15 @@ export class CPreferencesScreen {
     // surface to the three sliders. Returns 1, or 0 on failure.
     /** Loads Preferen.bmp and PreferBu.bmp and sets the slider surfaces; returns 1 or 0. */
     loadSurfaces() {
-      // "Pics\Preferen.bmp"
       let bmpSurface = loadPictureSurface("Pics\\Preferen.bmp");
       this.backgroundSurface = bmpSurface;
       if (bmpSurface === 0) {
-        // "Couldn't load surface Pics\Preferen.bmp"
         appendErrorLog("Couldn't load surface Pics\\Preferen.bmp", 0);
         return 0;
       }
-      // "Pics\PreferBu.bmp"
       bmpSurface = loadPictureSurface("Pics\\PreferBu.bmp");
       this.buttonSurface = bmpSurface;
       if (bmpSurface === 0) {
-        // "Couldn't load surface Pics\PreferBu.bmp"
         appendErrorLog("Couldn't load surface Pics\\PreferBu.bmp", 0);
         return 0;
       }
@@ -191,8 +187,7 @@ export class CPreferencesScreen {
         return result;
       }
       G.app.clearScreen(0, 0, 0);
-      let hr;
-      hr = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
+      backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       const hovered = this.hoveredButton;
       if (!(hovered < 0)) {
         // drawSurface destination x / y. For hoveredButton >= 2 the original would blit with them unwritten, but that
@@ -215,7 +210,7 @@ export class CPreferencesScreen {
           dstX = PREFS_BUTTONS[1].left;
           dstY = PREFS_BUTTONS[1].top;
         }
-        hr = backBuffer.drawSurface(this.buttonSurface, srcRect, dstX, dstY);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, dstX, dstY);
       }
       this.playerNameInput.draw();
       this.locationNameInput.draw();

@@ -276,7 +276,7 @@ export class CAppConfig {
     setLocationName(name: string | 0) {
       const text = name ? cString(name) : "";
       if (text === "") {
-        return;                             // the original returns no value here
+        return;
       }
       this.locationName = text.slice(0, 9);
       return this.locationName;
@@ -287,7 +287,7 @@ export class CAppConfig {
     setPlayerName(name: string | 0) {
       const text = name ? cString(name) : "";
       if (text === "") {
-        return;                             // the original returns no value here
+        return;
       }
       this.playerName = text.slice(0, 0x13);
       return this.playerName;
@@ -357,7 +357,7 @@ export class CAppConfig {
     /** Sets the sound volume if it is within 0..15. */
     setSoundVolume(volume: number) {
       if (volume < 0 || volume >= 0x10) {
-        return;                             // the original returns no value here
+        return;
       }
       this.soundVolume = volume | 0;
       return this;
@@ -367,7 +367,7 @@ export class CAppConfig {
     /** Sets the view inset value if it is within 0..200. */
     setViewInset(inset: number) {
       if (inset < 0 || inset > 0xc8) {
-        return;                             // the original returns no value here
+        return;
       }
       this.viewInset = inset | 0;
       return this;
@@ -377,7 +377,7 @@ export class CAppConfig {
     /** Sets the music volume if it is within 0..15. */
     setMusicVolume(volume: number) {
       if (volume < 0 || volume >= 0x10) {
-        return;                             // the original returns no value here
+        return;
       }
       this.musicVolume = volume | 0;
       return this;
@@ -387,7 +387,7 @@ export class CAppConfig {
     /** Sets the saved new-game slider option if it is within 1..4. */
     setNewGameOption(value: number) {
       if (value <= 0 || value >= 5) {
-        return;                             // the original returns no value here
+        return;
       }
       this.newGameOption = value | 0;
       return this;

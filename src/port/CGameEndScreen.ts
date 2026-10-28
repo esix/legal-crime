@@ -186,7 +186,6 @@ export class CGameEndScreen {
           }
         }
       }
-      // "Couldn't load bitmap"
       appendErrorLog("Couldn't load bitmap", 0);
       return 0;
     }

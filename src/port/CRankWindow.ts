@@ -260,8 +260,7 @@ export class CRankWindow {
       if (this.surface === 0) {
         return backBuffer;                                       // stale result: the back buffer
       }
-      let hr;
-      hr = backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
+      backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
       let retVal;
       if (this.hoveredButton === 0) {
         srcRect.left = 0;

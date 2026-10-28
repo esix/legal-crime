@@ -137,7 +137,6 @@ export class CAllyWindow {
       }
       this.surface = 0;
       this.playerItems.destroyList();
-      // the original returns no value
       return;
     }
 
@@ -152,11 +151,9 @@ export class CAllyWindow {
     // Original: sub_45ba00 at 0x45ba00
     /** Loads Pics\AllyWin.bmp; returns 1, or 0 on failure. */
     loadSurface() {
-      // "Pics\AllyWin.bmp"
       const surf = loadPictureSurface("Pics\\AllyWin.bmp");
       this.surface = surf;
       if (surf === 0) {
-        // "Couldn't load bitmap Pics\AllyWin.bmp"
         appendErrorLog("Couldn't load bitmap Pics\\AllyWin.bmp", 0);
         return 0;
       }

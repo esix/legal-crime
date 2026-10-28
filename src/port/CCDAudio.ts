@@ -100,7 +100,7 @@ export class CCDAudio {
       if (this.isDeviceOpen !== 0) {
         mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
       }
-      return;                         // the original returns no value
+      return;
     }
 
     // Original: sub_460890 at 0x460890
@@ -192,10 +192,10 @@ export class CCDAudio {
       }
       const oldLevel = this.musicLevel;
       if (oldLevel === newLevel) {
-        return;                       // the original returns no value
+        return;
       }
       this.musicLevel = newLevel;
-      return;                         // the original returns no value
+      return;
     }
 
     // Original: sub_460846 at 0x460846

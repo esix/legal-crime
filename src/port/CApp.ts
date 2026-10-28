@@ -271,7 +271,7 @@ export class CApp {
         if ((code & 0xffff) === NOTIFY.WORLD_LOADED) {
             createGameScreen(this);
         }
-        return; // the original returns no value here
+        return;
     }
 
     // Original: sub_419310 at 0x419310
@@ -799,15 +799,14 @@ export class CApp {
     }
 
     // Original: sub_41ea50 at 0x41ea50
-    // Restores the surface on DDERR_SURFACELOST and retries while DDERR_WASSTILLDRAWING.
-    /** Flips the primary surface, restoring on surface loss and retrying while still drawing. */
+    // The original also restores the surface on DDERR_SURFACELOST and retries while DDERR_WASSTILLDRAWING; the host's
+    // flip never fails, so that loop is not ported.
+    /** Flips the primary surface (not while the video plays). */
     flipPrimarySurface() {
         if (this.videoPlayer !== 0) {
             return this;
         }
-        let hr;
-        hr = (this.primarySurface as Surface).flip(0, 0);
-        return hr;
+        return (this.primarySurface as Surface).flip(0, 0);
     }
 
     /** Stops a sound slot and rewinds it to position 0. */

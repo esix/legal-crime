@@ -69,18 +69,15 @@ export class CCreditsScreen {
     // Loads Pics\Credit.bmp and Pics\CreditBu.bmp. Returns 1, or 0 on failure.
     /** Loads Credit.bmp and CreditBu.bmp; returns 1 or 0. */
     loadSurfaces() {
-      // "Pics\Credit.bmp"
       let surf = loadPictureSurface("Pics\\Credit.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {
-        // "Pics\CreditBu.bmp"
         surf = loadPictureSurface("Pics\\CreditBu.bmp");
         this.buttonSurface = surf;
         if (surf !== 0) {
           return 1;
         }
       }
-      // "Couldn't load surface"
       appendErrorLog("Couldn't load surface", 0);
       return 0;
     }
@@ -89,7 +86,6 @@ export class CCreditsScreen {
     /** Blits the credits background, the button when hovered, and two credit text strips. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
-      // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = 0;
@@ -104,8 +100,7 @@ export class CCreditsScreen {
       if (this.buttonSurface === 0) {
         return this;
       }
-      let hr;
-      hr = backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
+      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       if (this.hoveredButton === 0) {
         blitRect.left = 0;
         blitRect.top = 0;
@@ -147,7 +142,6 @@ export class CCreditsScreen {
         return 0;
       }
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-      // RECT: +0x0 left, +0x4 top, +0x8 right, +0xc bottom
       const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = 0x2a;

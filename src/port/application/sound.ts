@@ -64,7 +64,7 @@ const MENU_SOUND_FILES = (() => {
 export function loadSoundSlots(app: CApp, mode: number) {
     let msgBuf = "";
     if (app.audio === 0) {
-        return; // the original returns no value here
+        return;
     }
     const kind = int16(mode);
     if (kind === 1) {
@@ -75,7 +75,6 @@ export function loadSoundSlots(app: CApp, mode: number) {
             const name = GAME_SOUND_FILES[i];
             if (name !== 0) {
                 if (slot.loadSound(name) !== 0) {
-                    // "%s (%ld) sound effect loading failed!"
                     msgBuf = format("%s (%ld) sound effect loading failed!", GAME_SOUND_FILES[i], i);
                     appendErrorLog(msgBuf, 0xba6);
                 }
@@ -87,7 +86,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
                 break;
             }
         }
-        return;                                              // the original returns no value here
+        return;
     }
     if (kind === 2) {
         let i = 0;
@@ -98,7 +97,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
                 break;
             }
         }
-        return;                                              // the original returns no value here
+        return;
     }
     // every other mode
     let i = 0;
@@ -118,7 +117,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
             break;
         }
     }
-    return;                                                  // the original returns no value here
+    return;
 }
 
 // Original: sub_41a4f0 at 0x41a4f0
@@ -174,7 +173,7 @@ export function stopSound(app: CApp, slotIndex: number) {
         slot.stopSound();
         slot.rewind();
     }
-    return; // the original returns no value here
+    return;
 }
 
 // Original: sub_41e9c0 at 0x41e9c0
@@ -185,5 +184,5 @@ export function setSoundVolume(app: CApp, level: number) {
         app.soundSlots[i].setVolumeLevel(level);
         i = i + 1;
     } while (ult(i, SOUND_SLOT_COUNT));
-    return; // the original returns no value here
+    return;
 }
