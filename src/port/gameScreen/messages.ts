@@ -2,7 +2,7 @@
 // the HUD and the map, and the text-entry prompt.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, int16, pack16, setHi16, setLo16, ugt, ult } from "../../runtime/mem.ts";
+import { highInt16, int16, pack16, setHi16, setLo16, ugt } from "../../runtime/mem.ts";
 import { GetCursorPos } from "../../runtime/win32.ts";
 import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
@@ -21,6 +21,21 @@ import type { Surface } from "../../host/display.ts";
 import type { CText } from "../../host/draw.ts";
 
 const FAVOUR_TEXT_THRESHOLD = 1.5;          // favour above this selects the second hover text
+
+// The bribe bodies: the index of CWorld.bribeSharePercents, of the budget sliders and of getFavourPoints.
+// TODO(r13): move to ids.ts (BRIBE_BODY, BRIBE_BODY_COUNT).
+const BRIBE_BODY = { KEPT: 0, ARMY: 1, FBI: 2, POLITICIAN: 3, POLICE: 4 };
+const BRIBE_BODY_COUNT = 5;
+// Hover texts of the budget sliders per bribe body (TEXT_GROUP.GAME_SCREEN indices): the income share, and the
+// favour points when above / at most FAVOUR_TEXT_THRESHOLD.
+const BRIBE_HOVER_TEXTS = [
+    { share: 0x3f, points: 0, point: 0 },          // "%1.0f%% of income goes to savings" (no favour line)
+    { share: 0x40, points: 0x41, point: 0x42 },    // "%1.0f%% of income is used to bribe army", "Army own %1.0f points
+                                                   // worth of favour", "... point worth ..."
+    { share: 0x43, points: 0x44, point: 0x45 },    // "... bribe FBI", "FBI own %1.0f points worth of favour", ...
+    { share: 0x46, points: 0x47, point: 0x48 },    // "... bribe politician", "Politician own %1.0f points ...", ...
+    { share: 0x49, points: 0x4a, point: 0x4b },    // "... bribe police", "Police own %1.0f points ...", ...
+];
 
 // Original: sub_40ffd0 at 0x40ffd0
 // position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
@@ -381,102 +396,34 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
     }
     if (screen.tooltipButtonIndex !== -1) break L_hoverText;
     const localPlayer = screen.world.getLocalPlayer();
-    let category = 5;
-    do {
-      // hover over slider category - 5 (its rectangle widened by 0x28 to the right)
-      const slider = SLIDERS[category - 5];
+    // The budget sliders, one per bribe body: hovering one (its rectangle widened by 0x28 to the right) shows the
+    // body's income share and, for the four bribed bodies, the favour points it owes. (The original loops over
+    // "categories" 5..9 and switches on category - 5, one copy of the texts per case.)
+    for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+      const slider = SLIDERS[body];
       if (slider.left < cursor.x &&
           ((slider.right + 0x28) | 0) > cursor.x &&
           slider.top < cursor.y &&
           slider.bottom > cursor.y) {
-        const sliderIndex = (category - 5) | 0;
-        if (!ugt(sliderIndex, 4)) {
-          // Per case: [world float out, player float out, string ids (first line, > 1.5, <= 1.5)]
-          let lo, hi;
-          let favourFloor;
-          let favour;
-          switch (sliderIndex) {
-            case 0: {
-              const p = screen.world.getBribeSharePercent(0);
-              const d = toDouble(fromDouble(p));
-              textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3f), d);   // "%1.0f%% of income goes to savings"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              break;
-            }
-            case 1: {
-              const p = screen.world.getBribeSharePercent(1);
-              const d = toDouble(fromDouble(p));
-              textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x40), d);   // "%1.0f%% of income is used to bribe army"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              const q = (localPlayer as CLocalPlayer).getFavourPoints(1);
-              [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-              favourFloor = crtFloor(lo, hi);
-              favour = toDouble(favourFloor);
-              if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x41), favour);   // "Army own %1.0f points worth of favour"
-              } else {
-                // same with string (5, 0x42)
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x42), favour);   // "Army own %1.0f point worth of favour"
-              }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              break;
-            }
-            case 2: {
-              const p = screen.world.getBribeSharePercent(2);
-              const d = toDouble(fromDouble(p));
-              textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x43), d);   // "%1.0f%% of income is used to bribe FBI"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              const q = (localPlayer as CLocalPlayer).getFavourPoints(2);
-              [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-              favourFloor = crtFloor(lo, hi);
-              favour = toDouble(favourFloor);
-              if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x44), favour);   // "FBI own %1.0f points worth of favour"
-              } else {
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x45), favour);   // "FBI own %1.0f point worth of favour"
-              }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              break;
-            }
-            case 3: {
-              const p = screen.world.getBribeSharePercent(3);
-              const d = toDouble(fromDouble(p));
-              textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x46), d);   // "%1.0f%% of income is used to bribe politician"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              const q = (localPlayer as CLocalPlayer).getFavourPoints(3);
-              [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-              favourFloor = crtFloor(lo, hi);
-              favour = toDouble(favourFloor);
-              if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x47), favour);   // "Politician own %1.0f points worth of favour"
-              } else {
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x48), favour);   // "Politician own %1.0f point worth of favour"
-              }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              break;
-            }
-            case 4: {
-              const p = screen.world.getBribeSharePercent(4);
-              const d = toDouble(fromDouble(p));
-              textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x49), d);   // "%1.0f%% of income is used to bribe police"
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              const q = (localPlayer as CLocalPlayer).getFavourPoints(4);
-              [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-              favourFloor = crtFloor(lo, hi);
-              favour = toDouble(favourFloor);
-              if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4a), favour);   // "Police own %1.0f points worth of favour"
-              } else {
-                textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4b), favour);   // "Police own %1.0f point worth of favour"
-              }
-              drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
-              break;
-            }
+        const texts = BRIBE_HOVER_TEXTS[body];
+        const p = screen.world.getBribeSharePercent(body);
+        const d = toDouble(fromDouble(p));
+        textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.share), d);
+        drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
+        if (body !== BRIBE_BODY.KEPT) {
+          const q = (localPlayer as CLocalPlayer).getFavourPoints(body);
+          const [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
+          const favourFloor = crtFloor(lo, hi);
+          const favour = toDouble(favourFloor);
+          if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.points), favour);
+          } else {
+            textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.point), favour);
           }
+          drawShadowedText(backBuf, textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
         }
       }
-      category = (category + 1) | 0;
-    } while (ult(category, 0xa));
+    }
   }
   if (screen.textEntryWidget !== 0) {
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x4c));   // "Message:"
