@@ -6,19 +6,18 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, int16, uint16 } from "../runtime/mem.ts";
+import { int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, PING_FAIR_MS, PING_GOOD_MS, Rect } from "./classes.ts";
-import { crtOperatorDelete, format } from "./crt.ts";
+import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { ADDRESS_POLL_MS, BUTTON_PRESS_SLEEP_MS, HANDSHAKE_POLL_MS, JOIN_LAYOUT, READY_BLINK_MS } from "./joinGameScreen/layout.ts";
+import { drawGameInfo, drawLeaveButtonAndReadyMark, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updatePlayerScrollRange } from "./joinGameScreen/frame.ts";
+import { ADDRESS_POLL_MS, BUTTON_PRESS_SLEEP_MS, HANDSHAKE_POLL_MS, JOIN_LAYOUT } from "./joinGameScreen/layout.ts";
 import { MENU_SOUND } from "./soundIds.ts";
-import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CGameSetupPlayer, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget } from "./classes.ts";
 // </imports>
 
 // The starting cash shown until the host's game settings arrive (the new-game screen's default: 4 x 50000).
@@ -153,21 +152,7 @@ export class CJoinGameScreen {
     drawFrame() {
       const backBuffer = G.app.getBackBuffer();
       const comm = G.app.getCommObject();
-      // count of the player list's embedded CList
-      const res = (this.playerList.items.getSignedCount() + -8) | 0;
-      let count = res;
-      if (res > 0) {
-        const scrollBar = this.playerListScrollBar;
-        scrollBar.setMaxValue(res);
-        if ((scrollBar.getValue() | 0) > count) {
-          scrollBar.setValue(count);
-        }
-      } else {
-        const emptyScrollBar = this.playerListScrollBar;
-        emptyScrollBar.setMaxValue(0);
-        emptyScrollBar.setValue(0);
-      }
-      this.playerListScrollBar.autoRepeatPressedButton();
+      updatePlayerScrollRange(this);
       const srcRect = new Rect();                          // left, top, right, bottom
       srcRect.left = 0;
       srcRect.top = 0;
@@ -182,164 +167,14 @@ export class CJoinGameScreen {
       if (this.buttonSurface === 0) {
         return 0;
       }
-      let entry: CGameSetupPlayer | 0;
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
-      if (this.hoveredButton === 0) {
-        srcRect.left = 0;
-        srcRect.top = 0;
-        srcRect.right = 0xc8;
-        srcRect.bottom = 0x2a;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
-      }
-      if (uint16(this.isReady) === 1 || this.blinkState !== 0) {
-        srcRect.left = JOIN_LAYOUT.ownReadyMarkSrc.left;
-        srcRect.top = JOIN_LAYOUT.ownReadyMarkSrc.top;
-        srcRect.right = JOIN_LAYOUT.ownReadyMarkSrc.right;
-        srcRect.bottom = JOIN_LAYOUT.ownReadyMarkSrc.bottom;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, (JOIN_LAYOUT.readyBox.top + 4) | 0);
-      }
-      if ((readTickCount() | 0) > ((this.blinkTick + READY_BLINK_MS) | 0)) {
-        this.blinkTick = readTickCount() >>> 0;
-        this.blinkState = (1 - this.blinkState) | 0;
-      }
+      drawLeaveButtonAndReadyMark(this, backBuffer, srcRect);
       this.nameInput.draw();
       this.playerListScrollBar.draw();
-      // 0x54-byte stack buffer in the original
-      let text = "";
-      drawShadowedTextAligned(backBuffer, G.gameTypeNames[this.gameMode], 0x147, 0x155, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      drawShadowedTextAligned(backBuffer, this.mapName, 0x147, 0x133, 0x24a, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      // "%ld"
-      text = format("%ld", this.maxPlayers);
-      drawShadowedTextAligned(backBuffer, text, 0x147, 0x177, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      const cashText = formatNumberWithSpaces(this.startingCash);
-      drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      // the host's allied-victory switch, as "Yes" / "No"
-      if (this.hostAlliedVictory !== 0) {
-        // sprintf with the table string as format, no further arguments
-        text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0));   // "Yes"
-      } else {
-        text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 1));   // "No"
-      }
-      drawShadowedTextAligned(backBuffer, text, 0x147, 0x1bb, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      const playerName = G.app.getConfig().getPlayerName();
-      drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      let rowY = JOIN_LAYOUT.playerList.top;
-      count = 0;
-      const skipList = this.playerList;
-      entry = skipList.getFirstOrNextItem(1);
-      if (entry !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
-        do {
-          count = (count + 1) | 0;
-          entry = skipList.getFirstOrNextItem(0);
-          if (entry === 0) break;
-        } while ((this.playerListScrollBar.getValue() | 0) > count);
-      }
-      if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
-        const rowList = this.playerList;
-        for (;;) {
-          if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
-            text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
-            drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-          } else {
-            let nameColor;
-            if (entry.isDemoPlayer() !== 0) {
-              nameColor = ALIGNED_TEXT_COLOR.RED;
-            } else {
-              nameColor = ALIGNED_TEXT_COLOR.YELLOW;
-            }
-            if (cbyte(entry.getPlayerName(), 0) !== 0) {
-              if (entry.isDemoPlayer() !== 0) {
-                // Original bug: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
-                // packet string)
-                const entryName = entry.getPlayerName();
-                text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 2), entryName);   // "%s (demo)"
-              } else {
-                // "%s"
-                // Original bug: the original can overflow the 0x54-byte stack buffer here
-                text = format("%s", entry.getPlayerName());
-              }
-            } else {
-              text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 3));   // "Unknown"
-            }
-            drawShadowedTextAligned(backBuffer, text, 0x4f, rowY, 0xdc, FONT.ARIAL16, nameColor);
-            let ping = 0;
-            if (comm === 0) {
-              text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 4));   // "None"
-            } else {
-              const playerId = entry.getPlayerId();
-              ping = comm.getPlayerPing(playerId);
-              text = format("%ld", ping);
-            }
-            if ((ping | 0) <= PING_GOOD_MS) {
-              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
-            } else if ((ping | 0) <= PING_FAIR_MS) {
-              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
-            } else {
-              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
-            }
-            if (cbyte(entry.getInfoText(), 0) !== 0) {
-              // Original bug: the original can overflow the 0x54-byte stack buffer here
-              text = format("%s", entry.getInfoText());
-              drawShadowedTextAligned(backBuffer, text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
-            }
-            rowY = (rowY + 0xf) | 0;
-          }
-          entry = rowList.getFirstOrNextItem(0);
-          if (entry === 0) break;
-          if (!(((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY)) break;
-        }
-      }
-      rowY = JOIN_LAYOUT.playerList.top;
-      count = 0;
-      const markSkipList = this.playerList;
-      entry = markSkipList.getFirstOrNextItem(1);
-      if (entry !== 0 && (this.playerListScrollBar.getValue() | 0) > 0) {
-        do {
-          count = (count + 1) | 0;
-          entry = markSkipList.getFirstOrNextItem(0);
-          if (entry === 0) break;
-        } while ((this.playerListScrollBar.getValue() | 0) > count);
-      }
-      if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
-        const markList = this.playerList;
-        do {
-          if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
-            if (uint16(entry.getReadyFlag()) !== 0) {
-              srcRect.left = JOIN_LAYOUT.peerReadyMarkSrc.left;
-              srcRect.top = JOIN_LAYOUT.peerReadyMarkSrc.top;
-              srcRect.right = JOIN_LAYOUT.peerReadyMarkSrc.right;
-              srcRect.bottom = JOIN_LAYOUT.peerReadyMarkSrc.bottom;
-              backBuffer.drawSurface(this.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, rowY);
-            }
-            rowY = (rowY + 0xf) | 0;
-          }
-          entry = markList.getFirstOrNextItem(0);
-          if (entry === 0) break;
-        } while (((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
-      }
-      const pruneList = this.playerList;
-      entry = pruneList.getFirstOrNextItem(1);
-      if (entry === 0) {
-        return 0;
-      }
-      for (;;) {
-        if (uint16(entry.getPlayerId()) !== uint16(this.playerSlotId)) {
-          const playerId = entry.getPlayerId();
-          if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
-            pruneList.deleteFirstItem();
-            entry = pruneList.getFirstOrNextItem(1);
-            if (entry === 0) {
-              return 0;
-            }
-            continue;
-          }
-        }
-        entry = pruneList.getFirstOrNextItem(0);
-        if (entry === 0) {
-          return 0;
-        }
-      }
+      drawGameInfo(this, backBuffer);
+      drawPlayerRows(this, backBuffer, comm);
+      drawReadyMarks(this, backBuffer, srcRect);
+      return prunePlayersWithoutPing(this, comm);
     }
 
     // Original: sub_418500 at 0x418500
