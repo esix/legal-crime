@@ -1,4 +1,4 @@
-// Episode victory condition, VCOND type 1 (VCOND_TYPE.NET_INCOME in CWorld.parseEpisodeFile): met once the first
+// Episode victory condition, VCOND type 1 (VCOND_TYPE.NET_INCOME in world/episodeFile.ts): met once the first
 // player's net income exceeds a threshold. Extends CVictoryCondition.
 // Original: vtable 0x49137c, size 0xc.
 // <imports>

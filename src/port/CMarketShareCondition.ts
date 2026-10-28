@@ -1,4 +1,4 @@
-// Episode victory condition, VCOND type 5 (VCOND_TYPE.MARKET_SHARE in CWorld.parseEpisodeFile): a player's share of
+// Episode victory condition, VCOND type 5 (VCOND_TYPE.MARKET_SHARE in world/episodeFile.ts): a player's share of
 // a market exceeds a threshold (a float32). Extends CVictoryCondition.
 // Original: vtable 0x4913b8, size 0x10.
 // <imports>

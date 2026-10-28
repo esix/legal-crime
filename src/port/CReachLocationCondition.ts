@@ -1,4 +1,4 @@
-// Episode victory condition, VCOND type 7 (VCOND_TYPE.REACH_LOCATION in CWorld.parseEpisodeFile): a living unit of a
+// Episode victory condition, VCOND type 7 (VCOND_TYPE.REACH_LOCATION in world/episodeFile.ts): a living unit of a
 // given type (or any type) gets within a distance of a map location. Extends CVictoryCondition. The target position
 // is packed (x | y << 16); the distance is a float32.
 // Original: vtable 0x4913dc, size 0x14.

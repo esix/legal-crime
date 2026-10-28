@@ -1,4 +1,4 @@
-// Episode victory condition, VCOND type 3 (VCOND_TYPE.UNIT_TYPE_ELIMINATED in CWorld.parseEpisodeFile): no living
+// Episode victory condition, VCOND type 3 (VCOND_TYPE.UNIT_TYPE_ELIMINATED in world/episodeFile.ts): no living
 // unit of a given type remains. Extends CVictoryCondition.
 // Original: vtable 0x4913d0, size 0xc.
 // <imports>

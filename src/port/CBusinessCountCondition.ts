@@ -1,4 +1,4 @@
-// Episode victory condition, VCOND type 2 (VCOND_TYPE.BUSINESS_COUNT in CWorld.parseEpisodeFile): the player owns at
+// Episode victory condition, VCOND type 2 (VCOND_TYPE.BUSINESS_COUNT in world/episodeFile.ts): the player owns at
 // least N businesses of a given illegal kind. Extends CVictoryCondition.
 // Original: vtable 0x4913c4, size 0x10.
 // <imports>

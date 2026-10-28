@@ -1,4 +1,4 @@
-// Episode victory condition, VCOND type 6 (VCOND_TYPE.CAPTURE_IN_DISTRICT in CWorld.parseEpisodeFile): the player
+// Episode victory condition, VCOND type 6 (VCOND_TYPE.CAPTURE_IN_DISTRICT in world/episodeFile.ts): the player
 // owns a building of a given district class that runs an illegal operation. Extends CVictoryCondition.
 // Original: vtable 0x4913ac, size 0xc.
 // <imports>

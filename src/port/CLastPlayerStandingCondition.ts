@@ -1,5 +1,5 @@
 // Episode victory condition "last player standing" (extends CVictoryCondition, no fields): the episode ends when at
-// most one player is still alive. Not a VCOND type: CWorld.parseEpisodeFile adds it to every episode.
+// most one player is still alive. Not a VCOND type: world/episodeFile.ts adds it to every episode.
 // Original: vtable 0x49140c, size 0x4.
 // <imports>
 import { int16 } from "../runtime/mem.ts";

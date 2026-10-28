@@ -65,7 +65,8 @@
 //
 // ---- Where to look ----
 //   frame loop, menus, sound, game start/end    port/CApp.ts (windowProc) and port/application/ (its handlers)
-//   simulation, map grid, objects, episodes     port/CWorld.ts (runSchedulerTick, issueCommand, parseEpisodeFile)
+//   simulation, map grid, objects, episodes     port/CWorld.ts (runSchedulerTick, issueCommand) and port/world/ (path
+//                                               search, line of sight, episode files, random names)
 //   in-game drawing and input                   port/CGameScreen.ts and port/gameScreen/
 //   units / buildings / players / AI            port/CCharacter.ts, CBusinessBuilding.ts, CHotelHQ.ts, CPlayer.ts,
 //                                               CAIPlayer.ts; orders in the C*Command.ts files; victory rules in

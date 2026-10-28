@@ -1,4 +1,4 @@
-// Episode victory condition, VCOND type 4 (VCOND_TYPE.RECRUIT_UNIT_TYPE in CWorld.parseEpisodeFile): met once any
+// Episode victory condition, VCOND type 4 (VCOND_TYPE.RECRUIT_UNIT_TYPE in world/episodeFile.ts): met once any
 // unit of a given type exists in the world. Extends CVictoryCondition.
 // Original: vtable 0x491394, size 0xc.
 // <imports>

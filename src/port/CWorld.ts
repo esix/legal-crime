@@ -3,6 +3,8 @@
 // The cell grid is an Array of rows; each row is a Uint16Array of object ids (EMPTY_CELL_ID = empty).
 // Cell positions are packed in one dword: low int16 x (column), high int16 y (row), built with pack16.
 // notifyCallback is a WorldNotifyCallback fn(notifyContext, value, code), or 0.
+// The path search is in world/pathfinding.ts, the line of sight in world/vision.ts, the episode file parser in
+// world/episodeFile.ts and the random names in world/names.ts.
 // Original: vtable 0x48d2f0, size 0x50c.
 //
 // How it fits in: CApp creates the world (initWorldC for a single-player episode, initWorld / initWorldB for a

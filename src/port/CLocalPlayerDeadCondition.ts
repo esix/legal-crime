@@ -1,5 +1,5 @@
 // Episode victory condition met when the local player is dead; extends CVictoryCondition, no fields of its own. Not
-// a VCOND type: CWorld.parseEpisodeFile adds it to every episode.
+// a VCOND type: world/episodeFile.ts adds it to every episode.
 // Original: vtable 0x491424, size 0x4.
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
