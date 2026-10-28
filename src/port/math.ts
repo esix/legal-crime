@@ -54,31 +54,31 @@ export function pointToLineDistance(packedLineA: number, packedLineB: number, pa
     if (b === d) {
         return abs(fromInt32(d - f));
     }
-    // b - d
-    const t1 = sub(fromInt32(b), fromInt32(d));
-    // a - c
-    const t2 = sub(fromInt32(a), fromInt32(c));
-    // (b - d) / (a - c)
-    const slope = toFloat32(div(t1, t2));
-    const t3 = mul(fromDouble(slope), fromDouble(slope));
-    const t4 = mul(t3, fromInt32(f));
-    const t5 = mul(fromInt32(e), fromDouble(slope));
-    const t6 = add(t4, t5);
-    const t7 = mul(fromInt32(d), fromInt32(a));
+    const rise = sub(fromInt32(b), fromInt32(d));
+    const run = sub(fromInt32(a), fromInt32(c));
+    // the line y = slope * x + intercept (float32 locals)
+    const slope = toFloat32(div(rise, run));
+    const slopeSquared = mul(fromDouble(slope), fromDouble(slope));
+    const slopeSquaredF = mul(slopeSquared, fromInt32(f));
+    const eSlope = mul(fromInt32(e), fromDouble(slope));
+    const footYPart = add(slopeSquaredF, eSlope);
+    const da = mul(fromInt32(d), fromInt32(a));
     const cb = c * b;
-    const t8 = sub(t7, fromInt32(cb));
-    // a - c
-    const t9 = sub(fromInt32(a), fromInt32(c));
-    const t10 = div(t8, t9);
-    const intercept = toFloat32(t10);
-    const t11 = add(t6, t10);
-    const t12 = mul(fromDouble(slope), fromDouble(slope));
-    const t13 = add(t12, fromInt32(1));
-    const t14 = div(t11, t13);
-    const footY = toFloat32(t14);
-    const t15 = sub(t14, fromDouble(intercept));
-    const t16 = div(t15, fromDouble(slope));
-    const footX = toFloat32(t16);
+    const interceptNumerator = sub(da, fromInt32(cb));
+    // a - c again: the original recomputes it rather than reusing run
+    const runAgain = sub(fromInt32(a), fromInt32(c));
+    const interceptX87 = div(interceptNumerator, runAgain);
+    const intercept = toFloat32(interceptX87);
+    // the foot of the perpendicular from (e, f): the y sum uses the unrounded intercept still on the x87 stack
+    const footYNumerator = add(footYPart, interceptX87);
+    // slope² again, also recomputed by the original
+    const slopeSquaredAgain = mul(fromDouble(slope), fromDouble(slope));
+    const footYDenominator = add(slopeSquaredAgain, fromInt32(1));
+    const footYX87 = div(footYNumerator, footYDenominator);
+    const footY = toFloat32(footYX87);
+    const footXNumerator = sub(footYX87, fromDouble(intercept));
+    const footXX87 = div(footXNumerator, fromDouble(slope));
+    const footX = toFloat32(footXX87);
     const dx = toDouble(sub(fromInt32(e), fromDouble(footX)));
     // the first pow result stays on the x87 stack as the full X87 value
     const dxSquared = pow(dx, 2.0);

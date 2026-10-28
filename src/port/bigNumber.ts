@@ -11,7 +11,7 @@ import { crtExit, crtLdiv, crtLmul, printf } from "./crt.ts";
 /** Shifts a big-endian multi-byte number right by one bit in place. */
 export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
   let i = int16(length);
-  i = ((i - 1) << 16) >> 16;
+  i = int16(i - 1);
   while (i >= 0) {
     bytes[i] = (cbyte(bytes, i) >> 1) & 0xff;
     if (i > 0) {
@@ -19,9 +19,8 @@ export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
         bytes[i] = (cbyte(bytes, i) | 0x80) & 0xff;
       }
     }
-    i = ((i - 1) << 16) >> 16;
+    i = int16(i - 1);
   }
-  return; // the original returns a stale value here
 }
 
 // Original: sub_440430 at 0x440430
@@ -34,7 +33,7 @@ export function hasNonZeroByte(buffer: Uint8Array, count: number): number {
       if (cbyte(buffer, i) !== 0) {
         return 1;
       }
-      i = ((i + 1) << 16) >> 16;
+      i = int16(i + 1);
     } while (i < n);
   }
   return 0;
@@ -56,18 +55,18 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
     expBytes[at + 2] = (dw & 0xff00) >>> 8;
     expBytes[at + 1] = (dw & 0xff0000) >>> 16;
     expBytes[at] = (dw & 0xff000000) >>> 24;
-    word = ((word + 1) << 16) >> 16;
+    word = int16(word + 1);
   } while ((word & 0xffff) < 5);
   let nonZero = hasNonZeroByte(expBytes, 0x14);
   while ((nonZero & 0xffff) !== 0) {
     // last byte of the buffer = exponent LSB
     if ((expBytes[0x13] & 1) !== 0) {
       G.bigNumberOpBuffer[opCount] = 1;
-      opCount = ((opCount + 1) << 16) >> 16;
+      opCount = int16(opCount + 1);
       expBytes[0x13] = expBytes[0x13] & 0xfe;
     } else {
       G.bigNumberOpBuffer[opCount] = 2;
-      opCount = ((opCount + 1) << 16) >> 16;
+      opCount = int16(opCount + 1);
       shiftBytesRightOneBit(expBytes, 0x14);
     }
     if (opCount >= 0x100) {
@@ -84,7 +83,7 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
   const modLo = modulus | 0;
   const modHi = 0;
   // replay the recorded operations from the last one (the exponent's most significant bit) down
-  let op = ((opCount - 1) << 16) >> 16;
+  let op = int16(opCount - 1);
   if (op >= 0) {
     do {
       if (G.bigNumberOpBuffer[op] === 1) {
@@ -102,7 +101,7 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
         resultLo = d[2];
         resultHi = d[3];
       }
-      op = ((op - 1) << 16) >> 16;
+      op = int16(op - 1);
     } while (op >= 0);
   }
   return resultLo;
