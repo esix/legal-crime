@@ -1,5 +1,10 @@
 // Object layouts of the original game's structures: which fields each class or struct has, in which order, and
-// where each one sits in the original's memory. Most of this file is a generated table; edit it with care.
+// where each one sits in the original's memory. Hand-maintained; originally generated (by a script that is not in
+// the repo) from the field accesses of the decompiled original. Edit it with care.
+//
+// Each INIT entry starts with a comment "Name — vtable 0xADDR, size 0xNN, base Base" (the base is left out for a
+// root layout; "no vtable" for a struct or a class without virtual methods). "(inferred)" there means the size or base was deduced (from the field accesses and the sizes of the subclasses)
+// rather than read from a constructor, and "(minimum)" that the size is only the end of the highest field accessed.
 //
 // The tables, all keyed by layout name (a class name, a Win32 / CRT struct name such as "W32_MSG" or "CRT_tm", or a
 // synthetic "<Owner>@0xNN" (an inline struct member) / "<Owner>@0xNN[]" (an element of an inline struct array)):
@@ -26,7 +31,7 @@
 
 // Layout name -> [base layout name or null, initializer that sets the layout's own fields].
 const INIT: Record<string, [string | null, (o: any) => void]> = {
-    // CCreditsScreen — vtable None, size 0x18, base None
+    // CCreditsScreen — no vtable, size 0x18
     "CCreditsScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -35,7 +40,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.unknown10 = 0;
         o.unknown14 = 0;
     }],
-    // CMainMenuScreen — vtable None, size 0x40, base None
+    // CMainMenuScreen — no vtable, size 0x40
     "CMainMenuScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -46,7 +51,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.slotAnimIds = new Int32Array(5);
         o.unknown3c = 0;
     }],
-    // CTileSet — vtable None, size 0x2c, base None
+    // CTileSet — no vtable, size 0x2c
     "CTileSet": [null, (o) => {
         o.imageSurfaces = 0;
         o.imageCount = 0;
@@ -60,7 +65,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.clipBottom = 0;
         o.colorKey = 0;
     }],
-    // CGameEndScreen — vtable None, size 0x80, base None
+    // CGameEndScreen — no vtable, size 0x80
     "CGameEndScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -75,7 +80,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.graphMode = 0;
         o.graphMaxValue = 0;
     }],
-    // CAllyWindow — vtable None, size 0x20, base None
+    // CAllyWindow — no vtable, size 0x20
     "CAllyWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
@@ -83,7 +88,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.draggedItem = 0;
         o.playerItems = zeroInit({}, "CList");
     }],
-    // CMessageSendWindow — vtable None, size 0x20, base None
+    // CMessageSendWindow — no vtable, size 0x20
     "CMessageSendWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
@@ -91,13 +96,13 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.draggedItem = 0;
         o.playerItems = zeroInit({}, "CList");
     }],
-    // CRankWindow — vtable None, size 0x1c, base None
+    // CRankWindow — no vtable, size 0x1c
     "CRankWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
         o.rankBarLengths = new Int32Array(5);
     }],
-    // CMoneyWindow — vtable None, size 0xbc, base None
+    // CMoneyWindow — no vtable, size 0xbc
     "CMoneyWindow": [null, (o) => {
         o.surface = 0;
         o.hoveredButton = 0;
@@ -105,7 +110,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.amountSlider = zeroInit({}, "CScrollBar");
         o.recipientItems = zeroInit({}, "CList");
     }],
-    // CScenarioScreen — vtable None, size 0xc8, base None
+    // CScenarioScreen — no vtable, size 0xc8
     "CScenarioScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -116,7 +121,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.unknown24 = 0;
         o.scrollBar = zeroInit({}, "CScrollBar");
     }],
-    // CVideoPlayer — vtable None, size 0x8, base None
+    // CVideoPlayer — no vtable, size 0x8
     "CVideoPlayer": [null, (o) => {
         o.hwnd = 0;
         o.fileName = 0;
@@ -135,7 +140,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.businessPreference = 0;
         o.aiParams = new Int32Array(13);
     }],
-    // CApp — vtable None, size 0x10844, base None
+    // CApp — no vtable, size 0x10844
     "CApp": [null, (o) => {
         o.display = 0;
         o.primarySurface = 0;
@@ -201,7 +206,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.playerList = zeroInit({}, "CLobbyPlayerList");
         o.kickedGames = zeroInit({}, "CKickedGameList");
     }],
-    // CAppConfig — vtable None, size 0x424, base None
+    // CAppConfig — no vtable, size 0x424
     "CAppConfig": [null, (o) => {
         o.playerName = "";
         o.newGameOption = 0;
@@ -220,7 +225,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.usageCounters = new Int16Array(4);
         o.usageFlags = new Int16Array(4);
     }],
-    // CAppStats — vtable None, size 0x1f18, base None
+    // CAppStats — no vtable, size 0x1f18
     "CAppStats": [null, (o) => {
         o.playerNames = new Array(20).fill("");
         o.players = new Array(20).fill(0);
@@ -233,7 +238,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.columnSamples = 0;
         o.lastSampleTick = 0;
     }],
-    // CListServerLink — vtable None, size 0x30, base None
+    // CListServerLink — no vtable, size 0x30
     "CListServerLink": [null, (o) => {
         o.pendingPackets = zeroInit({}, "CList");
         o.sequenceNumber = 0;
@@ -242,16 +247,16 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.replyTick = 0;
         o.serverAddressBlock = new Uint8Array(16);
     }],
-    // CServerList — vtable None, size 0x14, base None
+    // CServerList — no vtable, size 0x14
     "CServerList": [null, (o) => {
         o.records = zeroInit({}, "CList");
         o.sortMode = 0;
     }],
-    // CKickedGameList — vtable None, size 0x10, base None
+    // CKickedGameList — no vtable, size 0x10
     "CKickedGameList": [null, (o) => {
         o.entries = zeroInit({}, "CList");
     }],
-    // CGameList — vtable None, size 0x14, base None
+    // CGameList — no vtable, size 0x14
     "CGameList": [null, (o) => {
         o.gameRecords = zeroInit({}, "CList");
         o.sortMode = 0;
@@ -285,7 +290,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lastDamageTime = zeroInit({}, "CPtr");
         o.displayedBusinessType = 0;
     }],
-    // CCDAudio — vtable 0x48e7c8, size 0x20, base None (inferred; static instance)
+    // CCDAudio — vtable 0x48e7c8, size 0x20 (inferred; static instance)
     "CCDAudio": [null, (o) => {
         o.musicMode = 0;
         o.musicLevel = 0;
@@ -294,7 +299,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.currentTrack = 0;
         o.trackCount = 0;
     }],
-    // CCListCommunication — vtable None, size 0x194, base None
+    // CCListCommunication — no vtable, size 0x194
     "CCListCommunication": [null, (o) => {
         o.socket = 0;
         o.serverHostName = "";
@@ -350,7 +355,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.isPingEnabled = 0;
         o.lastPingTick = 0;
     }],
-    // CCUDPGameServerComm — vtable 0x491780, size 0x208, base None
+    // CCUDPGameServerComm — vtable 0x491780, size 0x208
     "CCUDPGameServerComm": [null, (o) => {
         o.socket = 0;
         o.serverPort = 0;
@@ -438,7 +443,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.moveStartTime = zeroInit({}, "CPtr");
         o.resumeStepPending = 0;
     }],
-    // CMovementCommand@0x3c[] — vtable None, size 0x4, base None (inline struct of CMovementCommand)
+    // CMovementCommand@0x3c[] — no vtable, size 0x4 (inline struct of CMovementCommand)
     "CMovementCommand@0x3c[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
@@ -549,13 +554,13 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.alliedVictoryMode = 0;
         o.startingMoney = 0;
     }],
-    // CMapSetupControl@0x1e[] — vtable None, size 0x6, base None (inline struct of CMapSetupControl)
+    // CMapSetupControl@0x1e[] — no vtable, size 0x6 (inline struct of CMapSetupControl)
     "CMapSetupControl@0x1e[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
         o.blockType = 0;
     }],
-    // CMapSetupControl@0x754e[] — vtable None, size 0x4, base None (inline struct of CMapSetupControl)
+    // CMapSetupControl@0x754e[] — no vtable, size 0x4 (inline struct of CMapSetupControl)
     "CMapSetupControl@0x754e[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
@@ -602,7 +607,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.blockRecords = Array.from({ length: 20 }, () => zeroInit({}, "CMapBlockChunkControl@0x10[]"));
         o.blockRecordCount = 0;
     }],
-    // CMapBlockChunkControl@0x10[] — vtable None, size 0x6, base None (inline struct of CMapBlockChunkControl)
+    // CMapBlockChunkControl@0x10[] — no vtable, size 0x6 (inline struct of CMapBlockChunkControl)
     "CMapBlockChunkControl@0x10[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
@@ -613,7 +618,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.startPoints = Array.from({ length: 30 }, () => zeroInit({}, "CMapStartPointChunkControl@0x10[]"));
         o.startPointCount = 0;
     }],
-    // CMapStartPointChunkControl@0x10[] — vtable None, size 0x4, base None (inline struct of CMapStartPointChunkControl)
+    // CMapStartPointChunkControl@0x10[] — no vtable, size 0x4 (inline struct of CMapStartPointChunkControl)
     "CMapStartPointChunkControl@0x10[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
@@ -632,7 +637,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.isMinimapFlashing = 0;
         o.facing = 0;
     }],
-    // CDSoundStream — vtable 0x49f26c, size 0x68, base None (minimum; dead code)
+    // CDSoundStream — vtable 0x49f26c, size 0x68 (minimum; dead code)
     "CDSoundStream": [null, (o) => {
         o.waveFormat = 0;
         o.mmioHandle = 0;
@@ -675,14 +680,14 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.unknown70 = 0;
         o.unknown74 = 0;
     }],
-    // CGameCommunication — vtable 0x48d86c, size 0x4, base None (abstract; vtable only)
+    // CGameCommunication — vtable 0x48d86c, size 0x4 (abstract; vtable only)
     "CGameCommunication": [null, (o) => {
     }],
-    // CGameInput — vtable 0x4764a0, size 0x8, base None (abstract; fields end at +0x7)
+    // CGameInput — vtable 0x4764a0, size 0x8 (abstract; fields end at +0x7)
     "CGameInput": [null, (o) => {
         o.world = 0;
     }],
-    // CGameInput_File — vtable 0x4764c4, size None, base CGameInput (unknown (never instantiated); >= 0x30)
+    // CGameInput_File — vtable 0x4764c4, size unknown, base CGameInput (never instantiated; >= 0x30)
     "CGameInput_File": ["CGameInput", (o) => {
         o.filePos = 0;
         o.file = 0;
@@ -694,11 +699,11 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.packetData = new Int8Array(260);
         o.readCursor = 0;
     }],
-    // CGameInput_Text — vtable 0x4764ec, size None, base CGameInput_File (unknown (never instantiated); >= 0x36)
+    // CGameInput_Text — vtable 0x4764ec, size unknown, base CGameInput_File (never instantiated; >= 0x36)
     "CGameInput_Text": ["CGameInput_File", (o) => {
         o.maxStringLen = 0;
     }],
-    // CGameObject — vtable 0x475f9c, size 0x10, base None (inferred)
+    // CGameObject — vtable 0x475f9c, size 0x10 (inferred)
     "CGameObject": [null, (o) => {
         o.objectId = 0;
         o.world = 0;
@@ -711,7 +716,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.hasLocalNotice = 0;
         o.lastSyncPhase = 0;
     }],
-    // CGameOutput — vtable 0x47654c, size 0x4, base None (abstract)
+    // CGameOutput — vtable 0x47654c, size 0x4 (abstract)
     "CGameOutput": [null, (o) => {
     }],
     // CGameOutput_Text — vtable 0x476564, size 0x110, base CGameOutput
@@ -720,7 +725,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.packetText = new Int8Array(260);
         o.writeCursor = 0;
     }],
-    // CGameScreen — vtable None, size 0xaf4, base None
+    // CGameScreen — no vtable, size 0xaf4
     "CGameScreen": [null, (o) => {
         o.backSurface = 0;
         o.buttonSurface = 0;
@@ -789,7 +794,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.currentCommand = 0;
         o.hotelNameIndex = 0;
     }],
-    // CHudButton — vtable None, size 0x78, base None
+    // CHudButton — no vtable, size 0x78
     "CHudButton": [null, (o) => {
         o.buttonId = 0;
         o.commandCode = 0;
@@ -803,7 +808,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.width = 0;
         o.height = 0;
     }],
-    // CInfoWindow — vtable None, size 0x6c4, base None
+    // CInfoWindow — no vtable, size 0x6c4
     "CInfoWindow": [null, (o) => {
         o.surface = 0;
         o.buttonMode = 0;
@@ -812,7 +817,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.hoveredButton = 0;
         o.tipIndex = 0;
     }],
-    // CJoinGameScreen — vtable None, size 0x29c, base None
+    // CJoinGameScreen — no vtable, size 0x29c
     "CJoinGameScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -836,7 +841,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.hostOptionFlag = 0;
         o.joinRequestSent = 0;
     }],
-    // CLicenceScreen — vtable None, size 0x228, base None
+    // CLicenceScreen — no vtable, size 0x228
     "CLicenceScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -846,7 +851,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.licenceNumbers = new Int32Array(7);
         o.numberInputs = Array.from({ length: 7 }, () => zeroInit({}, "CTextWidget"));
     }],
-    // CList — vtable None, size 0x10, base None
+    // CList — no vtable, size 0x10
     "CList": [null, (o) => {
         o.head = 0;
         o.tail = 0;
@@ -867,7 +872,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     // CLocalPlayer — vtable 0x488f5c, size 0x1d4, base CPlayer
     "CLocalPlayer": ["CPlayer", (o) => {
     }],
-    // CMapList — vtable None, size 0x10, base None
+    // CMapList — no vtable, size 0x10
     "CMapList": [null, (o) => {
         o.maps = zeroInit({}, "CList");
     }],
@@ -886,7 +891,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.volumeLevel = 0;
         o.savedVolume = 0;
     }],
-    // CMidiStream — vtable 0x48db1c, size 0x2c, base None (minimum; dead code)
+    // CMidiStream — vtable 0x48db1c, size 0x2c (minimum; dead code)
     "CMidiStream": [null, (o) => {
         o.streamHandle = 0;
         o.deviceId = 0;
@@ -899,17 +904,17 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.isPlaying = 0;
         o.isLooping = 0;
     }],
-    // CMmChunk — vtable None, size 0x14, base None (MMCKINFO)
+    // CMmChunk — no vtable, size 0x14 (MMCKINFO)
     "CMmChunk": [null, (o) => {
         o.ckid = 0;
         o.chunkSize = 0;
         o.fccType = 0;
     }],
-    // CMmio — vtable None, size 0x4, base None
+    // CMmio — no vtable, size 0x4
     "CMmio": [null, (o) => {
         o.hmmio = 0;
     }],
-    // CMmioInfo — vtable None, size 0x48, base None (MMIOINFO)
+    // CMmioInfo — no vtable, size 0x48 (MMIOINFO)
     "CMmioInfo": [null, (o) => {
         o.flags = 0;
         o.fccIOProc = 0;
@@ -929,16 +934,16 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.stepCountdown = 0;
         o.animFrame = 0;
     }],
-    // CMsgLog — vtable None, size 0x10, base None
+    // CMsgLog — no vtable, size 0x10
     "CMsgLog": [null, (o) => {
         o.messages = zeroInit({}, "CList");
     }],
-    // CTickerTextList — vtable None, size 0x14, base None
+    // CTickerTextList — no vtable, size 0x14
     "CTickerTextList": [null, (o) => {
         o.names = zeroInit({}, "CList");
         o.selectedIndex = 0;
     }],
-    // CVictoryCondition — vtable 0x491370, size 0x4, base None (abstract; vtable only)
+    // CVictoryCondition — vtable 0x491370, size 0x4 (abstract; vtable only)
     "CVictoryCondition": [null, (o) => {
     }],
     // CNetIncomeCondition — vtable 0x49137c, size 0xc, base CVictoryCondition
@@ -946,7 +951,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.player = 0;
         o.netIncomeThreshold = 0;
     }],
-    // CAnyMarketShareCondition — vtable 0x491388, size None, base CVictoryCondition (never constructed)
+    // CAnyMarketShareCondition — vtable 0x491388, size unknown, base CVictoryCondition (never constructed)
     "CAnyMarketShareCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.marketShareThreshold = 0;
@@ -956,7 +961,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.player = 0;
         o.unitType = 0;
     }],
-    // COwnInDistrictCondition — vtable 0x4913a0, size None, base CVictoryCondition (never constructed)
+    // COwnInDistrictCondition — vtable 0x4913a0, size unknown, base CVictoryCondition (never constructed)
     "COwnInDistrictCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.districtClass = 0;
@@ -998,7 +1003,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.illegalKind = 0;
         o.requiredCount = 0;
     }],
-    // CExactUnitReachLocationCondition — vtable 0x4913f4, size None, base CVictoryCondition (never constructed)
+    // CExactUnitReachLocationCondition — vtable 0x4913f4, size unknown, base CVictoryCondition (never constructed)
     "CExactUnitReachLocationCondition": ["CVictoryCondition", (o) => {
         o.player = 0;
         o.targetPosition = 0;
@@ -1047,7 +1052,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.pingSendTimes = new Int32Array(10);
         o.pingRingIndex = 0;
     }],
-    // CNewGameScreen — vtable None, size 0x510, base None
+    // CNewGameScreen — no vtable, size 0x510
     "CNewGameScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -1076,23 +1081,23 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lastDescriptionLength = 0;
         o.isJoinRequestSent = 0;
     }],
-    // CObList — vtable 0x475910, size 0x14, base None
+    // CObList — vtable 0x475910, size 0x14
     "CObList": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CCollectorList — vtable 0x47ca98, size 0x14, base None
+    // CCollectorList — vtable 0x47ca98, size 0x14
     "CCollectorList": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CSchedulerBucket — vtable 0x477828, size 0x14, base None (embedded only)
+    // CSchedulerBucket — vtable 0x477828, size 0x14 (embedded only)
     "CSchedulerBucket": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CCoarseSchedulerBucket — vtable 0x477864, size 0x14, base None (embedded only)
+    // CCoarseSchedulerBucket — vtable 0x477864, size 0x14 (embedded only)
     "CCoarseSchedulerBucket": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
-    // CLobbyPlayerList — vtable None, size 0x10, base None
+    // CLobbyPlayerList — no vtable, size 0x10
     "CLobbyPlayerList": [null, (o) => {
         o.items = zeroInit({}, "CList");
     }],
@@ -1138,7 +1143,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.messageGroup = 0;
         o.bribePanelEnabled = 0;
     }],
-    // CPlayer@0x130[] — vtable None, size 0x8, base None (inline struct of CPlayer)
+    // CPlayer@0x130[] — no vtable, size 0x8 (inline struct of CPlayer)
     "CPlayer@0x130[]": [null, (o) => {
         o.playerId = 0;
         o.relation = 0;
@@ -1147,7 +1152,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     "CPoliceStation": ["CStaticObject", (o) => {
         o.isCancellingOrder = 0;
     }],
-    // CPreferencesScreen — vtable None, size 0x288, base None
+    // CPreferencesScreen — no vtable, size 0x288
     "CPreferencesScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonSurface = 0;
@@ -1161,11 +1166,11 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lastSoundVolume = 0;
         o.lastMusicVolume = 0;
     }],
-    // CPtr — vtable None, size 0x4, base None
+    // CPtr — no vtable, size 0x4
     "CPtr": [null, (o) => {
         o.value = 0;
     }],
-    // CRT_tm — vtable None, size 0x24, base None (C runtime struct tm, 9 ints, returned by the gmtime/localtime shim; field order per the C standard)
+    // CRT_tm — no vtable, size 0x24 (C runtime struct tm, 9 ints, returned by the gmtime/localtime shim; field order per the C standard)
     "CRT_tm": [null, (o) => {
         o.tm_sec = 0;
         o.tm_min = 0;
@@ -1177,7 +1182,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.tm_yday = 0;
         o.tm_isdst = 0;
     }],
-    // CRefItem — vtable 0x477800, size 0x8, base None (root; fields end at +0x7)
+    // CRefItem — vtable 0x477800, size 0x8 (root; fields end at +0x7)
     "CRefItem": [null, (o) => {
         o.tag = 0;
         o.refCount = 0;
@@ -1340,7 +1345,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     // CRoad_S — vtable 0x47d230, size 0x44, base CRoad
     "CRoad_S": ["CRoad", (o) => {
     }],
-    // CScheduler — vtable 0x477808, size 0x28, base None
+    // CScheduler — vtable 0x477808, size 0x28
     "CScheduler": [null, (o) => {
         o.pages = 0;
         o.yearOverflowCount = 0;
@@ -1357,13 +1362,13 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.slotPages = 0;
         o.currentSlot = 0;
     }],
-    // CSoundSlot — vtable None, size 0x108, base None
+    // CSoundSlot — no vtable, size 0x108
     "CSoundSlot": [null, (o) => {
         o.wavePath = "";
         o.waveFormat = 0;
         o.soundBuffer = 0;
     }],
-    // CStartNetScreen — vtable None, size 0x2dc, base None
+    // CStartNetScreen — no vtable, size 0x2dc
     "CStartNetScreen": [null, (o) => {
         o.backgroundSurface = 0;
         o.buttonsSurface = 0;
@@ -1405,7 +1410,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.occupants = zeroInit({}, "CObList");
         o.parentBlock = 0;
     }],
-    // CStringTable — vtable None, size 0x12c, base None (static instance)
+    // CStringTable — no vtable, size 0x12c (static instance)
     "CStringTable": [null, (o) => {
         o.language = 0;
     }],
@@ -1448,14 +1453,14 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.pressedPart = 0;
         o.stepMode = 0;
     }],
-    // CTextWidgetBase — vtable 0x476648, size 0x14, base None (minimum; abstract)
+    // CTextWidgetBase — vtable 0x476648, size 0x14 (minimum; abstract)
     "CTextWidgetBase": [null, (o) => {
         o.widgetKind = 0;
         o.nextWidget = 0;
         o.prevWidget = 0;
         o.isFocused = 0;
     }],
-    // CTile — vtable None, size 0x18, base None
+    // CTile — no vtable, size 0x18
     "CTile": [null, (o) => {
         o.width = 0;
         o.height = 0;
@@ -1464,7 +1469,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.frameX = 0;
         o.frameY = 0;
     }],
-    // CWorld — vtable 0x48d2f0, size 0x50c, base None
+    // CWorld — vtable 0x48d2f0, size 0x50c
     "CWorld": [null, (o) => {
         o.mapWidth = 0;
         o.mapHeight = 0;
@@ -1508,7 +1513,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.eventsPerTickBudget = 0;
         o.episodeIndex = 0;
     }],
-    // DSBUFFERDESC — vtable None, size 0x14, base None
+    // DSBUFFERDESC — no vtable, size 0x14
     "DSBUFFERDESC": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1516,7 +1521,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0xc = 0;
         o.field_0x10 = 0;
     }],
-    // MIDIHDR_block — vtable None, size 0x40, base None (header; data follows at +0x40, record stride field_0x10+0x40)
+    // MIDIHDR_block — no vtable, size 0x40 (header; data follows at +0x40, record stride field_0x10+0x40)
     "MIDIHDR_block": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1525,7 +1530,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0x10 = 0;
         o.field_0x14 = 0;
     }],
-    // MMCKINFO — vtable None, size 0x14, base None
+    // MMCKINFO — no vtable, size 0x14
     "MMCKINFO": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1533,7 +1538,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0xc = 0;
         o.field_0x10 = 0;
     }],
-    // CRelayPlayer — vtable None, size 0x80, base None
+    // CRelayPlayer — no vtable, size 0x80
     "CRelayPlayer": [null, (o) => {
         o.session = 0;
         o.sentOffset = 0;
@@ -1544,7 +1549,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.playerId = 0;
         o.startOffset = 0;
     }],
-    // CRelayGame — vtable None, size 0x8c, base None
+    // CRelayGame — no vtable, size 0x8c
     "CRelayGame": [null, (o) => {
         o.logFile = 0;
         o.firstPlayer = 0;
@@ -1559,28 +1564,28 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.unknown84 = 0;
         o.useState = 0;
     }],
-    // RECT — vtable None, size 0x10, base None
+    // RECT — no vtable, size 0x10
     "RECT": [null, (o) => {
         o.left = 0;
         o.top = 0;
         o.right = 0;
         o.bottom = 0;
     }],
-    // SOCKADDR_IN — vtable None, size 0x10, base None
+    // SOCKADDR_IN — no vtable, size 0x10
     "SOCKADDR_IN": [null, (o) => {
         o.sinFamily = 0;
         o.sinPort = 0;
         o.sinAddr = 0;
         o.sinZero = new Uint8Array(8);
     }],
-    // ScenarioText — vtable None, size 0x4c, base None
+    // ScenarioText — no vtable, size 0x4c
     "ScenarioText": [null, (o) => {
         o.name = 0;
         o.storyLines = new Array(14).fill(0);
         o.objectiveLines = new Array(3).fill(0);
         o.mapName = 0;
     }],
-    // W32_BITMAP — vtable None, size 0x18, base None (Win32 SDK BITMAP)
+    // W32_BITMAP — no vtable, size 0x18 (Win32 SDK BITMAP)
     "W32_BITMAP": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1590,7 +1595,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0x12 = 0;
         o.field_0x14 = 0;
     }],
-    // W32_BITMAPINFOHEADER — vtable None, size 0x28, base None (Win32 SDK BITMAPINFOHEADER)
+    // W32_BITMAPINFOHEADER — no vtable, size 0x28 (Win32 SDK BITMAPINFOHEADER)
     "W32_BITMAPINFOHEADER": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1604,7 +1609,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0x20 = 0;
         o.field_0x24 = 0;
     }],
-    // W32_DDBLTFX — vtable None, size 0x64, base None (DirectX SDK DDBLTFX)
+    // W32_DDBLTFX — no vtable, size 0x64 (DirectX SDK DDBLTFX)
     "W32_DDBLTFX": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1630,12 +1635,12 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0x54 = zeroInit({}, "W32_DDCOLORKEY");
         o.field_0x5c = zeroInit({}, "W32_DDCOLORKEY");
     }],
-    // W32_DDCOLORKEY — vtable None, size 0x8, base None (DirectX SDK DDCOLORKEY)
+    // W32_DDCOLORKEY — no vtable, size 0x8 (DirectX SDK DDCOLORKEY)
     "W32_DDCOLORKEY": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
     }],
-    // W32_DDPIXELFORMAT — vtable None, size 0x20, base None (DirectX SDK DDPIXELFORMAT)
+    // W32_DDPIXELFORMAT — no vtable, size 0x20 (DirectX SDK DDPIXELFORMAT)
     "W32_DDPIXELFORMAT": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1646,11 +1651,11 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0x18 = 0;
         o.field_0x1c = 0;
     }],
-    // W32_DDSCAPS — vtable None, size 0x4, base None (DirectX SDK DDSCAPS)
+    // W32_DDSCAPS — no vtable, size 0x4 (DirectX SDK DDSCAPS)
     "W32_DDSCAPS": [null, (o) => {
         o.field_0x0 = 0;
     }],
-    // W32_DDSURFACEDESC — vtable None, size 0x6c, base None (DirectX 3/5 SDK DDSURFACEDESC)
+    // W32_DDSURFACEDESC — no vtable, size 0x6c (DirectX 3/5 SDK DDSURFACEDESC)
     "W32_DDSURFACEDESC": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1669,7 +1674,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0x48 = zeroInit({}, "W32_DDPIXELFORMAT");
         o.field_0x68 = 0;
     }],
-    // W32_DSBUFFERDESC — vtable None, size 0x14, base None (dsound.h (DirectX 5 SDK) DSBUFFERDESC; same shape as DSBUFFERDESC above)
+    // W32_DSBUFFERDESC — no vtable, size 0x14 (dsound.h (DirectX 5 SDK) DSBUFFERDESC; same shape as DSBUFFERDESC above)
     "W32_DSBUFFERDESC": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1677,7 +1682,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0xc = 0;
         o.field_0x10 = 0;
     }],
-    // W32_HOSTENT — vtable None, size 0x10, base None (winsock.h HOSTENT; returned by gethostbyname, host-owned)
+    // W32_HOSTENT — no vtable, size 0x10 (winsock.h HOSTENT; returned by gethostbyname, host-owned)
     "W32_HOSTENT": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x4 = 0;
@@ -1685,13 +1690,13 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0xa = 0;
         o.field_0xc = 0;
     }],
-    // W32_LOGPALETTE — vtable None, size 0x404, base None (Win32 SDK LOGPALETTE with 256 entries = 0x404 bytes; the game allocates 0x408, and the 4 bytes past palPalEntry[255] have no field)
+    // W32_LOGPALETTE — no vtable, size 0x404 (Win32 SDK LOGPALETTE with 256 entries = 0x404 bytes; the game allocates 0x408, and the 4 bytes past palPalEntry[255] have no field)
     "W32_LOGPALETTE": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;
         o.field_0x4 = Array.from({ length: 256 }, () => zeroInit({}, "W32_PALETTEENTRY"));
     }],
-    // W32_MSG — vtable None, size 0x1c, base None (Win32 SDK MSG)
+    // W32_MSG — no vtable, size 0x1c (Win32 SDK MSG)
     "W32_MSG": [null, (o) => {
         o.hwnd = 0;
         o.message = 0;
@@ -1700,38 +1705,38 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.time = 0;
         o.pt = zeroInit({}, "W32_POINT");
     }],
-    // W32_PALETTEENTRY — vtable None, size 0x4, base None (Win32 SDK PALETTEENTRY)
+    // W32_PALETTEENTRY — no vtable, size 0x4 (Win32 SDK PALETTEENTRY)
     "W32_PALETTEENTRY": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x1 = 0;
         o.field_0x2 = 0;
         o.field_0x3 = 0;
     }],
-    // W32_POINT — vtable None, size 0x8, base None (Win32 SDK POINT)
+    // W32_POINT — no vtable, size 0x8 (Win32 SDK POINT)
     "W32_POINT": [null, (o) => {
         o.x = 0;
         o.y = 0;
     }],
-    // W32_RECT — vtable None, size 0x10, base None (Win32 SDK RECT)
+    // W32_RECT — no vtable, size 0x10 (Win32 SDK RECT)
     "W32_RECT": [null, (o) => {
         o.left = 0;
         o.top = 0;
         o.right = 0;
         o.bottom = 0;
     }],
-    // W32_RGBQUAD — vtable None, size 0x4, base None (Win32 SDK RGBQUAD)
+    // W32_RGBQUAD — no vtable, size 0x4 (Win32 SDK RGBQUAD)
     "W32_RGBQUAD": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x1 = 0;
         o.field_0x2 = 0;
         o.field_0x3 = 0;
     }],
-    // W32_SIZE — vtable None, size 0x8, base None (Win32 SDK SIZE)
+    // W32_SIZE — no vtable, size 0x8 (Win32 SDK SIZE)
     "W32_SIZE": [null, (o) => {
         o.cx = 0;
         o.cy = 0;
     }],
-    // W32_WNDCLASSA — vtable None, size 0x28, base None (Win32 SDK WNDCLASSA)
+    // W32_WNDCLASSA — no vtable, size 0x28 (Win32 SDK WNDCLASSA)
     "W32_WNDCLASSA": [null, (o) => {
         o.style = 0;
         o.lpfnWndProc = 0;
@@ -1744,7 +1749,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lpszMenuName = 0;
         o.lpszClassName = 0;
     }],
-    // W32_WSADATA — vtable None, size 0x190, base None (WinSock 1.1 SDK WSADATA; WSADESCRIPTION_LEN 256, WSASYS_STATUS_LEN 128, 2 bytes padding at +0x18a)
+    // W32_WSADATA — no vtable, size 0x190 (WinSock 1.1 SDK WSADATA; WSADESCRIPTION_LEN 256, WSASYS_STATUS_LEN 128, 2 bytes padding at +0x18a)
     "W32_WSADATA": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;
@@ -1754,7 +1759,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.field_0x188 = 0;
         o.field_0x18c = 0;
     }],
-    // WAVEFORMATEX — vtable None, size 0x12, base None (cbExtra follows)
+    // WAVEFORMATEX — no vtable, size 0x12 (cbExtra follows)
     "WAVEFORMATEX": [null, (o) => {
         o.field_0x0 = 0;
         o.field_0x2 = 0;

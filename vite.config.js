@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // The game fetches its data at run time from the page-relative 'assets/' directory
-// (src/host/winmain.ts IMAGE_URL, src/host/files.ts preloadAssets), so assets/ is copied
+// (src/host/files.ts preloadAssets, pictures.ts, audio.ts, cursor.ts), so assets/ is copied
 // to dist/assets as is, and the bundled JS goes to dist/js.
 function copyGameAssets() {
     let outDir;

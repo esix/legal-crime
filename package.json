@@ -1,7 +1,7 @@
 {
   "name": "legal-crime",
   "version": "0.1.0",
-  "description": "Legal Crime (Capone) JavaScript port",
+  "description": "Legal Crime (Capone) TypeScript port",
   "private": true,
   "type": "module",
   "scripts": {
