@@ -8,6 +8,7 @@ import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
 import { CPacket, Point, Rect } from "../classes.ts";
 import { crtFloor, format } from "../crt.ts";
+import { UNIT_COMMAND } from "../hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, KIND, LIST_OP, MESSAGE_KIND, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { drawShadowedText } from "../text.ts";
@@ -16,7 +17,7 @@ import { HUD, SLIDERS } from "./layout.ts";
 import { cellToScreen, findObjectAtScreen } from "./mapView.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
 // </imports>
-import type { CGameScreen, CLocalPlayer } from "../classes.ts";
+import type { CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CText } from "../../host/draw.ts";
 
@@ -32,6 +33,58 @@ const BRIBE_HOVER_TEXTS = [
     { share: 0x46, points: 0x47, point: 0x48 },    // "... bribe politician", "Politician own %1.0f points ...", ...
     { share: 0x49, points: 0x4a, point: 0x4b },    // "... bribe police", "Police own %1.0f points ...", ...
 ];
+
+// The hover text of the armed command over a map object (TEXT_GROUP.GAME_SCREEN indices; every text is "<verb> %s"
+// with the object's type name), by target and relation. byCommand is indexed by the armed button's command code
+// GO_TO, ATTACK, EXTORT, STAND_GROUND, FRENZY, FORCE_GO_TO, FORCE_ATTACK (UNIT_COMMAND 0..6); 0 = no text. hq replaces
+// the GO_TO / FORCE_GO_TO text over an HQ (buildings only; 0 = no HQ case). (The original has one switch per copy.)
+interface ArmedCommandTexts { hq: number; byCommand: number[] }
+const ARMED_COMMAND_TEXTS: Record<string, ArmedCommandTexts> = {
+    // "Attack" over an HQ, else "Extort"; "Attack", "Extort", -, "Destroy", as GO_TO, as ATTACK
+    BUILDING_ENEMY: { hq: 0x28, byCommand: [0x29, 0x2a, 0x2b, 0, 0x2c, 0x29, 0x2a] },
+    BUILDING_ALLY: { hq: 0x2d, byCommand: [0x2e, 0x2f, 0x30, 0, 0x31, 0x2e, 0x2f] },
+    // ATTACK has no text over an ownerless building, FORCE_ATTACK has its own ("Attack")
+    BUILDING_NO_OWNER: { hq: 0x32, byCommand: [0x33, 0, 0x35, 0, 0x36, 0x33, 0x34] },
+    // "Attack" for GO_TO, ATTACK and EXTORT, -, "Terminate", as GO_TO, as ATTACK
+    UNIT_ENEMY: { hq: 0, byCommand: [0x37, 0x38, 0x39, 0, 0x3a, 0x37, 0x38] },
+    UNIT_ALLY: { hq: 0, byCommand: [0x3b, 0x3c, 0x3d, 0, 0x3e, 0x3b, 0x3c] },
+};
+
+// The hover label's position: the object's cell in screen coordinates (the original's three copies).
+function hoverLabelPosition(screen: CGameScreen, hovered: CMapObject): { x: number; y: number } {
+  const { x, y } = cellToScreen(screen, hovered.getPosition());
+  return { x: (((x - screen.scrollX) | 0) + screen.mapViewLeft) | 0, y: (((y - screen.scrollY) | 0) + screen.mapViewTop) | 0 };
+}
+
+// The hover label test: (x, y) lies strictly inside the map view (all four bounds exclusive; the original's three
+// copies).
+function isInsideMapView(screen: CGameScreen, x: number, y: number): boolean {
+  return !(screen.mapViewLeft >= x) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
+      && !(screen.mapViewTop >= y) && !(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y);
+}
+
+// The text of the command armed for the selection over `hovered`, or null when there is none: nothing is selected,
+// the first selected object is not a unit, no command is armed, the armed button's code is past FORCE_ATTACK, or
+// `texts` has no text for it. (The original's five copies, each a switch on the code; the caller keeps textBuf on
+// null.)
+function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts: ArmedCommandTexts): string | null {
+  const lst = screen.selectionList;
+  const b = lst.seek(LIST_OP.FIRST, 0);
+  if (b === 0) return null;
+  if (b.isMobileObject() === 0) return null;
+  if (screen.armedCommand <= -1) return null;
+  // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
+  if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
+  const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
+  if (ugt(t, 6)) return null;
+  let textIndex = texts.byCommand[t];
+  if ((t === UNIT_COMMAND.GO_TO || t === UNIT_COMMAND.FORCE_GO_TO) && texts.hq !== 0 && hovered.getKind() === KIND.HQ) {
+    textIndex = texts.hq;
+  }
+  if (textIndex === 0) return null;
+  const name = hovered.getTypeName();
+  return format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, textIndex), name);
+}
 
 // Original: sub_40ffd0 at 0x40ffd0
 // position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
@@ -130,16 +183,11 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
       let tail = -1;
       L_tail: {
         if (hovered.getKind() === KIND.BUSINESS || hovered.getKind() === KIND.HQ) {
-          ({ x: labelX, y: labelY } = cellToScreen(screen, hovered.getPosition()));
-          labelX = (((labelX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
-          labelY = (((labelY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
+          ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
           // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
           // string, so nothing is overwritten.
           textBuf = format("%s", hovered.getTypeName());
-          if (screen.mapViewLeft >= labelX) break L_tail;
-          if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
-          if (screen.mapViewTop >= labelY) break L_tail;
-          if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= labelY) break L_tail;
+          if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
           const relation = hovered.getLocalRelation();
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
@@ -148,155 +196,39 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               break;
             case RELATION.ENEMY: {
               tail = TEXT_COLOR.RED + ALIGN_CENTER;
-              const lst = screen.selectionList;
-              const b = lst.seek(LIST_OP.FIRST, 0);
-              if (b === 0) break;
-              if (b.isMobileObject() === 0) break;
-              if (screen.armedCommand <= -1) break;
-              // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-              if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
-              const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
-              if (ugt(t, 6)) break;
-              switch (t) {
-                case 0: case 5:
-                  if (hovered.getKind() === KIND.HQ) {
-                    const name = hovered.getTypeName();
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x28), name);   // "Attack %s"
-                  } else {
-                    // same with string (5, 0x29)
-                    const name = hovered.getTypeName();
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x29), name);   // "Extort %s"
-                  }
-                  break;
-                case 1: case 6: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2a), name);   // "Attack %s"
-                  break;
-                }
-                case 2: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2b), name);   // "Extort %s"
-                  break;
-                }
-                case 3:
-                  break;
-                case 4: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2c), name);   // "Destroy %s"
-                  break;
-                }
-              }
+              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_ENEMY);
+              if (armedText !== null) textBuf = armedText;
               break;
             }
             case RELATION.ALLY: {
               tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
-              const lst = screen.selectionList;
-              const b = lst.seek(LIST_OP.FIRST, 0);
-              if (b === 0) break;
-              if (b.isMobileObject() === 0) break;
-              if (screen.armedCommand <= -1) break;
-              // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-              if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
-              const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
-              if (ugt(t, 6)) break;
-              switch (t) {
-                case 0: case 5:
-                  if (hovered.getKind() === KIND.HQ) {
-                    const name = hovered.getTypeName();
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2d), name);   // "Attack %s"
-                  } else {
-                    const name = hovered.getTypeName();
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2e), name);   // "Extort %s"
-                  }
-                  break;
-                case 1: case 6: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x2f), name);   // "Attack %s"
-                  break;
-                }
-                case 2: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x30), name);   // "Extort %s"
-                  break;
-                }
-                case 3:
-                  break;
-                case 4: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x31), name);   // "Destroy %s"
-                  break;
-                }
-              }
+              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_ALLY);
+              if (armedText !== null) textBuf = armedText;
               break;
             }
             case RELATION.NO_OWNER: {
               tail = TEXT_COLOR.MINT + ALIGN_CENTER;
-              const lst = screen.selectionList;
-              const b = lst.seek(LIST_OP.FIRST, 0);
-              if (b === 0) break;
-              if (b.isMobileObject() === 0) break;
-              if (screen.armedCommand <= -1) break;
-              // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-              if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
-              const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
-              if (ugt(t, 6)) break;
-              switch (t) {
-                case 0: case 5:
-                  if (hovered.getKind() === KIND.HQ) {
-                    const name = hovered.getTypeName();
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x32), name);   // "Attack %s"
-                  } else {
-                    const name = hovered.getTypeName();
-                    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x33), name);   // "Extort %s"
-                  }
-                  break;
-                case 1: case 3:
-                  break;
-                case 2: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x35), name);   // "Extort %s"
-                  break;
-                }
-                case 4: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x36), name);   // "Destroy %s"
-                  break;
-                }
-                case 6: {
-                  const name = hovered.getTypeName();
-                  textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x34), name);   // "Attack %s"
-                  break;
-                }
-              }
+              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.BUILDING_NO_OWNER);
+              if (armedText !== null) textBuf = armedText;
               break;
             }
           }
         } else {
           if (hovered.getKind() === KIND.POLICE_STATION) {
-            ({ x: labelX, y: labelY } = cellToScreen(screen, hovered.getPosition()));
-            labelX = (((labelX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
-            labelY = (((labelY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
+            ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
             // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
             // string, so nothing is overwritten.
             textBuf = format("%s", hovered.getTypeName());
-            if (screen.mapViewLeft >= labelX) break L_tail;
-            if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
-            if (screen.mapViewTop >= labelY) break L_tail;
-            if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= labelY) break L_tail;
+            if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
             tail = TEXT_COLOR.MINT + ALIGN_CENTER;
             break L_tail;
           }
           if (hovered.isMobileObject() === 0) break L_tail;
-          ({ x: labelX, y: labelY } = cellToScreen(screen, hovered.getPosition()));
-          labelX = (((labelX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
-          labelY = (((labelY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
+          ({ x: labelX, y: labelY } = hoverLabelPosition(screen, hovered));
           // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
           // string, so nothing is overwritten.
           textBuf = format("%s", hovered.getTypeName());
-          if (screen.mapViewLeft >= labelX) break L_tail;
-          if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
-          if (screen.mapViewTop >= labelY) break L_tail;
-          if (((screen.mapViewTop + screen.mapViewHeight) | 0) <= labelY) break L_tail;
+          if (!isInsideMapView(screen, labelX, labelY)) break L_tail;
           const relation = hovered.getLocalRelation();
           if (ugt(relation, 4)) break L_tail;
           switch (relation) {
@@ -307,78 +239,16 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               tail = TEXT_COLOR.MINT + ALIGN_CENTER;
               break;
             case RELATION.ENEMY: {
-              const lst = screen.selectionList;
-              const b = lst.seek(LIST_OP.FIRST, 0);
-              if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
-                // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-                if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
-                const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
-                if (!ugt(t, 6)) {
-                  switch (t) {
-                    case 0: case 5: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x37), name);   // "Attack %s"
-                      break;
-                    }
-                    case 1: case 6: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x38), name);   // "Attack %s"
-                      break;
-                    }
-                    case 2: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x39), name);   // "Attack %s"
-                      break;
-                    }
-                    case 3:
-                      break;
-                    case 4: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3a), name);   // "Terminate %s"
-                      break;
-                    }
-                  }
-                }
-              }
+              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ENEMY);
+              if (armedText !== null) textBuf = armedText;
               const owner = hovered.getHostObject();
               if (owner.isVisible() === 0) break L_tail;
               tail = TEXT_COLOR.RED + ALIGN_CENTER;
               break;
             }
             case RELATION.ALLY: {
-              const lst = screen.selectionList;
-              const b = lst.seek(LIST_OP.FIRST, 0);
-              if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
-                // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-                if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
-                const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
-                if (!ugt(t, 6)) {
-                  switch (t) {
-                    case 0: case 5: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3b), name);   // "Attack %s"
-                      break;
-                    }
-                    case 1: case 6: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3c), name);   // "Attack %s"
-                      break;
-                    }
-                    case 2: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3d), name);   // "Attack %s"
-                      break;
-                    }
-                    case 3:
-                      break;
-                    case 4: {
-                      const name = hovered.getTypeName();
-                      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x3e), name);   // "Terminate %s"
-                      break;
-                    }
-                  }
-                }
-              }
+              const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ALLY);
+              if (armedText !== null) textBuf = armedText;
               const owner = hovered.getHostObject();
               if (owner.isVisible() === 0) break L_tail;
               tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
