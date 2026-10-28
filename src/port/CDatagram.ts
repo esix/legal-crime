@@ -106,8 +106,9 @@ export interface GameRecord {
     comment: string;
 }
 
-// The version string (char* at 0x47696c): the tail of the game title.
-const VERSION_STRING = ": Дон Капоне»";
+// The version string (char* at 0x47696c): the tail of the game title. Also shown by the list server's
+// VERSION_TOO_OLD info window (application/listServer.ts).
+export const VERSION_STRING = ": Дон Капоне»";
 
 // vtable 0x48d6b8
 export class CDatagram extends CRefItem {

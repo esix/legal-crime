@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
-import { CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND } from "../classes.ts";
+import { CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND, VERSION_STRING } from "../classes.ts";
 import { crtOperatorDelete, format, memmove } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -43,8 +43,6 @@ const licenceWindows = () => [
     },
 ];
 
-// Read-only string used in the message-9 info window (the tail of the game title).
-const MSG9_NAME_STRING = ": Дон Капоне»";
 
 // Original: sub_419a92 at 0x419a92
 // (The original returns the start-net screen's resend result, or 0; no caller reads it.)
@@ -169,7 +167,7 @@ export function dispatchListCommPackets(app: CApp): void {
                 if (win && win.openWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
                     const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
-                    textBuf = format(fmt, MSG9_NAME_STRING);
+                    textBuf = format(fmt, VERSION_STRING);
                     win.setBodyLine(1, textBuf);
                     win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x2d));   // "Your must update your game before you may play a..."
                     win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x2e));   // "Get current version from our www server."
