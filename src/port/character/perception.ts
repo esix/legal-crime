@@ -134,7 +134,7 @@ export function scanSurroundings(character: CCharacter) {
             if (!unit.isAlive()) {
               break scanCell;
             }
-            if (!unit.isRevealed()) {
+            if (!(unit as CCharacter).isRevealed()) {
               break scanCell;
             }
             // A unit counts as a target if it is an enemy or ownerless, or, for an ownerless scanner, if it
@@ -159,12 +159,12 @@ export function scanSurroundings(character: CCharacter) {
             const unitDist = character.getDistanceTo(unit);
             if (unit.isUnderAttack()) {
               if (x87Lt(fromDouble(unitDist), fromDouble(fighterDist))) {
-                nearestFighter = unit;
+                nearestFighter = unit as CCharacter;
                 fighterDist = unitDist;
               }
             } else {
               if (x87Lt(fromDouble(unitDist), fromDouble(enemyDist))) {
-                nearestEnemy = unit;
+                nearestEnemy = unit as CCharacter;
                 enemyDist = unitDist;
               }
             }

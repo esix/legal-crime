@@ -4,7 +4,7 @@
 // <imports>
 import { CUnitOrderCommand, setClass } from "./classes.ts";
 import { FACTORY_ID, KIND, LIST_OP, UNIT_TYPE } from "./ids.ts";
-import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
+import type { CCadillac, CCharacter, CMapObject, CWorld } from "./classes.ts";
 // </imports>
 
 // vtable 0x485514
@@ -24,9 +24,9 @@ export class CBoardCarCommand extends CUnitOrderCommand {
               if (occupant) {
                 do {
                   if (occupant.getKind() === KIND.CHARACTER) {
-                    if (occupant.getUnitType() === UNIT_TYPE.CADILLAC) {
+                    if ((occupant as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {
                       // A UNIT_TYPE.CADILLAC character is always a CCadillac, the only class with boardPassenger.
-                      if (occupant.boardPassenger(this.actor)) {
+                      if ((occupant as CCadillac).boardPassenger(this.actor as CCharacter)) {
                         boarded = 1;
                       }
                     }

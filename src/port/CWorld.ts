@@ -39,7 +39,7 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
-import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
+import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CRoad, CScheduledEvent, CStaticObject, CUnitOrderCommand, CVictoryCondition, GameCommunication } from "./classes.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
 
 /**
@@ -346,7 +346,7 @@ export class CWorld {
         if (occupantCount !== 1) {
             return 1;
         }
-        const occupant = cellObj.getFirstOccupant();
+        const occupant = cellObj.getFirstOccupant() as CMobileObject;   // occupantCount is 1
         const command = occupant.getCurrentCommand();
         if (!command) {
             return 2;
@@ -354,7 +354,7 @@ export class CWorld {
         if ((command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER) {
             const nextPeriod = roundUpToNextPeriod(this.getGameTimeValue());
             const interval = getBaseTimeInterval() >>> 0;
-            const deadline = addGameTime(command.getTimestamp(), interval) >>> 0;
+            const deadline = addGameTime((command as CUnitOrderCommand).getTimestamp(), interval) >>> 0;
             if (isUnsignedLess(deadline, nextPeriod) !== 0) {
                 return 4;
             }

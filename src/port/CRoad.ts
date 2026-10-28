@@ -45,7 +45,7 @@ export class CRoad extends CStaticObject {
     // Returns 0 if any live occupant is under attack, else 1. The unit is not looked at.
     canBeEnteredBy(mobile: CMobileObject) {
       const list = this.getOccupantList();
-      let occupant: CMobileObject | 0 = list.seek(LIST_OP.FIRST, 0);
+      let occupant = list.seek(LIST_OP.FIRST, 0);
       if (!occupant) {
         return 1;
       }

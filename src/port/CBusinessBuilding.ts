@@ -1066,11 +1066,11 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4232c1 at 0x4232c1
     /** Capture-chance weight of a character by its unit type (0 if not a character). */
-    getUnitCaptureInfluence(unit: CCharacter) {
+    getUnitCaptureInfluence(unit: CMobileObject) {
       if (unit.getKind() !== KIND.CHARACTER) {
         return 0;
       }
-      const unitType = unit.getUnitType();
+      const unitType = (unit as CCharacter).getUnitType();
       if (unitType === UNIT_TYPE.THUG) {
         return 5;
       }
@@ -1220,7 +1220,7 @@ export class CBusinessBuilding extends CStaticObject {
                   if (occupant !== 0) {
                     if (occupant.getKind() === KIND.CHARACTER) {
                       if (occupant.isAlive() !== 0) {
-                        if (occupant.isRevealed() !== 0) {
+                        if ((occupant as CCharacter).isRevealed() !== 0) {
                           let take = false;
                           if (this.owner !== 0) {
                             const occupantOwner = occupant.getOwner();
@@ -1233,7 +1233,7 @@ export class CBusinessBuilding extends CStaticObject {
                             take = true;
                           }
                           if (take) {
-                            target = occupant;
+                            target = occupant as CCharacter;
                           }
                         }
                       }

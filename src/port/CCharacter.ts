@@ -948,7 +948,7 @@ export class CCharacter extends CMobileObject {
         case UNIT_COMMAND.GO_TO: {
           let boardCar = false;
           if (targetObj.getKind() === KIND.CHARACTER) {
-            if (targetObj.getUnitType() === UNIT_TYPE.CADILLAC) {
+            if ((targetObj as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {
               if (this.getUnitType() !== UNIT_TYPE.CADILLAC) {
                 boardCar = true;
               }

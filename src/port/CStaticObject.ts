@@ -25,7 +25,9 @@ const FOG_EDGES = [
 
 export abstract class CStaticObject extends CMapObject {
     declare cellPos: number;            // packed x | y << 16
-    declare occupants: CObList;         // the mobiles in the cell
+    // The mobiles in the cell. A CCityBlock's list instead holds the static objects placed on the block
+    // (CWorld.registerObject); blocks are not in the cell grid, so the code that walks cell occupants never meets it.
+    declare occupants: CObList<CMobileObject>;
     declare parentBlock: CCityBlock | 0;
 
     // Pure virtual in the original (null vtable slot 25).
@@ -98,7 +100,7 @@ export abstract class CStaticObject extends CMapObject {
         return result;
       }
       const list = this.occupants;
-      const occupant: CMobileObject | 0 = list.seek(LIST_OP.FIRST, 0);
+      const occupant = list.seek(LIST_OP.FIRST, 0);
       const spriteId = this.getSpriteId();
       result = tileDrawer.drawSprite(int16(spriteId), x, y, -1);
       if (occupant === 0) {
@@ -124,7 +126,7 @@ export abstract class CStaticObject extends CMapObject {
       let cellObj: CStaticObject;
       let objectId: number;
       const list = this.occupants;
-      let occupant: CMobileObject | 0 = list.seek(LIST_OP.LAST, 0);
+      let occupant = list.seek(LIST_OP.LAST, 0);
       // The parent is always a CCityBlock here. A missing parent crashes the original; here it throws a TypeError
       // at the same point.
       const parent = this.parentBlock as CCityBlock;
@@ -250,11 +252,12 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_4392f0 at 0x4392f0
-    // Removes occupant from the list, then inserts it at the front (LIST_INSERT.FRONT).
+    // Removes occupant from the list, then inserts it at the front (LIST_INSERT.FRONT). A static occupant only goes
+    // into a CCityBlock's list (see occupants).
     addOccupant(occupant: CMapObject) {
       const list = this.occupants;
-      list.removeAll(occupant);
-      return list.insert(LIST_INSERT.FRONT, occupant);
+      list.removeAll(occupant as CMobileObject);
+      return list.insert(LIST_INSERT.FRONT, occupant as CMobileObject);
     }
 
     // Original: sub_439320 at 0x439320
@@ -268,7 +271,7 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_439350 at 0x439350
     removeOccupant(occupant: CMapObject) {
       const list = this.occupants;
-      return list.removeAll(occupant);
+      return list.removeAll(occupant as CMobileObject);
     }
 
     // Original: sub_439370 at 0x439370
@@ -345,7 +348,7 @@ export abstract class CStaticObject extends CMapObject {
     countLiveOccupants() {
       let count = 0;
       const list = this.occupants;
-      let occupant: CMobileObject | 0 = list.seek(LIST_OP.FIRST, count);
+      let occupant = list.seek(LIST_OP.FIRST, count);
       if (occupant === 0) {
         return count;
       }
