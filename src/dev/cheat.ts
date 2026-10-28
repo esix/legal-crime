@@ -23,9 +23,9 @@
 //   * Arguments are validated; on bad input or a wrong game state a console error is printed and nothing changes.
 //   * Single-player testing only: the cheats act locally and bypass the world's command stream, so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
-//   * Fields are addressed by offset (field_0xNN) through the accessors registerClasses installs from FIELD_NAMES.
+//   * Fields are addressed by their property names (runtime/layouts.ts FIELD_NAMES maps the original offsets).
 // <imports>
-import { playGameSound, postGameMessage } from '../port/app.ts';
+import { NO_MESSAGE_POS, playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.ts';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.ts';
@@ -63,7 +63,7 @@ function game(needAliveLocal = true): { app: any, world: any, local: any } | nul
     return { app, world, local };
 }
 
-// Iterates CWorld list k exactly as the game does: seek(4, 0) = first, seek(5, 0) = next. Returns a JS array
+// Iterates CWorld list k exactly as the game does: seek(LIST_OP.FIRST, 0), then seek(LIST_OP.NEXT, 0). Returns a JS array
 // snapshot so callers may change the world.
 function worldList(world: any, k: number): any[] {
     const list = world.getCategoryList(k);
@@ -125,14 +125,14 @@ function addMoney(amount: unknown) {
     if (!isInt(amount)) return err('addMoney(amount): amount must be an integer, e.g. cheat.addMoney(1000000)');
     const g = game(); if (!g) return false;
     const p = g.local;
-    const next = p.field_0x10 + amount;   // CPlayer +0x10 = cash (int32)
+    const next = p.cash + amount;   // CPlayer +0x10 = cash (int32)
     if (next > 0x7fffffff || next < -0x80000000) return err('addMoney: result would overflow the int32 cash field');
     // Same store as the cash update at the end of the player's income method (sub_430790). That method itself is
     // not used because it diverts part of the sum into the category budgets. The HUD picks the cash up on its next
     // redraw.
-    p.field_0x10 = next | 0;
-    log('cash is now $' + p.field_0x10);
-    return p.field_0x10;
+    p.cash = next | 0;
+    log('cash is now $' + p.cash);
+    return p.cash;
 }
 
 function troopTypes() {
@@ -149,9 +149,9 @@ function troopTypes() {
 // Anchor for new troops: the first selected object owned by the local player (CGameScreen = CApp +0x4c, selection
 // CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it).
 function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what: string } | null {
-    const scr = g.app.field_0x4c;
-    if (scr && scr.field_0x8b8) {
-        const sel = scr.field_0x8b8;
+    const scr = g.app.gameScreen;
+    if (scr && scr.selectionList) {
+        const sel = scr.selectionList;
         for (let o = sel.seek(LIST_OP.FIRST, 0); o; o = sel.seek(LIST_OP.NEXT, 0)) {
             if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };
         }
@@ -190,15 +190,12 @@ function addTroop(type: unknown, count: unknown = 1) {
     return true;
 }
 
-// Message position "none" of the episode result message.
-const NO_MESSAGE_POS = -1;
-
 // Win: destroy every rival's HQ through the game's own damage path, which eliminates the owner; the last
 // elimination makes the game post its own victory message.
 function win() {
     const g = game(); if (!g) return false;
     const { app, world, local } = g;
-    if (app.field_0xd884) return err('win: a game dialog is already open (CApp +0xd884); close it first');
+    if (app.infoWindow) return err('win: a game dialog is already open (CApp +0xd884); close it first');
     const rivals = worldList(world, WORLD_LIST.PLAYERS).filter((p) => p !== local && p.isAlive());
     for (const p of rivals) {
         const hq = p.findRecruitBase();
@@ -218,13 +215,13 @@ function win() {
     }
     // Elimination posts the victory text 0x13/3 as message type 3 once fewer than two players remain alive; the
     // game then opens the game-over window (CApp +0xd884, victory flag +0xe890 = 1).
-    if (!app.field_0xd884) {
+    if (!app.infoWindow) {
         // Fallback (no rivals in this episode, or that path printed nothing): the SUCCESS branch of the episode
         // result check (sub_43c1b2).
-        const fileName = EPISODE_FILE_NAMES[int16(world.field_0x50a)];
+        const fileName = EPISODE_FILE_NAMES[int16(world.episodeIndex)];
         postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
-        world.field_0x16e = 0;
-        world.field_0x17a = 0;
+        world.gameRunning = 0;
+        world.notifyCallback = 0;
         log('win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)');
     } else {
         log('win: eliminated ' + rivals.length + ' rival(s); the game posted its victory window');
@@ -273,11 +270,11 @@ function heal() {
 let revealTimer: ReturnType<typeof setInterval> | 0 = 0;
 function revealPass(quiet: boolean): boolean {
     const app = appObj();
-    const world = app && app.field_0xd878;
+    const world = app && app.world;
     if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
     const touch = (o: any) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
-    const W = int16(world.field_0x6), H = int16(world.field_0x8);   // map bounds used by isCellInMapBounds
+    const W = int16(world.mapWidth), H = int16(world.mapHeight);   // map bounds used by isCellInMapBounds
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
             const pos = pack16(x, y);
@@ -314,10 +311,10 @@ const rushed = new WeakMap<object, number>();   // command -> time it was moved 
 const TIMED = new Map<object, number>([[CRecruitCommand.prototype, 0x3e8], [CUpgradeBusinessCommand.prototype, 0x3e8], [CRepairCommand.prototype, 0x3eb]]);
 function buildPass(quiet: boolean): number {
     const app = appObj();
-    const world = app && app.field_0xd878;
+    const world = app && app.world;
     const local = world && world.getLocalPlayer();
     if (!local) { if (!quiet) err('instantBuild: no mission is running'); return -1; }
-    const sched = world.field_0x15a;                                            // CScheduler
+    const sched = world.scheduler;                                            // CScheduler
     let n = 0;
     for (const obj of worldList(world, WORLD_LIST.BUILDINGS)) {
         if (obj.getOwner() !== local) continue;
@@ -329,8 +326,8 @@ function buildPass(quiet: boolean): number {
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
         const time = head.getEventTime(new CPtr());                         // a number here; a CPtr in the reference tree
-        const when = (typeof time === 'number' ? time : time.field_0x0) >>> 0;  // its time
-        if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.field_0x34.setValue(when);   // end stamp
+        const when = (typeof time === 'number' ? time : time.value) >>> 0;  // its time
+        if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.endTime.setValue(when);   // end stamp (+0x34)
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
         n++;
@@ -412,10 +409,10 @@ function influence() {
     const p = g.local;
     const rows = FACTIONS.map((fac) => ({
         faction: fac.keys[0], index: fac.cat,
-        favourPoints: p.field_0xb8[fac.cat],
-        bribeLevel: p.field_0xa4[fac.cat],
-        incomeSharePct: p.field_0x90[fac.cat],                           // slider weight
-        hud: favourLine(fac, p.field_0xb8[fac.cat]),
+        favourPoints: p.favourPoints[fac.cat],
+        bribeLevel: p.bribeTotals[fac.cat],
+        incomeSharePct: p.bribeShares[fac.cat],                           // slider weight
+        hud: favourLine(fac, p.favourPoints[fac.cat]),
         maxActionLevel: Math.max(...favourRows(fac.cat).map((r) => r.minLevel)),
     }));
     console.table(rows);
@@ -442,12 +439,12 @@ function addInfluence(faction: unknown, amount?: unknown) {
     const g = game(); if (!g) return false;
     const p = g.local;
     const perPoint = FAVOUR_POINT_PRICE[fac.cat];                    // 5000 $ per point for categories 1..4
-    const level = Math.max(0, Math.min(0x7fffffff, Math.trunc(p.field_0xa4[fac.cat] + amount * perPoint)));
-    const points = Math.max(0, p.field_0xb8[fac.cat] + amount);
-    p.field_0xa4[fac.cat] = level | 0;
-    p.field_0xb8[fac.cat] = Math.fround(points);
-    log(favourLine(fac, p.field_0xb8[fac.cat]) + ' (bribe level ' + p.field_0xa4[fac.cat] + ')');
-    return p.field_0xb8[fac.cat];
+    const level = Math.max(0, Math.min(0x7fffffff, Math.trunc(p.bribeTotals[fac.cat] + amount * perPoint)));
+    const points = Math.max(0, p.favourPoints[fac.cat] + amount);
+    p.bribeTotals[fac.cat] = level | 0;
+    p.favourPoints[fac.cat] = Math.fround(points);
+    log(favourLine(fac, p.favourPoints[fac.cat]) + ' (bribe level ' + p.bribeTotals[fac.cat] + ')');
+    return p.favourPoints[fac.cat];
 }
 
 // The game has no maximum, so "max" = everything the game ever checks is satisfied: level >= the highest minimum of
@@ -461,8 +458,8 @@ function maxInfluence() {
         let level = Math.max(...rows.map((r) => r.minLevel));
         if (fac.cat === 4) level = Math.max(level, POLICE_RELIEF_CURVE[3].key);   // 19 500 000
         const points = rows.reduce((s, r) => s + r.points, 0);
-        if (p.field_0xa4[fac.cat] < level) p.field_0xa4[fac.cat] = level | 0;
-        if (p.field_0xb8[fac.cat] < points) p.field_0xb8[fac.cat] = Math.fround(points);
+        if (p.bribeTotals[fac.cat] < level) p.bribeTotals[fac.cat] = level | 0;
+        if (p.favourPoints[fac.cat] < points) p.favourPoints[fac.cat] = Math.fround(points);
     }
     return influence();
 }
@@ -488,23 +485,23 @@ function help() {
 }
 
 // Gives the local player every selected object (owner field +0x14), to test the panels of owned buildings.
-// Fields only: each selection list item is a wrapper whose field_0x8 is the object; world.field_0x162 is the local
-// player.
+// Fields only: each selection list node holds a CObjectRef whose target is the object; world.localPlayer is the
+// local player.
 function ownSelected() {
-    const app = appObj(), world = app && app.field_0xd878, local = world && world.field_0x162;
-    if (!local || !app.field_0x4c) return err('no mission is running');
+    const app = appObj(), world = app && app.world, local = world && world.localPlayer;
+    if (!local || !app.gameScreen) return err('no mission is running');
     let n = 0;
-    for (let node = app.field_0x4c.field_0x8b8.field_0x4.field_0x0; node; node = node.field_0x8) { node.field_0x10.field_0x8.field_0x14 = local; n++; }
+    for (let node = app.gameScreen.selectionList.items.head; node; node = node.next) { node.item.target.owner = local; n++; }
     log('the local player now owns ' + n + ' selected object(s)');
     return true;
 }
 
-// Raw field keys (field_0xNN) so the same cheat also runs in the reference tree: app.field_0xd450 is the config,
-// config.field_0x3bc the highest episode reached (0-based), which caps the campaign screen's episode selection.
+// config.highestEpisode is the highest episode reached (0-based), which caps the campaign screen's episode
+// selection.
 function unlockEpisodes(highest: number = 20) {
-    const app = appObj(), config = app && app.field_0xd450;
+    const app = appObj(), config = app && app.config;
     if (!config) return err('no app config');
-    config.field_0x3bc = highest | 0;
+    config.highestEpisode = highest | 0;
     log('episodes up to ' + ((highest | 0) + 1) + ' can be selected');
     return true;
 }

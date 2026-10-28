@@ -1,6 +1,11 @@
-// Helpers that go through the global app object: messages, sounds, banner, HUD buttons, comm status,
-// the window procedure, WinMain's command-line parser and the CD audio global. (WinMain itself is in
-// host/winmain.ts.)
+// Free functions of the original that reach the game through the global app object G.app, so that game code without
+// an app pointer can use them:
+//   - game messages (postGameMessage, NO_MESSAGE_POS), sounds, the banner, CD music mode, HUD buttons;
+//   - the comm status queries and the network player test of the setup controls;
+//   - destroying the app, the main window procedure (mainWindowProc, registered by CApp) and its WM_DESTROY helper;
+//   - WinMain's command-line parser (parseCommandLineOption; WinMain itself is in host/winmain.ts);
+//   - the static constructor and atexit destructor of the CD audio object G.cdAudio;
+//   - the rank window's close-box test (handleRankWindowCloseClick).
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
@@ -12,15 +17,18 @@ import type { CApp, CGameScreen, GameCommunication } from "./classes.ts";
 import type { CText } from "../host/draw.ts";
 import type { Hwnd } from "../host/state.ts";
 
+/** The position argument of postGameMessage for "no map position" ((-1, -1) as a packed cell). */
+export const NO_MESSAGE_POS = -1;
+
 // Original: sub_408a70 at 0x408a70
-// Callers pass up to 9 arguments; only the first three are read.
+// position is a packed map cell x | y << 16 (NO_MESSAGE_POS: none). Only the first three arguments are read. Some
+// callers pass more: values that were left on the stack after the original formatted the text (the format, its
+// arguments); the rest parameter accepts them and nothing reads them.
 /** Forwards a message of the given kind (MESSAGE_KIND) to the app's game-message display, if the app exists. */
-export function postGameMessage(kind: number, position: number, text: CText | 0, unused1?: any, unused2?: any, unused3?: any,
-                                unused4?: any, unused5?: any, unused6?: any): void {
+export function postGameMessage(kind: number, position: number, text: CText | 0, ..._staleArgs: unknown[]): void {
     if ((G.app as CApp | 0) !== 0) {
         G.app.showGameMessage(kind, text, position);
     }
-    return; // the original returns no value
 }
 
 // Original: sub_408a92 at 0x408a92
@@ -31,7 +39,6 @@ export function playGameSound(slotIndex: number, loop: number): void {
         const loopFlag = int16(loop);
         G.app.playSound(slotIndex, loopFlag);
     }
-    return; // the original returns no value
 }
 
 // Original: sub_408ab3 at 0x408ab3
@@ -40,7 +47,6 @@ export function stopGameSound(slotIndex: number): void {
     if ((G.app as CApp | 0) !== 0) {
         G.app.stopSound(slotIndex);
     }
-    return; // the original returns no value
 }
 
 // Original: sub_408be2 at 0x408be2
@@ -60,7 +66,6 @@ export function showBannerText(text: CText | 0): void {
             screen.setBannerText(text);
         }
     }
-    return; // the original returns no value
 }
 
 // Original: sub_408c42 at 0x408c42
@@ -72,7 +77,6 @@ export function hideBannerText(): void {
             screen.hideBanner();
         }
     }
-    return; // the original returns no value
 }
 
 // Original: sub_408ca0 at 0x408ca0
@@ -93,7 +97,7 @@ export function isNetPlayerStatusNegative(playerId: number): number {
 /** The app comm object's getCommStatus(), or 0 without app/comm. */
 export function queryCommStatus(): number {
     let result = 0;
-    if ((G.app as CApp | 0) !== result) {
+    if ((G.app as CApp | 0) !== 0) {
         if (G.app.getCommObject() !== 0) {
             const comm = G.app.getCommObject() as GameCommunication;
             result = comm.getCommStatus();
@@ -106,7 +110,7 @@ export function queryCommStatus(): number {
 /** The app comm object's getCommError(), or 0 without app/comm. */
 export function queryCommError(): number {
     let result = 0;
-    if ((G.app as CApp | 0) !== result) {
+    if ((G.app as CApp | 0) !== 0) {
         if (G.app.getCommObject() !== 0) {
             const comm = G.app.getCommObject() as GameCommunication;
             // a CCUDPGameServerComm returns undefined here (a stale value in the original); the callers take uint16() of
@@ -125,18 +129,16 @@ export function destroyGlobalApp(): void {
         crtOperatorDelete(G.app);
         G.app = 0 as unknown as CApp;
     }
-    return; // the original returns no value
 }
 
 // Original: sub_4192b0 at 0x4192b0
 // Registered as the window class's lpfnWndProc (address 0x4192b0).
 /** Main window procedure: forwards messages to the global app, else returns 0. */
 export function mainWindowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any): number {
-    let result = 0;
-    if ((G.app as CApp | 0) !== result) {
-        result = G.app.windowProc(hwnd, msg, wParam, lParam);
+    if ((G.app as CApp | 0) !== 0) {
+        return G.app.windowProc(hwnd, msg, wParam, lParam);
     }
-    return result;
+    return 0;
 }
 
 // Original: sub_4192e0 at 0x4192e0
@@ -225,7 +227,6 @@ export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLe
 /** atexit callback that destroys the static CD audio object. */
 export function destroyCdAudioAtExit(): void {
     G.cdAudio.destroy();
-    return; // the original returns no value
 }
 
 // Original: sub_41edf3 at 0x41edf3
@@ -241,7 +242,6 @@ export function constructCDAudioGlobal(): number {
 export function clearGameHudButton(buttonIndex: number): void {
     const screen = G.app.getGameScreen() as CGameScreen;
     screen.clearHudButton(buttonIndex);
-    return; // the original returns no value
 }
 
 // Original: sub_4383b0 at 0x4383b0
@@ -249,10 +249,10 @@ export function clearGameHudButton(buttonIndex: number): void {
 export function setGameHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number): void {
     const screen = G.app.getGameScreen() as CGameScreen;
     screen.setHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey);
-    return; // the original returns no value
 }
 
 // The game-rank window's close box (exclusive bounds; RECT at 0x48e4dc).
+// TODO(r13): the same rectangle as CLOSE_BOX in CRankWindow.ts; move this test into CRankWindow and share it.
 const RANK_CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
 
 // Original: sub_4603a2 at 0x4603a2
