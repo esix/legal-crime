@@ -10,7 +10,7 @@ import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Gt, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
-import { CONFIG_FILE_PATH, CPacket, MUSIC_MODE, Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, CPacket, MUSIC_MODE, Rect, STATS_COUNTER } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND } from "./ids.ts";
@@ -21,7 +21,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, ALIGN_RIGHT, FONT } from "./textStyle.ts";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
-import type { CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppStats, CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The heap address used where the original reads an object's address as a number.
@@ -53,6 +53,24 @@ const GRAPH = {
     incomeStartValue: -90000,   // start value of every income line (graph mode 0)
     unitStartValue: 2,          // start value of every unit-count line (graph mode 2)
 };
+
+/** CGameEndScreen.graphMode: which history the graph shows (the tab strip). */
+const GRAPH_MODE = { INCOME: 0, CASH: 1, UNITS: 2 };
+// The starting range of the income graph is INCOME_GRAPH_MIN..0; the cash graph starts at 0..starting money, or
+// 0..DEFAULT_CASH_GRAPH_MAX when that is not positive.
+const INCOME_GRAPH_MIN = -90000;
+const DEFAULT_CASH_GRAPH_MAX = 0x30d40;
+
+// The history sample of a player at a column for a graph mode (INCOME, CASH or UNITS): one getter call.
+function sampleOf(stats: CAppStats, mode: number, player: number, column: number): number {
+    if (mode === GRAPH_MODE.INCOME) {
+        return stats.getIncomeSample(player, column);
+    }
+    if (mode === GRAPH_MODE.CASH) {
+        return stats.getCashSample(player, column);
+    }
+    return stats.getUnitCountSample(player, column);
+}
 
 // The graph line colour of each player, by player index % 11.
 const PLAYER_LINE_COLORS = [
@@ -193,15 +211,12 @@ export class CGameEndScreen {
     // Original: sub_43ccd0 at 0x43ccd0
     // Drains the comm object's pending items, blits the background, the hovered button, the animation, the
     // graph-mode tab and the text widget, then draws the message log, the labels, the y-axis min/max values and
-    // the per-player history graph lines on the back buffer.
+    // the per-player history graph lines on the back buffer. (One function in the original; the parts are the
+    // draw* methods below, called in the original order.)
     // Returns 0 (no back buffer or done) or this (a surface missing).
     /** Drains network messages and draws background, button, animation, chat log and history graphs. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
-      let logY = 5;                                     // message log y
-      let graphMin = 0;
-      let graphMax = 0xa;
-      let playerListY = 0;                                     // player list y
       const commObj = G.app.getCommObject();
       const stats = G.app.getStats();
       if (commObj !== 0) {
@@ -232,6 +247,19 @@ export class CGameEndScreen {
         srcRect.bottom = 0x2a;
         backBuffer.drawSurface(this.buttonSurface, srcRect, EXIT_BUTTON.left, EXIT_BUTTON.top);
       }
+      this.drawEndAnimation(backBuffer, srcRect);
+      this.drawGraphTabs(backBuffer, srcRect);
+      this.chatInput.draw();
+      this.drawMessageLog(backBuffer, commObj);
+      const endText = G.app.getGameEndText();
+      drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, FONT.ARIAL24_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
+      this.drawHistoryGraph(backBuffer, stats, commObj);
+      return 0;
+    }
+
+    // drawScreen, part 1: the win animation (one of three, every 250 ms, restarted at random) or the loss animation.
+    // srcRect is drawScreen's blit rectangle, reused.
+    private drawEndAnimation(backBuffer: Surface, srcRect: Rect) {
       if (this.animId === -1) {
         if (G.app.isGameWon() !== 0) {
           const tickMod = (readTickCount() | 0) % 0xa;
@@ -290,30 +318,37 @@ export class CGameEndScreen {
           }
         }
       }
-      // switch 0 / 1 / 2 (else rect unchanged)
-      {
-        const tabMode = this.graphMode;
-        if (tabMode === 0) {
-          srcRect.left = 0;
-          srcRect.top = 0x54;
-          srcRect.right = 0x10b;
-          srcRect.bottom = 0x6e;
-        } else if (tabMode === 1) {
-          srcRect.left = 0;
-          srcRect.top = 0x6e;
-          srcRect.right = 0x10b;
-          srcRect.bottom = 0x88;
-        } else if (tabMode === 2) {
-          srcRect.left = 0;
-          srcRect.top = 0x88;
-          srcRect.right = 0x10b;
-          srcRect.bottom = 0xa2;
-        }
+    }
+
+    // drawScreen, part 2: the graph-mode tab strip, its picture chosen by graphMode (any other mode blits whatever
+    // srcRect last held).
+    private drawGraphTabs(backBuffer: Surface, srcRect: Rect) {
+      const tabMode = this.graphMode;
+      if (tabMode === GRAPH_MODE.INCOME) {
+        srcRect.left = 0;
+        srcRect.top = 0x54;
+        srcRect.right = 0x10b;
+        srcRect.bottom = 0x6e;
+      } else if (tabMode === GRAPH_MODE.CASH) {
+        srcRect.left = 0;
+        srcRect.top = 0x6e;
+        srcRect.right = 0x10b;
+        srcRect.bottom = 0x88;
+      } else if (tabMode === GRAPH_MODE.UNITS) {
+        srcRect.left = 0;
+        srcRect.top = 0x88;
+        srcRect.right = 0x10b;
+        srcRect.bottom = 0xa2;
       }
       backBuffer.drawSurface(this.buttonSurface, srcRect, 0x28, 0x91);
-      this.chatInput.draw();
+    }
+
+    // drawScreen, part 3: the chat message log (expiring old messages first) and, in a network game, the "Message:"
+    // label of the chat box.
+    private drawMessageLog(backBuffer: Surface, commObj: GameCommunication | 0) {
+      let logY = 5;
       const msgLog = this.chatLog;
-      msgLog.expireOldMessages();                                  // expire old messages
+      msgLog.expireOldMessages();
       let msg = msgLog.iterateMessages(1);
       if (msg !== null) {
         do {
@@ -340,62 +375,55 @@ export class CGameEndScreen {
         const commLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0);   // "Message:"
         drawShadowedTextAligned(backBuffer, commLabel, 5, 0x23f, 0x5b, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       }
-      const endText = G.app.getGameEndText();
-      drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, FONT.ARIAL24_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
-      // switch 0 / 1 / 2 (else min/max unchanged)
+    }
+
+    // drawScreen, part 4: the history graph of graphMode: the value range over every player's samples, the y-axis
+    // labels and lines, then per player (last first) the legend entry, the polyline and, in a network game, the
+    // name in the list of players whose ping is positive.
+    private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0) {
+      let graphMin = 0;
+      let graphMax = 0xa;
+      let playerListY = 0;
+      // the starting range (any other mode keeps 0..10)
       {
         const rangeMode = this.graphMode;
-        if (rangeMode === 0) {
-          graphMin = 0xfffea070 | 0;
+        if (rangeMode === GRAPH_MODE.INCOME) {
+          graphMin = INCOME_GRAPH_MIN;
           graphMax = 0;
-        } else if (rangeMode === 1) {
+        } else if (rangeMode === GRAPH_MODE.CASH) {
           graphMin = 0;
           const maxValue = this.graphMaxValue;
           if (maxValue > 0) {
             graphMax = maxValue;
           } else {
-            graphMax = 0x30d40;
+            graphMax = DEFAULT_CASH_GRAPH_MAX;
           }
-        } else if (rangeMode === 2) {
+        } else if (rangeMode === GRAPH_MODE.UNITS) {
           graphMin = 0;
           graphMax = 5;
         }
       }
+      // widened to every sample of every player (the getter is called again for each test and store)
       let cur = 0;
-      if ((stats.getCounter(cur) | 0) > cur) {
+      if ((stats.getCounter(STATS_COUNTER.PLAYER_COUNT) | 0) > cur) {
         do {
           let sample = 0;
-          if ((stats.getCounter(1) | 0) > sample) {
+          if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
             do {
-              // switch 0 / 1 / 2 (else nothing)
               const scanMode = this.graphMode;
-              if (scanMode === 0) {
-                if ((stats.getIncomeSample(cur, sample) | 0) < graphMin) {
-                  graphMin = stats.getIncomeSample(cur, sample);
+              if (scanMode === GRAPH_MODE.INCOME || scanMode === GRAPH_MODE.CASH || scanMode === GRAPH_MODE.UNITS) {
+                if ((sampleOf(stats, scanMode, cur, sample) | 0) < graphMin) {
+                  graphMin = sampleOf(stats, scanMode, cur, sample);
                 }
-                if ((stats.getIncomeSample(cur, sample) | 0) > graphMax) {
-                  graphMax = stats.getIncomeSample(cur, sample);
-                }
-              } else if (scanMode === 1) {
-                if ((stats.getCashSample(cur, sample) | 0) < graphMin) {
-                  graphMin = stats.getCashSample(cur, sample);
-                }
-                if ((stats.getCashSample(cur, sample) | 0) > graphMax) {
-                  graphMax = stats.getCashSample(cur, sample);
-                }
-              } else if (scanMode === 2) {
-                if ((stats.getUnitCountSample(cur, sample) | 0) < graphMin) {
-                  graphMin = stats.getUnitCountSample(cur, sample);
-                }
-                if ((stats.getUnitCountSample(cur, sample) | 0) > graphMax) {
-                  graphMax = stats.getUnitCountSample(cur, sample);
+                if ((sampleOf(stats, scanMode, cur, sample) | 0) > graphMax) {
+                  graphMax = sampleOf(stats, scanMode, cur, sample);
                 }
               }
               sample = (sample + 1) | 0;
-            } while ((stats.getCounter(1) | 0) > sample);
+            } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
           }
           cur = (cur + 1) | 0;
-        } while ((stats.getCounter(0) | 0) > cur);
+        } while ((stats.getCounter(STATS_COUNTER.PLAYER_COUNT) | 0) > cur);
       }
       {
         const minPlus5 = (graphMin + 5) | 0;
@@ -441,7 +469,7 @@ export class CGameEndScreen {
           drawLine(backBuffer, 0xf1, 0xb9, 0x1ea, 0xb9, axisColor);
         }
       }
-      cur = (stats.getCounter(0) - 1) | 0;
+      cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
       if (cur >= 0) {
         const incomeRefY = toDouble(sub(fromDouble(GRAPH.bottom),
           div(mul(sub(fromDouble(GRAPH.incomeStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
@@ -470,14 +498,14 @@ export class CGameEndScreen {
           const legendName = stats.getPlayerName(cur);
           drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, FONT.ARIAL14, ALIGNED_TEXT_COLOR.YELLOW);
           drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
-          if (this.graphMode === 0) {
+          if (this.graphMode === GRAPH_MODE.INCOME) {
             lineY = incomeRefY;
           }
-          if (this.graphMode === 1) {
+          if (this.graphMode === GRAPH_MODE.CASH) {
             lineY = toDouble(sub(fromDouble(GRAPH.bottom),
               div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
           }
-          if (this.graphMode === 2) {
+          if (this.graphMode === GRAPH_MODE.UNITS) {
             lineY = unitRefY;
           }
           if (x87Lt(fromDouble(lineY), fromDouble(GRAPH.top))) {
@@ -491,21 +519,13 @@ export class CGameEndScreen {
           let penX = 0xf2;
           let penY = startY;
           let sample = 0;
-          if ((stats.getCounter(1) | 0) > sample) {
+          if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
             let sampleX = 0xfa;
             do {
-              // switch 0 / 1 / 2 (else nothing)
               const plotMode = this.graphMode;
-              if (plotMode === 0 || plotMode === 1 || plotMode === 2) {
+              if (plotMode === GRAPH_MODE.INCOME || plotMode === GRAPH_MODE.CASH || plotMode === GRAPH_MODE.UNITS) {
                 const baseY = fromDouble(GRAPH.bottom);  // kept as an 80-bit x87 value
-                let sampleVal;
-                if (plotMode === 0) {
-                  sampleVal = stats.getIncomeSample(cur, sample);
-                } else if (plotMode === 1) {
-                  sampleVal = stats.getCashSample(cur, sample);
-                } else {
-                  sampleVal = stats.getUnitCountSample(cur, sample);
-                }
+                const sampleVal = sampleOf(stats, plotMode, cur, sample);
                 // 465.0 - (v - min) * 280.0 / range
                 const sampleY80 = sub(baseY,
                   div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
@@ -524,7 +544,7 @@ export class CGameEndScreen {
               }
               sampleX = (sampleX + 8) | 0;
               sample = (sample + 1) | 0;
-            } while ((stats.getCounter(1) | 0) > sample);
+            } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
           }
           if (hasComm !== 0) {
             const pingPlayer = stats.getPlayer(cur);
@@ -543,7 +563,6 @@ export class CGameEndScreen {
           cur = (cur - 1) | 0;
         } while (cur >= 0);
       }
-      return 0;
     }
 
     // Original: sub_43db50 at 0x43db50

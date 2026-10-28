@@ -12,6 +12,14 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
+/** The two header counters of getCounter that callers read. */
+export const STATS_COUNTER = {
+    /** The number of tracked players. */
+    PLAYER_COUNT: 0,
+    /** The current sample column: the number of samples recorded per player. */
+    SAMPLE_COLUMN: 1,
+};
+
 export class CAppStats {
     declare playerNames: string[];
     declare players: (CPlayer | 0 | -1)[];   // -1 marks a cleared slot
