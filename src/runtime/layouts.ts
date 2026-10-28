@@ -1478,7 +1478,9 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.unknown84 = 0;
         o.useState = 0;
     }],
-    // RECT — no vtable, size 0x10
+    // RECT — no vtable, size 0x10. The same fields as W32_RECT (the Rect class of structs.ts), kept separate: only
+    // CScrollBar's five embedded source rectangles use it, so they are plain objects with the RECT accessor prototype,
+    // not Rect instances (nothing tests instanceof Rect). Merging the two would change these objects' prototype.
     "RECT": [null, (o) => {
         o.left = 0;
         o.top = 0;
