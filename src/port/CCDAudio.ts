@@ -9,7 +9,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.ts";
 import { mciSendCommandA } from "../runtime/win32.ts";
 import { setClass } from "./classes.ts";
-import { clock } from "./crt.ts";
+import { atexit, clock } from "./crt.ts";
 // </imports>
 
 // MCI commands, flags and values (mmsystem.h). TODO(r13): move to the shared Windows SDK constant module (host/mm.ts
@@ -211,3 +211,20 @@ export class CCDAudio {
 
 }
 
+// The static CD audio object G.cdAudio: its static initializer and atexit destructor (moved here from app.ts).
+// TODO(r13): P1 deletes the copies in app.ts and makes host/winmain.ts import constructCDAudioGlobal from here.
+
+// Original: sub_41ede4 at 0x41ede4
+// Registered by constructCDAudioGlobal.
+/** atexit callback that destroys the static CD audio object. */
+export function destroyCdAudioAtExit(): void {
+    G.cdAudio.destroy();
+}
+
+// Original: sub_41edf3 at 0x41edf3
+// Returns the atexit result.
+/** Static initializer: constructs the global CD audio object and registers its atexit dtor. */
+export function constructCDAudioGlobal(): number {
+    G.cdAudio.initCDAudio();
+    return atexit(destroyCdAudioAtExit);
+}
