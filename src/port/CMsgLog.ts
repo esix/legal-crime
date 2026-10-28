@@ -89,7 +89,7 @@ export class CMsgLog {
     /** Drops leading messages older than 15 seconds. */
     expireOldMessages() {
       const now = readTickCount();
-      let value: any = this.messages.moveFirst();   // any: the first entry, then numbers
+      let value: any = this.messages.moveFirst();   // any: an entry (moveFirst) or an entry's expiry tick, alternately
       let msgItem: CMessageLogEntry | 0 = value;
       if (msgItem !== 0) {
         do {

@@ -148,7 +148,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       memset(serverAddr, 0, 0x10);
       serverAddr.sinFamily = 2;
       serverAddr.sinPort = htons(this.port) & 0xffff;
-      let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then statuses
+      let result: any;   // any: gethostname's status and gethostbyname's HOSTENT, or inet_addr's address, then a status and the thread handle
       if (hostName === 0) {
         result = gethostname(hostNameBuf, 0xff);
         if ((result | 0) === -1) {

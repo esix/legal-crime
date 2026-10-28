@@ -139,7 +139,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       memset(this.serverAddress, 0, 0x10);
       this.serverAddress.sinFamily = 2;
       this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
-      let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then statuses
+      let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then a status and the thread handle
       if (hostName !== 0) {
         this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
       } else {
@@ -243,7 +243,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
     runThreadLoop() {
       let packet: CPacketAck | 0 = 0;
-      let result: any = 1;   // any: reused for numbers and the popped packets
+      let result: any = 1;   // any: reused for numbers and packets (popped, peeked or due for resending)
       this.isThreadRunning = result;
       if (result === 0) {
         return;

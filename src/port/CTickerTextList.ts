@@ -67,7 +67,7 @@ export class CTickerTextList {
     /** Appends a CTickerText made from the record (it takes the record and deletes it) unless the same message is already listed. */
     addItemIfAbsent(item: CDatagram) {
       let record: CDatagram | 0 = item;
-      let value: any = this.messages.moveFirst();   // any: the first entry, then a flag
+      let value: any = this.messages.moveFirst();   // any: an entry (moveFirst / moveNext) or matchesRecord's flag, alternately
       let messageItem: CTickerText | 0 = value;
       while (messageItem !== 0) {
         value = messageItem.matchesRecord(record as CDatagram);   // record is still set inside the loop

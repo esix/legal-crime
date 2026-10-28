@@ -198,7 +198,7 @@ export class CGameSetupPlayerList {
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
     areAllItemsReady() {
       let allReady = 1;
-      let result: any = this.items.getCount();   // any: the count, then an item
+      let result: any = this.items.getCount();   // any: the count, then items and ready flags
       if (int16(result) < allReady) {
         return 0;
       }

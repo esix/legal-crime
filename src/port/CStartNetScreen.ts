@@ -310,7 +310,7 @@ export class CStartNetScreen {
     // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
     /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and host sockaddr. */
     stepLeaveGameHandshake() {
-      let result: any = readTickCount();   // any: reused for ticks, statuses and datagrams
+      let result: any = readTickCount();   // any: reused for a tick, the leave state, a count, a port, datagrams and statuses
       // sign of the 16-bit value
       if (int16(this.joinedSlot) < 0) {
         this.leaveState = -1;
@@ -1135,7 +1135,7 @@ export class CStartNetScreen {
           }
         }
       }
-      let result: any = packet.getMessageType();   // any: the message type, then the destructor's result
+      let result: any = packet.getMessageType();   // any: the message type, then 0 or the destructor's result
       if (result === DATAGRAM_TYPE.CONNECT_STATUS) {
         if (this.isListServerConnected === 0) {
           this.silentTickCount = 0;
@@ -1260,7 +1260,7 @@ export class CStartNetScreen {
         this.isListServerConnected = 0;
       }
       this.silentTickCount = (this.silentTickCount + 1) | 0;
-      let result: any = this.silentTickCount;   // any: a count, then call results (flags, an info window)
+      let result: any = this.silentTickCount;   // any: a count, then flags, the new info window and call results
       if (!((result | 0) > 5 && this.isListServerConnected === 0 && this.isUnreachableWindowShown === 0)) {
         result = G.app.hasInfoWindow();
         if (result !== 0 && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {

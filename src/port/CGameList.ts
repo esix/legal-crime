@@ -185,7 +185,7 @@ export class CGameList {
     handleGameListPacket(packet: CDatagram) {
       let pkt: CDatagram | 0 = packet;
       let record: CGameSessionInfo | 0;
-      let result: any = pkt.getMessageType();   // any: the message type, then records and call results
+      let result: any = pkt.getMessageType();   // any: the message type, then records, the sort mode and call results
       if (result === DATAGRAM_TYPE.LIST_RECORD) {
         record = this.gameRecords.moveFirst();
         result = record;

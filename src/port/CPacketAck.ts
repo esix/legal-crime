@@ -220,7 +220,7 @@ export class CPacketAck extends CPacket {
     /** Formats a "-2" type-12 message followed by slot count and each slot's id and address. */
     buildPlayerTable(unused1: number, slotList: CList<CNetPlayerSlot>) {
         this.payload.fill(0);
-        let value: any = storeText(this.payload, 1, format("-2 %ld\n", ACK_CONTROL_MSG.PLAYER_TABLE));   // any: an offset, then slots and addresses
+        let value: any = storeText(this.payload, 1, format("-2 %ld\n", ACK_CONTROL_MSG.PLAYER_TABLE));   // any: an offset, then the slot count, slots, player ids and addresses
         // the original keeps the offset in a 16-bit register
         let offset = (value + 2) & 0xffff;
         value = slotList.getCount();
