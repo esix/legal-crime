@@ -1975,8 +1975,7 @@ const CRT_TM: CrtTm = zeroInit({}, 'CRT_tm');                       // the main 
 // Original: sub_46afb4 at 0x46afb4
 /** CRT rand: advances the global LCG and returns a 15-bit value. */
 export function rand(): number {
-    G.crtRandomState = Math.imul(G.crtRandomState, 0x41c64e6d);
-    G.crtRandomState = (G.crtRandomState + 0x3039) | 0;
+    G.crtRandomState = (Math.imul(G.crtRandomState, 0x41c64e6d) + 0x3039) | 0;
     return (G.crtRandomState >>> 16) & 0x7fff;
 }
 
@@ -2074,7 +2073,9 @@ export function crtLdiv(divisorHigh: number, dividendHigh: number, dividendLow: 
 // ===================================================================================
 
 // Original: sub_46ca33 at 0x46ca33
-// Stack probe; it only adjusts the stack pointer.
+// Stack probe: the compiler calls it at the entry of a function whose locals exceed a page, to touch the stack pages
+// in order. JS has no stack to probe, so the port's version does nothing; the calls stay where the original makes
+// them.
 /** CRT __chkstk stack probe: no-op in the port. */
 export function crtChkstk(): void {}
 

@@ -72,9 +72,9 @@ export function unported(name: string): (..._args: unknown[]) => never {
     return function (..._args: unknown[]): never { throw new Error('unported ' + name); };
 }
 
-/** Body of a method whose original function is dead code and was never ported. */
+/** Body of a method whose original function is dead code and was never ported: reaching it throws. */
 export function deadCode(name: string): never {
-    throw new Error('unported ' + name);
+    throw new Error('dead code reached: ' + name);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

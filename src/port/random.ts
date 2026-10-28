@@ -36,9 +36,7 @@ export function initStringTableAndCountdown(): number {
 // AI LCG: s = s*0x41c64e6d + 0x3039; returns hi16(s) & 0x7fff.
 /** Advances the AI linear congruential generator and returns a 15-bit random value. */
 export function aiRand(): number {
-    const state = Math.imul(G.aiRandomState, 0x41c64e6d);
-    G.aiRandomState = state;
-    G.aiRandomState = (G.aiRandomState + 0x3039) | 0;
+    G.aiRandomState = (Math.imul(G.aiRandomState, 0x41c64e6d) + 0x3039) | 0;
     // high word of the state
     return highUint16(G.aiRandomState) & 0x7fff;
 }
