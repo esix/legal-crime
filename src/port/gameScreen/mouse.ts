@@ -24,39 +24,34 @@ import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObj
 // jump table at 0x4771e8 holds the address of each setCursor call). Any other id shows CURSOR.GOTO.
 const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.PROTECT, CURSOR.GOTO, CURSOR.ATTACK, CURSOR.GOTO, CURSOR.ATTACK];
 
-// Original: sub_411f84 at 0x411f84
-// Only the low 16 bits of mouseX/mouseY are used. Returns 0, or 1 when the CInfoWindow could not be
-// created/initialised.
-/** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
-export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
-  const localPlayer = screen.world.getLocalPlayer();
-  let shouldDisarm = 1;
-  const menuHover = screen.hoveredMenuButton;
+// The shared tails of the original (0x412421, 0x412884, 0x412ee7), called by the click handlers below.
 
-  // Shared tail 0x412421: delete the CInfoWindow (or 0) and return 1.
-  const discardInfoWindow = (infoWindow: CInfoWindow | 0) => {
-    if (infoWindow) {
-      infoWindow.releaseSurface();
-      crtOperatorDelete(infoWindow);
-    }
-    return 1;
-  };
+// Deletes the CInfoWindow (or 0) and returns 1.
+function discardInfoWindow(infoWindow: CInfoWindow | 0) {
+  if (infoWindow) {
+    infoWindow.releaseSurface();
+    crtOperatorDelete(infoWindow);
+  }
+  return 1;
+}
 
-  // Shared tail 0x412884: no command selected — scroll the map view to the clicked cell.
-  const scrollToClickedCell = (clickCell: number) => {
-    playGameSound(SOUND.CLICK, 0);
-    centerViewOnCell(screen, clickCell);
-    return 0;
-  };
+// No command armed: scrolls the map view to the clicked cell; returns 0.
+function scrollToClickedCell(screen: CGameScreen, clickCell: number) {
+  playGameSound(SOUND.CLICK, 0);
+  centerViewOnCell(screen, clickCell);
+  return 0;
+}
 
-  // Shared tail 0x412ee7: clear the pending command and mark the object at the target cell.
-  const markTargetCell = (clickCell: number) => {
-    screen.armedCommand = -1;
-    screen.markedObject = screen.world.getObjectById(screen.world.getCellObjectId(clickCell)) as CStaticObject;
-    screen.markerAnimFrame = 0;
-    return 0;
-  };
+// Clears the armed command and marks the object at the target cell; returns 0.
+function markTargetCell(screen: CGameScreen, clickCell: number) {
+  screen.armedCommand = -1;
+  screen.markedObject = screen.world.getObjectById(screen.world.getCellObjectId(clickCell)) as CStaticObject;
+  screen.markerAnimFrame = 0;
+  return 0;
+}
 
+// onLeftButtonDown, part 1: an open sub-window takes the click. Returns true when one is open.
+function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): boolean {
   if (screen.infoWindow) {
     if (screen.infoWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.infoWindow) {
@@ -65,7 +60,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       }
       screen.infoWindow = 0;
     }
-    return 0;
+    return true;
   }
   if (screen.allyWindow !== 0) {
     if (screen.allyWindow.handleMouseDown(mouseX, mouseY) !== 0) {
@@ -75,7 +70,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       }
       screen.allyWindow = 0;
     }
-    return 0;
+    return true;
   }
   if (screen.messageSendWindow !== 0) {
     if (screen.messageSendWindow.handleMouseDown(mouseX, mouseY) !== 0) {
@@ -85,7 +80,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       }
       screen.messageSendWindow = 0;
     }
-    return 0;
+    return true;
   }
   if (screen.rankWindow !== 0) {
     if (screen.rankWindow.handleMouseDown(mouseX, mouseY) !== 0) {
@@ -95,7 +90,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       }
       screen.rankWindow = 0;
     }
-    return 0;
+    return true;
   }
   if (screen.moneyWindow !== 0) {
     if (screen.moneyWindow.handleMouseDown(mouseX, mouseY) !== 0) {
@@ -105,11 +100,15 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       }
       screen.moneyWindow = 0;
     }
-    return 0;
+    return true;
   }
 
-  const x = uint16(mouseX);
-  const y = uint16(mouseY);
+  return false;
+}
+
+// onLeftButtonDown, part 2: the menu button and the items of the open game menu. Returns the click's result, or
+// null when the click is not on them.
+function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: number): number | null {
   // the menu button (signed compares)
   if (x >= HUD.menuButton.left && x <= HUD.menuButton.right && y >= HUD.menuButton.top && y <= HUD.menuButton.bottom) {
     if (menuHover >= 0) {
@@ -231,236 +230,163 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     G.app.replaceInfoWindow(confirmWindow, INFO_WINDOW_MODE.LEAVE_GAME);
     return 0;
   }
-  if (screen.isSyncWindowShown !== 0) {
-    return 0;
-  }
-  if (screen.isBannerShown !== 0) {
-    return 0;
-  }
-  screen.hoveredMenuButton = noButton;
+  return null;
+}
 
-  if (y > HUD.minimap.top) {
-    // ---- lower HUD panel / minimap ----
-    // the recruit panel: the small (recruit) buttons
-    if (x >= HUD.recruitPanel.left && x <= HUD.recruitPanel.right && y >= HUD.recruitPanel.top && y <= HUD.recruitPanel.bottom) {
-      const recruitSlot = screen.recruitButtonSlot;
-      if (!(recruitSlot < 0)) {
-        if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1) !== 0) {
-          if (!localPlayer) {
-            return 0;
-          }
-          if (localPlayer.findRecruitBase() === 0) {
-            return 0;
-          }
-          screen.recruitButtonSlot = -1;
-          screen.recruitIconSprite = -1;
-          const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findRecruitBase() as CBusinessBuilding | CHotelHQ,
-            BUILDING_COMMAND.CANCEL_RECRUIT);
-          screen.world.issueCommand(command);
-          playGameSound(SOUND.CLICK, 0);
+// onLeftButtonDown, part 3: a click below the map view (y > HUD.minimap.top): the recruit buttons, the budget
+// sliders, the large command buttons and the minimap.
+function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
+  let shouldDisarm = 1;
+  // ---- lower HUD panel / minimap ----
+  // the recruit panel: the small (recruit) buttons
+  if (x >= HUD.recruitPanel.left && x <= HUD.recruitPanel.right && y >= HUD.recruitPanel.top && y <= HUD.recruitPanel.bottom) {
+    const recruitSlot = screen.recruitButtonSlot;
+    if (!(recruitSlot < 0)) {
+      if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1) !== 0) {
+        if (!localPlayer) {
           return 0;
         }
-      }
-      let slot = 0;
-      const hasPlayer = (localPlayer !== 0) ? 1 : 0;
-      let k = 0;
-      do {
-        const slotBtn = screen.hudButtons[FIRST_SMALL_BUTTON + k];
-        if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
-          if (hasPlayer !== 0) {
-            screen.recruitButtonSlot = slot;
-            screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
-            const commandCode = screen.hudButtons[FIRST_SMALL_BUTTON + k].getCommandCode();
-            // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-            // the low 16 bits.
-            (localPlayer as CLocalPlayer).orderRecruit(commandCode);
-            screen.recruitOrderTick = readTickCount() >>> 0;
-          }
-          playGameSound(SOUND.CLICK, 0);
-          screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(1);
-        } else {
-          slotBtn.setPressed(0);
-        }
-        k = k + 1;
-        slot = (slot + 1) | 0;
-      } while (!uge(slot, 0xc));
-      return 0;
-    }
-    // the budget panel: the sliders
-    if (x >= HUD.budgetPanel.left && x <= HUD.budgetPanel.right && y >= HUD.budgetPanel.top && y <= HUD.budgetPanel.bottom) {
-      let sliderIndex = 0;                                            // index into SLIDER_HIT_RECTS
-      for (;;) {
-        // hit test against slider entry {left, top, right, bottom} (signed)
-        const rect = SLIDER_HIT_RECTS[sliderIndex];
-        if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
-          screen.activeSlider = sliderIndex;
-          const value = (x - rect.left) | 0;
-          // UNVERIFIED: the original writes past the end of sliderValues (int32[5]) for table entry 5
-          // (MENU_ITEMS.restart {5, 93, 96, 107}). Not reachable from the budget panel (x >= 507).
-          screen.sliderValues[sliderIndex] = value;
-          rebalanceSliders(screen, screen.activeSlider, 1);
+        if (localPlayer.findRecruitBase() === 0) {
           return 0;
         }
-        sliderIndex = sliderIndex + 1;
-        if (sliderIndex >= SLIDER_HIT_RECTS.length) {
-          return 0;
-        }
+        screen.recruitButtonSlot = -1;
+        screen.recruitIconSprite = -1;
+        const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findRecruitBase() as CBusinessBuilding | CHotelHQ,
+          BUILDING_COMMAND.CANCEL_RECRUIT);
+        screen.world.issueCommand(command);
+        playGameSound(SOUND.CLICK, 0);
+        return 0;
       }
     }
-    // the selection panel: the large command buttons
-    if (x >= HUD.selectionPanel.left && x <= HUD.selectionPanel.right && y >= HUD.selectionPanel.top && y <= HUD.selectionPanel.bottom) {
-      const selection = screen.selectionList;
-      let btnOffset = 0;                                                // byte offset k*0x78
-      let k = 0;
-      do {
-        const cmdBtn = screen.hudButtons[k];
-        if (cmdBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
-          let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
-          if (!unit) {
-            return 0;
-          }
-          const btn = screen.hudButtons[k];
-          const commandCode = btn.getCommandCode();
+    let slot = 0;
+    const hasPlayer = (localPlayer !== 0) ? 1 : 0;
+    let k = 0;
+    do {
+      const slotBtn = screen.hudButtons[FIRST_SMALL_BUTTON + k];
+      if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
+        if (hasPlayer !== 0) {
+          screen.recruitButtonSlot = slot;
+          screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
+          const commandCode = screen.hudButtons[FIRST_SMALL_BUTTON + k].getCommandCode();
           // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
           // the low 16 bits.
-          if (unit.isCommandEnabled(commandCode) !== 0) {
-            playGameSound(SOUND.CLICK, 0);
-            btn.setPressed(1);
-            const armedCode = btn.getCommandCode();
-            screen.armedCommand = int16(armedCode);
-            const cursorIndex = int16(armedCode) - 1;
-            G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
-            shouldDisarm = 0;
-          } else {
-            if (unit !== 0) {
-              const issueBtn = screen.hudButtons[k];
-              do {
-                // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-                // the low 16 bits.
-                unit.issueCommand(issueBtn.getCommandCode());
-                unit = selection.seek(LIST_OP.NEXT, 0);
-              } while (unit);
-            }
-            screen.armedCommand = -1;
-            G.app.setCursor(CURSOR.ARROW);
-            screen.hudButtons[k].setPressed(1);
-          }
-        } else {
-          cmdBtn.setPressed(0);
+          (localPlayer as CLocalPlayer).orderRecruit(commandCode);
+          screen.recruitOrderTick = readTickCount() >>> 0;
         }
-        btnOffset = (btnOffset + 0x78) | 0;
-        k = k + 1;
-      } while (ult(btnOffset, 0x2d0));
-      if (shouldDisarm === 0) {
-        return 0;
-      }
-      screen.armedCommand = -1;
-      G.app.setCursor(CURSOR.ARROW);
-      return 0;
-    }
-    // the minimap
-    if (x < HUD.minimap.left) {
-      return 0;
-    }
-    if (x > HUD.minimap.right) {
-      return 0;
-    }
-    if (y < HUD.minimap.top) {
-      return 0;
-    }
-    if (y > HUD.minimap.bottom) {
-      return 0;
-    }
-    const minimapLeft = HUD.minimap.left;
-    const minimapTop = HUD.minimap.top;
-    const minimapRight = HUD.minimap.right;
-    const minimapBottom = HUD.minimap.bottom;
-    let clickCell = 0;                                                  // both halves are written below before any read
-    if (!(int16(screen.world.getMapWidth()) > 0x64)) {
-      // ---- map width <= 100 ----
-      const minimapWidth = (minimapRight - minimapLeft) | 0;
-      const diamondSize = (int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight())) | 0;
-      const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
-      const diamondTop = (((((((minimapBottom - minimapTop) | 0) - diamondSize) | 0) / 2) | 0) + minimapTop) | 0;
-      const localY = (y - diamondTop) | 0;
-      const localX = (x - ((margin + minimapLeft) | 0)) | 0;
-      if (localX >= diamondSize) {
-        return 0;
-      }
-      if (localY >= diamondSize) {
-        return 0;
-      }
-      if (int16(screen.world.getMapHeight()) > localY) {
-        const fromLeftEdge = (int16(screen.world.getMapHeight()) - localY) | 0;
-        const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
-        const cellYWord = (localY - half) | 0;
-        clickCell = setHi16(clickCell, cellYWord);
-        clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
+        playGameSound(SOUND.CLICK, 0);
+        screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(1);
       } else {
-        const overflow = (localY - (int16(screen.world.getMapHeight()) - 1)) | 0;
-        // only its low 16 bits reach the stores below
-        const mapHeight = screen.world.getMapHeight();
-        const half = (((localX - overflow) | 0) / 2) | 0;
-        const cellYWord = (mapHeight - half) | 0;
-        clickCell = setHi16(clickCell, cellYWord);
-        clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
+        slotBtn.setPressed(0);
       }
-      // clamp negative halves to 0
-      if (int16(clickCell) < 0) {
-        clickCell = setLo16(clickCell, 0);
-      }
-      if (highInt16(clickCell) < 0) {
-        clickCell = setHi16(clickCell, 0);
-      }
-      if (!(int16(screen.world.getMapWidth()) > int16(clickCell))) {
-        clickCell = setLo16(clickCell, (screen.world.getMapWidth() + 0xffff) | 0);
-      }
-      if (!(int16(screen.world.getMapHeight()) > highInt16(clickCell))) {
-        clickCell = setHi16(clickCell, (screen.world.getMapHeight() + 0xffff) | 0);
-      }
-      const cellX = int16(clickCell);
-      if (cellX < 0) {
+      k = k + 1;
+      slot = (slot + 1) | 0;
+    } while (!uge(slot, 0xc));
+    return 0;
+  }
+  // the budget panel: the sliders
+  if (x >= HUD.budgetPanel.left && x <= HUD.budgetPanel.right && y >= HUD.budgetPanel.top && y <= HUD.budgetPanel.bottom) {
+    let sliderIndex = 0;                                            // index into SLIDER_HIT_RECTS
+    for (;;) {
+      // hit test against slider entry {left, top, right, bottom} (signed)
+      const rect = SLIDER_HIT_RECTS[sliderIndex];
+      if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
+        screen.activeSlider = sliderIndex;
+        const value = (x - rect.left) | 0;
+        // UNVERIFIED: the original writes past the end of sliderValues (int32[5]) for table entry 5
+        // (MENU_ITEMS.restart {5, 93, 96, 107}). Not reachable from the budget panel (x >= 507).
+        screen.sliderValues[sliderIndex] = value;
+        rebalanceSliders(screen, screen.activeSlider, 1);
         return 0;
       }
-      const cellY = highInt16(clickCell);
-      if (cellY < 0) {
+      sliderIndex = sliderIndex + 1;
+      if (sliderIndex >= SLIDER_HIT_RECTS.length) {
         return 0;
       }
-      if (int16(screen.world.getMapWidth()) <= int16(clickCell)) {
-        return 0;
-      }
-      if (int16(screen.world.getMapHeight()) <= cellY) {
-        return 0;
-      }
-      if (screen.armedCommand === -1) {
-        return scrollToClickedCell(clickCell);
-      }
-      G.app.setCursor(CURSOR.ARROW);
-      const selList = screen.selectionList;
-      let unit = selList.seek(LIST_OP.FIRST, 0);
-      while (unit) {
-        // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
-        // as a HUD button index (below)
-        unit.issueCommandAtCell(screen.armedCommand, clickCell);
-        unit = selList.seek(LIST_OP.NEXT, 0);
-      }
-      return markTargetCell(clickCell);
     }
-    // ---- map width > 100 ----
+  }
+  // the selection panel: the large command buttons
+  if (x >= HUD.selectionPanel.left && x <= HUD.selectionPanel.right && y >= HUD.selectionPanel.top && y <= HUD.selectionPanel.bottom) {
+    const selection = screen.selectionList;
+    let btnOffset = 0;                                                // byte offset k*0x78
+    let k = 0;
+    do {
+      const cmdBtn = screen.hudButtons[k];
+      if (cmdBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
+        let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
+        if (!unit) {
+          return 0;
+        }
+        const btn = screen.hudButtons[k];
+        const commandCode = btn.getCommandCode();
+        // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
+        // the low 16 bits.
+        if (unit.isCommandEnabled(commandCode) !== 0) {
+          playGameSound(SOUND.CLICK, 0);
+          btn.setPressed(1);
+          const armedCode = btn.getCommandCode();
+          screen.armedCommand = int16(armedCode);
+          const cursorIndex = int16(armedCode) - 1;
+          G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
+          shouldDisarm = 0;
+        } else {
+          if (unit !== 0) {
+            const issueBtn = screen.hudButtons[k];
+            do {
+              // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
+              // the low 16 bits.
+              unit.issueCommand(issueBtn.getCommandCode());
+              unit = selection.seek(LIST_OP.NEXT, 0);
+            } while (unit);
+          }
+          screen.armedCommand = -1;
+          G.app.setCursor(CURSOR.ARROW);
+          screen.hudButtons[k].setPressed(1);
+        }
+      } else {
+        cmdBtn.setPressed(0);
+      }
+      btnOffset = (btnOffset + 0x78) | 0;
+      k = k + 1;
+    } while (ult(btnOffset, 0x2d0));
+    if (shouldDisarm === 0) {
+      return 0;
+    }
+    screen.armedCommand = -1;
+    G.app.setCursor(CURSOR.ARROW);
+    return 0;
+  }
+  // the minimap
+  if (x < HUD.minimap.left) {
+    return 0;
+  }
+  if (x > HUD.minimap.right) {
+    return 0;
+  }
+  if (y < HUD.minimap.top) {
+    return 0;
+  }
+  if (y > HUD.minimap.bottom) {
+    return 0;
+  }
+  const minimapLeft = HUD.minimap.left;
+  const minimapTop = HUD.minimap.top;
+  const minimapRight = HUD.minimap.right;
+  const minimapBottom = HUD.minimap.bottom;
+  let clickCell = 0;                                                  // both halves are written below before any read
+  if (!(int16(screen.world.getMapWidth()) > 0x64)) {
+    // ---- map width <= 100 ----
     const minimapWidth = (minimapRight - minimapLeft) | 0;
-    const diamondSize = int16(screen.world.getMapWidth());
+    const diamondSize = (int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight())) | 0;
     const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
     const diamondTop = (((((((minimapBottom - minimapTop) | 0) - diamondSize) | 0) / 2) | 0) + minimapTop) | 0;
-    let localY = (y - diamondTop) | 0;
-    let localX = (x - ((margin + minimapLeft) | 0)) | 0;
+    const localY = (y - diamondTop) | 0;
+    const localX = (x - ((margin + minimapLeft) | 0)) | 0;
     if (localX >= diamondSize) {
       return 0;
     }
     if (localY >= diamondSize) {
       return 0;
     }
-    localX = (localX + localX) | 0;
-    localY = (localY + localY) | 0;
     if (int16(screen.world.getMapHeight()) > localY) {
       const fromLeftEdge = (int16(screen.world.getMapHeight()) - localY) | 0;
       const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
@@ -504,29 +430,103 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       return 0;
     }
     if (screen.armedCommand === -1) {
-      return scrollToClickedCell(clickCell);
+      return scrollToClickedCell(screen, clickCell);
     }
     G.app.setCursor(CURSOR.ARROW);
     const selList = screen.selectionList;
     let unit = selList.seek(LIST_OP.FIRST, 0);
-    if (!unit) {
-      return markTargetCell(clickCell);
-    }
-    do {
-      // the original uses armedCommand as a HUD button index here and issues that button's command (see the
-      // declaration in CGameScreen)
-      const bi = int16(screen.armedCommand);
-      // UNVERIFIED: an index outside 0..17 addresses memory outside the 18 hudButtons elements in the original.
-      if (bi < 0 || bi >= 18) throw new Error('hudButtonAt: button index ' + bi + ' is outside the 18 CHudButton elements');
-      const commandCode = screen.hudButtons[bi].getCommandCode();
-      // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
-      // the low 16 bits.
-      unit.issueCommandAtCell(commandCode, clickCell);
+    while (unit) {
+      // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
+      // as a HUD button index (below)
+      unit.issueCommandAtCell(screen.armedCommand, clickCell);
       unit = selList.seek(LIST_OP.NEXT, 0);
-    } while (unit);
-    return markTargetCell(clickCell);
+    }
+    return markTargetCell(screen, clickCell);
   }
+  // ---- map width > 100 ----
+  const minimapWidth = (minimapRight - minimapLeft) | 0;
+  const diamondSize = int16(screen.world.getMapWidth());
+  const margin = (((minimapWidth - diamondSize) | 0) / 2) | 0;
+  const diamondTop = (((((((minimapBottom - minimapTop) | 0) - diamondSize) | 0) / 2) | 0) + minimapTop) | 0;
+  let localY = (y - diamondTop) | 0;
+  let localX = (x - ((margin + minimapLeft) | 0)) | 0;
+  if (localX >= diamondSize) {
+    return 0;
+  }
+  if (localY >= diamondSize) {
+    return 0;
+  }
+  localX = (localX + localX) | 0;
+  localY = (localY + localY) | 0;
+  if (int16(screen.world.getMapHeight()) > localY) {
+    const fromLeftEdge = (int16(screen.world.getMapHeight()) - localY) | 0;
+    const half = (((localX - fromLeftEdge) | 0) / 2) | 0;
+    const cellYWord = (localY - half) | 0;
+    clickCell = setHi16(clickCell, cellYWord);
+    clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
+  } else {
+    const overflow = (localY - (int16(screen.world.getMapHeight()) - 1)) | 0;
+    // only its low 16 bits reach the stores below
+    const mapHeight = screen.world.getMapHeight();
+    const half = (((localX - overflow) | 0) / 2) | 0;
+    const cellYWord = (mapHeight - half) | 0;
+    clickCell = setHi16(clickCell, cellYWord);
+    clickCell = setLo16(clickCell, (localY - cellYWord) | 0);
+  }
+  // clamp negative halves to 0
+  if (int16(clickCell) < 0) {
+    clickCell = setLo16(clickCell, 0);
+  }
+  if (highInt16(clickCell) < 0) {
+    clickCell = setHi16(clickCell, 0);
+  }
+  if (!(int16(screen.world.getMapWidth()) > int16(clickCell))) {
+    clickCell = setLo16(clickCell, (screen.world.getMapWidth() + 0xffff) | 0);
+  }
+  if (!(int16(screen.world.getMapHeight()) > highInt16(clickCell))) {
+    clickCell = setHi16(clickCell, (screen.world.getMapHeight() + 0xffff) | 0);
+  }
+  const cellX = int16(clickCell);
+  if (cellX < 0) {
+    return 0;
+  }
+  const cellY = highInt16(clickCell);
+  if (cellY < 0) {
+    return 0;
+  }
+  if (int16(screen.world.getMapWidth()) <= int16(clickCell)) {
+    return 0;
+  }
+  if (int16(screen.world.getMapHeight()) <= cellY) {
+    return 0;
+  }
+  if (screen.armedCommand === -1) {
+    return scrollToClickedCell(screen, clickCell);
+  }
+  G.app.setCursor(CURSOR.ARROW);
+  const selList = screen.selectionList;
+  let unit = selList.seek(LIST_OP.FIRST, 0);
+  if (!unit) {
+    return markTargetCell(screen, clickCell);
+  }
+  do {
+    // the original uses armedCommand as a HUD button index here and issues that button's command (see the
+    // declaration in CGameScreen)
+    const bi = int16(screen.armedCommand);
+    // UNVERIFIED: an index outside 0..17 addresses memory outside the 18 hudButtons elements in the original.
+    if (bi < 0 || bi >= 18) throw new Error('hudButtonAt: button index ' + bi + ' is outside the 18 CHudButton elements');
+    const commandCode = screen.hudButtons[bi].getCommandCode();
+    // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
+    // the low 16 bits.
+    unit.issueCommandAtCell(commandCode, clickCell);
+    unit = selList.seek(LIST_OP.NEXT, 0);
+  } while (unit);
+  return markTargetCell(screen, clickCell);
+}
 
+// onLeftButtonDown, part 4: a message icon, then the map view: start a rubber band, or issue the armed command at
+// the clicked object.
+function clickMapView(screen: CGameScreen, x: number, y: number): number {
   // click on a message icon
   if (!(x <= 5) && !(x >= 0x15) && !(y <= HUD.menuButton.bottom)) {
     const row = (((y - HUD.menuButton.bottom) | 0) / 0x10) | 0;
@@ -566,14 +566,44 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
   const selList = screen.selectionList;
   let unit = selList.seek(LIST_OP.FIRST, 0);
   if (!unit) {
-    return markTargetCell(clickCell);
+    return markTargetCell(screen, clickCell);
   }
   do {
     // armedCommand is passed as the command id here, as on the minimap of a map up to 100 cells wide
     unit.issueCommandAtCell(screen.armedCommand, clickCell);
     unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
-  return markTargetCell(clickCell);
+  return markTargetCell(screen, clickCell);
+}
+
+// Original: sub_411f84 at 0x411f84
+// Only the low 16 bits of mouseX/mouseY are used. Returns 0, or 1 when the CInfoWindow could not be
+// created/initialised.
+/** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
+export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
+  // (One function in the original; its parts are the click* functions above, tried in the original order.)
+  const localPlayer = screen.world.getLocalPlayer();
+  const menuHover = screen.hoveredMenuButton;
+  if (clickOpenWindow(screen, mouseX, mouseY)) {
+    return 0;
+  }
+  const x = uint16(mouseX);
+  const y = uint16(mouseY);
+  const menuResult = clickGameMenu(screen, x, y, menuHover);
+  if (menuResult !== null) {
+    return menuResult;
+  }
+  if (screen.isSyncWindowShown !== 0) {
+    return 0;
+  }
+  if (screen.isBannerShown !== 0) {
+    return 0;
+  }
+  screen.hoveredMenuButton = -1;
+  if (y > HUD.minimap.top) {
+    return clickLowerHud(screen, x, y, localPlayer);
+  }
+  return clickMapView(screen, x, y);
 }
 
 // Original: sub_413350 at 0x413350
