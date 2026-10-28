@@ -13,12 +13,6 @@ import { setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
 // </imports>
 
-// Jump table of the music level switch (code addresses of the case blocks), indexed by level 0..14.
-const MUSIC_LEVEL_JUMP_TABLE = [
-    0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a,
-    0x460a8a, 0x460a8a, 0x460a8a, 0x460a8a,
-];
-
 export class CCDAudio {
     declare musicMode: number;
     declare musicLevel: number;
@@ -155,8 +149,8 @@ export class CCDAudio {
     }
 
     // Original: sub_460a44 at 0x460a44
-    // Level 0 stops, 0 -> nonzero plays, nonzero -> other nonzero goes through the 15-way jump table 0x48e77c whose
-    // targets are all 0x460a8a (exit).
+    // Level 0 stops, 0 -> nonzero plays, nonzero -> other nonzero only stores the level (the original then
+    // dispatches levels 1..14 through a jump table whose 15 entries all exit).
     /** Sets the CD music level: 0 stops playback, off-to-on starts playing the current track. */
     setMusicLevel(level: number) {
       const newLevel = level | 0;
@@ -173,15 +167,7 @@ export class CCDAudio {
         return;                       // the original returns no value
       }
       this.musicLevel = newLevel;
-      if ((newLevel >>> 0) > 0xe) {
-        return;                       // the original returns no value
-      }
-      switch (MUSIC_LEVEL_JUMP_TABLE[newLevel]) {
-        case 0x460a8a:                // every one of the 15 entries is 0x460a8a (exit)
-          return;                     // the original returns no value
-        default:
-          throw new Error('sub_460a44: unexpected jump target in table 0x48e77c');
-      }
+      return;                         // the original returns no value
     }
 
     // Original: sub_460846 at 0x460846
