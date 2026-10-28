@@ -4,7 +4,7 @@
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, pack16, setLo16, udiv32, uge, ugt, uint16, ule, ult, urem32 } from "../runtime/mem.ts";
+import { cbyte, fieldPtr, highInt16, idiv32, int16, irem32, pack16, setLo16, udiv32, uge, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
@@ -456,45 +456,41 @@ export class CBusinessBuilding extends CStaticObject {
       return G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x13);   // "Building"
     }
 
-    // Original: sub_421cf5
+    // Original: sub_421cf5 at 0x421cf5
     // Handles a HUD command (16-bit BUILDING_COMMAND id): REPAIR, POLICE_RAID, MENU_BOOTLEGGING..MENU_SUPPORT open the
     // business type menu of illegal kind 1..5 (id - 2), MENU_BACK closes it, BROWNOUT goes to the city block, SELL /
     // SET_TRAINING_CENTER / DEMOLISH become object actions (CObjectActionCommand, which runs in step in network games
-    // and calls handleNotification with the same id), UPGRADE_FIRST + n converts to business type n. The switch is on
-    // id - 1.
+    // and calls handleNotification with the same id), UPGRADE_FIRST + n converts to business type n. (The original
+    // switches through a jump table on id - 1 for ids 1..14; the other ids, CANCEL_RECRUIT and 0xa go to the default.)
     issueCommand(commandId: number) {
       const cmd = int16(commandId);
-      const tableIdx = cmd - 1;
-      let caseIdx = -1;                     // -1: default
-      if (ule(tableIdx, 0xd)) {
-        caseIdx = tableIdx;
-      }
-      switch (caseIdx) {
-        case 0: {                           // REPAIR
+      switch (cmd) {
+        case BUILDING_COMMAND.REPAIR: {
           const command = new CRepairCommand().initRepairCommand(this.world, this);
           return this.world.issueCommand(command);
         }
-        case 1: {                           // POLICE_RAID
+        case BUILDING_COMMAND.POLICE_RAID: {
           const command = new CPoliceRaidCommand().initPoliceRaidCommand(this.world, this, 1);
           return this.world.issueCommand(command);
         }
-        case 2: case 3: case 4: case 5: case 6: {   // MENU_BOOTLEGGING .. MENU_SUPPORT
+        case BUILDING_COMMAND.MENU_BOOTLEGGING: case BUILDING_COMMAND.MENU_ENTERTAINMENT: case BUILDING_COMMAND.MENU_GAMBLING:
+        case BUILDING_COMMAND.MENU_TROUBLESHOOTING: case BUILDING_COMMAND.MENU_SUPPORT: {
           G.businessMenuBuilding = this;
           G.businessMenuKind = ((cmd + -2) << 16) >> 16;
           return; // the original returns a stale value here
         }
-        case 7: {                           // MENU_BACK
+        case BUILDING_COMMAND.MENU_BACK: {
           G.businessMenuBuilding = this;
           G.businessMenuKind = 0;
           return; // the original returns a stale value here
         }
-        case 8: {                           // BROWNOUT
+        case BUILDING_COMMAND.BROWNOUT: {
           let command = new CObjectActionCommand();
           const block = this.getParentBlock() as CCityBlock;
           command = command.initObjectActionCommand(this.world, block, BLOCK_COMMAND.BROWNOUT);
           return this.world.issueCommand(command);
         }
-        case 10: case 11: case 13: {        // SELL, SET_TRAINING_CENTER, DEMOLISH
+        case BUILDING_COMMAND.SELL: case BUILDING_COMMAND.SET_TRAINING_CENTER: case BUILDING_COMMAND.DEMOLISH: {
           const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
           return this.world.issueCommand(command);
         }
@@ -516,15 +512,11 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_421e40 at 0x421e40
     // The object actions of issueCommand, BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half
     // the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the owner's recruit base,
-    // CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the sender's favours). The switch
-    // is on id - 0xb.
+    // CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the sender's favours). (The
+    // original switches through a jump table on id - 0xb; other ids return at once.)
     handleNotification(eventCode: number, sender: CPlayer | 0) {
-      const eventIndex = int16(eventCode) - 0xb;
-      if (ugt(eventIndex, 3)) {
-        return; // the original returns a stale value here
-      }
-      switch (eventIndex) {
-        case 0: {                           // SELL
+      switch (int16(eventCode)) {
+        case BUILDING_COMMAND.SELL: {
           const ownerPlayer = this.owner;
           if (ownerPlayer === 0) {
             return;
@@ -542,7 +534,7 @@ export class CBusinessBuilding extends CStaticObject {
           this.setOwner(0);
           return;
         }
-        case 1: {                           // SET_TRAINING_CENTER
+        case BUILDING_COMMAND.SET_TRAINING_CENTER: {
           if (this.owner === 0) {
             return; // the original returns a stale value here
           }
@@ -553,7 +545,7 @@ export class CBusinessBuilding extends CStaticObject {
           own.setRecruitBase(this);
           return;
         }
-        case 2: {                           // CANCEL_RECRUIT
+        case BUILDING_COMMAND.CANCEL_RECRUIT: {
           const command = this.currentCommand;
           if (command === 0) {
             return;
@@ -566,7 +558,7 @@ export class CBusinessBuilding extends CStaticObject {
           this.currentCommand = 0;
           return;
         }
-        case 3: {                           // DEMOLISH
+        case BUILDING_COMMAND.DEMOLISH: {
           if (sender === 0) {
             return; // the original returns a stale value here
           }
@@ -590,6 +582,8 @@ export class CBusinessBuilding extends CStaticObject {
           this.onDestroyed(0);
           return;
         }
+        default:
+          return; // the original returns a stale value here
       }
     }
 

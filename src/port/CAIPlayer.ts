@@ -637,27 +637,26 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462590 at 0x462590
     // Events AI_EVENT.ORDER_UNITS .. APPLY_BRIBES run orderIdleUnits / executePlan / updatePlan /
     // applyBribeAllocation (the first three reschedule themselves); other codes go to the CPlayer base handler.
+    // (The original switches through a jump table on code - ORDER_UNITS.)
     onTimerEvent(eventCode: number) {
-      const eventIdx = int16(eventCode) - AI_EVENT.ORDER_UNITS;
-      if (ugt(eventIdx, 3)) {
-        return super.onTimerEvent(eventCode);
-      }
-      switch (eventIdx) {
-        case 0:                                  // AI_EVENT.ORDER_UNITS
+      switch (int16(eventCode)) {
+        case AI_EVENT.ORDER_UNITS:
           this.orderIdleUnits();
           this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, 3);
           break;
-        case 1:                                  // AI_EVENT.EXECUTE_PLAN
+        case AI_EVENT.EXECUTE_PLAN:
           this.executePlan();
           this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, 3);
           break;
-        case 2:                                  // AI_EVENT.UPDATE_PLAN
+        case AI_EVENT.UPDATE_PLAN:
           this.updatePlan();
           this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, 3);
           break;
-        case 3:                                  // AI_EVENT.APPLY_BRIBES
+        case AI_EVENT.APPLY_BRIBES:
           this.applyBribeAllocation();
           break;
+        default:
+          return super.onTimerEvent(eventCode);
       }
       return 1;
     }
