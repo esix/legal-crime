@@ -1,5 +1,4 @@
 // Doubly linked list of CListNode items with a cursor and a 16-bit item count, usually embedded in another object.
-// Cursor ops and insert modes are dispatched through tables in the read-only image (0x478f30, 0x478f5c).
 //
 // The cursor is the list's "current" node; it is 0 only while the list is empty.
 // - moveFirst / moveLast put it on the head / tail. moveNext / movePrev step it only when there is a neighbour: at
@@ -11,15 +10,12 @@
 // Original: size 0x10, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
-import { int16, ule } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { LIST_INSERT, LIST_OP } from "./ids.ts";
 // </imports>
 import type { CRefItem } from "./classes.ts";
-
-// Jump table of insert's switch (code addresses of the case blocks), indexed by mode - 4 (0..4).
-const INSERT_JUMP_TABLE = [0x41f446, 0x41f49b, 0x41f4f9, 0x41f55b, 0x41f46f];
 
 // CList has no vtable; its member functions are methods of this class (create one with new CList()).
 // T is the item class (a CRefItem subclass); it defaults to any for the lists whose items are not typed yet.
@@ -161,92 +157,87 @@ export class CList<T extends CRefItem = any> {
             this.itemCount = 1;
             return 1;
         }
-        const caseIndex = (mode & 0xffff) - LIST_INSERT.FRONT;
-        if (ule(caseIndex, 4)) {
-            switch (INSERT_JUMP_TABLE[caseIndex]) {
-                case 0x41f446: {            // mode 4: push front
-                    this.cursor = node;
-                    node.setNext(this.head);
-                    (this.head as CListNode).setPrev(this.cursor);
-                    this.head = this.cursor;
-                    break;
+        switch (mode & 0xffff) {
+            case LIST_INSERT.FRONT: {
+                this.cursor = node;
+                node.setNext(this.head);
+                (this.head as CListNode).setPrev(this.cursor);
+                this.head = this.cursor;
+                break;
+            }
+            case LIST_INSERT.AFTER: {
+                node.setNext((this.cursor as CListNode).getNext());
+                if ((this.cursor as CListNode).getNext() !== 0) {
+                    ((this.cursor as CListNode).getNext() as CListNode).setPrev(node);
                 }
-                case 0x41f49b: {            // mode 5: insert after cursor
-                    node.setNext((this.cursor as CListNode).getNext());
-                    if ((this.cursor as CListNode).getNext() !== 0) {
-                        ((this.cursor as CListNode).getNext() as CListNode).setPrev(node);
-                    }
-                    node.setPrev(this.cursor);
-                    (this.cursor as CListNode).setNext(node);
-                    if (this.cursor === this.tail) {
-                        this.tail = node;
-                    }
-                    this.cursor = node;
-                    break;
+                node.setPrev(this.cursor);
+                (this.cursor as CListNode).setNext(node);
+                if (this.cursor === this.tail) {
+                    this.tail = node;
                 }
-                case 0x41f4f9: {            // mode 6: insert before cursor
-                    node.setPrev((this.cursor as CListNode).getPrev());
-                    if ((this.cursor as CListNode).getPrev() !== 0) {
-                        ((this.cursor as CListNode).getPrev() as CListNode).setNext(node);
-                    }
-                    node.setNext(this.cursor);
-                    (this.cursor as CListNode).setPrev(node);
-                    if (this.cursor === this.head) {
-                        this.head = node;
-                    }
-                    this.cursor = node;
-                    break;
+                this.cursor = node;
+                break;
+            }
+            case LIST_INSERT.BEFORE: {
+                node.setPrev((this.cursor as CListNode).getPrev());
+                if ((this.cursor as CListNode).getPrev() !== 0) {
+                    ((this.cursor as CListNode).getPrev() as CListNode).setNext(node);
                 }
-                case 0x41f55b: {            // mode 7: ordered insert (no caller passes mode 7)
-                    this.cursor = node;
-                    // scan stops at the first node whose key does not sort before the new node's (0: append)
-                    let scan: CListNode | 0 = this.head;
-                    if (scan !== 0) {
-                        const newKey = node.getSortKey();
-                        const headKey = scan.getSortKey();
-                        // UNVERIFIED: the sort keys (0 for every CRefItem class here) are passed to strcmp as strings;
-                        // strcmp(0, 0) reads address 0 in the original. Ported literally.
-                        if (strcmp(headKey, newKey) < 0) {
-                            let order;
-                            do {
-                                scan = (scan as CListNode).getNext();
-                                if (scan === 0) {
-                                    break;
-                                }
-                                const cursorNode = this.cursor as CListNode;
-                                const cursorKey = cursorNode.getSortKey();
-                                const scanKey = scan.getSortKey();
-                                order = strcmp(scanKey, cursorKey);
-                            } while (order < 0);
-                        }
-                    }
-                    if (scan === 0) {
-                        (this.tail as CListNode).setNext(this.cursor);
-                        (this.cursor as CListNode).setPrev(this.tail);
-                        (this.cursor as CListNode).setNext(0);
-                        this.tail = this.cursor;
-                        break;
-                    }
-                    (this.cursor as CListNode).setNext(scan);
-                    if (scan.getPrev() !== 0) {
-                        (scan.getPrev() as CListNode).setNext(this.cursor);
-                        (this.cursor as CListNode).setPrev(scan.getPrev());
-                    } else {
-                        (this.cursor as CListNode).setPrev(0);
-                        this.head = this.cursor;
-                    }
-                    scan.setPrev(this.cursor);
-                    break;
+                node.setNext(this.cursor);
+                (this.cursor as CListNode).setPrev(node);
+                if (this.cursor === this.head) {
+                    this.head = node;
                 }
-                case 0x41f46f: {            // mode 8: push back
-                    this.cursor = node;
-                    node.setPrev(this.tail);
+                this.cursor = node;
+                break;
+            }
+            case LIST_INSERT.ORDERED: {             // no caller passes it
+                this.cursor = node;
+                // scan stops at the first node whose key does not sort before the new node's (0: append)
+                let scan: CListNode | 0 = this.head;
+                if (scan !== 0) {
+                    const newKey = node.getSortKey();
+                    const headKey = scan.getSortKey();
+                    // UNVERIFIED: the sort keys (0 for every CRefItem class here) are passed to strcmp as strings;
+                    // strcmp(0, 0) reads address 0 in the original. Ported literally.
+                    if (strcmp(headKey, newKey) < 0) {
+                        let order;
+                        do {
+                            scan = (scan as CListNode).getNext();
+                            if (scan === 0) {
+                                break;
+                            }
+                            const cursorNode = this.cursor as CListNode;
+                            const cursorKey = cursorNode.getSortKey();
+                            const scanKey = scan.getSortKey();
+                            order = strcmp(scanKey, cursorKey);
+                        } while (order < 0);
+                    }
+                }
+                if (scan === 0) {
                     (this.tail as CListNode).setNext(this.cursor);
+                    (this.cursor as CListNode).setPrev(this.tail);
+                    (this.cursor as CListNode).setNext(0);
                     this.tail = this.cursor;
                     break;
                 }
-                default:
-                    throw new Error('sub_41f3e0: unexpected jump target in table 0x478f5c');
+                (this.cursor as CListNode).setNext(scan);
+                if (scan.getPrev() !== 0) {
+                    (scan.getPrev() as CListNode).setNext(this.cursor);
+                    (this.cursor as CListNode).setPrev(scan.getPrev());
+                } else {
+                    (this.cursor as CListNode).setPrev(0);
+                    this.head = this.cursor;
+                }
+                scan.setPrev(this.cursor);
+                break;
+            }
+            case LIST_INSERT.BACK: {
+                this.cursor = node;
+                node.setPrev(this.tail);
+                (this.tail as CListNode).setNext(this.cursor);
+                this.tail = this.cursor;
+                break;
             }
         }
         // Quirk: a mode outside 4..8 skips linking but still increments count.
