@@ -362,7 +362,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Only the low 16 bits of the result are meaningful in the original.
     /** Store resend timeout for retry index (0..2). */
     setRetryTimeout(index: number, ms: number) {
-      const idx = (index << 16) >> 16;
+      const idx = int16(index);
       if (idx >= 3) {
         // 16-bit result: the index; the upper half is stale in the original.
         return idx;
@@ -803,7 +803,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
       let i = 0;
       do {
-        const idx = (i << 16) >> 16;
+        const idx = int16(i);
         this.roundTripSamples[idx] = INITIAL_ROUND_TRIP_MS;
         this.pingSentTicks[idx] = NO_PING_STAMP;
         i = (i + 1) & 0xffff;

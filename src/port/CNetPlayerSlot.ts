@@ -9,7 +9,7 @@
 // Original: vtable 0x48df50, size 0xe0.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highUint16, int16, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
+import { highUint16, int16, int8, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { htons, inet_addr } from "../runtime/win32.ts";
 import { CONTROL_MSG, CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.ts";
@@ -238,7 +238,7 @@ export class CNetPlayerSlot extends CRefItem {
       if (turnAck === 0) {
         return turnAck;
       }
-      this.turnAckCount = ((this.turnAckCount + 1) << 16) >> 16;
+      this.turnAckCount = int16(this.turnAckCount + 1);
       return this;
     }
 
@@ -260,7 +260,7 @@ export class CNetPlayerSlot extends CRefItem {
       }
       const turnAck = packet.isTurnAck();
       if (turnAck !== 0) {
-        this.turnAckCount = ((this.turnAckCount - 1) << 16) >> 16;
+        this.turnAckCount = int16(this.turnAckCount - 1);
       }
       this.turnPacketList.removeCurrent();
       return packet;
@@ -347,7 +347,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Set own player id byte stamped into packets sent to this slot. */
     setSenderId(id: number) {
       const idByte = id & 0xff;
-      this.senderId = (idByte << 24) >> 24;
+      this.senderId = int8(idByte);
       return idByte;
     }
 
@@ -511,7 +511,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Record turn sequence byte at which the player dropped (+0x70). */
     setDropTurn(turn: number) {
       const turnByte = turn & 0xff;
-      this.dropTurn = (turnByte << 24) >> 24;
+      this.dropTurn = int8(turnByte);
       return turnByte;
     }
 
@@ -526,7 +526,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Returns this.
     /** Increment drop notice counter word (+0x6e). */
     incrementDropNoticeCount() {
-      this.dropNoticeCount = ((this.dropNoticeCount + 1) << 16) >> 16;
+      this.dropNoticeCount = int16(this.dropNoticeCount + 1);
       return this;
     }
 
@@ -534,7 +534,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Stores the low byte of id. The original sets only the low byte of the return value (the stored byte).
     /** Set id of peer chosen to resupply this dropped player's turns (+0x71). */
     setRecoveryPeerId(id: number) {
-      const idByte = (id << 24) >> 24;
+      const idByte = int8(id);
       this.recoveryPeerId = idByte;
       return idByte;
     }
@@ -625,8 +625,8 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnPacketList.initList();
       this.archivedTurnList.initList();
       setClass(this, CNetPlayerSlot);
-      this.playerId = (id << 24) >> 24;
-      this.senderId = (senderId << 24) >> 24;
+      this.playerId = int8(id);
+      this.senderId = int8(senderId);
       this.nextSendSeq = 1;
       this.lastInOrderSeq = 0;
       this.lastReceiveTick = readTickCount() | 0;

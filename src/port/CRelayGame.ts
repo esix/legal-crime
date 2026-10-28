@@ -5,7 +5,7 @@
 // Original: size 0x8c, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
-import { cbyte } from "../runtime/mem.ts";
+import { cbyte, int16, int8 } from "../runtime/mem.ts";
 import { printf } from "./crt.ts";
 import { formatTurnMessage } from "./packets.ts";
 import type { CRelayPlayer } from "./classes.ts";
@@ -76,11 +76,11 @@ export class CRelayGame {
     dropPlayer(player: CRelayPlayer, markDisconnected: number) {
       if (markDisconnected !== 1) {
         this.unlinkPlayer(player);
-        this.playerNodeCount = ((this.playerNodeCount - 1) << 16) >> 16;
+        this.playerNodeCount = int16(this.playerNodeCount - 1);
       } else {
         player.setState(3);
       }
-      this.connectedPlayerCount = ((this.connectedPlayerCount - 1) << 16) >> 16;
+      this.connectedPlayerCount = int16(this.connectedPlayerCount - 1);
       const connectedCount = this.connectedPlayerCount;
       if (this.playerNodeCount === 0 || connectedCount === 0) {
         this.closeSession();
@@ -114,7 +114,7 @@ export class CRelayGame {
       this.turnDoneCount = 0;
       const nextTurn = (this.currentTurn + 1) | 0;
       const turn = (nextTurn % 0x80) | 0;
-      this.currentTurn = (turn << 24) >> 24;
+      this.currentTurn = int8(turn);
       formatTurnMessage(msgBuffer, turn);
       return this.appendRecord(msgBuffer);
     }
@@ -128,7 +128,7 @@ export class CRelayGame {
         do {
           const turn = node.getAckedTurn();
           if ((turn & 0xff) === (this.currentTurn & 0xff)) {
-            this.turnDoneCount = ((this.turnDoneCount + 1) << 16) >> 16;
+            this.turnDoneCount = int16(this.turnDoneCount + 1);
           }
           node = node.getNext();
         } while (node);

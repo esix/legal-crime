@@ -2,6 +2,7 @@
 // buffer), port and the tick count at creation.
 // Original: vtable 0x491440, size 0x24.
 // <imports>
+import { int16 } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -31,7 +32,7 @@ export class CKickedGameEntry extends CRefItem {
         setClass(this, CKickedGameEntry);
         this.sessionId = id | 0;
         this.hostName = cString(host);
-        this.port = (portNum << 16) >> 16;
+        this.port = int16(portNum);
         this.timestamp = readTickCount() | 0;
         return this;
     }

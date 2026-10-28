@@ -375,10 +375,10 @@ export class CPacket extends CRefItem {
       const buf = this.payload;
       let pos = nextField(buf, 1, 2);
       if (pos < 0) return result(0);
-      playerSlot = (atoi(cadd(buf, pos)) << 16) >> 16;            // int16
+      playerSlot = int16(atoi(cadd(buf, pos)));
       pos = nextField(buf, pos, 1);
       if (pos < 0) return result(0);
-      readyFlag = (atoi(cadd(buf, pos)) << 16) >> 16;             // int16
+      readyFlag = int16(atoi(cadd(buf, pos)));
       pos = nextField(buf, pos, 1);
       if (pos < 0) return result(0);
       let strLen = atol(cadd(buf, pos));
@@ -451,7 +451,7 @@ export class CPacket extends CRefItem {
       const buf = this.payload;
       let pos = nextField(buf, 1, 2);
       if (pos < 0) return { ok: 0, playerId, tick };
-      playerId = (atoi(cadd(buf, pos)) << 16) >> 16;              // int16
+      playerId = int16(atoi(cadd(buf, pos)));
       pos = nextField(buf, pos, 1);
       if (pos < 0) return { ok: 0, playerId, tick };
       tick = atol(cadd(buf, pos)) | 0;

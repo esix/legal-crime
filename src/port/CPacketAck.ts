@@ -8,7 +8,7 @@
 // zero bytes); the original's four-dword copies of it are field-by-field copies here.
 // Original: vtable 0x48df48, size 0x134.
 // <imports>
-import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.ts";
+import { highUint16, int16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/mem.ts";
 import { CNetPlayerSlot, CONTROL_MSG, CPacket, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -98,14 +98,14 @@ export class CPacketAck extends CPacket {
     // Builds "-1 %ld %d %ld\n" with type 0xb, (short)playerId, sendTick. A CPacket builder.
     /** Formats a "-1" type-11 ping message with player id and send tick into the payload. */
     buildPingRequest(playerId: number, sendTick: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING, (playerId << 16) >> 16, sendTick));
+        return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING, int16(playerId), sendTick));
     }
 
     // Original: sub_442e25 at 0x442e25
     // Builds "-1 %ld %d %ld\n" with type 0xc, (short)playerId, echoedTick. A CPacket builder.
     /** Formats a "-1" type-12 ping reply echoing the received tick into the payload. */
     buildPingReply(playerId: number, echoedTick: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING_REPLY, (playerId << 16) >> 16, echoedTick));
+        return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING_REPLY, int16(playerId), echoedTick));
     }
 
     // Original: sub_45a0d0 at 0x45a0d0
@@ -159,7 +159,7 @@ export class CPacketAck extends CPacket {
     // Builds "-2 %ld %u %u %d\n" with type 0xe, (uchar)droppedPlayerId, (schar)turnSequence, (short)reason.
     /** Formats a "-2" type-14 control message announcing a dropped player and the reason. */
     buildPlayerDroppedNotice(droppedPlayerId: number, turnSequence: number, reason: number) {
-        return this.setPayloadMessage(format("-2 %ld %u %u %d\n", ACK_CONTROL_MSG.PLAYER_DROPPED, droppedPlayerId & 0xff, (turnSequence << 24) >> 24, (reason << 16) >> 16));
+        return this.setPayloadMessage(format("-2 %ld %u %u %d\n", ACK_CONTROL_MSG.PLAYER_DROPPED, droppedPlayerId & 0xff, int8(turnSequence), int16(reason)));
     }
 
     // Original: sub_45a280 at 0x45a280
@@ -195,7 +195,7 @@ export class CPacketAck extends CPacket {
     // control's writeToStream.
     /** Formats the ASSIGN_PLAYER_NUMBER control packet that gives a player its number. */
     buildAssignPlayerNumberControl(playerNumber: number) {
-        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.ASSIGN_PLAYER_NUMBER, (playerNumber << 16) >> 16));
+        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.ASSIGN_PLAYER_NUMBER, int16(playerNumber)));
     }
 
     // Original: sub_45a490 at 0x45a490
@@ -203,7 +203,7 @@ export class CPacketAck extends CPacket {
     // CJoinConfirmedControl (session id 0, the player number), written by hand.
     /** Formats the JOIN_CONFIRMED control packet for a player number. */
     buildJoinConfirmedControl(playerNumber: number) {
-        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.JOIN_CONFIRMED, (playerNumber << 16) >> 16));
+        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.JOIN_CONFIRMED, int16(playerNumber)));
     }
 
     // Original: sub_45a4e0 at 0x45a4e0
@@ -211,7 +211,7 @@ export class CPacketAck extends CPacket {
     // the game packet of a CTurnBeginControl for the next turn.
     /** Formats the TURN_BEGIN control packet carrying the next turn sequence byte. */
     buildTurnBeginControl(unused1: number, nextSequence: number) {
-        return this.setPayloadMessage(format("%d %d\n", FACTORY_ID.TURN_BEGIN, (nextSequence << 24) >> 24));
+        return this.setPayloadMessage(format("%d %d\n", FACTORY_ID.TURN_BEGIN, int8(nextSequence)));
     }
 
     // Original: sub_45a600 at 0x45a600
@@ -224,7 +224,7 @@ export class CPacketAck extends CPacket {
         // the original keeps the offset in a 16-bit register
         let offset = (value + 2) & 0xffff;
         value = slotList.getCount();
-        wr16(this.payload, (offset << 16) >> 16, value & 0xffff);
+        wr16(this.payload, int16(offset), value & 0xffff);
         offset = (offset + 2) & 0xffff;
         value = slotList.moveFirst();
         let slot: CNetPlayerSlot | 0 = value;
@@ -234,19 +234,19 @@ export class CPacketAck extends CPacket {
             // grows by 1 + 0x10 per item with no bound against 0x100, so writes past the payload would hit payloadLength
             // and the rest of the object. Ported literally, no bounds check: here a byte store past the payload is
             // dropped and the memmove throws there.
-            this.payload[(offset << 16) >> 16] = value & 0xff;
+            this.payload[int16(offset)] = value & 0xff;
             offset = (offset + 1) & 0xffff;
             value = slot.getAddress();
             // src is the item's nested SOCKADDR_IN struct object and dst a byte view: memmove serializes its 16 bytes
             // little-endian.
-            memmove(this.payload.subarray((offset << 16) >> 16), value, 0x10);
+            memmove(this.payload.subarray(int16(offset)), value, 0x10);
             offset = (offset + 0x10) & 0xffff;
             value = slotList.moveNext();
             slot = value;
         }
 
         this.payload[0] = offset & 0xff;
-        this.payloadLength = ((offset << 16) >> 16) + 1;
+        this.payloadLength = int16(offset) + 1;
         return value;
     }
 
@@ -282,7 +282,7 @@ export class CPacketAck extends CPacket {
     /** Sets the sequence number, player id byte and ack number fields. */
     setHeader(sequence: number, playerId: number, ackNumber: number) {
         this.sequence = sequence | 0;
-        this.playerId = (playerId << 24) >> 24;
+        this.playerId = int8(playerId);
         this.ackNumber = ackNumber | 0;
         return ackNumber;
     }
@@ -310,7 +310,7 @@ export class CPacketAck extends CPacket {
         value = source.getSequence();
         this.sequence = value | 0;
         value = source.getPlayerId();
-        this.playerId = (value << 24) >> 24;
+        this.playerId = int8(value);
         value = source.getAckNumber();
         this.ackNumber = value | 0;
         const addrBuf = new SockAddrIn();                          // local SOCKADDR_IN, filled by copyAddressTo
@@ -347,7 +347,7 @@ export class CPacketAck extends CPacket {
     // Returns this.
     /** Increments the resend counter byte. */
     incrementResendCount() {
-        this.resendCount = ((this.resendCount + 1) << 24) >> 24;
+        this.resendCount = int8(this.resendCount + 1);
         return this;
     }
 
@@ -381,8 +381,8 @@ export class CPacketAck extends CPacket {
       const [peerId = 0, slotId = 0] = scanText(text, "%*d %*ld %u %u").values;
       const textLen = strlen(text);
       let ack = new CPacketAck().initPacketAck();
-      const textOff = (textLen << 16) >> 16;
-      const len = (this.payload[2 + textOff] << 24) >> 24;
+      const textOff = int16(textLen);
+      const len = int8(this.payload[2 + textOff]);
       // (called even when the new packet is NULL, as in the original)
       ack.setPayloadBytes(this.payload.subarray(3 + textOff), len);
       return { packet: ack, recoveryPeerId: peerId & 0xff, slotId: slotId & 0xff };
@@ -417,7 +417,7 @@ export class CPacketAck extends CPacket {
       retVal = strlen(this.payload.subarray(1));
       retVal = (retVal + 2) | 0;
       let readPos = retVal & 0xffff;
-      retVal = (retVal << 16) >> 16;
+      retVal = int16(retVal);
       const recordCount = rd16s(this.payload, retVal);
       readPos = (readPos + 2) & 0xffff;
       let recordIndex = 0;
@@ -425,7 +425,7 @@ export class CPacketAck extends CPacket {
       let searchId = 0;
       if (recordCount > 0) {
         for (;;) {
-          const recId = this.payload[(readPos << 16) >> 16];
+          const recId = this.payload[int16(readPos)];
           slotId = recId;
           readPos = (readPos + 1) & 0xffff;
           retVal = comm.findSlotById(recId);
@@ -443,7 +443,7 @@ export class CPacketAck extends CPacket {
               } while (slotItem === 0);
             }
             let newSlot = new CNetPlayerSlot();
-            const off = (readPos << 16) >> 16;
+            const off = int16(readPos);
             // the 16 payload bytes are the by-value SOCKADDR_IN, passed as four dwords
             newSlot = newSlot.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
               rd32(this.payload, off + 8), rd32(this.payload, off + 0xc), ownPlayerId);
@@ -452,7 +452,7 @@ export class CPacketAck extends CPacket {
           }
           readPos = (readPos + 0x10) & 0xffff;
           recordIndex = (recordIndex + 1) & 0xffff;
-          if (!(((recordIndex << 16) >> 16) < recordCount)) break;
+          if (!(int16(recordIndex) < recordCount)) break;
         }
       }
       // second pass: delete the slots that stayed unmarked

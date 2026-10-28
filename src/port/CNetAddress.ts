@@ -54,7 +54,7 @@ export class CNetAddress extends CRefItem {
       } else {
         this.sinAddr = inet_addr(host) | 0;
       }
-      this.sinPort = (htons(port) << 16) >> 16;
+      this.sinPort = int16(htons(port));
       return 1;
     }
 }
