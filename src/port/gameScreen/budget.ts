@@ -31,12 +31,12 @@ const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
 // Original: sub_409c60 at 0x409c60
 // changedIndex is the slider that was changed. Converts the five slider values to percentages (piecewise-linear,
 // SLIDER_CURVE), rescales the other four so the total is 100, converts them back, and (if
-// pushToWorld) stores the percentages in the world.
+// pushToWorld) stores the percentages in the world. The callers ignore the original's result (the last
+// setBribeSharePercent or crtFtol result), so the port returns nothing.
 // Original bug: changedIndex outside 0..4 makes the original read and write other stack locals; that cannot be
 // represented here. Callers pass activeSlider.
 /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
-export function rebalanceSliders(screen: CGameScreen, changedIndex: number, pushToWorld: number) {
-  let retVal = 0;                                        // tracked for the return value only
+export function rebalanceSliders(screen: CGameScreen, changedIndex: number, pushToWorld: number): void {
   let st;
   let total = toFloat32(fromInt32(0));
   const percents = [0, 0, 0, 0, 0];                     // every entry is written by the first loop
@@ -45,50 +45,18 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
   let shareAfter = 0;
   let i = 0;
   do {
-    retVal = screen.sliderValues[i] | 0;
-    if (retVal < SLIDER_CURVE.startPx[1]) {
-      st = fromInt32(screen.sliderValues[i] | 0);
-      st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
-      st = div(st, fromDouble(SLIDER_CURVE.widthPx[0]));
-      percents[i] = toFloat32(st);
-    } else if (retVal < SLIDER_CURVE.startPx[2]) {
-      st = fromInt32(screen.sliderValues[i] | 0);
-      st = sub(st, fromDouble(SLIDER_CURVE.startPx[1]));
-      st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
-      st = div(st, fromDouble(SLIDER_CURVE.widthPx[1]));
-      st = add(st, fromDouble(SLIDER_CURVE.startPercent[1]));
-      percents[i] = toFloat32(st);
-    } else if (retVal < SLIDER_CURVE.startPx[3]) {
-      st = fromInt32(screen.sliderValues[i] | 0);
-      st = sub(st, fromDouble(SLIDER_CURVE.startPx[2]));
-      st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
-      st = div(st, fromDouble(SLIDER_CURVE.widthPx[2]));
-      st = add(st, fromDouble(SLIDER_CURVE.startPercent[2]));
-      percents[i] = toFloat32(st);
-    } else if (retVal < SLIDER_CURVE.startPx[4]) {
-      const rawValue = retVal;
-      st = fromInt32(rawValue);
-      st = sub(st, fromDouble(SLIDER_CURVE.startPx[3]));
-      st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
-      st = div(st, fromDouble(SLIDER_CURVE.widthPx[3]));
-      st = add(st, fromDouble(SLIDER_CURVE.startPercent[3]));
-      percents[i] = toFloat32(st);
-    } else {
-      st = fromInt32(screen.sliderValues[i] | 0);
-      st = sub(st, fromDouble(SLIDER_CURVE.startPx[4]));
-      st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
-      st = div(st, fromDouble(SLIDER_CURVE.widthPx[4]));
-      st = add(st, fromDouble(SLIDER_CURVE.startPercent[4]));
-      percents[i] = toFloat32(st);
+    const px = screen.sliderValues[i] | 0;
+    let segment = 0;
+    while (segment < 4 && !(px < SLIDER_CURVE.startPx[segment + 1])) {
+      segment++;
     }
+    percents[i] = sliderPixelsToPercent(px, segment);
     if (i !== (changedIndex | 0)) {
       total = toFloat32(add(fromDouble(percents[i]), fromDouble(total)));
     }
-    retVal = 4;
     i = i + 1;
   } while (ult(i, 5));
-  retVal = changedIndex | 0;
-  remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[retVal])));
+  remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[changedIndex | 0])));
   if (x87Gt(fromDouble(total), fromInt32(0))) {
     i = 0;
     if ((changedIndex | 0) > i) {
@@ -130,13 +98,13 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
   for (let k = 0; k < 5; k++) {
     total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
   }
-  retVal = 4;
   if (x87Lt(fromDouble(total), fromDouble(SLIDER_CURVE.totalPercent))) {
-    retVal = changedIndex | 0;
-    if (retVal < 4) {
+    // the rounding remainder goes to the next slider (the first one after the last)
+    const changed = changedIndex | 0;
+    if (changed < 4) {
       st = sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(total));
-      st = add(st, fromDouble(percents[retVal + 1]));
-      percents[retVal + 1] = toFloat32(st);
+      st = add(st, fromDouble(percents[changed + 1]));
+      percents[changed + 1] = toFloat32(st);
     } else {
       st = sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(total));
       st = add(st, fromDouble(percents[0]));
@@ -147,63 +115,51 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
   i = 0;
   do {
     if (i !== (changedIndex | 0)) {
-      if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[0]))) {
-        st = fromDouble(percents[i]);
-        st = mul(st, fromDouble(SLIDER_CURVE.widthPx[0]));
-        st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
-        retVal = crtFtol(st);                         // truncate to int32
-        values[i] = retVal | 0;
-      } else {
-        if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[1]))) {
-          st = fromDouble(percents[i]);
-          st = sub(st, fromDouble(SLIDER_CURVE.startPercent[1]));
-          st = mul(st, fromDouble(SLIDER_CURVE.widthPx[1]));
-          st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
-          st = add(st, fromDouble(SLIDER_CURVE.startPx[1]));
-          retVal = crtFtol(st);
-          values[i] = retVal | 0;
-        } else {
-          if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[2]))) {
-            st = fromDouble(percents[i]);
-            st = sub(st, fromDouble(SLIDER_CURVE.startPercent[2]));
-            st = mul(st, fromDouble(SLIDER_CURVE.widthPx[2]));
-            st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
-            st = add(st, fromDouble(SLIDER_CURVE.startPx[2]));
-            retVal = crtFtol(st);
-            values[i] = retVal | 0;
-          } else {
-            if (x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[3]))) {
-              st = fromDouble(percents[i]);
-              st = sub(st, fromDouble(SLIDER_CURVE.startPercent[3]));
-              st = mul(st, fromDouble(SLIDER_CURVE.widthPx[3]));
-              st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
-              st = add(st, fromDouble(SLIDER_CURVE.startPx[3]));
-              retVal = crtFtol(st);
-              values[i] = retVal | 0;
-            } else {
-              st = fromDouble(percents[i]);
-              st = sub(st, fromDouble(SLIDER_CURVE.startPercent[4]));
-              st = mul(st, fromDouble(SLIDER_CURVE.widthPx[4]));
-              st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
-              st = add(st, fromDouble(SLIDER_CURVE.startPx[4]));
-              retVal = crtFtol(st);
-              values[i] = retVal | 0;
-            }
-          }
-        }
+      let segment = 0;
+      while (segment < 4 && !x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[segment]))) {
+        segment++;
       }
+      values[i] = sliderPercentToPixels(percents[i], segment) | 0;
     }
     i = i + 1;
   } while (ult(i, 5));
   if (pushToWorld !== 0) {
     i = 0;
     do {
-      retVal = screen.world.setBribeSharePercent(i, percents[i]);
+      screen.world.setBribeSharePercent(i, percents[i]);
       i = i + 1;
     } while (ult(i, 5));
   }
-  // Returns the last setBribeSharePercent result (pushToWorld != 0) or the last crtFtol result.
-  return retVal;
+}
+
+// A slider's pixel value px, in curve segment `segment`, as a percentage (float32). Segment 0 starts at 0 pixels and
+// 0%, so the original skips its subtraction and addition. (The original's five copies, one per segment.)
+function sliderPixelsToPercent(px: number, segment: number): number {
+  let st = fromInt32(px);
+  if (segment !== 0) {
+    st = sub(st, fromDouble(SLIDER_CURVE.startPx[segment]));
+  }
+  st = mul(st, fromDouble(SLIDER_CURVE.segmentPercent));
+  st = div(st, fromDouble(SLIDER_CURVE.widthPx[segment]));
+  if (segment !== 0) {
+    st = add(st, fromDouble(SLIDER_CURVE.startPercent[segment]));
+  }
+  return toFloat32(st);
+}
+
+// The inverse: a percentage in curve segment `segment` as a slider pixel value, truncated to int32 (crtFtol). (The
+// original's five copies.)
+function sliderPercentToPixels(percent: number, segment: number): number {
+  let st = fromDouble(percent);
+  if (segment !== 0) {
+    st = sub(st, fromDouble(SLIDER_CURVE.startPercent[segment]));
+  }
+  st = mul(st, fromDouble(SLIDER_CURVE.widthPx[segment]));
+  st = div(st, fromDouble(SLIDER_CURVE.segmentPercent));
+  if (segment !== 0) {
+    st = add(st, fromDouble(SLIDER_CURVE.startPx[segment]));
+  }
+  return crtFtol(st);
 }
 
 // Original: sub_40a245 at 0x40a245
