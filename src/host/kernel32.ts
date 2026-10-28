@@ -39,7 +39,7 @@ export function GetLastError(): number {
 }
 
 // CloseHandle. Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication), and
-// networking is not implemented.
+// network play is not ported.
 export function CloseHandle(hObject: unknown): never {
     throw new Error('CloseHandle: network handles are not implemented');
 }
@@ -61,14 +61,14 @@ export function GlobalLock(..._args: unknown[]): never { throw new Error('unport
 export function GlobalUnlock(..._args: unknown[]): never { throw new Error('unported GlobalUnlock'); }             // dead code
 export function GlobalHandle(..._args: unknown[]): never { throw new Error('unported GlobalHandle'); }             // dead code
 
-// ---- network synchronisation (not implemented) ----
+// ---- network synchronisation (network: not ported) ----
 // CreateMutexA, ReleaseMutex, WaitForSingleObject, GetCurrentThread, SetThreadPriority are called only
 // by network classes (CCListCommunication etc.).
-export function CreateMutexA(..._args: unknown[]): number { throw new Error('unported CreateMutexA'); }             // network, not implemented
-export function ReleaseMutex(..._args: unknown[]): number { throw new Error('unported ReleaseMutex'); }             // network, not implemented
-export function WaitForSingleObject(..._args: unknown[]): number { throw new Error('unported WaitForSingleObject'); } // network, not implemented
-export function GetCurrentThread(..._args: unknown[]): never { throw new Error('unported GetCurrentThread'); }     // network, not implemented
-export function SetThreadPriority(..._args: unknown[]): never { throw new Error('unported SetThreadPriority'); }   // network, not implemented
+export function CreateMutexA(..._args: unknown[]): number { throw new Error('unported CreateMutexA'); }             // network: not ported
+export function ReleaseMutex(..._args: unknown[]): number { throw new Error('unported ReleaseMutex'); }             // network: not ported
+export function WaitForSingleObject(..._args: unknown[]): number { throw new Error('unported WaitForSingleObject'); } // network: not ported
+export function GetCurrentThread(..._args: unknown[]): never { throw new Error('unported GetCurrentThread'); }     // network: not ported
+export function SetThreadPriority(..._args: unknown[]): never { throw new Error('unported SetThreadPriority'); }   // network: not ported
 
 // ---- WINMM multimedia timers (dead) ----
 // timeSetEvent / timeKillEvent / timeBeginPeriod / timeEndPeriod are called only by CDSoundStream (dead code,

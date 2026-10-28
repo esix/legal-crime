@@ -2142,14 +2142,14 @@ export function crtAssert(expr: CText | 0, file: CText | 0, line: number): never
 
 // Original: sub_46cc10 at 0x46cc10
 // Not ported: all five game callers are network thread starters.
-/** CRT _beginthread: unported (network threads deferred); always throws. */
+/** CRT _beginthread: network play is not ported; always throws. */
 export function crtBeginThread(_startAddress: unknown, _stackSize: unknown, _argList: unknown): never {
     throw new Error('crtBeginThread (_beginthread): network threads are not ported (single-threaded host)');
 }
 
 // Original: sub_46cd58 at 0x46cd58
 // Not ported: noreturn; only network threads call it.
-/** CRT _endthread: unported (network threads deferred); always throws. */
+/** CRT _endthread: network play is not ported; always throws. */
 export function crtEndThread(): never {
     throw new Error('crtEndThread (_endthread): network threads are not ported (single-threaded host)');
 }
