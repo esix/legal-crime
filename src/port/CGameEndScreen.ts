@@ -319,15 +319,14 @@ export class CGameEndScreen {
       if (msg !== null) {
         do {
           const cur = msg.text;
-          const kindIndex = (msg.kind - 2) | 0;
-          // The text colour by message kind.
-          switch (kindIndex) {
-            case MESSAGE_KIND.CHAT - 2:
+          // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
+          switch (msg.kind) {
+            case MESSAGE_KIND.CHAT:
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
               break;
-            case MESSAGE_KIND.DEFEAT - 2:
-            case MESSAGE_KIND.VICTORY - 2:
-            case MESSAGE_KIND.ELIMINATED - 2:
+            case MESSAGE_KIND.DEFEAT:
+            case MESSAGE_KIND.VICTORY:
+            case MESSAGE_KIND.ELIMINATED:
               drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.RED);
               break;
             default:                                      // INFO, WARNING and unknown kinds

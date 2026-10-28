@@ -87,20 +87,21 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
   if (msg !== null) {
     do {
       const msgText = msg.text;
-      const kindIndex = (msg.kind - 2) | 0;
-      if (ugt(kindIndex, 3)) {                              // INFO, WARNING
-        drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
-      } else {
-        switch (kindIndex) {
-          case 2:                                         // CHAT
-            drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
-            break;
-          case 0: case 1: case 3:                         // DEFEAT, VICTORY, ELIMINATED
-            if (screen.world.isCommandRelayEnabled() !== 0) {
-              drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
-            }
-            break;
-        }
+      // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
+      switch (msg.kind) {
+        case MESSAGE_KIND.CHAT:
+          drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
+          break;
+        case MESSAGE_KIND.DEFEAT:
+        case MESSAGE_KIND.VICTORY:
+        case MESSAGE_KIND.ELIMINATED:
+          if (screen.world.isCommandRelayEnabled() !== 0) {
+            drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
+          }
+          break;
+        default:                                          // INFO, WARNING and unknown kinds
+          drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+          break;
       }
       lineY = (lineY + 0x10) | 0;
       msg = msgLog.iterateMessages(0);
