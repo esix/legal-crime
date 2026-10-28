@@ -7,7 +7,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
-import { CGameSetupPlayer } from "./classes.ts";
+import { CGameSetupPlayer, CONTROL_MSG } from "./classes.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import type { CList, CPacket } from "./classes.ts";
@@ -131,7 +131,7 @@ export class CLobbyPlayerList {
       let item: any;
       dropPacket: {
         res = msg.getControlMessageType();
-        if (res === 7) {
+        if (res === CONTROL_MSG.NOTICE) {
           res = msg.readNoticeMessage().ok;
           if (res === 0) {
             break dropPacket;
@@ -148,7 +148,7 @@ export class CLobbyPlayerList {
               return res;
             }
             res = msg.getControlMessageType();
-            if (res === 7) {
+            if (res === CONTROL_MSG.NOTICE) {
               break dropPacket;
             }
             res = new CGameSetupPlayer();
@@ -184,7 +184,7 @@ export class CLobbyPlayerList {
             return res;
           }
           res = (msg as CPacket).getControlMessageType();
-          if (res !== 7) {
+          if (res !== CONTROL_MSG.NOTICE) {
             res = item.updateFromPacket(msg);
             if (res !== 0) {
               msg = 0;

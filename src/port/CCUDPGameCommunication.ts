@@ -10,7 +10,7 @@
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, ugt, uint8, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
-import { CGameCommunication, CNetPlayerSlot, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
+import { ACK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -382,7 +382,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               srcAddr.sinZero.set(fromAddr.sinZero);
               slot = this.findSlotByAddress(srcAddr);
               if (slot === 0) {
-                if (packet.isAckControlMessage() !== 0 && packet.parseControlType() === 0xa) {
+                if (packet.isAckControlMessage() !== 0 && packet.parseControlType() === ACK_CONTROL_MSG.JOIN_REQUEST) {
                   this.dispatchControlPacket(packet);
                 } else if ((packet as CPacketAck | 0) !== 0) {
                   packet.destroy(1);
@@ -722,7 +722,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /** Dispatches control types 10-15 (join, accept, player table, acks); deletes the packet. */
     dispatchControlPacket(packet: CPacketAck) {
       let result: any = packet.parseControlType();
-      const typeIndex = (result - 0xa) | 0;
+      const typeIndex = (result - ACK_CONTROL_MSG.JOIN_REQUEST) | 0;
       if (!ugt(typeIndex, 5)) {
         switch (CONTROL_PACKET_JUMP_TABLE[typeIndex]) {
           case 0x458d08: {
@@ -796,7 +796,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             const message = new CPacket().initPacket();
             result = message;
             if (message === 0) break;
-            message.writeControlMessage10();
+            message.writeGameFullMessage();
             result = this.messagePacketQueue.insertItem(LIST_INSERT.BACK, message);
             if ((result & 0xffff) === 1) break;
             if (message === 0) break;
@@ -896,11 +896,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     routeMessagePacket(packet: CPacketAck) {
       let result: any = packet.getControlMessageType();
       let drop = false;
-      if (result === 0xb) {
+      if (result === CONTROL_MSG.PING) {
         drop = true;
       } else {
         result = packet.getControlMessageType();
-        if (result === 0xc) drop = true;
+        if (result === CONTROL_MSG.PING_REPLY) drop = true;
       }
       if (drop) {
         if ((packet as CPacketAck | 0) !== 0) {
@@ -909,12 +909,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         return result;
       }
       result = packet.getControlMessageType();
-      if (result === 0) {
+      if (result === CONTROL_MSG.START_GAME) {
         this.isPingEnabled = 0;
       }
       result = packet.getControlMessageType();
       let slot: CNetPlayerSlot | 0;
-      if (result === 0 && (this.localPlayerId & 0xff) === 1) {
+      if (result === CONTROL_MSG.START_GAME && (this.localPlayerId & 0xff) === 1) {
         // ---- host, message 0
         const slots = this.playerSlots;
         result = slots.moveFirst();
@@ -938,7 +938,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         }
       } else {
         result = packet.getControlMessageType();
-        if (result === 7) {
+        if (result === CONTROL_MSG.NOTICE) {
           const senderAddr = new SockAddrIn();
           const addrCopy = new SockAddrIn();
           const fromAddr = packet.copyAddressTo(senderAddr);

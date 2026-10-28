@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -958,12 +958,12 @@ export class CNewGameScreen {
     /** Handles a control packet: type 2 sets localPlayerId, types 7/4 join the player list. */
     handleControlMessage(message: CPacket) {
       let result: any = message.getControlMessageType();
-      if (result === 2) {
+      if (result === CONTROL_MSG.PLAYER_ID) {
         const playerId = message.readPlayerIdMessage();
         if (playerId !== null) {
           this.localPlayerId = playerId;
         }
-      } else if (result === 7 || result === 4) {
+      } else if (result === CONTROL_MSG.NOTICE || result === CONTROL_MSG.PLAYER_INFO) {
         return this.playerEntries.applyPlayerPacket(message);
       }
       if ((message as CPacket | 0) !== 0) {

@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
-import { CCListCommunication, CDatagram, CInfoWindow, INFO_WINDOW_MODE, handleNewGameScreenMessage } from "../classes.ts";
+import { CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND, handleNewGameScreenMessage } from "../classes.ts";
 import { crtOperatorDelete, format, memmove } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -110,7 +110,7 @@ export function dispatchListCommPackets(app: CApp) {
     while (more) {
         let deletePacket = false;
         const msgType = message.getMessageType();
-        if (msgType === 6) {
+        if (msgType === DATAGRAM_TYPE.HOST_ADDRESS) {
             const server = message.readHostAddress();
             if (server !== null) {
                 app.hostAddress = server.host;
@@ -120,7 +120,7 @@ export function dispatchListCommPackets(app: CApp) {
                 const pkt = message;
                 pkt.destroy(1);
             }
-        } else if (msgType === 0xa) {
+        } else if (msgType === DATAGRAM_TYPE.GAME_DELETED) {
             if (app.isJoinPending !== 0) {
                 const win = newInfoWindow(0x27);             // string 9/0x27
                 infoWin = win;
@@ -132,7 +132,7 @@ export function dispatchListCommPackets(app: CApp) {
                     discardNewInfoWindow();
                 }
             }
-        } else if (msgType === 9) {
+        } else if (msgType === DATAGRAM_TYPE.VERSION_TOO_OLD) {
             if (app.infoWindow === 0) {
                 const win = newInfoWindow(0x2a);             // string 9/0x2a
                 if (win && win.openInfoWindow() !== 0) {
@@ -152,7 +152,7 @@ export function dispatchListCommPackets(app: CApp) {
                 }
             }
             deletePacket = true;
-        } else if (msgType === 0x104) {
+        } else if (msgType === DATAGRAM_TYPE.LICENCE_IN_USE) {
             deleteInfoWindow();
             const win = newInfoWindow(0x30);             // string 9/0x30
             infoWin = win;
@@ -164,7 +164,7 @@ export function dispatchListCommPackets(app: CApp) {
             } else {
                 discardNewInfoWindow();
             }
-        } else if (msgType === 0x102) {
+        } else if (msgType === DATAGRAM_TYPE.LICENCE_INVALID) {
             deleteInfoWindow();
             const win = newInfoWindow(0x34);             // string 9/0x34
             infoWin = win;
@@ -176,7 +176,7 @@ export function dispatchListCommPackets(app: CApp) {
             } else {
                 discardNewInfoWindow();
             }
-        } else if (msgType === 0x103) {
+        } else if (msgType === DATAGRAM_TYPE.LICENCE_NOT_FOUND) {
             deleteInfoWindow();
             const win = newInfoWindow(0x38);             // string 9/0x38
             infoWin = win;
@@ -188,7 +188,7 @@ export function dispatchListCommPackets(app: CApp) {
             } else {
                 discardNewInfoWindow();
             }
-        } else if (msgType === 0x101) {
+        } else if (msgType === DATAGRAM_TYPE.LICENCE_UNVERIFIED) {
             deleteInfoWindow();
             const win = newInfoWindow(0x3c);             // string 9/0x3c
             infoWin = win;
@@ -201,24 +201,24 @@ export function dispatchListCommPackets(app: CApp) {
             } else {
                 discardNewInfoWindow();
             }
-        } else if (msgType === 0x7a || msgType === 0x7b) {
+        } else if (msgType === DATAGRAM_TYPE.LIST_RECORD || msgType === DATAGRAM_TYPE.LIST_REMOVE) {
             const subType = message.readListRecordKind();
             if (subType === null) {
                 deletePacket = true;
             } else {
                 const listKind = int16(subType);
-                if (listKind === 0) {
+                if (listKind === LIST_RECORD_KIND.GAME_SESSION) {
                     app.gameList.handleGameListPacket(message);
-                } else if (listKind === 1) {
+                } else if (listKind === LIST_RECORD_KIND.SERVER_ENTRY) {
                     app.serverList.processGameListPacket(message);
                 } else {
                     deletePacket = true;
                 }
             }
-        } else if (msgType === 0x79) {
+        } else if (msgType === DATAGRAM_TYPE.SERVER_PRESENCE) {
             const reply = message.readServerPresence();
             if (reply !== null) {
-                if (int16(reply.status) === 1) {
+                if (int16(reply.status) === 1) {                // online
                     const netScreen = app.startNetScreen;
                     if (netScreen) {
                         netScreen.setOnlinePlayerCount(reply.count);
@@ -231,11 +231,11 @@ export function dispatchListCommPackets(app: CApp) {
                 }
                 app.packetQueue.handleServerReply(message);
             }
-        } else if (msgType === 0x7c) {
+        } else if (msgType === DATAGRAM_TYPE.GAME_REGISTERED) {
             if (app.newGameScreen !== 0) {
                 handleNewGameScreenMessage(app.newGameScreen, message);
             }
-        } else if (msgType === 0x7e) {
+        } else if (msgType === DATAGRAM_TYPE.SERVER_ACK) {
             app.packetQueue.handleServerReply(message);
         } else {
             if (app.newGameScreen !== 0) {

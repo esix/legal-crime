@@ -64,6 +64,12 @@ export const DATAGRAM_TYPE = {
     LICENCE_IN_USE: 0x104,        // another game with the same licence is running
 } as const;
 
+// The sub-word of a LIST_RECORD / LIST_REMOVE message (readListRecordKind): which list the record belongs to.
+export const LIST_RECORD_KIND = {
+    GAME_SESSION: 0,              // the game list (CGameList)
+    SERVER_ENTRY: 1,              // the server list (CServerList)
+} as const;
+
 // The fields of a type-0x7a game record, named after the CGameSessionInfo fields they are stored in.
 export interface GameRecord {
     sessionId: number;

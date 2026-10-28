@@ -6,7 +6,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
-import { CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
+import { ACK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -549,10 +549,10 @@ export class CCUDPGameServerComm implements GameCommunication {
     /** Applies a control packet: type 0xb sets own id, 0xd queues a reply message; deletes it. */
     applyControlPacket(packet: CPacketAck) {
       let result = packet.parseControlType();
-      if (result === 0xb) {
+      if (result === ACK_CONTROL_MSG.JOIN_ACCEPTED) {
         result = packet.readControlPlayerId();
         this.localPlayerId = int8(result);
-      } else if (result === 0xd) {
+      } else if (result === ACK_CONTROL_MSG.GAME_FULL) {
         result = new CPacket();
         let newPacket = result;
         if (newPacket !== 0) {
@@ -560,7 +560,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           newPacket = result;
         }
         if (newPacket !== 0) {
-          result = newPacket.writeControlMessage10();
+          result = newPacket.writeGameFullMessage();
           result = this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket);
           if ((result & 0xffff) !== 1 && newPacket !== 0) {
             result = newPacket.destroy(1);
@@ -638,7 +638,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       let result: any = packet.isTextControlMessage();
       if (result !== 0) {
         result = packet.getControlMessageType();
-        if (result === 0xc) {
+        if (result === CONTROL_MSG.PING_REPLY) {
           // UNVERIFIED: when the stamp does not parse, the original uses stack garbage; 0 here.
           return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
         }

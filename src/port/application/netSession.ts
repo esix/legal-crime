@@ -5,7 +5,7 @@ import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
-import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, CPacket, CStartNetScreen, CWorld, INFO_WINDOW_MODE } from "../classes.ts";
+import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, CONTROL_MSG, CPacket, CStartNetScreen, CWorld, INFO_WINDOW_MODE } from "../classes.ts";
 import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
 import { MESSAGE_KIND } from "../ids.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -397,12 +397,12 @@ export function processCommPackets(app: CApp) {
         const msgType = packet.getControlMessageType();
         let deletePacket = true;
         switch (msgType) {
-            case 0:
+            case CONTROL_MSG.START_GAME:
                 if (app.isHost === 0) {
                     createNetworkGameWorld(app);
                 }
                 break;
-            case 5:
+            case CONTROL_MSG.CHAT:
                 if (app.gameScreen !== 0 || app.gameEndScreen !== 0) {
                     const msgPos = pack16(0xffff, 0xffff);
                     const chat = packet.readChatMessage();
@@ -419,14 +419,14 @@ export function processCommPackets(app: CApp) {
                     }
                 }
                 break;
-            case 9: {
+            case CONTROL_MSG.TARGETED_CHAT: {
                 const gameScreen = app.gameScreen;
                 if (gameScreen) {
                     gameScreen.addChatPacketMessage(packet);
                 }
                 break;
             }
-            case 8:
+            case CONTROL_MSG.DROP_PLAYER:
                 if (app.isInGame !== 0 && app.world !== 0) {
                     // The original reads the two numbers into 16-bit variables 2 bytes apart, so a missing
                     // second number reads as the high half of the first. dropPlayerById reads only low words.
@@ -435,7 +435,7 @@ export function processCommPackets(app: CApp) {
                     app.world.dropPlayerById(playerId, reasonFlag);
                 }
                 break;
-            case 7:
+            case CONTROL_MSG.NOTICE:
             default:
                 if (app.newGameScreen !== 0) {
                     app.newGameScreen.handleControlMessage(packet);
@@ -513,14 +513,14 @@ export function createNetworkGameWorld(app: CApp) {
     (app.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x41);   // "Starting game! Building city! Please, wait!"
     app.clearScreen(1, str, 1);
-    const quitPacket = new CPacket().initPacket();
-    if (!quitPacket) {
+    const startPacket = new CPacket().initPacket();
+    if (!startPacket) {
         return 5;
     }
-    quitPacket.writeQuitMessage();
-    if ((app.gameComm as GameCommunication).sendPacket(quitPacket) === 0) {   // hosting: there is one
-        if (quitPacket) {
-            quitPacket.destroy(1);
+    startPacket.writeStartGameMessage();
+    if ((app.gameComm as GameCommunication).sendPacket(startPacket) === 0) {   // hosting: there is one
+        if (startPacket) {
+            startPacket.destroy(1);
         }
         return 6;
     }

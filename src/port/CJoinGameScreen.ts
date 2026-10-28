@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, int16, ugt, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -445,7 +445,7 @@ export class CJoinGameScreen {
       const peers = G.app.getGameList();
       // res holds values of several types (one register in the original); most paths return its last value.
       let res: any = packet.getControlMessageType();
-      const typeIndex = (res - 2) | 0;
+      const typeIndex = (res - CONTROL_MSG.PLAYER_ID) | 0;
       let infoWin: CInfoWindow | 0 = 0;                    // written before every read
       let target = 0x418af8;
       if (!ugt(typeIndex, 8)) {

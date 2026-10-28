@@ -9,6 +9,25 @@ import { atoi, atol, cString, crtOperatorDelete, format, memmove, memset, scanTe
 import { lengthPrefixed, storeMessage, storeText } from "./packets.ts";
 // </imports>
 
+// Control message types: the number after the "-1" of a text control message (getControlMessageType). They carry
+// the lobby and session traffic between the host and the joining players; netSession.processCommPackets, the new
+// game and join screens and the UDP communications dispatch on them.
+export const CONTROL_MSG = {
+    START_GAME: 0,                // the host starts the game; the joined players then build their world
+    JOIN_REQUEST: 1,
+    PLAYER_ID: 2,                 // the slot id the host gives a player
+    GAME_SETTINGS: 3,             // game mode, max players, map, description, starting cash, option flag
+    PLAYER_INFO: 4,               // a lobby player's slot, name, ready flag and client id
+    CHAT: 5,                      // sender and text
+    KICK_PLAYER: 6,               // the kicked player's slot id
+    NOTICE: 7,                    // a player's leaving notice: name, text, slot id
+    DROP_PLAYER: 8,               // a dropped player's id and the reason
+    TARGETED_CHAT: 9,             // sender and text, then the recipients' ids
+    GAME_FULL: 0xa,               // the game the player is joining has no free slot
+    PING: 0xb,                    // player id and send tick ...
+    PING_REPLY: 0xc,              // ... echoed back
+} as const;
+
 // vtable 0x48d81c
 export class CPacket extends CRefItem {
     declare payload: Uint8Array;
@@ -67,7 +86,7 @@ export class CPacket extends CRefItem {
     /** Appends " %d" recipient id to a type-9 chat message if it fits; returns 1 on success. */
     appendChatRecipientId(recipientId: number) {
         const msgType = this.getControlMessageType();
-        if (msgType !== 9) {
+        if (msgType !== CONTROL_MSG.TARGETED_CHAT) {
             return 0;
         }
         const len = this.payloadLength;
@@ -91,14 +110,14 @@ export class CPacket extends CRefItem {
     // Original: sub_442c91 at 0x442c91
     /** Fills the payload with control message "-1 2 <id> \n"; returns the new length. */
     writePlayerIdMessage(playerId: number) {
-        return this.setPayloadMessage(format("-1 %ld %d \n", 2, int16(playerId)));
+        return this.setPayloadMessage(format("-1 %ld %d \n", CONTROL_MSG.PLAYER_ID, int16(playerId)));
     }
 
     // Original: sub_442ce0 at 0x442ce0
     // playerSlot and shortValue are used as int16.
     /** Fills the payload with type-4 player-info control message; returns the new length. */
     writePlayerInfoMessage(playerSlot: number, playerName: string, reservedValue: number, extraText: string, shortValue: number, longValue: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %d %s %ld %s %ld \n", 4, int16(playerSlot), int16(shortValue),
+        return this.setPayloadMessage(format("-1 %ld %d %d %s %ld %s %ld \n", CONTROL_MSG.PLAYER_INFO, int16(playerSlot), int16(shortValue),
             lengthPrefixed(playerName), reservedValue, lengthPrefixed(extraText), longValue));
     }
 
@@ -106,58 +125,58 @@ export class CPacket extends CRefItem {
     // value is used as int16.
     /** Fills the payload with type-7 control message (name, text, value); returns new length. */
     writeNoticeMessage(senderName: string, text: string, value: number) {
-        return this.setPayloadMessage(format("-1 %ld %s %s %d\n", 7, lengthPrefixed(senderName), lengthPrefixed(text), int16(value)));
+        return this.setPayloadMessage(format("-1 %ld %s %s %d\n", CONTROL_MSG.NOTICE, lengthPrefixed(senderName), lengthPrefixed(text), int16(value)));
     }
 
     // Original: sub_442e77 at 0x442e77
     /** Fills the payload with control message "-1 6 <id> \n"; returns the new length. */
     writeKickPlayerMessage(playerId: number) {
-        return this.setPayloadMessage(format("-1 %ld %d \n", 6, int16(playerId)));
+        return this.setPayloadMessage(format("-1 %ld %d \n", CONTROL_MSG.KICK_PLAYER, int16(playerId)));
     }
 
     // Original: sub_442ec6 at 0x442ec6
     /** Fills the payload with type-5 chat control message (sender, text); returns new length. */
     writeChatMessage(senderName: string, text: string) {
-        return this.setPayloadMessage(format("-1 %ld %s %s \n", 5, lengthPrefixed(senderName), lengthPrefixed(text)));
+        return this.setPayloadMessage(format("-1 %ld %s %s \n", CONTROL_MSG.CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
 
     // Original: sub_442f34 at 0x442f34
     /** Fills the payload with type-3 game-settings control message; returns the new length. */
     writeGameSettingsMessage(settingsMode: number, firstValue: number, firstText: string, secondText: string, cashAmount: number,
         lastValue: number) {
-        return this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", 3, settingsMode, firstValue, lengthPrefixed(firstText),
+        return this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", CONTROL_MSG.GAME_SETTINGS, settingsMode, firstValue, lengthPrefixed(firstText),
             lengthPrefixed(secondText), cashAmount, lastValue));
     }
 
     // Original: sub_442fb0 at 0x442fb0
     /** Fills the payload with type-9 chat header (sender, text) awaiting recipient ids. */
     writeTargetedChatMessage(senderName: string, text: string) {
-        return this.setPayloadMessage(format("-1 %ld %s %s ", 9, lengthPrefixed(senderName), lengthPrefixed(text)));
+        return this.setPayloadMessage(format("-1 %ld %s %s ", CONTROL_MSG.TARGETED_CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
 
     // Original: sub_443020 at 0x443020
-    /** Fills the payload with argument-less control message "-1 10 \n"; returns new length. */
-    writeControlMessage10() {
-        return this.setPayloadMessage(format("-1 %ld \n", 0xa));
+    /** Fills the payload with control message "-1 10 \n" (the game is full); returns new length. */
+    writeGameFullMessage() {
+        return this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.GAME_FULL));
     }
 
     // Original: sub_443068 at 0x443068
     /** Fills the payload with control message "-1 1 \n" (join request); returns new length. */
     writeJoinRequestMessage() {
-        return this.setPayloadMessage(format("-1 %ld \n", 1));
+        return this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.JOIN_REQUEST));
     }
 
     // Original: sub_4430b0 at 0x4430b0
-    /** Fills the payload with control message "-1 0 \n" (leave game); returns new length. */
-    writeQuitMessage() {
-        return this.setPayloadMessage(format("-1 %ld \n", 0));
+    /** Fills the payload with control message "-1 0 \n" (the host starts the game); returns new length. */
+    writeStartGameMessage() {
+        return this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.START_GAME));
     }
 
     // Original: sub_4430f8 at 0x4430f8
     // Both values are used as int16.
-    /** Fills the payload with control message "-1 8 <a> <b>\n"; returns the new length. */
+    /** Fills the payload with control message "-1 8 <a> <b>\n" (DROP_PLAYER: player id, reason); returns the new length. */
     writeValuePairMessage(firstValue: number, secondValue: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %d\n", 8, int16(firstValue), int16(secondValue)));
+        return this.setPayloadMessage(format("-1 %ld %d %d\n", CONTROL_MSG.DROP_PLAYER, int16(firstValue), int16(secondValue)));
     }
 
     // Original: sub_443150 at 0x443150
@@ -241,7 +260,7 @@ export class CPacket extends CRefItem {
       let pos = 1;
       let spaceCount = 0;
       const msgType = this.getControlMessageType();
-      if (msgType !== 2) {
+      if (msgType !== CONTROL_MSG.PLAYER_ID) {
         return null;
       }
       if (cbyte(this.payload, 1) !== spaceCount) {
@@ -268,7 +287,7 @@ export class CPacket extends CRefItem {
     /** Parses a type-8 "-1 8 <a> <b>" control packet: its two numbers (undefined where missing), or null. */
     readValuePairMessage(): any[] | null {
       const msgType = this.getControlMessageType();
-      if (msgType !== 8) {
+      if (msgType !== CONTROL_MSG.DROP_PLAYER) {
         return null;
       }
       return scanText(cadd(this.payload, 1), "%*d %*ld %d %d\n").values;
@@ -290,7 +309,7 @@ export class CPacket extends CRefItem {
       let pos = 1;
       let count = 0;
       let value = this.getControlMessageType();
-      if (value !== 4) {
+      if (value !== CONTROL_MSG.PLAYER_INFO) {
         return { ok: 0, playerSlot, shortValue, playerName, reservedValue, extraText, longValue };
       }
       const buf = this.payload;
@@ -455,7 +474,7 @@ export class CPacket extends CRefItem {
       let pos = 1;
       let count = 0;
       let value = this.getControlMessageType();
-      if (value !== 7) {
+      if (value !== CONTROL_MSG.NOTICE) {
         return { ok: 0, senderName, text };
       }
       const buf = this.payload;
@@ -578,7 +597,7 @@ export class CPacket extends CRefItem {
       let pos = 1;
       let spaceCount = 0;
       let value = this.getControlMessageType();
-      if (value !== 0xb) {
+      if (value !== CONTROL_MSG.PING) {
         return { ok: 0, playerId, sendTick };
       }
       const buf = this.payload;
@@ -630,7 +649,7 @@ export class CPacket extends CRefItem {
       let pos = 1;
       let spaceCount = 0;
       let value = this.getControlMessageType();
-      if (value !== 0xc) {
+      if (value !== CONTROL_MSG.PING_REPLY) {
         return { ok: 0, playerId, echoedTick };
       }
       const buf = this.payload;
@@ -681,7 +700,7 @@ export class CPacket extends CRefItem {
       let pos = 1;
       let spaceCount = 0;
       const msgType = this.getControlMessageType();
-      if (msgType !== 6) {
+      if (msgType !== CONTROL_MSG.KICK_PLAYER) {
         return null;
       }
       if (cbyte(this.payload, 1) !== spaceCount) {
@@ -712,7 +731,7 @@ export class CPacket extends CRefItem {
       let pos = 1;
       let count = 0;
       const msgType = this.getControlMessageType();
-      if (msgType !== 5) {
+      if (msgType !== CONTROL_MSG.CHAT) {
         return { ok: 0, senderName, text };
       }
       const buf = this.payload;
@@ -819,7 +838,7 @@ export class CPacket extends CRefItem {
       let count = 0;
       let tmp: number;
       let fieldLen: number;
-      if (this.getControlMessageType() !== 3) {
+      if (this.getControlMessageType() !== CONTROL_MSG.GAME_SETTINGS) {
         return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
       }
       if (this.payload[1] !== 0) {
@@ -1018,7 +1037,7 @@ export class CPacket extends CRefItem {
       let tmp: number;
       let fieldLen: number;
       tmp = this.getControlMessageType();
-      if (tmp !== 9) {
+      if (tmp !== CONTROL_MSG.TARGETED_CHAT) {
         return { ok: 0, sender, text };
       }
       if (this.payload[1] !== 0) {

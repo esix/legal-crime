@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { highUint16, int16, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { htons, inet_addr } from "../runtime/win32.ts";
-import { CPacketAck, CRefItem, setClass } from "./classes.ts";
+import { CONTROL_MSG, CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -58,9 +58,9 @@ export class CNetPlayerSlot extends CRefItem {
       const t = (this.nextSendSeq + 1) >>> 0;
       this.nextSendSeq = (t % 0xffffffff) | 0;
       let msgType = packet.getControlMessageType();
-      if (msgType !== 0xb) {
+      if (msgType !== CONTROL_MSG.PING) {
         msgType = packet.getControlMessageType();
-        if (msgType !== 0xc) {
+        if (msgType !== CONTROL_MSG.PING_REPLY) {
           return msgType;
         }
       }
@@ -200,7 +200,7 @@ export class CNetPlayerSlot extends CRefItem {
           } while (item !== 0);
         }
         result = packet.getControlMessageType();
-        if (result === 0xb) {
+        if (result === CONTROL_MSG.PING) {
           // UNVERIFIED: when readPingMessage fails to parse the stamp, the original uses stack garbage; 0 here.
           const sendTick = packet.readPingMessage().sendTick ?? 0;
           let reply = new CPacketAck().initPacketAck();
@@ -208,7 +208,7 @@ export class CNetPlayerSlot extends CRefItem {
           return this.sendPacket(reply);
         }
         result = packet.getControlMessageType();
-        if (result !== 0xc) {
+        if (result !== CONTROL_MSG.PING_REPLY) {
           return result;
         }
         // UNVERIFIED: when readPingReplyMessage fails to parse the stamp, the original uses stack garbage; 0 here.
