@@ -128,7 +128,7 @@ export class CLobbyPlayerList {
       // garbage. It is kept as 0 here, so every type-7 packet fails the id >= 1 check and is deleted.
       const noticeId = 0;
       let res;
-      let item: any;
+      let item: CGameSetupPlayer | 0;
       dropPacket: {
         res = msg.getControlMessageType();
         if (res === CONTROL_MSG.NOTICE) {
@@ -153,11 +153,11 @@ export class CLobbyPlayerList {
             }
             res = new CGameSetupPlayer();
             item = res;
-            if (item !== 0) {
+            if ((item as CGameSetupPlayer | 0) !== 0) {
               res = item.initGameSetupPlayer(msg);
               item = res;
             }
-            if (item === 0) {
+            if ((item as CGameSetupPlayer | 0) === 0) {
               if ((msg as CPacket | 0) !== 0) {
                 res = msg.destroy(1);
               }
@@ -177,7 +177,7 @@ export class CLobbyPlayerList {
             if ((res & 0xffff) === 1) {
               return res;
             }
-            if (item === 0) {
+            if ((item as CGameSetupPlayer | 0) === 0) {
               return res;
             }
             res = item.destroy(1);
@@ -185,7 +185,7 @@ export class CLobbyPlayerList {
           }
           res = (msg as CPacket).getControlMessageType();
           if (res !== CONTROL_MSG.NOTICE) {
-            res = item.updateFromPacket(msg);
+            res = item.updateFromPacket(msg as CPacket);
             if (res !== 0) {
               msg = 0;
               item = 0;
@@ -195,7 +195,7 @@ export class CLobbyPlayerList {
             res = item.getPlayerId();
             if ((res & 0xffff) === (noticeId & 0xffff)) {
               res = this.items.removeCurrent();
-              if (item !== 0) {
+              if ((item as CGameSetupPlayer | 0) !== 0) {
                 res = item.destroy(1);
               }
               if (msg !== 0) {
@@ -225,7 +225,7 @@ export class CLobbyPlayerList {
         return 0;
       }
       result = this.items.moveFirst();
-      let item = result;
+      let item: CGameSetupPlayer | 0 = result;
       while (item !== 0) {
         result = item.getReadyFlag();
         if ((result & 0xffff) === 0) {
