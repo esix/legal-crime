@@ -8,7 +8,7 @@ import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
 import { CPacket, Point, Rect } from "../classes.ts";
 import { crtFloor, format } from "../crt.ts";
-import { KIND, LIST_OP, MESSAGE_KIND, RELATION, WORLD_LIST } from "../ids.ts";
+import { BRIBE_BODY, BRIBE_BODY_COUNT, KIND, LIST_OP, MESSAGE_KIND, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -22,10 +22,6 @@ import type { CText } from "../../host/draw.ts";
 
 const FAVOUR_TEXT_THRESHOLD = 1.5;          // favour above this selects the second hover text
 
-// The bribe bodies: the index of CWorld.bribeSharePercents, of the budget sliders and of getFavourPoints.
-// TODO(r13): move to ids.ts (BRIBE_BODY, BRIBE_BODY_COUNT).
-const BRIBE_BODY = { KEPT: 0, ARMY: 1, FBI: 2, POLITICIAN: 3, POLICE: 4 };
-const BRIBE_BODY_COUNT = 5;
 // Hover texts of the budget sliders per bribe body (TEXT_GROUP.GAME_SCREEN indices): the income share, and the
 // favour points when above / at most FAVOUR_TEXT_THRESHOLD.
 const BRIBE_HOVER_TEXTS = [

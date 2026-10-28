@@ -4,13 +4,11 @@
 import { highInt16, int16, pack16, ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Le, x87Lt } from "../../runtime/x87.ts";
 import { ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
-import { FACTORY_ID, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
+import { FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { randomBelow } from "../random.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 
-// Initial "nearest so far" distance of the target searches (float32). TODO(r13): move to ids.ts (P2's FAR_DISTANCE).
-const FAR_DISTANCE = 10000;
 // Distance up to which a unit in ORDER_MODE.DEFAULT (and a terrorist against a cadillac) attacks (float32).
 const CLOSE_ATTACK_DISTANCE = 5;
 
