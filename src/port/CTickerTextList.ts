@@ -69,26 +69,21 @@ export class CTickerTextList {
       let record: CDatagram | 0 = item;
       let value: any = this.messages.moveFirst();
       let messageItem: CTickerText | 0 = value;
-      let state = messageItem !== 0 ? 0x45c536 : 0x45c4fe;
-      for (;;) {
-        if (state === 0x45c536) {
-          value = (messageItem as CTickerText).matchesRecord(record as CDatagram);   // record is still set in this state
-          if (value === 0) {
-            value = this.messages.moveNext();
-            messageItem = value;
-          } else {
-            record = 0;
-            messageItem = 0;
-          }
-          state = messageItem !== 0 ? 0x45c536 : 0x45c4fe;
-          continue;
+      while (messageItem !== 0) {
+        value = messageItem.matchesRecord(record as CDatagram);   // record is still set inside the loop
+        if (value === 0) {
+          value = this.messages.moveNext();
+          messageItem = value;
+        } else {
+          record = 0;
+          messageItem = 0;
         }
-        if (record === 0) {
-          return value;
-        }
-        messageItem = new CTickerText().initTickerText(record);
-        return this.messages.appendOrDeleteItem(messageItem as CTickerText);
       }
+      if (record === 0) {
+        return value;                                   // already listed (matchesRecord's 1)
+      }
+      messageItem = new CTickerText().initTickerText(record);
+      return this.messages.appendOrDeleteItem(messageItem as CTickerText);
     }
 
     // Original: sub_45c563 at 0x45c563
