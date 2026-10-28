@@ -11,6 +11,7 @@ import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDOW_MODE, PING_FAIR_MS, PING_GOOD_MS, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -19,48 +20,6 @@ import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
-
-// The three buttons (RECT table at 0x480c4c; inclusive hit-test bounds, picture blitted at left, top) with their
-// source rectangles in the buttons picture: hoverSrc / pressedSrc (table at 0x480cec, 2 RECTs per button).
-const NG_BUTTONS = [
-    {
-        left: 35, top: 535, right: 235, bottom: 577,
-        hoverSrc: { left: 0, top: 0, right: 200, bottom: 42 },
-        pressedSrc: { left: 0, top: 42, right: 200, bottom: 84 },
-    },
-    {
-        left: 301, top: 535, right: 501, bottom: 577,
-        hoverSrc: { left: 0, top: 84, right: 200, bottom: 126 },
-        pressedSrc: { left: 0, top: 126, right: 200, bottom: 168 },
-    },
-    {
-        left: 569, top: 535, right: 769, bottom: 577,
-        hoverSrc: { left: 0, top: 168, right: 200, bottom: 210 },
-        pressedSrc: { left: 0, top: 210, right: 200, bottom: 252 },
-    },
-];
-
-// Source rectangles of buttons 0 and 1 drawn while the button is usable and not hovered (RECT[2] at 0x480d4c).
-const NG_BUTTON_ENABLED_SRC = [
-    { left: 0, top: 252, right: 200, bottom: 294 },
-    { left: 0, top: 294, right: 200, bottom: 336 },
-];
-
-// Other new-game screen rectangles (same table, inclusive hit-test bounds).
-const NG_LAYOUT = {
-    nameColumn: { left: 74, top: 115, right: 298, bottom: 143 },     // player names; pings at right + 3
-    mapList: { left: 409, top: 341, right: 749, bottom: 461 },       // 15-pixel rows
-    maxPlayersBar: { left: 25, top: 382, right: 315, bottom: 402 },
-    infoInput: { left: 406, top: 115, right: 764, bottom: 143 },     // also the info-text column of the player list
-    playerList: { left: 37, top: 150, right: 749, bottom: 270 },     // 15-pixel rows; ready marks at left + 0xc
-    optionBar: { left: 25, top: 325, right: 155, bottom: 345 },
-    readyMarkSrc: { left: 179, top: 358, right: 187, bottom: 373 },  // source rect in the buttons picture
-    moneyBar: { left: 174, top: 415, right: 281, bottom: 435 },
-    alliedVictoryBox: { left: 28, top: 447, right: 50, bottom: 470 }, // the allied-victory tick box; tick drawn at left + 4
-};
-
-// The starting money is the money spinner's value times this.
-const STARTING_MONEY_STEP = 50000;
 
 // Timings, in ms. The game is re-announced to the list server ANNOUNCE_RETRY_MS after a change (of the options or
 // the description), else every ANNOUNCE_PERIOD_MS; the status / join packet goes to the players every STATUS_PERIOD_MS.
