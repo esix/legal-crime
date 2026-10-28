@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
-import { handleRankWindowCloseClick, playGameSound } from "../app.ts";
+import { playGameSound } from "../app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, CURSOR, INFO_WINDOW_MODE } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
@@ -87,8 +87,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     return 0;
   }
   if (screen.rankWindow !== 0) {
-    // the coordinates are not read by the callee
-    if (handleRankWindowCloseClick(mouseX, mouseY) !== 0) {
+    if (screen.rankWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.rankWindow) {
         screen.rankWindow.releaseSurface();
         crtOperatorDelete(screen.rankWindow);

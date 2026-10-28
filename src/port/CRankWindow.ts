@@ -16,7 +16,7 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CBusinessBuilding, CLocalPlayer, CWorld } from "./classes.ts";
 
-// Close box rectangle (exclusive bounds for the hover test).
+// Close box rectangle (exclusive bounds; RECT at 0x48e4dc).
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
 
 // The five rank bars (cash, net income, units, legal, illegal businesses): {left, top, right, bottom}.
@@ -232,11 +232,9 @@ export class CRankWindow {
     // the surface could not be loaded.
     /** Loads GameRank.bmp; returns 1 or 0. */
     loadSurface() {
-      // 0x48e550 = "Pics\GameRank.bmp"
       const surf = loadPictureSurface("Pics\\GameRank.bmp");
       this.surface = surf;
       if (surf === 0) {
-        // 0x48e562 = "Couldn't load surface"
         appendErrorLog("Couldn't load surface", 0);
         return 0;
       }
@@ -280,6 +278,21 @@ export class CRankWindow {
         barIdx = barIdx + 1;
       } while (barIdx < RANK_BARS.length);
       return retVal;
+    }
+
+    // Original: sub_4603a2 at 0x4603a2
+    // Only the low 16 bits of x and y are used; the window object itself is not read. If the point lies strictly
+    // inside CLOSE_BOX, plays Click.wav and returns 1; else returns 0.
+    /** If the point is inside the close box, plays a click and returns 1, else 0. */
+    handleMouseDown(x: number, y: number): number {
+      let coord = y & 0xffff;
+      if (coord <= CLOSE_BOX.top) return 0;
+      if (coord >= CLOSE_BOX.bottom) return 0;
+      coord = x & 0xffff;
+      if (coord <= CLOSE_BOX.left) return 0;
+      if (coord >= CLOSE_BOX.right) return 0;
+      G.app.playSound(SOUND.CLICK, 0);
+      return 1;
     }
 
     // Original: sub_4603f0 at 0x4603f0
