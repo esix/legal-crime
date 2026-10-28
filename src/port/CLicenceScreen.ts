@@ -108,7 +108,7 @@ export class CLicenceScreen {
 
     // Original: sub_45c920 at 0x45c920
     /** Loads the licence screen surfaces; returns 1 on success, 0 on failure. */
-    setupLicenceScreen() {
+    openScreen() {
       const loaded = this.loadSurfaces();
       // 0 if the loader returned 0, else 1
       return ult(loaded, 1) ? 0 : 1;
@@ -145,7 +145,7 @@ export class CLicenceScreen {
     // valid) and the hovered button, and draws string-table text 0xa/0. Returns 0 (no back buffer), this (a surface
     // missing) or 0 once drawn; the only caller ignores it.
     /** Draws background and fields, parses licence numbers and updates the valid flag. */
-    drawLicenceScreen() {
+    drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       let res: any = 0;
       const srcRect = new Rect();
@@ -258,7 +258,7 @@ export class CLicenceScreen {
     // (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
     // file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.versionAndUnlicensedFlag to 1 and returns 2. Anything else returns 0.
     /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
-    handleClick(x: number, y: number) {
+    handleMouseDown(x: number, y: number) {
       const primary = G.app.getPrimarySurface();
       const my = uint16(y);
       const mx = uint16(x);

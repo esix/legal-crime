@@ -83,7 +83,7 @@ export class CInfoWindow {
 
     // Original: sub_447c10 at 0x447c10
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
-    openInfoWindow() {
+    openWindow() {
       let loaded = this.loadWindowBitmap();
       loaded = (loaded === 0) ? 0 : 1;
       return loaded;
@@ -108,7 +108,7 @@ export class CInfoWindow {
     // button labels (string table section 7) and either the 10 body lines (tipIndex == -1) or the 17 tip lines
     // of TIPTEXT row tipIndex.
     /** Draws the window, buttons, title and either the body lines or the selected tip text. */
-    drawInfoWindow() {
+    drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
@@ -206,7 +206,7 @@ export class CInfoWindow {
     // Plays sound 0 on a hit. The window opens both in the menus and in the game, so the id stays a number: it plays
     // ButtonClick.wav (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav (SOUND.CLICK) in the game.
     /** Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0. */
-    handleClick(x: number, y: number) {
+    handleMouseDown(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       const mode = this.buttonMode;
@@ -236,7 +236,7 @@ export class CInfoWindow {
     // different non-zero value. Returns playSound's result when the sound is played, else hoveredButton.
     // Sound 9 is OverButton.wav in the menus and select.wav (SOUND.SELECT) in the game.
     /** Sets the hovered button from the mouse position, playing a sound when it changes. */
-    updateHoveredButton(x: number, y: number) {
+    handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       const prevHover = this.hoveredButton;

@@ -1275,7 +1275,7 @@ export class CStartNetScreen {
       if ((infoWindow as CInfoWindow | 0) === 0) {
         return result;
       }
-      result = infoWindow.openInfoWindow();
+      result = infoWindow.openWindow();
       if (result === 0) {
         if ((infoWindow as CInfoWindow | 0) === 0) {
           return result;

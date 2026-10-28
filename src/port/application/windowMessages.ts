@@ -77,7 +77,7 @@ function applyMusicVolumeAndWelcome(app: CApp) {
 function finishTimerTick(app: CApp) {
     const infoWin = app.infoWindow;
     if (infoWin) {
-        infoWin.drawInfoWindow();
+        infoWin.drawWindow();
     }
     app.flipPrimarySurface();
     retuneFrameTimer(app);
@@ -205,10 +205,10 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
     }
     // no game running; tick the menu screens
     if (app.scenarioScreen) {
-        app.scenarioScreen.drawScenarioScreen();
+        app.scenarioScreen.drawScreen();
     }
     if (app.licenceScreen) {
-        app.licenceScreen.drawLicenceScreen();
+        app.licenceScreen.drawScreen();
     }
     if (app.mainMenu) {
         app.mainMenu.drawScreen();
@@ -491,7 +491,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
 
 /** A click while an info window is open: when the window closes, acts on infoWindowMode (INFO_WINDOW_MODE). */
 function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number) {
-    const clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
+    const clickResult = (app.infoWindow as CInfoWindow).handleMouseDown(lParam, mouseY);
     if (clickResult === 0) {
         return;
     }
@@ -625,7 +625,7 @@ export function onLButtonUpMessage(app: CApp, buttonFlags: number, lParam: numbe
         return;
     }
     if (app.scenarioScreen) {
-        app.scenarioScreen.handleMouseRelease(lParam, mouseY);
+        app.scenarioScreen.handleMouseUp(lParam, mouseY);
     }
     if (app.preferencesScreen) {
         app.preferencesScreen.handleMouseUp(lParam, mouseY);
@@ -644,7 +644,7 @@ export function onLButtonUpMessage(app: CApp, buttonFlags: number, lParam: numbe
 /** WM_MOUSEMOVE: to the open info window, else to the game screen or the open menu screens. */
 export function onMouseMoveMessage(app: CApp, lParam: number, mouseY: number) {
     if (app.infoWindow !== 0) {
-        app.infoWindow.updateHoveredButton(lParam, mouseY);
+        app.infoWindow.handleMouseMove(lParam, mouseY);
         return;
     }
     if (app.isInGame !== 0) {
@@ -655,7 +655,7 @@ export function onMouseMoveMessage(app: CApp, lParam: number, mouseY: number) {
         return;
     }
     if (app.scenarioScreen) {
-        app.scenarioScreen.updateHoveredButton(lParam, mouseY);
+        app.scenarioScreen.handleMouseMove(lParam, mouseY);
     }
     if (app.licenceScreen) {
         app.licenceScreen.handleMouseMove(lParam, mouseY);

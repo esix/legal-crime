@@ -113,7 +113,7 @@ export function startNetSession(app: CApp, isHost: number) {
         const newWindow = new CInfoWindow();
         const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
         const infoWin = newWindow.initInfoWindow(str, 1);
-        if (!infoWin || infoWin.openInfoWindow() === 0) {
+        if (!infoWin || infoWin.openWindow() === 0) {
             return discardInfoWindow(infoWin);
         }
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xa));   // "You have been kicked from this game!"
@@ -129,7 +129,7 @@ export function startNetSession(app: CApp, isHost: number) {
         const newWindow = new CInfoWindow();
         const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
         const infoWin = newWindow.initInfoWindow(str, 1);
-        if (!infoWin || infoWin.openInfoWindow() === 0) {
+        if (!infoWin || infoWin.openWindow() === 0) {
             return discardInfoWindow(infoWin);
         }
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xf));   // "Your game client and game starter's client are n..."
@@ -235,7 +235,7 @@ export function tryJoinByAddress(app: CApp) {
             app.isJoinPending = 0;
             app.joinViaServer = 0;
             const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x15), 1);   // "Error!"
-            if (infoWin.openInfoWindow() !== 0) {
+            if (infoWin.openWindow() !== 0) {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x16), app.hostAddress);   // "Target game in address %s do not answer!"
                 infoWin.setBodyLine(0, textBuf);
                 infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x17));   // "Try another game!"
@@ -254,7 +254,7 @@ export function tryJoinByAddress(app: CApp) {
     app.isJoinPending = 0;
     app.joinViaServer = 0;
     const infoWin = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, 0x18), 1);   // "Error!"
-    if (infoWin.openInfoWindow() !== 0) {
+    if (infoWin.openWindow() !== 0) {
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x19));   // "Can't get game address!"
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x1a));   // "Game list server might be busy!"
         infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x1b));   // "Try another game!"
@@ -370,7 +370,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x22);   // "Error!"
     const infoWin = newWindow.initInfoWindow(str, 1);
-    if (infoWin && infoWin.openInfoWindow() !== 0) {
+    if (infoWin && infoWin.openWindow() !== 0) {
         msgBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x23), app.hostAddress);   // "Target game in address %s do not answer!"
         infoWin.setBodyLine(0, msgBuf);
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x24));   // "Try another game!"

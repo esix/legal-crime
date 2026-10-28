@@ -112,7 +112,7 @@ export class CScenarioScreen {
     // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
     // Returns 1 on success, 0 on failure.
     /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
-    openScenarioScreen() {
+    openScreen() {
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
         // "Scenarion map list loading failed!"
@@ -175,7 +175,7 @@ export class CScenarioScreen {
     // a column of 7-pixel steps for the selected index, then draws the selected ScenarioText record's name, story
     // and objective lines, and finally its map name. Returns 0.
     /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
-    drawScenarioScreen() {
+    drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const maps = this.mapList;
       if ((maps.getMapCount() | 0) > 0xd) {
@@ -269,7 +269,7 @@ export class CScenarioScreen {
     // decrements it while > 0. Button areas: blits the pressed button; button 0 also stores selectedScenario into the
     // config and writes "Capone.config". Then sleeps 250 ms and returns button index + 1. Otherwise returns 0.
     /** Handles a click: steps scenario index up/down or presses a button; returns button index + 1. */
-    handleClick(x: number, y: number) {
+    handleMouseDown(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       const primarySurf = G.app.getPrimarySurface();
@@ -325,7 +325,7 @@ export class CScenarioScreen {
     // Original: sub_465018 at 0x465018
     // x and y are read as zero-extended words.
     /** Forwards a mouse button release to the scroll bar and returns its result. */
-    handleMouseRelease(x: number, y: number) {
+    handleMouseUp(x: number, y: number) {
       return this.scrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
@@ -334,7 +334,7 @@ export class CScenarioScreen {
     // Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries, -1 none),
     // plays OverButton.wav when it changes to a button, stores it in hoveredButton and returns it.
     /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
-    updateHoveredButton(x: number, y: number) {
+    handleMouseMove(x: number, y: number) {
       const my = uint16(y);
       let hovered = -1;
       const mx = uint16(x);

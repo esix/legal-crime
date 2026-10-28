@@ -167,7 +167,7 @@ export class CMainMenuScreen {
     // x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed.
     // On a button: blits the pressed button, plays ButtonClick.wav and sleeps 250 ms.
     /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
-    handleClick(x: number, y: number) {
+    handleMouseDown(x: number, y: number) {
       const my = uint16(y);
       const primarySurf = G.app.getPrimarySurface();
       const mx = uint16(x);

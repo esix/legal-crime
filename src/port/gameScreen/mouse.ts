@@ -57,7 +57,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
   };
 
   if (screen.infoWindow) {
-    if (screen.infoWindow.handleClick(mouseX, mouseY) !== 0) {
+    if (screen.infoWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.infoWindow) {
         screen.infoWindow.releaseSurface();
         crtOperatorDelete(screen.infoWindow);
@@ -147,7 +147,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     if (!screen.rankWindow) {
       return 0;
     }
-    if (screen.rankWindow.openScreen() !== 0) {
+    if (screen.rankWindow.openWindow() !== 0) {
       return 0;
     }
     if (screen.rankWindow) {
@@ -207,7 +207,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       if (!confirmWindow) {
         return discardInfoWindow(confirmWindow);
       }
-      if (confirmWindow.openInfoWindow() === 0) {
+      if (confirmWindow.openWindow() === 0) {
         return discardInfoWindow(confirmWindow);
       }
       confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
@@ -223,7 +223,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     if (!confirmWindow) {
       return discardInfoWindow(confirmWindow);
     }
-    if (confirmWindow.openInfoWindow() === 0) {
+    if (confirmWindow.openWindow() === 0) {
       return discardInfoWindow(confirmWindow);
     }
     confirmWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x53));   // "Exit game!"
@@ -766,7 +766,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
   const mx = uint16(mouseX);
   const infoWindow = screen.infoWindow;
   if (infoWindow !== 0) {
-    return infoWindow.updateHoveredButton(mx, mouseY);
+    return infoWindow.handleMouseMove(mx, mouseY);
   }
   if (screen.allyWindow !== 0) {
     return screen.allyWindow.handleMouseMove(mx, mouseY);

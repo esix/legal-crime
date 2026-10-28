@@ -705,7 +705,7 @@ export class CApp {
             const infoWin = newWindow.initInfoWindow(str, 1);
             this.infoWindow = infoWin;
             if (infoWin) {
-                if (infoWin.openInfoWindow() === 0) {
+                if (infoWin.openWindow() === 0) {
                     const failedWindow = this.infoWindow;
                     if (failedWindow) {
                         failedWindow.releaseSurface();

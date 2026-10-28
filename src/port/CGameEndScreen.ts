@@ -552,7 +552,7 @@ export class CGameEndScreen {
     // blits the pressed button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa)
     // switches the graph mode by x and plays ButtonClick.wav when it changed; returns 0.
     /** Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0). */
-    handleClick(x: number, y: number) {
+    handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
       const primarySurf = G.app.getPrimarySurface();

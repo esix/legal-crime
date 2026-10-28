@@ -124,7 +124,7 @@ export function dispatchListCommPackets(app: CApp) {
             if (app.isJoinPending !== 0) {
                 const win = newInfoWindow(0x27);             // string 9/0x27
                 infoWin = win;
-                if (win && win.openInfoWindow() !== 0) {
+                if (win && win.openWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
                     win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
                     app.replaceInfoWindow(win, INFO_WINDOW_MODE.JOIN_FAILED);
@@ -135,7 +135,7 @@ export function dispatchListCommPackets(app: CApp) {
         } else if (msgType === DATAGRAM_TYPE.VERSION_TOO_OLD) {
             if (app.infoWindow === 0) {
                 const win = newInfoWindow(0x2a);             // string 9/0x2a
-                if (win && win.openInfoWindow() !== 0) {
+                if (win && win.openWindow() !== 0) {
                     win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
                     const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
                     textBuf = format(fmt, MSG9_NAME_STRING);
@@ -156,7 +156,7 @@ export function dispatchListCommPackets(app: CApp) {
             deleteInfoWindow();
             const win = newInfoWindow(0x30);             // string 9/0x30
             infoWin = win;
-            if (win && win.openInfoWindow() !== 0) {
+            if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x31));   // "There is already instance of game which has"
                 win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x32));   // "same license number as you."
                 win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x33));   // "License permits only one instance of game."
@@ -168,7 +168,7 @@ export function dispatchListCommPackets(app: CApp) {
             deleteInfoWindow();
             const win = newInfoWindow(0x34);             // string 9/0x34
             infoWin = win;
-            if (win && win.openInfoWindow() !== 0) {
+            if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x35));   // "Your game license is invalid!"
                 win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x36));   // "Please, contact your license reseller."
                 win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x37));   // "Or our web site http://www.byteenchanters.net"
@@ -180,7 +180,7 @@ export function dispatchListCommPackets(app: CApp) {
             deleteInfoWindow();
             const win = newInfoWindow(0x38);             // string 9/0x38
             infoWin = win;
-            if (win && win.openInfoWindow() !== 0) {
+            if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x39));   // "Can't find your license!"
                 win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3a));   // "Network game requires that you have obtained lic..."
                 win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x3b));   // "Contact your reseller or sales@byteenchanters.co..."
@@ -192,7 +192,7 @@ export function dispatchListCommPackets(app: CApp) {
             deleteInfoWindow();
             const win = newInfoWindow(0x3c);             // string 9/0x3c
             infoWin = win;
-            if (win && win.openInfoWindow() !== 0) {
+            if (win && win.openWindow() !== 0) {
                 win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x3d));   // "Can't verify your license!"
                 win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3e));   // "Make sure that you have access to internet."
                 win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x3f));   // "Firewall may prevent also your access to our ser..."

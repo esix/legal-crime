@@ -998,7 +998,7 @@ export class CNewGameScreen {
         if ((infoWin as CInfoWindow | 0) === 0) {
           return 0;                                       // allocation or initInfoWindow failed
         }
-        result = infoWin.openInfoWindow();
+        result = infoWin.openWindow();
         if (result === 0) {
           if ((infoWin as CInfoWindow | 0) === 0) {
             return result;

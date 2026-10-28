@@ -130,7 +130,7 @@ export class CCreditsScreen {
     // 0x21c < y < 0x246): plays ButtonClick.wav, blits the pressed button, sleeps 250 ms and returns 1. Otherwise
     // returns 0.
     /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
-    handleClick(x: number, y: number) {
+    handleMouseDown(x: number, y: number) {
       const primarySurf = G.app.getPrimarySurface();
       let coord = uint16(y);
       if (coord <= 0x21c) {

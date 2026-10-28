@@ -20,7 +20,7 @@ import type { CApp } from "../classes.ts";
 // The list server's UDP port. TODO(r13): use the network module's port constant (P4, NET_PORT.LIST_SERVER).
 const LIST_SERVER_PORT = 0x31de;
 
-/** CMainMenuScreen.handleClick: the button clicked (0 = none). */
+/** CMainMenuScreen.handleMouseDown: the button clicked (0 = none). */
 export const MAIN_MENU_BUTTON = {
     /** The scenario screen. */
     SINGLE_PLAYER: 1,
@@ -32,7 +32,7 @@ export const MAIN_MENU_BUTTON = {
     EXIT: 5,
 } as const;
 
-/** CScenarioScreen.handleClick: 0 = nothing to do. */
+/** CScenarioScreen.handleMouseDown: 0 = nothing to do. */
 export const SCENARIO_SCREEN_RESULT = {
     /** Start the selected episode. */
     START: 1,
@@ -60,7 +60,7 @@ export const START_NET_RESULT = {
     MAIN_MENU: 3,
 } as const;
 
-// The result of the click handlers of the screens with a single exit button (credits, preferences, join game, game
+// The result of the mouse-down handlers of the screens with a single exit button (credits, preferences, join game, game
 // end) and of CGameScreen.onLeftButtonDown (the game menu's quit item): 1 = that button was pressed, else 0.
 const EXIT_PRESSED = 1;
 
@@ -148,7 +148,7 @@ export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number)
 // Original: sub_41d170 at 0x41d170
 /** Forwards a click to the licence screen; on accept (a result above 0) opens the start-net screen. */
 export function handleLicenceScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    if ((app.licenceScreen as CLicenceScreen).handleClick(x, y) <= 0) {
+    if ((app.licenceScreen as CLicenceScreen).handleMouseDown(x, y) <= 0) {
         return;
     }
     openStartNetWithListServer(app, hwnd, () => {
@@ -164,7 +164,7 @@ export function handleLicenceScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
 // Original: sub_41e590 at 0x41e590
 /** Forwards a click to the scenario screen; loads the chosen episode or returns to the menu. */
 export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    const res = (app.scenarioScreen as CScenarioScreen).handleClick(x, y);
+    const res = (app.scenarioScreen as CScenarioScreen).handleMouseDown(x, y);
     if (res === SCENARIO_SCREEN_RESULT.START) {
         G.selectedScenario = (app.scenarioScreen as CScenarioScreen).getSelectedScenario();
         const name = (app.scenarioScreen as CScenarioScreen).getSelectedMapText(0);
@@ -202,8 +202,8 @@ function closeMainMenu(app: CApp) {
 // Original: sub_41a7d6 at 0x41a7d6
 /** Forwards a click to the main menu and opens the chosen screen (licence, net, prefs...). */
 export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    const button = (app.mainMenu as CMainMenuScreen).handleClick(x, y);
-    // (handleClick returns 0..5; the original tests button - 1 > 4 unsigned, then switches on button - 1.)
+    const button = (app.mainMenu as CMainMenuScreen).handleMouseDown(x, y);
+    // (handleMouseDown returns 0..5; the original tests button - 1 > 4 unsigned, then switches on button - 1.)
     switch (button) {
     case MAIN_MENU_BUTTON.MULTIPLAYER: {
         const licenceFile = TextFile.open("LCData.bin");
@@ -216,7 +216,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
                 appendErrorLog("Out of memory while allocation memory to licence input!", 0x576);
                 return;
             }
-            if (screen.setupLicenceScreen() !== 0) {
+            if (screen.openScreen() !== 0) {
                 return;
             }
             appendErrorLog("Licence input initialization failed!", 0x57b);
@@ -231,7 +231,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
         app.clearScreen(1, 0, 0);
         const screen = new CScenarioScreen().initScenarioScreen();
         app.scenarioScreen = screen;
-        if (screen && screen.openScenarioScreen() !== 0) {
+        if (screen && screen.openScreen() !== 0) {
             return;
         }
         break;
@@ -271,7 +271,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
 /** Forwards a click to the credits screen; on exit returns to the main menu. */
 export function handleCreditsClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
     // No null test of creditsScreen before the call.
-    if ((app.creditsScreen as CCreditsScreen).handleClick(x, y) !== EXIT_PRESSED) {
+    if ((app.creditsScreen as CCreditsScreen).handleMouseDown(x, y) !== EXIT_PRESSED) {
         return;
     }
     app.clearScreen(1, 0, 0);
@@ -360,7 +360,7 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
 // WM_CLOSE to hwnd when the new screen fails.
 /** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
 export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    if ((app.gameEndScreen as CGameEndScreen).handleClick(x, y) !== EXIT_PRESSED) {
+    if ((app.gameEndScreen as CGameEndScreen).handleMouseDown(x, y) !== EXIT_PRESSED) {
         return;
     }
     app.clearScreen(1, 0, 0);
@@ -394,7 +394,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
         app.scenarioScreen = new CScenarioScreen().initScenarioScreen();
         app.clearScreen(1, 0, 0);
         const scenarioScreen = app.scenarioScreen;
-        if (scenarioScreen && scenarioScreen.openScenarioScreen() !== 0) {
+        if (scenarioScreen && scenarioScreen.openScreen() !== 0) {
             return;
         }
         PostMessageA(hwnd, WM_CLOSE, 0, 0);

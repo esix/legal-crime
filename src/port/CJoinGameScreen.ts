@@ -485,7 +485,7 @@ export class CJoinGameScreen {
           infoWin = kickWindow.initInfoWindow(str, 1);
           res = infoWin;
           if ((infoWin as CInfoWindow | 0) === 0) break;
-          res = infoWin.openInfoWindow();
+          res = infoWin.openWindow();
           if (res === 0) {
             res = discardPacketInfoWindow(infoWin, res);
             break;
@@ -542,7 +542,7 @@ export class CJoinGameScreen {
           infoWin = fullWindow.initInfoWindow(str, 1);
           res = infoWin;
           if ((infoWin as CInfoWindow | 0) === 0) break;
-          res = infoWin.openInfoWindow();
+          res = infoWin.openWindow();
           if (res === 0) {
             res = discardPacketInfoWindow(infoWin, res);
             break;
@@ -589,7 +589,7 @@ export class CJoinGameScreen {
           if (errorWindow === 0) {
             return res;
           }
-          res = errorWindow.openInfoWindow();
+          res = errorWindow.openWindow();
           if (res === 0) {
             return discardHandshakeInfoWindow(errorWindow, res);
           }
@@ -709,7 +709,7 @@ export class CJoinGameScreen {
         if (errorWindow === 0) {
           return res;
         }
-        res = errorWindow.openInfoWindow();
+        res = errorWindow.openWindow();
         if (res === 0) {
           return discardHandshakeInfoWindow(errorWindow, res);
         }

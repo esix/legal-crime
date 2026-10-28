@@ -222,7 +222,7 @@ export class CRankWindow {
 
     // Original: sub_4601e0 at 0x4601e0
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
-    openScreen() {
+    openWindow() {
       const loaded = this.loadSurface();
       return ult(loaded, 1) ? 0 : 1;
     }
@@ -246,7 +246,7 @@ export class CRankWindow {
     // Original: sub_460290 at 0x460290
     // Returns the result of the last call made (see return sites).
     /** Blits the rank panel and the five rank bars. */
-    drawScreen() {
+    drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       // Win32 RECT {left, top, right, bottom}, passed by reference to drawSurface.
       const srcRect = new Rect();

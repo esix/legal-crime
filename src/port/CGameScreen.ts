@@ -540,13 +540,13 @@ export class CGameScreen {
         this.messageSendWindow.drawWindow();
       }
       if (this.rankWindow !== 0) {
-        this.rankWindow.drawScreen();
+        this.rankWindow.drawWindow();
       }
       if (this.moneyWindow !== 0) {
         this.moneyWindow.drawWindow();
       }
       if (this.infoWindow !== 0) {
-        this.infoWindow.drawInfoWindow();
+        this.infoWindow.drawWindow();
       }
       this.isAnimFrameDue = 0;
       this.tickSpriteAnimation();
@@ -751,7 +751,7 @@ export class CGameScreen {
         this.infoWindow = wnd;
       }
       // (the original tests the new window for NULL here and below; it always exists)
-      if (this.infoWindow.openInfoWindow() !== 0) {
+      if (this.infoWindow.openWindow() !== 0) {
         return; // the original returns a stale value here
       }
       this.infoWindow.releaseSurface();

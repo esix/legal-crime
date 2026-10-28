@@ -182,7 +182,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         if ((newWin as CRankWindow | 0) === 0) {
           return;
         }
-        if ((screen.rankWindow as CRankWindow).openScreen() !== 0) {
+        if ((screen.rankWindow as CRankWindow).openWindow() !== 0) {
           return;
         }
         const oldRankWin = screen.rankWindow;
