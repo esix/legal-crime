@@ -556,10 +556,3 @@ export const EPISODE_FILE_NAMES: string[] = [
     "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi", "episode\\ep22.epi", "episode\\ep23.epi", "episode\\ep24.epi",
     "episode\\ep25.epi",
 ];
-
-// Jump table of the recruit voice switch, indexed by recruited unit type 0..9 (at 0x4837c0). Only dev/cheat.ts reads it;
-// CRecruitCommand plays the game's own recruit voices with a switch.
-export const RECRUIT_VOICE_JUMP_TABLE: number[] = [
-    0x42767d, 0x4277da, 0x427824, 0x427838, 0x427810, 0x4277c9, 0x42767d, 0x42767d, 0x4277eb, 0x4277ff,
-];
-

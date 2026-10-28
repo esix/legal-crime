@@ -28,7 +28,7 @@
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.ts';
-import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from '../port/gameData.ts';
+import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES } from '../port/gameData.ts';
 import { KIND, LIST_OP, MESSAGE_KIND, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
 import { SOUND } from '../port/soundIds.ts';
 import { TEXT_GROUP } from '../port/textGroups.ts';
@@ -84,21 +84,11 @@ const UNIT_TYPE_MAX = 12;
 // Recruit cost (read by the recruit command, sub_427505).
 const unitCost = (t: number) => UNIT_TYPES[t].cost;
 
-// Type -> display name: the unit info panel (CGameScreen) switches on the unit type through the jump table below
-// (types 0..0xc, > 0xc -> 0x40b2ad) and prints string group TEXT_GROUP.GAME_SCREEN at this index for each case
-// target:
-const NAME_CASE_TO_INDEX: Record<number, number> = {
-    0x40b138: 1, 0x40b15b: 2, 0x40b17e: 3, 0x40b1a1: 4, 0x40b1c4: 5, 0x40b1e7: 6, 0x40b20a: 7,
-    0x40b22d: 8, 0x40b24d: 9, 0x40b26d: 0xa, 0x40b28d: 0x57, 0x40b2ad: 0xb,
-};
-// The info panel's jump table (at 0x476dc4), indexed by unit type 0..12.
-const UNIT_NAME_JUMP_TABLE = [
-    0x40b138, 0x40b15b, 0x40b17e, 0x40b1a1, 0x40b1c4, 0x40b20a, 0x40b2ad, 0x40b1e7, 0x40b22d, 0x40b24d, 0x40b2ad, 0x40b26d,
-    0x40b28d,
-];
+// Type -> display name, as the unit info panel prints it: the TEXT_GROUP.GAME_SCREEN index by unit type 0..12; any
+// other type: 0xb "Unknown". A copy of UNIT_NAME_TEXT in gameScreen/selectionInfo.ts (not exported there).
+const UNIT_NAME_TEXT = [1, 2, 3, 4, 5, 7, 0xb, 6, 8, 9, 0xb, 0xa, 0x57];
 function unitTypeName(t: number): string {
-    const target = t > 0xc ? 0x40b2ad : UNIT_NAME_JUMP_TABLE[t];
-    const idx = NAME_CASE_TO_INDEX[target];
+    const idx = t > 0xc ? 0xb : UNIT_NAME_TEXT[t];
     return strings().getString(TEXT_GROUP.GAME_SCREEN, idx);
 }
 
@@ -111,12 +101,11 @@ function parseType(type: unknown): number {
     return isInt(type) && type >= 0 && type <= UNIT_TYPE_MAX ? type : -1;
 }
 
-// Recruit voice (local player only), as in sub_427505: RECRUIT_VOICE_JUMP_TABLE for type <= 9, else 0x42767d.
-const RECRUIT_SOUND: Record<number, number> = {
-    0x42767d: SOUND.THUG_ARRIVE, 0x4277c9: SOUND.NEW_CAR, 0x4277da: SOUND.PISTOL_ARRIVE, 0x4277eb: SOUND.SHOTGUN_ARRIVE,
-    0x4277ff: SOUND.HITMAN_ARRIVE, 0x427810: SOUND.SNIPER_ARRIVE, 0x427824: SOUND.THOMPSON_ARRIVE,
-    0x427838: SOUND.BOMBMAN_ARRIVE,
-};
+// Recruit voice (local player only) by unit type 0..9, as CRecruitCommand plays it; any other type: THUG_ARRIVE.
+const RECRUIT_SOUND = [
+    SOUND.THUG_ARRIVE, SOUND.PISTOL_ARRIVE, SOUND.THOMPSON_ARRIVE, SOUND.BOMBMAN_ARRIVE, SOUND.SNIPER_ARRIVE,
+    SOUND.NEW_CAR, SOUND.THUG_ARRIVE, SOUND.THUG_ARRIVE, SOUND.SHOTGUN_ARRIVE, SOUND.HITMAN_ARRIVE,
+];
 
 // ---------------------------------------------------------------------------------------------------------------
 // Cheats
@@ -185,8 +174,7 @@ function addTroop(type: unknown, count: unknown = 1) {
         world.registerObject(unit);                             // insert into the world
     }
     // recruit voice for the local player (played once per call here).
-    const target = t > 9 ? 0x42767d : RECRUIT_VOICE_JUMP_TABLE[t];
-    playGameSound(RECRUIT_SOUND[target], 0);
+    playGameSound(t > 9 ? SOUND.THUG_ARRIVE : RECRUIT_SOUND[t], 0);
     log('added ' + count + ' x ' + unitTypeName(t) + ' (type ' + t + ') next to the ' + anchor.what);
     return true;
 }
