@@ -2,7 +2,7 @@
 // player, optionally with a starting hotel HQ and two characters, and applies the AI difficulty.
 // Original: vtable 0x47613c, size 0x80.
 // <imports>
-import { isNetPlayerStatusNegative } from "./app.ts";
+import { isNetPlayerDemo } from "./app.ts";
 import { CAddPlayerControl, CPlayerEliminatedCondition, setClass } from "./classes.ts";
 // </imports>
 import type { CAIPlayer, CPlayer } from "./classes.ts";
@@ -27,7 +27,7 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       const player = this.createPlayerObject((localNum & 0xffff) === (this.createdPlayerId & 0xffff));
       const newPlayer = player as CPlayer;   // never 0, see above
       // the id is read as a 16-bit value down the call chain
-      const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
+      const netStatus = isNetPlayerDemo(this.createdPlayerId);
       if ((netStatus & 0xffff) !== 0) {
         this.world.schedulePlayerTimeoutCommand(newPlayer);
       }

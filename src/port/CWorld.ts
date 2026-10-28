@@ -27,7 +27,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
-import { isNetPlayerStatusNegative, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
+import { isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
@@ -743,7 +743,7 @@ export class CWorld {
             if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
                 const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
                 let print = 1;
-                if (uint16(isNetPlayerStatusNegative(playerNum)) !== 0) {
+                if (uint16(isNetPlayerDemo(playerNum)) !== 0) {
                     const gameTime = this.getGameTimeValue();
                     const endTime = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
                     if ((gameTime | 0) === endTime) {

@@ -80,8 +80,8 @@ export function hideBannerText(): void {
 }
 
 // Original: sub_408ca0 at 0x408ca0
-/** Returns 1 if the network player slot with this id has a negative status. */
-export function isNetPlayerStatusNegative(playerId: number): number {
+/** Returns 1 if the network player slot with this id is a demo player (isDemoPlayer: negative client id). */
+export function isNetPlayerDemo(playerId: number): number {
     if ((G.app as CApp | 0) !== 0) {
         const player = G.app.findPlayerById(playerId);
         if (player !== 0) {

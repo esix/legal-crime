@@ -3,7 +3,7 @@
 // char[0x65].
 // Original: vtable 0x4760d0, size 0x78.
 // <imports>
-import { isNetPlayerStatusNegative } from "./app.ts";
+import { isNetPlayerDemo } from "./app.ts";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, NAME_KIND, setClass } from "./classes.ts";
 import { cString } from "./crt.ts";
 import { FACTORY_ID, UNIT_TYPE } from "./ids.ts";
@@ -45,7 +45,7 @@ export class CAddPlayerControl extends CControl {
       // player pointer below; the port uses 0.
       const player = this.createPlayerObject(isLocal);
       const newPlayer = player as CPlayer;   // 0 only in the original-bug case above
-      const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
+      const netStatus = isNetPlayerDemo(this.createdPlayerId);
       if ((netStatus & 0xffff) !== 0) {
         this.world.schedulePlayerTimeoutCommand(newPlayer);
       }
