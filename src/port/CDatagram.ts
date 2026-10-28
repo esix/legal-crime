@@ -731,10 +731,10 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;                                  // payload +0x8..+0x107
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      if ((ntohs(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
-      const name = this.payloadText(0x28 - 8, 0x25);
-      const number = int16(ntohs(rd16u(buf, 0x50 - 8)));
-      const comment = this.payloadText(0x52 - 8, 0x4f);
+      if ((ntohs(rd16u(buf, 0x6)) & 0xffff) !== 1) return null;   // +0xe
+      const name = this.payloadText(0x20, 0x25);   // +0x28
+      const number = int16(ntohs(rd16u(buf, 0x48)));   // +0x50
+      const comment = this.payloadText(0x4a, 0x4f);   // +0x52
       return { name, number, comment };
     }
 
@@ -744,9 +744,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      if ((ntohs(rd16u(buf, 0xe - 8)) & 0xffff) !== 1) return null;
-      const hostName = this.payloadText(0x16 - 8, 0xf);
-      const port = int16(ntohs(rd16u(buf, 0x26 - 8)));
+      if ((ntohs(rd16u(buf, 0x6)) & 0xffff) !== 1) return null;   // +0xe
+      const hostName = this.payloadText(0xe, 0xf);   // +0x16
+      const port = int16(ntohs(rd16u(buf, 0x1e)));   // +0x26
       return { port, hostName };
     }
 
@@ -756,7 +756,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LICENCE_CHECK) return null;
-      const word = int16(ntohs(rd16u(buf, 0xa - 8)));
+      const word = int16(ntohs(rd16u(buf, 0x2)));   // +0xa
       return word;
     }
 
@@ -767,10 +767,10 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.HOST_ADDRESS) return null;
-      const host = this.payloadText(0xa - 8);
+      const host = this.payloadText(0x2);   // +0xa
       port = NET_PORT.GAME;
       if (this.payloadLength > 0x14) {
-        port = int16(ntohs(rd16u(buf, 0x1b - 8)));
+        port = int16(ntohs(rd16u(buf, 0x13)));   // +0x1b
       }
       return { host, port };
     }
@@ -781,8 +781,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x14) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.DISCOVERY_SERVER) return null;
-      const host = this.payloadText(0xa - 8, 0x10);
-      const port = ntohs(rd16u(buf, 0x1b - 8)) & 0xffff;
+      const host = this.payloadText(0x2, 0x10);   // +0xa
+      const port = ntohs(rd16u(buf, 0x13)) & 0xffff;   // +0x1b
       return { host, port };
     }
 
@@ -792,9 +792,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x46) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.DISCOVERY_PEER) return null;
-      const name = this.payloadText(0xa - 8, 0x31);
-      const host = this.payloadText(0x3c - 8, 0x10);
-      const port = ntohs(rd16u(buf, 0x4d - 8)) & 0xffff;
+      const name = this.payloadText(0x2, 0x31);   // +0xa
+      const host = this.payloadText(0x34, 0x10);   // +0x3c
+      const port = ntohs(rd16u(buf, 0x45)) & 0xffff;   // +0x4d
       return { name, host, port };
     }
 
@@ -804,8 +804,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.SERVER_PRESENCE) return null;
-      const status = int16(ntohs(rd16u(buf, 0xe - 8)));
-      const count = ntohl(rd32(buf, 0x10 - 8)) | 0;
+      const status = int16(ntohs(rd16u(buf, 0x6)));   // +0xe
+      const count = ntohl(rd32(buf, 0x8)) | 0;   // +0x10
       return { status, count };
     }
 
@@ -815,19 +815,19 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x79) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      const sessionId = ntohl(rd32(buf, 0x10 - 8)) | 0;
-      const versionCode = int16(ntohs(rd16u(buf, 0x14 - 8)));
-      const hostName = this.payloadText(0x16 - 8, 0xf);
-      const port = int16(ntohs(rd16u(buf, 0x26 - 8)));
-      const gameTitle = this.payloadText(0x28 - 8, 0x27);
-      const hostPlayerName = this.payloadText(0x50 - 8, 0x13);
-      const playerCount = int16(ntohs(rd16u(buf, 0x64 - 8)));
-      const maxPlayers = int16(ntohs(rd16u(buf, 0x66 - 8)));
-      const hostLocation = this.payloadText(0x68 - 8, 9);
-      const gameOption = int16(ntohs(rd16u(buf, 0x72 - 8)));
-      const versionText = this.payloadText(0x74 - 8, 9);
-      const description = this.payloadText(0x7e - 8, 0x35);
-      let comment = this.payloadText(0xb5 - 8, 0x27);
+      const sessionId = ntohl(rd32(buf, 0x8)) | 0;   // +0x10
+      const versionCode = int16(ntohs(rd16u(buf, 0xc)));   // +0x14
+      const hostName = this.payloadText(0xe, 0xf);   // +0x16
+      const port = int16(ntohs(rd16u(buf, 0x1e)));   // +0x26
+      const gameTitle = this.payloadText(0x20, 0x27);   // +0x28
+      const hostPlayerName = this.payloadText(0x48, 0x13);   // +0x50
+      const playerCount = int16(ntohs(rd16u(buf, 0x5c)));   // +0x64
+      const maxPlayers = int16(ntohs(rd16u(buf, 0x5e)));   // +0x66
+      const hostLocation = this.payloadText(0x60, 9);   // +0x68
+      const gameOption = int16(ntohs(rd16u(buf, 0x6a)));   // +0x72
+      const versionText = this.payloadText(0x6c, 9);   // +0x74
+      const description = this.payloadText(0x76, 0x35);   // +0x7e
+      let comment = this.payloadText(0xad, 0x27);   // +0xb5
       if (comment === "") {
         comment = gameTitle;
       }
@@ -842,7 +842,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 8) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD &&
           (this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
-      const word = int16(ntohs(rd16u(buf, 0xe - 8)));
+      const word = int16(ntohs(rd16u(buf, 0x6)));   // +0xe
       return word;
     }
 
@@ -852,9 +852,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x22) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
-      const gameId = ntohl(rd32(buf, 0x10 - 8)) | 0;
-      const hostName = this.payloadText(0x18 - 8, 0xf);
-      const port = int16(ntohs(rd16u(buf, 0x28 - 8)));
+      const gameId = ntohl(rd32(buf, 0x8)) | 0;   // +0x10
+      const hostName = this.payloadText(0x10, 0xf);   // +0x18
+      const port = int16(ntohs(rd16u(buf, 0x20)));   // +0x28
       return { gameId, hostName, port };
     }
 
@@ -865,7 +865,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) < DATAGRAM_TYPE.SERVER_LOGIN) return null;
       if ((this.getMessageType() | 0) > DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST) return null;
-      const value = ntohl(rd32(buf, 0xa - 8)) | 0;
+      const value = ntohl(rd32(buf, 0x2)) | 0;   // +0xa
       return value;
     }
 
@@ -875,8 +875,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x10) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.GAME_REGISTERED) return null;
-      const peerId = ntohl(rd32(buf, 0x10 - 8)) | 0;
-      const gameKey = ntohl(rd32(buf, 0x14 - 8)) | 0;
+      const peerId = ntohl(rd32(buf, 0x8)) | 0;   // +0x10
+      const gameKey = ntohl(rd32(buf, 0xc)) | 0;   // +0x14
       return { peerId, gameKey };
     }
 
@@ -886,8 +886,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.PEER_STATUS) return null;
-      const flag = int16(ntohs(rd16u(buf, 0xa - 8)));
-      const version = int16(ntohs(rd16u(buf, 0xc - 8)));
+      const flag = int16(ntohs(rd16u(buf, 0x2)));   // +0xa
+      const version = int16(ntohs(rd16u(buf, 0x4)));   // +0xc
       return { flag, version };
     }
 
@@ -897,7 +897,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.CONNECT_STATUS) return null;
-      const word = int16(ntohs(rd16u(buf, 0xa - 8)));
+      const word = int16(ntohs(rd16u(buf, 0x2)));   // +0xa
       return word;
     }
 
