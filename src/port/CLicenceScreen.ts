@@ -5,7 +5,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, setLo16, uint16, ult } from "../runtime/mem.ts";
+import { cbyte, setLo16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { atol, crtVecCtor, crtVecDtor, format, strcmp } from "./crt.ts";
 import { writeTextFile } from "./gameFiles.ts";
@@ -110,61 +110,50 @@ export class CLicenceScreen {
     /** Draws background and fields, parses licence numbers and updates the valid flag. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
-      let res: any = 0;
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = 0x320;
       srcRect.bottom = 0x258;
       if (backBuffer === 0) {
-        return res;
+        return 0;
       }
-      res = this;
-      if (res.backgroundSurface === 0) {
-        return res;
+      if (this.backgroundSurface === 0) {
+        return this;
       }
-      if (res.buttonSurface === 0) {
-        return res;
+      if (this.buttonSurface === 0) {
+        return this;
       }
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
-      // char buffer, 0x14 bytes
-      let numText = "";
-      let i = 0;
-      do {
+      // Parse each field into licenceNumbers, normalise its text ("%ld" of the number, unless both are empty / 0)
+      // and draw it.
+      let numText = "";                                  // char buffer, 0x14 bytes
+      for (let i = 0; i < 7; i++) {
         const input = this.numberInputs[i];
         const n = atol(input.getText());
         this.licenceNumbers[i] = n | 0;
         numText = format("%ld", n);
-        const r = strcmp(numText, this.numberInputs[i].getText());
-        if (r !== 0) {
-          if (this.licenceNumbers[i] !== 0 || cbyte(this.numberInputs[i].getText(), 0) !== 0) {
+        if (strcmp(numText, input.getText()) !== 0) {
+          if (this.licenceNumbers[i] !== 0 || cbyte(input.getText(), 0) !== 0) {
             input.setText(numText);
           }
         }
-        const w = this.numberInputs[i];
-        w.draw();
-        i = i + 1;
-      } while (i < 7);
-      res = this;
+        input.draw();
+      }
+      // Valid: the first number is 1000..2499 and the last is the checksum of numbers 1..5 (odd-numbered ones
+      // weighted 10) modulo 12345.
       const first = this.licenceNumbers[0];
       let valid = false;
       if (first > 0x3e7 && !(first < 0x9c4)) {
         let checksum = 0;
-        let k = 1;
-        // byte offset of licenceNumbers[1]
-        let off = 4;
-        do {
-          const sgn = k >> 31;
-          const odd = sgn + ((k ^ sgn) & 1);
-          const v = this.licenceNumbers[off >> 2];
-          if (odd === 0) {
+        for (let k = 1; k < 6; k++) {
+          const v = this.licenceNumbers[k];
+          if ((k & 1) === 0) {
             checksum = (checksum + v) | 0;
           } else {
             checksum = (checksum + Math.imul(v, 10)) | 0;
           }
-          off = (off + 4) | 0;
-          k = (k + 1) | 0;
-        } while (ult(k, 6));
+        }
         if (checksum > 0) {
           checksum = (checksum % 0x3039) | 0;
           if (this.licenceNumbers[6] === checksum) {
@@ -176,28 +165,26 @@ export class CLicenceScreen {
       if (!valid) {
         this.isLicenceValid = 0;
       }
-      res = this;
-      if (res.isLicenceValid !== 0) {
+      if (this.isLicenceValid !== 0) {
         srcRect.left = 0;
         srcRect.top = 0;
         srcRect.right = 0xc6;
         srcRect.bottom = 0x2a;
-        res = backBuffer.drawSurface(res.buttonSurface, srcRect, 0x66, 0x217);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
       }
-      res = this;
-      const hovered = res.hoveredButton;
+      const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
         srcRect.top = 0x2a;
         srcRect.right = 0xc6;
         srcRect.bottom = 0x54;
-        res = backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
       } else if (hovered === 1) {
         srcRect.left = 0;
         srcRect.top = 0x54;
         srcRect.right = 0xc6;
         srcRect.bottom = 0x7e;
-        res = backBuffer.drawSurface(res.buttonSurface, srcRect, 0x1f6, 0x217);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
       drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
