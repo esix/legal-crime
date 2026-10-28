@@ -14,7 +14,7 @@ import { appendErrorLog } from "../textLog.ts";
 import { NET_PORT } from "../sockets.ts";
 import { onWorldLoadNotifyPtr } from "./gameSession.ts";
 // </imports>
-import type { CApp, GameCommunication } from "../classes.ts";
+import type { CApp, CAppConfig, GameCommunication } from "../classes.ts";
 
 // The peer-to-peer comm's tuning when it is not read from the config: the three resend timeouts (by resend count),
 // the keep-alive interval (ms) and the send window (packets in flight).
@@ -27,6 +27,30 @@ const DEFAULT_SEND_WINDOW = 2;
 // TODO(r13): move to CAppConfig (P5).
 const COMM_SETTING = { RETRY0_MS: 0, RETRY1_MS: 1, RETRY2_MS: 2, KEEPALIVE_MS: 3, SEND_WINDOW: 4 } as const;
 const COMM_SETUP_SLEEP_MS = 100;          // the pause after opening the socket
+
+// The default tuning of a peer-to-peer comm (the original repeats these five calls in two places).
+function applyDefaultTuning(comm: CCUDPGameCommunication) {
+    comm.setRetryTimeout(0, DEFAULT_RETRY0_MS);
+    comm.setRetryTimeout(1, DEFAULT_RETRY1_MS);
+    comm.setRetryTimeout(2, DEFAULT_RETRY2_MS);
+    comm.setKeepAliveInterval(DEFAULT_KEEPALIVE_MS);
+    comm.setSendWindow(DEFAULT_SEND_WINDOW);
+}
+
+// The tuning from the config (the original repeats it in two places); sendWindowSetting is the comm setting read for
+// the send window, which differs between them.
+function applyConfigTuning(comm: CCUDPGameCommunication, config: CAppConfig, sendWindowSetting: number) {
+    let r = config.getCommSetting(COMM_SETTING.RETRY0_MS);
+    comm.setRetryTimeout(0, r);
+    r = config.getCommSetting(COMM_SETTING.RETRY1_MS);
+    comm.setRetryTimeout(1, r);
+    r = config.getCommSetting(COMM_SETTING.RETRY2_MS);
+    comm.setRetryTimeout(2, r);
+    r = config.getCommSetting(COMM_SETTING.KEEPALIVE_MS);
+    comm.setKeepAliveInterval(r);
+    r = config.getCommSetting(sendWindowSetting);
+    comm.setSendWindow(r);
+}
 
 // Original: sub_41c250 at 0x41c250
 // Host: create the comm object (server or client, per shouldUseServerComm), start it, then the new-game
@@ -66,11 +90,7 @@ export function startNetSession(app: CApp, isHost: number) {
             }
         } else {
             const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-            udpComm.setRetryTimeout(0, DEFAULT_RETRY0_MS);
-            udpComm.setRetryTimeout(1, DEFAULT_RETRY1_MS);
-            udpComm.setRetryTimeout(2, DEFAULT_RETRY2_MS);
-            udpComm.setKeepAliveInterval(DEFAULT_KEEPALIVE_MS);
-            udpComm.setSendWindow(DEFAULT_SEND_WINDOW);
+            applyDefaultTuning(udpComm);
             if (udpComm.start(0, NET_PORT.GAME) !== 0) {
                 const str = G.stringTable.getString(TEXT_GROUP.APP, 8);   // "Server setup failed!"
                 app.clearScreen(1, str, 1);
@@ -94,19 +114,7 @@ export function startNetSession(app: CApp, isHost: number) {
     }
 
     // join path
-    const peers = app.gameList;
-    let session = peers.getFirstOrNextItem(1);
-    if (session && session.isSessionChosen() === 0) {
-        for (;;) {
-            session = peers.getFirstOrNextItem(0);
-            if (!session) {
-                break;
-            }
-            if (session.isSessionChosen() !== 0) {
-                break;
-            }
-        }
-    }
+    const session = app.gameList.findChosenSession();
     if (!session) {
         return 1;
     }
@@ -237,11 +245,7 @@ export function tryJoinByAddress(app: CApp) {
             startError = comm.start(app.hostAddress, int16(app.hostPort));
         } else {
             const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-            udpComm.setRetryTimeout(0, DEFAULT_RETRY0_MS);
-            udpComm.setRetryTimeout(1, DEFAULT_RETRY1_MS);
-            udpComm.setRetryTimeout(2, DEFAULT_RETRY2_MS);
-            udpComm.setKeepAliveInterval(DEFAULT_KEEPALIVE_MS);
-            udpComm.setSendWindow(DEFAULT_SEND_WINDOW);
+            applyDefaultTuning(udpComm);
             startError = udpComm.start(app.hostAddress, int16(app.hostPort));
         }
         if (startError !== 0) {
@@ -313,17 +317,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
             return 0;
         }
         Sleep(COMM_SETUP_SLEEP_MS);
-        const hostCfg = app.config;
-        let r = hostCfg.getCommSetting(COMM_SETTING.RETRY0_MS);
-        comm.setRetryTimeout(0, r);
-        r = hostCfg.getCommSetting(COMM_SETTING.RETRY1_MS);
-        comm.setRetryTimeout(1, r);
-        r = hostCfg.getCommSetting(COMM_SETTING.RETRY2_MS);
-        comm.setRetryTimeout(2, r);
-        r = hostCfg.getCommSetting(COMM_SETTING.KEEPALIVE_MS);
-        comm.setKeepAliveInterval(r);
-        r = hostCfg.getCommSetting(COMM_SETTING.SEND_WINDOW);
-        comm.setSendWindow(r);
+        applyConfigTuning(comm, app.config, COMM_SETTING.SEND_WINDOW);
         if (comm.start(0, NET_PORT.GAME) !== 0) {
             const str = G.stringTable.getString(TEXT_GROUP.APP, 0x20);   // "Server setup failed!"
             app.clearScreen(1, str, 1);
@@ -359,19 +353,9 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
     if (comm.openSocket() !== 0) {
         return 0;
     }
-    const joinCfg = app.config;
-    let r = joinCfg.getCommSetting(COMM_SETTING.RETRY0_MS);
-    comm.setRetryTimeout(0, r);
-    r = joinCfg.getCommSetting(COMM_SETTING.RETRY1_MS);
-    comm.setRetryTimeout(1, r);
-    r = joinCfg.getCommSetting(COMM_SETTING.RETRY2_MS);
-    comm.setRetryTimeout(2, r);
-    r = joinCfg.getCommSetting(COMM_SETTING.KEEPALIVE_MS);
-    comm.setKeepAliveInterval(r);
     // Quirk of the original: the send window is read from setting 2 (the third resend timeout) here; the host path
     // above reads SEND_WINDOW.
-    r = joinCfg.getCommSetting(COMM_SETTING.RETRY2_MS);
-    comm.setSendWindow(r);
+    applyConfigTuning(comm, app.config, COMM_SETTING.RETRY2_MS);
     if (comm.start(app.hostAddress, NET_PORT.GAME) === 0) {
         app.joinRetryCount = 0;
         app.isJoinPending = 0;

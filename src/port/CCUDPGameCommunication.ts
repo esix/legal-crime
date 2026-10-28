@@ -10,15 +10,15 @@
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, uint8, wr32 } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
+import { fieldPtr, int16, int8, localRef, pack16, rd32, uint8, wr32 } from "../runtime/mem.ts";
+import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { ACK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { NET_PORT, setSocketNonBlocking } from "./sockets.ts";
+import { AF_INET, lookupLocalHost, NET_PORT, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
-import type { CList, GameCommunication, HostEnt } from "./classes.ts";
+import type { CList, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Timings, in ms.
@@ -84,47 +84,27 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     openSocket() {
       // WSADATA (0x190 bytes); no W32_WSADATA layout exists, so it is a raw buffer.
       const wsaData = new Uint8Array(0x190);
-      const hostNameBuf = new Uint8Array(0x100);
-      let hostEnt: HostEnt | 0 = 0;                            // gethostbyname result
       const addrBytes = new Uint8Array(4);                   // written once, never read
       const bindAddr = new SockAddrIn();
       if ((this.socket | 0) !== -1) {
         return 0;
       }
-      let rc: any = WSAStartup(0x101, wsaData);
-      if (rc !== 0) {
-        return 1;
+      const status = startUdpSocket(this, wsaData);
+      if (status !== 0) {
+        return status;
       }
-      // wVersion low byte
-      if (wsaData[0] !== 1 || ((rd16u(wsaData, 0) >> 8) & 0xff) !== 1) {
-        WSACleanup();
-        return 2;
-      }
-      rc = socket(2, 2, 0);
-      this.socket = rc | 0;
-      if ((rc | 0) === -1) {
-        WSACleanup();
-        return 3;
-      }
-      rc = gethostname(hostNameBuf, 0xff);
-      let fail = false;
-      if ((rc | 0) === -1) {
-        fail = true;
-      } else {
-        rc = gethostbyname(hostNameBuf);
-        hostEnt = rc;
-        if (rc === 0) fail = true;
-      }
-      if (!fail) {
-        this.localAddress.sinFamily = 2;
+      const hostEnt = lookupLocalHost();
+      if (hostEnt !== 0) {
+        let rc: any;
+        this.localAddress.sinFamily = AF_INET;
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
-        bindAddr.sinFamily = 2;
+        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        bindAddr.sinFamily = AF_INET;
         bindAddr.sinAddr = 0;
         // UNVERIFIED: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
-        memmove(addrBytes, (hostEnt as HostEnt).h_addr_list[0], 4);
+        memmove(addrBytes, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNo: number = NET_PORT.GAME;
         do {

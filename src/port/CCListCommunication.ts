@@ -8,15 +8,16 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, setLo16, uge, ult } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
+import { cbyte, fieldPtr, highInt16, int16, irem32, localRef, setLo16, uge, ult } from "../runtime/mem.ts";
+import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { listCommReceiveThreadMain, NET_PORT, setSocketNonBlocking } from "./sockets.ts";
+import { AF_INET, isDottedQuad, listCommReceiveThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import type { HostEnt } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { CList } from "./classes.ts";
 // </imports>
@@ -42,12 +43,6 @@ const LICENCE_REPLY_TYPES_FIRST = 0x14;
 const LICENCE_REPLY_TYPES_LAST = DATAGRAM_TYPE.LOGOUT_ACK;
 const LICENCE_HANDSHAKE_TYPES_FIRST = DATAGRAM_TYPE.LICENCE_RESPONSE;
 const LICENCE_HANDSHAKE_TYPES_LAST = DATAGRAM_TYPE.LICENCE_CHALLENGE;
-
-/** A winsock HOSTENT, as gethostbyname returns it (only the two fields the game reads). */
-export interface HostEnt {
-    h_length: number;           // int16: the length of each address
-    h_addr_list: Uint8Array[];  // the addresses, as byte buffers
-}
 
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
 export class CCListCommunication {
@@ -478,42 +473,22 @@ export class CCListCommunication {
     start() {
       // WSADATA as a raw buffer
       const wsaData = new Uint8Array(0x190);
-      let hostEnt: HostEnt | 0 = 0;                            // HOSTENT (gethostbyname result)
       const localAddr = new SockAddrIn();
-      const hostNameBuf = new Uint8Array(0x100);
       if ((this.socket | 0) !== -1) {
         return 0;
       }
-      let result: any = WSAStartup(0x101, wsaData);
-      if (result !== 0) {
-        return 1;
+      const status = startUdpSocket(this, wsaData);
+      if (status !== 0) {
+        return status;
       }
-      // wVersion must be 1.1
-      if (wsaData[0] !== 1 || ((rd16u(wsaData, 0) >> 8) & 0xff) !== 1) {
-        WSACleanup();
-        return 2;
-      }
-      result = socket(2, 2, 0);
-      this.socket = result | 0;
-      if ((result | 0) === -1) {
-        WSACleanup();
-        return 3;
-      }
-      localAddr.sinFamily = 2;
-      result = gethostname(hostNameBuf, 0xff);
-      let lookupFailed = false;
-      if ((result | 0) === -1) {
-        lookupFailed = true;
-      } else {
-        result = gethostbyname(hostNameBuf);
-        hostEnt = result;
-        if (result === 0) lookupFailed = true;
-      }
-      if (lookupFailed) {
+      localAddr.sinFamily = AF_INET;
+      // (the local host is looked up only to fail early; its address is not used)
+      if (lookupLocalHost() === 0) {
         closesocket(this.socket);
         WSACleanup();
         return 3;
       }
+      let result: any;
       localAddr.sinAddr = 0;                                 // INADDR_ANY
       // UNVERIFIED: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
       let port: number = NET_PORT.LIST_CLIENT;
@@ -537,40 +512,14 @@ export class CCListCommunication {
       if ((isBound & 0xffff) === 0) {
         return closeAndFail(6);
       }
-      let firstChar = csbyte(this.serverHostName, 0);
-      if (firstChar < 0x30 || firstChar > 0x39) {
-        result = gethostbyname(this.serverHostName);
-        hostEnt = result;
-        if (result === 0) {
-          return closeAndFail(4);
-        }
-      }
-      this.serverAddress.sinFamily = 2;
-      firstChar = csbyte(this.serverHostName, 0);
-      if (firstChar < 0x30 || firstChar > 0x39) {
-        // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4)
-        memmove(fieldPtr(this.serverAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
-      } else {
-        this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
+      if (resolveHostInto(this.serverAddress, this.serverHostName) === 0) {
+        return closeAndFail(4);
       }
       this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
       const secondaryHost = G.app.getConfig().getLocalAddress();   // the config's local address string
       if (cbyte(secondaryHost, 0) !== 0) {
-        let ch = csbyte(secondaryHost, 0);
-        if (ch < 0x30 || ch > 0x39) {
-          result = gethostbyname(secondaryHost);
-          hostEnt = result;
-          if (result === 0) {
-            return closeAndFail(4);
-          }
-        }
-        this.secondaryServerAddress.sinFamily = 2;
-        ch = csbyte(secondaryHost, 0);
-        if (ch < 0x30 || ch > 0x39) {
-          // h_addr_list[0] into sin_addr, as above
-          memmove(fieldPtr(this.secondaryServerAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
-        } else {
-          this.secondaryServerAddress.sinAddr = inet_addr(secondaryHost) >>> 0;
+        if (resolveHostInto(this.secondaryServerAddress, secondaryHost) === 0) {
+          return closeAndFail(4);
         }
         this.secondaryServerAddress.sinPort = htons(NET_PORT.LOCAL_LIST_SERVER) & 0xffff;
         const peerAddr = new CNetAddress().initNetAddress();
@@ -848,7 +797,7 @@ export class CCListCommunication {
             }
             // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
             this.serverHostName = G.app.getConfig().getServerAddress(serverIdx);
-            if (csbyte(this.serverHostName, 0) < 0x30 || csbyte(this.serverHostName, 0) > 0x39) {
+            if (!isDottedQuad(this.serverHostName)) {
               const hostEnt = gethostbyname(this.serverHostName) as HostEnt | 0;
               if (hostEnt !== 0) {
                 // h_addr_list[0] into sin_addr, as in start()

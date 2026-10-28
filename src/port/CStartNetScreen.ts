@@ -82,6 +82,19 @@ const ANIM_FRAME_MS = 199;                // the animation advances when more th
 const LOBBY_KEEPALIVE_MS = 5000;          // the period of updateGameConnection's keep-alive / prune step
 const BUTTON_PRESS_SLEEP_MS = 250;        // the pressed button stays on screen this long
 
+// The setup the constructor gives each of the three list scroll bars (written out three times in the original): empty
+// range, the step, vertical, the bar rectangle and the sprite rectangles of the thumb and the two buttons.
+function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: number, right: number, bottom: number) {
+  bar.setMaxValue(0);
+  bar.setValue(0);
+  bar.setStep(step);
+  bar.setVertical(1);
+  bar.setBarRect(left, top, right, bottom, 1);
+  bar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
+  bar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
+  bar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
+}
+
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen {
     // Fields in layout order (runtime/layouts.ts "CStartNetScreen").
@@ -175,16 +188,8 @@ export class CStartNetScreen {
       }
       this.silentTickCount = 0;
       this.isUnreachableWindowShown = 0;
-      const sessionBar = this.sessionScrollBar;
-      sessionBar.setMaxValue(0);
-      sessionBar.setValue(0);
-      sessionBar.setStep(7);
-      sessionBar.setVertical(1);
-      sessionBar.setBarRect((SESSION_LIST.x2 + 5) | 0, SESSION_LIST.y, (SESSION_LIST.x2 + 0x19) | 0,
-        (SESSION_LIST.y2 + 8) | 0, 1);
-      sessionBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
-      sessionBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
-      sessionBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
+      setUpListScrollBar(this.sessionScrollBar, 7, (SESSION_LIST.x2 + 5) | 0, SESSION_LIST.y, (SESSION_LIST.x2 + 0x19) | 0,
+        (SESSION_LIST.y2 + 8) | 0);
       this.tickerX = TICKER_STRIP.x2;
       this.tickerCharIndex = 0;
       const localAddress = G.app.getConfig().getLocalAddress();
@@ -195,28 +200,12 @@ export class CStartNetScreen {
       }
       this.animFrame = 0;
       this.lastAnimTick = readTickCount() >>> 0;
-      const serverBar = this.serverScrollBar;
-      serverBar.setMaxValue(0);
-      serverBar.setValue(0);
-      serverBar.setStep(7);
-      serverBar.setVertical(1);
-      serverBar.setBarRect((SERVER_LIST.x2 + 3) | 0, SERVER_LIST.y, (SERVER_LIST.x2 + 0x17) | 0, SERVER_LIST.y2,
-        1);
-      serverBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
-      serverBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
-      serverBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
+      setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.x2 + 3) | 0, SERVER_LIST.y, (SERVER_LIST.x2 + 0x17) | 0,
+        SERVER_LIST.y2);
       this.onlinePlayerCount = 0;
       memset(this.hostSockAddr, 0, 0x10);
       this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
-      const lobbyBar = this.lobbyScrollBar;
-      lobbyBar.setMaxValue(0);
-      lobbyBar.setValue(0);
-      lobbyBar.setStep(6);
-      lobbyBar.setVertical(1);
-      lobbyBar.setBarRect(0xd9, 0x6d, 0xed, 0x138, 1);
-      lobbyBar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
-      lobbyBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
-      lobbyBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
+      setUpListScrollBar(this.lobbyScrollBar, 6, 0xd9, 0x6d, 0xed, 0x138);
       const chatBox = this.chatInput;
       chatBox.configureTextBox(0x4f, 0xf3, 0x11b, 0x209, 0x66, 0x18);
       chatBox.setScrollWhenFull(0);

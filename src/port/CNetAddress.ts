@@ -1,10 +1,12 @@
 // A network host address (the fields of a sockaddr_in: family, port, IPv4 address); extends CRefItem.
 // Original: vtable 0x48d6b0, size 0x1c.
 // <imports>
-import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
+import { fieldPtr, int16 } from "../runtime/mem.ts";
 import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
+import { AF_INET, isDottedQuad } from "./sockets.ts";
+import type { HostEnt } from "./sockets.ts";
 // </imports>
 
 // vtable 0x48d6b0
@@ -37,21 +39,18 @@ export class CNetAddress extends CRefItem {
     // host is a dotted IP or a host name. Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
     /** Fills the socket address from a dotted IP or host name and port; 0 if lookup fails. */
     resolveAddress(host: string, port: number) {
-      // hostEnt is set only on the gethostbyname path and read only when the first character is again not a
-      // digit, i.e. after that path ran.
-      let hostEnt: any = 0;
-      let ch0 = csbyte(host, 0);
-      if (ch0 < 0x30 || ch0 > 0x39) {
-        hostEnt = gethostbyname(host);
+      // The steps of resolveHostInto (sockets.ts), into this object's own address fields (sinAddr kept signed).
+      let hostEnt: HostEnt | 0 = 0;                   // set only on the gethostbyname path, read only there
+      if (!isDottedQuad(host)) {
+        hostEnt = gethostbyname(host) as HostEnt | 0;
         if (hostEnt === 0) {
           return 0;
         }
       }
-      this.sinFamily = 2;
-      ch0 = csbyte(host, 0);
-      if (ch0 < 0x30 || ch0 > 0x39) {
+      this.sinFamily = AF_INET;
+      if (!isDottedQuad(host)) {
         // Copies h_addr_list[0] into sinAddr. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub.
-        memmove(fieldPtr(this, 0xc), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(fieldPtr(this, 0xc), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
       } else {
         this.sinAddr = inet_addr(host) | 0;
       }

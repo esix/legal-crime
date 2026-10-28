@@ -16,14 +16,12 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CGameSessionInfo, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
-// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont), plus ALIGN_CENTER to centre the
-// text on x, and the colour index of its table.
-// TODO(r13): move to P5's text style module (FONT, ALIGN_CENTER, ALIGNED_TEXT_COLOR).
+// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont) and the colour index of its table.
+// TODO(r13): move to P5's text style module (FONT, ALIGNED_TEXT_COLOR).
 const FONT = { ARIAL14: 0, ARIAL16: 1, ARIAL24_BOLD: 2, ARIAL16_BOLD: 3, ARIAL28_BOLD: 4 } as const;
-const ALIGN_CENTER = 100;
 const ALIGNED_TEXT_COLOR = { GREEN: 0, RED: 1, YELLOW: 2, BLUE: 3, BROWN: 4, BROWN_NO_SHADOW: 5 } as const;
 
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
@@ -539,19 +537,7 @@ export class CJoinGameScreen {
             }
           }
           // the chosen game is the one we were kicked from
-          let session: CGameSessionInfo | 0 = peers.getFirstOrNextItem(1);
-          res = session;
-          if (session !== 0) {
-            res = session.isSessionChosen();
-            if (res === 0) {
-              do {
-                session = peers.getFirstOrNextItem(0);
-                res = session;
-                if (session === 0) break;
-                res = session.isSessionChosen();
-              } while (res === 0);
-            }
-          }
+          const session = peers.findChosenSession();
           if (session === 0) break;
           res = kickedGames.recordKick(session);
           break;
@@ -633,26 +619,9 @@ export class CJoinGameScreen {
         if (listComm === 0) {
           return res;
         }
-        res = gameList.getFirstOrNextItem(1);
-        let session: CGameSessionInfo | 0 = res;
-        if (session !== 0) {
-          res = session.isSessionChosen();
-          if (res === 0) {
-            for (;;) {
-              res = gameList.getFirstOrNextItem(0);
-              session = res as CGameSessionInfo | 0;
-              if (session === 0) {
-                break;
-              }
-              res = session.isSessionChosen();
-              if (res !== 0) {
-                break;
-              }
-            }
-          }
-        }
+        const session = gameList.findChosenSession();
         if (session === 0) {
-          return res;
+          return session;
         }
         res = new CDatagram();
         let request: CDatagram | 0 = res;

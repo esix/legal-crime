@@ -48,7 +48,7 @@ export class CNetPlayerSlot extends CRefItem {
     declare playerId: number;
     declare senderId: number;   // this player's own id, stamped into the packets sent to the slot
     declare roundTripSamples: Int32Array;
-    declare pingSendTimes: Int32Array;
+    declare pingSentTicks: Int32Array;
     declare pingRingIndex: number;
     // Original: sub_45ac41 at 0x45ac41
     // Returns seq.
@@ -302,6 +302,8 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b170 at 0x45b170
+    // This and the two below are the slot's own copies of packets.ts isSequenceAtOrBefore / isSequenceBefore /
+    // isSequenceSuccessor (the server comm uses those).
     /** Returns 1 if seq <= ref (unsigned). */
     isSeqAtOrBefore(seq: number, ref: number) {
       if (ule(seq, ref)) {
@@ -397,13 +399,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b2b0 at 0x45b2b0
-    // Stores timestamp into pingSendTimes at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % PING_RING_SIZE.
+    // Stores timestamp into pingSentTicks at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % PING_RING_SIZE.
     // Returns the division quotient ((pingRingIndex + 1) / PING_RING_SIZE).
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: number) {
       const idx = this.pingRingIndex;
       // No bounds check in the original.
-      this.pingSendTimes[idx] = timestamp | 0;
+      this.pingSentTicks[idx] = timestamp | 0;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
       const ringSize = PING_RING_SIZE;
       const next = this.pingRingIndex;
@@ -414,9 +416,9 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b2e0 at 0x45b2e0
-    // Finds the first pingSendTimes entry equal to timestamp; stores (now - entry) into the same index of
+    // Finds the first pingSentTicks entry equal to timestamp; stores (now - entry) into the same index of
     // roundTripSamples and resets the entry to NO_PING_STAMP. Returns that difference; if nothing matches, returns the last
-    // entry read (pingSendTimes[9]).
+    // entry read (pingSentTicks[9]).
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: number) {
       const stamp = timestamp | 0;                               // 32-bit equality
@@ -424,13 +426,13 @@ export class CNetPlayerSlot extends CRefItem {
       const end = PING_RING_SIZE;
       let value: number;
       do {
-        value = this.pingSendTimes[i];
+        value = this.pingSentTicks[i];
         if ((value | 0) === stamp) {
           const t = readTickCount();
           const idx = i;
-          value = (t - this.pingSendTimes[idx]) | 0;
+          value = (t - this.pingSentTicks[idx]) | 0;
           this.roundTripSamples[idx] = value;
-          this.pingSendTimes[idx] = NO_PING_STAMP;
+          this.pingSentTicks[idx] = NO_PING_STAMP;
           return value;
         }
         i = i + 1;
@@ -606,6 +608,35 @@ export class CNetPlayerSlot extends CRefItem {
     // the local player id byte stamped into outgoing packets.
     /** Constructor (CNetPlayerSlot). */
     initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
+      this.initSlotBegin(id, senderId);
+      memset(this.peerAddress, 0, 0x10);
+      this.peerAddress.sinFamily = 2;
+      this.peerAddress.sinPort = htons(port) & 0xffff;
+      this.peerAddress.sinAddr = inet_addr(host) >>> 0;
+      this.initSlotEnd();
+      return this;
+    }
+
+    // Original: sub_45ab40 at 0x45ab40
+    // Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
+    // sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
+    /** Constructor (CNetPlayerSlot). */
+    initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): this {
+      this.initSlotBegin(id, senderId);
+      // 16-byte copy into the embedded SOCKADDR_IN
+      const sockAddr = this.peerAddress;
+      sockAddr.sinFamily = uint16(familyPort);                        // sin_family (low word)
+      sockAddr.sinPort = highUint16(familyPort);                        // sin_port (high word)
+      sockAddr.sinAddr = addr >>> 0;                         // sin_addr
+      wr32(sockAddr.sinZero, 0, zero0);                       // sin_zero[0..3]
+      wr32(sockAddr.sinZero, 4, zero1);                       // sin_zero[4..7]
+      this.initSlotEnd();
+      return this;
+    }
+
+    // The two constructors differ only in how they fill peerAddress; these are their common first and last steps.
+    // initSlotBegin: the CRefItem and CList constructors, the ids (bytes), the sequence numbers and the receive tick.
+    initSlotBegin(id: number, senderId: number) {
       this.initRefItem(0);                               // CRefItem ctor
       this.outgoingQueue.initList();                        // CList ctor
       this.unackedList.initList();
@@ -619,10 +650,10 @@ export class CNetPlayerSlot extends CRefItem {
       this.lastInOrderSeq = 0;
       this.lastReceiveTick = readTickCount() | 0;
       this.turnAckCount = 0;
-      memset(this.peerAddress, 0, 0x10);
-      this.peerAddress.sinFamily = 2;
-      this.peerAddress.sinPort = htons(port) & 0xffff;
-      this.peerAddress.sinAddr = inet_addr(host) >>> 0;
+    }
+
+    // initSlotEnd: in game and connected, no drop yet, and the ping ring reset.
+    initSlotEnd() {
       let flag = 1;
       this.inGameFlag = flag;
       this.connectedFlag = flag;
@@ -633,53 +664,9 @@ export class CNetPlayerSlot extends CRefItem {
       let k = 0;
       do {
         this.roundTripSamples[k] = INITIAL_ROUND_TRIP_MS;
-        this.pingSendTimes[k] = NO_PING_STAMP;
+        this.pingSentTicks[k] = NO_PING_STAMP;
         k = k + 1;
       } while (ugt(0x28, Math.imul(k, 4)));             // unsigned
       this.pingRingIndex = 0;
-      return this;
-    }
-
-    // Original: sub_45ab40 at 0x45ab40
-    // Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
-    // sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
-    /** Constructor (CNetPlayerSlot). */
-    initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): this {
-      this.initRefItem(0);                            // CRefItem ctor
-      this.outgoingQueue.initList();                     // CList ctor
-      this.unackedList.initList();
-      this.receivedList.initList();
-      this.turnPacketList.initList();
-      this.archivedTurnList.initList();
-      setClass(this, CNetPlayerSlot);
-      this.playerId = (id << 24) >> 24;
-      this.senderId = (senderId << 24) >> 24;
-      this.nextSendSeq = 1;
-      this.lastInOrderSeq = 0;
-      const tick = readTickCount();
-      this.lastReceiveTick = tick | 0;
-      this.turnAckCount = 0;
-      // 16-byte copy into the embedded SOCKADDR_IN
-      const sockAddr = this.peerAddress;
-      sockAddr.sinFamily = uint16(familyPort);                        // sin_family (low word)
-      sockAddr.sinPort = highUint16(familyPort);                        // sin_port (high word)
-      sockAddr.sinAddr = addr >>> 0;                         // sin_addr
-      wr32(sockAddr.sinZero, 0, zero0);                       // sin_zero[0..3]
-      wr32(sockAddr.sinZero, 4, zero1);                       // sin_zero[4..7]
-      let flag = 1;
-      this.inGameFlag = flag;
-      this.connectedFlag = flag;
-      this.dropNoticeCount = 0;
-      flag = flag >> 8;
-      this.dropTurn = (flag << 24) >> 24;
-      this.recoveryPeerId = (flag << 24) >> 24;
-      let k = 0;
-      do {
-        this.roundTripSamples[k] = INITIAL_ROUND_TRIP_MS;
-        this.pingSendTimes[k] = NO_PING_STAMP;
-        k = k + 1;
-      } while (ugt(0x28, Math.imul(k, 4)));
-      this.pingRingIndex = 0;
-      return this;
     }
 }

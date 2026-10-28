@@ -17,6 +17,32 @@ import type { CApp } from "../classes.ts";
 const ANNOUNCE_RETRY_MS = 2000;
 const HOUSEKEEPING_PERIOD_MS = 5000;
 
+// The info windows of the licence messages (the original writes the four out one after another): the title string,
+// the body lines (line index, TEXT_GROUP.APP string) and what the OK button does.
+// (A function, so that the constants are read when it runs, not while the modules load.)
+const licenceWindows = () => [
+    {
+        type: DATAGRAM_TYPE.LICENCE_IN_USE, title: 0x30,             // "Alert!"
+        lines: [[0, 0x31], [1, 0x32], [4, 0x33]],   // "There is already instance of game which has" / "same license number as you." / "License permits only one instance of game."
+        mode: INFO_WINDOW_MODE.QUIT,
+    },
+    {
+        type: DATAGRAM_TYPE.LICENCE_INVALID, title: 0x34,            // "Alert!"
+        lines: [[0, 0x35], [3, 0x36], [4, 0x37]],   // "Your game license is invalid!" / "Please, contact your license reseller." / "Or our web site http://www.byteenchanters.net"
+        mode: INFO_WINDOW_MODE.QUIT,
+    },
+    {
+        type: DATAGRAM_TYPE.LICENCE_NOT_FOUND, title: 0x38,          // "Alert!"
+        lines: [[0, 0x39], [1, 0x3a], [4, 0x3b]],   // "Can't find your license!" / "Network game requires that you have obtained lic..." / "Contact your reseller or sales@byteenchanters.co..."
+        mode: INFO_WINDOW_MODE.BACK_TO_MAIN_MENU,
+    },
+    {
+        type: DATAGRAM_TYPE.LICENCE_UNVERIFIED, title: 0x3c,         // "Alert!"
+        lines: [[0, 0x3d], [1, 0x3e], [2, 0x3f], [4, 0x40]],   // "Can't verify your license!" / "Make sure that you have access to internet." / "Firewall may prevent also your access to our ser..." / "Check our web site http://www.byteenchanters.net"
+        mode: INFO_WINDOW_MODE.BACK_TO_MAIN_MENU,
+    },
+];
+
 // Read-only string used in the message-9 info window (the tail of the game title).
 const MSG9_NAME_STRING = ": Дон Капоне»";
 
@@ -159,52 +185,16 @@ export function dispatchListCommPackets(app: CApp) {
                 }
             }
             deletePacket = true;
-        } else if (msgType === DATAGRAM_TYPE.LICENCE_IN_USE) {
+        } else if (licenceWindows().some((w) => w.type === msgType)) {
+            const licenceWindow = licenceWindows().find((w) => w.type === msgType)!;
             deleteInfoWindow();
-            const win = newInfoWindow(0x30);             // "Alert!"
+            const win = newInfoWindow(licenceWindow.title);
             infoWin = win;
             if (win && win.openWindow() !== 0) {
-                win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x31));   // "There is already instance of game which has"
-                win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x32));   // "same license number as you."
-                win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x33));   // "License permits only one instance of game."
-                app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
-            } else {
-                discardNewInfoWindow();
-            }
-        } else if (msgType === DATAGRAM_TYPE.LICENCE_INVALID) {
-            deleteInfoWindow();
-            const win = newInfoWindow(0x34);             // "Alert!"
-            infoWin = win;
-            if (win && win.openWindow() !== 0) {
-                win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x35));   // "Your game license is invalid!"
-                win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x36));   // "Please, contact your license reseller."
-                win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x37));   // "Or our web site http://www.byteenchanters.net"
-                app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
-            } else {
-                discardNewInfoWindow();
-            }
-        } else if (msgType === DATAGRAM_TYPE.LICENCE_NOT_FOUND) {
-            deleteInfoWindow();
-            const win = newInfoWindow(0x38);             // "Alert!"
-            infoWin = win;
-            if (win && win.openWindow() !== 0) {
-                win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x39));   // "Can't find your license!"
-                win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3a));   // "Network game requires that you have obtained lic..."
-                win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x3b));   // "Contact your reseller or sales@byteenchanters.co..."
-                app.replaceInfoWindow(win, INFO_WINDOW_MODE.BACK_TO_MAIN_MENU);
-            } else {
-                discardNewInfoWindow();
-            }
-        } else if (msgType === DATAGRAM_TYPE.LICENCE_UNVERIFIED) {
-            deleteInfoWindow();
-            const win = newInfoWindow(0x3c);             // "Alert!"
-            infoWin = win;
-            if (win && win.openWindow() !== 0) {
-                win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x3d));   // "Can't verify your license!"
-                win.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x3e));   // "Make sure that you have access to internet."
-                win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x3f));   // "Firewall may prevent also your access to our ser..."
-                win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x40));   // "Check our web site http://www.byteenchanters.net"
-                app.replaceInfoWindow(win, INFO_WINDOW_MODE.BACK_TO_MAIN_MENU);
+                for (const [line, stringId] of licenceWindow.lines) {
+                    win.setBodyLine(line, G.stringTable.getString(TEXT_GROUP.APP, stringId));
+                }
+                app.replaceInfoWindow(win, licenceWindow.mode);
             } else {
                 discardNewInfoWindow();
             }

@@ -7,17 +7,17 @@
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
-import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, wr32 } from "../runtime/mem.ts";
-import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
+import { fieldPtr, int16, int8, localRef, pack16, rd32, wr32 } from "../runtime/mem.ts";
+import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { ACK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.ts";
-import { NET_PORT, setSocketNonBlocking } from "./sockets.ts";
+import { AF_INET, lookupLocalHost, NET_PORT, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { doNothing } from "./trivial.ts";
-import type { CList, GameCommunication, HostEnt } from "./classes.ts";
+import type { CList, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Timings, in ms.
@@ -80,43 +80,23 @@ export class CCUDPGameServerComm implements GameCommunication {
     openSocket() {
       // WSADATA (0x190 bytes), raw buffer
       const wsaData = new Uint8Array(0x190);
-      let hostEnt: HostEnt | 0 = 0;                            // HOSTENT* (gethostbyname result)
-      const hostNameBuf = new Uint8Array(0x100);
       const hostAddr = new Uint8Array(4);                   // copy of the first host address
       if ((this.socket | 0) !== -1) {
         return 0;
       }
-      let rc: any = WSAStartup(0x101, wsaData);
-      if (rc !== 0) {
-        return 1;
+      const status = startUdpSocket(this, wsaData);
+      if (status !== 0) {
+        return status;
       }
-      // wVersion low byte
-      if (wsaData[0] !== 1 || ((rd16u(wsaData, 0) >> 8) & 0xff) !== 1) {
-        WSACleanup();
-        return 2;
-      }
-      rc = socket(2, 2, 0);
-      this.socket = rc | 0;
-      if ((rc | 0) === -1) {
-        WSACleanup();
-        return 3;
-      }
-      let fail = false;
-      rc = gethostname(hostNameBuf, 0xff);
-      if ((rc | 0) === -1) {
-        fail = true;
-      } else {
-        rc = gethostbyname(hostNameBuf);
-        hostEnt = rc;
-        if (rc === 0) fail = true;
-      }
-      if (!fail) {
-        this.localAddress.sinFamily = 2;
+      const hostEnt = lookupLocalHost();
+      if (hostEnt !== 0) {
+        let rc: any;
+        this.localAddress.sinFamily = AF_INET;
         // Copies h_addr_list[0] into the address field.
         // UNVERIFIED: HOSTENT is a host object. Destination is a struct field, source a host byte buffer: memmove
         // deserializes the bytes into the struct.
-        memmove(fieldPtr(this.localAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
-        memmove(hostAddr, (hostEnt as HostEnt).h_addr_list[0], 4);
+        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(hostAddr, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNum: number = NET_PORT.GAME;
         do {
@@ -128,9 +108,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           portNum = (portNum & 0xffff0000) | ((portNum + 1) & 0xffff);
           if ((bound) !== 0) break;
         } while ((portNum & 0xffff) < NET_PORT.GAME + 1);
-        if ((bound) === 0) {
-          fail = true;
-        } else {
+        if ((bound) !== 0) {
           // ntohs reads only the low 16 bits, so the port word is passed.
           rc = ntohs(this.localAddress.sinPort);
           if ((rc & 0xffff) > NET_PORT.GAME) {

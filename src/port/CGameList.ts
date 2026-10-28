@@ -174,6 +174,20 @@ export class CGameList {
       return this.gameRecords.moveNext();
     }
 
+    // The chosen session (isSessionChosen != 0), or 0. Not an original function: the search that startNetSession and
+    // CJoinGameScreen repeat inline (the same calls).
+    findChosenSession(): CGameSessionInfo | 0 {
+      let session = this.getFirstOrNextItem(1);
+      if (session !== 0 && session.isSessionChosen() === 0) {
+        for (;;) {
+          session = this.getFirstOrNextItem(0);
+          if (session === 0) break;
+          if (session.isSessionChosen() !== 0) break;
+        }
+      }
+      return session;
+    }
+
     // Original: sub_43e332 at 0x43e332
     // Type 0x7a: update matching items or insert a new CGameSessionInfo (with a sound / Beep); type 0x7b: remove
     // matching items; the packet is deleted unless it was consumed. Returns the result of the last call made.

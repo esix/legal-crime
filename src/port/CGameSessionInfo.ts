@@ -2,10 +2,10 @@
 // built from a received CDatagram record. Extends CRefItem (tag 0).
 // Original: vtable 0x48d620, size 0x11c.
 // <imports>
-import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
-import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
+import { htons } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
-import { crtOperatorDelete, memmove } from "./crt.ts";
+import { crtOperatorDelete } from "./crt.ts";
+import { resolveHostInto } from "./sockets.ts";
 import type { CDatagram, SockAddrIn } from "./classes.ts";
 // </imports>
 
@@ -50,24 +50,9 @@ export class CGameSessionInfo extends CRefItem {
       if (record !== null) {
         Object.assign(this, record);                      // the record's fields are named after this class's
       }
-      // hostEnt is set only by the gethostbyname path and read only when the host name again starts with a
-      // non-digit, i.e. after that path ran.
-      let hostEnt: any = 0;
-      const firstChar = csbyte(this.hostName, 0);
-      if (firstChar < 0x30 || firstChar > 0x39) {
-        hostEnt = gethostbyname(this.hostName);
-        if (hostEnt === 0) {
-          this.isValid = 0;
-          return this;
-        }
-      }
-      this.address.sinFamily = 2;
-      const firstChar2 = csbyte(this.hostName, 0);
-      if (firstChar2 < 0x30 || firstChar2 > 0x39) {
-        // Copies h_addr_list[0] into sin_addr. UNVERIFIED: the hostent shape comes from the WSOCK32 host stub.
-        memmove(fieldPtr(this.address, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
-      } else {
-        this.address.sinAddr = inet_addr(this.hostName) >>> 0;
+      if (resolveHostInto(this.address, this.hostName) === 0) {
+        this.isValid = 0;
+        return this;
       }
       // htons reads only the low 16 bits of the port dword.
       this.address.sinPort = htons(this.port) & 0xffff;
