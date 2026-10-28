@@ -7,7 +7,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { uge, uint16, ult } from "../runtime/mem.ts";
+import { uint16 } from "../runtime/mem.ts";
 import { cString, crtChkstk } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { drawShadowedTextAligned, textLines } from "./text.ts";
@@ -166,29 +166,26 @@ export class CInfoWindow {
         drawShadowedTextAligned(backBuffer, rightLabel, 0x1d1, 0x1a6, 0x46, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
       }
       if (this.tipIndex === -1) {
-        let lineIdx = 0;                                    // each line is 0x51 bytes
+        // the 10 body lines (char[0x51] each in the original)
         let lineY = 0xb4;
-        for (;;) {
+        for (let lineIdx = 0; lineIdx < 10; lineIdx++) {
           if (this.bodyLines[lineIdx] !== "") {
             drawShadowedTextAligned(backBuffer, this.bodyLines[lineIdx], 0xd2, lineY, 0x17c,
                 FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
           }
-          lineIdx = lineIdx + 1;
           lineY = (lineY + 0xf) | 0;
-          if (uge(lineIdx * 0x51, 0x32a)) break;
         }
       } else {
-        let colOff = 0;                                    // column byte offset j*4
+        // the 17 lines of the tip
         let tipY = 0xb4;
-        do {
+        for (let tipLineIdx = 0; tipLineIdx < 17; tipLineIdx++) {
           // UNVERIFIED: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
-          const tipLine = G.infoTipLines[this.tipIndex][colOff >> 2];
+          const tipLine = G.infoTipLines[this.tipIndex][tipLineIdx];
           if (tipLine !== 0 && tipLine !== "") {
             drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
           }
-          colOff = (colOff + 4) | 0;
           tipY = (tipY + 0xf) | 0;
-        } while (ult(colOff, 0x44));
+        }
       }
       return 0;
     }

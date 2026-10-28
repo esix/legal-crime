@@ -4,31 +4,12 @@
 // Original: vtable 0x476658, size 0xa0.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { idiv32, ugt } from "../runtime/mem.ts";
+import { idiv32 } from "../runtime/mem.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 import type { Rect } from "./classes.ts";
-
-// Helper (not in the original): one iteration of the constructor's zeroing loop. `off` is the byte offset of a
-// 16-byte group: 0x30 is the four bar-rect scalars, 0x40..0x80 are the embedded RECTs.
-function ctorZeroGroup16(bar: CScrollBar, off: number) {
-  if (off === 0x30) {
-    bar.barLeft = 0;
-    bar.barTop = 0;
-    bar.barRight = 0;
-    bar.barBottom = 0;
-    return;
-  }
-  // embedded RECT at this+off
-  const r = [bar.decButtonSrcRect, bar.incButtonSrcRect, bar.thumbSrcRect, bar.decButtonPressedSrcRect,
-    bar.incButtonPressedSrcRect][(off - 0x40) >> 4];
-  r.left = 0;
-  r.top = 0;
-  r.right = 0;
-  r.bottom = 0;
-}
 
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
@@ -268,7 +249,7 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_406db0 at 0x406db0
     // Returns the thumb extent along the bar.
-    /** Sets the thumb source rect (+0x60) and recomputes track origin and length. */
+    /** Sets the thumb source rect and recomputes track origin and length. */
     setThumbSrcRect(left: number, top: number, right: number, bottom: number) {
       this.thumbSrcRect.left = left;
       this.thumbSrcRect.top = top;
@@ -392,7 +373,7 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_406f74 at 0x406f74
     // Returns the surface.
-    /** Sets the surface the slider parts are blitted from (+0x90). */
+    /** Sets the surface the slider parts are blitted from. */
     setSourceSurface(surface: Surface | 0) {
       this.sourceSurface = surface;
       return surface;
@@ -563,7 +544,7 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_418f40 at 0x418f40
     // Returns the new value.
-    /** Sets the slider maximum (+0x18). */
+    /** Sets the slider maximum. */
     setMaxValue(maxValue: number) {
       this.maxValue = maxValue;
       return maxValue;
@@ -571,7 +552,7 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_418f60 at 0x418f60
     // Returns the new value.
-    /** Sets the current slider value (+0x1c). */
+    /** Sets the current slider value. */
     setValue(value: number) {
       this.currentValue = value;
       return value;
@@ -579,7 +560,7 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_418f80 at 0x418f80
     // Returns the new value.
-    /** Sets the slider step size (+0x20). */
+    /** Sets the slider step size. */
     setStep(step: number) {
       this.stepSize = step;
       return step;
@@ -587,14 +568,14 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_418fa0 at 0x418fa0
     // Returns the new value.
-    /** Sets the orientation flag (+0x24; nonzero = vertical). */
+    /** Sets the orientation flag (nonzero = vertical). */
     setVertical(vertical: number) {
       this.isVertical = vertical;
       return vertical;
     }
 
     // Original: sub_419060 at 0x419060
-    /** Returns the current slider value (+0x1c). */
+    /** Returns the current slider value. */
     getValue() {
       return this.currentValue;
     }
@@ -613,16 +594,18 @@ export class CScrollBar extends CTextWidgetBase {
       this.sourceSurface = 0;                   // NULL surface
       this.trackLength = 1;
       this.trackOrigin = 0;
-      // Offsets below are byte offsets relative to this.
-      let offset = 0x3c;
-      const startOffset = offset;
-      const endOffset = 0x9c;
-      // loop body runs first
-      do {
-        const rel = (offset - startOffset) | 0;
-        ctorZeroGroup16(this, 0x30 + rel);
-        offset = (offset + 0x10) | 0;
-      } while (ugt(endOffset, offset));
+      // the bar rectangle and the five embedded picture RECTs (the original zeroes them in a loop over byte offsets)
+      this.barLeft = 0;
+      this.barTop = 0;
+      this.barRight = 0;
+      this.barBottom = 0;
+      for (const r of [this.decButtonSrcRect, this.incButtonSrcRect, this.thumbSrcRect, this.decButtonPressedSrcRect,
+        this.incButtonPressedSrcRect]) {
+        r.left = 0;
+        r.top = 0;
+        r.right = 0;
+        r.bottom = 0;
+      }
       this.lastRepeatTick = readTickCount() >>> 0;
       this.pressedPart = 0;
       this.stepMode = 0;
@@ -631,20 +614,20 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_4268f0 at 0x4268f0
     // Returns the new value.
-    /** Sets the slider minimum value (+0x14). */
+    /** Sets the slider minimum value. */
     setMinValue(minValue: number) {
       this.minValue = minValue;
       return minValue;
     }
 
     // Original: sub_426970 at 0x426970
-    /** Returns the slider minimum value (+0x14). */
+    /** Returns the slider minimum value. */
     getMinValue() {
       return this.minValue;
     }
 
     // Original: sub_4269f0 at 0x4269f0
-    /** Returns the slider maximum value (+0x18). */
+    /** Returns the slider maximum value. */
     getMaxValue() {
       return this.maxValue;
     }
