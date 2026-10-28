@@ -378,12 +378,12 @@ export class CApp {
                 this.licenceScreen = 0;
             }
             if (this.mainMenu) {
-                this.mainMenu.releaseSurfaces();
+                this.mainMenu.destroyMainMenuScreen();
                 crtOperatorDelete(this.mainMenu);
                 this.mainMenu = 0;
             }
             if (this.creditsScreen) {
-                this.creditsScreen.releaseSurfaces();
+                this.creditsScreen.destroyCreditsScreen();
                 crtOperatorDelete(this.creditsScreen);
                 this.creditsScreen = 0;
             }

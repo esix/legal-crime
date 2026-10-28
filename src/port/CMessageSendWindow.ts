@@ -226,16 +226,16 @@ export class CMessageSendWindow {
           do {
             let recipient;                                     // (every icon was made for a player)
             if ((item.getIconX() | 0) < ZONES[0].x2) {
-              recipient = item.getDraggedRecipientPlayer() as CPlayer;
+              recipient = item.getPlayer() as CPlayer;
               recipient.setMessageGroup(0);
             } else if ((item.getIconX() | 0) < ZONES[1].x2) {
-              recipient = item.getDraggedRecipientPlayer() as CPlayer;
+              recipient = item.getPlayer() as CPlayer;
               recipient.setMessageGroup(1);
             } else if ((item.getIconX() | 0) < ZONES[2].x2) {
-              recipient = item.getDraggedRecipientPlayer() as CPlayer;
+              recipient = item.getPlayer() as CPlayer;
               recipient.setMessageGroup(2);
             } else {
-              recipient = item.getDraggedRecipientPlayer() as CPlayer;
+              recipient = item.getPlayer() as CPlayer;
               recipient.setMessageGroup(3);
             }
             item = okList.moveNext();

@@ -1,4 +1,5 @@
 // A player's icon in the alliance window: the player, the world, and the icon position. Extends CRefItem (tag 0).
+// Twin of CMessageSendIcon (the send-message window's icon).
 // Original: vtable 0x48e228, size 0x18.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
@@ -78,7 +79,7 @@ export class CAllyWindowIcon extends CRefItem {
 
     // Original: sub_45c2a0 at 0x45c2a0
     /** Returns the player object represented by this alliance-window icon. */
-    getAllianceIconPlayer() {
+    getPlayer() {
       return this.player;
     }
 }

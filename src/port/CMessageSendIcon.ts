@@ -1,5 +1,5 @@
 // A player icon in the send-message window (extends CRefItem): the player it stands for, the world, and the
-// icon's screen position.
+// icon's screen position. Twin of CAllyWindowIcon (the alliance window's icon).
 // Original: vtable 0x48e390, size 0x18.
 // <imports>
 import { CRefItem, setClass } from "./classes.ts";
@@ -81,8 +81,8 @@ export class CMessageSendIcon extends CRefItem {
     }
 
     // Original: sub_45dd30 at 0x45dd30
-    /** Returns the player object of this dragged message-send recipient icon. */
-    getDraggedRecipientPlayer() {
+    /** Returns the player object of this icon. */
+    getPlayer() {
         return this.player;
     }
 }

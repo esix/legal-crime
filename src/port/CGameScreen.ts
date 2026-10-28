@@ -282,7 +282,7 @@ export class CGameScreen {
         this.messageSendWindow = 0;
       }
       if (this.rankWindow !== 0) {
-        this.rankWindow.releaseSurface();
+        this.rankWindow.destroyRankWindow();
         crtOperatorDelete(this.rankWindow);
         this.rankWindow = 0;
       }

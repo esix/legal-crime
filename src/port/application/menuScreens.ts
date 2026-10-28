@@ -192,7 +192,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
 // Deletes the main menu screen.
 function closeMainMenu(app: CApp) {
     if (app.mainMenu) {
-        app.mainMenu.releaseSurfaces();
+        app.mainMenu.destroyMainMenuScreen();
         crtOperatorDelete(app.mainMenu);
     }
     app.mainMenu = 0;
@@ -276,7 +276,7 @@ export function handleCreditsClick(app: CApp, hwnd: Hwnd, x: number, y: number) 
     app.clearScreen(1, 0, 0);
     const credits = app.creditsScreen;
     if (credits) {
-        credits.releaseSurfaces();
+        credits.destroyCreditsScreen();
         crtOperatorDelete(app.creditsScreen);
     }
     app.creditsScreen = 0;

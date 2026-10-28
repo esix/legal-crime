@@ -45,8 +45,8 @@ export class CCreditsScreen {
 
     // Original: sub_407397 at 0x407397
     // Returns 0 if a surface field was cleared, otherwise the primary surface.
-    /** Clears the credits and button surface fields. */
-    releaseSurfaces() {
+    /** Destructor (called before operator delete): clears the credits and button surface fields. */
+    destroyCreditsScreen() {
       let res: Surface | 0 = G.app.getPrimarySurface();
       if (this.backgroundSurface !== 0) {
         res = 0;

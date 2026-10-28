@@ -86,7 +86,7 @@ function applySoundVolume(app: CApp) {
 
 // Opens a new main menu (WM_KEYDOWN while the video plays, and MCIWNDM_NOTIFYMODE), then
 // applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
-function openMainMenu(app: CApp, hwnd: Hwnd) {
+function openMainMenuWithWelcome(app: CApp, hwnd: Hwnd) {
     openMainMenuOrClose(app, hwnd);
     applyMusicVolumeAndWelcome(app);
 }
@@ -250,7 +250,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         deleteVideoPlayer(app);
         app.clearScreen(1, 0, 0);
         startAudio(app);
-        openMainMenu(app, hwnd);
+        openMainMenuWithWelcome(app, hwnd);
         return;
     }
     if (keyCode === VK_RETURN) {
@@ -430,7 +430,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
         startAudio(app);
         handled = 1;
         app.clearScreen(1, 0, 0);
-        openMainMenu(app, hwnd);
+        openMainMenuWithWelcome(app, hwnd);
     }
     // offer the click to the open screen; handled is already 1 after the movie branch above
     if (app.licenceScreen !== 0) {               // no handled test
@@ -672,7 +672,7 @@ export function onVideoNotifyMessage(app: CApp, hwnd: Hwnd, lParam: number) {
     deleteVideoPlayer(app);
     startAudio(app);
     app.clearScreen(1, 0, 0);
-    openMainMenu(app, hwnd);
+    openMainMenuWithWelcome(app, hwnd);
 }
 
 // Original: sub_4198a0 at 0x4198a0

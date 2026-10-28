@@ -298,7 +298,7 @@ function openRankWindow(screen: CGameScreen) {
   }
   const oldRankWin = screen.rankWindow;
   if ((oldRankWin as CRankWindow | 0) !== 0) {
-    oldRankWin.releaseSurface();
+    oldRankWin.destroyRankWindow();
     crtOperatorDelete(screen.rankWindow);
   }
   screen.rankWindow = 0;

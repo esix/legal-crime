@@ -243,7 +243,7 @@ export class CAllyWindow {
           do {
             // left of the split: enemy, right of it: ally (one copy per side in the original)
             const relation = (item.getIconX() | 0) < splitX ? RELATION.ENEMY : RELATION.ALLY;
-            const cmd = new CSetAllianceCommand().initSetAllianceCommand(this.world, item.getAllianceIconPlayer() as CPlayer,
+            const cmd = new CSetAllianceCommand().initSetAllianceCommand(this.world, item.getPlayer() as CPlayer,
                 relation) as CSetAllianceCommand | 0;   // (the original tests it)
             if (cmd !== 0) {
               this.world.issueCommand(cmd);

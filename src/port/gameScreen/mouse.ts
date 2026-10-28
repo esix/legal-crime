@@ -85,7 +85,7 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
   if (screen.rankWindow !== 0) {
     if (screen.rankWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.rankWindow) {
-        screen.rankWindow.releaseSurface();
+        screen.rankWindow.destroyRankWindow();
         crtOperatorDelete(screen.rankWindow);
       }
       screen.rankWindow = 0;
@@ -150,7 +150,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
       return 0;
     }
     if (screen.rankWindow) {
-      screen.rankWindow.releaseSurface();
+      screen.rankWindow.destroyRankWindow();
       crtOperatorDelete(screen.rankWindow);
     }
     screen.rankWindow = 0;

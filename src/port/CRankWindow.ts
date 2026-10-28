@@ -211,8 +211,8 @@ export class CRankWindow {
     }
 
     // Original: sub_4601c5 at 0x4601c5
-    /** Clears the GameRank.bmp surface field. */
-    releaseSurface() {
+    /** Destructor (called before operator delete): clears the GameRank.bmp surface field. */
+    destroyRankWindow() {
       this.surface = 0;
       return 0;
     }
