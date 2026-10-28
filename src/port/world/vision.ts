@@ -5,7 +5,7 @@ import { G } from "../../runtime/globals.ts";
 import { cbyte, highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
 import { abs, add, fromInt32, sqrt, toDouble, x87Eq, x87Gt, x87Le } from "../../runtime/x87.ts";
 import { pow } from "../crt.ts";
-import { spreadVisibility } from "../visibility.ts";
+import { spreadVisibility } from "./visibility.ts";
 // </imports>
 import type { CStaticObject, CWorld } from "../classes.ts";
 

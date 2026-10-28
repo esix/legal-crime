@@ -77,15 +77,8 @@ export interface WorldListItems {
     [WORLD_LIST.DELETE_QUEUE]: CGameObject;
 }
 
-/** The name kinds that pickUniqueRandomName is asked for. */
-export const NAME_KIND = {
-    /** A gangster's name (CCharacter). */
-    GANGSTER: 1,
-    /** A business name (CBusinessBuilding). */
-    BUSINESS: 2,
-    /** A boss's name, for an AI player (CAddPlayerControl). */
-    BOSS: 6,
-} as const;
+// NAME_KIND (world/names.ts) is exported through this module.
+export { NAME_KIND } from "./world/names.ts";
 // Initial HQ position of the local player before the scan (0). It is cell (0,0): without an HQ the welcome message
 // points at the map corner, as in the original.
 const NO_HQ_POS = 0;

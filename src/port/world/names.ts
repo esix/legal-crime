@@ -2,11 +2,20 @@
 // names already in use.
 // <imports>
 import { int16, ugt } from "../../runtime/mem.ts";
-import { NAME_KIND } from "../classes.ts";
 import { rand } from "../crt.ts";
 import { WORLD_LIST } from "../ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "../classes.ts";
+
+/** The name kinds that pickUniqueRandomName is asked for. */
+export const NAME_KIND = {
+    /** A gangster's name (CCharacter). */
+    GANGSTER: 1,
+    /** A business name (CBusinessBuilding). */
+    BUSINESS: 2,
+    /** A boss's name, for an AI player (CAddPlayerControl). */
+    BOSS: 6,
+} as const;
 
 // Random name tables of pickUniqueRandomName (char* tables at 0x48c590, 0x48c95c,
 // 0x48c9f0, 0x48cb68, 0x48cc84, 0x48c8ec), by name kind 1..6. Only kinds 1, 2 and 6 are ever requested (NAME_KIND);
