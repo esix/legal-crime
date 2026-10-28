@@ -150,8 +150,8 @@ export function mciWndDestroyWindow(hwnd: MciWindow): number {
 export function GetWindowRect(hWnd: Hwnd, lpRect: Rect): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndGetWindowRect(hWnd, lpRect);
-    // UNVERIFIED: no game call site passes another window.
-    throw new Error('GetWindowRect: only the MCIWnd window is queried by the game (sub_468215)');
+    // Assumption: no game call site passes another window.
+    throw new Error('GetWindowRect: only the MCIWnd window is queried by the game (CVideoPlayer.openVideoWindow)');
 }
 
 // MoveWindow (USER32) — sole call site sub_468215: MoveWindow(mci, 0x190 - w/2, 0x12c - h/2, w, h, FALSE).
@@ -159,6 +159,6 @@ export function GetWindowRect(hWnd: Hwnd, lpRect: Rect): number {
 export function MoveWindow(hWnd: Hwnd, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndMoveWindow(hWnd, X, Y, nWidth, nHeight, bRepaint);
-    // UNVERIFIED: no game call site moves another window.
-    throw new Error('MoveWindow: only the MCIWnd window is moved by the game (sub_468215)');
+    // Assumption: no game call site moves another window.
+    throw new Error('MoveWindow: only the MCIWnd window is moved by the game (CVideoPlayer.openVideoWindow)');
 }

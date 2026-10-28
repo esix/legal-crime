@@ -235,11 +235,11 @@ export abstract class CMobileObject extends CMapObject {
     // position. Returns 0x3c.
     /** Moves one cell in a DIRECTION, re-attaching to the new host; sets step timer. */
     stepInDirection(direction: number, unused: number) {
-      // UNVERIFIED: for a direction outside 0..3 the original reads its x step past the x half and its y step into
-      // the x half or past the table copy (stack garbage); a read past the table throws here.
+      // Original bug: for a direction outside 0..3 the original reads its x step past the x half and its y step into
+      // the x half or past the table copy (stack garbage); here a read past the table throws.
       const tableStep = (index: number) => {
         if (index < 0 || index >= DIRECTION_STEPS.length) {
-          throw new Error('sub_439690: direction table index ' + index + ' outside the table copy (UNVERIFIED)');
+          throw new Error('CMobileObject.stepInDirection: index ' + index + ' outside DIRECTION_STEPS');
         }
         return DIRECTION_STEPS[index];
       };

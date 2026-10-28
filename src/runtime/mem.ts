@@ -154,7 +154,7 @@ export function cbyte(p: string | ArrayBufferView | 0, i: number): number {
 /** char* + n: a string gives its slice(n), a byte view its subarray(n) (an alias). Moving before a view's start throws. */
 export function cadd(p: string | ArrayBufferView | 0, n: number): CText {
     if (typeof p === 'string') return p.slice(n);
-    if (n < 0) throw new Error('cadd: pointer before the start of a byte view (UNVERIFIED)');
+    if (n < 0) throw new Error('cadd: pointer before the start of a byte view');
     return byteView(p).subarray(n);
 }
 /** Signed byte p[i] (movsx). */
@@ -212,7 +212,7 @@ export function wr32(buf: Uint8Array | Int8Array, off: number, v: number): void 
 // overflows (INT_MIN / -1). These helpers throw a visible error instead of JS's silent 0 / NaN. `addr` is the
 // address of the division instruction, for the error message.
 export class DivideError extends Error {
-    constructor(addr: number) { super('UNVERIFIED: #DE divide error at 0x' + ((addr >>> 0).toString(16))); this.name = 'DivideError'; }
+    constructor(addr: number) { super('divide error (#DE) at 0x' + ((addr >>> 0).toString(16))); this.name = 'DivideError'; }
 }
 /** Signed 32-bit idiv quotient (truncated toward zero). */
 export function idiv32(a: number, b: number, addr: number): number {

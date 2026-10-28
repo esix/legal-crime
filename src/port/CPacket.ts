@@ -182,9 +182,9 @@ export class CPacket extends CRefItem {
         }
 
         if (len < 0) {
-            // UNVERIFIED: a negative length makes the original write before the payload buffer;
-            // a pointer before the start of a buffer cannot be represented.
-            throw new Error('UNVERIFIED sub_442bc0: negative packet length ' + len);
+            // Original bug: a negative length makes the original write before the payload buffer. A pointer before
+            // the start of a buffer cannot be represented, so the port throws.
+            throw new Error('CPacket.appendChatRecipientId: negative payloadLength ' + len);
         }
 
         storeText(this.payload, len, format(" %d", int16(recipientId)));
@@ -431,9 +431,9 @@ export class CPacket extends CRefItem {
       if (trailing.spaces === 1) {
         if (cbyte(buf, trailing.pos) !== 0) {
           const value = atoi(cadd(buf, trailing.pos));
-          // UNVERIFIED: the original stores a word to address 0 here (access violation in Win32); a store
+          // Original bug: the original stores a word to address 0 here (an access violation in Win32); a store
           // through NULL cannot be represented, so the port throws.
-          throw new Error('sub_443550: word store through NULL at 0x4436ab (arg_10 = ' + valuePtr + ', ax = ' + (value & 0xffff) + ')');
+          throw new Error('CPacket.readNoticeMessage: word store of the trailing value through NULL at 0x4436ab (pointer = ' + valuePtr + ', value = ' + (value & 0xffff) + ')');
         }
       }
       return { ok: 1, senderName, text };
@@ -553,7 +553,7 @@ export class CPacket extends CRefItem {
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
-        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED)');
+        throw new Error('CPacket.readGameSettingsMessage: position before the start of payload');
       }
       fieldLen = atoi(buf.subarray(pos));
       pos = nextFieldUnchecked(buf, pos, 1);
@@ -563,7 +563,7 @@ export class CPacket extends CRefItem {
       // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
-        throw new Error('sub_443ae4: pointer before the start of field_0x8 (UNVERIFIED)');
+        throw new Error('CPacket.readGameSettingsMessage: position before the start of payload');
       }
       startingCash = atol(buf.subarray(pos));
       pos = nextFieldUnchecked(buf, pos, 1);
@@ -597,7 +597,7 @@ export class CPacket extends CRefItem {
       // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view cannot
       // represent that pointer.
       if (pos < 0) {
-        throw new Error('sub_443dc2: pointer before the start of field_0x8 (UNVERIFIED)');
+        throw new Error('CPacket.readTargetedChatMessage: position before the start of payload');
       }
       fieldLen = atol(buf.subarray(pos));
       pos = nextFieldUnchecked(buf, pos, 1);

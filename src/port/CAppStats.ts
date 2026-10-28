@@ -45,9 +45,9 @@ export class CAppStats {
         case 3: return this.columnSamples;   // +0x1f10
         case 4: return this.lastSampleTick;   // +0x1f14
         default:
-          // UNVERIFIED: an index outside 0..4 reads into the preceding table or past the end of the struct in
-          // the original; no caller passes one.
-          throw new Error('UNVERIFIED sub_43ddf0: index ' + index + ' outside the +0x1f04..+0x1f14 dwords');
+          // Original bug: an index outside 0..4 reads into the preceding table or past the end of the struct in
+          // the original; here it throws. No caller passes one.
+          throw new Error('CAppStats.getCounter: index ' + index + ' outside the five counters (playerCount .. lastSampleTick)');
       }
     }
 

@@ -468,9 +468,9 @@ export class CAppConfig {
     // Original: sub_4421b0 at 0x4421b0
     /** Returns the server address at the given index. */
     getServerAddress(index: number) {
-      // UNVERIFIED: the original performs no bound check; an index outside 0..9 yields a pointer outside
-      // serverAddresses, which cannot be represented here, so it throws instead of yielding undefined.
-      if (index < 0 || index >= 10) throw new Error('sub_4421b0: row index ' + index + ' outside serverAddresses (UNVERIFIED)');
+      // Original bug: there is no bound check; an index outside 0..9 yields a pointer outside serverAddresses. That
+      // pointer cannot be represented here, so the port throws instead. All known callers pass a valid index.
+      if (index < 0 || index >= 10) throw new Error('CAppConfig.getServerAddress: row index ' + index + ' outside serverAddresses');
       return this.serverAddresses[index];
     }
 }

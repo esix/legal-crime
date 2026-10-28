@@ -98,8 +98,17 @@
 // "Original: sub_xxxxxx at 0xADDR" before a function or method names the function of Capone.exe it ports; a class
 //   header gives the original vtable and size. Keep these lines. Most code without one is a helper of the port; the
 //   exceptions are pieces of an original function split up for the host (winMainBegin / winMainPump / winMainEnd).
-// UNVERIFIED notes mark the places where the port cannot reproduce the original exactly or its behaviour could not
-//   be confirmed (stale register bits, uninitialised stack values, host behaviour). Keep them.
+// Port notes: a comment starting with one of these three tags marks a place where the port is not simply the
+//   original. Keep them when changing the code; grep for the tag to find them all.
+//   `Original bug:` the original misbehaves here: a buffer overflow, a read or write outside an array or object, a
+//     read of an uninitialised or freed value, a call through NULL. The note says what the port does instead (it
+//     usually stops at the buffer end, uses 0 or throws) and whether the difference can be observed; mostly no
+//     shipped data or caller reaches it.
+//   `Divergence:` the port deliberately behaves differently because the original's value has no JS equivalent (a
+//     heap address, the stale upper bits of a register, a pointer returned to a caller that ignores it) or the host
+//     works differently. The note says when, if ever, the difference shows.
+//   `Assumption:` a value or behaviour chosen without evidence from Capone.EXE: host details (font metrics, the
+//     exact result of a Windows call) or a case the game never exercises.
 // Integer semantics: values are int32 (`| 0`). runtime/mem.ts has the C-width helpers: int16 / uint16 / int8 /
 //   uint8 truncate as a store and reload does, highInt16 / setLo16 / pack16 handle packed x | y << 16 positions,
 //   ult / ugt / ... compare unsigned, idiv32 / irem32 divide (and fault) like x86. Do not drop a truncation unless a
