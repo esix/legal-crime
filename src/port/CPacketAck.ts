@@ -1,6 +1,8 @@
 // A UDP game packet with reliable-delivery header (sequence, player id, ack number, resend count, send ticks)
 // and the peer's SOCKADDR_IN; also builds and parses the text control messages ("-1 ...", "-2 ...") of the
 // network protocol. Base CPacket.
+// Game packets (CGameOutput_Text streams) are text too: their first number is the FACTORY_ID of the control or
+// command they carry, followed by its fields (see isTurnAck / isTurnBegin / isSetupControl in CPacket).
 // The payload is u8[0x100]: [0] is the length byte, the text starts at [1] (payload.subarray(1)).
 // peerAddress is a nested SOCKADDR_IN (sinFamily, sinPort, sinAddr, sinZero u8[8]
 // zero bytes); the original's four-dword copies of it are field-by-field copies here.
@@ -10,7 +12,7 @@ import { highUint16, int8, rd16s, rd32, uint16, wr16, wr32 } from "../runtime/me
 import { CNetPlayerSlot, CONTROL_MSG, CPacket, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { LIST_INSERT } from "./ids.ts";
+import { FACTORY_ID, LIST_INSERT } from "./ids.ts";
 import { storeText } from "./packets.ts";
 import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // </imports>
@@ -189,24 +191,28 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a3f0 at 0x45a3f0
-    // Builds "%d 0 %d\n" with 7, (short)playerId.
-    /** Formats a host "%d 0 %d" type-7 player-quit message for the given player id. */
-    buildHostPlayerQuitMessage(playerId: number) {
-        return this.setPayloadMessage(format("%d 0 %d\n", 7, (playerId << 16) >> 16));
+    // Builds "%d 0 %d\n" with FACTORY_ID.ASSIGN_PLAYER_NUMBER and (short)playerNumber: the game packet of a
+    // CAssignPlayerNumberControl (session id 0, the player number), written by hand instead of through the
+    // control's writeToStream.
+    /** Formats the ASSIGN_PLAYER_NUMBER control packet that gives a player its number. */
+    buildAssignPlayerNumberControl(playerNumber: number) {
+        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.ASSIGN_PLAYER_NUMBER, (playerNumber << 16) >> 16));
     }
 
     // Original: sub_45a490 at 0x45a490
-    // Builds "%d 0 %d\n" with 0x13, (short)playerId.
-    /** Formats a host "%d 0 %d" type-19 message for the given player id. */
-    buildHostType19Message(playerId: number) {
-        return this.setPayloadMessage(format("%d 0 %d\n", 0x13, (playerId << 16) >> 16));
+    // Builds "%d 0 %d\n" with FACTORY_ID.JOIN_CONFIRMED and (short)playerNumber: the game packet of a
+    // CJoinConfirmedControl (session id 0, the player number), written by hand.
+    /** Formats the JOIN_CONFIRMED control packet for a player number. */
+    buildJoinConfirmedControl(playerNumber: number) {
+        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.JOIN_CONFIRMED, (playerNumber << 16) >> 16));
     }
 
     // Original: sub_45a4e0 at 0x45a4e0
-    // The first argument is never read. Builds "%d %d\n" with 5, (signed char)nextSequence.
-    /** Formats a type-5 "%d %d" message carrying the next turn sequence byte. */
-    buildTurnSequenceMessage(unused1: number, nextSequence: number) {
-        return this.setPayloadMessage(format("%d %d\n", 5, (nextSequence << 24) >> 24));
+    // The first argument is never read. Builds "%d %d\n" with FACTORY_ID.TURN_BEGIN and (signed char)nextSequence:
+    // the game packet of a CTurnBeginControl for the next turn.
+    /** Formats the TURN_BEGIN control packet carrying the next turn sequence byte. */
+    buildTurnBeginControl(unused1: number, nextSequence: number) {
+        return this.setPayloadMessage(format("%d %d\n", FACTORY_ID.TURN_BEGIN, (nextSequence << 24) >> 24));
     }
 
     // Original: sub_45a600 at 0x45a600

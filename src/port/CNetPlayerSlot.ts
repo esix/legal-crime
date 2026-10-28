@@ -24,7 +24,7 @@ export class CNetPlayerSlot extends CRefItem {
     declare lastInOrderSeq: number;
     declare lastReceiveTick: number;
     declare lastSendTick: number;
-    declare turnEndCount: number;
+    declare turnAckCount: number;
     declare inGameFlag: number;
     declare connectedFlag: number;
     declare dropNoticeCount: number;
@@ -238,15 +238,14 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b080 at 0x45b080
-    // End-of-turn packets have payload type 4.
-    /** Append to turn packet list, counting end-of-turn packets. */
+    /** Append to turn packet list, counting TURN_ACK packets. */
     queueTurnPacket(packet: CPacketAck) {
       this.turnPacketList.insertItem(LIST_INSERT.BACK, packet);
-      const turnEnd = packet.isTurnEndMessage();
-      if (turnEnd === 0) {
-        return turnEnd;
+      const turnAck = packet.isTurnAck();
+      if (turnAck === 0) {
+        return turnAck;
       }
-      this.turnEndCount = ((this.turnEndCount + 1) << 16) >> 16;
+      this.turnAckCount = ((this.turnAckCount + 1) << 16) >> 16;
       return this;
     }
 
@@ -260,15 +259,15 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b0f3 at 0x45b0f3
     // Returns 0 if the list is empty.
-    /** Pop head of turn packet list, uncounting end-of-turn packets. */
+    /** Pop head of turn packet list, uncounting TURN_ACK packets. */
     popTurnPacket(): CPacketAck | 0 {
       const packet = this.turnPacketList.moveFirst();
       if (packet === 0) {
         return 0;
       }
-      const turnEnd = packet.isTurnEndMessage();
-      if (turnEnd !== 0) {
-        this.turnEndCount = ((this.turnEndCount - 1) << 16) >> 16;
+      const turnAck = packet.isTurnAck();
+      if (turnAck !== 0) {
+        this.turnAckCount = ((this.turnAckCount - 1) << 16) >> 16;
       }
       this.turnPacketList.removeCurrent();
       return packet;
@@ -476,12 +475,12 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b4e0 at 0x45b4e0
-    /** If in game, return count of queued end-of-turn packets; else 1. */
+    /** If in game, return count of queued TURN_ACK packets; else 1. */
     isTurnReady() {
       if ((this.inGameFlag & 0xffff) !== 0) {
         // UNVERIFIED: the original sets only the low 16 bits of the return value on this path; the upper bits hold
         // part of the object pointer. JS returns the int16 value only; a caller using the upper bits would differ.
-        return this.turnEndCount;
+        return this.turnAckCount;
       }
       return 1;
     }
@@ -626,7 +625,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.nextSendSeq = 1;
       this.lastInOrderSeq = 0;
       this.lastReceiveTick = readTickCount() | 0;
-      this.turnEndCount = 0;
+      this.turnAckCount = 0;
       memset(this.peerAddress, 0, 0x10);
       this.peerAddress.sinFamily = 2;
       this.peerAddress.sinPort = htons(port) & 0xffff;
@@ -666,7 +665,7 @@ export class CNetPlayerSlot extends CRefItem {
       this.lastInOrderSeq = 0;
       const tick = readTickCount();
       this.lastReceiveTick = tick | 0;
-      this.turnEndCount = 0;
+      this.turnAckCount = 0;
       // 16-byte copy into the embedded SOCKADDR_IN
       const sockAddr = this.peerAddress;
       sockAddr.sinFamily = uint16(familyPort);                        // sin_family (low word)

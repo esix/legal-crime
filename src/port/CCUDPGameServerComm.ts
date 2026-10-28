@@ -186,10 +186,10 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_4657d0 at 0x4657d0
-    // Under the mutex, pops the first item of gamePacketInbox; if it is a "5 " packet, queuedGamePacketCount is
-    // decremented (when nonzero). Returns a new CPacket holding a copy of the item's payload (the item is deleted),
+    // Under the mutex, pops the first item of gamePacketInbox; if it is a TURN_BEGIN packet ("5 ..."),
+    // queuedGamePacketCount is decremented (when nonzero). Returns a new CPacket holding a copy of the item's payload (the item is deleted),
     // or 0 when the inbox is empty. (The original stores the packet through a pointer and returns 1.)
-    /** Pops the next queued game ("5 ") packet as a new CPacket, or 0. */
+    /** Pops the next queued game packet as a new CPacket, or 0. */
     receiveGamePacket(): CPacket | 0 {
       let result = this.lock();
       if (result === 0) {
@@ -200,7 +200,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         this.unlock();
         return 0;
       }
-      result = inPacket.isTurnSequenceMessage();
+      result = inPacket.isTurnBegin();
       if ((result & 0xffff) !== 0 && this.queuedGamePacketCount !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;
       }
@@ -217,7 +217,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465897 at 0x465897
-    // Same as receiveGamePacket for messagePacketInbox, without the "5 " counter.
+    // Same as receiveGamePacket for messagePacketInbox, without the TURN_BEGIN counter.
     /** Pops the next queued control/message packet as a new CPacket, or 0. */
     receiveMessagePacket(): CPacket | 0 {
       const locked = this.lock();
@@ -585,10 +585,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465b35 at 0x465b35
-    // Counts "5 " packets in queuedGamePacketCount. Returns the last callee's result (the only caller ignores it).
-    /** Counts "5 " packets, appends to the game inbox; deletes it if insert fails. */
+    // Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount. Returns the last callee's result (the only caller
+    // ignores it).
+    /** Counts TURN_BEGIN packets, appends to the game inbox; deletes it if insert fails. */
     enqueueGamePacket(packet: CPacketAck) {
-      let result: any = packet.isTurnSequenceMessage();
+      let result: any = packet.isTurnBegin();
       if ((result & 0xffff) !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }

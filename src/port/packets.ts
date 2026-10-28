@@ -3,6 +3,7 @@
 import { encodeCp1251 } from "../runtime/cp1251.ts";
 import { int8, ule, ult } from "../runtime/mem.ts";
 import { format, strlen } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
 // </imports>
 
 // Stores text as a NUL-terminated cp1251 string at buffer[offset], as sprintf into the buffer did; returns its
@@ -36,10 +37,11 @@ export function storeMessage(buffer: Uint8Array | Int8Array, text: string): numb
 }
 
 // Original: sub_442310 at 0x442310
-// Returns the text length (also stored in the length byte).
-/** Formats message code 5 "5 turn" into a Pascal-style buffer. */
+// The text of a CTurnBeginControl game packet (see CPacket). Returns the text length (also stored in the length
+// byte).
+/** Formats a TURN_BEGIN control "5 <turn>" into a Pascal-style buffer. */
 export function formatTurnMessage(buffer: Uint8Array | Int8Array, turn: number): number {
-  return storeMessage(buffer, format("%d %d\n", 5, int8(turn)));
+  return storeMessage(buffer, format("%d %d\n", FACTORY_ID.TURN_BEGIN, int8(turn)));
 }
 
 // Original: sub_465160 at 0x465160

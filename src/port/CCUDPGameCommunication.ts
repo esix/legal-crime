@@ -883,10 +883,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459154 at 0x459154
-    // Message types 11 and 12 are dropped. Type 0 clears isPingEnabled; on the host (player 1) type 0 instead sends
-    // two packets to every player slot and drops the packet. Type 7 first drops the player whose address sent it.
-    // Otherwise the packet is queued in messagePacketQueue (deleted if the insert fails).
-    /** Drops types 11/12, host fans out type 0 acks, else queues the message in +0x178. */
+    // PING and PING_REPLY messages are dropped. START_GAME clears isPingEnabled; on the host (player 1) START_GAME
+    // instead sends every player slot its ASSIGN_PLAYER_NUMBER and JOIN_CONFIRMED control packets (with the slot's
+    // id) and drops the packet. A NOTICE (a player leaving) first drops the player whose address sent it. Otherwise
+    // the packet is queued in messagePacketQueue (deleted if the insert fails).
+    /** Drops pings; the host answers START_GAME with each slot's player-number controls; else queues the message. */
     routeMessagePacket(packet: CPacketAck) {
       let result: any = packet.getControlMessageType();
       let drop = false;
@@ -915,16 +916,16 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         slot = result;
         if (slot !== 0) {
           for (;;) {
-            const quitPkt = new CPacketAck().initPacketAck();
+            const assignPkt = new CPacketAck().initPacketAck();
             result = slot.getPlayerId();
             result = result & 0xff;
-            quitPkt.buildHostPlayerQuitMessage(result);
-            slot.sendPacket(quitPkt);
-            let type19Pkt = new CPacketAck().initPacketAck();
+            assignPkt.buildAssignPlayerNumberControl(result);
+            slot.sendPacket(assignPkt);
+            let confirmPkt = new CPacketAck().initPacketAck();
             result = slot.getPlayerId();
             result = result & 0xff;
-            type19Pkt.buildHostType19Message(result);
-            slot.sendPacket(type19Pkt);
+            confirmPkt.buildJoinConfirmedControl(result);
+            slot.sendPacket(confirmPkt);
             result = slots.moveNext();
             slot = result;
             if (slot === 0) break;
@@ -965,7 +966,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_459300 at 0x459300
     /** Queues accepted-type packets in +0x168, otherwise hands them back to the player slot. */
     routeGamePacket(playerSlot: CNetPlayerSlot, packet: CPacketAck) {
-      let result: any = packet.isImmediateType();
+      let result: any = packet.isSetupControl();
       if (result !== 0) {
         result = this.gamePacketQueue.insertItem(LIST_INSERT.BACK, packet);
         return result;
@@ -986,14 +987,14 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4593e5 at 0x4593e5
-    // Drains each in-game slot's turn packets into gamePacketQueue up to its turn-end packet, which gives the new
-    // turn sequence and is deleted. Then queues this player's turn-sequence packet for (seq + 1) % 0x80 and updates
-    // the statistics. Returns 0 on the early exit, else this.
+    // Drains each in-game slot's turn packets into gamePacketQueue up to its TURN_ACK packet, whose sync phase gives
+    // the new turn sequence and which is deleted. Then queues this player's TURN_BEGIN packet for (seq + 1) % 0x80
+    // and updates the statistics. Returns 0 on the early exit, else this.
     /** When all slots are ready, drains their packets, bumps the turn sequence and updates stats. */
     advanceTurnIfAllReady() {
       let allReady = 1;                                        // int16 flag
-      // UNVERIFIED: if no turn-end packet was found, the original reads an uninitialised local here; the port uses 0.
-      let turnSequence = 0;                                    // the last turn-end sequence read
+      // UNVERIFIED: if no TURN_ACK packet was found, the original reads an uninitialised local here; the port uses 0.
+      let turnSequence = 0;                                    // the sync phase of the last TURN_ACK read
       const slots = this.playerSlots;
       let item = slots.moveFirst();
       if (item !== 0) {
@@ -1021,15 +1022,15 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         const queue = this.gamePacketQueue;
         do {
           if ((item.isInGame() & 0xffff) !== 0) {
-            // A ready slot holds a turn-end packet; the original pops without NULL tests.
+            // A ready slot holds a TURN_ACK packet; the original pops without NULL tests.
             let turnPacket = item.popTurnPacket() as CPacketAck;
-            while (turnPacket.isTurnEndMessage() === 0) {
+            while (turnPacket.isTurnAck() === 0) {
               item.archiveTurnPacket(turnPacket);
               queue.insertItem(LIST_INSERT.BACK, turnPacket);
               turnPacket = item.popTurnPacket() as CPacketAck;
             }
             item.archiveTurnPacket(turnPacket);
-            turnSequence = turnPacket.readTurnEndSequence();
+            turnSequence = turnPacket.readTurnAckPhase();
             if ((turnPacket as CPacketAck | 0) !== 0) {
               turnPacket.destroy(1);
             }
@@ -1040,7 +1041,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.turnSequence = int8(turnSequence);
       const turnSequencePacket = new CPacketAck().initPacketAck();
       const nextSeq = ((int8(turnSequence) + 1) % 0x80) | 0;
-      turnSequencePacket.buildTurnSequenceMessage(uint8(this.localPlayerId), nextSeq);
+      turnSequencePacket.buildTurnBeginControl(uint8(this.localPlayerId), nextSeq);
       this.gamePacketQueue.insertItem(LIST_INSERT.BACK, turnSequencePacket);
       this.turnCount = (this.turnCount + 1) | 0;
       if (((readTickCount() - this.creationTick) | 0) > (this.maxTurnElapsed | 0)) {

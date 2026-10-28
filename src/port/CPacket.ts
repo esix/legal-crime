@@ -1,11 +1,15 @@
 // Network packet: a 256-byte payload and its length; extends CRefItem. Pointers into the payload are
 // payload.subarray(k). Control messages are text "-1 <type> ..." at payload[1], with payload[0] = text length
 // and payloadLength = text length + 1 (setPayloadMessage). Strings in them are length-prefixed: "<length> <text>".
+// Game packets are CGameOutput_Text streams: text whose first number is the FACTORY_ID of the control or command,
+// followed by its fields ("5 <turn>" for a CTurnBeginControl). isTurnAck, isTurnBegin and isSetupControl below test
+// that first number.
 // Original: vtable 0x48d81c, size 0x10c.
 // <imports>
 import { cadd, cbyte, int16, uge } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { atoi, atol, cString, crtOperatorDelete, format, memmove, memset, scanText, strlen } from "./crt.ts";
+import { FACTORY_ID } from "./ids.ts";
 import { lengthPrefixed, storeMessage, storeText } from "./packets.ts";
 // </imports>
 
@@ -1181,37 +1185,39 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_45a530 at 0x45a530
+    // Of a TURN_ACK packet "4 <player number> <sync phase>", the sync phase: the turn sequence the sender finished.
     // (The original stores the low byte through a pointer and returns it merged into the sscanf count.)
-    /** Returns the low byte of the third payload number ("%*d %*d %d"): the turn sequence. */
-    readTurnEndSequence(): number {
+    /** Returns the low byte of the third payload number ("%*d %*d %d"): a TURN_ACK's sync phase. */
+    readTurnAckPhase(): number {
       // UNVERIFIED: in the original the value is an uninitialised local (garbage if sscanf does not assign it).
       return (scanText(this.payload.subarray(1), "%*d %*d %d").values[0] ?? 0) & 0xff;
     }
 
     // Original: sub_45a560 at 0x45a560
-    // Type 4 is the acknowledge message.
-    /** Returns 1 if the payload's message type is 4, else 0. */
-    isTurnEndMessage() {
+    // Compares the low 16 bits of the first number (the factory id).
+    /** Returns 1 if the payload is a TURN_ACK control packet (factory id 4), else 0. */
+    isTurnAck() {
       // UNVERIFIED: in the original the type is an uninitialised local (garbage if sscanf does not assign it).
       const type = scanText(this.payload.subarray(1), "%d").values[0] ?? 0;
-      return (type & 0xffff) === 4 ? 1 : 0;
+      return (type & 0xffff) === FACTORY_ID.TURN_ACK ? 1 : 0;
     }
 
     // Original: sub_45a593 at 0x45a593
-    // Compares the low 16 bits of the message type.
-    /** Returns 1 if the payload's message type is one of 1,2,3,7,0x13,0x1f,0x20,0x32, else 0. */
-    isImmediateType() {
+    // Compares the low 16 bits of the first number (the factory id). These controls set up the game (the map, the
+    // players, the start) or do nothing; the comm queues them at once instead of with the turn they arrive in.
+    /** Returns 1 if the payload is a setup control packet (map, players, start, no-op), else 0. */
+    isSetupControl() {
       // UNVERIFIED: in the original the type is an uninitialised local (garbage if sscanf does not assign it).
       const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
       let result: number;
-      if (type === 1 ||
-          type === 0x1f ||
-          type === 0x20 ||
-          type === 2 ||
-          type === 3 ||
-          type === 7 ||
-          type === 0x13 ||
-          type === 0x32) {
+      if (type === FACTORY_ID.MAP_SETUP ||
+          type === FACTORY_ID.MAP_BLOCK_CHUNK ||
+          type === FACTORY_ID.MAP_START_POINT_CHUNK ||
+          type === FACTORY_ID.ADD_PLAYER ||
+          type === FACTORY_ID.START_GAME ||
+          type === FACTORY_ID.ASSIGN_PLAYER_NUMBER ||
+          type === FACTORY_ID.JOIN_CONFIRMED ||
+          type === FACTORY_ID.NO_OP) {
         result = 1;
       } else {
         result = 0;
@@ -1221,9 +1227,9 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_4651b0 at 0x4651b0
-    // Checks for payload length >= 3 with '5' at [1] and ' ' at [2].
-    /** Returns 1 if the packet's payload text starts with message type "5 ", else 0. */
-    isTurnSequenceMessage() {
+    // Checks for payload length >= 3 with '5' at [1] and ' ' at [2]: the text starts with FACTORY_ID.TURN_BEGIN.
+    /** Returns 1 if the payload is a TURN_BEGIN control packet (text "5 ..."), else 0. */
+    isTurnBegin() {
       const payload = this.getPayloadBuffer();
       const len = this.getPayloadLength();
       if ((len | 0) >= 3 && cbyte(payload, 1) === 0x35 && cbyte(payload, 2) === 0x20) {

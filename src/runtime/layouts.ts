@@ -976,7 +976,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lastInOrderSeq = 0;
         o.lastReceiveTick = 0;
         o.lastSendTick = 0;
-        o.turnEndCount = 0;
+        o.turnAckCount = 0;
         o.inGameFlag = 0;
         o.connectedFlag = 0;
         o.dropNoticeCount = 0;
@@ -4047,7 +4047,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CExactUnitReachLocationCondition": { field_0x4: "player", field_0x8: "targetPosition", field_0xc: "maxDistance", field_0x10: "unitType" },
     "CPlayerEliminatedCondition": { field_0x4: "player" },
     "CUnitTypeBelowCountCondition": { field_0x4: "player", field_0x8: "unitType", field_0xc: "countLimit" },
-    "CNetPlayerSlot": { field_0x8: "outgoingQueue", field_0x18: "unackedList", field_0x28: "receivedList", field_0x38: "turnPacketList", field_0x48: "archivedTurnList", field_0x58: "nextSendSeq", field_0x5c: "lastInOrderSeq", field_0x60: "lastReceiveTick", field_0x64: "lastSendTick", field_0x68: "turnEndCount", field_0x6a: "inGameFlag", field_0x6c: "connectedFlag", field_0x6e: "dropNoticeCount", field_0x70: "dropTurn", field_0x71: "recoveryPeerId", field_0x72: "dropReason", field_0x74: "listedMark", field_0x78: "peerAddress", field_0x88: "playerId", field_0x89: "localPlayerId", field_0x8c: "roundTripSamples", field_0xb4: "pingSendTimes", field_0xdc: "pingRingIndex" },
+    "CNetPlayerSlot": { field_0x8: "outgoingQueue", field_0x18: "unackedList", field_0x28: "receivedList", field_0x38: "turnPacketList", field_0x48: "archivedTurnList", field_0x58: "nextSendSeq", field_0x5c: "lastInOrderSeq", field_0x60: "lastReceiveTick", field_0x64: "lastSendTick", field_0x68: "turnAckCount", field_0x6a: "inGameFlag", field_0x6c: "connectedFlag", field_0x6e: "dropNoticeCount", field_0x70: "dropTurn", field_0x71: "recoveryPeerId", field_0x72: "dropReason", field_0x74: "listedMark", field_0x78: "peerAddress", field_0x88: "playerId", field_0x89: "localPlayerId", field_0x8c: "roundTripSamples", field_0xb4: "pingSendTimes", field_0xdc: "pingRingIndex" },
     "CNewGameScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "maxPlayersSpinner", field_0xb0: "newGameOptionSpinner", field_0x150: "playerListScrollBar", field_0x1f0: "mapListScrollBar", field_0x290: "playerInfoTextInput", field_0x2d8: "startingMoneySpinner", field_0x378: "tickBoxState", field_0x37c: "titleText", field_0x47c: "localPlayerId", field_0x480: "playerEntries", field_0x490: "pruneCounter", field_0x494: "registeredPeerId", field_0x498: "registeredGameKey", field_0x49c: "mapList", field_0x4ac: "isAnnounceDirty", field_0x4b0: "canStartGame", field_0x4b4: "hasSelectedPlayer", field_0x4b8: "lastAnnounceTick", field_0x4bc: "lastStatusTick", field_0x4c0: "gameDescriptionInput", field_0x508: "lastDescriptionLength", field_0x50c: "isJoinRequestSent" },
     "CObList": { field_0x4: "items" },
     "CCollectorList": { field_0x4: "items" },
