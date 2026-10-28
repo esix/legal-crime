@@ -22,9 +22,9 @@
 // The functions:
 //   zeroInit(obj, cls)     gives a plain object the fields of cls (base first), its class prototype and __cls.
 //   initLayout(obj, C)     the same for `new C()` of a registered class (called from the root class constructors).
-//   registerClasses(ns)    called once by port/classes.ts: maps layout names to classes, installs field_0xNN
-//                          accessors for the named fields and checks every INIT against LAYOUT_FIELDS +
-//                          FIELD_NAMES (checkFieldNames; it throws at load on a rename that missed one of them).
+//   registerClasses(ns)    called once by port/classes.ts: maps layout names to classes and checks every INIT
+//                          against LAYOUT_FIELDS + FIELD_NAMES (checkFieldNames; it throws at load on a rename that
+//                          missed one of them).
 //   slotKey(obj, key)      the property that holds layout field `key` of obj.
 // Every laid-out object records its layout name in the non-enumerable property __cls.
 /* eslint-disable */
@@ -1479,8 +1479,9 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.useState = 0;
     }],
     // RECT — no vtable, size 0x10. The same fields as W32_RECT (the Rect class of structs.ts), kept separate: only
-    // CScrollBar's five embedded source rectangles use it, so they are plain objects with the RECT accessor prototype,
-    // not Rect instances (nothing tests instanceof Rect). Merging the two would change these objects' prototype.
+    // CScrollBar's five embedded source rectangles use it, so they are plain objects, not Rect instances (nothing
+    // tests instanceof Rect). Merging the two would also drop these rectangles from the replay digest, which skips
+    // W32_* layouts (test/replay.mjs stateDigest).
     "RECT": [null, (o) => {
         o.left = 0;
         o.top = 0;
@@ -3945,8 +3946,8 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
 
 // Game classes by layout name, registered by port/classes.ts: zeroInit gives a new object its class prototype.
 const CLASSES = new Map<string, Function>();
-// Named fields: layout -> { field_0xNN: property name }. INIT writes the property names; the layout keys stay
-// reachable through the accessors registerClasses installs and through slotKey.
+// Named fields: layout -> { field_0xNN: property name }. INIT writes the property names; slotKey maps a layout key
+// to its property (the CRT block functions address fields by layout key).
 const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CMapStartPointChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y" },
     "CMapBlockChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y", field_0x4: "blockType" },
@@ -4117,24 +4118,12 @@ export function slotKey(obj: unknown, key: string | number): string | number {
     return (cls && storageOf(cls)[key]) || key;
 }
 
-// Prototypes with the field_0xNN accessors for named layouts that are not classes (RECT, W32_RECT, ...).
-const STRUCT_PROTOS = new Map<string, object>();
-
 /**
  * Registers the game classes (port/classes.ts calls it once with its namespace): each class whose name is a layout
- * becomes that layout's prototype, and every named field gets a field_0xNN accessor on the class prototype (or on
- * a STRUCT_PROTOS prototype for a struct without a class), so code addressing fields by layout offset still works.
+ * becomes that layout's prototype. Then checks FIELD_NAMES against INIT.
  */
 export function registerClasses(namespace: Record<string, unknown>): void {
     for (const [name, value] of Object.entries(namespace)) if (typeof value === 'function' && INIT[name]) CLASSES.set(name, value);
-    for (const [cls, map] of Object.entries(FIELD_NAMES)) {
-        const C = CLASSES.get(cls);
-        let proto: object | null = C ? C.prototype : null;
-        if (!proto) { proto = {}; STRUCT_PROTOS.set(cls, proto); }
-        for (const [key, name] of Object.entries(map)) {
-            Object.defineProperty(proto, key, { get() { return this[name]; }, set(v) { this[name] = v; }, configurable: true });
-        }
-    }
     checkFieldNames();
 }
 
@@ -4191,8 +4180,8 @@ export function initLayout(obj: object, cls: Function): void {
 
 /**
  * Turns obj into a zero-initialized instance of layout cls (the port's operator new for structs, embedded objects
- * and globals): sets the fields of cls's layout chain, base first, gives obj the class prototype (or the struct
- * accessor prototype) when there is one, records __cls and returns obj (typed any: it is now an instance of the
+ * and globals): sets the fields of cls's layout chain, base first, gives obj the class prototype when there is
+ * one, records __cls and returns obj (typed any: it is now an instance of the
  * layout named by cls, which the caller's target type states).
  */
 export function zeroInit(obj: object, cls: string): any {
@@ -4204,7 +4193,6 @@ export function zeroInit(obj: object, cls: string): any {
     for (const c of chain) INIT[c][1](obj as Record<string, unknown>);
     const C = CLASSES.get(cls);
     if (C) Object.setPrototypeOf(obj, C.prototype);
-    else if (STRUCT_PROTOS.has(cls)) Object.setPrototypeOf(obj, STRUCT_PROTOS.get(cls) as object);
     Object.defineProperty(obj, '__cls', { value: cls, writable: true, configurable: true, enumerable: false });
     return obj;
 }
