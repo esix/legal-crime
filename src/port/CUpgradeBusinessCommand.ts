@@ -7,6 +7,7 @@ import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CCommand, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
+import { PERMIT_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, MESSAGE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -57,49 +58,11 @@ export class CUpgradeBusinessCommand extends CCommand {
           }
           return 1;
         }
-        let take = false;                     // true: the favour requirement is met
-        if (BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 0) {
-          take = true;
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 1) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_SLUM_TIER1)) {
-            take = true;
-          }
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 2) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_SLUM_TIER2)) {
-            take = true;
-          }
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(this.newBusinessType) === 0) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER0)) {
-            take = true;
-          }
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(this.newBusinessType) === 1) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER1)) {
-            take = true;
-          }
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(this.newBusinessType) === 2) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER2)) {
-            take = true;
-          }
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(this.newBusinessType) === 0) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER0)) {
-            take = true;
-          }
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(this.newBusinessType) === 1) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER1)) {
-            take = true;
-          }
-        }
-        if (!take && BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(this.newBusinessType) === 2) {
-          if (player.spendFavoursFor(FAVOUR.PERMIT_CENTER_TIER2)) {
-            take = true;
-          }
+        // true: the favour requirement is met. Slum tier 0 needs no favour; the other types spend their permit favour.
+        let take = BUSINESS_TYPES[this.newBusinessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(this.newBusinessType) === 0;
+        if (!take) {
+          take = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[this.newBusinessType].districtClass, this.newBusinessType,
+              (favour) => player.spendFavoursFor(favour)) !== null;
         }
         if (!take) {
           if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== ILLEGAL_KIND.SUPPORT) {

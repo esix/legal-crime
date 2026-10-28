@@ -10,6 +10,7 @@ import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, set
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
+import { PERMIT_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
@@ -550,23 +551,16 @@ export class CPlayer extends CGameObject {
     /** True if the player's favours allow opening this business type at its wealth level. */
     canOpenBusiness(businessType: number) {
       const districtClass = BUSINESS_TYPES[businessType].districtClass;
-      let allowed;
-      decide: {
-        if (districtClass === DISTRICT_CLASS.SLUM) {
-          if (getBusinessValueTier(businessType) === 0) { allowed = 1; break decide; }
-        }
-        if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(FAVOUR.PERMIT_SLUM_TIER1) !== 0) { allowed = 1; break decide; }
-        if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(FAVOUR.PERMIT_SLUM_TIER2) !== 0) { allowed = 1; break decide; }
-        if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER0) !== 0) { allowed = 1; break decide; }
-        if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER1) !== 0) { allowed = 1; break decide; }
-        if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(FAVOUR.PERMIT_MIDDLE_TIER2) !== 0) { allowed = 1; break decide; }
-        if (districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 0 && this.hasFavoursFor(FAVOUR.PERMIT_CENTER_TIER0) !== 0) { allowed = 1; break decide; }
-        if (districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 1 && this.hasFavoursFor(FAVOUR.PERMIT_CENTER_TIER1) !== 0) { allowed = 1; break decide; }
-        if (districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 2 && this.hasFavoursFor(FAVOUR.PERMIT_CENTER_TIER2) !== 0) { allowed = 1; break decide; }
-        if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.SUPPORT) { allowed = 1; break decide; }
-        allowed = 0;
+      if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 0) {
+        return 1;                           // slum tier 0 needs no favour
       }
-      return allowed;
+      if (findFavourLadderStep(PERMIT_FAVOURS, () => districtClass, businessType, (favour) => this.hasFavoursFor(favour)) !== null) {
+        return 1;
+      }
+      if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.SUPPORT) {
+        return 1;
+      }
+      return 0;
     }
 
     // Original: sub_4313c6 at 0x4313c6
@@ -574,29 +568,9 @@ export class CPlayer extends CGameObject {
     // PERMIT_CENTER_TIER2, a politician favour.
     /** Return the favour points that the permit for a business type costs (its district and value tier). */
     getPermitFavourCost(businessType: number) {
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_SLUM_TIER1].points));
-      }
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_SLUM_TIER2].points));
-      }
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_MIDDLE_TIER0].points));
-      }
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_MIDDLE_TIER1].points));
-      }
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.MIDDLE_CLASS && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_MIDDLE_TIER2].points));
-      }
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 0) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_CENTER_TIER0].points));
-      }
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 1) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_CENTER_TIER1].points));
-      }
-      if (BUSINESS_TYPES[businessType].districtClass === DISTRICT_CLASS.CENTER && getBusinessValueTier(businessType) === 2) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[FAVOUR.PERMIT_CENTER_TIER2].points));
+      const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
+      if (step !== null) {
+        return crtFtol(fromDouble(FAVOUR_ACTIONS[step.favour].points));
       }
       return 0;
     }

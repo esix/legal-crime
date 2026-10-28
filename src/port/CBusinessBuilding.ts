@@ -10,6 +10,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, FACTORY_EVENT, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
+import { findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
@@ -19,6 +20,7 @@ import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
+import type { FavourLadderStep } from "./favours.ts";
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
 
 /** Timer event codes of CBusinessBuilding. */
@@ -87,11 +89,6 @@ const COOLDOWN_SPRITES: IllegalBuildingSprites = {
 // The (district class, value tier) → favour ladders of the raid and demolish buttons (drawInfoPanel) and of DEMOLISH
 // (handleNotification), in the order the original tests them. Middle-class tier 2 and the center have no raid
 // favour, and only slum businesses can be demolished.
-interface FavourLadderStep {
-    districtClass: number;
-    tier: number;                    // getBusinessValueTier
-    favour: number;
-}
 const RAID_FAVOURS: FavourLadderStep[] = [
     { districtClass: DISTRICT_CLASS.SLUM, tier: 0, favour: FAVOUR.RAID_SLUM_TIER0 },
     { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.RAID_SLUM_TIER1 },
@@ -104,22 +101,6 @@ const DEMOLISH_FAVOURS: FavourLadderStep[] = [
     { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.DEMOLISH_SLUM_TIER1 },
     { districtClass: DISTRICT_CLASS.SLUM, tier: 2, favour: FAVOUR.DEMOLISH_SLUM_TIER2 },
 ];
-
-// Helper (not an original function): walks a favour ladder as the original's if-chains do. For each step it asks
-// the building's district class, then its value tier, then calls tryFavour (hasFavoursFor or spendFavoursFor);
-// returns true at the first step where all three match.
-function matchesFavourLadder(building: CBusinessBuilding, ladder: FavourLadderStep[], tryFavour: (favour: number) => number) {
-  for (const step of ladder) {
-    if (building.getDistrictClass() === step.districtClass) {
-      if (getBusinessValueTier(building.businessType) === step.tier) {
-        if (tryFavour(step.favour) !== 0) {
-          return true;
-        }
-      }
-    }
-  }
-  return false;
-}
 
 // Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
 // CHotelHQ build it. A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else
@@ -417,7 +398,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
         if (this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
           const localHasFavours = (favour: number) => (this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour);
-          if (matchesFavourLadder(this, RAID_FAVOURS, localHasFavours)) {
+          if (findFavourLadderStep(RAID_FAVOURS, () => this.getDistrictClass(), this.businessType, localHasFavours) !== null) {
             // The favour of the button text: tier 2 always shows the slum price.
             let favour;
             const valueTier = getBusinessValueTier(this.businessType);
@@ -431,7 +412,7 @@ export class CBusinessBuilding extends CStaticObject {
             const raidLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xd, 0xe);   // "Ask Cops to raid the business"
             setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, raidLabel, 0x75);   // 'u'
           }
-          if (matchesFavourLadder(this, DEMOLISH_FAVOURS, localHasFavours)) {
+          if (findFavourLadderStep(DEMOLISH_FAVOURS, () => this.getDistrictClass(), this.businessType, localHasFavours) !== null) {
             let favour;
             const tier = getBusinessValueTier(this.businessType);
             if (tier === 0) {
@@ -604,7 +585,7 @@ export class CBusinessBuilding extends CStaticObject {
             return;
           }
           const payer = sender;
-          if (!matchesFavourLadder(this, DEMOLISH_FAVOURS, (favour) => payer.spendFavoursFor(favour))) {
+          if (findFavourLadderStep(DEMOLISH_FAVOURS, () => this.getDistrictClass(), this.businessType, (favour) => payer.spendFavoursFor(favour)) === null) {
             return;
           }
           if (this.world.getLocalPlayer() === sender) {
