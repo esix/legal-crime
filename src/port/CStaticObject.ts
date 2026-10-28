@@ -25,6 +25,28 @@ const FOG_EDGES = [
     { dx: -1, dy: 0, sprite: 0x9cf },
 ];
 
+/**
+ * CStaticObject.draw's pass over a neighbouring cell: draws, last to first, the mobiles of the cell at neighbourPos
+ * whose two draw offsets (flag 0 and flag 1) pass the overlap test, i.e. that reach into this cell.
+ */
+function drawNeighbourOccupants(cell: CStaticObject, neighbourPos: number, tileDrawer: CTileSet, x: number, y: number, animate: number,
+                                overlaps: (a: { dx: number; dy: number }, b: { dx: number; dy: number }) => boolean) {
+    const objectId = cell.world.getCellObjectId(neighbourPos);
+    const cellObj = cell.world.getObjectById(objectId) as CStaticObject;
+    const occupantList = cellObj.getOccupantList();
+    let occupant = occupantList.seek(LIST_OP.LAST, 0);
+    if (occupant !== 0) {
+      do {
+        const a = occupant.getDrawOffset(0);
+        const b = occupant.getDrawOffset(1);
+        if (overlaps(a, b)) {
+          occupant.drawMobile(tileDrawer, x, y, animate);
+        }
+        occupant = occupantList.seek(LIST_OP.PREV, 0);
+      } while (occupant !== 0);
+    }
+}
+
 export abstract class CStaticObject extends CMapObject {
     declare cellPos: number;            // packed x | y << 16
     // The mobiles in the cell. A CCityBlock's list instead holds the static objects placed on the block
@@ -122,22 +144,15 @@ export abstract class CStaticObject extends CMapObject {
     // cell and of the four neighbouring cells that overlap it. blockSpriteArg is the packed cell position.
     draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
       // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
-      let neighbourPos: number;              // packed neighbour cell position
-      let result: any;                       // the last call's result, which is returned
-      let occupantList: CObList<CMobileObject>;
-      let cellObj: CStaticObject;
-      let objectId: number;
       const list = this.occupants;
       let occupant = list.seek(LIST_OP.LAST, 0);
       // The parent is always a CCityBlock here. A missing parent crashes the original; here it throws a TypeError
       // at the same point.
       const parent = this.parentBlock as CCityBlock;
-      result = parent.getCellSpriteIndex(blockSpriteArg);
-      tileDrawer.drawSprite(int16(result), x, y, -1);
-      result = this.getKind();
-      if (result === KIND.ROAD) {
-        result = this.isVisible();
-        if (result === 0) {
+      const groundSprite = parent.getCellSpriteIndex(blockSpriteArg);
+      tileDrawer.drawSprite(int16(groundSprite), x, y, -1);
+      if (this.getKind() === KIND.ROAD) {
+        if (this.isVisible() === 0) {
           tileDrawer.drawSprite(FOG_SPRITE, x, y, -1);
         } else {
           // the fog edge towards each neighbour cell that is not visible
@@ -154,103 +169,41 @@ export abstract class CStaticObject extends CMapObject {
       }
       if (occupant !== 0) {
         // --- own occupants: draw those whose two draw offsets coincide ---
-        occupantList = this.occupants;
+        const occupantList = this.occupants;
         do {
           const a = occupant.getDrawOffset(0);
           const b = occupant.getDrawOffset(1);
           if (a.dx === b.dx && a.dy === b.dy) {
             occupant.drawMobile(tileDrawer, x, y, animate);
           }
-          result = occupantList.seek(LIST_OP.PREV, 0);
-          occupant = result;
+          occupant = occupantList.seek(LIST_OP.PREV, 0);
         } while (occupant !== 0);
       }
       // --- neighbour cell (x-1, y): children whose a.dx < b.dx and a.dy < b.dy ---
-      neighbourPos = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
+      let neighbourPos = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
       if (int16(neighbourPos) >= 0) {
-        objectId = this.world.getCellObjectId(neighbourPos);
-        cellObj = this.world.getObjectById(objectId) as CStaticObject;
-        occupantList = cellObj.getOccupantList();
-        result = occupantList.seek(LIST_OP.LAST, 0);
-        occupant = result;
-        if (occupant !== 0) {
-          do {
-            const a = occupant.getDrawOffset(0);
-            const b = occupant.getDrawOffset(1);
-            if (a.dx < b.dx && a.dy < b.dy) {
-              occupant.drawMobile(tileDrawer, x, y, animate);
-            }
-            result = occupantList.seek(LIST_OP.PREV, 0);
-            occupant = result;
-          } while (occupant !== 0);
-        }
+        drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx < b.dx && a.dy < b.dy);
       }
       // --- neighbour cell (x, y-1): children whose a.dx > b.dx and a.dy < b.dy ---
       neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) - 1);
       if (highInt16(neighbourPos) >= 0) {
-        objectId = this.world.getCellObjectId(neighbourPos);
-        cellObj = this.world.getObjectById(objectId) as CStaticObject;
-        occupantList = cellObj.getOccupantList();
-        result = occupantList.seek(LIST_OP.LAST, 0);
-        occupant = result;
-        if (occupant !== 0) {
-          do {
-            const a = occupant.getDrawOffset(0);
-            const b = occupant.getDrawOffset(1);
-            if (a.dx > b.dx && a.dy < b.dy) {
-              occupant.drawMobile(tileDrawer, x, y, animate);
-            }
-            result = occupantList.seek(LIST_OP.PREV, 0);
-            occupant = result;
-          } while (occupant !== 0);
-        }
+        drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx > b.dx && a.dy < b.dy);
       }
       // --- neighbour cell (x+1, y): children whose a.dx > b.dx and a.dy > b.dy ---
       neighbourPos = pack16(int16(this.cellPos) + 1, highInt16(this.cellPos));
-      result = this.world.getMapWidth();
-      if (int16(result) > int16(neighbourPos)) {
-        objectId = this.world.getCellObjectId(neighbourPos);
-        cellObj = this.world.getObjectById(objectId) as CStaticObject;
-        occupantList = cellObj.getOccupantList();
-        result = occupantList.seek(LIST_OP.LAST, 0);
-        occupant = result;
-        if (occupant !== 0) {
-          do {
-            const a = occupant.getDrawOffset(0);
-            const b = occupant.getDrawOffset(1);
-            if (a.dx > b.dx && a.dy > b.dy) {
-              occupant.drawMobile(tileDrawer, x, y, animate);
-            }
-            result = occupantList.seek(LIST_OP.PREV, 0);
-            occupant = result;
-          } while (occupant !== 0);
-        }
+      if (int16(this.world.getMapWidth()) > int16(neighbourPos)) {
+        drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx > b.dx && a.dy > b.dy);
       }
       // --- neighbour cell (x, y+1): children whose a.dx < b.dx and a.dy > b.dy ---
       neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
-      result = this.world.getMapHeight();
-      if (!(int16(result) > highInt16(neighbourPos))) {
+      const mapHeight = this.world.getMapHeight();
+      if (!(int16(mapHeight) > highInt16(neighbourPos))) {
         // UNVERIFIED: the original returns only the low 16 bits of getMapHeight here (upper half garbage).
         // Callers ignore the result.
-        return result;
+        return mapHeight;
       }
-      objectId = this.world.getCellObjectId(neighbourPos);
-      cellObj = this.world.getObjectById(objectId) as CStaticObject;
-      occupantList = cellObj.getOccupantList();
-      result = occupantList.seek(LIST_OP.LAST, 0);
-      occupant = result;
-      if (occupant !== 0) {
-        do {
-          const a = occupant.getDrawOffset(0);
-          const b = occupant.getDrawOffset(1);
-          if (a.dx < b.dx && a.dy > b.dy) {
-            occupant.drawMobile(tileDrawer, x, y, animate);
-          }
-          result = occupantList.seek(LIST_OP.PREV, 0);
-          occupant = result;
-        } while (occupant !== 0);
-      }
-      return result;
+      drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx < b.dx && a.dy > b.dy);
+      return 0;                              // the last seek result, which ended the loop
     }
 
     // Original: sub_4392f0 at 0x4392f0
