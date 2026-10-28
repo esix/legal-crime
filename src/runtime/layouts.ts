@@ -26,8 +26,10 @@
 //                          against LAYOUT_FIELDS + FIELD_NAMES (checkFieldNames; it throws at load on a rename that
 //                          missed one of them).
 //   slotKey(obj, key)      the property that holds layout field `key` of obj.
+//   fieldPtrOf(obj, name)  fieldPtr (runtime/mem.ts) to the field stored as property `name`, by its layout offset.
 // Every laid-out object records its layout name in the non-enumerable property __cls.
 /* eslint-disable */
+import { FieldPtr, fieldPtr } from './mem.ts';
 
 // Layout name -> [base layout name or null, initializer that sets the layout's own fields].
 const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]> = {
@@ -4160,6 +4162,18 @@ function checkFieldNames(): void {
             throw new Error(`layouts: INIT["${cls}"] writes [${actual.join(', ')}], but LAYOUT_FIELDS + FIELD_NAMES give [${expected.join(', ')}]`);
         }
     }
+}
+
+/**
+ * &obj->name used as a block: fieldPtr(obj, offset) with the offset of the field that obj's layout (obj.__cls, with
+ * its bases) stores as property `name`, looked up in LAYOUT_FIELDS through FIELD_NAMES. The result is the same
+ * FieldPtr (or obj itself, for offset 0) as fieldPtr with the literal offset. Throws for a name the layout lacks.
+ */
+export function fieldPtrOf<T extends object>(obj: T, name: keyof T & string): T | FieldPtr {
+    const cls = (obj as { __cls?: string }).__cls;
+    const field = cls ? (LAYOUT_FIELDS[cls] || []).find((f) => slotKey(obj, f.key) === name) : undefined;
+    if (!field) throw new Error(`fieldPtrOf: layout ${cls} has no field ${name}`);
+    return fieldPtr(obj, field.off);
 }
 
 // Class -> layout name, filled from CLASSES on the first initLayout call.

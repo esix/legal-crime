@@ -1,7 +1,8 @@
 // Socket helpers shared by the network objects: the ports, opening the UDP socket, resolving a host name and the
 // list communication's thread entry.
 // <imports>
-import { csbyte, fieldPtr, int16, localRef, rd16u } from "../runtime/mem.ts";
+import { fieldPtrOf } from "../runtime/layouts.ts";
+import { csbyte, int16, localRef, rd16u } from "../runtime/mem.ts";
 import { WSACleanup, WSAStartup, gethostbyname, gethostname, inet_addr, ioctlsocket, socket } from "../runtime/win32.ts";
 import { crtEndThread, memmove } from "./crt.ts";
 // </imports>
@@ -107,7 +108,7 @@ export function resolveHostInto(addr: SockAddrIn, host: string): number {
         // struct<->bytes rule.
         // Assumption: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is taken to be a struct with
         // h_length (int16) and h_addr_list (JS Array of byte buffers).
-        memmove(fieldPtr(addr, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
+        memmove(fieldPtrOf(addr, "sinAddr"), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
     } else {
         addr.sinAddr = inet_addr(host) >>> 0;
     }
