@@ -7,18 +7,25 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, setLo16, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { atol, crtVecCtor, format, strcmp } from "./crt.ts";
+import { atol, crtVecCtor, crtVecDtor, format, strcmp } from "./crt.ts";
 import { writeTextFile } from "./gameFiles.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT } from "./textStyle.ts";
-import { destroyLicenceTextWidgets } from "./textWidgets.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { CTextWidget } from "./classes.ts";
 // </imports>
+
+// Original: sub_45d060 at 0x45d060
+// The vector destructor of the screen's array of 7 CTextWidgets (a JS Array); only destroyLicenceScreen calls it.
+/** Destroys CLicenceScreen's array of 7 embedded CTextWidgets. */
+function destroyLicenceTextWidgets(widgets: CTextWidget[]): void {
+  // element destructor: sub_45d080
+  crtVecDtor(widgets, 0x48, 7, (widget: CTextWidget, flags: number) => widget.destroyArrayElement(flags));
+}
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
 export class CLicenceScreen {
