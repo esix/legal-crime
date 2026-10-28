@@ -28,6 +28,20 @@ const RECRUIT_FAVOURS = [
     FAVOUR.RECRUIT_THIEF            // THIEF
 ];
 
+// Recruit sound per unit type 0..HITMAN (a switch on a jump table in the original).
+const RECRUIT_SOUNDS = [
+    SOUND.THUG_ARRIVE,              // THUG
+    SOUND.PISTOL_ARRIVE,            // PISTOL_MAN
+    SOUND.THOMPSON_ARRIVE,          // THOMPSON_MAN
+    SOUND.BOMBMAN_ARRIVE,           // TERRORIST
+    SOUND.SNIPER_ARRIVE,            // SNIPER
+    SOUND.NEW_CAR,                  // CADILLAC
+    SOUND.THUG_ARRIVE,              // 6
+    SOUND.THUG_ARRIVE,              // COLLECTOR
+    SOUND.SHOTGUN_ARRIVE,           // SHOTGUN_MAN
+    SOUND.HITMAN_ARRIVE,            // HITMAN
+];
+
 /** Timer event codes of CRecruitCommand. */
 const RECRUIT_EVENT = {
     /** The recruit time is over: pay and create the unit. */
@@ -84,14 +98,9 @@ export class CRecruitCommand extends CCommand {
       }
       const player = this.getIssuingPlayer() as CPlayer;
       if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
-        // Favour required per unit type, copied to the stack from RECRUIT_FAVOURS; FAVOUR.NONE = none
-        const favourTable = new Int32Array(12);
-        for (let i = 0; i < 12; i++) {
-          favourTable[i] = RECRUIT_FAVOURS[i];
-        }
-        // Original bug: no bounds check; a type >= 12 reads past the stack copy (here the typed array yields
-        // undefined).
-        const favourId = favourTable[this.recruitUnitType];
+        // Favour required per unit type; FAVOUR.NONE = none. (The original copies RECRUIT_FAVOURS to the stack first.)
+        // Original bug: no bounds check; a type >= 12 reads past the stack copy (here the lookup yields undefined).
+        const favourId = RECRUIT_FAVOURS[this.recruitUnitType];
         let ok = true;
         if (favourId !== FAVOUR.NONE) {
           if (!player.spendFavoursFor(favourId)) {
@@ -119,41 +128,8 @@ export class CRecruitCommand extends CCommand {
           this.world.registerObject(unit);
           if (this.world.getLocalPlayer() === player) {
             const type = this.recruitUnitType;
-            // Recruit sound per unit type; the thug's for types above HITMAN.
-            if ((type >>> 0) > UNIT_TYPE.HITMAN) {
-              playGameSound(SOUND.THUG_ARRIVE, 0);
-            } else {
-              switch (type) {
-                case UNIT_TYPE.THUG:
-                case 6:                   // a type without a name
-                case UNIT_TYPE.COLLECTOR:
-                  playGameSound(SOUND.THUG_ARRIVE, 0);
-                  break;
-                case UNIT_TYPE.PISTOL_MAN:
-                  playGameSound(SOUND.PISTOL_ARRIVE, 0);
-                  break;
-                case UNIT_TYPE.THOMPSON_MAN:
-                  playGameSound(SOUND.THOMPSON_ARRIVE, 0);
-                  break;
-                case UNIT_TYPE.TERRORIST:
-                  playGameSound(SOUND.BOMBMAN_ARRIVE, 0);
-                  break;
-                case UNIT_TYPE.SNIPER:
-                  playGameSound(SOUND.SNIPER_ARRIVE, 0);
-                  break;
-                case UNIT_TYPE.CADILLAC:
-                  playGameSound(SOUND.NEW_CAR, 0);
-                  break;
-                case UNIT_TYPE.SHOTGUN_MAN:
-                  playGameSound(SOUND.SHOTGUN_ARRIVE, 0);
-                  break;
-                case UNIT_TYPE.HITMAN:
-                  playGameSound(SOUND.HITMAN_ARRIVE, 0);
-                  break;
-                default:                  // not an int32 (never stored: recruitUnitType is param(0) | 0)
-                  throw new Error('CRecruitCommand: bad unit type ' + type);
-              }
-            }
+            // The thug's sound for the types above HITMAN.
+            playGameSound((type >>> 0) > UNIT_TYPE.HITMAN ? SOUND.THUG_ARRIVE : RECRUIT_SOUNDS[type], 0);
           }
         }
       }

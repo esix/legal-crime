@@ -8,6 +8,7 @@ import { add, fromDouble, fromInt32, sqrt, toFloat32, x87LtOrUnordered } from ".
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
+import { FIRST_SMALL_BUTTON } from "./gameScreen/layout.ts";
 import { HUD_PORTRAIT, MAP_SPRITE } from "./hudIds.ts";
 import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { randomBelow } from "./random.ts";
@@ -489,11 +490,9 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438b00 at 0x438b00
     // Clears the six HUD buttons and draws the object's sprite. shiftHeld is never read.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      let buttonIndex = 0;
-      do {
-        clearGameHudButton(int16(buttonIndex));
-        buttonIndex = (buttonIndex + 1) & 0xffff;
-      } while (buttonIndex < 6);
+      for (let buttonIndex = 0; buttonIndex < FIRST_SMALL_BUTTON; buttonIndex++) {   // the six large buttons
+        clearGameHudButton(buttonIndex);
+      }
       const spriteId = this.getSpriteId();
       return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }

@@ -117,17 +117,12 @@ export class CGameObject {
     }
 
     // Original: sub_414f55 at 0x414f55
-    // Returns the result of the last removeFromCategoryList call.
+    // (The original returns the result of the last removeFromCategoryList call; no caller reads it.)
     /** Called on removal; removes the object from every world list but the delete queue (WORLD_LIST 0..14). */
-    onRemovedFromWorld() {
-        let i = 0;                         // 16-bit counter
-        let result;
-        do {
-            const category = int16(i);
-            result = (this.world as CWorld).removeFromCategoryList(this, category);
-            i = (i + 1) & 0xffff;
-        } while (i < WORLD_LIST.DELETE_QUEUE);   // every list below the delete queue
-        return result;
+    onRemovedFromWorld(): void {
+        for (let category = 0; category < WORLD_LIST.DELETE_QUEUE; category++) {   // every list below the delete queue
+            (this.world as CWorld).removeFromCategoryList(this, category);
+        }
     }
 
     // Original: sub_414f80 at 0x414f80

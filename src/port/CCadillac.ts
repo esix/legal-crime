@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { idiv32, int16, setLo16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
-import { ACTION_STATE, ANIMATION_KIND, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
+import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
@@ -16,6 +16,8 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
+// The number of passenger seats (passengers).
+const CADILLAC_SEATS = 4;
 // The damage each passenger takes when the car is destroyed (onDestroyed): CRASH_DAMAGE_MIN plus a random part below
 // CRASH_DAMAGE_SPREAD, or TERRORIST_CRASH_DAMAGE when a UNIT_TYPE.TERRORIST destroyed it.
 const CRASH_DAMAGE_MIN = 0x14;
@@ -58,7 +60,7 @@ export class CCadillac extends CCharacter {
       if (passenger.getUnitType() === UNIT_TYPE.CADILLAC) {
         return 0;
       }
-      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         if (this.passengers[slot] === 0) {
           return 1;
         }
@@ -73,7 +75,7 @@ export class CCadillac extends CCharacter {
       if (this.canBoard(passenger) === 0) {
         return 0;
       }
-      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         if (this.passengers[slot] === 0) {
           const oldHost = passenger.getHostObject();
           oldHost.removeOccupant(passenger);
@@ -137,13 +139,11 @@ export class CCadillac extends CCharacter {
     /** Returns the number of occupied passenger seats (0..4). */
     getPassengerCount() {
       let count = 0;
-      let slot = 0;
-      do {
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         if (this.passengers[slot] !== 0) {
           count = setLo16(count, count + 1);   // a 16-bit increment; the upper half stays 0
         }
-        slot = (slot + 1) & 0xffff;
-      } while (slot < 4);
+      }
       return count;
     }
 
@@ -239,7 +239,7 @@ export class CCadillac extends CCharacter {
       // In the original only the low 16 bits of the negated value are defined; every possible passenger's
       // adjustHitPoints reads only those.
       const delta = (-int16(amount)) | 0;
-      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         if (this.passengers[slot]) {
           (this.passengers[slot] as CCharacter).adjustHitPoints(delta, 0);
         }
@@ -252,7 +252,7 @@ export class CCadillac extends CCharacter {
     // position, and its seat is cleared.
     /** Drops every live passenger at the car's host cell and clears seats. */
     unloadPassengers() {
-      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -289,17 +289,17 @@ export class CCadillac extends CCharacter {
       }
       const animKind = this.getAnimationKind();
       const kindIdx = int16(animKind);
-      // (A jump table for kinds 0..3 in the original, all four entries the same block.)
-      if (kindIdx >= ANIMATION_KIND.WALKING && kindIdx <= ANIMATION_KIND.DYING) {   // every ANIMATION_KIND
+      // The original's jump table covers kinds 0..3 with one block: true for every ANIMATION_KIND.
+      if (kindIdx >= 0 && kindIdx <= 3) {
         this.animFrame = 0;
       }
       return animKind;
     }
 
     // Original: sub_42f4e0 at 0x42f4e0
-    // Returns 1 if any live passenger is under attack, otherwise the CCharacter result.
+    // Returns 1 if any live passenger is in combat, otherwise the CCharacter result.
     isInCombat() {
-      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
@@ -336,7 +336,7 @@ export class CCadillac extends CCharacter {
     initCadillac(world: CWorld, host: CRoad, player: CPlayer): this {
       this.initCharacter(world, host, UNIT_TYPE.CADILLAC, player);
       setClass(this, CCadillac);
-      for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         this.passengers[slot] = 0;
       }
       return this;

@@ -3,11 +3,10 @@
 // divided by 1000 again when executed.
 // Original: vtable 0x483b80, size 0x28.
 // <imports>
-import { int16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, toFloat32 } from "../runtime/x87.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { crtFtol } from "./crt.ts";
-import { FACTORY_ID } from "./ids.ts";
+import { BRIBE_BODY_COUNT, FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -22,14 +21,11 @@ export class CBribeAllocationCommand extends CCommand {
       if (!player) {
         return 1;
       }
-      let i = 0;                            // 16-bit loop index
-      do {
-        const idx = int16(i);
-        const q = div(fromInt32(this.param(idx)), fromDouble(PARAM_SCALE));
+      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+        const q = div(fromInt32(this.param(body)), fromDouble(PARAM_SCALE));
         const share = toFloat32(q);            // passed as float32
-        player.setBribeShare(i, share);
-        i = (i + 1) & 0xffff;
-      } while (i < 5);
+        player.setBribeShare(body, share);
+      }
       this.finishCommand();
       return 1;
     }
@@ -46,14 +42,11 @@ export class CBribeAllocationCommand extends CCommand {
       this.initCommand(world);
       setClass(this, CBribeAllocationCommand);
       this.allocArgLists(0, 0, 5);              // no actors or targets, 5 params
-      let i = 0;
-      do {
-        const idx = int16(i);
-        const product = mul(fromDouble(values[idx]), fromDouble(PARAM_SCALE));
+      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+        const product = mul(fromDouble(values[body]), fromDouble(PARAM_SCALE));
         const scaled = crtFtol(product);          // truncates
-        this.setParam(idx, scaled);
-        i = (i + 1) & 0xffff;
-      } while (i < 5);
+        this.setParam(body, scaled);
+      }
       return this;
     }
 

@@ -37,10 +37,9 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
-import { fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
-import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
+import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { getAppTicksPerSecond, getMinutesPerHour, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
@@ -240,8 +239,8 @@ export class CWorld {
     // Original: sub_414de0 at 0x414de0
     /** Returns the local player's income share in percent for a bribe body (bribeSharePercents). */
     getBribeSharePercent(body: number): number {
-        const value = fromDouble(this.bribeSharePercents[int16(body)]);
-        return toFloat32(value);
+        // (The original loads the float32 onto the x87 and stores it back as a float32: the same value.)
+        return this.bribeSharePercents[int16(body)];
     }
 
     // Original: sub_414ed0 at 0x414ed0
@@ -1070,7 +1069,6 @@ export class CWorld {
     // a victory for the local player selects SUCCESSTEXT or FAILURETEXT from the current episode file.
     /** On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks. */
     checkVictoryConditionsAndEndEpisode() {
-        crtChkstk();
         const list = this.getCategoryList(WORLD_LIST.VICTORY_CONDITIONS);
         let cond = list.seek(LIST_OP.FIRST, 0);
         if (cond === 0) {
@@ -1134,9 +1132,9 @@ export class CWorld {
         this.isRandomStart = 1;
         this.episodeIndex = 0;
         for (let i = 0; i < 5; i++) {
-            this.bribeSharePercents[i] = toFloat32(fromInt32(0));
+            this.bribeSharePercents[i] = 0;
         }
-        this.bribeSharePercents[0] = toFloat32(fromDouble(INITIAL_KEPT_SHARE_PERCENT));
+        this.bribeSharePercents[0] = INITIAL_KEPT_SHARE_PERCENT;
         for (let i = 0; i < 6; i++) {
             this.legalizationLevels[i] = 0;
         }
@@ -1233,8 +1231,8 @@ export class CWorld {
     // Original: sub_414cb0 at 0x414cb0
     /** Stores the local player's income share in percent (a float32 value) for a bribe body. */
     setBribeSharePercent(body: number, percent: number) {
-        const value = fromDouble(percent);    // percent holds a float32 value; exact
-        this.bribeSharePercents[int16(body)] = toFloat32(value);
+        // The Float32Array store rounds as the original's x87 store to a float32 does (percent already holds a float32).
+        this.bribeSharePercents[int16(body)] = percent;
         // no caller uses the result
         return int16(body);
     }

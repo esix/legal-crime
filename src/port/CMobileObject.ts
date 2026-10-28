@@ -295,7 +295,8 @@ export abstract class CMobileObject extends CMapObject {
       }
       const spriteId = int16(this.getSpriteId());
       let result = this.getAnimationKind();
-      if (int16(result) >= ANIMATION_KIND.WALKING || force !== 0) {   // every ANIMATION_KIND
+      // The original tests the sign of the kind: true for every ANIMATION_KIND.
+      if (int16(result) >= 0 || force !== 0) {
         const nextFrame = (this.animFrame + 1) | 0;
         const frameCount = tileSet.getTileFrameCount(spriteId);
         result = idiv32(nextFrame, frameCount, 0x4397a9);

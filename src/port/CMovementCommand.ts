@@ -36,6 +36,9 @@ export const MOVEMENT_EVENT = {
     STEP: 0x3ea,
 } as const;
 
+// The number of positionHistory entries.
+const POSITION_HISTORY_LENGTH = 6;
+
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
     declare actor: CMobileObject | 0;
@@ -153,12 +156,10 @@ export class CMovementCommand extends CCommand {
     resetPositionHistory() {
       this.resumeStepPending = 0;
       this.isDetouring = 0;
-      let i = 0;
-      do {
-        this.positionHistory[int16(i)].x = -1;
-        this.positionHistory[int16(i)].y = -1;
-        i = (i + 1) & 0xffff;
-      } while (i < 6);
+      for (let i = 0; i < POSITION_HISTORY_LENGTH; i++) {
+        this.positionHistory[i].x = -1;
+        this.positionHistory[i].y = -1;
+      }
       return this;
     }
 
@@ -186,16 +187,14 @@ export class CMovementCommand extends CCommand {
     /** Counts how many position-history entries equal the given packed position. */
     countPositionInHistory(packedPos: number) {
       let count = 0;
-      let i = 0;
-      do {
-        const e = this.positionHistory[int16(i)];
+      for (let i = 0; i < POSITION_HISTORY_LENGTH; i++) {
+        const e = this.positionHistory[i];
         if (e.x === int16(packedPos)) {
           if (e.y === highInt16(packedPos)) {
             count++;                          // at most 6, so the original's 16-bit increment never wraps
           }
         }
-        i = (i + 1) & 0xffff;
-      } while (i < 6);
+      }
       return count;
     }
 
