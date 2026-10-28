@@ -1179,24 +1179,22 @@ export class CNewGameScreen {
       return 0;
     }
 
-}
-
-// Original: sub_4262e0 at 0x4262e0
-// Network message handler. A GAME_REGISTERED message → reads registeredPeerId and registeredGameKey from it.
-// The message is always deleted.
-/** Reads a GAME_REGISTERED message into the new-game screen's fields, then deletes the message. */
-export function handleNewGameScreenMessage(screen: CNewGameScreen, message: CDatagram) {
-  let result: any = message.getMessageType();       // the message type, then the destructor's result
-  if (result === DATAGRAM_TYPE.GAME_REGISTERED) {
-    const registration = message.readGameRegistered();
-    if (registration !== null) {
-      screen.registeredPeerId = registration.peerId;
-      screen.registeredGameKey = registration.gameKey;
+    // Original: sub_4262e0 at 0x4262e0
+    // Network message handler (list server). A GAME_REGISTERED message → reads registeredPeerId and registeredGameKey
+    // from it. The message is always deleted.
+    /** Reads a GAME_REGISTERED message into the screen's fields, then deletes the message. */
+    handleRegistrationMessage(message: CDatagram) {
+      let result: any = message.getMessageType();       // the message type, then the destructor's result
+      if (result === DATAGRAM_TYPE.GAME_REGISTERED) {
+        const registration = message.readGameRegistered();
+        if (registration !== null) {
+          this.registeredPeerId = registration.peerId;
+          this.registeredGameKey = registration.gameKey;
+        }
+      }
+      if ((message as CDatagram | 0) !== 0) {
+        result = message.destroy(1);
+      }
+      return result;
     }
-  }
-  if ((message as CDatagram | 0) !== 0) {
-    result = message.destroy(1);
-  }
-  return result;
 }
-

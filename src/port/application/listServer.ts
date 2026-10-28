@@ -5,7 +5,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
-import { CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND, handleNewGameScreenMessage } from "../classes.ts";
+import { CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND } from "../classes.ts";
 import { crtOperatorDelete, format, memmove } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
@@ -228,13 +228,13 @@ export function dispatchListCommPackets(app: CApp): void {
             }
         } else if (msgType === DATAGRAM_TYPE.GAME_REGISTERED) {
             if (app.newGameScreen !== 0) {
-                handleNewGameScreenMessage(app.newGameScreen, message);
+                app.newGameScreen.handleRegistrationMessage(message);
             }
         } else if (msgType === DATAGRAM_TYPE.SERVER_ACK) {
             app.listServerLink.handleServerReply(message);
         } else {
             if (app.newGameScreen !== 0) {
-                handleNewGameScreenMessage(app.newGameScreen, message);
+                app.newGameScreen.handleRegistrationMessage(message);
             } else {
                 const netScreen = app.startNetScreen;
                 if (netScreen) {
