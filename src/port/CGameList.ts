@@ -15,6 +15,16 @@ import { MENU_SOUND } from "./soundIds.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
 
+/** CGameList.sortMode: the key the game sessions are sorted by (the start-net screen's column headers set it). */
+export const GAME_SORT = {
+    HOST_LOCATION: 0,             // host location, then host player name
+    VERSION: 1,                   // session version text
+    HOST_NAME: 2,                 // host player name, then host location
+    DESCRIPTION: 3,
+    COMMENT: 4,
+    GAME_TYPE: 5,                 // game type name
+} as const;
+
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
 export class CGameList {
     declare gameRecords: CList<CGameSessionInfo>;
@@ -69,9 +79,9 @@ export class CGameList {
         for (;;) {
           const sortKind = this.sortMode;
           let greater = false;              // true: item sorts before cur
-          if (!ugt(sortKind, 5)) {
+          if (!ugt(sortKind, GAME_SORT.GAME_TYPE)) {
             switch (sortKind) {
-              case 0: {                     // host location, then host player name
+              case GAME_SORT.HOST_LOCATION: {
                 const itemKey = item.getHostLocation();
                 const curKey = cur.getHostLocation();
                 let order = strcmp(curKey, itemKey);
@@ -83,14 +93,14 @@ export class CGameList {
                 greater = order > 0;
                 break;
               }
-              case 1: {                     // session version
+              case GAME_SORT.VERSION: {
                 const itemKey = item.getSessionVersionText();
                 const curKey = cur.getSessionVersionText();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              case 2: {                     // host player name, then host location
+              case GAME_SORT.HOST_NAME: {
                 const itemKey = item.getHostPlayerName();
                 const curKey = cur.getHostPlayerName();
                 let order = strcmp(curKey, itemKey);
@@ -102,21 +112,21 @@ export class CGameList {
                 greater = order > 0;
                 break;
               }
-              case 3: {                     // session description
+              case GAME_SORT.DESCRIPTION: {
                 const itemKey = item.getSessionDescription();
                 const curKey = cur.getSessionDescription();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              case 4: {                     // session comment
+              case GAME_SORT.COMMENT: {
                 const itemKey = item.getSessionComment();
                 const curKey = cur.getSessionComment();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              case 5: {                     // game type name
+              case GAME_SORT.GAME_TYPE: {
                 const itemKey = G.gameTypeNames[int16(item.getSessionGameOption())];
                 const curKey = G.gameTypeNames[int16(cur.getSessionGameOption())];
                 result = strcmp(curKey, itemKey);
@@ -201,7 +211,7 @@ export class CGameList {
         }
         if (pkt === 0) {
           result = this.sortMode;
-          if (result > 2) {
+          if (result > GAME_SORT.HOST_NAME) {
             // Quirk of the original: meant to re-sort the refreshed record, but setSortMode re-sorts only when the
             // mode changes, so this does nothing and the record keeps its old position.
             this.setSortMode(result);

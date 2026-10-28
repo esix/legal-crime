@@ -15,6 +15,7 @@ import { CONTROL_MSG, CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
+import { AF_INET } from "./sockets.ts";
 import type { CCUDPGameCommunication, CList, SockAddrIn } from "./classes.ts";
 // </imports>
 
@@ -591,7 +592,7 @@ export class CNetPlayerSlot extends CRefItem {
     initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
       this.initSlotBegin(id, senderId);
       memset(this.peerAddress, 0, 0x10);
-      this.peerAddress.sinFamily = 2;
+      this.peerAddress.sinFamily = AF_INET;
       this.peerAddress.sinPort = htons(port) & 0xffff;
       this.peerAddress.sinAddr = inet_addr(host) >>> 0;
       this.initSlotEnd();

@@ -4,7 +4,7 @@
 // functions here that take the list as their first argument.
 // <imports>
 import { cbyte, int16 } from "../runtime/mem.ts";
-import { CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
+import { CHAT_MAX_LINES, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { LIST_INSERT } from "./ids.ts";
 // </imports>
@@ -130,15 +130,15 @@ export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messa
         }
         return 2;
     }
-    if (sumChatLineCounts(chatList, 0) > 0xa) {
+    if (sumChatLineCounts(chatList, 0) > CHAT_MAX_LINES) {
         for (;;) {
-            if (!(sumChatLineCounts(chatList, 1) > 0xa)) break;
+            if (!(sumChatLineCounts(chatList, 1) > CHAT_MAX_LINES)) break;
             item = chatList.moveFirst();
             chatList.removeCurrent();
             if (item !== 0) {
                 item.destroy(1);
             }
-            if (!(sumChatLineCounts(chatList, 0) > 0xa)) break;
+            if (!(sumChatLineCounts(chatList, 0) > CHAT_MAX_LINES)) break;
         }
     }
     return 0;

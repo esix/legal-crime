@@ -7,7 +7,11 @@ import { textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.ts";
+import { FONT } from "./textStyle.ts";
 // </imports>
+
+/** The most lines a chat message wraps into, and the most lines the lobby chat keeps (lobby.ts addChatLine). */
+export const CHAT_MAX_LINES = 10;
 
 // vtable 0x48e4bc
 export class CLobbyChatLine extends CRefItem {
@@ -42,7 +46,7 @@ export class CLobbyChatLine extends CRefItem {
         this.lineOffsets.fill(0);
         this.lines = [];
         this.lineCount = 0;
-        const font = G.app.getFont(1);
+        const font = G.app.getFont(FONT.ARIAL16);
         let maxWidth = 0x209;
         let lineEnd = -1;
         for (;;) {
@@ -66,7 +70,7 @@ export class CLobbyChatLine extends CRefItem {
             this.lines.push(rest.slice(0, lineLen));
             this.lineCount = (this.lineCount + 1) | 0;
             maxWidth = 0x1f5;
-            if (this.lineCount >= 0xa || lineEnd >= text.length) break;
+            if (this.lineCount >= CHAT_MAX_LINES || lineEnd >= text.length) break;
         }
         return this;
     }

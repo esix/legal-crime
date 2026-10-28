@@ -137,7 +137,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       }
       this.serverPort = port | 0;
       memset(this.serverAddress, 0, 0x10);
-      this.serverAddress.sinFamily = 2;
+      this.serverAddress.sinFamily = AF_INET;
       this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
       let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then a status and the thread handle
       if (hostName !== 0) {

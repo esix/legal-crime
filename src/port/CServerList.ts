@@ -1,5 +1,5 @@
-// The list of known multiplayer game servers, embedded in CApp (the twin of CGameList). Holds a CList (records) of CGameServerEntry
-// items kept sorted by sortMode (0: by name, 1: by comment, 5: by number).
+// The list of known multiplayer game servers, embedded in CApp (the twin of CGameList). Holds a CList (records) of
+// CGameServerEntry items kept sorted by sortMode (SERVER_SORT).
 // Original: size 0x14, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
@@ -8,6 +8,13 @@ import { strcmp } from "./crt.ts";
 import { LIST_INSERT } from "./ids.ts";
 import type { CDatagram } from "./classes.ts";
 // </imports>
+
+/** CServerList.sortMode: the key the servers are sorted by; any other mode leaves the insertion order. */
+export const SERVER_SORT = {
+    NAME: 0,
+    COMMENT: 1,
+    NUMBER: 5,                    // the entry number, highest first
+} as const;
 
 // CServerList has no vtable; its member functions are methods of this class (create one with new CServerList()).
 export class CServerList {
@@ -49,17 +56,17 @@ export class CServerList {
         for (;;) {
           const sortKind = this.sortMode;
           let greater = false;              // true: item sorts before cur
-          if (sortKind === 0) {
+          if (sortKind === SERVER_SORT.NAME) {
             const itemKey = item.getEntryName();
             const curKey = cur.getEntryName();
             result = strcmp(curKey, itemKey);
             greater = result > 0;
-          } else if (sortKind === 1) {
+          } else if (sortKind === SERVER_SORT.COMMENT) {
             const itemKey = item.getEntryComment();
             const curKey = cur.getEntryComment();
             result = strcmp(curKey, itemKey);
             greater = result > 0;
-          } else if (sortKind === 5) {
+          } else if (sortKind === SERVER_SORT.NUMBER) {
             const itemNumber = item.getEntryNumber();
             const curNumber = cur.getEntryNumber();
             result = itemNumber;
@@ -120,7 +127,7 @@ export class CServerList {
       }
       if (pkt === 0) {
         const mode = this.sortMode;
-        if (mode > 0) {
+        if (mode > SERVER_SORT.NAME) {
           // Quirk of the original: setSortMode re-sorts only when the mode changes, so this does nothing and the
           // refreshed record keeps its old position.
           this.setSortMode(mode);
