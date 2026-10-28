@@ -556,7 +556,7 @@ export class CPlayer extends CGameObject {
       }
       const recruitBase = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
       const slotIdx = int16(slot);
-      if (ugt(slotIdx, 8)) {
+      if (ugt(slotIdx, RECRUIT_SLOT.THIEF)) {         // past the last slot
         return;
       }
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, recruitBase, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
