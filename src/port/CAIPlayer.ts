@@ -421,24 +421,19 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461f24 at 0x461f24
     // Executes the plan flags set by updatePlan.
     /** Carry out plan flags: recruit best/thug if the recruit base is idle, then open a business. */
+    // The original returns the result of its last call; the only caller (onTimerEvent) ignores it.
     executePlan() {
-      // any: like the original's return register, it holds the result of the last call (the caller ignores it)
-      let res: any = this.findRecruitBase();
-      const base = res;
-      if (base !== 0) {
-        res = base.getCurrentCommand();
-        if (res === 0) {
-          if (this.wantsRecruitBest !== 0) {
-            res = this.recruitBestUnit();
-          } else if (this.wantsRecruitThug !== 0) {
-            res = this.recruitThug();
-          }
+      const base = this.findRecruitBase();
+      if (base !== 0 && base.getCurrentCommand() === 0) {
+        if (this.wantsRecruitBest !== 0) {
+          this.recruitBestUnit();
+        } else if (this.wantsRecruitThug !== 0) {
+          this.recruitThug();
         }
       }
       if (this.wantsOpenBusiness !== 0) {
-        res = this.openBusinessNearBase();
+        this.openBusinessNearBase();
       }
-      return res;
     }
 
     // Original: sub_461f88 at 0x461f88

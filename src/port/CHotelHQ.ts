@@ -356,151 +356,125 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415ff0 at 0x415ff0
     // Runs a HUD command that issueCommand sent through a CObjectActionCommand. eventCode (the BUILDING_COMMAND id) is
-    // read as a 16-bit value; sender is the acting player. Most paths of the original return whatever the last call
-    // returned; retVal mirrors that.
+    // read as a 16-bit value; sender is the acting player. The original returns whatever its last call returned; the
+    // only caller (CObjectActionCommand) ignores it, so nothing is returned here.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       const code = eventCode & 0xffff;
       // The original uses the sender without a NULL test.
       const player = sender as CPlayer;
-      // UNVERIFIED: on the default path with no prior call (code is not CANCEL_RECRUIT or there is no current
-      // command) the original returns a stale value; here retVal is still unassigned. No caller that can reach a
-      // CHotelHQ reads the result.
-      let retVal: any;
       if (code === BUILDING_COMMAND.CANCEL_RECRUIT) {
         const command = this.currentCommand;
-        if (command !== 0) {
-          retVal = command.getFactoryId();
-          if ((retVal & 0xff) === FACTORY_ID.RECRUIT) {
-            retVal = (this.currentCommand as CCommand).cancelCommand();
-            this.currentCommand = 0;
-            return retVal;
-          }
+        if (command !== 0 && (command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
+          (this.currentCommand as CCommand).cancelCommand();
+          this.currentCommand = 0;
+          return;
         }
+        // not a running recruit command: falls through the remaining tests (none matches)
       }
       if (code === BUILDING_COMMAND.SET_TRAINING_CENTER) {
-        retVal = this.owner;
-        if (retVal !== 0) {
-          retVal = retVal.setRecruitBase(this);
+        if ((this.owner as CPlayer | 0) !== 0) {   // never 0 (tested anyway)
+          this.owner.setRecruitBase(this);
         }
-        return retVal;
+        return;
       }
       if (code === BUILDING_COMMAND.FBI_TALK_TO_BOSS) {
-        retVal = this.owner.isFbiRaidActive();
-        if (retVal !== 0) return retVal;
-        retVal = player.spendFavoursFor(FAVOUR.FBI_TALK_TO_BOSS);
-        if (retVal === 0) return retVal;
-        retVal = this.owner.startFbiRaid();
-        return retVal;
+        if (this.owner.isFbiRaidActive() === 0 && player.spendFavoursFor(FAVOUR.FBI_TALK_TO_BOSS) !== 0) {
+          this.owner.startFbiRaid();
+        }
+        return;
       }
       if (code === BUILDING_COMMAND.INVESTIGATION) {
-        retVal = this.owner.isInvestigationActive();
-        if (retVal !== 0) return retVal;
-        retVal = player.spendFavoursFor(FAVOUR.INVESTIGATION);
-        if (retVal === 0) return retVal;
-        retVal = this.owner.startInvestigation();
-        return retVal;
+        if (this.owner.isInvestigationActive() === 0 && player.spendFavoursFor(FAVOUR.INVESTIGATION) !== 0) {
+          this.owner.startInvestigation();
+        }
+        return;
       }
       if (code === BUILDING_COMMAND.EVIL_RUMOUR) {
-        retVal = this.owner.isRumourActive();
-        if (retVal !== 0) return retVal;
-        retVal = player.spendFavoursFor(FAVOUR.EVIL_RUMOUR);
-        if (retVal === 0) return retVal;
-        retVal = this.owner.startBlackmailRumour();
-        return retVal;
+        if (this.owner.isRumourActive() === 0 && player.spendFavoursFor(FAVOUR.EVIL_RUMOUR) !== 0) {
+          this.owner.startBlackmailRumour();
+        }
+        return;
       }
       if (code === BUILDING_COMMAND.SNITCH_RUMOUR) {
-        retVal = player.spendFavoursFor(FAVOUR.SNITCH_RUMOUR);
-        if (retVal === 0) return retVal;
-        retVal = this.owner.exposeAsSnitch();
-        return retVal;
+        if (player.spendFavoursFor(FAVOUR.SNITCH_RUMOUR) !== 0) {
+          this.owner.exposeAsSnitch();
+        }
+        return;
       }
       if (code === BUILDING_COMMAND.ANNOUNCE_DEATH) {
-        retVal = player.spendFavoursFor(FAVOUR.ANNOUNCE_DEATH);
-        if (retVal === 0) return retVal;
-        retVal = this.owner.announceDeath();
-        return retVal;
+        if (player.spendFavoursFor(FAVOUR.ANNOUNCE_DEATH) !== 0) {
+          this.owner.announceDeath();
+        }
+        return;
       }
       if (code === BUILDING_COMMAND.LEGALIZE_BOOTLEGGING) {
-        return this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[0]);
+        this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[0]);
+        return;
       }
       if (code === BUILDING_COMMAND.LEGALIZE_ENTERTAINMENT) {
-        return this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[1]);
+        this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[1]);
+        return;
       }
       if (code === BUILDING_COMMAND.LEGALIZE_GAMBLING) {
-        return this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[2]);
+        this.legalizeNextLevel(player, LEGALIZE_CATEGORIES[2]);
+        return;
       }
       if (code === BUILDING_COMMAND.BRIBING_INVESTIGATION) {
-        retVal = player.spendFavoursFor(FAVOUR.BRIBING_INVESTIGATION);
-        if (retVal === 0) return retVal;
+        if (player.spendFavoursFor(FAVOUR.BRIBING_INVESTIGATION) === 0) {
+          return;
+        }
         const message = G.stringTable.getString(TEXT_GROUP.HQ, 0x30);   // "Mayor declares that FBI will start bribing investigations..."
         postGameMessage(MESSAGE_KIND.WARNING, NO_MESSAGE_POS, message);
         const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
         let rival: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
-        retVal = rival;
-        if (rival === 0) return retVal;
-        for (;;) {
-          retVal = rival.isAlive();
-          if (retVal !== 0) {
-            retVal = rival.cutBribeTotals();
+        while (rival !== 0) {
+          if (rival.isAlive() !== 0) {
+            rival.cutBribeTotals();
           }
           rival = players.seek(LIST_OP.NEXT, 0);
-          retVal = rival;
-          if (rival === 0) return retVal;
         }
+        return;
       }
-      if (code !== BUILDING_COMMAND.FBI_SNITCH) return retVal;
-      retVal = player.spendFavoursFor(FAVOUR.FBI_SNITCH);
-      if (retVal === 0) return retVal;
-      retVal = this.world.getLocalPlayer();
-      if (retVal !== player) return retVal;
+      if (code !== BUILDING_COMMAND.FBI_SNITCH) {
+        return;
+      }
+      // FBI_SNITCH: exposes the first unexposed living gangster (not a money collector) of this HQ's owner, but only
+      // when the local player bought it.
+      if (player.spendFavoursFor(FAVOUR.FBI_SNITCH) === 0) {
+        return;
+      }
+      if (this.world.getLocalPlayer() !== player) {
+        return;
+      }
       const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit: CCharacter | 0 = units.seek(LIST_OP.FIRST, 0);
-      retVal = unit;
-      if (unit === 0) return retVal;
-      for (;;) {
-        retVal = unit.isAlive();
-        if (retVal !== 0) {
-          retVal = unit.getUnitType();
-          if (retVal !== UNIT_TYPE.COLLECTOR) {
-            retVal = unit.getOwner();
-            if (retVal === this.owner) {
-              retVal = unit.isExposed();
-              if (retVal === 0) {
-                playGameSound(SOUND.FBI_INFORMS, 0);
-                unit.setExposedTime(INFORMANT_EXPOSED_TIME);
-                const message = G.stringTable.getString(TEXT_GROUP.HQ, 0x31);   // "Snitch at ..."
-                retVal = unit.getPosition();
-                postGameMessage(MESSAGE_KIND.INFO, retVal, message);
-                return;                                        // the original returns a stale value here
-              }
-            }
-          }
+      while (unit !== 0) {
+        if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR && unit.getOwner() === this.owner &&
+            unit.isExposed() === 0) {
+          playGameSound(SOUND.FBI_INFORMS, 0);
+          unit.setExposedTime(INFORMANT_EXPOSED_TIME);
+          const message = G.stringTable.getString(TEXT_GROUP.HQ, 0x31);   // "Snitch at ..."
+          postGameMessage(MESSAGE_KIND.INFO, unit.getPosition(), message);
+          return;
         }
         unit = units.seek(LIST_OP.NEXT, 0);
-        retVal = unit;
-        if (unit === 0) return retVal;
       }
     }
 
     // Helper (not an original function): a LEGALIZE_* command of handleNotification, the same code for each of
     // the three categories. Legalizes the category's next level (0 → 1 → 2 → 3) if the sender can pay its
     // LEGALIZE_FAVOURS entry, and announces it. The original tests the levels in order, reading the level again
-    // before each test; after level 2 fails it returns the last getCategoryLevel or spendFavoursFor result.
+    // before each test.
     legalizeNextLevel(player: CPlayer, category: LegalizeCategory) {
-      let retVal = 0;                          // always assigned in the first pass
       for (let level = 0; level < 3; level++) {
-        retVal = this.world.getCategoryLevel(category.kind);
-        if ((retVal & 0xffff) === level) {
-          retVal = player.spendFavoursFor(LEGALIZE_FAVOURS[level]);
-          if (retVal !== 0) {
-            this.world.setCategoryLevel(category.kind, level + 1);
-            const message = G.stringTable.getString(TEXT_GROUP.HQ, category.announcements[level]);
-            postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
-            return;                                            // the original returns a stale value here
-          }
+        if ((this.world.getCategoryLevel(category.kind) & 0xffff) === level &&
+            player.spendFavoursFor(LEGALIZE_FAVOURS[level]) !== 0) {
+          this.world.setCategoryLevel(category.kind, level + 1);
+          const message = G.stringTable.getString(TEXT_GROUP.HQ, category.announcements[level]);
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
+          return;
         }
       }
-      return retVal;
     }
 
     // Original: sub_416660 at 0x416660
