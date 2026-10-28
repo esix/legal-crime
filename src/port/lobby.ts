@@ -17,7 +17,7 @@ export function countPendingPackets(pendingList: CList<CPendingLobbyMessage>): n
 }
 
 // Original: sub_436cf0 at 0x436cf0
-// Same body as sub_436c90.
+// Same body as countPendingPackets.
 /** Returns the number of entries in the lobby player list. */
 export function countLobbyPlayers(playerList: CList<CLobbyPlayer>): number {
     return int16(playerList.getCount());

@@ -302,9 +302,9 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_436cd0 at 0x436cd0
-    // Same body as sub_436c90. Called on the CList at the start of the server list. One of three separate copies of
-    // getCount plus sign extension in the original (getCountSigned, countItems, getSignedCount: server, ticker and
-    // lobby lists).
+    // Same body as countPendingPackets (lobby.ts). Called on the CList at the start of the server list. One of three
+    // separate copies of getCount plus sign extension in the original (getCountSigned, countItems, getSignedCount:
+    // server, ticker and lobby lists).
     /** Returns the list item count sign-extended from 16 bits. */
     getCountSigned() {
         return int16(this.getCount());

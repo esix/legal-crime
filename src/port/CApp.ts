@@ -272,7 +272,7 @@ export class CApp {
     /** CApp constructor: builds embedded sub-objects and zeroes the fields; returns this. */
     initApp(): this {
         this.gameList.initSortedList();
-        // SOUND_SLOT_COUNT CSoundSlot, stride 0x108, ctor sub_408550, no dtor.
+        // SOUND_SLOT_COUNT CSoundSlot, stride 0x108, ctor CSoundSlot.initSoundSlot, no dtor.
         crtVecCtor(this.soundSlots, 0x108, SOUND_SLOT_COUNT, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
         this.config.initAppConfig();
         this.stats.initStats();

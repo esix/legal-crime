@@ -21,7 +21,7 @@ import type { WinMsg } from '../port/structs.ts';
 export type InputRecord = Omit<QueuedMessage, 'time' | 'x' | 'y'> & Partial<Pick<QueuedMessage, 'time' | 'x' | 'y'>>;
 
 // ---- window send (SendMessage semantics) ----
-// Main game window: the registered window procedure (mainWindowProc, from RegisterClassA @0x419fe4) called
+// Main game window: the registered window procedure (mainWindowProc, from RegisterClassA at 0x419fe4) called
 // synchronously. Child host windows (the MCIWnd video window owned by the video module)
 // carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.ts).
 // Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
@@ -71,7 +71,8 @@ function timerKey(hwnd: Hwnd, id: number): string {
 export function timerSet(hwnd: Hwnd, id: number, period: number, proc: TimerProc | 0): void {
     const now = hostTickMs();
     // Assumption: replacing an existing timer clears its pending WM_TIMER flag here; the game always calls
-    // KillTimer first (sub_4198a0 @0x4199c4) except for the very first SetTimer (sub_419f10 @0x41a316).
+    // KillTimer first (retuneFrameTimer, at 0x4199c4) except for the very first SetTimer (CApp.initWindowAndDisplay,
+    // at 0x41a316).
     H.timers.set(timerKey(hwnd, id), {
         hwnd, id: id >>> 0, period: period >>> 0, proc,
         nextDue: (now + (period >>> 0)) >>> 0,                // next due = now + period (no quantisation)
@@ -160,7 +161,8 @@ export function hostGetMessage(msg: WinMsg): number {
         if (t.ready) {
             t.ready = false;
             lastRetrieved = null;
-            // wParam = id, lParam = TIMERPROC (0 at both game sites, @0x41a30b / sub_4198a0), hwnd = timer hwnd.
+            // wParam = id, lParam = TIMERPROC (0 at both game sites: CApp.initWindowAndDisplay at 0x41a30b and
+            // retuneFrameTimer), hwnd = timer hwnd.
             fillMsg(msg, t.hwnd, WM_TIMER, t.id, t.proc, now, H.cursorPos.x, H.cursorPos.y);
             return 1;
         }

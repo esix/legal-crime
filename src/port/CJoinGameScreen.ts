@@ -443,7 +443,7 @@ export class CJoinGameScreen {
       return this.playerListScrollBar.dragThumb(mx, uint16(y), 0);
     }
 
-    // Original: sub_4187d7
+    // Original: sub_4187d7 at 0x4187d7
     // Dispatches on the control message type. Except for PLAYER_INFO and NOTICE (handed to the player list), the
     // packet is deleted at the end. (The original switches through a jump table on type - PLAYER_ID;
     // getControlMessageType returns an int32, so a switch on the type takes the same case.)

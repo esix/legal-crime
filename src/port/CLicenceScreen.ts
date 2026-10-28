@@ -23,7 +23,7 @@ import type { CTextWidget } from "./classes.ts";
 // The vector destructor of the screen's array of 7 CTextWidgets (a JS Array); only destroyLicenceScreen calls it.
 /** Destroys CLicenceScreen's array of 7 embedded CTextWidgets. */
 function destroyLicenceTextWidgets(widgets: CTextWidget[]): void {
-  // element destructor: sub_45d080
+  // element destructor: CTextWidget.destroyArrayElement
   crtVecDtor(widgets, 0x48, 7, (widget: CTextWidget, flags: number) => widget.destroyArrayElement(flags));
 }
 
