@@ -8,7 +8,7 @@ import { FACTORY_ID } from "./ids.ts";
 
 // Stores text as a NUL-terminated cp1251 string at buffer[offset], as sprintf into the buffer did; returns its
 // length in bytes.
-// UNVERIFIED: the original writes past the end of the buffer when the text does not fit; here the text is cut so
+// Original bug: the original writes past the end of the buffer when the text does not fit; here the text is cut so
 // that it and its NUL fit (the last byte of the buffer becomes the NUL), and nothing is stored when offset is at or
 // past the end.
 export function storeText(buffer: Uint8Array | Int8Array, offset: number, text: string): number {

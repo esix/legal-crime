@@ -70,7 +70,7 @@ function timerKey(hwnd: Hwnd, id: number): string {
 }
 export function timerSet(hwnd: Hwnd, id: number, period: number, proc: TimerProc | 0): void {
     const now = hostTickMs();
-    // UNVERIFIED: replacing an existing timer clears its pending WM_TIMER flag here; the game always calls
+    // Assumption: replacing an existing timer clears its pending WM_TIMER flag here; the game always calls
     // KillTimer first (sub_4198a0 @0x4199c4) except for the very first SetTimer (sub_419f10 @0x41a316).
     H.timers.set(timerKey(hwnd, id), {
         hwnd, id: id >>> 0, period: period >>> 0, proc,
@@ -85,7 +85,7 @@ export function timersKillWindow(hwnd: Hwnd): void {
     for (const [k, t] of H.timers) if (t.hwnd === hwnd) H.timers.delete(k);
 }
 // Step 2: for each timer with now >= nextDue: ready = true; nextDue = now + period (one pending WM_TIMER at
-// most; expirations during a long handler/Sleep coalesce). UNVERIFIED approximation of USER32 internals.
+// most; expirations during a long handler/Sleep coalesce). Assumption: an approximation of USER32 internals.
 function updateTimers(now: number): void {
     for (const t of H.timers.values()) {
         if (((now - t.nextDue) | 0) >= 0) {                   // wrap-safe now >= nextDue on the 32-bit tick
@@ -139,7 +139,7 @@ export function hostGetMessage(msg: WinMsg): number {
         fillMsg(msg, rec.hwnd, rec.message, rec.wParam, rec.lParam, rec.time, rec.x, rec.y);
         return 1;
     }
-    if (q.quitPending) {                                      // step 4: WM_QUIT (UNVERIFIED placement)
+    if (q.quitPending) {                                      // step 4: WM_QUIT (an assumed placement)
         q.quitPending = false;                                // the quit flag is consumed by the retrieval
         lastRetrieved = null;
         fillMsg(msg, 0, WM_QUIT, q.exitCode, 0, now, H.cursorPos.x, H.cursorPos.y);

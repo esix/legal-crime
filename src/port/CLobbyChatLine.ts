@@ -31,7 +31,7 @@ export class CLobbyChatLine extends CRefItem {
     // Copies the text and word-wraps it, measured in the application's font 1: first line max width 0x209, following
     // lines 0x1f5, at most 10 lines. A line that is too wide is cut back to a space (but not below 16 characters);
     // the character at the cut is dropped. Returns this.
-    // UNVERIFIED: a text over 0xff characters overflows the original's buffer.
+    // Original bug: a text over 0xff characters overflows the original's buffer.
     /** Constructor (CLobbyChatLine). */
     initLobbyChatLine(srcText: string, msgId: number): this {
         this.initRefItem(1);                               // tag 1

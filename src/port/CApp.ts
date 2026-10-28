@@ -261,7 +261,8 @@ export class CApp {
         const code16 = code & 0xffff;
         if (code16 !== NOTIFY.SELECTION_REMOVED) {
             const postResult = PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, (code16 << 16) >> 16, value);
-            // UNVERIFIED: on this path the original returns the low word of PostMessageA's result (no caller uses it).
+            // Divergence: on this path the original sets only the low word of the result, PostMessageA's low word; its
+            // upper half is stale. No caller uses the result.
             return postResult & 0xffff;
         }
         return code16;
@@ -576,7 +577,7 @@ export class CApp {
         // lParam as a number, for every message but WM_WORLD_NOTIFY (highUint16 of the object there gives 0, unused).
         const lParamNum = lParam as number;
         // The mouse y passed to the click handlers: the original pushes a dword whose low 16 bits are hi16(lParam).
-        // UNVERIFIED: its high 16 bits come from the caller's stack and cannot be reproduced; 0 is used. The callees
+        // Divergence: its high 16 bits come from the caller's stack and cannot be reproduced; 0 is used. The callees
         // read only the low word.
         const mouseY = highUint16(lParamNum);
 

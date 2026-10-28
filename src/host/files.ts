@@ -37,7 +37,7 @@ export function writeFile(name: string, bytes: Uint8Array): void {
 }
 
 // Case-insensitive '*' / '?' match of a file name against a pattern.
-// UNVERIFIED: the Win32 8.3 short-name matching (e.g. "*.map" also matching "x.mapx" via "X~1.MAP") and the
+// Divergence: the Win32 8.3 short-name matching (e.g. "*.map" also matching "x.mapx" via "X~1.MAP") and the
 // DOS wildcard quirks are not emulated; no file in assets/ is affected.
 function wildMatch(pat: string, name: string): boolean {
     const p = pat.toLowerCase(), s = name.toLowerCase();
@@ -53,7 +53,8 @@ function wildMatch(pat: string, name: string): boolean {
 }
 
 // Names compared after upper-casing, by code unit: the order of an NTFS directory listing.
-// UNVERIFIED: the exact NTFS upcase-table collation for characters beyond ASCII (all asset names are ASCII).
+// Divergence: the exact NTFS upcase-table collation for characters beyond ASCII is not reproduced (all asset names
+// are ASCII).
 function ntfsCompare(a: string, b: string): number {
     const x = a.toUpperCase(), y = b.toUpperCase();
     return x < y ? -1 : (x > y ? 1 : 0);

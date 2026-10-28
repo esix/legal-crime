@@ -18,7 +18,7 @@ export function readEpisodeSection(sectionName: string, fileName: string, maxLen
         appendErrorLog("Couldn't open episode file.", 0x152);
         return "";
     }
-    // UNVERIFIED: the original reads tokens into a 0x104-byte buffer, which a longer token overflows.
+    // Original bug: the original reads tokens into a 0x104-byte buffer, which a longer token overflows.
     let token = "";
     for (;;) {
         token = file.scanValues(" %s ").values[0] ?? token;
@@ -49,7 +49,7 @@ export function readEpisodeMapName(fileName: string): string {
         appendErrorLog("Couldn't open episode file.", 0x179);
         return "";
     }
-    // UNVERIFIED: the original reads tokens into a 0x100-byte buffer, which a longer token overflows.
+    // Original bug: the original reads tokens into a 0x100-byte buffer, which a longer token overflows.
     let token = "";
     for (;;) {
         token = file.scanValues(" %s ").values[0] ?? token;

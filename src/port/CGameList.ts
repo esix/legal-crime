@@ -205,7 +205,8 @@ export class CGameList {
             // Quirk of the original: meant to re-sort the refreshed record, but setSortMode re-sorts only when the
             // mode changes, so this does nothing and the record keeps its old position.
             this.setSortMode(result);
-            // UNVERIFIED: setSortMode returns nothing, so the original returns a stale value here; not representable.
+            // Divergence: setSortMode returns nothing, so the original returns a stale value here, which cannot be
+            // represented; the port returns nothing.
             return;
           }
           return result;

@@ -137,7 +137,7 @@ export function winMainEnd(msg: WinMsg): number {
 // Original: sub_46a398 at 0x46a398
 // Stores clock() into the clock base G.crtClockBase (0 from initGlobals at this point), i.e. the tick at startup,
 // so that clock() counts from the CRT start.
-// UNVERIFIED: hostTickMs() starts at page load and the asset preload runs before this point, so the clock base is
+// Divergence: hostTickMs() starts at page load and the asset preload runs before this point, so the clock base is
 // the tick after the preload rather than 0.
 function sub_46a398(): void {
     G.crtClockBase = clock();

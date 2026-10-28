@@ -214,7 +214,7 @@ export function tryJoinByAddress(app: CApp) {
     const discardInfoWindow = (infoWin: CInfoWindow) => {
         infoWin.releaseSurface();
         crtOperatorDelete(infoWin);
-        // UNVERIFIED: the original returns operator delete's leftover value, not representable; the only
+        // Divergence: the original returns operator delete's leftover value, which cannot be represented; the only
         // caller does not read it.
         return;
     };
@@ -422,7 +422,7 @@ export function processCommPackets(app: CApp) {
                 if (app.isInGame !== 0 && app.world !== 0) {
                     // The original reads the two numbers into 16-bit variables 2 bytes apart, so a missing
                     // second number reads as the high half of the first. dropPlayerById reads only low words.
-                    // UNVERIFIED: with both numbers missing the original reads stack garbage; 0 here.
+                    // Original bug: with both numbers missing the original reads stack garbage; 0 here.
                     const [playerId = 0, reasonFlag = playerId >> 16] = packet.readValuePairMessage()!;
                     app.world.dropPlayerById(playerId, reasonFlag);
                 }

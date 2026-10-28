@@ -28,7 +28,8 @@ export class CCollectorList {
     // Original: sub_41f8f0 at 0x41f8f0
     /** Unlink and delete the list node at the cursor */
     removeCurrent() {
-        // UNVERIFIED: on an empty list the original returns a stale value (undefined here); that propagates.
+        // Divergence: on an empty list the original returns a stale value; here the undefined from removeCurrent
+        // is passed on.
         return this.items.removeCurrent();
     }
 

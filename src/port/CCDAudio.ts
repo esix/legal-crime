@@ -52,7 +52,7 @@ export class CCDAudio {
       wr32(playParms, 8, 0);                                            // dwTo
       wr32(playParms, 4, byteN(this.currentTrack, 0));                  // dwFrom = TMSF track
       wr32(playParms, 8, (byteN(this.currentTrack, 0) + 1) & 0xff);     // dwTo = next track
-      // dwCallback = the main HWND. UNVERIFIED: a host window is an object, so the bytes written are 0 (the host's CD
+      // dwCallback = the main HWND. Divergence: a host window is an object, so the bytes written are 0 (the host's CD
       // audio fails at MCI_OPEN, so this is not reached).
       wr32(playParms, 0, G.mainWindow as unknown as number);
       const err = mciSendCommandA(this.deviceId, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, playParms);

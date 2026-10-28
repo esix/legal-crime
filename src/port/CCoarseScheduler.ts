@@ -43,8 +43,8 @@ export class CCoarseScheduler extends CScheduler {
         let slotIdx = int16(this.cursorMinute);
         if (slotIdx < SLOTS_PER_HOUR) {
             do {
-                // UNVERIFIED: this reads the base class's page array (pages), whose pages the constructor freed
-                // (use-after-free in the original). Here they keep the zeros written by the base constructor, so
+                // Original bug: this reads the base class's page array (pages), whose pages the constructor freed
+                // (a use-after-free). Here they keep the zeros written by the base constructor, so
                 // the count is 0; in the original the heap may hand the same blocks back to the constructor's
                 // slotPages allocations, in which case this would read live day arrays.
                 const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
@@ -69,7 +69,7 @@ export class CCoarseScheduler extends CScheduler {
             this.cursorDay = (this.cursorDay + 1) >>> 0;
             if (ugt(this.cursorDay, SCHED_LAST_DAY)) {
                 this.cursorDay = 0;
-                // UNVERIFIED: the original never bounds-checks cursorPage against 5.
+                // Original bug: the original never bounds-checks cursorPage against 5.
                 this.cursorPage = (this.cursorPage + 1) >>> 0;
             }
         }
@@ -85,7 +85,7 @@ export class CCoarseScheduler extends CScheduler {
         if (dayBuckets) {
             const idx = (Math.imul(this.currentHour, SLOTS_PER_HOUR) + this.currentSlot) | 0;
             count = dayBuckets[idx].items.getCount();
-            // UNVERIFIED: the original sets only the low 16 bits of the return value; the upper half is garbage
+            // Divergence: the original sets only the low 16 bits of the return value; the upper half is garbage
             // there. No caller uses the return value.
             if (int16(count) !== 0) {
                 return count;
@@ -97,7 +97,7 @@ export class CCoarseScheduler extends CScheduler {
                 this.currentSlot = 0;
                 this.currentHour = (this.currentHour + 1) >>> 0;
                 if (ugt(this.currentHour, SCHED_LAST_HOUR)) {
-                    // UNVERIFIED: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
+                    // Original bug: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.slotPages[0][this.currentDay]) {
                         destroyCoarseSchedulerDayLists(this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[]);
@@ -196,7 +196,8 @@ export class CCoarseScheduler extends CScheduler {
         setClass(this, CCoarseScheduler);
         let i = 0;
         do {
-            // UNVERIFIED: pages is left pointing at the freed pages; countPendingEventsInHour still reads them.
+            // Original bug: pages is left pointing at the freed pages, and countPendingEventsInHour still reads them
+            // (see the note there).
             crtOperatorDelete(this.pages[i]);
             i = int16(i + 1);
         } while (uint16(i) < SCHED_PAGE_COUNT);

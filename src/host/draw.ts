@@ -34,7 +34,7 @@ let measureCtx: CanvasRenderingContext2D | null = null;
 
 // Advance width of one cp1251 byte in `font`: the canvas width rounded to whole pixels (GDI sums whole-pixel
 // advances without kerning).
-// UNVERIFIED: canvas widths differ from Windows GDI Arial widths.
+// Divergence: canvas widths differ from Windows GDI Arial widths.
 export function advance(font: Font, b: number): number {
     if (font.adv === null) font.adv = new Int32Array(256).fill(-1);
     let a = font.adv[b];
@@ -98,7 +98,7 @@ export function frameRect(surface: Surface, left: number, top: number, right: nu
 }
 
 // Line dash patterns (on, off, ... in pixels), as Windows draws cosmetic dashed and dotted pens.
-// UNVERIFIED: Windows cosmetic PS_DASH 18 on / 6 off and PS_DOT 3 on / 3 off are assumed.
+// Assumption: Windows cosmetic pens draw PS_DASH as 18 on / 6 off and PS_DOT as 3 on / 3 off.
 const DASHES = { dash: [18, 6], dot: [3, 3] };
 export type LineStyle = 'solid' | keyof typeof DASHES;
 

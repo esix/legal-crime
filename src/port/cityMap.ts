@@ -14,7 +14,7 @@ import { DISTRICT_CLASS } from "./ids.ts";
 // BLOCK_TYPE_COUNT is 0x26.
 /** Returns the number of city block types (16-bit). */
 export function getBlockTypeCount(): number {
-    // UNVERIFIED: returns the 16-bit value only; the original leaves stale upper bits, which its only caller ignores.
+    // Divergence: returns the 16-bit value only; the original leaves stale upper bits, which its only caller ignores.
     return BLOCK_TYPE_COUNT;
 }
 

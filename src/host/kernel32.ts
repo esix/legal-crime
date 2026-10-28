@@ -20,7 +20,8 @@ export function GetTickCount(): number {
 // Sleep — called by the menu screens, CApp, crtSleep and the network code (250 ms, 1000 ms, 500 ms, ...).
 // Busy-waits on hostTickMs() until `ms` have elapsed, without yielding. Input arriving meanwhile is queued by the
 // browser and delivered when the current task returns; timers coalesce (one WM_TIMER at most).
-// Returns undefined (VOID; one caller uses the stale return value, UNVERIFIED there).
+// Returns undefined (VOID). Divergence: one caller uses the stale value Sleep leaves in the return register; it
+// gets undefined here.
 export function Sleep(dwMilliseconds: number): void {
     const ms = dwMilliseconds >>> 0;
     const start = hostTickMs();

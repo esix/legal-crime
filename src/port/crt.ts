@@ -17,7 +17,7 @@
 //     struct, resolved field by field through LAYOUT_FIELDS (runtime/layouts.ts);
 //   - an ElemPtr: a run of elements of a JS Array, with the C element stride.
 // memmove / memset take any of them; a copy between a struct and a byte buffer serialises the struct's fields to
-// their byte image and back. Whatever has no byte image in JS (a pointer, part of a field) throws with UNVERIFIED.
+// their byte image and back. Whatever has no byte image in JS (a pointer, part of a field) throws an error.
 //
 // Sections: byte operands; struct / element blocks; struct <-> bytes; byte writes; the ctype table; char / string;
 // printf; scanf; floating point and pow; heap; time; rand; 64-bit integers; process.
@@ -104,7 +104,7 @@ function crtStringMemberAt(s: string, rel: number): CrtBytes {
     return crtStringBytes(rel <= s.length ? s.slice(rel) : '');
 }
 // The byte image of a text field of w bytes: the cp1251 text, the NUL, zero padding.
-// UNVERIFIED: a text that does not fit with its NUL would overflow the member in the original; it throws.
+// Original bug: a text that does not fit with its NUL would overflow the member in the original; here it throws.
 function crtStringImage(s: string, w: number, what: string | number): Uint8Array {
     const b = encodeCp1251(s);
     if (b.length >= w) throw new Error('crt: text field ' + what + ' (' + b.length + ' chars) does not fit ' + w + ' bytes');
@@ -121,7 +121,7 @@ function crtStringFromImage(bytes: Uint8Array): string {
 // ===================================================================================
 // Struct / element blocks. A struct object carries its layout name in the non-enumerable __cls (zeroInit);
 // LAYOUT_FIELDS gives its fields by byte offset. A block range [off, off+n) is copied / zeroed field by field;
-// a field only partly inside the range has no byte image in JS and throws (UNVERIFIED). An ElemPtr range must
+// a field only partly inside the range has no byte image in JS and throws. An ElemPtr range must
 // hold whole elements. Struct / ElemPtr <-> byte buffer copies (de)serialise the fields (next section).
 // The holders (a struct object, or a JS Array of elements) are typed any here and below: their members are numbers,
 // strings, typed arrays or nested holders as the layout says at run time, which TS cannot follow.
@@ -309,7 +309,7 @@ function crtStructCopy(dst: CrtStructRange, src: CrtStructRange, n: number): voi
 // scalar array), 'text' (embedded char[] held as a JS string), 'array' (embedded array held as a JS Array) or
 // 'value' (scalar or pointer: copied by value / reference).
 function crtElemKind(elems: CrtElemRange, j: number): string {
-    // UNVERIFIED: the original would run past the end of the array here; JS has no adjacent memory.
+    // Divergence: the original would run past the end of the array here; JS has no adjacent memory, so it throws.
     if (j < 0 || j >= elems.arr.length) throw new Error('crt: ElemPtr range outside the array (index ' + j + ')');
     if (elems.elem) {
         if (elems.elem.type === 'struct') return 'struct';
@@ -406,7 +406,7 @@ function crtElemsZero(elems: CrtElemRange, count: number): void {
 // byte offsets, little-endian, by layout width and type: integers as their 1/2/4 two's-complement
 // bytes, f32 / f64 as IEEE binary32 / binary64 bytes, typed-array members byte for byte, nested
 // structs and arrays recursively. Padding serialises as 0 and is skipped when deserialising.
-// A pointer field has no byte image: NULL (0) <-> 4 zero bytes; anything else throws (UNVERIFIED).
+// A pointer field has no byte image: NULL (0) <-> 4 zero bytes; anything else throws.
 // A field cut by either end of the range throws (crtFieldsIn); so does a range past the struct end.
 // ===================================================================================
 const CRT_SER_DV = new DataView(new ArrayBuffer(8));
@@ -417,7 +417,8 @@ function crtCheckExtent(range: CrtStructRange, n: number): void {
     for (const f of range.fields) if (f.off + f.width > end) end = f.off + f.width;
     const sz = LAYOUT_SIZE[range.obj.__cls];
     if (typeof sz === 'number' && sz > end) end = sz;
-    // UNVERIFIED: the original would read/write the memory after the struct; JS has no adjacent memory.
+    // Divergence: the original would read or write the memory after the struct; JS has no adjacent memory, so it
+    // throws.
     if (range.off + n > end) {
         throw new Error('crt: struct<->bytes copy +0x' + range.off.toString(16) + '/' + n + ' runs past the end of ' + range.obj.__cls + ' (size 0x' + end.toString(16) + ')');
     }
@@ -572,7 +573,7 @@ function crtLoadBytes(b: CrtBytes, n: number): Uint8Array {
 // b[i] = v, refusing a read-only string and a write outside the buffer.
 function crtWr(b: CrtBytes, i: number, v: number): void {
     if (b.readOnly) throw new Error('crt: write to a read-only JS string');
-    // UNVERIFIED: the original can overflow the destination here.
+    // Original bug: a write past the end is an overflow of the destination in the original; here it throws.
     if (i < 0 || i >= b.length) throw new Error('crt: write past the end of a buffer (index ' + i + ')');
     b[i] = v & 0xff;
 }
@@ -581,7 +582,7 @@ function crtWr(b: CrtBytes, i: number, v: number): void {
 // overwrites adjacent memory and the game continues (e.g. 0x43c4c5 strcpy of a long SUCCESSTEXT into a char[0x100]
 // message-log field). JS has no adjacent memory, so the bytes that fit are stored, the rest is dropped, the last byte
 // of the destination is set to NUL so later readers stop inside it, and a console warning names the writer.
-// UNVERIFIED: the overwritten neighbouring memory (later fields of the same object / the next heap block) is not
+// Divergence: the overwritten neighbouring memory (later fields of the same object / the next heap block) is not
 // reproduced, and readers that in the original ran past the field see the truncated text.
 const crtWarned = new Set<string>();
 function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void, end(): void } {
@@ -724,7 +725,7 @@ export function strlen(s: CharPtr | 0): number {
 // objects). A struct / ElemPtr block <-> byte buffer copy (de)serializes the fields in the range
 // little-endian by layout width and type (crtSerialize / crtDeserialize); the source is
 // snapshotted first, so aliasing between the two operands keeps memmove semantics. A struct <-> ElemPtr
-// copy of different kinds throws (UNVERIFIED).
+// copy of different kinds throws.
 /** CRT memmove/memcpy: overlap-safe copy of count bytes (struct-aware); returns dst. */
 export function memmove<T extends BlockOperand | 0>(dst: T, src: BlockOperand | 0, n: number): T {
     n = n >>> 0;
@@ -764,7 +765,7 @@ export function memmove<T extends BlockOperand | 0>(dst: T, src: BlockOperand | 
 
 // Original: sub_46b37c at 0x46b37c
 // Struct / FieldPtr / ElemPtr operands: only c == 0 is expressible (fields set to 0 / NULL,
-// recursing into nested structs and arrays); a nonzero fill of a struct throws (UNVERIFIED).
+// recursing into nested structs and arrays); a nonzero fill of a struct throws.
 /** CRT memset: fills count bytes of dst with a byte value (structs: zero only); returns dst. */
 export function memset<T extends BlockOperand | 0>(dst: T, c: number, n: number): T {
     n = n >>> 0;
@@ -987,8 +988,8 @@ function crtFloatHook(conv: number, flags: number, prec: number, x: number): { p
         let n = 0x20 - out.length;
         if (n > prec) n = prec;
         for (let k = 0; k < n; k++) {                         // memmove(p, digits, n)
-            // UNVERIFIED: past the generated digits the original copies stale stack bytes of the
-            // 32-byte digit buffer (only when prec + decpt exceeds the 30-digit clamp).
+            // Original bug: past the generated digits the original copies stale stack bytes of the
+            // 32-byte digit buffer (only when prec + decpt exceeds the 30-digit clamp); here it throws.
             if (digitIdx >= r.digits.length) throw new Error('crt _doprnt: %f reads past the digit buffer');
             out.push(r.digits[digitIdx++]);
         }
@@ -1402,7 +1403,7 @@ function crtScanset(st: CrtScanState): number {
         const sl = (lo << 24) >> 24, sh = (hi << 24) >> 24;   // signed byte compares
         let i = (sl < sh) ? sl : sh;
         const top = (sl > sh) ? sl : sh;
-        // UNVERIFIED: a range ending at 0x7f never terminates in the original (signed byte wrap).
+        // Original bug: a range ending at 0x7f never terminates in the original (signed byte wrap); here it throws.
         if (top === 0x7f) throw new Error('crt _doscan: %[ range ending at 0x7f never terminates');
         while (top >= i) { tbl[i & 0xff] = member; i = ((i + 1) << 24) >> 24; } // also table[0] on pass 1
         c = cbyte(st.F, st.fi++);
@@ -1411,7 +1412,7 @@ function crtScanset(st: CrtScanState): number {
     }
     const inSet = (chr: number) => {
         if (chr === -1) return 0;
-        // UNVERIFIED: negative chars (sscanf, bytes >= 0x80) index stack bytes below the table.
+        // Original bug: negative chars (sscanf, bytes >= 0x80) index stack bytes below the table; here it throws.
         if (chr < -1) throw new Error('crt _doscan: %[ with a negative character reads below the table');
         return tbl[chr];
     };

@@ -53,7 +53,7 @@ export function RegisterClassA(wc: WndClass): number {
         hbrBackground: wc.hbrBackground as GdiBrush | GdiPen | GdiFont,
     };
     H.wndProc = wc.lpfnWndProc;                              // called by hostSend
-    // UNVERIFIED: ATOM value; registered class atoms lie in 0xC000..0xFFFF (Win32 RegisterClass). Never read.
+    // Assumption: the ATOM value; registered class atoms lie in 0xC000..0xFFFF (Win32 RegisterClass). Never read.
     return 0xc000;
 }
 
@@ -72,7 +72,7 @@ export function CreateWindowExA(dwExStyle: number, lpClassName: CText, lpWindowN
         visible: false, destroyed: false, children: [],
     };
     H.hwnd = hwnd;
-    // UNVERIFIED: lParam of WM_CREATE is LPCREATESTRUCT; no W32_CREATESTRUCT layout exists and the handler
+    // Divergence: lParam of WM_CREATE is an LPCREATESTRUCT; no W32_CREATESTRUCT layout exists and the handler
     // forwards WM_CREATE to DefWindowProcA without reading it, so 0 is passed.
     const r = hostSend(hwnd, WM_CREATE, 0, 0);
     if ((r | 0) === -1) {                                  // Win32: -1 from WM_CREATE aborts creation
@@ -90,7 +90,7 @@ export function ShowWindow(hWnd: MainWindow | 0, nCmdShow: number): number {
     const wasVisible = hWnd.visible ? 1 : 0;
     hWnd.visible = true;
     if (!wasVisible) {
-        // UNVERIFIED: lParam of WM_ACTIVATEAPP is the other thread's id; not read by the handler.
+        // Divergence: lParam of WM_ACTIVATEAPP is the other thread's id; the handler does not read it.
         hostSend(hWnd, WM_ACTIVATEAPP, 1, 0);
     }
     return wasVisible;
@@ -160,7 +160,7 @@ export function TranslateMessage(lpMsg: WinMsg): number {
     if (rec.ctrl && !rec.alt) {
         // Ctrl+letter → 0x01..0x1A, by virtual key (layout-independent, as Win32 ToAscii with Ctrl down).
         if (vk >= 0x41 && vk <= 0x5a) ch = vk - 0x40;
-        // UNVERIFIED: other Ctrl combinations (Ctrl+[ etc.) produce no character here.
+        // Assumption: other Ctrl combinations (Ctrl+[ etc.) produce no character here.
     } else if (rec.key === 'Enter') {
         ch = 0x0d;
     } else if (rec.key === 'Escape') {
@@ -260,7 +260,7 @@ let lastCursorCss = '';
 // cursors; returns a shared cursor object. hInst = NULL with a string that is not a system cursor id → 0. See
 // cursor.ts loadCursor.
 export function LoadCursorA(hInstance: HostModule | 0, lpCursorName: string | number): CursorHandle | 0 {
-    // UNVERIFIED: a non-NULL hInstance other than the game module is never passed; treated as a failed load.
+    // Assumption: the game never passes a non-NULL hInstance other than its module; that is treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
     return loadCursor(hInstance, lpCursorName);
 }
@@ -268,7 +268,7 @@ export function LoadCursorA(hInstance: HostModule | 0, lpCursorName: string | nu
 // LoadIconA — the game calls LoadIconA(hInst, "LCICON") for the window class only. Returns an icon object (the
 // page shows the icon as its favicon). See cursor.ts loadIcon.
 export function LoadIconA(hInstance: HostModule | 0, lpIconName: string | number): IconHandle | 0 {
-    // UNVERIFIED: a non-NULL hInstance other than the game module is never passed; treated as a failed load.
+    // Assumption: the game never passes a non-NULL hInstance other than its module; that is treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
     return loadIcon(hInstance, lpIconName);
 }
@@ -286,13 +286,13 @@ export function GetKeyState(nVirtKey: number): number {
 export function GetSystemMetrics(nIndex: number): number {
     if (nIndex === SM_CXSCREEN) return SCREEN_W;
     if (nIndex === SM_CYSCREEN) return SCREEN_H;
-    // UNVERIFIED: no other index is queried by the game.
+    // Assumption: the game queries no other index.
     return 0;
 }
 
 // MessageBoxA — used on WinMain's error paths: MessageBoxA(0, string-table text 9 / 0x44..0x47, caption, MB_OK 0);
 // result ignored. Shown with window.alert (blocking) using the cp1251-decoded text; returns IDOK (1).
-// UNVERIFIED: alert() has no caption; the caption string is not shown.
+// Divergence: alert() has no caption; the caption string is not shown.
 export function MessageBoxA(hWnd: Hwnd, lpText: CText, lpCaption: CText, uType: number): number {
     window.alert(cstrToJs(lpText));
     return 1;                                              // IDOK

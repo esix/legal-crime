@@ -286,7 +286,7 @@ export function Beep(dwFreq: number, dwDuration: number): number {
         const g = ctx.createGain();
         osc.type = 'square';
         osc.frequency.value = dwFreq >>> 0;
-        // UNVERIFIED: the PC-speaker loudness has no equivalent; 0.25 linear gain is a placeholder level.
+        // Assumption: the PC-speaker loudness has no equivalent; 0.25 linear gain is a placeholder level.
         g.gain.value = 0.25;
         osc.connect(g);
         g.connect(ctx.destination);

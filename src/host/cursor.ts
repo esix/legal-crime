@@ -21,7 +21,7 @@ const iconCache = new Map<string, IconHandle | 0>();
 // not a system cursor. Returns a cursor handle { kind: 'cursor', name, url, hotX, hotY } or 0.
 export function loadCursor(hInstance: HostModule | 0, cursorName: string | number): CursorHandle | 0 {
     if (typeof cursorName !== 'string') {
-        // UNVERIFIED: cursors by number (system IDC_* or resource ids) are never requested by the game.
+        // Assumption: cursors by number (system IDC_* or resource ids) are never requested by the game.
         throw new Error('LoadCursorA: cursor id ' + cursorName + ' is not used by the game');
     }
     if (hInstance === 0) return 0;
@@ -37,7 +37,7 @@ export function loadCursor(hInstance: HostModule | 0, cursorName: string | numbe
 // { kind: 'icon', name } or 0.
 export function loadIcon(hInstance: HostModule | 0, iconName: string | number): IconHandle | 0 {
     if (typeof iconName !== 'string') {
-        // UNVERIFIED: icons by number (system IDI_* or resource ids) are never requested by the game.
+        // Assumption: icons by number (system IDI_* or resource ids) are never requested by the game.
         throw new Error('LoadIconA: icon id ' + iconName + ' is not used by the game');
     }
     if (hInstance === 0) return 0;
@@ -47,7 +47,7 @@ export function loadIcon(hInstance: HostModule | 0, iconName: string | number): 
 }
 
 // CSS value for canvas.style.cursor: the cursor picture plus hotspot; NULL hides the cursor.
-// UNVERIFIED: the CSS cursor is shown at 32x32 CSS pixels regardless of the canvas CSS scale, whereas the original
+// Divergence: the CSS cursor is shown at 32x32 CSS pixels regardless of the canvas CSS scale, whereas the original
 // showed it at 32x32 on the 800x600 mode.
 export function cursorCss(cur: CursorHandle | 0): string {
     if (cur === 0) return 'none';

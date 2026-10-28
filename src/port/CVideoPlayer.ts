@@ -42,7 +42,7 @@ export class CVideoPlayer {
       // cbData (out-param of RegQueryValueExA)
       const dataSize = localRef(0xff);
       // Only byte 0 is initialised by the original.
-      const videoDir = new Int8Array(0x100);               // UNVERIFIED: bytes 1..0xff are stack-uninitialised in the original (0 here)
+      const videoDir = new Int8Array(0x100);               // Divergence: bytes 1..0xff are uninitialised stack in the original (0 here)
       videoDir[0] = 0;
       // HKEY (out-param of RegOpenKeyA). Uninitialised in the original, but only read after RegOpenKeyA succeeded
       // and stored the key, so the initial value is never observed.
@@ -57,7 +57,7 @@ export class CVideoPlayer {
         }
       }
       const filePath = new Int8Array(0x100);               // filled by sprintf below
-      // UNVERIFIED: the original can overflow filePath here (unbounded sprintf of registry path + file name)
+      // Original bug: the original can overflow filePath here (unbounded sprintf of registry path + file name)
       sprintf(filePath, "%s%s", videoDir, this.fileName);
       const hwnd = MCIWndCreateA(parentHwnd, hInstance, 0x10a, filePath);
       this.hwnd = hwnd;

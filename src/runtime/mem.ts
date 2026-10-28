@@ -147,7 +147,7 @@ function stringByte(s: string, i: number): number {
 export function cbyte(p: string | ArrayBufferView | 0, i: number): number {
     if (typeof p === 'string') return stringByte(p, i);
     const b = byteView(p);
-    // UNVERIFIED: the original would read past the end of the buffer here; JS has no adjacent memory.
+    // Divergence: the original would read memory beyond the buffer here; JS has no adjacent memory, so it throws.
     if (i < 0 || i >= b.length) throw new Error('cbyte: read outside the buffer (index ' + i + ')');
     return b[i] & 0xff;
 }
@@ -161,7 +161,7 @@ export function cadd(p: string | ArrayBufferView | 0, n: number): CText {
 export function csbyte(p: string | ArrayBufferView | 0, i: number): number {
     if (typeof p === 'string') return (stringByte(p, i) << 24) >> 24;
     const b = byteView(p);
-    // UNVERIFIED: the original would read past the end of the buffer here; JS has no adjacent memory.
+    // Divergence: the original would read memory beyond the buffer here; JS has no adjacent memory, so it throws.
     if (i < 0 || i >= b.length) throw new Error('csbyte: read outside the buffer (index ' + i + ')');
     return (b[i] << 24) >> 24;
 }
@@ -176,7 +176,8 @@ function rawBytes(buf: unknown, off: number, n: number): Uint8Array | Int8Array 
     if (!(buf instanceof Uint8Array || buf instanceof Int8Array)) {
         throw new Error('rd/wr: buffer is not a Uint8Array/Int8Array');
     }
-    // UNVERIFIED: an out-of-range access in the original touches adjacent memory; it cannot be reproduced.
+    // Divergence: an out-of-range access in the original touches adjacent memory; that cannot be reproduced, so it
+    // throws.
     if (off < 0 || off + n > buf.length) throw new Error('rd/wr: access outside the buffer (offset ' + off + ')');
     return buf;
 }

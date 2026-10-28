@@ -89,7 +89,7 @@ export class CScheduler {
             this.cursorDay = (this.cursorDay + 1) >>> 0;
             if (ugt(this.cursorDay, SCHED_LAST_DAY)) {
                 this.cursorDay = 0;
-                // UNVERIFIED: cursorPage is not bounds-checked against 5.
+                // Original bug: cursorPage is not bounds-checked against 5.
                 this.cursorPage = (this.cursorPage + 1) >>> 0;
             }
         }
@@ -105,7 +105,7 @@ export class CScheduler {
         if (dayBuckets) {
             const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
             count = dayBuckets[idx].items.getCount();
-            // UNVERIFIED: the original returns only a 16-bit count; its upper 16 bits are leftover garbage, not
+            // Divergence: the original returns only a 16-bit count; its upper 16 bits are leftover garbage, not
             // modelled here. No caller uses the return value.
             if (int16(count) !== 0) {
                 return count;
@@ -117,7 +117,7 @@ export class CScheduler {
                 this.currentMinute = 0;
                 this.currentHour = (this.currentHour + 1) >>> 0;
                 if (ugt(this.currentHour, SCHED_LAST_HOUR)) {
-                    // UNVERIFIED: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
+                    // Original bug: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.pages[0][this.currentDay]) {
                         destroySchedulerDayLists(this.pages[0][this.currentDay] as CSchedulerBucket[]);

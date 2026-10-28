@@ -105,7 +105,7 @@ export function resolveHostInto(addr: SockAddrIn, host: string): number {
     if (!isDottedQuad(host)) {
         // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4), by memmove's
         // struct<->bytes rule.
-        // UNVERIFIED: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is assumed to be a struct with
+        // Assumption: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is taken to be a struct with
         // h_length (int16) and h_addr_list (JS Array of byte buffers).
         memmove(fieldPtr(addr, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
     } else {

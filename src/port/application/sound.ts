@@ -167,7 +167,7 @@ export function stopSound(app: CApp, slotIndex: number) {
         if (!((idx | 0) < SOUND_SLOT_COUNT)) {
             idx = 0;
         }
-        // UNVERIFIED: a negative index passes the signed bound check and indexes before the start of the
+        // Original bug: a negative index passes the signed bound check and indexes before the start of the
         // soundSlots array in the original; ported literally.
         const slot = app.soundSlots[idx];
         slot.stopSound();

@@ -66,7 +66,7 @@ function findPlayerByEpisodeId(world: CWorld, episodeId: number) {
 // to the error log; "Add player failed!" leaves the file open, as the original does.
 // The original reads each "%d" field into a 16-bit stack variable, so its high half spills into the next
 // variable; the values its callees see are the low words, and point arguments are two of them packed.
-// UNVERIFIED: a field a scan leaves unassigned reads as 0 here (stack garbage in the original); every scan of
+// Original bug: a field a scan leaves unassigned is stack garbage in the original; it reads as 0 here. Every scan of
 // every shipped episode file assigns all its fields.
 /** Parses an .epi episode file (funds, map, players, vconds, units, alliances); 1 on success. */
 function parseEpisodeFile(world: CWorld, fileName: string) {
@@ -237,7 +237,7 @@ function parseEpisodeFile(world: CWorld, fileName: string) {
             world.registerObject(character);
             created = character;
         }
-        // UNVERIFIED: the original reads the name into a 0x100-byte buffer, which a longer name overflows.
+        // Original bug: the original reads the name into a 0x100-byte buffer, which a longer name overflows.
         const name = epFile.scanValues("%*[ ]%[^\n] \n");
         if (name.count > 0) {
             created.setUnitName(name.values[0]);

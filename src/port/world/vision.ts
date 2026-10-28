@@ -91,8 +91,8 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
                 break clear;
             }
             if (dx >= 0 || dy <= 0) {
-                // UNVERIFIED: the original returns the x87 status word of the compare above, 0x4000 (C3: equal); only its
-                // low 16 bits are defined.
+                // Divergence: the original returns the x87 status word of the compare above, 0x4000 (C3: equal); only
+                // its low 16 bits are defined, and the port returns just those.
                 return 0x4000;
             }
             r = isVisibilityCellLit(world, visBuffer, packedCenter, int16(dx + 1), int16(dy - 1), rad);
@@ -133,7 +133,8 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
         }
         const sw = fcomSW(abs(fromInt32(dx)), abs(fromInt32(dy)));
         if ((sw & 0x4100) !== 0) {                    // C3 or C0 set: |dx| <= |dy|
-            // UNVERIFIED: the original returns the x87 status word; only its low 16 bits are defined.
+            // Divergence: the original returns the x87 status word; only its low 16 bits are defined, and the port
+            // returns just those.
             return sw;
         }
         // ---- |dx| > |dy| ----
@@ -170,8 +171,8 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
     let idx = Math.imul(dy + rad, rowStride);
     idx = (idx + dx) | 0;
     visBuffer[(idx + rad) | 0] = 0;
-    // UNVERIFIED: the original returns a pointer into the buffer; no caller reads it, the byte offset from the
-    // buffer start is returned instead.
+    // Divergence: the original returns a pointer into the buffer; no caller reads it, and the port returns the byte
+    // offset from the buffer start instead.
     return idx;
 }
 

@@ -32,7 +32,7 @@ const DDERR_INVALIDPARAMS = 0x80070057 | 0;    // E_INVALIDARG; CreateSurface wi
 
 // ---- rectangles (RECT / W32_RECT: left, top, right, bottom) ----
 // SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
-// UNVERIFIED: an empty rect (right <= left or bottom <= top) is also treated as invalid (DirectDraw rejects
+// Assumption: an empty rect (right <= left or bottom <= top) is also treated as invalid (DirectDraw rejects
 // inverted rects; whether it rejects zero-size ones was not verified).
 function rectInside(l: number, t: number, r: number, b: number, w: number, h: number): boolean {
     return l >= 0 && t >= 0 && r <= w && b <= h && l < r && t < b;
@@ -81,7 +81,7 @@ export class Surface {
     // BltFast semantics; the game checks the result).
     drawSurface(src: Surface | 0, srcRect: RectLike | 0, x: number, y: number): number {
         if (src === 0) {
-            // UNVERIFIED: a NULL source surface (a bitmap that failed to load) is rejected as invalid parameters
+            // Assumption: a NULL source surface (a bitmap that failed to load) is rejected as invalid parameters
             // (DirectX SDK lists DDERR_INVALIDPARAMS for BltFast); not reached with the complete asset set.
             return DDERR_INVALIDPARAMS;
         }

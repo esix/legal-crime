@@ -22,7 +22,7 @@ export class CStringTable {
 
     // Original: sub_467000 at 0x467000
     // A message without text in the language gives 0 (NULL).
-    // UNVERIFIED: a negative group or index reads outside the tables in the original; here it throws.
+    // Original bug: a negative group or index reads outside the tables in the original; here it throws.
     /** Returns the message group/index in the table's language, or the 'No text defined' error string. */
     getString(group: number, index: number): string | 0 {
       if (group >= GAME_TEXT.length) {

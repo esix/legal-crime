@@ -34,7 +34,7 @@ export interface MciWindow extends ChildWindow {
 // MCI CD audio (CCDAudio) — no CD device
 // ---------------------------------------------------------------------------------------------
 
-// UNVERIFIED: the exact MCIERR returned by Windows for "cdaudio" without a CD drive is not
+// Assumption: the exact MCIERR that Windows returns for "cdaudio" without a CD drive is not
 // recorded; any nonzero value is equivalent for the game (every result is only tested for 0).
 // MCIERR_INVALID_DEVICE_NAME = MCIERR_BASE (256) + 7 is used.
 const MCIERR_INVALID_DEVICE_NAME = 263;
@@ -59,7 +59,7 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
             const type = (dwParam as MciOpenParms).deviceType;
             if (type.toLowerCase() === 'cdaudio') return MCIERR_INVALID_DEVICE_NAME;
         }
-        // UNVERIFIED: no other MCI device is opened by the game.
+        // Assumption: the game opens no other MCI device.
         throw new Error('mciSendCommandA: MCI_OPEN form not used by the game (flags 0x' + (fdwCommand >>> 0).toString(16) + ')');
     }
     return MCIERR_INVALID_DEVICE_ID;
@@ -73,8 +73,8 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
 // The result is passed to GetWindowRect (0 → "Out of memory ..."), MoveWindow, SendMessageA(0x806) and later
 // DestroyWindow. For a file that cannot be opened the child window is created anyway, mode MCI_MODE_NOT_READY;
 // the MCI_PLAY that follows posts MCIWNDM_NOTIFYMODE STOP (zero-length video, see mciWndSendMessage). Nothing is
-// rendered for it (UNVERIFIED: the real window shows its border/background and, because MCIWNDF_NOERRORDLG is
-// not in 0x10a, an MCI error box).
+// rendered for it. Divergence: the real window shows its border and background and, because MCIWNDF_NOERRORDLG is
+// not in 0x10a, an MCI error box.
 export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule | 0, dwStyle: number, szFile: CText): MciWindow {
     const w = {
         kind: 'MCIWnd' as const,
@@ -84,7 +84,7 @@ export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule 
         file: cstrToJs(szFile),
         mode: MCI_MODE_NOT_READY,
         // Window rectangle in parent client (= screen, popup at (0,0)) coordinates.
-        // UNVERIFIED: native video size (+1 px WS_BORDER each side) at (0,0) of the parent; with no media the
+        // Assumption: the native video size (+1 px WS_BORDER each side) at (0,0) of the parent; with no media the
         // native size is taken as 0x0, so the window is 2x2. Affects only the video player's centring arithmetic.
         x: 0, y: 0, w: 2, h: 2,
         destroyed: false,
@@ -133,7 +133,7 @@ export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, 
         // system with the file missing no STOP notification arrives and the game waits for a key/click.
         hwnd.mode = MCI_MODE_STOP;
         PostMessageA(hwnd.parent, MCIWNDM_NOTIFYMODE, hwnd, MCI_MODE_STOP);
-        // UNVERIFIED: the MCIERR value MCIWnd returns with no open device is not recorded; any nonzero is equivalent.
+        // Assumption: the MCIERR value MCIWnd returns with no open device is not recorded; any nonzero is equivalent.
         return MCIERR_INVALID_DEVICE_ID;
     }
     throw new Error('mciWndSendMessage: message 0x' + (Msg >>> 0).toString(16) + ' has no game call site');

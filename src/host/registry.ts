@@ -83,7 +83,7 @@ export function RegQueryValueExA(hKey: HostHKey | number, lpValueName: CText | 0
         : new Uint8Array(lpData.buffer, lpData.byteOffset, lpData.byteLength);
     const cb = (lpcbData as Ref<number>).get() >>> 0;
     if (len > cb) {
-        // UNVERIFIED: the SDK leaves the buffer contents undefined on ERROR_MORE_DATA; here cbData bytes are
+        // Assumption: the SDK leaves the buffer contents undefined on ERROR_MORE_DATA; here cbData bytes are
         // copied without a terminator.
         dst.set(v.data.subarray(0, Math.min(cb, dst.length)), 0);
         (lpcbData as Ref<number>).set(len);

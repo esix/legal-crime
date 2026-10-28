@@ -156,7 +156,7 @@ export class CTextWidget extends CTextWidgetBase {
             this.scrollToCaret(font);
         } else if (key === VK_BACK) {
             if (this.caretPos > 0) {
-                // UNVERIFIED: with an empty text the original writes buf[-1] here.
+                // Original bug: with an empty text the original writes buf[-1] here.
                 this.text = text.slice(0, this.caretPos - 1) + text.slice(this.caretPos);
                 this.caretPos = (this.caretPos - 1) | 0;
                 if (this.caretPos <= this.scrollOffset) {
@@ -200,7 +200,8 @@ export class CTextWidget extends CTextWidgetBase {
     /** Non-virtual dtor: restores the vtable and frees the text. */
     destructTextBox() {
         setClass(this, CTextWidget);
-        // UNVERIFIED: the original returns a heap pointer left over from operator delete (or 0 without a text).
+        // Divergence: the original returns a heap pointer left over from operator delete (or 0 without a text);
+        // the port returns 0.
         return 0;
     }
 
@@ -221,7 +222,7 @@ export class CTextWidget extends CTextWidgetBase {
             this.fontIndex = font;
         }
         this.capacity = capacity | 0;
-        // UNVERIFIED: an allocation failure (for a negative or huge capacity) is not reproduced.
+        // Divergence: an allocation failure (for a negative or huge capacity) is not reproduced.
         this.text = "";
         return 0;
     }
@@ -244,7 +245,7 @@ export class CTextWidget extends CTextWidgetBase {
 
     // Original: sub_406960 at 0x406960
     // Returns 0 when the box has no text yet, the text when text is 0, else the length of the new text.
-    // UNVERIFIED: a text longer than the capacity overflows the buffer in the original (strcpy).
+    // Original bug: a text longer than the capacity overflows the buffer in the original (strcpy).
     /** Sets the text, puts the caret at its end and scrolls to the start; returns the new length. */
     setText(text: CText | 0) {
         if (this.text === 0) {

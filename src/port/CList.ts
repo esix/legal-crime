@@ -30,7 +30,7 @@ export class CList<T extends CRefItem = CRefItem> {
     // Original: sub_414d80 at 0x414d80
     /** Returns the 16-bit node count. */
     getCount() {
-        // UNVERIFIED: the original leaves garbage in the upper 16 bits of the result; the observed callers use only
+        // Divergence: the original leaves garbage in the upper 16 bits of the result; the observed callers use only
         // the low 16 bits, so the int16 count is returned.
         return this.itemCount;
     }
@@ -198,7 +198,7 @@ export class CList<T extends CRefItem = CRefItem> {
                 if (scan !== 0) {
                     const newKey = node.getSortKey();
                     const headKey = scan.getSortKey();
-                    // UNVERIFIED: the sort keys (0 for every CRefItem class here) are passed to strcmp as strings;
+                    // Original bug: the sort keys (0 for every CRefItem class here) are passed to strcmp as strings;
                     // strcmp(0, 0) reads address 0 in the original. Ported literally.
                     if (strcmp(headKey as 0, newKey as 0) < 0) {
                         let order;
