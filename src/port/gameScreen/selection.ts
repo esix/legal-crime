@@ -170,7 +170,7 @@ export function selectNextObject(screen: CGameScreen) {
         candidate = list.seek(LIST_OP.NEXT, 0);
         if (candidate === 0 && wrapped === 0) {
           // 0x477220 = "Next search Courier! Roll over"
-          appendErrorLog("Next search Courier! Roll over", 0x13f3);
+          appendErrorLog("Next search Courier! Roll over", 5107);
           wrapped = 1;
           candidate = list.seek(LIST_OP.FIRST, 0);
         }

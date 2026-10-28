@@ -422,13 +422,13 @@ export class CGameScreen {
             // setColorKey reads only the low byte of the colour.
             (this.sprites as CTileSet).setColorKey(this.colorTable[0]);
             if ((this.sprites as CTileSet).loadTileFile("Chicago.tile") !== 0) {
-                appendErrorLog("Can't load game pictures!", 0xbd8);
+                appendErrorLog("Can't load game pictures!", 3032);
                 return 0;
             }
         } else {
             this.sprites.setColorKey(this.colorTable[0]);
             if (this.sprites.reloadTileImages("Chicago.tile") !== 0) {
-                appendErrorLog("Can't load game pictures!", 0xbe1);
+                appendErrorLog("Can't load game pictures!", 3041);
                 return 0;
             }
         }

@@ -107,6 +107,9 @@ export class CHudButton {
       if (ugt(res, line1Len)) {
         // second line starts after the break char
         line2Len = this.tooltipText.slice(line1Len + 1).length;
+        // This second wrap loop always ends after one pass: it measures the first line again, which the loop above
+        // left fitting (or at most 0xf characters long), so line2Len is never shortened. (The `lineWidth > 0xf8`
+        // tests here and above are always true: lineWidth was just set to 0x122.)
         lineWidth = 0x122;
         firstPass = 1;
         if (lineWidth > 0xf8 && line1Len > 0xf) {

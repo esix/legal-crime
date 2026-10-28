@@ -1,6 +1,5 @@
 // Sprite and tile manager: loads the tile file (Chicago.tile) and its images into Display surfaces, and
-// draws clipped sprite frames. The image and tile arrays are JS Arrays of pointers (0 = NULL); loops that
-// stepped by byte offsets in the original index them with `offset >> 2`.
+// draws clipped sprite frames. The image and tile arrays are JS Arrays of pointers (0 = NULL).
 // Original: size 0x2c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";

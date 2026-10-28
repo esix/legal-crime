@@ -200,7 +200,7 @@ export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
 // Plots one pixel per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at half scale,
 // then draws the viewport frame (scroll position and view size divided by TILE.stepX, TILE.height)
 // in colour G.minimapFrameColor.
-/** Plots world list 0/1 objects at half scale and draws the viewport frame into the minimap. */
+/** Plots the buildings and characters at half scale and draws the viewport frame into the minimap. */
 export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRect) {
   const colors = Array.from(screen.colorTable, rgbaFromRgb565);
   const mapWidth = int16(screen.world.getMapWidth());
@@ -233,7 +233,7 @@ export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRe
 // Plots two horizontal pixels per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at
 // full scale, then draws the viewport frame (scroll position and view size divided by TILE.stepX,
 // TILE.halfHeight; the horizontal ones doubled) in colour G.minimapFrameColor.
-/** Plots world list 0/1 objects at full scale and draws the viewport frame into the minimap. */
+/** Plots the buildings and characters at full scale and draws the viewport frame into the minimap. */
 export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
   const colors = Array.from(screen.colorTable, rgbaFromRgb565);
   const mapWidth = int16(screen.world.getMapWidth());

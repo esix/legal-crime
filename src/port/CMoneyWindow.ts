@@ -40,6 +40,7 @@ export class CMoneyWindow {
       this.world = world;
       const slider = this.amountSlider;
       slider.setMaxValue(0x13);
+      // (The original first sets the slider to the sound volume, then below to 0; only the 0 is ever seen.)
       slider.setValue(G.app.getConfig().getSoundVolume());
       slider.setBarRect(0x130, 0x182, 0x1f0, 0x196, 0);
       slider.setThumbSrcRect(0xf0, 0x12c, 0x104, 0x140);

@@ -1,5 +1,5 @@
 // Scroll bar / slider widget: two step buttons and a draggable thumb blitted from a source surface;
-// extends CTextWidgetBase. Only ever embedded in other widgets.
+// extends CTextWidgetBase. Embedded in screens and windows (scenario, preferences, money window, ...).
 // Pressed part: 0 none, 1 thumb, 2 decrement button, 3 increment button.
 // Original: vtable 0x476658, size 0xa0.
 // <imports>

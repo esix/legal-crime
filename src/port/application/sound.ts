@@ -76,7 +76,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
             if (name !== 0) {
                 if (slot.loadSound(name) !== 0) {
                     msgBuf = format("%s (%ld) sound effect loading failed!", GAME_SOUND_FILES[i], i);
-                    appendErrorLog(msgBuf, 0xba6);
+                    appendErrorLog(msgBuf, 2982);
                 }
                 const vol = app.config.getSoundVolume();
                 app.soundSlots[i].setVolumeLevel(vol);
@@ -105,7 +105,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
         if (MENU_SOUND_FILES[i] !== 0) {
             if (app.soundSlots[i].loadSound(MENU_SOUND_FILES[i]) !== 0) {
                 msgBuf = format("%s (%ld) sound effect loading failed!", MENU_SOUND_FILES[i], i);
-                appendErrorLog(msgBuf, 0xbba);
+                appendErrorLog(msgBuf, 3002);
             }
             const vol = app.config.getSoundVolume();
             app.soundSlots[i].setVolumeLevel(vol);

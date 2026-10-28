@@ -118,7 +118,7 @@ export class CScenarioScreen {
     openScreen() {
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
-        appendErrorLog("Scenarion map list loading failed!", 0x1e0);
+        appendErrorLog("Scenarion map list loading failed!", 480);
         return 0;
       }
       this.scrollBar.setSourceSurface(this.buttonSurface);

@@ -213,13 +213,13 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
             closeMainMenu(app);
             const screen = app.licenceScreen;
             if (!screen) {
-                appendErrorLog("Out of memory while allocation memory to licence input!", 0x576);
+                appendErrorLog("Out of memory while allocation memory to licence input!", 1398);
                 return;
             }
             if (screen.openScreen() !== 0) {
                 return;
             }
-            appendErrorLog("Licence input initialization failed!", 0x57b);
+            appendErrorLog("Licence input initialization failed!", 1403);
             return;
         }
         licenceFile.close();

@@ -1,6 +1,5 @@
 // On-screen message log: a list of at most 20 CMessageLogEntry items (text, creation tick, map cell, kind),
 // embedded in CGameEndScreen and the game screen. Messages expire after 15 seconds.
-// List navigation modes: 4 = first, 5 = next; insert mode 8 = append.
 // Original: size 0x10, no vtable.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";

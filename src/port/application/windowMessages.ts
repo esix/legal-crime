@@ -605,7 +605,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                     return;
                 }
             }
-            appendErrorLog("Out of memory while allocation memory to video display!", 0x8c0);
+            appendErrorLog("Out of memory while allocation memory to video display!", 2240);
             return;
         }
     }

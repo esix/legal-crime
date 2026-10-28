@@ -530,7 +530,7 @@ export class CApp {
         const screenW = GetSystemMetrics(SM_CXSCREEN);
         const hwnd = CreateWindowExA(0, "Legal Crime", "«Чикаго, 1932: Дон Капоне»", WS_POPUP, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
         if (!hwnd) {
-            appendErrorLog("Window creation failed!", 0x397);
+            appendErrorLog("Window creation failed!", 919);
             return 0;
         }
         G.mainWindow = hwnd;
@@ -551,19 +551,19 @@ export class CApp {
         this.clearScreen(1, loadingMsg, 0);
         if (launchNetwork !== 0) {
             if (startNetworkFromCommandLine(this, hostAddress) === 0) {
-                appendErrorLog("KALI starting failed!", 0x46d);
+                appendErrorLog("KALI starting failed!", 1133);
                 return shutdownAppWindow(hwnd);
             }
         } else {
             const videoWin = new CVideoPlayer().initVideoPlayer("Welcome.avi");
             this.videoPlayer = videoWin;
             if (!(videoWin && videoWin.openVideoWindow(hwnd, hInstance) !== 0)) {
-                appendErrorLog("Out of memory while allocation memory to video display!", 0x4a3);
+                appendErrorLog("Out of memory while allocation memory to video display!", 1187);
                 return shutdownAppWindow(hwnd);
             }
         }
         if (SetTimer(hwnd, 1, this.timerPeriodMs, 0) === 0) {
-            appendErrorLog("Flipping timer setting failed!", 0x4b9);
+            appendErrorLog("Flipping timer setting failed!", 1209);
             return shutdownAppWindow(hwnd);
         }
         return 1;
