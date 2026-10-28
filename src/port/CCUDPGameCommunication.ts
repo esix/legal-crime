@@ -8,7 +8,7 @@
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, ugt, uint8, wr32 } from "../runtime/mem.ts";
+import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, uint8, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
 import { ACK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
@@ -18,10 +18,6 @@ import { setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { CList, GameCommunication } from "./classes.ts";
 // </imports>
-
-// Jump table of dispatchControlPacket's switch (code addresses of the case blocks), indexed by control type - 10
-// (0..5).
-const CONTROL_PACKET_JUMP_TABLE = [0x458d08, 0x458e4f, 0x458ec8, 0x458edc, 0x458f34, 0x45906c];
 
 // Original: sub_4584a0 at 0x4584a0
 /** Receive thread entry: runs the communication object's loop, then ends the thread. */
@@ -715,171 +711,169 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458ce0 at 0x458ce0
-    // Dispatches on the control type through the jump table 0x48ddf0 (types 10..15):
+    // Dispatches on the control type (10..15; other types only delete the packet):
     //   10 join request: unknown sender → new player slot (or a "full" reply when maxPlayers slots exist);
     //   11 join accepted: own id; 12 player table; 13 message queued in messagePacketQueue;
     //   14 player-dropped notice; 15 relayed turn packet for a dropped player.
     /** Dispatches control types 10-15 (join, accept, player table, acks); deletes the packet. */
     dispatchControlPacket(packet: CPacketAck) {
       let result: any = packet.parseControlType();
-      const typeIndex = (result - ACK_CONTROL_MSG.JOIN_REQUEST) | 0;
-      if (!ugt(typeIndex, 5)) {
-        switch (CONTROL_PACKET_JUMP_TABLE[typeIndex]) {
-          case 0x458d08: {
-            // ---- message 10
-            const senderAddr = new SockAddrIn();
-            result = packet.copyAddressTo(senderAddr);
-            // find slot by address
-            result = this.findSlotByAddress(result);
-            if (result !== 0) break;
-            const slots = this.playerSlots;
-            result = slots.getCount();
-            if (int16(result) >= int16(this.maxPlayers)) {
-              // ---- game full
-              const fullReply = new CPacketAck().initPacketAck();
-              fullReply.buildGameFullReply();                      // even when NULL
-              result = this.sendUnsequencedReply(fullReply, packet);
-              if ((fullReply as CPacketAck | 0) !== 0) {
-                result = fullReply.destroy(1);
-              }
-              if ((packet as CPacketAck | 0) !== 0) {
-                result = packet.destroy(1);
-              }
-              return result;
+      const typeIndex = (result - ACK_CONTROL_MSG.JOIN_REQUEST) | 0;  // the cases below are control type - 10
+      switch (typeIndex) {
+        case 0: {
+          // ---- message 10
+          const senderAddr = new SockAddrIn();
+          result = packet.copyAddressTo(senderAddr);
+          // find slot by address
+          result = this.findSlotByAddress(result);
+          if (result !== 0) break;
+          const slots = this.playerSlots;
+          result = slots.getCount();
+          if (int16(result) >= int16(this.maxPlayers)) {
+            // ---- game full
+            const fullReply = new CPacketAck().initPacketAck();
+            fullReply.buildGameFullReply();                      // even when NULL
+            result = this.sendUnsequencedReply(fullReply, packet);
+            if ((fullReply as CPacketAck | 0) !== 0) {
+              result = fullReply.destroy(1);
             }
-            const slotMemory = new CNetPlayerSlot();
-            const localId = this.localPlayerId;
-            const peerAddr = new SockAddrIn();
-            const addr = packet.copyAddressTo(peerAddr);
-            // the SOCKADDR_IN by value (4 dwords)
-            const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.sinFamily, addr.sinPort),
-              addr.sinAddr | 0, rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), localId);
-            slots.insertItem(LIST_INSERT.BACK, newSlot);
-            let acceptPkt = new CPacketAck().initPacketAck();
-            acceptPkt.buildJoinAccepted(this.nextPlayerId);
-            newSlot.sendPacket(acceptPkt);
-            let idPkt = new CPacketAck().initPacketAck();
-            idPkt.writePlayerIdMessage(this.nextPlayerId);
-            newSlot.sendPacket(idPkt);
-            this.nextPlayerId = (this.nextPlayerId + 1) | 0;
-            let tablePkt = new CPacketAck().initPacketAck();
-            // UNVERIFIED: playerTableParam is never written in the original (uninitialised heap); it is 0 here.
-            tablePkt.buildPlayerTable(this.playerTableParam, slots);
-            this.broadcastPacket(tablePkt);
-            result = packet.getSequence();
-            result = newSlot.setAckSequence(result);
-            break;
-          }
-          case 0x458e4f: {
-            // ---- message 11
-            const playerId = packet.readControlPlayerId();
-            const slots2 = this.playerSlots;
-            result = slots2.moveFirst();
-            // Called on the first list item even when the list is empty (NULL), as in the original.
-            result.setSenderId(playerId);
-            const slotMemory = new CNetPlayerSlot();
-            const localAddr = new SockAddrIn();
-            const addr = this.copyLocalAddress(localAddr);
-            // the id byte, then the SOCKADDR_IN by value
-            const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.sinFamily, addr.sinPort), addr.sinAddr | 0,
-              rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), playerId);
-            result = slots2.insertItem(LIST_INSERT.BACK, ownSlot);
-            this.localPlayerId = int8(playerId);
-            break;
-          }
-          case 0x458ec8:
-            // ---- message 12
-            result = packet.applyPlayerTable(this, this.localPlayerId);
-            break;
-          case 0x458edc: {
-            // ---- message 13
-            const message = new CPacket().initPacket();
-            result = message;
-            if (message === 0) break;
-            message.writeGameFullMessage();
-            result = this.messagePacketQueue.insertItem(LIST_INSERT.BACK, message);
-            if ((result & 0xffff) === 1) break;
-            if (message === 0) break;
-            result = message.destroy(1);
-            break;
-          }
-          case 0x458f34: {
-            // ---- message 14
-            // UNVERIFIED: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
-            const drop = packet.readPlayerDroppedNotice();
-            const droppedSlot = this.findSlotById(drop.slotId);
-            // The original calls through localSlot and senderSlot below without a NULL test.
-            const localSlot = this.findSlotById(this.localPlayerId) as CNetPlayerSlot;
-            result = packet.getPlayerId();
-            const senderSlot = this.findSlotById(result & 0xff) as CNetPlayerSlot;
-            result = packet.getPlayerId();
-            if ((result & 0xff) === (this.localPlayerId & 0xff)) break;
-            if (droppedSlot === 0) break;
-            result = localSlot.isInGame();
-            if ((result & 0xffff) === 0) break;
-            droppedSlot.incrementDropNoticeCount();
-            result = droppedSlot.isConnected();
-            if ((result & 0xffff) !== 0) {
-              result = this.dropPlayer(droppedSlot, drop.reason);
-              result = droppedSlot.setDropTurn(this.turnSequence);
+            if ((packet as CPacketAck | 0) !== 0) {
+              result = packet.destroy(1);
             }
-            const curTurn = int8(this.turnSequence);
-            const dropTurn = int8(drop.dropTurn);            // signed compares below
-            if (curTurn === dropTurn) break;
-            // Relay the archived turn packets when this player is past the drop turn (modulo 0x80).
-            let relayArchived;
-            if (dropTurn === 0x7f && curTurn === 0) {
-              relayArchived = true;
-            } else if (curTurn <= dropTurn) {
-              relayArchived = false;
-            } else if (dropTurn !== 0) {
-              relayArchived = true;
-            } else if (curTurn === 0x7f) {
-              relayArchived = false;
-            } else {
-              relayArchived = true;
-            }
-            if (relayArchived) {
-              result = droppedSlot.nextArchivedPacket(1);
-              let archived: any = result;
+            return result;
+          }
+          const slotMemory = new CNetPlayerSlot();
+          const localId = this.localPlayerId;
+          const peerAddr = new SockAddrIn();
+          const addr = packet.copyAddressTo(peerAddr);
+          // the SOCKADDR_IN by value (4 dwords)
+          const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.sinFamily, addr.sinPort),
+            addr.sinAddr | 0, rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), localId);
+          slots.insertItem(LIST_INSERT.BACK, newSlot);
+          let acceptPkt = new CPacketAck().initPacketAck();
+          acceptPkt.buildJoinAccepted(this.nextPlayerId);
+          newSlot.sendPacket(acceptPkt);
+          let idPkt = new CPacketAck().initPacketAck();
+          idPkt.writePlayerIdMessage(this.nextPlayerId);
+          newSlot.sendPacket(idPkt);
+          this.nextPlayerId = (this.nextPlayerId + 1) | 0;
+          let tablePkt = new CPacketAck().initPacketAck();
+          // UNVERIFIED: playerTableParam is never written in the original (uninitialised heap); it is 0 here.
+          tablePkt.buildPlayerTable(this.playerTableParam, slots);
+          this.broadcastPacket(tablePkt);
+          result = packet.getSequence();
+          result = newSlot.setAckSequence(result);
+          break;
+        }
+        case 1: {
+          // ---- message 11
+          const playerId = packet.readControlPlayerId();
+          const slots2 = this.playerSlots;
+          result = slots2.moveFirst();
+          // Called on the first list item even when the list is empty (NULL), as in the original.
+          result.setSenderId(playerId);
+          const slotMemory = new CNetPlayerSlot();
+          const localAddr = new SockAddrIn();
+          const addr = this.copyLocalAddress(localAddr);
+          // the id byte, then the SOCKADDR_IN by value
+          const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.sinFamily, addr.sinPort), addr.sinAddr | 0,
+            rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), playerId);
+          result = slots2.insertItem(LIST_INSERT.BACK, ownSlot);
+          this.localPlayerId = int8(playerId);
+          break;
+        }
+        case 2:
+          // ---- message 12
+          result = packet.applyPlayerTable(this, this.localPlayerId);
+          break;
+        case 3: {
+          // ---- message 13
+          const message = new CPacket().initPacket();
+          result = message;
+          if (message === 0) break;
+          message.writeGameFullMessage();
+          result = this.messagePacketQueue.insertItem(LIST_INSERT.BACK, message);
+          if ((result & 0xffff) === 1) break;
+          if (message === 0) break;
+          result = message.destroy(1);
+          break;
+        }
+        case 4: {
+          // ---- message 14
+          // UNVERIFIED: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
+          const drop = packet.readPlayerDroppedNotice();
+          const droppedSlot = this.findSlotById(drop.slotId);
+          // The original calls through localSlot and senderSlot below without a NULL test.
+          const localSlot = this.findSlotById(this.localPlayerId) as CNetPlayerSlot;
+          result = packet.getPlayerId();
+          const senderSlot = this.findSlotById(result & 0xff) as CNetPlayerSlot;
+          result = packet.getPlayerId();
+          if ((result & 0xff) === (this.localPlayerId & 0xff)) break;
+          if (droppedSlot === 0) break;
+          result = localSlot.isInGame();
+          if ((result & 0xffff) === 0) break;
+          droppedSlot.incrementDropNoticeCount();
+          result = droppedSlot.isConnected();
+          if ((result & 0xffff) !== 0) {
+            result = this.dropPlayer(droppedSlot, drop.reason);
+            result = droppedSlot.setDropTurn(this.turnSequence);
+          }
+          const curTurn = int8(this.turnSequence);
+          const dropTurn = int8(drop.dropTurn);            // signed compares below
+          if (curTurn === dropTurn) break;
+          // Relay the archived turn packets when this player is past the drop turn (modulo 0x80).
+          let relayArchived;
+          if (dropTurn === 0x7f && curTurn === 0) {
+            relayArchived = true;
+          } else if (curTurn <= dropTurn) {
+            relayArchived = false;
+          } else if (dropTurn !== 0) {
+            relayArchived = true;
+          } else if (curTurn === 0x7f) {
+            relayArchived = false;
+          } else {
+            relayArchived = true;
+          }
+          if (relayArchived) {
+            result = droppedSlot.nextArchivedPacket(1);
+            let archived: any = result;
+            if (result === 0) break;
+            for (;;) {
+              const relay = new CPacketAck().initPacketAck();
+              relay.buildRelayedPacket(this.localPlayerId, drop.slotId, archived);
+              senderSlot.sendPacket(relay);
+              result = droppedSlot.nextArchivedPacket(0);
+              archived = result;
               if (result === 0) break;
-              for (;;) {
-                const relay = new CPacketAck().initPacketAck();
-                relay.buildRelayedPacket(this.localPlayerId, drop.slotId, archived);
-                senderSlot.sendPacket(relay);
-                result = droppedSlot.nextArchivedPacket(0);
-                archived = result;
-                if (result === 0) break;
-              }
-            } else {
-              result = droppedSlot.setDropTurn(drop.dropTurn);
             }
+          } else {
+            result = droppedSlot.setDropTurn(drop.dropTurn);
+          }
+          break;
+        }
+        case 5: {
+          // ---- message 15
+          const relayed = packet.unwrapRelayedPacket();
+          const turnPacket = relayed.packet;
+          const srcSlot = this.findSlotById(relayed.recoveryPeerId);
+          const droppedSlot = this.findSlotById(relayed.slotId);
+          result = droppedSlot;
+          if (droppedSlot === 0) break;
+          if (srcSlot === 0) break;
+          result = droppedSlot.getDropTurn();
+          if ((result | 0) === int8(this.turnSequence)) break;
+          result = droppedSlot.getRecoveryPeerId();
+          if ((result & 0xff) === 0) {
+            result = droppedSlot.setRecoveryPeerId(relayed.recoveryPeerId);
+          }
+          result = droppedSlot.getRecoveryPeerId();
+          if ((result & 0xff) === (relayed.recoveryPeerId & 0xff)) {
+            result = droppedSlot.queueTurnPacket(turnPacket as CPacketAck);   // no NULL test in the original
             break;
           }
-          case 0x45906c: {
-            // ---- message 15
-            const relayed = packet.unwrapRelayedPacket();
-            const turnPacket = relayed.packet;
-            const srcSlot = this.findSlotById(relayed.recoveryPeerId);
-            const droppedSlot = this.findSlotById(relayed.slotId);
-            result = droppedSlot;
-            if (droppedSlot === 0) break;
-            if (srcSlot === 0) break;
-            result = droppedSlot.getDropTurn();
-            if ((result | 0) === int8(this.turnSequence)) break;
-            result = droppedSlot.getRecoveryPeerId();
-            if ((result & 0xff) === 0) {
-              result = droppedSlot.setRecoveryPeerId(relayed.recoveryPeerId);
-            }
-            result = droppedSlot.getRecoveryPeerId();
-            if ((result & 0xff) === (relayed.recoveryPeerId & 0xff)) {
-              result = droppedSlot.queueTurnPacket(turnPacket as CPacketAck);   // no NULL test in the original
-              break;
-            }
-            if (turnPacket === 0) break;
-            result = turnPacket.destroy(1);
-            break;
-          }
+          if (turnPacket === 0) break;
+          result = turnPacket.destroy(1);
+          break;
         }
       }
       if ((packet as CPacketAck | 0) !== 0) {
