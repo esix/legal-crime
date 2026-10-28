@@ -1,4 +1,7 @@
-// Game time: minutes per day/week, time arithmetic, tick count and sleeping.
+// Game time: the time constants (game minutes per hour, day and week), time arithmetic and rounding, and the tick
+// count. Game time counts game minutes. The original has several separate functions that return the same constant
+// (getMinutesPerWeek, getWeekLengthMinutes and getMinutesPerWeekIndirect all give 10080; getBaseTimeInterval and
+// getBaseTimeIntervalIndirect both give 60); each caller keeps the one the original calls.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { udiv32 } from "../runtime/mem.ts";
@@ -18,7 +21,7 @@ export function getMinutesPerWeek(): number {
     return 0x2760;
 }
 
-// Original: sub_402d20
+// Original: sub_402d20 at 0x402d20
 /** Returns the 32-bit sum of a time value and a delta. */
 export function addGameTime(time: number, delta: number): number {
     // 32-bit add, wraps
@@ -55,13 +58,13 @@ export function getMinutesPerDay(): number {
 }
 
 // Original: sub_4298d0 at 0x4298d0
-/** Returns getBaseTimeInterval()'s constant 0x3c (60). */
+/** Returns 60 (game minutes per hour) through getBaseTimeInterval, as a separate function of the original. */
 export function getBaseTimeIntervalIndirect(): number {
     return getBaseTimeInterval();
 }
 
 // Original: sub_42fc20 at 0x42fc20
-/** Returns getMinutesPerWeek()'s constant 0x2760 (10080). */
+/** Returns 10080 (game minutes per week) through getMinutesPerWeek, as a separate function of the original. */
 export function getMinutesPerWeekIndirect(): number {
     return getMinutesPerWeek();
 }
