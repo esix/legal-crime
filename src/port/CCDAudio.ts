@@ -8,24 +8,11 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.ts";
 import { mciSendCommandA } from "../runtime/win32.ts";
+import { MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT, MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO } from "../runtime/winsdk.ts";
 import { setClass } from "./classes.ts";
 import { atexit, clock } from "./crt.ts";
 // </imports>
 
-// MCI commands, flags and values (mmsystem.h). TODO(r13): move to the shared Windows SDK constant module (host/mm.ts
-// already exports MCI_PLAY).
-const MCI_OPEN = 0x803;
-const MCI_CLOSE = 0x804;
-const MCI_PLAY = 0x806;
-const MCI_STOP = 0x808;
-const MCI_SET = 0x80d;
-const MCI_STATUS = 0x814;
-const MCI_PLAY_FLAGS = 0xd;                   // MCI_NOTIFY | MCI_FROM | MCI_TO
-const MCI_OPEN_TYPE = 0x2000;
-const MCI_SET_TIME_FORMAT = 0x400;
-const MCI_FORMAT_TMSF = 0xa;
-const MCI_STATUS_ITEM = 0x100;
-const MCI_STATUS_NUMBER_OF_TRACKS = 3;
 // The highest track count kept (trackCount is clamped to it).
 const MAX_TRACK_COUNT = 0x14;
 
@@ -68,7 +55,7 @@ export class CCDAudio {
       // dwCallback = the main HWND. UNVERIFIED: a host window is an object, so the bytes written are 0 (the host's CD
       // audio fails at MCI_OPEN, so this is not reached).
       wr32(playParms, 0, G.mainWindow as unknown as number);
-      const err = mciSendCommandA(this.deviceId, MCI_PLAY, MCI_PLAY_FLAGS, playParms);
+      const err = mciSendCommandA(this.deviceId, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, playParms);
       if (err === 0) {
         return 1;
       }

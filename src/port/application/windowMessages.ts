@@ -1,12 +1,10 @@
 // The message handlers of CApp.windowProc (one per window message, plus the shared tail blocks of the original
 // function) and the frame timer tuning. windowProc itself, the dispatcher, stays in CApp.ts.
 // <imports>
-import { MCI_MODE_STOP } from "../../host/mm.ts";
-import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int8, setByteN, uge, ugt } from "../../runtime/mem.ts";
 import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
-import { KEY_EXTENDED_FLAG, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB } from "../../runtime/winsdk.ts";
+import { KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB, WM_CLOSE } from "../../runtime/winsdk.ts";
 import { setCdMusicMode } from "../app.ts";
 import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, INFO_WINDOW_MODE, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";

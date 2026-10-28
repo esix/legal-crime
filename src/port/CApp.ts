@@ -34,12 +34,11 @@
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont, textWidth } from "../host/draw.ts";
-import { MCIWNDM_NOTIFYMODE } from "../host/mm.ts";
-import { WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER } from "../host/msgqueue.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cadd, cbyte, highUint16, idiv32, int16, ugt, uint16 } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
+import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCI_NOTIFY_SUCCESSFUL, MCIWNDM_NOTIFYMODE, MM_MCINOTIFY, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
 import { mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
@@ -63,18 +62,6 @@ import type { CAppConfig, CAppStats, CGameList, CGameObject, CGameSetupPlayerLis
 
 // Window message carrying a CWorld notification (NOTIFY code, object) to windowProc; posted by forwardWorldNotify.
 const WM_WORLD_NOTIFY = 0x3e9;
-// Messages windowProc handles that host/ does not name (winuser.h, mmsystem.h).
-const WM_DEADCHAR = 0x103;
-const MM_MCINOTIFY = 0x3b9;
-// Window-class and window setup values (winuser.h, wingdi.h). TODO(r13): move to the shared Windows SDK constant
-// module.
-const CS_VREDRAW_HREDRAW = 3;                 // CS_VREDRAW | CS_HREDRAW
-const BLACK_BRUSH = 4;
-const WS_POPUP = 0x80000000;
-const SM_CXSCREEN = 0;
-const SM_CYSCREEN = 1;
-// MM_MCINOTIFY's wParam when the CD track played to its end.
-const MCI_NOTIFY_SUCCESSFUL = 1;
 
 /** G.selectedScenario values (episode indices into EPISODE_FILE_NAMES) that the app tests. */
 export const SCENARIO = {
@@ -504,7 +491,7 @@ export class CApp {
         }
         // Every WNDCLASSA field is written before RegisterClassA.
         const wndClass = new WndClass();
-        wndClass.style = CS_VREDRAW_HREDRAW;
+        wndClass.style = CS_VREDRAW | CS_HREDRAW;
         wndClass.lpfnWndProc = mainWindowProc;                  // lpfnWndProc
         wndClass.cbClsExtra = 0;
         wndClass.cbWndExtra = 0;
