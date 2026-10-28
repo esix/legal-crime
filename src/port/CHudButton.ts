@@ -69,8 +69,8 @@ export class CHudButton {
         sprite = (sprite + 1) | 0;
       }
       const bottomY = (this.y + this.height) | 0;            // y + h
-      // signed w/2, truncating
-      let centerX = (this.width - (this.width >> 31)) >> 1;
+      // signed w/2, truncating (width is an int32)
+      let centerX = (this.width / 2) | 0;
       centerX = (centerX + this.x) | 0;
       return spriteDrawer.drawSprite(sprite, centerX, bottomY, -1);
     }
@@ -204,9 +204,7 @@ export class CHudButton {
     // Original: sub_414d40 at 0x414d40
     /** Returns 1 if a command sprite is assigned (sprite index >= 0), else 0. */
     hasCommand() {
-      const sprite = this.spriteIndex;
-      const cf = sprite >>> 31;
-      return (0 - cf) + 1;                       // 1 if spriteIndex >= 0, else 0
+      return (this.spriteIndex >>> 31) === 0 ? 1 : 0;   // the sign bit clear: spriteIndex >= 0
     }
 
     // Original: sub_414d60 at 0x414d60

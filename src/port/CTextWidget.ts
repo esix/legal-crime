@@ -62,7 +62,7 @@ export class CTextWidget extends CTextWidgetBase {
         const caretColor = 0x808080;
         // text vertically centred in the box
         let offsetY = (this.height - font.cellH) | 0;
-        offsetY = (offsetY - (offsetY >> 31)) >> 1;
+        offsetY = (offsetY / 2) | 0;                    // signed, truncating
         if (offsetY < 0) {
             offsetY = 0;
         }
@@ -247,7 +247,6 @@ export class CTextWidget extends CTextWidgetBase {
         } else {
             inside = 1;
         }
-        inside = (inside) < 1 ? 0 : 1;
         return inside;
     }
 
