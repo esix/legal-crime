@@ -439,7 +439,7 @@ export class CCListCommunication {
         if (result === 0) {
           isBound = 1;
         }
-        port = (port & 0xffff0000) | ((port + 1) & 0xffff);
+        port = setLo16(port, port + 1);
         if ((isBound & 0xffff) !== 0) break;
       } while ((port & 0xffff) < NET_PORT.LIST_CLIENT + 1);
       // The failure exits after the socket exists: close it, clean up Winsock and return the failure code.

@@ -89,9 +89,7 @@ export class CGameSetupPlayerList {
       const item = result;
       if (item !== 0) {
         result = this.items.removeCurrent();
-        if (item !== 0) {
-          result = item.destroy(1);
-        }
+        result = item.destroy(1);
       }
       return result;
     }
@@ -241,9 +239,7 @@ export class CGameSetupPlayerList {
         result = item.isPresent();
         if (result === 0) {
           this.items.removeCurrent();
-          if (item !== 0) {
-            item.destroy(1);
-          }
+          item.destroy(1);
           result = this.items.moveFirst();
           item = result;
         } else {

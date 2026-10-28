@@ -19,11 +19,9 @@ import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
-// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont), plus ALIGN_CENTER to centre the
-// text on x, and the colour index of its table.
-// TODO(r13): move to P5's text style module (FONT, ALIGN_CENTER, ALIGNED_TEXT_COLOR).
+// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont) and the colour index of its table.
+// TODO(r13): move to P5's text style module (FONT, ALIGNED_TEXT_COLOR).
 const FONT = { ARIAL14: 0, ARIAL16: 1, ARIAL24_BOLD: 2, ARIAL16_BOLD: 3, ARIAL28_BOLD: 4 } as const;
-const ALIGN_CENTER = 100;
 const ALIGNED_TEXT_COLOR = { GREEN: 0, RED: 1, YELLOW: 2, BLUE: 3, BROWN: 4, BROWN_NO_SHADOW: 5 } as const;
 
 // The three buttons (RECT table at 0x480c4c; inclusive hit-test bounds, picture blitted at left, top) with their
@@ -286,7 +284,7 @@ export class CNewGameScreen {
       }
       const loaded = this.loadScreenBitmaps();
       // 0 if the loader returned 0, else 1
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded === 0 ? 0 : 1;
     }
 
     // Original: sub_4249a0 at 0x4249a0
@@ -1103,15 +1101,17 @@ export class CNewGameScreen {
         return 0;
       }
       if (this.localPlayerId < 1) {
-        L4266e1: {
-          if (this.isJoinRequestSent === 0) {
-            statusPacket.writeJoinRequestMessage();
-            result = (comm as GameCommunication).sendPacket(statusPacket);
-            if (result !== 0) {
-              this.isJoinRequestSent = 1;
-              break L4266e1;
-            }
+        // no slot yet: the join request, until one was sent; a packet not sent is deleted
+        let sent = false;
+        if (this.isJoinRequestSent === 0) {
+          statusPacket.writeJoinRequestMessage();
+          result = (comm as GameCommunication).sendPacket(statusPacket);
+          if (result !== 0) {
+            this.isJoinRequestSent = 1;
+            sent = true;
           }
+        }
+        if (!sent) {
           if (statusPacket !== 0) {
             result = statusPacket.destroy(1);
           }

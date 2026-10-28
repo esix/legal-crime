@@ -9,7 +9,7 @@
 // Original: vtable 0x48df50, size 0xe0.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highUint16, int16, ugt, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
+import { highUint16, int16, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { htons, inet_addr } from "../runtime/win32.ts";
 import { CONTROL_MSG, CPacketAck, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.ts";
@@ -93,36 +93,20 @@ export class CNetPlayerSlot extends CRefItem {
       let walked = 0;
       const list = this.unackedList;
       let packet = list.moveFirst();
-      walk: {
-        if (packet === 0) break walk;
-        {
-          const tick = readTickCount();
-          const lastSend = packet.getLastSendTick();
-          const resends = packet.getResendCount() & 0xff;
-          const timeout = comm.getRetryTimeout(resends);
-          const deadline = (lastSend + timeout) | 0;
-          if ((tick | 0) > deadline) break walk;             // signed; GetTickCount is u32
-        }
-        {
-          const window = comm.getSendWindow();
-          const prevWalked = walked;
-          walked = (walked + 1) | 0;
-          if ((window | 0) <= prevWalked) break walk;
-        }
-        for (;;) {
-          packet = list.moveNext();
-          if (packet === 0) break walk;
-          const tick = readTickCount();
-          const lastSend = packet.getLastSendTick();
-          const resends = packet.getResendCount() & 0xff;
-          const timeout = comm.getRetryTimeout(resends);
-          const deadline = (lastSend + timeout) | 0;
-          if ((tick | 0) > deadline) break walk;             // signed; GetTickCount is u32
-          const window = comm.getSendWindow();
-          const prevWalked = walked;
-          walked = (walked + 1) | 0;
-          if (!((window | 0) > prevWalked)) break walk;
-        }
+      while (packet !== 0) {
+        // stop at the first packet whose resend timeout has run out ...
+        const tick = readTickCount();
+        const lastSend = packet.getLastSendTick();
+        const resends = packet.getResendCount() & 0xff;
+        const timeout = comm.getRetryTimeout(resends);
+        const deadline = (lastSend + timeout) | 0;
+        if ((tick | 0) > deadline) break;                  // signed; GetTickCount is u32
+        // ... or once the send window is walked
+        const window = comm.getSendWindow();
+        const prevWalked = walked;
+        walked = (walked + 1) | 0;
+        if ((window | 0) <= prevWalked) break;
+        packet = list.moveNext();
       }
       const window = comm.getSendWindow();
       if ((window | 0) <= walked) {
@@ -145,12 +129,11 @@ export class CNetPlayerSlot extends CRefItem {
       if ((value & 0xffff) === 0) {
         return value;
       }
-      let message = "";
       for (;;) {
         // the id byte is zero-extended
         const playerByte = this.playerId & 0xff;
-        // "Msg %ld (player %d) acknowledged."
-        message = format("Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
+        // a debug line the original formats into a local buffer and never shows
+        format("Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
         unacked.removeCurrent();
         if ((packet as CPacketAck | 0) !== 0) {
           packet.destroy(1);
@@ -177,30 +160,28 @@ export class CNetPlayerSlot extends CRefItem {
       const { sequence, ackSequence } = packet.readHeader();
       this.acknowledgeUpTo(ackSequence);
       let result: any = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);
-      deliver: {
-        if ((result & 0xffff) !== 0) break deliver;
+      let isDuplicate = (result & 0xffff) !== 0;               // already delivered
+      if (!isDuplicate) {
+        // insert it before the first queued packet that does not come before it
         const scanList = this.receivedList;
         let item = scanList.moveFirst();
-        findInsertPos: {
-          if (item === 0) break findInsertPos;
-          let seqCmp = this.isSeqBefore(item.getSequence(), sequence);
-          if ((seqCmp & 0xffff) === 0) break findInsertPos;
-          for (;;) {
-            item = scanList.moveNext();
-            if (item === 0) break findInsertPos;
-            seqCmp = this.isSeqBefore(item.getSequence(), sequence);
-            if ((seqCmp & 0xffff) === 0) break findInsertPos;
-          }
+        while (item !== 0 && (this.isSeqBefore(item.getSequence(), sequence) & 0xffff) !== 0) {
+          item = scanList.moveNext();
         }
         if (item === 0) {
           this.receivedList.insertItem(LIST_INSERT.BACK, packet);
         } else {
           result = item.getSequence();
-          if (result === sequence) break deliver;
-          this.receivedList.insertItem(LIST_INSERT.BEFORE, packet);
+          isDuplicate = result === sequence;
+          if (!isDuplicate) {
+            this.receivedList.insertItem(LIST_INSERT.BEFORE, packet);
+          }
         }
+      }
+      if (!isDuplicate) {
+        // advance the last in-order sequence over the run of queued packets
         const runList = this.receivedList;
-        item = runList.moveFirst();
+        let item = runList.moveFirst();
         if (item !== 0) {
           do {
             const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
@@ -654,19 +635,15 @@ export class CNetPlayerSlot extends CRefItem {
 
     // initSlotEnd: in game and connected, no drop yet, and the ping ring reset.
     initSlotEnd() {
-      let flag = 1;
-      this.inGameFlag = flag;
-      this.connectedFlag = flag;
+      this.inGameFlag = 1;
+      this.connectedFlag = 1;
       this.dropNoticeCount = 0;
-      flag = flag >> 8;
-      this.dropTurn = (flag << 24) >> 24;
-      this.recoveryPeerId = (flag << 24) >> 24;
-      let k = 0;
-      do {
+      this.dropTurn = 0;                                  // (the original stores the byte above the flag word's 1)
+      this.recoveryPeerId = 0;
+      for (let k = 0; k < PING_RING_SIZE; k++) {
         this.roundTripSamples[k] = INITIAL_ROUND_TRIP_MS;
         this.pingSentTicks[k] = NO_PING_STAMP;
-        k = k + 1;
-      } while (ugt(0x28, Math.imul(k, 4)));             // unsigned
+      }
       this.pingRingIndex = 0;
     }
 }

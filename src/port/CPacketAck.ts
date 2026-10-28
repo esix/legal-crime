@@ -54,10 +54,9 @@ export class CPacketAck extends CPacket {
     initPacketAck(): this {
         this.initPacket();
         setClass(this, CPacketAck);
-        const zero = 0;
-        this.sequence = zero;
-        this.playerId = zero;
-        this.ackNumber = zero;
+        this.sequence = 0;
+        this.playerId = 0;
+        this.ackNumber = 0;
         this.lastSendTick = readTickCount() | 0;
         this.resendCount = 0;
         this.firstSendTick = 0;
@@ -71,10 +70,9 @@ export class CPacketAck extends CPacket {
     initPacketAckFromAddr(familyPort: number, ipAddr: number, sinZeroLo: number, sinZeroHi: number): this {
         this.initPacket();
         setClass(this, CPacketAck);
-        const zero = 0;
-        this.sequence = zero;
-        this.playerId = zero;
-        this.ackNumber = zero;
+        this.sequence = 0;
+        this.playerId = 0;
+        this.ackNumber = 0;
         // 16-byte copy into the nested SOCKADDR_IN
         const dstAddr = this.peerAddress;
         dstAddr.sinFamily = uint16(familyPort);                               // sin_family

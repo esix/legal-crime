@@ -9,7 +9,7 @@ import { loadPictureSurface } from "../host/display.ts";
 import { fillRect, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16, ult } from "../runtime/mem.ts";
+import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CONNECT_STATUS, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.ts";
@@ -705,10 +705,9 @@ export class CStartNetScreen {
           } else {
             const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
             if (nextVersion === int16(item.getVersionCode())) {
-              // zero iff the value is even
+              // an odd version (the original computes the signed remainder v % 2 branch-free)
               const v = int16(item.getVersionCode());
-              const signMask = v >> 31;
-              if ((signMask + ((v ^ signMask) & 1)) !== 0) {
+              if ((v % 2) !== 0) {
                 textStyle = ALIGNED_TEXT_COLOR.RED;
               } else {
                 textStyle = ALIGNED_TEXT_COLOR.YELLOW;
@@ -743,8 +742,7 @@ export class CStartNetScreen {
             const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
             if (nextVersion === int16(item.getVersionCode())) {
               const v = int16(item.getVersionCode());
-              const signMask = v >> 31;
-              isEven = (signMask + ((v ^ signMask) & 1)) === 0;
+              isEven = (v % 2) === 0;
             }
             if (isEven) {
               // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past G.gameTypeNames[6].
@@ -1317,6 +1315,6 @@ export class CStartNetScreen {
 export function prepareStartNetScreen(screen: CStartNetScreen) {
   const loaded = screen.loadScreenSurfaces();
   // 0 if loaded == 0, else 1
-  return ult(loaded, 1) ? 0 : 1;
+  return loaded === 0 ? 0 : 1;
 }
 

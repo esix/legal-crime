@@ -694,7 +694,6 @@ export class CPacket extends CRefItem {
       } else {
         result = 0;
       }
-      result = ((result < 1) ? -1 : 0) + 1;
       return result;
     }
 

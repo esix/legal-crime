@@ -6,7 +6,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, int16, uint16, ult } from "../runtime/mem.ts";
+import { cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.ts";
@@ -702,7 +702,7 @@ export class CJoinGameScreen {
     /** Touches the primary surface and loads screen surfaces; returns 1 on success, else 0. */
     prepareSurfaces() {
       const loaded = this.loadScreenSurfaces();
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded === 0 ? 0 : 1;
     }
 }
 

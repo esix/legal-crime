@@ -123,9 +123,6 @@ export function startNetSession(app: CApp, isHost: number) {
         if (!infoWin) {
             return 1;
         }
-        if (!infoWin) {
-            return 1;
-        }
         infoWin.releaseSurface();
         crtOperatorDelete(infoWin);
         return 1;
@@ -169,10 +166,9 @@ export function startNetSession(app: CApp, isHost: number) {
         if (nextVersion !== int16(session.getVersionCode())) {
             return showVersionMismatch();
         }
-        // signed remainder v % 2
+        // an odd version (the original computes the signed remainder v % 2 branch-free)
         const v = int16(session.getVersionCode());
-        const sign = v >> 31;
-        if ((sign + ((v ^ sign) & 1)) !== 0) {
+        if ((v % 2) !== 0) {
             return showVersionMismatch();
         }
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {

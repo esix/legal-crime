@@ -115,10 +115,8 @@ export function dispatchListCommPackets(app: CApp): void {
     // delete infoWin if it exists
     const discardNewInfoWindow = () => {
         if (infoWin !== 0) {
-            if ((infoWin as CInfoWindow | 0) !== 0) {
-                infoWin.releaseSurface();
-                crtOperatorDelete(infoWin);
-            }
+            infoWin.releaseSurface();
+            crtOperatorDelete(infoWin);
         }
     };
 

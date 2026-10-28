@@ -10,7 +10,7 @@
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, int16, int8, localRef, pack16, rd32, uint8, wr32 } from "../runtime/mem.ts";
+import { fieldPtr, int16, int8, localRef, pack16, rd32, setLo16, uint8, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { ACK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
@@ -113,7 +113,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           if (rc === 0) {
             bound = 1;
           }
-          portNo = (portNo & 0xffff0000) | ((portNo + 1) & 0xffff);
+          portNo = setLo16(portNo, portNo + 1);
           if ((bound) !== 0) break;
         } while ((portNo & 0xffff) < NET_PORT.GAME + 1);
         if ((bound) !== 0) {
@@ -588,20 +588,19 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /** Reset traffic statistics and start time; state 1 becomes 2. */
     resetStats() {
       this.statsStartTick = readTickCount() | 0;
-      const zero = 0;
-      this.bytesReceived = zero;
-      this.bytesSent = zero;
-      this.packetsSent = zero;
-      this.packetsReceived = zero;
-      this.resendCount = zero;
-      this.turnCount = zero;
-      this.maxTurnElapsed = zero;
-      this.unusedStat14c = zero;
-      this.keepAlivesSent = zero;
+      this.bytesReceived = 0;
+      this.bytesSent = 0;
+      this.packetsSent = 0;
+      this.packetsReceived = 0;
+      this.resendCount = 0;
+      this.turnCount = 0;
+      this.maxTurnElapsed = 0;
+      this.unusedStat14c = 0;
+      this.keepAlivesSent = 0;
       if (this.statsState === 1) {
         this.statsState = 2;
       }
-      return zero;
+      return 0;
     }
 
     // Original: sub_459f20 at 0x459f20
@@ -1060,9 +1059,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const to = addressSource.copyAddressTo(addrOut);
       const sendLength = (packet.getPayloadLength() + 9) | 0;
       const sent = sendto(this.socket, sendBuf, sendLength, 0, to, 0x10);
-      // carry = sent != 0
-      const carry = (sent | 0) !== 0 ? 1 : 0;
-      return ((((-(sent | 0)) | 0) - carry) >>> 31);
+      // (the original computes this branch-free: (-sent - (sent != 0)) >>> 31)
+      return (sent | 0) > 0 ? 1 : 0;
     }
 
     // Original: sub_458200 at 0x458200
@@ -1077,10 +1075,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.socket = -1;
       this.hostName = "";
       let value = 0;
-      this.port = value;
-      this.mutex = value;
+      this.port = 0;
+      this.mutex = 0;
       // CreateMutexA(NULL, FALSE, NULL)
-      value = CreateMutexA(value, value, value);
+      value = CreateMutexA(0, 0, 0);
       this.mutex = value;                              // HANDLE: host object
       this.isThreadRunning = 0;
       this.localPlayerId = 0;

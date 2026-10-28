@@ -7,7 +7,7 @@
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
-import { fieldPtr, int16, int8, localRef, pack16, rd32, wr32 } from "../runtime/mem.ts";
+import { fieldPtr, int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { ACK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
@@ -105,7 +105,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           if (rc === 0) {
             bound = 1;
           }
-          portNum = (portNum & 0xffff0000) | ((portNum + 1) & 0xffff);
+          portNum = setLo16(portNum, portNum + 1);
           if ((bound) !== 0) break;
         } while ((portNum & 0xffff) < NET_PORT.GAME + 1);
         if ((bound) !== 0) {

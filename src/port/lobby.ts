@@ -149,11 +149,11 @@ export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messa
 export function sumChatLineCounts(chatList: CList<CLobbyChatLine>, skipFirst: number): number {
     let total = 0;
     let item = iterateChatLines(chatList, 1);
-    if (skipFirst !== total) {
+    if (skipFirst !== 0) {
         if (item === 0) {
             return 0;
         }
-        item = iterateChatLines(chatList, total);
+        item = iterateChatLines(chatList, 0);
     }
     while (item !== 0) {
         total = (total + item.getLineCount()) | 0;
