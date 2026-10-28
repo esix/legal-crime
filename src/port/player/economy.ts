@@ -1,5 +1,7 @@
-// CPlayer's hourly economy: income, salaries and net cash flow, the per-category income, market share and
-// income multipliers, and the (uncalled) heat lookups.
+// CPlayer's hourly economy statistics: net and gross income, salary expenses, the per-category income, market share
+// and income multipliers, and the (uncalled) heat lookups. No money moves here: businesses accrue income in
+// CBusinessBuilding's income slots, collectors bring it to CPlayer.addIncome, and CCharacter.paySalaryAndHeal pays the
+// salaries.
 // <imports>
 import { int16 } from "../../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toFloat32 } from "../../runtime/x87.ts";
@@ -26,7 +28,7 @@ const MIN_MARKET_TOTAL = 0x4c4b40;
 
 // Original: sub_430c30 at 0x430c30
 // Returns the last category level read (sign-extended).
-/** Recompute income, salaries, net cash flow, per-category income, market share and multipliers. */
+/** Recompute net and gross income, salary expenses, per-category income, market share and multipliers. */
 export function recomputeEconomy(player: CPlayer) {
   let net = 0;
   for (let cat = 0; cat < MARKET_CATEGORY_COUNT; cat++) {
@@ -137,9 +139,9 @@ export function recomputeEconomy(player: CPlayer) {
 // Original: sub_430fc6 at 0x430fc6
 // Two piecewise-linear lookups: INCOME_HEAT_CURVE on grossIncome, POLICE_RELIEF_CURVE on the police bribe total. Both
 // results are float32; tierBase is the last table base value (which the original returns, storing the other two
-// through pointers). No caller.
+// through pointers). No caller, so it is not exported.
 /** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
-export function getHeatFactors(player: CPlayer): { incomeHeat: number; policeRelief: number; tierBase: number } {
+function getHeatFactors(player: CPlayer): { incomeHeat: number; policeRelief: number; tierBase: number } {
   let tier = 0;
   let key = player.grossIncome;
   if (key > INCOME_HEAT_CURVE[1].key) {

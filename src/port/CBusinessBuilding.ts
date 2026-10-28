@@ -30,7 +30,7 @@ import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlay
 const BUSINESS_EVENT = {
     /** Income slot (business types with a nonzero income): see onIncomeSlotEvent. */
     INCOME_SLOT: 1,
-    /** Weekly reset of the income percentage. */
+    /** Weekly reset of the income percentage (always 100 already); an unowned business also drops its income. */
     WEEKLY_RESET: 2,
     /** Periodic collector flag refresh, scan and repair. */
     SCAN: 4,
@@ -74,8 +74,8 @@ export class CBusinessBuilding extends CStaticObject {
     declare unusedB0: number;          // only zeroed by the constructor
     declare businessType: number;       // index into BUSINESS_TYPES
     declare unusedTimeB8: CPtr;
-    declare incomePercent: number;
-    declare incomePercentF: number;
+    declare incomePercent: number;     // always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
+    declare incomePercentF: number;    // float32 copy of incomePercent; never read
     declare currentCommand: CCommand | 0;   // a running repair or upgrade
     declare buildingAnimFrame: number;
     declare collectorActive: number;
@@ -152,6 +152,8 @@ export class CBusinessBuilding extends CStaticObject {
         scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getMinutesPerHour() >>> 0);
         return 1;
       }
+      // INCOME_SLOT and WEEKLY_RESET reschedule themselves only for a nonzero income; no business type has income 0, so
+      // they always continue.
       if (code === BUSINESS_EVENT.INCOME_SLOT) {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
           return onIncomeSlotEvent(this);
@@ -909,6 +911,8 @@ export class CBusinessBuilding extends CStaticObject {
       this.unusedTimeB8.setValue(0);
       this.buildingAnimFrame = 0;
       this.collectorActive = 1;
+      // Quirk of the original: the game clock starts at 0, so isUnderAttack() is 1 until game minute 50 and every
+      // business the local player has seen blinks on the minimap (shouldFlashOnMinimap) until then.
       const damageTime = (-0xa) >>> 0;
       this.lastDamageTime.setValue(damageTime);
       this.displayedBusinessType = businessIdx | 0;

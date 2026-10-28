@@ -114,7 +114,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430790 at 0x430790
-    // Returns the adjusted amount.
+    // While netIncome > 0 the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
+    // bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
+    // favourPoints[body]; the cash gets amount - pool + what is left of the pool after the four shares (truncated
+    // after each subtraction). Returns that amount.
     /** Add income to cash after diverting the bribe shares into the per-body bribe totals and favour points. */
     addIncome(amount: number) {
       let adjusted = amount | 0;
@@ -580,7 +583,7 @@ export class CPlayer extends CGameObject {
       // (double)(uint32)elapsed
       const elapsedFp = crtLoadDouble(crtUint32ToDouble(elapsed));
       let ratio = toDouble(elapsedFp);
-      if (x87Lt(elapsedFp, fromInt32(0))) {
+      if (x87Lt(elapsedFp, fromInt32(0))) {        // never true: the value is unsigned
         return toDouble(fromInt32(0));
       }
       const raidDuration = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);

@@ -183,7 +183,8 @@ export const FAVOUR = {
     RECRUIT_CADILLAC: 0x5,
     /** Recruit a thompson man. */
     RECRUIT_THOMPSON_MAN: 0x6,
-    // FBI: 7..0xf are timed reports (player/fbiReports.ts: every 28 days for 7, weekly for the others)
+    // FBI: 7..0xb, 0xd and 0xf are the timed reports (TIMED_EFFECT_ACTIONS in player/fbiReports.ts: every 28 days for
+    // 7, weekly for the others); 0xe and 0x11 are HQ menu actions, 0x12 a unit command
     /** Report: "%s has a business at ..." (a rival's racket is revealed). */
     REVEAL_BUSINESS: 0x7,
     /** Report: "%s's funds are %s". */

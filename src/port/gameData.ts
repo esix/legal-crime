@@ -7,15 +7,20 @@
 //   fireRate            shots per attack tick (float32); below 1 the unit fires every 1/fireRate ticks
 //   minDamageVsPerson / maxDamageVsPerson   damage range against people on foot
 //   minDamage / maxDamage                   damage range against anything else
-//   hitChance           percent; maxHitPoints
+//   hitChance           percent
+//   maxHitPoints        hit points are a 16-bit field (CMapObject.adjustHitPoints): keep this at most 32767
 //   range               attack range in cells (float32)
 //   stepDuration        game time per movement step
-//   cost                recruit price; salary  monthly salary
+//   cost                recruit price
+//   salary              weekly salary; CCharacter.paySalaryAndHeal pays salary / 7 a day
 //   recruitTime         recruit duration
 //   attackRadius, scatterChance
 //   visionRadius        vision radius while standing / fighting; walkVisionRadius  while walking
 //   reloadTime          game-time delay between shots; canFireFromCar  1 if the unit can shoot from a car
 // (bytes +0x10, +0x1a and +0x32 are never read.)
+// Unit strength is also set outside this table: the AI rates armies with its own UNIT_STRENGTH table (CAIPlayer.ts),
+// cops and HQs have fixed hit points (CCop.getMaxHitPoints, CHotelHQ.getMaxHitPoints), and a fortification shoots
+// with row 1, PISTOL_MAN (CBusinessBuilding.getShotsPerAttack and the damage and hit chance getters).
 export interface UnitType {
     fireRate: number;
     minDamageVsPerson: number;
@@ -74,16 +79,27 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 // Business types 0..160 (table at 0x47ddc0, 0x30 bytes per type; copies at 0x4862b8, 0x48ef38, 0x4817ec, 0x4737c0
 // and 0x4796b4).
 //   name           business name
-//   price          purchase price; income  base income
+//   price          purchase price; it also picks the value tier, and so the permit, raid and demolish favours
+//                  (getBusinessValueTier in cityMap.ts)
+//   income         base income per week, paid out in 441 slots (CBusinessBuilding's onIncomeSlotEvent); a negative
+//                  income is an upkeep the owner pays
 //   tier           size tier (1..4); block cells ask for tier 1/2/3, 0 = any
-//   illegalKind    ILLEGAL_KIND: 0 legal, 1..4 the rackets, 5 support
-//   maxHitPoints, baseRisk
+//   illegalKind    ILLEGAL_KIND: 0 LEGAL, 1 BOOTLEGGING, 2 ENTERTAINMENT, 3 GAMBLING, 4 TROUBLESHOOTING, 5 SUPPORT
+//   maxHitPoints   16-bit, and not 0 (getRepairCost divides by it); baseRisk
 //   upgradeTime    game time an upgrade to this type takes
 //   visibility     2 = an ownership change is announced to the other players
-//   districtClass  DISTRICT_CLASS the type belongs to (ANY: any district)
-//   category       BUSINESS_CATEGORY (LEGAL, RACKET, COLLECTION_CENTER, TRAINING_CENTER, FORTIFICATION; a fortification
-//                  shoots like UNIT_TYPE.PISTOL_MAN)
+//   districtClass  DISTRICT_CLASS: 0 SLUM, 1 MIDDLE_CLASS, 2 CENTER, 3 ANY (fits any district)
+//   category       BUSINESS_CATEGORY: 0 LEGAL, 2 RACKET, 3 COLLECTION_CENTER, 4 TRAINING_CENTER, 7 FORTIFICATION (no
+//                  type uses 1, 5 or 6; a fortification shoots like UNIT_TYPE.PISTOL_MAN)
 //   needsFavour    nonzero: finishing an upgrade to this type costs FAVOUR.PERMIT_CENTER_TIER2 (word)
+// Changing this table:
+//   - The number, order and legality of the rows feed the random draws of map generation
+//     (CCityBlock.pickRandomBusinessType draws randomBelow(BUSINESS_TYPE_COUNT) until a legal type fits), so adding
+//     or moving a row changes every generated map and fails every replay golden.
+//   - The upgrade menu shows only the first 5 types that fit (business/infoPanel.ts).
+//   - The AI opens only types whose illegalKind is its businessPreference, 1..3 (CAIPlayer.chooseBusinessType).
+//   - The income also sets the capture chance (CAPTURE_CHANCE_CURVE in business/capture.ts); collectors skip types
+//     with income 0 (CCollectorCommand).
 export interface BusinessType {
     name: string;
     price: number;

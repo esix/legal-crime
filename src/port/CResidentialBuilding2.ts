@@ -1,5 +1,5 @@
-// A second residential building variant (extends CResidentialBuilding): fixed income table, info panel with
-// its sprite, no commands.
+// The residential building of the live map (extends CResidentialBuilding; initCityBlock creates it for each cell D
+// and for one B or C cell in four): no shopping event, an info panel with only its sprite, no commands.
 // Original: vtable 0x475a90, size 0x48.
 // <imports>
 import { int16, ult } from "../runtime/mem.ts";

@@ -182,7 +182,7 @@ export const HUD_PORTRAIT = {
 // ---- Map sprites ----
 // Source of truth: the drawSprite calls of the map drawing (CStaticObject.draw, the drawSelectionMarker methods,
 // CHotelHQ.draw, gameScreen/mapView.ts) and CCop.getSpriteId. The business building sprites are tables in
-// CBusinessBuilding.ts.
+// business/drawing.ts.
 /** Sprites drawn on the map view. */
 export const MAP_SPRITE = {
     /** The animated marker under a selected object (the drawSelectionMarker methods). */

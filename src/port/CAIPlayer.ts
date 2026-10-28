@@ -1,7 +1,11 @@
 // A computer-controlled player: periodically recomputes a plan (recruit, open businesses, attack a rival or an
 // intruder near its recruit base) and gives orders to its idle units. Base CPlayer.
 // "Base" here is the player's recruit base (CPlayer.findRecruitBase): its HQ, or else a training centre.
-// aiParams holds 13 int32 tuning parameters (AI_PARAM), overwritten per difficulty by applyDifficulty.
+// aiParams holds 13 int32 tuning parameters (AI_PARAM), overwritten per difficulty by applyDifficulty. The difficulty
+// is the second field of the episode's PLAYER line (world/episodeFile.ts, CAddEpisodePlayerControl).
+// The think events run every three game hours, but the first ORDER_UNITS and EXECUTE_PLAN (hours 1 and 2) come
+// before the first UPDATE_PLAN (hour 3): they act on the plan flags the constructor zeroed, so the units get no
+// attack orders and the plan does nothing.
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -76,9 +80,10 @@ const AI_EVENT = {
 } as const;
 
 // The AI parameters that each difficulty level sets (applyDifficulty), as [AI_PARAM, value] in the order the original
-// sets them. The level is the AI player's number in the episode file (CAddEpisodePlayerControl); levels 1..3 grow
+// sets them. The level is the second field of the episode's PLAYER line (0 there is a human player); levels 1..3 grow
 // more active (bribes, businesses, thugs, salaries), 5 only lets the AI spend into debt, 6 is level 3 plus attacking
-// the local player and the debt. Level 4 and other values change nothing.
+// the local player and the debt. Level 4 and other values change nothing. The shipped episodes use levels 2, 3, 4 and
+// 6 (6, 6, 9 and 20 players); 1 and 5 are never used.
 const LEVEL_3_PRESET: [number, number][] = [
     [AI_PARAM.SAVINGS_SHARE, 0x46], [AI_PARAM.ARMY_SHARE, 0x1e], [AI_PARAM.FBI_SHARE, 0], [AI_PARAM.POLITICIAN_SHARE, 0],
     [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 1], [AI_PARAM.THUG_TARGET, 5],
@@ -211,10 +216,9 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4618d0 at 0x4618d0
     // Gives an idle AI unit an order: attack intruderTarget, attack the local player's recruit base, attack
-    // rivalTarget's recruit base
-    // (all ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME, either a business
-    // search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base when the distance
-    // >= 10.0f.
+    // rivalTarget's recruit base (all ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME,
+    // either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
+    // when the distance >= 10.0f. A thug always goes to the business search, so the AI never orders a thug to attack.
     /** Order a unit to attack targets, hunt businesses, or return to the recruit base. */
     assignUnitOrder(unit: CCharacter) {
       const disabled = unit.isAiControlDisabled();

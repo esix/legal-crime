@@ -13,11 +13,11 @@ export class CMoneyRecipient extends CRefItem {
     // Original: sub_463520 at 0x463520
     // Deleting destructor.
     destroy(flags: number) {
-            setClass(this, CMoneyRecipient);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CMoneyRecipient);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
@@ -45,13 +45,13 @@ export class CMoneyRecipient extends CRefItem {
     }
 
     // Original: sub_463570 at 0x463570
-    /** Returns the recipient player object (+0x8) of this money-transfer list entry. */
+    /** Returns the recipient player object of this money-transfer list entry. */
     getRecipientPlayer() {
         return this.player;
     }
 
     // Original: sub_463590 at 0x463590
-    /** Sets the recipient's checked flag (+0xc) in the money-transfer window; returns it. */
+    /** Sets the recipient's checked flag in the money-transfer window; returns it. */
     setRecipientChecked(checked: number) {
         this.checked = checked | 0;
         return checked | 0;
