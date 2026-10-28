@@ -53,6 +53,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Execute: appends this chunk's start points to the map setup control. The event code is never read.
     onTimerEvent(eventCode: number) {
         const mapSetup = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
+        // TODO(r16): fieldPtr(this, 0x10) is startPoints; use fieldPtrOf(this, "startPoints") once runtime/mem.ts has it.
         (mapSetup as CMapSetupControl).appendStartPoints(fieldPtr(this, 0x10), this.startPointCount);
         return 1;
     }
@@ -74,6 +75,7 @@ export class CMapStartPointChunkControl extends CControl {
         // Original bug: the original can overflow startPoints here (no clamp: count > 30 overwrites startPointCount
         // and memory past the object); the port's memmove has no memory past the object, so the overwrite is not
         // reproduced.
+        // TODO(r16): fieldPtr(this, 0x10) is startPoints; use fieldPtrOf(this, "startPoints") once runtime/mem.ts has it.
         memmove(fieldPtr(this, 0x10), srcPoints, byteCount);
         this.startPointCount = int16(count);
         return this;

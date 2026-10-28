@@ -11,7 +11,7 @@ import { clock, memmove, srand } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { FACTORY_ID, WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
+import type { CGameInput, CGameObject, CGameOutput, CWorld } from "./classes.ts";
 import type { BlockOperand } from "../runtime/mem.ts";
 
 /** One block of the map: the block type placed with its top-left corner at cell (x, y). */
@@ -63,6 +63,10 @@ function issueInChunks(getCount: () => number, chunkSize: number, issueChunk: (f
 
 // vtable 0x475e3c
 export class CMapSetupControl extends CControl {
+    // The world is set before any method that reads it runs: by the constructor, by CWorld.issueCommand, or by the
+    // packet reader (CGameInput_Packet.readCommand) right after the factory's default constructor, which stores 0.
+    // (CMapListEntry uses a default-constructed one only to read a map file's header.)
+    declare world: CWorld;
     declare mapHeight: number;
     declare mapWidth: number;
     declare randomSeed: number;
@@ -95,11 +99,11 @@ export class CMapSetupControl extends CControl {
     onAfterIssue() {
       issueInChunks(() => this.blockRecordCount, BLOCK_CHUNK_SIZE, (first, count) => {
         let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, first, BLOCK_RECORD_SIZE), count);
-        (this.world as CWorld).issueCommand(cmd);
+        this.world.issueCommand(cmd);
       });
       issueInChunks(() => this.startPointCount, START_POINT_CHUNK_SIZE, (first, count) => {
         let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, first, START_POINT_SIZE), count);
-        (this.world as CWorld).issueCommand(cmd);
+        this.world.issueCommand(cmd);
       });
       return;                         // the original returns a stale value here (last call's result)
     }
@@ -127,7 +131,7 @@ export class CMapSetupControl extends CControl {
       this.startPointCursor = int16(this.startPointCursor + int16(count));
       if (this.startPointCursor === this.startPointCount) {
         this.buildCity();
-        (this.world as CWorld).addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
+        this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
       }
       // the original returns a stale value here
       return;
@@ -136,8 +140,8 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403690 at 0x403690
     /** Allocates the map grid, places start points and creates all city blocks. */
     buildCity() {
-      (this.world as CWorld).initMapGrid(this.mapWidth, this.mapHeight);
-      (this.world as CWorld).setStartPositions(elemPtr(this.startPoints, 0, START_POINT_SIZE), this.startPointCount);
+      this.world.initMapGrid(this.mapWidth, this.mapHeight);
+      this.world.setStartPositions(elemPtr(this.startPoints, 0, START_POINT_SIZE), this.startPointCount);
       let i = 0;
       if (this.blockRecordCount > i) {
         do {
@@ -146,14 +150,14 @@ export class CMapSetupControl extends CControl {
           const packedPos = pack16(rec.x, rec.y);
           let block = new CCityBlock();
           block = block.initCityBlock(this.world, packedPos, rec.blockType);
-          (this.world as CWorld).registerObject(block);
+          this.world.registerObject(block);
           i = int16(i + 1);
         } while (this.blockRecordCount > i);
       }
-      (this.world as CWorld).setAlliedVictoryMode(this.alliedVictoryMode);
-      (this.world as CWorld).setStartingMoney(this.startingMoney);
-      (this.world as CWorld).startWorldTimers();
-      (this.world as CWorld).markMapLoaded();
+      this.world.setAlliedVictoryMode(this.alliedVictoryMode);
+      this.world.setStartingMoney(this.startingMoney);
+      this.world.startWorldTimers();
+      this.world.markMapLoaded();
       // the original returns a stale value here
       return;
     }
@@ -305,7 +309,7 @@ export class CMapSetupControl extends CControl {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CMapSetupControl);
-      this.world = 0;
+      (this as CGameObject).world = 0;
       this.blockRecordCount = 0;
       this.blockRecordCursor = 0;
       this.startPointCount = 0;
