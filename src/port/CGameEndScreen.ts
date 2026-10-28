@@ -117,7 +117,7 @@ export class CGameEndScreen {
       } else {
         this.chatInput.setFocused(0);
       }
-      this.graphMode = 0;
+      this.graphMode = GRAPH_MODE.INCOME;
       this.graphMaxValue = startingMoney | 0;
       return this;
     }
@@ -594,27 +594,27 @@ export class CGameEndScreen {
       if (clickY >= 0xaa) {
         return 0;
       }
-      // switch 0 / 1 / 2 (else unchanged)
+      // (any other mode stays unchanged)
       const mode = this.graphMode;
-      if (mode === 0 || mode === 1) {
-        if (mode === 0) {
+      if (mode === GRAPH_MODE.INCOME || mode === GRAPH_MODE.CASH) {
+        if (mode === GRAPH_MODE.INCOME) {
           if (clickX > 0x88 && clickX < 0xce) {
-            this.graphMode = 1;
+            this.graphMode = GRAPH_MODE.CASH;
           }
         } else {
           if (clickX > 0x28 && clickX < 0x7a) {
-            this.graphMode = 0;
+            this.graphMode = GRAPH_MODE.INCOME;
           }
         }
         if (clickX > 0xce && clickX < 0x12c) {
-          this.graphMode = 2;
+          this.graphMode = GRAPH_MODE.UNITS;
         }
-      } else if (mode === 2) {
+      } else if (mode === GRAPH_MODE.UNITS) {
         if (clickX > 0x32 && clickX < 0x7a) {
-          this.graphMode = 0;
+          this.graphMode = GRAPH_MODE.INCOME;
         }
         if (clickX > 0x7a && clickX < 0xcc) {
-          this.graphMode = 1;
+          this.graphMode = GRAPH_MODE.CASH;
         }
       }
       if (this.graphMode !== oldMode) {
@@ -658,26 +658,23 @@ export class CGameEndScreen {
         const input = this.chatInput;
         if (cbyte(input.getText(), 0) !== 0) {
           if (commObj !== 0) {
-            let packet = new CPacket().initPacket();
+            const packet = new CPacket().initPacket();
             if (packet !== 0) {
               const chatText = input.getText();
               const playerName = G.app.getConfig().getPlayerName();
               packet.writeChatMessage(playerName, chatText);
               if (commObj.sendPacket(packet) === 0) {
-                if (packet !== 0) {
-                  packet.destroy(1);
-                }
+                packet.destroy(1);                        // (the original tests packet again)
               }
             }
           }
         }
       }
-      // empty string
       return this.chatInput.setText("");
     }
 
     // Original: sub_43ccb0 at 0x43ccb0
-    /** Appends a kind-4 (chat) message to the screen's message log. */
+    /** Appends a MESSAGE_KIND.CHAT message to the screen's message log. */
     addChatMessage(text: string, location: number) {
       return this.chatLog.addMessage(text, location, MESSAGE_KIND.CHAT);
     }
