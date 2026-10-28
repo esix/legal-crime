@@ -3,6 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { byteN, int16, ult } from "../../runtime/mem.ts";
+import { CURSOR } from "../classes.ts";
 import { LIST_INSERT, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { centerViewOnCell } from "./mapView.ts";
@@ -75,7 +76,7 @@ export function deselectObject(screen: CGameScreen, object: CCharacter) {
     return count;
   }
   screen.armedCommand = -1;
-  return G.app.setCursor(0);
+  return G.app.setCursor(CURSOR.ARROW);
 }
 
 // Original: sub_4143e8 at 0x4143e8

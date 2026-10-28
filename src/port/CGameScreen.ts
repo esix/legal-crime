@@ -29,7 +29,7 @@ import { elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
 import { SOUND_SLOT_COUNT } from "./application/sound.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, CURSOR, MUSIC_MODE, Rect, setClass } from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
 import { openPrivateChatEntry, toggleChatEntry } from "./gameScreen/chatEntry.ts";
@@ -257,7 +257,7 @@ export class CGameScreen {
         }
         k = k + 1;
       } while (k < 10);
-      G.app.setCursor(0);
+      G.app.setCursor(CURSOR.ARROW);
       G.app.loadSoundSlots(0);
       let soundId = 0;
       do {

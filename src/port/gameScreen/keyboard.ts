@@ -4,7 +4,7 @@
 import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
 import { playGameSound } from "../app.ts";
-import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
+import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow, CURSOR } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
@@ -217,7 +217,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         screen.moneyWindow = 0;
         return;
       }
-      armLargeButton(0, 1);
+      armLargeButton(0, CURSOR.GOTO);
       return;
     }
     case 0x411594: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
@@ -241,15 +241,15 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         screen.allyWindow = 0;
         return;
       }
-      armLargeButton(1, 2);
+      armLargeButton(1, CURSOR.ATTACK);
       return;
     }
     case 0x411660: {                                    // 'E' / 'e': large button 2
-      armLargeButton(2, 3);
+      armLargeButton(2, CURSOR.PROTECT);
       return;
     }
     case 0x411717: {                                    // 'O' / 'o': large button 5
-      armLargeButton(5, 1);
+      armLargeButton(5, CURSOR.GOTO);
       return;
     }
     case 0x4117ce: {                                    // 'D' / 'd': large button 4, issued to the unit directly
@@ -270,7 +270,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       playGameSound(SOUND.CLICK, 0);
       btnD.setPressed(1);
       selected.issueCommand(btnD.getCommandCode());
-      G.app.setCursor(0);
+      G.app.setCursor(CURSOR.ARROW);
       return;
     }
     case 0x411883: {                                    // 'R' / 'r'

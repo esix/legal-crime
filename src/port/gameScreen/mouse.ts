@@ -5,7 +5,7 @@
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
 import { handleRankWindowCloseClick, playGameSound } from "../app.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, CURSOR, INFO_WINDOW_MODE } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { BUILDING_COMMAND } from "../hudIds.ts";
@@ -332,13 +332,13 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
             const target = ugt(cursorIndex, 5) ? 0x412a7d : CURSOR_BY_COMMAND[cursorIndex];
             switch (target) {
               case 0x412a7d:                                          // ids 3, 5 and default
-                G.app.setCursor(1);
+                G.app.setCursor(CURSOR.GOTO);
                 break;
               case 0x412acd:                                          // ids 1, 4, 6
-                G.app.setCursor(2);
+                G.app.setCursor(CURSOR.ATTACK);
                 break;
               case 0x412adc:                                          // id 2
-                G.app.setCursor(3);
+                G.app.setCursor(CURSOR.PROTECT);
                 break;
               default:
                 throw new Error('sub_411f84: unexpected jump-table target 0x' + target.toString(16) + ' (CURSOR_BY_COMMAND)');
@@ -355,7 +355,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
               } while (unit);
             }
             screen.armedCommand = -1;
-            G.app.setCursor(0);
+            G.app.setCursor(CURSOR.ARROW);
             screen.hudButtons[k].setPressed(1);
           }
         } else {
@@ -368,7 +368,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
         return 0;
       }
       screen.armedCommand = -1;
-      G.app.setCursor(0);
+      G.app.setCursor(CURSOR.ARROW);
       return 0;
     }
     // the minimap
@@ -448,7 +448,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
       if (screen.armedCommand === -1) {
         return scrollToClickedCell(clickCell);
       }
-      G.app.setCursor(0);
+      G.app.setCursor(CURSOR.ARROW);
       const selList = screen.selectionList;
       let unit = selList.seek(LIST_OP.FIRST, 0);
       while (unit) {
@@ -519,7 +519,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
     if (screen.armedCommand === -1) {
       return scrollToClickedCell(clickCell);
     }
-    G.app.setCursor(0);
+    G.app.setCursor(CURSOR.ARROW);
     const selList = screen.selectionList;
     let unit = selList.seek(LIST_OP.FIRST, 0);
     if (!unit) {
@@ -574,7 +574,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
   if (!target) {
     return 0;
   }
-  G.app.setCursor(0);
+  G.app.setCursor(CURSOR.ARROW);
   const clickCell = target.getPosition();
   const selList = screen.selectionList;
   let unit = selList.seek(LIST_OP.FIRST, 0);

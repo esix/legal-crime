@@ -44,7 +44,7 @@ import { mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import { SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
-import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage } from "./application/windowMessages.ts";
+import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
 import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -65,6 +65,26 @@ const WM_WORLD_NOTIFY = 0x3e9;
 // Messages windowProc handles that host/ does not name (winuser.h, mmsystem.h).
 const WM_DEADCHAR = 0x103;
 const MM_MCINOTIFY = 0x3b9;
+// Window-class and window setup values (winuser.h, wingdi.h). TODO(r13): move to the shared Windows SDK constant
+// module.
+const CS_VREDRAW_HREDRAW = 3;                 // CS_VREDRAW | CS_HREDRAW
+const BLACK_BRUSH = 4;
+const WS_POPUP = 0x80000000;
+const SM_CXSCREEN = 0;
+const SM_CYSCREEN = 1;
+// MM_MCINOTIFY's wParam when the CD track played to its end.
+const MCI_NOTIFY_SUCCESSFUL = 1;
+
+/** CApp.cursorIndex and the argument of setCursor: the mouse cursor shown. An index past PROTECT shows ARROW. */
+export const CURSOR = {
+    ARROW: 0,
+    /** A move command is armed. */
+    GOTO: 1,
+    /** An attack command is armed. */
+    ATTACK: 2,
+    /** A protect (patrol / guard) command is armed. */
+    PROTECT: 3,
+};
 
 /** G.selectedScenario values (episode indices into EPISODE_FILE_NAMES) that the app tests. */
 export const SCENARIO = {
@@ -187,11 +207,11 @@ export class CApp {
     }
 
     // Original: sub_408d80 at 0x408d80
-    /** Returns 1011 / frame-timer period, or 10 when the period is not positive. */
+    /** Returns TIMER_MS_PER_SECOND (1011) / frame-timer period, or 10 when the period is not positive. */
     getTicksPerSecond() {
         const periodMs = this.timerPeriodMs;
         if (periodMs > 0) {
-            return idiv32(0x3f3, periodMs, 0x408da2);
+            return idiv32(TIMER_MS_PER_SECOND, periodMs, 0x408da2);
         }
         return 0xa;
     }
@@ -494,21 +514,21 @@ export class CApp {
         }
         // Every WNDCLASSA field is written before RegisterClassA.
         const wndClass = new WndClass();
-        wndClass.style = 3;
+        wndClass.style = CS_VREDRAW_HREDRAW;
         wndClass.lpfnWndProc = mainWindowProc;                  // lpfnWndProc
         wndClass.cbClsExtra = 0;
         wndClass.cbWndExtra = 0;
         wndClass.hInstance = hInstance;
         wndClass.hIcon = LoadIconA(hInstance, "LCICON");
         wndClass.hCursor = LoadCursorA(0, "ARRORCUR");
-        wndClass.hbrBackground = GetStockObject(4);
+        wndClass.hbrBackground = GetStockObject(BLACK_BRUSH);
         wndClass.lpszMenuName = 0;
         wndClass.lpszClassName = "Legal Crime";                       // lpszClassName "Legal Crime"
         RegisterClassA(wndClass);
-        // SM_CYSCREEN (1) is queried before SM_CXSCREEN (0).
-        const screenH = GetSystemMetrics(1);
-        const screenW = GetSystemMetrics(0);
-        const hwnd = CreateWindowExA(0, "Legal Crime", "«Чикаго, 1932: Дон Капоне»", 0x80000000, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
+        // SM_CYSCREEN is queried before SM_CXSCREEN.
+        const screenH = GetSystemMetrics(SM_CYSCREEN);
+        const screenW = GetSystemMetrics(SM_CXSCREEN);
+        const hwnd = CreateWindowExA(0, "Legal Crime", "«Чикаго, 1932: Дон Капоне»", WS_POPUP, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
         if (!hwnd) {
             appendErrorLog("Window creation failed!", 0x397);
             return 0;
@@ -591,21 +611,21 @@ export class CApp {
             }
             if (msg === WM_SETCURSOR) {
                 const cursor = this.cursorIndex;
-                if (ugt(cursor, 3)) {
+                if (ugt(cursor, CURSOR.PROTECT)) {
                     SetCursor(this.arrowCursor);
                     return 1;
                 }
                 switch (cursor) {
-                    case 0:
+                    case CURSOR.ARROW:
                         SetCursor(this.arrowCursor);
                         break;
-                    case 1:
+                    case CURSOR.GOTO:
                         SetCursor(this.gotoCursor);
                         break;
-                    case 2:
+                    case CURSOR.ATTACK:
                         SetCursor(this.attackCursor);
                         break;
-                    case 3:
+                    case CURSOR.PROTECT:
                         SetCursor(this.protectCursor);
                         break;
                 }
@@ -673,7 +693,7 @@ export class CApp {
                 break dflt;
             }
             if (msg === MM_MCINOTIFY) {                      // from the CD audio device
-                if (keyCode !== 1) {
+                if (keyCode !== MCI_NOTIFY_SUCCESSFUL) {
                     break dflt;
                 }
                 G.cdAudio.setMusicMode(MUSIC_MODE.MENU, 1);
@@ -755,20 +775,20 @@ export class CApp {
 
     // Original: sub_41e970 at 0x41e970
     // Returns SetCursor's result.
-    /** Records the cursor index and sets cursor 0..3 (arrow/goto/attack/protect). */
+    /** Records the cursor index (CURSOR) and shows that cursor. */
     setCursor(cursorIndex: number) {
         this.cursorIndex = cursorIndex | 0;
-        if (ugt(cursorIndex, 3)) {
+        if (ugt(cursorIndex, CURSOR.PROTECT)) {
             return SetCursor(this.arrowCursor);
         }
         switch (cursorIndex) {
-            case 0:
+            case CURSOR.ARROW:
                 return SetCursor(this.arrowCursor);
-            case 1:
+            case CURSOR.GOTO:
                 return SetCursor(this.gotoCursor);
-            case 2:
+            case CURSOR.ATTACK:
                 return SetCursor(this.attackCursor);
-            case 3:
+            case CURSOR.PROTECT:
                 return SetCursor(this.protectCursor);
         }
     }
