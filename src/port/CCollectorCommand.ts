@@ -23,140 +23,133 @@ export class CCollectorCommand extends CUnitOrderCommand {
     declare collectionRoundTime: CPtr;
     declare isCollectorStarted: number;
     // Original: sub_428d62 at 0x428d62
-    // The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too.
-    // Returns the result of the last call on each path.
-    // Control flow follows the original's code blocks (pc = address of the next block).
+    // The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too. At an owned income business
+    // the collector takes its income and moves on to the next one of the block, or to the nearest cash depot when
+    // there is none; at a depot (an HQ or a collection centre) it hands the money over and starts the next round;
+    // otherwise it heads for the next business of the block. A dead collector is reported lost; one with no business
+    // left to visit retires. Returns the result of the last call on each path.
     finishCommand() {
       this.resetPositionHistory();
-      let pc;
       if (!(this.actor as CCharacter).isAlive()) {
-        pc = 0x428fcc;
-      } else if (this.destination === 0) {
-        pc = 0x428f20;
+        return this.reportCollectorLost();
+      }
+      if (this.destination === 0) {
+        return this.scheduleNextBusinessOrRetire();
+      }
+      const distance = (this.actor as CCharacter).getDistanceTo(this.destination);
+      const distanceFp = fromDouble(distance);  // float32 value, exact
+      const one = fromInt32(1);
+      // 1.0 < distance, or unordered: not there
+      if (x87LtOrUnordered(one, distanceFp)) {
+        return this.scheduleNextBusinessOrRetire();
+      }
+      if (this.destination.getKind() === KIND.HQ) {
+        return this.depositAndStartNextRound();
+      }
+      if (this.destination.getKind() === KIND.BUSINESS &&
+          (this.destination as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+        return this.depositAndStartNextRound();
+      }
+      if (this.destination.getKind() !== KIND.BUSINESS) {
+        return this.scheduleNextBusinessOrRetire();
+      }
+      const targetOwner = this.destination.getOwner();
+      const actorOwner = (this.actor as CCharacter).getOwner();
+      if (targetOwner !== actorOwner) {
+        return this.scheduleNextBusinessOrRetire();
+      }
+      const income = (this.destination as CBusinessBuilding).collectIncome();
+      (this.actor as CCharacter).addCarriedMoney(income);
+      if (this.isCollectorStarted === 0) {
+        this.isCollectorStarted = 1;
+        this.collectionBlock.onCollectorStarted(this.actor as CCharacter);
+      }
+      this.destination = this.findNextIncomeBusinessInBlock();
+      if (this.destination === 0) {
+        this.destination = this.findNearestCashDepot();
+      }
+      // Detach the actor from the map object hosting it.
+      const actor = this.actor as CCharacter;
+      actor.getHostObject().removeOccupant(actor);
+      return this.scheduleNextStep();
+    }
+
+    // Part of finishCommand in the original (the blocks at 0x428ec2 and 0x428f20, which do the same).
+    /** Heads for the next income business of the block, rescanning it from the start once; retires if none is left. */
+    scheduleNextBusinessOrRetire() {
+      this.destination = this.findNextIncomeBusinessInBlock();
+      if (this.destination === 0) {
+        this.blockScanIndex = 0;
+        this.destination = this.findNextIncomeBusinessInBlock();
+        if (this.destination === 0) {
+          return this.retire();
+        }
+      }
+      return this.scheduleNextStep();
+    }
+
+    // Part of finishCommand in the original (0x428f90 and its inline copies).
+    /** Schedules the next movement step one game hour (getBaseTimeInterval()) from now. */
+    scheduleNextStep() {
+      const now = this.world.getGameTimeValue();
+      const interval = getBaseTimeInterval();
+      const wakeTime = (now + interval) | 0;
+      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime >>> 0));
+    }
+
+    // Part of finishCommand in the original (0x428f42).
+    /** Retires the collector: frees its record in the block, finishes the order and removes the unit. */
+    retire() {
+      const owner = (this.actor as CCharacter).getOwner();
+      this.collectionBlock.removeCollectorEntry(owner);
+      super.finishCommand();
+      (this.actor as CCharacter).markForRemoval();
+      this.world.addToCategoryList(this.actor as CCharacter, WORLD_LIST.DELETE_QUEUE);
+      return this.world.unregisterObject(this.actor as CCharacter);
+    }
+
+    // Part of finishCommand in the original (0x428fcc).
+    /** The collector died: tells the block, then finishes the order. */
+    reportCollectorLost() {
+      this.collectionBlock.onCollectorLost(this.actor as CCharacter);
+      return super.finishCommand();
+    }
+
+    // Part of finishCommand in the original (0x428fe6).
+    /**
+     * At a cash depot: hands the carried money to the owner, heals the collector fully and starts the next round
+     * at the first income business of the block (or retires if there is none).
+     */
+    depositAndStartNextRound() {
+      const money = (this.actor as CCharacter).getCarriedMoney();
+      const player = (this.actor as CCharacter).getOwner() as CPlayer;
+      player.addIncome(money);
+      (this.actor as CCharacter).clearCarriedMoney();
+      const maxHp = (this.actor as CCharacter).getMaxHitPoints();
+      (this.actor as CCharacter).setCurrentHp(maxHp);
+      this.blockScanIndex = 0;
+      this.destination = this.findNextIncomeBusinessInBlock();
+      if (this.destination === 0) {
+        return this.retire();
+      }
+      let nextRound = 0;
+      // Detach the actor from the map object hosting it.
+      const actor = this.actor as CCharacter;
+      actor.getHostObject().removeOccupant(actor);
+      const now = this.world.getGameTimeValue();
+      const quarterWeek = getMinutesPerWeek() >>> 2;
+      // The next round starts a quarter week after the current one, or one game hour (getBaseTimeInterval())
+      // from now if that moment has already passed.
+      const roundEnd = addGameTime(this.collectionRoundTime.value, quarterWeek >>> 0);
+      if (isUnsignedGreater((roundEnd >>> 0), now) === 0) {
+        const interval = getBaseTimeInterval() >>> 0;
+        nextRound = addGameTime(this.world.getGameTimeValue(), interval) >>> 0;
       } else {
-        const distance = (this.actor as CCharacter).getDistanceTo(this.destination);
-        const distanceFp = fromDouble(distance);  // float32 value, exact
-        const one = fromInt32(1);
-        // 1.0 < distance, or unordered
-        if (x87LtOrUnordered(one, distanceFp)) {
-          pc = 0x428f20;
-        } else if (this.destination.getKind() === KIND.HQ) {
-          pc = 0x428fe6;
-        } else if (this.destination.getKind() === KIND.BUSINESS &&
-                   (this.destination as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-          pc = 0x428fe6;
-        } else if (this.destination.getKind() !== KIND.BUSINESS) {
-          pc = 0x428ec2;
-        } else {
-          const targetOwner = this.destination.getOwner();
-          const actorOwner = (this.actor as CCharacter).getOwner();
-          if (targetOwner !== actorOwner) {
-            pc = 0x428ec2;
-          } else {
-            const income = (this.destination as CBusinessBuilding).collectIncome();
-            (this.actor as CCharacter).addCarriedMoney(income);
-            if (this.isCollectorStarted === 0) {
-              this.isCollectorStarted = 1;
-              this.collectionBlock.onCollectorStarted(this.actor as CCharacter);
-            }
-            this.destination = this.findNextIncomeBusinessInBlock();
-            if (this.destination === 0) {
-              this.destination = this.findNearestCashDepot();
-            }
-            // Detach the actor from the map object hosting it.
-            const actor = this.actor as CCharacter;
-            actor.getHostObject().removeOccupant(actor);
-            const now1 = this.world.getGameTimeValue();
-            const interval1 = getBaseTimeInterval();
-            const wakeTime1 = (now1 + interval1) | 0;
-            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime1 >>> 0));
-          }
-        }
+        const quarterWeekAgain = getMinutesPerWeek() >>> 2;
+        nextRound = addGameTime(this.collectionRoundTime.value, quarterWeekAgain >>> 0) >>> 0;
       }
-      for (;;) {
-        switch (pc) {
-          case 0x428ec2: {
-            this.destination = this.findNextIncomeBusinessInBlock();
-            if (this.destination === 0) {
-              this.blockScanIndex = 0;
-              this.destination = this.findNextIncomeBusinessInBlock();
-              if (this.destination === 0) {
-                pc = 0x428f42;
-                continue;
-              }
-            }
-            const now2 = this.world.getGameTimeValue();
-            const interval2 = getBaseTimeInterval();
-            const wakeTime2 = (now2 + interval2) | 0;
-            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime2 >>> 0));
-          }
-          case 0x428f20:
-            this.destination = this.findNextIncomeBusinessInBlock();
-            if (this.destination !== 0) {
-              pc = 0x428f90;
-              continue;
-            }
-            this.blockScanIndex = 0;
-            this.destination = this.findNextIncomeBusinessInBlock();
-            if (this.destination !== 0) {
-              pc = 0x428f90;
-              continue;
-            }
-            pc = 0x428f42;
-            continue;
-          case 0x428f42: {
-            const owner = (this.actor as CCharacter).getOwner();
-            this.collectionBlock.removeCollectorEntry(owner);
-            super.finishCommand();
-            (this.actor as CCharacter).markForRemoval();
-            this.world.addToCategoryList(this.actor as CCharacter, WORLD_LIST.DELETE_QUEUE);
-            return this.world.unregisterObject(this.actor as CCharacter);
-          }
-          case 0x428f90: {
-            const now3 = this.world.getGameTimeValue();
-            const interval3 = getBaseTimeInterval();
-            const wakeTime3 = (now3 + interval3) | 0;
-            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime3 >>> 0));
-          }
-          case 0x428fcc:
-            this.collectionBlock.onCollectorLost(this.actor as CCharacter);
-            return super.finishCommand();
-          case 0x428fe6: {
-            const money = (this.actor as CCharacter).getCarriedMoney();
-            const player = (this.actor as CCharacter).getOwner() as CPlayer;
-            player.addIncome(money);
-            (this.actor as CCharacter).clearCarriedMoney();
-            const maxHp = (this.actor as CCharacter).getMaxHitPoints();
-            (this.actor as CCharacter).setCurrentHp(maxHp);
-            this.blockScanIndex = 0;
-            this.destination = this.findNextIncomeBusinessInBlock();
-            if (this.destination === 0) {
-              pc = 0x428f42;
-              continue;
-            }
-            let nextRound = 0;
-            // Detach the actor from the map object hosting it.
-            const actor = this.actor as CCharacter;
-            actor.getHostObject().removeOccupant(actor);
-            const now = this.world.getGameTimeValue();
-            const quarterWeek = getMinutesPerWeek() >>> 2;
-            // The next round starts a quarter week after the current one, or one game hour (getBaseTimeInterval())
-            // from now if that moment has already passed.
-            const roundEnd = addGameTime(this.collectionRoundTime.value, quarterWeek >>> 0);
-            if (isUnsignedGreater((roundEnd >>> 0), now) === 0) {
-              const interval = getBaseTimeInterval() >>> 0;
-              nextRound = addGameTime(this.world.getGameTimeValue(), interval) >>> 0;
-            } else {
-              const quarterWeekAgain = getMinutesPerWeek() >>> 2;
-              nextRound = addGameTime(this.collectionRoundTime.value, quarterWeekAgain >>> 0) >>> 0;
-            }
-            this.collectionRoundTime.setValue(nextRound);
-            return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, nextRound);
-          }
-          default:
-            throw new Error('sub_428d62: bad pc 0x' + pc.toString(16));
-        }
-      }
+      this.collectionRoundTime.setValue(nextRound);
+      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, nextRound);
     }
 
     // Original: sub_429b00 at 0x429b00
