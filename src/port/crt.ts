@@ -1942,19 +1942,21 @@ export function gmtime(timePtr: Ref<number>): CrtTm | 0 {
     const wday = ((days + 4) % 7) | 0;
     let year = (((days / 1461) | 0) * 4 + 70) | 0;
     const r = (days % 1461) | 0;
+    // r is the day in a four-year cycle starting in a common year (1970, 1971, leap 1972, 1973); the bounds are the
+    // cumulative days at the end of the first three years.
     let leap = 0, yday: number;
-    if (r < 0x16d) yday = r;
-    else if (r < 0x2da) { year++; yday = r - 0x16d; }
-    else if (r < 0x448) { leap = 1; year += 2; yday = r - 0x2da; }
-    else { year += 3; yday = r - 0x448; }
+    if (r < 365) yday = r;
+    else if (r < 730) { year++; yday = r - 365; }
+    else if (r < 1096) { leap = 1; year += 2; yday = r - 730; }
+    else { year += 3; yday = r - 1096; }
     const monthDays = MONTH_DAYS[leap];
     let rem = yday, k = 1;
-    while (k < 0xd) {
+    while (k < 13) {
         const len = monthDays[k];
         if (len > rem) break;
         rem -= len; k++;
     }
-    if (year < 0x46) return 0;
+    if (year < 70) return 0;
     const tm = CRT_TM;
     tm.tm_sec = sec; tm.tm_min = min; tm.tm_hour = hour; tm.tm_mday = rem + 1;
     tm.tm_mon = k - 1; tm.tm_year = year; tm.tm_wday = wday; tm.tm_yday = yday;

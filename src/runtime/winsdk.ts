@@ -57,7 +57,10 @@ export const KEY_EXTENDED_FLAG = 0x1000000;
 export const CS_VREDRAW = 0x1;
 export const CS_HREDRAW = 0x2;
 export const WS_POPUP = 0x80000000;
-export const BLACK_BRUSH = 4;          // GetStockObject
+export const WHITE_BRUSH = 0;          // GetStockObject
+export const BLACK_BRUSH = 4;
+export const BLACK_PEN = 7;
+export const SYSTEM_FONT = 13;
 export const SM_CXSCREEN = 0;          // GetSystemMetrics
 export const SM_CYSCREEN = 1;
 

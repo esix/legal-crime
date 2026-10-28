@@ -5,6 +5,13 @@ import { cbyte, int16 } from "../runtime/mem.ts";
 import { crtExit, crtLdiv, crtLmul, printf } from "./crt.ts";
 // </imports>
 
+// The exponent of modularExponentiate: 160 bits, as 20 big-endian bytes; the last byte holds the least significant bit.
+const EXPONENT_BYTES = 20;
+const EXPONENT_LSB_BYTE = 19;
+// The operations recorded in G.bigNumberOpBuffer.
+const OP_MULTIPLY = 1;
+const OP_SQUARE = 2;
+
 // Original: sub_4403f2 at 0x4403f2
 // Each byte is shifted right, with bit 0 of the previous byte carried into bit 7. The length is read as a
 // 16-bit value. The only caller passes a 20-byte buffer.
@@ -46,7 +53,7 @@ export function hasNonZeroByte(buffer: Uint8Array, count: number): number {
 /** Square-and-multiply modular exponentiation with a 160-bit exponent. */
 export function modularExponentiate(base: number, exponentWords: ArrayLike<number>, modulus: number): number {
   let opCount = 0;
-  const expBytes = new Uint8Array(0x14);
+  const expBytes = new Uint8Array(EXPONENT_BYTES);
   let word = 0;
   do {
     const dw = exponentWords[word] | 0;
@@ -57,23 +64,23 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
     expBytes[at] = (dw & 0xff000000) >>> 24;
     word = int16(word + 1);
   } while ((word & 0xffff) < 5);
-  let nonZero = hasNonZeroByte(expBytes, 0x14);
+  let nonZero = hasNonZeroByte(expBytes, EXPONENT_BYTES);
   while ((nonZero & 0xffff) !== 0) {
     // last byte of the buffer = exponent LSB
-    if ((expBytes[0x13] & 1) !== 0) {
-      G.bigNumberOpBuffer[opCount] = 1;
+    if ((expBytes[EXPONENT_LSB_BYTE] & 1) !== 0) {
+      G.bigNumberOpBuffer[opCount] = OP_MULTIPLY;
       opCount = int16(opCount + 1);
-      expBytes[0x13] = expBytes[0x13] & 0xfe;
+      expBytes[EXPONENT_LSB_BYTE] = expBytes[EXPONENT_LSB_BYTE] & 0xfe;
     } else {
-      G.bigNumberOpBuffer[opCount] = 2;
+      G.bigNumberOpBuffer[opCount] = OP_SQUARE;
       opCount = int16(opCount + 1);
-      shiftBytesRightOneBit(expBytes, 0x14);
+      shiftBytesRightOneBit(expBytes, EXPONENT_BYTES);
     }
     if (opCount >= 0x100) {
       printf("OPBUF exceeded.\n");
       crtExit(1);
     }
-    nonZero = hasNonZeroByte(expBytes, 0x14);
+    nonZero = hasNonZeroByte(expBytes, EXPONENT_BYTES);
   }
   // 64-bit values: result = 1, base and modulus zero-extended
   let resultLo = 1;
@@ -86,7 +93,7 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
   let op = int16(opCount - 1);
   if (op >= 0) {
     do {
-      if (G.bigNumberOpBuffer[op] === 1) {
+      if (G.bigNumberOpBuffer[op] === OP_MULTIPLY) {
         const m = crtLmul(baseHi, resultHi, resultLo, baseLo);
         resultLo = m[0];
         resultHi = m[1];

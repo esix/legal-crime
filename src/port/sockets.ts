@@ -17,6 +17,7 @@ export interface HostEnt {
 // Winsock values the game passes.
 export const AF_INET = 2;
 export const SOCK_DGRAM = 2;
+const FIONBIO = 0x8004667e;   // ioctlsocket command: set non-blocking mode
 
 // The UDP ports of the network channels (see the network map in CGameCommunication.ts).
 export const NET_PORT = {
@@ -28,12 +29,11 @@ export const NET_PORT = {
 } as const;
 
 // Original: sub_433af0 at 0x433af0
-// ioctlsocket(socket, FIONBIO = 0x8004667e, &1) through WSOCK32 ordinal 12. Returns the socket, or -1 if the
-// call's result is negative.
+// ioctlsocket(socket, FIONBIO, &1). Returns the socket, or -1 if the call's result is negative.
 /** Puts a socket into non-blocking mode; returns the socket or -1 on error. */
 export function setSocketNonBlocking(socket: number): number {
     const argp = localRef(1);
-    let result: number = ioctlsocket(socket, 0x8004667e, argp);
+    let result: number = ioctlsocket(socket, FIONBIO, argp);
     if ((result | 0) < 0) {
         result = -1;
         return result;

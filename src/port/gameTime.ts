@@ -18,7 +18,7 @@ export function getWeekLengthMinutes(): number {
 // Original: sub_402cd0 at 0x402cd0
 /** Returns 10080, the number of game minutes in a week. */
 export function getMinutesPerWeek(): number {
-    return 0x2760;
+    return 10080;
 }
 
 // Original: sub_402d20 at 0x402d20
@@ -46,15 +46,15 @@ export function getAppTicksPerSecond(): number {
 // Original: sub_416790 at 0x416790
 // The game's scheduling period is one game hour: scheduled events advance hour by hour (roundUpToNextPeriod), and
 // durations in game hours are written as Math.imul(getMinutesPerHour(), hours).
-/** Returns 0x3c (60), the number of game minutes in one game hour. */
+/** Returns 60, the number of game minutes in one game hour. */
 export function getMinutesPerHour(): number {
-    return 0x3c;
+    return 60;
 }
 
 // Original: sub_420b20 at 0x420b20
 /** Returns the constant 1440 (minutes in a game day). */
 export function getMinutesPerDay(): number {
-    return 0x5a0;
+    return 1440;
 }
 
 // Original: sub_4298d0 at 0x4298d0
