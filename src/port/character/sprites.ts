@@ -87,18 +87,19 @@ const ATTACK_SPRITES: Record<SpriteView, SpriteTable> = {
 // Sprite index for the current state: picks one of the sprite tables above by the state (dying, idle, walking,
 // attacking) and by how the local player sees the unit, then looks up the unit type.
 export function getSpriteId(character: CCharacter) {
-  // Direction offset of the walking and attacking sprites (0x42d8d0: jump table by actionState - 1).
+  // Direction offset of the walking and attacking sprites (0x42d8d0: a jump table on actionState - 1 for states 1..8;
+  // actionState is always an int32, so the switch on the state itself matches it).
   let direction = 0;
   let attacking = 0;
-  switch ((character.actionState - 1) | 0) {
-    case 0: direction = 1; break;                       // actionState 1
-    case 2: direction = 3; break;                       // 3
-    case 3: direction = 2; break;                       // 4
-    case 4: direction = 1; attacking = 1; break;        // 5
-    case 5: attacking = 1; break;                       // 6
-    case 6: direction = 3; attacking = 1; break;        // 7
-    case 7: direction = 2; attacking = 1; break;        // 8
-    default:                                            // actionState 2 and states outside 1..8 (0x42e249)
+  switch (character.actionState) {
+    case ACTION_STATE.WALK_Y_MINUS: direction = 1; break;
+    case ACTION_STATE.WALK_Y_PLUS: direction = 3; break;
+    case ACTION_STATE.WALK_X_MINUS: direction = 2; break;
+    case ACTION_STATE.ATTACK_Y_MINUS: direction = 1; attacking = 1; break;
+    case ACTION_STATE.ATTACK_X_PLUS: attacking = 1; break;
+    case ACTION_STATE.ATTACK_Y_PLUS: direction = 3; attacking = 1; break;
+    case ACTION_STATE.ATTACK_X_MINUS: direction = 2; attacking = 1; break;
+    default:                                            // WALK_X_PLUS and states outside 1..8 (0x42e249)
       if (character.actionState >= ACTION_STATE.DYING_FIRST && character.actionState < ACTION_STATE.GONE) {
         return spriteFromTable(character, DEATH_SPRITES, getSpriteView(character));
       }
