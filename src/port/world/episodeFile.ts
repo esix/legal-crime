@@ -1,0 +1,286 @@
+// CWorld's episode loading: parsing an .epi file into the map, players, victory conditions, units and
+// alliances of a single-player episode.
+// <imports>
+import { int16, pack16, uint16 } from "../../runtime/mem.ts";
+import { fromInt32, toFloat32 } from "../../runtime/x87.ts";
+import { CAddEpisodePlayerControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CReachLocationCondition, CRecruitUnitTypeCondition, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition } from "../classes.ts";
+import { format } from "../crt.ts";
+import { EPISODE_FILE_NAMES } from "../gameData.ts";
+import { TextFile } from "../gameFiles.ts";
+import { LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { appendErrorLog } from "../textLog.ts";
+// </imports>
+import type { CPlayer, CWorld } from "../classes.ts";
+
+// The victory condition types of the episode file's VCOND lines (parseEpisodeFile).
+const VCOND_TYPE = {
+    NET_INCOME: 1,                  // CNetIncomeCondition
+    BUSINESS_COUNT: 2,              // CBusinessCountCondition
+    UNIT_TYPE_ELIMINATED: 3,        // CUnitTypeEliminatedCondition
+    RECRUIT_UNIT_TYPE: 4,           // CRecruitUnitTypeCondition
+    MARKET_SHARE: 5,                // CMarketShareCondition
+    CAPTURE_IN_DISTRICT: 6,         // CCaptureInDistrictCondition
+    REACH_LOCATION: 7,              // CReachLocationCondition
+    BUSINESSES_IN_AREA: 8,          // CBusinessesInAreaCondition
+    UNIT_TYPE_BELOW_COUNT: 9,       // CUnitTypeBelowCountCondition
+} as const;
+
+// Original: sub_43c2b1 at 0x43c2b1
+// The second argument is never read. The episode file names are EPISODE_FILE_NAMES.
+/** Store episode index and load its episode\epN.epi file */
+export function loadEpisode(world: CWorld, episode: number, unused: string | 0) {
+    world.isRandomStart = 0;
+    const epIndex = int16(episode);
+    world.episodeIndex = epIndex;
+    return parseEpisodeFile(world, EPISODE_FILE_NAMES[epIndex]);
+}
+
+// Original: sub_43c2e3 at 0x43c2e3
+// The original returns only 16 bits; the upper half of the return register is stale.
+/** Stores the episode RANDOM flag selecting random vs first-free start positions. */
+function setRandomStartPositions(world: CWorld, randomFlag: number) {
+    const flag = int16(randomFlag);
+    world.isRandomStart = flag;
+    return flag;
+}
+
+// Original: sub_467050 at 0x467050
+/** Returns the first player in WORLD_LIST.PLAYERS whose episode-file id equals episodeId, or 0. */
+function findPlayerByEpisodeId(world: CWorld, episodeId: number) {
+    const wantedId = uint16(episodeId);
+    const players = world.getCategoryList(WORLD_LIST.PLAYERS);
+    let player = players.seek(LIST_OP.FIRST, 0);
+    for (;;) {
+        if (player === 0) {
+            return 0;
+        }
+        if (uint16(player.getEpisodeId()) === wantedId) {
+            return player;
+        }
+        player = players.seek(LIST_OP.NEXT, 0);
+    }
+}
+
+// Original: sub_4670a5 at 0x4670a5
+// Sections: EPI_VER10, FUNDS, MAP, RANDOM, PLAYER*, VCOND*, UNIT*, ALLIANCE*, BRIBEADVANCE*. Errors are written
+// to the error log; "Add player failed!" leaves the file open, as the original does.
+// The original reads each "%d" field into a 16-bit stack variable, so its high half spills into the next
+// variable; the values its callees see are the low words, and point arguments are two of them packed.
+// UNVERIFIED: a field a scan leaves unassigned reads as 0 here (stack garbage in the original); every scan of
+// every shipped episode file assigns all its fields.
+/** Parses an .epi episode file (funds, map, players, vconds, units, alliances); 1 on success. */
+function parseEpisodeFile(world: CWorld, fileName: string) {
+    const epFile = TextFile.open(fileName);
+    if (epFile === null) {
+        appendErrorLog("Couldn't open episode file.", 0x26);
+        return 0;
+    }
+    const fail = (message: string, lineNumber: number) => {
+        appendErrorLog(message, lineNumber);
+        epFile.close();
+        return 0;
+    };
+    // The section label last read (kept when a read finds none: that only happens at the end of the file).
+    let word = "";
+    const readWord = (format: string): string => epFile.scanValues(format).values[0] ?? word;
+
+    word = readWord(" %s \n ");
+    if (word !== "EPI_VER10") {
+        return fail("Unknown episode file version.", 0x2e);
+    }
+    let fields = epFile.scanValues(" %s %ld \n ").values;
+    word = fields[0] ?? word;
+    const funds = fields[1] ?? 0;
+    if (word !== "FUNDS") {
+        return fail("Funds label missing.", 0x37);
+    }
+    fields = epFile.scanValues(" %s %s \n ").values;
+    word = fields[0] ?? word;
+    const mapName = fields[1] ?? "";
+    if (word !== "MAP") {
+        return fail("Map label missing.", 0x40);
+    }
+    const mapControl = new CMapSetupControl().initMapSetupControl(world, funds, 0);
+    if ((mapControl as CMapSetupControl | 0) === 0 || mapControl.loadMapFile(format("Maps\\%s", mapName)) === 0) {
+        return fail("World creation failed! Episode map!", 0x49);
+    }
+    world.issueCommand(mapControl);
+    fields = epFile.scanValues(" %s %d \n ").values;
+    word = fields[0] ?? word;
+    const randomStart = fields[1] ?? 0;
+    if (word !== "RANDOM") {
+        return fail("Random label missing.", 0x53);
+    }
+    setRandomStartPositions(world, randomStart);
+    word = readWord(" %s ");
+
+    // PLAYER <episode id> <AI level, 0 = human> <starts with an HQ> <name>
+    while (word === "PLAYER" && !epFile.eof) {
+        const player = epFile.scanValues(" %d %d %d %[^\n] \n");
+        if (player.count !== 4) {
+            return fail("Syntax error in player desc.", 0x61);
+        }
+        const [episodeId, aiLevel, startsWithHq, name] = player.values;
+        const kind = int16(aiLevel) === 0 ? 0 : 1;
+        const control = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, kind, name, int16(startsWithHq), aiLevel, episodeId);
+        if ((control as CAddEpisodePlayerControl | 0) === 0) {
+            appendErrorLog("Add player failed!", 0x6d);
+            return 0;
+        }
+        world.issueCommand(control);
+        word = readWord("%s ");
+    }
+
+    // VCOND <type> <player id> <type-specific fields>
+    while (word === "VCOND" && !epFile.eof) {
+        const condType = int16(epFile.scanValues(" %d ").values[0] ?? 0);
+        if (condType === VCOND_TYPE.NET_INCOME) {
+            const [playerId = 0, income = 0] = epFile.scanValues(" %d %ld ").values;
+            const condition = new CNetIncomeCondition();
+            world.addVictoryCondition(condition.initNetIncomeCondition(findPlayerByEpisodeId(world, playerId), income));
+        } else if (condType === VCOND_TYPE.BUSINESS_COUNT) {
+            const [playerId = 0, count = 0, kind = 0] = epFile.scanValues(" %d %d %d ").values;
+            const condition = new CBusinessCountCondition();
+            world.addVictoryCondition(condition.initBusinessCountCondition(findPlayerByEpisodeId(world, playerId), count, int16(kind)));
+        } else if (condType === VCOND_TYPE.UNIT_TYPE_ELIMINATED) {
+            const [playerId = 0, unitType = 0] = epFile.scanValues(" %d %d ").values;
+            const condition = new CUnitTypeEliminatedCondition();
+            world.addVictoryCondition(condition.initUnitTypeEliminatedCondition(findPlayerByEpisodeId(world, playerId), int16(unitType)));
+        } else if (condType === VCOND_TYPE.RECRUIT_UNIT_TYPE) {
+            const [playerId = 0, unitType = 0] = epFile.scanValues(" %d %d ").values;
+            const condition = new CRecruitUnitTypeCondition();
+            world.addVictoryCondition(condition.initRecruitUnitTypeCondition(findPlayerByEpisodeId(world, playerId), int16(unitType)));
+        } else if (condType === VCOND_TYPE.MARKET_SHARE) {
+            const vcond = epFile.scanValues(" %d %f %d ");
+            if (vcond.count !== 3) {
+                return fail("Syntax error in vcond 5", 0x99);
+            }
+            const [playerId, share, kind] = vcond.values;
+            const condition = new CMarketShareCondition();
+            world.addVictoryCondition(condition.initMarketShareCondition(findPlayerByEpisodeId(world, playerId), share, int16(kind)));
+        } else if (condType === VCOND_TYPE.CAPTURE_IN_DISTRICT) {
+            const vcond = epFile.scanValues(" %d %d ");
+            if (vcond.count !== 2) {
+                return fail("Syntax error in vcond 6", 0xa5);
+            }
+            const [playerId, district] = vcond.values;
+            const condition = new CCaptureInDistrictCondition();
+            world.addVictoryCondition(condition.initCaptureInDistrictCondition(findPlayerByEpisodeId(world, playerId), int16(district)));
+        } else if (condType === VCOND_TYPE.REACH_LOCATION) {
+            const vcond = epFile.scanValues(" %d %d %d %d %d ");
+            if (vcond.count !== 5) {
+                return fail("Syntax error in vcond 7", 0xb0);
+            }
+            const [playerId, x, y, maxDistance, unitType] = vcond.values;
+            const condition = new CReachLocationCondition();
+            world.addVictoryCondition(condition.initReachLocationCondition(findPlayerByEpisodeId(world, playerId), pack16(x, y),
+                toFloat32(fromInt32(int16(maxDistance))), int16(unitType)));
+        } else if (condType === VCOND_TYPE.BUSINESSES_IN_AREA) {
+            const vcond = epFile.scanValues(" %d %d %d %d %d %d %d ");
+            if (vcond.count !== 7) {
+                return fail("Syntax error in vcond 8", 0xbf);
+            }
+            const [playerId, minX, minY, maxX, maxY, kind, count] = vcond.values;
+            const condition = new CBusinessesInAreaCondition();
+            world.addVictoryCondition(condition.initBusinessesInAreaCondition(findPlayerByEpisodeId(world, playerId), pack16(minX, minY),
+                pack16(maxX, maxY), int16(kind), count));
+        } else if (condType === VCOND_TYPE.UNIT_TYPE_BELOW_COUNT) {
+            const vcond = epFile.scanValues(" %d %d %d ");
+            if (vcond.count !== 3) {
+                return fail("Syntax error in vcond 9", 0xcf);
+            }
+            const [playerId, unitType, count] = vcond.values;
+            const condition = new CUnitTypeBelowCountCondition();
+            world.addVictoryCondition(condition.initUnitTypeBelowCountCondition(findPlayerByEpisodeId(world, playerId), int16(unitType), count));
+        }
+        word = readWord(" %s ");
+    }
+
+    // UNIT <type> <player id> <x> <y> <paid> <AI control disabled> [name]; a Cadillac comes with four
+    // thompson men as passengers.
+    while (word === "UNIT" && !epFile.eof) {
+        const unit = epFile.scanValues(" %d %d %d %d %d %d");
+        if (unit.count !== 6) {
+            return fail("Syntax error in unit desc.", 0xe1);
+        }
+        const [unitType, playerId, x, y, paid, aiControlDisabled] = unit.values;
+        let created;
+        if (int16(unitType) === UNIT_TYPE.CADILLAC) {
+            const car = new CCadillac();
+            const owner = findPlayerByEpisodeId(world, playerId) as CPlayer;   // the episode file names an existing player
+            car.initCadillac(world, world.findFreeRoadCellNearXY(x, y), owner);
+            if (int16(paid) === 0) {
+                car.setSalary(0);
+            }
+            car.setAiControlDisabled(aiControlDisabled);
+            world.registerObject(car);
+            for (let i = 0; i < 4; i++) {
+                const passenger = new CCharacter();
+                const owner = findPlayerByEpisodeId(world, playerId) as CPlayer;   // the episode file names an existing player
+                passenger.initCharacter(world, world.findFreeRoadCellNearXY(x, y), UNIT_TYPE.THOMPSON_MAN, owner);
+                if (int16(paid) === 0) {
+                    passenger.setSalary(0);
+                }
+                passenger.setAiControlDisabled(1);
+                world.registerObject(passenger);
+                car.boardPassenger(passenger);
+            }
+            created = car;
+        } else {
+            const character = new CCharacter();
+            const owner = findPlayerByEpisodeId(world, playerId) as CPlayer;   // the episode file names an existing player
+            character.initCharacter(world, world.findFreeRoadCellNearXY(x, y), int16(unitType), owner);
+            if (int16(paid) === 0) {
+                character.setSalary(0);
+            }
+            character.setAiControlDisabled(aiControlDisabled);
+            world.registerObject(character);
+            created = character;
+        }
+        // UNVERIFIED: the original reads the name into a 0x100-byte buffer, which a longer name overflows.
+        const name = epFile.scanValues("%*[ ]%[^\n] \n");
+        if (name.count > 0) {
+            created.setUnitName(name.values[0]);
+        }
+        word = readWord(" %s ");
+    }
+
+    // ALLIANCE <player id> <player id>
+    while (word === "ALLIANCE" && !epFile.eof) {
+        const alliance = epFile.scanValues(" %d %d ");
+        if (alliance.count !== 2) {
+            return fail("Syntax error in alliance desc.", 0x10b);
+        }
+        const first = findPlayerByEpisodeId(world, alliance.values[0]);
+        const second = findPlayerByEpisodeId(world, alliance.values[1]);
+        if (first === 0 || second === 0) {
+            return fail("Syntax error in alliance desc.", 0x116);
+        }
+        first.setRelation(second, RELATION.ALLY);
+        second.setRelation(first, RELATION.ALLY);
+        word = readWord(" %s ");
+    }
+
+    // BRIBEADVANCE <player id> <body> <favour points> <bribe total> (body: the bribed body, an index of favourPoints
+    // and bribeTotals)
+    while (word === "BRIBEADVANCE" && !epFile.eof) {
+        const bribe = epFile.scanValues(" %d %d %f %ld ");
+        if (bribe.count !== 4) {
+            return fail("Syntax error in bribeadvance desc.", 0x128);
+        }
+        const [playerId, body, favourPoints, bribeTotal] = bribe.values;
+        const player = findPlayerByEpisodeId(world, playerId);
+        if (player === 0) {
+            return fail("Invalid player id in bribeadvance desc.", 0x132);
+        }
+        player.setFavourPoints(int16(body), favourPoints);
+        player.setBribeTotal(int16(body), bribeTotal);
+        word = readWord(" %s ");
+    }
+
+    epFile.close();
+    world.addVictoryCondition(new CLastPlayerStandingCondition().initLastPlayerStandingCondition());
+    world.addVictoryCondition(new CLocalPlayerDeadCondition().initLocalPlayerDeadCondition());
+    world.markEpisodeLoaded();
+    return 1;
+}
