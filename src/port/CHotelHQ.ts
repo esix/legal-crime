@@ -325,7 +325,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415f20 at 0x415f20
     // killer is not read.
-    onDestroyed(killer: CMapObject | 0): any {
+    onDestroyed(killer: CMapObject | 0): number {
       playGameSound(SOUND.CRASH, 0);
       const localPlayer = this.world.getLocalPlayer();
       const hqOwner = this.getOwner();

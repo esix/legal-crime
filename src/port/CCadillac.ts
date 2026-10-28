@@ -185,7 +185,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f270 at 0x42f270
     // killer is the attacker or 0. Plays Crash.wav if visible, schedules CHARACTER_EVENT.DEATH_ANIMATION, damages the passengers
     // and unloads them.
-    onDestroyed(killer: CMapObject | 0): any {
+    onDestroyed(killer: CMapObject | 0): void {
       const host = this.getHostObject();
       let visible = false;
       if (host.isVisible() !== 0) {

@@ -30,7 +30,7 @@
 /* eslint-disable */
 
 // Layout name -> [base layout name or null, initializer that sets the layout's own fields].
-const INIT: Record<string, [string | null, (o: any) => void]> = {
+const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]> = {
     // CCreditsScreen — no vtable, size 0x18
     "CCreditsScreen": [null, (o) => {
         o.backgroundSurface = 0;
@@ -4112,8 +4112,8 @@ function storageOf(cls: string): Record<string, string> {
  * Works from obj.__cls, so also for objects without a class prototype. A non-object holder (a JS Array of elements)
  * and a numeric key (an element index) give the key unchanged.
  */
-export function slotKey(obj: any, key: string | number): string | number {
-    const cls = obj && typeof obj === 'object' ? obj.__cls : undefined;
+export function slotKey(obj: unknown, key: string | number): string | number {
+    const cls = obj && typeof obj === 'object' ? (obj as { __cls?: string }).__cls : undefined;
     return (cls && storageOf(cls)[key]) || key;
 }
 
@@ -4185,22 +4185,23 @@ export function initLayout(obj: object, cls: Function): void {
     if (!name) throw new Error('initLayout: class is not registered');
     const chain: string[] = [];
     for (let c: string | null = name; c; c = INIT[c] ? INIT[c][0] : null) chain.unshift(c);
-    for (const c of chain) INIT[c][1](obj);
+    for (const c of chain) INIT[c][1](obj as Record<string, unknown>);
     Object.defineProperty(obj, '__cls', { value: name, writable: true, configurable: true, enumerable: false });
 }
 
 /**
  * Turns obj into a zero-initialized instance of layout cls (the port's operator new for structs, embedded objects
  * and globals): sets the fields of cls's layout chain, base first, gives obj the class prototype (or the struct
- * accessor prototype) when there is one, records __cls and returns obj.
+ * accessor prototype) when there is one, records __cls and returns obj (typed any: it is now an instance of the
+ * layout named by cls, which the caller's target type states).
  */
-export function zeroInit(obj: any, cls: string): any {
+export function zeroInit(obj: object, cls: string): any {
     const chain: string[] = [];
     for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) {
         if (!INIT[c]) throw new Error('zeroInit: unknown class ' + c);
         chain.unshift(c);
     }
-    for (const c of chain) INIT[c][1](obj);
+    for (const c of chain) INIT[c][1](obj as Record<string, unknown>);
     const C = CLASSES.get(cls);
     if (C) Object.setPrototypeOf(obj, C.prototype);
     else if (STRUCT_PROTOS.has(cls)) Object.setPrototypeOf(obj, STRUCT_PROTOS.get(cls) as object);

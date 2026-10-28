@@ -182,7 +182,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_423e61 at 0x423e61
-    onDestroyed(killer: CMapObject | 0): any {
+    onDestroyed(killer: CMapObject | 0): void {
       playGameSound(2, 0);                      // slot 2 has no wave file, so this is silent
       return;                                   // the original returns no value
     }

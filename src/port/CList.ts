@@ -18,8 +18,8 @@ import { LIST_INSERT, LIST_OP } from "./ids.ts";
 import type { CRefItem } from "./classes.ts";
 
 // CList has no vtable; its member functions are methods of this class (create one with new CList()).
-// T is the item class (a CRefItem subclass); it defaults to any for the lists whose items are not typed yet.
-export class CList<T extends CRefItem = any> {
+// T is the item class (a CRefItem subclass).
+export class CList<T extends CRefItem = CRefItem> {
     declare head: CListNode | 0;
     declare tail: CListNode | 0;
     declare cursor: CListNode | 0;

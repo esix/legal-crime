@@ -128,6 +128,8 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442b70 at 0x442b70
+    // Returns this, typed any: its many callers keep the original's NULL test of the new packet, which TS rejects for
+    // a CPacket.
     /** Constructor (CPacket). */
     initPacket(): any {
         this.initRefItem(0);                                 // tag 0

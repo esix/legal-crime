@@ -106,8 +106,9 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_4286f0 at 0x4286f0
-    // Returns any: subclasses return other values (the original returns whatever the last call left).
-    finishCommand(): any {
+    // Returns unknown: subclasses return other values (the original returns whatever the last call left); no caller
+    // reads it.
+    finishCommand(): unknown {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
       return (this.actor as CCharacter).setCurrentCommand(0);
     }

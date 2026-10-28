@@ -12,6 +12,8 @@ import { LIST_OP } from "./ids.ts";
 // </imports>
 import type { CGameObject, CList, CMapObject, CPlayer, CVictoryCondition } from "./classes.ts";
 
+// T is the item class. It defaults to any for the lists declared without one (the game screen's selection and unit
+// group lists): their ~100 uses in gameScreen/* read members of the subclasses without a cast.
 export class CObList<T extends CGameObject | CVictoryCondition = any> {
     declare items: CList<CObjectRef>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)

@@ -95,7 +95,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
       const hostEnt = lookupLocalHost();
       if (hostEnt !== 0) {
-        let rc: any;
+        let rc: number;
         this.localAddress.sinFamily = AF_INET;
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by

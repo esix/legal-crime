@@ -10,7 +10,7 @@ import { cbyte, int16 } from "../runtime/mem.ts";
 import { DestroyWindow } from "../runtime/win32.ts";
 import { crtOperatorDelete, cString, strstr } from "./crt.ts";
 // </imports>
-import type { CApp, CGameScreen, GameCommunication } from "./classes.ts";
+import type { CApp, CGameObject, CGameScreen, GameCommunication } from "./classes.ts";
 import type { CText } from "../host/draw.ts";
 import type { Hwnd } from "../host/state.ts";
 
@@ -134,7 +134,7 @@ export function destroyGlobalApp(): void {
 // Original: sub_4192b0 at 0x4192b0
 // Registered as the window class's lpfnWndProc (address 0x4192b0).
 /** Main window procedure: forwards messages to the global app, else returns 0. */
-export function mainWindowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: any): number {
+export function mainWindowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: number | CGameObject | 0): number {
     if ((G.app as CApp | 0) !== 0) {
         return G.app.windowProc(hwnd, msg, wParam, lParam);
     }

@@ -125,7 +125,7 @@
 import * as classes from './classes.ts';
 import { registerClasses } from '../runtime/layouts.ts';
 
-export function setClass(obj: object, cls: abstract new (...args: any[]) => unknown): void { Object.setPrototypeOf(obj, cls.prototype); }
+export function setClass(obj: object, cls: abstract new (...args: unknown[]) => unknown): void { Object.setPrototypeOf(obj, cls.prototype); }
 
 export * from './structs.ts';
 export * from './CGameObject.ts';

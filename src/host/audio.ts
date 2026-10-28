@@ -22,6 +22,11 @@ import { SOUNDS, SOUND_SPRITE, SOUND_SPRITE_RATE } from './sound_index.ts';
 let masterGain: GainNode | null = null;      // GainNode for the master volume
 let masterVolume = 0;       // hundredths of a dB; 0 = full
 
+// Older Safari's prefixed AudioContext constructor (missing elsewhere: hasWebAudio tests it before use).
+type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
+// A decoded sound with its name attached, which the replay harness logs.
+type LabelledAudioBuffer = AudioBuffer & { label?: string };
+
 // Volume in hundredths of a dB (-10000 = silence, as DirectSound) → linear gain 10^(v/2000).
 function dbToGain(v: number): number {
     return Math.pow(10, (v | 0) / 2000);
@@ -29,14 +34,14 @@ function dbToGain(v: number): number {
 
 function hasWebAudio(): boolean {
     return typeof window !== 'undefined' && (typeof window.AudioContext === 'function' ||
-        typeof (window as any).webkitAudioContext === 'function');
+        typeof (window as WebkitWindow).webkitAudioContext === 'function');
 }
 
 // Create H.audioCtx (once). Called only from a user gesture or when the page already has user activation, so
 // the context starts running.
 function createAudioContext(): void {
     if (H.audioCtx || !hasWebAudio()) return;
-    const Ctor: typeof AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+    const Ctor: typeof AudioContext = window.AudioContext || (window as WebkitWindow).webkitAudioContext!;
     const ctx = new Ctor();
     H.audioCtx = ctx;
     masterGain = ctx.createGain();
@@ -98,7 +103,7 @@ export async function preloadSounds(): Promise<void> {
     for (const [name, s] of Object.entries(SOUNDS)) {
         const buf = new AudioBuffer({ numberOfChannels: 1, length: Math.max(s.frames, 1), sampleRate: SOUND_SPRITE_RATE });
         buf.copyToChannel(pcm.subarray(s.start, s.start + s.frames), 0);
-        (buf as any).label = name;           // the replay harness logs sounds by name
+        (buf as LabelledAudioBuffer).label = name;           // the replay harness logs sounds by name
         buffers.set(name.toLowerCase(), buf);
     }
 }

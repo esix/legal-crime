@@ -90,7 +90,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       }
       const hostEnt = lookupLocalHost();
       if (hostEnt !== 0) {
-        let rc: any;
+        let rc: number;
         this.localAddress.sinFamily = AF_INET;
         // Copies h_addr_list[0] into the address field.
         // UNVERIFIED: HOSTENT is a host object. Destination is a struct field, source a host byte buffer: memmove

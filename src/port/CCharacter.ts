@@ -990,7 +990,7 @@ export class CCharacter extends CMobileObject {
     // Quirk of the original (kept): the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
     // spends it, so an arrest that falls through to it (any unit type whose own tier was not paid, e.g. a thug or
     // pistol man whose sender lacks ARREST_LOW) is free.
-    handleNotification(eventCode: number, sender: CPlayer | 0): any {
+    handleNotification(eventCode: number, sender: CPlayer | 0): number | void {
       const code = eventCode & 0xffff;
       if (code === UNIT_COMMAND.STAND_GROUND) {
         const command = this.currentCommand;
