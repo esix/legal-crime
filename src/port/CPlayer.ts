@@ -53,7 +53,9 @@ const NO_RECRUIT_PROGRESS = -1;
 const BRIBE_CUT_FACTOR = 0.75;
 // Message position of the bankruptcy message.
 const BANKRUPTCY_MESSAGE_POS = 0;
-// Message position "none" (read as int32 / as uint32 by different routines).
+// Message position "none". Some routines pass it as the uint32 0xffffffff; CMessageLogEntry keeps only the two 16-bit
+// halves, so both spellings store the same location.
+// TODO(r13): move to app.ts (NO_MESSAGE_POS next to postGameMessage, from P1).
 const NO_MESSAGE_POS = -1;
 const NO_MESSAGE_POS_U32 = 0xffffffff;
 // Timed favour effects, slots 0..7: the favour action (= event code) each slot fires and its interval in days.
@@ -142,19 +144,19 @@ export class CPlayer extends CGameObject {
       if (net > 0) {
         const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(adjusted)));
         let remaining = bribePool;
-        let body: number = BRIBE_BODY.ARMY;                    // the bribed bodies ARMY..POLICE (not KEPT)
+        // the bribed bodies ARMY..POLICE (not KEPT); a 16-bit counter in the original, which 1..5 fit
+        let body: number = BRIBE_BODY.ARMY;
         const poolF32 = toFloat32(fromInt32(bribePool));
         let leftover;
         do {
-          const i = int16(body);
-          this.bribeTotals[i] = crtFtol(add(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
-            fromDouble(PERCENT)), fromInt32(this.bribeTotals[i])));
-          this.favourPoints[i] = toFloat32(add(div(div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
-            fromDouble(PERCENT)), fromInt32(FAVOUR_POINT_PRICE[i])), fromDouble(this.favourPoints[i])));
-          leftover = crtFtol(sub(fromInt32(remaining), div(mul(fromDouble(this.bribeShares[i]), fromDouble(poolF32)),
+          this.bribeTotals[body] = crtFtol(add(div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)),
+            fromDouble(PERCENT)), fromInt32(this.bribeTotals[body])));
+          this.favourPoints[body] = toFloat32(add(div(div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)),
+            fromDouble(PERCENT)), fromInt32(FAVOUR_POINT_PRICE[body])), fromDouble(this.favourPoints[body])));
+          leftover = crtFtol(sub(fromInt32(remaining), div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)),
             fromDouble(PERCENT))));
           remaining = leftover;
-          body = (body + 1) & 0xffff;
+          body++;
         } while (body < BRIBE_BODY_COUNT);
         adjusted = (adjusted - bribePool) | 0;
         adjusted = (adjusted + leftover) | 0;
@@ -168,7 +170,6 @@ export class CPlayer extends CGameObject {
     /** Deduct money from cash; triggers bankruptcy elimination when unaffordable; returns amount spent. */
     spendMoney(amount: number) {
       const oldCash = this.cash;
-      const msgPos = BANKRUPTCY_MESSAGE_POS;
       let doSub;
       if (this.canAfford(amount) !== 0) {
         doSub = true;
@@ -182,7 +183,7 @@ export class CPlayer extends CGameObject {
         if (this.isLocalPlayer()) {
           playGameSound(SOUND.OUT_OF_FUNDS, 0);
           const msg = G.stringTable.getString(TEXT_GROUP.PLAYER, 0);   // "You're out of funds."
-          postGameMessage(MESSAGE_KIND.WARNING, msgPos, msg);
+          postGameMessage(MESSAGE_KIND.WARNING, BANKRUPTCY_MESSAGE_POS, msg);
         }
         this.world.eliminatePlayerWithMessage(this);
         doSub = false;
@@ -673,9 +674,7 @@ export class CPlayer extends CGameObject {
               // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
               const message = format(fmt, name);
               const pos = item.getPosition();
-              // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
-              // reads only the first three
-              postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
+              postGameMessage(MESSAGE_KIND.INFO, pos, message);
               return;
             }
           }
@@ -703,8 +702,7 @@ export class CPlayer extends CGameObject {
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xa);   // "%s's funds are %s"
           // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
           const message = format(fmt, name, numStr);
-          // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, name, numStr);
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
         item = players.seek(LIST_OP.NEXT, 0);
         if (item === 0) {
@@ -729,8 +727,7 @@ export class CPlayer extends CGameObject {
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xb);   // "%s's income is %s"
           // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
           const message = format(fmt, name, numStr);
-          // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, name, numStr);
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
         item = players.seek(LIST_OP.NEXT, 0);
         if (item === 0) {
@@ -767,8 +764,7 @@ export class CPlayer extends CGameObject {
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xc);   // "%s has %d gangsters."
           // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
           const message = format(fmt, name, gangSize);
-          // the extra arguments are stale stack slots left by sprintf; postGameMessage reads only the first three
-          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, name, gangSize);
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
         rival = playerList.seek(LIST_OP.NEXT, 0);
         if (rival === 0) {
@@ -797,9 +793,7 @@ export class CPlayer extends CGameObject {
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);   // "%s's market share in %s is ..."
           // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
           const message = format(fmt, str, name, dbl);
-          // the extra arguments are stale stack slots left by sprintf (the double is one argument);
-          // postGameMessage reads only the first three
-          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message, message, fmt, str, name, dbl);
+          postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
         item = players.seek(LIST_OP.NEXT, 0);
         if (item === 0) {
@@ -839,9 +833,7 @@ export class CPlayer extends CGameObject {
               // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
               const message = format(fmt, name);
               const pos = item.getPosition();
-              // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage
-              // reads only the first three
-              postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
+              postGameMessage(MESSAGE_KIND.INFO, pos, message);
               return;
             }
           }
@@ -865,9 +857,7 @@ export class CPlayer extends CGameObject {
           item.updateRelation();
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x10);   // "Enemy Hq location ..."
           const pos = item.getPosition();
-          // the extra arguments are stale stack slots left by playGameSound; postGameMessage reads only the
-          // first three
-          postGameMessage(MESSAGE_KIND.INFO, pos, fmt, SOUND.FBI_INFORMS, 0);
+          postGameMessage(MESSAGE_KIND.INFO, pos, fmt);
           return true;
         }
         item = buildings.seek(LIST_OP.NEXT, 0);
@@ -1080,13 +1070,10 @@ export class CPlayer extends CGameObject {
     startBlackmailRumour() {
       // UNVERIFIED: the original can overflow this 0x100-byte stack buffer (unbounded sprintf).
       playGameSound(SOUND.FBI_INFORMS, 0);
-      const msgPos = NO_MESSAGE_POS;
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1a);   // "A rumour : %s blackmails ..."
       const message = format(fmt, name);
-      // the extra arguments are stale stack slots left by sprintf and playGameSound; postGameMessage reads only
-      // the first three
-      postGameMessage(MESSAGE_KIND.INFO, msgPos, message, message, fmt, name, SOUND.FBI_INFORMS, 0);
+      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
       const now = this.world.getGameTimeValue();
       this.rumourStartTime = now | 0;
       return now;
@@ -1096,11 +1083,10 @@ export class CPlayer extends CGameObject {
     // Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
     /** Announce mayor's investigation of this player and timestamp its start. */
     startInvestigation() {
-      const msgPos = NO_MESSAGE_POS_U32;
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
       const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, msgPos, message);
+      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
       const now = this.world.getGameTimeValue();
       this.investigationStartTime = now | 0;
       return now;
@@ -1111,11 +1097,10 @@ export class CPlayer extends CGameObject {
     // owner with a 30% roll (silent sound 0x2c first if this is the local player).
     /** Announce player was a snitch; each owned gangster defects with 30% chance. */
     exposeAsSnitch() {
-      const msgParam = NO_MESSAGE_POS_U32;
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1c);   // "Former FBI agent reveals ..."
       const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, msgParam, message);
+      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let entry = list.seek(LIST_OP.FIRST, 0);
       if (entry !== 0) {
@@ -1139,11 +1124,10 @@ export class CPlayer extends CGameObject {
     // Buildings: every business (KIND.BUSINESS) of this player loses its owner with a 25% roll.
     /** Announce player's death; gangsters defect 50%, businesses lost 25% each. */
     announceDeath() {
-      const msgParam = NO_MESSAGE_POS_U32;
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1d);   // "Mayor announces that ... died ..."
       const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, msgParam, message);
+      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let character = characters.seek(LIST_OP.FIRST, 0);
       if (character !== 0) {
@@ -1186,16 +1170,15 @@ export class CPlayer extends CGameObject {
     // bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for every body i except BRIBE_BODY.POLITICIAN.
     /** Reduce the cumulative bribe totals by 25%, for every body except the politician. */
     cutBribeTotals() {
-      let body = 0;
+      let body = 0;                         // a 16-bit counter in the original, which 0..5 fit
       const totals = this.bribeTotals;
       let result;
       do {
-        if (int16(body) !== BRIBE_BODY.POLITICIAN) {
-          const idx = int16(body);
-          result = crtFtol(mul(fromInt32(totals[idx]), fromDouble(BRIBE_CUT_FACTOR)));
-          totals[idx] = result;
+        if (body !== BRIBE_BODY.POLITICIAN) {
+          result = crtFtol(mul(fromInt32(totals[body]), fromDouble(BRIBE_CUT_FACTOR)));
+          totals[body] = result;
         }
-        body = (body + 1) & 0xffff;
+        body++;
       } while (body < BRIBE_BODY_COUNT);
       // the original returns the last crtFtol result (i = 4)
       return result;
@@ -1382,10 +1365,12 @@ export class CPlayer extends CGameObject {
       }
       const baseInterval = getBaseTimeInterval();
       this.fbiRaidStartTime = ((-Math.imul(baseInterval, FBI_RAID_HOURS)) - 1) | 0;   // the raid period is over
-      const weekMinutes = getMinutesPerWeek();
+      // two weeks and a minute in the past (INVESTIGATION_WEEKS / RUMOUR_WEEKS), so neither effect runs at the start;
+      // the week length is read for each
+      let weekMinutes = getMinutesPerWeek();
       this.investigationStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
-      const weekMinutes2 = getMinutesPerWeek();
-      this.rumourStartTime = ((-((weekMinutes2 + weekMinutes2) | 0)) - 1) | 0;
+      weekMinutes = getMinutesPerWeek();
+      this.rumourStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
       this.messageGroup = 0;
       this.grossIncome = 0;                                 // second store (the original sets it twice)
       this.recruitBaseId = NO_RECRUIT_BASE_ID;

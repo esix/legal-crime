@@ -620,8 +620,7 @@ export class CBusinessBuilding extends CStaticObject {
           // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
           const message = format(fmt, ownerName, name);
           const pos = this.getPosition();
-          // The original passes sprintf's leftover arguments along as extra arguments.
-          postGameMessage(MESSAGE_KIND.WARNING, pos, message, message, fmt, ownerName, name);
+          postGameMessage(MESSAGE_KIND.WARNING, pos, message);
         }
       }
       return BUSINESS_TYPES[businessType].price;
@@ -987,8 +986,7 @@ export class CBusinessBuilding extends CStaticObject {
             // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
             const message = format(fmt, name);
             const pos = this.getPosition();
-            // The original passes sprintf's leftover arguments along as extra arguments.
-            postGameMessage(MESSAGE_KIND.WARNING, pos, message, message, fmt, name);
+            postGameMessage(MESSAGE_KIND.WARNING, pos, message);
           }
         } else {
           const alarmAttempts2 = this.getAttemptsBeforeAlarm(attacker.getUnitType());   // asked again

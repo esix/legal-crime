@@ -25,7 +25,7 @@ const HOTEL_NAMES = [
 ];
 // Maximum distance for an action at a cell (double 2.1).
 const ACTION_RANGE = 2.1;
-// Message position "none".
+// Message position "none". TODO(r13): move to app.ts (NO_MESSAGE_POS next to postGameMessage, from P1).
 const NO_MESSAGE_POS = -1;
 /** Timer event codes of CHotelHQ (onTimerEvent does not read the code). */
 const HQ_EVENT = {

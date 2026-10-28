@@ -351,9 +351,9 @@ export class CAIPlayer extends CPlayer {
       const curType = building.getBusinessType();
       let bestCost = 0;
       let bestType = 0;
-      let bizType = 0;
-      do {
-        const bizEntry = BUSINESS_TYPES[int16(bizType)];
+      // (A 16-bit do-while counter in the original; 0..160 fit, and the first test passes.)
+      for (let bizType = 0; bizType < BUSINESS_TYPE_COUNT; bizType++) {
+        const bizEntry = BUSINESS_TYPES[bizType];
         const districtClass = bizEntry.districtClass;
         let match = true;
         if (districtClass !== DISTRICT_CLASS.ANY) {
@@ -364,17 +364,16 @@ export class CAIPlayer extends CPlayer {
         if (match) {
           if (bizEntry.tier === BUSINESS_TYPES[curType].tier &&
               bizEntry.illegalKind === this.businessPreference &&
-              this.canOpenBusiness(int16(bizType)) !== 0) {
+              this.canOpenBusiness(bizType) !== 0) {
             const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
             const cost = bizEntry.price;
             if (ugt(budget, cost) && ugt(cost, bestCost)) {
-              bestType = int16(bizType);
+              bestType = bizType;
               bestCost = bizEntry.price;
             }
           }
         }
-        bizType = (bizType + 1) & 0xffff;
-      } while (bizType < BUSINESS_TYPE_COUNT);
+      }
       return bestType;
     }
 
