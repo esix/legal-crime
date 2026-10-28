@@ -117,18 +117,18 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423c70 at 0x423c70
     // Scans the 25x25 cells around the cop (COP_SCAN_RADIUS along each axis).
-    scanSurroundings() {
+    scanSurroundings(): void {
       const state = this.pursuitState;
       if (state === COP_PURSUIT.RACKET_REPORTED) {
-        return this;
+        return;
       }
       if (state === COP_PURSUIT.FIGHT_REPORTED) {
-        return this;
+        return;
       }
       const centerX = int16(this.mobileCellPos);
       let cellX = int16(centerX - COP_SCAN_RADIUS);
       if ((centerX + COP_SCAN_RADIUS) < cellX) {
-        return this;
+        return;
       }
       let cellY = 0;                           // written before its first use
       let xEnd;
@@ -148,7 +148,7 @@ export class CCop extends CMobileObject {
                   (cellObj as CBusinessBuilding).isReportableToCops()) {   // always 0
                 this.policeStation.issueCopOrders(this, COP_REPORT.SAW_RACKET, cellObj);
                 this.pursuitState = COP_PURSUIT.RACKET_REPORTED;
-                return this;
+                return;
               }
               const occupant = cellObj.getFirstOccupant();
               if (occupant) {
@@ -156,8 +156,6 @@ export class CCop extends CMobileObject {
                   this.policeStation.issueCopOrders(this, COP_REPORT.SAW_FIGHT, occupant);
                   this.pursuitState = COP_PURSUIT.FIGHT_REPORTED;
                   playGameSound(SOUND.POLICE_ARREST1, 0);
-                  // Divergence: the original returns whatever playGameSound left as its return value; the port
-                  // returns undefined.
                   return;
                 }
               }
@@ -168,7 +166,6 @@ export class CCop extends CMobileObject {
         cellX = int16(cellX + 1);
         xEnd = int16(this.mobileCellPos) + COP_SCAN_RADIUS;
       } while (xEnd >= cellX);
-      return xEnd;
     }
 
     // Original: sub_423e20 at 0x423e20

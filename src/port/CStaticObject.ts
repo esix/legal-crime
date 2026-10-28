@@ -4,7 +4,7 @@
 // Original: vtable 0x475920, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, fieldPtr, highInt16, int16, pack16, setLo16 } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, pack16, setLo16 } from "../runtime/mem.ts";
 import { CMapObject, CObList, NEVER_SEEN_TIME, setClass } from "./classes.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, STRUCTURE_KIND } from "./ids.ts";
@@ -251,7 +251,7 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_4393c6 at 0x4393c6
     // Fills the 31*31 visibility grid G.staticObjectVisionGrid around this object's cell, then for every visible map cell in
     // the square marks the cell object and its first occupant as seen and updates their relation.
-    scanSurroundings() {
+    scanSurroundings(): void {
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);
       this.world.computeVisibilityArea(G.staticObjectVisionGrid, this.cellPos, visionRadius);
@@ -259,8 +259,7 @@ export abstract class CStaticObject extends CMapObject {
       // only the low 16 bits
       let scanX = int16(cellX - radius);
       if ((cellX + radius) < scanX) {
-        // the original returns a pointer to cellPos here
-        return fieldPtr(this, 0x28);
+        return;
       }
       let endX;
       do {
@@ -293,7 +292,6 @@ export abstract class CStaticObject extends CMapObject {
         scanX = int16(scanX + 1);
         endX = int16(this.cellPos) + radius;
       } while (endX >= scanX);
-      return endX;
     }
 
     // Original: sub_439550 at 0x439550

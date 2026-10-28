@@ -591,13 +591,11 @@ export class CWorld {
 
     // Original: sub_43b210 at 0x43b210
     /** Sets isMapLoaded; if isEpisodeLoaded and isLocalPlayerJoined are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
-    markMapLoaded() {
+    markMapLoaded(): void {
         this.isMapLoaded = 1;
-        let result: number | void = 1;
         if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0) {
-            result = this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
+            this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
-        return result;
     }
 
     // Original: sub_43b248 at 0x43b248
@@ -1249,13 +1247,11 @@ export class CWorld {
 
     // Original: sub_43b1a0 at 0x43b1a0
     /** Sets isLocalPlayerJoined; if isEpisodeLoaded and isMapLoaded are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
-    markLocalPlayerJoined() {
+    markLocalPlayerJoined(): void {
         this.isLocalPlayerJoined = 1;
-        let result: number | void = 1;
         if (this.isEpisodeLoaded !== 0 && this.isMapLoaded !== 0) {
-            result = this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
+            this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
-        return result;
     }
 
     // Original: sub_43b500 at 0x43b500

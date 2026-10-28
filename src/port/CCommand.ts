@@ -94,22 +94,19 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426b11 at 0x426b11
     // The pointers are not cleared after the free (the original leaves them dangling).
     /** Frees the actor-id, target-id and param heap buffers (pointers left dangling). */
-    freeArgLists() {
-      let ptr: any = this.actorIds;   // any: each array, then operator delete's result
-      if (ptr) {
-        ptr = crtOperatorDelete(ptr);
+    freeArgLists(): void {
+      const actorIds = this.actorIds;
+      if (actorIds) {
+        crtOperatorDelete(actorIds);
       }
-      ptr = this.targetIds;
-      if (ptr) {
-        ptr = crtOperatorDelete(ptr);
+      const targetIds = this.targetIds;
+      if (targetIds) {
+        crtOperatorDelete(targetIds);
       }
-      ptr = this.params;
-      if (ptr) {
-        // Divergence: the original returns operator delete's leftover value here (p - 4); the shim returns undefined.
-        // No caller reads it.
-        ptr = crtOperatorDelete(ptr);
+      const params = this.params;
+      if (params) {
+        crtOperatorDelete(params);
       }
-      return ptr;
     }
 
     // Original: sub_426b50 at 0x426b50

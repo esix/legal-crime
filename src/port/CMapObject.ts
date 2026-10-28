@@ -3,7 +3,7 @@
 // Most methods here are default implementations that subclasses override.
 // Original: vtable 0x48b768, size 0x28.
 // <imports>
-import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { add, fromDouble, fromInt32, sqrt, toFloat32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, setClass } from "./classes.ts";
@@ -282,30 +282,24 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_438661 at 0x438661
     // Removes the object from the world lists; if it was selected, notifies the world (NOTIFY.SELECTION_REMOVED).
-    onRemovedFromWorld(): unknown {
+    onRemovedFromWorld(): void {
       super.onRemovedFromWorld();
-      let result: unknown = this.isSelected();   // the flag, or the notify callback's result
-      if (result) {
-        result = this.world.invokeNotifyCallback(0, NOTIFY.SELECTION_REMOVED);
+      if (this.isSelected()) {
+        this.world.invokeNotifyCallback(0, NOTIFY.SELECTION_REMOVED);
       }
-      return result;
     }
 
     // Original: sub_438690 at 0x438690
     // When the owner changes to the local player, the relation is recomputed.
     /** Changes the owning player and refreshes relation/notifications. */
-    setOwner(owner: CPlayer | 0): unknown {
+    setOwner(owner: CPlayer | 0): void {
       if (this.owner === owner) {
-        // Divergence: the original returns a pointer to the owner field on this path; the port returns a FieldPtr to
-        // it (+0x14). No caller was found to read it.
-        return fieldPtr(this, 0x14);
+        return;
       }
       this.owner = owner;
-      let result: CLocalPlayer | 0 | number = this.world.getLocalPlayer();
-      if (result === this.owner) {
-        result = this.updateRelation();
+      if (this.world.getLocalPlayer() === this.owner) {
+        this.updateRelation();
       }
-      return result;
     }
 
     // Original: sub_4386d0 at 0x4386d0

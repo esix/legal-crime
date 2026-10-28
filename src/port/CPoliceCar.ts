@@ -3,7 +3,7 @@
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, idiv32, int16 } from "../runtime/mem.ts";
+import { idiv32, int16 } from "../runtime/mem.ts";
 import { CAR_FACING, CMobileObject, DIRECTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { KIND } from "./ids.ts";
@@ -83,8 +83,6 @@ export class CPoliceCar extends CMobileObject {
           this.stepCountdown = 0;
         }
       }
-      // The original leaves a pointer to stepCountdown as the return value; no caller reads it.
-      return fieldPtr(this, 0x34);
     }
 
     // Original: sub_446650 at 0x446650
