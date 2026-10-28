@@ -128,7 +128,7 @@ export function recomputeEconomy(player: CPlayer) {
     if (player.isInvestigationActive() !== 0) {
       player.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(player.categoryIncomeMultiplier[cat])));
     }
-    level = int16(player.world.getCategoryLevel(cat));
+    level = int16(player.world.getLegalizationLevel(cat));
     player.categoryIncomeMultiplier[cat] = toFloat32(mul(fromDouble(CATEGORY_LEVEL_INCOME_FACTOR[level]), fromDouble(player.categoryIncomeMultiplier[cat])));
   }
   return level;

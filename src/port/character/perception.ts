@@ -199,7 +199,7 @@ function findTargets(character: CCharacter): ScanTargets {
             }
           }
           const unitDist = character.getDistanceTo(unit);
-          if (unit.isUnderAttack()) {
+          if (unit.isInCombat()) {
             if (x87Lt(fromDouble(unitDist), fromDouble(found.fighterDist))) {
               found.nearestFighter = unit as CCharacter;
               found.fighterDist = unitDist;

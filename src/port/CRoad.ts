@@ -52,7 +52,7 @@ export class CRoad extends CStaticObject {
       }
       for (;;) {
         if (occupant.isAlive()) {
-          if (occupant.isUnderAttack()) {
+          if (occupant.isInCombat()) {
             return 0;
           }
         }

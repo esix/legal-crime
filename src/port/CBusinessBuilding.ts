@@ -747,7 +747,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4237b0 at 0x4237b0
     // Returns 1 iff lastDamageTime + one game hour >= now (unsigned).
-    isUnderAttack() {
+    isInCombat() {
       const interval = getMinutesPerHour();
       const intervalRef = interval >>> 0;
       const expiry = addGameTime(this.lastDamageTime.value, intervalRef);
@@ -850,7 +850,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4239e0 at 0x4239e0
     shouldFlashOnMinimap() {
-      return this.isUnderAttack();
+      return this.isInCombat();
     }
 
     // Original: sub_423a00 at 0x423a00

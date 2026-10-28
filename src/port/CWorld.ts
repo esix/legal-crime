@@ -149,7 +149,9 @@ export class CWorld {
     declare bribeSharePercents: Float32Array;
     declare isAlliedVictory: number;
     declare initError: number;
-    declare categoryLevels: Int16Array;
+    // The world-wide legalization level (0..3) of each illegal kind, by ILLEGAL_KIND: raised by the HQ's LEGALIZE
+    // commands (CHotelHQ.legalizeNextLevel), read by the income multipliers (player/economy.ts).
+    declare legalizationLevels: Int16Array;
     declare startingMoney: number;
     declare lastAppliedSyncPhase: number;   // the sync phase runSchedulerTick last advanced to (-1 before the first)
     declare eventsPerTickBudget: number;    // runSchedulerTick's per-tick event quota
@@ -1040,10 +1042,11 @@ export class CWorld {
     }
 
     // Original: sub_43c113 at 0x43c113
-    /** Returns the per-category level word for categoryIndex. */
-    getCategoryLevel(categoryIndex: number) {
-        // The original keeps the upper half of the index in the result; callers use only the low 16 bits.
-        return (categoryIndex & 0xffff0000) | uint16(this.categoryLevels[categoryIndex]);
+    // Divergence: the original keeps the upper half of the index in the upper half of the result; every caller
+    // truncates the result to 16 bits.
+    /** Returns the legalization level of an illegal kind (legalizationLevels). */
+    getLegalizationLevel(illegalKind: number) {
+        return uint16(this.legalizationLevels[illegalKind]);
     }
 
     // Original: sub_43c170 at 0x43c170
@@ -1137,7 +1140,7 @@ export class CWorld {
         }
         this.bribeSharePercents[0] = toFloat32(fromDouble(INITIAL_KEPT_SHARE_PERCENT));
         for (let i = 0; i < 6; i++) {
-            this.categoryLevels[i] = 0;
+            this.legalizationLevels[i] = 0;
         }
         if (uint16(queryCommError()) === 0) {
             const sched = new CScheduler().initScheduler();
@@ -1290,7 +1293,7 @@ export class CWorld {
     // Original: sub_43b626 at 0x43b626
     // The command is scheduled with FACTORY_EVENT.EXECUTE at DEMO_TIME_LIMIT_HOURS from time 0.
     /** Schedules a CDemoTimeoutCommand for the player DEMO_TIME_LIMIT_HOURS (54000 game minutes) from time 0. */
-    schedulePlayerTimeoutCommand(player: CPlayer) {
+    scheduleDemoTimeout(player: CPlayer) {
         const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
         const ticks = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
@@ -1343,10 +1346,10 @@ export class CWorld {
     }
 
     // Original: sub_43c130 at 0x43c130
-    /** Stores a 16-bit level into the per-category level array. */
-    setCategoryLevel(category: number, level: number) {
+    /** Stores the legalization level of an illegal kind (legalizationLevels). */
+    setLegalizationLevel(illegalKind: number, level: number) {
         const level16 = int16(level);
-        this.categoryLevels[category] = level16;
+        this.legalizationLevels[illegalKind] = level16;
         return uint16(level16);
     }
 

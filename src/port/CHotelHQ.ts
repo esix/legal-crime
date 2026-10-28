@@ -180,7 +180,7 @@ export class CHotelHQ extends CStaticObject {
           for (let level = 0; level < 3; level++) {
             const favour = LEGALIZE_FAVOURS[level];
             if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour)) {
-              if (uint16(this.world.getCategoryLevel(category.kind)) === level) {
+              if (uint16(this.world.getLegalizationLevel(category.kind)) === level) {
                 const [pluralMsg, singularMsg] = category.buttonTexts[level];
                 const line = favourButtonText(favour, TEXT_GROUP.HQ, pluralMsg, singularMsg);
                 setGameHudButton(category.command, category.slot, category.sprite, line, 0x72);   // 'r'
@@ -469,9 +469,9 @@ export class CHotelHQ extends CStaticObject {
     // before each test.
     legalizeNextLevel(player: CPlayer, category: LegalizeCategory) {
       for (let level = 0; level < 3; level++) {
-        if ((this.world.getCategoryLevel(category.kind) & 0xffff) === level &&
+        if ((this.world.getLegalizationLevel(category.kind) & 0xffff) === level &&
             player.spendFavoursFor(LEGALIZE_FAVOURS[level]) !== 0) {
-          this.world.setCategoryLevel(category.kind, level + 1);
+          this.world.setLegalizationLevel(category.kind, level + 1);
           const message = G.stringTable.getString(TEXT_GROUP.HQ, category.announcements[level]);
           postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
           return;

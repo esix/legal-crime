@@ -28,9 +28,9 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       const player = this.createPlayerObject((localNum & 0xffff) === (this.createdPlayerId & 0xffff));
       const newPlayer = player as CPlayer;   // never 0, see above
       // the id is read as a 16-bit value down the call chain
-      const netStatus = isNetPlayerDemo(this.createdPlayerId);
-      if ((netStatus & 0xffff) !== 0) {
-        this.world.schedulePlayerTimeoutCommand(newPlayer);
+      const isDemo = isNetPlayerDemo(this.createdPlayerId);
+      if ((isDemo & 0xffff) !== 0) {
+        this.world.scheduleDemoTimeout(newPlayer);
       }
       newPlayer.setName(this.createdPlayerName);
       // the original pushes a dword at +0x7e, 2 bytes past the 0x80-byte object; setEpisodeId reads only the low word

@@ -292,16 +292,16 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f4e0 at 0x42f4e0
     // Returns 1 if any live passenger is under attack, otherwise the CCharacter result.
-    isUnderAttack() {
+    isInCombat() {
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;
         if (passenger.isAlive() === 0) continue;
-        if ((this.passengers[slot] as CCharacter).isUnderAttack() !== 0) {
+        if ((this.passengers[slot] as CCharacter).isInCombat() !== 0) {
           return 1;
         }
       }
-      return super.isUnderAttack();
+      return super.isInCombat();
     }
 
     // Original: sub_42f540 at 0x42f540

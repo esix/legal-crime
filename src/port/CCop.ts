@@ -88,7 +88,7 @@ export class CCop extends CMobileObject {
               this.policeStation.issueCopOrders(this, COP_REPORT.PATROL, 0);
               break handled;
             }
-            if (!target.isUnderAttack()) {
+            if (!target.isInCombat()) {
               break defaultOrder;
             }
             this.arrestTarget(target as CCharacter | CBusinessBuilding);   // under attack: a unit or a business
@@ -152,7 +152,7 @@ export class CCop extends CMobileObject {
               }
               const occupant = cellObj.getFirstOccupant();
               if (occupant) {
-                if (occupant.isUnderAttack()) {
+                if (occupant.isInCombat()) {
                   this.policeStation.issueCopOrders(this, COP_REPORT.SAW_FIGHT, occupant);
                   this.pursuitState = COP_PURSUIT.FIGHT_REPORTED;
                   playGameSound(SOUND.POLICE_ARREST1, 0);

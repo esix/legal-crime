@@ -157,7 +157,7 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_424100 at 0x424100
     shouldFlashOnMinimap() {
-      return this.isUnderAttack();
+      return this.isInCombat();
     }
 
     // Original: sub_424120 at 0x424120

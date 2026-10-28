@@ -40,7 +40,7 @@ export const CHARACTER_EVENT = {
 export const INFORMANT_EXPOSED_TIME = 0x1e8480;
 
 // Source of truth: the actionState stores (stepInDirection, attack, onDestroyed, the DEATH_ANIMATION event) and its
-// readers (getSpriteId, getVisionRadius, isUnderAttack, getAnimationKind). Directions are map axes: stepInDirection's
+// readers (getSpriteId, getVisionRadius, isInCombat, getAnimationKind). Directions are map axes: stepInDirection's
 // DIRECTION 0..3 moves by x - 1, y + 1, x + 1, y - 1. An attack state is the walk state of the same facing + 4.
 // States 9..0xb are never set.
 /** Values of CCharacter.actionState: standing, walking or attacking (with the facing), dying or gone. */
@@ -511,7 +511,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42b6f0 at 0x42b6f0
-    /** Returns 1 if another object in the cell is in combat (isUnderAttack). */
+    /** Returns 1 if another object in the cell is in combat (isInCombat). */
     isCombatInCell(cell: CStaticObject) {
       const list = cell.getOccupantList();
       let unit = list.seek(LIST_OP.FIRST, 0);
@@ -520,7 +520,7 @@ export class CCharacter extends CMobileObject {
       }
       do {
         if (unit !== this) {
-          if (unit.isUnderAttack() !== 0) {
+          if (unit.isInCombat() !== 0) {
             return 1;
           }
         }
@@ -1372,7 +1372,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e454 at 0x42e454
     // 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour (getMinutesPerHour()),
     // else 0.
-    isUnderAttack() {
+    isInCombat() {
       const state = this.actionState;
       if (state === ACTION_STATE.ATTACK_Y_MINUS || state === ACTION_STATE.ATTACK_X_PLUS || state === ACTION_STATE.ATTACK_Y_PLUS ||
           state === ACTION_STATE.ATTACK_X_MINUS) {

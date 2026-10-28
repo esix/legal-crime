@@ -46,9 +46,9 @@ export class CAddPlayerControl extends CControl {
       // player pointer below; the port uses 0.
       const player = this.createPlayerObject(isLocal);
       const newPlayer = player as CPlayer;   // 0 only in the original-bug case above
-      const netStatus = isNetPlayerDemo(this.createdPlayerId);
-      if ((netStatus & 0xffff) !== 0) {
-        this.world.schedulePlayerTimeoutCommand(newPlayer);
+      const isDemo = isNetPlayerDemo(this.createdPlayerId);
+      if ((isDemo & 0xffff) !== 0) {
+        this.world.scheduleDemoTimeout(newPlayer);
       }
       if (this.createdPlayerKind === PLAYER_KIND.LOCAL_HUMAN) {
         newPlayer.setName(this.createdPlayerName);

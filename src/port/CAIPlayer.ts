@@ -333,7 +333,7 @@ export class CAIPlayer extends CPlayer {
         do {
           if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
               unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
-              unit.getCurrentCommand() === 0 && unit.isUnderAttack() === 0) {
+              unit.getCurrentCommand() === 0 && unit.isInCombat() === 0) {
             this.assignUnitOrder(unit);
           }
           unit = objList.seek(LIST_OP.NEXT, 0);

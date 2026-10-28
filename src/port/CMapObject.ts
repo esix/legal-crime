@@ -162,7 +162,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402b10 at 0x402b10
     /** Returns 1 if recently hit or currently fighting. */
-    isUnderAttack() {
+    isInCombat() {
       return 0;
     }
 
