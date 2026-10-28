@@ -143,24 +143,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
   };
   switch (KEY_ACTIONS[keyIndex]) {
     case KEY_ACTION.CENTER_ON_HQ: {                                    // 'H' / 'h'
-      // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
-      const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
-      let headquarters = list.seek(LIST_OP.FIRST, 0);
-      if (headquarters !== 0) {
-        if (headquarters.getKind() !== KIND.HQ) {
-          do {
-            headquarters = list.seek(LIST_OP.NEXT, 0);
-            if (headquarters === 0) {
-              break;
-            }
-          } while (headquarters.getKind() !== KIND.HQ);
-        }
-      }
-      if (headquarters === 0) {
-        return;
-      }
-      centerViewOnCell(screen, headquarters.getPosition());
-      playGameSound(SOUND.CLICK, 0);
+      centerViewOnFirstHq(screen);
       return;
     }
     case KEY_ACTION.RECRUIT_0: {                                    // 'T' / 't': recruit slot 0
@@ -173,23 +156,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.MESSAGE_OR_RECRUIT_2: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
       if (isKeyDown(VK_CONTROL)) {
-        if (screen.messageSendWindow !== 0) {
-          return;
-        }
-        const newWin = new CMessageSendWindow().initMessSend(screen.world);
-        screen.messageSendWindow = newWin;
-        if ((newWin as CMessageSendWindow | 0) === 0) {
-          return;
-        }
-        if ((screen.messageSendWindow as CMessageSendWindow).openWindow() !== 0) {
-          return;
-        }
-        const oldMsgWin = screen.messageSendWindow;
-        if ((oldMsgWin as CMessageSendWindow | 0) !== 0) {
-          oldMsgWin.destroyMessSend();
-          crtOperatorDelete(screen.messageSendWindow);
-        }
-        screen.messageSendWindow = 0;
+        openMessageSendWindow(screen);
         return;
       }
       orderRecruitSlot(2);
@@ -217,23 +184,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.RANK_OR_RECRUIT_8: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
       if (isKeyDown(VK_CONTROL)) {
-        if (screen.rankWindow !== 0) {
-          return;
-        }
-        const newWin = new CRankWindow().initGameRank(screen.world);
-        screen.rankWindow = newWin;
-        if ((newWin as CRankWindow | 0) === 0) {
-          return;
-        }
-        if ((screen.rankWindow as CRankWindow).openWindow() !== 0) {
-          return;
-        }
-        const oldRankWin = screen.rankWindow;
-        if ((oldRankWin as CRankWindow | 0) !== 0) {
-          oldRankWin.releaseSurface();
-          crtOperatorDelete(screen.rankWindow);
-        }
-        screen.rankWindow = 0;
+        openRankWindow(screen);
         return;
       }
       orderRecruitSlot(8);
@@ -241,23 +192,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.MONEY_OR_BUTTON_0: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
       if (isKeyDown(VK_CONTROL)) {
-        if (screen.moneyWindow !== 0) {
-          return;
-        }
-        const newWin = new CMoneyWindow().initMoneyWin(screen.world);
-        screen.moneyWindow = newWin;
-        if ((newWin as CMoneyWindow | 0) === 0) {
-          return;
-        }
-        if ((screen.moneyWindow as CMoneyWindow).openWindow() !== 0) {
-          return;
-        }
-        const oldMoneyWin = screen.moneyWindow;
-        if ((oldMoneyWin as CMoneyWindow | 0) !== 0) {
-          oldMoneyWin.destroyMoneyWin();
-          crtOperatorDelete(screen.moneyWindow);
-        }
-        screen.moneyWindow = 0;
+        openMoneyWindow(screen);
         return;
       }
       armLargeButton(0, CURSOR.GOTO);
@@ -265,23 +200,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.ALLY_OR_BUTTON_1: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
       if (isKeyDown(VK_CONTROL)) {
-        if (screen.allyWindow !== 0) {
-          return;
-        }
-        const newWin = new CAllyWindow().initAllyWin(screen.world);
-        screen.allyWindow = newWin;
-        if ((newWin as CAllyWindow | 0) === 0) {
-          return;
-        }
-        if ((screen.allyWindow as CAllyWindow).openWindow() !== 0) {
-          return;
-        }
-        const oldAllyWin = screen.allyWindow;
-        if ((oldAllyWin as CAllyWindow | 0) !== 0) {
-          oldAllyWin.destroyAllyWin();
-          crtOperatorDelete(screen.allyWindow);
-        }
-        screen.allyWindow = 0;
+        openAllyWindow(screen);
         return;
       }
       armLargeButton(1, CURSOR.ATTACK);
@@ -296,161 +215,299 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case KEY_ACTION.ISSUE_BUTTON_4: {                                    // 'D' / 'd': large button 4, issued to the unit directly
-      const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
-      if (selected === 0) {
-        return;
-      }
-      if (selected.isMobileObject() === 0) {
-        return;
-      }
-      if (selected.getOwner() !== screen.world.getLocalPlayer()) {
-        return;
-      }
-      if (screen.hudButtons[4].hasCommand() === 0) {
-        return;
-      }
-      const btnD = screen.hudButtons[4];
-      playGameSound(SOUND.CLICK, 0);
-      btnD.setPressed(1);
-      selected.issueCommand(btnD.getCommandCode());
-      G.app.setCursor(CURSOR.ARROW);
+      issueUnitButton4(screen);
       return;
     }
     case KEY_ACTION.BUSINESS_BUTTON_5: {                                    // 'R' / 'r'
-      // selection count
-      if (uint16(screen.selectionList.items.getCount()) !== 1) {
-        return;
-      }
-      const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
-      if (selected === 0) {
-        return;
-      }
-      if (selected.getKind() !== KIND.BUSINESS) {
-        return;
-      }
-      if (selected.getOwner() !== screen.world.getLocalPlayer()) {
-        return;
-      }
-      if (selected.getCurrentCommand() !== 0) {
-        return;
-      }
-      if (screen.hudButtons[5].hasCommand() === 0) {
-        return;
-      }
-      const btnR = screen.hudButtons[5];
-      playGameSound(SOUND.CLICK, 0);
-      selected.issueCommand(btnR.getCommandCode());
+      issueBusinessButton5(screen);
       return;
     }
     case KEY_ACTION.UNIT_GROUP: {                                    // '0'..'9': unit groups
       const groupIdx = (keyCode & 0xffff) + -0x30;
       if (isKeyDown(VK_CONTROL)) {
         // Ctrl held: assign the selection to group groupIdx.
-        let entry = screen.selectionList.seek(LIST_OP.FIRST, 0);
-        if (entry === 0) {
-          return;
-        }
-        if (entry.isMobileObject() !== 0) {
-          if (entry.getOwner() === screen.world.getLocalPlayer()) {
-            if (entry.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-              playGameSound(SOUND.CLICK, 0);
-              const grp = screen.unitGroups[groupIdx];
-              if (grp.seek(LIST_OP.FIRST, 0) !== 0) {
-                do {
-                  grp.removeCurrent();
-                } while (grp.seek(LIST_OP.FIRST, 0) !== 0);
-              }
-              if (entry !== 0) {
-                const targetGroup = screen.unitGroups[groupIdx];
-                const allGroups = screen.unitGroups;
-                const selList = screen.selectionList;
-                for (;;) {
-                  targetGroup.insert(LIST_INSERT.BACK, entry);
-                  let gi = 0;
-                  let groupOffset = 0;                       // byte offset gi*0x14
-                  do {
-                    if (gi !== groupIdx) {
-                      const otherGroup = allGroups[(groupOffset / 0x14) | 0];
-                      let member = otherGroup.seek(LIST_OP.FIRST, 0);
-                      if (member !== 0) {
-                        for (;;) {
-                          if (member === entry) {
-                            otherGroup.removeCurrent();
-                            member = 0;
-                          } else {
-                            member = otherGroup.seek(LIST_OP.NEXT, 0);
-                          }
-                          if (member === 0) {
-                            break;
-                          }
-                        }
-                      }
-                    }
-                    groupOffset = (groupOffset + 0x14) | 0;
-                    gi = (gi + 1) | 0;
-                  } while (ult(gi, 0xa));
-                  entry = selList.seek(LIST_OP.NEXT, 0);
-                  if (entry === 0) {
-                    break;
-                  }
-                }
-              }
-              screen.selectedGroupNumber = groupIdx;
-              return;
-            }
-          }
-        }
-        if (entry.isStaticObject() === 0) {
-          return;
-        }
-        playGameSound(SOUND.CLICK, 0);
-        const staticGroup = screen.unitGroups[groupIdx];
-        if (staticGroup.seek(LIST_OP.FIRST, 0) !== 0) {
-          do {
-            staticGroup.removeCurrent();
-          } while (staticGroup.seek(LIST_OP.FIRST, 0) !== 0);
-        }
-        screen.unitGroups[groupIdx].insert(LIST_INSERT.BACK, entry);
-        screen.selectedGroupNumber = -1;
+        assignUnitGroup(screen, groupIdx);
         return;
       }
       // no Ctrl: select group groupIdx.
-      if (int16(screen.unitGroups[groupIdx].items.getCount()) <= 0) {
-        return;
-      }
-      playGameSound(SOUND.CLICK, 0);
-      const curSel = screen.selectionList;
-      let entry = curSel.seek(LIST_OP.FIRST, 0);
-      if (entry !== 0) {
-        do {
-          entry.setSelected(0);
-          curSel.removeCurrent();
-          entry = curSel.seek(LIST_OP.FIRST, 0);
-        } while (entry !== 0);
-      }
-      entry = screen.unitGroups[groupIdx].seek(LIST_OP.FIRST, 0);
-      if (entry === 0) {
-        return;
-      }
-      if (entry.isStaticObject() !== 0) {
-        centerViewOnCell(screen, entry.getPosition());
-        screen.selectedGroupNumber = -1;
-        return;
-      }
-      if (isKeyDown(VK_SHIFT)) {
-        centerViewOnCell(screen, entry.getPosition());
-      }
-      if (entry !== 0) {
-        const recallGroup = screen.unitGroups[groupIdx];
-        do {
-          toggleObjectSelection(screen, entry);
-          entry = recallGroup.seek(LIST_OP.NEXT, 0);
-        } while (entry !== 0);
-      }
-      screen.selectedGroupNumber = groupIdx;
+      recallUnitGroup(screen, groupIdx);
       return;
     }
     case KEY_ACTION.NONE:                                      // keys 0x3a..0x40, 'F', 'J', 'N', 'Q', 0x55..0x60, 'f', 'j', 'n', 'q'
       return;
   }
+}
+
+// onKeyDown, 'H': centres the view on the local player's first HQ.
+function centerViewOnFirstHq(screen: CGameScreen) {
+  // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
+  const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
+  let headquarters = list.seek(LIST_OP.FIRST, 0);
+  if (headquarters !== 0) {
+    if (headquarters.getKind() !== KIND.HQ) {
+      do {
+        headquarters = list.seek(LIST_OP.NEXT, 0);
+        if (headquarters === 0) {
+          break;
+        }
+      } while (headquarters.getKind() !== KIND.HQ);
+    }
+  }
+  if (headquarters === 0) {
+    return;
+  }
+  centerViewOnCell(screen, headquarters.getPosition());
+  playGameSound(SOUND.CLICK, 0);
+  return;
+}
+
+// onKeyDown, Ctrl+M: opens the message window unless it is open (and deletes it again if it fails to open).
+function openMessageSendWindow(screen: CGameScreen) {
+  if (screen.messageSendWindow !== 0) {
+    return;
+  }
+  const newWin = new CMessageSendWindow().initMessSend(screen.world);
+  screen.messageSendWindow = newWin;
+  if ((newWin as CMessageSendWindow | 0) === 0) {
+    return;
+  }
+  if ((screen.messageSendWindow as CMessageSendWindow).openWindow() !== 0) {
+    return;
+  }
+  const oldMsgWin = screen.messageSendWindow;
+  if ((oldMsgWin as CMessageSendWindow | 0) !== 0) {
+    oldMsgWin.destroyMessSend();
+    crtOperatorDelete(screen.messageSendWindow);
+  }
+  screen.messageSendWindow = 0;
+  return;
+}
+
+// onKeyDown, Ctrl+I: opens the rank window unless it is open (and deletes it again if it fails to open).
+function openRankWindow(screen: CGameScreen) {
+  if (screen.rankWindow !== 0) {
+    return;
+  }
+  const newWin = new CRankWindow().initGameRank(screen.world);
+  screen.rankWindow = newWin;
+  if ((newWin as CRankWindow | 0) === 0) {
+    return;
+  }
+  if ((screen.rankWindow as CRankWindow).openWindow() !== 0) {
+    return;
+  }
+  const oldRankWin = screen.rankWindow;
+  if ((oldRankWin as CRankWindow | 0) !== 0) {
+    oldRankWin.releaseSurface();
+    crtOperatorDelete(screen.rankWindow);
+  }
+  screen.rankWindow = 0;
+  return;
+}
+
+// onKeyDown, Ctrl+G: opens the money window unless it is open (and deletes it again if it fails to open).
+function openMoneyWindow(screen: CGameScreen) {
+  if (screen.moneyWindow !== 0) {
+    return;
+  }
+  const newWin = new CMoneyWindow().initMoneyWin(screen.world);
+  screen.moneyWindow = newWin;
+  if ((newWin as CMoneyWindow | 0) === 0) {
+    return;
+  }
+  if ((screen.moneyWindow as CMoneyWindow).openWindow() !== 0) {
+    return;
+  }
+  const oldMoneyWin = screen.moneyWindow;
+  if ((oldMoneyWin as CMoneyWindow | 0) !== 0) {
+    oldMoneyWin.destroyMoneyWin();
+    crtOperatorDelete(screen.moneyWindow);
+  }
+  screen.moneyWindow = 0;
+  return;
+}
+
+// onKeyDown, Ctrl+A: opens the ally window unless it is open (and deletes it again if it fails to open).
+function openAllyWindow(screen: CGameScreen) {
+  if (screen.allyWindow !== 0) {
+    return;
+  }
+  const newWin = new CAllyWindow().initAllyWin(screen.world);
+  screen.allyWindow = newWin;
+  if ((newWin as CAllyWindow | 0) === 0) {
+    return;
+  }
+  if ((screen.allyWindow as CAllyWindow).openWindow() !== 0) {
+    return;
+  }
+  const oldAllyWin = screen.allyWindow;
+  if ((oldAllyWin as CAllyWindow | 0) !== 0) {
+    oldAllyWin.destroyAllyWin();
+    crtOperatorDelete(screen.allyWindow);
+  }
+  screen.allyWindow = 0;
+  return;
+}
+
+// onKeyDown, 'D': issues large button 4's command to the first selected object, if it is one of the local player's
+// units.
+function issueUnitButton4(screen: CGameScreen) {
+  const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
+  if (selected === 0) {
+    return;
+  }
+  if (selected.isMobileObject() === 0) {
+    return;
+  }
+  if (selected.getOwner() !== screen.world.getLocalPlayer()) {
+    return;
+  }
+  if (screen.hudButtons[4].hasCommand() === 0) {
+    return;
+  }
+  const btnD = screen.hudButtons[4];
+  playGameSound(SOUND.CLICK, 0);
+  btnD.setPressed(1);
+  selected.issueCommand(btnD.getCommandCode());
+  G.app.setCursor(CURSOR.ARROW);
+  return;
+}
+
+// onKeyDown, 'R': issues large button 5's command to the one selected business, if it is the local player's and idle.
+function issueBusinessButton5(screen: CGameScreen) {
+  // selection count
+  if (uint16(screen.selectionList.items.getCount()) !== 1) {
+    return;
+  }
+  const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
+  if (selected === 0) {
+    return;
+  }
+  if (selected.getKind() !== KIND.BUSINESS) {
+    return;
+  }
+  if (selected.getOwner() !== screen.world.getLocalPlayer()) {
+    return;
+  }
+  if (selected.getCurrentCommand() !== 0) {
+    return;
+  }
+  if (screen.hudButtons[5].hasCommand() === 0) {
+    return;
+  }
+  const btnR = screen.hudButtons[5];
+  playGameSound(SOUND.CLICK, 0);
+  selected.issueCommand(btnR.getCommandCode());
+  return;
+}
+
+// onKeyDown, Ctrl+'0'..'9': assigns the selection to unit group groupIdx (own units except collectors,
+// removed from the other groups; or one building).
+function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
+  let entry = screen.selectionList.seek(LIST_OP.FIRST, 0);
+  if (entry === 0) {
+    return;
+  }
+  if (entry.isMobileObject() !== 0) {
+    if (entry.getOwner() === screen.world.getLocalPlayer()) {
+      if (entry.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+        playGameSound(SOUND.CLICK, 0);
+        const grp = screen.unitGroups[groupIdx];
+        if (grp.seek(LIST_OP.FIRST, 0) !== 0) {
+          do {
+            grp.removeCurrent();
+          } while (grp.seek(LIST_OP.FIRST, 0) !== 0);
+        }
+        if (entry !== 0) {
+          const targetGroup = screen.unitGroups[groupIdx];
+          const allGroups = screen.unitGroups;
+          const selList = screen.selectionList;
+          for (;;) {
+            targetGroup.insert(LIST_INSERT.BACK, entry);
+            let gi = 0;
+            let groupOffset = 0;                       // byte offset gi*0x14
+            do {
+              if (gi !== groupIdx) {
+                const otherGroup = allGroups[(groupOffset / 0x14) | 0];
+                let member = otherGroup.seek(LIST_OP.FIRST, 0);
+                if (member !== 0) {
+                  for (;;) {
+                    if (member === entry) {
+                      otherGroup.removeCurrent();
+                      member = 0;
+                    } else {
+                      member = otherGroup.seek(LIST_OP.NEXT, 0);
+                    }
+                    if (member === 0) {
+                      break;
+                    }
+                  }
+                }
+              }
+              groupOffset = (groupOffset + 0x14) | 0;
+              gi = (gi + 1) | 0;
+            } while (ult(gi, 0xa));
+            entry = selList.seek(LIST_OP.NEXT, 0);
+            if (entry === 0) {
+              break;
+            }
+          }
+        }
+        screen.selectedGroupNumber = groupIdx;
+        return;
+      }
+    }
+  }
+  if (entry.isStaticObject() === 0) {
+    return;
+  }
+  playGameSound(SOUND.CLICK, 0);
+  const staticGroup = screen.unitGroups[groupIdx];
+  if (staticGroup.seek(LIST_OP.FIRST, 0) !== 0) {
+    do {
+      staticGroup.removeCurrent();
+    } while (staticGroup.seek(LIST_OP.FIRST, 0) !== 0);
+  }
+  screen.unitGroups[groupIdx].insert(LIST_INSERT.BACK, entry);
+  screen.selectedGroupNumber = -1;
+  return;
+}
+
+// onKeyDown, '0'..'9' without Ctrl: selects unit group groupIdx (a building group centres the view on it; Shift
+// also centres on the first unit).
+function recallUnitGroup(screen: CGameScreen, groupIdx: number) {
+  if (int16(screen.unitGroups[groupIdx].items.getCount()) <= 0) {
+    return;
+  }
+  playGameSound(SOUND.CLICK, 0);
+  const curSel = screen.selectionList;
+  let entry = curSel.seek(LIST_OP.FIRST, 0);
+  if (entry !== 0) {
+    do {
+      entry.setSelected(0);
+      curSel.removeCurrent();
+      entry = curSel.seek(LIST_OP.FIRST, 0);
+    } while (entry !== 0);
+  }
+  entry = screen.unitGroups[groupIdx].seek(LIST_OP.FIRST, 0);
+  if (entry === 0) {
+    return;
+  }
+  if (entry.isStaticObject() !== 0) {
+    centerViewOnCell(screen, entry.getPosition());
+    screen.selectedGroupNumber = -1;
+    return;
+  }
+  if (isKeyDown(VK_SHIFT)) {
+    centerViewOnCell(screen, entry.getPosition());
+  }
+  if (entry !== 0) {
+    const recallGroup = screen.unitGroups[groupIdx];
+    do {
+      toggleObjectSelection(screen, entry);
+      entry = recallGroup.seek(LIST_OP.NEXT, 0);
+    } while (entry !== 0);
+  }
+  screen.selectedGroupNumber = groupIdx;
+  return;
 }
