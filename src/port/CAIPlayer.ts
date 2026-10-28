@@ -75,6 +75,33 @@ const AI_EVENT = {
     APPLY_BRIBES: 0x450,
 } as const;
 
+// The AI parameters that each difficulty level sets (applyDifficulty), as [AI_PARAM, value] in the order the original
+// sets them. The level is the AI player's number in the episode file (CAddEpisodePlayerControl); levels 1..3 grow
+// more active (bribes, businesses, thugs, salaries), 5 only lets the AI spend into debt, 6 is level 3 plus attacking
+// the local player and the debt. Level 4 and other values change nothing.
+const LEVEL_3_PRESET: [number, number][] = [
+    [AI_PARAM.SAVINGS_SHARE, 0x46], [AI_PARAM.ARMY_SHARE, 0x1e], [AI_PARAM.FBI_SHARE, 0], [AI_PARAM.POLITICIAN_SHARE, 0],
+    [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 1], [AI_PARAM.THUG_TARGET, 5],
+    [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 1], [AI_PARAM.SALARY_PERCENT, 0x19],
+];
+const DIFFICULTY_PRESETS: ([number, number][] | undefined)[] = [
+    undefined,
+    [   // 1
+        [AI_PARAM.SAVINGS_SHARE, 0x64], [AI_PARAM.ARMY_SHARE, 0], [AI_PARAM.FBI_SHARE, 0], [AI_PARAM.POLITICIAN_SHARE, 0],
+        [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 0], [AI_PARAM.THUG_TARGET, 2],
+        [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0], [AI_PARAM.SALARY_PERCENT, 0xa],
+    ],
+    [   // 2
+        [AI_PARAM.SAVINGS_SHARE, 0x46], [AI_PARAM.ARMY_SHARE, 0x1e], [AI_PARAM.FBI_SHARE, 0], [AI_PARAM.POLITICIAN_SHARE, 0],
+        [AI_PARAM.POLICE_SHARE, 0], [AI_PARAM.OPEN_BUSINESSES, 0], [AI_PARAM.THUG_TARGET, 2],
+        [AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0], [AI_PARAM.SALARY_PERCENT, 0x14],
+    ],
+    LEVEL_3_PRESET,
+    undefined,
+    [[AI_PARAM.CASH_RESERVE, -20000]],   // 5
+    [...LEVEL_3_PRESET, [AI_PARAM.ATTACK_LOCAL_PLAYER, 1], [AI_PARAM.CASH_RESERVE, -20000]],   // 6
+];
+
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
     // The plan flags recomputed by updatePlan (0/1).
@@ -636,60 +663,20 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4626b5 at 0x4626b5
-    // Only the low word of level is read. Overwrites AI parameters through setAiParam.
+    // Only the low word of level is read. Sets the AI parameters of DIFFICULTY_PRESETS[level] through setAiParam, in
+    // order, and returns the last setAiParam result; other levels change nothing.
     /** Overwrite AI tuning parameters according to the difficulty level. */
     applyDifficulty(level: number) {
-      const difficulty = uint16(level);
-      if (difficulty === 1) {
-        this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x64);
-        this.setAiParam(AI_PARAM.ARMY_SHARE, 0);
-        this.setAiParam(AI_PARAM.FBI_SHARE, 0);
-        this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
-        this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
-        this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 0);
-        this.setAiParam(AI_PARAM.THUG_TARGET, 2);
-        this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0);
-        return this.setAiParam(AI_PARAM.SALARY_PERCENT, 0xa);
-      }
-      if (difficulty === 2) {
-        this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x46);
-        this.setAiParam(AI_PARAM.ARMY_SHARE, 0x1e);
-        this.setAiParam(AI_PARAM.FBI_SHARE, 0);
-        this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
-        this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
-        this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 0);
-        this.setAiParam(AI_PARAM.THUG_TARGET, 2);
-        this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 0);
-        return this.setAiParam(AI_PARAM.SALARY_PERCENT, 0x14);
-      }
-      if (difficulty === 3) {
-        this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x46);
-        this.setAiParam(AI_PARAM.ARMY_SHARE, 0x1e);
-        this.setAiParam(AI_PARAM.FBI_SHARE, 0);
-        this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
-        this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
-        this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 1);
-        this.setAiParam(AI_PARAM.THUG_TARGET, 5);
-        this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 1);
-        return this.setAiParam(AI_PARAM.SALARY_PERCENT, 0x19);
-      }
-      if (difficulty === 5) {
-        return this.setAiParam(AI_PARAM.CASH_RESERVE, -20000);
-      }
-      if (difficulty !== 6) {
+      const preset = DIFFICULTY_PRESETS[uint16(level)];
+      if (preset === undefined) {
         return;                                           // the original returns a stale value here
       }
-      this.setAiParam(AI_PARAM.SAVINGS_SHARE, 0x46);
-      this.setAiParam(AI_PARAM.ARMY_SHARE, 0x1e);
-      this.setAiParam(AI_PARAM.FBI_SHARE, 0);
-      this.setAiParam(AI_PARAM.POLITICIAN_SHARE, 0);
-      this.setAiParam(AI_PARAM.POLICE_SHARE, 0);
-      this.setAiParam(AI_PARAM.OPEN_BUSINESSES, 1);
-      this.setAiParam(AI_PARAM.THUG_TARGET, 5);
-      this.setAiParam(AI_PARAM.RECRUIT_WHEN_OUTGUNNED, 1);
-      this.setAiParam(AI_PARAM.SALARY_PERCENT, 0x19);
-      this.setAiParam(AI_PARAM.ATTACK_LOCAL_PLAYER, 1);
-      return this.setAiParam(AI_PARAM.CASH_RESERVE, -20000);
+      // (The original writes out the setAiParam calls of each level.)
+      let result;
+      for (const [param, value] of preset) {
+        result = this.setAiParam(param, value);
+      }
+      return result;
     }
 
     // Original: sub_462940 at 0x462940
