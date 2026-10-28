@@ -66,7 +66,7 @@ export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packe
 /** Deletes the pending packet matched by an ack packet; the ack packet is always freed. */
 export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: CDatagram): any {
     let result: any = pendingList.moveFirst();
-    let item = result;
+    let item: CPendingLobbyMessage | 0 = result;
     if (item !== 0) {
         for (;;) {
             result = item.matchesAckPacket(ackPacket);
@@ -75,7 +75,7 @@ export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackP
                     result = ackPacket.destroy(1);
                 }
                 result = pendingList.removeCurrent();
-                if (item !== 0) {
+                if ((item as CPendingLobbyMessage | 0) !== 0) {
                     result = item.destroy(1);
                 }
                 return result;
@@ -244,7 +244,7 @@ export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
 export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer | 0): any {
     let atHead = 1;
     let result: any = playerList.moveFirst();
-    let item = result;
+    let item: CLobbyPlayer | 0 = result;
     let found = false;
     while (item !== 0) {
         const playerName = (player as CLobbyPlayer).getName();
@@ -296,9 +296,9 @@ export function iteratePlayerList(playerList: CList<CLobbyPlayer>, first: number
 export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CDatagram): any {
     let msg: CDatagram | 0 = packet;
     let result: any = playerList.moveFirst();
-    let item: any = result;
+    let item: CLobbyPlayer | 0 = result;
     while (item !== 0) {
-        result = item.updateFromPacket(msg);
+        result = item.updateFromPacket(msg as CDatagram);
         if (result !== 0) {
             msg = 0;
             item = 0;
@@ -312,7 +312,7 @@ export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CData
     }
     item = new CLobbyPlayer().initLobbyPlayer(msg);
     result = item;
-    if (item !== 0) {
+    if ((item as CLobbyPlayer | 0) !== 0) {
         result = insertPlayerSorted(playerList, item);
         return result;
     }
@@ -326,12 +326,12 @@ export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CData
 /** Deletes lobby players not marked present, then clears the mark on the rest. */
 export function pruneAbsentPlayers(playerList: CList<CLobbyPlayer>): any {
     let result: any = playerList.moveFirst();
-    let item = result;
+    let item: CLobbyPlayer | 0 = result;
     while (item !== 0) {
         result = item.isMarkedPresent();
         if (result === 0) {
             playerList.removeCurrent();
-            if (item !== 0) {
+            if ((item as CLobbyPlayer | 0) !== 0) {
                 item.destroy(1);
             }
             result = playerList.moveFirst();
