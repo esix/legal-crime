@@ -402,16 +402,14 @@ export abstract class CMapObject extends CGameObject {
     // adjusted by -min - rand(max - min), from this attacker's getMinDamage(victim) / getMaxDamage(victim).
     /** Performs an attack volley against the target and its area. */
     attack(target: CMapObject): unknown {
-      let shotsLeft = int16(this.getShotsPerAttack());
-      if (shotsLeft < 1) {
-        shotsLeft = 1;
+      let shotCount = int16(this.getShotsPerAttack());
+      if (shotCount < 1) {
+        shotCount = 1;
       }
-      let shotCounter = shotsLeft;
-      shotsLeft = int16(shotsLeft - 1);
-      while (shotCounter !== 0) {
-        const radiusMin = int16(-((this.getAttackRadius() + 0xffff) | 0));
+      for (let shot = 0; shot < shotCount; shot++) {
+        const radiusMin = int16(1 - this.getAttackRadius());
         let offsetX = radiusMin;
-        const radiusMax = int16(this.getAttackRadius() + 0xffff);
+        const radiusMax = int16(this.getAttackRadius() - 1);
         if (radiusMax >= radiusMin) {
           for (;;) {
             let offsetY = radiusMin;
@@ -438,27 +436,25 @@ export abstract class CMapObject extends CGameObject {
                     let scatterX = 0;                   // x of the candidate cell
                     let scatterY = 0;                   // y of the candidate cell
                     do {
-                      scatterX = int16(randomBelow(3) + aimPos + 0xffff);
-                      scatterY = int16(randomBelow(3) + highInt16(aimPos) + 0xffff);
+                      scatterX = int16(randomBelow(3) + aimPos - 1);
+                      scatterY = int16(randomBelow(3) + highInt16(aimPos) - 1);
                       if (this.world.isCellInMapBounds(pack16(scatterX, scatterY))) {
                         const ownPos = this.getPosition();
                         if (int16(ownPos) !== scatterX) {
                           found = 1;
                         } else {
-                          const ownPos2 = this.getPosition();
-                          if (highInt16(ownPos2) !== scatterY) {
+                          // (the original reads the position again for y)
+                          const ownPosForY = this.getPosition();
+                          if (highInt16(ownPosForY) !== scatterY) {
                             found = 1;
                           }
                         }
                       }
                     } while (found === 0);
-                    // always true here
-                    if (found !== 0) {
-                      const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
-                      victim = this.world.getObjectById(scatterObjectId) as CStaticObject;
-                      if ((victim as CStaticObject).getFirstOccupant()) {
-                        victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
-                      }
+                    const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
+                    victim = this.world.getObjectById(scatterObjectId) as CStaticObject;
+                    if ((victim as CStaticObject).getFirstOccupant()) {
+                      victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
                     }
                   }
                   const dist = this.getDistanceTo(victim);
@@ -484,8 +480,6 @@ export abstract class CMapObject extends CGameObject {
             }
           }
         }
-        shotCounter = shotsLeft;
-        shotsLeft = int16(shotsLeft - 1);
       }
       // Divergence: the original returns 0 in the low 16 bits and stale upper 16 bits from an earlier call. No caller
       // reads it.
