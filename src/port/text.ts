@@ -3,7 +3,7 @@
 import { drawText, textWidth } from "../host/draw.ts";
 import { cp1251Byte } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
-import { cbyte } from "../runtime/mem.ts";
+import { cbyte, int8 } from "../runtime/mem.ts";
 import { CTYPE, ctypeFlags, format, strlen } from "./crt.ts";
 import { ALIGN_CENTER, ALIGN_RIGHT } from "./textStyle.ts";
 // </imports>
@@ -147,7 +147,7 @@ export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x
 // position after it, or null when the text is exhausted or the token is empty (a ';').
 /** Reads the next whitespace/';'-delimited token of text from pos. */
 export function nextToken(text: string, pos: number): { token: string, end: number } | null {
-    const isSpace = (ch: string) => (ctypeFlags((cp1251Byte(ch) << 24) >> 24) & CTYPE.SPACE) !== 0;
+    const isSpace = (ch: string) => (ctypeFlags(int8(cp1251Byte(ch))) & CTYPE.SPACE) !== 0;
     while (pos < text.length && isSpace(text[pos])) pos++;
     const start = pos;
     while (pos < text.length && !isSpace(text[pos]) && text[pos] !== ';') pos++;

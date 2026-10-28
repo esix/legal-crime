@@ -27,7 +27,7 @@ import { G } from "../runtime/globals.ts";
 import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.ts";
 import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.ts";
-import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.ts";
+import { ElemPtr, FieldPtr, cbyte, csbyte, int16, int8 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { FPU_C0, FPU_C2, FPU_C3, SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import type { LayoutElem, LayoutField, LayoutType } from "../runtime/layouts.ts";
@@ -229,9 +229,9 @@ const CRT_INT_TYPES: Record<string, number> = { 'i8': 1, 'u8': 1, 'i16': 1, 'u16
 // Store an integer bit pattern into a scalar of type t (C truncation).
 function crtTrunc(t: LayoutType, v: number): number {
     switch (t) {
-        case 'i8': return (v << 24) >> 24;
+        case 'i8': return int8(v);
         case 'u8': return v & 0xff;
-        case 'i16': return (v << 16) >> 16;
+        case 'i16': return int16(v);
         case 'u16': return v & 0xffff;
         case 'i32': return v | 0;
         case 'u32': return v >>> 0;
@@ -938,7 +938,7 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
         }
         buf[i] = last;
     }
-    if (((last << 24) >> 24) >= 0x35) {                       // round half up
+    if (int8(last) >= 0x35) {                         // round half up
         let pos = nd;
         for (;;) {
             if (pos === 0) { nd = (nd + mode) | 0; decExp = (decExp + 1) | 0; buf[0] = 0x31; break; }
@@ -1071,7 +1071,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: CharPtr | 0, args: unknown[
         } else if (c === 0x64 || c === 0x69) {                // 'd' / 'i' 0x469979
             if (flags & PF_LONGLONG) throw new Error('crt _doprnt: %lld (64-bit) argument has no JS form');
             let v = (args[ai++] as number) | 0;
-            if (flags & PF_SHORT) v = (v << 16) >> 16;           // 'h': movsx word
+            if (flags & PF_SHORT) v = int16(v);           // 'h': movsx word
             const neg = v < 0;
             val = neg ? (-v >>> 0) : v;                       // 64-bit neg of the sign-extended value
             prefix = crtSignPrefix(flags, neg);
@@ -1199,7 +1199,7 @@ export function printf(fmt: CharPtr | 0, ...args: unknown[]): number {
 
 // strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value.
 function crtStrtod(s: number[]): X87 {
-    const at = (i: number) => (i < s.length ? ((s[i] << 24) >> 24) : 0);
+    const at = (i: number) => (i < s.length ? int8(s[i]) : 0);
     const nicmp = (p: number, pattern: string, n: number) => {                        // sub_472af0: case-insensitive, n chars
         for (let k = 0; k < n; k++) {
             let a = at(p + k) & 0xff, b = pattern.charCodeAt(k);
@@ -1289,7 +1289,7 @@ function crtStrtod(s: number[]): X87 {
             }
             if (value !== 0) {
                 if (hex) {                                    // sub_472b50: fild word; fscale
-                    value = toDouble(scale2(fromDouble(value), (decExp << 16) >> 16));
+                    value = toDouble(scale2(fromDouble(value), int16(decExp)));
                     decExp = 0;
                 }
                 let sh = 0x100, idx = 0;
@@ -1401,12 +1401,12 @@ function crtScanset(st: CrtScanState): number {
         }
         prev = c;
         tbl[c] = member;
-        const sl = (lo << 24) >> 24, sh = (hi << 24) >> 24;   // signed byte compares
+        const sl = int8(lo), sh = int8(hi);   // signed byte compares
         let i = (sl < sh) ? sl : sh;
         const top = (sl > sh) ? sl : sh;
         // Original bug: a range ending at 0x7f never terminates in the original (signed byte wrap); here it throws.
         if (top === 0x7f) throw new Error('crt _doscan: %[ range ending at 0x7f never terminates');
-        while (top >= i) { tbl[i & 0xff] = member; i = ((i + 1) << 24) >> 24; } // also table[0] on pass 1
+        while (top >= i) { tbl[i & 0xff] = member; i = int8(i + 1); } // also table[0] on pass 1
         c = cbyte(st.F, st.fi++);
         lo = c; hi = c; first = 0;
         if (c === 0x5d) break;
@@ -1528,7 +1528,7 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: CharPtr
             const signed = (fc === 0x64 || fc === 0x69);
             if (st.flags & SF_SHORT) {                               // 'h': word store
                 const w = Number(acc & 0xffffn);
-                (st.dst as Ref).set(signed ? ((w << 16) >> 16) : w);
+                (st.dst as Ref).set(signed ? int16(w) : w);
             } else if (!(st.flags & SF_LONG) && (st.flags & SF_LONGLONG)) {
                 throw new Error('crt _doscan: %ll (64-bit) destination has no JS form');
             } else {                                          // dword store
@@ -1672,7 +1672,7 @@ export function scanText(text: CharPtr | 0, format: string): { count: number, va
     let pos = 0;
     const getc = () => {
         if (pos >= length) return -1;
-        return (b[pos++] << 24) >> 24;
+        return int8(b[pos++]);
     };
     const ungetc = (c: number) => {
         if (c !== -1) pos--;

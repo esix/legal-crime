@@ -159,11 +159,11 @@ export function cadd(p: string | ArrayBufferView | 0, n: number): CText {
 }
 /** Signed byte p[i] (movsx). */
 export function csbyte(p: string | ArrayBufferView | 0, i: number): number {
-    if (typeof p === 'string') return (stringByte(p, i) << 24) >> 24;
+    if (typeof p === 'string') return int8(stringByte(p, i));
     const b = byteView(p);
     // Divergence: the original would read memory beyond the buffer here; JS has no adjacent memory, so it throws.
     if (i < 0 || i >= b.length) throw new Error('csbyte: read outside the buffer (index ' + i + ')');
-    return (b[i] << 24) >> 24;
+    return int8(b[i]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -186,7 +186,7 @@ export function rd16u(buf: Uint8Array | Int8Array, off: number): number {
     return (b[off] & 0xff) | ((b[off + 1] & 0xff) << 8);
 }
 export function rd16s(buf: Uint8Array | Int8Array, off: number): number {
-    return (rd16u(buf, off) << 16) >> 16;
+    return int16(rd16u(buf, off));
 }
 /** Reads a dword as an int32. */
 export function rd32(buf: Uint8Array | Int8Array, off: number): number {
