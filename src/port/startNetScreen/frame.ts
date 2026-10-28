@@ -17,7 +17,12 @@ import { ANIM_FRAME_MS, AREAS, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST
 import type { Surface } from "../../host/display.ts";
 import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect } from "../classes.ts";
 
+/**
+ * Sets the ranges of the session, server and lobby list scroll bars from their list sizes (8, 13 and 12 visible
+ * rows), clamps their values and repeats a held scroll button.
+ */
 export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameList) {
+  // ---- session scroll bar range from the game list ----
   if ((gameList.getItemCount() | 0) > 8) {
     const sessionMax = (gameList.getItemCount() + -8) | 0;
     const sessionBar = screen.sessionScrollBar;
@@ -64,6 +69,10 @@ export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameL
   screen.lobbyScrollBar.autoRepeatPressedButton();
 }
 
+/**
+ * Cycles G.serverStatusBlinkCounter (0..5) during the server-select lock and keeps it 0 otherwise; ends the lock early
+ * once lobby players are listed and SERVER_SELECT_BLINK_MS has passed.
+ */
 export function updateServerStatusBlink(screen: CStartNetScreen) {
   if ((readTickCount() | 0) < ((screen.serverSelectTick + SERVER_SELECT_LOCK_MS) | 0)) {
     if ((countLobbyPlayers(screen.lobbyPlayers) | 0) >= 1 && (readTickCount() | 0) >= ((screen.serverSelectTick + SERVER_SELECT_BLINK_MS) | 0)) {
@@ -93,6 +102,7 @@ export function updateHasChosenSession(screen: CStartNetScreen, gameList: CGameL
   }
 }
 
+/** Blits the enabled sprites of buttons 0 and 1, then the hovered button. */
 export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   // srcRow / dstRow: rows of AREAS. Both are uninitialised stack slots in the original, but they are
   // always written before they are read: hoveredButton is only ever -1 or 0..2, so whenever the hover branch below
@@ -146,6 +156,10 @@ export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surfac
   }
 }
 
+/**
+ * Draws the animation frame (an 18-frame cycle while the list server is not connected, a 6-frame cycle once it is)
+ * and advances it every ANIM_FRAME_MS.
+ */
 export function drawAnimation(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   if (screen.isListServerConnected === 0) {
     if (screen.animFrame > 0x11) {
@@ -219,6 +233,10 @@ export function drawAnimation(screen: CStartNetScreen, backBuffer: Surface, rect
   }
 }
 
+/**
+ * Draws the selected server's name and number on the server selector line (hidden while the blink counter is 3..5)
+ * and its comment next to it.
+ */
 export function drawSelectedServerStatus(screen: CStartNetScreen, backBuffer: Surface) {
   let textBuf: string;
   let selectedEntry = screen.serverList.iterateEntries(1);
@@ -243,6 +261,7 @@ export function drawSelectedServerStatus(screen: CStartNetScreen, backBuffer: Su
   }
 }
 
+/** Draws the visible lobby players as "name/info", from the lobby scroll position. */
 export function drawLobbyPlayers(screen: CStartNetScreen, backBuffer: Surface) {
   let textBuf: string;
   let player = iteratePlayerList(screen.lobbyPlayers, 1);
@@ -270,6 +289,10 @@ export function drawLobbyPlayers(screen: CStartNetScreen, backBuffer: Surface) {
   }
 }
 
+/**
+ * Draws the last 10 chat lines (chatLines holds one line group per message). The first line of a message starts at the
+ * left edge with its sender prefix (up to the first ':') redrawn in yellow; continuation lines are indented.
+ */
 export function drawChatLines(screen: CStartNetScreen, backBuffer: Surface) {
   const lineTotal = sumChatLineCounts(screen.chatLines, 0);
   let lineNo = 0;                                     // lines drawn or skipped so far
@@ -318,6 +341,11 @@ export function drawChatLines(screen: CStartNetScreen, backBuffer: Surface) {
   }
 }
 
+/**
+ * Draws the visible game list rows from the session scroll position: a black bar behind the chosen session, the
+ * colour by version (green: this version, yellow: a server game, red: other) and the host, players, game type and
+ * comment columns.
+ */
 export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, gameList: CGameList) {
   let textBuf: string;
   let rowY = SESSION_LIST.top;
@@ -399,6 +427,11 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
   }
 }
 
+/**
+ * Draws the ticker text (G.netTickerText) from tickerCharIndex at tickerX and scrolls it 3 pixels left. Once a whole
+ * character has scrolled out it moves to the next one; at the end of the text it restarts at the right edge (with the
+ * next ticker message when no local address is configured).
+ */
 export function drawTicker(screen: CStartNetScreen, backBuffer: Surface) {
   const startX = screen.tickerX;
   drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, screen.tickerCharIndex), startX, TICKER_STRIP.top, (0x320 - startX) | 0, FONT.ARIAL14,
@@ -420,6 +453,7 @@ export function drawTicker(screen: CStartNetScreen, backBuffer: Surface) {
   }
 }
 
+/** Draws the comment of the server list entry that the list-server link is connected to (matched by IP address). */
 export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Surface, packetQueue: CListServerLink) {
   // The packet queue keeps the server's SOCKADDR_IN as 16 raw bytes; the original compares the dword at offset 4
   // (sin_addr) with the entry's sin_addr.
@@ -439,6 +473,7 @@ export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Sur
   }
 }
 
+/** Draws "N players online!" (or "1 player online!") when the server reported players. */
 export function drawOnlinePlayerCount(screen: CStartNetScreen, backBuffer: Surface) {
   let textBuf: string;
   const onlineCount = screen.onlinePlayerCount;
@@ -452,6 +487,7 @@ export function drawOnlinePlayerCount(screen: CStartNetScreen, backBuffer: Surfa
   }
 }
 
+/** Blits the background left and right of the ticker strip again, which hides the ticker text outside the strip. */
 export function redrawTickerStripEdges(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   rect.left = 0;
   rect.top = TICKER_STRIP.top;
@@ -465,6 +501,7 @@ export function redrawTickerStripEdges(screen: CStartNetScreen, backBuffer: Surf
   backBuffer.drawSurface(screen.backgroundSurface, rect, TICKER_STRIP.right, TICKER_STRIP.top);
 }
 
+/** Draws the open server list: the panel sprite, its scroll bar and the visible entries (name and number). */
 export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   let textBuf: string;
   if (screen.isServerListOpen !== 0) {
@@ -500,6 +537,7 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
   }
 }
 
+/** While the list server is not connected: opens the message panel and shows the connection status. */
 export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   if (G.app.isListServerConnected() === 0) {
     openMessagePanel(screen, backBuffer, rect);
@@ -518,6 +556,10 @@ export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surf
   }
 }
 
+/**
+ * While the chat channel is being left (leaveState >= 0): opens the message panel with "changing / deregistering
+ * chat channel". Otherwise gives the chat input the focus once lobby players are listed.
+ */
 export function drawLeavePanelOrFocusChat(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   if (screen.leaveState >= 0) {
     openMessagePanel(screen, backBuffer, rect);
@@ -534,6 +576,7 @@ export function drawLeavePanelOrFocusChat(screen: CStartNetScreen, backBuffer: S
   }
 }
 
+/** Takes the focus from the chat input and blits the empty message panel. */
 function openMessagePanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   if (G.app.getFocusedWidget() !== 0) {
     G.app.setFocusedWidget(0);

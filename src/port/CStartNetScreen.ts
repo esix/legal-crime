@@ -318,10 +318,7 @@ export class CStartNetScreen {
       const gameList = G.app.getGameList();
       const packetQueue = G.app.getListServerLink();
 
-      // ---- session scroll bar range from the game list ----
       updateListScrollRanges(this, gameList);
-
-      // ---- blink cycle counter G.serverStatusBlinkCounter ----
       updateServerStatusBlink(this);
 
       const rect = new Rect();                         // stack-local SDK struct
@@ -333,49 +330,28 @@ export class CStartNetScreen {
         return 3;
       }
 
-      // ---- hasChosenSession = any game list entry has its session chosen ----
       updateHasChosenSession(this, gameList);
 
-      // ---- background blit, retried while the surface is lost / still drawing ----
+      // background (the original retried the blit while the surface was still drawing and restored a lost surface;
+      // the host surfaces are never busy or lost)
       backBuffer.drawSurface(this.backgroundSurface, rect, 0, 0);
 
-      // ---- button highlight blits ----
       drawButtonHighlights(this, backBuffer, rect);
-
-      // ---- animation frame ----
       drawAnimation(this, backBuffer, rect);
       this.sessionScrollBar.draw();
       this.chatInput.draw();
       this.lobbyScrollBar.draw();
 
-      // ---- status line of the selected server list entry ----
       drawSelectedServerStatus(this, backBuffer);
-
-      // ---- lobby players, skipping the first lobbyScrollBar.getValue() entries ----
       drawLobbyPlayers(this, backBuffer);
-
-      // ---- chat text lines (chatLines is a list of line groups) ----
       drawChatLines(this, backBuffer);
-
-      // ---- session rows of the game list ----
       drawSessionRows(this, backBuffer, gameList);
-
-      // ---- scrolling ticker text (G.netTickerText from tickerCharIndex, at tickerX) ----
       drawTicker(this, backBuffer);
-
-      // ---- comment of the server list entry whose address matches the packet queue's server address ----
       drawLinkedServerComment(this, backBuffer, packetQueue);
-
-      // ---- online player count text ----
       drawOnlinePlayerCount(this, backBuffer);
       redrawTickerStripEdges(this, backBuffer, rect);
-
-      // ---- server list panel ----
       drawServerListPanel(this, backBuffer, rect);
-
-      // ---- bottom message panel while there is no server reply ----
       drawConnectStatusPanel(this, backBuffer, rect);
-
       drawLeavePanelOrFocusChat(this, backBuffer, rect);
 
       this.stepLeaveGameHandshake();
