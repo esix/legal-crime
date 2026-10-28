@@ -19,6 +19,12 @@ import { appendErrorLog } from "./textLog.ts";
 import type { CList } from "./classes.ts";
 // </imports>
 
+/** A winsock HOSTENT, as gethostbyname returns it (only the two fields the game reads). */
+export interface HostEnt {
+    h_length: number;           // int16: the length of each address
+    h_addr_list: Uint8Array[];  // the addresses, as byte buffers
+}
+
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
 export class CCListCommunication {
     declare socket: number;   // SOCKET, -1 when closed
@@ -169,7 +175,7 @@ export class CCListCommunication {
       // Set when a 0x86 challenge was answered: ends the current wait loop so the response is sent at once.
       let hasResponse = 0;
       let result: any;
-      let inserted: any;
+      let inserted: number;
       const licenceFile = TextFile.open("LCData.bin");
       if (licenceFile === null) {
         result = this.serverAddressList.moveFirst();
@@ -465,7 +471,7 @@ export class CCListCommunication {
     start() {
       // WSADATA as a raw buffer
       const wsaData = new Uint8Array(0x190);
-      let hostEnt: any = 0;                                    // HOSTENT (gethostbyname result)
+      let hostEnt: HostEnt | 0 = 0;                            // HOSTENT (gethostbyname result)
       const localAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
       if ((this.socket | 0) !== -1) {
@@ -536,12 +542,12 @@ export class CCListCommunication {
       firstChar = csbyte(this.serverHostName, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
         // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4)
-        memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(fieldPtr(this.serverAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
       } else {
         this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
       }
       this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
-      const secondaryHost: any = G.app.getConfig().getLocalAddress();   // the config's local address string
+      const secondaryHost = G.app.getConfig().getLocalAddress();   // the config's local address string
       if (cbyte(secondaryHost, 0) !== 0) {
         let ch = csbyte(secondaryHost, 0);
         if (ch < 0x30 || ch > 0x39) {
@@ -555,7 +561,7 @@ export class CCListCommunication {
         ch = csbyte(secondaryHost, 0);
         if (ch < 0x30 || ch > 0x39) {
           // h_addr_list[0] into sin_addr, as above
-          memmove(fieldPtr(this.secondaryServerAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+          memmove(fieldPtr(this.secondaryServerAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
         } else {
           this.secondaryServerAddress.sinAddr = inet_addr(secondaryHost) >>> 0;
         }
@@ -835,7 +841,7 @@ export class CCListCommunication {
             // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
             this.serverHostName = G.app.getConfig().getServerAddress(serverIdx);
             if (csbyte(this.serverHostName, 0) < 0x30 || csbyte(this.serverHostName, 0) > 0x39) {
-              const hostEnt: any = gethostbyname(this.serverHostName);
+              const hostEnt = gethostbyname(this.serverHostName) as HostEnt | 0;
               if (hostEnt !== 0) {
                 // h_addr_list[0] into sin_addr, as in start()
                 memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
@@ -1359,7 +1365,7 @@ function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: 
       if (result !== 0) {
         let found = false;
         result = list.moveFirst();
-        let item = result;
+        let item: CNetAddress | 0 = result;
         while (item !== 0) {
           if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
             found = true;
