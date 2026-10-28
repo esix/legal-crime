@@ -36,6 +36,29 @@ export function elapsedFraction(world: CWorld, start: CPtr, end: CPtr): number {
     return toFloat32(q);
 }
 
+/**
+ * CCommand.writeToStream's copy (three in the original) for one argument list: a missing list (0) is written as a
+ * 32-bit 0; otherwise its 16-bit count, then each element as a 32-bit number (ids keep their low words). Returns the
+ * result of the last stream call.
+ */
+function writeArgList(stream: CGameOutput, list: Int16Array | Int32Array | 0, count: number, element: (value: number) => number) {
+    if (list === 0) {
+      return stream.writeInt32(0);
+    }
+    let result = stream.writeInt16(count);
+    let i = 0;
+    if (count > i) {
+      for (;;) {
+        result = stream.writeInt32(element(list[i]));
+        i = ((i + 1) << 16) >> 16;
+        if (i >= count) {
+          break;
+        }
+      }
+    }
+    return result;
+}
+
 // vtable 0x483830
 export class CCommand extends CFactoryObject {
     // The default constructors (used by the stream reader) pass 0, but the reader sets the world right after
@@ -92,61 +115,13 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426b50 at 0x426b50
-    // Returns the result of the last stream call.
+    // The issuing player, then the actor ids, the target ids and the params (see writeArgList). Returns the result of
+    // the last stream call.
     writeToStream(stream: CGameOutput) {
-      let result;
-      result = stream.writeInt32(this.issuingPlayerId & 0xffff);
-      if (this.actorIds !== 0) {
-        const count = this.actorCount;
-        result = stream.writeInt16(count);
-        let i = 0;
-        if (count > i) {
-          for (;;) {
-            const id = this.actorIds[i] & 0xffff;
-            result = stream.writeInt32(id);
-            i = ((i + 1) << 16) >> 16;
-            if (i >= count) {
-              break;
-            }
-          }
-        }
-      } else {
-        result = stream.writeInt32(0);
-      }
-      if (this.targetIds === 0) {
-        result = stream.writeInt32(0);
-      } else {
-        const count = this.targetCount;
-        result = stream.writeInt16(count);
-        let i = 0;
-        if (count > i) {
-          for (;;) {
-            const id = this.targetIds[i] & 0xffff;
-            result = stream.writeInt32(id);
-            i = ((i + 1) << 16) >> 16;
-            if (i >= count) {
-              break;
-            }
-          }
-        }
-      }
-      if (this.params === 0) {
-        result = stream.writeInt32(0);
-        return result;
-      }
-      const count = this.paramCount;
-      result = stream.writeInt16(count);
-      let i = 0;
-      if (count > i) {
-        for (;;) {
-          result = stream.writeInt32(this.params[i] | 0);
-          i = ((i + 1) << 16) >> 16;
-          if (i >= count) {
-            break;
-          }
-        }
-      }
-      return result;
+      stream.writeInt32(this.issuingPlayerId & 0xffff);
+      writeArgList(stream, this.actorIds, this.actorCount, (id) => id & 0xffff);
+      writeArgList(stream, this.targetIds, this.targetCount, (id) => id & 0xffff);
+      return writeArgList(stream, this.params, this.paramCount, (value) => value | 0);
     }
 
     // Original: sub_426c60 at 0x426c60

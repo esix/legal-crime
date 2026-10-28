@@ -52,13 +52,7 @@ export class CTurnSyncTimer extends CGameObject {
           this.world.receiveRelayedCommand();
           return 0;
         }
-        if (this.hasSentTurnAck === 0 && this.world.getLocalPlayer() !== 0) {
-          const ack = new CTurnAckControl();
-          const syncPhase = this.world.getSyncPhase();
-          const localPlayerNumber = this.world.getLocalPlayerNumber();
-          this.world.issueCommand(ack.initTurnAckControl(localPlayerNumber, syncPhase));
-          this.hasSentTurnAck = 1;
-        }
+        this.sendTurnAckOnce();
         if (this.isLocalTurnDone === 0) {
           const now = readTickCount();
           const deadline = (this.world.getSyncIntervalMs() + this.syncStartTick) | 0;
@@ -86,13 +80,7 @@ export class CTurnSyncTimer extends CGameObject {
           this.syncStartTick = readTickCount() | 0;
           // result unused
           this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
-          if (this.hasSentTurnAck === 0 && this.world.getLocalPlayer() !== 0) {
-            const ack = new CTurnAckControl();
-            const syncPhase = this.world.getSyncPhase();
-            const localPlayerNumber = this.world.getLocalPlayerNumber();
-            this.world.issueCommand(ack.initTurnAckControl(localPlayerNumber, syncPhase));
-            this.hasSentTurnAck = 1;
-          }
+          this.sendTurnAckOnce();
           this.world.checkVictoryConditionsAndEndEpisode();          // result unused
           result = 1;
         } else {
@@ -111,6 +99,18 @@ export class CTurnSyncTimer extends CGameObject {
         result = this.world.isGameRunning();
       }
       return result;
+    }
+
+    // Part of onTimerEvent in the original (two copies).
+    /** Issues this period's CTurnAckControl for the local player, unless it was sent already or there is none. */
+    sendTurnAckOnce() {
+      if (this.hasSentTurnAck === 0 && this.world.getLocalPlayer() !== 0) {
+        const ack = new CTurnAckControl();
+        const syncPhase = this.world.getSyncPhase();
+        const localPlayerNumber = this.world.getLocalPlayerNumber();
+        this.world.issueCommand(ack.initTurnAckControl(localPlayerNumber, syncPhase));
+        this.hasSentTurnAck = 1;
+      }
     }
 
     // Original: sub_437250 at 0x437250

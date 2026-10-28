@@ -39,6 +39,27 @@ const MAX_START_POINTS = 0xc8;
 const MIN_MAP_SIZE = 0x20;
 const MAX_MAP_SIZE = 0xc8;
 
+/**
+ * onAfterIssue's loop (two copies in the original): calls issueChunk(first, count) for consecutive chunks of at most
+ * chunkSize of the getCount() items, in order. The item count is read again at each test, as the original does.
+ */
+function issueInChunks(getCount: () => number, chunkSize: number, issueChunk: (first: number, count: number) => void) {
+    let start = 0;
+    if (getCount() <= start) {
+      return;
+    }
+    do {
+      const remaining = getCount() - start;
+      if (remaining > chunkSize) {
+        issueChunk(start, chunkSize);
+        start = (((start + chunkSize) << 16) >> 16);
+      } else {
+        issueChunk(start, ((getCount() - start) << 16) >> 16);
+        start = getCount();
+      }
+    } while (getCount() > start);
+}
+
 // vtable 0x475e3c
 export class CMapSetupControl extends CControl {
     declare mapHeight: number;
@@ -71,39 +92,14 @@ export class CMapSetupControl extends CControl {
     // Splits the block records into CMapBlockChunkControl chunks of <= BLOCK_CHUNK_SIZE and the start points into
     // CMapStartPointChunkControl chunks of <= START_POINT_CHUNK_SIZE, and issues each chunk to the world.
     onAfterIssue() {
-      let start = 0;
-      if (this.blockRecordCount > start) {
-        do {
-          const remaining = this.blockRecordCount - start;
-          const blockIdx = start;
-          if (remaining > BLOCK_CHUNK_SIZE) {
-            let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, blockIdx, BLOCK_RECORD_SIZE), BLOCK_CHUNK_SIZE);
-            (this.world as CWorld).issueCommand(cmd);
-            start = (((start + BLOCK_CHUNK_SIZE) << 16) >> 16);
-          } else {
-            let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, start, BLOCK_RECORD_SIZE), ((this.blockRecordCount - start) << 16) >> 16);
-            (this.world as CWorld).issueCommand(cmd);
-            start = this.blockRecordCount;
-          }
-        } while (this.blockRecordCount > start);
-      }
-      start = 0;
-      if (this.startPointCount <= start) {
-        return;                       // the original returns a stale value here
-      }
-      do {
-        const remaining = this.startPointCount - start;
-        const pointIdx = start;
-        if (remaining > START_POINT_CHUNK_SIZE) {
-          let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, pointIdx, START_POINT_SIZE), START_POINT_CHUNK_SIZE);
-          (this.world as CWorld).issueCommand(cmd);
-          start = (((start + START_POINT_CHUNK_SIZE) << 16) >> 16);
-        } else {
-          let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, start, START_POINT_SIZE), ((this.startPointCount - start) << 16) >> 16);
-          (this.world as CWorld).issueCommand(cmd);
-          start = this.startPointCount;
-        }
-      } while (this.startPointCount > start);
+      issueInChunks(() => this.blockRecordCount, BLOCK_CHUNK_SIZE, (first, count) => {
+        let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, first, BLOCK_RECORD_SIZE), count);
+        (this.world as CWorld).issueCommand(cmd);
+      });
+      issueInChunks(() => this.startPointCount, START_POINT_CHUNK_SIZE, (first, count) => {
+        let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, first, START_POINT_SIZE), count);
+        (this.world as CWorld).issueCommand(cmd);
+      });
       return;                         // the original returns a stale value here (last call's result)
     }
 
