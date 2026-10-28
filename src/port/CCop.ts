@@ -4,9 +4,8 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16 } from "../runtime/mem.ts";
-import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
-import { CGameObject, CMobileObject, COP_REPORT, setClass } from "./classes.ts";
+import { CGameObject, CMobileObject, COP_REPORT, isWithinOneCell, setClass } from "./classes.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
 import { FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -74,10 +73,7 @@ export class CCop extends CMobileObject {
               break defaultOrder;
             }
             const target = (this.assignedCommand as CCopMoveCommand).getTargetObject() as CMapObject;
-            // float local written by getDistanceTo before it is read; it returns that reference.
-            const distance = this.getDistanceTo(target);
-            // more than one cell away from the target (or unordered)
-            if (x87LtOrUnordered(fromInt32(1), fromDouble(distance))) {
+            if (!isWithinOneCell(this, target)) {
               break defaultOrder;
             }
             if (target.getKind() === KIND.BUSINESS) {

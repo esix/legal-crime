@@ -4,7 +4,7 @@
 // Original: vtable 0x48b768, size 0x28.
 // <imports>
 import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
-import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
+import { add, fromDouble, fromInt32, sqrt, toFloat32, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
@@ -28,6 +28,16 @@ export const NEVER_SEEN_TIME = -1000;
 const SEEN_VISIBLE_MINUTES = 0x3d;
 // The selection marker drawn under a selected object (drawSelectionMarker). TODO(r13): move to hudIds.ts MAP_SPRITE.
 export const SELECTION_MARKER_SPRITE = 0xad2;
+
+/**
+ * 1 when the two objects are within one cell: 1.0 >= from.getDistanceTo(to) as an ordered x87 compare (an unordered
+ * distance counts as farther). The arrival tests of the commands and the cop use it.
+ */
+export function isWithinOneCell(from: CMapObject, to: CMapObject): boolean {
+    const distance = from.getDistanceTo(to);
+    const distanceFp = fromDouble(distance);  // float32 value, exact
+    return !x87LtOrUnordered(fromInt32(1), distanceFp);
+}
 
 // vtable 0x48b768
 export abstract class CMapObject extends CGameObject {

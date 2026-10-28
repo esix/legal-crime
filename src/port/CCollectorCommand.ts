@@ -4,8 +4,8 @@
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
 import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
-import { fromDouble, fromInt32, toFloat32, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
-import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
+import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
+import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -36,11 +36,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       if (this.destination === 0) {
         return this.scheduleNextBusinessOrRetire();
       }
-      const distance = (this.actor as CCharacter).getDistanceTo(this.destination);
-      const distanceFp = fromDouble(distance);  // float32 value, exact
-      const one = fromInt32(1);
-      // 1.0 < distance, or unordered: not there
-      if (x87LtOrUnordered(one, distanceFp)) {
+      if (!isWithinOneCell(this.actor as CCharacter, this.destination)) {
         return this.scheduleNextBusinessOrRetire();
       }
       if (this.destination.getKind() === KIND.HQ) {

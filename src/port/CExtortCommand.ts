@@ -2,8 +2,7 @@
 // capture succeeds, counting failed attempts. Extends CUnitOrderCommand (mode 2). Factory id 0x22.
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
-import { fromDouble, fromInt32, x87LtOrUnordered } from "../runtime/x87.ts";
-import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
+import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
@@ -13,8 +12,8 @@ import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 export class CExtortCommand extends CUnitOrderCommand {
     declare attemptCount: number;           // failed capture attempts
     // Original: sub_428c11 at 0x428c11
-    // Called when the unit arrives: attempts the capture if within 1.0 of the building, else attacks and
-    // reschedules itself.
+    // Called when the unit arrives: if within one cell of the building it attempts the capture, and on a failed
+    // attempt attacks and reschedules itself.
     finishCommand() {
       if (!(this.actor as CCharacter).isAlive()) {
         return super.finishCommand();
@@ -23,11 +22,7 @@ export class CExtortCommand extends CUnitOrderCommand {
       if (!target) {
         return super.finishCommand();
       }
-      const distance = (this.actor as CCharacter).getDistanceTo(target);
-      const distanceFp = fromDouble(distance);    // float32 value, exact
-      const one = fromInt32(1);
-      // 1.0 < distance, or unordered
-      if (x87LtOrUnordered(one, distanceFp)) {
+      if (!isWithinOneCell(this.actor as CCharacter, target)) {
         return super.finishCommand();
       }
       if ((this.destination as CBusinessBuilding).attemptCapture(this.actor as CCharacter, this.attemptCount)) {
