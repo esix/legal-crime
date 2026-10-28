@@ -255,9 +255,9 @@ export abstract class CStaticObject extends CMapObject {
     // Removes occupant from the list, then inserts it at the front (LIST_INSERT.FRONT). A static occupant only goes
     // into a CCityBlock's list (see occupants).
     addOccupant(occupant: CMapObject) {
-      const list = this.occupants;
-      list.removeAll(occupant as CMobileObject);
-      return list.insert(LIST_INSERT.FRONT, occupant as CMobileObject);
+      const list = this.occupants as CObList<CMapObject>;
+      list.removeAll(occupant);
+      return list.insert(LIST_INSERT.FRONT, occupant);
     }
 
     // Original: sub_439320 at 0x439320
@@ -270,8 +270,8 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_439350 at 0x439350
     removeOccupant(occupant: CMapObject) {
-      const list = this.occupants;
-      return list.removeAll(occupant as CMobileObject);
+      const list = this.occupants as CObList<CMapObject>;
+      return list.removeAll(occupant);
     }
 
     // Original: sub_439370 at 0x439370

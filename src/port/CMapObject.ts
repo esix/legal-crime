@@ -176,7 +176,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_424070 at 0x424070
-    /** Returns the embedded list of occupants (static objects), else null. */
+    /** Returns the embedded list of the mobiles in the cell, else null. */
     getOccupantList(): CObList<CMobileObject> | 0 {
       return 0;
     }
