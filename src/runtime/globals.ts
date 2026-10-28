@@ -8,7 +8,8 @@ import type { HostModule, MainWindow } from '../host/state.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObject, CMapSetupControl, CRelayGame,
     CRelayPlayer, CStringTable } from '../port/classes.ts';
 
-/** A C string pointer: a string-table entry or another text, or 0 (NULL). */
+/** A C string pointer: a string-table entry or another text, or 0 (NULL). Narrower than CText | 0 (runtime/mem.ts):
+ *  these globals hold JS strings, never byte views. */
 type TextPtr = string | 0;
 
 /** One episode's texts for the scenario screen (from the episode files). */

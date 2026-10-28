@@ -7,8 +7,9 @@ import { cbyte, int8 } from "../runtime/mem.ts";
 import { CTYPE, ctypeFlags, format, strlen } from "./crt.ts";
 import { ALIGN_CENTER, ALIGN_RIGHT } from "./textStyle.ts";
 // </imports>
-import type { CText, Font } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
+import type { Font } from "../host/draw.ts";
+import type { CText } from "../runtime/mem.ts";
 
 // Original: sub_404fd8 at 0x404fd8
 // Returns the count of leading spaces plus the length of the following non-space, non-NUL token.

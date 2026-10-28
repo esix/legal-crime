@@ -4,9 +4,9 @@
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";
 // </imports>
-import type { CText } from "../host/draw.ts";
 import type { GdiBrush, GdiFont, GdiPen } from "../host/dc.ts";
 import type { CursorHandle, HostModule, Hwnd, IconHandle, LParam, WParam } from "../host/state.ts";
+import type { CText } from "../runtime/mem.ts";
 
 /** RECT. */
 export class Rect {

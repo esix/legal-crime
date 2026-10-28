@@ -14,7 +14,8 @@ import type { Surface } from './display.ts';
 /** A font object (dc.ts makeFont): CSS font, ascent and lazily measured advance widths. */
 export type Font = GdiFont;
 
-/** A C string (runtime/mem.ts CText): a JS string or a cp1251 byte view. */
+/** A C string (runtime/mem.ts CText): a JS string or a cp1251 byte view. Re-exported for the UI files that still
+ *  import it from here; new code imports it from runtime/mem.ts. */
 export type { CText } from '../runtime/mem.ts';
 
 // An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).

@@ -11,8 +11,8 @@ import { DestroyWindow } from "../runtime/win32.ts";
 import { crtOperatorDelete, cString, strstr } from "./crt.ts";
 // </imports>
 import type { CApp, CGameObject, CGameScreen, GameCommunication } from "./classes.ts";
-import type { CText } from "../host/draw.ts";
 import type { Hwnd } from "../host/state.ts";
+import type { CText } from "../runtime/mem.ts";
 
 /** The game's title as this exe spells it (the Russian release's name): the window caption, the caption of
  *  WinMain's message boxes and the first argument of the episode welcome message. */
