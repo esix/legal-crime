@@ -1,5 +1,5 @@
 // The Cadillac: a car unit that carries up to four passengers of its owner (base CCharacter). Its only
-// commands are 0 (order at a cell) and 9 (unload). mobileCellPos is packed: low 16 bits x, high 16 bits y.
+// commands are UNIT_COMMAND.GO_TO (an order at a cell) and UNIT_COMMAND.UNLOAD. mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -15,6 +15,12 @@ import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+
+// The damage each passenger takes when the car is destroyed (onDestroyed): CRASH_DAMAGE_MIN plus a random part below
+// CRASH_DAMAGE_SPREAD, or TERRORIST_CRASH_DAMAGE when a UNIT_TYPE.TERRORIST destroyed it.
+const CRASH_DAMAGE_MIN = 0x14;
+const CRASH_DAMAGE_SPREAD = 0x50;
+const TERRORIST_CRASH_DAMAGE = 0x3e8;
 
 /** The command buttons of a car: GO_TO and UNLOAD for the local player's car (drawInfoPanel and drawGroupPanel). */
 function setCarButtons(car: CCadillac) {
@@ -216,10 +222,10 @@ export class CCadillac extends CCharacter {
         }
       }
       if (randomDamage) {
-        const roll = randomBelow(0x50);
-        this.damagePassengers((roll + 0x14) | 0);
+        const roll = randomBelow(CRASH_DAMAGE_SPREAD);
+        this.damagePassengers((roll + CRASH_DAMAGE_MIN) | 0);
       } else {
-        this.damagePassengers(0x3e8);
+        this.damagePassengers(TERRORIST_CRASH_DAMAGE);
       }
       // Divergence: unloadPassengers returns nothing, so the original returns a stale value here (with no passengers,
       // a vtable pointer); the port returns undefined. No caller uses it.

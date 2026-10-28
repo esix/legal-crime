@@ -12,7 +12,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
-import { ANIMATION_KIND, CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, DIRECTION, FACTORY_EVENT, MOBILE_EVENT, NAME_KIND, ORDER_ACTION, SOUND_EVENT, setClass } from "./classes.ts";
+import { ANIMATION_KIND, CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, DIRECTION, FACTORY_EVENT, MOBILE_EVENT, NAME_KIND, ORDER_ACTION, SEEN_VISIBLE_MINUTES, SOUND_EVENT, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
@@ -38,6 +38,19 @@ export const CHARACTER_EVENT = {
 // exposedTime of an informant (set by the FBI snitch favour, BUILDING_COMMAND.FBI_SNITCH): a time far in the future,
 // so the unit stays exposed, and the exact value isInformant tests.
 export const INFORMANT_EXPOSED_TIME = 0x1e8480;
+
+/**
+ * Values of CCharacter.shotEffectFrame: the muzzle flash frame that drawMobile (character/animation.ts) draws and
+ * advances. A sniper's flash runs frames SNIPER_FIRST..SNIPER_LAST, a shotgun man's SHOTGUN_FIRST..SHOTGUN_LAST.
+ */
+export const SHOT_EFFECT = {
+    /** No flash. */
+    NONE: -1,
+    SHOTGUN_FIRST: 1,
+    SHOTGUN_LAST: 2,
+    SNIPER_FIRST: 0xa,
+    SNIPER_LAST: 0xb,
+} as const;
 
 // Source of truth: the actionState stores (stepInDirection, attack, onDestroyed, the DEATH_ANIMATION event) and its
 // readers (getSpriteId, getVisionRadius, isInCombat, getAnimationKind). Directions are map axes: stepInDirection's
@@ -88,6 +101,17 @@ export const ORDER_MODE = {
 const RECENT_SHOT_HOURS = 0x1e;
 // Game hours a disguise lasts.
 const DISGUISE_HOURS = 0x3c;
+// exposedTime of a unit never exposed (the constructor's value): -(SEEN_VISIBLE_MINUTES + 1), so isExposed is 0 at
+// time 0.
+const NEVER_EXPOSED_TIME = -62;
+// lastVoiceTick before the first order voice (the constructor's value, in milliseconds): far enough in the past that
+// the first order never plays the "hurry" voice (QUICK_ORDER_WINDOW_MS).
+const NO_VOICE_YET_TICK = -1000;
+// The fixed damage of a UNIT_TYPE.HITMAN that fired within RECENT_SHOT_HOURS, against units on foot.
+const HITMAN_FIXED_MIN_DAMAGE = 0x14;
+const HITMAN_FIXED_MAX_DAMAGE = 0x1e;
+// The unit command id with an empty label, which no unit ever gets a button for.
+const UNIT_COMMAND_EMPTY = 7;   // TODO(r16): move to hudIds.ts as UNIT_COMMAND.EMPTY
 // What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).
 const SNITCH_PRICE = 0x30d40;
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
@@ -288,12 +312,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: ORDER_MODE.PASSIVE for a UNIT_TYPE.TERRORIST, else ORDER_MODE.DEFAULT. */
     getDefaultOrderMode() {
-      const matchType = 3;                    // UNIT_TYPE.TERRORIST, and also the returned ORDER_MODE.PASSIVE
-      let mode: number = ORDER_MODE.DEFAULT;
-      if (this.unitType === matchType) {
-        mode = matchType;
-      }
-      return mode;
+      return this.unitType === UNIT_TYPE.TERRORIST ? ORDER_MODE.PASSIVE : ORDER_MODE.DEFAULT;
     }
 
     // Original: sub_42a477 at 0x42a477
@@ -799,11 +818,11 @@ export class CCharacter extends CMobileObject {
           this.attackTickCount = 0;
           const shooterType = this.getUnitType();
           if (shooterType === UNIT_TYPE.SNIPER) {
-            this.shotEffectFrame = 0xa;
+            this.shotEffectFrame = SHOT_EFFECT.SNIPER_FIRST;
           } else if (shooterType === UNIT_TYPE.SHOTGUN_MAN) {
-            this.shotEffectFrame = 1;
+            this.shotEffectFrame = SHOT_EFFECT.SHOTGUN_FIRST;
           } else {
-            this.shotEffectFrame = -1;
+            this.shotEffectFrame = SHOT_EFFECT.NONE;
           }
         }
       }
@@ -978,7 +997,7 @@ export class CCharacter extends CMobileObject {
           command = command.initPatrolCommand(this.world, this, host, cellObj);
           return this.world.issueCommand(command);
         }
-        default:                              // STAND_GROUND, 7 and the ids outside 0..8
+        default:                              // STAND_GROUND, UNIT_COMMAND_EMPTY and the ids outside 0..8
           return result;
       }
     }
@@ -1115,7 +1134,7 @@ export class CCharacter extends CMobileObject {
           const shotWindow = (Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS)) >>> 0;
           const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
           if (isUnsignedGreater(windowEnd, now) !== 0) {
-            return 0x14;
+            return HITMAN_FIXED_MIN_DAMAGE;
           }
         }
         return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].minDamageVsPerson);
@@ -1133,7 +1152,7 @@ export class CCharacter extends CMobileObject {
           const shotWindow = (Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS)) >>> 0;
           const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
           if (isUnsignedGreater(windowEnd, now) !== 0) {
-            return 0x1e;
+            return HITMAN_FIXED_MAX_DAMAGE;
           }
         }
         return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].maxDamageVsPerson);
@@ -1320,14 +1339,14 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42d890 at 0x42d890
-    // Commands 0..8 but STAND_GROUND (3) and 7 need a target cell, if the unit can execute them (canExecuteCommand);
+    // Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND_EMPTY (7) need a target cell, if the unit can execute them (canExecuteCommand);
     // the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
     needsTargetCell(commandId: number) {
       if (this.canExecuteCommand(commandId) === 0) return 0;
       const cmd = int16(commandId);
       // (A jump table for commands 0..8 in the original.)
       if (cmd < UNIT_COMMAND.GO_TO || cmd > UNIT_COMMAND.PATROL) return 0;
-      if (cmd === UNIT_COMMAND.STAND_GROUND || cmd === 7) return 0;
+      if (cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND_EMPTY) return 0;
       return 1;
     }
 
@@ -1508,10 +1527,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ec88 at 0x42ec88
-    /** 1 while now < exposure time + 61, i.e. location revealed. */
+    /** 1 while now < exposure time + SEEN_VISIBLE_MINUTES (61), i.e. location revealed. */
     isExposed() {
       const now = this.world.getGameTimeValue();
-      const deadline = (this.exposedTime + 0x3d) | 0;
+      const deadline = (this.exposedTime + SEEN_VISIBLE_MINUTES) | 0;
       if (now < deadline) {
         return 1;
       }
@@ -1707,13 +1726,13 @@ export class CCharacter extends CMobileObject {
       this.visionMaskRadius = 0;
       this.fireAnimCounter = 0;
       this.idleFidgetCount = 0;
-      this.lastVoiceTick = -1000;
+      this.lastVoiceTick = NO_VOICE_YET_TICK;
       this.lastHitTime.setValue((-0xa) >>> 0);
       this.lastShotTime.setValue(0);
       this.disguiseStartTime = (-Math.imul(getMinutesPerHour(), DISGUISE_HOURS) - 1) | 0;
-      this.exposedTime = -62;
+      this.exposedTime = NEVER_EXPOSED_TIME;
       this.isActive = 1;
-      this.shotEffectFrame = -1;
+      this.shotEffectFrame = SHOT_EFFECT.NONE;
       this.aiControlDisabled = 0;
       return this;
     }

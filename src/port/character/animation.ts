@@ -3,7 +3,7 @@
 // <imports>
 import { int16, irem32 } from "../../runtime/mem.ts";
 import { playGameSound } from "../app.ts";
-import { ACTION_STATE, ANIMATION_KIND } from "../classes.ts";
+import { ACTION_STATE, ANIMATION_KIND, SHOT_EFFECT } from "../classes.ts";
 import { getAppTicksPerSecond, readTickCount } from "../gameTime.ts";
 import { UNIT_TYPE } from "../ids.ts";
 import { tickRandomCountdown } from "../random.ts";
@@ -199,8 +199,8 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
         if (character.animFrame > 9) {
           character.animFrame = 0;
         }
-        if (character.shotEffectFrame > 0xb) {
-          character.shotEffectFrame = -1;
+        if (character.shotEffectFrame > SHOT_EFFECT.SNIPER_LAST) {
+          character.shotEffectFrame = SHOT_EFFECT.NONE;
         }
         showsShotEffect = character.shotEffectFrame > 0;
         frame = showsShotEffect ? character.shotEffectFrame : 0;
@@ -209,8 +209,8 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
         if (character.animFrame > 9) {
           character.animFrame = 0;
         }
-        if (character.shotEffectFrame > 2) {
-          character.shotEffectFrame = -1;
+        if (character.shotEffectFrame > SHOT_EFFECT.SHOTGUN_LAST) {
+          character.shotEffectFrame = SHOT_EFFECT.NONE;
         }
         showsShotEffect = character.shotEffectFrame > 0;
         frame = showsShotEffect ? character.shotEffectFrame : 0;

@@ -25,7 +25,7 @@ export const SOUND_EVENT = {
 // lastSeenTime of an object never seen (the constructors' value): far enough in the past to be invisible.
 export const NEVER_SEEN_TIME = -1000;
 // Game minutes after markSeen during which an object stays visible (isVisible).
-const SEEN_VISIBLE_MINUTES = 0x3d;
+export const SEEN_VISIBLE_MINUTES = 0x3d;
 /**
  * True when the two objects are within one cell: 1.0 >= from.getDistanceTo(to) as an ordered x87 compare (an unordered
  * distance counts as farther). The arrival tests of the commands and the cop use it.
