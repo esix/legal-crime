@@ -219,32 +219,7 @@ export class CScrollBar extends CTextWidgetBase {
       this.barTop = top;
       this.barRight = right;
       this.barBottom = bottom;
-      let value, trackLen;
-      if (this.isVertical !== 0) {
-        value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
-        value = (value + this.barTop) | 0;
-        this.trackOrigin = value;
-        trackLen = (this.barBottom - value) | 0;
-        value = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
-        trackLen = (trackLen - value) | 0;
-        value = (this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0;
-        trackLen = (trackLen - value) | 0;
-        this.trackLength = trackLen;
-      } else {
-        value = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
-        value = (value + this.barLeft) | 0;
-        this.trackOrigin = value;
-        trackLen = (this.barRight - value) | 0;
-        value = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
-        trackLen = (trackLen - value) | 0;
-        value = (this.thumbSrcRect.right - this.thumbSrcRect.left) | 0;
-        trackLen = (trackLen - value) | 0;
-        this.trackLength = trackLen;
-      }
-      if (trackLen < 1) {
-        this.trackLength = 1;
-      }
-      return value;
+      return this.recomputeTrack();
     }
 
     // Original: sub_406db0 at 0x406db0
@@ -255,6 +230,43 @@ export class CScrollBar extends CTextWidgetBase {
       this.thumbSrcRect.top = top;
       this.thumbSrcRect.right = right;
       this.thumbSrcRect.bottom = bottom;
+      return this.recomputeTrack();
+    }
+
+    // Original: sub_406e32 at 0x406e32
+    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
+    /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
+    setDecButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
+      this.decButtonSrcRect.left = left;
+      this.decButtonSrcRect.top = top;
+      this.decButtonSrcRect.right = right;
+      this.decButtonSrcRect.bottom = bottom;
+      this.decButtonPressedSrcRect.left = (left + pressedShiftX) | 0;
+      this.decButtonPressedSrcRect.top = top;
+      this.decButtonPressedSrcRect.right = (right + pressedShiftX) | 0;
+      this.decButtonPressedSrcRect.bottom = bottom;
+      return this.recomputeTrack();
+    }
+
+    // Original: sub_406ed0 at 0x406ed0
+    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
+    /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
+    setIncButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
+      this.incButtonSrcRect.left = left;
+      this.incButtonSrcRect.top = top;
+      this.incButtonSrcRect.right = right;
+      this.incButtonSrcRect.bottom = bottom;
+      this.incButtonPressedSrcRect.left = (left + pressedShiftX) | 0;
+      this.incButtonPressedSrcRect.top = top;
+      this.incButtonPressedSrcRect.right = (right + pressedShiftX) | 0;
+      this.incButtonPressedSrcRect.bottom = bottom;
+      return this.recomputeTrack();
+    }
+
+    // Recomputes trackOrigin (the bar start past the decrement button) and trackLength (the bar length minus both
+    // buttons and the thumb, at least 1) along the bar's direction; returns the thumb extent. (Written out in each of
+    // the four setters in the original.)
+    recomputeTrack(): number {
       let value, trackLen;
       if (this.isVertical !== 0) {
         value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
@@ -278,94 +290,6 @@ export class CScrollBar extends CTextWidgetBase {
         this.trackLength = trackLen;
       }
       if (trackLen < 1) {
-        this.trackLength = 1;
-      }
-      return value;
-    }
-
-    // Original: sub_406e32 at 0x406e32
-    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
-    /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
-    setDecButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
-      let value = left;
-      this.decButtonSrcRect.left = value;
-      let span = top;
-      this.decButtonSrcRect.top = span;
-      let rightX = right;
-      this.decButtonSrcRect.right = rightX;
-      this.decButtonSrcRect.bottom = bottom;
-      value = (value + pressedShiftX) | 0;
-      this.decButtonPressedSrcRect.left = value;
-      this.decButtonPressedSrcRect.top = span;
-      rightX = (rightX + pressedShiftX) | 0;
-      this.decButtonPressedSrcRect.right = rightX;
-      this.decButtonPressedSrcRect.bottom = bottom;
-      if (this.isVertical !== 0) {
-        value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
-        value = (value + this.barTop) | 0;
-        this.trackOrigin = value;
-        span = (this.barBottom - value) | 0;
-        value = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
-        span = (span - value) | 0;
-        value = (this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0;
-        span = (span - value) | 0;
-        this.trackLength = span;
-      } else {
-        value = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
-        value = (value + this.barLeft) | 0;
-        this.trackOrigin = value;
-        span = (this.barRight - value) | 0;
-        value = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
-        span = (span - value) | 0;
-        value = (this.thumbSrcRect.right - this.thumbSrcRect.left) | 0;
-        span = (span - value) | 0;
-        this.trackLength = span;
-      }
-      if (span < 1) {
-        this.trackLength = 1;
-      }
-      return value;
-    }
-
-    // Original: sub_406ed0 at 0x406ed0
-    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
-    /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
-    setIncButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
-      let value = left;
-      this.incButtonSrcRect.left = value;
-      let span = top;
-      this.incButtonSrcRect.top = span;
-      let rightX = right;
-      this.incButtonSrcRect.right = rightX;
-      this.incButtonSrcRect.bottom = bottom;
-      value = (value + pressedShiftX) | 0;
-      this.incButtonPressedSrcRect.left = value;
-      this.incButtonPressedSrcRect.top = span;
-      rightX = (rightX + pressedShiftX) | 0;
-      this.incButtonPressedSrcRect.right = rightX;
-      this.incButtonPressedSrcRect.bottom = bottom;
-      if (this.isVertical !== 0) {
-        value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
-        value = (value + this.barTop) | 0;
-        this.trackOrigin = value;
-        span = (this.barBottom - value) | 0;
-        value = (this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0;
-        span = (span - value) | 0;
-        value = (this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0;
-        span = (span - value) | 0;
-        this.trackLength = span;
-      } else {
-        value = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
-        value = (value + this.barLeft) | 0;
-        this.trackOrigin = value;
-        span = (this.barRight - value) | 0;
-        value = (this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0;
-        span = (span - value) | 0;
-        value = (this.thumbSrcRect.right - this.thumbSrcRect.left) | 0;
-        span = (span - value) | 0;
-        this.trackLength = span;
-      }
-      if (span < 1) {
         this.trackLength = 1;
       }
       return value;
