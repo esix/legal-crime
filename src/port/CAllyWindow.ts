@@ -26,6 +26,12 @@ const ZONES = [
   { left: 228, top: 345, right: 356, bottom: 452 },   // 2: bottom left
   { left: 403, top: 345, right: 531, bottom: 452 },   // 3: bottom right
 ];
+// The player icons are ICON_SIZE pixels square.
+const ICON_SIZE = 0x1e;
+// The lines between the zone columns and rows: halfway between the right / bottom edge of an icon at the edge of
+// zone 0 and zone 3's left / top. (The original computes them in each mouse handler.)
+const SPLIT_X = (((((ZONES[0].right + ICON_SIZE - ZONES[3].left) | 0) / 2) | 0) + ZONES[0].right + ICON_SIZE) | 0;
+const SPLIT_Y = (((((ZONES[0].bottom + ICON_SIZE - ZONES[3].top) | 0) / 2) | 0) + ZONES[0].bottom + ICON_SIZE) | 0;
 // Start positions { x, y } of the icons, 13 per zone, used in turn (table at 0x48e010, 4 x 13 entries of 8 bytes).
 const ICON_SLOTS = [
   [ // 0: neither cooperates (top left)
@@ -212,7 +218,7 @@ export class CAllyWindow {
         do {
           const name = item.getPlayerNameIfPresent();
           if (name !== 0) {
-            const nameY = (item.getIconY() + 0x1e) | 0;
+            const nameY = (item.getIconY() + ICON_SIZE) | 0;
             const nameX = (item.getIconX() + 0xf) | 0;
             drawShadowedTextAligned(backBuffer, name, nameX, nameY, 0x96, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
           }
@@ -230,8 +236,6 @@ export class CAllyWindow {
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
-      const t = (ZONES[0].right + 0x1e - ZONES[3].left) | 0;
-      const splitX = (((t / 2) | 0) + ZONES[0].right + 0x1e) | 0;
       if (clickY > 0x1f2 && clickY < 0x20b) {
         if (clickX > 0xfa && clickX < 0x15e) {
           G.app.playSound(SOUND.CLICK, 0);
@@ -242,7 +246,7 @@ export class CAllyWindow {
           }
           do {
             // left of the split: enemy, right of it: ally (one copy per side in the original)
-            const relation = (item.getIconX() | 0) < splitX ? RELATION.ENEMY : RELATION.ALLY;
+            const relation = (item.getIconX() | 0) < SPLIT_X ? RELATION.ENEMY : RELATION.ALLY;
             const cmd = new CSetAllianceCommand().initSetAllianceCommand(this.world, item.getPlayer() as CPlayer,
                 relation) as CSetAllianceCommand | 0;   // (the original tests it)
             if (cmd !== 0) {
@@ -264,9 +268,9 @@ export class CAllyWindow {
       }
       do {
         if ((item.getIconX() | 0) < clickX) {
-          if (((item.getIconX() + 0x1e) | 0) > clickX) {
+          if (((item.getIconX() + ICON_SIZE) | 0) > clickX) {
             if ((item.getIconY() | 0) < clickY) {
-              if (((item.getIconY() + 0x1e) | 0) > clickY) {
+              if (((item.getIconY() + ICON_SIZE) | 0) > clickY) {
                 this.draggedItem = item;
                 return 0;
               }
@@ -286,60 +290,28 @@ export class CAllyWindow {
     handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
-      const gapY = (ZONES[0].bottom + 0x1e - ZONES[3].top) | 0;
-      const splitY = (((gapY / 2) | 0) + ZONES[0].bottom + 0x1e) | 0;
-      const gapX = (ZONES[0].right + 0x1e - ZONES[3].left) | 0;
-      const splitX = (((gapX / 2) | 0) + ZONES[0].right + 0x1e) | 0;
       const dragged = this.draggedItem;
       if (dragged === 0) {
-        return splitX;                                     // the last value computed
+        return SPLIT_X;                                    // the last value computed
       }
       dropY = (dropY - 0xf) & 0xffff;
       dropX = (dropX - 0xf) & 0xffff;
-      if ((dragged.getIconY() | 0) > splitY) {
-        if (dropY < ZONES[3].top) {
-          dropY = ZONES[3].top;
-        }
-        if (dropY > ZONES[3].bottom) {
-          dropY = ZONES[3].bottom;
-        }
-        if (((this.draggedItem as CAllyWindowIcon).getIconX() | 0) > splitX) {
-          if (dropX < ZONES[3].left) {
-            dropX = ZONES[3].left;
-          }
-          if (dropX > ZONES[3].right) {
-            dropX = ZONES[3].right;
-          }
-        } else {
-          if (dropX < ZONES[2].left) {
-            dropX = ZONES[2].left;
-          }
-          if (dropX > ZONES[2].right) {
-            dropX = ZONES[2].right;
-          }
-        }
-      } else {
-        if (dropY < ZONES[0].top) {
-          dropY = ZONES[0].top;
-        }
-        if (dropY > ZONES[0].bottom) {
-          dropY = ZONES[0].bottom;
-        }
-        if (((this.draggedItem as CAllyWindowIcon).getIconX() | 0) > splitX) {
-          if (dropX < ZONES[1].left) {
-            dropX = ZONES[1].left;
-          }
-          if (dropX > ZONES[1].right) {
-            dropX = ZONES[1].right;
-          }
-        } else {
-          if (dropX < ZONES[0].left) {
-            dropX = ZONES[0].left;
-          }
-          if (dropX > ZONES[0].right) {
-            dropX = ZONES[0].right;
-          }
-        }
+      // the row from the icon's current y, then the column from its current x (the original's four copies)
+      const bottomRow = (dragged.getIconY() | 0) > SPLIT_Y;
+      const rowZone = ZONES[bottomRow ? 3 : 0];
+      if (dropY < rowZone.top) {
+        dropY = rowZone.top;
+      }
+      if (dropY > rowZone.bottom) {
+        dropY = rowZone.bottom;
+      }
+      const rightColumn = ((this.draggedItem as CAllyWindowIcon).getIconX() | 0) > SPLIT_X;
+      const zone = ZONES[(bottomRow ? 2 : 0) + (rightColumn ? 1 : 0)];
+      if (dropX < zone.left) {
+        dropX = zone.left;
+      }
+      if (dropX > zone.right) {
+        dropX = zone.right;
       }
       const retVal = (this.draggedItem as CAllyWindowIcon).setIconPosition(dropX, dropY);
       this.draggedItem = 0;
@@ -355,14 +327,12 @@ export class CAllyWindow {
       let moveX = uint16(x);
       let moveY = uint16(y);
       const oldHover = this.hoveredButton;
-      const t = (ZONES[0].bottom + 0x1e - ZONES[3].top) | 0;
-      const splitY = (((t / 2) | 0) + ZONES[0].bottom + 0x1e) | 0;
       this.hoveredButton = -1;
       const dragged = this.draggedItem;
       if (dragged !== 0) {
         moveX = (moveX - 0xf) & 0xffff;
         moveY = (moveY - 0xf) & 0xffff;
-        if ((dragged.getIconY() | 0) > splitY) {
+        if ((dragged.getIconY() | 0) > SPLIT_Y) {
           if (moveY < ZONES[3].top) {
             moveY = ZONES[3].top;
           }
