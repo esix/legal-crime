@@ -10,7 +10,7 @@ import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
 import { MESSAGE_KIND } from "../ids.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
-import { onWorldLoadNotify } from "./gameSession.ts";
+import { onWorldLoadNotifyPtr } from "./gameSession.ts";
 // </imports>
 import type { CApp, GameCommunication } from "../classes.ts";
 
@@ -471,7 +471,7 @@ export function createNetworkGameWorld(app: CApp) {
         if (world.getInitError() !== 0) {
             return 6;
         }
-        (app.world as CWorld).setNotifyCallback(onWorldLoadNotify, app);
+        (app.world as CWorld).setNotifyCallback(onWorldLoadNotifyPtr, app);
         const slotList = (app.joinGameScreen as CJoinGameScreen).getPlayerSlotList();
         app.playerList.clearItems();
         let entry = slotList.popFirstItem();
@@ -530,7 +530,7 @@ export function createNetworkGameWorld(app: CApp) {
         appendErrorLog("Game world creation failed!", 1);
         return 2;
     }
-    world.setNotifyCallback(onWorldLoadNotify, app);
+    world.setNotifyCallback(onWorldLoadNotifyPtr, app);
     let setupControl;
     if ((app.newGameScreen as CNewGameScreen).isTickBoxChecked() !== 0) {
         const control = new CMapSetupControl();

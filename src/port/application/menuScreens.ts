@@ -10,7 +10,7 @@ import { TextFile } from "../gameFiles.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
-import { onWorldLoadNotify, teardownGameSession } from "./gameSession.ts";
+import { onWorldLoadNotifyPtr, teardownGameSession } from "./gameSession.ts";
 import { createNetworkGameWorld, startNetSession } from "./netSession.ts";
 import { playSound, setSoundVolume } from "./sound.ts";
 // </imports>
@@ -124,7 +124,7 @@ export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number)
         PostMessageA(hwnd, WM_CLOSE, 0, 0);
         return;
     }
-    world.setNotifyCallback(onWorldLoadNotify, app);
+    world.setNotifyCallback(onWorldLoadNotifyPtr, app);
     app.isHost = 1;
     app.playerList.clearItems();
     let loaded;

@@ -11,36 +11,32 @@ import { crtOperatorDelete } from "../crt.ts";
 import type { Display } from "../../host/display.ts";
 import type { CApp, CGameObject, CLocalPlayer } from "../classes.ts";
 
-// The world notification callbacks fn(app, value, code), registered with CWorld.setNotifyCallback (the original
-// registers the code addresses of the two CApp methods).
-export const onWorldLoadNotify = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.onWorldLoadNotify(value, code), 0x4192f5);
-export const forwardWorldNotify = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.forwardWorldNotify(value, code), 0x419310);
+// The world notification callbacks fn(app, value, code), registered with CWorld.setNotifyCallback: code pointers
+// (codePointer) standing for the code addresses of the two CApp methods of the same name, which the original registers.
+export const onWorldLoadNotifyPtr = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.onWorldLoadNotify(value, code), 0x4192f5);
+export const forwardWorldNotifyPtr = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.forwardWorldNotify(value, code), 0x419310);
 
 // Original: sub_41c843 at 0x41c843
-// Called from onWorldLoadNotify. Also issues a CStartGameControl when hosting, and sets isInGame; on failure
-// posts WM_CLOSE. Returns the result of the last call (the caller ignores it).
+// Called from CApp.onWorldLoadNotify. Also issues a CStartGameControl when hosting, and sets isInGame; on failure
+// posts WM_CLOSE.
 /** Sets the player name, installs the world callback and creates the CGameScreen. */
 export function createGameScreen(app: CApp) {
     const localPlayer = (app.world as CWorld).getLocalPlayer();
     const name = app.config.getPlayerName();
     (localPlayer as CLocalPlayer).setName(name);
     app.clearScreen(1, 0, 0);
-    // forwardWorldNotify, as a code address
-    (app.world as CWorld).setNotifyCallback(forwardWorldNotify, app);
+    (app.world as CWorld).setNotifyCallback(forwardWorldNotifyPtr, app);
     const screen = new CGameScreen().initGameScreen();
     app.gameScreen = screen;
-    let res: any = screen;
-    if (screen) {
-        res = screen.startScreen(app.display as Display);   // the display exists from initWindowAndDisplay on
-        if (res !== 0) {
-            if (app.isHost !== 0) {
-                res = (app.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());
-            }
-            app.isInGame = 1;
-            return res;
+    // (the display exists from initWindowAndDisplay on)
+    if (screen && screen.startScreen(app.display as Display) !== 0) {
+        if (app.isHost !== 0) {
+            (app.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());
         }
+        app.isInGame = 1;
+        return;
     }
-    return PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+    PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
 }
 
 // Original: sub_419d00 at 0x419d00
