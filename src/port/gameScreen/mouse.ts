@@ -515,7 +515,7 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
     // declaration in CGameScreen)
     const bi = int16(screen.armedCommand);
     // Original bug: an index outside 0..17 addresses memory outside the 18 hudButtons elements; the port throws.
-    if (bi < 0 || bi >= 18) throw new Error('clickMapView: hudButtons index ' + bi + ' is outside its 18 elements');
+    if (bi < 0 || bi >= 18) throw new Error('clickLowerHud: hudButtons index ' + bi + ' is outside its 18 elements');
     const commandCode = screen.hudButtons[bi].getCommandCode();
     // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
     // the low 16 bits.
