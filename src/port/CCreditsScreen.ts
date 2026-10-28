@@ -5,6 +5,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
+import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -92,8 +93,8 @@ export class CCreditsScreen {
       const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = 0;
-      blitRect.right = 0x320;
-      blitRect.bottom = 0x258;
+      blitRect.right = SCREEN_W;
+      blitRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
         return backBuffer;
       }

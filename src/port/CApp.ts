@@ -38,7 +38,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cadd, cbyte, highUint16, idiv32, int16, ugt, uint16 } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
-import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCI_NOTIFY_SUCCESSFUL, MCIWNDM_NOTIFYMODE, MM_MCINOTIFY, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
+import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
 import { mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { deleteListCommunication } from "./application/menuScreens.ts";
@@ -517,7 +517,7 @@ export class CApp {
         this.font16Bold = createFont(16, 700);
         this.font28Bold = createFont(28, 700);
         // the 800 x 600 display: the visible surface and the back buffer each frame is drawn into
-        this.display = createDisplay(800, 600);
+        this.display = createDisplay(SCREEN_W, SCREEN_H);
         this.primarySurface = this.display.primary;
         this.backBuffer = this.display.back;
         this.clearScreen(1, 0, 0);

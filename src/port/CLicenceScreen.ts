@@ -7,6 +7,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, setLo16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
+import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { atol, crtVecCtor, crtVecDtor, format, strcmp } from "./crt.ts";
 import { writeTextFile } from "./gameFiles.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -118,8 +119,8 @@ export class CLicenceScreen {
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x320;
-      srcRect.bottom = 0x258;
+      srcRect.right = SCREEN_W;
+      srcRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
         return 0;
       }

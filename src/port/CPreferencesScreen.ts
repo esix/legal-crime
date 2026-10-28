@@ -8,6 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
+import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
@@ -170,8 +171,8 @@ export class CPreferencesScreen {
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x320;
-      srcRect.bottom = 0x258;
+      srcRect.right = SCREEN_W;
+      srcRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
         return result;
       }

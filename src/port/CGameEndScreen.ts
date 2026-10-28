@@ -8,6 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
+import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Gt, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
 import { CONFIG_FILE_PATH, CPacket, MUSIC_MODE, Rect, STATS_COUNTER } from "./classes.ts";
@@ -228,8 +229,8 @@ export class CGameEndScreen {
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x320;
-      srcRect.bottom = 0x258;
+      srcRect.right = SCREEN_W;
+      srcRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
         return 0;
       }
