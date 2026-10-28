@@ -10,7 +10,7 @@ import { readTickCount } from "./gameTime.ts";
 import { LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
+import type { CLocalPlayer, CObList, CPlayer, CWorld } from "./classes.ts";
 
 /** The two header counters of getCounter that callers read. */
 export const STATS_COUNTER = {
@@ -148,90 +148,12 @@ export class CAppStats {
       }
       this.lastSampleTick = readTickCount() | 0;
       if (this.sampleColumn > 0x1e) {
-        // All 31 columns are used: average each pair of columns into the first 15, move column 30 to 15 and clear
-        // the rest. (The original steps byte offsets; the row loop tests playerCount * 0x7c > row * 0x7c.)
-        if (this.playerCount > 0) {
-          let row = 0;
-          do {
-            for (let dst = 0; dst < 15; dst++) {
-              const src = dst * 2;
-              let value = (this.cashHistory[row][src] + this.cashHistory[row][src + 1]) | 0;
-              value = (value / 2) | 0;
-              this.cashHistory[row][dst] = value;
-              value = (this.unitCountHistory[row][src] + this.unitCountHistory[row][src + 1]) | 0;
-              value = (value / 2) | 0;
-              this.unitCountHistory[row][dst] = value;
-              value = (this.incomeHistory[row][src] + this.incomeHistory[row][src + 1]) | 0;
-              value = (value / 2) | 0;
-              this.incomeHistory[row][dst] = value;
-            }
-            this.cashHistory[row][15] = this.cashHistory[row][30];
-            this.unitCountHistory[row][15] = this.unitCountHistory[row][30];
-            this.incomeHistory[row][15] = this.incomeHistory[row][30];
-            for (let col = 16; col < 31; col++) {
-              this.cashHistory[row][col] = 0;
-              this.unitCountHistory[row][col] = 0;
-              this.incomeHistory[row][col] = 0;
-            }
-            row = (row + 1) | 0;
-          } while (this.playerCount > row);
-        }
-        this.columnSamples = this.samplesPerColumn;
-        this.samplesPerColumn = this.samplesPerColumn << 1;
-        this.sampleColumn = 0xf;
+        compactHistoryColumns(this);
       }
       // Sample each tracked player (row = index into players; the original steps a row byte offset and the index
       // together).
       if (this.playerCount > 0) {
-        let row = 0;
-        do {
-          playerObj = playerList.seek(LIST_OP.FIRST, 0);
-          if (playerObj !== 0 && this.players[row] !== playerObj) {
-            for (;;) {
-              playerObj = playerList.seek(LIST_OP.NEXT, 0);
-              if (playerObj === 0) break;
-              if (this.players[row] === playerObj) break;
-            }
-          }
-          let unitCount = 0;
-          const unitList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-          let unit = unitList.seek(LIST_OP.FIRST, 0);
-          while (unit !== 0) {
-            if (unit.getOwner() === playerObj) {
-              if (unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-                unitCount = (unitCount + 1) | 0;
-              }
-            }
-            unit = unitList.seek(LIST_OP.NEXT, 0);
-          }
-          // Original bug: if the player search above ended with playerObj = 0, the original calls through a NULL
-          // object below; ported literally (the JS access throws).
-          const player = playerObj as CPlayer;
-          if (this.columnSamples === 0) {
-            let value = player.getCash();
-            this.cashHistory[row][this.sampleColumn] = value | 0;
-            value = player.getNetIncome();
-            this.incomeHistory[row][this.sampleColumn] = value | 0;
-            this.unitCountHistory[row][this.sampleColumn] = unitCount;
-          } else {
-            // running average: (sample + samples * stored) / (samples + 1)
-            let value = player.getCash();
-            let samples = this.columnSamples;
-            let col = this.sampleColumn;
-            value = (value + Math.imul(samples, this.cashHistory[row][col])) | 0;
-            this.cashHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f66);
-            value = player.getNetIncome();
-            samples = this.columnSamples;
-            col = this.sampleColumn;
-            value = (value + Math.imul(samples, this.incomeHistory[row][col])) | 0;
-            this.incomeHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f8c);
-            const prevSamples = this.columnSamples;
-            col = this.sampleColumn;
-            value = (Math.imul(prevSamples, this.unitCountHistory[row][col]) + unitCount) | 0;
-            this.unitCountHistory[row][col] = idiv32(value, (prevSamples + 1) | 0, 0x460fab);
-          }
-          row = (row + 1) | 0;
-        } while (this.playerCount > row);
+        sampleTrackedPlayers(this, world, playerList);
       }
       this.columnSamples = (this.columnSamples + 1) | 0;
       if (this.columnSamples >= this.samplesPerColumn) {
@@ -245,5 +167,96 @@ export class CAppStats {
     getPlayer(index: number) {
       return this.players[index];
     }
+}
+
+// recordSamples: all 31 columns are used, so the history is compacted to half resolution: each pair of columns is
+// averaged into the first 15, column 30 moves to 15 and the rest is cleared.
+function compactHistoryColumns(stats: CAppStats) {
+  // All 31 columns are used: average each pair of columns into the first 15, move column 30 to 15 and clear
+  // the rest. (The original steps byte offsets; the row loop tests playerCount * 0x7c > row * 0x7c.)
+  if (stats.playerCount > 0) {
+    let row = 0;
+    do {
+      for (let dst = 0; dst < 15; dst++) {
+        const src = dst * 2;
+        let value = (stats.cashHistory[row][src] + stats.cashHistory[row][src + 1]) | 0;
+        value = (value / 2) | 0;
+        stats.cashHistory[row][dst] = value;
+        value = (stats.unitCountHistory[row][src] + stats.unitCountHistory[row][src + 1]) | 0;
+        value = (value / 2) | 0;
+        stats.unitCountHistory[row][dst] = value;
+        value = (stats.incomeHistory[row][src] + stats.incomeHistory[row][src + 1]) | 0;
+        value = (value / 2) | 0;
+        stats.incomeHistory[row][dst] = value;
+      }
+      stats.cashHistory[row][15] = stats.cashHistory[row][30];
+      stats.unitCountHistory[row][15] = stats.unitCountHistory[row][30];
+      stats.incomeHistory[row][15] = stats.incomeHistory[row][30];
+      for (let col = 16; col < 31; col++) {
+        stats.cashHistory[row][col] = 0;
+        stats.unitCountHistory[row][col] = 0;
+        stats.incomeHistory[row][col] = 0;
+      }
+      row = (row + 1) | 0;
+    } while (stats.playerCount > row);
+  }
+  stats.columnSamples = stats.samplesPerColumn;
+  stats.samplesPerColumn = stats.samplesPerColumn << 1;
+  stats.sampleColumn = 0xf;
+}
+
+// recordSamples: one sample of every tracked player into the current column (a running average over the column's
+// samples).
+function sampleTrackedPlayers(stats: CAppStats, world: CWorld, playerList: CObList) {
+  let playerObj: CPlayer | 0;
+  let row = 0;
+  do {
+    playerObj = playerList.seek(LIST_OP.FIRST, 0);
+    if (playerObj !== 0 && stats.players[row] !== playerObj) {
+      for (;;) {
+        playerObj = playerList.seek(LIST_OP.NEXT, 0);
+        if (playerObj === 0) break;
+        if (stats.players[row] === playerObj) break;
+      }
+    }
+    let unitCount = 0;
+    const unitList = world.getCategoryList(WORLD_LIST.CHARACTERS);
+    let unit = unitList.seek(LIST_OP.FIRST, 0);
+    while (unit !== 0) {
+      if (unit.getOwner() === playerObj) {
+        if (unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+          unitCount = (unitCount + 1) | 0;
+        }
+      }
+      unit = unitList.seek(LIST_OP.NEXT, 0);
+    }
+    // Original bug: if the player search above ended with playerObj = 0, the original calls through a NULL
+    // object below; ported literally (the JS access throws).
+    const player = playerObj as CPlayer;
+    if (stats.columnSamples === 0) {
+      let value = player.getCash();
+      stats.cashHistory[row][stats.sampleColumn] = value | 0;
+      value = player.getNetIncome();
+      stats.incomeHistory[row][stats.sampleColumn] = value | 0;
+      stats.unitCountHistory[row][stats.sampleColumn] = unitCount;
+    } else {
+      // running average: (sample + samples * stored) / (samples + 1)
+      let value = player.getCash();
+      let samples = stats.columnSamples;
+      let col = stats.sampleColumn;
+      value = (value + Math.imul(samples, stats.cashHistory[row][col])) | 0;
+      stats.cashHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f66);
+      value = player.getNetIncome();
+      samples = stats.columnSamples;
+      col = stats.sampleColumn;
+      value = (value + Math.imul(samples, stats.incomeHistory[row][col])) | 0;
+      stats.incomeHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f8c);
+      const prevSamples = stats.columnSamples;
+      col = stats.sampleColumn;
+      value = (Math.imul(prevSamples, stats.unitCountHistory[row][col]) + unitCount) | 0;
+      stats.unitCountHistory[row][col] = idiv32(value, (prevSamples + 1) | 0, 0x460fab);
+    }
+    row = (row + 1) | 0;
+  } while (stats.playerCount > row);
 }
 
