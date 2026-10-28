@@ -565,7 +565,7 @@ function crtWr(b: CrtBytes, i: number, v: number): void {
     if (i < 0 || i >= b.length) throw new Error('crt: write past the end of a buffer (index ' + i + ')');
     b[i] = v & 0xff;
 }
-// String-write sink for the unbounded CRT string writers (strcpy, strcat, strncpy, sprintf): when the original
+// String-write sink for the unbounded CRT string writers (strcpy, strncpy, sprintf): when the original
 // writes past the end of the destination it silently
 // overwrites adjacent memory and the game continues (e.g. 0x43c4c5 strcpy of a long SUCCESSTEXT into a char[0x100]
 // message-log field). JS has no adjacent memory, so the bytes that fit are stored, the rest is dropped, the last byte
@@ -757,18 +757,6 @@ export function memset(dst: any, c: number, n: number): any {
     }
     const d = block.b;
     for (let i = 0; i < n; i++) crtWr(d, i, v);
-    return dst;
-}
-
-// Original: sub_46bf80 at 0x46bf80
-/** CRT strcat: appends src to the end of dst; returns dst. */
-export function strcat(dst: any, src: any): any {
-    const d = crtByteView(dst), s = crtByteView(src);
-    const len = crtStrlenB(s) + 1;                            // strlen(src)+1 (incl. NUL)
-    const at = crtStrlenB(d);                                 // end of dst
-    const w = crtStrSink(d, 'strcat');
-    for (let i = 0; i < len; i++) w.put(at + i, cbyte(s, i)); // rep movsd / movsb
-    w.end();
     return dst;
 }
 
@@ -1146,7 +1134,7 @@ export function format(fmt: any, ...args: any[]): string {
 }
 
 // The text of a C string in any char* form: a JS string, a byte view (up to its NUL or end) or a
-// pointer into a struct's char[] member.
+// pointer into a struct's char[] member. (The host layer's host/text.ts cstrToJs does the same for the first two.)
 /** Text of a char* operand. */
 export function cString(p: any): string {
     if (typeof p === 'string') return p;
@@ -1817,7 +1805,7 @@ export function pow(x: number, exponent: number): X87 {
 // fyl2x; frndint (RC down, restored to nearest right after); fsub; fprem 0.5f; f2xm1; fld1+faddp;
 // fmul tbyte sqrt2 if the quotient bit C1 is set; fscale; fchs if the sign flag byte is set.
 /** CRT pow core computing 2^(y*log2 x) on the x87, optionally negated. */
-export function crtPowCore(baseMagnitude: number, exponent: number, negateResult: number): X87 {
+function crtPowCore(baseMagnitude: number, exponent: number, negateResult: number): X87 {
     const t = fyl2x(fromDouble(exponent), fromDouble(baseMagnitude));
     const n = floorDown(t);
     const f = sub(t, n);

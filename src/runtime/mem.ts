@@ -8,9 +8,8 @@
 //   - A char[] or raw byte buffer is a typed array (usually a Uint8Array); a constant C string is a JS string.
 //     cbyte / csbyte read one byte of either form and cadd advances a char* through either.
 //   - A raw buffer that holds mixed-width data (network packets, file images) is read and written little-endian
-//     with rd16u / rd16s / rd32 / rdf32 / wr16 / wr32 / wrf32.
-//   - A pointer to a scalar (an out-param of an emulated API) is a Ref: localRef for a local, bufRef for a scalar
-//     inside a byte buffer.
+//     with rd16u / rd16s / rd32 / wr16 / wr32.
+//   - A pointer to a scalar (an out-param of an emulated API) is a Ref, made by localRef.
 //   - A pointer into the middle of a struct or an array of structs, used as a block (memmove / memset operand), is
 //     a FieldPtr or an ElemPtr. The CRT block functions in port/crt.ts resolve them against the layouts.
 // Integer division goes through idiv32 / udiv32 / ..., which fault where the x86 instruction would.
@@ -19,15 +18,11 @@ import { cp1251Byte } from './cp1251.ts';
 // ---------------------------------------------------------------------------------------------------------------
 // Truncation to C integer types
 // ---------------------------------------------------------------------------------------------------------------
-export const i32 = (v: number): number => v | 0;
-export const u32 = (v: number): number => v >>> 0;
 // Truncate to a signed/unsigned 8- or 16-bit value (what a byte/word store and reload does).
 export const int16 = (v: number): number => (v << 16) >> 16;
 export const uint16 = (v: number): number => v & 0xffff;
 export const int8  = (v: number): number => (v << 24) >> 24;
 export const uint8  = (v: number): number => v & 0xff;
-/** Round to binary32 (a `float` store). */
-export const f32 = (v: number): number => Math.fround(v);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Sub-word reads of a field stored as 32 bits
@@ -195,33 +190,6 @@ export function wr32(buf: Uint8Array | Int8Array, off: number, v: number): void 
     b[off + 1] = (v >>> 8) & 0xff;
     b[off + 2] = (v >>> 16) & 0xff;
     b[off + 3] = (v >>> 24) & 0xff;
-}
-// IEEE binary32, little-endian (an x87 `fld dword` / `fstp dword` on a raw byte buffer). wrf32 rounds to float32
-// (DataView.setFloat32 rounds like Math.fround).
-export function rdf32(buf: Uint8Array | Int8Array, off: number): number {
-    const b = rawBytes(buf, off, 4);
-    return new DataView(b.buffer, b.byteOffset, b.byteLength).getFloat32(off, true);
-}
-export function wrf32(buf: Uint8Array | Int8Array, off: number, v: number): void {
-    const b = rawBytes(buf, off, 4);
-    new DataView(b.buffer, b.byteOffset, b.byteLength).setFloat32(off, v, true);
-}
-
-/**
- * A pointer to a scalar inside a raw byte buffer, used as an out-param. width: 4 = int32 (rd32/wr32),
- * 2 = int16 (rd16s/wr16), 1 = signed byte, 'f32' = float32 (rdf32/wrf32).
- */
-export function bufRef(buf: Uint8Array | Int8Array, off: number, width: 1 | 2 | 4 | 'f32'): Ref<number> {
-    if (width === 4) return { get: () => rd32(buf, off), set: (v: number) => { wr32(buf, off, v); } };
-    if (width === 2) return { get: () => rd16s(buf, off), set: (v: number) => { wr16(buf, off, v); } };
-    if (width === 'f32') return { get: () => rdf32(buf, off), set: (v: number) => { wrf32(buf, off, v); } };
-    if (width === 1) {
-        return {
-            get: () => (rawBytes(buf, off, 1)[off] << 24) >> 24,
-            set: (v: number) => { rawBytes(buf, off, 1)[off] = v & 0xff; },   // Int8Array stores wrap to the same byte
-        };
-    }
-    throw new Error('bufRef: width must be 1, 2, 4 or \'f32\'');
 }
 
 // ---------------------------------------------------------------------------------------------------------------

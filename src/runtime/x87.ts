@@ -558,13 +558,3 @@ function scaleToFixSigned(y: X87): bigint {
 
 // the tbyte constant sqrt(2) at image 0x49fafe = 3fff b504f333f9de6484.
 export const SQRT2 = new X87(0, 0, 0xb504f333f9de6484n, 0);
-
-// =====================================================================================
-// Self-check (reference only — commented out; running has no side effects by design).
-// =====================================================================================
-// import { fromInt32 as I, mul, add, sqrt, toDouble } from './x87.ts';
-// // pow(5,2) via the crt.ts crtPowCore pipeline is expected to be 25 - 2^-58 (not exactly 25).
-// // distance(0,5): sqrt(0 + pow(5,2)) truncated by crtFtoUint16 gives 4, and dist < 5 is true.
-// // A direct exact check of the primitives:
-// //   const d = sqrt(add(mul(I(3),I(3)), mul(I(4),I(4))));  // 3-4-5 triangle
-// //   toDouble(d)  // ~5.0 (fsqrt(25) here is exact; (0,5) and (15,20) are the inexact cases)

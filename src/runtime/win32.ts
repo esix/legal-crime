@@ -1,6 +1,8 @@
-// The Win32 / DirectX / WinMM / WinSock functions the original game imports, in one module. Each one is
-// re-exported from the src/host module that implements it; imports without a host implementation are
-// placeholders that throw when called.
+// The import table of the original game (KERNEL32, USER32, GDI32, ADVAPI32, WinMM / MSVFW32, WinSock), in one
+// module. It is the full table: most entries are never called by the port (the CRT-internal ones are implemented
+// directly by port/crt.ts, the rest belong to dead or unported code). Each implemented one is re-exported from the
+// src/host module that implements it; the others are placeholders that throw when called. DirectDraw, DirectSound
+// and the GDI text calls are not here: the port calls host/display.ts, audio.ts and draw.ts directly.
 import { unported } from './mem.ts';
 
 export { Beep } from '../host/audio.ts';

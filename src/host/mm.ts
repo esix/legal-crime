@@ -12,7 +12,7 @@
 // through user32.ts SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.ts DestroyWindow).
 import { H } from './state.ts';
 import { PostMessageA, hostRegisterChildWindow } from './user32.ts';
-import { cbyte } from '../runtime/mem.ts';
+import { cstrToJs } from './text.ts';
 import type { ChildWindow, HostModule, Hwnd, LParam, MainWindow, WParam } from './state.ts';
 import type { CText } from './draw.ts';
 import type { Rect } from '../port/structs.ts';
@@ -27,32 +27,6 @@ export interface MciWindow extends ChildWindow {
     y: number;
     w: number;
     h: number;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Shared helpers
-// ---------------------------------------------------------------------------------------------
-
-// char* operand → JS string, one char per byte.
-// Forms passed by the port: a JS string, a cp1251 byte view (Int8Array/Uint8Array), or a struct
-// object whose offset 0 is its char[] member (a pointer to offset 0 of a struct is the object itself) —
-// a struct passed as its first char[] field.
-function charPtrName(p: CText | { field_0x0: ArrayBufferView }): string {
-    if (typeof p === 'string') return p;
-    let b: unknown = p;
-    if (typeof p === 'object' && p !== null && !ArrayBuffer.isView(p) && ArrayBuffer.isView(p.field_0x0)) {
-        b = p.field_0x0;
-    }
-    if (!ArrayBuffer.isView(b)) {
-        throw new Error('mm: char* operand is not a string, byte view or char[] struct');
-    }
-    let s = '';
-    for (let i = 0; ; i++) {
-        const c = cbyte(b, i);
-        if (c === 0) break;
-        s += String.fromCharCode(c);
-    }
-    return s;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -114,7 +88,7 @@ export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule 
         parent: hwndParent,
         hInstance,
         style: dwStyle >>> 0,                 // 0x10a = NOPLAYBAR 2 | NOMENU 8 | NOTIFYMODE 0x100
-        file: charPtrName(szFile),
+        file: cstrToJs(szFile),
         mode: MCI_MODE_NOT_READY,
         // Window rectangle in parent client (= screen, popup at (0,0)) coordinates.
         // UNVERIFIED: native video size (+1 px WS_BORDER each side) at (0,0) of the parent; with no media the

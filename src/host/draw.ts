@@ -3,6 +3,7 @@
 // string (a JS string or a cp1251 byte view) plus a character count; fonts are the game's font objects
 // (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them, so word wrapping and centring
 // match what is drawn.
+import { CP1251_CHARS } from '../runtime/cp1251.ts';
 import { cbyte } from '../runtime/mem.ts';
 import { cssFromColorref } from './colors.ts';
 import { makeFont } from './dc.ts';
@@ -19,17 +20,6 @@ export type CText = string | Uint8Array | Int8Array;
 export function createFont(height: number, weight: number): Font {
     return makeFont(height, weight, 0, 'Arial');
 }
-
-// cp1251 byte -> character, for measuring and drawing text one byte at a time (runtime/cp1251.ts converts whole
-// strings). One character per byte (single-byte charset).
-export const CP1251 = (() => {
-    const all = new Uint8Array(256);
-    for (let i = 0; i < 256; i++) all[i] = i;
-    const s = new TextDecoder('windows-1251').decode(all);
-    const t: string[] = [];
-    for (let i = 0; i < 256; i++) t.push(s[i]);
-    return t;
-})();
 
 // The first `count` bytes of a C string.
 export function textBytes(p: CText, count: number): number[] {
@@ -50,7 +40,7 @@ export function advance(font: Font, b: number): number {
     if (a < 0) {
         if (measureCtx === null) measureCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
         measureCtx.font = font.css;
-        a = Math.round(measureCtx.measureText(CP1251[b]).width);
+        a = Math.round(measureCtx.measureText(CP1251_CHARS[b]).width);
         font.adv[b] = a;
     }
     return a;
@@ -83,7 +73,7 @@ export function drawText(surface: Surface, text: CText, count: number, x: number
     const baseline = (y | 0) + font.ascent;
     let pen = 0;
     for (const b of bytes) {
-        ctx.fillText(CP1251[b], x0 + pen, baseline);
+        ctx.fillText(CP1251_CHARS[b], x0 + pen, baseline);
         pen += advance(font, b);
     }
 }

@@ -3,6 +3,16 @@
 const DECODER = new TextDecoder('windows-1251');
 let encodeTable: Map<string, number> | null = null;     // character -> byte
 
+/** cp1251 byte -> character, for measuring and drawing text one byte at a time (host/draw.ts). */
+export const CP1251_CHARS: readonly string[] = (() => {
+    const all = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) all[i] = i;
+    const s = DECODER.decode(all);
+    const t: string[] = [];
+    for (let i = 0; i < 256; i++) t.push(s[i]);
+    return t;
+})();
+
 /** cp1251 bytes -> text (every byte decodes to one character). */
 export function decodeCp1251(bytes: AllowSharedBufferSource): string {
     return DECODER.decode(bytes);
