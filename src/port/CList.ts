@@ -200,7 +200,7 @@ export class CList<T extends CRefItem = any> {
                     const headKey = scan.getSortKey();
                     // UNVERIFIED: the sort keys (0 for every CRefItem class here) are passed to strcmp as strings;
                     // strcmp(0, 0) reads address 0 in the original. Ported literally.
-                    if (strcmp(headKey, newKey) < 0) {
+                    if (strcmp(headKey as 0, newKey as 0) < 0) {
                         let order;
                         do {
                             scan = (scan as CListNode).getNext();
@@ -210,7 +210,7 @@ export class CList<T extends CRefItem = any> {
                             const cursorNode = this.cursor as CListNode;
                             const cursorKey = cursorNode.getSortKey();
                             const scanKey = scan.getSortKey();
-                            order = strcmp(scanKey, cursorKey);
+                            order = strcmp(scanKey as 0, cursorKey as 0);
                         } while (order < 0);
                     }
                 }

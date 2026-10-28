@@ -111,6 +111,19 @@ export function fieldPtr(obj: any, off: number): any {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// C string and pointer operand types
+// ---------------------------------------------------------------------------------------------------------------
+/** A C string: a JS string or a cp1251 byte view (read with cbyte). host/draw.ts re-exports it. */
+export type CText = string | Uint8Array | Int8Array;
+/**
+ * A char* operand of the CRT string functions (port/crt.ts): a JS string, any typed array (read as its bytes), a
+ * struct object or a FieldPtr into one (the char[] member it points into).
+ */
+export type CharPtr = string | ArrayBufferView | FieldPtr | object;
+/** A block operand of memmove / memset: a CharPtr or an ElemPtr (a run of elements of a JS Array). */
+export type BlockOperand = CharPtr | ElemPtr;
+
+// ---------------------------------------------------------------------------------------------------------------
 // char* reads: a JS string or a byte view
 // ---------------------------------------------------------------------------------------------------------------
 // A char* operand is a JS string (a constant C string; reading index length gives its NUL) or a typed array. A NULL

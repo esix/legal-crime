@@ -7,14 +7,15 @@ import { CP1251_CHARS } from '../runtime/cp1251.ts';
 import { cbyte } from '../runtime/mem.ts';
 import { cssFromColorref } from './colors.ts';
 import { makeFont } from './dc.ts';
+import type { CText } from '../runtime/mem.ts';
 import type { GdiFont } from './dc.ts';
 import type { Surface } from './display.ts';
 
 /** A font object (dc.ts makeFont): CSS font, ascent and lazily measured advance widths. */
 export type Font = GdiFont;
 
-/** A C string: a JS string or a cp1251 byte view (read with runtime/mem.ts cbyte). */
-export type CText = string | Uint8Array | Int8Array;
+/** A C string (runtime/mem.ts CText): a JS string or a cp1251 byte view. */
+export type { CText } from '../runtime/mem.ts';
 
 // An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).
 export function createFont(height: number, weight: number): Font {

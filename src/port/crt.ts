@@ -31,7 +31,7 @@ import { ElemPtr, FieldPtr, cbyte, csbyte } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { FPU_C0, FPU_C2, FPU_C3, SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
 import type { LayoutElem, LayoutField, LayoutType } from "../runtime/layouts.ts";
-import type { Ref } from "../runtime/mem.ts";
+import type { BlockOperand, CharPtr, CText, Ref } from "../runtime/mem.ts";
 import type { X87 } from "../runtime/x87.ts";
 // </imports>
 
@@ -670,7 +670,7 @@ export function tolower(c: number): number {
 // Original: sub_469170 at 0x469170
 // copy = min(n, strlen(src)+1) (unsigned, 0x469188 ja), then zero-fill the rest of n; returns dst.
 /** CRT strncpy: copies up to count bytes of src, zero-filling the rest; returns dst. */
-export function strncpy(dst: any, src: any, n: number): any {
+export function strncpy<T extends CharPtr | 0>(dst: T, src: CharPtr | 0, n: number): T {
     const d = crtByteView(dst), s = crtByteView(src);
     n = n >>> 0;
     const lenp1 = crtStrlenB(s) + 1;
@@ -685,7 +685,7 @@ export function strncpy(dst: any, src: any, n: number): any {
 
 // Original: sub_4691c0 at 0x4691c0
 /** CRT strcmp: unsigned byte compare returning exactly -1, 0 or +1. */
-export function strcmp(a: any, b: any): number {
+export function strcmp(a: CharPtr | 0, b: CharPtr | 0): number {
     const x = crtByteView(a), y = crtByteView(b);
     for (let i = 0; ; i++) {
         const ca = cbyte(x, i), cb = cbyte(y, i);
@@ -696,7 +696,7 @@ export function strcmp(a: any, b: any): number {
 
 // Original: sub_469210 at 0x469210
 /** CRT strcpy: copies the NUL-terminated src into dst; returns dst. */
-export function strcpy(dst: any, src: any): any {
+export function strcpy<T extends CharPtr | 0>(dst: T, src: CharPtr | 0): T {
     const d = crtByteView(dst), s = crtByteView(src);
     const w = crtStrSink(d, 'strcpy');
     for (let i = 0; ; i++) { const c = cbyte(s, i); w.put(i, c); if (c === 0) break; }
@@ -706,7 +706,7 @@ export function strcpy(dst: any, src: any): any {
 
 // Original: sub_469274 at 0x469274
 /** CRT strlen: length of a NUL-terminated string. */
-export function strlen(s: any): number {
+export function strlen(s: CharPtr | 0): number {
     return crtStrlenB(crtByteView(s));
 }
 
@@ -720,7 +720,7 @@ export function strlen(s: any): number {
 // snapshotted first, so aliasing between the two operands keeps memmove semantics. A struct <-> ElemPtr
 // copy of different kinds throws (UNVERIFIED).
 /** CRT memmove/memcpy: overlap-safe copy of count bytes (struct-aware); returns dst. */
-export function memmove(dst: any, src: any, n: number): any {
+export function memmove<T extends BlockOperand | 0>(dst: T, src: BlockOperand | 0, n: number): T {
     n = n >>> 0;
     if (n === 0) return dst;
     const dstBlock = crtElemAsStruct(crtBlock(dst, n), n), srcBlock = crtElemAsStruct(crtBlock(src, n), n);
@@ -760,7 +760,7 @@ export function memmove(dst: any, src: any, n: number): any {
 // Struct / FieldPtr / ElemPtr operands: only c == 0 is expressible (fields set to 0 / NULL,
 // recursing into nested structs and arrays); a nonzero fill of a struct throws (UNVERIFIED).
 /** CRT memset: fills count bytes of dst with a byte value (structs: zero only); returns dst. */
-export function memset(dst: any, c: number, n: number): any {
+export function memset<T extends BlockOperand | 0>(dst: T, c: number, n: number): T {
     n = n >>> 0;
     const v = c & 0xff;
     if (n === 0) return dst;                                  // rep stosd/stosb with ecx = 0: nothing stored
@@ -782,7 +782,7 @@ export function memset(dst: any, c: number, n: number): any {
 // what the loop below returns. Empty needle -> haystack (0x46c235); not found -> NULL (0).
 // A match inside a typed array is returned as a subarray view; inside a JS string, as its tail.
 /** CRT strstr: leftmost occurrence of needle in haystack, or NULL (0). */
-export function strstr(haystack: any, needle: any): any {
+export function strstr<T extends CharPtr | 0>(haystack: T, needle: CharPtr | 0): T | string | ArrayBufferView | 0 {
     const hv = crtTypedView(haystack);
     const h = crtByteView(haystack), nb = crtByteView(needle);
     const nlen = crtStrlenB(nb);
@@ -799,7 +799,7 @@ export function strstr(haystack: any, needle: any): any {
 
 // Original: sub_46c9dc at 0x46c9dc
 /** CRT atoi: parses an optionally signed decimal int after leading whitespace. */
-export function atoi(s: any): number {
+export function atoi(s: CharPtr | 0): number {
     const b = crtByteView(s);
     let i = 0, c = cbyte(b, i++);
     while (c === 0x20 || (c >= 9 && c <= 0x0d)) c = cbyte(b, i++);
@@ -818,7 +818,7 @@ export function atoi(s: any): number {
 
 // Original: sub_46b340 at 0x46b340
 /** CRT atol: jump stub to atoi. */
-export function atol(s: any): number {
+export function atol(s: CharPtr | 0): number {
     return atoi(s);
 }
 
@@ -1143,7 +1143,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
 // The buffer putc 0x469554 never fails. On a format error _doprnt returns -1; vsprintf then
 // stores the NUL at buf[max(n,0)] = buf[0] and returns max(n,0) = 0 (0x4695a6..0x4695b1).
 /** CRT sprintf: formats into buf with a trailing NUL; returns chars written. */
-export function sprintf(buf: any, format: any, ...args: any[]): number {
+export function sprintf(buf: CharPtr | 0, format: CharPtr | 0, ...args: unknown[]): number {
     const b = crtByteView(buf);
     let k = 0;
     const w = crtStrSink(b, 'sprintf');
@@ -1157,7 +1157,7 @@ export function sprintf(buf: any, format: any, ...args: any[]): number {
 // sprintf into a JS string (no destination buffer, so no overflow). A bad conversion gives "", as sprintf leaves
 // an empty string then.
 /** printf formatting to a JS string. */
-export function format(fmt: any, ...args: any[]): string {
+export function format(fmt: CharPtr | 0, ...args: unknown[]): string {
     const bytes: number[] = [];
     const n = crtDoprnt((c) => { bytes.push(c & 0xff); return c & 0xff; }, fmt, args);
     return n < 0 ? '' : decodeCp1251(Uint8Array.from(bytes));
@@ -1166,7 +1166,7 @@ export function format(fmt: any, ...args: any[]): string {
 // The text of a C string in any char* form: a JS string, a byte view (up to its NUL or end) or a
 // pointer into a struct's char[] member. (The host layer's host/text.ts cstrToJs does the same for the first two.)
 /** Text of a char* operand. */
-export function cString(p: any): string {
+export function cString(p: CharPtr | 0): string {
     if (typeof p === 'string') return p;
     const b = crtByteView(p);
     const end = b.indexOf(0);
@@ -1176,7 +1176,7 @@ export function cString(p: any): string {
 // Original: sub_46cdc4 at 0x46cdc4
 // The game is a GUI program, so its stdout went nowhere; the text goes to the browser console.
 /** CRT printf: formats to stdout; returns the character count. */
-export function printf(fmt: any, ...args: any[]): number {
+export function printf(fmt: CharPtr | 0, ...args: unknown[]): number {
     const text = format(fmt, ...args);
     console.log(text.replace(/\n$/, ''));
     return text.length;
@@ -1656,7 +1656,7 @@ export function scanFields(getc: () => number, ungetc: (c: number) => void, form
 // getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance). (ungetc 0x46a3e4 writes the character back, which is the
 // byte that was there, so the text is unchanged.)
 /** sscanf over a C string (a JS string or a char* operand, up to its NUL), returning the fields as scanFields. */
-export function scanText(text: any, format: string): { count: number, values: any[] } {
+export function scanText(text: CharPtr | 0, format: string): { count: number, values: any[] } {
     const b = crtByteView(text);
     const end = b.indexOf(0);
     const length = end < 0 ? b.length : end;
@@ -1871,7 +1871,7 @@ export function free(_block: unknown): void {
 // original's code pointer) or 0; the dtor (for unwinding a failed construction) is not used.
 // p is a JS Array (element i = p[i]) or an ElemPtr into one (element i = p.arr[p.i + i]).
 /** CRT __vec_ctor: runs a constructor on each array element; returns the array. */
-export function crtVecCtor(array: any, elemSize: number, count: number, ctor: ((elem: any) => any) | 0, _dtor: unknown): any {
+export function crtVecCtor<T extends unknown[] | ElemPtr | 0>(array: T, elemSize: number, count: number, ctor: ((elem: any) => any) | 0, _dtor: unknown): T {
     if (array !== 0 && ctor !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b8e8');
         count = count >>> 0;
@@ -1882,7 +1882,7 @@ export function crtVecCtor(array: any, elemSize: number, count: number, ctor: ((
 
 // Helper (not in the original): resolves the __vec_ctor/__vec_dtor block pointer to [JS Array, first index].
 // A JS Array is its own block (index 0); an ElemPtr addresses p.arr from p.i on, with the same stride.
-function vecElems(p: any, size: number, who: string): [any[], number] {
+function vecElems(p: unknown[] | ElemPtr, size: number, who: string): [any[], number] {
     if (p instanceof ElemPtr) {
         if (p.size !== size) throw new Error(who + ': ElemPtr stride ' + p.size + ' != element size ' + size);
         return [p.arr, p.i];
@@ -1895,7 +1895,7 @@ function vecElems(p: any, size: number, who: string): [any[], number] {
 // or 0.
 // p is a JS Array or an ElemPtr into one, as for crtVecCtor.
 /** CRT __vec_dtor: runs a destructor on each array element in reverse order. */
-export function crtVecDtor(array: any, elemSize: number, count: number, dtor: ((elem: any, flags: number) => any) | 0): void {
+export function crtVecDtor(array: unknown[] | ElemPtr | 0, elemSize: number, count: number, dtor: ((elem: any, flags: number) => any) | 0): void {
     if (array !== 0 && dtor !== 0) {
         const [arr, base] = vecElems(array, elemSize, 'sub_46b7c4');
         for (let i = (count >>> 0) - 1; i >= 0; i--) dtor(arr[base + i], 2);
@@ -2104,7 +2104,7 @@ function crtAbort(): never {
 // Prints "Assertion failure: '<expr>' on line <line> in file '<file>'" to stderr (here the browser console), then
 // aborts.
 /** CRT __assert: prints an assertion failure to stderr, then aborts. */
-export function crtAssert(expr: any, file: any, line: number): never {
+export function crtAssert(expr: CText | 0, file: CText | 0, line: number): never {
     console.error(format("Assertion failure: '%s' on line %u in file '%s'", expr, line, file));
     crtAbort();                                               // abort 0x46eae0 (throws HostExit)
 }
