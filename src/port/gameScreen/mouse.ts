@@ -321,7 +321,7 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
         const commandCode = btn.getCommandCode();
         // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
         // the low 16 bits.
-        if (unit.isCommandEnabled(commandCode) !== 0) {
+        if (unit.needsTargetCell(commandCode) !== 0) {
           playGameSound(SOUND.CLICK, 0);
           btn.setPressed(1);
           const armedCode = btn.getCommandCode();

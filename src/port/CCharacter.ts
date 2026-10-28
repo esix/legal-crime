@@ -1320,8 +1320,9 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42d890 at 0x42d890
-    // Commands 0..8 but STAND_GROUND (3) and 7 can be enabled; the others never are.
-    isCommandEnabled(commandId: number) {
+    // Commands 0..8 but STAND_GROUND (3) and 7 need a target cell, if the unit can execute them (canExecuteCommand);
+    // the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
+    needsTargetCell(commandId: number) {
       if (this.canExecuteCommand(commandId) === 0) return 0;
       const cmd = int16(commandId);
       // (A jump table for commands 0..8 in the original.)

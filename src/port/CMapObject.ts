@@ -89,8 +89,12 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_402a10 at 0x402a10
-    /** Returns whether the given command button is available. */
-    isCommandEnabled(commandId: number) {
+    /**
+     * Returns 1 if the HUD command needs a target cell: clicking its button arms the target cursor, and the next map
+     * click calls issueCommandAtCell. At 0 a click issues the command at once to every selected object (issueCommand).
+     * See gameScreen/mouse.ts and the hudIds.ts header.
+     */
+    needsTargetCell(commandId: number) {
       return 0;
     }
 

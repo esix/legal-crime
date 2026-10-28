@@ -4,7 +4,7 @@
 //
 // How a HUD command flows: the selected object's drawInfoPanel / drawGroupPanel fills the large buttons with
 // setGameHudButton(command id, button index, sprite, label, hotkey); CPlayer.fillRecruitMenu fills the small recruit
-// buttons the same way. A click or hotkey on a large button arms it when isCommandEnabled(command) is nonzero (unit
+// buttons the same way. A click or hotkey on a large button arms it when needsTargetCell(command) is nonzero (unit
 // commands that need a target: the next map click calls issueCommandAtCell(command, cell)); otherwise every selected
 // object gets issueCommand(command). Both build a command object for CWorld.issueCommand. For many ids that is a
 // CObjectActionCommand carrying the id, whose execution calls the target's handleNotification(id, issuing player);
