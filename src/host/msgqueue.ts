@@ -20,12 +20,6 @@ import type { WinMsg } from '../port/structs.ts';
 // An input record before enqueueInput stamps its time and cursor position.
 export type InputRecord = Omit<QueuedMessage, 'time' | 'x' | 'y'> & Partial<Pick<QueuedMessage, 'time' | 'x' | 'y'>>;
 
-// Message numbers: defined in runtime/winsdk.ts, re-exported for the modules that import them from here.
-export {
-    WM_CREATE, WM_DESTROY, WM_PAINT, WM_CLOSE, WM_QUIT, WM_ACTIVATEAPP, WM_SETCURSOR, WM_KEYDOWN, WM_KEYUP, WM_CHAR,
-    WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER, WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, HTCLIENT,
-} from '../runtime/winsdk.ts';
-
 // ---- window send (SendMessage semantics) ----
 // Main game window: the registered window procedure (mainWindowProc, from RegisterClassA @0x419fe4) called
 // synchronously. Child host windows (the MCIWnd video window owned by the video module)

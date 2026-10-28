@@ -2,10 +2,10 @@
 // processing the game comm packets and creating the network game world. (The network's channels are described in
 // the header of CGameCommunication.ts.)
 // <imports>
-import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
+import { WM_CLOSE } from "../../runtime/winsdk.ts";
 import { CAddPlayerControl, CCListCommunication, CCUDPGameCommunication, CCUDPGameServerComm, CDatagram, CInfoWindow, CJoinGameScreen, CMapSetupControl, CNewGameScreen, COMM_SETTING, CONTROL_MSG, CPacket, CStartNetScreen, CWorld, INFO_WINDOW_MODE } from "../classes.ts";
 import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
 import { MESSAGE_KIND } from "../ids.ts";

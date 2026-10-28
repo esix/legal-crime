@@ -1,9 +1,9 @@
 // Menu screen navigation: the click handlers of the open screen (each one opens the next screen and deletes
 // the old one) and the polling of the start-net screen.
 // <imports>
-import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
+import { WM_CLOSE } from "../../runtime/winsdk.ts";
 import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CPacket, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
 import { crtOperatorDelete, format } from "../crt.ts";
 import { TextFile } from "../gameFiles.ts";

@@ -69,10 +69,6 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
 // MCIWnd video window (CVideoPlayer sub_468215) — the .avi cannot be opened
 // ---------------------------------------------------------------------------------------------
 
-// MCI_MODE_STOP (the game's handler tests for it), MCIWNDM_NOTIFYMODE and MCI_PLAY (MCIWndPlay) are re-exported for
-// the port modules that import them from here.
-export { MCI_MODE_STOP, MCIWNDM_NOTIFYMODE, MCI_PLAY } from '../runtime/winsdk.ts';
-
 // MCIWndCreateA (MSVFW32) — sole call site sub_468215: MCIWndCreateA(parent HWND, hInstance, 0x10a, szFile).
 // The result is passed to GetWindowRect (0 → "Out of memory ..."), MoveWindow, SendMessageA(0x806) and later
 // DestroyWindow. For a file that cannot be opened the child window is created anyway, mode MCI_MODE_NOT_READY;

@@ -2,10 +2,10 @@
 // registry. Holds the MCI window handle and the file name.
 // Original: size 0x8, no vtable.
 // <imports>
-import { MCI_PLAY } from "../host/mm.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { int16, localRef } from "../runtime/mem.ts";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.ts";
+import { MCI_PLAY } from "../runtime/winsdk.ts";
 import { sprintf } from "./crt.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";

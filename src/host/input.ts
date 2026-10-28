@@ -9,11 +9,11 @@
 // (bit 24, read by the game's key handling) | bit 30 previous state | bit 31 transition (key up) | bit 29 Alt.
 // The KeyboardEvent.key and Ctrl/Alt state are stored with the record for TranslateMessage (WM_CHAR).
 import { H } from './state.ts';
+import { enqueueInput } from './msgqueue.ts';
 import {
-    enqueueInput, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
+    SCREEN_H, SCREEN_W, VK_CONTROL, VK_F10, VK_MENU, VK_SHIFT, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
     WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN,
-} from './msgqueue.ts';
-import { SCREEN_H, SCREEN_W, VK_CONTROL, VK_F10, VK_MENU, VK_SHIFT } from '../runtime/winsdk.ts';
+} from '../runtime/winsdk.ts';
 
 // KeyboardEvent.code → [VK, Set-1 make code, KF_EXTENDED]. Keys the game uses: letters 0x41..0x5A, digits 0x30..0x39,
 // F1..F12 0x70..0x7B, Esc 0x1B, Enter 0x0D, Tab 0x09, Backspace 0x08, Space 0x20, PgUp/PgDn/End/Home/arrows

@@ -1,10 +1,10 @@
 // Game session start and end: the world notification callbacks, creating the game screen once the world is
 // loaded, and tearing the session down (screens, world, comm object).
 // <imports>
-import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { codePointer } from "../../runtime/codePointer.ts";
 import { G } from "../../runtime/globals.ts";
 import { PostMessageA } from "../../runtime/win32.ts";
+import { WM_CLOSE } from "../../runtime/winsdk.ts";
 import { CDatagram, CGameScreen, CStartGameControl, CWorld } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 // </imports>

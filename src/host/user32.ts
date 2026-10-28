@@ -14,8 +14,8 @@
 // (mm.ts registers it as a child).
 import { H } from './state.ts';
 import { int16 } from '../runtime/mem.ts';
-import { WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER, enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.ts';
-import { SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN } from '../runtime/winsdk.ts';
+import { enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.ts';
+import { SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER } from '../runtime/winsdk.ts';
 import { cursorCss, loadCursor, loadIcon } from './cursor.ts';
 import { cp1251Byte, cstrToJs } from './text.ts';
 import type { CText } from './draw.ts';
