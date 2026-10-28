@@ -202,7 +202,7 @@ export class CStartNetScreen {
       lobbyBar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
       lobbyBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
       const chatBox = this.chatInput;
-      chatBox.initLayout(0x4f, 0xf3, 0x11b, 0x209, 0x66, 0x18);
+      chatBox.configureTextBox(0x4f, 0xf3, 0x11b, 0x209, 0x66, 0x18);
       chatBox.setScrollWhenFull(0);
       chatBox.setText("");
       chatBox.setFocused(0);

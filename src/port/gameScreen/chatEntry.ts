@@ -30,7 +30,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number) {
         if ((widget as CTextWidget | 0) === 0) {
             return fieldPtr(screen, 0x93c);
         }
-        widget.initLayout(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
+        widget.configureTextBox(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
         (screen.textEntryWidget as CTextWidget).setFocused(1);
         G.app.setFocusedWidget(screen.textEntryWidget);
         screen.textEntryMode = 0;
@@ -228,7 +228,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number) {
     return retVal;                                         // operator new / ctor result
   }
 
-  widget.initLayout(0x5f, widgetX, (HUD.minimap.top + -0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
+  widget.configureTextBox(0x5f, widgetX, (HUD.minimap.top + -0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
   (screen.textEntryWidget as CTextWidget).setFocused(1);
   retVal = G.app.setFocusedWidget(screen.textEntryWidget);
   screen.textEntryMode = mode;

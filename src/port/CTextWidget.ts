@@ -1,5 +1,5 @@
 // A single-line text edit box with a blinking caret, horizontal scrolling and a tab focus chain (base
-// CTextWidgetBase). text is 0 until initLayout gives the box its capacity (a char buffer of capacity + 1 bytes in
+// CTextWidgetBase). text is 0 until configureTextBox gives the box its capacity (a char buffer of capacity + 1 bytes in
 // the original).
 // Original: vtable 0x476650, size 0x48.
 // <imports>
@@ -203,7 +203,7 @@ export class CTextWidget extends CTextWidgetBase {
     // fontIndex is a FONT; + TEXT_BOX_ALT_COLOR (100) selects the alternate colour. The original returns 1 when
     // the buffer allocation fails.
     /** Sets position/size/font and the capacity, and empties the text; returns 0. */
-    initLayout(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number) {
+    configureTextBox(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number) {
         const font = fontIndex | 0;
         this.x = x | 0;
         this.y = y | 0;

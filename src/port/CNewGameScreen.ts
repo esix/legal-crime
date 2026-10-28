@@ -193,7 +193,7 @@ export class CNewGameScreen {
       moneySpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
 
       const infoInput = this.playerInfoTextInput;
-      infoInput.initLayout(0x28, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 0x66,
+      infoInput.configureTextBox(0x28, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 0x66,
         (NG_LAYOUT.infoInput.bottom - NG_LAYOUT.infoInput.top) | 0);
       infoInput.setScrollWhenFull(1);
       infoInput.setText("");
@@ -221,7 +221,7 @@ export class CNewGameScreen {
       this.lastStatusTick = -5000;
       this.tickBoxState = 1;
       const descEdit = this.gameDescriptionInput;
-      descEdit.initLayout(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
+      descEdit.configureTextBox(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
       descEdit.setScrollWhenFull(0);
       descEdit.setText("");
       descEdit.setFocused(0);

@@ -92,7 +92,7 @@ export class CGameEndScreen {
       this.animId = -1;
       this.lastAnimTick = readTickCount() >>> 0;
       const input = this.chatInput;
-      input.initLayout(0x65, 0x5b, 0x23f, 0x2bc, FONT.ARIAL16_BOLD, 0xa);
+      input.configureTextBox(0x65, 0x5b, 0x23f, 0x2bc, FONT.ARIAL16_BOLD, 0xa);
       if (G.app.getCommObject() !== 0) {
         input.setFocused(1);
         G.app.setFocusedWidget(input);

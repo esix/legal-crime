@@ -56,7 +56,7 @@ export class CPreferencesScreen {
       this.palette = 0;
       this.hoveredButton = -1;
       const nameInput = this.playerNameInput;
-      nameInput.initLayout(0x13, 0x12e, 0x8b, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
+      nameInput.configureTextBox(0x13, 0x12e, 0x8b, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
       nameInput.setText(G.app.getConfig().getPlayerName());
       if (G.playerNameFromCommandLine !== 0) {
         nameInput.setFocused(0);
@@ -70,7 +70,7 @@ export class CPreferencesScreen {
         nameInput2.setPrevWidget(locInput2);
       }
       const locInput = this.locationNameInput;
-      locInput.initLayout(9, 0x12e, 0xd4, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
+      locInput.configureTextBox(9, 0x12e, 0xd4, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
       locInput.setText(G.app.getConfig().getLocationName());
       if (G.playerNameFromCommandLine !== 0) {
         locInput.setFocused(1);

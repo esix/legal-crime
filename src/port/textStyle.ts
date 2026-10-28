@@ -1,5 +1,5 @@
 // Named arguments of the text-drawing calls: the font index, the alignment offset and the colour indices of
-// drawShadowedText / drawShadowedTextAligned (text.ts) and of CTextWidget.initLayout. Each value is exactly
+// drawShadowedText / drawShadowedTextAligned (text.ts) and of CTextWidget.configureTextBox. Each value is exactly
 // the number the code passes; a constant only names it.
 //
 // The two drawing functions differ in two ways a caller must keep apart:
@@ -29,7 +29,7 @@ export const ALIGN_CENTER = 100;
 /** Added to the font index of drawShadowedTextAligned: right-align the text on x. */
 export const ALIGN_RIGHT = 200;
 
-/** Added to the font index of CTextWidget.initLayout: draw the text in the alternate colour (red instead of
+/** Added to the font index of CTextWidget.configureTextBox: draw the text in the alternate colour (red instead of
  *  yellow). */
 export const TEXT_BOX_ALT_COLOR = 100;
 

@@ -77,7 +77,7 @@ export class CJoinGameScreen {
       scrollBar.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
       scrollBar.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
       const input = this.nameInput;
-      input.initLayout(0x28, JOIN_LAYOUT.textBox.left, JOIN_LAYOUT.textBox.top, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 2,
+      input.configureTextBox(0x28, JOIN_LAYOUT.textBox.left, JOIN_LAYOUT.textBox.top, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 2,
         (JOIN_LAYOUT.textBox.bottom - JOIN_LAYOUT.textBox.top) | 0);
       input.setScrollWhenFull(1);
       input.setText("");
