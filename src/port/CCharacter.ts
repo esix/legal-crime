@@ -1084,8 +1084,7 @@ export class CCharacter extends CMobileObject {
         const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x13);   // "%s switches sides."
         const message = format(fmt, name);
         const pos = this.getPosition();
-        // The original never pops sprintf's arguments, so they are passed on as extra arguments here.
-        postGameMessage(MESSAGE_KIND.INFO, pos, message, message, fmt, name);
+        postGameMessage(MESSAGE_KIND.INFO, pos, message);
       }
       this.setOwner(sender);
       return sender.spendMoney(SNITCH_PRICE);
