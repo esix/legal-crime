@@ -19,7 +19,7 @@ export class CGameSessionInfo extends CRefItem {
     declare gameTitle: string;
     declare versionText: string;
     declare hostLocation: string;
-    declare gameOption: number;
+    declare gameType: number;               // an index into G.gameTypeNames
     declare comment: string;
     declare description: string;
     declare chosenFlag: number;
@@ -186,7 +186,7 @@ export class CGameSessionInfo extends CRefItem {
     /** Returns the game-session record's int16 game option index (+0x62). */
     getSessionGameOption() {
       // Divergence: the original leaves garbage in the upper 16 bits; every caller uses the low 16 bits only.
-      return this.gameOption;
+      return this.gameType;
     }
 
     // Original: sub_436f00 at 0x436f00

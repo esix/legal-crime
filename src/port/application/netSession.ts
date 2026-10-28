@@ -51,7 +51,7 @@ function applyConfigTuning(comm: CCUDPGameCommunication, config: CAppConfig, sen
 }
 
 // Original: sub_41c250 at 0x41c250
-// Host: create the comm object (server or client, per shouldUseServerComm), start it, then the new-game
+// Host: create the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), start it, then the new-game
 // screen. Join: pick a received packet from the game list, check its version against G.versionAndUnlicensedFlag (low word
 // a flag, high word the version), then join (CDatagram packet + CJoinGameScreen) or show a CInfoWindow error.
 // Returns 0 (ok), 1, 3, 4, 5, 6 or 7.
@@ -204,10 +204,10 @@ export function startNetSession(app: CApp, isHost: number) {
 }
 
 // Original: sub_41c9c3 at 0x41c9c3
-// If the host address is set, drops everything up to and including its first '/', creates the client comm
-// object and connects to (hostAddress, hostPort); on connect failure, or when the retry counter exceeds 3,
-// shows a CInfoWindow. Returns the original's leftover value on each path (the caller ignores it).
-/** Creates a client comm object and connects to the host address; shows errors on failure. */
+// If the host address is set, drops everything up to and including its first '/', creates the comm object
+// (server comm or peer-to-peer comm, per shouldUseServerComm) and connects to (hostAddress, hostPort); on connect
+// failure, or when the retry counter exceeds 3, shows a CInfoWindow. Returns the original's leftover value on each path (the caller ignores it).
+/** Creates the comm object and connects to the host address; shows errors on failure. */
 export function tryJoinByAddress(app: CApp) {
     let textBuf = "";
     let result: any = app.hostAddress;   // any: the host address text, then 0 for the flags
@@ -277,7 +277,7 @@ export function tryJoinByAddress(app: CApp) {
 
 // Original: sub_41cd36 at 0x41cd36
 // Called from initWindowAndDisplay. Creates the CCListCommunication if missing. hostAddress == 0 (host):
-// client comm object configured from CAppConfig, started, then the new-game screen. Otherwise (join): join
+// peer-to-peer comm object configured from CAppConfig, started, then the new-game screen. Otherwise (join): join
 // screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, NET_PORT.GAME).
 // Returns 1 on success, else 0.
 /** Hosts (no address) or joins the given host at launch; returns 1 on success. */
@@ -424,7 +424,7 @@ export function processCommPackets(app: CApp) {
                     // The original reads the two numbers into 16-bit variables 2 bytes apart, so a missing
                     // second number reads as the high half of the first. dropPlayerById reads only low words.
                     // Original bug: with both numbers missing the original reads stack garbage; 0 here.
-                    const [playerId = 0, reasonFlag = playerId >> 16] = packet.readValuePairMessage()!;
+                    const [playerId = 0, reasonFlag = playerId >> 16] = packet.readDropPlayerMessage()!;
                     app.world.dropPlayerById(playerId, reasonFlag);
                 }
                 break;

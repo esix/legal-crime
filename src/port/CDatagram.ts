@@ -100,7 +100,7 @@ export interface GameRecord {
     playerCount: number;
     maxPlayers: number;
     hostLocation: string;
-    gameOption: number;
+    gameType: number;
     versionText: string;
     description: string;
     comment: string;
@@ -419,12 +419,12 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ee63 at 0x43ee63
     // Layout: htonl 0, htons 0, htonl clientId/peerId/gameKey, htons version word, the string-table title
-    // (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers, locationName, htons gameOption, the version
+    // (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers, locationName, htons gameType, the version
     // string, mapName (max 0x36 chars) and description (max 0x26 chars). Length = strlen(copied description) + 0xa5.
     // peerId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
     /** Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts); returns length. */
     buildGameAnnounce(clientId: number, peerId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
-        locationName: string, gameOption: number, mapName: string, description: string) {
+        locationName: string, gameType: number, mapName: string, description: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE));
       wr32(this.payload, 2, unportedHtonl(0));
@@ -445,7 +445,7 @@ export class CDatagram extends CRefItem {
       // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x56), locationName);
       this.payload[0x5f] = 0;
-      wr16(this.payload, 0x60, unportedHtons(gameOption));
+      wr16(this.payload, 0x60, unportedHtons(gameType));
       strcpy(this.payload.subarray(0x62), VERSION_STRING);
       this.payload[0x6b] = 0;
       let len = strlen(mapName);
@@ -482,11 +482,11 @@ export class CDatagram extends CRefItem {
     // Original: sub_43f020 at 0x43f020
     // Layout: htonl 0, htons 0, htonl clientId/peerId/gameKey, htons (version word + 1), hostAddress, htons
     // serverPort, the string-table title (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers,
-    // locationName, htons gameOption, the version string, mapName (max 0x36 chars) and description (max 0x26 chars).
+    // locationName, htons gameType, the version string, mapName (max 0x36 chars) and description (max 0x26 chars).
     // Length = strlen(copied description) + 0xb7.
     /** Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port; returns length. */
     buildGameAnnounceWithHost(clientId: number, peerId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
-        locationName: string, gameOption: number, mapName: string, description: string, hostAddress: string, serverPort: number) {
+        locationName: string, gameType: number, mapName: string, description: string, hostAddress: string, serverPort: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST));
       wr32(this.payload, 2, unportedHtonl(0));
@@ -513,7 +513,7 @@ export class CDatagram extends CRefItem {
       // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x68), locationName);
       this.payload[0x71] = 0;
-      wr16(this.payload, 0x72, unportedHtons(gameOption));
+      wr16(this.payload, 0x72, unportedHtons(gameType));
       strcpy(this.payload.subarray(0x74), VERSION_STRING);
       this.payload[0x7d] = 0;
       let len = strlen(mapName);
@@ -826,14 +826,14 @@ export class CDatagram extends CRefItem {
       const playerCount = int16(ntohs(rd16u(buf, 0x5c)));   // +0x64
       const maxPlayers = int16(ntohs(rd16u(buf, 0x5e)));   // +0x66
       const hostLocation = this.payloadText(0x60, 9);   // +0x68
-      const gameOption = int16(ntohs(rd16u(buf, 0x6a)));   // +0x72
+      const gameType = int16(ntohs(rd16u(buf, 0x6a)));   // +0x72
       const versionText = this.payloadText(0x6c, 9);   // +0x74
       const description = this.payloadText(0x76, 0x35);   // +0x7e
       let comment = this.payloadText(0xad, 0x27);   // +0xb5
       if (comment === "") {
         comment = gameTitle;
       }
-      return { sessionId, versionCode, hostName, port, gameTitle, hostPlayerName, playerCount, maxPlayers, hostLocation, gameOption,
+      return { sessionId, versionCode, hostName, port, gameTitle, hostPlayerName, playerCount, maxPlayers, hostLocation, gameType,
         versionText, description, comment };
     }
 

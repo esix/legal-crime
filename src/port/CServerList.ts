@@ -96,8 +96,8 @@ export class CServerList {
     }
 
     // Original: sub_45f0f8 at 0x45f0f8
-    /** Type 0x7a packet updates or adds a matching record; other types remove matching records. */
-    processGameListPacket(packet: CDatagram) {
+    /** A LIST_RECORD packet updates or adds a matching record; other types remove matching records. */
+    handleServerListPacket(packet: CDatagram) {
       let pkt: CDatagram | 0 = packet;
       let record: CGameServerEntry | 0;
       const msgType = pkt.getMessageType();

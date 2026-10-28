@@ -203,7 +203,7 @@ export function dispatchListCommPackets(app: CApp): void {
                 if (listKind === LIST_RECORD_KIND.GAME_SESSION) {
                     app.gameList.handleGameListPacket(message);
                 } else if (listKind === LIST_RECORD_KIND.SERVER_ENTRY) {
-                    app.serverList.processGameListPacket(message);
+                    app.serverList.handleServerListPacket(message);
                 } else {
                     deletePacket = true;
                 }

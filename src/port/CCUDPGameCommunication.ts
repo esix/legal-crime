@@ -135,19 +135,19 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4586a8 at 0x4586a8
-    // hostName 0 means this machine hosts the game. Builds the server address (the local host address when hosting,
-    // else inet_addr(hostName)), creates the player slot for the server (id 1) and queues its first packet, makes
+    // hostName 0 means this machine hosts the game. Builds the host address (the local host address when hosting,
+    // else inet_addr(hostName)), creates the player slot for the host (id 1) and queues its first packet, makes
     // the socket non-blocking and starts the receive thread. Returns 0 on success, 1..6 at the failure points.
     start(hostName: string | 0, port: number) {
-      const serverAddr = new SockAddrIn();
+      const hostAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
       if (hostName !== 0) {
         this.hostName = cString(hostName);
       }
       this.port = port | 0;
-      memset(serverAddr, 0, 0x10);
-      serverAddr.sinFamily = AF_INET;
-      serverAddr.sinPort = htons(this.port) & 0xffff;
+      memset(hostAddr, 0, 0x10);
+      hostAddr.sinFamily = AF_INET;
+      hostAddr.sinPort = htons(this.port) & 0xffff;
       let result: any;   // any: gethostname's status and gethostbyname's HOSTENT, or inet_addr's address, then a status and the thread handle
       if (hostName === 0) {
         result = gethostname(hostNameBuf, 0xff);
@@ -161,18 +161,18 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(serverAddr, 4), result.h_addr_list[0], int16(result.h_length));
+        memmove(fieldPtr(hostAddr, 4), result.h_addr_list[0], int16(result.h_length));
       } else {
         result = inet_addr(this.hostName);
-        serverAddr.sinAddr = result >>> 0;
+        hostAddr.sinAddr = result >>> 0;
       }
-      if ((serverAddr.sinAddr | 0) === -1) {
+      if ((hostAddr.sinAddr | 0) === -1) {
         return 3;
       }
       if (hostName === 0) {
         this.localPlayerId = 1;
-        let hostSlot = new CNetPlayerSlot().initNetPlayerSlot(1, pack16(serverAddr.sinFamily, serverAddr.sinPort), serverAddr.sinAddr | 0,
-          rd32(serverAddr.sinZero, 0), rd32(serverAddr.sinZero, 4), 1);
+        let hostSlot = new CNetPlayerSlot().initNetPlayerSlot(1, pack16(hostAddr.sinFamily, hostAddr.sinPort), hostAddr.sinAddr | 0,
+          rd32(hostAddr.sinZero, 0), rd32(hostAddr.sinZero, 4), 1);
         if ((hostSlot as CNetPlayerSlot | 0) === 0) {
           return 4;
         }
@@ -182,14 +182,14 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         idPkt.writePlayerIdMessage(1);
         hostSlot.sendPacket(idPkt);
       } else {
-        let serverSlot = new CNetPlayerSlot().initNetPlayerSlotFromHost(1, hostName, port, 0);
-        if ((serverSlot as CNetPlayerSlot | 0) === 0) {
+        let hostSlot = new CNetPlayerSlot().initNetPlayerSlotFromHost(1, hostName, port, 0);
+        if ((hostSlot as CNetPlayerSlot | 0) === 0) {
           return 4;
         }
-        this.playerSlots.insertItem(LIST_INSERT.BACK, serverSlot);
+        this.playerSlots.insertItem(LIST_INSERT.BACK, hostSlot);
         let joinPkt = new CPacketAck().initPacketAck();
         joinPkt.buildJoinRequest();                                // even when NULL
-        serverSlot.sendPacket(joinPkt);
+        hostSlot.sendPacket(joinPkt);
       }
       result = setSocketNonBlocking(this.socket);
       if ((result | 0) === -1) {
@@ -489,7 +489,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
                 const dropNotice = new CPacket().initPacket();
                 const dropReason = slot.getDropReason();
                 const playerId = slot.getPlayerId() & 0xff;
-                dropNotice.writeValuePairMessage(playerId, dropReason);
+                dropNotice.writeDropPlayerMessage(playerId, dropReason);
                 this.messagePacketQueue.insertItem(LIST_INSERT.BACK, dropNotice);
                 slots.removeCurrent();
                 if ((slot as CNetPlayerSlot | 0) !== 0) {

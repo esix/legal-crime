@@ -920,16 +920,16 @@ export class CCListCommunication {
         return 1;
       };
       let waiting = 0;
-      const packetQueue = G.app.getListServerLink();
+      const listServerLink = G.app.getListServerLink();
       if (this.isRunning === 0) {
         return;
       }
-      if (packetQueue.isConnected() !== 0) {
+      if (listServerLink.isConnected() !== 0) {
         msg = new CDatagram().initDatagram();
         if (msg !== 0) {
           msg.buildServerPresence(0);                       // status 0: leaving
-          packetQueue.enqueuePacket(msg);
-          packetQueue.updateQueue();
+          listServerLink.enqueuePacket(msg);
+          listServerLink.updateQueue();
         }
       }
       this.isRunning = 0;
@@ -976,7 +976,7 @@ export class CCListCommunication {
             done = 1;
           }
         }
-        packetQueue.updateQueue();
+        listServerLink.updateQueue();
         let sleepCount = 0;
         if (done === 0) {
           for (;;) {
@@ -991,7 +991,7 @@ export class CCListCommunication {
                   continue;
                 }
                 if (msg.getMessageType() === DATAGRAM_TYPE.SERVER_PRESENCE) {
-                  packetQueue.handleServerReply(msg);
+                  listServerLink.handleServerReply(msg);
                   continue;
                 }
                 if (msg !== 0) {

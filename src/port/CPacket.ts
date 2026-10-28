@@ -262,9 +262,9 @@ export class CPacket extends CRefItem {
 
     // Original: sub_4430f8 at 0x4430f8
     // Both values are used as int16.
-    /** Fills the payload with control message "-1 8 <a> <b>\n" (DROP_PLAYER: player id, reason); returns the new length. */
-    writeValuePairMessage(firstValue: number, secondValue: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %d\n", CONTROL_MSG.DROP_PLAYER, int16(firstValue), int16(secondValue)));
+    /** Fills the payload with a DROP_PLAYER message "-1 8 <player id> <reason>\n"; returns the new length. */
+    writeDropPlayerMessage(playerId: number, reason: number) {
+        return this.setPayloadMessage(format("-1 %ld %d %d\n", CONTROL_MSG.DROP_PLAYER, int16(playerId), int16(reason)));
     }
 
     // Original: sub_443150 at 0x443150
@@ -346,8 +346,11 @@ export class CPacket extends CRefItem {
 
     // Original: sub_443230 at 0x443230
     // (The original stores the two values through out-pointers and returns 1, or 0 for another message type.)
-    /** Parses a DROP_PLAYER ("-1 8 <a> <b>") control packet: its two numbers (undefined where missing), or null. */
-    readValuePairMessage(): (number | undefined)[] | null {
+    /**
+     * Parses a DROP_PLAYER ("-1 8 <player id> <reason>") control packet: the two numbers (undefined where missing),
+     * or null.
+     */
+    readDropPlayerMessage(): (number | undefined)[] | null {
       const msgType = this.getControlMessageType();
       if (msgType !== CONTROL_MSG.DROP_PLAYER) {
         return null;
