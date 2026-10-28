@@ -120,8 +120,9 @@
 //   instruction; it is used only in the DivideError message (runtime/mem.ts).
 // Imports: in port/ and dev/ files, the imports sit between `// <imports>` and `// </imports>` lines (the markers come
 //   from the tool that once rewrote these blocks; keep them and add new imports inside, roughly in path order, which
-//   nothing enforces). `import type` lines may sit inside the block or follow the closing marker. Files without
-//   imports, and the host/ and runtime/ files, have no markers.
+//   nothing enforces). `import type` lines may sit inside the block or follow the closing marker. Most files
+//   without imports, and most host/ and runtime/ files, have no markers; a few have an empty pair or (host/winmain.ts)
+//   markers of their own.
 // Helper folders: character/, business/ and player/ hold functions that their class imports, and they import
 //   classes.ts back. Inside that cycle a module-level use of a classes.ts value (say, a table built from a constant
 //   of a class file) would read it before it is initialised; use such values only inside function bodies.

@@ -3,7 +3,9 @@
 // process exit. Each exported function with an "Original:" line is a literal port of the library routine at that
 // address. The exports without one are port helpers that give the game code a JS interface to the same routines:
 // format and cString (printf to a JS string, a char* as text), scanFields (scanf over a character source),
-// ctypeFlags and CTYPE (the ctype table); scanText ports sscanf but returns the values instead of storing them. The
+// ctypeFlags and CTYPE (the ctype table), crtDoubleToUint32Of / crtFloorOf (the float conversions on a JS number) and
+// crtMul64 / crtDiv64 (the 64-bit helpers with their operands in natural order); scanText ports sscanf but returns
+// the values instead of storing them. The
 // internal library routines they depend on (_doprnt, _doscan, the float hooks, strtod, ...) are module-local
 // helpers. Every x87 ST value is an X87 (runtime/x87.ts).
 //
