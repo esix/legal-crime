@@ -4,6 +4,7 @@
 import { AudioSystem } from "../../host/audio.ts";
 import { int16, uge, ult } from "../../runtime/mem.ts";
 import { format } from "../crt.ts";
+import { MENU_SOUND } from "../soundIds.ts";
 import { appendErrorLog } from "../textLog.ts";
 // </imports>
 import type { CApp } from "../classes.ts";
@@ -43,31 +44,35 @@ const GAME_SOUND_FILES: (string | 0)[] = [
     "ThompsonResign.wav", "ThugArrive.wav", "ThugClick.wav", "ThugClickEnemy.wav", "ThugDie.wav", "ThugIdle1.wav", "ThugIdle2.wav", "ThugIdle3.wav",
     "ThugIdle4.wav", "ThugIdle5.wav", "ThugOrder.wav", "ThugOrderHurry.wav", "ThugResign.wav",
 ];
-// MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (any mode other than 1/2); only 7 slots used.
+// MENU_SOUND_FILES (pointer table at 0x477a1c) is loaded for the menus (SOUND_SET.MENU or any mode other than GAME / RELEASE); only 7 slots used.
 const MENU_SOUND_FILES = (() => {
     const t = new Array(SOUND_SLOT_COUNT).fill(0);
-    t[0] = "ButtonClick.wav";
-    t[9] = "OverButton.wav";
-    t[10] = "Welcome.wav";
-    t[22] = "NewGame.wav";
-    t[23] = "NewGamer.wav";
-    t[24] = "WinEffect.wav";
-    t[25] = "LoseEffect.wav";
+    t[MENU_SOUND.BUTTON_CLICK] = "ButtonClick.wav";
+    t[MENU_SOUND.OVER_BUTTON] = "OverButton.wav";
+    t[MENU_SOUND.WELCOME] = "Welcome.wav";
+    t[MENU_SOUND.NEW_GAME] = "NewGame.wav";
+    t[MENU_SOUND.NEW_GAMER] = "NewGamer.wav";
+    t[MENU_SOUND.WIN_EFFECT] = "WinEffect.wav";
+    t[MENU_SOUND.LOSE_EFFECT] = "LoseEffect.wav";
     return t;
 })();
 
+// The modes of loadSoundSlots: the menu sounds (MENU_SOUND_FILES; any mode other than GAME and RELEASE), the game
+// sounds (GAME_SOUND_FILES), or release every slot.
+export const SOUND_SET = { MENU: 0, GAME: 1, RELEASE: 2 };
+
 // Original: sub_41d255 at 0x41d255
-// mode is read as a signed 16-bit value. Mode 1: (re)load every slot from GAME_SOUND_FILES; mode 2:
-// release every slot; any other mode: load from MENU_SOUND_FILES (slots whose name pointer is 0 are
-// released instead).
-/** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
+// mode (a SOUND_SET) is read as a signed 16-bit value. GAME: (re)load every slot from GAME_SOUND_FILES; RELEASE:
+// release every slot; any other mode: load from MENU_SOUND_FILES (slots whose name pointer is 0 are released
+// instead).
+/** Loads all sound slots from a name table (GAME, or MENU / any other mode) or releases them (RELEASE). */
 export function loadSoundSlots(app: CApp, mode: number) {
     let msgBuf = "";
     if (app.audio === 0) {
         return;
     }
     const kind = int16(mode);
-    if (kind === 1) {
+    if (kind === SOUND_SET.GAME) {
         let i = 0;
         for (;;) {
             const slot = app.soundSlots[i];
@@ -88,7 +93,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
         }
         return;
     }
-    if (kind === 2) {
+    if (kind === SOUND_SET.RELEASE) {
         let i = 0;
         for (;;) {
             app.soundSlots[i].unloadSound();
@@ -125,7 +130,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
 /** Starts the sound system, loads the sound slots and sets full master volume. */
 export function startAudio(app: CApp) {
     app.audio = new AudioSystem();
-    loadSoundSlots(app, 0);
+    loadSoundSlots(app, SOUND_SET.MENU);
     app.audio.setMasterVolume(0);
     return 0;
 }

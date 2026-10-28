@@ -33,6 +33,7 @@ const MIN_SCHEDULER_TIME_SUM = 0xa;
 const MIN_SCHEDULER_STEP_MS = 0xa;
 const MS_PER_SECOND = 0x3e8;
 const SCHEDULER_MARGIN_MS = 0x32;
+const SPREAD_SCHEDULER_MS = 0xf;                // a longer average scheduler step is spread over the frames
 const PERIOD_SLACK_MS = 0xa;
 const MIN_TIMER_PERIOD_MS = 0x65;
 const IDLE_TIMER_PERIOD_MS = 0x64;
@@ -693,7 +694,7 @@ export function retuneFrameTimer(app: CApp) {
     const schedulerTimeSum = app.schedulerTimeSum;
     if (schedulerTimeSum > MIN_SCHEDULER_TIME_SUM) {
         let avgMs = idiv32(schedulerTimeSum, app.syncPhaseSamples, 0x4198f8);
-        if (avgMs > 0xf) {
+        if (avgMs > SPREAD_SCHEDULER_MS) {
             let divisor = idiv32((MS_PER_SECOND - ((avgMs + SCHEDULER_MARGIN_MS) | 0)) | 0, app.avgFrameMs, 0x419910);
             if (divisor < 1) {
                 divisor = 1;

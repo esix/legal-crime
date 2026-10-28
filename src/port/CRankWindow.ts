@@ -23,6 +23,11 @@ const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
 // players in mm[2i] and its maximum in mm[2i + 1] (initGameRank).
 const RANK_STAT = { CASH: 0, NET_INCOME: 1, UNITS: 2, LEGAL_BUSINESSES: 3, ILLEGAL_BUSINESSES: 4 };
 const RANK_STAT_COUNT = 5;
+// The slots of initGameRank's mm array (the minimum and maximum of each stat over the players).
+const RANK_MM = {
+  CASH_MIN: 0, CASH_MAX: 1, NET_INCOME_MIN: 2, NET_INCOME_MAX: 3, UNITS_MIN: 4, UNITS_MAX: 5,
+  LEGAL_MIN: 6, LEGAL_MAX: 7, ILLEGAL_MIN: 8, ILLEGAL_MAX: 9,
+};
 
 // The five rank bars (cash, net income, units, legal, illegal businesses): {left, top, right, bottom}.
 // Table at 0x48e4ec, 5 entries of 0x10 bytes.
@@ -63,17 +68,17 @@ export class CRankWindow {
       if (player !== 0) {
         do {
           if (player.isAlive() !== 0) {
-            if ((player.getNetIncome() | 0) > mm[3]) {
-              mm[3] = player.getNetIncome();
+            if ((player.getNetIncome() | 0) > mm[RANK_MM.NET_INCOME_MAX]) {
+              mm[RANK_MM.NET_INCOME_MAX] = player.getNetIncome();
             }
-            if ((player.getNetIncome() | 0) < mm[2]) {
-              mm[2] = player.getNetIncome();
+            if ((player.getNetIncome() | 0) < mm[RANK_MM.NET_INCOME_MIN]) {
+              mm[RANK_MM.NET_INCOME_MIN] = player.getNetIncome();
             }
-            if ((player.getCash() | 0) > mm[1]) {
-              mm[1] = player.getCash();
+            if ((player.getCash() | 0) > mm[RANK_MM.CASH_MAX]) {
+              mm[RANK_MM.CASH_MAX] = player.getCash();
             }
-            if ((player.getCash() | 0) < mm[0]) {
-              mm[0] = player.getCash();
+            if ((player.getCash() | 0) < mm[RANK_MM.CASH_MIN]) {
+              mm[RANK_MM.CASH_MIN] = player.getCash();
             }
             let unitCount = 0;
             const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
@@ -86,11 +91,11 @@ export class CRankWindow {
                 unit = units.seek(LIST_OP.NEXT, 0);
               } while (unit !== 0);
             }
-            if (unitCount > mm[5]) {
-              mm[5] = unitCount;
+            if (unitCount > mm[RANK_MM.UNITS_MAX]) {
+              mm[RANK_MM.UNITS_MAX] = unitCount;
             }
-            if (unitCount < mm[4]) {
-              mm[4] = unitCount;
+            if (unitCount < mm[RANK_MM.UNITS_MIN]) {
+              mm[RANK_MM.UNITS_MIN] = unitCount;
             }
             let illegalCount = 0;
             let legalCount = 0;
@@ -108,17 +113,17 @@ export class CRankWindow {
                 building = buildings.seek(LIST_OP.NEXT, 0);
               } while (building !== 0);
             }
-            if (illegalCount > mm[9]) {
-              mm[9] = illegalCount;
+            if (illegalCount > mm[RANK_MM.ILLEGAL_MAX]) {
+              mm[RANK_MM.ILLEGAL_MAX] = illegalCount;
             }
-            if (illegalCount < mm[8]) {
-              mm[8] = illegalCount;
+            if (illegalCount < mm[RANK_MM.ILLEGAL_MIN]) {
+              mm[RANK_MM.ILLEGAL_MIN] = illegalCount;
             }
-            if (legalCount > mm[7]) {
-              mm[7] = legalCount;
+            if (legalCount > mm[RANK_MM.LEGAL_MAX]) {
+              mm[RANK_MM.LEGAL_MAX] = legalCount;
             }
-            if (legalCount < mm[6]) {
-              mm[6] = legalCount;
+            if (legalCount < mm[RANK_MM.LEGAL_MIN]) {
+              mm[RANK_MM.LEGAL_MIN] = legalCount;
             }
           }
           player = playerList.seek(LIST_OP.NEXT, 0);
@@ -137,15 +142,15 @@ export class CRankWindow {
             case RANK_STAT.CASH: {
               const cash = (localPlayer as CLocalPlayer).getCash() | 0;
               // float result truncated to int32
-              const offset = crtFtol(div(mul(sub(fromInt32(cash), fromInt32(mm[0])), fromDouble(barMaxD)), fromInt32(range)));
-              this.rankBarLengths[0] = (barMax - offset) | 0;
+              const offset = crtFtol(div(mul(sub(fromInt32(cash), fromInt32(mm[RANK_MM.CASH_MIN])), fromDouble(barMaxD)), fromInt32(range)));
+              this.rankBarLengths[RANK_STAT.CASH] = (barMax - offset) | 0;
               break;
             }
             case RANK_STAT.NET_INCOME: {
               const netIncome = (localPlayer as CLocalPlayer).getNetIncome() | 0;
               // float result truncated to int32
-              const offset = crtFtol(div(mul(sub(fromInt32(netIncome), fromInt32(mm[2])), fromDouble(barMaxD)), fromInt32(range)));
-              this.rankBarLengths[1] = (barMax - offset) | 0;
+              const offset = crtFtol(div(mul(sub(fromInt32(netIncome), fromInt32(mm[RANK_MM.NET_INCOME_MIN])), fromDouble(barMaxD)), fromInt32(range)));
+              this.rankBarLengths[RANK_STAT.NET_INCOME] = (barMax - offset) | 0;
               break;
             }
             case RANK_STAT.UNITS: {
@@ -161,8 +166,8 @@ export class CRankWindow {
                 } while (unit !== 0);
               }
               // signed, truncating; range > 0 here
-              const offset = idiv32(Math.imul((tally - mm[4]) | 0, barMax), range, 0x45feae);
-              this.rankBarLengths[2] = (barMax - offset) | 0;
+              const offset = idiv32(Math.imul((tally - mm[RANK_MM.UNITS_MIN]) | 0, barMax), range, 0x45feae);
+              this.rankBarLengths[RANK_STAT.UNITS] = (barMax - offset) | 0;
               break;
             }
             case RANK_STAT.LEGAL_BUSINESSES: {
@@ -177,8 +182,8 @@ export class CRankWindow {
                   building = buildings.seek(LIST_OP.NEXT, 0);
                 } while (building !== 0);
               }
-              const offset = idiv32(Math.imul((tally - mm[6]) | 0, barMax), range, 0x45feeb);
-              this.rankBarLengths[3] = (barMax - offset) | 0;
+              const offset = idiv32(Math.imul((tally - mm[RANK_MM.LEGAL_MIN]) | 0, barMax), range, 0x45feeb);
+              this.rankBarLengths[RANK_STAT.LEGAL_BUSINESSES] = (barMax - offset) | 0;
               break;
             }
             case RANK_STAT.ILLEGAL_BUSINESSES: {
@@ -193,8 +198,8 @@ export class CRankWindow {
                   building = buildings.seek(LIST_OP.NEXT, 0);
                 } while (building !== 0);
               }
-              const offset = idiv32(Math.imul((tally - mm[8]) | 0, barMax), range, 0x45ff28);
-              this.rankBarLengths[4] = (barMax - offset) | 0;
+              const offset = idiv32(Math.imul((tally - mm[RANK_MM.ILLEGAL_MIN]) | 0, barMax), range, 0x45ff28);
+              this.rankBarLengths[RANK_STAT.ILLEGAL_BUSINESSES] = (barMax - offset) | 0;
               break;
             }
           }

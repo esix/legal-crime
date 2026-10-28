@@ -43,13 +43,14 @@ import { mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { deleteListCommunication } from "./application/menuScreens.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
-import { SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
+import { SOUND_SET, SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
 import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
+import { NET_PORT } from "./sockets.ts";
 import { copyTextLine, drawShadowedTextAligned, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -318,21 +319,22 @@ export class CApp {
         this.isHost = 0;
         this.infoWindow = 0;
         this.infoWindowMode = 0;
-        this.schedulerStepMs = 0x64;
-        this.timerPeriodMs = 0x7e;
+        // the frame-timing defaults until retuneFrameTimer has samples
+        this.schedulerStepMs = 100;
+        this.timerPeriodMs = 126;
         this.syncPhaseSamples = 0;
         this.frameSamples = 0;
         this.schedulerTimeSum = 0;
         this.frameTimeSum = 0;
         this.lastSyncPhase = -1;
-        this.avgFrameMs = 0x32;
+        this.avgFrameMs = 50;
         this.licenceScreen = 0;
         this.hasWon = 0;
         const defaultVolume = 0xa;
         this.soundVolume = defaultVolume;
         this.musicVolume = defaultVolume;
-        this.lastAnnounceTick = -10000;
-        this.hostPort = 0x2a08;
+        this.lastAnnounceTick = -10000;                 // the first list-server announcement is due at once
+        this.hostPort = NET_PORT.GAME;
         this.isCharTranslationOn = 0;
         return this;
     }
@@ -640,7 +642,7 @@ export class CApp {
             if (msg === WM_DESTROY) {
                 G.mainWindow = 0;
                 G.cdAudio.stop();
-                loadSoundSlots(this, 2);
+                loadSoundSlots(this, SOUND_SET.RELEASE);
                 PostQuitMessage(0);
                 break dflt;
             }

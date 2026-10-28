@@ -28,7 +28,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
-import { SOUND_SLOT_COUNT } from "./application/sound.ts";
+import { SOUND_SET, SOUND_SLOT_COUNT } from "./application/sound.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
@@ -149,7 +149,7 @@ export class CGameScreen {
       setClass(selList, CObList);
       this.messageLog.initMsgLog();
       // Construct the 10 unit-group lists.
-      crtVecCtor(this.unitGroups, 0x14, 0xa, (list: CObList) => list.initObList(), 0);
+      crtVecCtor(this.unitGroups, 0x14, UNIT_GROUP_COUNT, (list: CObList) => list.initObList(), 0);
       this.backSurface = 0;
       this.buttonSurface = 0;
       this.minimapSurface = 0;
@@ -234,7 +234,7 @@ export class CGameScreen {
       const syncText = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0);   // "Game initializing!"
       this.syncWindowText = cString(syncText);
       this.isBannerShown = 0;
-      G.app.loadSoundSlots(1);
+      G.app.loadSoundSlots(SOUND_SET.GAME);
       this.moneyWindow = 0;
       this.lastEdgeScrollTick = -350;
       this.edgeScrollSpeed = 0x32;
@@ -257,9 +257,9 @@ export class CGameScreen {
           } while (item !== 0);
         }
         k = k + 1;
-      } while (k < 10);
+      } while (k < UNIT_GROUP_COUNT);
       G.app.setCursor(CURSOR.ARROW);
-      G.app.loadSoundSlots(0);
+      G.app.loadSoundSlots(SOUND_SET.MENU);
       let soundId = 0;
       do {
         G.app.stopSound(soundId);
@@ -811,7 +811,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
 // Array destructor of the game screen's 10 unit-group lists.
 /** Destroys the game screen's 10 unit-group CObList elements. */
 export function destroyUnitGroupLists(groupLists: CObList[]) {
-  crtVecDtor(groupLists, 0x14, 0xa, (list: CObList, flags: number) => list.destroyList(flags));
+  crtVecDtor(groupLists, 0x14, UNIT_GROUP_COUNT, (list: CObList, flags: number) => list.destroyList(flags));
 }
 
 // Original: sub_414c00 at 0x414c00
