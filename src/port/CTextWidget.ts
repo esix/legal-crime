@@ -43,11 +43,11 @@ export class CTextWidget extends CTextWidgetBase {
     draw() {
         if (this.text === 0) {
             if (this.isFocused === 0) {
-                return;                                     // the original returns a stale value here
+                return;
             }
         }
         if ((G.app as CApp | 0) === 0) {   // (always set: the app exists before any widget)
-            return;                                         // the original returns a stale value here
+            return;
         }
         const backBuffer = G.app.getBackBuffer() as Surface;
         const font = G.app.getFont(this.fontIndex);

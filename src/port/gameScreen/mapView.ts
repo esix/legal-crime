@@ -217,7 +217,7 @@ export function centerViewOnCell(screen: CGameScreen, cell: number) {
 /** Scrolls the map view by half its size in direction 0..3 (up/right/down/left), clamped. */
 export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
   if (ugt(direction, 3)) {
-    return; // the original returns a stale value here
+    return;
   }
   switch (direction) {
     case 0: {
@@ -266,7 +266,6 @@ export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
       break;
     }
   }
-  return; // the original returns a stale value here
 }
 
 // Original: sub_4138a6 at 0x4138a6
@@ -276,7 +275,7 @@ export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
 export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
   const keyIndex = uint16(keyCode) - 0x21;
   if (ugt(keyIndex, 3)) {
-    return; // the original returns a stale value here
+    return;
   }
   switch (keyIndex) {
     case 0: {
@@ -332,7 +331,6 @@ export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
       break;
     }
   }
-  return; // the original returns a stale value here
 }
 
 // Original: sub_40b914 at 0x40b914
@@ -394,7 +392,6 @@ export function drawMapView(screen: CGameScreen) {
       posY = (posY + TILE.halfHeight) | 0;
     } while (posY <= endY);
   }
-  // seek: 4 = first
   const selList = screen.selectionList;
   let selected = selList.seek(LIST_OP.FIRST, 0);
   if (selected !== 0) {
@@ -412,7 +409,6 @@ export function drawMapView(screen: CGameScreen) {
       }
       selected.drawSelectionMarker(screen.sprites, (drawX + posX) | 0, (drawY + posY) | 0,
         screen.isAnimFrameDue);
-      // seek: 5 = next
       selected = selList.seek(LIST_OP.NEXT, 0);
     } while (selected !== 0);
   }

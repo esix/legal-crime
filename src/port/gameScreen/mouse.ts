@@ -1,6 +1,5 @@
 // Game screen mouse handlers: button presses and releases, and mouse moves over the map, minimap, HUD panels,
-// menu and sub-windows. CURSOR_BY_COMMAND is a jump table of the original (block addresses, used as
-// state-machine states).
+// menu and sub-windows. CURSOR_BY_COMMAND holds the cursor of each armed command (a jump table in the original).
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
@@ -807,7 +806,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
     }
   }
   if (screen.isSyncWindowShown !== 0 || screen.isBannerShown !== 0) {
-    return; // the original returns a stale value here
+    return;
   }
   screen.tooltipButtonIndex = -1;
   const cursorY = uint16(mouseY);

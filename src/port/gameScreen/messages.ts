@@ -221,7 +221,7 @@ function drawMapHoverLabel(screen: CGameScreen, backBuf: Surface, cursor: Point)
       const relation = hovered.getLocalRelation();
       if (ugt(relation, 4)) break L_tail;
       switch (relation) {
-        case RELATION.SELF: case 4:
+        case RELATION.SELF: case 4:                    // 4: tested by the original, never stored
           tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
           break;
         case RELATION.ENEMY: {
@@ -262,7 +262,7 @@ function drawMapHoverLabel(screen: CGameScreen, backBuf: Surface, cursor: Point)
       const relation = hovered.getLocalRelation();
       if (ugt(relation, 4)) break L_tail;
       switch (relation) {
-        case RELATION.SELF: case 4:
+        case RELATION.SELF: case 4:                    // 4: tested by the original, never stored
           tail = TEXT_COLOR.GREEN + ALIGN_CENTER;
           break;
         case RELATION.NO_OWNER:

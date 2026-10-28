@@ -117,8 +117,8 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406c00 at 0x406c00
-    // Mouse move/drag on the thumb. Returns 0 when nothing is pressed, the pressed part when it is > 1,
-    // otherwise the current value.
+    // Mouse move/drag on the thumb. Returns 0 when nothing is pressed, the pressed part when it is > 1, otherwise
+    // the new value clamped to the minimum only (currentValue itself is clamped to both ends).
     /** Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release. */
     dragThumb(mouseX: number, mouseY: number, released: number) {
       let value = this.pressedPart;

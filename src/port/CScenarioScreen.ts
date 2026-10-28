@@ -55,7 +55,7 @@ export class CScenarioScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_41f180 at 0x41f180
-    /** Returns the selected scenario index (+0x10). */
+    /** Returns the selected scenario index. */
     getSelectedScenario() {
       return this.selectedScenario;
     }
@@ -108,7 +108,6 @@ export class CScenarioScreen {
       this.buttonSurface = 0;
       this.scrollBar.destructSlider();
       this.mapList.clearMaps();
-      return; // the original returns a stale value here
     }
 
     // Original: sub_4648c5 at 0x4648c5

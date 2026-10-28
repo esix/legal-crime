@@ -1,5 +1,6 @@
 // Menu screen navigation: the click handlers of the open screen (each one opens the next screen and deletes
-// the old one) and the polling of the start-net screen.
+// the old one) and the polling of the start-net screen. handleGameScreenClick is the game screen's entry in the same
+// click dispatch (onLButtonDownMessage in windowMessages.ts); it forwards to CGameScreen.onLeftButtonDown.
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { PostMessageA, Sleep } from "../../runtime/win32.ts";
@@ -173,7 +174,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
             crtOperatorDelete(app.scenarioScreen);
         }
         app.scenarioScreen = 0;
-        startSinglePlayerEpisode(app, hwnd, 0xe0f);
+        startSinglePlayerEpisode(app, hwnd, 3599);
         return;
     }
     if (res === SCENARIO_SCREEN_RESULT.BACK) {
@@ -324,6 +325,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     if (res !== NEW_GAME_RESULT.CANCEL) {
         return;
     }
+    // As in the original, a failed teardown posts WM_CLOSE and still opens the start-net screen (no return).
     if (teardownGameSession(app, 0) !== 0) {
         PostMessageA(hwnd, WM_CLOSE, 0, 0);
     }

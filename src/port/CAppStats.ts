@@ -39,11 +39,11 @@ export class CAppStats {
     /** Returns header counter k (0 = tracked player count, 1 = current sample column, ...). */
     getCounter(index: number) {
       switch (index) {
-        case 0: return this.playerCount;   // +0x1f04
-        case 1: return this.sampleColumn;   // +0x1f08
-        case 2: return this.samplesPerColumn;   // +0x1f0c
-        case 3: return this.columnSamples;   // +0x1f10
-        case 4: return this.lastSampleTick;   // +0x1f14
+        case 0: return this.playerCount;
+        case 1: return this.sampleColumn;
+        case 2: return this.samplesPerColumn;
+        case 3: return this.columnSamples;
+        case 4: return this.lastSampleTick;
         default:
           // Original bug: an index outside 0..4 reads into the preceding table or past the end of the struct in
           // the original; here it throws. No caller passes one.
@@ -112,7 +112,7 @@ export class CAppStats {
     /** Registers players once, then every 30 s samples cash, income and units, compacting when full. */
     recordSamples(world: CWorld | 0) {
       if (world === 0) {
-        return; // the original returns a stale value here
+        return;
       }
       if (world.getLocalPlayer() === 0) {
         return;
@@ -238,7 +238,6 @@ export class CAppStats {
         this.sampleColumn = (this.sampleColumn + 1) | 0;
         this.columnSamples = 0;
       }
-      return; // the original returns a stale value here
     }
 
     // Original: sub_43dec0 at 0x43dec0

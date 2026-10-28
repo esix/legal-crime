@@ -90,7 +90,6 @@ export class CMessageSendWindow {
       this.surface = 0;
       this.playerItems.destroyList();
       return;
-      // the original returns a stale value here
     }
 
     // Original: sub_45d330 at 0x45d330
@@ -270,7 +269,6 @@ export class CMessageSendWindow {
       let dropY = uint16(y);
       if (this.draggedItem === 0) {
         return;
-        // the original returns a stale value here
       }
       dropY = (dropY - 0xf) & 0xffff;
       dropX = (dropX - 0xf) & 0xffff;
@@ -335,7 +333,6 @@ export class CMessageSendWindow {
       this.draggedItem.setIconPosition(dropX, dropY);
       this.draggedItem = 0;
       return;
-      // the original returns a stale value here
     }
 
     // Original: sub_45da20 at 0x45da20

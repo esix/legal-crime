@@ -314,7 +314,6 @@ export class CGameScreen {
       selList.items.destroyList();
       destroySmallHudButtons(elemPtr(this.hudButtons, 6, 0x78));
       destroyLargeHudButtons(this.hudButtons);
-      return; // the original returns a stale value here
     }
 
     // Original: sub_409c23 at 0x409c23
@@ -343,7 +342,6 @@ export class CGameScreen {
       if (idx > 5 && idx < 0x12) {
         this.hudButtons[idx].clearCommand();
       }
-      return; // the original returns a stale value when neither call is made
     }
 
     // Original: sub_40a160 at 0x40a160
@@ -726,7 +724,6 @@ export class CGameScreen {
       if (btnIndex > 5 && btnIndex < 0x12) {
         this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
       }
-      return; // the original returns a stale value here
     }
 
     // Original: sub_414760 at 0x414760
@@ -735,7 +732,7 @@ export class CGameScreen {
     /** Creates and initialises the info window unless one exists; deletes it if init fails. */
     openInfoWindow(mode: number) {
       if (this.infoWindow !== 0) {
-        return; // the original returns a stale value here
+        return;
       }
       if (mode !== 0) {
         let wnd = new CInfoWindow();
@@ -753,12 +750,11 @@ export class CGameScreen {
       }
       // (the original tests the new window for NULL here and below; it always exists)
       if (this.infoWindow.openWindow() !== 0) {
-        return; // the original returns a stale value here
+        return;
       }
       this.infoWindow.releaseSurface();
       crtOperatorDelete(this.infoWindow);
       this.infoWindow = 0;
-      return; // the original returns a stale value here
     }
 
     // Original: sub_408df0 at 0x408df0
@@ -797,7 +793,6 @@ export class CGameScreen {
 /** Destroys the game screen's 10 unit-group CObList elements. */
 export function destroyUnitGroupLists(groupLists: CObList[]) {
   crtVecDtor(groupLists, 0x14, 0xa, (list: CObList, flags: number) => list.destroyList(flags));
-  return; // the original returns a stale value here
 }
 
 // Original: sub_414c00 at 0x414c00
@@ -805,7 +800,6 @@ export function destroyUnitGroupLists(groupLists: CObList[]) {
 /** Destroys the 12 small HUD buttons (elements 6..17 of the button array). */
 export function destroySmallHudButtons(buttons: ElemPtr) {
   crtVecDtor(buttons, 0x78, 0xc, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
-  return; // the original returns a stale value here
 }
 
 // Original: sub_414c20 at 0x414c20
@@ -813,5 +807,4 @@ export function destroySmallHudButtons(buttons: ElemPtr) {
 /** Destroys the 6 large HUD buttons (elements 0..5 of the button array). */
 export function destroyLargeHudButtons(buttons: CHudButton[]) {
   crtVecDtor(buttons, 0x78, 6, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
-  return; // the original returns a stale value here
 }

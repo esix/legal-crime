@@ -39,7 +39,7 @@ const MIN_TICKS_PER_SECOND = 3;
 export const TIMER_MS_PER_SECOND = 0x3f3;
 
 // Shared tail blocks (targets of several jumps in the original, at the address in each comment); each call
-// ends the message (it is followed by `return` in the handlers below, by `break dflt` in windowProc).
+// ends the message: the handlers below return right after it.
 // 0x41b063: WM_CLOSE to hwnd
 function postCloseToHwnd(hwnd: Hwnd) {
     PostMessageA(hwnd, WM_CLOSE, 0, 0);
@@ -574,7 +574,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                 postCloseToHwnd(hwnd);
                 return;
             }
-            startSinglePlayerEpisode(app, hwnd, 0x8b0);
+            startSinglePlayerEpisode(app, hwnd, 2224);
             return;
         }
         case INFO_WINDOW_MODE.FINAL_VIDEO: {

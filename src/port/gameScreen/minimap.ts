@@ -265,8 +265,10 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
   drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
 }
 
-// Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green, 1 red, 2 yellow, 3 blue; flashing
-// buildings are black on alternate frames (G.blinkPhase). null (not drawn) for relations above 4. colors is colorTable as RGBA words. Shared by plotMinimapObjectsHalfScale and plotMinimapObjects.
+// Minimap colour of a building (WORLD_LIST.BUILDINGS) by its relation: 0 and 4 green (4 is tested by the original but
+// never stored), 1 red, 2 yellow, 3 blue; flashing buildings are black on alternate frames (G.blinkPhase). null (not
+// drawn) for relations above 4. colors is colorTable as RGBA words. Shared by plotMinimapObjectsHalfScale and
+// plotMinimapObjects.
 function minimapBuildingColor(building: CMapObject, colors: number[]) {
     const relation = building.getLocalRelation();
     if ((relation >>> 0) > 4) {

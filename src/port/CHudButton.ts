@@ -63,7 +63,7 @@ export class CHudButton {
       let sprite = this.spriteIndex;
       const baseSprite = sprite;
       if (baseSprite < 0) {
-        return;                        // the original returns a stale value here
+        return;
       }
       if (this.isPressed !== 0) {
         sprite = (sprite + 1) | 0;
