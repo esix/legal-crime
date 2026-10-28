@@ -3,11 +3,12 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { ugt, uint16 } from "../../runtime/mem.ts";
+import { VK_SHIFT } from "../../runtime/winsdk.ts";
 import { fromDouble, fromInt32, mul, toFloat32, x87Ge } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
-import { VK_SHIFT, isKeyDown } from "../keyState.ts";
+import { isKeyDown } from "../keyState.ts";
 import { FIRST_SMALL_BUTTON, HUD, SMALL_BUTTONS } from "./layout.ts";
 // </imports>
 import type { CGameScreen } from "../classes.ts";

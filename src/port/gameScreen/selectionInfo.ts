@@ -3,12 +3,13 @@
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
 import { int16, udiv32, ugt, uint16 } from "../../runtime/mem.ts";
+import { VK_SHIFT } from "../../runtime/winsdk.ts";
 import { fromDouble, mul, toDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
 import { CTileSet, NO_PROGRESS, PERCENT, Rect } from "../classes.ts";
 import { cString, crtFtol, format } from "../crt.ts";
 import { HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
-import { VK_SHIFT, isKeyDown } from "../keyState.ts";
+import { isKeyDown } from "../keyState.ts";
 import { drawShadowedText, formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";

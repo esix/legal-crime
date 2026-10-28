@@ -3,12 +3,13 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
+import { VK_CONTROL, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
 import { CURSOR } from "../hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
-import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
+import { isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { FIRST_SMALL_BUTTON } from "./layout.ts";
 import { centerViewOnCell } from "./mapView.ts";
