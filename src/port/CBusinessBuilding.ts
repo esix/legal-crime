@@ -127,8 +127,7 @@ export class CBusinessBuilding extends CStaticObject {
       const now = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, now);
       scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek() >>> 0);
-      const now3 = this.world.getGameTimeValue();
-      this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, now3);
+      this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, this.world.getGameTimeValue());   // the time read again
       const added = this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
       if (this.owner === 0) {
         return added;
@@ -553,8 +552,7 @@ export class CBusinessBuilding extends CStaticObject {
           if ((command.getFactoryId() & 0xff) !== FACTORY_ID.RECRUIT) {
             return;
           }
-          const command2 = this.currentCommand as CCommand;
-          command2.cancelCommand();
+          (this.currentCommand as CCommand).cancelCommand();
           this.currentCommand = 0;
           return;
         }
@@ -1467,8 +1465,7 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
   const nowValue = building.world.getGameTimeValue() >>> 0;
   const minutesPerWeek = getMinutesPerWeek();
   const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
-  const slotLen = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
-  const slot = udiv32(minuteOfWeek, slotLen, 0x421074);
+  const slot = udiv32(minuteOfWeek, incomeSlotLength(), 0x421074);
   if (BUSINESS_TYPES[building.businessType].income > 0) {
     const blk = building.parentBlock as CCityBlock;
     if (blk.isBrownoutOver() !== 0) {
@@ -1493,21 +1490,25 @@ function onIncomeSlotEvent(building: CBusinessBuilding) {
   return 1;
 }
 
+// Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_SLOTS_PER_WEEK,
+// unsigned), which the original computes inline each time, reading the week length anew.
+function incomeSlotLength() {
+  return ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
+}
+
 // Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths. Schedules
 // the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
 // slot. faultAddress is the original's div site of the week count, for the divide fault.
 function scheduleNextIncomeSlot(building: CBusinessBuilding, nowValue: number, slot: number, faultAddress: number) {
   const weekLen = getMinutesPerWeek();
-  const weekLen2 = getMinutesPerWeek();
-  const weeks = udiv32(nowValue, weekLen2, faultAddress);
+  const weeks = udiv32(nowValue, getMinutesPerWeek(), faultAddress);   // the week length read again
   // low 32 bits kept
   const weekStart = Math.imul(weekLen, weeks) >>> 0;
-  const slotLen = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
+  const slotLen = incomeSlotLength();
   const nextSlot = (slot + 1) | 0;
   const slotOffset = Math.imul(slotLen, nextSlot) >>> 0;
   const nextSlotTime = (weekStart + slotOffset) | 0;
-  const jitterRange = ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
-  const jitter = randomBelow(jitterRange);
+  const jitter = randomBelow(incomeSlotLength());
   const wakeTime = (nextSlotTime + int16(jitter)) | 0;
   const wakeValue = wakeTime >>> 0;
   building.world.scheduleEvent(building, BUSINESS_EVENT.INCOME_SLOT, wakeValue);
