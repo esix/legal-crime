@@ -3,20 +3,18 @@
 // Original: size 0x510, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { fillRect } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, uint16, ult } from "../runtime/mem.ts";
+import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDOW_MODE, PING_FAIR_MS, PING_GOOD_MS, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
+import { clampMaxPlayersToMap, drawAlliedVictoryTick, drawButtons, drawGameSettings, drawMapRows, drawPlayerRows, drawReadyMarks, pruneSilentPlayers, updateButtonFlags, updateListScrollRanges } from "./newGameScreen/frame.ts";
+import { NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
 import { MENU_SOUND } from "./soundIds.ts";
-import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
@@ -334,88 +332,11 @@ export class CNewGameScreen {
       const backBuf = G.app.getBackBuffer();
       const config = G.app.getConfig();
       const comm = G.app.getCommObject();
-      const entries = this.playerEntries;
-      let canStart = false;
-      if (uint16(entries.areAllItemsReady()) !== 0) {
-        if ((this.registeredPeerId | 0) !== -1 || G.networkFromCommandLine !== 0) {
-          const count = entries.items.getSignedCount();
-          const playersSpin = this.maxPlayersSpinner;
-          if (!((playersSpin.getMinValue() | 0) > count)) {
-            if (!((playersSpin.getValue() | 0) < count)) {
-              canStart = true;
-            }
-          }
-        }
-      }
-      if (canStart) {
-        this.canStartGame = 1;
-      } else {
-        this.canStartGame = 0;
-      }
-      let item = entries.getFirstOrNextItem(1);
-      this.hasSelectedPlayer = 0;
-      if (item !== 0) {
-        if (item.isSelected() === 0) {
-          do {
-            item = entries.getFirstOrNextItem(0);
-            if (item === 0) break;
-          } while (item.isSelected() === 0);
-        }
-      }
-      if (item !== 0) {
-        this.hasSelectedPlayer = 1;
-      }
+      updateButtonFlags(this);
 
-      let count = (this.playerEntries.items.getSignedCount() + -8) | 0;
-      if (count > 0) {
-        const playerBar = this.playerListScrollBar;
-        playerBar.setMaxValue(count);
-        if ((playerBar.getValue() | 0) > count) {
-          playerBar.setValue(count);
-        }
-      } else {
-        const playerBar = this.playerListScrollBar;
-        playerBar.setMaxValue(0);
-        playerBar.setValue(0);
-      }
-      count = (this.mapList.getMapCount() + -8) | 0;
-      if (count > 0) {
-        const mapBar = this.mapListScrollBar;
-        mapBar.setMaxValue(count);
-        if ((mapBar.getValue() | 0) > count) {
-          mapBar.setValue(count);
-        }
-      } else {
-        const mapBar = this.mapListScrollBar;
-        mapBar.setMaxValue(0);
-        mapBar.setValue(0);
-      }
+      updateListScrollRanges(this);
 
-      const maps = this.mapList;
-      let mapEntry = maps.iterateMaps(1);
-      if (mapEntry !== 0) {
-        if (mapEntry.isSelected() === 0) {
-          do {
-            mapEntry = maps.iterateMaps(0);
-            if (mapEntry === 0) break;
-          } while (mapEntry.isSelected() === 0);
-        }
-      }
-      if (mapEntry !== 0) {
-        const mapPlayers = mapEntry.getMapPlayerCount();
-        const playersSpin = this.maxPlayersSpinner;
-        playersSpin.setMaxValue(mapPlayers);
-        const value = playersSpin.getValue();
-        const maxVal = playersSpin.getMaxValue();
-        if ((value | 0) > (maxVal | 0)) {
-          const clampTo = playersSpin.getMaxValue();
-          playersSpin.setValue(clampTo);
-        }
-      }
-      if (comm !== 0) {
-        const playerCount = this.maxPlayersSpinner.getValue();
-        comm.setMaxPlayers(playerCount);
-      }
+      clampMaxPlayersToMap(this, comm);
       this.newGameOptionSpinner.autoRepeatPressedButton();
       this.maxPlayersSpinner.autoRepeatPressedButton();
       this.mapListScrollBar.autoRepeatPressedButton();
@@ -436,28 +357,7 @@ export class CNewGameScreen {
         return 0;
       }
       backBuf.drawSurface(this.backgroundSurface, srcRect, 0, 0);
-      if (this.hasSelectedPlayer !== 0 && this.hoveredButton !== 0) {
-        srcRect.left = NG_BUTTON_ENABLED_SRC[0].left;
-        srcRect.top = NG_BUTTON_ENABLED_SRC[0].top;
-        srcRect.right = NG_BUTTON_ENABLED_SRC[0].right;
-        srcRect.bottom = NG_BUTTON_ENABLED_SRC[0].bottom;
-        backBuf.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[0].left, NG_BUTTONS[0].top);
-      }
-      if (this.canStartGame !== 0 && this.hoveredButton !== 1) {
-        srcRect.left = NG_BUTTON_ENABLED_SRC[1].left;
-        srcRect.top = NG_BUTTON_ENABLED_SRC[1].top;
-        srcRect.right = NG_BUTTON_ENABLED_SRC[1].right;
-        srcRect.bottom = NG_BUTTON_ENABLED_SRC[1].bottom;
-        backBuf.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[1].left, NG_BUTTONS[1].top);
-      }
-      if (this.hoveredButton >= 0) {
-        const btn = NG_BUTTONS[this.hoveredButton];
-        srcRect.left = btn.hoverSrc.left;
-        srcRect.top = btn.hoverSrc.top;
-        srcRect.right = btn.hoverSrc.right;
-        srcRect.bottom = btn.hoverSrc.bottom;
-        backBuf.drawSurface(this.buttonSurface, srcRect, btn.left, btn.top);
-      }
+      drawButtons(this, backBuf, srcRect);
       const optSpin = this.newGameOptionSpinner;
       optSpin.draw();
       this.maxPlayersSpinner.draw();
@@ -466,181 +366,12 @@ export class CNewGameScreen {
       this.mapListScrollBar.draw();
       this.playerListScrollBar.draw();
       this.startingMoneySpinner.draw();
-      // The original's stack text buffer is 0x54 bytes.
-      let text = "";
-      const nameColumnWidth = (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0;
-      const playerName = config.getPlayerName();
-      drawShadowedTextAligned(backBuf, playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, nameColumnWidth, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      const savedOpt = config.getNewGameOption();
-      const curOpt = optSpin.getValue();
-      if (savedOpt !== curOpt) {
-        const value = optSpin.getValue();
-        config.setNewGameOption(value);
-        // config file name pointer
-        config.saveConfigFile(CONFIG_FILE_PATH);
-      }
-      if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-        drawShadowedTextAligned(backBuf, G.gameTypeNames[5], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      } else {
-        const optIdx = this.newGameOptionSpinner.getValue();
-        drawShadowedTextAligned(backBuf, G.gameTypeNames[optIdx], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      }
-      text = format("%ld", this.maxPlayersSpinner.getValue());
-      drawShadowedTextAligned(backBuf, text, 0x148, 0x17c, 0x3b, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP));
-      text = moneyText;
-      drawShadowedTextAligned(backBuf, text, 0x125, 0x19c, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      let rowY = NG_LAYOUT.playerList.top;
-      const rowEntries = this.playerEntries;
-      item = rowEntries.getFirstOrNextItem(1);
-      count = 0;
-      if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-        const playerBar = this.playerListScrollBar;
-        do {
-          item = rowEntries.getFirstOrNextItem(0);
-          count = (count + 1) | 0;
-          if ((playerBar.getValue() | 0) <= count) break;
-        } while (item !== 0);
-      }
-      if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
-        for (;;) {
-          if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
-            text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 5));   // "None"
-            drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-          } else {
-            let textColor;
-            if (item.isDemoPlayer() !== 0) {
-              textColor = ALIGNED_TEXT_COLOR.RED;
-            } else {
-              textColor = ALIGNED_TEXT_COLOR.YELLOW;
-            }
-            if (item.isSelected() !== 0) {
-              fillRect(backBuf, NG_LAYOUT.playerList.left, rowY, NG_LAYOUT.playerList.right, (rowY + 0xf) | 0, 0x000000);
-            }
-            if (cbyte(item.getPlayerName(), 0) !== 0) {
-              if (item.isDemoPlayer() !== 0) {
-                // Original bug: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
-                // entry string)
-                const entryName = item.getPlayerName();
-                text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 2), entryName);   // "%s (demo)"
-              } else {
-                // Original bug: the original can overflow the 0x54-byte stack buffer here
-                text = format("%s", item.getPlayerName());
-              }
-            } else {
-              text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 3));   // "Unknown"
-            }
-            drawShadowedTextAligned(backBuf, text, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, FONT.ARIAL16, textColor);
-            let ping = 0;
-            if (comm === 0) {
-              text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 4));   // "None"
-            } else {
-              const peerId = item.getPlayerId();
-              ping = comm.getPlayerPing(peerId);
-              text = format("%ld", ping);
-            }
-            if ((ping | 0) <= PING_GOOD_MS) {
-              drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
-            } else if ((ping | 0) <= PING_FAIR_MS) {
-              drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
-            } else {
-              drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
-            }
-            if (cbyte(item.getInfoText(), 0) !== 0) {
-              // Original bug: the original can overflow the 0x54-byte stack buffer here
-              text = format("%s", item.getInfoText());
-              drawShadowedTextAligned(backBuf, text, NG_LAYOUT.infoInput.left, rowY, 0x154, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
-            }
-            rowY = (rowY + 0xf) | 0;
-          }
-          item = rowEntries.getFirstOrNextItem(0);
-          if (item === 0) break;
-          if (!(((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY)) break;
-        }
-      }
-      const rowMaps = this.mapList;
-      let mapRow = rowMaps.iterateMaps(1);
-      count = 0;
-      if ((this.mapListScrollBar.getValue() | 0) > 0 && mapRow !== 0) {
-        const mapBar = this.mapListScrollBar;
-        do {
-          mapRow = rowMaps.iterateMaps(0);
-          count = (count + 1) | 0;
-          if ((mapBar.getValue() | 0) <= count) break;
-        } while (mapRow !== 0);
-      }
-      rowY = NG_LAYOUT.mapList.top;
-      if (mapRow !== 0 && ((NG_LAYOUT.mapList.bottom + -0xe) | 0) > NG_LAYOUT.mapList.top) {
-        do {
-          if (mapRow.isSelected() !== 0) {
-            fillRect(backBuf, NG_LAYOUT.mapList.left, rowY, NG_LAYOUT.mapList.right, (rowY + 0xf) | 0, 0x000000);
-          }
-          const w_r = (NG_LAYOUT.mapList.right - NG_LAYOUT.mapList.left) | 0;
-          const mapText = mapRow.getDisplayText();
-          drawShadowedTextAligned(backBuf, mapText, NG_LAYOUT.mapList.left, rowY, w_r, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-          rowY = (rowY + 0xf) | 0;
-          mapRow = rowMaps.iterateMaps(0);
-          if (mapRow === 0) break;
-        } while (((NG_LAYOUT.mapList.bottom + -0xe) | 0) > rowY);
-      }
-      const markEntries = this.playerEntries;
-      item = markEntries.getFirstOrNextItem(1);
-      count = 0;
-      rowY = NG_LAYOUT.playerList.top;
-      if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-        const playerBar = this.playerListScrollBar;
-        do {
-          item = markEntries.getFirstOrNextItem(0);
-          count = (count + 1) | 0;
-          if ((playerBar.getValue() | 0) <= count) break;
-        } while (item !== 0);
-      }
-      if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
-        do {
-          if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-            if (uint16(item.getReadyFlag()) !== 0) {
-              srcRect.left = NG_LAYOUT.readyMarkSrc.left;
-              srcRect.top = NG_LAYOUT.readyMarkSrc.top;
-              srcRect.right = NG_LAYOUT.readyMarkSrc.right;
-              srcRect.bottom = NG_LAYOUT.readyMarkSrc.bottom;
-              backBuf.drawSurface(this.buttonSurface, srcRect, (NG_LAYOUT.playerList.left + 0xc) | 0, rowY);
-            }
-            rowY = (rowY + 0xf) | 0;
-          }
-          item = markEntries.getFirstOrNextItem(0);
-          if (item === 0) break;
-        } while (((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
-      }
-      if (this.alliedVictory !== 0) {
-        srcRect.left = 0xbb;
-        srcRect.top = 0x166;
-        srcRect.right = 0xc8;
-        srcRect.bottom = 0x17c;
-        backBuf.drawSurface(this.buttonSurface, srcRect, (NG_LAYOUT.alliedVictoryBox.left + 4) | 0, NG_LAYOUT.alliedVictoryBox.top);
-      }
-      const pruneEntries = this.playerEntries;
-      item = pruneEntries.getFirstOrNextItem(1);
-      if (item === 0) {
-        return item;
-      }
-      for (;;) {
-        if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-          // (comm is not NULL-checked here in the original)
-          const peerId = item.getPlayerId();
-          if ((comm as GameCommunication).getPlayerPing(peerId) === 0) {
-            pruneEntries.deleteFirstItem();
-            item = pruneEntries.getFirstOrNextItem(1);
-            if (item === 0) {
-              return item;
-            }
-            continue;
-          }
-        }
-        item = pruneEntries.getFirstOrNextItem(0);
-        if (item === 0) {
-          return item;
-        }
-      }
+      drawGameSettings(this, backBuf, config, optSpin);
+      drawPlayerRows(this, backBuf, comm);
+      drawMapRows(this, backBuf);
+      drawReadyMarks(this, backBuf, srcRect);
+      drawAlliedVictoryTick(this, backBuf, srcRect);
+      return pruneSilentPlayers(this, comm);
     }
 
     // Original: sub_425983 at 0x425983
