@@ -13,9 +13,9 @@ import { drawShadowedTextAligned } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGN_CENTER, ALIGNED_TEXT_COLOR, FONT } from "../textStyle.ts";
 import { ANIM_FRAME_MS, AREAS, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE, SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, TICKER_STRIP } from "./layout.ts";
-// </imports>
 import type { Surface } from "../../host/display.ts";
 import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect } from "../classes.ts";
+// </imports>
 
 /**
  * Sets the ranges of the session, server and lobby list scroll bars from their list sizes (8, 13 and 12 visible
@@ -87,6 +87,7 @@ export function updateServerStatusBlink(screen: CStartNetScreen) {
   }
 }
 
+/** Sets screen.hasChosenSession when any game list entry has its session chosen. */
 export function updateHasChosenSession(screen: CStartNetScreen, gameList: CGameList) {
   screen.hasChosenSession = 0;
   let session = gameList.getFirstOrNextItem(1);
