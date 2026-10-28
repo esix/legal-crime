@@ -19,8 +19,9 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403e10 at 0x403e10
     readFromStream(stream: CGameInput) {
         this.blockRecordCount = stream.readInt16();
-        // UNVERIFIED: the original reads past the end of blockRecords when the stream-supplied count is over 20 (no
-        // clamp; element 20 aliases blockRecordCount itself, later ones lie past the object).
+        // Original bug: the original reads past the end of blockRecords when the stream-supplied count is over 20 (no
+        // clamp; element 20 aliases blockRecordCount itself, later ones lie past the object). Here the access past
+        // the array throws.
         for (let i = 0; i < this.blockRecordCount; i++) {
             const record = this.blockRecords[i];
             record.x = stream.readInt16();
@@ -36,7 +37,8 @@ export class CMapBlockChunkControl extends CControl {
         let idx = 0;
         if (int16(this.blockRecordCount) > idx) {
             do {
-                // UNVERIFIED: the original reads past the end of blockRecords when blockRecordCount is over 20.
+                // Original bug: the original reads past the end of blockRecords when blockRecordCount is over 20;
+                // here the access throws.
                 const record = this.blockRecords[idx];
                 stream.writeInt16(record.x);
                 stream.writeInt16(record.y);
@@ -70,8 +72,9 @@ export class CMapBlockChunkControl extends CControl {
         setClass(this, CMapBlockChunkControl);
         const byteCount = int16(count) * 6;
         // records points into the CMapSetupControl's record array.
-        // UNVERIFIED: the original can overflow blockRecords here (no clamp: a count over 20 overwrites
-        // blockRecordCount and past the object).
+        // Original bug: the original can overflow blockRecords here (no clamp: a count over 20 overwrites
+        // blockRecordCount and memory past the object); the port's memmove has no memory past the object, so the
+        // overwrite is not reproduced.
         memmove(fieldPtr(this, 0x10), records, byteCount);
         this.blockRecordCount = int16(count);
         return this;

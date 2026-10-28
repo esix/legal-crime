@@ -69,7 +69,8 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
   let message = "";
   const localPlayer = screen.world.getLocalPlayer();
   const playerNumber = (localPlayer as CLocalPlayer).getPlayerNumber();
-  // UNVERIFIED: the original can overflow its two buffers here (the lengths come from the packet).
+  // Original bug: the original can overflow its two buffers here (the lengths come from the packet); the port copies
+  // into JS strings, so nothing is overwritten.
   const chat = packet.readTargetedChatMessage(playerNumber);
   if (chat.ok === 0) {
     return 0;
@@ -132,7 +133,8 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           ({ x: labelX, y: labelY } = cellToScreen(screen, hovered.getPosition()));
           labelX = (((labelX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
           labelY = (((labelY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
-          // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
+          // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
+          // string, so nothing is overwritten.
           textBuf = format("%s", hovered.getTypeName());
           if (screen.mapViewLeft >= labelX) break L_tail;
           if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
@@ -151,7 +153,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
               if (screen.armedCommand <= -1) break;
-              // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+              // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
               if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
               const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
@@ -193,7 +195,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
               if (screen.armedCommand <= -1) break;
-              // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+              // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
               if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
               const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
@@ -234,7 +236,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               if (b === 0) break;
               if (b.isMobileObject() === 0) break;
               if (screen.armedCommand <= -1) break;
-              // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+              // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
               if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
               const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
@@ -274,7 +276,8 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
             ({ x: labelX, y: labelY } = cellToScreen(screen, hovered.getPosition()));
             labelX = (((labelX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
             labelY = (((labelY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
-            // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
+            // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
+            // string, so nothing is overwritten.
             textBuf = format("%s", hovered.getTypeName());
             if (screen.mapViewLeft >= labelX) break L_tail;
             if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
@@ -287,7 +290,8 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
           ({ x: labelX, y: labelY } = cellToScreen(screen, hovered.getPosition()));
           labelX = (((labelX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
           labelY = (((labelY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
-          // UNVERIFIED: the original can overflow the 0x54-byte textBuf here.
+          // Original bug: the unbounded sprintf can overflow the 0x54-byte textBuf here; the port formats into a JS
+          // string, so nothing is overwritten.
           textBuf = format("%s", hovered.getTypeName());
           if (screen.mapViewLeft >= labelX) break L_tail;
           if (((screen.mapViewLeft + screen.mapViewWidth) | 0) <= labelX) break L_tail;
@@ -306,7 +310,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const lst = screen.selectionList;
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
-                // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+                // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
                 if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
                 const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
                 if (!ugt(t, 6)) {
@@ -345,7 +349,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const lst = screen.selectionList;
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
-                // UNVERIFIED: an index >= 18 addresses memory past the 18 hudButtons elements in the original.
+                // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
                 if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
                 const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
                 if (!ugt(t, 6)) {
@@ -448,9 +452,9 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
   }
   const widget = screen.textEntryWidget;
   if (widget !== 0) {
-    // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw. UNVERIFIED: on its early
-    // exits draw() returns nothing; the original returns a stale value (the CTextWidget vtable pointer) and here
-    // undefined is returned instead. The only caller ignores the result.
+    // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw. Divergence: on its early exits
+    // draw() returns nothing; the original returns a stale value (the CTextWidget vtable pointer) and the port
+    // returns undefined. The only caller ignores the result.
     return widget.draw();
   }
   return 0;

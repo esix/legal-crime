@@ -560,9 +560,9 @@ export class CCharacter extends CMobileObject {
       if (maskSize2 < maskY) {
         return 0;
       }
-      // UNVERIFIED: the original can read past the end of the vision mask here: the bound checks accept up to
-      // 2R+1 inclusive for the maximum radius R, while the row stride uses the current radius. Ported
-      // literally: the JS read yields undefined (nonzero).
+      // Original bug: the original can read past the end of the vision mask here: the bound checks accept up to 2R+1
+      // inclusive for the maximum radius R, while the row stride uses the current radius. Ported literally: the JS
+      // read past the end yields undefined, which counts as nonzero.
       const idx = (Math.imul((2 * this.visionMaskRadius + 1) | 0, maskY) + maskX) | 0;
       if (this.visionMask[idx] === 0) {
         return 0;
@@ -1011,7 +1011,7 @@ export class CCharacter extends CMobileObject {
       }
       if (code === UNIT_COMMAND.ASK_COPS_TO_ARREST) {
         if (!sender) {
-          // UNVERIFIED: the original sets only the low 16 bits of the result (0xb); the upper bits are stale.
+          // Divergence: the original sets only the low 16 bits of the result (0xb) and leaves the upper bits stale.
           return code;
         }
         let ok = 0;
@@ -1035,11 +1035,12 @@ export class CCharacter extends CMobileObject {
         return this.world.scheduleEvent(arrestCommand, FACTORY_EVENT.EXECUTE, now);
       }
       if (code !== UNIT_COMMAND.PAY_SNITCH) {
-        // UNVERIFIED: the original sets only the low 16 bits of the result (the code); the upper bits are stale.
+        // Divergence: the original sets only the low 16 bits of the result (the code) and leaves the upper bits
+        // stale.
         return code;
       }
       if (!sender) {
-        // UNVERIFIED: the original sets only the low 16 bits of the result (0xc); the upper bits are stale.
+        // Divergence: the original sets only the low 16 bits of the result (0xc) and leaves the upper bits stale.
         return code;
       }
       const canAfford = sender.canAfford(SNITCH_PRICE);
@@ -1239,7 +1240,8 @@ export class CCharacter extends CMobileObject {
       if (evt === SOUND_EVENT.SELECTED) {
         if (this.world.getLocalPlayer() === this.owner && this.unitType !== UNIT_TYPE.COLLECTOR && this.isAlive() !== 0) {
           playGameSound(forType(OWN_SELECT_SOUNDS, this.unitType), 0);
-          // UNVERIFIED: the original returns a stale value here (left over from playGameSound).
+          // Divergence: the original returns a stale value here (left over from playGameSound); the port returns
+          // undefined.
           return;
         }
         const type = this.unitType;
@@ -1360,7 +1362,8 @@ export class CCharacter extends CMobileObject {
     getMaxVisionRadius() {
       const maxRadius = UNIT_TYPES[this.unitType].walkVisionRadius;
       if (maxRadius > UNIT_TYPES[this.unitType].visionRadius) {
-        // UNVERIFIED: the original's upper 16 bits are garbage here; only the 16-bit value is returned.
+        // Divergence: the upper 16 bits of the original's result are garbage here; the port returns only the 16-bit
+        // value.
         return maxRadius & 0xffff;
       }
       return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].visionRadius);
@@ -1594,7 +1597,8 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fb20 at 0x42fb20
-    // UNVERIFIED: the original returns only the 16-bit value (the upper bits are stale).
+    // Divergence: the original defines only the low 16 bits of the result (the upper bits are stale); the port
+    // returns the 16-bit value.
     /** Sets current hit points (16-bit). */
     setCurrentHp(hp: number) {
       const value = hp & 0xffff;
@@ -1630,7 +1634,8 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fbe0 at 0x42fbe0
-    // UNVERIFIED: the original returns only the 16-bit value (the upper bits are stale).
+    // Divergence: the original defines only the low 16 bits of the result (the upper bits are stale); the port
+    // returns the 16-bit value.
     /** Sets aiControlDisabled (scenario flag; nonzero makes AI skip ordering this unit). */
     setAiControlDisabled(flag: number) {
       const value = flag & 0xffff;
@@ -1641,7 +1646,8 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42fc00 at 0x42fc00
     /** Returns aiControlDisabled; AI gives no orders to units with it set. */
     isAiControlDisabled() {
-      // UNVERIFIED: the original's upper 16 bits are garbage here; the int16 field value is returned.
+      // Divergence: the upper 16 bits of the original's result are garbage here; the port returns the int16 field
+      // value.
       return this.aiControlDisabled;
     }
 

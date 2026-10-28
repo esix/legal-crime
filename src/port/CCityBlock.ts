@@ -28,12 +28,12 @@ export class CCityBlock extends CBlockBase {
     // Original: sub_420790 at 0x420790
     // Returns the sprite index of a cell; packedCell = {int16 x (lo), int16 y (hi)}.
     getCellSpriteIndex(packedCell: number) {
-        // UNVERIFIED: in the original the upper 16 bits here are a stale register value; the port uses 0. Only
-        // the low 16 bits of the result are fully defined.
+        // Divergence: in the original the upper 16 bits here are a stale register value; the port uses 0. Only the
+        // low 16 bits of the result are fully defined.
         let index = packedCell & 0xffff;
         index = (index - this.cellRangeX) | 0;   // whole dword
         let typeOfs = int16(this.blockType) << 4;
-        // UNVERIFIED: in the original the upper 16 bits of typeOfs are a stale register value; the port uses 0.
+        // Divergence: in the original the upper 16 bits of typeOfs are a stale register value; the port uses 0.
         const height = BLOCK_TYPES[int16(this.blockType)].height;
         index = Math.imul(index, height);
         index = (index + BLOCK_TYPES[int16(this.blockType)].spriteBase) | 0;

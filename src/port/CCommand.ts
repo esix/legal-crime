@@ -104,8 +104,8 @@ export class CCommand extends CFactoryObject {
       }
       ptr = this.params;
       if (ptr) {
-        // UNVERIFIED: the original returns operator delete's leftover value here (p - 4); the shim returns
-        // undefined. No caller reads it.
+        // Divergence: the original returns operator delete's leftover value here (p - 4); the shim returns undefined.
+        // No caller reads it.
         ptr = crtOperatorDelete(ptr);
       }
       return ptr;
@@ -124,9 +124,9 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426c60 at 0x426c60
     // The issuing player, the actors, the targets and the parameters; each list is a 16-bit count and that many
     // 32-bit numbers (actor and target ids keep their low words).
-    // UNVERIFIED: a negative count makes the original request a huge size. Its operator new returns NULL on failure
+    // Original bug: a negative count makes the original request a huge size. Its operator new returns NULL on failure
     // instead of throwing, and the size wraps for counts -1/-2, so the result is either NULL or a small block; the
-    // fill loop is skipped either way. `new Int16Array(negative)` throws RangeError here.
+    // fill loop is skipped either way. Here `new Int16Array(negative)` throws a RangeError.
     readFromStream(stream: CGameInput) {
       this.issuingPlayerId = stream.readInt32() & 0xffff;
       this.actorCount = stream.readInt16();

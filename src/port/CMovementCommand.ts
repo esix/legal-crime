@@ -107,8 +107,8 @@ export class CMovementCommand extends CCommand {
           step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
           dir = (step << 16) >> 16;
         }
-        // UNVERIFIED: the original passes the int16 direction to stepInDirection as a dword whose upper 16 bits
-        // are stack garbage (the callee forwards the whole dword); here it is passed as the int16 value.
+        // Divergence: the original passes the int16 direction to stepInDirection as a dword whose upper 16 bits are
+        // stack garbage (the callee forwards the whole dword); the port passes the int16 value.
         // Every branch below sets stepTime (the step's duration; 0 ends the movement).
         let stepTime;
         if (this.resumeStepPending !== 0) {

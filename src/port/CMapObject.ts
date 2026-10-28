@@ -247,8 +247,8 @@ export abstract class CMapObject extends CGameObject {
       const eventCode = int16(eventId);
       if (eventCode === SOUND_EVENT.SELECTED) {
         playGameSound(SOUND.SELECT, 0);
-        // UNVERIFIED: when the app object exists, the original returns whatever playGameSound left behind
-        // instead of the event code (not representable). No caller reads the result for SOUND_EVENT.SELECTED.
+        // Divergence: when the app object exists, the original returns whatever playGameSound left behind instead of
+        // the event code, which cannot be represented. No caller reads the result for SOUND_EVENT.SELECTED.
         return eventCode;
       }
       return eventCode;
@@ -292,8 +292,8 @@ export abstract class CMapObject extends CGameObject {
     /** Changes the owning player and refreshes relation/notifications. */
     setOwner(owner: CPlayer | 0): unknown {
       if (this.owner === owner) {
-        // UNVERIFIED: the original returns a pointer to the owner field on this path; represented as fieldPtr.
-        // No caller was found to read it.
+        // Divergence: the original returns a pointer to the owner field on this path; the port returns a FieldPtr to
+        // it (+0x14). No caller was found to read it.
         return fieldPtr(this, 0x14);
       }
       this.owner = owner;
@@ -483,8 +483,8 @@ export abstract class CMapObject extends CGameObject {
         shotCounter = shotsLeft;
         shotsLeft = int16(shotsLeft - 1);
       }
-      // UNVERIFIED: the original returns 0 in the low 16 bits and stale upper 16 bits from an earlier call.
-      // No caller reads it.
+      // Divergence: the original returns 0 in the low 16 bits and stale upper 16 bits from an earlier call. No caller
+      // reads it.
       return 0;
     }
 

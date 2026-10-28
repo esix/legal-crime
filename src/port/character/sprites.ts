@@ -113,8 +113,8 @@ export function getSpriteId(character: CCharacter) {
   // 0x42da67
   const view = getSpriteView(character);
   const first = spriteFromTable(character, attacking !== 0 ? ATTACK_SPRITES : WALK_SPRITES, view);
-  // UNVERIFIED: the original sets only the low 16 bits of the result; the upper bits are stale. The
-  // 16-bit value is returned (callers sign-extend it).
+  // Divergence: the original sets only the low 16 bits of the result and leaves the upper bits stale; the port
+  // returns the 16-bit value (callers sign-extend it).
   return int16(first + direction) & 0xffff;
 }
 

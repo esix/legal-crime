@@ -21,9 +21,9 @@ export class CMapStartPointChunkControl extends CControl {
     // Reads the control from a stream.
     readFromStream(stream: CGameInput) {
         this.startPointCount = stream.readInt16();
-        // UNVERIFIED: the original reads past the end of startPoints here when startPointCount > 30 (the count comes
-        // from the stream, unclamped; element 30 aliases startPointCount itself, later ones lie past the 0x8c-byte
-        // object).
+        // Original bug: the original reads past the end of startPoints here when startPointCount > 30 (the count
+        // comes from the stream, unclamped; element 30 aliases startPointCount itself, later ones lie past the
+        // 0x8c-byte object). Here the access past the array throws.
         for (let i = 0; i < this.startPointCount; i++) {
             const point = this.startPoints[i];
             point.x = stream.readInt16();
@@ -38,7 +38,8 @@ export class CMapStartPointChunkControl extends CControl {
         let idx = 0;
         if (int16(this.startPointCount) > idx) {
             do {
-                // UNVERIFIED: the original reads past the end of startPoints here when startPointCount > 30.
+                // Original bug: the original reads past the end of startPoints here when startPointCount > 30; here
+                // the access throws.
                 const point = this.startPoints[idx];
                 stream.writeInt16(point.x);
                 lastResult = stream.writeInt16(point.y);
@@ -70,8 +71,9 @@ export class CMapStartPointChunkControl extends CControl {
         setClass(this, CMapStartPointChunkControl);
         const byteCount = int16(count) << 2;
         // srcPoints points into the map setup control's start-point array.
-        // UNVERIFIED: the original can overflow startPoints here (no clamp: count > 30 overwrites startPointCount and
-        // memory past the object).
+        // Original bug: the original can overflow startPoints here (no clamp: count > 30 overwrites startPointCount
+        // and memory past the object); the port's memmove has no memory past the object, so the overwrite is not
+        // reproduced.
         memmove(fieldPtr(this, 0x10), srcPoints, byteCount);
         this.startPointCount = int16(count);
         return this;

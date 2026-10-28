@@ -32,8 +32,8 @@ const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
 // changedIndex is the slider that was changed. Converts the five slider values to percentages (piecewise-linear,
 // SLIDER_CURVE), rescales the other four so the total is 100, converts them back, and (if
 // pushToWorld) stores the percentages in the world.
-// UNVERIFIED: changedIndex outside 0..4 makes the original read/write other stack locals; that cannot be
-// represented here (callers pass activeSlider).
+// Original bug: changedIndex outside 0..4 makes the original read and write other stack locals; that cannot be
+// represented here. Callers pass activeSlider.
 /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
 export function rebalanceSliders(screen: CGameScreen, changedIndex: number, pushToWorld: number) {
   let retVal = 0;                                        // tracked for the return value only

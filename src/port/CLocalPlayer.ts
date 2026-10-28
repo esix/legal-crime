@@ -22,8 +22,8 @@ export class CLocalPlayer extends CPlayer {
     // vtable slot +0x24. Schedules the first bribe allocation within the first BRIBE_ALLOCATION_HOURS.
     onAddedToWorld() {
       const now = this.world.getGameTimeValue();
-      // UNVERIFIED: the dividend is (uint32)this, the heap address of the object.
-      // JS objects have no address; 0 is used as a stand-in, so the remainder below is always 0.
+      // Divergence: the dividend is (uint32)this, the heap address of the object. JS objects have no address; 0 is
+      // used as a stand-in, so the remainder below is always 0.
       const thisAddr = 0;
       const baseInterval = getMinutesPerHour();           // returns 0x3c
       const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);

@@ -89,7 +89,8 @@ export class CRecruitCommand extends CCommand {
         for (let i = 0; i < 12; i++) {
           favourTable[i] = RECRUIT_FAVOURS[i];
         }
-        // UNVERIFIED: no bounds check in the original; a type >= 12 reads past the stack copy.
+        // Original bug: no bounds check; a type >= 12 reads past the stack copy (here the typed array yields
+        // undefined).
         const favourId = favourTable[this.recruitUnitType];
         let ok = true;
         if (favourId !== FAVOUR.NONE) {

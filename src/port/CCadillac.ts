@@ -221,8 +221,8 @@ export class CCadillac extends CCharacter {
       } else {
         this.damagePassengers(0x3e8);
       }
-      // UNVERIFIED: unloadPassengers returns nothing, so the original returns a stale value here (with no
-      // passengers, a vtable pointer). No caller uses it.
+      // Divergence: unloadPassengers returns nothing, so the original returns a stale value here (with no passengers,
+      // a vtable pointer); the port returns undefined. No caller uses it.
       return this.unloadPassengers();
     }
 

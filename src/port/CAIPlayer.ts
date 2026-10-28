@@ -274,7 +274,8 @@ export class CAIPlayer extends CPlayer {
       const sw = fcomSW(distanceFp, fromDouble(BASE_RETURN_DISTANCE));
       if ((sw & FPU_C2) === 0) {                // ordered (an unordered compare sends the unit home)
         if ((sw & FPU_C0) !== 0) {              // distance < 10.0: already near the base
-          // UNVERIFIED: the original returns the FPU status word here; its upper 16 bits are stale.
+          // Divergence: the original returns the FPU status word here with stale upper 16 bits; the port returns the
+          // status word alone.
           return sw;
         }
       }
@@ -596,7 +597,7 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462460 at 0x462460
     /** Set an AI tuning parameter (aiParams[index], index an AI_PARAM). */
     setAiParam(index: number, value: number) {
-      // UNVERIFIED: no bounds check in the original; an index outside 0..12 writes past aiParams (all callers use 0..11).
+      // Original bug: no bounds check; an index outside 0..12 writes past aiParams. All callers use 0..11.
       this.aiParams[index] = value | 0;
       return value;
     }
@@ -675,8 +676,8 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_462940 at 0x462940
     // Returns player index + 1.
     getPlayerNumber() {
-      // UNVERIFIED: the original computes only a 16-bit value; the upper half of the return register is stale.
-      // The 16-bit value is returned; each caller extends it itself.
+      // Divergence: the original computes only a 16-bit value and leaves the upper half of the return register
+      // stale; the port returns the 16-bit value. Each caller extends it itself, so nothing differs.
       return ((this.playerIndex + 1) << 16) >> 16;
     }
 

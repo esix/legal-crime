@@ -224,7 +224,8 @@ export class CBusinessBuilding extends CStaticObject {
               this.world.removeFromCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
               const typeName = this.getTypeName();
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0);   // "'%s' is lost."
-              // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
+              // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a
+              // JS string, so nothing is overwritten.
               const message = format(fmt, typeName);
               postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, message);
               changed = 1;
@@ -252,8 +253,8 @@ export class CBusinessBuilding extends CStaticObject {
     // is open on this building, the owner's buttons on the local player's idle building, else the favour buttons
     // against a seen building of another player (or of no player). shiftHeld is not read.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      // UNVERIFIED: the original can overflow the 0x100-byte buffer in the sprintf calls below (unbounded sprintf);
-      // an overflow would run into other locals.
+      // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte buffer and run into other
+      // locals; the port formats into JS strings, so nothing is overwritten.
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
@@ -617,7 +618,8 @@ export class CBusinessBuilding extends CStaticObject {
           const ownerPlayer = this.owner as CPlayer;
           const ownerName = ownerPlayer.getName();
           const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x16);   // "%s founds a %s."
-          // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
+          // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a JS
+          // string, so nothing is overwritten.
           const message = format(fmt, ownerName, name);
           const pos = this.getPosition();
           postGameMessage(MESSAGE_KIND.WARNING, pos, message);
@@ -983,7 +985,8 @@ export class CBusinessBuilding extends CStaticObject {
           if (attackerOwner === this.world.getLocalPlayer()) {
             const name = this.getTypeName();
             const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x17);   // "%s owner calls the cops !"
-            // UNVERIFIED: the original can overflow the 0x100-byte buffer here (unbounded sprintf).
+            // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a JS
+            // string, so nothing is overwritten.
             const message = format(fmt, name);
             const pos = this.getPosition();
             postGameMessage(MESSAGE_KIND.WARNING, pos, message);
@@ -1249,8 +1252,8 @@ export class CBusinessBuilding extends CStaticObject {
         }
       }
       playGameSound(SOUND.GUN, 0);
-      // UNVERIFIED: the original returns whatever playGameSound leaves behind; no caller uses the result for a
-      // business building.
+      // Divergence: the original returns whatever playGameSound leaves behind; the port returns nothing. No caller
+      // uses the result for a business building.
       return; // the original returns a stale value here
     }
 

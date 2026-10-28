@@ -48,10 +48,10 @@ export class CCop extends CMobileObject {
     arrestTarget(target: CCharacter | CBusinessBuilding) {
       playGameSound(SOUND.POLICE_ARREST1, 0);
       // The original calls the slot with the sound id (0x1b) still on the stack as its argument.
-      // UNVERIFIED: the only caller (setCurrentCommand) gets here when the target is under attack, i.e. a
+      // Original bug: the only caller (setCurrentCommand) gets here when the target is under attack, i.e. a
       // CBusinessBuilding or a CCharacter/CCadillac. CCharacter/CCadillac ignore the argument. CBusinessBuilding
-      // takes it as a float* out-param and stores through it: an access violation at address 0x1b, an original
-      // crash path (CBusinessBuilding.arrestSlot throws there). Which one occurs depends on the assigned command's
+      // takes it as a float* out-param and stores through it: an access violation at address 0x1b, which crashes the
+      // original (CBusinessBuilding.arrestSlot throws there). Which one occurs depends on the assigned command's
       // target.
       return target.arrestSlot(SOUND.POLICE_ARREST1);
     }
@@ -156,7 +156,8 @@ export class CCop extends CMobileObject {
                   this.policeStation.issueCopOrders(this, COP_REPORT.SAW_FIGHT, occupant);
                   this.pursuitState = COP_PURSUIT.FIGHT_REPORTED;
                   playGameSound(SOUND.POLICE_ARREST1, 0);
-                  // UNVERIFIED: the original returns whatever playGameSound left as its return value.
+                  // Divergence: the original returns whatever playGameSound left as its return value; the port
+                  // returns undefined.
                   return;
                 }
               }

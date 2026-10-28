@@ -108,11 +108,12 @@ export class CMapSetupControl extends CControl {
     // count is read as int16.
     /** Appends 6-byte block records to the block array and advances the cursor. */
     appendBlockRecords(records: BlockOperand, count: number) {
-      // UNVERIFIED: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS).
+      // Original bug: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS); the
+      // port's memmove has no memory past the array, so the overwrite is not reproduced.
       memmove(elemPtr(this.blockRecords, this.blockRecordCursor, BLOCK_RECORD_SIZE), records, int16(count) * BLOCK_RECORD_SIZE);
       this.blockRecordCursor = ((this.blockRecordCursor + int16(count)) << 16) >> 16;
-      // UNVERIFIED: the original returns a pointer that has no JS equivalent; not returned. The known caller
-      // (via G.currentMapSetupControl) discards it.
+      // Divergence: the original returns a pointer that has no JS equivalent; the port returns nothing. The known
+      // caller (via G.currentMapSetupControl) discards it.
       return;
     }
 
@@ -120,7 +121,8 @@ export class CMapSetupControl extends CControl {
     // count is read as int16.
     /** Appends start points; when all received, builds city and queues itself for deletion. */
     appendStartPoints(points: BlockOperand, count: number) {
-      // UNVERIFIED: the original can overflow startPoints here (no bound check against MAX_START_POINTS).
+      // Original bug: the original can overflow startPoints here (no bound check against MAX_START_POINTS); the
+      // port's memmove has no memory past the array, so the overwrite is not reproduced.
       memmove(elemPtr(this.startPoints, this.startPointCursor, START_POINT_SIZE), points, int16(count) << 2);   // count * START_POINT_SIZE
       this.startPointCursor = ((this.startPointCursor + int16(count)) << 16) >> 16;
       if (this.startPointCursor === this.startPointCount) {
@@ -162,8 +164,9 @@ export class CMapSetupControl extends CControl {
     // must cover every cell, and a start point may not be on an R, F, S or G cell. Start points add to those
     // already loaded. Failure paths leave the file open, as the original does.
     // x, y and the block type are 16-bit values; a field a scan leaves unassigned keeps its value.
-    // UNVERIFIED: the original's "%d" stores 32 bits into each 16-bit variable, so in a partial scan the high half
-    // of x or y would land in the next variable; every scan of every shipped map assigns all its fields.
+    // Original bug: the original's "%d" stores 32 bits into each 16-bit variable, so in a partial scan the high half
+    // of x or y would land in the next variable. Not observable: every scan of every shipped map assigns all its
+    // fields.
     /** Parses the map text file (XDIM/YDIM, blocks, start points); returns 1 on success. */
     loadMapFile(fileName: string) {
       const file = TextFile.open(fileName);

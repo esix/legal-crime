@@ -120,7 +120,8 @@ export class CHotelHQ extends CStaticObject {
       } else {
         const ownerName = this.owner.getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 1);   // "You've just conquered %s's headquarters."
-        // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
+        // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into a
+        // JS string, so nothing is overwritten.
         const message = format(fmt, ownerName);
         postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
         this.updateRelation();
@@ -161,8 +162,9 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_4152f0 at 0x4152f0
     // shiftHeld is not read.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      // UNVERIFIED: the original can overflow its 0x100-byte stack buffers in the sprintf calls below (unbounded
-      // sprintf); an overflow of the button text buffer would run into the repair text buffer.
+      // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte stack buffers; an overflow of the
+      // button text buffer would run into the repair text buffer. The port formats into JS strings, so nothing is
+      // overwritten.
       for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
         clearGameHudButton(i);
       }
@@ -336,7 +338,8 @@ export class CHotelHQ extends CStaticObject {
         const owner = this.getOwner() as CPlayer;
         const ownerName = owner.getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.HQ, 0x26);   // "%s's headquater has been destroyed!"
-        // UNVERIFIED: the original can overflow its 0x100-byte stack buffer here (unbounded sprintf).
+        // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into a
+        // JS string, so nothing is overwritten.
         const message = format(fmt, ownerName);
         postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
       }

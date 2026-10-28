@@ -292,7 +292,7 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
       if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
         screen.activeSlider = sliderIndex;
         const value = (x - rect.left) | 0;
-        // UNVERIFIED: the original writes past the end of sliderValues (int32[5]) for table entry 5
+        // Original bug: the original writes past the end of sliderValues (int32[5]) for table entry 5
         // (MENU_ITEMS.restart {5, 93, 96, 107}). Not reachable from the budget panel (x >= 507).
         screen.sliderValues[sliderIndex] = value;
         rebalanceSliders(screen, screen.activeSlider, 1);
@@ -513,7 +513,7 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
     // the original uses armedCommand as a HUD button index here and issues that button's command (see the
     // declaration in CGameScreen)
     const bi = int16(screen.armedCommand);
-    // UNVERIFIED: an index outside 0..17 addresses memory outside the 18 hudButtons elements in the original.
+    // Original bug: an index outside 0..17 addresses memory outside the 18 hudButtons elements; the port throws.
     if (bi < 0 || bi >= 18) throw new Error('hudButtonAt: button index ' + bi + ' is outside the 18 CHudButton elements');
     const commandCode = screen.hudButtons[bi].getCommandCode();
     // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
@@ -938,8 +938,8 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
 // Only the low 16 bits of mouseX/mouseY are used.
 // Right-button press: when no sub-window is open, orders the selected units to the clicked target (an object
 // hit in the map view, or a map cell clicked on the minimap rectangle).
-// The only caller ignores the result, so the port returns nothing. UNVERIFIED: the original returns what it leaves
-// in a register, on several early exits with garbage in the upper 16 bits.
+// Divergence: the only caller ignores the result, so the port returns nothing; the original returns what it leaves in
+// a register, on several early exits with garbage in the upper 16 bits.
 /** Right-click: orders the selected units to the clicked map object or minimap cell. */
 export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
   let shiftHeld = 0;
@@ -985,8 +985,8 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
         const overflow = (relY - (int16(screen.world.getMapHeight()) - 1)) | 0;
         const mapHeight = screen.world.getMapHeight();
         const half = (((relX - overflow) | 0) / 2) | 0;
-        // UNVERIFIED: in the original the upper 16 bits of the getMapHeight result are garbage (half of the world
-        // pointer); only the low 16 bits are stored below.
+        // Divergence: in the original the upper 16 bits of the getMapHeight result are garbage (half of the world
+        // pointer); the port's value has none. Only the low 16 bits are stored below, so nothing differs.
         const rowY = (mapHeight - half) | 0;
         cellY = int16(rowY);
         cellX = int16((relY - rowY) | 0);
@@ -1011,7 +1011,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
         const overflow = (relY - (int16(screen.world.getMapHeight()) - 1)) | 0;
         const mapHeight = screen.world.getMapHeight();
         const half = (((relX - overflow) | 0) / 2) | 0;
-        // UNVERIFIED: same upper-16-bit garbage as above.
+        // Divergence: the same upper-16-bit garbage as above.
         const rowY = (mapHeight - half) | 0;
         cellY = int16(rowY);
         cellX = int16((relY - rowY) | 0);

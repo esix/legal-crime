@@ -320,17 +320,18 @@ export class CPlayer extends CGameObject {
                   this.grossIncome = (this.grossIncome + business.computeIncome()) | 0;
                   const baseIncome = business.computeIncomeWithoutOwnerBonus();
                   const cat = business.getIllegalKind();
-                  // Divergence, without effect (this was an UNVERIFIED note): the index is getIllegalKind(), with no range
-                  // check in the original, and it can be 5 (ILLEGAL_KIND.SUPPORT): an owned, finished training centre,
-                  // collection centre or fortification with an active collector in a block without a brownout passes
-                  // every test above. The original (sub_430c30) then writes past the 5-element arrays:
-                  // categoryIncome[5] is categoryBuildingCount[0] (+= the negative upkeep) and categoryBuildingCount[5]
-                  // is categoryMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing
-                  // observes the difference: categoryMarketShare[0] is rewritten below before any read (the total is
-                  // at least MIN_MARKET_TOTAL, never 0), and categoryBuildingCount[0] is read only for the LEGAL
-                  // multiplier, whose step table is all 1.0 and which is then set to 1. Only the constructor and this
-                  // method touch categoryBuildingCount (+0xe4), and this method zeroes it first. The value left in
-                  // categoryBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
+                  // Original bug: the index is getIllegalKind(), with no range check, and it can be 5
+                  // (ILLEGAL_KIND.SUPPORT): an owned, finished training centre, collection centre or fortification
+                  // with an active collector in a block without a brownout passes every test above. The original
+                  // (sub_430c30) then writes past the 5-element arrays: categoryIncome[5] is categoryBuildingCount[0]
+                  // (+= the negative upkeep) and categoryBuildingCount[5] is categoryMarketShare[0] (+1 on its float
+                  // bits). The typed arrays here drop both writes. Nothing observes the difference:
+                  // categoryMarketShare[0] is rewritten below before any read (the total is at least
+                  // MIN_MARKET_TOTAL, never 0), and categoryBuildingCount[0] is read only for the LEGAL multiplier,
+                  // whose step table is all 1.0 and which is then set to 1. Only the constructor and this method
+                  // touch categoryBuildingCount (+0xe4), and this method zeroes it first. Only the value left in
+                  // categoryBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count
+                  // here).
                   this.categoryIncome[cat] = (this.categoryIncome[cat] + baseIncome) | 0;
                   const kind = business.getIllegalKind();
                   this.categoryBuildingCount[kind] = (this.categoryBuildingCount[kind] + 1) | 0;
@@ -436,9 +437,9 @@ export class CPlayer extends CGameObject {
     hasFavoursFor(actionId: number) {
       const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
       const body = FAVOUR_ACTIONS[actionId].body;     // the bribed body, 1..4
-      // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the
-      // 5-element arrays; only an actionId > 0x35 (the bytes after the table are other data) would index past
-      // bribeTotals / favourPoints.
+      // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the 5-element arrays;
+      // only an actionId > 0x35 (the bytes after the table are other data) would index past bribeTotals /
+      // favourPoints.
       let result;
       if (minTotal > this.bribeTotals[body]) {
         result = 0;
@@ -456,8 +457,8 @@ export class CPlayer extends CGameObject {
       if (this.hasFavoursFor(actionId) !== 0) {
         const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
         const body = FAVOUR_ACTIONS[actionId].body;   // the bribed body, 1..4
-        // UNVERIFIED: no range check in the original. Rows 0..0x35 of FAVOUR_ACTIONS all hold body
-        // 1..4 (inside the 5-element favourPoints); only an actionId > 0x35 would index past it.
+        // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4 (inside the 5-element
+        // favourPoints); only an actionId > 0x35 would index past it.
         this.favourPoints[body] = toFloat32(sub(fromDouble(this.favourPoints[body]), cost));
         return 1;
       }
@@ -481,9 +482,9 @@ export class CPlayer extends CGameObject {
             return otherId;
           }
           idx = (idx + 1) & 0xffff;
-          // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
-          // timedEffectTimes[0], which follows it. Both outcomes of that compare lead to the same place, so only
-          // the read itself is modelled.
+          // Original bug: the original reads past the end of relationTable here when idx == 0x10: the low word of
+          // timedEffectTimes[0], which follows it. The port reads that word too; both outcomes of the compare lead to
+          // the same place, so nothing differs.
           const w = (idx === 0x10) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
           if (w === 0) break;
           if (!(idx < 0x10)) break;
@@ -516,9 +517,9 @@ export class CPlayer extends CGameObject {
           return this.relationTable[int16(idx)].relation;
         }
         idx = (idx + 1) & 0xffff;
-        // UNVERIFIED: the original reads past the end of relationTable here when idx == 0x10: the low word of
-        // timedEffectTimes[0], which follows it. Both outcomes of that compare return 1, so only the read itself
-        // is modelled.
+        // Original bug: the original reads past the end of relationTable here when idx == 0x10: the low word of
+        // timedEffectTimes[0], which follows it. The port reads that word too; both outcomes of the compare return 1,
+        // so nothing differs.
         const w = (idx === 0x10) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
         if (w === 0) {
           return RELATION.ENEMY;
@@ -670,7 +671,8 @@ export class CPlayer extends CGameObject {
               const owner = item.getOwner() as CPlayer;
               const name = owner.getName();
               const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 9);   // "%s has a business at ..."
-              // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+              // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+              // port formats into a JS string, so nothing is overwritten.
               const message = format(fmt, name);
               const pos = item.getPosition();
               postGameMessage(MESSAGE_KIND.INFO, pos, message);
@@ -699,7 +701,8 @@ export class CPlayer extends CGameObject {
           const numStr = formatNumberWithSpaces(item.getCash());
           const name = item.getName();
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xa);   // "%s's funds are %s"
-          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+          // port formats into a JS string, so nothing is overwritten.
           const message = format(fmt, name, numStr);
           postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
@@ -724,7 +727,8 @@ export class CPlayer extends CGameObject {
           const numStr = formatNumberWithSpaces(item.getNetIncome());
           const name = item.getName();
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xb);   // "%s's income is %s"
-          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+          // port formats into a JS string, so nothing is overwritten.
           const message = format(fmt, name, numStr);
           postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
@@ -761,7 +765,8 @@ export class CPlayer extends CGameObject {
           }
           const name = rival.getName();
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xc);   // "%s has %d gangsters."
-          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+          // port formats into a JS string, so nothing is overwritten.
           const message = format(fmt, name, gangSize);
           postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
@@ -790,7 +795,8 @@ export class CPlayer extends CGameObject {
           const name = item.getName();
           const str = G.businessCategoryNames[catNameIdx];
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);   // "%s's market share in %s is ..."
-          // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+          // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+          // port formats into a JS string, so nothing is overwritten.
           const message = format(fmt, str, name, dbl);
           postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
         }
@@ -829,7 +835,8 @@ export class CPlayer extends CGameObject {
               const unitOwner = item.getOwner() as CPlayer;
               const name = unitOwner.getName();
               const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xe);   // "%s has a gangster at ..."
-              // UNVERIFIED: the original can overflow its 0x100-byte message buffer (unbounded sprintf with names).
+              // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+              // port formats into a JS string, so nothing is overwritten.
               const message = format(fmt, name);
               const pos = item.getPosition();
               postGameMessage(MESSAGE_KIND.INFO, pos, message);
@@ -942,7 +949,8 @@ export class CPlayer extends CGameObject {
     // menu and reserved are not read.
     /** Populate the recruit buttons with the unit types the player has the favours for, and their prices. */
     fillRecruitMenu(menu: CTileSet, reserved: number) {
-      // UNVERIFIED: the original can overflow its 0x98-byte message buffer (unbounded sprintf).
+      // Original bug: the unbounded sprintf can overflow the 0x98-byte message buffer; the port formats into JS
+      // strings, so nothing is overwritten.
       let button = 6;
       do {
         clearGameHudButton(button);
@@ -1068,7 +1076,8 @@ export class CPlayer extends CGameObject {
     // Shows a message, then rumourStartTime = now; returns now.
     /** Announce blackmail rumour about this player and timestamp its start. */
     startBlackmailRumour() {
-      // UNVERIFIED: the original can overflow this 0x100-byte stack buffer (unbounded sprintf).
+      // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer; the port formats into a JS
+      // string, so nothing is overwritten.
       playGameSound(SOUND.FBI_INFORMS, 0);
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1a);   // "A rumour : %s blackmails ..."
@@ -1222,8 +1231,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c00 at 0x432c00
     /** Return the player's setup index (AI returns index + 1). */
     getPlayerNumber() {
-      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
-      // the 16-bit value itself.
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. Each caller extends it itself, so nothing differs.
       return this.playerIndex;
     }
 
@@ -1238,8 +1247,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c40 at 0x432c40
     /** Return the episode-file player id. */
     getEpisodeId() {
-      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
-      // the 16-bit value itself.
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. Each caller extends it itself, so nothing differs.
       return this.episodePlayerId;
     }
 
@@ -1254,8 +1263,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432c80 at 0x432c80
     /** Return flag deciding whether the bribery allocation panel is drawn. */
     isBribePanelEnabled() {
-      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
-      // the 16-bit value itself.
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. Each caller extends it itself, so nothing differs.
       return this.bribePanelEnabled;
     }
 
@@ -1313,8 +1322,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d80 at 0x432d80
     /** Return the MessSend dialog drop-zone index (0..3) assigned to this player. */
     getMessageGroup() {
-      // UNVERIFIED: the original returns only 16 defined bits (the upper half is garbage); each caller extends
-      // the 16-bit value itself.
+      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+      // 16-bit value. Each caller extends it itself, so nothing differs.
       return this.messageGroup;
     }
 

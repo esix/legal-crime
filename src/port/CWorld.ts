@@ -229,8 +229,8 @@ export class CWorld {
     // Every caller sign-extends the 16-bit result.
     /** Returns the int16 half map width (W/2). */
     getHalfMapWidth() {
-        // UNVERIFIED: the original writes only the low 16 bits of the return register; the upper half holds
-        // pointer bits. All callers use only the low 16 bits.
+        // Divergence: the original writes only the low 16 bits of the return register; the upper half holds pointer
+        // bits. All callers use only the low 16 bits.
         return this.halfMapWidth;
     }
 
@@ -296,13 +296,15 @@ export class CWorld {
         this.mapHeight = h;
         this.halfMapWidth = (w - (w >> 31)) >> 1;
         this.halfMapHeight = (h - (h >> 31)) >> 1;
-        // UNVERIFIED: a negative height (operator new of a huge unsigned size) is not modelled; new Array throws.
+        // Original bug: a negative height makes the original call operator new with a huge unsigned size; not
+        // modelled: here new Array throws.
         this.cellGridRows = new Array(h).fill(0);
         let rowIdx = 0;
         if (h > rowIdx) {
             const rowBytes = int16(width) + int16(width);
             do {
-                // UNVERIFIED: a negative width (operator new of a huge unsigned size) is not modelled; Uint16Array throws.
+                // Original bug: a negative width makes the original call operator new with a huge unsigned size; not
+                // modelled: here new Uint16Array throws.
                 this.cellGridRows[rowIdx] = new Uint16Array(rowBytes >> 1);
                 rowIdx = int16(rowIdx + 1);
             } while (rowIdx < h);
@@ -465,8 +467,8 @@ export class CWorld {
                     // The original passes the 16-bit event code with stale upper bits (the high word of the event
                     // pointer). Every onTimerEvent handler reads only the low word, or nothing, except
                     // CNetPlayerSlot, which compares the full dword.
-                    // UNVERIFIED: if a CNetPlayerSlot is ever a timer target, the original compares the stale
-                    // upper 16 bits too.
+                    // Divergence: the port passes only the 16-bit code. If a CNetPlayerSlot is ever a timer target,
+                    // the original compares the stale upper 16 bits too.
                     const handlerResult = eventTarget.onTimerEvent(eventCode);
                     handled = handlerResult;
                     if (handlerResult !== 0) {
@@ -905,7 +907,8 @@ export class CWorld {
     /** Copies count packed start positions and stores the count. */
     setStartPositions(packedPositions: ElemPtr, count: number) {
         const byteCount = int16(count) << 2;
-        // UNVERIFIED: the original can overflow startPositions here when count > 200.
+        // Original bug: the original can overflow startPositions here when count > 200; the port's memmove has no
+        // memory past the array, so the overwrite is not reproduced.
         // The only caller passes the CMapSetupControl's array of {int16, int16} records; memmove serializes them into
         // the Uint32Array.
         memmove(this.startPositions, packedPositions, byteCount);
@@ -1055,11 +1058,12 @@ export class CWorld {
             }
         }
         if (cond.isVictoryFor(this.localPlayer) !== 0) {
-            // UNVERIFIED: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); empty here.
+            // Original bug: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); the
+            // port shows an empty text.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
             postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
         } else {
-            // UNVERIFIED: likewise without a FAILURETEXT.
+            // Original bug: likewise without a FAILURETEXT.
             const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
             postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
         }

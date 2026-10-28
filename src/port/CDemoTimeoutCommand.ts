@@ -27,13 +27,15 @@ export class CDemoTimeoutCommand extends CCommand {
         } else {
           const name1 = loser.getName();
           const fmt1 = G.stringTable.getString(TEXT_GROUP.COMMANDS, 8);   // "%s's demo limit is up !"
-          // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
+          // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into
+          // a JS string, so nothing is overwritten.
           let message = format(fmt1, name1);
           postGameMessage(MESSAGE_KIND.ELIMINATED, msgPos, message);
           const name2 = loser.getName();
           const fmt2 = G.stringTable.getString(TEXT_GROUP.COMMANDS, 9);   // "%s has been eliminated."
           // same buffer
-          // UNVERIFIED: the original's unbounded sprintf can overflow its 0x100-byte stack buffer here.
+          // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer here; the port formats into
+          // a JS string, so nothing is overwritten.
           message = format(fmt2, name2);
           postGameMessage(MESSAGE_KIND.ELIMINATED, msgPos, message);
         }

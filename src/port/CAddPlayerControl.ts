@@ -41,10 +41,10 @@ export class CAddPlayerControl extends CControl {
       }
       const localNum = this.world.getLocalPlayerNumber();
       const isLocal = (localNum & 0xffff) === (this.createdPlayerId & 0xffff);
-      // UNVERIFIED: for the local player with a kind other than 0 or 1, the original uses an uninitialized
-      // player pointer below. Ported as 0.
+      // Original bug: for the local player with a kind other than 0 or 1, the original uses an uninitialised
+      // player pointer below; the port uses 0.
       const player = this.createPlayerObject(isLocal);
-      const newPlayer = player as CPlayer;   // 0 only in the UNVERIFIED case above
+      const newPlayer = player as CPlayer;   // 0 only in the original-bug case above
       const netStatus = isNetPlayerStatusNegative(this.createdPlayerId);
       if ((netStatus & 0xffff) !== 0) {
         this.world.schedulePlayerTimeoutCommand(newPlayer);

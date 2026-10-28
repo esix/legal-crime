@@ -336,8 +336,8 @@ export class CGameScreen {
     clearHudButton(buttonIndex: number) {
       const idx = buttonIndex | 0;
       if (idx < 6) {
-        // UNVERIFIED: a negative index addresses memory before hudButtons in the original (not representable; the
-        // element lookup below yields undefined and the call throws).
+        // Original bug: a negative index addresses memory before hudButtons in the original. That is not
+        // representable: here the element lookup below yields undefined and the call throws.
         this.hudButtons[idx].clearCommand();
       }
       if (idx > 5 && idx < 0x12) {
@@ -719,8 +719,8 @@ export class CGameScreen {
     setHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number) {
       const btnIndex = buttonIndex | 0;
       if (btnIndex < 6) {
-        // UNVERIFIED: a negative index addresses memory before hudButtons in the original (not representable; the
-        // element lookup below yields undefined and the call throws).
+        // Original bug: a negative index addresses memory before hudButtons in the original. That is not
+        // representable: here the element lookup below yields undefined and the call throws.
         this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
       }
       if (btnIndex > 5 && btnIndex < 0x12) {

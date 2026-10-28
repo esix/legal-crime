@@ -37,7 +37,7 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       const difficulty = this.aiDifficulty;
       if (difficulty > 0) {
         // CAIPlayer.applyDifficulty reads only the low word.
-        // UNVERIFIED: the CPlayer and CLocalPlayer vtables have 72 slots (last +0x11c), so this slot (+0x160) lies
+        // Original bug: the CPlayer and CLocalPlayer vtables have 72 slots (last +0x11c), so this slot (+0x160) lies
         // past them and the original faults on this call; JS faults too (the method is undefined). CLocalPlayer never
         // gets here: aiDifficulty and createdPlayerKind come from the same .epi word (kind 0 iff it is 0), so
         // difficulty > 0 implies kind 1. CPlayer gets here only if the local player number != createdPlayerId for an

@@ -197,8 +197,8 @@ export abstract class CStaticObject extends CMapObject {
       neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
       const mapHeight = this.world.getMapHeight();
       if (!(int16(mapHeight) > highInt16(neighbourPos))) {
-        // UNVERIFIED: the original returns only the low 16 bits of getMapHeight here (upper half garbage).
-        // Callers ignore the result.
+        // Divergence: the original returns only the low 16 bits of getMapHeight here (the upper half is garbage); the
+        // port returns the whole value. Callers ignore the result.
         return mapHeight;
       }
       drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx < b.dx && a.dy > b.dy);
