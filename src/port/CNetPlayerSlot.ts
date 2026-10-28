@@ -403,7 +403,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: number) {
       const stamp = timestamp | 0;                               // 32-bit equality
-      let i = 0;                                      // index into pingSendTimes
+      let i = 0;                                      // index into pingSentTicks
       const end = PING_RING_SIZE;
       let value: number;
       do {
