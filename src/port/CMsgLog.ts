@@ -28,16 +28,7 @@ export class CMsgLog {
     // Original: sub_43c520 at 0x43c520
     /** Removes and deletes every message, then resets the list. */
     clearMessages() {
-      let msgItem = this.messages.moveFirst();
-      if (msgItem !== 0) {
-        do {
-          this.messages.removeCurrent();
-          if ((msgItem as CMessageLogEntry | 0) !== 0) {
-            msgItem.destroy(1);
-          }
-          msgItem = this.messages.moveFirst();
-        } while (msgItem !== 0);
-      }
+      this.messages.deleteAllItems();                // (inlined in the original)
       return this.messages.destroyList();
     }
 

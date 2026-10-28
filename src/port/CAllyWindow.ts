@@ -124,17 +124,7 @@ export class CAllyWindow {
     // Original: sub_45b970 at 0x45b970
     /** Deletes all player icon items, clears the surface field and destroys the item list. */
     destroyAllyWin() {
-      const items = this.playerItems;
-      let item = items.moveFirst();
-      if (item !== 0) {
-        do {
-          items.removeCurrent();
-          if ((item as CAllyWindowIcon | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = items.moveFirst();
-        } while (item !== 0);
-      }
+      this.playerItems.deleteAllItems();             // (inlined in the original)
       this.surface = 0;
       this.playerItems.destroyList();
       return;

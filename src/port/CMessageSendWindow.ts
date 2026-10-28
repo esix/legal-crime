@@ -99,17 +99,7 @@ export class CMessageSendWindow {
     // Original: sub_45d2c8 at 0x45d2c8
     /** Deletes all player icon items, clears the surface field and destroys the item list. */
     destroyMessSend() {
-      const items = this.playerItems;
-      let item = items.moveFirst();
-      if (item !== 0) {
-        do {
-          items.removeCurrent();
-          if ((item as CMessageSendIcon | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = items.moveFirst();
-        } while (item !== 0);
-      }
+      this.playerItems.deleteAllItems();             // (inlined in the original)
       this.surface = 0;
       this.playerItems.destroyList();
       return;

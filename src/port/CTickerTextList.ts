@@ -36,16 +36,7 @@ export class CTickerTextList {
     // Original: sub_45c400 at 0x45c400
     /** Destructor: deletes every item in the list, then destroys the list. */
     destroyTickerTextList() {
-      let messageItem = this.messages.moveFirst();
-      if (messageItem !== 0) {
-        do {
-          this.messages.removeCurrent();
-          if ((messageItem as CTickerText | 0) !== 0) {
-            messageItem.destroy(1);
-          }
-          messageItem = this.messages.moveFirst();
-        } while (messageItem !== 0);
-      }
+      this.messages.deleteAllItems();                // (inlined in the original)
       return this.messages.destroyList();
     }
 
