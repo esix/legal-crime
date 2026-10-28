@@ -1,9 +1,9 @@
-// The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots. The
-// button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
+// The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots, which
+// drawScreen advances every 200 ms but nothing draws (dead in the original). The button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { ugt, uint16, ult } from "../runtime/mem.ts";
+import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { readTickCount } from "./gameTime.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -48,13 +48,10 @@ export class CMainMenuScreen {
       this.palette = 0;
       this.hoveredButton = -1;
       this.unused3c = 0;
-      // slotOff is a byte offset into the int32 slot arrays.
-      let slotOff = 0;
-      do {
-        this.slotAnimFrames[slotOff >> 2] = 0;
-        this.slotAnimIds[slotOff >> 2] = -1;
-        slotOff = slotOff + 4;
-      } while (ugt(0x14, slotOff));
+      for (let slot = 0; slot < 5; slot++) {
+        this.slotAnimFrames[slot] = 0;
+        this.slotAnimIds[slot] = -1;
+      }
       this.lastAnimTick = readTickCount() >>> 0;
       return this;
     }
@@ -79,7 +76,7 @@ export class CMainMenuScreen {
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
     openScreen() {
       const loaded = this.loadSurfaces();
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_408f86 at 0x408f86
@@ -101,7 +98,7 @@ export class CMainMenuScreen {
     // Original: sub_4090d0 at 0x4090d0
     // A free animation slot draws a random id 0..25 not already in use. (The original then takes and releases the
     // back buffer's DC with nothing drawn in between.)
-    /** Blits the menu and hovered button and advances the five animation slots every 200 ms. */
+    /** Blits the menu and hovered button and advances the five (never drawn) animation slots every 200 ms. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const blitRect = new Rect();
@@ -130,10 +127,9 @@ export class CMainMenuScreen {
         this.lastAnimTick = readTickCount() >>> 0;
         const animIds = this.slotAnimIds;
         const animFrames = this.slotAnimFrames;
-        let slotOff = 0;                                    // byte offset; element index = slotOff >> 2
-        do {
-          if ((animIds[slotOff >> 2] | 0) < 0) {
-            animFrames[slotOff >> 2] = 0;
+        for (let slot = 0; slot < 5; slot++) {
+          if ((animIds[slot] | 0) < 0) {
+            animFrames[slot] = 0;
             const animId = ((readTickCount() | 0) % 0x1a) | 0;  // `| 0` folds a JS -0 remainder to 0
             let inUse = 0;
             let j = 0;                                // index into slotAnimIds
@@ -144,17 +140,16 @@ export class CMainMenuScreen {
               j = j + 1;
             } while (j < 5);
             if (inUse === 0) {
-              animIds[slotOff >> 2] = animId;
+              animIds[slot] = animId;
             }
           } else {
-            animFrames[slotOff >> 2] = (animFrames[slotOff >> 2] + 1) | 0;
-            if ((animFrames[slotOff >> 2] | 0) > 4) {
-              animFrames[slotOff >> 2] = 0;
-              animIds[slotOff >> 2] = -1;
+            animFrames[slot] = (animFrames[slot] + 1) | 0;
+            if ((animFrames[slot] | 0) > 4) {
+              animFrames[slot] = 0;
+              animIds[slot] = -1;
             }
           }
-          slotOff = slotOff + 4;
-        } while (ult(slotOff, 0x14));
+        }
       }
       return 0;
     }

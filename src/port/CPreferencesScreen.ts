@@ -134,8 +134,7 @@ export class CPreferencesScreen {
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
     openScreen() {
       const ok = this.loadSurfaces();
-      // 0 if ok == 0, else 1
-      return ult(ok, 1) ? 0 : 1;
+      return ok !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_433316 at 0x433316

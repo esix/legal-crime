@@ -79,7 +79,7 @@ export class CMoneyWindow {
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
     openWindow() {
       const loaded = this.loadSurface();
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_462b86 at 0x462b86

@@ -6,7 +6,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { int16, uint16, ult } from "../runtime/mem.ts";
+import { int16, uint16 } from "../runtime/mem.ts";
 import { CMessageSendIcon, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -120,7 +120,7 @@ export class CMessageSendWindow {
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
     openWindow() {
       const loaded = this.loadSurface();
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_45d356 at 0x45d356

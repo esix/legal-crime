@@ -3,7 +3,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { uint16, ult } from "../runtime/mem.ts";
+import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -24,8 +24,9 @@ export class CCreditsScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_407300 at 0x407300
-    // Returns this. Also fills six entries of the string-pointer list G.creditLines from string-table section 3.
-    /** Clears fields and fills six credits string pointers from string-table section 3. */
+    // Returns this. Also fills six entries of the string-pointer list G.creditLines with the credits role titles, which
+    // nothing reads: drawScreen draws no text (dead in the original).
+    /** Clears fields and fills six credits string pointers (never read) from TEXT_GROUP.CREDITS. */
     initCreditsScreen(): this {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
@@ -62,7 +63,7 @@ export class CCreditsScreen {
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
     openScreen() {
       const loaded = this.loadSurfaces();
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_407420 at 0x407420
@@ -83,7 +84,9 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407573 at 0x407573
-    /** Blits the credits background, the button when hovered, and two credit text strips. */
+    // The two strips it blits last are parts of the background copied onto themselves, where the credit texts would go;
+    // no text is drawn (G.creditLines is never read).
+    /** Blits the credits background, the button when hovered, and two background strips onto themselves. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const blitRect = new Rect();                          // stack-local SDK struct

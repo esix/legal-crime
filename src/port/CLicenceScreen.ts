@@ -110,8 +110,7 @@ export class CLicenceScreen {
     /** Loads the licence screen surfaces; returns 1 on success, 0 on failure. */
     openScreen() {
       const loaded = this.loadSurfaces();
-      // 0 if the loader returned 0, else 1
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_45c946 at 0x45c946

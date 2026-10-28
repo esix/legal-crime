@@ -1,5 +1,7 @@
 // The scenario (episode) selection screen: background and button bitmaps, map list, scroll bar, and the story and
-// objective texts of the 21 episodes.
+// objective texts of the 21 episodes. The scroll bar is set up and re-ranged from the map count every frame, but never
+// drawn and never pressed (handleMouseDown does not pass clicks to it), so its dragThumb calls do nothing; the map
+// list is only scanned and counted (dead in the original).
 // The texts live in the global table G.scenarioTexts: 21 records { name, 14 story lines, 3 objective lines, map name },
 // filled from the episode files by the first constructor (guard G.scenarioTextsLoaded).
 // SCEN_BUTTONS holds the 2 buttons as { left, top, right, bottom }; SCEN_INDEX_UP / SCEN_INDEX_DOWN are the
@@ -22,8 +24,9 @@ import type { Surface } from "../host/display.ts";
 import type { CMapList, CScrollBar } from "./classes.ts";
 // </imports>
 
-// The 21 episode files (pointer table at 0x491638).
-const EPISODE_FILE_NAMES = [
+// The 21 episode files of the scenario screen (pointer table at 0x491638; the same names as the first 21 entries of
+// gameData.ts' EPISODE_FILE_NAMES, a separate table in the original).
+const SCENARIO_FILE_NAMES = [
     "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi",
     "episode\\ep12.epi", "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi",
 ];
@@ -68,7 +71,7 @@ export class CScenarioScreen {
       this.scrollBar.initScrollBar();
       if (G.scenarioTextsLoaded === 0) {
         // Empty story and objective lines are 0 (the original frees them).
-        EPISODE_FILE_NAMES.forEach((fileName, episode) => {
+        SCENARIO_FILE_NAMES.forEach((fileName, episode) => {
           const texts = G.scenarioTexts[episode];
           texts.name = readEpisodeSection("SCENARIONAME", fileName, 0x1000);
           texts.storyLines = textLines(readEpisodeSection("STORYTEXT", fileName, 0x1000), 14).map((line) => line || 0);
@@ -120,8 +123,7 @@ export class CScenarioScreen {
       }
       this.scrollBar.setSourceSurface(this.buttonSurface);
       res = this.loadScenarioSurfaces();
-      // 0 if res == 0, else 1
-      return ult(res, 1) ? 0 : 1;
+      return res !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_464918 at 0x464918
@@ -236,26 +238,22 @@ export class CScenarioScreen {
       }
       drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].name, 0x19a, 0x46, 0x2bc,
           FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
-      let lineOff = 0;                                    // byte offset into the story lines
       let textY = 0x6d;
-      do {
-        const storyLine = G.scenarioTexts[this.selectedScenario].storyLines[lineOff >> 2];
+      for (let line = 0; line < 14; line++) {
+        const storyLine = G.scenarioTexts[this.selectedScenario].storyLines[line];
         if (storyLine !== 0) {
           drawShadowedTextAligned(backBuffer, storyLine, 0xb7, textY, 0x20d, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
         }
-        lineOff = (lineOff + 4) | 0;
         textY = (textY + 0xf) | 0;
-      } while (ult(lineOff, 0x38));
-      lineOff = 0;                                        // byte offset into the objective lines
+      }
       textY = 0x165;
-      do {
-        const objLine = G.scenarioTexts[this.selectedScenario].objectiveLines[lineOff >> 2];
+      for (let line = 0; line < 3; line++) {
+        const objLine = G.scenarioTexts[this.selectedScenario].objectiveLines[line];
         if (objLine !== 0) {
           drawShadowedTextAligned(backBuffer, objLine, 0xb7, textY, 0x20d, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
         }
-        lineOff = (lineOff + 4) | 0;
         textY = (textY + 0xf) | 0;
-      } while (ult(lineOff, 0xc));
+      }
       drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d,
           FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.GREEN);
       return 0;

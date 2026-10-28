@@ -224,7 +224,7 @@ export class CRankWindow {
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
     openWindow() {
       const loaded = this.loadSurface();
-      return ult(loaded, 1) ? 0 : 1;
+      return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_460206 at 0x460206
