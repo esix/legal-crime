@@ -19,6 +19,7 @@ import type { CBusinessBuilding, CCharacter, CMapObject, CPlayer, CWorld } from 
 export class CStealCommand extends CUnitOrderCommand {
     // Original: sub_42f6e0 at 0x42f6e0
     // Acts only when the actor is alive and within distance 1 of the destination; always finishes the command.
+    // The inherited cancelCommand runs it too (see CMovementCommand).
     finishCommand() {
       end: {
         if (!(this.actor as CCharacter).isAlive()) {

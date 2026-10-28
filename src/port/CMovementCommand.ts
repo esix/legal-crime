@@ -1,6 +1,12 @@
 // Base of the movement / path-following commands: steps an actor toward a destination object, taking a detour
 // waypoint when blocked and remembering the last 6 positions to avoid loops. Extends CCommand.
 // Positions are packed: low 16 bits x, high 16 bits y.
+// finishCommand() is the arrival hook: the step loop calls it when the actor arrives or gets stuck. The subclasses
+// do their real work there (steal, board a car, extort, collect, patrol, raid, arrest) and then call
+// super.finishCommand() to really finish (queue the command for deletion). cancelCommand() calls finishCommand()
+// virtually too, so cancelling a subclass runs its arrival action (original behaviour): a new order cancels the
+// unit's current one (CUnitOrderCommand), so a thief next to a business steals, a unit next to a car boards it and
+// a collector acts. CExtortCommand and CPatrolCommand override cancelCommand to skip their own finishCommand.
 // Original: vtable 0x480bac, size 0x5c.
 // <imports>
 import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
@@ -122,6 +128,7 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_428470 at 0x428470
+    // Unschedules the command, then runs the virtual finishCommand: the subclass's arrival action, if it has one.
     // Returns any: subclasses return other values (the original returns whatever the last call left).
     cancelCommand(): any {
       this.world.unregisterObject(this);

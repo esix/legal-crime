@@ -23,6 +23,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     declare collectionRoundTime: CPtr;
     declare isCollectorStarted: number;
     // Original: sub_428d62 at 0x428d62
+    // The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too.
     // Returns the result of the last call on each path.
     // Control flow follows the original's code blocks (pc = address of the next block).
     finishCommand() {
@@ -139,8 +140,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
             actor.getHostObject().removeOccupant(actor);
             const now = this.world.getGameTimeValue();
             const quarterWeek = getMinutesPerWeek() >>> 2;
-            // The next round starts a quarter week after the current one, or one base interval from now if
-            // that moment has already passed.
+            // The next round starts a quarter week after the current one, or one game hour (getBaseTimeInterval())
+            // from now if that moment has already passed.
             const roundEnd = addGameTime(this.collectionRoundTime.value, quarterWeek >>> 0);
             if (isUnsignedGreater((roundEnd >>> 0), now) === 0) {
               const interval = getBaseTimeInterval() >>> 0;

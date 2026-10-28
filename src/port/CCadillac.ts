@@ -18,7 +18,7 @@ import type { CCityBlock, CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, C
 
 export class CCadillac extends CCharacter {
     declare passengers: (CCharacter | 0)[];
-    // Original: sub_42ee30 at 0x42ee30..0x42ee86
+    // Original: sub_42ee30 at 0x42ee30
     /** 1 if candidate has same owner, is not a car, and a seat is free. */
     canBoard(passenger: CCharacter) {
       const passengerOwner = passenger.getOwner();
@@ -37,7 +37,7 @@ export class CCadillac extends CCharacter {
       return 0;
     }
 
-    // Original: sub_42ee90 at 0x42ee90..0x42ef04
+    // Original: sub_42ee90 at 0x42ee90
     // Returns 1 if the passenger was taken in.
     /** Detaches passenger from its host and seats it in the car. */
     boardPassenger(passenger: CCharacter) {
@@ -56,7 +56,7 @@ export class CCadillac extends CCharacter {
       return 0;
     }
 
-    // Original: sub_42ef07 at 0x42ef07..0x42f001
+    // Original: sub_42ef07 at 0x42ef07
     // Command panel plus portrait. shiftHeld is never read. Returns the drawSprite result.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
@@ -82,7 +82,7 @@ export class CCadillac extends CCharacter {
       return surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
-    // Original: sub_42f003 at 0x42f003..0x42f0db
+    // Original: sub_42f003 at 0x42f003
     // Command panel without portrait. shiftHeld is never read.
     drawGroupPanel(surface: CTileSet, shiftHeld: number) {
       if (this.world.getLocalPlayer() === this.owner) {
@@ -107,7 +107,7 @@ export class CCadillac extends CCharacter {
       return;                                 // the original returns a stale value here
     }
 
-    // Original: sub_42f0e0
+    // Original: sub_42f0e0 at 0x42f0e0
     // Command request; commandId is a 16-bit value. UNIT_COMMAND.UNLOAD queues a CObjectActionCommand.
     issueCommand(commandId: number) {
       const cmd = int16(commandId);
@@ -123,7 +123,7 @@ export class CCadillac extends CCharacter {
       return result;
     }
 
-    // Original: sub_42f138 at 0x42f138..0x42f1ac
+    // Original: sub_42f138 at 0x42f138
     // Command at a cell (cellPos packed x | y << 16). Returns the canExecuteCommand result, or the
     // world.issueCommand result when a CUnitOrderCommand was queued.
     issueCommandAtCell(commandId: number, cellPos: number) {
@@ -140,7 +140,7 @@ export class CCadillac extends CCharacter {
       return this.world.issueCommand(command);
     }
 
-    // Original: sub_42f1b0 at 0x42f1b0..0x42f1d2
+    // Original: sub_42f1b0 at 0x42f1b0
     /** Returns the number of occupied passenger seats (0..4). */
     getPassengerCount() {
       let count = 0;
@@ -154,7 +154,7 @@ export class CCadillac extends CCharacter {
       return count;
     }
 
-    // Original: sub_42f1d3 at 0x42f1d3..0x42f21c
+    // Original: sub_42f1d3 at 0x42f1d3
     // Returns 1 when the car belongs to the local player, is alive and the command is GO_TO, or UNLOAD with
     // passengers aboard.
     canExecuteCommand(commandId: number) {
@@ -175,7 +175,7 @@ export class CCadillac extends CCharacter {
       return 1;
     }
 
-    // Original: sub_42f220 at 0x42f220..0x42f269
+    // Original: sub_42f220 at 0x42f220
     // Same logic as canExecuteCommand (separate code in the original).
     hasCommandButton(commandId: number) {
       if (this.world.getLocalPlayer() !== this.owner) {
@@ -195,7 +195,7 @@ export class CCadillac extends CCharacter {
       return 1;
     }
 
-    // Original: sub_42f270 at 0x42f270..0x42f367
+    // Original: sub_42f270 at 0x42f270
     // killer is the attacker or 0. Plays Crash.wav if visible, schedules CHARACTER_EVENT.DEATH_ANIMATION, damages the passengers
     // and unloads them.
     onDestroyed(killer: CMapObject | 0): any {
@@ -239,7 +239,7 @@ export class CCadillac extends CCharacter {
       return this.unloadPassengers();
     }
 
-    // Original: sub_42f370 at 0x42f370..0x42f3bf
+    // Original: sub_42f370 at 0x42f370
     // amount is a 16-bit value.
     /** Applies damage (adjustHitPoints with -amount) to every passenger aboard. */
     damagePassengers(amount: number) {
@@ -254,7 +254,7 @@ export class CCadillac extends CCharacter {
       return;                                 // the original returns a stale value here
     }
 
-    // Original: sub_42f3c2 at 0x42f3c2..0x42f474
+    // Original: sub_42f3c2 at 0x42f3c2
     // Every live passenger gets the car's host as host, is added to that host's occupants, takes the host's
     // position, and its seat is cleared.
     /** Drops every live passenger at the car's host cell and clears seats. */
@@ -275,7 +275,7 @@ export class CCadillac extends CCharacter {
       return;                                 // the original returns a stale value here
     }
 
-    // Original: sub_42f475 at 0x42f475..0x42f491
+    // Original: sub_42f475 at 0x42f475
     // On UNIT_COMMAND.UNLOAD it unloads the passengers. sender is never read.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       if (int16(eventCode) === UNIT_COMMAND.UNLOAD) {
@@ -284,7 +284,7 @@ export class CCadillac extends CCharacter {
       return;                                 // the original returns a stale value here
     }
 
-    // Original: sub_42f494 at 0x42f494..0x42f4d9
+    // Original: sub_42f494 at 0x42f494
     // Neither argument is read. Decrements stepCountdown by 3 (clamped at 0), then returns getAnimationKind();
     // if its low word is 0..3, animFrame is reset first.
     advanceAnimation(tileSet: CTileSet, force: number) {
@@ -303,7 +303,7 @@ export class CCadillac extends CCharacter {
       return animKind;
     }
 
-    // Original: sub_42f4e0 at 0x42f4e0..0x42f53d
+    // Original: sub_42f4e0 at 0x42f4e0
     // Returns 1 if any live passenger is under attack, otherwise the CCharacter result.
     isUnderAttack() {
       for (let slot = 0; slot < 4; slot = (slot + 1) & 0xffff) {
@@ -317,7 +317,7 @@ export class CCadillac extends CCharacter {
       return super.isUnderAttack();
     }
 
-    // Original: sub_42f540 at 0x42f540..0x42f6dd
+    // Original: sub_42f540 at 0x42f540
     // (The original stores the offsets through pointers.)
     getDrawOffset(flag: number): { dx: number; dy: number } {
       let dx = 0;
@@ -390,12 +390,12 @@ export class CCadillac extends CCharacter {
       return { dx, dy };
     }
 
-    // Original: sub_42fd30 at 0x42fd30..0x42fd42
+    // Original: sub_42fd30 at 0x42fd30
     getTypeName() {
       return G.stringTable.getString(TEXT_GROUP.CADILLAC_NAME, 0);   // "Cadillac"
     }
 
-    // Original: sub_42edf0 at 0x42edf0..0x42ee2c
+    // Original: sub_42edf0 at 0x42edf0
     // Returns this.
     /** Constructor (CCadillac). */
     initCadillac(world: CWorld, host: CRoad, player: CPlayer): this {

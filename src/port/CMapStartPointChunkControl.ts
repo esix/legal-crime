@@ -65,7 +65,7 @@ export class CMapStartPointChunkControl extends CControl {
     /** Constructor (CMapStartPointChunkControl). */
     initMapStartPointChunkControl(srcPoints: any, count: number): this {
         this.initFactoryObject();
-        setClass(this, CControl);
+        setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapStartPointChunkControl);
         const byteCount = int16(count) << 2;
         // srcPoints points into the map setup control's start-point array.
@@ -81,7 +81,7 @@ export class CMapStartPointChunkControl extends CControl {
     /** Default constructor (CMapStartPointChunkControl). */
     initMapStartPointChunkControlDefault(): this {
         this.initFactoryObject();
-        setClass(this, CControl);
+        setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapStartPointChunkControl);
         this.startPointCount = 0;
         return this;

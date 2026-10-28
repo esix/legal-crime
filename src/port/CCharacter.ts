@@ -306,7 +306,7 @@ export class CCharacter extends CMobileObject {
       return result;
     }
 
-    // Original: sub_42a535
+    // Original: sub_42a535 at 0x42a535
     // Timer events (16-bit code, CHARACTER_EVENT): PAY_SALARY pays the daily salary (an unpaid unit leaves its
     // owner, except a collector) and heals, MONTH_OF_SERVICE counts a month of service, MOBILE_EVENT.SCAN scans the
     // surroundings, DEATH_ANIMATION advances the death animation; others go to the base class. Always returns 1.
@@ -1021,6 +1021,9 @@ export class CCharacter extends CMobileObject {
     // Notifications (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
     // (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
     // sender buy the unit for SNITCH_PRICE.
+    // Quirk of the original (kept): the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
+    // spends it, so an arrest that falls through to it (any unit type whose own tier was not paid, e.g. a thug or
+    // pistol man whose sender lacks ARREST_LOW) is free.
     handleNotification(eventCode: number, sender: CPlayer | 0): any {
       const code = eventCode & 0xffff;
       if (code === UNIT_COMMAND.STAND_GROUND) {
@@ -1057,6 +1060,7 @@ export class CCharacter extends CMobileObject {
           }
         }
         if (!ok) {
+          // only tested, never spent (see above)
           const canPay = sender.hasFavoursFor(FAVOUR.ARREST_HIGH);
           if (canPay === 0) return canPay;
         }

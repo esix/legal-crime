@@ -22,7 +22,8 @@ export class CTurnBeginControl extends CControl {
     // Original: sub_404760 at 0x404760
     // Execute. The event code is not used.
     onTimerEvent(eventCode: number) {
-      // Draws a random number and discards the result.
+      // Draws a random number and discards the result. Keep it: every peer executes this control, so the draw
+      // keeps the peers' random number generators in step with the original's.
       randomBelow(0x7fff);
       this.world.beginLockstepTurn(this.lockstepTurn);
       return 1;
@@ -43,7 +44,7 @@ export class CTurnBeginControl extends CControl {
     /** Default constructor (CTurnBeginControl). */
     initTurnBeginControlDefault(): this {
       this.initFactoryObject();
-      setClass(this, CControl);
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CTurnBeginControl);
       this.lockstepTurn = 0;
       return this;
@@ -53,7 +54,7 @@ export class CTurnBeginControl extends CControl {
     /** Constructor (CTurnBeginControl). */
     initTurnBeginControl(turn: number): this {
       this.initFactoryObject();
-      setClass(this, CControl);
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CTurnBeginControl);
       this.lockstepTurn = (turn << 24) >> 24;
       return this;

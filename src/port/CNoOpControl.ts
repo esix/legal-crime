@@ -1,4 +1,4 @@
-// A control that does nothing (factory id 50). Extends CControl; no fields of its own.
+// A control that does nothing (factory id 0x32). Extends CControl; no fields of its own.
 // Original: vtable 0x4763c8, size 0x10.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
@@ -34,7 +34,7 @@ export class CNoOpControl extends CControl {
     /** Constructor (CNoOpControl). */
     initNoOpControl(): this {
       this.initFactoryObject();
-      setClass(this, CControl);                // CControl, inlined
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CNoOpControl);
       return this;
     }

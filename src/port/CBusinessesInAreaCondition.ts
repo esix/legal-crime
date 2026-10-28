@@ -20,7 +20,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     declare requiredCount: number;
 
     // Original: sub_463cd8 at 0x463cd8
-    // vtable slot +0x0. Walks WORLD_LIST.BUILDINGS; counts businesses owned by player whose illegal kind equals
+    // Walks WORLD_LIST.BUILDINGS; counts businesses owned by player whose illegal kind equals
     // illegalKind (or is not LEGAL when illegalKind == ANY_ILLEGAL_KIND) and whose position lies inside the box
     // [x(boxMin)..x(boxMax)] x [y(boxMin)..y(boxMax)] (signed words). Returns 1 once the count reaches
     // requiredCount, else 0.
@@ -67,7 +67,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     }
 
     // Original: sub_463db8 at 0x463db8
-    // vtable slot +0x4. Returns this.player == player.
+    // Returns this.player == player.
     isVictoryFor(player: CPlayer | 0) {
       if (this.player === player) {
         return 1;

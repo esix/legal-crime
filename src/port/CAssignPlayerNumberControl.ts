@@ -45,7 +45,7 @@ export class CAssignPlayerNumberControl extends CControl {
     /** Default constructor (CAssignPlayerNumberControl). */
     initAssignPlayerNumberControlDefault(): this {
       this.initFactoryObject();
-      setClass(this, CControl);
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CAssignPlayerNumberControl);
       this.sessionId = 0;
       this.playerNumber = 0;
@@ -56,7 +56,7 @@ export class CAssignPlayerNumberControl extends CControl {
     /** Constructor (CAssignPlayerNumberControl). */
     initAssignPlayerNumberControl(newSessionId: number, newPlayerNumber: number): this {
       this.initFactoryObject();
-      setClass(this, CControl);
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CAssignPlayerNumberControl);
       this.sessionId = newSessionId | 0;
       this.playerNumber = (newPlayerNumber << 16) >> 16;

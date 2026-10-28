@@ -65,7 +65,7 @@ export class CMapBlockChunkControl extends CControl {
     /** Constructor (CMapBlockChunkControl). */
     initMapBlockChunkControl(records: any, count: number): this {
         this.initFactoryObject();
-        setClass(this, CControl);
+        setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapBlockChunkControl);
         const byteCount = int16(count) * 6;
         // records points into the CMapSetupControl's record array.
@@ -81,7 +81,7 @@ export class CMapBlockChunkControl extends CControl {
     /** Default constructor (CMapBlockChunkControl). */
     initMapBlockChunkControlDefault(): this {
         this.initFactoryObject();
-        setClass(this, CControl);
+        setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapBlockChunkControl);
         this.blockRecordCount = 0;
         return this;

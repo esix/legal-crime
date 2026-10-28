@@ -1,5 +1,7 @@
-// Multiplayer turn synchronisation timer: each period it sends the local turn acknowledgement, relays received
-// commands, and ends the local turn when the sync interval times out. Extends CGameObject.
+// The world's per-period timer, created for every game (single player too), not only network games. Each period
+// (game hour) it sends the local turn acknowledgement once, ends the local turn when the sync interval times out,
+// relays received commands, and then either starts the next period, checking the victory conditions, or deletes
+// one entry of the world's delete queue (WORLD_LIST.DELETE_QUEUE). Extends CGameObject.
 // Original: vtable 0x488cbc, size 0x20.
 // <imports>
 import { int16 } from "../runtime/mem.ts";

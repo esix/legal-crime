@@ -127,7 +127,7 @@ export class CAddPlayerControl extends CControl {
     /** Default constructor (CAddPlayerControl). */
     initAddPlayerControlDefault(): this {
       this.initFactoryObject();
-      setClass(this, CControl);                // CControl, inlined
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CAddPlayerControl);
       this.createdPlayerId = 0;
       this.createdPlayerKind = 0;
@@ -139,7 +139,7 @@ export class CAddPlayerControl extends CControl {
     /** Constructor (CAddPlayerControl). */
     initAddPlayerControl(id: number, kind: number, name: string): this {
       this.initFactoryObject();
-      setClass(this, CControl);                // CControl, inlined
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CAddPlayerControl);
       this.createdPlayerId = (id << 16) >> 16;
       this.createdPlayerKind = (kind << 24) >> 24;

@@ -1,6 +1,7 @@
 // Player command to build a hotel HQ on a building for $1,000,000; extends CCommand. Factory id 0x1b.
 // No fields of its own: targetIds[0] is the building's object id, params[0] the mode (Execute acts only
 // when it is 1).
+// Only created from a received packet (objectFactory); nothing in the game issues it.
 // Original: vtable 0x483c0c, size 0x28.
 // <imports>
 import { CCommand, CHotelHQ, setClass } from "./classes.ts";

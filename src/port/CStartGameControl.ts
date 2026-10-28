@@ -38,7 +38,7 @@ export class CStartGameControl extends CControl {
     /** Constructor (CStartGameControl). */
     initStartGameControl(): this {
       this.initFactoryObject();
-      setClass(this, CControl);                // CControl, inlined
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CStartGameControl);
       return this;
     }

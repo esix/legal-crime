@@ -21,14 +21,16 @@ export class CVoiceMessageCommand extends CCommand {
       return FACTORY_ID.VOICE_MESSAGE;
     }
 
-    // Original: sub_447962
-    // Execute. The event code is never read.
+    // Original: sub_447962 at 0x447962
+    // Execute. The event code is never read. Quirk of the original (kept): it never calls finishCommand, so the
+    // command never reaches the delete queue.
     onTimerEvent(eventCode: number) {
       const soundIndex = this.param(0);
       if (!((soundIndex >>> 0) > 7)) {
         const sound = VOICE_MESSAGE_SOUNDS[soundIndex];
         if (sound === undefined) {
-          // not an index (a missing param): the original's jump table has only the eight entries
+          // not an index: a command read from a packet without params has params 0, so param(0) is undefined (the
+          // original's jump table has only the eight entries)
           throw new Error('CVoiceMessageCommand: bad sound index ' + soundIndex);
         }
         playGameSound(sound, 0);

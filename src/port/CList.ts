@@ -302,7 +302,9 @@ export class CList<T extends CRefItem = any> {
     }
 
     // Original: sub_436cd0 at 0x436cd0
-    // Same body as sub_436c90. Called on the CList at the start of the server list.
+    // Same body as sub_436c90. Called on the CList at the start of the server list. One of three separate copies of
+    // getCount plus sign extension in the original (getCountSigned, countItems, getSignedCount: server, ticker and
+    // lobby lists).
     /** Returns the list item count sign-extended from 16 bits. */
     getCountSigned() {
         return int16(this.getCount());
@@ -310,7 +312,7 @@ export class CList<T extends CRefItem = any> {
 
     // Original: sub_45c443 at 0x45c443
     // Called on the CList at the start of a CTickerTextList.
-    /** Appends item at the tail (mode 8); deletes the item if insertion fails. */
+    /** Appends item at the tail (LIST_INSERT.BACK); deletes the item if insertion fails. */
     appendOrDeleteItem(item: T) {
         let result: any = this.insertItem(LIST_INSERT.BACK, item);
         if ((result & 0xffff) !== 1) {
@@ -322,7 +324,8 @@ export class CList<T extends CRefItem = any> {
     }
 
     // Original: sub_45c5e0 at 0x45c5e0
-    // Called on the CList at the start of a CTickerTextList.
+    // Called on the CList at the start of a CTickerTextList. A separate copy of getCount plus sign extension in the
+    // original (see getCountSigned).
     /** Returns the list item count as a sign-extended int (name-list wrapper). */
     countItems() {
         const count = this.getCount();
@@ -346,7 +349,8 @@ export class CList<T extends CRefItem = any> {
     }
 
     // Original: sub_419040 at 0x419040
-    // Called on the CList at the start of a CLobbyPlayerList.
+    // Called on the CList at the start of a CLobbyPlayerList. A separate copy of getCount plus sign extension in the
+    // original (see getCountSigned).
     /** Returns the list's item count sign-extended from 16 bits. */
     getSignedCount() {
         const count = this.getCount();

@@ -1,4 +1,5 @@
-// Network control message asking the world to add a joining player (base CControl).
+// Network control message asking the world to add a joining player (base CControl). Only created from a received
+// packet (objectFactory); nothing in the game issues it.
 // Original: vtable 0x4762f0, size 0x18, factory id 6.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
@@ -11,7 +12,7 @@ export class CJoinRequestControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
-    declare unused10: number;
+    declare unused10: number;               // part of the wire format (written and read); nothing else sets or reads it
     declare sessionId: number;
 
     // Original: sub_404808 at 0x404808
@@ -43,7 +44,7 @@ export class CJoinRequestControl extends CControl {
     /** Default constructor (CJoinRequestControl). */
     initJoinRequestControlDefault(): this {
       this.initFactoryObject();
-      setClass(this, CControl);
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CJoinRequestControl);
       this.unused10 = 0;
       this.sessionId = 0;

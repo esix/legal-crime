@@ -14,6 +14,8 @@ export class CNetIncomeCondition extends CVictoryCondition {
 
     // Original: sub_463610 at 0x463610
     // Returns 1 if the first player in WORLD_LIST.PLAYERS has net income above the threshold (signed), else 0.
+    // Quirk of the original (kept): this.player is ignored, so the condition tests the first player whichever
+    // player the episode file names.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
       // the original does not check for a null player

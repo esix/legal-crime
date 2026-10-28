@@ -46,6 +46,8 @@ export class CExtortCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_428cd5 at 0x428cd5
+    // Deliberately skips this class's finishCommand (the capture attempt): it calls CUnitOrderCommand's directly,
+    // where the inherited cancelCommand would run the virtual one. Do not simplify it to the inherited version.
     cancelCommand() {
       this.world.unregisterObject(this);
       return super.finishCommand();

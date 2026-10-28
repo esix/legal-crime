@@ -1,5 +1,6 @@
 // Player command to buy a business building at its asking price. Extends CCommand. Factory id 0x14.
 // No fields of its own: targetIds[0] is the building's object id.
+// Only created from a received packet (objectFactory); nothing in the game issues it.
 // Original: vtable 0x4838bc, size 0x28.
 // <imports>
 import { CCommand, setClass } from "./classes.ts";

@@ -8,7 +8,7 @@ import type { CGameObject, CVictoryCondition } from "./classes.ts";
 
 // vtable 0x4777f8
 export class CObjectRef extends CRefItem {
-    // Set by the constructor and never cleared. The world's list 0xe wraps victory conditions, which are not game
+    // Set by the constructor and never cleared. WORLD_LIST.VICTORY_CONDITIONS wraps victory conditions, which are not game
     // objects.
     declare target: CGameObject | CVictoryCondition;
     // Original: sub_4176e0 at 0x4176e0

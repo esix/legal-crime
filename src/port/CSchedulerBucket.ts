@@ -35,7 +35,7 @@ export class CSchedulerBucket {
     }
 
     // Original: sub_4168f0 at 0x4168f0
-    // Only the low 16 bits of code are used. Appends the record (insert mode 8); returns the insertItem result.
+    // Only the low 16 bits of code are used. Appends the record (LIST_INSERT.BACK); returns the insertItem result.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: CGameObject, code: number, time: number) {
         const record = new CScheduledEvent().initScheduledEvent(target, code, time >>> 0);

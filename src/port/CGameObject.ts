@@ -49,6 +49,7 @@ export class CGameObject {
     }
 
     // Original: sub_4028e0 at 0x4028e0
+    // Nothing calls it: auxFlag is written (1 for every player, HQ and player-owned character) but never read.
     /** Returns the int32 auxiliary flag. */
     getAuxFlag() {
         return this.auxFlag;
@@ -79,6 +80,8 @@ export class CGameObject {
         return 1;
     }
 
+    // The save-game chain (getSaveTag, saveToBuffer, loadFromBuffer, overridden by CEmptyLot and CResidentialBuilding)
+    // has no caller in the port: the original's save and load code is not reached.
     // Original: sub_414f20 at 0x414f20
     /** Returns the four-character save-file class tag (e.g. 'BUIL', 'FRPL'). */
     getSaveTag(): string | 0 {
@@ -98,7 +101,10 @@ export class CGameObject {
     }
 
     // Original: sub_414f40 at 0x414f40
-    /** Handles a scheduled world event (commands: execute); nonzero result removes the event. */
+    /**
+     * Handles a scheduled world event (commands: execute). A non-zero result removes the event (and deletes an
+     * immediately executed command); a result other than 1 ends the scheduler pass, and 0 ends the tick.
+     */
     onTimerEvent(eventCode: number) {
         return 1;
     }
@@ -131,7 +137,7 @@ export class CGameObject {
     }
 
     // Original: sub_414fa0 at 0x414fa0
-    /** Sets the int32 auxiliary flag (set to 1 for local-player-related objects). */
+    /** Sets the int32 auxiliary flag. Nothing calls it: players, HQs and player-owned characters set auxFlag = 1 directly. */
     setAuxFlag(value: number) {
         this.auxFlag = value | 0;
         return value;

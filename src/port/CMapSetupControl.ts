@@ -46,7 +46,8 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403457 at 0x403457
-    // Execute. The event code is never read.
+    // Execute. The event code is never read. The only Execute that returns 0: CWorld.issueCommand deletes an
+    // immediate control only on a non-zero result, so this keeps the control alive as G.currentMapSetupControl.
     onTimerEvent(eventCode: number) {
       srand(this.randomSeed);
       G.currentMapSetupControl = this;           // global current map setup control
@@ -289,7 +290,7 @@ export class CMapSetupControl extends CControl {
     /** Default constructor (CMapSetupControl). */
     initMapSetupControlDefault(): this {
       this.initFactoryObject();
-      setClass(this, CControl);
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CMapSetupControl);
       this.world = 0;
       this.blockRecordCount = 0;
@@ -306,7 +307,7 @@ export class CMapSetupControl extends CControl {
     /** Constructor (CMapSetupControl). */
     initMapSetupControl(world: CWorld, startingMoney: number, alliedVictoryMode: number): this {
       this.initFactoryObject();
-      setClass(this, CControl);
+      setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CMapSetupControl);
       this.world = world;
       this.blockRecordCount = 0;

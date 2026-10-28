@@ -50,6 +50,9 @@ export class CPatrolCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_429450 at 0x429450
+    // Deliberately skips this class's finishCommand (the turn to the other waypoint): it calls CUnitOrderCommand's
+    // directly, where the inherited cancelCommand would run the virtual one. Do not simplify it to the inherited
+    // version.
     cancelCommand() {
       this.world.unregisterObject(this);
       return super.finishCommand();

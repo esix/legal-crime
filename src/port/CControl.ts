@@ -6,13 +6,12 @@ import { CFactoryObject } from "./classes.ts";
 
 export class CControl extends CFactoryObject {
     // Original: sub_403440 at 0x403440
-    // vtable slot +0x64.
     executesImmediately() {
       return 1;
     }
 
     // Original: sub_404ad0 at 0x404ad0
-    // vtable slot +0x18 (GetName): returns "Control".
+    // Returns "Control".
     getTypeName() {
       return "Control";
     }
