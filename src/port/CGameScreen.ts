@@ -485,44 +485,8 @@ export class CGameScreen {
       blitRect.right = 0x320;
       blitRect.bottom = 0xdc;
       backBuffer.drawSurface(this.backSurface, blitRect, 0, 0x17c);
-      const selection = this.selectionList;
-      let selected = selection.seek(LIST_OP.FIRST, 0);
-      if (selected !== 0) {
-        for (;;) {
-          let removeIt = false;
-          if (selected.isMobileObject() !== 0) {
-            // Only mobile objects reach this call; their getHostObject takes no arguments.
-            const host = selected.getHostObject();
-            if (host.isVisible() === 0 || selected.isAlive() === 0) {
-              removeIt = true;
-            }
-          }
-          if (removeIt) {
-            selection.removeCurrent();
-            selected = selection.seek(LIST_OP.FIRST, 0);
-          } else {
-            selected = selection.seek(LIST_OP.NEXT, 0);
-          }
-          if (selected === 0) break;
-        }
-      }
-      const groups = this.unitGroups;
-      let gi = 0;
-      do {
-        const group = groups[gi];
-        let member = group.seek(LIST_OP.FIRST, 0);
-        if (member !== 0) {
-          do {
-            if (member.isMobileObject() !== 0 && member.isAlive() === 0) {
-              group.removeCurrent();
-              member = group.seek(LIST_OP.FIRST, 0);
-            } else {
-              member = group.seek(LIST_OP.NEXT, 0);
-            }
-          } while (member !== 0);
-        }
-        gi = (gi + 1) | 0;
-      } while (ult(gi, UNIT_GROUP_COUNT));
+      pruneSelection(this);
+      pruneUnitGroups(this);
       drawSelectionInfo(this);
       drawCommandPanel(this);
       drawMapView(this);
@@ -552,148 +516,10 @@ export class CGameScreen {
       this.bloodAnimFrame = (this.bloodAnimFrame + 1) | 0;
       this.bloodAnimFrame = (this.bloodAnimFrame % 6) | 0;
       this.messageLog.expireOldMessages();
-      const now = readTickCount();
-      // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
-      // always >= 3.
-      if (!((now | 0) <= ((this.lastEdgeScrollTick + 0x15e) | 0))) {
-        const d0 = G.app.getTicksPerSecond();
-        this.edgeScrollSpeed = idiv32(0xc8, d0, 0x4103db);
-      } else {
-        const d1 = G.app.getTicksPerSecond();
-        const speedStep = idiv32(0xc8, d1, 0x4103fa);
-        this.edgeScrollSpeed = (this.edgeScrollSpeed + speedStep) | 0;
-        const d2 = G.app.getTicksPerSecond();
-        const maxSpeed = idiv32(0x3e8, d2, 0x410422);
-        if (!(maxSpeed >= this.edgeScrollSpeed)) {
-          const d3 = G.app.getTicksPerSecond();
-          this.edgeScrollSpeed = idiv32(0x3e8, d3, 0x410440);
-        }
-      }
-      if (this.edgeScrollDirX >= 0 || this.edgeScrollDirY >= 0) {
-        this.lastEdgeScrollTick = readTickCount() | 0;
-      }
-      const dirX = this.edgeScrollDirX;
-      if (dirX === 0) {
-        this.scrollX = (this.scrollX - this.edgeScrollSpeed) | 0;
-        if (this.scrollX < 0) {
-          this.scrollX = 0;
-        }
-      } else if (dirX === 1) {
-        this.scrollX = (this.scrollX + this.edgeScrollSpeed) | 0;
-        let t0 = int16(this.world.getMapWidth());
-        let t1 = int16(this.world.getMapHeight());
-        const maxScrollX = (Math.imul(t0 + t1, TILE.halfWidth) - this.mapViewWidth) | 0;
-        if (!(maxScrollX >= this.scrollX)) {
-          t0 = int16(this.world.getMapWidth());
-          t1 = int16(this.world.getMapHeight());
-          this.scrollX = (Math.imul(t0 + t1, TILE.halfWidth) - this.mapViewWidth) | 0;
-        }
-      }
-      const dirY = this.edgeScrollDirY;
-      if (dirY === 0) {
-        this.scrollY = (this.scrollY - this.edgeScrollSpeed) | 0;
-        const minScrollY = (-TILE.overhang) | 0;
-        if (this.scrollY < minScrollY) {
-          this.scrollY = minScrollY;
-        }
-      } else if (dirY === 1) {
-        this.scrollY = (this.scrollY + this.edgeScrollSpeed) | 0;
-        let t0 = int16(this.world.getMapWidth());
-        let t1 = int16(this.world.getMapHeight());
-        const maxScrollY = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
-        if (!(maxScrollY >= this.scrollY)) {
-          t0 = int16(this.world.getMapWidth());
-          t1 = int16(this.world.getMapHeight());
-          this.scrollY = (Math.imul(t0 + t1, TILE.halfHeight) - this.mapViewHeight) | 0;
-        }
-      }
-      const chars = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let character = chars.seek(LIST_OP.FIRST, 0);
-      if (character !== 0) {
-        do {
-          // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
-          // flag).
-          character.advanceAnimation(this.sprites as CTileSet, this.isAnimFrameDue);
-          character = chars.seek(LIST_OP.NEXT, 0);
-        } while (character !== 0);
-      }
+      updateEdgeScroll(this);
+      advanceCharacterAnimations(this);
       G.app.getStats().recordSamples(this.world);
-      L_restartSyncWait: {
-        if (this.isSyncWindowShown !== 0) {
-          if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
-            if (this.syncSurface === 0) {
-              this.isSyncWindowShown = 0;
-            } else {
-              this.releaseSyncWindow();
-            }
-            break L_restartSyncWait;
-          }
-          if (this.syncSurface === 0) {
-            this.loadSyncWindow();
-          }
-          blitRect.left = 0;
-          blitRect.top = 0;
-          blitRect.right = 0x190;
-          blitRect.bottom = 0xf4;
-          backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
-          const waited = (readTickCount() - this.syncWaitStartTick) | 0;
-          const minutes = (((waited / 0xea60) | 0) + 1) | 0;
-          let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, 0xea60), 0x410737);
-          if (percent > 0x64) {
-            percent = 0x64;
-          }
-          if (percent < 0) {
-            percent = 0;
-          }
-          const frameLeft = Math.imul(this.bloodAnimFrame, 0x3c);
-          blitRect.left = frameLeft;
-          blitRect.right = (frameLeft + 0x3c) | 0;
-          blitRect.top = 0;
-          const barHeight = (Math.imul(percent, 0xd2) / 0x64) | 0;
-          blitRect.bottom = barHeight;
-          const barTop = (0xd2 - barHeight) | 0;
-          backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
-          backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-          drawShadowedText(backBuffer, this.syncWindowText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
-          return;
-        }
-        const bannerShown = this.isBannerShown;
-        if (bannerShown === 0 && this.isSyncWindowShown === 0 && this.syncSurface !== 0) {
-          this.releaseSyncWindow();
-        } else if (bannerShown !== 0) {
-          if (this.syncSurface === 0) {
-            this.loadSyncWindow();
-          }
-          blitRect.left = 0;
-          blitRect.top = 0;
-          blitRect.right = 0x190;
-          blitRect.bottom = 0xf4;
-          backBuffer.drawSurface(this.syncSurface, blitRect, 0xc8, 0x64);
-          const localPlayer = this.world.getLocalPlayer();
-          const raidProgress = (localPlayer as CLocalPlayer).getFbiRaidProgress();
-          const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
-          const frameLeft = Math.imul(this.bloodAnimFrame, 0x3c);
-          blitRect.left = frameLeft;
-          blitRect.right = (frameLeft + 0x3c) | 0;
-          blitRect.top = 0;
-          blitRect.bottom = barHeight;
-          const barTop = (0xd2 - barHeight) | 0;
-          backBuffer.drawSurface(this.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
-          backBuffer.drawSurface(this.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-          drawShadowedText(backBuffer, this.bannerText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
-        }
-        if ((this.world.getSyncPhase() & 0xff) !== this.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
-          break L_restartSyncWait;
-        }
-        if ((readTickCount() | 0) <= ((this.syncWaitStartTick + 0x1388) | 0)) {
-          return;
-        }
-        this.isSyncWindowShown = 1;
-        this.syncWindowText = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x51));   // "Waiting player!"
-        return;
-      }
-      this.syncWaitStartTick = readTickCount() >>> 0;
-      this.syncPhaseSnapshot = this.world.getSyncPhase() & 0xff;
+      updateSyncWait(this, backBuffer, blitRect);
     }
 
     /** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
@@ -786,6 +612,208 @@ export class CGameScreen {
     /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
     selectNextObject() { return selectNextObject(this); }
 
+}
+
+// runFrame: drops dead or invisible units from the selection.
+function pruneSelection(screen: CGameScreen) {
+  const selection = screen.selectionList;
+  let selected = selection.seek(LIST_OP.FIRST, 0);
+  if (selected !== 0) {
+    for (;;) {
+      let removeIt = false;
+      if (selected.isMobileObject() !== 0) {
+        // Only mobile objects reach this call; their getHostObject takes no arguments.
+        const host = selected.getHostObject();
+        if (host.isVisible() === 0 || selected.isAlive() === 0) {
+          removeIt = true;
+        }
+      }
+      if (removeIt) {
+        selection.removeCurrent();
+        selected = selection.seek(LIST_OP.FIRST, 0);
+      } else {
+        selected = selection.seek(LIST_OP.NEXT, 0);
+      }
+      if (selected === 0) break;
+    }
+  }
+}
+
+// runFrame: drops dead units from the unit groups.
+function pruneUnitGroups(screen: CGameScreen) {
+  const groups = screen.unitGroups;
+  let gi = 0;
+  do {
+    const group = groups[gi];
+    let member = group.seek(LIST_OP.FIRST, 0);
+    if (member !== 0) {
+      do {
+        if (member.isMobileObject() !== 0 && member.isAlive() === 0) {
+          group.removeCurrent();
+          member = group.seek(LIST_OP.FIRST, 0);
+        } else {
+          member = group.seek(LIST_OP.NEXT, 0);
+        }
+      } while (member !== 0);
+    }
+    gi = (gi + 1) | 0;
+  } while (ult(gi, UNIT_GROUP_COUNT));
+}
+
+// runFrame: edge scrolling. The step (edgeScrollSpeed, pixels per frame) restarts at 0xc8 / ticks per second after
+// more than 0x15e ms without edge scrolling, and otherwise grows by that much each frame up to 0x3e8 / ticks per
+// second; the view then scrolls in edgeScrollDirX / edgeScrollDirY, clamped to the map.
+function updateEdgeScroll(screen: CGameScreen) {
+  const now = readTickCount();
+  // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
+  // always >= 3.
+  if (!((now | 0) <= ((screen.lastEdgeScrollTick + 0x15e) | 0))) {
+    const d0 = G.app.getTicksPerSecond();
+    screen.edgeScrollSpeed = idiv32(0xc8, d0, 0x4103db);
+  } else {
+    const d1 = G.app.getTicksPerSecond();
+    const speedStep = idiv32(0xc8, d1, 0x4103fa);
+    screen.edgeScrollSpeed = (screen.edgeScrollSpeed + speedStep) | 0;
+    const d2 = G.app.getTicksPerSecond();
+    const maxSpeed = idiv32(0x3e8, d2, 0x410422);
+    if (!(maxSpeed >= screen.edgeScrollSpeed)) {
+      const d3 = G.app.getTicksPerSecond();
+      screen.edgeScrollSpeed = idiv32(0x3e8, d3, 0x410440);
+    }
+  }
+  if (screen.edgeScrollDirX >= 0 || screen.edgeScrollDirY >= 0) {
+    screen.lastEdgeScrollTick = readTickCount() | 0;
+  }
+  const dirX = screen.edgeScrollDirX;
+  if (dirX === 0) {
+    screen.scrollX = (screen.scrollX - screen.edgeScrollSpeed) | 0;
+    if (screen.scrollX < 0) {
+      screen.scrollX = 0;
+    }
+  } else if (dirX === 1) {
+    screen.scrollX = (screen.scrollX + screen.edgeScrollSpeed) | 0;
+    let t0 = int16(screen.world.getMapWidth());
+    let t1 = int16(screen.world.getMapHeight());
+    const maxScrollX = (Math.imul(t0 + t1, TILE.halfWidth) - screen.mapViewWidth) | 0;
+    if (!(maxScrollX >= screen.scrollX)) {
+      t0 = int16(screen.world.getMapWidth());
+      t1 = int16(screen.world.getMapHeight());
+      screen.scrollX = (Math.imul(t0 + t1, TILE.halfWidth) - screen.mapViewWidth) | 0;
+    }
+  }
+  const dirY = screen.edgeScrollDirY;
+  if (dirY === 0) {
+    screen.scrollY = (screen.scrollY - screen.edgeScrollSpeed) | 0;
+    const minScrollY = (-TILE.overhang) | 0;
+    if (screen.scrollY < minScrollY) {
+      screen.scrollY = minScrollY;
+    }
+  } else if (dirY === 1) {
+    screen.scrollY = (screen.scrollY + screen.edgeScrollSpeed) | 0;
+    let t0 = int16(screen.world.getMapWidth());
+    let t1 = int16(screen.world.getMapHeight());
+    const maxScrollY = (Math.imul(t0 + t1, TILE.halfHeight) - screen.mapViewHeight) | 0;
+    if (!(maxScrollY >= screen.scrollY)) {
+      t0 = int16(screen.world.getMapWidth());
+      t1 = int16(screen.world.getMapHeight());
+      screen.scrollY = (Math.imul(t0 + t1, TILE.halfHeight) - screen.mapViewHeight) | 0;
+    }
+  }
+}
+
+// runFrame: advances the animation of every character (WORLD_LIST.CHARACTERS).
+function advanceCharacterAnimations(screen: CGameScreen) {
+  const chars = screen.world.getCategoryList(WORLD_LIST.CHARACTERS);
+  let character = chars.seek(LIST_OP.FIRST, 0);
+  if (character !== 0) {
+    do {
+      // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
+      // flag).
+      character.advanceAnimation(screen.sprites as CTileSet, screen.isAnimFrameDue);
+      character = chars.seek(LIST_OP.NEXT, 0);
+    } while (character !== 0);
+  }
+}
+
+// runFrame, the tail: the network sync window ("Waiting player!", after 5 s without a new sync phase) or the FBI
+// raid banner, each with the blood meter; a new sync phase or an open info window restarts the wait.
+function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
+  L_restartSyncWait: {
+    if (screen.isSyncWindowShown !== 0) {
+      if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
+        if (screen.syncSurface === 0) {
+          screen.isSyncWindowShown = 0;
+        } else {
+          screen.releaseSyncWindow();
+        }
+        break L_restartSyncWait;
+      }
+      if (screen.syncSurface === 0) {
+        screen.loadSyncWindow();
+      }
+      blitRect.left = 0;
+      blitRect.top = 0;
+      blitRect.right = 0x190;
+      blitRect.bottom = 0xf4;
+      backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64);
+      const waited = (readTickCount() - screen.syncWaitStartTick) | 0;
+      const minutes = (((waited / 0xea60) | 0) + 1) | 0;
+      let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, 0xea60), 0x410737);
+      if (percent > 0x64) {
+        percent = 0x64;
+      }
+      if (percent < 0) {
+        percent = 0;
+      }
+      const frameLeft = Math.imul(screen.bloodAnimFrame, 0x3c);
+      blitRect.left = frameLeft;
+      blitRect.right = (frameLeft + 0x3c) | 0;
+      blitRect.top = 0;
+      const barHeight = (Math.imul(percent, 0xd2) / 0x64) | 0;
+      blitRect.bottom = barHeight;
+      const barTop = (0xd2 - barHeight) | 0;
+      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
+      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
+      drawShadowedText(backBuffer, screen.syncWindowText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+      return;
+    }
+    const bannerShown = screen.isBannerShown;
+    if (bannerShown === 0 && screen.isSyncWindowShown === 0 && screen.syncSurface !== 0) {
+      screen.releaseSyncWindow();
+    } else if (bannerShown !== 0) {
+      if (screen.syncSurface === 0) {
+        screen.loadSyncWindow();
+      }
+      blitRect.left = 0;
+      blitRect.top = 0;
+      blitRect.right = 0x190;
+      blitRect.bottom = 0xf4;
+      backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64);
+      const localPlayer = screen.world.getLocalPlayer();
+      const raidProgress = (localPlayer as CLocalPlayer).getFbiRaidProgress();
+      const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
+      const frameLeft = Math.imul(screen.bloodAnimFrame, 0x3c);
+      blitRect.left = frameLeft;
+      blitRect.right = (frameLeft + 0x3c) | 0;
+      blitRect.top = 0;
+      blitRect.bottom = barHeight;
+      const barTop = (0xd2 - barHeight) | 0;
+      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
+      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
+      drawShadowedText(backBuffer, screen.bannerText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+    }
+    if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
+      break L_restartSyncWait;
+    }
+    if ((readTickCount() | 0) <= ((screen.syncWaitStartTick + 0x1388) | 0)) {
+      return;
+    }
+    screen.isSyncWindowShown = 1;
+    screen.syncWindowText = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x51));   // "Waiting player!"
+    return;
+  }
+  screen.syncWaitStartTick = readTickCount() >>> 0;
+  screen.syncPhaseSnapshot = screen.world.getSyncPhase() & 0xff;
 }
 
 // Original: sub_414be0 at 0x414be0
