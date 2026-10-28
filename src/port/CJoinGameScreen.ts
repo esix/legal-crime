@@ -51,7 +51,7 @@ export class CJoinGameScreen {
     declare blinkState: number;
     declare blinkTick: number;
     declare startingCash: number;
-    declare hostOptionFlag: number;
+    declare hostAlliedVictory: number;
     declare joinRequestSent: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
@@ -96,7 +96,7 @@ export class CJoinGameScreen {
       this.pollAttempts = 0;
       this.blinkState = 1;
       this.blinkTick = readTickCount() >>> 0;
-      this.hostOptionFlag = 1;
+      this.hostAlliedVictory = 1;
       this.startingCash = 0x30d40;
       this.joinRequestSent = 0;
       return this;
@@ -218,7 +218,8 @@ export class CJoinGameScreen {
       drawShadowedTextAligned(backBuffer, text, 0x147, 0x177, 0x64, 2, 2);
       const cashText = formatNumberWithSpaces(this.startingCash);
       drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, 2, 2);
-      if (this.hostOptionFlag !== 0) {
+      // the host's allied-victory switch, as "Yes" / "No"
+      if (this.hostAlliedVictory !== 0) {
         // sprintf with the table string as format, no further arguments
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0));   // "Yes"
       } else {
@@ -458,17 +459,18 @@ export class CJoinGameScreen {
         }
         case 1: {                                         // type 3
           // A field the message does not reach keeps its value.
-          // UNVERIFIED: the option flag is an uninitialised local in the original when it is not reached; 0 here.
+          // UNVERIFIED: the allied-victory flag is an uninitialised local in the original when it is not reached; 0
+          // here.
           const settings = packet.readGameSettingsMessage();
           this.gameMode = settings.gameMode ?? this.gameMode;
           this.maxPlayers = settings.maxPlayers ?? this.maxPlayers;
           this.mapName = settings.mapName ?? this.mapName;
           this.gameDescription = settings.description ?? this.gameDescription;
           this.startingCash = settings.startingCash ?? this.startingCash;
-          if ((settings.optionFlag ?? 0) !== 0) {
-            this.hostOptionFlag = 1;
+          if ((settings.alliedVictory ?? 0) !== 0) {
+            this.hostAlliedVictory = 1;
           } else {
-            this.hostOptionFlag = 0;
+            this.hostAlliedVictory = 0;
           }
           res = 0;
           this.mapName = this.mapName.slice(0, 0x31);

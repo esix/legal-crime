@@ -818,7 +818,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.blinkState = 0;
         o.blinkTick = 0;
         o.startingCash = 0;
-        o.hostOptionFlag = 0;
+        o.hostAlliedVictory = 0;
         o.joinRequestSent = 0;
     }],
     // CLicenceScreen — no vtable, size 0x228
@@ -1003,7 +1003,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.mapListScrollBar = zeroInit({}, "CScrollBar");
         o.playerInfoTextInput = zeroInit({}, "CTextWidget");
         o.startingMoneySpinner = zeroInit({}, "CScrollBar");
-        o.tickBoxState = 0;
+        o.alliedVictory = 0;
         o.titleText = "";
         o.localPlayerId = 0;
         o.playerEntries = zeroInit({}, "CLobbyPlayerList");
@@ -4024,7 +4024,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CHotelHQ": { field_0x44: "isNameRevealed", field_0x48: "currentCommand", field_0x4c: "hotelNameIndex" },
     "CHudButton": { field_0x0: "buttonId", field_0x4: "commandCode", field_0x8: "spriteIndex", field_0xc: "isPressed", field_0x10: "tooltipText", field_0x62: "hotkeyLower", field_0x64: "hotkeyUpper", field_0x68: "x", field_0x6c: "y", field_0x70: "width", field_0x74: "height" },
     "CInfoWindow": { field_0x0: "surface", field_0x4: "buttonMode", field_0x8: "title", field_0x108: "bodyLines", field_0x6bc: "hoveredButton", field_0x6c0: "tipIndex" },
-    "CJoinGameScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "playerListScrollBar", field_0xb0: "nameInput", field_0xf8: "playerSlotId", field_0xfc: "playerList", field_0x10c: "pruneCounter", field_0x110: "mapName", field_0x174: "gameDescription", field_0x274: "maxPlayers", field_0x278: "gameMode", field_0x27c: "isReady", field_0x280: "lastPollTick", field_0x284: "pollAttempts", field_0x288: "blinkState", field_0x28c: "blinkTick", field_0x290: "startingCash", field_0x294: "hostOptionFlag", field_0x298: "joinRequestSent" },
+    "CJoinGameScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "playerListScrollBar", field_0xb0: "nameInput", field_0xf8: "playerSlotId", field_0xfc: "playerList", field_0x10c: "pruneCounter", field_0x110: "mapName", field_0x174: "gameDescription", field_0x274: "maxPlayers", field_0x278: "gameMode", field_0x27c: "isReady", field_0x280: "lastPollTick", field_0x284: "pollAttempts", field_0x288: "blinkState", field_0x28c: "blinkTick", field_0x290: "startingCash", field_0x294: "hostAlliedVictory", field_0x298: "joinRequestSent" },
     "CLicenceScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "isLicenceValid", field_0x14: "licenceNumbers", field_0x30: "numberInputs" },
     "CList": { field_0x0: "head", field_0x4: "tail", field_0x8: "cursor", field_0xc: "itemCount" },
     "CListNode": { field_0x8: "next", field_0xc: "prev", field_0x10: "item", field_0x14: "sortKey" },
@@ -4048,7 +4048,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CPlayerEliminatedCondition": { field_0x4: "player" },
     "CUnitTypeBelowCountCondition": { field_0x4: "player", field_0x8: "unitType", field_0xc: "countLimit" },
     "CNetPlayerSlot": { field_0x8: "outgoingQueue", field_0x18: "unackedList", field_0x28: "receivedList", field_0x38: "turnPacketList", field_0x48: "archivedTurnList", field_0x58: "nextSendSeq", field_0x5c: "lastInOrderSeq", field_0x60: "lastReceiveTick", field_0x64: "lastSendTick", field_0x68: "turnAckCount", field_0x6a: "inGameFlag", field_0x6c: "connectedFlag", field_0x6e: "dropNoticeCount", field_0x70: "dropTurn", field_0x71: "recoveryPeerId", field_0x72: "dropReason", field_0x74: "listedMark", field_0x78: "peerAddress", field_0x88: "playerId", field_0x89: "localPlayerId", field_0x8c: "roundTripSamples", field_0xb4: "pingSendTimes", field_0xdc: "pingRingIndex" },
-    "CNewGameScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "maxPlayersSpinner", field_0xb0: "newGameOptionSpinner", field_0x150: "playerListScrollBar", field_0x1f0: "mapListScrollBar", field_0x290: "playerInfoTextInput", field_0x2d8: "startingMoneySpinner", field_0x378: "tickBoxState", field_0x37c: "titleText", field_0x47c: "localPlayerId", field_0x480: "playerEntries", field_0x490: "pruneCounter", field_0x494: "registeredPeerId", field_0x498: "registeredGameKey", field_0x49c: "mapList", field_0x4ac: "isAnnounceDirty", field_0x4b0: "canStartGame", field_0x4b4: "hasSelectedPlayer", field_0x4b8: "lastAnnounceTick", field_0x4bc: "lastStatusTick", field_0x4c0: "gameDescriptionInput", field_0x508: "lastDescriptionLength", field_0x50c: "isJoinRequestSent" },
+    "CNewGameScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "maxPlayersSpinner", field_0xb0: "newGameOptionSpinner", field_0x150: "playerListScrollBar", field_0x1f0: "mapListScrollBar", field_0x290: "playerInfoTextInput", field_0x2d8: "startingMoneySpinner", field_0x378: "alliedVictory", field_0x37c: "titleText", field_0x47c: "localPlayerId", field_0x480: "playerEntries", field_0x490: "pruneCounter", field_0x494: "registeredPeerId", field_0x498: "registeredGameKey", field_0x49c: "mapList", field_0x4ac: "isAnnounceDirty", field_0x4b0: "canStartGame", field_0x4b4: "hasSelectedPlayer", field_0x4b8: "lastAnnounceTick", field_0x4bc: "lastStatusTick", field_0x4c0: "gameDescriptionInput", field_0x508: "lastDescriptionLength", field_0x50c: "isJoinRequestSent" },
     "CObList": { field_0x4: "items" },
     "CCollectorList": { field_0x4: "items" },
     "CSchedulerBucket": { field_0x4: "items" },

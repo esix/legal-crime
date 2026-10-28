@@ -532,7 +532,7 @@ export function createNetworkGameWorld(app: CApp) {
     }
     world.setNotifyCallback(onWorldLoadNotifyPtr, app);
     let setupControl;
-    if ((app.newGameScreen as CNewGameScreen).isTickBoxChecked() !== 0) {
+    if ((app.newGameScreen as CNewGameScreen).isAlliedVictoryChecked() !== 0) {
         const control = new CMapSetupControl();
         const startingMoney = (app.newGameScreen as CNewGameScreen).getStartingMoney();
         setupControl = control.initMapSetupControl((app.world as CWorld), startingMoney, 1);

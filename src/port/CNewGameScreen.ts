@@ -55,7 +55,7 @@ const NG_LAYOUT = {
     optionBar: { left: 25, top: 325, right: 155, bottom: 345 },
     readyMarkSrc: { left: 179, top: 358, right: 187, bottom: 373 },  // source rect in the buttons picture
     moneyBar: { left: 174, top: 415, right: 281, bottom: 435 },
-    tickBox: { left: 28, top: 447, right: 50, bottom: 470 },         // tick drawn at left + 4
+    alliedVictoryBox: { left: 28, top: 447, right: 50, bottom: 470 }, // the allied-victory tick box; tick drawn at left + 4
 };
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
@@ -71,7 +71,7 @@ export class CNewGameScreen {
     declare mapListScrollBar: CScrollBar;
     declare playerInfoTextInput: CTextWidget;
     declare startingMoneySpinner: CScrollBar;
-    declare tickBoxState: number;
+    declare alliedVictory: number;
     declare titleText: string;
     declare localPlayerId: number;
     declare playerEntries: CLobbyPlayerList;
@@ -110,9 +110,11 @@ export class CNewGameScreen {
     }
 
     // Original: sub_41f100 at 0x41f100
-    /** Returns the tick-box toggle state. */
-    isTickBoxChecked() {
-      return this.tickBoxState;
+    // The host's allied-victory switch: createNetworkGameWorld passes it to initMapSetupControl as the allied
+    // victory mode, and the game settings message sends it to the joining players.
+    /** Returns the allied-victory tick box state. */
+    isAlliedVictoryChecked() {
+      return this.alliedVictory;
     }
 
     // Original: sub_41f120 at 0x41f120
@@ -219,7 +221,7 @@ export class CNewGameScreen {
       this.hasSelectedPlayer = 0;
       this.lastAnnounceTick = -5000;
       this.lastStatusTick = -5000;
-      this.tickBoxState = 1;
+      this.alliedVictory = 1;
       const descEdit = this.gameDescriptionInput;
       descEdit.configureTextBox(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
       descEdit.setScrollWhenFull(0);
@@ -642,12 +644,12 @@ export class CNewGameScreen {
           if (item === 0) break;
         } while (((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
       }
-      if (this.tickBoxState !== 0) {
+      if (this.alliedVictory !== 0) {
         srcRect.left = 0xbb;
         srcRect.top = 0x166;
         srcRect.right = 0xc8;
         srcRect.bottom = 0x17c;
-        backBuf.drawSurface(this.buttonSurface, srcRect, (NG_LAYOUT.tickBox.left + 4) | 0, NG_LAYOUT.tickBox.top);
+        backBuf.drawSurface(this.buttonSurface, srcRect, (NG_LAYOUT.alliedVictoryBox.left + 4) | 0, NG_LAYOUT.alliedVictoryBox.top);
       }
       const pruneEntries = this.playerEntries;
       item = pruneEntries.getFirstOrNextItem(1);
@@ -883,13 +885,13 @@ export class CNewGameScreen {
           }
         }
       }
-      if (clickX < NG_LAYOUT.tickBox.left || clickX > NG_LAYOUT.tickBox.right) {
+      if (clickX < NG_LAYOUT.alliedVictoryBox.left || clickX > NG_LAYOUT.alliedVictoryBox.right) {
         return 0;
       }
-      if (clickY < NG_LAYOUT.tickBox.top || clickY > NG_LAYOUT.tickBox.bottom) {
+      if (clickY < NG_LAYOUT.alliedVictoryBox.top || clickY > NG_LAYOUT.alliedVictoryBox.bottom) {
         return 0;
       }
-      this.tickBoxState = (1 - this.tickBoxState) | 0;
+      this.alliedVictory = (1 - this.alliedVictory) | 0;
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       return 0;
     }
@@ -1114,22 +1116,22 @@ export class CNewGameScreen {
           return 0;
         }
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-          const tickBoxState = this.tickBoxState;
+          const alliedVictory = this.alliedVictory;
           result = this.startingMoneySpinner.getValue();
           const startingMoney = Math.imul(result, 0xc350);
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(5, maxPlayers, mapName, description, startingMoney, tickBoxState);
+          settingsPacket.writeGameSettingsMessage(5, maxPlayers, mapName, description, startingMoney, alliedVictory);
         } else {
-          const tickBoxState = this.tickBoxState;
+          const alliedVictory = this.alliedVictory;
           result = this.startingMoneySpinner.getValue();
           const startingMoney = Math.imul(result, 0xc350);
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
           const gameMode = this.newGameOptionSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(gameMode, maxPlayers, mapName, description, startingMoney, tickBoxState);
+          settingsPacket.writeGameSettingsMessage(gameMode, maxPlayers, mapName, description, startingMoney, alliedVictory);
         }
         result = (comm as GameCommunication).sendPacket(settingsPacket);
         if (result === 0) {

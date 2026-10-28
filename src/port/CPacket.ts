@@ -830,21 +830,21 @@ export class CPacket extends CRefItem {
     // on success, 0 on a parse failure; the fields parsed before a failure are still set.
     // UNVERIFIED: indices are never bounded; the original can read past the payload into payloadLength here.
     // UNVERIFIED: the name/text copies are unbounded (the original can overflow the caller's buffers).
-    /** Parses a type-3 game-settings packet: mode, max players, map name, description, starting cash, option flag. */
+    /** Parses a type-3 game-settings packet: mode, max players, map name, description, starting cash, allied victory. */
     readGameSettingsMessage(): { ok: number; gameMode?: number; maxPlayers?: number; mapName?: string; description?: string;
-        startingCash?: number; optionFlag?: number } {
+        startingCash?: number; alliedVictory?: number } {
       let gameMode: number | undefined;
       let maxPlayers: number | undefined;
       let mapName: string | undefined;
       let description: string | undefined;
       let startingCash: number | undefined;
-      let optionFlag: number | undefined;
+      let alliedVictory: number | undefined;
       let pos = 1;
       let count = 0;
       let tmp: number;
       let fieldLen: number;
       if (this.getControlMessageType() !== CONTROL_MSG.GAME_SETTINGS) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       if (this.payload[1] !== 0) {
         tmp = 1;                                            // index 1 of the payload
@@ -860,10 +860,10 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 2) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       if (this.payload[pos] === 0) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       // ---- gameMode = atoi ----
       const num0Str = this.payload.subarray(pos);
@@ -884,10 +884,10 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       if (this.payload[pos] === 0) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       // ---- maxPlayers = atoi ----
       const num1Str = this.payload.subarray(pos);
@@ -908,10 +908,10 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       if (this.payload[pos] === 0) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       // ---- n1 = atoi ----
       const nameLenStr = this.payload.subarray(pos);
@@ -931,10 +931,10 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       if (this.payload[pos] === 0) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       // ---- mapName = n1 bytes ----
       const mapNameBytes: number[] = [];
@@ -973,10 +973,10 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       if (this.payload[pos] === 0) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       // ---- description = n2 bytes ----
       const descriptionBytes: number[] = [];
@@ -1016,15 +1016,15 @@ export class CPacket extends CRefItem {
         } while (this.payload[tmp] !== 0);
       }
       if (count !== 1) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
       if (this.payload[pos] === 0) {
-        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+        return { ok: 0, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
       }
-      // ---- optionFlag = atol ----
+      // ---- alliedVictory = atol ----
       tmp = atol(this.payload.subarray(pos));
-      optionFlag = tmp;
-      return { ok: 1, gameMode, maxPlayers, mapName, description, startingCash, optionFlag };
+      alliedVictory = tmp;
+      return { ok: 1, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory };
     }
 
     // Original: sub_443dc2 at 0x443dc2
