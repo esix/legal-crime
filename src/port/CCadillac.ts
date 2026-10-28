@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { idiv32, int16, setLo16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
-import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
+import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, isFightVisible, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
@@ -194,19 +194,8 @@ export class CCadillac extends CCharacter {
     // and unloads them.
     onDestroyed(killer: CMapObject | 0): void {
       const host = this.getHostObject();
-      let visible = false;
-      if (host.isVisible() !== 0) {
-        visible = true;
-      // killer is not null-checked here
-      } else if ((killer as CMapObject).isVisible() !== 0) {
-        visible = true;
-      } else if ((killer as CMapObject).getKind() === KIND.CHARACTER) {
-        const killerHost = (killer as CCharacter).getHostObject();
-        if (killerHost.isVisible() !== 0) {
-          visible = true;
-        }
-      }
-      if (visible) {
+      // killer is not null-checked here, as in the original
+      if (isFightVisible(host, killer as CMapObject)) {
         playGameSound(SOUND.CRASH, 0);
       }
       scheduleAfter(this.world, this, CHARACTER_EVENT.DEATH_ANIMATION, 1);

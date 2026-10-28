@@ -287,12 +287,32 @@ function canAskCopsToArrest(character: CCharacter) {
     return 1;
 }
 
+/** The game time at which the unit's disguise runs out: DISGUISE_HOURS after disguiseStartTime. */
+function disguiseEndTime(character: CCharacter): number {
+    return (Math.imul(getMinutesPerHour(), DISGUISE_HOURS) + character.disguiseStartTime) | 0;
+}
+
+/** The game time until which the unit counts as having fired recently: RECENT_SHOT_HOURS after its last shot. */
+function recentShotWindowEnd(character: CCharacter): number {
+    const shotWindow = (Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS)) >>> 0;
+    return addGameTime(character.lastShotTime.value, shotWindow);
+}
+
+/**
+ * Whether a fight between two objects can be seen (it plays its sounds only then): host is visible, or other is, or
+ * other is a character whose host is. (The original writes the test out at each place.)
+ */
+export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
+    return host.isVisible() !== 0 || other.isVisible() !== 0 ||
+        (other.getKind() === KIND.CHARACTER && (other as CCharacter).getHostObject().isVisible() !== 0);
+}
+
 /** UNIT_COMMAND.DISGUISE (canExecuteCommand, hasCommandButton): 1 if the owner has the favour and no disguise runs. */
 function canStartDisguise(character: CCharacter) {
     if ((character.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
     // the previous disguise has run out
     const now = character.world.getGameTimeValue();
-    const disguiseEnd = (Math.imul(getMinutesPerHour(), DISGUISE_HOURS) + character.disguiseStartTime) | 0;
+    const disguiseEnd = disguiseEndTime(character);
     if ((now | 0) > disguiseEnd) return 1;
     return 0;
 }
@@ -521,20 +541,18 @@ export class CCharacter extends CMobileObject {
       if (this.unitType === UNIT_TYPE.HITMAN) {
         // fired within the last RECENT_SHOT_HOURS
         const now = this.world.getGameTimeValue();
-        const shotWindow = (Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS)) >>> 0;
-        const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
+        const windowEnd = recentShotWindowEnd(this) >>> 0;
         if (isUnsignedGreater(windowEnd, now) === 0) {
           return 0;
         }
         return 1;
       }
       const now = this.world.getGameTimeValue();
-      const disguiseEnd = (Math.imul(getMinutesPerHour(), DISGUISE_HOURS) + this.disguiseStartTime) | 0;
+      const disguiseEnd = disguiseEndTime(this);
       if ((now | 0) >= disguiseEnd) {
         return 1;                           // no disguise running
       }
-      const shotWindow = (Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS)) >>> 0;
-      const windowEnd = addGameTime(this.lastShotTime.value, shotWindow);
+      const windowEnd = recentShotWindowEnd(this);
       // fired within the last RECENT_SHOT_HOURS (the original reads the time again here)
       if (uge(windowEnd, this.world.getGameTimeValue())) {
         return 1;
@@ -624,18 +642,7 @@ export class CCharacter extends CMobileObject {
       }
       if (killer !== 0) {
         const hostB = this.getHostObject();
-        let visible = false;
-        if (hostB.isVisible() !== 0) {
-          visible = true;
-        } else if (killer.isVisible() !== 0) {
-          visible = true;
-        } else if (killer.getKind() === KIND.CHARACTER) {
-          const killerHost = (killer as CCharacter).getHostObject();
-          if (killerHost.isVisible() !== 0) {
-            visible = true;
-          }
-        }
-        if (visible) {
+        if (isFightVisible(hostB, killer)) {
           if (this.world.getLocalPlayer() === this.owner) {
             playGameSound(forType(DEATH_SOUNDS, this.unitType), 0);
           }
@@ -808,18 +815,7 @@ export class CCharacter extends CMobileObject {
         if (!ugt(readyTime, now)) {
           super.attack(target);
           host = this.getHostObject();
-          let visible = false;
-          if (host.isVisible() !== 0) {
-            visible = true;
-          } else if (target.isVisible() !== 0) {
-            visible = true;
-          } else if (target.getKind() === KIND.CHARACTER) {
-            const targetHost = (target as CCharacter).getHostObject();
-            if (targetHost.isVisible() !== 0) {
-              visible = true;
-            }
-          }
-          if (visible) {
+          if (isFightVisible(host, target)) {
             playGameSound(UNIT_SHOT_SOUNDS[this.unitType], 0);
           }
           const shotTime = this.world.getGameTimeValue();
@@ -1141,8 +1137,7 @@ export class CCharacter extends CMobileObject {
         if (this.getUnitType() === UNIT_TYPE.HITMAN) {
           // fired within the last RECENT_SHOT_HOURS
           const now = this.world.getGameTimeValue();
-          const shotWindow = (Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS)) >>> 0;
-          const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
+          const windowEnd = recentShotWindowEnd(this) >>> 0;
           if (isUnsignedGreater(windowEnd, now) !== 0) {
             return HITMAN_FIXED_MIN_DAMAGE;
           }
@@ -1159,8 +1154,7 @@ export class CCharacter extends CMobileObject {
         if (this.getUnitType() === UNIT_TYPE.HITMAN) {
           // fired within the last RECENT_SHOT_HOURS
           const now = this.world.getGameTimeValue();
-          const shotWindow = (Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS)) >>> 0;
-          const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
+          const windowEnd = recentShotWindowEnd(this) >>> 0;
           if (isUnsignedGreater(windowEnd, now) !== 0) {
             return HITMAN_FIXED_MAX_DAMAGE;
           }
@@ -1529,7 +1523,7 @@ export class CCharacter extends CMobileObject {
     /** 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
     isDisguised() {
       const now = this.world.getGameTimeValue();
-      const disguiseEnd = (Math.imul(getMinutesPerHour(), DISGUISE_HOURS) + this.disguiseStartTime) | 0;
+      const disguiseEnd = disguiseEndTime(this);
       if (now >= disguiseEnd) {
         return 0;
       }
