@@ -20,8 +20,9 @@ import { selectOnly, toggleObjectSelection } from "./selection.ts";
 // </imports>
 import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObject } from "../classes.ts";
 
-// Mouse click on a large button: cursor by command id - 1 (0..5), table at 0x4771e8.
-const CURSOR_BY_COMMAND = [0x412acd, 0x412adc, 0x412a7d, 0x412acd, 0x412a7d, 0x412acd];
+// Mouse click on a large button: the cursor of the armed command, by unit command id - 1 (ids 1..6; the original's
+// jump table at 0x4771e8 holds the address of each setCursor call). Any other id shows CURSOR.GOTO.
+const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.PROTECT, CURSOR.GOTO, CURSOR.ATTACK, CURSOR.GOTO, CURSOR.ATTACK];
 
 // Original: sub_411f84 at 0x411f84
 // Only the low 16 bits of mouseX/mouseY are used. Returns 0, or 1 when the CInfoWindow could not be
@@ -328,20 +329,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
             const armedCode = btn.getCommandCode();
             screen.armedCommand = int16(armedCode);
             const cursorIndex = int16(armedCode) - 1;
-            const target = ugt(cursorIndex, 5) ? 0x412a7d : CURSOR_BY_COMMAND[cursorIndex];
-            switch (target) {
-              case 0x412a7d:                                          // ids 3, 5 and default
-                G.app.setCursor(CURSOR.GOTO);
-                break;
-              case 0x412acd:                                          // ids 1, 4, 6
-                G.app.setCursor(CURSOR.ATTACK);
-                break;
-              case 0x412adc:                                          // id 2
-                G.app.setCursor(CURSOR.PROTECT);
-                break;
-              default:
-                throw new Error('sub_411f84: unexpected jump-table target 0x' + target.toString(16) + ' (CURSOR_BY_COMMAND)');
-            }
+            G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
             shouldDisarm = 0;
           } else {
             if (unit !== 0) {
