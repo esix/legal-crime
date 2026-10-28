@@ -752,7 +752,7 @@ export class CJoinGameScreen {
 
 // Helper (not an original function): the shared tail of handleNetworkPacket (at 0x418b10) when opening an info
 // window failed.
-function discardPacketInfoWindow(infoWin: CInfoWindow | 0, res: any) {
+function discardPacketInfoWindow(infoWin: CInfoWindow | 0, res: number) {
   if (infoWin === 0) {
     return res;
   }
@@ -765,7 +765,7 @@ function discardPacketInfoWindow(infoWin: CInfoWindow | 0, res: any) {
 
 // Helper (not an original function): the shared tail of updateJoinHandshake (at 0x418eec) when opening an info
 // window failed (res is that result, 0).
-function discardHandshakeInfoWindow(infoWin: CInfoWindow | 0, res: any) {
+function discardHandshakeInfoWindow(infoWin: CInfoWindow | 0, res: number) {
   if (infoWin) {
     res = infoWin.releaseSurface();
     crtOperatorDelete(infoWin);
