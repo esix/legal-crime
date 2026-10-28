@@ -243,7 +243,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.pendingPackets = zeroInit({}, "CList");
         o.sequenceNumber = 0;
         o.lastKeepaliveTick = 0;
-        o.hasServerReply = 0;
+        o.connected = 0;
         o.replyTick = 0;
         o.serverAddressBlock = new Uint8Array(16);
     }],
@@ -1314,7 +1314,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.palette = 0;
         o.hoveredButton = 0;
         o.hasChosenSession = 0;
-        o.hasServerReply = 0;
+        o.isListServerConnected = 0;
         o.silentTickCount = 0;
         o.isUnreachableWindowShown = 0;
         o.peerScrollBar = zeroInit({}, "CScrollBar");
@@ -3975,7 +3975,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CApp": { field_0x0: "display", field_0x4: "primarySurface", field_0x8: "backBuffer", field_0xc: "isActive", field_0x10: "arrowCursor", field_0x14: "gotoCursor", field_0x18: "attackCursor", field_0x1c: "protectCursor", field_0x20: "cursorIndex", field_0x24: "mainMenu", field_0x28: "creditsScreen", field_0x2c: "preferencesScreen", field_0x30: "newGameScreen", field_0x34: "joinGameScreen", field_0x38: "startNetScreen", field_0x3c: "gameEndScreen", field_0x40: "scenarioScreen", field_0x44: "videoPlayer", field_0x48: "isInGame", field_0x4c: "gameScreen", field_0x50: "font14", field_0x54: "font16", field_0x58: "font24Bold", field_0x5c: "font16Bold", field_0x60: "font28Bold", field_0x64: "listCommunication", field_0x68: "gameList", field_0x7c: "lastHousekeepingTick", field_0x80: "hostAddress", field_0xd0: "hostPort", field_0xd4: "isJoinPending", field_0xd8: "joinViaServer", field_0xdc: "joinRetryCount", field_0xe0: "gameComm", field_0xe4: "audio", field_0xe8: "soundSlots", field_0xd450: "config", field_0xd874: "focusedWidget", field_0xd878: "world", field_0xd87c: "isHost", field_0xd880: "hasGameStarted", field_0xd884: "infoWindow", field_0xd888: "infoWindowMode", field_0xd88c: "gameEndMessage", field_0xe890: "hasWon", field_0xe894: "schedulerStepMs", field_0xe898: "avgFrameMs", field_0xe89c: "timerPeriodMs", field_0xe8a0: "schedulerTimeSum", field_0xe8a4: "frameTimeSum", field_0xe8a8: "lastSyncPhase", field_0xe8ac: "syncPhaseSamples", field_0xe8b0: "frameSamples", field_0xe8b4: "licenceScreen", field_0xe8b8: "stats", field_0x107d0: "soundVolume", field_0x107d4: "musicVolume", field_0x107d8: "listServerLink", field_0x10808: "lastAnnounceTick", field_0x1080c: "isCharTranslationOn", field_0x10810: "serverList", field_0x10824: "playerList", field_0x10834: "kickedGames" },
     "CAppConfig": { field_0x0: "playerName", field_0x14: "newGameOption", field_0x18: "viewInset", field_0x1c: "serverAddresses", field_0x33c: "serverAddressCount", field_0x340: "locationName", field_0x34c: "soundVolume", field_0x350: "musicVolume", field_0x354: "commSettings", field_0x368: "localAddress", field_0x3b8: "currentEpisode", field_0x3bc: "highestEpisode", field_0x3c0: "hostAddress", field_0x410: "serverPort", field_0x412: "usageCounters", field_0x41a: "usageFlags" },
     "CAppStats": { field_0x0: "playerNames", field_0x1a4: "players", field_0x1f4: "cashHistory", field_0xba4: "incomeHistory", field_0x1554: "unitCountHistory", field_0x1f04: "playerCount", field_0x1f08: "sampleColumn", field_0x1f0c: "samplesPerColumn", field_0x1f10: "columnSamples", field_0x1f14: "lastSampleTick" },
-    "CListServerLink": { field_0x0: "pendingPackets", field_0x10: "sequenceNumber", field_0x14: "lastKeepaliveTick", field_0x18: "hasServerReply", field_0x1c: "replyTick", field_0x20: "serverAddressBlock" },
+    "CListServerLink": { field_0x0: "pendingPackets", field_0x10: "sequenceNumber", field_0x14: "lastKeepaliveTick", field_0x18: "connected", field_0x1c: "replyTick", field_0x20: "serverAddressBlock" },
     "CServerList": { field_0x0: "records", field_0x10: "sortMode" },
     "CKickedGameList": { field_0x0: "entries" },
     "CGameList": { field_0x0: "gameRecords", field_0x10: "sortMode" },
@@ -4084,7 +4084,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CScheduler": { field_0x4: "pages", field_0x8: "yearOverflowCount", field_0xc: "currentDay", field_0x10: "currentHour", field_0x14: "currentMinute", field_0x18: "cursorPage", field_0x1c: "cursorDay", field_0x20: "cursorHour", field_0x24: "cursorMinute" },
     "CCoarseScheduler": { field_0x28: "slotPages", field_0x2c: "currentSlot" },
     "CSoundSlot": { field_0x0: "wavePath", field_0x100: "waveFormat", field_0x104: "soundBuffer" },
-    "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "hasServerReply", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "peerScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerNames", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "joinedSlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "hostSockAddr", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
+    "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "isListServerConnected", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "peerScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerNames", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "joinedSlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "hostSockAddr", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
     "CStaticObject": { field_0x28: "cellPos", field_0x2c: "occupants", field_0x40: "parentBlock" },
     "CStringTable": { field_0x128: "language" },
     "ScenarioText": { field_0x0: "name", field_0x4: "storyLines", field_0x3c: "objectiveLines", field_0x48: "mapName" },

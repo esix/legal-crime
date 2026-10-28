@@ -74,7 +74,7 @@ export class CStartNetScreen {
     declare palette: number;                       // only zeroed by the constructor
     declare hoveredButton: number;
     declare hasChosenSession: number;
-    declare hasServerReply: number;
+    declare isListServerConnected: number;         // the app's list-server link state (G.app.hasServerReply()), refreshed by the constructor and checkServerReachable
     declare silentTickCount: number;
     declare isUnreachableWindowShown: number;
     declare peerScrollBar: CScrollBar;
@@ -153,9 +153,9 @@ export class CStartNetScreen {
       }
       this.serverList = G.app.getServerList();
       if (G.app.isListServerConnected() !== 0) {
-        this.hasServerReply = 1;
+        this.isListServerConnected = 1;
       } else {
-        this.hasServerReply = 0;
+        this.isListServerConnected = 0;
       }
       this.silentTickCount = 0;
       this.isUnreachableWindowShown = 0;
@@ -466,7 +466,7 @@ export class CStartNetScreen {
         rect.bottom = AREAS[10].y2;
         backBuffer.drawSurface(this.buttonsSurface, rect, AREAS[0].x, AREAS[0].y);
       }
-      if (this.hasServerReply !== 0) {
+      if (this.isListServerConnected !== 0) {
         srcRow = 0x11;
         dstRow = 1;
         rect.left = AREAS[17].x;
@@ -498,13 +498,13 @@ export class CStartNetScreen {
         rect.bottom = AREAS[srcRow].y2;
         const dstX = AREAS[dstRow].x;
         const dstY = AREAS[dstRow].y;
-        if (this.hoveredButton !== 1 || this.hasServerReply !== 0) {
+        if (this.hoveredButton !== 1 || this.isListServerConnected !== 0) {
           backBuffer.drawSurface(this.buttonsSurface, rect, dstX, dstY);
         }
       }
 
       // ---- animation frame ----
-      if (this.hasServerReply === 0) {
+      if (this.isListServerConnected === 0) {
         if (this.animFrame > 0x11) {
           this.animFrame = 0;
         }
@@ -1011,7 +1011,7 @@ export class CStartNetScreen {
             if (i === 0) {
               spriteRow = 5;
             } else if (i === 1) {
-              if (this.hasServerReply === 0) {
+              if (this.isListServerConnected === 0) {
                 return 0;
               }
               spriteRow = 7;
@@ -1093,7 +1093,7 @@ export class CStartNetScreen {
           const button = AREAS[i];
           if (!(button.x > mouseX) && !(mouseX > button.x2) && !(mouseY < button.y) &&
               !(mouseY > button.y2)) {
-            if (i !== 1 || this.hasServerReply !== 0) {
+            if (i !== 1 || this.isListServerConnected !== 0) {
               hovered = i;
             }
           }
@@ -1135,7 +1135,7 @@ export class CStartNetScreen {
       }
       let result: any = packet.getMessageType();
       if (result === 0x100) {
-        if (this.hasServerReply === 0) {
+        if (this.isListServerConnected === 0) {
           this.silentTickCount = 0;
         }
         const status = packet.readConnectStatus();
@@ -1253,15 +1253,15 @@ export class CStartNetScreen {
       G.app.getGameList();
       if (G.app.isListServerConnected() !== 0) {
         this.silentTickCount = 0;
-        this.hasServerReply = 1;
+        this.isListServerConnected = 1;
       } else {
-        this.hasServerReply = 0;
+        this.isListServerConnected = 0;
       }
       this.silentTickCount = (this.silentTickCount + 1) | 0;
       let result: any = this.silentTickCount;
-      if (!((result | 0) > 5 && this.hasServerReply === 0 && this.isUnreachableWindowShown === 0)) {
+      if (!((result | 0) > 5 && this.isListServerConnected === 0 && this.isUnreachableWindowShown === 0)) {
         result = G.app.hasInfoWindow();
-        if (result !== 0 && this.hasServerReply !== 0 && this.isUnreachableWindowShown === 1) {
+        if (result !== 0 && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {
           result = G.app.replaceInfoWindow(0, INFO_WINDOW_MODE.NONE);
           this.isUnreachableWindowShown = 0;
         }

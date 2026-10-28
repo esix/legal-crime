@@ -288,7 +288,7 @@ export class CApp {
         crtVecCtor(this.soundSlots, 0x108, SOUND_SLOT_COUNT, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
         this.config.initAppConfig();
         this.stats.initStats();
-        this.listServerLink.initPacketQueue();
+        this.listServerLink.initListServerLink();
         this.serverList.initSortedList();
         this.playerList.initObjList();
         this.kickedGames.initKickedGameList();
@@ -447,7 +447,7 @@ export class CApp {
         this.kickedGames.destroyKickedGameList();
         this.playerList.destroyObjList();
         this.serverList.destroySortedList();
-        this.listServerLink.destroyPacketQueue();
+        this.listServerLink.destroyListServerLink();
         // CAppConfig's destructor is empty
         emptyAppConfigDtor();
         destroySoundSlotArray(this.soundSlots);

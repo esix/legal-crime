@@ -17,7 +17,7 @@ export class CListServerLink {
     declare pendingPackets: CList<CPendingServerPacket>;
     declare sequenceNumber: number;
     declare lastKeepaliveTick: number;
-    declare hasServerReply: number;
+    declare connected: number;
     declare replyTick: number;
     declare serverAddressBlock: Uint8Array;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
@@ -26,18 +26,18 @@ export class CListServerLink {
     // Original: sub_461180 at 0x461180
     // replyTick is not written.
     /** Constructor: inits the pending-packet list, sequence counter, timers and data block. */
-    initPacketQueue(): this {
+    initListServerLink(): this {
       this.pendingPackets.initList();
       this.sequenceNumber = 1;
       this.lastKeepaliveTick = 0;
-      this.hasServerReply = 0;
+      this.connected = 0;
       memset(this.serverAddressBlock, 0, 0x10);
       return this;
     }
 
     // Original: sub_4611b0 at 0x4611b0
     /** Destructor: deletes every pending packet, then destroys the list. */
-    destroyPacketQueue() {
+    destroyListServerLink() {
       let entry = this.pendingPackets.moveFirst();
       if (entry !== 0) {
         do {
@@ -53,9 +53,9 @@ export class CListServerLink {
     }
 
     // Original: sub_41ee70 at 0x41ee70
-    /** Returns the connected flag hasServerReply. */
+    /** Returns the connected flag. */
     isConnected() {
-      return this.hasServerReply;
+      return this.connected;
     }
 
     // Original: sub_41ee90 at 0x41ee90
@@ -69,7 +69,7 @@ export class CListServerLink {
     // Returns this.
     /** Sets the connected flag and zeroes the keepalive timestamp so a ping is sent at once. */
     markConnected() {
-      this.hasServerReply = 1;
+      this.connected = 1;
       this.lastKeepaliveTick = 0;
       return this;
     }
@@ -127,11 +127,11 @@ export class CListServerLink {
         result = reply !== null ? 1 : 0;
         if (reply !== null) {
           if ((reply.status & 0xffff) === 1) {
-            this.hasServerReply = 1;
+            this.connected = 1;
             result = readTickCount();
             this.replyTick = result | 0;
           } else {
-            this.hasServerReply = 0;
+            this.connected = 0;
           }
         }
       }
@@ -161,7 +161,7 @@ export class CListServerLink {
         }
         return rc;
       }
-      if (this.hasServerReply !== 0) {
+      if (this.connected !== 0) {
         // The tick count is unsigned but the original compares it as signed 32-bit
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + 0x7530) | 0)) {
           const keepalive = new CDatagram().initDatagram();
@@ -186,7 +186,7 @@ export class CListServerLink {
       }
       for (;;) {
         if (entry.getPendingResendCount() > 5) {
-          this.hasServerReply = 0;
+          this.connected = 0;
           this.pendingPackets.removeCurrent();
           if ((entry as CPendingServerPacket | 0) !== 0) {
             entry.destroy(1);
