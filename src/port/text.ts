@@ -1,14 +1,13 @@
-// Text helpers: copying lines, tokenizing, number formatting, character translation and shadowed text drawing.
+// Text helpers: copying lines, tokenizing, number formatting and character translation. (The shadowed text drawing
+// functions are in textStyle.ts, next to their named arguments.)
 // <imports>
-import { drawText, textWidth } from "../host/draw.ts";
 import { cp1251Byte } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
 import { cbyte, int8 } from "../runtime/mem.ts";
-import { CTYPE, ctypeFlags, format, strlen } from "./crt.ts";
-import { ALIGN_CENTER, ALIGN_RIGHT } from "./textStyle.ts";
+import { CTYPE, ctypeFlags, format } from "./crt.ts";
 // </imports>
-import type { Surface } from "../host/display.ts";
-import type { Font } from "../host/draw.ts";
+// TODO(r16): the importers of these two names switch to ./textStyle.ts, then this re-export goes.
+export { drawShadowedText, drawShadowedTextAligned } from "./textStyle.ts";
 import type { CText } from "../runtime/mem.ts";
 
 // Original: sub_404fd8 at 0x404fd8
@@ -57,40 +56,6 @@ export function formatNumberWithSpaces(value: number): string {
     return text;
 }
 
-// Original: sub_40f126 at 0x40f126
-// text is a string-table entry (typed string | 0); a NULL text is never passed.
-// colorIndex + ALIGN_CENTER (100) centres the text. Draws text with a 2-pixel shadow (colour 0x101010) and then in
-// the colour picked by colorIndex, shortened until it fits maxWidth. fontIndex is a FONT, colorIndex a TEXT_COLOR
-// (textStyle.ts); this colour table is not the one of drawShadowedTextAligned.
-/** Draws width-clipped text with a dark shadow in a palette colour, optionally centred. */
-export function drawShadowedText(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
-    if (surface === 0) {
-        return; // the original returns a stale value here
-    }
-    let align: 'left' | 'center' | 'right' = 'left';
-    if (colorIndex >= ALIGN_CENTER) {
-        colorIndex -= ALIGN_CENTER;
-        align = 'center';
-    }
-    const font = G.app.getFont(fontIndex);
-    const len = fittingLength(font, text as CText, maxWidth);
-    drawText(surface, text as CText, len, x + 2, y + 2, font, 0x101010, align);
-    const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];   // TEXT_COLOR, as COLORREFs
-    drawText(surface, text as CText, len, x, y, font, COLORS[colorIndex] ?? 0x7bf7ff, align);
-}
-
-// Number of characters of `text` drawn in maxWidth: the longest prefix that fits, but at least one character.
-// Like the original, a text that fits counts its terminating NUL too (an empty text draws just the NUL).
-function fittingLength(font: Font, text: CText, maxWidth: number): number {
-    let len = strlen(text) + 1;
-    if (len > 1) {
-        do {
-            len--;
-        } while (textWidth(font, text, len) > maxWidth && len > 1);
-    }
-    return len;
-}
-
 // Original: sub_419210 at 0x419210
 // Copies characters up to (not including) the first NUL or '\n', writes a terminating NUL and returns the
 // number of characters copied.
@@ -113,34 +78,6 @@ export function copyTextLine(dest: Uint8Array | Int8Array, src: CText): number {
     }
     dest[count] = 0;
     return count;
-}
-
-// Original: sub_41a648 at 0x41a648
-// text is a string-table entry (typed string | 0); a NULL text is never passed.
-// fontIndex + ALIGN_CENTER (100) centres the text, + ALIGN_RIGHT (200) right-aligns it. Draws text with a 2-pixel
-// shadow (colour 0x101010, skipped when colorIndex is 5) and then in the colour picked by colorIndex, shortened until
-// it fits maxWidth. fontIndex is a FONT, colorIndex an ALIGNED_TEXT_COLOR (textStyle.ts); this colour table is not
-// the one of drawShadowedText.
-/** Draws text clipped to a width with a drop shadow, alignment and colour by index. */
-export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
-    if (surface === 0) {
-        return; // the original returns a stale value here
-    }
-    let align: 'left' | 'center' | 'right' = 'left';
-    if (fontIndex >= ALIGN_RIGHT) {
-        fontIndex -= ALIGN_RIGHT;
-        align = 'right';
-    } else if (fontIndex >= ALIGN_CENTER) {
-        fontIndex -= ALIGN_CENTER;
-        align = 'center';
-    }
-    const font = G.app.getFont(fontIndex);
-    const len = fittingLength(font, text as CText, maxWidth);
-    if (colorIndex !== 5) {
-        drawText(surface, text as CText, len, x + 2, y + 2, font, 0x101010, align);
-    }
-    const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];   // ALIGNED_TEXT_COLOR, as COLORREFs
-    drawText(surface, text as CText, len, x, y, font, COLORS[colorIndex] ?? 0x00ffff, align);
 }
 
 // Original: sub_437390 at 0x437390
