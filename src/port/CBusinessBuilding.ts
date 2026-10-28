@@ -6,24 +6,23 @@
 import { G } from "../runtime/globals.ts";
 import { cbyte, fieldPtr, highInt16, int16, pack16, udiv32, uge, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
-import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
+import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptCapture } from "./business/capture.ts";
 import { draw } from "./business/drawing.ts";
-import { getBusinessValueTier } from "./cityMap.ts";
+import { drawInfoPanel } from "./business/infoPanel.ts";
 import { CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
-import { DEMOLISH_FAVOURS, RAID_FAVOURS, findFavourLadderStep } from "./favours.ts";
-import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
+import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
+import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
-import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT } from "./hudIds.ts";
+import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
-import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
 
 /** Timer event codes of CBusinessBuilding. */
 const BUSINESS_EVENT = {
@@ -209,186 +208,8 @@ export class CBusinessBuilding extends CStaticObject {
       return blk.ensureCollectorFor(this);
     }
 
-    // Original: sub_421370 at 0x421370
-    // Sets up the HUD buttons for this building and draws its portrait in the panel: the business type menu while it
-    // is open on this building, the owner's buttons on the local player's idle building, else the favour buttons
-    // against a seen building of another player (or of no player). shiftHeld is not read.
-    drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte buffer and run into other
-      // locals; the port formats into JS strings, so nothing is overwritten.
-      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
-        clearGameHudButton(i);
-      }
-      if (this.world.getLocalPlayer() === this.owner && this.currentCommand === 0) {
-        if (G.businessMenuBuilding !== 0 && int16(G.businessMenuKind) !== 0) {
-          // an open business type menu shows only on the building it was opened on
-          if (G.businessMenuBuilding === this) {
-            this.fillBusinessTypeMenu();
-          }
-        } else {
-          this.fillOwnBuildingButtons();
-        }
-      } else {
-        this.fillRivalBuildingButtons();
-      }
-      const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
-    }
-
-    // Part of drawInfoPanel (sub_421370): the open business type menu (BUILDING_COMMAND.MENU_BOOTLEGGING ..
-    // MENU_SUPPORT). An "Upgrade to %s" button for each of the first five business types of the menu's illegal kind
-    // that fit the block's district and this business's tier and that the owner may open, then "Back".
-    private fillBusinessTypeMenu() {
-      let row = 0;                         // 16-bit counter
-      // 16-bit counter. (The original's do-while loop runs its first pass unconditionally; 0 passes the test anyway.)
-      for (let bizType = 0; bizType < BUSINESS_TYPE_COUNT; bizType = (bizType + 1) & 0xffff) {
-        const bizEntry = BUSINESS_TYPES[int16(bizType)];
-        const districtClass = bizEntry.districtClass;
-        if (districtClass !== DISTRICT_CLASS.ANY) {
-          const blk = this.parentBlock as CCityBlock;
-          if (blk.getDistrictClass() !== districtClass) {
-            continue;
-          }
-        }
-        if (bizEntry.tier !== BUSINESS_TYPES[this.businessType].tier) {
-          continue;
-        }
-        if (bizEntry.illegalKind !== int16(G.businessMenuKind)) {
-          continue;
-        }
-        const own = this.owner as CPlayer;
-        if (own.canOpenBusiness(int16(bizType)) === 0) {
-          continue;
-        }
-        if (row < 5) {
-          const favourCost = own.getPermitFavourCost(int16(bizType));
-          let message;
-          if (favourCost < 1) {
-            const numStr = formatNumberWithSpaces(bizEntry.price);
-            const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 9);   // "Upgrade to %s ($%s)"
-            message = format(fmt, bizEntry.name, numStr);
-          } else if (favourCost === 1) {
-            const numStr = formatNumberWithSpaces(bizEntry.price);
-            const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xa);   // "Upgrade to %s ($%s and 1 Police favour point)"
-            message = format(fmt, bizEntry.name, numStr);
-          } else {
-            const numStr = formatNumberWithSpaces(bizEntry.price);
-            const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xb);   // "Upgrade to %s ($%s and %ld Police favour points)"
-            message = format(fmt, bizEntry.name, numStr, favourCost);
-          }
-          setGameHudButton((bizType + BUILDING_COMMAND.UPGRADE_FIRST) & 0xffff, int16(row), HUD_SPRITE.UPGRADE, message, 0x75);   // 'u'
-        }
-        row = (row + 1) & 0xffff;
-      }
-      const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xc);   // "Back"
-      setGameHudButton(BUILDING_COMMAND.MENU_BACK, 5, HUD_SPRITE.BACK, label, 0x72);   // 'r'
-    }
-
-    // Part of drawInfoPanel (sub_421370): the buttons of the local player's idle building. A legal business offers
-    // the five business type menus; an illegal one offers repair while damaged, or sale at full hit points; a training
-    // centre that is not yet the recruit base offers "Set as primary training center" while idle or recruiting.
-    private fillOwnBuildingButtons() {
-      if (this.getIllegalKind() === ILLEGAL_KIND.LEGAL) {
-        setGameHudButton(BUILDING_COMMAND.MENU_BOOTLEGGING, 0, HUD_SPRITE.BOOTLEGGING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 1), 0x72);   // 'r': "Upgrade to Bootlegging biz"
-        setGameHudButton(BUILDING_COMMAND.MENU_ENTERTAINMENT, 1, HUD_SPRITE.ENTERTAINMENT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 2), 0x72);   // 'r': "Upgrade to Entertainment biz"
-        setGameHudButton(BUILDING_COMMAND.MENU_GAMBLING, 2, HUD_SPRITE.GAMBLING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 3), 0x72);   // 'r': "Upgrade to Gambling biz"
-        setGameHudButton(BUILDING_COMMAND.MENU_TROUBLESHOOTING, 3, HUD_SPRITE.TROUBLESHOOTING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 4), 0x72);   // 'r': "Upgrade to Troubleshooting biz"
-        setGameHudButton(BUILDING_COMMAND.MENU_SUPPORT, 4, HUD_SPRITE.SUPPORT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 5), 0x72);   // 'r': "Upgrade to Supporting biz"
-      }
-      const hp = this.getHitPoints();
-      const maxHp = this.getMaxHitPoints();
-      if (ult(hp, maxHp)) {
-        if (this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-          const repairCostPerHp = this.getRepairCost();
-          const missingHp = (this.getMaxHitPoints() - this.getHitPoints()) | 0;   // both asked again
-          const repairTotal = Math.imul(repairCostPerHp, missingHp);  // low 32 bits used
-          const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 6);   // "Repair ($%ld)"
-          const message = format(fmt, repairTotal);
-          setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);   // 'r'
-        }
-      }
-      if (this.getHitPoints() === this.getMaxHitPoints()) {   // both asked again
-        if (this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-          const price = fromInt32(BUSINESS_TYPES[this.businessType].price);
-          // float64 0.5; truncated to int32
-          const salePrice = crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
-          const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
-          const message = format(fmt, salePrice);
-          setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);   // 's'
-        }
-      }
-      if (this.getBusinessCategory() !== BUSINESS_CATEGORY.TRAINING_CENTER) {
-        return;
-      }
-      const ownerPlayer = this.owner as CPlayer;
-      if (ownerPlayer.findRecruitBase() === this) {
-        return;
-      }
-      if (this.getCurrentCommand() !== 0) {
-        const command = this.getCurrentCommand() as CCommand;
-        if ((command.getFactoryId() & 0xff) !== FACTORY_ID.RECRUIT) {
-          return;
-        }
-      }
-      const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 8);   // "Set as primary training center"
-      setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);   // 'p'
-    }
-
-    // Part of drawInfoPanel (sub_421370): the favour buttons of a building that is not the local player's idle one.
-    // Only for a building of another player (or of no player) that the local player has seen as its current type:
-    // raid and demolish (an illegal business, with the favours for its district and tier), and brownout (no brownout
-    // running).
-    private fillRivalBuildingButtons() {
-      if (this.world.getLocalPlayer() === this.owner) {
-        return;                            // the local player's building with a command running
-      }
-      if (this.localRelation === RELATION.UNSEEN) {
-        return;
-      }
-      if (this.displayedBusinessType !== this.businessType) {
-        return;
-      }
-      if (this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-        const localHasFavours = (favour: number) => (this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour);
-        if (findFavourLadderStep(RAID_FAVOURS, () => this.getDistrictClass(), this.businessType, localHasFavours) !== null) {
-          // The favour of the button text: tier 2 always shows the slum price.
-          let favour;
-          const valueTier = getBusinessValueTier(this.businessType);
-          if (valueTier === 0) {
-            favour = this.getDistrictClass() === DISTRICT_CLASS.SLUM ? FAVOUR.RAID_SLUM_TIER0 : FAVOUR.RAID_MIDDLE_TIER0;
-          } else if (valueTier === 1) {
-            favour = this.getDistrictClass() === DISTRICT_CLASS.SLUM ? FAVOUR.RAID_SLUM_TIER1 : FAVOUR.RAID_MIDDLE_TIER1;
-          } else {
-            favour = FAVOUR.RAID_SLUM_TIER2;
-          }
-          const raidLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xd, 0xe);   // "Ask Cops to raid the business"
-          setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, raidLabel, 0x75);   // 'u'
-        }
-        if (findFavourLadderStep(DEMOLISH_FAVOURS, () => this.getDistrictClass(), this.businessType, localHasFavours) !== null) {
-          let favour;
-          const tier = getBusinessValueTier(this.businessType);
-          if (tier === 0) {
-            favour = FAVOUR.DEMOLISH_SLUM_TIER0;
-          } else if (tier === 1) {
-            favour = FAVOUR.DEMOLISH_SLUM_TIER1;
-          } else {
-            favour = FAVOUR.DEMOLISH_SLUM_TIER2;
-          }
-          const demolishLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xf, 0x10);   // "Ask Mayor to demolish the building"
-          setGameHudButton(BUILDING_COMMAND.DEMOLISH, 4, HUD_SPRITE.DEMOLISH, demolishLabel, 0x75);   // 'u'
-        }
-      }
-      const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
-      if (localPlayer.hasFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK) === 0) {
-        return;
-      }
-      const block = this.parentBlock as CCityBlock;
-      if (block.isBrownoutOver() === 0) {
-        return;
-      }
-      const brownoutLabel = favourButtonText(FAVOUR.BROWNOUT_HALF_WEEK, TEXT_GROUP.BUSINESS, 0x11, 0x12);   // "Ask Mayor to arrange brownout"
-      setGameHudButton(BUILDING_COMMAND.BROWNOUT, 3, HUD_SPRITE.BROWNOUT, brownoutLabel, 0x75);   // 'u'
-    }
+    /** Sets up this building's HUD buttons and draws its portrait in the info panel (business/infoPanel.ts). */
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) { return drawInfoPanel(this, surface, shiftHeld); }
 
     // Original: sub_421c53 at 0x421c53
     getKind() {
