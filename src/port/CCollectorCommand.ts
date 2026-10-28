@@ -13,7 +13,7 @@ import { isUnsignedGreater } from "./math.ts";
 // </imports>
 import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CPtr, CStaticObject, CWorld } from "./classes.ts";
 
-// Initial "nearest so far" distance of findNearestCashDepot (float32).
+// Initial "nearest so far" distance of findNearestCashDepot (float32). TODO(r13): move to ids.ts (P2's FAR_DISTANCE).
 const FAR_DISTANCE = 10000;
 
 // vtable 0x483dc0

@@ -6,7 +6,7 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
-import { PLACEMENT_KIND } from "./ids.ts";
+import { PLACEMENT_KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CTileSet, CWorld } from "./classes.ts";
 
@@ -118,7 +118,7 @@ export class CGameObject {
 
     // Original: sub_414f55 at 0x414f55
     // Returns the result of the last removeFromCategoryList call.
-    /** Called on removal; unregisters from world lists 0..14 and releases references. */
+    /** Called on removal; removes the object from every world list but the delete queue (WORLD_LIST 0..14). */
     onRemovedFromWorld() {
         let i = 0;                         // 16-bit counter
         let result;
@@ -126,7 +126,7 @@ export class CGameObject {
             const category = int16(i);
             result = (this.world as CWorld).removeFromCategoryList(this, category);
             i = (i + 1) & 0xffff;
-        } while (i < 0xf);
+        } while (i < WORLD_LIST.DELETE_QUEUE);   // every list below the delete queue
         return result;
     }
 

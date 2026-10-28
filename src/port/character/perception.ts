@@ -9,7 +9,7 @@ import { randomBelow } from "../random.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 
-// Initial "nearest so far" distance of the target searches (float32).
+// Initial "nearest so far" distance of the target searches (float32). TODO(r13): move to ids.ts (P2's FAR_DISTANCE).
 const FAR_DISTANCE = 10000;
 // Distance up to which a unit in ORDER_MODE.DEFAULT (and a terrorist against a cadillac) attacks (float32).
 const CLOSE_ATTACK_DISTANCE = 5;

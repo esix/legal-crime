@@ -26,6 +26,19 @@ export interface MapStartPoint {
     y: number;
 }
 
+// Block records per CMapBlockChunkControl, and start points per CMapStartPointChunkControl.
+const BLOCK_CHUNK_SIZE = 0x14;
+const START_POINT_CHUNK_SIZE = 0x1e;
+// The record sizes in the original (elemPtr strides): a block record is three int16, a start point two.
+const BLOCK_RECORD_SIZE = 6;
+const START_POINT_SIZE = 4;
+// Capacities of blockRecords and startPoints: loadMapFile fails when a map reaches them.
+const MAX_BLOCK_RECORDS = 0x1388;
+const MAX_START_POINTS = 0xc8;
+// The map side (XDIM = YDIM) a map file may have.
+const MIN_MAP_SIZE = 0x20;
+const MAX_MAP_SIZE = 0xc8;
+
 // vtable 0x475e3c
 export class CMapSetupControl extends CControl {
     declare mapHeight: number;
@@ -35,8 +48,8 @@ export class CMapSetupControl extends CControl {
     declare blockRecordCursor: number;      // next free blockRecords slot while chunks are appended
     declare startPointCount: number;
     declare startPointCursor: number;       // next free startPoints slot while chunks are appended
-    declare blockRecords: MapBlockRecord[]; // 5000 entries
-    declare startPoints: MapStartPoint[];   // 200 entries
+    declare blockRecords: MapBlockRecord[]; // MAX_BLOCK_RECORDS (5000) entries
+    declare startPoints: MapStartPoint[];   // MAX_START_POINTS (200) entries
     declare alliedVictoryMode: number;
     declare startingMoney: number;
 
@@ -55,20 +68,20 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403480 at 0x403480
-    // Splits the block records into CMapBlockChunkControl chunks of <= 0x14 and the start points into
-    // CMapStartPointChunkControl chunks of <= 0x1e, and issues each chunk to the world.
+    // Splits the block records into CMapBlockChunkControl chunks of <= BLOCK_CHUNK_SIZE and the start points into
+    // CMapStartPointChunkControl chunks of <= START_POINT_CHUNK_SIZE, and issues each chunk to the world.
     onAfterIssue() {
       let start = 0;
       if (this.blockRecordCount > start) {
         do {
           const remaining = this.blockRecordCount - start;
           const blockIdx = start;
-          if (remaining > 0x14) {
-            let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, blockIdx, 6), 0x14);
+          if (remaining > BLOCK_CHUNK_SIZE) {
+            let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, blockIdx, BLOCK_RECORD_SIZE), BLOCK_CHUNK_SIZE);
             (this.world as CWorld).issueCommand(cmd);
-            start = (((start + 0x14) << 16) >> 16);
+            start = (((start + BLOCK_CHUNK_SIZE) << 16) >> 16);
           } else {
-            let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, start, 6), ((this.blockRecordCount - start) << 16) >> 16);
+            let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, start, BLOCK_RECORD_SIZE), ((this.blockRecordCount - start) << 16) >> 16);
             (this.world as CWorld).issueCommand(cmd);
             start = this.blockRecordCount;
           }
@@ -81,12 +94,12 @@ export class CMapSetupControl extends CControl {
       do {
         const remaining = this.startPointCount - start;
         const pointIdx = start;
-        if (remaining > 0x1e) {
-          let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, pointIdx, 4), 0x1e);
+        if (remaining > START_POINT_CHUNK_SIZE) {
+          let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, pointIdx, START_POINT_SIZE), START_POINT_CHUNK_SIZE);
           (this.world as CWorld).issueCommand(cmd);
-          start = (((start + 0x1e) << 16) >> 16);
+          start = (((start + START_POINT_CHUNK_SIZE) << 16) >> 16);
         } else {
-          let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, start, 4), ((this.startPointCount - start) << 16) >> 16);
+          let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, start, START_POINT_SIZE), ((this.startPointCount - start) << 16) >> 16);
           (this.world as CWorld).issueCommand(cmd);
           start = this.startPointCount;
         }
@@ -98,8 +111,8 @@ export class CMapSetupControl extends CControl {
     // count is read as int16.
     /** Appends 6-byte block records to the block array and advances the cursor. */
     appendBlockRecords(records: any, count: number) {
-      // UNVERIFIED: the original can overflow blockRecords here (no bound check against 5000 elements).
-      memmove(elemPtr(this.blockRecords, this.blockRecordCursor, 6), records, int16(count) * 6);
+      // UNVERIFIED: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS).
+      memmove(elemPtr(this.blockRecords, this.blockRecordCursor, BLOCK_RECORD_SIZE), records, int16(count) * BLOCK_RECORD_SIZE);
       this.blockRecordCursor = ((this.blockRecordCursor + int16(count)) << 16) >> 16;
       // UNVERIFIED: the original returns a pointer that has no JS equivalent; not returned. The known caller
       // (via G.currentMapSetupControl) discards it.
@@ -110,8 +123,8 @@ export class CMapSetupControl extends CControl {
     // count is read as int16.
     /** Appends start points; when all received, builds city and queues itself for deletion. */
     appendStartPoints(points: any, count: number) {
-      // UNVERIFIED: the original can overflow startPoints here (no bound check against 200 elements).
-      memmove(elemPtr(this.startPoints, this.startPointCursor, 4), points, int16(count) << 2);
+      // UNVERIFIED: the original can overflow startPoints here (no bound check against MAX_START_POINTS).
+      memmove(elemPtr(this.startPoints, this.startPointCursor, START_POINT_SIZE), points, int16(count) << 2);   // count * START_POINT_SIZE
       this.startPointCursor = ((this.startPointCursor + int16(count)) << 16) >> 16;
       if (this.startPointCursor === this.startPointCount) {
         this.buildCity();
@@ -125,7 +138,7 @@ export class CMapSetupControl extends CControl {
     /** Allocates the map grid, places start points and creates all city blocks. */
     buildCity() {
       (this.world as CWorld).initMapGrid(this.mapWidth, this.mapHeight);
-      (this.world as CWorld).setStartPositions(elemPtr(this.startPoints, 0, 4), this.startPointCount);
+      (this.world as CWorld).setStartPositions(elemPtr(this.startPoints, 0, START_POINT_SIZE), this.startPointCount);
       let i = 0;
       if (this.blockRecordCount > i) {
         do {
@@ -166,7 +179,7 @@ export class CMapSetupControl extends CControl {
       const [yLabel = "", height = 0] = file.scanValues("%20s %d\n").values;
       let x = int16(width);
       let y = int16(height);
-      if (xLabel !== "XDIM" || yLabel !== "YDIM" || x !== y || x < 0x20 || x > 0xc8) {
+      if (xLabel !== "XDIM" || yLabel !== "YDIM" || x !== y || x < MIN_MAP_SIZE || x > MAX_MAP_SIZE) {
         return 0;
       }
       this.mapWidth = x;
@@ -201,7 +214,7 @@ export class CMapSetupControl extends CControl {
         record.y = y;
         record.blockType = blockType;
         this.blockRecordCount = int16(this.blockRecordCount + 1);
-        if (this.blockRecordCount >= 0x1388) {
+        if (this.blockRecordCount >= MAX_BLOCK_RECORDS) {
           return 0;
         }
       }
@@ -231,7 +244,7 @@ export class CMapSetupControl extends CControl {
         point.x = x;
         point.y = y;
         this.startPointCount = int16(this.startPointCount + 1);
-        if (this.startPointCount >= 0xc8) {
+        if (this.startPointCount >= MAX_START_POINTS) {
           return 0;
         }
       }

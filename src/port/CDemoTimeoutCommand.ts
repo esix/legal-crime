@@ -11,7 +11,8 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
 
-// Message position "none".
+// Message position "none" (written 0xffffffff here; the other copies spell it -1, which postGameMessage stores as
+// given). TODO(r13): move to app.ts next to postGameMessage (P1's NO_MESSAGE_POS).
 const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483f74

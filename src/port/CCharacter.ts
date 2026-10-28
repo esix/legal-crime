@@ -12,7 +12,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
-import { ANIMATION_KIND, CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, DIRECTION, FACTORY_EVENT, MOBILE_EVENT, ORDER_ACTION, SOUND_EVENT, setClass } from "./classes.ts";
+import { ANIMATION_KIND, CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, DIRECTION, FACTORY_EVENT, MOBILE_EVENT, NAME_KIND, ORDER_ACTION, SOUND_EVENT, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
@@ -1704,7 +1704,7 @@ export class CCharacter extends CMobileObject {
       G.commandLabelAskCopsToArrest = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xb);
       G.commandLabelPaySnitch = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xc);
       if (type !== UNIT_TYPE.COLLECTOR) {
-        const name = world.pickUniqueRandomName(1, player);
+        const name = world.pickUniqueRandomName(NAME_KIND.GANGSTER, player);
         CCharacter.prototype.setUnitName.call(this, name);
       } else {
         const name = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xd);   // "Collector"

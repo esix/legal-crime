@@ -13,6 +13,27 @@ import { appendErrorLog } from "./textLog.ts";
 // </imports>
 import type { CGameObject } from "./classes.ts";
 
+// The time wheel's geometry. Times are game minutes; scheduleEvent gets each time's day of the year and hour from
+// gmtime, which takes seconds.
+/** Pages of day slots (only page 0 is scheduled into). */
+export const SCHED_PAGE_COUNT = 5;
+/** Day slots per page. */
+export const SCHED_DAYS_PER_PAGE = 0x174;
+/** The last day slot of a page. */
+export const SCHED_LAST_DAY = 0x173;
+/** The last hour of a day (hours 0..23). */
+export const SCHED_LAST_HOUR = 0x17;
+/** Minutes per hour. */
+export const SCHED_MINUTES_PER_HOUR = 0x3c;
+/** Seconds per minute: game minutes are converted for gmtime. */
+export const SCHED_SECONDS_PER_MINUTE = 0x3c;
+/** The size of a bucket object in the original (passed to crtVecCtor / crtVecDtor). */
+export const SCHED_BUCKET_SIZE = 0x14;
+// Buckets of a day: one per minute (24 * 60).
+const MINUTE_BUCKETS_PER_DAY = 0x5a0;
+// The last minute of an hour.
+const LAST_MINUTE = 0x3b;
+
 // vtable 0x477808
 export class CScheduler {
     declare pages: (CSchedulerBucket[] | 0)[][];   // set by the constructor and never cleared
@@ -30,7 +51,7 @@ export class CScheduler {
     // Original: sub_416b30 at 0x416b30
     /** Return the first event record of the current bucket */
     getCurrentEvent() {
-        const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
+        const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
         const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
         return bucket.seekRecord(LIST_OP.FIRST, 0);
     }
@@ -44,15 +65,15 @@ export class CScheduler {
             this.cursorMinute = minute >>> 0;
         }
         let minuteIdx = int16(this.cursorMinute);
-        if (minuteIdx < 0x3c) {
+        if (minuteIdx < SCHED_MINUTES_PER_HOUR) {
             do {
                 const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
                 if (dayBuckets) {
-                    const idx = (Math.imul(this.cursorHour, 0x3c) + minuteIdx) | 0;
+                    const idx = (Math.imul(this.cursorHour, SCHED_MINUTES_PER_HOUR) + minuteIdx) | 0;
                     result = (result + int16(dayBuckets[idx].items.getCount())) | 0;
                 }
                 minuteIdx = int16(minuteIdx + 1);
-            } while (minuteIdx < 0x3c);
+            } while (minuteIdx < SCHED_MINUTES_PER_HOUR);
         }
         return result;
     }
@@ -62,11 +83,11 @@ export class CScheduler {
     advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
         let result = this.cursorHour;
-        if (ugt(result, 0x17)) {
+        if (ugt(result, SCHED_LAST_HOUR)) {
             result = 0;
             this.cursorHour = 0;
             this.cursorDay = (this.cursorDay + 1) >>> 0;
-            if (ugt(this.cursorDay, 0x173)) {
+            if (ugt(this.cursorDay, SCHED_LAST_DAY)) {
                 this.cursorDay = 0;
                 // UNVERIFIED: cursorPage is not bounds-checked against 5.
                 this.cursorPage = (this.cursorPage + 1) >>> 0;
@@ -82,7 +103,7 @@ export class CScheduler {
         let count: number;
         const dayBuckets = this.pages[0][this.currentDay];
         if (dayBuckets) {
-            const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
+            const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
             count = dayBuckets[idx].items.getCount();
             // UNVERIFIED: the original returns only a 16-bit count; its upper 16 bits are leftover garbage, not
             // modelled here. No caller uses the return value.
@@ -92,10 +113,10 @@ export class CScheduler {
         }
         for (;;) {
             this.currentMinute = (this.currentMinute + 1) >>> 0;
-            if (ugt(this.currentMinute, 0x3b)) {
+            if (ugt(this.currentMinute, LAST_MINUTE)) {
                 this.currentMinute = 0;
                 this.currentHour = (this.currentHour + 1) >>> 0;
-                if (ugt(this.currentHour, 0x17)) {
+                if (ugt(this.currentHour, SCHED_LAST_HOUR)) {
                     // UNVERIFIED: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.pages[0][this.currentDay]) {
@@ -105,14 +126,14 @@ export class CScheduler {
                     this.pages[0][this.currentDay] = 0;
                     this.currentHour = 0;
                     this.currentDay = (this.currentDay + 1) >>> 0;
-                    if (ugt(this.currentDay, 0x173)) {
+                    if (ugt(this.currentDay, SCHED_LAST_DAY)) {
                         this.yearOverflowCount = (this.yearOverflowCount + 1) >>> 0;
                         appendErrorLog("Bang: Full year!", 0x111);
                     }
                 }
             }
             if (this.pages[0][this.currentDay]) {
-                const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
+                const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
                 count = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx].items.getCount();
                 if (int16(count) !== 0) {
                     break;
@@ -125,7 +146,7 @@ export class CScheduler {
     // Original: sub_416d62 at 0x416d62
     /** Delete the current bucket's first event, then advance to the next event */
     removeCurrentEvent() {
-        const idx = (Math.imul(this.currentHour, 0x3c) + this.currentMinute) | 0;
+        const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
         const bucket = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx];
         if (bucket.seek(LIST_OP.FIRST, 0)) {
             bucket.removeCurrent();
@@ -146,12 +167,12 @@ export class CScheduler {
                         const bucket = (this.pages[i][j] as CSchedulerBucket[])[k];
                         bucket.removeAll(target);
                         k = int16(k + 1);
-                    } while (uint16(k) < 0x5a0);
+                    } while (uint16(k) < MINUTE_BUCKETS_PER_DAY);
                 }
                 j = int16(j + 1);
-            } while (uint16(j) < 0x174);
+            } while (uint16(j) < SCHED_DAYS_PER_PAGE);
             i = int16(i + 1);
-        } while (uint16(i) < 5);
+        } while (uint16(i) < SCHED_PAGE_COUNT);
         return this.advanceToNextEvent();
     }
 
@@ -160,7 +181,7 @@ export class CScheduler {
     /** Queue an event (target, code) at the given minute time, creating day storage */
     scheduleEvent(target: CGameObject, code: number, time: number) {
         // minutes -> seconds (32-bit multiply)
-        const secondsRef = localRef(Math.imul(time, 0x3c));
+        const secondsRef = localRef(Math.imul(time, SCHED_SECONDS_PER_MINUTE));
         const tm = gmtime(secondsRef);
         if (!tm) {
             crtAssert("r != NULL", "World\\ITERATOR.CPP", 0x149);      // does not return
@@ -168,14 +189,14 @@ export class CScheduler {
         // tm_yday is read as a word.
         const yday = int16(tm.tm_yday);
         if (!this.pages[0][yday]) {
-            // new[] of 0x5a0 CSchedulerBucket, constructed by the vector constructor below.
-            const dayBuckets = Array.from({ length: 0x5a0 }, () => new CSchedulerBucket());
+            // new[] of MINUTE_BUCKETS_PER_DAY CSchedulerBucket, constructed by the vector constructor below.
+            const dayBuckets = Array.from({ length: MINUTE_BUCKETS_PER_DAY }, () => new CSchedulerBucket());
             if (dayBuckets) {                                // always true; kept as in the original
-                crtVecCtor(dayBuckets, 0x14, 0x5a0, (bucket: CSchedulerBucket) => bucket.initSchedulerBucket(), 0);
+                crtVecCtor(dayBuckets, SCHED_BUCKET_SIZE, MINUTE_BUCKETS_PER_DAY, (bucket: CSchedulerBucket) => bucket.initSchedulerBucket(), 0);
             }
             this.pages[0][yday] = dayBuckets;
         }
-        const idx = (((time >>> 0) % 0x3c) + Math.imul(tm.tm_hour, 0x3c)) | 0;
+        const idx = (((time >>> 0) % SCHED_MINUTES_PER_HOUR) + Math.imul(tm.tm_hour, SCHED_MINUTES_PER_HOUR)) | 0;
         const bucket = this.pages[0][yday][idx];
         return bucket.addEvent(target, code, time);
     }
@@ -199,26 +220,25 @@ export class CScheduler {
         this.cursorHour = 0;
         this.cursorMinute = 0;
         // 5 page slots, each filled by the loop below.
-        this.pages = new Array(5).fill(0);
+        this.pages = new Array(SCHED_PAGE_COUNT).fill(0);
         let i = 0;
         do {
-            // 0x174 day slots
-            const dayArray = new Array(0x174).fill(0);
+            const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
             this.pages[i] = dayArray;
             let j = 0;                      // int16 counter
             do {
                 this.pages[i][j] = 0;
                 j = int16(j + 1);
-            } while (uint16(j) < 0x174);
+            } while (uint16(j) < SCHED_DAYS_PER_PAGE);
             i = int16(i + 1);
-        } while (uint16(i) < 5);
+        } while (uint16(i) < SCHED_PAGE_COUNT);
         return this;
     }
 
 }
 
 // Original: sub_417760 at 0x417760
-/** Destroys a day's 0x5a0 per-minute buckets. */
+/** Destroys a day's MINUTE_BUCKETS_PER_DAY per-minute buckets. */
 export function destroySchedulerDayLists(dayBuckets: CSchedulerBucket[]) {
-    return crtVecDtor(dayBuckets, 0x14, 0x5a0, (bucket: CSchedulerBucket, flags: number) => bucket.destroySchedList(flags));
+    return crtVecDtor(dayBuckets, SCHED_BUCKET_SIZE, MINUTE_BUCKETS_PER_DAY, (bucket: CSchedulerBucket, flags: number) => bucket.destroySchedList(flags));
 }

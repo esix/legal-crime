@@ -13,14 +13,14 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
     declare episodeFileId: number;
 
     // Original: sub_4043d0 at 0x4043d0
-    // vtable slot +0x2c (Execute); eventCode is never read.
+    // Execute. The event code is never read.
     onTimerEvent(eventCode: number) {
       const startPos = this.world.pickFreeStartPosition();
       if (startPos === null) {
         return 1;
       }
       const localNum = this.world.getLocalPlayerNumber();
-      // A createdPlayerKind that is neither 0 nor 1 (which would leave player stale in the original) cannot occur:
+      // A createdPlayerKind that is not a PLAYER_KIND (which would leave player stale in the original) cannot occur:
       // this class is only constructed by the episode loader, which passes kind 0 or 1, and each instance is
       // executed right away, so createdPlayerKind still holds the ctor value here. The 0 it would return is never
       // observed.

@@ -1,6 +1,6 @@
 // Control that adds a player to the game: creates the player object, its hotel HQ and its first two
-// characters (base CControl, factory id 2). Player kind 0 = local human, 1 = AI; the name is a
-// NUL-terminated char[0x65].
+// characters (base CControl, factory id 2). The player kind is a PLAYER_KIND; the name is a NUL-terminated
+// char[0x65].
 // Original: vtable 0x4760d0, size 0x78.
 // <imports>
 import { isNetPlayerStatusNegative } from "./app.ts";
@@ -10,12 +10,20 @@ import { FACTORY_ID, UNIT_TYPE } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
+/** createdPlayerKind: what the player of this machine becomes (players of other machines are plain CPlayers). */
+export const PLAYER_KIND = {
+    /** The human at this machine: a CLocalPlayer. */
+    LOCAL_HUMAN: 0,
+    /** A computer player: a CAIPlayer. */
+    AI: 1,
+} as const;
+
 export class CAddPlayerControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
     declare createdPlayerId: number;
-    declare createdPlayerKind: number;          // 0 local human, 1 AI
+    declare createdPlayerKind: number;          // PLAYER_KIND
     declare createdPlayerName: string;
 
     // Original: sub_404091 at 0x404091
@@ -41,7 +49,7 @@ export class CAddPlayerControl extends CControl {
       if ((netStatus & 0xffff) !== 0) {
         this.world.schedulePlayerTimeoutCommand(newPlayer);
       }
-      if (this.createdPlayerKind === 0) {
+      if (this.createdPlayerKind === PLAYER_KIND.LOCAL_HUMAN) {
         newPlayer.setName(this.createdPlayerName);
       } else {
         const randomName = this.world.pickUniqueRandomName(NAME_KIND.BOSS, 0) as string;   // a boss name is always found
@@ -55,8 +63,8 @@ export class CAddPlayerControl extends CControl {
     }
 
     // Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each). A player of
-    // another machine becomes a plain CPlayer; this machine's player a CLocalPlayer (kind 0) or a CAIPlayer (kind 1),
-    // and a CLocalPlayer becomes the world's local player if there is none yet.
+    // another machine becomes a plain CPlayer; this machine's player a CLocalPlayer (PLAYER_KIND.LOCAL_HUMAN) or a
+    // CAIPlayer (PLAYER_KIND.AI), and a CLocalPlayer becomes the world's local player if there is none yet.
     /** Creates and registers the player object for createdPlayerId and createdPlayerKind; 0 for another kind. */
     createPlayerObject(isLocal: boolean): CPlayer | 0 {
       let player: CPlayer | 0 = 0;
@@ -68,14 +76,14 @@ export class CAddPlayerControl extends CControl {
         player = obj.initPlayer(money, gameWorld, playerId);
         this.world.registerObject(player);
       } else {
-        if (this.createdPlayerKind === 0) {
+        if (this.createdPlayerKind === PLAYER_KIND.LOCAL_HUMAN) {
           const obj = new CLocalPlayer();
           const playerId = this.createdPlayerId;
           const gameWorld = this.world;
           const money = gameWorld.getStartingMoney();
           player = obj.initLocalPlayer(money, gameWorld, playerId);
           this.world.registerObject(player);
-        } else if (this.createdPlayerKind === 1) {
+        } else if (this.createdPlayerKind === PLAYER_KIND.AI) {
           const obj = new CAIPlayer();
           const playerId = this.createdPlayerId;
           const gameWorld = this.world;
@@ -84,8 +92,8 @@ export class CAddPlayerControl extends CControl {
           this.world.registerObject(player);
         }
         if (!this.world.getLocalPlayer()) {
-          if (this.createdPlayerKind === 0) {
-            this.world.setLocalPlayer(player as CLocalPlayer);   // kind 0 made a CLocalPlayer above
+          if (this.createdPlayerKind === PLAYER_KIND.LOCAL_HUMAN) {
+            this.world.setLocalPlayer(player as CLocalPlayer);   // LOCAL_HUMAN made a CLocalPlayer above
           }
         }
       }
