@@ -26,6 +26,7 @@ export class CTurnSyncTimer extends CGameObject {
     declare world: CWorld;              // set by the constructor, never cleared
     declare syncStartTick: number;
     declare isLocalTurnDone: number;    // this period's turn was ended (sync interval timed out, or the comm reported)
+                                        // (a separate flag from CWorld.isLocalTurnDone)
     declare hasSentTurnAck: number;     // this period's CTurnAckControl was issued
     declare lastSyncPhase: number;
 

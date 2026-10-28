@@ -15,7 +15,7 @@ import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
 
 // The 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
 const HOTEL_NAMES = [
@@ -330,7 +330,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415f20 at 0x415f20
     // killer is not read.
-    onDestroyed(killer: CCharacter | 0): any {
+    onDestroyed(killer: CMapObject | 0): any {
       playGameSound(SOUND.CRASH, 0);
       const localPlayer = this.world.getLocalPlayer();
       const hqOwner = this.getOwner();

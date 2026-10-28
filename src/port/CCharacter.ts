@@ -679,7 +679,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42bc00 at 0x42bc00
     // Applies the base-class damage, resets the attack counters, plays a "hurt" voice (CollectorHit*.wav) for
     // the local player's collector when HP drops through half of max HP, and records the time of the hit in lastHitTime.
-    adjustHitPoints(delta: number, source: CCharacter | 0) {
+    adjustHitPoints(delta: number, source: CMapObject | 0) {
       const oldHp = this.hitPoints;              // u16
       super.adjustHitPoints(delta, source);
       this.attackTickCount = 0;

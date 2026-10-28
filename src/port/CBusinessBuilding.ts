@@ -881,7 +881,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422de0 at 0x422de0
-    onDestroyed(killer: CCharacter | 0): any {
+    onDestroyed(killer: CMapObject | 0): any {
       playGameSound(SOUND.CRASH, 0);
       this.notifyChange(NOTIFY.BUILDING_DESTROYED);
       return this.world.replaceBuildingWithEmptyLots(this);
@@ -1286,7 +1286,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_423800 at 0x423800
     // Also records the time of the damage.
-    adjustHitPoints(delta: number, source: CCharacter | 0) {
+    adjustHitPoints(delta: number, source: CMapObject | 0) {
       super.adjustHitPoints(delta, source);
       this.lastDamageTime.setValue(this.world.getGameTimeValue());   // (the original returns a pointer to a temporary copy of the time; no caller reads it)
     }

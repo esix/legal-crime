@@ -30,7 +30,7 @@ const SEEN_VISIBLE_MINUTES = 0x3d;
 export const SELECTION_MARKER_SPRITE = 0xad2;
 
 /**
- * 1 when the two objects are within one cell: 1.0 >= from.getDistanceTo(to) as an ordered x87 compare (an unordered
+ * True when the two objects are within one cell: 1.0 >= from.getDistanceTo(to) as an ordered x87 compare (an unordered
  * distance counts as farther). The arrival tests of the commands and the cop use it.
  */
 export function isWithinOneCell(from: CMapObject, to: CMapObject): boolean {
@@ -325,7 +325,7 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438710 at 0x438710
     // The delta is int16. A dead object (HP 0) is not changed. Hit points are read as signed 16-bit here.
     /** Adds a signed HP delta clamped to [0, max]; calls onDestroyed at 0. */
-    adjustHitPoints(delta: number, source: CCharacter | 0) {
+    adjustHitPoints(delta: number, source: CMapObject | 0) {
       const delta16 = int16(delta);
       if ((this.hitPoints & 0xffff) === 0) {
         return; // the original returns a stale, unset value
@@ -469,8 +469,8 @@ export abstract class CMapObject extends CGameObject {
                       const negMinDamage = (-this.getMinDamage(victim)) | 0;
                       const damageRange = (this.getMaxDamage(victim) - this.getMinDamage(victim)) | 0;
                       const delta = (negMinDamage - randomBelow(damageRange)) | 0;
-                      // The attacker is a unit or a business; adjustHitPoints types its source as the unit.
-                      victim.adjustHitPoints(delta, this as CMapObject as CCharacter);
+                      // The attacker is a unit or a business.
+                      victim.adjustHitPoints(delta, this);
                     }
                   }
                 }
