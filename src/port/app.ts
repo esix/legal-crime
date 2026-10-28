@@ -14,6 +14,10 @@ import type { CApp, CGameObject, CGameScreen, GameCommunication } from "./classe
 import type { CText } from "../host/draw.ts";
 import type { Hwnd } from "../host/state.ts";
 
+/** The game's title as this exe spells it (the Russian release's name): the window caption, the caption of
+ *  WinMain's message boxes and the first argument of the episode welcome message. */
+export const GAME_TITLE = "«Чикаго, 1932: Дон Капоне»";
+
 /** The position argument of postGameMessage for "no map position" ((-1, -1) as a packed cell). */
 export const NO_MESSAGE_POS = -1;
 /** NO_MESSAGE_POS as the uint32 some routines pass. Both spellings act the same: the game screen's addMessage tests

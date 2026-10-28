@@ -117,7 +117,8 @@ export function fieldPtr<T extends object>(obj: T, off: number): T | FieldPtr {
 export type CText = string | Uint8Array | Int8Array;
 /**
  * A char* operand of the CRT string functions (port/crt.ts): a JS string, any typed array (read as its bytes), a
- * struct object or a FieldPtr into one (the char[] member it points into).
+ * struct object or a FieldPtr into one (the char[] member it points into). `object` stands for a laid-out struct
+ * (one with a layout, runtime/layouts.ts): TS cannot express that, so any object type-checks here.
  */
 export type CharPtr = string | ArrayBufferView | FieldPtr | object;
 /** A block operand of memmove / memset: a CharPtr or an ElemPtr (a run of elements of a JS Array). */

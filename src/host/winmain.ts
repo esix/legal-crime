@@ -11,7 +11,7 @@
 // static constructors in table order, WinMain, CRT exit (crtExit throws HostExit; only the top level here
 // catches it).
 // <imports>
-import { CMDLINE_OPTION, destroyGlobalApp, parseCommandLineOption } from '../port/app.ts';
+import { CMDLINE_OPTION, destroyGlobalApp, GAME_TITLE, parseCommandLineOption } from '../port/app.ts';
 import { initMapObjectTagTable } from '../port/cityMap.ts';
 import { CApp, constructCDAudioGlobal, WinMsg } from '../port/classes.ts';
 import { clock, crtExit } from '../port/crt.ts';
@@ -38,9 +38,6 @@ const F: { msg: WinMsg | null, clientHost: string | 0 } = {
     clientHost: 0,      // the -client host name, or 0
 };
 
-// The caption of WinMain's message boxes: the game's title (also the window caption, CApp.initWindowAndDisplay).
-const MESSAGE_BOX_CAPTION = "«Чикаго, 1932: Дон Капоне»";
-
 export const PUMP_IDLE = -1;   // GetMessageA would block (yield to the browser)
 export const PUMP_DONE = -2;   // WM_QUIT retrieved; winMainEnd ran; result in winMainResult
 let winMainResult = 0;
@@ -60,7 +57,7 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
                 const firstChar = csbyte(client.value, 0);
                 if (firstChar < 0x30 || firstChar > 0x39) {           // the argument must start with a digit
                     // "-client option needs address!"
-                    MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x44) as string, MESSAGE_BOX_CAPTION, 0);
+                    MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x44) as string, GAME_TITLE, 0);
                     return { done: true, ret: 1 };
                 }
                 F.clientHost = client.value;
@@ -73,7 +70,7 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
             case CMDLINE_OPTION.NO_VALUE_AFTER_SPACES:
             case CMDLINE_OPTION.UNTERMINATED_QUOTE:
                 // "-client option needs address!"
-                MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x45) as string, MESSAGE_BOX_CAPTION, 0);
+                MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x45) as string, GAME_TITLE, 0);
                 return { done: true, ret: 1 };
             default:                                    // result > 4 (unsigned)
                 break;
@@ -94,7 +91,7 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
         case CMDLINE_OPTION.NO_VALUE_AFTER_SPACES:
         case CMDLINE_OPTION.UNTERMINATED_QUOTE:
             // "-name option needs name!"
-            MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x46) as string, MESSAGE_BOX_CAPTION, 0);
+            MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x46) as string, GAME_TITLE, 0);
             return { done: true, ret: 1 };
         default:                                        // result > 4 (unsigned)
             break;
@@ -103,7 +100,7 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
     G.app = app;                                // the global app object
     if (app.initWindowAndDisplay(hInstance, nCmdShow, G.networkFromCommandLine, F.clientHost) === 0) {
         // "Initialization FAILED! Check lc.err file for detail!"
-        MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x47) as string, MESSAGE_BOX_CAPTION, 0);
+        MessageBoxA(0, G.stringTable.getString(TEXT_GROUP.APP, 0x47) as string, GAME_TITLE, 0);
         return { done: true, ret: 0 };
     }
     return { done: false };                             // the message loop follows (winMainPump)
