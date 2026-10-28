@@ -26,6 +26,9 @@ const RAID_PHASE = {
     RETURN: 3,
 } as const;
 
+// Game hours the car waits at the raided business before the business type is rerolled.
+const RAID_WAIT_HOURS = 15;
+
 /** Timer event codes of CPoliceRaidCommand (besides FACTORY_EVENT.EXECUTE and MOVEMENT_EVENT.STEP). */
 const POLICE_RAID_EVENT = {
     /** The car has arrived at the business: announce the raid and wait. */
@@ -119,7 +122,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         }
         const now = this.world.getGameTimeValue();
         const interval = getMinutesPerHour();
-        const delay = Math.imul(interval, 0xf);
+        const delay = Math.imul(interval, RAID_WAIT_HOURS);
         const wakeTime = (now + delay) | 0;
         const wake = wakeTime >>> 0;
         this.world.scheduleEvent(this, POLICE_RAID_EVENT.REROLL, wake);

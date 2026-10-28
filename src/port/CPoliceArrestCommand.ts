@@ -29,9 +29,9 @@ const ARREST_PHASE = {
 // The favours that may buy an arrested gangster free at the station, tried in this order: the owner spends the first
 // one it has, and the gangster goes free when randomBelow(100) is at most releaseMax (71%, 51% and 31%).
 const ARREST_RELEASE_TIERS = [
-    { favour: FAVOUR.ARREST_RELEASE_HIGH, releaseMax: 0x46 },
-    { favour: FAVOUR.ARREST_RELEASE_MID, releaseMax: 0x32 },
-    { favour: FAVOUR.ARREST_RELEASE_LOW, releaseMax: 0x1e },
+    { favour: FAVOUR.ARREST_RELEASE_HIGH, releaseMax: 70 },
+    { favour: FAVOUR.ARREST_RELEASE_MID, releaseMax: 50 },
+    { favour: FAVOUR.ARREST_RELEASE_LOW, releaseMax: 30 },
 ];
 
 // The closing-in phase (ARREST_PHASE.CLOSE_IN) ends after this many game hours, even if the car has not reached the
@@ -154,7 +154,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           for (const tier of ARREST_RELEASE_TIERS) {
             if (owner.hasFavoursFor(tier.favour)) {
               owner.spendFavoursFor(tier.favour);
-              if (!(int16(randomBelow(0x64)) > tier.releaseMax)) {
+              if (!(int16(randomBelow(100)) > tier.releaseMax)) {
                 doArrest = 0;
               }
               break;

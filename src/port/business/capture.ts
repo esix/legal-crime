@@ -17,6 +17,13 @@ import type { CBusinessBuilding, CCharacter, CCityBlock, CMobileObject, CStaticO
 
 // A failed capture still succeeds below this hit-point ratio (double).
 const CAPTURE_HP_RATIO = 0.15;
+// attemptCapture's changes to the capture chance (percent): a retry (attempt count above 0), an owned business, and an
+// unowned business that has called the cops (at the alarm attempt and after it).
+const CAPTURE_RETRY_PENALTY = 45;
+const OWNED_CAPTURE_BONUS = 15;
+const ALARM_CAPTURE_PENALTY = 100;
+// computeCaptureChance counts the units within this many cells of the building (a 9x9 square).
+const CAPTURE_SCAN_RADIUS = 4;
 // Base capture chance by business income: piecewise linear over {income, chance} points (table at 0x47fcac).
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
@@ -28,7 +35,7 @@ function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
   const districtClass = blk.getDistrictClass();
   let attempts;
   if (districtClass === DISTRICT_CLASS.SLUM) {
-    attempts = 0xa;
+    attempts = 10;
   } else if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
     attempts = 5;
   } else {
@@ -63,10 +70,10 @@ export function attemptCapture(building: CBusinessBuilding, attacker: CCharacter
   }
   let value = computeCaptureChance(building, attacker);
   if (attempts > 0) {
-    value = (value - 0x2d) | 0;
+    value = (value - CAPTURE_RETRY_PENALTY) | 0;
   }
   if (building.owner !== 0) {
-    value = (value + 0xf) | 0;
+    value = (value + OWNED_CAPTURE_BONUS) | 0;
   }
   let chance = int16(value);
   const hp = building.getHitPoints();
@@ -80,7 +87,7 @@ export function attemptCapture(building: CBusinessBuilding, attacker: CCharacter
       const alarmCmd = new CPoliceArrestCommand().initPoliceArrestCommand(building.world, attacker, 0);
       const tick = building.world.getGameTimeValue();
       building.world.scheduleEvent(alarmCmd, FACTORY_EVENT.EXECUTE, tick);
-      chance = int16(chance + -0x64);
+      chance = int16(chance + -ALARM_CAPTURE_PENALTY);
       const attackerOwner = attacker.getOwner();
       if (attackerOwner === building.world.getLocalPlayer()) {
         const name = building.getTypeName();
@@ -94,14 +101,14 @@ export function attemptCapture(building: CBusinessBuilding, attacker: CCharacter
     } else {
       const alarmAttempts2 = getAttemptsBeforeAlarm(building, attacker.getUnitType());   // asked again
       if (int16(alarmAttempts2) < attempts) {
-        chance = int16(chance + -0x64);
+        chance = int16(chance + -ALARM_CAPTURE_PENALTY);
       }
     }
   }
 
   let goSuccess;
   if (building.getIllegalKind() === ILLEGAL_KIND.LEGAL &&
-      int16(randomBelow(0x64)) <= chance) {
+      int16(randomBelow(100)) <= chance) {
     goSuccess = true;
   } else {
     // captured when hpRatio < 0.15 (and not unordered)
@@ -161,17 +168,17 @@ function getUnitCaptureInfluence(building: CBusinessBuilding, unit: CMobileObjec
     return 6;
   }
   if (unitType === UNIT_TYPE.THOMPSON_MAN) {
-    return 0xa;
+    return 10;
   }
   if (unitType === UNIT_TYPE.TERRORIST || unitType === UNIT_TYPE.HITMAN) {
-    return 0x14;
+    return 20;
   }
   return 0;
 }
 
 // Original: sub_423330 at 0x423330
 // Base chance interpolated by income from CAPTURE_CHANCE_CURVE, then adjusted by getUnitCaptureInfluence of the units
-// in the 9x9 cells around the building: added for the attacker's units, subtracted for others. The chance is
+// in the 9x9 cells around the building (CAPTURE_SCAN_RADIUS): added for the attacker's units, subtracted for others. The chance is
 // the low 16 bits of the result; the original leaves the last loop value in the upper half, reproduced here.
 /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
 function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter) {
@@ -196,12 +203,12 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
   value = (value + CAPTURE_CHANCE_CURVE[tier + 1].chance) | 0;   // the original reads the int16 value as a dword here
   let chance = int16(value);
   const attackerOwner = attacker.getOwner();
-  value = int16(building.cellPos) + 4;
-  let cellX = int16(int16(building.cellPos) + -4);
+  value = int16(building.cellPos) + CAPTURE_SCAN_RADIUS;
+  let cellX = int16(int16(building.cellPos) + -CAPTURE_SCAN_RADIUS);
   if (value >= cellX) {
     do {
-      value = highInt16(building.cellPos) + 4;
-      let cellY = int16(highInt16(building.cellPos) + -4);
+      value = highInt16(building.cellPos) + CAPTURE_SCAN_RADIUS;
+      let cellY = int16(highInt16(building.cellPos) + -CAPTURE_SCAN_RADIUS);
       if (value >= cellY) {
         let yLimit;
         do {
@@ -218,11 +225,11 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
             }
           }
           cellY = int16(cellY + 1);
-          yLimit = highInt16(building.cellPos) + 4;
+          yLimit = highInt16(building.cellPos) + CAPTURE_SCAN_RADIUS;
         } while (yLimit >= cellY);
       }
       cellX = int16(cellX + 1);
-      value = int16(building.cellPos) + 4;
+      value = int16(building.cellPos) + CAPTURE_SCAN_RADIUS;
     } while (value >= cellX);
   }
   return setLo16(value, chance) | 0;

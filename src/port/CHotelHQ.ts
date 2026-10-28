@@ -25,6 +25,8 @@ const HOTEL_NAMES = [
 ];
 // Maximum distance for an action at a cell (double 2.1).
 const ACTION_RANGE = 2.1;
+// An HQ's hit points (getMaxHitPoints); not from a table.
+const HQ_MAX_HIT_POINTS = 1300;
 /** Timer event codes of CHotelHQ (onTimerEvent does not read the code). */
 const HQ_EVENT = {
     /** The periodic scan. */
@@ -520,7 +522,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_416750 at 0x416750
     getMaxHitPoints() {
-      return 0x514;
+      return HQ_MAX_HIT_POINTS;
     }
 
     // Original: sub_416770 at 0x416770

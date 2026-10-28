@@ -43,6 +43,8 @@ const LEGAL_SPRITES = { own: 0x70e, enemy: 0x70f, ally: 0x70d, brownout: 0xd87 }
 // An unowned business: the frame counter wraps at the frame count of UNOWNED_FRAMES_SPRITE, but UNOWNED_SPRITE is
 // what gets drawn (with that frame).
 const UNOWNED_SPRITE = 0xdc8;
+// An unowned business is drawn this many pixels from the cell's bottom (the others BUILDING_Y_OFFSET).
+const UNOWNED_Y_OFFSET = -15;
 const UNOWNED_FRAMES_SPRITE = 0x70a;
 
 // Original: sub_422276 at 0x422276
@@ -59,7 +61,7 @@ export function draw(building: CBusinessBuilding, tileDrawer: CTileSet, x: numbe
     }
     const blk = building.parentBlock as CCityBlock;
     blk.isBrownoutOver();   // the original calls it here and ignores the result (it only reads the clock)
-    return tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + -0xf) | 0, building.buildingAnimFrame);
+    return tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + UNOWNED_Y_OFFSET) | 0, building.buildingAnimFrame);
   }
 
   if (BUSINESS_TYPES[building.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL) {

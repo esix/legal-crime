@@ -207,7 +207,8 @@ export const MAP_SPRITE = {
 // CBusinessBuilding picks a sprite per value tier for a seen business in a middle-class or center block.
 /** Info panel portraits of static map objects (getSpriteId). */
 export const BUILDING_PORTRAIT = {
-    /** An HQ without a city block, or in a block of no known district class (a business shows 0xc14 there). */
+    /** An HQ without a city block, or in a block of no known district class (a business shows
+     *  BUSINESS_PORTRAIT.NO_DISTRICT there). */
     DEFAULT: 0xc19,
     /** A building in a slum block. */
     SLUM: 0xc1e,
@@ -221,6 +222,24 @@ export const BUILDING_PORTRAIT = {
     POLICE_STATION: 0xc18,
     /** A road or an empty lot. */
     GROUND: 0xc1f,
+} as const;
+
+// Source of truth: CBusinessBuilding.getSpriteId. A business not seen yet shows BUILDING_PORTRAIT.MIDDLE_CLASS or
+// CENTER, and a slum business BUILDING_PORTRAIT.SLUM.
+/** Info panel portraits of a seen business in a middle-class or center block, by its tier (BUSINESS_TYPES tier). */
+export const BUSINESS_PORTRAIT = {
+    /** A business without a city block, or in a block of no known district class. */
+    NO_DISTRICT: 0xc14,
+    /** Middle class, tier 1. */
+    MIDDLE_TIER1: 0xc1c,
+    /** Middle class, tier 2; also center, tier 1 (and any tier but 2..4). */
+    MIDDLE_TIER2: 0xc16,
+    /** Middle class, tier 3. */
+    MIDDLE_TIER3: 0xc13,
+    /** Center, tier 2. */
+    CENTER_TIER2: 0xc15,
+    /** Center, tier 3. */
+    CENTER_TIER3: 0xc17,
 } as const;
 
 /** CApp.cursorIndex and the argument of setCursor: the mouse cursor shown. An index past PROTECT shows ARROW. */

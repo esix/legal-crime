@@ -17,7 +17,7 @@ import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from 
 import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
-import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT } from "./hudIds.ts";
+import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, BUSINESS_PORTRAIT } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
@@ -53,7 +53,8 @@ const CONDITION_RAMP_FRACTION = 0.25;
 // Repair cost per HP is (price / max HP) * REPAIR_COST_FACTOR (float32).
 const REPAIR_COST_FACTOR = 0.5;
 
-// Building sprites are drawn this many pixels from the cell's bottom (unowned businesses use -0xf).
+// Building sprites are drawn this many pixels from the cell's bottom (unowned businesses use UNOWNED_Y_OFFSET,
+// business/drawing.ts).
 export const BUILDING_Y_OFFSET = -0x1e;
 
 // Helper (not an original function): the text of a favour button, as the info panels of CBusinessBuilding and
@@ -418,7 +419,7 @@ export class CBusinessBuilding extends CStaticObject {
     // The info panel portrait, chosen from the block's district class, localRelation and the business tier.
     getSpriteId() {
       if (this.parentBlock === 0) {
-        return 0xc14;
+        return BUSINESS_PORTRAIT.NO_DISTRICT;
       }
       const blk = this.parentBlock;
       const districtClass = blk.getDistrictClass();
@@ -429,9 +430,9 @@ export class CBusinessBuilding extends CStaticObject {
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
         if (this.localRelation !== RELATION.UNSEEN) {
           const tier = BUSINESS_TYPES[this.businessType].tier;
-          if (tier === 3) return 0xc13;
-          if (tier === 2) return 0xc16;
-          if (tier === 1) return 0xc1c;
+          if (tier === 3) return BUSINESS_PORTRAIT.MIDDLE_TIER3;
+          if (tier === 2) return BUSINESS_PORTRAIT.MIDDLE_TIER2;
+          if (tier === 1) return BUSINESS_PORTRAIT.MIDDLE_TIER1;
           return BUILDING_PORTRAIT.MIDDLE_CLASS;
         }
         return BUILDING_PORTRAIT.MIDDLE_CLASS;
@@ -440,13 +441,13 @@ export class CBusinessBuilding extends CStaticObject {
         if (this.localRelation !== RELATION.UNSEEN) {
           const tier = BUSINESS_TYPES[this.businessType].tier;
           if (tier === 4) return BUILDING_PORTRAIT.CENTER;
-          if (tier === 3) return 0xc17;
-          if (tier === 2) return 0xc15;
-          return 0xc16;
+          if (tier === 3) return BUSINESS_PORTRAIT.CENTER_TIER3;
+          if (tier === 2) return BUSINESS_PORTRAIT.CENTER_TIER2;
+          return BUSINESS_PORTRAIT.MIDDLE_TIER2;   // the same portrait
         }
         return BUILDING_PORTRAIT.CENTER;
       }
-      return 0xc14;
+      return BUSINESS_PORTRAIT.NO_DISTRICT;
     }
 
     // Original: sub_422224 at 0x422224

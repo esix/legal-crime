@@ -14,6 +14,7 @@ import { cString, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format 
 import { PERMIT_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, UNIT_TYPES } from "./gameData.ts";
 import { getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
+import { FIRST_SMALL_BUTTON } from "./gameScreen/layout.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_CATEGORY_COUNT, MESSAGE_KIND, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { recomputeEconomy } from "./player/economy.ts";
@@ -48,18 +49,24 @@ const RECRUIT_SLOT_UNIT_TYPES = [
     UNIT_TYPE.THUG, UNIT_TYPE.PISTOL_MAN, UNIT_TYPE.THOMPSON_MAN, UNIT_TYPE.TERRORIST, UNIT_TYPE.SNIPER,
     UNIT_TYPE.SHOTGUN_MAN, UNIT_TYPE.HITMAN, UNIT_TYPE.CADILLAC, UNIT_TYPE.THIEF,
 ];
-// The recruit buttons after the thug's, in the order fillRecruitMenu adds them: the slot, the HUD button, the favour
-// that unlocks it, the label (TEXT_GROUP.PLAYER message), the sprite and the hotkey.
+// The recruit buttons after the thug's, in the order fillRecruitMenu adds them: the slot (shown on the small HUD button
+// FIRST_SMALL_BUTTON + slot), the favour that unlocks it, the label (TEXT_GROUP.PLAYER message), the sprite and the
+// hotkey.
 const RECRUIT_MENU_BUTTONS = [
-    { slot: RECRUIT_SLOT.PISTOL_MAN, button: 7, favour: FAVOUR.RECRUIT_PISTOL_MAN, text: 0x12, sprite: HUD_SPRITE.RECRUIT_PISTOL_MAN, hotkey: 0x67 },          // "Recruit gun man ...", 'g'
-    { slot: RECRUIT_SLOT.THOMPSON_MAN, button: 8, favour: FAVOUR.RECRUIT_THOMPSON_MAN, text: 0x13, sprite: HUD_SPRITE.RECRUIT_THOMPSON_MAN, hotkey: 0x74 },  // "Recruit thompson man ...", 't'
-    { slot: RECRUIT_SLOT.TERRORIST, button: 9, favour: FAVOUR.RECRUIT_TERRORIST, text: 0x14, sprite: HUD_SPRITE.RECRUIT_TERRORIST, hotkey: 0x72 },           // "Recruit terrorist ...", 'r'
-    { slot: RECRUIT_SLOT.SNIPER, button: 0xa, favour: FAVOUR.RECRUIT_SNIPER, text: 0x15, sprite: HUD_SPRITE.RECRUIT_SNIPER, hotkey: 0x73 },                  // "Recruit sniper ...", 's'
-    { slot: RECRUIT_SLOT.SHOTGUN_MAN, button: 0xb, favour: FAVOUR.RECRUIT_SHOTGUN_MAN, text: 0x16, sprite: HUD_SPRITE.RECRUIT_SHOTGUN_MAN, hotkey: 0x6c },   // "Recruit shotgun man ...", 'l'
-    { slot: RECRUIT_SLOT.HITMAN, button: 0xc, favour: FAVOUR.RECRUIT_HITMAN, text: 0x17, sprite: HUD_SPRITE.RECRUIT_HITMAN, hotkey: 0x6b },                  // "Recruit hitman ...", 'k'
-    { slot: RECRUIT_SLOT.CADILLAC, button: 0xd, favour: FAVOUR.RECRUIT_CADILLAC, text: 0x18, sprite: HUD_SPRITE.RECRUIT_CADILLAC, hotkey: 0x63 },            // "Recruit cadillac ...", 'c'
-    { slot: RECRUIT_SLOT.THIEF, button: 0xe, favour: FAVOUR.RECRUIT_THIEF, text: 0x19, sprite: HUD_SPRITE.RECRUIT_THIEF, hotkey: 0x69 },                     // "Recruit thief ...", 'i'
+    { slot: RECRUIT_SLOT.PISTOL_MAN, favour: FAVOUR.RECRUIT_PISTOL_MAN, text: 0x12, sprite: HUD_SPRITE.RECRUIT_PISTOL_MAN, hotkey: 0x67 },          // "Recruit gun man ...", 'g'
+    { slot: RECRUIT_SLOT.THOMPSON_MAN, favour: FAVOUR.RECRUIT_THOMPSON_MAN, text: 0x13, sprite: HUD_SPRITE.RECRUIT_THOMPSON_MAN, hotkey: 0x74 },  // "Recruit thompson man ...", 't'
+    { slot: RECRUIT_SLOT.TERRORIST, favour: FAVOUR.RECRUIT_TERRORIST, text: 0x14, sprite: HUD_SPRITE.RECRUIT_TERRORIST, hotkey: 0x72 },           // "Recruit terrorist ...", 'r'
+    { slot: RECRUIT_SLOT.SNIPER, favour: FAVOUR.RECRUIT_SNIPER, text: 0x15, sprite: HUD_SPRITE.RECRUIT_SNIPER, hotkey: 0x73 },                  // "Recruit sniper ...", 's'
+    { slot: RECRUIT_SLOT.SHOTGUN_MAN, favour: FAVOUR.RECRUIT_SHOTGUN_MAN, text: 0x16, sprite: HUD_SPRITE.RECRUIT_SHOTGUN_MAN, hotkey: 0x6c },   // "Recruit shotgun man ...", 'l'
+    { slot: RECRUIT_SLOT.HITMAN, favour: FAVOUR.RECRUIT_HITMAN, text: 0x17, sprite: HUD_SPRITE.RECRUIT_HITMAN, hotkey: 0x6b },                  // "Recruit hitman ...", 'k'
+    { slot: RECRUIT_SLOT.CADILLAC, favour: FAVOUR.RECRUIT_CADILLAC, text: 0x18, sprite: HUD_SPRITE.RECRUIT_CADILLAC, hotkey: 0x63 },            // "Recruit cadillac ...", 'c'
+    { slot: RECRUIT_SLOT.THIEF, favour: FAVOUR.RECRUIT_THIEF, text: 0x19, sprite: HUD_SPRITE.RECRUIT_THIEF, hotkey: 0x69 },                     // "Recruit thief ...", 'i'
 ];
+
+// One past the last small recruit button (hudButtons FIRST_SMALL_BUTTON..17, gameScreen/layout.ts).
+const SMALL_BUTTON_END = 0x12;
+// Entries of relationTable.
+const RELATION_TABLE_SIZE = 16;
 
 /** One entry of a player's relation table: another player's id and the relation to them. */
 export interface PlayerRelation {
@@ -303,9 +310,9 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431142 at 0x431142
-    // relationTable: 16 entries {int16 id, int32 value}, keyed by the other player's object id.
+    // relationTable: RELATION_TABLE_SIZE entries {int16 id, int32 value}, keyed by the other player's object id.
     // Returns the other player's id (a stale value on the NULL path in the original).
-    /** Store the relation value toward another player in the 16-entry table. */
+    /** Store the relation value toward another player in the relation table. */
     setRelation(otherPlayer: CPlayer | 0, relation: number) {
       let idx = 0;
       if (otherPlayer === 0) {
@@ -319,15 +326,15 @@ export class CPlayer extends CGameObject {
             return otherId;
           }
           idx = (idx + 1) & 0xffff;
-          // Original bug: the original reads past the end of relationTable here when idx == 0x10: the low word of
+          // Original bug: the original reads past the end of relationTable here when idx == RELATION_TABLE_SIZE: the low word of
           // timedEffectTimes[0], which follows it. The port reads that word too; both outcomes of the compare lead to
           // the same place, so nothing differs.
-          const w = (idx === 0x10) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
+          const w = (idx === RELATION_TABLE_SIZE) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
           if (w === 0) break;
-          if (!(idx < 0x10)) break;
+          if (!(idx < RELATION_TABLE_SIZE)) break;
         }
       }
-      if (idx < 0x10) {
+      if (idx < RELATION_TABLE_SIZE) {
         this.relationTable[int16(idx)].playerId = int16(otherId);
         this.relationTable[int16(idx)].relation = relation | 0;
       }
@@ -354,14 +361,14 @@ export class CPlayer extends CGameObject {
           return this.relationTable[int16(idx)].relation;
         }
         idx = (idx + 1) & 0xffff;
-        // Original bug: the original reads past the end of relationTable here when idx == 0x10: the low word of
+        // Original bug: the original reads past the end of relationTable here when idx == RELATION_TABLE_SIZE: the low word of
         // timedEffectTimes[0], which follows it. The port reads that word too; both outcomes of the compare return 1,
         // so nothing differs.
-        const w = (idx === 0x10) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
+        const w = (idx === RELATION_TABLE_SIZE) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
         if (w === 0) {
           return RELATION.ENEMY;
         }
-        if (!(idx < 0x10)) {
+        if (!(idx < RELATION_TABLE_SIZE)) {
           return RELATION.ENEMY;
         }
       }
@@ -475,11 +482,11 @@ export class CPlayer extends CGameObject {
     fillRecruitMenu(menu: CTileSet, reserved: number) {
       // Original bug: the unbounded sprintf can overflow the 0x98-byte message buffer; the port formats into JS
       // strings, so nothing is overwritten.
-      let button = 6;
+      let button = FIRST_SMALL_BUTTON;
       do {
         clearGameHudButton(button);
         button = (button + 1) | 0;
-      } while (ult(button, 0x12));
+      } while (ult(button, SMALL_BUTTON_END));
       if (this.findRecruitBase() === 0) {
         return;                             // the original returns a stale value here
       }
@@ -491,7 +498,8 @@ export class CPlayer extends CGameObject {
       const thugPrice = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
       const thugFmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
       const thugMessage = format(thugFmt, thugPrice);
-      setGameHudButton(RECRUIT_SLOT.THUG, 6, HUD_SPRITE.RECRUIT_THUG, thugMessage, 0x62);   // 'b'
+      setGameHudButton(RECRUIT_SLOT.THUG, FIRST_SMALL_BUTTON + RECRUIT_SLOT.THUG, HUD_SPRITE.RECRUIT_THUG, thugMessage,
+        0x62);   // 'b'
       // (The original has a copy of this code for each button.)
       for (const entry of RECRUIT_MENU_BUTTONS) {
         if (this.hasFavoursFor(entry.favour) !== 0) {
@@ -499,7 +507,7 @@ export class CPlayer extends CGameObject {
           const priceText = formatNumberWithSpaces(UNIT_TYPES[RECRUIT_SLOT_UNIT_TYPES[entry.slot]].cost);
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, entry.text);
           const message = format(fmt, priceText, dbl);
-          setGameHudButton(entry.slot, entry.button, entry.sprite, message, entry.hotkey);
+          setGameHudButton(entry.slot, FIRST_SMALL_BUTTON + entry.slot, entry.sprite, message, entry.hotkey);
         }
       }
       return;                               // the original returns a stale value here
@@ -639,7 +647,7 @@ export class CPlayer extends CGameObject {
       if (entry !== 0) {
         do {
           if (entry.isAlive() !== 0 && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
-            if (int16(randomBelow(0x64)) < 0x1e) {
+            if (int16(randomBelow(100)) < 30) {
               if (this.isLocalPlayer()) {
                 playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
               }
@@ -666,7 +674,7 @@ export class CPlayer extends CGameObject {
       if (character !== 0) {
         do {
           if (character.isAlive() !== 0 && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this) {
-            if (int16(randomBelow(0x64)) < 0x32) {
+            if (int16(randomBelow(100)) < 50) {
               if (this.isLocalPlayer()) {
                 playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
               }
@@ -681,7 +689,7 @@ export class CPlayer extends CGameObject {
       if (building !== 0) {
         do {
           if (building.getKind() === KIND.BUSINESS && building.getOwner() === this) {
-            if (int16(randomBelow(0x64)) < 0x19) {
+            if (int16(randomBelow(100)) < 25) {
               building.setOwner(0);
             }
           }
@@ -890,7 +898,7 @@ export class CPlayer extends CGameObject {
         this.favourPoints[body] = toFloat32(fromInt32(0));
       }
       this.bribeShares[BRIBE_BODY.KEPT] = toFloat32(fromDouble(PERCENT));
-      for (let i = 0; i < 0x10; i++) {
+      for (let i = 0; i < RELATION_TABLE_SIZE; i++) {
         this.relationTable[i].playerId = 0;
       }
       for (let slot = 0; slot < 8; slot++) {
