@@ -2,7 +2,8 @@
 // a scrolling ticker text, and the reliable message queue to the joined host.
 // serverStatus and joinedSlot are int16 fields. The ticker text is the global G.netTickerText;
 // G.gameTypeNames holds 6 strings of TEXT_GROUP.START_NET.
-// AREAS (below) holds the screen areas and button sprite rectangles { x, y, x2, y2 }; every compare on it is signed.
+// AREAS (below) holds the screen areas and button sprite rectangles { left, top, right, bottom } (inclusive); every
+// compare on it is signed.
 // Original: size 0x2dc, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
@@ -32,35 +33,35 @@ const FONT = { ARIAL14: 0, ARIAL16: 1, ARIAL24_BOLD: 2, ARIAL16_BOLD: 3, ARIAL28
 const ALIGN_CENTER = 100;
 const ALIGNED_TEXT_COLOR = { GREEN: 0, RED: 1, YELLOW: 2, BLUE: 3, BROWN: 4, BROWN_NO_SHADOW: 5 } as const;
 
-// Screen areas and button sprite rectangles { x, y, x2, y2 } (table at 0x488a48, 16-byte rows).
+// Screen areas and button sprite rectangles { left, top, right, bottom } (table at 0x488a48, 16-byte rows).
 // Rows 0..2 are the three bottom buttons (the hover/click code indexes them by button number); the other rows used by
 // index are source rectangles in buttonsSurface (4/5: button 0 hovered/pressed, 6/7: button 1, 8/9: button 2,
 // 10: button 0 enabled, 17: button 1 enabled). Rows 12 and 18 are not read.
 const AREAS = [
-  { x: 35, y: 539, x2: 234, y2: 581 },    // 0: button 0
-  { x: 301, y: 539, x2: 500, y2: 581 },   // 1: button 1
-  { x: 569, y: 539, x2: 768, y2: 581 },   // 2: button 2
-  { x: 36, y: 378, x2: 747, y2: 498 },    // 3: game session list
-  { x: 402, y: 288, x2: 600, y2: 330 },   // 4: sprite, button 0 hovered
-  { x: 402, y: 330, x2: 600, y2: 372 },   // 5: sprite, button 0 pressed
-  { x: 402, y: 414, x2: 600, y2: 456 },   // 6: sprite, button 1 hovered
-  { x: 402, y: 456, x2: 600, y2: 498 },   // 7: sprite, button 1 pressed
-  { x: 402, y: 498, x2: 600, y2: 540 },   // 8: sprite, button 2 hovered
-  { x: 402, y: 540, x2: 600, y2: 582 },   // 9: sprite, button 2 pressed
-  { x: 402, y: 246, x2: 600, y2: 288 },   // 10: sprite, button 0 enabled
-  { x: 35, y: 340, x2: 141, y2: 364 },    // 11: sort header, host/location column
-  { x: 705, y: 340, x2: 753, y2: 364 },   // 12: (not read)
-  { x: 190, y: 340, x2: 243, y2: 364 },   // 13: sort header, players column
-  { x: 322, y: 340, x2: 381, y2: 364 },   // 14: sort header, game option column
-  { x: 409, y: 340, x2: 753, y2: 364 },   // 15: sort header, comment column
-  { x: 25, y: 585, x2: 775, y2: 600 },    // 16: ticker strip
-  { x: 402, y: 372, x2: 600, y2: 414 },   // 17: sprite, button 1 enabled
-  { x: 36, y: 155, x2: 747, y2: 275 },    // 18: (not read)
-  { x: 350, y: 0, x2: 600, y2: 210 },     // 19: sprite, open server list panel
-  { x: 114, y: 86, x2: 364, y2: 106 },    // 20: server selector line (click toggles the server list)
-  { x: 120, y: 109, x2: 337, y2: 313 },   // 21: server list
-  { x: 38, y: 121, x2: 211, y2: 301 },    // 22: lobby player list
-  { x: 243, y: 121, x2: 764, y2: 271 },   // 23: chat text
+  { left: 35, top: 539, right: 234, bottom: 581 },    // 0: button 0
+  { left: 301, top: 539, right: 500, bottom: 581 },   // 1: button 1
+  { left: 569, top: 539, right: 768, bottom: 581 },   // 2: button 2
+  { left: 36, top: 378, right: 747, bottom: 498 },    // 3: game session list
+  { left: 402, top: 288, right: 600, bottom: 330 },   // 4: sprite, button 0 hovered
+  { left: 402, top: 330, right: 600, bottom: 372 },   // 5: sprite, button 0 pressed
+  { left: 402, top: 414, right: 600, bottom: 456 },   // 6: sprite, button 1 hovered
+  { left: 402, top: 456, right: 600, bottom: 498 },   // 7: sprite, button 1 pressed
+  { left: 402, top: 498, right: 600, bottom: 540 },   // 8: sprite, button 2 hovered
+  { left: 402, top: 540, right: 600, bottom: 582 },   // 9: sprite, button 2 pressed
+  { left: 402, top: 246, right: 600, bottom: 288 },   // 10: sprite, button 0 enabled
+  { left: 35, top: 340, right: 141, bottom: 364 },    // 11: sort header, host/location column
+  { left: 705, top: 340, right: 753, bottom: 364 },   // 12: (not read)
+  { left: 190, top: 340, right: 243, bottom: 364 },   // 13: sort header, players column
+  { left: 322, top: 340, right: 381, bottom: 364 },   // 14: sort header, game option column
+  { left: 409, top: 340, right: 753, bottom: 364 },   // 15: sort header, comment column
+  { left: 25, top: 585, right: 775, bottom: 600 },    // 16: ticker strip
+  { left: 402, top: 372, right: 600, bottom: 414 },   // 17: sprite, button 1 enabled
+  { left: 36, top: 155, right: 747, bottom: 275 },    // 18: (not read)
+  { left: 350, top: 0, right: 600, bottom: 210 },     // 19: sprite, open server list panel
+  { left: 114, top: 86, right: 364, bottom: 106 },    // 20: server selector line (click toggles the server list)
+  { left: 120, top: 109, right: 337, bottom: 313 },   // 21: server list
+  { left: 38, top: 121, right: 211, bottom: 301 },    // 22: lobby player list
+  { left: 243, top: 121, right: 764, bottom: 271 },   // 23: chat text
 ];
 const SESSION_LIST = AREAS[3];
 const SORT_HOST_HEADER = AREAS[11];
@@ -188,9 +189,9 @@ export class CStartNetScreen {
       }
       this.silentTickCount = 0;
       this.isUnreachableWindowShown = 0;
-      setUpListScrollBar(this.sessionScrollBar, 7, (SESSION_LIST.x2 + 5) | 0, SESSION_LIST.y, (SESSION_LIST.x2 + 0x19) | 0,
-        (SESSION_LIST.y2 + 8) | 0);
-      this.tickerX = TICKER_STRIP.x2;
+      setUpListScrollBar(this.sessionScrollBar, 7, (SESSION_LIST.right + 5) | 0, SESSION_LIST.top, (SESSION_LIST.right + 0x19) | 0,
+        (SESSION_LIST.bottom + 8) | 0);
+      this.tickerX = TICKER_STRIP.right;
       this.tickerCharIndex = 0;
       const localAddress = G.app.getConfig().getLocalAddress();
       if (cbyte(localAddress, 0) !== 0) {
@@ -200,8 +201,8 @@ export class CStartNetScreen {
       }
       this.animFrame = 0;
       this.lastAnimTick = readTickCount() >>> 0;
-      setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.x2 + 3) | 0, SERVER_LIST.y, (SERVER_LIST.x2 + 0x17) | 0,
-        SERVER_LIST.y2);
+      setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.right + 3) | 0, SERVER_LIST.top, (SERVER_LIST.right + 0x17) | 0,
+        SERVER_LIST.bottom);
       this.onlinePlayerCount = 0;
       memset(this.hostSockAddr, 0, 0x10);
       this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
@@ -468,20 +469,20 @@ export class CStartNetScreen {
       if (this.hasChosenSession !== 0 && this.hoveredButton !== 0) {
         srcRow = 0xa;
         dstRow = 0;
-        rect.left = AREAS[10].x;
-        rect.top = AREAS[10].y;
-        rect.right = AREAS[10].x2;
-        rect.bottom = AREAS[10].y2;
-        backBuffer.drawSurface(this.buttonsSurface, rect, AREAS[0].x, AREAS[0].y);
+        rect.left = AREAS[10].left;
+        rect.top = AREAS[10].top;
+        rect.right = AREAS[10].right;
+        rect.bottom = AREAS[10].bottom;
+        backBuffer.drawSurface(this.buttonsSurface, rect, AREAS[0].left, AREAS[0].top);
       }
       if (this.isListServerConnected !== 0) {
         srcRow = 0x11;
         dstRow = 1;
-        rect.left = AREAS[17].x;
-        rect.top = AREAS[17].y;
-        rect.right = AREAS[17].x2;
-        rect.bottom = AREAS[17].y2;
-        backBuffer.drawSurface(this.buttonsSurface, rect, AREAS[1].x, AREAS[1].y);
+        rect.left = AREAS[17].left;
+        rect.top = AREAS[17].top;
+        rect.right = AREAS[17].right;
+        rect.bottom = AREAS[17].bottom;
+        backBuffer.drawSurface(this.buttonsSurface, rect, AREAS[1].left, AREAS[1].top);
       }
       let minHoverButton = 1;
       if (this.hasChosenSession !== 0) {
@@ -500,12 +501,12 @@ export class CStartNetScreen {
           dstRow = 2;
         }
         // rect = table row srcRow
-        rect.left = AREAS[srcRow].x;
-        rect.top = AREAS[srcRow].y;
-        rect.right = AREAS[srcRow].x2;
-        rect.bottom = AREAS[srcRow].y2;
-        const dstX = AREAS[dstRow].x;
-        const dstY = AREAS[dstRow].y;
+        rect.left = AREAS[srcRow].left;
+        rect.top = AREAS[srcRow].top;
+        rect.right = AREAS[srcRow].right;
+        rect.bottom = AREAS[srcRow].bottom;
+        const dstX = AREAS[dstRow].left;
+        const dstY = AREAS[dstRow].top;
         if (this.hoveredButton !== 1 || this.isListServerConnected !== 0) {
           backBuffer.drawSurface(this.buttonsSurface, rect, dstX, dstY);
         }
@@ -596,14 +597,14 @@ export class CStartNetScreen {
           if (selectedEntry.isSelected() !== 0) {
             if (G.serverStatusBlinkCounter < 3) {
               textBuf = format("%s", selectedEntry.getEntryName());
-              drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, (SERVER_BUTTON.y + 1) | 0,
-                (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
+              drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
+                (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
               textBuf = format("%ld", selectedEntry.getEntryNumber());
-              drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, (SERVER_BUTTON.y + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
+              drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.right + -0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
                 ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
             }
             textBuf = format("%s", selectedEntry.getEntryComment());
-            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.x2 + 8) | 0, (SERVER_BUTTON.y + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
             selectedEntry = 0;
           } else {
             selectedEntry = this.serverList.iterateEntries(0);
@@ -622,24 +623,24 @@ export class CStartNetScreen {
           if (player === 0) break;
         }
       }
-      let textY = LOBBY_LIST.y;
-      if (player !== 0 && ((LOBBY_LIST.y2 + -0xe) | 0) > textY) {
+      let textY = LOBBY_LIST.top;
+      if (player !== 0 && ((LOBBY_LIST.bottom + -0xe) | 0) > textY) {
         for (;;) {
           const playerInfo = player.getInfoText();
           const playerName = player.getName();
           textBuf = format("%s/%s", playerName, playerInfo);
-          drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.x, textY, (LOBBY_LIST.x2 - LOBBY_LIST.x) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+          drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.left, textY, (LOBBY_LIST.right - LOBBY_LIST.left) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
           textY = (textY + 0xf) | 0;
           player = iteratePlayerList(this.lobbyPlayers, 0);
           if (player === 0) break;
-          if (!(((LOBBY_LIST.y2 + -0xe) | 0) > textY)) break;
+          if (!(((LOBBY_LIST.bottom + -0xe) | 0) > textY)) break;
         }
       }
 
       // ---- chat text lines (chatLines is a list of line groups) ----
       const lineTotal = sumChatLineCounts(this.chatLines, 0);
       let lineNo = 0;                                     // lines drawn or skipped so far
-      textY = CHAT_LIST.y;
+      textY = CHAT_LIST.top;
       let lineGroup: CLobbyChatLine;                      // current line group
       if ((lineTotal | 0) > 0xa) {
         lineGroup = iterateChatLines(this.chatLines, 1) as CLobbyChatLine;
@@ -648,8 +649,8 @@ export class CStartNetScreen {
         if ((firstGroupLines | 0) > lineNo) {
           do {
             const lineText = lineGroup.getLineText(lineNo);
-            const textX = (CHAT_LIST.x + 0x14) | 0;
-            drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.x2 - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+            const textX = (CHAT_LIST.left + 0x14) | 0;
+            drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             lineNo = (lineNo + 1) | 0;
             textY = (textY + 0xf) | 0;
           } while ((lineGroup.getLineCount() | 0) > lineNo);
@@ -664,16 +665,16 @@ export class CStartNetScreen {
           do {
             const lineText = lineGroup.getLineText(lineIdx);
             if (lineIdx !== 0) {
-              const textX = (CHAT_LIST.x + 0x14) | 0;
-              drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.x2 - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+              const textX = (CHAT_LIST.left + 0x14) | 0;
+              drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             } else {
-              drawShadowedTextAligned(backBuffer, lineText, CHAT_LIST.x, textY, (CHAT_LIST.x2 - CHAT_LIST.x) | 0, FONT.ARIAL16,
+              drawShadowedTextAligned(backBuffer, lineText, CHAT_LIST.left, textY, (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16,
                 ALIGNED_TEXT_COLOR.GREEN);
               // the sender prefix up to and including the first ':' (the whole line without one), redrawn highlighted
               const colon = lineText.indexOf(":");
               const prefix = colon >= 0 ? lineText.slice(0, colon + 1) : lineText;
-              drawShadowedTextAligned(backBuffer, prefix, CHAT_LIST.x, textY,
-                (CHAT_LIST.x2 - CHAT_LIST.x) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+              drawShadowedTextAligned(backBuffer, prefix, CHAT_LIST.left, textY,
+                (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
             }
             lineNo = (lineNo + 1) | 0;
             lineIdx = (lineIdx + 1) | 0;
@@ -684,7 +685,7 @@ export class CStartNetScreen {
       }
 
       // ---- session rows of the game list ----
-      let rowY = SESSION_LIST.y;
+      let rowY = SESSION_LIST.top;
       session = gameList.getFirstOrNextItem(1);
       let skippedRows = 0;
       if ((this.sessionScrollBar.getValue() | 0) > 0 && session !== 0) {
@@ -693,10 +694,10 @@ export class CStartNetScreen {
           skippedRows = (skippedRows + 1) | 0;
         } while ((this.sessionScrollBar.getValue() | 0) > skippedRows && session !== 0);
       }
-      if (session !== 0 && ((SESSION_LIST.y2 + -0xe) | 0) > rowY) {
+      if (session !== 0 && ((SESSION_LIST.bottom + -0xe) | 0) > rowY) {
         for (;;) {
           if (session.isSessionChosen() !== 0) {
-            fillRect(backBuffer, SESSION_LIST.x, rowY, SESSION_LIST.x2, (rowY + 0xf) | 0, 0x000000);
+            fillRect(backBuffer, SESSION_LIST.left, rowY, SESSION_LIST.right, (rowY + 0xf) | 0, 0x000000);
           }
           // the row's colour: green for this version, yellow for a server game (version + 1, even), red otherwise
           let textStyle;
@@ -757,13 +758,13 @@ export class CStartNetScreen {
           rowY = (rowY + 0xf) | 0;
           session = gameList.getFirstOrNextItem(0);
           if (session === 0) break;
-          if (!(((SESSION_LIST.y2 + -0xe) | 0) > rowY)) break;
+          if (!(((SESSION_LIST.bottom + -0xe) | 0) > rowY)) break;
         }
       }
 
       // ---- scrolling ticker text (G.netTickerText from tickerCharIndex, at tickerX) ----
       const startX = this.tickerX;
-      drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, this.tickerCharIndex), startX, TICKER_STRIP.y, (0x320 - startX) | 0, FONT.ARIAL14,
+      drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, this.tickerCharIndex), startX, TICKER_STRIP.top, (0x320 - startX) | 0, FONT.ARIAL14,
         ALIGNED_TEXT_COLOR.GREEN);
       this.tickerX = (this.tickerX + -3) | 0;
       if (this.tickerX < 0) {
@@ -772,7 +773,7 @@ export class CStartNetScreen {
         this.tickerX = (this.tickerX + charWidth) | 0;
         this.tickerCharIndex = (this.tickerCharIndex + 1) >>> 0;
         if (!ugt(strlen(G.netTickerText), this.tickerCharIndex)) {
-          this.tickerX = TICKER_STRIP.x2;
+          this.tickerX = TICKER_STRIP.right;
           this.tickerCharIndex = 0;
           if (cbyte(G.app.getConfig().getLocalAddress(), 0) === 0) {
             this.tickerNames.advanceSelection();
@@ -810,26 +811,26 @@ export class CStartNetScreen {
         drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       }
       rect.left = 0;
-      rect.top = TICKER_STRIP.y;
-      rect.right = TICKER_STRIP.x;
-      rect.bottom = TICKER_STRIP.y2;
-      backBuffer.drawSurface(this.backgroundSurface, rect, 0, TICKER_STRIP.y);
-      rect.left = TICKER_STRIP.x2;
-      rect.top = TICKER_STRIP.y;
+      rect.top = TICKER_STRIP.top;
+      rect.right = TICKER_STRIP.left;
+      rect.bottom = TICKER_STRIP.bottom;
+      backBuffer.drawSurface(this.backgroundSurface, rect, 0, TICKER_STRIP.top);
+      rect.left = TICKER_STRIP.right;
+      rect.top = TICKER_STRIP.top;
       rect.right = 0x320;
-      rect.bottom = TICKER_STRIP.y2;
-      backBuffer.drawSurface(this.backgroundSurface, rect, TICKER_STRIP.x2, TICKER_STRIP.y);
+      rect.bottom = TICKER_STRIP.bottom;
+      backBuffer.drawSurface(this.backgroundSurface, rect, TICKER_STRIP.right, TICKER_STRIP.top);
 
       // ---- server list panel ----
       if (this.isServerListOpen !== 0) {
-        rect.left = SERVER_PANEL_SPRITE.x;
-        rect.top = SERVER_PANEL_SPRITE.y;
-        rect.right = SERVER_PANEL_SPRITE.x2;
-        rect.bottom = SERVER_PANEL_SPRITE.y2;
-        backBuffer.drawSurface(this.buttonsSurface, rect, SERVER_BUTTON.x, SERVER_BUTTON.y2);
+        rect.left = SERVER_PANEL_SPRITE.left;
+        rect.top = SERVER_PANEL_SPRITE.top;
+        rect.right = SERVER_PANEL_SPRITE.right;
+        rect.bottom = SERVER_PANEL_SPRITE.bottom;
+        backBuffer.drawSurface(this.buttonsSurface, rect, SERVER_BUTTON.left, SERVER_BUTTON.bottom);
         const listBar = this.serverScrollBar;
         listBar.draw();
-        let serverRowY = SERVER_LIST.y;
+        let serverRowY = SERVER_LIST.top;
         let listEntry = this.serverList.iterateEntries(1);
         let skippedServers = 0;
         if ((listBar.getValue() | 0) > 0 && listEntry !== 0) {
@@ -838,17 +839,17 @@ export class CStartNetScreen {
             skippedServers = (skippedServers + 1) | 0;
           } while ((listBar.getValue() | 0) > skippedServers && listEntry !== 0);
         }
-        if (listEntry !== 0 && ((SERVER_LIST.y2 + -0xe) | 0) > serverRowY) {
+        if (listEntry !== 0 && ((SERVER_LIST.bottom + -0xe) | 0) > serverRowY) {
           for (;;) {
             textBuf = format("%s", listEntry.getEntryName());
-            drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, serverRowY,
-              (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+            drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.left, serverRowY,
+              (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             textBuf = format("%ld", listEntry.getEntryNumber());
-            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.right + -0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
             serverRowY = (serverRowY + 0xf) | 0;
             listEntry = this.serverList.iterateEntries(0);
             if (listEntry === 0) break;
-            if (!(((SERVER_LIST.y2 + -0xe) | 0) > serverRowY)) break;
+            if (!(((SERVER_LIST.bottom + -0xe) | 0) > serverRowY)) break;
           }
         }
       }
@@ -919,9 +920,9 @@ export class CStartNetScreen {
       }
       if (this.isServerListOpen !== 0) {
         const clickX = uint16(x);
-        if (clickX >= SERVER_LIST.x && clickX <= SERVER_LIST.x2 && mouseY >= SERVER_LIST.y && mouseY <= SERVER_LIST.y2) {
+        if (clickX >= SERVER_LIST.left && clickX <= SERVER_LIST.right && mouseY >= SERVER_LIST.top && mouseY <= SERVER_LIST.bottom) {
           let index = this.serverScrollBar.getValue();
-          const rowOffset = ((mouseY - SERVER_LIST.y) | 0) / 0xf | 0;
+          const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 0xf | 0;
           index = (index + rowOffset) | 0;
           // serverList points to a CServerList whose CList is its records
           if ((this.serverList.records.getCountSigned() | 0) <= index) {
@@ -957,7 +958,7 @@ export class CStartNetScreen {
         }
       }
       const pointX = uint16(x);
-      if (pointX >= SERVER_BUTTON.x && pointX <= SERVER_BUTTON.x2 && mouseY >= SERVER_BUTTON.y && mouseY <= SERVER_BUTTON.y2 &&
+      if (pointX >= SERVER_BUTTON.left && pointX <= SERVER_BUTTON.right && mouseY >= SERVER_BUTTON.top && mouseY <= SERVER_BUTTON.bottom &&
           (this.leaveState | 0) < 0) {
         if (this.isServerListOpen === 0) {
           const now = readTickCount();
@@ -970,9 +971,9 @@ export class CStartNetScreen {
         return 0;
       }
       this.isServerListOpen = 0;
-      if (pointX >= SESSION_LIST.x && pointX <= SESSION_LIST.x2 && mouseY >= SESSION_LIST.y && mouseY <= SESSION_LIST.y2) {
+      if (pointX >= SESSION_LIST.left && pointX <= SESSION_LIST.right && mouseY >= SESSION_LIST.top && mouseY <= SESSION_LIST.bottom) {
         let index = this.sessionScrollBar.getValue();
-        const rowOffset = ((mouseY - SESSION_LIST.y) | 0) / 0xf | 0;
+        const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 0xf | 0;
         index = (index + rowOffset) | 0;
         if ((gameList.getItemCount() | 0) <= index) {
           return 0;
@@ -1011,8 +1012,8 @@ export class CStartNetScreen {
         const mouseX = uint16(x);
         do {
           const button = AREAS[i];
-          if (!(button.x > mouseX) && !(uint16(x) > button.x2) && !(mouseY < button.y) &&
-              !(mouseY > button.y2)) {
+          if (!(button.left > mouseX) && !(uint16(x) > button.right) && !(mouseY < button.top) &&
+              !(mouseY > button.bottom)) {
             let spriteRow = 9;
             if (i === 0) {
               spriteRow = 5;
@@ -1026,11 +1027,11 @@ export class CStartNetScreen {
             }
             G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
             const srcRect = new Rect();                    // stack-local SDK struct
-            srcRect.left = AREAS[spriteRow].x;
-            srcRect.top = AREAS[spriteRow].y;
-            srcRect.right = AREAS[spriteRow].x2;
-            srcRect.bottom = AREAS[spriteRow].y2;
-            primary.drawSurface(this.buttonsSurface, srcRect, AREAS[i].x, AREAS[i].y);
+            srcRect.left = AREAS[spriteRow].left;
+            srcRect.top = AREAS[spriteRow].top;
+            srcRect.right = AREAS[spriteRow].right;
+            srcRect.bottom = AREAS[spriteRow].bottom;
+            primary.drawSurface(this.buttonsSurface, srcRect, AREAS[i].left, AREAS[i].top);
             this.leaveState = 0;
             Sleep(BUTTON_PRESS_SLEEP_MS);
             this.chosenButton = (i + 1) | 0;
@@ -1041,7 +1042,7 @@ export class CStartNetScreen {
       }
       const headerX = uint16(x);
       // sort mode buttons
-      if (headerX >= SORT_HOST_HEADER.x && headerX <= SORT_HOST_HEADER.x2 && mouseY >= SORT_HOST_HEADER.y && mouseY <= SORT_HOST_HEADER.y2) {
+      if (headerX >= SORT_HOST_HEADER.left && headerX <= SORT_HOST_HEADER.right && mouseY >= SORT_HOST_HEADER.top && mouseY <= SORT_HOST_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         if (gameList.getSortMode() !== 0) {
           gameList.setSortMode(0);
@@ -1050,17 +1051,17 @@ export class CStartNetScreen {
         }
         return 0;
       }
-      if (headerX >= SORT_PLAYERS_HEADER.x && headerX <= SORT_PLAYERS_HEADER.x2 && mouseY >= SORT_PLAYERS_HEADER.y && mouseY <= SORT_PLAYERS_HEADER.y2) {
+      if (headerX >= SORT_PLAYERS_HEADER.left && headerX <= SORT_PLAYERS_HEADER.right && mouseY >= SORT_PLAYERS_HEADER.top && mouseY <= SORT_PLAYERS_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         gameList.setSortMode(3);
         return 0;
       }
-      if (headerX >= SORT_OPTION_HEADER.x && headerX <= SORT_OPTION_HEADER.x2 && mouseY >= SORT_OPTION_HEADER.y && mouseY <= SORT_OPTION_HEADER.y2) {
+      if (headerX >= SORT_OPTION_HEADER.left && headerX <= SORT_OPTION_HEADER.right && mouseY >= SORT_OPTION_HEADER.top && mouseY <= SORT_OPTION_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         gameList.setSortMode(5);
         return 0;
       }
-      if (headerX < SORT_COMMENT_HEADER.x || headerX > SORT_COMMENT_HEADER.x2 || mouseY < SORT_COMMENT_HEADER.y || mouseY > SORT_COMMENT_HEADER.y2) {
+      if (headerX < SORT_COMMENT_HEADER.left || headerX > SORT_COMMENT_HEADER.right || mouseY < SORT_COMMENT_HEADER.top || mouseY > SORT_COMMENT_HEADER.bottom) {
         return 0;
       }
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
@@ -1097,8 +1098,8 @@ export class CStartNetScreen {
       if (firstButton < 3) {
         do {
           const button = AREAS[i];
-          if (!(button.x > mouseX) && !(mouseX > button.x2) && !(mouseY < button.y) &&
-              !(mouseY > button.y2)) {
+          if (!(button.left > mouseX) && !(mouseX > button.right) && !(mouseY < button.top) &&
+              !(mouseY > button.bottom)) {
             if (i !== 1 || this.isListServerConnected !== 0) {
               hovered = i;
             }
