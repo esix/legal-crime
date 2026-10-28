@@ -188,6 +188,7 @@ export class CCListCommunication {
           // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
           // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
           // Divergence: in the original those heap bytes are whatever operator new left there.
+          // TODO(r16): fieldPtrOf(addrItem, "sinFamily") once R1's helper lands
           memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
           this.licenceServerAddress.sinZero.fill(0);              // sin_zero
         }
@@ -234,6 +235,7 @@ export class CCListCommunication {
       for (;;) {
         // Same 16-byte copy as above: address fields field-wise, the trailing 8 bytes zeroed into sin_zero.
         // Divergence: in the original those heap bytes are whatever operator new left there.
+        // TODO(r16): fieldPtrOf(addrItem, "sinFamily") once R1's helper lands
         memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
         this.licenceServerAddress.sinZero.fill(0);            // sin_zero
         retryCount = 0;
@@ -406,6 +408,7 @@ export class CCListCommunication {
       }
       do {
         if (item.isActive !== 0) {
+          // TODO(r16): fieldPtrOf(item, "sinFamily") once R1's helper lands
           return fieldPtr(item, 8);
         }
         item = list.moveNext();
@@ -825,7 +828,7 @@ export class CCListCommunication {
       }
       let peer = this.peerList.moveFirst();
       while (peer !== 0) {
-        // the peer item's SOCKADDR_IN part
+        // the peer item's SOCKADDR_IN part (TODO(r16): fieldPtrOf(peer, "sinFamily") once R1's helper lands)
         if (this.sendWhole(message, fieldPtr(peer, 8)) === 0) {
           return 0;
         }
