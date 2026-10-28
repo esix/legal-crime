@@ -7,7 +7,7 @@ import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int8, setByteN, uge, ugt } from "../../runtime/mem.ts";
 import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { setCdMusicMode } from "../app.ts";
-import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
+import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, INFO_WINDOW_MODE, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
@@ -501,13 +501,10 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
         crtOperatorDelete(app.infoWindow);
     }
     app.infoWindow = 0;
-    const modeIndex = (app.infoWindowMode - 1) | 0;
-    if (ugt(modeIndex, 0xb)) {
-        return;
-    }
-    // dispatch on infoWindowMode 1..12 (case = mode - 1)
-    switch (modeIndex) {
-        case 0: {                                   // INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU
+    // (infoWindowMode is an int32: replaceInfoWindow stores mode | 0. The original tests mode - 1 > 11 unsigned, then
+    // switches on mode - 1.)
+    switch (app.infoWindowMode) {
+        case INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU: {
             app.clearScreen(1, 0, 0);
             const netScreen = app.startNetScreen;
             if (netScreen) {
@@ -518,7 +515,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             openMainMenuOrClose(app, hwnd);
             return;
         }
-        case 1:                                     // INFO_WINDOW_MODE.BACK_TO_GAME_LIST
+        case INFO_WINDOW_MODE.BACK_TO_GAME_LIST:
             if (teardownGameSession(app, 0) !== 0) {
                 postCloseToHwnd(hwnd);
                 return;
@@ -526,7 +523,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             setCdMusicMode(MUSIC_MODE.MENU, 1);
             openStartNetScreen(app);
             return;
-        case 2:                                     // INFO_WINDOW_MODE.JOIN_FAILED
+        case INFO_WINDOW_MODE.JOIN_FAILED:
             if (teardownGameSession(app, 0) !== 0) {
                 postCloseToMainWindow();
                 return;
@@ -535,10 +532,10 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             app.joinViaServer = 0;
             openStartNetScreen(app);
             return;
-        case 3:                                     // INFO_WINDOW_MODE.QUIT
+        case INFO_WINDOW_MODE.QUIT:
             postCloseToMainWindow();
             return;
-        case 4: {                                   // INFO_WINDOW_MODE.LEAVE_GAME
+        case INFO_WINDOW_MODE.LEAVE_GAME: {
             if (clickResult !== 1) {
                 return;
             }
@@ -559,7 +556,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             openMainMenuOrClose(app, hwnd);
             return;
         }
-        case 5: {                                   // INFO_WINDOW_MODE.GAME_OVER
+        case INFO_WINDOW_MODE.GAME_OVER: {
             const startingMoney = (app.world as CWorld).getStartingMoney();
             teardownGameSession(app, 1);
             const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
@@ -570,7 +567,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             postCloseToHwnd(hwnd);
             return;
         }
-        case 6: {                                   // INFO_WINDOW_MODE.BACK_TO_MAIN_MENU
+        case INFO_WINDOW_MODE.BACK_TO_MAIN_MENU: {
             if (teardownGameSession(app, 0) !== 0) {
                 postCloseToHwnd(hwnd);
                 return;
@@ -585,7 +582,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             openMainMenuOrClose(app, hwnd);
             return;
         }
-        case 7: {                                   // INFO_WINDOW_MODE.RESTART_EPISODE
+        case INFO_WINDOW_MODE.RESTART_EPISODE: {
             if (clickResult !== 1) {
                 return;
             }
@@ -596,11 +593,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             startSinglePlayerEpisode(app, hwnd, 0x8b0);
             return;
         }
-        case 8:
-        case 9:
-        case 10:
-            return;
-        case 11: {                                  // INFO_WINDOW_MODE.FINAL_VIDEO
+        case INFO_WINDOW_MODE.FINAL_VIDEO: {
             (app.world as CWorld).getStartingMoney();          // (result unused; kept: the original calls it)
             teardownGameSession(app, 1);
             shutdownAudio(app);
