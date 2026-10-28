@@ -6,7 +6,7 @@
 import { idiv32, int16 } from "../runtime/mem.ts";
 import { playGameSound } from "./app.ts";
 import { CCadillac, CCharacter, CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
-import { RECRUIT_VOICE_JUMP_TABLE, UNIT_TYPES } from "./gameData.ts";
+import { UNIT_TYPES } from "./gameData.ts";
 import { FACTORY_ID, FAVOUR, UNIT_TYPE } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
@@ -119,35 +119,40 @@ export class CRecruitCommand extends CCommand {
           this.world.registerObject(unit);
           if (this.world.getLocalPlayer() === player) {
             const type = this.recruitUnitType;
-            // Recruit sound per unit type, through the original's jump table
-            const target = (type >>> 0) > 9 ? 0x42767d : RECRUIT_VOICE_JUMP_TABLE[type];
-            switch (target) {
-              case 0x42767d:
-                playGameSound(SOUND.THUG_ARRIVE, 0);
-                break;
-              case 0x4277c9:
-                playGameSound(SOUND.NEW_CAR, 0);
-                break;
-              case 0x4277da:
-                playGameSound(SOUND.PISTOL_ARRIVE, 0);
-                break;
-              case 0x4277eb:
-                playGameSound(SOUND.SHOTGUN_ARRIVE, 0);
-                break;
-              case 0x4277ff:
-                playGameSound(SOUND.HITMAN_ARRIVE, 0);
-                break;
-              case 0x427810:
-                playGameSound(SOUND.SNIPER_ARRIVE, 0);
-                break;
-              case 0x427824:
-                playGameSound(SOUND.THOMPSON_ARRIVE, 0);
-                break;
-              case 0x427838:
-                playGameSound(SOUND.BOMBMAN_ARRIVE, 0);
-                break;
-              default:
-                throw new Error('sub_427505: unexpected jump-table target 0x' + target.toString(16));
+            // Recruit sound per unit type; the thug's for types above HITMAN.
+            if ((type >>> 0) > UNIT_TYPE.HITMAN) {
+              playGameSound(SOUND.THUG_ARRIVE, 0);
+            } else {
+              switch (type) {
+                case UNIT_TYPE.THUG:
+                case 6:                   // a type without a name
+                case UNIT_TYPE.COLLECTOR:
+                  playGameSound(SOUND.THUG_ARRIVE, 0);
+                  break;
+                case UNIT_TYPE.PISTOL_MAN:
+                  playGameSound(SOUND.PISTOL_ARRIVE, 0);
+                  break;
+                case UNIT_TYPE.THOMPSON_MAN:
+                  playGameSound(SOUND.THOMPSON_ARRIVE, 0);
+                  break;
+                case UNIT_TYPE.TERRORIST:
+                  playGameSound(SOUND.BOMBMAN_ARRIVE, 0);
+                  break;
+                case UNIT_TYPE.SNIPER:
+                  playGameSound(SOUND.SNIPER_ARRIVE, 0);
+                  break;
+                case UNIT_TYPE.CADILLAC:
+                  playGameSound(SOUND.NEW_CAR, 0);
+                  break;
+                case UNIT_TYPE.SHOTGUN_MAN:
+                  playGameSound(SOUND.SHOTGUN_ARRIVE, 0);
+                  break;
+                case UNIT_TYPE.HITMAN:
+                  playGameSound(SOUND.HITMAN_ARRIVE, 0);
+                  break;
+                default:                  // not an int32 (never stored: recruitUnitType is param(0) | 0)
+                  throw new Error('CRecruitCommand: bad unit type ' + type);
+              }
             }
           }
         }
