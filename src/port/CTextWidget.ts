@@ -6,8 +6,9 @@
 import { drawText, fillRect, textWidth } from "../host/draw.ts";
 import { decodeCp1251 } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
+import { KEY_EXTENDED_FLAG, VK_BACK, VK_LEFT, VK_RIGHT, VK_TAB } from "../runtime/winsdk.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete, ctypeFlags } from "./crt.ts";
+import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { TEXT_BOX_ALT_COLOR } from "./textStyle.ts";
 import type { CApp } from "./classes.ts";
@@ -15,18 +16,9 @@ import type { Surface } from "../host/display.ts";
 import type { CText, Font } from "../host/draw.ts";
 // </imports>
 
-// Key codes handleKey tests (winuser.h virtual keys). TODO(r13): move the VK_* names and KEY_EXTENDED_FLAG to
-// keyState.ts. KEY_PREV_FIELD moves the focus back; winuser.h reserves virtual key 0x0b and the WM_CHAR path filters
-// control characters out, so no key produces it.
-const VK_BACK = 0x08;
-const VK_TAB = 0x09;
+// The key handleKey tests besides the virtual keys (winsdk.ts): it moves the focus back. winuser.h reserves virtual
+// key 0x0b and the WM_CHAR path filters control characters out, so no key produces it.
 const KEY_PREV_FIELD = 0x0b;
-const VK_LEFT = 0x25;
-const VK_RIGHT = 0x27;
-// keyFlags bit 24: an extended key (the arrows).
-const KEY_EXTENDED_FLAG = 0x1000000;
-// The ctype bits of printable characters: UPPER | LOWER | DIGIT | PUNCT. TODO(r13): use crt.ts CTYPE.
-const CTYPE_PRINTABLE = 0x57;
 
 export class CTextWidget extends CTextWidgetBase {
     // Fields in layout order (runtime/layouts.ts "CTextWidget").
@@ -149,8 +141,8 @@ export class CTextWidget extends CTextWidgetBase {
             return 1;
         }
         const key = keyCode & 0xffff;
-        // Printable (CTYPE_PRINTABLE) or >= 0x20. The host only produces codes up to 0xff.
-        if ((ctypeFlags(key) & CTYPE_PRINTABLE) !== 0 || key >= 0x20) {
+        // Printable (isprint) or >= 0x20. The host only produces codes up to 0xff.
+        if ((ctypeFlags(key) & CTYPE.PRINTABLE) !== 0 || key >= 0x20) {
             if (this.isScrollWhenFull === 1 && this.caretPos > 0 && this.capacity === text.length) {
                 text = text.slice(1);                       // full: drop the first character
                 this.caretPos = (this.caretPos - 1) | 0;

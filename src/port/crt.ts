@@ -620,6 +620,8 @@ export const CTYPE = {
     CONTROL: 0x20,
     BLANK: 0x40,
     HEX: 0x80,
+    /** isprint's mask: UPPER | LOWER | DIGIT | PUNCT | BLANK. */
+    PRINTABLE: 0x57,
 };
 // The library's character class table (_ctype + 1), indexed by an int c in [-128, 255], with the CTYPE bits.
 // Characters 0x80..0xff have no flags.

@@ -6,11 +6,12 @@ import { WM_CLOSE } from "../../host/msgqueue.ts";
 import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int8, setByteN, uge, ugt } from "../../runtime/mem.ts";
 import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
+import { KEY_EXTENDED_FLAG, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB } from "../../runtime/winsdk.ts";
 import { setCdMusicMode } from "../app.ts";
 import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, INFO_WINDOW_MODE, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
-import { cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
+import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
-import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
+import { isKeyDown } from "../keyState.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
@@ -24,21 +25,6 @@ import { MAX_VOLUME_LEVEL, SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudi
 import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CTextWidget } from "../classes.ts";
 
-// Virtual-key codes (winuser.h) the handlers test. TODO(r13): move to keyState.ts with the other VK_* names.
-const VK_TAB = 0x09;
-const VK_RETURN = 0x0d;
-const VK_ESCAPE = 0x1b;
-const VK_PRIOR = 0x21;
-const VK_F1 = 0x70;
-const VK_F8 = 0x77;
-const VK_F9 = 0x78;
-const VK_F11 = 0x7a;
-const VK_F12 = 0x7b;
-const VK_SCROLL = 0x91;
-// lParam bit 24 of WM_KEYDOWN / WM_CHAR: an extended key (arrows, PageUp, ...). TODO(r13): move to keyState.ts.
-const KEY_EXTENDED_FLAG = 0x1000000;
-// The ctype bit of control characters (crt.ts ctypeFlags). TODO(r13): use crt.ts CTYPE.CONTROL.
-const CTYPE_CONTROL = 0x20;
 // retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
 // uses (1011, not 1000) to turn a period into ticks per second and back.
 const MIN_SYNC_SAMPLES = 0xf;
@@ -241,7 +227,7 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
  *  object. */
 export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
     const focused = app.focusedWidget;
-    if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & CTYPE_CONTROL) === 0) {
+    if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & CTYPE.CONTROL) === 0) {
         (app.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
         return;
     }
@@ -282,7 +268,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
     const focused = app.focusedWidget;
     if (focused && focused.getWidgetKind() === 0 &&
-        ((ctypeFlags(keyCode) & CTYPE_CONTROL) !== 0 || (lParam & KEY_EXTENDED_FLAG) !== 0)) {
+        ((ctypeFlags(keyCode) & CTYPE.CONTROL) !== 0 || (lParam & KEY_EXTENDED_FLAG) !== 0)) {
         const keyHandled = (app.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
         if (keyHandled !== 0) {
             return;
