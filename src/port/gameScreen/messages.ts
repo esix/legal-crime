@@ -15,7 +15,7 @@ import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { CHAT_TARGET } from "./chatEntry.ts";
 import { HUD, SLIDERS } from "./layout.ts";
-import { cellToScreen, findObjectAtScreen } from "./mapView.ts";
+import { cellToScreen, findObjectAtScreen, viewX, viewY } from "./mapView.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
@@ -54,7 +54,7 @@ const ARMED_COMMAND_TEXTS: Record<string, ArmedCommandTexts> = {
 // The hover label's position: the object's cell in screen coordinates (the original's three copies).
 function hoverLabelPosition(screen: CGameScreen, hovered: CMapObject): { x: number; y: number } {
   const { x, y } = cellToScreen(screen, hovered.getPosition());
-  return { x: (((x - screen.scrollX) | 0) + screen.mapViewLeft) | 0, y: (((y - screen.scrollY) | 0) + screen.mapViewTop) | 0 };
+  return { x: viewX(screen, x), y: viewY(screen, y) };
 }
 
 // The hover label test: (x, y) lies strictly inside the map view (all four bounds exclusive; the original's three

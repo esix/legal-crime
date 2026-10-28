@@ -33,33 +33,26 @@ export function cellToScreen(screen: CGameScreen, cell: number): { x: number; y:
   return { x, y };
 }
 
+// Map-space (scrolled) screen coordinates to coordinates in the map view on the back buffer.
+export function viewX(screen: CGameScreen, x: number): number {
+  return (((x - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
+}
+
+export function viewY(screen: CGameScreen, y: number): number {
+  return (((y - screen.scrollY) | 0) + screen.mapViewTop) | 0;
+}
+
 // Original: sub_414a94 at 0x414a94
 // (The original stores the cell through a pointer and returns the x quotient.)
 /** Projects a map-space screen point to a packed map cell (x low 16 bits, y high 16 bits). */
 export function screenToCell(screen: CGameScreen, screenX: number, screenY: number): number {
-  let acc = int16(screen.world.getHalfMapWidth());
-  acc = Math.imul(acc, TILE.height);
-  const push1 = acc;
-  let diff = screenY;
-  acc = screenX;
   // signed screenX / 2, truncating toward zero
-  acc = ((acc - (acc >> 31)) | 0) >> 1;
-  diff = (diff - acc) | 0;
-  acc = push1;
-  acc = (acc + diff) | 0;
-  acc = idiv32(acc, TILE.height, 0x414ac7);
-  const cellY = acc;
-  acc = int16(acc);
-  acc = Math.imul(acc, TILE.height);
-  const push2 = acc;
-  acc = int16(screen.world.getHalfMapWidth());
-  acc = Math.imul(acc, TILE.stepX);
-  diff = screenX;
-  diff = (diff - acc) | 0;
-  acc = push2;
-  acc = (acc + diff) | 0;
-  acc = (acc + TILE.halfHeight) | 0;
-  const cellX = idiv32(acc, TILE.height, 0x414b01);
+  const halfX = ((screenX - (screenX >> 31)) | 0) >> 1;
+  const rowOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.height);
+  const cellY = idiv32((rowOrigin + ((screenY - halfX) | 0)) | 0, TILE.height, 0x414ac7);
+  const rowStart = Math.imul(int16(cellY), TILE.height);
+  const columnOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.stepX);
+  const cellX = idiv32((((rowStart + ((screenX - columnOrigin) | 0)) | 0) + TILE.halfHeight) | 0, TILE.height, 0x414b01);
   return pack16(cellX, cellY);
 }
 
@@ -372,8 +365,8 @@ export function drawMapView(screen: CGameScreen) {
       // the dword only ever holds 0/1, so the low-byte xor is the dword xor
       stepX = setByteN(stepX, 0, byteN(stepX, 0) ^ 1);
       ({ x: posX, y: posY } = cellToScreen(screen, cell));
-      let drawY = (((posY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
-      let drawX = (((posX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
+      let drawY = viewY(screen, posY);
+      let drawX = viewX(screen, posX);
       if (posX >= endX) {
         do {
           if (screen.world.isCellInMapBounds(cell) !== 0) {
@@ -397,8 +390,8 @@ export function drawMapView(screen: CGameScreen) {
   if (selected !== 0) {
     do {
       ({ x: posX, y: posY } = cellToScreen(screen, selected.getPosition()));
-      const drawY = (((posY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
-      const drawX = (((posX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
+      const drawY = viewY(screen, posY);
+      const drawX = viewX(screen, posX);
       posX = 0;
       posY = 0;
       if (selected.isMobileObject() !== 0) {
@@ -415,8 +408,8 @@ export function drawMapView(screen: CGameScreen) {
   const marked = screen.markedObject;
   if (marked !== 0) {
     ({ x: posX, y: posY } = cellToScreen(screen, marked.getPosition()));
-    const drawY = (((posY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
-    const drawX = (((posX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
+    const drawY = viewY(screen, posY);
+    const drawX = viewX(screen, posX);
     posX = 0;
     posY = 0;
     if ((screen.markedObject as CMapObject).isMobileObject() !== 0) {
@@ -442,8 +435,8 @@ export function drawMapView(screen: CGameScreen) {
     if (selected !== 0) {
       do {
         ({ x: posX, y: posY } = cellToScreen(screen, selected.getPosition()));
-        const drawY = (((posY - screen.scrollY) | 0) + screen.mapViewTop) | 0;
-        const drawX = (((posX - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
+        const drawY = viewY(screen, posY);
+        const drawX = viewX(screen, posX);
         posX = 0;
         posY = 0;
         if (selected.isMobileObject() !== 0) {
