@@ -68,8 +68,8 @@ export const uge = (a: number, b: number): boolean => (a >>> 0) >= (b >>> 0);
 // Placeholders for code that was not ported
 // ---------------------------------------------------------------------------------------------------------------
 /** A stand-in for an unported callee: calling it throws. */
-export function unported(name: string): (..._args: any[]) => never {
-    return function (..._args: any[]): never { throw new Error('unported ' + name); };
+export function unported(name: string): (..._args: unknown[]) => never {
+    return function (..._args: unknown[]): never { throw new Error('unported ' + name); };
 }
 
 /** Body of a method whose original function is dead code and was never ported. */
@@ -84,13 +84,13 @@ export function deadCode(name: string): never {
 // the pointed-to block is arr[i + k]; `size` is the C element stride in bytes, which the CRT block functions use to
 // turn a byte count into an element count. Create it with elemPtr; never slice() the array, as that copies.
 export class ElemPtr {
-    declare arr: any[];
+    declare arr: unknown[];
     declare i: number;
     declare size: number;
-    constructor(arr: any[], i: number, size: number) { this.arr = arr; this.i = i; this.size = size; }
+    constructor(arr: unknown[], i: number, size: number) { this.arr = arr; this.i = i; this.size = size; }
 }
 /** &arr[i] of a C array stored as a JS Array, with element stride elemSize bytes. */
-export function elemPtr(arr: any[], i: number, elemSize: number): ElemPtr {
+export function elemPtr(arr: unknown[], i: number, elemSize: number): ElemPtr {
     if (!Array.isArray(arr)) throw new Error('elemPtr: not a JS Array (use subarray() for typed arrays)');
     return new ElemPtr(arr, i | 0, elemSize | 0);
 }
@@ -99,12 +99,12 @@ export function elemPtr(arr: any[], i: number, elemSize: number): ElemPtr {
 // operand or a char*), not as a scalar out-param. The CRT functions find the field(s) it covers from the object's
 // layout (obj.__cls, set by zeroInit / initLayout, looked up in LAYOUT_FIELDS).
 export class FieldPtr {
-    declare obj: any;
+    declare obj: object;
     declare off: number;
-    constructor(obj: any, off: number) { this.obj = obj; this.off = off; }
+    constructor(obj: object, off: number) { this.obj = obj; this.off = off; }
 }
 /** (char*)obj + off. A pointer to offset 0 of a struct is the struct itself, so fieldPtr(obj, 0) returns obj. */
-export function fieldPtr(obj: any, off: number): any {
+export function fieldPtr<T extends object>(obj: T, off: number): T | FieldPtr {
     off = off | 0;
     if (off === 0) return obj;
     return new FieldPtr(obj, off);
@@ -130,7 +130,7 @@ export type BlockOperand = CharPtr | ElemPtr;
 // pointer (0) throws, where the original would fault.
 
 // Any typed array as a byte view (Uint8Array / Int8Array as they are).
-function byteView(p: any): Uint8Array | Int8Array {
+function byteView(p: ArrayBufferView | 0): Uint8Array | Int8Array {
     if (p instanceof Uint8Array || p instanceof Int8Array) return p;
     if (ArrayBuffer.isView(p)) return new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
     throw new Error('cbyte: operand is neither a string nor a typed array');
@@ -152,7 +152,7 @@ export function cbyte(p: string | ArrayBufferView | 0, i: number): number {
     return b[i] & 0xff;
 }
 /** char* + n: a string gives its slice(n), a byte view its subarray(n) (an alias). Moving before a view's start throws. */
-export function cadd(p: string | ArrayBufferView | 0, n: number): any {
+export function cadd(p: string | ArrayBufferView | 0, n: number): CText {
     if (typeof p === 'string') return p.slice(n);
     if (n < 0) throw new Error('cadd: pointer before the start of a byte view (UNVERIFIED)');
     return byteView(p).subarray(n);
@@ -172,7 +172,7 @@ export function csbyte(p: string | ArrayBufferView | 0, i: number): number {
 // buf is a Uint8Array or Int8Array (or a subarray of one); off is a byte offset into it.
 
 // Checks that buf is a byte array and that [off, off + n) lies inside it; returns buf.
-function rawBytes(buf: any, off: number, n: number): Uint8Array | Int8Array {
+function rawBytes(buf: unknown, off: number, n: number): Uint8Array | Int8Array {
     if (!(buf instanceof Uint8Array || buf instanceof Int8Array)) {
         throw new Error('rd/wr: buffer is not a Uint8Array/Int8Array');
     }

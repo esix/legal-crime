@@ -1476,7 +1476,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Animation tick (character/animation.ts). */
-    advanceAnimation(tileSet: CTileSet, force: number): any { return advanceAnimation(this, tileSet, force); }
+    advanceAnimation(tileSet: CTileSet, force: number): void { return advanceAnimation(this, tileSet, force); }
 
     /** Draws the unit at (drawX, drawY) (character/animation.ts). */
     drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { return drawMobile(this, tileSet, drawX, drawY, animate); }

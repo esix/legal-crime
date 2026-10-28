@@ -81,7 +81,7 @@ const IDLE_VOICE_SOUNDS = [
 // Original: sub_42e660 at 0x42e660..0x42e8c5
 // Animation tick: advances animFrame per animation class; idle units occasionally fidget and the local
 // player's idle units sometimes say a random line. Returns nothing (the original returns a stale value).
-export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force: number): any {
+export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force: number): void {
   if (character.stepCountdown > 0) {
     character.stepCountdown = ((character.stepCountdown - 1) << 16) >> 16;
   }

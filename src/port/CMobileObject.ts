@@ -275,8 +275,10 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439764 at 0x439764
+    // The result is the last division's quotient or the animation kind; the only caller (CGameScreen) ignores it, and
+    // the overrides return other things (CPoliceCar a pointer, CCharacter nothing), hence unknown.
     /** Per-tick update: decrements step countdown and advances the animation frame. */
-    advanceAnimation(tileSet: CTileSet, force: number) {
+    advanceAnimation(tileSet: CTileSet, force: number): unknown {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown - 1) << 16) >> 16;
       }
