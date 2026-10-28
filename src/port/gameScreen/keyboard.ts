@@ -1,5 +1,5 @@
 // Game screen keyboard handler: command and recruit hotkeys, unit groups, scrolling and chat.
-// KEY_HANDLERS is a jump table of the original (block addresses, used as state-machine states).
+// KEY_ACTIONS maps each key to its action (KEY_ACTION).
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
@@ -15,16 +15,56 @@ import { toggleObjectSelection } from "./selection.ts";
 // </imports>
 import type { CGameScreen } from "../classes.ts";
 
-// Key handler by key code - 0x30 ('0'..'t'), table at 0x4770d4.
-const KEY_HANDLERS = [
-  0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, 0x41194a, // '0'..'9'
-  0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54,                               // ':'..'@'
-  0x411594, 0x41120e, 0x4113a6, 0x4117ce, 0x411660, 0x411b54, 0x4114cb, 0x410f60, 0x41142e, 0x411b54, // 'A'..'J'
-  0x411296, 0x41131e, 0x4110e9, 0x411b54, 0x411717, 0x411060, 0x411b54, 0x411883, 0x411186, 0x410fd7, // 'K'..'T'
-  0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54,                                         // 'U'..'Z'
-  0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54, 0x411b54,                                         // '['..'`'
-  0x411594, 0x41120e, 0x4113a6, 0x4117ce, 0x411660, 0x411b54, 0x4114cb, 0x410f60, 0x41142e, 0x411b54, // 'a'..'j'
-  0x411296, 0x41131e, 0x4110e9, 0x411b54, 0x411717, 0x411060, 0x411b54, 0x411883, 0x411186, 0x410fd7, // 'k'..'t'
+// The action of each hotkey (the original's jump table holds the address of each action's code block).
+const KEY_ACTION = {
+    /** No action. */
+    NONE: 0,
+    /** '0'..'9': select the unit group (Ctrl: assign the selection to it). */
+    UNIT_GROUP: 1,
+    /** 'H': centre the view on the local player's first HQ. */
+    CENTER_ON_HQ: 2,
+    /** 'T': recruit slot 0. */
+    RECRUIT_0: 3,
+    /** 'P': recruit slot 1. */
+    RECRUIT_1: 4,
+    /** 'M': Ctrl opens the message window, else recruit slot 2. */
+    MESSAGE_OR_RECRUIT_2: 5,
+    /** 'B': recruit slot 3. */
+    RECRUIT_3: 6,
+    /** 'S': recruit slot 4. */
+    RECRUIT_4: 7,
+    /** 'L': recruit slot 5. */
+    RECRUIT_5: 8,
+    /** 'K': recruit slot 6. */
+    RECRUIT_6: 9,
+    /** 'C': recruit slot 7. */
+    RECRUIT_7: 10,
+    /** 'I': Ctrl opens the rank window, else recruit slot 8. */
+    RANK_OR_RECRUIT_8: 11,
+    /** 'G': Ctrl opens the money window, else arms large button 0. */
+    MONEY_OR_BUTTON_0: 12,
+    /** 'A': Ctrl opens the ally window, else arms large button 1. */
+    ALLY_OR_BUTTON_1: 13,
+    /** 'E': arms large button 2. */
+    BUTTON_2: 14,
+    /** 'D': issues large button 4's command to the selected unit. */
+    ISSUE_BUTTON_4: 15,
+    /** 'O': arms large button 5. */
+    BUTTON_5: 16,
+    /** 'R': issues large button 5's command to the selected business. */
+    BUSINESS_BUTTON_5: 17,
+};
+
+// Hotkey action by key code - 0x30 ('0'..'t'), the jump table at 0x4770d4.
+const KEY_ACTIONS = [
+  KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, KEY_ACTION.UNIT_GROUP, // '0'..'9'
+  KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE,                               // ':'..'@'
+  KEY_ACTION.ALLY_OR_BUTTON_1, KEY_ACTION.RECRUIT_3, KEY_ACTION.RECRUIT_7, KEY_ACTION.ISSUE_BUTTON_4, KEY_ACTION.BUTTON_2, KEY_ACTION.NONE, KEY_ACTION.MONEY_OR_BUTTON_0, KEY_ACTION.CENTER_ON_HQ, KEY_ACTION.RANK_OR_RECRUIT_8, KEY_ACTION.NONE, // 'A'..'J'
+  KEY_ACTION.RECRUIT_6, KEY_ACTION.RECRUIT_5, KEY_ACTION.MESSAGE_OR_RECRUIT_2, KEY_ACTION.NONE, KEY_ACTION.BUTTON_5, KEY_ACTION.RECRUIT_1, KEY_ACTION.NONE, KEY_ACTION.BUSINESS_BUTTON_5, KEY_ACTION.RECRUIT_4, KEY_ACTION.RECRUIT_0, // 'K'..'T'
+  KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE,                                         // 'U'..'Z'
+  KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE, KEY_ACTION.NONE,                                         // '['..'`'
+  KEY_ACTION.ALLY_OR_BUTTON_1, KEY_ACTION.RECRUIT_3, KEY_ACTION.RECRUIT_7, KEY_ACTION.ISSUE_BUTTON_4, KEY_ACTION.BUTTON_2, KEY_ACTION.NONE, KEY_ACTION.MONEY_OR_BUTTON_0, KEY_ACTION.CENTER_ON_HQ, KEY_ACTION.RANK_OR_RECRUIT_8, KEY_ACTION.NONE, // 'a'..'j'
+  KEY_ACTION.RECRUIT_6, KEY_ACTION.RECRUIT_5, KEY_ACTION.MESSAGE_OR_RECRUIT_2, KEY_ACTION.NONE, KEY_ACTION.BUTTON_5, KEY_ACTION.RECRUIT_1, KEY_ACTION.NONE, KEY_ACTION.BUSINESS_BUTTON_5, KEY_ACTION.RECRUIT_4, KEY_ACTION.RECRUIT_0, // 'k'..'t'
 ];
 
 // Original: sub_410ec3 at 0x410ec3
@@ -99,8 +139,8 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     screen.armedCommand = (button.getCommandCode() << 16) >> 16;
     G.app.setCursor(cursorIndex);
   };
-  switch (KEY_HANDLERS[keyIndex]) {
-    case 0x410f60: {                                    // 'H' / 'h'
+  switch (KEY_ACTIONS[keyIndex]) {
+    case KEY_ACTION.CENTER_ON_HQ: {                                    // 'H' / 'h'
       // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
       const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
       let headquarters = list.seek(LIST_OP.FIRST, 0);
@@ -121,15 +161,15 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       playGameSound(SOUND.CLICK, 0);
       return;
     }
-    case 0x410fd7: {                                    // 'T' / 't': recruit slot 0
+    case KEY_ACTION.RECRUIT_0: {                                    // 'T' / 't': recruit slot 0
       orderRecruitSlot(0);
       return;
     }
-    case 0x411060: {                                    // 'P' / 'p': recruit slot 1
+    case KEY_ACTION.RECRUIT_1: {                                    // 'P' / 'p': recruit slot 1
       orderRecruitSlot(1);
       return;
     }
-    case 0x4110e9: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
+    case KEY_ACTION.MESSAGE_OR_RECRUIT_2: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
       if (isKeyDown(VK_CONTROL)) {
         if (screen.messageSendWindow !== 0) {
           return;
@@ -153,27 +193,27 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       orderRecruitSlot(2);
       return;
     }
-    case 0x411186: {                                    // 'S' / 's': recruit slot 4
+    case KEY_ACTION.RECRUIT_4: {                                    // 'S' / 's': recruit slot 4
       orderRecruitSlot(4);
       return;
     }
-    case 0x41120e: {                                    // 'B' / 'b': recruit slot 3
+    case KEY_ACTION.RECRUIT_3: {                                    // 'B' / 'b': recruit slot 3
       orderRecruitSlot(3);
       return;
     }
-    case 0x411296: {                                    // 'K' / 'k': recruit slot 6
+    case KEY_ACTION.RECRUIT_6: {                                    // 'K' / 'k': recruit slot 6
       orderRecruitSlot(6);
       return;
     }
-    case 0x41131e: {                                    // 'L' / 'l': recruit slot 5
+    case KEY_ACTION.RECRUIT_5: {                                    // 'L' / 'l': recruit slot 5
       orderRecruitSlot(5);
       return;
     }
-    case 0x4113a6: {                                    // 'C' / 'c': recruit slot 7
+    case KEY_ACTION.RECRUIT_7: {                                    // 'C' / 'c': recruit slot 7
       orderRecruitSlot(7);
       return;
     }
-    case 0x41142e: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
+    case KEY_ACTION.RANK_OR_RECRUIT_8: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
       if (isKeyDown(VK_CONTROL)) {
         if (screen.rankWindow !== 0) {
           return;
@@ -197,7 +237,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       orderRecruitSlot(8);
       return;
     }
-    case 0x4114cb: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
+    case KEY_ACTION.MONEY_OR_BUTTON_0: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
       if (isKeyDown(VK_CONTROL)) {
         if (screen.moneyWindow !== 0) {
           return;
@@ -221,7 +261,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       armLargeButton(0, CURSOR.GOTO);
       return;
     }
-    case 0x411594: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
+    case KEY_ACTION.ALLY_OR_BUTTON_1: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
       if (isKeyDown(VK_CONTROL)) {
         if (screen.allyWindow !== 0) {
           return;
@@ -245,15 +285,15 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       armLargeButton(1, CURSOR.ATTACK);
       return;
     }
-    case 0x411660: {                                    // 'E' / 'e': large button 2
+    case KEY_ACTION.BUTTON_2: {                                    // 'E' / 'e': large button 2
       armLargeButton(2, CURSOR.PROTECT);
       return;
     }
-    case 0x411717: {                                    // 'O' / 'o': large button 5
+    case KEY_ACTION.BUTTON_5: {                                    // 'O' / 'o': large button 5
       armLargeButton(5, CURSOR.GOTO);
       return;
     }
-    case 0x4117ce: {                                    // 'D' / 'd': large button 4, issued to the unit directly
+    case KEY_ACTION.ISSUE_BUTTON_4: {                                    // 'D' / 'd': large button 4, issued to the unit directly
       const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
       if (selected === 0) {
         return;
@@ -274,7 +314,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       G.app.setCursor(CURSOR.ARROW);
       return;
     }
-    case 0x411883: {                                    // 'R' / 'r'
+    case KEY_ACTION.BUSINESS_BUTTON_5: {                                    // 'R' / 'r'
       // selection count
       if (uint16(screen.selectionList.items.getCount()) !== 1) {
         return;
@@ -300,7 +340,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       selected.issueCommand(btnR.getCommandCode());
       return;
     }
-    case 0x41194a: {                                    // '0'..'9': unit groups
+    case KEY_ACTION.UNIT_GROUP: {                                    // '0'..'9': unit groups
       const groupIdx = (keyCode & 0xffff) + -0x30;
       if (isKeyDown(VK_CONTROL)) {
         // Ctrl held: assign the selection to group groupIdx.
@@ -408,7 +448,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       screen.selectedGroupNumber = groupIdx;
       return;
     }
-    case 0x411b54:                                      // keys 0x3a..0x40, 'F', 'J', 'N', 'Q', 0x55..0x60, 'f', 'j', 'n', 'q'
+    case KEY_ACTION.NONE:                                      // keys 0x3a..0x40, 'F', 'J', 'N', 'Q', 0x55..0x60, 'f', 'j', 'n', 'q'
       return;
   }
 }
