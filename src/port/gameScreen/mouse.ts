@@ -20,6 +20,9 @@ import { selectOnly, toggleObjectSelection } from "./selection.ts";
 // </imports>
 import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObject } from "../classes.ts";
 
+// The MK_SHIFT flag of a mouse message's key state (winuser.h). TODO(r16): move to runtime/winsdk.ts.
+const MK_SHIFT = 4;
+
 // Mouse click on a large button: the cursor of the armed command, by unit command id - 1 (ids 1..6; the original's
 // jump table at 0x4771e8 holds the address of each setCursor call). Any other id shows CURSOR.GOTO.
 const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.PROTECT, CURSOR.GOTO, CURSOR.ATTACK, CURSOR.GOTO, CURSOR.ATTACK];
@@ -186,11 +189,11 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
     if (menuHover >= 0) {
       return 0;
     }
-    screen.hoveredMenuButton = 0;
+    screen.hoveredMenuButton = MENU_HOVER.NONE;
     return 0;
   }
 
-  const noButton = -1;
+  const noButton = MENU_HOVER.CLOSED;
   const menuOpen = (menuHover > noButton) ? 1 : 0;
   // menu item: allies
   if (menuHover > noButton && x >= MENU_ITEMS.allies.left && x <= MENU_ITEMS.allies.right && y >= MENU_ITEMS.allies.top && y <= MENU_ITEMS.allies.bottom) {
@@ -620,7 +623,7 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
   if (screen.isBannerShown !== 0) {
     return 0;
   }
-  screen.hoveredMenuButton = -1;
+  screen.hoveredMenuButton = MENU_HOVER.CLOSED;
   if (y > HUD.minimap.top) {
     return clickLowerHud(screen, x, y, localPlayer);
   }
@@ -699,7 +702,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
         canAddToSelection = 0;
         clicked = 0;
       }
-      if ((keyFlags & 4) !== 0 && canAddToSelection !== 0) {
+      if ((keyFlags & MK_SHIFT) !== 0 && canAddToSelection !== 0) {
         toggleObjectSelection(screen, clicked);
       } else {
         selectOnly(screen, clicked);
@@ -781,7 +784,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
   if (screen.moneyWindow !== 0) {
     return screen.moneyWindow.handleMouseMove(mx, mouseY);
   }
-  if (screen.hoveredMenuButton > -1) {
+  if (screen.hoveredMenuButton > MENU_HOVER.CLOSED) {
     screen.hoveredMenuButton = MENU_HOVER.NONE;
     const y = uint16(mouseY);
     // the last item containing the point wins (inclusive bounds, signed)
@@ -841,12 +844,12 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
   screen.edgeScrollDirY = -1;
   if (!(mx > 1)) {
     screen.edgeScrollDirX = 0;
-  } else if (!(mx < 0x31e)) {
+  } else if (!(mx < 0x31e)) {                          // SCREEN_W - 2
     screen.edgeScrollDirX = 1;
   }
   if (!(uint16(mouseY) > 1)) {
     screen.edgeScrollDirY = 0;
-  } else if (!(uint16(mouseY) < 0x256)) {
+  } else if (!(uint16(mouseY) < 0x256)) {             // SCREEN_H - 2
     screen.edgeScrollDirY = 1;
   }
   return;

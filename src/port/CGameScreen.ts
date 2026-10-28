@@ -35,7 +35,7 @@ import { drawBudgetPanel } from "./gameScreen/budget.ts";
 import { openPrivateChatEntry, toggleChatEntry } from "./gameScreen/chatEntry.ts";
 import { drawCommandPanel, drawMenuStrip } from "./gameScreen/hudPanels.ts";
 import { onKeyDown } from "./gameScreen/keyboard.ts";
-import { LARGE_BUTTONS, SLIDERS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
+import { LARGE_BUTTONS, MENU_HOVER, SLIDERS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
 import { centerViewOnCell, drawMapView, scrollViewHalfPage, zoomViewByKey } from "./gameScreen/mapView.ts";
 import { addChatPacketMessage, addMessage, drawMessagesAndTooltips } from "./gameScreen/messages.ts";
 import { drawMinimap } from "./gameScreen/minimap.ts";
@@ -215,7 +215,7 @@ export class CGameScreen {
       this.recruitButtonSlot = -1;
       this.recruitIconSprite = -1;
       this.textEntryWidget = 0;
-      this.hoveredMenuButton = -1;
+      this.hoveredMenuButton = MENU_HOVER.CLOSED;
       this.allyWindow = 0;
       this.selectedGroupNumber = -1;
       this.messageSendWindow = 0;
