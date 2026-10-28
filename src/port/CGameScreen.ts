@@ -735,6 +735,33 @@ function advanceCharacterAnimations(screen: CGameScreen) {
   }
 }
 
+// The sync window's panel (Sync.bmp, loaded on first use). (The original's copies for the sync window and the FBI
+// raid banner.)
+function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
+  if (screen.syncSurface === 0) {
+    screen.loadSyncWindow();
+  }
+  blitRect.left = 0;
+  blitRect.top = 0;
+  blitRect.right = 0x190;
+  blitRect.bottom = 0xf4;
+  backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64);
+}
+
+// The sync panel's two blood meters, barHeight (0..0xd2) pixels high, in the current blood animation frame, and its
+// text. (The original's copies for the sync window and the FBI raid banner.)
+function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect, barHeight: number, text: CText) {
+  const frameLeft = Math.imul(screen.bloodAnimFrame, 0x3c);
+  blitRect.left = frameLeft;
+  blitRect.right = (frameLeft + 0x3c) | 0;
+  blitRect.top = 0;
+  blitRect.bottom = barHeight;
+  const barTop = (0xd2 - barHeight) | 0;
+  backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
+  backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
+  drawShadowedText(backBuffer, text, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+}
+
 // runFrame, the tail: the network sync window ("Waiting player!", after 5 s without a new sync phase) or the FBI
 // raid banner, each with the blood meter; a new sync phase or an open info window restarts the wait.
 function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
@@ -748,14 +775,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
         }
         break L_restartSyncWait;
       }
-      if (screen.syncSurface === 0) {
-        screen.loadSyncWindow();
-      }
-      blitRect.left = 0;
-      blitRect.top = 0;
-      blitRect.right = 0x190;
-      blitRect.bottom = 0xf4;
-      backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64);
+      drawSyncPanel(screen, backBuffer, blitRect);
       const waited = (readTickCount() - screen.syncWaitStartTick) | 0;
       const minutes = (((waited / 0xea60) | 0) + 1) | 0;
       let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, 0xea60), 0x410737);
@@ -765,42 +785,20 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
       if (percent < 0) {
         percent = 0;
       }
-      const frameLeft = Math.imul(screen.bloodAnimFrame, 0x3c);
-      blitRect.left = frameLeft;
-      blitRect.right = (frameLeft + 0x3c) | 0;
-      blitRect.top = 0;
+      // (the original computes the bar height after the meter's first rectangle writes; it reads none of them)
       const barHeight = (Math.imul(percent, 0xd2) / 0x64) | 0;
-      blitRect.bottom = barHeight;
-      const barTop = (0xd2 - barHeight) | 0;
-      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
-      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-      drawShadowedText(backBuffer, screen.syncWindowText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+      drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.syncWindowText);
       return;
     }
     const bannerShown = screen.isBannerShown;
     if (bannerShown === 0 && screen.isSyncWindowShown === 0 && screen.syncSurface !== 0) {
       screen.releaseSyncWindow();
     } else if (bannerShown !== 0) {
-      if (screen.syncSurface === 0) {
-        screen.loadSyncWindow();
-      }
-      blitRect.left = 0;
-      blitRect.top = 0;
-      blitRect.right = 0x190;
-      blitRect.bottom = 0xf4;
-      backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64);
+      drawSyncPanel(screen, backBuffer, blitRect);
       const localPlayer = screen.world.getLocalPlayer();
       const raidProgress = (localPlayer as CLocalPlayer).getFbiRaidProgress();
       const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
-      const frameLeft = Math.imul(screen.bloodAnimFrame, 0x3c);
-      blitRect.left = frameLeft;
-      blitRect.right = (frameLeft + 0x3c) | 0;
-      blitRect.top = 0;
-      blitRect.bottom = barHeight;
-      const barTop = (0xd2 - barHeight) | 0;
-      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
-      backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-      drawShadowedText(backBuffer, screen.bannerText, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+      drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.bannerText);
     }
     if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
       break L_restartSyncWait;
