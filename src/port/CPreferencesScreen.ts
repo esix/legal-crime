@@ -26,6 +26,15 @@ const PREFS_BUTTONS = [
     { left: 502, top: 535, right: 702, bottom: 577 },   // Cancel
 ];
 
+// Places a horizontal preferences slider: its bar from x 0x190 to 0x2b2 and barTop to barTop + 0x14, and the thumb and
+// step-button pictures (the same for the three sliders; written out three times in the original).
+function placeSlider(slider: CScrollBar, barTop: number) {
+  slider.setBarRect(0x190, barTop, 0x2b2, (barTop + 0x14) | 0, 0);
+  slider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
+  slider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
+  slider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
+}
+
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen {
     // Fields in layout order (runtime/layouts.ts "CPreferencesScreen").
@@ -64,11 +73,9 @@ export class CPreferencesScreen {
         nameInput.setNextWidget(nameInput);
         nameInput.setPrevWidget(nameInput);
       } else {
-        const nameInput2 = this.playerNameInput;
-        nameInput2.setFocused(1);
-        const locInput2 = this.locationNameInput;
-        nameInput2.setNextWidget(locInput2);
-        nameInput2.setPrevWidget(locInput2);
+        nameInput.setFocused(1);
+        nameInput.setNextWidget(this.locationNameInput);
+        nameInput.setPrevWidget(this.locationNameInput);
       }
       const locInput = this.locationNameInput;
       locInput.configureTextBox(9, 0x12e, 0xd4, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
@@ -79,38 +86,27 @@ export class CPreferencesScreen {
         locInput.setPrevWidget(locInput);
         G.app.setFocusedWidget(locInput);
       } else {
-        const locInput3 = this.locationNameInput;
-        locInput3.setFocused(0);
-        const nameInput3 = this.playerNameInput;
-        locInput3.setNextWidget(nameInput3);
-        locInput3.setPrevWidget(nameInput3);
-        G.app.setFocusedWidget(nameInput3);
+        locInput.setFocused(0);
+        locInput.setNextWidget(nameInput);
+        locInput.setPrevWidget(nameInput);
+        G.app.setFocusedWidget(nameInput);
       }
       // Slider #1
       const insetSlider = this.viewInsetSlider;
       insetSlider.setMaxValue(MAX_VIEW_INSET);
       insetSlider.setStep(0x28);
       insetSlider.setValue((MAX_VIEW_INSET - G.app.getConfig().getViewInset()) | 0);
-      insetSlider.setBarRect(0x190, 0x1b7, 0x2b2, 0x1cb, 0);
-      insetSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
-      insetSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
-      insetSlider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
+      placeSlider(insetSlider, 0x1b7);
       // Slider #2
       const soundSlider = this.soundVolumeSlider;
       soundSlider.setMaxValue(MAX_VOLUME_LEVEL);
       soundSlider.setValue(G.app.getConfig().getSoundVolume());
-      soundSlider.setBarRect(0x190, 0x122, 0x2b2, 0x136, 0);
-      soundSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
-      soundSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
-      soundSlider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
+      placeSlider(soundSlider, 0x122);
       // Slider #3
       const musicSlider = this.musicVolumeSlider;
       musicSlider.setMaxValue(MAX_VOLUME_LEVEL);
       musicSlider.setValue(G.app.getConfig().getMusicVolume());
-      musicSlider.setBarRect(0x190, 0x16c, 0x2b2, 0x180, 0);
-      musicSlider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
-      musicSlider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
-      musicSlider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
+      placeSlider(musicSlider, 0x16c);
       this.lastSoundVolume = soundSlider.getValue() | 0;
       this.lastMusicVolume = musicSlider.getValue() | 0;
       return this;
