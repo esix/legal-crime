@@ -1718,6 +1718,11 @@ export function crtDoubleToUint32(highDword: number, lowDword: number): number {
     if ((e >>> 20) - 0x3ff > 0x1f) return (lowDword << 11) >>> 0;
     return Math.trunc(x) >>> 0;
 }
+/** crtDoubleToUint32 of a double, split into its two dwords here (the original passes the stored qword). */
+export function crtDoubleToUint32Of(x: number): number {
+    const [lo, hi] = crtDblBits(x);
+    return crtDoubleToUint32(hi, lo);
+}
 
 // Original: sub_469efb at 0x469efb
 // The ST0 operand is passed as an X87 value. Rounds toward zero. NaN / inf / out of range -> 0x80000000
@@ -1741,6 +1746,11 @@ export function crtFtoUint16(x87Value: X87): number {
 export function crtFloor(lowDword: number, highDword: number): X87 {
     // rounding control = down
     return floorDown(fromDouble(crtBitsDbl(lowDword, highDword)));
+}
+/** crtFloor of a double, split into its two dwords here (the original passes the stored qword). */
+export function crtFloorOf(x: number): X87 {
+    const [lo, hi] = crtDblBits(x);
+    return crtFloor(lo, hi);
 }
 
 // double classification sub_46c5c9: 0 normal/denormal, 1 zero, 2 inf, 3 sNaN, 4 qNaN.
@@ -1987,8 +1997,8 @@ export function srand(seed: number): number {
 }
 
 // ===================================================================================
-// 64-bit integer helpers. The original passes a in EDX:EAX and b in ECX:EBX; the parameters are
-// (b.hi, a.hi, a.lo, b.lo).
+// 64-bit integer helpers. The original passes a in EDX:EAX and b in ECX:EBX; the parameters of crtLmul / crtLdiv
+// are in that register order, (b.hi, a.hi, a.lo, b.lo). crtMul64 / crtDiv64 take them in natural order.
 // ===================================================================================
 
 // Original: sub_46caf0 at 0x46caf0
@@ -1999,6 +2009,11 @@ export function crtLmul(bHigh: number, aHigh: number, aLow: number, bLow: number
     const b = BigInt(bLow >>> 0) | (BigInt(bHigh >>> 0) << 32n);
     const p = (a * b) & 0xffffffffffffffffn;
     return [Number(p & 0xffffffffn) | 0, Number(p >> 32n) | 0];
+}
+
+/** crtLmul with the operands in natural order: the low 64 bits of a * b, as [lo, hi]. */
+export function crtMul64(aLow: number, aHigh: number, bLow: number, bHigh: number): [number, number] {
+    return crtLmul(bHigh, aHigh, aLow, bLow);
 }
 
 // unsigned 64/64 divide core sub_46cb48 (quotient EDX:EAX, remainder ECX:EBX). Ported
@@ -2066,6 +2081,10 @@ export function crtLdiv(divisorHigh: number, dividendHigh: number, dividendLow: 
         }
     }
     return [r[0] | 0, r[1] | 0, r[2] | 0, r[3] | 0];
+}
+/** crtLdiv with the operands in natural order: dividend / divisor as [quot.lo, quot.hi, rem.lo, rem.hi]. */
+export function crtDiv64(dividendLow: number, dividendHigh: number, divisorLow: number, divisorHigh: number): [number, number, number, number] {
+    return crtLdiv(divisorHigh, dividendHigh, dividendLow, divisorLow);
 }
 
 // ===================================================================================

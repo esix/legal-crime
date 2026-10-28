@@ -2,7 +2,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
-import { crtExit, crtLdiv, crtLmul, printf } from "./crt.ts";
+import { crtDiv64, crtExit, crtMul64, printf } from "./crt.ts";
 // </imports>
 
 // The exponent of modularExponentiate: 160 bits, as 20 big-endian bytes; the last byte holds the least significant bit.
@@ -94,17 +94,17 @@ export function modularExponentiate(base: number, exponentWords: ArrayLike<numbe
   if (op >= 0) {
     do {
       if (G.bigNumberOpBuffer[op] === OP_MULTIPLY) {
-        const m = crtLmul(baseHi, resultHi, resultLo, baseLo);
+        const m = crtMul64(resultLo, resultHi, baseLo, baseHi);
         resultLo = m[0];
         resultHi = m[1];
-        const d = crtLdiv(modHi, resultHi, resultLo, modLo);
+        const d = crtDiv64(resultLo, resultHi, modLo, modHi);
         resultLo = d[2];
         resultHi = d[3];
       } else {
-        const m = crtLmul(resultHi, resultHi, resultLo, resultLo);
+        const m = crtMul64(resultLo, resultHi, resultLo, resultHi);
         resultLo = m[0];
         resultHi = m[1];
-        const d = crtLdiv(modHi, resultHi, resultLo, modLo);
+        const d = crtDiv64(resultLo, resultHi, modLo, modHi);
         resultLo = d[2];
         resultHi = d[3];
       }
