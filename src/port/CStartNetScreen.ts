@@ -1122,9 +1122,9 @@ export class CStartNetScreen {
       if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
         let reply = new CDatagram().initDatagram();
         if (reply !== 0) {
-          const senderId = packet.readLobbySequence();
+          const sequence = packet.readLobbySequence();
           packet.copyPeerAddressTo(peerAddr);
-          reply.buildLobbyAck(senderId ?? 0);
+          reply.buildLobbyAck(sequence ?? 0);
           reply.setPeerAddress(peerAddr);
           if ((listComm as CCListCommunication).queueOutgoingMessage(reply) === 0) {
             if (reply !== 0) {
@@ -1152,8 +1152,9 @@ export class CStartNetScreen {
         const info = packet.readLobbyChat();
         if (info !== null) {
           const chatList = this.chatLines;
-          if (hasChatMessageId(chatList, info.playerId) === 0) {
-            addChatLine(chatList, format("%s: %s", info.name, info.text), info.playerId);
+          // the chat line keeps the record's sequence number, so a resent record (its ack was lost) is shown once
+          if (hasChatMessageId(chatList, info.sequence) === 0) {
+            addChatLine(chatList, format("%s: %s", info.name, info.text), info.sequence);
           }
         }
         result = 0;                                       // the original returns ReleaseDC's DD_OK here

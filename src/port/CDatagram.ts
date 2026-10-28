@@ -635,19 +635,19 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f643 at 0x43f643
-    // Requires length >= 0xa: two ntohl dwords, a 0x14-byte block (terminated at [0x13]) and the remaining
-    // length-0x1e bytes (terminated).
-    /** Reads a LOBBY_PLAYER (0x3e): two dwords, a 20-byte name and trailing text, or null. */
-    readLobbyPlayer(): { playerId: number; value: number; name: string; text: string } | null {
+    // Requires length >= 0xa: two ntohl dwords (the record's sequence number and the lobby's key for the player), a
+    // 0x14-byte name (terminated at [0x13]) and the remaining length-0x1e bytes (terminated).
+    /** Reads a LOBBY_PLAYER (0x3e): sequence number, player key, a 20-byte name and trailing text, or null. */
+    readLobbyPlayer(): { sequence: number; playerKey: number; name: string; text: string } | null {
       if (this.payloadLength < 0xa || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_PLAYER) {
         return null;
       }
-      const playerId = unportedNtohl(rd32(this.payload, 2));
-      const value = unportedNtohl(rd32(this.payload, 6));
+      const sequence = unportedNtohl(rd32(this.payload, 2));
+      const playerKey = unportedNtohl(rd32(this.payload, 6));
       const name = this.payloadText(0xa, 0x13);
       // UNVERIFIED: a length in 0xa..0x1d makes the original copy a huge count; here the text is empty.
       const text = this.payloadText(0x1e, this.payloadLength - 0x1e);
-      return { playerId, value, name, text };
+      return { sequence, playerKey, name, text };
     }
 
     // Original: sub_43f6c6 at 0x43f6c6
@@ -684,23 +684,24 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 6 || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_ACK) {
         return null;
       }
-      const playerId = unportedNtohl(rd32(this.payload, 2));
-      return playerId;
+      const sequence = unportedNtohl(rd32(this.payload, 2));
+      return sequence;
     }
 
     // Original: sub_43f7b0 at 0x43f7b0
-    // Requires length >= 0x1e. The three strings are terminated at [0x13], [9] and [0x4f].
-    /** Reads a LOBBY_CHAT (0x3f): two dwords and three strings, or null. */
-    readLobbyChat(): { playerId: number; value: number; name: string; location: string; text: string } | null {
+    // Requires length >= 0x1e: the sequence number, the sender's player key, then three strings terminated at
+    // [0x13], [9] and [0x4f].
+    /** Reads a LOBBY_CHAT (0x3f): sequence number, player key and three strings, or null. */
+    readLobbyChat(): { sequence: number; playerKey: number; name: string; location: string; text: string } | null {
       if (this.payloadLength < 0x1e || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_CHAT) {
         return null;
       }
-      const playerId = unportedNtohl(rd32(this.payload, 2));
-      const value = unportedNtohl(rd32(this.payload, 6));
+      const sequence = unportedNtohl(rd32(this.payload, 2));
+      const playerKey = unportedNtohl(rd32(this.payload, 6));
       const name = this.payloadText(0xa, 0x13);
       const location = this.payloadText(0x1e, 9);
       const text = this.payloadText(0x28, 0x4f);
-      return { playerId, value, name, location, text };
+      return { sequence, playerKey, name, location, text };
     }
 
     // Original: sub_43f833 at 0x43f833
@@ -895,8 +896,8 @@ export class CDatagram extends CRefItem {
         return null;
       }
       value = ntohl(rd32(this.payload, 2));
-      const playerId = value;
-      return playerId;
+      const sequence = value;
+      return sequence;
     }
 
     // Original: sub_43ffa0 at 0x43ffa0

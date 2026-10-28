@@ -1248,8 +1248,8 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     "CLobbyPlayer": ["CRefItem", (o) => {
         o.nameText = "";
         o.infoText = "";
-        o.infoValue = 0;
-        o.playerId = 0;
+        o.playerKey = 0;
+        o.sequence = 0;
         o.presentMark = 0;
         o.isValid = 0;
     }],
@@ -4076,7 +4076,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CGameServerEntry": { field_0x8: "nameText", field_0x59: "commentText", field_0xac: "entryNumber", field_0xb0: "flagB0", field_0xb4: "selectedFlag", field_0xb8: "isValid", field_0xbc: "address" },
     "CPendingLobbyMessage": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "ackId" },
     "CLobbyChatLine": { field_0x8: "text", field_0x108: "lineOffsets", field_0x130: "lineCount", field_0x134: "messageId" },
-    "CLobbyPlayer": { field_0x8: "nameText", field_0x59: "infoText", field_0x68: "infoValue", field_0x6c: "playerId", field_0x70: "presentMark", field_0x74: "isValid" },
+    "CLobbyPlayer": { field_0x8: "nameText", field_0x59: "infoText", field_0x68: "playerKey", field_0x6c: "sequence", field_0x70: "presentMark", field_0x74: "isValid" },
     "CPendingServerPacket": { field_0x8: "lastSendTick", field_0xc: "packet", field_0x10: "sendCount" },
     "CMoneyRecipient": { field_0x8: "player", field_0xc: "checked" },
     "CKickedGameEntry": { field_0x8: "sessionId", field_0xc: "hostName", field_0x1c: "port", field_0x20: "timestamp" },

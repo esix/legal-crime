@@ -13,8 +13,8 @@ import type { CDatagram } from "./classes.ts";
 export class CLobbyPlayer extends CRefItem {
     declare nameText: string;
     declare infoText: string;
-    declare infoValue: number;
-    declare playerId: number;
+    declare playerKey: number;   // the lobby's key for the player: matches later LOBBY_PLAYER records to this entry
+    declare sequence: number;    // the sequence number of the record that created the entry (never read)
     declare presentMark: number;
     declare isValid: number;
     // Original: sub_45fce0 at 0x45fce0
@@ -43,8 +43,8 @@ export class CLobbyPlayer extends CRefItem {
         const info = packet.readLobbyPlayer();
         this.isValid = info !== null ? 1 : 0;
         if (info !== null) {
-            this.playerId = info.playerId;
-            this.infoValue = info.value;
+            this.sequence = info.sequence;
+            this.playerKey = info.playerKey;
             this.nameText = info.name;
             this.infoText = info.text;
         }
@@ -80,7 +80,7 @@ export class CLobbyPlayer extends CRefItem {
     }
 
     // Original: sub_45fa40 at 0x45fa40
-    // Decodes the packet; when it succeeds and its id matches infoValue, refreshes the item (present mark, name,
+    // Decodes the packet; when it succeeds and its player key matches playerKey, refreshes the item (present mark, name,
     // info text), deletes the packet and returns 1. Otherwise returns 0 and the packet is not deleted.
     /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
     updateFromPacket(packet: CDatagram) {
@@ -88,7 +88,7 @@ export class CLobbyPlayer extends CRefItem {
         if (info === null) {
             return 0;
         }
-        if (this.infoValue !== info.value) {
+        if (this.playerKey !== info.playerKey) {
             return 0;
         }
         this.presentMark = 1;
