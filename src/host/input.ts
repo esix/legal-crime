@@ -15,7 +15,6 @@ import {
 } from './msgqueue.ts';
 import { SCREEN_H, SCREEN_W, VK_CONTROL, VK_F10, VK_MENU, VK_SHIFT } from '../runtime/winsdk.ts';
 
-
 // KeyboardEvent.code → [VK, Set-1 make code, KF_EXTENDED]. Keys the game uses: letters 0x41..0x5A, digits 0x30..0x39,
 // F1..F12 0x70..0x7B, Esc 0x1B, Enter 0x0D, Tab 0x09, Backspace 0x08, Space 0x20, PgUp/PgDn/End/Home/arrows
 // 0x21..0x28 (extended), Insert 0x2D, Delete 0x2E, Shift 0x10, Ctrl 0x11, ScrollLock 0x91, numpad 0x60..0x69 with
