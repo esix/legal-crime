@@ -12,6 +12,22 @@ export const TILE = {
   halfHeight: 10,   // screen y per map cell step
 };
 
+// The map view rectangle (CGameScreen.mapViewLeft / Top / Width / Height): the full view above the HUD, the smallest
+// view, the width and height the margins are subtracted from (twice each), and the margin step of the zoom keys
+// (zoomViewByKey).
+export const MAP_VIEW = {
+  FULL_WIDTH: 0x320,
+  FULL_HEIGHT: 0x17c,
+  MIN_WIDTH: 0x190,
+  MIN_HEIGHT: 0xc8,
+  MAX_LEFT: 0xc8,
+  MAX_TOP: 0x64,
+  MARGIN_BASE_WIDTH: 0x320,
+  MARGIN_BASE_HEIGHT: 0x190,
+  ZOOM_STEP_X: 0x28,
+  ZOOM_STEP_Y: 0x14,
+};
+
 // HUD rectangles {left, top, right, bottom} (inclusive bounds in the hit tests).
 export const HUD = {
   minimap: { left: 10, top: 390, right: 210, bottom: 590 },

@@ -35,7 +35,7 @@ import { drawBudgetPanel } from "./gameScreen/budget.ts";
 import { openPrivateChatEntry, toggleChatEntry } from "./gameScreen/chatEntry.ts";
 import { drawCommandPanel, drawMenuStrip } from "./gameScreen/hudPanels.ts";
 import { onKeyDown } from "./gameScreen/keyboard.ts";
-import { LARGE_BUTTONS, MENU_HOVER, SLIDERS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
+import { LARGE_BUTTONS, MAP_VIEW, MENU_HOVER, SLIDERS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
 import { centerViewOnCell, drawMapView, scrollViewHalfPage, zoomViewByKey } from "./gameScreen/mapView.ts";
 import { addChatPacketMessage, addMessage, drawMessagesAndTooltips } from "./gameScreen/messages.ts";
 import { drawMinimap } from "./gameScreen/minimap.ts";
@@ -197,16 +197,16 @@ export class CGameScreen {
       const viewInset = G.app.getConfig().getViewInset();
       this.mapViewLeft = viewInset | 0;
       this.mapViewTop = ((viewInset | 0) / 2) | 0;
-      this.mapViewWidth = (0x320 - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
-      this.mapViewHeight = (0x190 - ((this.mapViewTop + this.mapViewTop) | 0)) | 0;
-      if (this.mapViewWidth < 0x190) {
-        this.mapViewWidth = 0x190;
+      this.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
+      this.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((this.mapViewTop + this.mapViewTop) | 0)) | 0;
+      if (this.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
+        this.mapViewWidth = MAP_VIEW.MIN_WIDTH;
       }
-      if (this.mapViewHeight < 0xc8) {
-        this.mapViewHeight = 0xc8;
+      if (this.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
+        this.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
       }
-      if (this.mapViewHeight > 0x17c) {
-        this.mapViewHeight = 0x17c;
+      if (this.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
+        this.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
       }
       this.unused910 = 0;
       this.edgeScrollDirX = -1;

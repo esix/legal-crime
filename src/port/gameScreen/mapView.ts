@@ -4,12 +4,13 @@
 import { frameRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
 import { byteN, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, ugt, uint16 } from "../../runtime/mem.ts";
+import { VK_PRIOR } from "../../runtime/winsdk.ts";
 import { CTileSet } from "../classes.ts";
 import { format } from "../crt.ts";
 import { MAP_SPRITE } from "../hudIds.ts";
 import { KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
 import { drawShadowedText } from "../text.ts";
-import { TILE } from "./layout.ts";
+import { MAP_VIEW, TILE } from "./layout.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
@@ -263,64 +264,65 @@ export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
 
 // Original: sub_4138a6 at 0x4138a6
 // Only the low 16 bits of keyCode are used.
-// Sets the map view rectangle (mapViewLeft/Top/Width/Height) for keys 0x21..0x24.
-/** Resizes the map view rectangle for view-size keys 0x21..0x24. */
+// Sets the map view rectangle (mapViewLeft/Top/Width/Height) for the keys VK_PRIOR (smaller margins), VK_NEXT
+// (larger margins), VK_END (the smallest view) and VK_HOME (the full view).
+/** Resizes the map view rectangle for the view-size keys VK_PRIOR..VK_HOME. */
 export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
-  const keyIndex = uint16(keyCode) - 0x21;
+  const keyIndex = uint16(keyCode) - VK_PRIOR;
   if (ugt(keyIndex, 3)) {
     return;
   }
   switch (keyIndex) {
     case 0: {
-      screen.mapViewLeft = (screen.mapViewLeft + -0x28) | 0;
-      screen.mapViewTop = (screen.mapViewTop + -0x14) | 0;
-      screen.mapViewWidth = (0x320 - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
-      screen.mapViewHeight = (0x190 - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
+      screen.mapViewLeft = (screen.mapViewLeft + -MAP_VIEW.ZOOM_STEP_X) | 0;
+      screen.mapViewTop = (screen.mapViewTop + -MAP_VIEW.ZOOM_STEP_Y) | 0;
+      screen.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
+      screen.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
       if (screen.mapViewLeft < 0) {
         screen.mapViewLeft = 0;
       }
       if (screen.mapViewTop < 0) {
         screen.mapViewTop = 0;
       }
-      if (screen.mapViewWidth > 0x320) {
-        screen.mapViewWidth = 0x320;
+      if (screen.mapViewWidth > MAP_VIEW.FULL_WIDTH) {
+        screen.mapViewWidth = MAP_VIEW.FULL_WIDTH;
       }
-      if (screen.mapViewHeight > 0x17c) {
-        screen.mapViewHeight = 0x17c;
+      if (screen.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
+        screen.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
       }
       break;
     }
     case 1: {
-      screen.mapViewLeft = (screen.mapViewLeft + 0x28) | 0;
-      screen.mapViewTop = (screen.mapViewTop + 0x14) | 0;
-      screen.mapViewWidth = (0x320 - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
-      screen.mapViewHeight = (0x190 - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
-      if (screen.mapViewLeft > 0xc8) {
-        screen.mapViewLeft = 0xc8;
+      screen.mapViewLeft = (screen.mapViewLeft + MAP_VIEW.ZOOM_STEP_X) | 0;
+      screen.mapViewTop = (screen.mapViewTop + MAP_VIEW.ZOOM_STEP_Y) | 0;
+      screen.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
+      screen.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
+      if (screen.mapViewLeft > MAP_VIEW.MAX_LEFT) {
+        screen.mapViewLeft = MAP_VIEW.MAX_LEFT;
       }
-      if (screen.mapViewTop > 0x64) {
-        screen.mapViewTop = 0x64;
+      if (screen.mapViewTop > MAP_VIEW.MAX_TOP) {
+        screen.mapViewTop = MAP_VIEW.MAX_TOP;
       }
-      if (screen.mapViewWidth < 0x190) {
-        screen.mapViewWidth = 0x190;
+      if (screen.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
+        screen.mapViewWidth = MAP_VIEW.MIN_WIDTH;
       }
-      if (screen.mapViewHeight < 0xc8) {
-        screen.mapViewHeight = 0xc8;
+      if (screen.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
+        screen.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
       }
       break;
     }
     case 2: {
-      screen.mapViewLeft = 0xc8;
-      screen.mapViewTop = 0x64;
-      screen.mapViewWidth = 0x190;
-      screen.mapViewHeight = 0xc8;
+      screen.mapViewLeft = MAP_VIEW.MAX_LEFT;
+      screen.mapViewTop = MAP_VIEW.MAX_TOP;
+      screen.mapViewWidth = MAP_VIEW.MIN_WIDTH;
+      screen.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
       break;
     }
     case 3: {
       screen.mapViewLeft = 0;
       screen.mapViewTop = 0;
-      screen.mapViewWidth = 0x320;
-      screen.mapViewHeight = 0x17c;
+      screen.mapViewWidth = MAP_VIEW.FULL_WIDTH;
+      screen.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
       break;
     }
   }
