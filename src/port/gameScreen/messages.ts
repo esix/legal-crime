@@ -189,8 +189,8 @@ function drawMessageLog(screen: CGameScreen, backBuf: Surface) {
   }
 }
 
-// drawMessagesAndTooltips, part 2: the hover text under the cursor. Above the HUD (y < 0x17c) it is the label of the map
-// object under the cursor; over the HUD, unless a HUD button shows its tooltip, the budget slider texts.
+// drawMessagesAndTooltips, part 2: the hover text under the cursor. Above the HUD (y < 0x17c) it is the label of the
+// map object under the cursor; over the HUD, unless a HUD button shows its tooltip, the budget slider texts.
 function drawHoverText(screen: CGameScreen, backBuf: Surface, cursor: Point) {
   if (cursor.y < 0x17c) {
     drawMapHoverLabel(screen, backBuf, cursor);
@@ -200,7 +200,8 @@ function drawHoverText(screen: CGameScreen, backBuf: Surface, cursor: Point) {
   drawBudgetSliderTexts(screen, backBuf, cursor);
 }
 
-// The label of the map object under the cursor: its type name, or the armed command's text for it, coloured by relation.
+// The label of the map object under the cursor: its type name, or the armed command's text for it, coloured by
+// relation.
 function drawMapHoverLabel(screen: CGameScreen, backBuf: Surface, cursor: Point) {
   let labelX = 0;
   let labelY = 0;
