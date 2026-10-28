@@ -426,9 +426,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
     let handled = 0;                            // set once a screen has taken the click
     const player = app.videoPlayer;
     if (player) {
-        player.destroyVideoWindow();
-        crtOperatorDelete(app.videoPlayer);
-        app.videoPlayer = 0;
+        deleteVideoPlayer(app);
         startAudio(app);
         handled = 1;
         app.clearScreen(1, 0, 0);

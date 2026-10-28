@@ -41,6 +41,7 @@ import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, Load
 import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCI_NOTIFY_SUCCESSFUL, MCIWNDM_NOTIFYMODE, MM_MCINOTIFY, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
 import { mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
+import { deleteListCommunication } from "./application/menuScreens.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import { SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
@@ -345,14 +346,7 @@ export class CApp {
             crtOperatorDelete(this.infoWindow);
             this.infoWindow = 0;
         }
-        if (this.listCommunication) {
-            this.listCommunication.stop();
-            if (this.listCommunication) {
-                this.listCommunication.destroyListCommunication();
-                crtOperatorDelete(this.listCommunication);
-            }
-            this.listCommunication = 0;
-        }
+        deleteListCommunication(this);
         if (this.gameComm) {
             const comm = this.gameComm;
             comm.destroy(1);
