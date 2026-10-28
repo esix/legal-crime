@@ -57,8 +57,9 @@ export function formatNumberWithSpaces(value: number): string {
 
 // Original: sub_40f126 at 0x40f126
 // text is a string-table entry (typed string | 0); a NULL text is never passed.
-// colorIndex + 100 centres the text. Draws text with a 2-pixel shadow (colour 0x101010) and then in the colour
-// picked by colorIndex, shortened until it fits maxWidth.
+// colorIndex + ALIGN_CENTER (100) centres the text. Draws text with a 2-pixel shadow (colour 0x101010) and then in
+// the colour picked by colorIndex, shortened until it fits maxWidth. fontIndex is a FONT, colorIndex a TEXT_COLOR
+// (textStyle.ts); this colour table is not the one of drawShadowedTextAligned.
 /** Draws width-clipped text with a dark shadow in a palette colour, optionally centred. */
 export function drawShadowedText(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     if (surface === 0) {
@@ -72,7 +73,7 @@ export function drawShadowedText(surface: Surface | 0, text: CText | 0, x: numbe
     const font = G.app.getFont(fontIndex);
     const len = fittingLength(font, text as CText, maxWidth);
     drawText(surface, text as CText, len, x + 2, y + 2, font, 0x101010, align);
-    const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];
+    const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];   // TEXT_COLOR, as COLORREFs
     drawText(surface, text as CText, len, x, y, font, COLORS[colorIndex] ?? 0x7bf7ff, align);
 }
 
@@ -114,8 +115,10 @@ export function copyTextLineAlt(dest: Uint8Array | Int8Array, src: CText): numbe
 
 // Original: sub_41a648 at 0x41a648
 // text is a string-table entry (typed string | 0); a NULL text is never passed.
-// fontIndex + 100 centres the text, + 200 right-aligns it. Draws text with a 2-pixel shadow (colour 0x101010,
-// skipped when colorIndex is 5) and then in the colour picked by colorIndex, shortened until it fits maxWidth.
+// fontIndex + ALIGN_CENTER (100) centres the text, + ALIGN_RIGHT (200) right-aligns it. Draws text with a 2-pixel
+// shadow (colour 0x101010, skipped when colorIndex is 5) and then in the colour picked by colorIndex, shortened until
+// it fits maxWidth. fontIndex is a FONT, colorIndex an ALIGNED_TEXT_COLOR (textStyle.ts); this colour table is not
+// the one of drawShadowedText.
 /** Draws text clipped to a width with a drop shadow, alignment and colour by index. */
 export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     if (surface === 0) {
@@ -134,7 +137,7 @@ export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x
     if (colorIndex !== 5) {
         drawText(surface, text as CText, len, x + 2, y + 2, font, 0x101010, align);
     }
-    const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];
+    const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];   // ALIGNED_TEXT_COLOR, as COLORREFs
     drawText(surface, text as CText, len, x, y, font, COLORS[colorIndex] ?? 0x00ffff, align);
 }
 
