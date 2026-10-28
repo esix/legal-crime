@@ -29,6 +29,31 @@ const ZONES = [
   { x: 541, y: 150, x2: 686, y2: 400 },
 ];
 
+// The index of the zone that x falls in.
+function zoneIndexOf(x: number): number {
+  return x < ZONES[0].x2 ? 0 : x < ZONES[1].x2 ? 1 : x < ZONES[2].x2 ? 2 : 3;
+}
+
+// A dragged icon's top-left (x, y) clamped into the zone that x falls in: y to the zone rows (the same for every zone),
+// x to [zone.x + 0x16, zone.x2 - 0x34], as 16-bit values. (The original has one copy per zone in handleMouseUp and
+// handleMouseMove.)
+function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
+  const zone = ZONES[zoneIndexOf(x)];
+  if (y < ZONES[0].y) {
+    y = ZONES[0].y;
+  }
+  if (y > ZONES[0].y2) {
+    y = ZONES[0].y2;
+  }
+  if (((zone.x + 0x16) | 0) > x) {
+    x = (zone.x + 0x16) & 0xffff;
+  }
+  if (((zone.x2 - 0x34) | 0) < x) {
+    x = (zone.x2 - 0x34) & 0xffff;
+  }
+  return { x, y };
+}
+
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
 export class CMessageSendWindow {
     // Fields in layout order (runtime/layouts.ts "CMessageSendWindow").
@@ -224,20 +249,13 @@ export class CMessageSendWindow {
         let item = okList.moveFirst();
         if (item !== 0) {
           do {
-            let recipient;                                     // (every icon was made for a player)
-            if ((item.getIconX() | 0) < ZONES[0].x2) {
-              recipient = item.getPlayer() as CPlayer;
-              recipient.setMessageGroup(0);
-            } else if ((item.getIconX() | 0) < ZONES[1].x2) {
-              recipient = item.getPlayer() as CPlayer;
-              recipient.setMessageGroup(1);
-            } else if ((item.getIconX() | 0) < ZONES[2].x2) {
-              recipient = item.getPlayer() as CPlayer;
-              recipient.setMessageGroup(2);
-            } else {
-              recipient = item.getPlayer() as CPlayer;
-              recipient.setMessageGroup(3);
+            // the zone of the icon's x (the original reads the x once per zone it tests)
+            let group = 0;
+            while (group < 3 && !((item.getIconX() | 0) < ZONES[group].x2)) {
+              group++;
             }
+            const recipient = item.getPlayer() as CPlayer;     // (every icon was made for a player)
+            recipient.setMessageGroup(group);
             item = okList.moveNext();
           } while (item !== 0);
         }
@@ -272,64 +290,7 @@ export class CMessageSendWindow {
       }
       dropY = (dropY - 0xf) & 0xffff;
       dropX = (dropX - 0xf) & 0xffff;
-      const zoneX = dropX;
-      if (zoneX < ZONES[0].x2) {
-        // zone 0
-        if (dropY < ZONES[0].y) {
-          dropY = ZONES[0].y;
-        }
-        if (dropY > ZONES[0].y2) {
-          dropY = ZONES[0].y2;
-        }
-        if (((ZONES[0].x + 0x16) | 0) > dropX) {
-          dropX = (ZONES[0].x + 0x16) & 0xffff;
-        }
-        if (((ZONES[0].x2 - 0x34) | 0) < dropX) {
-          dropX = (ZONES[0].x2 - 0x34) & 0xffff;
-        }
-      } else if (zoneX < ZONES[1].x2) {
-        // zone 1
-        if (dropY < ZONES[0].y) {
-          dropY = ZONES[0].y;
-        }
-        if (dropY > ZONES[0].y2) {
-          dropY = ZONES[0].y2;
-        }
-        if (((ZONES[1].x + 0x16) | 0) > dropX) {
-          dropX = (ZONES[1].x + 0x16) & 0xffff;
-        }
-        if (((ZONES[1].x2 - 0x34) | 0) < dropX) {
-          dropX = (ZONES[1].x2 - 0x34) & 0xffff;
-        }
-      } else if (zoneX < ZONES[2].x2) {
-        // zone 2
-        if (dropY < ZONES[0].y) {
-          dropY = ZONES[0].y;
-        }
-        if (dropY > ZONES[0].y2) {
-          dropY = ZONES[0].y2;
-        }
-        if (((ZONES[2].x + 0x16) | 0) > dropX) {
-          dropX = (ZONES[2].x + 0x16) & 0xffff;
-        }
-        if (((ZONES[2].x2 - 0x34) | 0) < dropX) {
-          dropX = (ZONES[2].x2 - 0x34) & 0xffff;
-        }
-      } else {
-        // zone 3
-        if (dropY < ZONES[0].y) {
-          dropY = ZONES[0].y;
-        }
-        if (dropY > ZONES[0].y2) {
-          dropY = ZONES[0].y2;
-        }
-        if (((ZONES[3].x + 0x16) | 0) > dropX) {
-          dropX = (ZONES[3].x + 0x16) & 0xffff;
-        }
-        if (((ZONES[3].x2 - 0x34) | 0) < dropX) {
-          dropX = (ZONES[3].x2 - 0x34) & 0xffff;
-        }
-      }
+      ({ x: dropX, y: dropY } = clampIconIntoZone(dropX, dropY));
       this.draggedItem.setIconPosition(dropX, dropY);
       this.draggedItem = 0;
       return;
@@ -347,64 +308,7 @@ export class CMessageSendWindow {
       if (this.draggedItem !== 0) {
         moveX = (moveX - 0xf) & 0xffff;
         moveY = (moveY - 0xf) & 0xffff;
-        const zoneX = moveX;
-        if (zoneX < ZONES[0].x2) {
-          // zone 0
-          if (moveY < ZONES[0].y) {
-            moveY = ZONES[0].y;
-          }
-          if (moveY > ZONES[0].y2) {
-            moveY = ZONES[0].y2;
-          }
-          if (((ZONES[0].x + 0x16) | 0) > moveX) {
-            moveX = (ZONES[0].x + 0x16) & 0xffff;
-          }
-          if (((ZONES[0].x2 - 0x34) | 0) < moveX) {
-            moveX = (ZONES[0].x2 - 0x34) & 0xffff;
-          }
-        } else if (zoneX < ZONES[1].x2) {
-          // zone 1
-          if (moveY < ZONES[0].y) {
-            moveY = ZONES[0].y;
-          }
-          if (moveY > ZONES[0].y2) {
-            moveY = ZONES[0].y2;
-          }
-          if (((ZONES[1].x + 0x16) | 0) > moveX) {
-            moveX = (ZONES[1].x + 0x16) & 0xffff;
-          }
-          if (((ZONES[1].x2 - 0x34) | 0) < moveX) {
-            moveX = (ZONES[1].x2 - 0x34) & 0xffff;
-          }
-        } else if (zoneX < ZONES[2].x2) {
-          // zone 2
-          if (moveY < ZONES[0].y) {
-            moveY = ZONES[0].y;
-          }
-          if (moveY > ZONES[0].y2) {
-            moveY = ZONES[0].y2;
-          }
-          if (((ZONES[2].x + 0x16) | 0) > moveX) {
-            moveX = (ZONES[2].x + 0x16) & 0xffff;
-          }
-          if (((ZONES[2].x2 - 0x34) | 0) < moveX) {
-            moveX = (ZONES[2].x2 - 0x34) & 0xffff;
-          }
-        } else {
-          // zone 3
-          if (moveY < ZONES[0].y) {
-            moveY = ZONES[0].y;
-          }
-          if (moveY > ZONES[0].y2) {
-            moveY = ZONES[0].y2;
-          }
-          if (((ZONES[3].x + 0x16) | 0) > moveX) {
-            moveX = (ZONES[3].x + 0x16) & 0xffff;
-          }
-          if (((ZONES[3].x2 - 0x34) | 0) < moveX) {
-            moveX = (ZONES[3].x2 - 0x34) & 0xffff;
-          }
-        }
+        ({ x: moveX, y: moveY } = clampIconIntoZone(moveX, moveY));
         return this.draggedItem.setIconPosition(moveX, moveY);
       }
       let coordY = moveY;
