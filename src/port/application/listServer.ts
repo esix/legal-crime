@@ -107,10 +107,10 @@ export function tickMenusAndNetwork(app: CApp): void {
 // Finally runs tickMenusAndNetwork.
 /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
 export function dispatchListCommPackets(app: CApp): void {
-    let message: any = 0;                              // the current incoming message (a CDatagram), or 0
+    let message: CDatagram | 0;                        // the current incoming message
     let infoWin: CInfoWindow | 0 = 0;                  // info window under construction
     let textBuf = "";
-    let more = (message = (app.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
+    message = (app.listCommunication as CCListCommunication).popIncomingMessage();
 
     // delete infoWin if it exists
     const discardNewInfoWindow = () => {
@@ -138,7 +138,7 @@ export function dispatchListCommPackets(app: CApp): void {
         return win;
     };
 
-    while (more) {
+    while (message !== 0) {
         let deletePacket = false;
         const msgType = message.getMessageType();
         if (msgType === DATAGRAM_TYPE.HOST_ADDRESS) {
@@ -147,7 +147,7 @@ export function dispatchListCommPackets(app: CApp): void {
                 app.hostAddress = server.host;
                 app.hostPort = server.port;
             }
-            if (message !== 0) {
+            if ((message as CDatagram | 0) !== 0) {
                 const pkt = message;
                 pkt.destroy(1);
             }
@@ -245,12 +245,12 @@ export function dispatchListCommPackets(app: CApp): void {
             }
         }
         if (deletePacket) {
-            if (message !== 0) {
+            if ((message as CDatagram | 0) !== 0) {
                 const pkt = message;
                 pkt.destroy(1);
             }
         }
-        more = (message = (app.listCommunication as CCListCommunication).popIncomingMessage()) !== 0;
+        message = (app.listCommunication as CCListCommunication).popIncomingMessage();
     }
 
     tickMenusAndNetwork(app);

@@ -6,14 +6,15 @@
 import { closesocket } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
+import type { CRelayPlayer } from "./classes.ts";
 // </imports>
 
 // vtable 0x48d8d0
 export class CTcpClientConnection extends CRefItem {
     declare errorCode: number;
     declare socket: number;
-    declare playerNode: any;   // the constructor (not ported) sets it to 0
-    declare server: any;       // the owning TCP server, which is not ported
+    declare playerNode: CRelayPlayer | 0;   // the constructor (not ported) sets it to 0
+    declare server: 0;                      // the owning TCP server, which is not ported (only zeroed)
     declare state: number;
     // Original: sub_445900 at 0x445900
     // Deleting destructor.

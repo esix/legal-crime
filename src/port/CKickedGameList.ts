@@ -36,25 +36,21 @@ export class CKickedGameList {
     }
 
     // Original: sub_464213 at 0x464213
-    // Returns the result of the last call made (0 when the record could not be built).
+    // (The original returns the result of its last call; the only caller ignores it.)
     /** Records being kicked from the session (id, host name, port). */
-    recordKick(session: CGameSessionInfo) {
-      let result: any;
-      let entry: any = new CKickedGameEntry();
+    recordKick(session: CGameSessionInfo): void {
+      const newEntry = new CKickedGameEntry();
       const port = session.getSessionPort();
       const hostName = session.getSessionHostName();
       const sessionId = session.getSessionId();
-      entry = entry.initKickedGameEntry(sessionId, hostName, port);
-      result = entry;
-      if (entry !== 0) {
-        result = this.entries.insertItem(LIST_INSERT.BACK, entry);
-        if ((result & 0xffff) !== 1) {
-          if (entry !== 0) {
-            result = entry.destroy(1);
+      const entry = newEntry.initKickedGameEntry(sessionId, hostName, port);
+      if ((entry as CKickedGameEntry | 0) !== 0) {
+        if ((this.entries.insertItem(LIST_INSERT.BACK, entry) & 0xffff) !== 1) {
+          if ((entry as CKickedGameEntry | 0) !== 0) {
+            entry.destroy(1);
           }
         }
       }
-      return result;
     }
 
     // Original: sub_464280 at 0x464280

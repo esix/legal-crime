@@ -345,7 +345,7 @@ export class CPacket extends CRefItem {
     // Original: sub_443230 at 0x443230
     // (The original stores the two values through out-pointers and returns 1, or 0 for another message type.)
     /** Parses a type-8 "-1 8 <a> <b>" control packet: its two numbers (undefined where missing), or null. */
-    readValuePairMessage(): any[] | null {
+    readValuePairMessage(): (number | undefined)[] | null {
       const msgType = this.getControlMessageType();
       if (msgType !== CONTROL_MSG.DROP_PLAYER) {
         return null;

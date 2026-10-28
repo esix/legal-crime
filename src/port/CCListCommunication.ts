@@ -164,7 +164,7 @@ export class CCListCommunication {
       let challenge = 0;                                    // the challenge of the last LICENCE_CHALLENGE
       let response = 0;
       const licenceWords = new Int32Array(6);                   // six dwords written by fscanf
-      let msg: any = 0;                         // the current CDatagram
+      let msg: any = 0;                         // the current CDatagram, or 0 (any: receive() below assigns it, out of TS's narrowing)
       // Receives the next datagram into msg (left as it was when nothing arrives); returns 1 if one arrived.
       const receive = () => {
         const datagram = this.receiveDatagram();
@@ -542,7 +542,7 @@ export class CCListCommunication {
       let resendCounter = 0x33;                                // above 0x28: the first poll sends the request
       let hostRetry = 0;
       let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
-      let msg: any = 0;                         // the current CDatagram
+      let msg: any = 0;                         // the current CDatagram, or 0 (any: receive() below assigns it, out of TS's narrowing)
       // Receives the next datagram into msg (left as it was when nothing arrives); returns 1 if one arrived.
       const receive = () => {
         const datagram = this.receiveDatagram();
@@ -906,7 +906,7 @@ export class CCListCommunication {
     stop(): void {
       let attempt = 0;
       let done = 0;
-      let msg: any = 0;                         // the current CDatagram
+      let msg: any = 0;                         // the current CDatagram, or 0 (any: receive() below assigns it, out of TS's narrowing)
       // Receives the next datagram into msg (left as it was when nothing arrives); returns 1 if one arrived.
       const receive = () => {
         const datagram = this.receiveDatagram();

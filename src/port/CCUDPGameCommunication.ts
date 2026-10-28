@@ -64,7 +64,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     declare unusedStat14c: number;
     declare statsState: number;
     declare keepAlivesSent: number;
-    declare unusedPacketList: CList;
+    declare unusedPacketList: CList<CPacket>;   // only constructed and drained
     declare gamePacketQueue: CList<CPacketAck>;
     declare messagePacketQueue: CList<CPacket>;   // of CPacketAck and CPacket
     declare playerSlots: CList<CNetPlayerSlot>;

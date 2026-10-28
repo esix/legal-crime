@@ -17,7 +17,7 @@ import type { CList, CPacket } from "./classes.ts";
 // CGameSetupPlayerList has no vtable; its member functions are methods of this class (create one with
 // new CGameSetupPlayerList()).
 export class CGameSetupPlayerList {
-    declare items: CList;   // of CGameSetupPlayer
+    declare items: CList<CGameSetupPlayer>;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -82,16 +82,14 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_4449f0 at 0x4449f0
-    // Returns the result of the last call made.
+    // (The original returns the result of its last call; no caller reads it.)
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
-    deleteFirstItem() {
-      let result = this.items.moveFirst();
-      const item = result;
+    deleteFirstItem(): void {
+      const item = this.items.moveFirst();
       if (item !== 0) {
-        result = this.items.removeCurrent();
-        result = item.destroy(1);
+        this.items.removeCurrent();
+        item.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_444aa0 at 0x444aa0
@@ -218,34 +216,26 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444c75 at 0x444c75
-    // Restarts from the first item after each removal. Returns the final list-call result (0).
+    // Restarts from the first item after each removal. (The original returns its last list-call result, 0; no caller
+    // reads it.)
     /** Deletes player items not marked present, then clears the present flag on the rest. */
-    pruneStaleItems() {
-      let result = this.items.moveFirst();
-      let item = result;
-      for (;;) {
-        if (item === 0) {
-          result = this.items.moveFirst();
-          item = result;
-          if (item !== 0) {
-            do {
-              item.clearPresent();
-              result = this.items.moveNext();
-              item = result;
-            } while (item !== 0);
-          }
-          return result;
-        }
-        result = item.isPresent();
-        if (result === 0) {
+    pruneStaleItems(): void {
+      let item = this.items.moveFirst();
+      while (item !== 0) {
+        if (item.isPresent() === 0) {
           this.items.removeCurrent();
           item.destroy(1);
-          result = this.items.moveFirst();
-          item = result;
+          item = this.items.moveFirst();
         } else {
-          result = this.items.moveNext();
-          item = result;
+          item = this.items.moveNext();
         }
+      }
+      item = this.items.moveFirst();
+      if (item !== 0) {
+        do {
+          item.clearPresent();
+          item = this.items.moveNext();
+        } while (item !== 0);
       }
     }
 

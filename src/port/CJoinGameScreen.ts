@@ -16,7 +16,7 @@ import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CGameList, CGameSetupPlayer, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont) and the colour index of its table.
@@ -204,8 +204,8 @@ export class CJoinGameScreen {
       if (this.buttonSurface === 0) {
         return 0;
       }
-      let entry;
-      entry = backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
+      let entry: CGameSetupPlayer | 0;
+      backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hoveredButton === 0) {
         srcRect.left = 0;
         srcRect.top = 0;
