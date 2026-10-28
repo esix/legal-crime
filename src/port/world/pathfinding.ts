@@ -3,12 +3,39 @@
 // <imports>
 import { highInt16, int16, int8, pack16, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Eq, x87Lt } from "../../runtime/x87.ts";
+import { DIRECTION, STEP_RESULT } from "../classes.ts";
 import { addGameTime, getMinutesPerHour, roundUpToNextPeriod } from "../gameTime.ts";
 import { FACTORY_ID, KIND } from "../ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "../math.ts";
 import { randomBelow } from "../random.ts";
 // </imports>
 import type { CMobileObject, CMovementCommand, CStaticObject, CUnitOrderCommand, CWorld } from "../classes.ts";
+
+// Source of truth: classifyPathCellForMover's returns and its readers (findSidestepDirection,
+// chooseStepDirectionTowardGoal).
+/**
+ * The classes of a path cell (classifyPathCellForMover). A class above OCCUPANT_BUSY (> 3) means the cell can be
+ * stepped into now; the larger, the better.
+ */
+const PATH_CELL_CLASS = {
+    /** Off the map, or the mover cannot enter it. */
+    BLOCKED: 0,
+    /** More than one live occupant. */
+    CROWDED: 1,
+    /** One live occupant without a command. */
+    OCCUPANT_IDLE: 2,
+    /** One live occupant with a command (a unit order no older than an hour). */
+    OCCUPANT_BUSY: 3,
+    /** No live occupant (and not a road), or one whose unit order is older than an hour, so it counts as free. */
+    FREE: 4,
+    /** An empty road. */
+    FREE_ROAD: 5,
+    /** The goal cell. */
+    GOAL: 6,
+} as const;
+// "No direction": findSidestepDirection's result when no sidestep works, and an unused direction slot of
+// chooseStepDirectionTowardGoal (stepCellInDirection leaves the cell unchanged for it). Equal to STEP_RESULT.BLOCKED.
+const NO_DIRECTION = 5;
 
 // Original: sub_427be3 at 0x427be3
 /** Returns 1 if the cell is in bounds and its grid object lets mover enter, else 0. */
@@ -32,49 +59,50 @@ function canObjectStepInDirection(world: CWorld, mover: CMobileObject, direction
 }
 
 // Original: sub_427cc0 at 0x427cc0
-/** Classifies a path cell: 0 blocked, 1..5 occupancy classes, 6 when the cell is the goal. */
+/** Classifies a path cell for the mover: a PATH_CELL_CLASS. */
 function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCell: number, packedGoal: number) {
     if (world.isCellInMapBounds(packedCell) === 0) {
-        return 0;
+        return PATH_CELL_CLASS.BLOCKED;
     }
     const objectId = world.getCellObjectId(packedCell);
     const cellObj = world.getObjectById(objectId) as CStaticObject;
     if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
-        return 6;
+        return PATH_CELL_CLASS.GOAL;
     }
     if (canObjectEnterCell(world, mover, packedCell) === 0) {
-        return 0;
+        return PATH_CELL_CLASS.BLOCKED;
     }
     const occupantCount = uint16(cellObj.countLiveOccupants());
     if (occupantCount === 0) {
         if (cellObj.getKind() === KIND.ROAD) {
-            return 5;
+            return PATH_CELL_CLASS.FREE_ROAD;
         }
-        return 4;
+        return PATH_CELL_CLASS.FREE;
     }
     if (occupantCount !== 1) {
-        return 1;
+        return PATH_CELL_CLASS.CROWDED;
     }
     const occupant = cellObj.getFirstOccupant() as CMobileObject;   // occupantCount is 1
     const command = occupant.getCurrentCommand();
     if (!command) {
-        return 2;
+        return PATH_CELL_CLASS.OCCUPANT_IDLE;
     }
     if ((command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER) {
         const nextPeriod = roundUpToNextPeriod(world.getGameTimeValue());
         const interval = getMinutesPerHour() >>> 0;
         const deadline = addGameTime((command as CUnitOrderCommand).getTimestamp(), interval) >>> 0;
+        // an occupant whose order is older than an hour counts as free
         if (isUnsignedLess(deadline, nextPeriod) !== 0) {
-            return 4;
+            return PATH_CELL_CLASS.FREE;
         }
     }
-    return 3;
+    return PATH_CELL_CLASS.OCCUPANT_BUSY;
 }
 
 // Original: sub_427df6 at 0x427df6
 // Returns the first perpendicular direction whose step is passable and whose further step in the original
-// direction is valid, else 5.
-/** Tries both perpendicular directions (random order) to get around; returns one, or 5 if none. */
+// direction is valid, else NO_DIRECTION.
+/** Tries both perpendicular directions (random order) to get around; returns one, or NO_DIRECTION if none. */
 function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: number, packedGoal: number, direction: number) {
     const dir = int16(direction);
     let turn = randomBelow(2);
@@ -83,7 +111,7 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
     const sideDir = ((dir + int16(turn)) % 4) | 0;     // signed remainder; | 0 avoids -0
     const sideCell = stepCellInDirection(packedCell, sideDir);
     const sideClass = classifyPathCellForMover(world, mover, sideCell, packedGoal);
-    if (int16(sideClass) > 3) {
+    if (int16(sideClass) > PATH_CELL_CLASS.OCCUPANT_BUSY) {
         const sideCell2 = stepCellInDirection(packedCell, sideDir);
         const sideNext = stepCellInDirection(sideCell2, dir);
         if (canObjectEnterCell(world, mover, sideNext) !== 0) {
@@ -93,14 +121,14 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
     const altDir = (((dir + int16(turn)) + 2) % 4) | 0; // signed remainder; | 0 avoids -0
     const altCell = stepCellInDirection(packedCell, altDir);
     const altClass = classifyPathCellForMover(world, mover, altCell, packedGoal);
-    if (int16(altClass) > 3) {
+    if (int16(altClass) > PATH_CELL_CLASS.OCCUPANT_BUSY) {
         const altCell2 = stepCellInDirection(packedCell, altDir);
         const altNext = stepCellInDirection(altCell2, dir);
         if (canObjectEnterCell(world, mover, altNext) !== 0) {
             return altDir;
         }
     }
-    return 5;
+    return NO_DIRECTION;
 }
 
 // Original: sub_427ef5 at 0x427ef5
@@ -112,83 +140,79 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
  * be entered (DIRECTION and STEP_RESULT: CMobileObject.ts, CMovementCommand.ts).
  */
 export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) {
-    let dirCount = 0;                                          // 16-bit counter
-    const w = new Int16Array(4);
+    // The up to two directions toward the goal and the PATH_CELL_CLASS of the cell each leads to. (The original keeps
+    // them in four int16 stack slots and passes a direction as the dword of two slots; only its low word is read.)
+    let dirCount = 0;
+    const dirs = [0, 0];
+    const classes = [0, 0];
     if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
-        return 4;
+        return STEP_RESULT.AT_GOAL;
     }
-    w[0] = 5;
-    w[1] = 5;
+    dirs[0] = NO_DIRECTION;
+    dirs[1] = NO_DIRECTION;
     if (int16(packedCell) < int16(packedGoal)) {
-        const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 2;
+        dirs[dirCount++] = DIRECTION.X_PLUS;
     }
     if (int16(packedCell) > int16(packedGoal)) {
-        const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 0;
+        dirs[dirCount++] = DIRECTION.X_MINUS;
     }
     if (highInt16(packedCell) < highInt16(packedGoal)) {
-        const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 1;
+        dirs[dirCount++] = DIRECTION.Y_PLUS;
     }
     if (highInt16(packedCell) > highInt16(packedGoal)) {
-        const i = dirCount; dirCount = (dirCount + 1) & 0xffff; w[int16(i)] = 3;
+        dirs[dirCount++] = DIRECTION.Y_MINUS;
     }
-    w[2] = 0;
-    w[3] = 0;
-    let j = 0;
-    if (int16(dirCount) > 0) {
-        do {
-            // stepCellInDirection reads only the low word (the direction w[slot])
-            const slot = int16(j);
-            const nextCell = stepCellInDirection(packedCell, pack16(w[slot], w[slot + 1]));
-            const cellClass = classifyPathCellForMover(world, mover, nextCell, packedGoal);
-            w[2 + slot] = cellClass;
-            j = (j + 1) & 0xffff;
-        } while (int16(j) < int16(dirCount));
+    classes[0] = PATH_CELL_CLASS.BLOCKED;
+    classes[1] = PATH_CELL_CLASS.BLOCKED;
+    for (let slot = 0; slot < dirCount; slot++) {
+        const nextCell = stepCellInDirection(packedCell, dirs[slot]);
+        classes[slot] = classifyPathCellForMover(world, mover, nextCell, packedGoal);
     }
-    if (w[2] < w[3]) {
-        const savedClass = w[2];
-        const savedDir = w[0];
-        w[2] = w[3];
-        w[0] = w[1];
-        w[3] = savedClass;
-        w[1] = savedDir;
+    if (classes[0] < classes[1]) {
+        const savedClass = classes[0];
+        const savedDir = dirs[0];
+        classes[0] = classes[1];
+        dirs[0] = dirs[1];
+        classes[1] = savedClass;
+        dirs[1] = savedDir;
     }
-    if (w[2] === 6) {
-        if (canObjectStepInDirection(world, mover, pack16(w[0], w[1])) !== 0) {
-            return w[0];
+    if (classes[0] === PATH_CELL_CLASS.GOAL) {
+        if (canObjectStepInDirection(world, mover, dirs[0]) !== 0) {
+            return dirs[0];
         }
-        return 4;
+        return STEP_RESULT.AT_GOAL;
     }
-    if (w[2] === 0) {
-        return 5;
+    if (classes[0] === PATH_CELL_CLASS.BLOCKED) {
+        return STEP_RESULT.BLOCKED;
     }
-    if (w[2] !== w[3]) {
-        if (w[3] === 0 && w[2] < 4) {
+    if (classes[0] !== classes[1]) {
+        if (classes[1] === PATH_CELL_CLASS.BLOCKED && classes[0] < PATH_CELL_CLASS.FREE) {
             // As in the original, no sidestep is tried in every third turn (sync phase divisible by 3).
             const phaseMod = int8(world.getSyncPhase()) % 3;
             if (phaseMod !== 0) {
-                const sidestep = findSidestepDirection(world, mover, packedCell, packedGoal, pack16(w[0], w[1]));
-                if (int16(sidestep) !== 5) {
+                const sidestep = findSidestepDirection(world, mover, packedCell, packedGoal, dirs[0]);
+                if (int16(sidestep) !== NO_DIRECTION) {
                     return sidestep;
                 }
             }
         }
-        return w[0];
+        return dirs[0];
     }
     const pos = mover.getPosition();
-    const cellA = stepCellInDirection(pos, pack16(w[0], w[1]));
-    const cellB = stepCellInDirection(pos, pack16(w[1], w[2]));
+    const cellA = stepCellInDirection(pos, dirs[0]);
+    const cellB = stepCellInDirection(pos, dirs[1]);
     const distA = toFloat32(pointToLineDistance(packedLineStart, packedLineEnd, cellA));
     const distBUnrounded = pointToLineDistance(packedLineStart, packedLineEnd, cellB);
     const distB = toFloat32(distBUnrounded);
     // compares the rounded first distance with the unrounded second result
     if (x87Eq(fromDouble(distA), distBUnrounded)) {
         const pick = randomBelow(2);                 // 0 or 1
-        return w[int16(pick)];
+        return dirs[pick];
     }
     if (x87Lt(fromDouble(distA), fromDouble(distB))) {
-        return w[0];
+        return dirs[0];
     }
-    return w[1];
+    return dirs[1];
 }
 
 // Original: sub_428244 at 0x428244
@@ -206,16 +230,16 @@ export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos
     const stopped = [0, 0, 0, 0];                         // per probe
     const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
     if (highInt16(startPos) < highInt16(goalPos)) {
-        towardGoal[1] = 1;
+        towardGoal[DIRECTION.Y_PLUS] = 1;
     }
     if (highInt16(startPos) > highInt16(goalPos)) {
-        towardGoal[3] = 1;
+        towardGoal[DIRECTION.Y_MINUS] = 1;
     }
     if (int16(startPos) < int16(goalPos)) {
-        towardGoal[2] = 1;
+        towardGoal[DIRECTION.X_PLUS] = 1;
     }
     if (int16(startPos) > int16(goalPos)) {
-        towardGoal[0] = 1;
+        towardGoal[DIRECTION.X_MINUS] = 1;
     }
     const notVisited = (cell: number) => historyOwner === 0 || (historyOwner.countPositionInHistory(cell) & 0xffff) === 0;
     for (let radius = 0; radius < int16(world.getMapWidth()); radius++) {
