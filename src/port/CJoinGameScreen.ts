@@ -446,8 +446,9 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_4187d7
-    // Dispatches on the control message type. Except for types 4 and 7 (handed to the player list), the packet is
-    // deleted at the end.
+    // Dispatches on the control message type. Except for PLAYER_INFO and NOTICE (handed to the player list), the
+    // packet is deleted at the end. (The original switches through a jump table on type - PLAYER_ID;
+    // getControlMessageType returns an int32, so a switch on the type takes the same case.)
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
     handleNetworkPacket(packet: CPacket) {
       const comm = G.app.getCommObject();
@@ -455,21 +456,20 @@ export class CJoinGameScreen {
       const peers = G.app.getGameList();
       // res holds values of several types (one register in the original); most paths return its last value.
       let res: any = packet.getControlMessageType();
-      const typeIndex = (res - CONTROL_MSG.PLAYER_ID) | 0;  // the cases below are message type - 2
       let infoWin: CInfoWindow | 0 = 0;                    // written before every read
-      switch (typeIndex) {
-        case 0: {                                         // type 2
+      switch (res) {
+        case CONTROL_MSG.PLAYER_ID: {
           const slotId = packet.readPlayerIdMessage();
           if (slotId !== null) {
             this.playerSlotId = slotId;
           }
           break;
         }
-        case 2:
-        case 5: {                                         // types 4 and 7
+        case CONTROL_MSG.PLAYER_INFO:
+        case CONTROL_MSG.NOTICE: {
           return this.playerList.applyPlayerPacket(packet);          // the message is kept by the list
         }
-        case 1: {                                         // type 3
+        case CONTROL_MSG.GAME_SETTINGS: {
           // A field the message does not reach keeps its value.
           // UNVERIFIED: the allied-victory flag is an uninitialised local in the original when it is not reached; 0
           // here.
@@ -489,7 +489,7 @@ export class CJoinGameScreen {
           this.gameDescription = this.gameDescription.slice(0, 0xff);
           break;
         }
-        case 4: {                                         // type 6
+        case CONTROL_MSG.KICK_PLAYER: {
           const kickedId = packet.readKickPlayerMessage();
           if (kickedId === null) break;
           if (uint16(this.playerSlotId) !== uint16(kickedId)) break;
@@ -549,7 +549,7 @@ export class CJoinGameScreen {
           res = kickedGames.recordKick(session);
           break;
         }
-        case 8: {                                         // type 10
+        case CONTROL_MSG.GAME_FULL: {
           const fullWindow = new CInfoWindow();
           res = fullWindow;
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xd);   // "Info"
@@ -567,7 +567,7 @@ export class CJoinGameScreen {
           res = G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
           break;
         }
-        default:                                          // types 5, 8, 9 and out-of-range
+        default:                                          // CHAT, DROP_PLAYER, TARGETED_CHAT and any other type
           break;
       }
       if ((packet as CPacket | 0) !== 0) {

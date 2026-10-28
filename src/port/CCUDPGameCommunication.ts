@@ -726,17 +726,17 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458ce0 at 0x458ce0
-    // Dispatches on the control type (10..15; other types only delete the packet):
-    //   10 join request: unknown sender → new player slot (or a "full" reply when maxPlayers slots exist);
-    //   11 join accepted: own id; 12 player table; 13 message queued in messagePacketQueue;
-    //   14 player-dropped notice; 15 relayed turn packet for a dropped player.
-    /** Dispatches control types 10-15 (join, accept, player table, acks); deletes the packet. */
+    // Dispatches on the link control type (other types only delete the packet):
+    //   JOIN_REQUEST: unknown sender → new player slot (or a GAME_FULL reply when maxPlayers slots exist);
+    //   JOIN_ACCEPTED: own id; PLAYER_TABLE; GAME_FULL: a GAME_FULL message queued in messagePacketQueue;
+    //   PLAYER_DROPPED: a drop notice; RELAY: a relayed turn packet of a dropped player.
+    // (The original switches through a jump table on type - JOIN_REQUEST; parseControlType returns an int32, so a
+    // switch on the type takes the same case.)
+    /** Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet. */
     dispatchControlPacket(packet: CPacketAck) {
       let result: any = packet.parseControlType();
-      const typeIndex = (result - ACK_CONTROL_MSG.JOIN_REQUEST) | 0;  // the cases below are control type - 10
-      switch (typeIndex) {
-        case 0: {
-          // ---- message 10
+      switch (result) {
+        case ACK_CONTROL_MSG.JOIN_REQUEST: {
           const senderAddr = new SockAddrIn();
           result = packet.copyAddressTo(senderAddr);
           // find slot by address
@@ -780,8 +780,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           result = newSlot.setAckSequence(result);
           break;
         }
-        case 1: {
-          // ---- message 11
+        case ACK_CONTROL_MSG.JOIN_ACCEPTED: {
           const playerId = packet.readControlPlayerId();
           const slots2 = this.playerSlots;
           result = slots2.moveFirst();
@@ -797,12 +796,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           this.localPlayerId = int8(playerId);
           break;
         }
-        case 2:
-          // ---- message 12
+        case ACK_CONTROL_MSG.PLAYER_TABLE:
           result = packet.applyPlayerTable(this, this.localPlayerId);
           break;
-        case 3: {
-          // ---- message 13
+        case ACK_CONTROL_MSG.GAME_FULL: {
           const message = new CPacket().initPacket();
           result = message;
           if (message === 0) break;
@@ -813,8 +810,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           result = message.destroy(1);
           break;
         }
-        case 4: {
-          // ---- message 14
+        case ACK_CONTROL_MSG.PLAYER_DROPPED: {
           // UNVERIFIED: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
           const drop = packet.readPlayerDroppedNotice();
           const droppedSlot = this.findSlotById(drop.slotId);
@@ -866,8 +862,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           }
           break;
         }
-        case 5: {
-          // ---- message 15
+        case ACK_CONTROL_MSG.RELAY: {
           const relayed = packet.unwrapRelayedPacket();
           const turnPacket = relayed.packet;
           const srcSlot = this.findSlotById(relayed.recoveryPeerId);
