@@ -49,6 +49,13 @@ export interface CrtTm {
     tm_yday: number;
     tm_isdst: number;
 }
+// The conversion flags of _doscan (CrtScanState.flags).
+const SF_NEGATIVE = 0x1;        // a '-' sign was read
+const SF_SUPPRESS = 0x2;        // '*': convert but do not assign
+const SF_SHORT = 0x4;           // 'h'
+const SF_LONG = 0x8;            // 'l'
+const SF_LONG_DOUBLE = 0x10;    // 'L'
+const SF_LONGLONG = 0x20;       // 'll'
 // The state of one _doscan call (shared with the scanset and float-hook routines).
 interface CrtScanState {
     F: Uint8Array;          // the format
@@ -56,7 +63,7 @@ interface CrtScanState {
     nread: number;          // characters consumed (%n)
     nassigned: number;      // fields assigned (the return value)
     width: number;          // field width left
-    flags: number;          // 1 '-' seen, 2 '*' (suppress), 4 'h', 8 'l', 0x10 'L', 0x20 'll'
+    flags: number;          // the SF_* bits
     ch: number;             // the current input character (-1 at the end)
     dst: any;               // the current out-arg: a Ref for numbers, a byte operand for %s / %c / %[
     dstB: any;              // the byte view of dst for the text conversions
@@ -603,11 +610,21 @@ function crtStrlenB(b: CrtBytes): number {
 // The ctype table
 // ===================================================================================
 
-// The library's character class table (_ctype + 1), indexed by an int c in [-128, 255]. Flags: 1 upper,
-// 2 lower, 4 digit, 8 space, 0x10 punctuation, 0x20 control, 0x40 blank, 0x80 hex digit. Characters
-// 0x80..0xff have no flags.
-const CTYPE = new Uint8Array(256);
-CTYPE.set([
+/** The bits of a ctype table entry (ctypeFlags). */
+export const CTYPE = {
+    UPPER: 0x1,
+    LOWER: 0x2,
+    DIGIT: 0x4,
+    SPACE: 0x8,
+    PUNCT: 0x10,
+    CONTROL: 0x20,
+    BLANK: 0x40,
+    HEX: 0x80,
+};
+// The library's character class table (_ctype + 1), indexed by an int c in [-128, 255], with the CTYPE bits.
+// Characters 0x80..0xff have no flags.
+const CTYPE_TABLE = new Uint8Array(256);
+CTYPE_TABLE.set([
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x28, 0x28, 0x28, 0x28, 0x28, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x48, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
@@ -627,7 +644,7 @@ const CTYPE_BELOW = Uint8Array.from(
      "7327206f6e206c696e6520257520696e2066696c6520272573270a0000000000").match(/../g) as RegExpMatchArray, (h) => parseInt(h, 16));
 /** CRT ctype flags of an int c in [-128, 255] (the original's table read, including the bytes before it). */
 export function ctypeFlags(c: number): number {
-    if (c >= 0) return c < 256 ? CTYPE[c] : 0;      // the host never produces codes above 0xff
+    if (c >= 0) return c < 256 ? CTYPE_TABLE[c] : 0;      // the host never produces codes above 0xff
     if (c >= -57 && c <= -54) return (G.crtRandomState >>> ((c + 57) * 8)) & 0xff;
     return CTYPE_BELOW[c + 128];
 }
@@ -809,15 +826,28 @@ export function atol(s: any): number {
 // printf family — literal port of _doprnt sub_4695b8 and the float hook sub_46d134
 // (+ digit generator sub_470dac). Varargs are JS values: integers as numbers, %s as a byte
 // operand (typed array / JS string / 0 = NULL), floats as numbers, %n as a mem.ts Ref.
-// Flag bits: 1 '-', 2 '+', 4 ' ', 8 '#', 0x10 'l', 0x20 'L', 0x40 '0', 0x80 precision given,
-// 0x100 uppercase, 0x800 'h', 0x2000 'N', 0x4000 'F', 0x8000 'll'.
+// The conversion flags are the PF_* bits below.
 // ===================================================================================
+
+const PF_LEFT = 0x1;            // '-'
+const PF_PLUS = 0x2;            // '+'
+const PF_SPACE = 0x4;           // ' '
+const PF_ALT = 0x8;             // '#'
+const PF_LONG = 0x10;           // 'l'
+const PF_LONG_DOUBLE = 0x20;    // 'L'
+const PF_ZERO = 0x40;           // '0'
+const PF_PRECISION = 0x80;      // a precision was given
+const PF_UPPER = 0x100;         // upper-case hex digits and prefix
+const PF_SHORT = 0x800;         // 'h'
+const PF_NEAR = 0x2000;         // 'N'
+const PF_FAR = 0x4000;          // 'F'
+const PF_LONGLONG = 0x8000;     // 'll'
 
 // sub_469e18(flags, isNeg): sign prefix string.
 function crtSignPrefix(flags: number, isNeg: boolean | number): string {
     if (isNeg) return "-";
-    if (flags & 2) return "+";
-    if (flags & 4) return " ";
+    if (flags & PF_PLUS) return "+";
+    if (flags & PF_SPACE) return " ";
     return "";
 }
 
@@ -917,7 +947,7 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
 
 // sub_46d134 float hook: returns { prefix, bytes:[...] }.
 function crtFloatHook(conv: number, flags: number, prec: number, x: number): { prefix: string, bytes: number[] } {
-    if (!(flags & 0x80)) prec = 6;
+    if (!(flags & PF_PRECISION)) prec = 6;
     const [lo, hi] = crtDblBits(x);
     let cls: number;                                          // sub_470308
     const e = hi & 0x7ff00000;
@@ -945,7 +975,7 @@ function crtFloatHook(conv: number, flags: number, prec: number, x: number): { p
     let decpt = r.decpt, digitIdx = 0;
     if (decpt <= 0) out.push(0x30);
     while (decpt > 0 && out.length < 0x1f) { out.push(r.digits[digitIdx++]); decpt--; }
-    if (prec > 0 || (flags & 8)) {
+    if (prec > 0 || (flags & PF_ALT)) {
         out.push(0x2e);
         while (decpt < 0 && prec > 0 && out.length < 0x20) { out.push(0x30); decpt++; prec--; }
         let n = 0x20 - out.length;
@@ -977,42 +1007,42 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
         let flags = 0;
         for (;;) {                                            // 0x469615 flag loop
             c = next();
-            if (c === 0x2d) flags |= 1;
-            else if (c === 0x2b) flags |= 2;
-            else if (c === 0x20) flags |= 4;
-            else if (c === 0x23) flags |= 8;
-            else if (c === 0x30) flags |= 0x40;
+            if (c === 0x2d) flags |= PF_LEFT;
+            else if (c === 0x2b) flags |= PF_PLUS;
+            else if (c === 0x20) flags |= PF_SPACE;
+            else if (c === 0x23) flags |= PF_ALT;
+            else if (c === 0x30) flags |= PF_ZERO;
             else break;
         }
         let width = 0;
         if (c === 0x2a) {                                     // '*' width
             width = args[ai++] | 0;
-            if (width < 0) { flags |= 1; width = (-width) | 0; }
+            if (width < 0) { flags |= PF_LEFT; width = (-width) | 0; }
             c = next();
         } else {
             if (c === 0) return -1;                           // "%" at end of format
-            while (ctypeFlags(c) & 4) { width = (Math.imul(width, 10) + c - 0x30) | 0; c = next(); }
+            while (ctypeFlags(c) & CTYPE.DIGIT) { width = (Math.imul(width, 10) + c - 0x30) | 0; c = next(); }
         }
         let prec = 0;
         if (c === 0x2e) {
-            flags |= 0x80;
+            flags |= PF_PRECISION;
             c = next();
             if (c === 0x2a) {
                 prec = args[ai++] | 0;
-                if (prec < 0) { flags &= ~0x80; prec = 0; }
+                if (prec < 0) { flags &= ~PF_PRECISION; prec = 0; }
                 c = next();
             } else {
-                while (ctypeFlags(c) & 4) { prec = (Math.imul(prec, 10) + c - 0x30) | 0; c = next(); }
+                while (ctypeFlags(c) & CTYPE.DIGIT) { prec = (Math.imul(prec, 10) + c - 0x30) | 0; c = next(); }
             }
         }
         for (;;) {                                            // 0x46970b length modifiers
             if (c === 0x6c) {
-                flags |= 0x10; c = next();
-                if (c === 0x6c) { flags = (flags & ~0x10) | 0x8000; c = next(); }
-            } else if (c === 0x68) { flags |= 0x800; c = next(); }
-            else if (c === 0x4c) { flags |= 0x20; c = next(); }
-            else if (c === 0x4e) { flags |= 0x2000; c = next(); }
-            else if (c === 0x46) { flags |= 0x4000; c = next(); }
+                flags |= PF_LONG; c = next();
+                if (c === 0x6c) { flags = (flags & ~PF_LONG) | PF_LONGLONG; c = next(); }
+            } else if (c === 0x68) { flags |= PF_SHORT; c = next(); }
+            else if (c === 0x4c) { flags |= PF_LONG_DOUBLE; c = next(); }
+            else if (c === 0x4e) { flags |= PF_NEAR; c = next(); }
+            else if (c === 0x46) { flags |= PF_FAR; c = next(); }
             else break;
         }
         let content!: number[] | CrtBytes, clen!: number;               // [esp+0x4c] / [esp+0x50]
@@ -1022,7 +1052,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
             if (p === 0 || p === null || p === undefined) p = "(null)";   // a NULL pointer (an empty JS string is not)
             content = crtByteView(p);
             clen = crtStrlenB(content);
-            if (flags & 0x80) {
+            if (flags & PF_PRECISION) {
                 if (prec < clen) clen = prec;
                 if (clen < 0) clen = 0;
             }
@@ -1031,23 +1061,23 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
         } else if (c === 0x63) {                              // 'c' 0x469954
             content = [args[ai++] & 0xff]; clen = 1;
         } else if (c === 0x64 || c === 0x69) {                // 'd' / 'i' 0x469979
-            if (flags & 0x8000) throw new Error('crt _doprnt: %lld (64-bit) argument has no JS form');
+            if (flags & PF_LONGLONG) throw new Error('crt _doprnt: %lld (64-bit) argument has no JS form');
             let v = args[ai++] | 0;
-            if (flags & 0x800) v = (v << 16) >> 16;           // 'h': movsx word
+            if (flags & PF_SHORT) v = (v << 16) >> 16;           // 'h': movsx word
             const neg = v < 0;
             val = neg ? (-v >>> 0) : v;                       // 64-bit neg of the sign-extended value
             prefix = crtSignPrefix(flags, neg);
             base = 10; isInt = true;
         } else if (c === 0x62 || c === 0x6f || c === 0x75 || c === 0x78 || c === 0x58) { // b o u x X
-            if (flags & 0x8000) throw new Error('crt _doprnt: %ll (64-bit) argument has no JS form');
-            if (c === 0x58) flags |= 0x100;                   // uppercase
+            if (flags & PF_LONGLONG) throw new Error('crt _doprnt: %ll (64-bit) argument has no JS form');
+            if (c === 0x58) flags |= PF_UPPER;                   // uppercase
             let v = args[ai++] >>> 0;                         // flag 0x200: zero-extend
-            if (flags & 0x800) v = v & 0xffff;                // 'h' with 0x200: movsx then & 0xffff
+            if (flags & PF_SHORT) v = v & 0xffff;                // 'h' with 0x200: movsx then & 0xffff
             val = v;
             base = (c === 0x62) ? 2 : (c === 0x6f) ? 8 : (c === 0x75) ? 10 : 16;
-            if (c === 0x6f && (flags & 8)) prefix = "0";
-            if ((c === 0x78 || c === 0x58) && (flags & 8) && val !== 0) {
-                prefix = (flags & 0x100) ? "0X" : "0x";
+            if (c === 0x6f && (flags & PF_ALT)) prefix = "0";
+            if ((c === 0x78 || c === 0x58) && (flags & PF_ALT) && val !== 0) {
+                prefix = (flags & PF_UPPER) ? "0X" : "0x";
             }
             isInt = true;
         } else if (c === 0x66 || c === 0x65 || c === 0x45 || c === 0x67 || c === 0x47) {
@@ -1055,7 +1085,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
             prefix = r.prefix; content = r.bytes; clen = r.bytes.length;
         } else if (c === 0x6e) {                              // 'n' 0x469c79
             const p = args[ai++];
-            p.set((flags & 0x800) ? (count & 0xffff) : (count | 0)); // word / dword store
+            p.set((flags & PF_SHORT) ? (count & 0xffff) : (count | 0)); // word / dword store
             c = next();
             continue;
         } else if (c === 0x70) {                              // 'p' 0x4699ff
@@ -1064,17 +1094,17 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
             return -1;                                        // bad conversion
         }
         if (isInt) {
-            if (flags & 0x80) flags &= ~0x40;                 // precision cancels '0' (not for 'p')
+            if (flags & PF_PRECISION) flags &= ~PF_ZERO;                 // precision cancels '0' (not for 'p')
             const digs: number[] = [];
             if (val !== 0) {
                 while (val !== 0) {
                     const d = val % base;
                     let chr = 0x30 + d;
-                    if (chr > 0x39) chr += (flags & 0x100) ? 7 : 0x27;
+                    if (chr > 0x39) chr += (flags & PF_UPPER) ? 7 : 0x27;
                     digs.unshift(chr);
                     val = Math.floor(val / base);
                 }
-            } else if (!(prec === 0 && (flags & 0x80))) {    // "%.0d" of 0 prints nothing
+            } else if (!(prec === 0 && (flags & PF_PRECISION))) {    // "%.0d" of 0 prints nothing
                 digs.push(0x30);
             }
             if (prec > 0x20) prec = 0x20;
@@ -1086,13 +1116,13 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
         let plen = crtStrlenB(pb), pi = 0;
         count = (count + plen + clen) | 0;
         let pad = (width - (plen + clen)) | 0;
-        if ((flags & 0x40) && plen > 0) {                     // '0' flag: prefix first
+        if ((flags & PF_ZERO) && plen > 0) {                     // '0' flag: prefix first
             for (; pi < plen; pi++) if (putc(cbyte(pb, pi)) < 0) return -1;
         }
         if (pad > 0) {
             count = (count + pad) | 0;
-            if (!(flags & 1)) {
-                const pc = (flags & 0x40) ? 0x30 : 0x20;
+            if (!(flags & PF_LEFT)) {
+                const pc = (flags & PF_ZERO) ? 0x30 : 0x20;
                 for (let k = 0; k < pad; k++) if (putc(pc) < 0) return -1;
             }
         }
@@ -1101,7 +1131,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: any, args: any[]): number {
             const chr = Array.isArray(content) ? content[k] : cbyte(content, k);
             if (putc(chr) < 0) return -1;
         }
-        if (flags & 1) {                                      // '-' pads on the right
+        if (flags & PF_LEFT) {                                      // '-' pads on the right
             for (let k = 0; k < pad; k++) if (putc(0x20) < 0) return -1;
         }
         c = next();
@@ -1175,7 +1205,7 @@ function crtStrtod(s: number[]): X87 {
         return 0;
     };
     let p = 0;
-    while (ctypeFlags(at(p)) & 8) p++;
+    while (ctypeFlags(at(p)) & CTYPE.SPACE) p++;
     let isNeg = 0;
     if (at(p) === 0x2d) { isNeg = 1; p++; } else if (at(p) === 0x2b) p++;
     let value = 0.0, dot = 0, hex = 0, seen = 0, decExp = 0, mant = 0, extraMant = 0, extraScale = 1;
@@ -1194,9 +1224,9 @@ function crtStrtod(s: number[]): X87 {
             p += 2; hex = 1;
             for (;;) {
                 c = at(p);
-                while (ctypeFlags(c) & 0x80) {
+                while (ctypeFlags(c) & CTYPE.HEX) {
                     seen = 1;
-                    const d = (ctypeFlags(c) & 3) ? (((c & ~0x20) - 0x37) | 0) : (c - 0x30);
+                    const d = (ctypeFlags(c) & 3) ? (((c & ~0x20) - 0x37) | 0) : (c - 0x30);   // 3: CTYPE.UPPER | CTYPE.LOWER
                     if ((mant >>> 0) < 0x0ffffffe) mant = ((mant << 4) + d) | 0;
                     else if ((extraScale >>> 0) < 0x0ffffffe) { extraMant = ((extraMant << 4) + d) | 0; extraScale = extraScale << 4; }
                     else decExp++;
@@ -1214,7 +1244,7 @@ function crtStrtod(s: number[]): X87 {
         } else {                                              // decimal
             for (;;) {
                 c = at(p);
-                while (ctypeFlags(c) & 4) {
+                while (ctypeFlags(c) & CTYPE.DIGIT) {
                     seen = 1;
                     if ((mant >>> 0) < 0x0ccccccb) mant = (Math.imul(mant, 10) + c - 0x30) | 0;
                     else if ((extraScale >>> 0) < 0x0ccccccb) { extraMant = (Math.imul(extraMant, 10) + c - 0x30) | 0; extraScale = Math.imul(extraScale, 10); }
@@ -1233,7 +1263,7 @@ function crtStrtod(s: number[]): X87 {
             if (at(p) === 0x2d) { eneg = 1; p++; } else if (at(p) === 0x2b) p++;
             seen = 0;
             let e = 0;
-            while (ctypeFlags(at(p)) & 4) {
+            while (ctypeFlags(at(p)) & CTYPE.DIGIT) {
                 seen = 1;
                 if (e < 0x800) e = e * 10 + at(p) - 0x30;
                 p++;
@@ -1304,7 +1334,7 @@ function crtScanFloat(st: CrtScanState): number {
                 if (st.ch === 0x58) { hexf++; valid = 0; go = accept(); continue; }
                 // falls into state 1
             case 1: case 3: case 7:
-                if ((ctypeFlags(st.ch) & 4) || (hexf && (ctypeFlags(st.ch) & 0x80))) { valid = 1; go = accept(); continue; }
+                if ((ctypeFlags(st.ch) & CTYPE.DIGIT) || (hexf && (ctypeFlags(st.ch) & CTYPE.HEX))) { valid = 1; go = accept(); continue; }
                 state++; continue;
             case 2:
                 if (st.ch === 0x2e) { state++; go = accept(); continue; }
@@ -1320,13 +1350,13 @@ function crtScanFloat(st: CrtScanState): number {
                 if (st.ch === 0x2d || st.ch === 0x2b) { go = accept(); continue; }
                 // falls into state 6
             case 6:
-                if (!(ctypeFlags(st.ch) & 4)) return 0;
+                if (!(ctypeFlags(st.ch) & CTYPE.DIGIT)) return 0;
                 state++; go = accept(); continue;
             case 8:
                 go = false; continue;
             case 11: {
                 const patCh = nanp < nanPattern.length ? nanPattern.charCodeAt(nanp) : 0;
-                if ((ctypeFlags(st.ch) & 3) && tolower(st.ch) === patCh) { nanp++; go = accept(); continue; }
+                if ((ctypeFlags(st.ch) & 3) && tolower(st.ch) === patCh) { nanp++; go = accept(); continue; }   // 3: a letter
                 if (patCh === 0 || patCh === 0x73 || (nanPattern === "nfinity" && nanp === 2)) valid = 1;
                 go = false; continue;
             }
@@ -1336,7 +1366,7 @@ function crtScanFloat(st: CrtScanState): number {
     }
     buf.push(0);
     if (!valid) return 0;
-    if (!(st.flags & 2)) {
+    if (!(st.flags & SF_SUPPRESS)) {
         st.nassigned++;
         // sub_470d6c: strtod(buf, 0) (0x470d85); fstp qword [tmp] (0x470d8a); fld qword [tmp] (0x470d9f)
         const v = fromDouble(toDouble(crtStrtod(buf)));
@@ -1382,18 +1412,18 @@ function crtScanset(st: CrtScanState): number {
     let matched = 0;
     let k = 0;
     const old = st.width; st.width = (st.width - 1) | 0;
-    if (!(st.flags & 2)) st.dstB = crtByteView(st.dst);
+    if (!(st.flags & SF_SUPPRESS)) st.dstB = crtByteView(st.dst);
     if (old !== 0 && inSet(st.ch)) {
         matched = 1;
         for (;;) {
-            if (!(st.flags & 2)) { crtWr(st.dstB, k, st.ch); crtWr(st.dstB, k + 1, 0); k++; }
+            if (!(st.flags & SF_SUPPRESS)) { crtWr(st.dstB, k, st.ch); crtWr(st.dstB, k + 1, 0); k++; }
             st.nread++;
             st.ch = st.getc();
             const o2 = st.width; st.width = (st.width - 1) | 0;
             if (o2 === 0 || !inSet(st.ch)) break;
         }
     }
-    if (!(st.flags & 2)) st.nassigned += matched;
+    if (!(st.flags & SF_SUPPRESS)) st.nassigned += matched;
     return matched;
 }
 
@@ -1413,7 +1443,7 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
             if (st.ch === -1) return eofRet();
             while (isWs(fc)) {                                // whitespace directive
                 do { fc = cbyte(st.F, st.fi++); } while (isWs(fc));
-                while (ctypeFlags(st.ch) & 8) { st.nread++; st.ch = getc(); }
+                while (ctypeFlags(st.ch) & CTYPE.SPACE) { st.nread++; st.ch = getc(); }
                 if (fc === 0) { ungetc(st.ch); return st.nassigned; }
                 if (st.ch === -1) return eofRet();            // back at 0x46a489
             }
@@ -1424,26 +1454,26 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
         }
         st.flags = 0;
         fc = cbyte(st.F, st.fi++);
-        if (fc === 0x2a) { st.flags |= 2; fc = cbyte(st.F, st.fi++); }
-        if (ctypeFlags(fc) & 4) {                               // explicit width
+        if (fc === 0x2a) { st.flags |= SF_SUPPRESS; fc = cbyte(st.F, st.fi++); }
+        if (ctypeFlags(fc) & CTYPE.DIGIT) {                               // explicit width
             st.width = 0;
-            while (ctypeFlags(fc) & 4) { st.width = (Math.imul(st.width, 10) + fc - 0x30) | 0; fc = cbyte(st.F, st.fi++); }
+            while (ctypeFlags(fc) & CTYPE.DIGIT) { st.width = (Math.imul(st.width, 10) + fc - 0x30) | 0; fc = cbyte(st.F, st.fi++); }
             if (st.width === 0) { ungetc(st.ch); return st.nassigned; }
         } else st.width = 0x7fff;
-        if (fc === 0x68) { st.flags |= 4; fc = cbyte(st.F, st.fi++); }
+        if (fc === 0x68) { st.flags |= SF_SHORT; fc = cbyte(st.F, st.fi++); }
         else if (fc === 0x6c) {
-            st.flags |= 8; fc = cbyte(st.F, st.fi++);
-            if (fc === 0x6c) { st.flags = (st.flags & ~8) | 0x20; fc = cbyte(st.F, st.fi++); }
-        } else if (fc === 0x4c) { st.flags |= 0x10; fc = cbyte(st.F, st.fi++); }
-        if (fc !== 0x25 && !(st.flags & 2)) {                 // fetch the destination
+            st.flags |= SF_LONG; fc = cbyte(st.F, st.fi++);
+            if (fc === 0x6c) { st.flags = (st.flags & ~SF_LONG) | SF_LONGLONG; fc = cbyte(st.F, st.fi++); }
+        } else if (fc === 0x4c) { st.flags |= SF_LONG_DOUBLE; fc = cbyte(st.F, st.fi++); }
+        if (fc !== 0x25 && !(st.flags & SF_SUPPRESS)) {                 // fetch the destination
             st.dst = args[ai++];
         }
         if (fc !== 0x5b && fc !== 0x63 && fc !== 0x6e) {      // skip input whitespace
-            while (ctypeFlags(st.ch) & 8) { st.nread++; st.ch = getc(); }
+            while (ctypeFlags(st.ch) & CTYPE.SPACE) { st.nread++; st.ch = getc(); }
         }
         let base = 0;
         const sign = () => {                                  // '-' / '+' consumes width
-            if (st.ch === 0x2d) st.flags |= 1;
+            if (st.ch === 0x2d) st.flags |= SF_NEGATIVE;
             if (st.ch === 0x2d || st.ch === 0x2b) { st.nread++; st.ch = getc(); st.width = (st.width - 1) | 0; }
         };
         if (fc === 0x69) {                                    // 'i' 0x46a6bf
@@ -1466,7 +1496,7 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
             let old = st.width; st.width = (st.width - 1) | 0;
             if (old !== 0) {
                 for (;;) {
-                    if (ctypeFlags(st.ch) & 0x80) {
+                    if (ctypeFlags(st.ch) & CTYPE.HEX) {
                         first = 0;
                         const c = st.ch;
                         const d = (c >= 0x61) ? c - 0x57 : (c >= 0x41) ? c - 0x37 : c - 0x30;
@@ -1485,13 +1515,13 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
             }
             st.nread--; ungetc(st.ch);
             if (!digits) { if (st.ch !== -1) continue; return eofRet(); }
-            if (st.flags & 2) continue;
-            if (!(st.flags & 1)) acc = (-acc) & 0xffffffffffffffffn; // negate unless '-' seen
+            if (st.flags & SF_SUPPRESS) continue;
+            if (!(st.flags & SF_NEGATIVE)) acc = (-acc) & 0xffffffffffffffffn; // negate unless '-' seen
             const signed = (fc === 0x64 || fc === 0x69);
-            if (st.flags & 4) {                               // 'h': word store
+            if (st.flags & SF_SHORT) {                               // 'h': word store
                 const w = Number(acc & 0xffffn);
                 st.dst.set(signed ? ((w << 16) >> 16) : w);
-            } else if (!(st.flags & 8) && (st.flags & 0x20)) {
+            } else if (!(st.flags & SF_LONG) && (st.flags & SF_LONGLONG)) {
                 throw new Error('crt _doscan: %ll (64-bit) destination has no JS form');
             } else {                                          // dword store
                 const v = Number(acc & 0xffffffffn);
@@ -1501,36 +1531,36 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
             continue;
         }
         if (fc === 0x73) {                                    // 's' 0x46a951
-            while (ctypeFlags(st.ch) & 8) { st.nread++; st.ch = getc(); }
+            while (ctypeFlags(st.ch) & CTYPE.SPACE) { st.nread++; st.ch = getc(); }
             if (st.ch === -1) return eofRet();
-            if (!(st.flags & 2)) { st.nassigned++; st.dstB = crtByteView(st.dst); }
+            if (!(st.flags & SF_SUPPRESS)) { st.nassigned++; st.dstB = crtByteView(st.dst); }
             let k = 0;
             for (;;) {
                 const old = st.width; st.width = (st.width - 1) | 0;
                 if (old === 0) break;
                 if (st.ch === 0x20 || st.ch === 0x0a || st.ch === 9) break;
-                if (!(st.flags & 2)) crtWr(st.dstB, k++, st.ch);
+                if (!(st.flags & SF_SUPPRESS)) crtWr(st.dstB, k++, st.ch);
                 st.nread++; st.ch = getc();
                 if (st.ch === -1) break;
             }
-            if (!(st.flags & 2)) crtWr(st.dstB, k, 0);
+            if (!(st.flags & SF_SUPPRESS)) crtWr(st.dstB, k, 0);
             st.nread--; ungetc(st.ch);
             continue;
         }
         if (fc === 0x63) {                                    // 'c' 0x46ab14
             if (st.width === 0x7fff) st.width = 1;
-            if (!(st.flags & 2)) st.dstB = crtByteView(st.dst);
+            if (!(st.flags & SF_SUPPRESS)) st.dstB = crtByteView(st.dst);
             let got = 0, k = 0;
             for (;;) {
                 const old = st.width; st.width = (st.width - 1) | 0;
                 if (old === 0) break;
                 if (st.ch === -1) return st.nassigned;        // plain return
                 got = 1;
-                if (!(st.flags & 2)) crtWr(st.dstB, k++, st.ch);
+                if (!(st.flags & SF_SUPPRESS)) crtWr(st.dstB, k++, st.ch);
                 if (st.width !== 0) { st.nread++; st.ch = getc(); }
             }
             if (!got) { if (st.ch !== -1) continue; return eofRet(); }
-            if (!(st.flags & 2)) st.nassigned++;
+            if (!(st.flags & SF_SUPPRESS)) st.nassigned++;
             continue;
         }
         if (fc === 0x65 || fc === 0x45 || fc === 0x66 || fc === 0x67 || fc === 0x47 || fc === 0x5b) {
@@ -1545,7 +1575,7 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: any, ar
         if (fc === 0x6e) {                                    // 'n' 0x46aa4c
             st.nread--; ungetc(st.ch);
             if (st.ch === -1) st.nread++;
-            if (!(st.flags & 2)) st.dst.set(st.nread | 0);
+            if (!(st.flags & SF_SUPPRESS)) st.dst.set(st.nread | 0);
             continue;
         }
         if (fc === 0x25) {                                    // '%' -> literal compare 0x46a835
