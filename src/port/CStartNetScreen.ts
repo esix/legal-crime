@@ -1,5 +1,5 @@
-// The "start network game" screen: the game sessions and servers lists, the joined game's player list and chat,
-// a scrolling ticker text, and the reliable message queue to the joined host.
+// The "start network game" screen: the game sessions and servers lists, the lobby chat server's player list and
+// chat, a scrolling ticker text, and the reliable message queue to the lobby chat server (hostSockAddr).
 // serverStatus and joinedSlot are int16 fields. The ticker text is the global G.netTickerText;
 // G.gameTypeNames holds 6 strings of TEXT_GROUP.START_NET.
 // AREAS (startNetScreen/layout.ts) holds the screen areas and button sprite rectangles { left, top, right, bottom }

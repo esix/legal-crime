@@ -952,7 +952,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459300 at 0x459300
-    /** Queues accepted-type packets in +0x168, otherwise hands them back to the player slot. */
+    /**
+     * Queues a setup control (CPacket.isSetupControl) in gamePacketQueue at once; holds any other game packet in the
+     * sender's slot until advanceTurnIfAllReady releases its turn (see "Turns" in CGameCommunication.ts).
+     */
     routeGamePacket(playerSlot: CNetPlayerSlot, packet: CPacketAck) {
       let result: any = packet.isSetupControl();   // any: a flag, then the insert's status or a slot
       if (result !== 0) {

@@ -1,6 +1,6 @@
 // The server comm: the client side of the UDP game connection to a game server (see the network map in
 // CGameCommunication.ts), a reliable, sequenced packet channel over a UDP socket. A network thread sends
-// keep-alives, receives datagrams, orders them by sequence number, resends unacknowledged packets and fills the game
+// pings, receives datagrams, orders them by sequence number, resends unacknowledged packets and fills the game
 // and message inboxes. All queues are guarded by a mutex.
 // Its datagram header is the peer-to-peer comm's with the sequence and ack dwords in network byte order
 // (htonl / ntohl); CCUDPGameCommunication sends them in host order, so the two are not wire-compatible.
@@ -52,7 +52,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     declare nextSendSequence: number;
     declare receiveSequence: number;
     declare queuedGamePacketCount: number;
-    declare keepAliveInterval: number;
+    declare keepAliveInterval: number;     // written (constructor, setKeepAliveInterval), never read: no keep-alives are sent
     declare retryTimeouts: Int32Array;
     declare sendWindow: number;
     declare receiveQueue: CList<CPacketAck>;
@@ -240,7 +240,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // CPacketAck every 1000 ms when isPingEnabled is set (recorded with recordPingSent), receives all pending
     // datagrams, dispatches the in-order packets (control / message / game), sends the outgoing packets (moving
     // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(LOOP_SLEEP_MS).
-    /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
+    /** Network thread loop: pings, receive, dispatch, send and resend packets. */
     runThreadLoop() {
       let packet: CPacketAck | 0 = 0;
       let result: any = 1;   // any: reused for numbers and packets (popped, peeked or due for resending)
@@ -755,6 +755,8 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_466290 at 0x466290
     // Returns the last navigate / isSequenceAtOrBefore result.
+    // Original bug: the acknowledged packets are only unlinked, never deleted (a leak); the peer-to-peer twin,
+    // CNetPlayerSlot.acknowledgeUpTo, deletes them.
     /** Removes awaiting-ack packets whose sequence is <= the acknowledged sequence. */
     releaseAckedPackets(ackSequence: number) {
       const list = this.awaitingAckList;

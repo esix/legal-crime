@@ -14,14 +14,14 @@ import { lengthPrefixed, storeMessage, storeText } from "./packets.ts";
 // </imports>
 
 // Control message types: the number after the "-1" of a text control message (getControlMessageType). They carry
-// the lobby and session traffic between the host and the joining players; netSession.processCommPackets, the new
+// the game setup and session traffic between the host and the joining players; netSession.processCommPackets, the new
 // game and join screens and the UDP communications dispatch on them.
 export const CONTROL_MSG = {
     START_GAME: 0,                // the host starts the game; the joined players then build their world
     JOIN_REQUEST: 1,
     PLAYER_ID: 2,                 // the slot id the host gives a player
     GAME_SETTINGS: 3,             // game mode, max players, map, description, starting cash, option flag
-    PLAYER_INFO: 4,               // a lobby player's slot, name, ready flag and client id
+    PLAYER_INFO: 4,               // a setup roster player's slot, name, ready flag and client id
     CHAT: 5,                      // sender and text
     KICK_PLAYER: 6,               // the kicked player's slot id
     NOTICE: 7,                    // a player's leaving notice: name, text, slot id

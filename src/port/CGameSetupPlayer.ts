@@ -1,4 +1,5 @@
-// A player entry of the network lobby list, built from a text CPacket. Base CRefItem.
+// A player entry of the game setup roster (CGameSetupPlayerList: the player list of the new-game and join
+// screens), built from a text CPacket. Base CRefItem.
 // Also holds accessors shared with other network player objects (getPlayerId, getReadyFlag, getClientId, ...).
 // clientId is the player's list-server client id; it is negative (the list communication's initial -1) for a game
 // without a verified licence, which the screens show as "<name> (demo)".

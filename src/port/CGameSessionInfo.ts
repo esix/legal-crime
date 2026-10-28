@@ -40,7 +40,8 @@ export class CGameSessionInfo extends CRefItem {
 
     // Original: sub_43dee0 at 0x43dee0
     // Parses the received CDatagram record into the fields, resolves the host name into the socket address and
-    // deletes the datagram.
+    // deletes the datagram. When the host name does not resolve, it marks the record invalid and returns at once:
+    // the datagram is not deleted (nor chosenFlag set).
     /** Constructor (CGameSessionInfo). */
     initGameSessionInfo(packet: CDatagram): this {
       this.initRefItem(0);

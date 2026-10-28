@@ -1,4 +1,4 @@
-// UDP communication with the list (lobby) server and with peers: owns the socket and a receive thread, an outgoing
+// UDP communication with the list server and with peers: owns the socket and a receive thread, an outgoing
 // and an incoming message queue guarded by a mutex, the list of server addresses and the peer list, and runs the
 // licence handshake. Messages are CDatagram objects.
 // See also: CListServerLink (reliable sends), application/listServer.ts (dispatch), the network map in
@@ -32,9 +32,10 @@ const DISCOVERY_POLLS = 1500;
 
 // The licence check. Licence ids below LICENCE_ID_FIRST_CHECKED skip the LCData.bin checksum; the checksum of the
 // first five licence words is taken modulo LICENCE_CHECKSUM_MODULUS and compared with the sixth; a challenge is
-// answered with modularExponentiate(challenge, licence words, LICENCE_MODULUS).
-const LICENCE_ID_FIRST_CHECKED = 2500;
-const LICENCE_CHECKSUM_MODULUS = 12345;
+// answered with modularExponentiate(challenge, licence words, LICENCE_MODULUS). CLicenceScreen applies the same two
+// first constants to the licence the player types in.
+export const LICENCE_ID_FIRST_CHECKED = 2500;
+export const LICENCE_CHECKSUM_MODULUS = 12345;
 const LICENCE_MODULUS = 0x78b9aa25;
 
 // sendToServer sends these two type ranges (the licence server's replies and handshake) to the message's own address.
@@ -256,6 +257,8 @@ export class CCListCommunication {
             // ---- wait for the replies
             for (;;) {
               // handle every message received (until a challenge was answered)
+              // Original bug: receive() runs before the hasResponse test, so after an answered challenge the next
+              // datagram is received and then dropped (never handled nor deleted).
               while (receive() !== 0 && hasResponse === 0) {
                 const type = msg.getMessageType();
                 if (type === DATAGRAM_TYPE.LICENCE_CHALLENGE) {
@@ -591,7 +594,7 @@ export class CCListCommunication {
                 msg.destroy(1);
               }
             }
-            if (ult(phase1Ticks, DISCOVERY_POLLS)) {
+            if (ult(phase1Ticks, DISCOVERY_POLLS)) {             // always true: the loop ends when it fails
               msg = new CDatagram().initDatagram();
               if (msg !== 0) {
                 msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
@@ -626,7 +629,7 @@ export class CCListCommunication {
               }
             }
           }
-          if (pollCount > 5 && phase1Ticks < DISCOVERY_POLLS) {
+          if (pollCount > 5 && phase1Ticks < DISCOVERY_POLLS) {   // (the second test is always true, as above)
             msg = new CDatagram().initDatagram();
             if (msg !== 0) {
               pollCount = 0;
@@ -642,8 +645,8 @@ export class CCListCommunication {
           this.unlockQueues();
           if (expectedAddrs > 0) {
             const peerCount = int16(this.peerList.getCount());
-            const serverCount = int16(this.serverAddressList.getCount());
-            if ((peerCount + serverCount) >= expectedAddrs) {
+            const serverAddrCount = int16(this.serverAddressList.getCount());
+            if ((peerCount + serverAddrCount) >= expectedAddrs) {
               discoveryDone = 1;
             } else if (phase1Ticks > 0x96 && int16(this.peerList.getCount()) > 0 && int16(this.serverAddressList.getCount()) > 0) {
               discoveryDone = 1;

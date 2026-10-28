@@ -1,6 +1,4 @@
 // The list of maps found in Maps\*.map, sorted by name; the items are CMapListEntry objects held in a CList.
-// CList navigate modes: 4 = first, 5 = next. insertItem modes: 4 = insert before the head (it becomes head and
-// current), 6 = insert before the current item (it becomes current), 8 = append after the tail.
 // Original: size 0x10, no vtable.
 // <imports>
 import { listFiles } from "../host/files.ts";

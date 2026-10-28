@@ -1,19 +1,38 @@
 // Abstract base of CCUDPGameCommunication, the game's network transport. No fields; the methods here are the
 // defaults it inherits or overrides.
 //
-// The network in a nutshell: three channels, all UDP.
-//  1. The list server (port 0x31de): CCListCommunication owns the socket, its receive thread and the in/out queues
-//     of binary CDatagram messages (DATAGRAM_TYPE); CListServerLink (embedded in CApp) stamps messages with a
+// The network in a nutshell: three channels, all UDP. None of it runs in the browser (sockets are not ported), so
+// the replays check none of this code: compare a change here with the original.
+//  1. The list server (NET_PORT.LIST_SERVER): CCListCommunication owns the socket, its receive thread and the in/out
+//     queues of binary CDatagram messages (DATAGRAM_TYPE); CListServerLink (embedded in CApp) stamps messages with a
 //     sequence number and resends them until the server's SERVER_ACK; application/listServer.ts drains the incoming
 //     queue and dispatches it to the screens and lists.
-//  2. The lobby chat (port 0x31df): the start-net screen (CStartNetScreen with the list helpers of lobby.ts) talks to
-//     a chat server in the same datagram format, through the list communication's queue; CPendingLobbyMessage
+//  2. The lobby chat (NET_PORT.LOBBY): the start-net screen (CStartNetScreen with the list helpers of lobby.ts) talks
+//     to a chat server in the same datagram format, through the list communication's queue; CPendingLobbyMessage
 //     resends each message until its LOBBY_ACK.
-//  3. Game traffic (port 0x2a08): a GameCommunication, either the peer-to-peer comm CCUDPGameCommunication (every
-//     player has a slot; the host is player 1) or the server comm CCUDPGameServerComm (one link to a game server).
-//     They carry text CPackets: "-1 <type> ..." CONTROL_MSG (the lobby and session messages), "-2 <type> ..."
-//     ACK_CONTROL_MSG (the peer-to-peer comm's link management) and "<factory id> ..." (the game's controls and
-//     commands, CGameOutput_Text). application/netSession.ts starts a session and dispatches the CONTROL_MSGs.
+//  3. Game traffic (NET_PORT.GAME): a GameCommunication, either the peer-to-peer comm CCUDPGameCommunication (every
+//     player, the host too, has one, with a CNetPlayerSlot per player; the host is player 1) or the server comm
+//     CCUDPGameServerComm (one link to a game server). They carry text CPackets: "-1 <type> ..." CONTROL_MSG (the
+//     game setup and session messages), "-2 <type> ..." ACK_CONTROL_MSG (the peer-to-peer comm's link control: join,
+//     player table, drop, relay) and "<factory id> ..." (the game's controls and commands, CGameOutput_Text).
+//     application/netSession.ts starts a session and dispatches the CONTROL_MSGs.
+//
+// Turns (the lockstep model of a network game; the world is in relay mode, CWorld.isRelayMode):
+//  - CWorld.issueCommand does not run a command: it writes it to the command stream (CGameOutput_Text, one packet
+//    per command, sendPacket) and deletes it. The peer-to-peer comm broadcasts the packet to every slot, this
+//    player's own slot included, so even the sender's command comes back from the network.
+//  - Each period (game hour) CTurnSyncTimer issues one CTurnAckControl (TURN_ACK) carrying the current sync phase.
+//  - The peer-to-peer comm's thread hands setup controls (CPacket.isSetupControl) straight to gamePacketQueue and
+//    holds every other game packet in its sender's slot (routeGamePacket). Once every in-game slot holds a TURN_ACK,
+//    advanceTurnIfAllReady moves each slot's packets up to its TURN_ACK into gamePacketQueue, in slot order, deletes
+//    the TURN_ACKs and queues a TURN_BEGIN it builds itself for (phase + 1) % 0x80. With a server comm, the TURN_BEGIN
+//    packets come from the game server.
+//  - CTurnSyncTimer reads the queued commands (CWorld.receiveRelayedCommand, through CGameInput_Packet) until the sync
+//    phase changes: controls run at once, commands are scheduled for the next game hour. The TURN_BEGIN control
+//    calls CWorld.beginLockstepTurn, which ignores a phase the world already has, and the next runSchedulerTick
+//    advances the scheduler one hour.
+// Single player has no comm: there the world starts its own turns (CWorld.markLocalTurnDoneAndBroadcastNext, when
+// CTurnSyncTimer's sync interval runs out).
 // Original: vtable 0x48d86c, size 0x4.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";

@@ -1,4 +1,4 @@
-// Lobby / list-server connection: draining and dispatching the list-comm packets, and the per-tick announce,
+// List-server connection: draining and dispatching the list-comm packets, and the per-tick announce,
 // keep-alive and housekeeping of the menu screens.
 // See also: CCListCommunication (the socket and queues), CListServerLink (reliable sends), the network map in
 // CGameCommunication.ts.
