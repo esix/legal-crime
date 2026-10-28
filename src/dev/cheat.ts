@@ -10,6 +10,7 @@
 //     cheat.win()                      // eliminate every rival through the game's own HQ-destroyed path
 //     cheat.influence()                // favour with army / FBI / politician (Mayor) / police
 //     cheat.addInfluence('police', 50) // +50 favour points (and the matching bribe level); cheat.maxInfluence()
+//     cheat.addInfluence(1000)         // +1000 favour points with each of the four factions
 //
 // Rules this module follows:
 //   * It never edits src/port or src/host. It only calls game methods from src/port in the same order the original
@@ -425,9 +426,18 @@ function influence() {
 // points += amount (float store) and level += amount * FAVOUR_POINT_PRICE[cat] (int32 store).
 // Results are kept >= 0 and within int32: the game itself never produces negative values (spend only after the
 // minimum-level check, decay is x0.75).
-function addInfluence(faction: unknown, amount: unknown) {
+// With a single number, cheat.addInfluence(1000) adds that many points to each of the four factions.
+function addInfluence(faction: unknown, amount?: unknown) {
+    if (amount === undefined && typeof faction === 'number') {
+        if (!Number.isFinite(faction)) return err('addInfluence(amount): amount (favour points) must be a number');
+        if (!game()) return false;
+        for (const fac of FACTIONS) {
+            addInfluence(fac.cat, faction);
+        }
+        return influence();
+    }
     const fac = parseFaction(faction);
-    if (!fac) return err("addInfluence(faction, amount): faction is 'army' | 'fbi' | 'politician' (mayor) | 'police' or 1..4");
+    if (!fac) return err("addInfluence(faction, amount): faction is 'army' | 'fbi' | 'politician' (mayor) | 'police' or 1..4; or addInfluence(amount) for all four");
     if (typeof amount !== 'number' || !Number.isFinite(amount)) return err('addInfluence: amount (favour points) must be a number');
     const g = game(); if (!g) return false;
     const p = g.local;
@@ -471,6 +481,7 @@ function help() {
         '  cheat.goals()                 show this episode\'s goal objects and whether they are met',
         '  cheat.influence()             favour points / bribe level with army, FBI, politician (Mayor), police',
         '  cheat.addInfluence(f, pts)    add favour points to a faction (\'army\'|\'fbi\'|\'politician\'|\'police\' or 1..4)',
+        '  cheat.addInfluence(pts)       add favour points to each of the four factions',
         '  cheat.maxInfluence()          raise every faction to the highest level/points the game ever checks',
         '  cheat.help()                  this list',
     ].join('\n'));
