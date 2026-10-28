@@ -10,7 +10,7 @@ import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Gt, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
-import { CONFIG_FILE_PATH, CPacket, Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, CPacket, MUSIC_MODE, Rect } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND } from "./ids.ts";
@@ -105,8 +105,8 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43c891 at 0x43c891
-    // Clears the app's focused widget and the three surface fields, then setCdMusicMode(1, 1), empties the message
-    // log and destroys the text widget.
+    // Clears the app's focused widget and the three surface fields, then switches to the menu music, empties the
+    // message log and destroys the text widget.
     // Returns the text widget destructor's result.
     /** Clears surface fields, switches music, clears the message log and destroys the text box. */
     destroyGameEndScreen() {
@@ -114,21 +114,21 @@ export class CGameEndScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.animSurface = 0;
-      setCdMusicMode(1, 1);
+      setCdMusicMode(MUSIC_MODE.MENU, 1);
       this.chatLog.clearMessages();
       const retVal = this.chatInput.destructTextBox();
       return retVal;
     }
 
     // Original: sub_43c930 at 0x43c930
-    // On a win plays setCdMusicMode(0, 1) and, in single player, advances the config's
-    // current episode (and the highest episode) and writes the config file; on a loss setCdMusicMode(4, 1).
+    // On a win plays the victory music and, in single player, advances the config's current episode (and the highest
+    // episode) and writes the config file; on a loss plays the defeat music.
     // Then loads the bitmaps. Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned
     // 0.
     /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
     openScreen() {
       if (G.app.isGameWon() !== 0) {
-        setCdMusicMode(0, 1);
+        setCdMusicMode(MUSIC_MODE.VICTORY, 1);
         if (G.app.getCommObject() === 0) {
           const config = G.app.getConfig();
           config.setCurrentEpisode((config.getCurrentEpisode() + 1) | 0);
@@ -140,7 +140,7 @@ export class CGameEndScreen {
           config.saveConfigFile(CONFIG_FILE_PATH);
         }
       } else {
-        setCdMusicMode(4, 1);
+        setCdMusicMode(MUSIC_MODE.DEFEAT, 1);
       }
       // (loadSurfaces' success value is a stale stack value in the original, nonzero on every path here; see the
       // note there.)

@@ -45,7 +45,7 @@ import { createGameScreen } from "./application/gameSession.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import { SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage } from "./application/windowMessages.ts";
-import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, WndClass } from "./classes.ts";
+import { CCDAudio, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
@@ -676,7 +676,7 @@ export class CApp {
                 if (keyCode !== 1) {
                     break dflt;
                 }
-                G.cdAudio.setMusicMode(1, 1);
+                G.cdAudio.setMusicMode(MUSIC_MODE.MENU, 1);
                 break dflt;
             }
         }

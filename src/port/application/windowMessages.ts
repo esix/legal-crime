@@ -7,7 +7,7 @@ import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int8, setByteN, uge, ugt } from "../../runtime/mem.ts";
 import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { setCdMusicMode } from "../app.ts";
-import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, SCENARIO, prepareStartNetScreen } from "../classes.ts";
+import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, MUSIC_MODE, SCENARIO, prepareStartNetScreen } from "../classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
@@ -540,7 +540,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                 postCloseToHwnd(hwnd);
                 return;
             }
-            setCdMusicMode(1, 1);
+            setCdMusicMode(MUSIC_MODE.MENU, 1);
             openStartNetScreen(app);
             return;
         case 2:                                     // INFO_WINDOW_MODE.JOIN_FAILED

@@ -2,7 +2,6 @@
 // The MCI parameter blocks (MCI_SET_PARMS 0xc, MCI_STATUS_PARMS 0x10, MCI_PLAY_PARMS 0xc) are stack-local raw byte
 // buffers (Uint8Array, written/read with wr32/rd32 at the SDK byte offsets), passed to mciSendCommandA as dwParam;
 // MCI_OPEN_PARMS is an object { deviceId, deviceType }.
-// MCI commands used: 0x803 MCI_OPEN, 0x804 MCI_CLOSE, 0x806 MCI_PLAY, 0x808 MCI_STOP, 0x80d MCI_SET, 0x814 MCI_STATUS.
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -12,6 +11,36 @@ import { mciSendCommandA } from "../runtime/win32.ts";
 import { setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
 // </imports>
+
+// MCI commands, flags and values (mmsystem.h). TODO(r13): move to the shared Windows SDK constant module (host/mm.ts
+// already exports MCI_PLAY).
+const MCI_OPEN = 0x803;
+const MCI_CLOSE = 0x804;
+const MCI_PLAY = 0x806;
+const MCI_STOP = 0x808;
+const MCI_SET = 0x80d;
+const MCI_STATUS = 0x814;
+const MCI_PLAY_FLAGS = 0xd;                   // MCI_NOTIFY | MCI_FROM | MCI_TO
+const MCI_OPEN_TYPE = 0x2000;
+const MCI_SET_TIME_FORMAT = 0x400;
+const MCI_FORMAT_TMSF = 0xa;
+const MCI_STATUS_ITEM = 0x100;
+const MCI_STATUS_NUMBER_OF_TRACKS = 3;
+// The highest track count kept (trackCount is clamped to it).
+const MAX_TRACK_COUNT = 0x14;
+
+/** CCDAudio.musicMode, the first argument of setMusicMode / setCdMusicMode. Only VICTORY picks a fixed track (2);
+ *  the others play a random track (pickNextTrack), so MENU, GAME and DEFEAT sound alike. */
+export const MUSIC_MODE = {
+    /** The game-end screen after a win. */
+    VICTORY: 0,
+    /** The menus: leaving the game-end screen, back to the game list, and every MM_MCINOTIFY (track ended). */
+    MENU: 1,
+    /** The game screen, once it opens. */
+    GAME: 2,
+    /** The game-end screen after a loss. */
+    DEFEAT: 4,
+};
 
 export class CCDAudio {
     declare musicMode: number;
@@ -39,12 +68,11 @@ export class CCDAudio {
       // dwCallback = the main HWND. UNVERIFIED: a host window is an object, so the bytes written are 0 (the host's CD
       // audio fails at MCI_OPEN, so this is not reached).
       wr32(playParms, 0, G.mainWindow as unknown as number);
-      // flags 0xd: MCI_NOTIFY | MCI_FROM | MCI_TO
-      const err = mciSendCommandA(this.deviceId, 0x806, 0xd, playParms);
+      const err = mciSendCommandA(this.deviceId, MCI_PLAY, MCI_PLAY_FLAGS, playParms);
       if (err === 0) {
         return 1;
       }
-      mciSendCommandA(this.deviceId, 0x804, 0, 0);
+      mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
       return 0;
     }
 
@@ -56,11 +84,11 @@ export class CCDAudio {
       if (this.isDeviceOpen === 0) {
         return 0;
       }
-      const err = mciSendCommandA(this.deviceId, 0x808, 0, 0);
+      const err = mciSendCommandA(this.deviceId, MCI_STOP, 0, 0);
       if (err === 0) {
         return 1;
       }
-      mciSendCommandA(this.deviceId, 0x804, 0, 0);
+      mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
       return 0;
     }
 
@@ -70,7 +98,7 @@ export class CCDAudio {
     destroy() {
       setClass(this, CCDAudio);
       if (this.isDeviceOpen !== 0) {
-        mciSendCommandA(this.deviceId, 0x804, 0, 0);
+        mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
       }
       return;                         // the original returns no value
     }
@@ -83,7 +111,7 @@ export class CCDAudio {
       // in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
       // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
       const openParms = { deviceId: 0, deviceType: "cdaudio" }; // MCI_OPEN_PARMS
-      let err = mciSendCommandA(0, 0x803, 0x2000, openParms);
+      let err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE, openParms);
       if (err !== 0) {
         return 0;
       }
@@ -91,35 +119,35 @@ export class CCDAudio {
       // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags 0x400
       // (MCI_SET_TIME_FORMAT) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
       const setParms = new Uint8Array(0xc); // MCI_SET_PARMS
-      wr32(setParms, 4, 0xa);         // dwTimeFormat = MCI_FORMAT_TMSF
-      err = mciSendCommandA(this.deviceId, 0x80d, 0x400, setParms);
+      wr32(setParms, 4, MCI_FORMAT_TMSF);   // dwTimeFormat
+      err = mciSendCommandA(this.deviceId, MCI_SET, MCI_SET_TIME_FORMAT, setParms);
       if (err === 0) {
         // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
         // 0x100 (MCI_STATUS_ITEM) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
         const statusParms = new Uint8Array(0x10); // MCI_STATUS_PARMS
-        wr32(statusParms, 8, 3);         // dwItem = MCI_STATUS_NUMBER_OF_TRACKS
-        err = mciSendCommandA(this.deviceId, 0x814, 0x100, statusParms);
+        wr32(statusParms, 8, MCI_STATUS_NUMBER_OF_TRACKS);   // dwItem
+        err = mciSendCommandA(this.deviceId, MCI_STATUS, MCI_STATUS_ITEM, statusParms);
         if (err === 0) {
           let trackCount = rd32(statusParms, 4);   // dwReturn
           this.trackCount = trackCount | 0;   // raw track count
-          if (trackCount >= 0x14) {
-            trackCount = 0x14;
+          if (trackCount >= MAX_TRACK_COUNT) {
+            trackCount = MAX_TRACK_COUNT;
           }
           this.trackCount = trackCount | 0;
           this.isDeviceOpen = 1;
           return 1;
         }
       }
-      mciSendCommandA(this.deviceId, 0x804, 0, 0);
+      mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
       return 0;
     }
 
     // Original: sub_460950 at 0x460950
     // Called from setMusicMode. Returns 0.
-    /** Chooses the track: 2 in mode 0, else 1 or a random track in 1..trackCount-1. */
+    /** Chooses the track: 2 in MUSIC_MODE.VICTORY, else 1 or a random track in 1..trackCount-1. */
     pickNextTrack() {
       const mode = this.musicMode;
-      if (mode === 0) {
+      if (mode === MUSIC_MODE.VICTORY) {
         this.currentTrack = 2;
       } else if (this.trackCount < 2) {
         this.currentTrack = 1;
@@ -134,7 +162,7 @@ export class CCDAudio {
 
     // Original: sub_460a10 at 0x460a10
     // Returns mode (restart == 0), 0 (level <= 0), or the result of play().
-    /** Stores the music mode; if restart, stops and plays a newly picked track when music is on. */
+    /** Stores the music mode (MUSIC_MODE); if restart, stops and plays a newly picked track when music is on. */
     setMusicMode(mode: number, restart: number) {
       this.musicMode = mode | 0;
       if (restart === 0) {

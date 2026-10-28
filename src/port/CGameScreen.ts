@@ -29,7 +29,7 @@ import { elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
 import { SOUND_SLOT_COUNT } from "./application/sound.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, Rect, setClass } from "./classes.ts";
+import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
 import { openPrivateChatEntry, toggleChatEntry } from "./gameScreen/chatEntry.ts";
@@ -366,7 +366,7 @@ export class CGameScreen {
       selectOnly(this, first);
       retVal = (first as CMapObject).getPosition();     // the original assumes one of the lists is not empty
       centerViewOnCell(this, retVal);
-      setCdMusicMode(2, 1);
+      setCdMusicMode(MUSIC_MODE.GAME, 1);
       retVal = G.app.getCommObject();
       if (retVal === 0) {
         this.openInfoWindow(1);
