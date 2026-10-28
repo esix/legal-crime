@@ -331,7 +331,17 @@ export class CPlayer extends CGameObject {
                   this.grossIncome = (this.grossIncome + business.computeIncome()) | 0;
                   const baseIncome = business.computeIncomeWithoutOwnerBonus();
                   const cat = business.getIllegalKind();
-                  // UNVERIFIED: the index comes from getIllegalKind(); no range check in the original
+                  // Divergence, without effect (this was an UNVERIFIED note): the index is getIllegalKind(), with no range
+                  // check in the original, and it can be 5 (ILLEGAL_KIND.SUPPORT): an owned, finished training centre,
+                  // collection centre or fortification with an active collector in a block without a brownout passes
+                  // every test above. The original (sub_430c30) then writes past the 5-element arrays:
+                  // categoryIncome[5] is categoryBuildingCount[0] (+= the negative upkeep) and categoryBuildingCount[5]
+                  // is categoryMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing
+                  // observes the difference: categoryMarketShare[0] is rewritten below before any read (the total is
+                  // at least MIN_MARKET_TOTAL, never 0), and categoryBuildingCount[0] is read only for the LEGAL
+                  // multiplier, whose step table is all 1.0 and which is then set to 1. Only the constructor and this
+                  // method touch categoryBuildingCount (+0xe4), and this method zeroes it first. The value left in
+                  // categoryBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
                   this.categoryIncome[cat] = (this.categoryIncome[cat] + baseIncome) | 0;
                   const kind = business.getIllegalKind();
                   this.categoryBuildingCount[kind] = (this.categoryBuildingCount[kind] + 1) | 0;
@@ -558,7 +568,7 @@ export class CPlayer extends CGameObject {
       return 0;
     }
 
-    // Original: sub_431542
+    // Original: sub_431542 at 0x431542
     // Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
     // for it. The original dispatches the action through a jump table (indexed by action - REVEAL_BUSINESS) to the
     // case bodies, ported as the report methods below. Every action except REVEAL_HQ without a rival HQ to reveal ends
@@ -614,7 +624,7 @@ export class CPlayer extends CGameObject {
                 }
                 break;                      // next slot
               default:
-                // actions 12 and 14: nothing
+                // action 12 (TIMED_EFFECT_ACTIONS slot 5): nothing
                 return;
             }
           }
@@ -990,7 +1000,7 @@ export class CPlayer extends CGameObject {
       return toFloat32(fromDouble(NO_RECRUIT_PROGRESS));
     }
 
-    // Original: sub_4323f0
+    // Original: sub_4323f0 at 0x4323f0
     // slot is read as int16.
     /** Post a recruit command at the recruit base for the unit type of a RECRUIT_SLOT (0..8). */
     orderRecruit(slot: number) {
@@ -1042,7 +1052,8 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432691 at 0x432691
-    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(FBI_RAID_HOURS), 0, 1).
+    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(getBaseTimeInterval() * FBI_RAID_HOURS),
+    // 0, 1).
     /** Returns the fraction (0..1) of the FBI raid period elapsed. */
     getFbiRaidProgress(): number {
       const gameTime = this.world.getGameTimeValue();

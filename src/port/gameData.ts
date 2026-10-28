@@ -37,19 +37,19 @@ export interface UnitType {
     canFireFromCar: number;
 }
 export const UNIT_TYPES: UnitType[] = [
-    { fireRate: 1, minDamageVsPerson: 5, maxDamageVsPerson: 10, minDamage: 10, maxDamage: 20, hitChance: 99, maxHitPoints: 40, range: 1.5, stepDuration: 60, cost: 20000, salary: 20000, recruitTime: 600, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 0
-    { fireRate: 1, minDamageVsPerson: 10, maxDamageVsPerson: 15, minDamage: 5, maxDamage: 10, hitChance: 90, maxHitPoints: 120, range: 5, stepDuration: 60, cost: 60000, salary: 60000, recruitTime: 1050, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 1
-    { fireRate: 6, minDamageVsPerson: 25, maxDamageVsPerson: 35, minDamage: 8, maxDamage: 16, hitChance: 80, maxHitPoints: 120, range: 4, stepDuration: 60, cost: 130000, salary: 130000, recruitTime: 1200, attackRadius: 1, scatterChance: 50, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 1 },   // 2
-    { fireRate: 1, minDamageVsPerson: 400, maxDamageVsPerson: 800, minDamage: 400, maxDamage: 800, hitChance: 100, maxHitPoints: 200, range: 1.5, stepDuration: 60, cost: 90000, salary: 90000, recruitTime: 1200, attackRadius: 2, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 3
-    { fireRate: 0.23999999463558197, minDamageVsPerson: 200, maxDamageVsPerson: 250, minDamage: 1, maxDamage: 2, hitChance: 95, maxHitPoints: 11, range: 9, stepDuration: 60, cost: 110000, salary: 110000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 9, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 4
-    { fireRate: 0, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 400, range: 0, stepDuration: 30, cost: 240000, salary: 240000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 6, walkVisionRadius: 6, reloadTime: 0, canFireFromCar: 0 },   // 5
-    { fireRate: 4, minDamageVsPerson: 10, maxDamageVsPerson: 20, minDamage: 8, maxDamage: 16, hitChance: 65, maxHitPoints: 600, range: 4, stepDuration: 20, cost: 400000, salary: 375000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 6, walkVisionRadius: 6, reloadTime: 0, canFireFromCar: 0 },   // 6
-    { fireRate: 1, minDamageVsPerson: 3, maxDamageVsPerson: 6, minDamage: 3, maxDamage: 6, hitChance: 99, maxHitPoints: 50, range: 1.5, stepDuration: 60, cost: 15000, salary: 5000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 3, walkVisionRadius: 3, reloadTime: 0, canFireFromCar: 0 },   // 7
-    { fireRate: 1, minDamageVsPerson: 60, maxDamageVsPerson: 120, minDamage: 2, maxDamage: 5, hitChance: 99, maxHitPoints: 160, range: 2, stepDuration: 60, cost: 90000, salary: 90000, recruitTime: 1200, attackRadius: 2, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 300, canFireFromCar: 0 },   // 8
-    { fireRate: 1, minDamageVsPerson: 161, maxDamageVsPerson: 162, minDamage: 1, maxDamage: 2, hitChance: 95, maxHitPoints: 120, range: 1, stepDuration: 60, cost: 100000, salary: 100000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 9
-    { fireRate: 1, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 50, range: 1, stepDuration: 60, cost: 150000, salary: 150000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 7, reloadTime: 0, canFireFromCar: 0 },   // 10
-    { fireRate: 1, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 50, range: 1, stepDuration: 60, cost: 150000, salary: 150000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 7, reloadTime: 0, canFireFromCar: 0 },   // 11
-    { fireRate: 1, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 50, range: 1, stepDuration: 60, cost: 150000, salary: 150000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 7, reloadTime: 0, canFireFromCar: 0 },   // 12
+    { fireRate: 1, minDamageVsPerson: 5, maxDamageVsPerson: 10, minDamage: 10, maxDamage: 20, hitChance: 99, maxHitPoints: 40, range: 1.5, stepDuration: 60, cost: 20000, salary: 20000, recruitTime: 600, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 0 THUG
+    { fireRate: 1, minDamageVsPerson: 10, maxDamageVsPerson: 15, minDamage: 5, maxDamage: 10, hitChance: 90, maxHitPoints: 120, range: 5, stepDuration: 60, cost: 60000, salary: 60000, recruitTime: 1050, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 1 PISTOL_MAN
+    { fireRate: 6, minDamageVsPerson: 25, maxDamageVsPerson: 35, minDamage: 8, maxDamage: 16, hitChance: 80, maxHitPoints: 120, range: 4, stepDuration: 60, cost: 130000, salary: 130000, recruitTime: 1200, attackRadius: 1, scatterChance: 50, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 1 },   // 2 THOMPSON_MAN
+    { fireRate: 1, minDamageVsPerson: 400, maxDamageVsPerson: 800, minDamage: 400, maxDamage: 800, hitChance: 100, maxHitPoints: 200, range: 1.5, stepDuration: 60, cost: 90000, salary: 90000, recruitTime: 1200, attackRadius: 2, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 3 TERRORIST
+    { fireRate: 0.23999999463558197, minDamageVsPerson: 200, maxDamageVsPerson: 250, minDamage: 1, maxDamage: 2, hitChance: 95, maxHitPoints: 11, range: 9, stepDuration: 60, cost: 110000, salary: 110000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 9, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 4 SNIPER
+    { fireRate: 0, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 400, range: 0, stepDuration: 30, cost: 240000, salary: 240000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 6, walkVisionRadius: 6, reloadTime: 0, canFireFromCar: 0 },   // 5 CADILLAC
+    { fireRate: 4, minDamageVsPerson: 10, maxDamageVsPerson: 20, minDamage: 8, maxDamage: 16, hitChance: 65, maxHitPoints: 600, range: 4, stepDuration: 20, cost: 400000, salary: 375000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 6, walkVisionRadius: 6, reloadTime: 0, canFireFromCar: 0 },   // 6 (no name: "Unknown")
+    { fireRate: 1, minDamageVsPerson: 3, maxDamageVsPerson: 6, minDamage: 3, maxDamage: 6, hitChance: 99, maxHitPoints: 50, range: 1.5, stepDuration: 60, cost: 15000, salary: 5000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 3, walkVisionRadius: 3, reloadTime: 0, canFireFromCar: 0 },   // 7 COLLECTOR
+    { fireRate: 1, minDamageVsPerson: 60, maxDamageVsPerson: 120, minDamage: 2, maxDamage: 5, hitChance: 99, maxHitPoints: 160, range: 2, stepDuration: 60, cost: 90000, salary: 90000, recruitTime: 1200, attackRadius: 2, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 300, canFireFromCar: 0 },   // 8 SHOTGUN_MAN
+    { fireRate: 1, minDamageVsPerson: 161, maxDamageVsPerson: 162, minDamage: 1, maxDamage: 2, hitChance: 95, maxHitPoints: 120, range: 1, stepDuration: 60, cost: 100000, salary: 100000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 8, reloadTime: 0, canFireFromCar: 0 },   // 9 HITMAN
+    { fireRate: 1, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 50, range: 1, stepDuration: 60, cost: 150000, salary: 150000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 7, reloadTime: 0, canFireFromCar: 0 },   // 10 (no name: "Unknown")
+    { fireRate: 1, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 50, range: 1, stepDuration: 60, cost: 150000, salary: 150000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 7, reloadTime: 0, canFireFromCar: 0 },   // 11 THIEF
+    { fireRate: 1, minDamageVsPerson: 0, maxDamageVsPerson: 0, minDamage: 0, maxDamage: 0, hitChance: 0, maxHitPoints: 50, range: 1, stepDuration: 60, cost: 150000, salary: 150000, recruitTime: 1200, attackRadius: 1, scatterChance: 0, visionRadius: 8, walkVisionRadius: 7, reloadTime: 0, canFireFromCar: 0 },   // 12 GODFATHER
 ];
 
 // Command button hotkey characters, indexed by HUD command id (bytes at 0x4842d4): 'G' 'A' 'E' 'S' 'F' 'T' 'C' 0 'P' 'U' 'N' 'N' 'N'
@@ -76,13 +76,14 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 //   name           business name
 //   price          purchase price; income  base income
 //   tier           size tier (1..4); block cells ask for tier 1/2/3, 0 = any
-//   illegalKind    0 = legal, 1..5 = kind of illegal business
+//   illegalKind    ILLEGAL_KIND: 0 legal, 1..4 the rackets, 5 support
 //   maxHitPoints, baseRisk
 //   upgradeTime    game time an upgrade to this type takes
 //   visibility     2 = an ownership change is announced to the other players
-//   districtClass  0..2 district wealth class the type belongs to, 3 = any district
-//   category       building category (0 legal, 2 illegal, 3/4/7 special; 7 shoots like unit type 1)
-//   needsFavour    nonzero: finishing an upgrade to this type costs favour action 0x1f (word)
+//   districtClass  DISTRICT_CLASS the type belongs to (ANY: any district)
+//   category       BUSINESS_CATEGORY (LEGAL, RACKET, COLLECTION_CENTER, TRAINING_CENTER, FORTIFICATION; a fortification
+//                  shoots like UNIT_TYPE.PISTOL_MAN)
+//   needsFavour    nonzero: finishing an upgrade to this type costs FAVOUR.PERMIT_CENTER_TIER2 (word)
 export interface BusinessType {
     name: string;
     price: number;
@@ -460,71 +461,71 @@ export const MAP_OBJECT_TAG_BUILDING = "BUIL";
 export const MAP_OBJECT_TAG_ROAD = "ROAD";
 export const MAP_OBJECT_TAG_FREE_LOT = "FRPL";
 
-// Bribe money per favour point, per favour body 0..4 (table at 0x488254).
+// Bribe money per favour point, per BRIBE_BODY (table at 0x488254).
 export const FAVOUR_POINT_PRICE: number[] = [1, 5000, 5000, 5000, 5000];
 
-// Favour actions 0..0x35 (table at 0x488268, 0xc bytes per entry): the favour body (1 army, 2 FBI, 3 politician,
-// 4 police), the minimum bribe total for that body, and the favour points the action costs.
+// Favour actions 0..0x35 (table at 0x488268, 0xc bytes per entry), indexed by FAVOUR: the bribed body (BRIBE_BODY.ARMY
+// .. POLICE), the minimum bribe total for that body, and the favour points the action costs.
 export interface FavourAction {
     body: number;
     minTotal: number;
     points: number;
 }
 export const FAVOUR_ACTIONS: FavourAction[] = [
-    { body: 1, minTotal: 10000, points: 1 },   // 0x0
-    { body: 1, minTotal: 70000, points: 6 },   // 0x1
-    { body: 1, minTotal: 200000, points: 20 },   // 0x2
-    { body: 1, minTotal: 500000, points: 30 },   // 0x3
-    { body: 1, minTotal: 1100000, points: 30 },   // 0x4
-    { body: 1, minTotal: 2000000, points: 40 },   // 0x5
-    { body: 1, minTotal: 4000000, points: 40 },   // 0x6
-    { body: 2, minTotal: 300000, points: 0 },   // 0x7
-    { body: 2, minTotal: 70000, points: 0 },   // 0x8
-    { body: 2, minTotal: 100000, points: 0 },   // 0x9
-    { body: 2, minTotal: 200000, points: 0 },   // 0xa
-    { body: 2, minTotal: 10000, points: 0 },   // 0xb
-    { body: 2, minTotal: 400000, points: 0 },   // 0xc
-    { body: 2, minTotal: 500000, points: 0 },   // 0xd
-    { body: 2, minTotal: 500000, points: 100 },   // 0xe
-    { body: 2, minTotal: 1000000, points: 0 },   // 0xf
-    { body: 2, minTotal: 1100000, points: 20 },   // 0x10
-    { body: 2, minTotal: 2000000, points: 100 },   // 0x11
-    { body: 2, minTotal: 1500000, points: 100 },   // 0x12
-    { body: 3, minTotal: 10000, points: 1 },   // 0x13
-    { body: 3, minTotal: 140000, points: 36 },   // 0x14
-    { body: 3, minTotal: 300000, points: 60 },   // 0x15
-    { body: 3, minTotal: 500000, points: 20 },   // 0x16
-    { body: 3, minTotal: 700000, points: 20 },   // 0x17
-    { body: 3, minTotal: 1000000, points: 60 },   // 0x18
-    { body: 3, minTotal: 1100000, points: 60 },   // 0x19
-    { body: 3, minTotal: 1500000, points: 60 },   // 0x1a
-    { body: 3, minTotal: 2000000, points: 200 },   // 0x1b
-    { body: 3, minTotal: 2500000, points: 60 },   // 0x1c
-    { body: 3, minTotal: 3000000, points: 80 },   // 0x1d
-    { body: 3, minTotal: 4500000, points: 400 },   // 0x1e
-    { body: 3, minTotal: 5000000, points: 100 },   // 0x1f
-    { body: 3, minTotal: 5000000, points: 1000 },   // 0x20
-    { body: 3, minTotal: 6000000, points: 600 },   // 0x21
-    { body: 3, minTotal: 8000000, points: 1600 },   // 0x22
-    { body: 4, minTotal: 10000, points: 1 },   // 0x23
-    { body: 4, minTotal: 10000, points: 1 },   // 0x24
-    { body: 4, minTotal: 70000, points: 6 },   // 0x25
-    { body: 4, minTotal: 70000, points: 18 },   // 0x26
-    { body: 4, minTotal: 75000, points: 1 },   // 0x27
-    { body: 4, minTotal: 200000, points: 20 },   // 0x28
-    { body: 4, minTotal: 200000, points: 1 },   // 0x29
-    { body: 4, minTotal: 500000, points: 30 },   // 0x2a
-    { body: 4, minTotal: 500000, points: 30 },   // 0x2b
-    { body: 4, minTotal: 500000, points: 30 },   // 0x2c
-    { body: 4, minTotal: 500000, points: 100 },   // 0x2d
-    { body: 4, minTotal: 1100000, points: 30 },   // 0x2e
-    { body: 4, minTotal: 1100000, points: 40 },   // 0x2f
-    { body: 4, minTotal: 2000000, points: 40 },   // 0x30
-    { body: 4, minTotal: 2000000, points: 40 },   // 0x31
-    { body: 4, minTotal: 3000000, points: 100 },   // 0x32
-    { body: 4, minTotal: 4000000, points: 100 },   // 0x33
-    { body: 4, minTotal: 4000000, points: 60 },   // 0x34
-    { body: 4, minTotal: 5000000, points: 160 },   // 0x35
+    { body: 1, minTotal: 10000, points: 1 },   // 0x0 RECRUIT_PISTOL_MAN
+    { body: 1, minTotal: 70000, points: 6 },   // 0x1 RECRUIT_SNIPER
+    { body: 1, minTotal: 200000, points: 20 },   // 0x2 RECRUIT_SHOTGUN_MAN
+    { body: 1, minTotal: 500000, points: 30 },   // 0x3 RECRUIT_HITMAN
+    { body: 1, minTotal: 1100000, points: 30 },   // 0x4 RECRUIT_TERRORIST
+    { body: 1, minTotal: 2000000, points: 40 },   // 0x5 RECRUIT_CADILLAC
+    { body: 1, minTotal: 4000000, points: 40 },   // 0x6 RECRUIT_THOMPSON_MAN
+    { body: 2, minTotal: 300000, points: 0 },   // 0x7 REVEAL_BUSINESS
+    { body: 2, minTotal: 70000, points: 0 },   // 0x8 REPORT_FUNDS
+    { body: 2, minTotal: 100000, points: 0 },   // 0x9 REPORT_INCOME
+    { body: 2, minTotal: 200000, points: 0 },   // 0xa REPORT_GANG_SIZE
+    { body: 2, minTotal: 10000, points: 0 },   // 0xb REPORT_MARKET_SHARE
+    { body: 2, minTotal: 400000, points: 0 },   // 0xc (no effect)
+    { body: 2, minTotal: 500000, points: 0 },   // 0xd REVEAL_GANGSTER
+    { body: 2, minTotal: 500000, points: 100 },   // 0xe FBI_SNITCH
+    { body: 2, minTotal: 1000000, points: 0 },   // 0xf REVEAL_HQ
+    { body: 2, minTotal: 1100000, points: 20 },   // 0x10 (no effect)
+    { body: 2, minTotal: 2000000, points: 100 },   // 0x11 FBI_TALK_TO_BOSS
+    { body: 2, minTotal: 1500000, points: 100 },   // 0x12 DISGUISE
+    { body: 3, minTotal: 10000, points: 1 },   // 0x13 RECRUIT_THIEF
+    { body: 3, minTotal: 140000, points: 36 },   // 0x14 DEMOLISH_SLUM_TIER0
+    { body: 3, minTotal: 300000, points: 60 },   // 0x15 BROWNOUT_HALF_WEEK
+    { body: 3, minTotal: 500000, points: 20 },   // 0x16 INVESTIGATION
+    { body: 3, minTotal: 700000, points: 20 },   // 0x17 BRIBING_INVESTIGATION
+    { body: 3, minTotal: 1000000, points: 60 },   // 0x18 DEMOLISH_SLUM_TIER1
+    { body: 3, minTotal: 1100000, points: 60 },   // 0x19 BROWNOUT_ONE_WEEK
+    { body: 3, minTotal: 1500000, points: 60 },   // 0x1a EVIL_RUMOUR
+    { body: 3, minTotal: 2000000, points: 200 },   // 0x1b LEGALIZE_LEVEL1
+    { body: 3, minTotal: 2500000, points: 60 },   // 0x1c BROWNOUT_TWO_WEEKS
+    { body: 3, minTotal: 3000000, points: 80 },   // 0x1d DEMOLISH_SLUM_TIER2
+    { body: 3, minTotal: 4500000, points: 400 },   // 0x1e LEGALIZE_LEVEL2
+    { body: 3, minTotal: 5000000, points: 100 },   // 0x1f PERMIT_CENTER_TIER2
+    { body: 3, minTotal: 5000000, points: 1000 },   // 0x20 SNITCH_RUMOUR
+    { body: 3, minTotal: 6000000, points: 600 },   // 0x21 LEGALIZE_LEVEL3
+    { body: 3, minTotal: 8000000, points: 1600 },   // 0x22 ANNOUNCE_DEATH
+    { body: 4, minTotal: 10000, points: 1 },   // 0x23 PERMIT_SLUM_TIER1
+    { body: 4, minTotal: 10000, points: 1 },   // 0x24 ARREST_RELEASE_LOW
+    { body: 4, minTotal: 70000, points: 6 },   // 0x25 PERMIT_MIDDLE_TIER0
+    { body: 4, minTotal: 70000, points: 18 },   // 0x26 RAID_SLUM_TIER0
+    { body: 4, minTotal: 75000, points: 1 },   // 0x27 ARREST_RELEASE_MID
+    { body: 4, minTotal: 200000, points: 20 },   // 0x28 PERMIT_SLUM_TIER2
+    { body: 4, minTotal: 200000, points: 1 },   // 0x29 ARREST_RELEASE_HIGH
+    { body: 4, minTotal: 500000, points: 30 },   // 0x2a PERMIT_MIDDLE_TIER1
+    { body: 4, minTotal: 500000, points: 30 },   // 0x2b RAID_SLUM_TIER1
+    { body: 4, minTotal: 500000, points: 30 },   // 0x2c ARREST_LOW
+    { body: 4, minTotal: 500000, points: 100 },   // 0x2d (no effect)
+    { body: 4, minTotal: 1100000, points: 30 },   // 0x2e PERMIT_CENTER_TIER0
+    { body: 4, minTotal: 1100000, points: 40 },   // 0x2f RAID_SLUM_TIER2
+    { body: 4, minTotal: 2000000, points: 40 },   // 0x30 PERMIT_MIDDLE_TIER2
+    { body: 4, minTotal: 2000000, points: 40 },   // 0x31 ARREST_MID
+    { body: 4, minTotal: 3000000, points: 100 },   // 0x32 RAID_MIDDLE_TIER0
+    { body: 4, minTotal: 4000000, points: 100 },   // 0x33 PERMIT_CENTER_TIER1
+    { body: 4, minTotal: 4000000, points: 60 },   // 0x34 ARREST_HIGH
+    { body: 4, minTotal: 5000000, points: 160 },   // 0x35 RAID_MIDDLE_TIER1
 ];
 
 // Piecewise-linear curves of {int32 key, float32 value} points: police heat from gross income (table at 0x48814c)
@@ -549,14 +550,15 @@ export const POLICE_RELIEF_CURVE: CurvePoint[] = [
     { key: 2147483647, value: -30 },
 ];
 
-// Image addresses of the episode file names "episode\ep1.epi" .. "episode\ep25.epi" (char* table at 0x48d1f4).
+// The episode file names "episode\ep1.epi" .. "episode\ep25.epi" (char* table at 0x48d1f4).
 export const EPISODE_FILE_NAMES: string[] = [
     "episode\\ep1.epi", "episode\\ep2.epi", "episode\\ep3.epi", "episode\\ep4.epi", "episode\\ep5.epi", "episode\\ep6.epi", "episode\\ep7.epi", "episode\\ep8.epi", "episode\\ep9.epi", "episode\\ep10.epi", "episode\\ep11.epi", "episode\\ep12.epi",
     "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi", "episode\\ep22.epi", "episode\\ep23.epi", "episode\\ep24.epi",
     "episode\\ep25.epi",
 ];
 
-// Jump table of the recruit voice switch, indexed by recruited unit type 0..9 (at 0x4837c0).
+// Jump table of the recruit voice switch, indexed by recruited unit type 0..9 (at 0x4837c0). Only dev/cheat.ts reads it;
+// CRecruitCommand plays the game's own recruit voices with a switch.
 export const RECRUIT_VOICE_JUMP_TABLE: number[] = [
     0x42767d, 0x4277da, 0x427824, 0x427838, 0x427810, 0x4277c9, 0x42767d, 0x42767d, 0x4277eb, 0x4277ff,
 ];

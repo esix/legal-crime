@@ -1278,7 +1278,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423861 at 0x423861
-    /** Category code (BUSINESS_TYPES category: 0 legal, 2 illegal, 3/4/7 special). */
+    /** BUSINESS_CATEGORY of the business type (BUSINESS_TYPES category). */
     getBusinessCategory() {
       return BUSINESS_TYPES[this.businessType].category;
     }

@@ -67,7 +67,8 @@ const LEGALIZE_CATEGORIES: LegalizeCategory[] = [
 
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
-    // Set by the constructor and never changed: setOwner eliminates the owner instead of replacing it.
+    // Set by the constructor and never changed: setOwner eliminates the owner instead of replacing it. (The original
+    // still NULL-tests it in issueCommand and handleNotification's SET_TRAINING_CENTER.)
     declare owner: CPlayer;
     declare isNameRevealed: number;
     declare currentCommand: CCommand | 0;   // a running recruit or repair
