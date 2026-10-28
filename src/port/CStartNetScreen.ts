@@ -25,6 +25,13 @@ import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
 
+// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont), plus ALIGN_CENTER to centre the
+// text on x, and the colour index of its table.
+// TODO(r13): move to P5's text style module (FONT, ALIGN_CENTER, ALIGNED_TEXT_COLOR).
+const FONT = { ARIAL14: 0, ARIAL16: 1, ARIAL24_BOLD: 2, ARIAL16_BOLD: 3, ARIAL28_BOLD: 4 } as const;
+const ALIGN_CENTER = 100;
+const ALIGNED_TEXT_COLOR = { GREEN: 0, RED: 1, YELLOW: 2, BLUE: 3, BROWN: 4, BROWN_NO_SHADOW: 5 } as const;
+
 // Screen areas and button sprite rectangles { x, y, x2, y2 } (table at 0x488a48, 16-byte rows).
 // Rows 0..2 are the three bottom buttons (the hover/click code indexes them by button number); the other rows used by
 // index are source rectangles in buttonsSurface (4/5: button 0 hovered/pressed, 6/7: button 1, 8/9: button 2,
@@ -601,13 +608,13 @@ export class CStartNetScreen {
             if (G.serverStatusBlinkCounter < 3) {
               textBuf = format("%s", item.getEntryName());
               drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, (SERVER_BUTTON.y + 1) | 0,
-                (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 3, 5);
+                (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
               textBuf = format("%ld", item.getEntryNumber());
-              drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, (SERVER_BUTTON.y + 1) | 0, 0x28, 0x67,
-                5);
+              drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, (SERVER_BUTTON.y + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
+                ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
             }
             textBuf = format("%s", item.getEntryComment());
-            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.x2 + 8) | 0, (SERVER_BUTTON.y + 1) | 0, 0x190, 3, 0);
+            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.x2 + 8) | 0, (SERVER_BUTTON.y + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
             item = 0;
           } else {
             item = this.serverList.iterateEntries(0);
@@ -632,7 +639,7 @@ export class CStartNetScreen {
           const playerInfo = item.getInfoText();
           const playerName = item.getName();
           textBuf = format("%s/%s", playerName, playerInfo);
-          drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.x, textY, (LOBBY_LIST.x2 - LOBBY_LIST.x) | 0, 3, 0);
+          drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.x, textY, (LOBBY_LIST.x2 - LOBBY_LIST.x) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
           textY = (textY + 0xf) | 0;
           item = iteratePlayerList(this.lobbyPlayers, 0);
           if (item === 0) break;
@@ -653,7 +660,7 @@ export class CStartNetScreen {
           do {
             const lineText = lineGroup.getLineText(lineNo);
             const textX = (CHAT_LIST.x + 0x14) | 0;
-            drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.x2 - textX) | 0, 1, 0);
+            drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.x2 - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             lineNo = (lineNo + 1) | 0;
             textY = (textY + 0xf) | 0;
           } while ((lineGroup.getLineCount() | 0) > lineNo);
@@ -669,15 +676,15 @@ export class CStartNetScreen {
             const lineText = lineGroup.getLineText(lineIdx);
             if (lineIdx !== 0) {
               const textX2 = (CHAT_LIST.x + 0x14) | 0;
-              drawShadowedTextAligned(backBuffer, lineText, textX2, textY, (CHAT_LIST.x2 - textX2) | 0, 1, 0);
+              drawShadowedTextAligned(backBuffer, lineText, textX2, textY, (CHAT_LIST.x2 - textX2) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             } else {
-              drawShadowedTextAligned(backBuffer, lineText, CHAT_LIST.x, textY, (CHAT_LIST.x2 - CHAT_LIST.x) | 0, 1,
-                0);
+              drawShadowedTextAligned(backBuffer, lineText, CHAT_LIST.x, textY, (CHAT_LIST.x2 - CHAT_LIST.x) | 0, FONT.ARIAL16,
+                ALIGNED_TEXT_COLOR.GREEN);
               // the sender prefix up to and including the first ':' (the whole line without one), redrawn highlighted
               const colon = lineText.indexOf(":");
               const prefix = colon >= 0 ? lineText.slice(0, colon + 1) : lineText;
               drawShadowedTextAligned(backBuffer, prefix, CHAT_LIST.x, textY,
-                (CHAT_LIST.x2 - CHAT_LIST.x) | 0, 1, 2);
+                (CHAT_LIST.x2 - CHAT_LIST.x) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
             }
             lineNo = (lineNo + 1) | 0;
             lineIdx = (lineIdx + 1) | 0;
@@ -702,10 +709,10 @@ export class CStartNetScreen {
           if (item.isSessionChosen() !== 0) {
             fillRect(backBuffer, SESSION_LIST.x, rowY, SESSION_LIST.x2, (rowY + 0xf) | 0, 0x000000);
           }
-          // text colour/style for this row
+          // the row's colour: green for this version, yellow for a server game (version + 1, even), red otherwise
           let textStyle;
           if (uint16(item.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
-            textStyle = 0;
+            textStyle = ALIGNED_TEXT_COLOR.GREEN;
           } else {
             const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
             if (nextVersion === int16(item.getVersionCode())) {
@@ -713,12 +720,12 @@ export class CStartNetScreen {
               const v = int16(item.getVersionCode());
               const signMask = v >> 31;
               if ((signMask + ((v ^ signMask) & 1)) !== 0) {
-                textStyle = 1;
+                textStyle = ALIGNED_TEXT_COLOR.RED;
               } else {
-                textStyle = 2;
+                textStyle = ALIGNED_TEXT_COLOR.YELLOW;
               }
             } else {
-              textStyle = 1;
+              textStyle = ALIGNED_TEXT_COLOR.RED;
             }
           }
           if (gameList.getSortMode() === 0) {
@@ -730,12 +737,12 @@ export class CStartNetScreen {
             const hostName = item.getHostPlayerName();
             textBuf = format("%s/%s", hostName, hostLocation);
           }
-          drawShadowedTextAligned(backBuffer, textBuf, 0x26, rowY, 0x96, 1, textStyle);
+          drawShadowedTextAligned(backBuffer, textBuf, 0x26, rowY, 0x96, FONT.ARIAL16, textStyle);
           const description = item.getSessionDescription();
           const maxPlayers = int16(item.getSessionMaxPlayers());
           const playerCount = int16(item.getSessionPlayerCount());
           textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, description);
-          drawShadowedTextAligned(backBuffer, textBuf, 0xbd, rowY, 0x82, 1, textStyle);
+          drawShadowedTextAligned(backBuffer, textBuf, 0xbd, rowY, 0x82, FONT.ARIAL16, textStyle);
           if (uint16(item.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
             if (int16(item.getSessionGameOption()) >= 0 && int16(item.getSessionGameOption()) < 5) {
               textBuf = format("%s", G.gameTypeNames[int16(item.getSessionGameOption())]);
@@ -757,9 +764,9 @@ export class CStartNetScreen {
               textBuf = format("%s", item.getSessionVersionText());
             }
           }
-          drawShadowedTextAligned(backBuffer, textBuf, 0x144, rowY, 0x50, 1, textStyle);
+          drawShadowedTextAligned(backBuffer, textBuf, 0x144, rowY, 0x50, FONT.ARIAL16, textStyle);
           textBuf = format("%s", item.getSessionComment());
-          drawShadowedTextAligned(backBuffer, textBuf, 0x199, rowY, 0x14f, 1, textStyle);
+          drawShadowedTextAligned(backBuffer, textBuf, 0x199, rowY, 0x14f, FONT.ARIAL16, textStyle);
           rowY = (rowY + 0xf) | 0;
           item = gameList.getFirstOrNextItem(0);
           if (item === 0) break;
@@ -769,8 +776,8 @@ export class CStartNetScreen {
 
       // ---- scrolling ticker text (G.netTickerText from tickerCharIndex, at tickerX) ----
       const startX = this.tickerX;
-      drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, this.tickerCharIndex), startX, TICKER_STRIP.y, (0x320 - startX) | 0, 0,
-        0);
+      drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, this.tickerCharIndex), startX, TICKER_STRIP.y, (0x320 - startX) | 0, FONT.ARIAL14,
+        ALIGNED_TEXT_COLOR.GREEN);
       this.tickerX = (this.tickerX + -3) | 0;
       if (this.tickerX < 0) {
         // advance by the width (in font 0) of the character that scrolled out
@@ -797,7 +804,7 @@ export class CStartNetScreen {
         do {
           const entryAddr = item.getSockAddr();
           if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
-            drawShadowedTextAligned(backBuffer, item.getEntryComment(), 0x1e, 0x202, 0x2bc, 3, 0);
+            drawShadowedTextAligned(backBuffer, item.getEntryComment(), 0x1e, 0x202, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
             item = 0;
           } else {
             item = this.serverList.iterateEntries(0);
@@ -813,7 +820,7 @@ export class CStartNetScreen {
         textBuf = format(G.stringTable.getString(TEXT_GROUP.START_NET, 8), this.onlinePlayerCount);   // "%ld player online!"
       }
       if (this.onlinePlayerCount > 0) {
-        drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, 3, 2);
+        drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       }
       rect.left = 0;
       rect.top = TICKER_STRIP.y;
@@ -848,9 +855,9 @@ export class CStartNetScreen {
           for (;;) {
             textBuf = format("%s", item.getEntryName());
             drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.x, serverRowY,
-              (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, 1, 0);
+              (SERVER_LIST.x2 - ((SERVER_LIST.x + 0x28) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             textBuf = format("%ld", item.getEntryNumber());
-            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, serverRowY, 0x28, 0x65, 0);
+            drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.x2 + -0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
             serverRowY = (serverRowY + 0xf) | 0;
             item = this.serverList.iterateEntries(0);
             if (item === 0) break;
@@ -881,7 +888,7 @@ export class CStartNetScreen {
         } else {
           idx = 0xc;                                      // "Searching servers!! Please wait!"
         }
-        drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, 0x68, 0);
+        drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
       }
 
       if (this.leaveState >= 0) {
@@ -895,9 +902,9 @@ export class CStartNetScreen {
         rect.bottom = 0x2b6;
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         if (this.chosenButton < 0) {
-          drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, 0x68, 0);   // "Changing chat channel! Please wait!"
+          drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Changing chat channel! Please wait!"
         } else {
-          drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 0x190, 0x118, 0x244, 0x68, 0);   // "Deregistering chat channel! Please wait!"
+          drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Deregistering chat channel! Please wait!"
         }
       } else {
         if ((countLobbyPlayers(this.lobbyPlayers) | 0) > 0 && G.app.getFocusedWidget() === 0) {

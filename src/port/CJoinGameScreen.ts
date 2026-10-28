@@ -19,6 +19,13 @@ import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CGameList, CGameSessionInfo, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
+// Text style arguments of drawShadowedTextAligned: the font index (CApp.getFont), plus ALIGN_CENTER to centre the
+// text on x, and the colour index of its table.
+// TODO(r13): move to P5's text style module (FONT, ALIGN_CENTER, ALIGNED_TEXT_COLOR).
+const FONT = { ARIAL14: 0, ARIAL16: 1, ARIAL24_BOLD: 2, ARIAL16_BOLD: 3, ARIAL28_BOLD: 4 } as const;
+const ALIGN_CENTER = 100;
+const ALIGNED_TEXT_COLOR = { GREEN: 0, RED: 1, YELLOW: 2, BLUE: 3, BROWN: 4, BROWN_NO_SHADOW: 5 } as const;
+
 // Join screen layout (RECT table at 0x477890; inclusive bounds for hit tests).
 const JOIN_LAYOUT = {
     leaveButton: { left: 301, top: 535, right: 501, bottom: 577 },   // also the button picture's position
@@ -223,13 +230,13 @@ export class CJoinGameScreen {
       this.playerListScrollBar.draw();
       // 0x54-byte stack buffer in the original
       let text = "";
-      drawShadowedTextAligned(backBuffer, G.gameTypeNames[this.gameMode], 0x147, 0x155, 0xc8, 2, 2);
-      drawShadowedTextAligned(backBuffer, this.mapName, 0x147, 0x133, 0x24a, 2, 2);
+      drawShadowedTextAligned(backBuffer, G.gameTypeNames[this.gameMode], 0x147, 0x155, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+      drawShadowedTextAligned(backBuffer, this.mapName, 0x147, 0x133, 0x24a, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       // "%ld"
       text = format("%ld", this.maxPlayers);
-      drawShadowedTextAligned(backBuffer, text, 0x147, 0x177, 0x64, 2, 2);
+      drawShadowedTextAligned(backBuffer, text, 0x147, 0x177, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       const cashText = formatNumberWithSpaces(this.startingCash);
-      drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, 2, 2);
+      drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       // the host's allied-victory switch, as "Yes" / "No"
       if (this.hostAlliedVictory !== 0) {
         // sprintf with the table string as format, no further arguments
@@ -237,10 +244,10 @@ export class CJoinGameScreen {
       } else {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 1));   // "No"
       }
-      drawShadowedTextAligned(backBuffer, text, 0x147, 0x1bb, 0x64, 2, 2);
-      drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, 2, 2);
+      drawShadowedTextAligned(backBuffer, text, 0x147, 0x1bb, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+      drawShadowedTextAligned(backBuffer, this.gameDescription, 0x148, 0x1de, 0x1bd, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       const playerName = G.app.getConfig().getPlayerName();
-      drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, 2, 2);
+      drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       let rowY = JOIN_LAYOUT.playerList.top;
       count = 0;
       const skipList = this.playerList;
@@ -257,13 +264,13 @@ export class CJoinGameScreen {
         for (;;) {
           if (uint16(entry.getPlayerId()) === uint16(this.playerSlotId)) {
             text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
-            drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, 2, 2);
+            drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
           } else {
             let nameColor;
             if (entry.isDemoPlayer() !== 0) {
-              nameColor = 1;
+              nameColor = ALIGNED_TEXT_COLOR.RED;
             } else {
-              nameColor = 2;
+              nameColor = ALIGNED_TEXT_COLOR.YELLOW;
             }
             if (cbyte(entry.getPlayerName(), 0) !== 0) {
               if (entry.isDemoPlayer() !== 0) {
@@ -279,7 +286,7 @@ export class CJoinGameScreen {
             } else {
               text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 3));   // "Unknown"
             }
-            drawShadowedTextAligned(backBuffer, text, 0x4f, rowY, 0xdc, 1, nameColor);
+            drawShadowedTextAligned(backBuffer, text, 0x4f, rowY, 0xdc, FONT.ARIAL16, nameColor);
             let ping = 0;
             if (comm === 0) {
               text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 4));   // "None"
@@ -289,16 +296,16 @@ export class CJoinGameScreen {
               text = format("%ld", ping);
             }
             if ((ping | 0) <= PING_GOOD_MS) {
-              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 0);
+              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             } else if ((ping | 0) <= PING_FAIR_MS) {
-              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 2);
+              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
             } else {
-              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 1);
+              drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
             }
             if (cbyte(entry.getInfoText(), 0) !== 0) {
               // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
               text = format("%s", entry.getInfoText());
-              drawShadowedTextAligned(backBuffer, text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 1, 2);
+              drawShadowedTextAligned(backBuffer, text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
             }
             rowY = (rowY + 0xf) | 0;
           }
