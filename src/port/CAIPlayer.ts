@@ -1,5 +1,6 @@
 // A computer-controlled player: periodically recomputes a plan (recruit, open businesses, attack a rival or an
-// intruder near its HQ) and gives orders to its idle units. Base CPlayer.
+// intruder near its recruit base) and gives orders to its idle units. Base CPlayer.
+// "Base" here is the player's recruit base (CPlayer.findRecruitBase): its HQ, or else a training centre.
 // aiParams holds 13 int32 tuning parameters (AI_PARAM), overwritten per difficulty by applyDifficulty.
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
@@ -34,7 +35,7 @@ const AI_PARAM = {
     FBI_SHARE: 7,
     POLITICIAN_SHARE: 8,
     POLICE_SHARE: 9,
-    /** Nonzero: always recruit the best available unit, and attack the local player's HQ when strong enough. */
+    /** Nonzero: always recruit the best available unit, and attack the local player's recruit base when strong enough. */
     ATTACK_LOCAL_PLAYER: 10,
     /** Cash the AI keeps: it recruits and opens businesses only above it. */
     CASH_RESERVE: 11,
@@ -42,17 +43,17 @@ const AI_PARAM = {
     UNORDERED_UNIT_TYPE: 12,
 } as const;
 
-// A unit closer than this to the HQ triggers the response (float32).
-const HQ_ALERT_DISTANCE = 10;
-// Initial "nearest so far" distance of openBusinessNearHq (float32).
+// An idle unit at least this far from the recruit base (or at an unordered distance) is sent back to it (float32).
+const BASE_RETURN_DISTANCE = 10;
+// Initial "nearest so far" distance of openBusinessNearBase (float32).
 const BUSINESS_SEARCH_START_DISTANCE = 10000000;
-// Intruder search radius around the HQ (float32).
+// Intruder search radius around the recruit base (float32).
 const INTRUDER_DISTANCE = 30;
 // chooseBusinessType affords a business type whose price is below the cash plus this.
 const BUSINESS_BUDGET_SLACK = 0x186a0;
 // Start value of updatePlan's smallest income gap: 10000000000 truncated to 32 bits.
 const INCOME_GAP_START = 0x540be400;
-// With an intruder near the HQ, the AI recruits while its cash is above -RECRUIT_DEBT_LIMIT.
+// With an intruder near the recruit base, the AI recruits while its cash is above -RECRUIT_DEBT_LIMIT.
 const RECRUIT_DEBT_LIMIT = 60000;
 // Net income above which the AI recruits to close the income gap to the local player.
 const RICH_NET_INCOME = 0x1e8480;
@@ -182,11 +183,12 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4618d0 at 0x4618d0
-    // Gives an idle AI unit an order: attack intruderTarget, attack the local player's HQ, attack rivalTarget's HQ
+    // Gives an idle AI unit an order: attack intruderTarget, attack the local player's recruit base, attack
+    // rivalTarget's recruit base
     // (all ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME, either a business
-    // search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own HQ when the HQ distance
+    // search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base when the distance
     // >= 10.0f.
-    /** Order a unit to attack targets, hunt businesses, or return to the HQ. */
+    /** Order a unit to attack targets, hunt businesses, or return to the recruit base. */
     assignUnitOrder(unit: CCharacter) {
       const disabled = unit.isAiControlDisabled();
       if (uint16(disabled) !== 0) {
@@ -205,21 +207,21 @@ export class CAIPlayer extends CPlayer {
           const localPlayer = this.world.getLocalPlayer();
           if (this.getRelation(localPlayer) !== RELATION.ALLY) {
             // (The original reads the world's local player again here.)
-            const localHq = (localPlayer as CLocalPlayer).findRecruitBase();
-            if (localHq === 0) {
-              return localHq;
+            const localBase = (localPlayer as CLocalPlayer).findRecruitBase();
+            if (localBase === 0) {
+              return localBase;
             }
-            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localHq, unit, ORDER_ACTION.ATTACK);
+            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localBase, unit, ORDER_ACTION.ATTACK);
             return this.issueAsSelf(cmd);
           }
         }
         if (this.isAttackingRival !== 0) {
           if (this.getRelation(this.rivalTarget) !== RELATION.ALLY) {
-            const rivalHq = (this.rivalTarget as CPlayer).findRecruitBase();   // set whenever isAttackingRival is
-            if (rivalHq === 0) {
-              return rivalHq;
+            const rivalBase = (this.rivalTarget as CPlayer).findRecruitBase();   // set whenever isAttackingRival is
+            if (rivalBase === 0) {
+              return rivalBase;
             }
-            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalHq, unit, ORDER_ACTION.ATTACK);
+            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalBase, unit, ORDER_ACTION.ATTACK);
             return this.issueAsSelf(cmd);
           }
         }
@@ -236,31 +238,31 @@ export class CAIPlayer extends CPlayer {
       if (unitType === UNIT_TYPE.CADILLAC) {
         return unitType;
       }
-      const hq = this.findRecruitBase();
-      if (hq === 0) {
-        return hq;
+      const base = this.findRecruitBase();
+      if (base === 0) {
+        return base;
       }
-      const distance = hq.getDistanceTo(unit);
+      const distance = base.getDistanceTo(unit);
       const distanceFp = fromDouble(distance);
-      const sw = fcomSW(distanceFp, fromDouble(HQ_ALERT_DISTANCE));
+      const sw = fcomSW(distanceFp, fromDouble(BASE_RETURN_DISTANCE));
       if ((sw & FPU_C2) === 0) {                // ordered (an unordered compare sends the unit home)
-        if ((sw & FPU_C0) !== 0) {              // distance < 10.0: already near the HQ
+        if ((sw & FPU_C0) !== 0) {              // distance < 10.0: already near the base
           // UNVERIFIED: the original returns the FPU status word here; its upper 16 bits are stale.
           return sw;
         }
       }
-      const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, hq, unit, ORDER_ACTION.MOVE_ENGAGE);
+      const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, base, unit, ORDER_ACTION.MOVE_ENGAGE);
       return this.issueAsSelf(cmd);
     }
 
     // Original: sub_461b80 at 0x461b80
-    /** Post a recruit command for a thug on the HQ. */
+    /** Post a recruit command for a thug at the recruit base. */
     recruitThug() {
-      const hq = this.findRecruitBase();
-      if (hq === 0) {
-        return hq;
+      const base = this.findRecruitBase();
+      if (base === 0) {
+        return base;
       }
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, UNIT_TYPE.THUG);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, UNIT_TYPE.THUG);
       return this.issueAsSelf(cmd);
     }
 
@@ -282,14 +284,14 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461c40 at 0x461c40
-    /** Post a recruit command on the HQ for the type chosen by chooseRecruitType. */
+    /** Post a recruit command at the recruit base for the type chosen by chooseRecruitType. */
     recruitBestUnit() {
-      const hq = this.findRecruitBase();
-      if (hq === 0) {
-        return hq;
+      const base = this.findRecruitBase();
+      if (base === 0) {
+        return base;
       }
       const unitType = this.chooseRecruitType();
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, unitType);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, unitType);
       return this.issueAsSelf(cmd);
     }
 
@@ -351,16 +353,16 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461e10 at 0x461e10
     // Among this player's idle legal businesses (WORLD_LIST.BUILDINGS, KIND.BUSINESS), picks the one nearest to the
-    // HQ (start distance 10000000.0f) for which chooseBusinessType returns nonzero, and posts a
+    // recruit base (start distance 10000000.0f) for which chooseBusinessType returns nonzero, and posts a
     // CUpgradeBusinessCommand on it with that type.
-    /** Open the best affordable business in the empty owned building nearest the HQ. */
-    openBusinessNearHq() {
+    /** Open the best affordable business in the idle owned legal business nearest the recruit base. */
+    openBusinessNearBase() {
       let bestBuilding: CBusinessBuilding | 0 = 0;
       let bestDist = toFloat32(fromDouble(BUSINESS_SEARCH_START_DISTANCE));
       let bestType = 0;
-      const hq = this.findRecruitBase();
-      if (hq === 0) {
-        return hq;
+      const base = this.findRecruitBase();
+      if (base === 0) {
+        return base;
       }
       const objList = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let building = objList.seek(LIST_OP.FIRST, 0);
@@ -368,7 +370,7 @@ export class CAIPlayer extends CPlayer {
       while (building !== 0) {
         if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).getIllegalKind() === ILLEGAL_KIND.LEGAL &&
             building.getCurrentCommand() === 0) {
-          const distance = building.getDistanceTo(hq);
+          const distance = building.getDistanceTo(base);
           const distanceFp = fromDouble(distance);
           dist = toFloat32(distanceFp);
           if (x87Lt(distanceFp, fromDouble(bestDist))) {
@@ -391,13 +393,13 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461f24 at 0x461f24
     // Executes the plan flags set by updatePlan.
-    /** Carry out plan flags: recruit best/thug if HQ idle, then open a business. */
+    /** Carry out plan flags: recruit best/thug if the recruit base is idle, then open a business. */
     executePlan() {
       // any: like the original's return register, it holds the result of the last call (the caller ignores it)
       let res: any = this.findRecruitBase();
-      const hq = res;
-      if (hq !== 0) {
-        res = hq.getCurrentCommand();
+      const base = res;
+      if (base !== 0) {
+        res = base.getCurrentCommand();
         if (res === 0) {
           if (this.wantsRecruitBest !== 0) {
             res = this.recruitBestUnit();
@@ -407,7 +409,7 @@ export class CAIPlayer extends CPlayer {
         }
       }
       if (this.wantsOpenBusiness !== 0) {
-        res = this.openBusinessNearHq();
+        res = this.openBusinessNearBase();
       }
       return res;
     }
@@ -440,18 +442,18 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_462028 at 0x462028
     // Returns the last matching unit in the list.
-    /** Return a rival unit that is not a money collector within 30 cells of the HQ, or 0. */
-    findIntruderNearHq(): CCharacter | 0 {
+    /** Return a rival unit that is not a money collector within 30 cells of the recruit base, or 0. */
+    findIntruderNearBase(): CCharacter | 0 {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
-      const hq = this.findRecruitBase();
-      if (hq === 0) {
+      const base = this.findRecruitBase();
+      if (base === 0) {
         return 0;
       }
       let intruder: CCharacter | 0 = 0;
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-          const distance = hq.getDistanceTo(unit);
+          const distance = base.getDistanceTo(unit);
           const distanceFp = fromDouble(distance);
           if (x87Lt(distanceFp, fromDouble(INTRUDER_DISTANCE))) {
             intruder = unit;
@@ -500,7 +502,7 @@ export class CAIPlayer extends CPlayer {
           player = objList.seek(LIST_OP.NEXT, 0);
         } while (player !== 0);
       }
-      this.intruderTarget = this.findIntruderNearHq();
+      this.intruderTarget = this.findIntruderNearBase();
       // cash left after the planned recruits
       let budget = this.getCash();
       if (this.chooseRecruitType() !== UNIT_TYPE.THUG) {

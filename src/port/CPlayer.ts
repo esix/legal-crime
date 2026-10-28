@@ -911,31 +911,31 @@ export class CPlayer extends CGameObject {
         }
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let hq = buildings.seek(LIST_OP.FIRST, 0);
+      let candidate = buildings.seek(LIST_OP.FIRST, 0);
       let found = false;
-      while (hq !== 0) {
-        if (hq.getOwner() === this && hq.getKind() === KIND.HQ) {
-          if (hq.getCurrentCommand() === 0) { found = true; break; }
-          const command = hq.getCurrentCommand() as CCommand;
+      while (candidate !== 0) {
+        if (candidate.getOwner() === this && candidate.getKind() === KIND.HQ) {
+          if (candidate.getCurrentCommand() === 0) { found = true; break; }
+          const command = candidate.getCurrentCommand() as CCommand;
           if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
         }
-        hq = buildings.seek(LIST_OP.NEXT, 0);
+        candidate = buildings.seek(LIST_OP.NEXT, 0);
       }
       if (!found) {
-        hq = buildings.seek(LIST_OP.FIRST, 0);
-        while (hq !== 0) {
-          if (hq.getOwner() === this && hq.getKind() === KIND.BUSINESS && (hq as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER) {
-            if (hq.getCurrentCommand() === 0) { found = true; break; }
-            const command = hq.getCurrentCommand() as CCommand;
+        candidate = buildings.seek(LIST_OP.FIRST, 0);
+        while (candidate !== 0) {
+          if (candidate.getOwner() === this && candidate.getKind() === KIND.BUSINESS && (candidate as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER) {
+            if (candidate.getCurrentCommand() === 0) { found = true; break; }
+            const command = candidate.getCurrentCommand() as CCommand;
             if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) { found = true; break; }
           }
-          hq = buildings.seek(LIST_OP.NEXT, 0);
+          candidate = buildings.seek(LIST_OP.NEXT, 0);
         }
         if (!found) {
           return 0;
         }
       }
-      const base = hq as CHotelHQ | CBusinessBuilding;   // found: the loop stopped on it
+      const base = candidate as CHotelHQ | CBusinessBuilding;   // found: the loop stopped on it
       this.recruitBaseId = base.getObjectId() & 0xffff;
       return base;
     }
@@ -987,9 +987,9 @@ export class CPlayer extends CGameObject {
     // Original: sub_432384 at 0x432384
     /** Returns the recruit base's current recruit command progress, or -1 if there is none. */
     getRecruitProgress(): number {
-      const hq = this.findRecruitBase();
-      if (hq !== 0) {
-        const command = hq.getCurrentCommand();
+      const base = this.findRecruitBase();
+      if (base !== 0) {
+        const command = base.getCurrentCommand();
         if (command !== 0) {
           if ((command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
             const p = command.getProgress();
@@ -1012,12 +1012,12 @@ export class CPlayer extends CGameObject {
       if (base === 0) {
         return base;
       }
-      const hq = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
+      const recruitBase = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
       const slotIdx = int16(slot);
       if (ugt(slotIdx, 8)) {
-        return hq;
+        return recruitBase;
       }
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, hq, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
+      const cmd = new CRecruitCommand().initRecruitCommand(this.world, recruitBase, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
       return this.world.issueCommand(cmd);
     }
 

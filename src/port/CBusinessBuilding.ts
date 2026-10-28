@@ -289,20 +289,20 @@ export class CBusinessBuilding extends CStaticObject {
                   break next;
                 }
                 if (row < 5) {
-                  const policePoints = own.getPermitFavourCost(int16(bizType));
+                  const favourCost = own.getPermitFavourCost(int16(bizType));
                   let message;
-                  if (policePoints < 1) {
+                  if (favourCost < 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 9);   // "Upgrade to %s ($%s)"
                     message = format(fmt, bizEntry.name, numStr);
-                  } else if (policePoints === 1) {
+                  } else if (favourCost === 1) {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xa);   // "Upgrade to %s ($%s and 1 Police favour point)"
                     message = format(fmt, bizEntry.name, numStr);
                   } else {
                     const numStr = formatNumberWithSpaces(bizEntry.price);
                     const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xb);   // "Upgrade to %s ($%s and %ld Police favour points)"
-                    message = format(fmt, bizEntry.name, numStr, policePoints);
+                    message = format(fmt, bizEntry.name, numStr, favourCost);
                   }
                   setGameHudButton((bizType + BUILDING_COMMAND.UPGRADE_FIRST) & 0xffff, int16(row), HUD_SPRITE.UPGRADE, message, 0x75);   // 'u'
                 }
@@ -503,9 +503,10 @@ export class CBusinessBuilding extends CStaticObject {
 
 
     // Original: sub_421e40 at 0x421e40
-    // The object actions of issueCommand, BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half the price, the type is re-rolled),
-    // SET_TRAINING_CENTER makes it the headquarters, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH
-    // destroys it (paid with the sender's favours). The switch is on id - 0xb.
+    // The object actions of issueCommand, BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half
+    // the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the owner's recruit base,
+    // CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the sender's favours). The switch
+    // is on id - 0xb.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       const eventIndex = int16(eventCode) - 0xb;
       if (ugt(eventIndex, 3)) {
@@ -521,10 +522,10 @@ export class CBusinessBuilding extends CStaticObject {
           // float64 0.5; truncated to int32
           const salePrice = crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
           ownerPlayer.addIncome(salePrice);
-          const bizClass = BUSINESS_TYPES[this.businessType].tier;
+          const tier = BUSINESS_TYPES[this.businessType].tier;
           const blk = this.parentBlock as CCityBlock;
           const districtClass = blk.getDistrictClass();
-          const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(districtClass, bizClass);
+          const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(districtClass, tier);
           this.setBusinessType(newType);
           this.collectIncome();
           this.setOwner(0);
