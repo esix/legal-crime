@@ -61,6 +61,15 @@ import type { ElemPtr } from "../runtime/mem.ts";
 const EPISODE_TIP_INDEX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const FBI_RAID_METER_SCALE = 210;           // FBI raid progress (0..1) to meter pixels
+// The sync window appears after SYNC_WINDOW_DELAY_MS without a new sync phase; its meter's scale is the minutes
+// waited so far (it fills within each minute).
+const SYNC_WINDOW_DELAY_MS = 5000;
+const SYNC_METER_PERIOD_MS = 60000;
+// Edge scrolling, in pixels per second (divided by the ticks per second for a per-frame step): the start step and the
+// growth per frame, and the top speed; a pause longer than EDGE_SCROLL_PAUSE_MS restarts at the start step.
+const EDGE_SCROLL_STEP_PER_SECOND = 200;
+const EDGE_SCROLL_MAX_PER_SECOND = 1000;
+const EDGE_SCROLL_PAUSE_MS = 350;
 
 export class CGameScreen {
     // Fields in layout order (runtime/layouts.ts "CGameScreen").
@@ -665,21 +674,20 @@ function mapDiagonalCells(screen: CGameScreen): number {
   return int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight());
 }
 
-// runFrame: edge scrolling. The step (edgeScrollSpeed, pixels per frame) restarts at 0xc8 / ticks per second after
-// more than 0x15e ms without edge scrolling, and otherwise grows by that much each frame up to 0x3e8 / ticks per
-// second; the view then scrolls in edgeScrollDirX / edgeScrollDirY, clamped to the map.
+// runFrame: edge scrolling (EDGE_SCROLL_*: edgeScrollSpeed is pixels per frame); the view scrolls in edgeScrollDirX /
+// edgeScrollDirY, clamped to the map.
 function updateEdgeScroll(screen: CGameScreen) {
   const now = readTickCount();
   // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
   // always >= 3.
-  if (!((now | 0) <= ((screen.lastEdgeScrollTick + 0x15e) | 0))) {
-    screen.edgeScrollSpeed = idiv32(0xc8, G.app.getTicksPerSecond(), 0x4103db);
+  if (!((now | 0) <= ((screen.lastEdgeScrollTick + EDGE_SCROLL_PAUSE_MS) | 0))) {
+    screen.edgeScrollSpeed = idiv32(EDGE_SCROLL_STEP_PER_SECOND, G.app.getTicksPerSecond(), 0x4103db);
   } else {
-    const speedStep = idiv32(0xc8, G.app.getTicksPerSecond(), 0x4103fa);
+    const speedStep = idiv32(EDGE_SCROLL_STEP_PER_SECOND, G.app.getTicksPerSecond(), 0x4103fa);
     screen.edgeScrollSpeed = (screen.edgeScrollSpeed + speedStep) | 0;
-    const maxSpeed = idiv32(0x3e8, G.app.getTicksPerSecond(), 0x410422);
+    const maxSpeed = idiv32(EDGE_SCROLL_MAX_PER_SECOND, G.app.getTicksPerSecond(), 0x410422);
     if (!(maxSpeed >= screen.edgeScrollSpeed)) {
-      screen.edgeScrollSpeed = idiv32(0x3e8, G.app.getTicksPerSecond(), 0x410440);
+      screen.edgeScrollSpeed = idiv32(EDGE_SCROLL_MAX_PER_SECOND, G.app.getTicksPerSecond(), 0x410440);
     }
   }
   if (screen.edgeScrollDirX >= 0 || screen.edgeScrollDirY >= 0) {
@@ -770,8 +778,8 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
       }
       drawSyncPanel(screen, backBuffer, blitRect);
       const waited = (readTickCount() - screen.syncWaitStartTick) | 0;
-      const minutes = (((waited / 0xea60) | 0) + 1) | 0;
-      let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, 0xea60), 0x410737);
+      const minutes = (((waited / SYNC_METER_PERIOD_MS) | 0) + 1) | 0;
+      let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, SYNC_METER_PERIOD_MS), 0x410737);
       if (percent > 0x64) {
         percent = 0x64;
       }
@@ -796,7 +804,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
     if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow() !== 0) {
       break L_restartSyncWait;
     }
-    if ((readTickCount() | 0) <= ((screen.syncWaitStartTick + 0x1388) | 0)) {
+    if ((readTickCount() | 0) <= ((screen.syncWaitStartTick + SYNC_WINDOW_DELAY_MS) | 0)) {
       return;
     }
     screen.isSyncWindowShown = 1;
