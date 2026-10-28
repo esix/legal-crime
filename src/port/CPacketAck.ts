@@ -114,7 +114,7 @@ export class CPacketAck extends CPacket {
     stampSendTimes() {
         let tick = readTickCount() | 0;
         this.lastSendTick = tick;
-        if (!((this.firstSendTick | 0) > 0)) {
+        if ((this.firstSendTick | 0) <= 0) {
             tick = readTickCount() | 0;
             this.firstSendTick = tick;
         }
@@ -217,38 +217,36 @@ export class CPacketAck extends CPacket {
 
     // Original: sub_45a600 at 0x45a600
     // The first argument is never read; slotList is a CList of CNetPlayerSlot items. Builds "-2 %ld\n" with
-    // LINK_CONTROL_MSG.PLAYER_TABLE, then after the text's NUL the item count (word) and for each item its id byte and its 16-byte SOCKADDR_IN.
+    // LINK_CONTROL_MSG.PLAYER_TABLE, then after the text's NUL the item count (word) and for each item its id byte
+    // and its 16-byte SOCKADDR_IN.
     /** Formats a PLAYER_TABLE link control message followed by slot count and each slot's id and address. */
-    buildPlayerTable(unused1: number, slotList: CList<CNetPlayerSlot>) {
+    buildPlayerTable(unused1: number, slotList: CList<CNetPlayerSlot>): void {
         this.payload.fill(0);
-        let value: any = storeText(this.payload, 1, format("-2 %ld\n", LINK_CONTROL_MSG.PLAYER_TABLE));   // any: an offset, then the slot count, slots, player ids and addresses
+        const textEnd = storeText(this.payload, 1, format("-2 %ld\n", LINK_CONTROL_MSG.PLAYER_TABLE));
         // the original keeps the offset in a 16-bit register
-        let offset = (value + 2) & 0xffff;
-        value = slotList.getCount();
-        wr16(this.payload, int16(offset), value & 0xffff);
+        let offset = (textEnd + 2) & 0xffff;
+        const slotCount = slotList.getCount();
+        wr16(this.payload, int16(offset), slotCount & 0xffff);
         offset = (offset + 2) & 0xffff;
-        value = slotList.moveFirst();
-        let slot: CNetPlayerSlot | 0 = value;
+        let slot = slotList.moveFirst();
         while (slot !== 0) {
-            value = slot.getPlayerId();
+            const playerId = slot.getPlayerId();
             // Original bug: the original can overflow payload here (this byte store and the 0x10-byte copy): the offset
             // grows by 1 + 0x10 per item with no bound against 0x100, so writes past the payload would hit payloadLength
             // and the rest of the object. Ported literally, no bounds check: here a byte store past the payload is
             // dropped and the memmove throws there.
-            this.payload[int16(offset)] = value & 0xff;
+            this.payload[int16(offset)] = playerId & 0xff;
             offset = (offset + 1) & 0xffff;
-            value = slot.getAddress();
             // src is the item's nested SOCKADDR_IN struct object and dst a byte view: memmove serializes its 16 bytes
             // little-endian.
-            memmove(this.payload.subarray(int16(offset)), value, 0x10);
+            const address = slot.getAddress();
+            memmove(this.payload.subarray(int16(offset)), address, 0x10);
             offset = (offset + 0x10) & 0xffff;
-            value = slotList.moveNext();
-            slot = value;
+            slot = slotList.moveNext();
         }
 
         this.payload[0] = offset & 0xff;
         this.payloadLength = int16(offset) + 1;
-        return value;
     }
 
     // Original: sub_45a6b5 at 0x45a6b5
@@ -404,22 +402,17 @@ export class CPacketAck extends CPacket {
     // (word count; each record = id byte + 16-byte SOCKADDR_IN) marks the slot found by id or creates one, then
     // deletes the slots that stayed unmarked.
     /** Rebuilds the comm's player-slot list from a PLAYER_TABLE packet. */
-    applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number) {
-      let retVal: any = comm.getSlotList();   // any: the slot list, then slots and numbers
-      const slotList: CList<CNetPlayerSlot> = retVal;
-      retVal = slotList.moveFirst();
-      let slotItem: CNetPlayerSlot | 0 = retVal;
+    applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number): void {
+      const slotList: CList<CNetPlayerSlot> = comm.getSlotList();
+      let slotItem: CNetPlayerSlot | 0 = slotList.moveFirst();
       // first pass: unmark every slot
       while (slotItem !== 0) {
         slotItem.setListed(0);
-        retVal = slotList.moveNext();
-        slotItem = retVal;
+        slotItem = slotList.moveNext();
       }
-      retVal = strlen(this.payload.subarray(1));
-      retVal = (retVal + 2) | 0;
-      let readPos = retVal & 0xffff;
-      retVal = int16(retVal);
-      const recordCount = rd16s(this.payload, retVal);
+      const textEnd = (strlen(this.payload.subarray(1)) + 2) | 0;
+      let readPos = textEnd & 0xffff;
+      const recordCount = rd16s(this.payload, int16(textEnd));
       readPos = (readPos + 2) & 0xffff;
       let recordIndex = 0;
       let slotId = 0;
@@ -429,8 +422,7 @@ export class CPacketAck extends CPacket {
           const recId = this.payload[int16(readPos)];
           slotId = recId;
           readPos = (readPos + 1) & 0xffff;
-          retVal = comm.findSlotById(recId);
-          slotItem = retVal;
+          slotItem = comm.findSlotById(recId);
           if (slotItem !== 0) {
             slotItem.setListed(1);
           } else {
@@ -438,45 +430,39 @@ export class CPacketAck extends CPacket {
             if (slotItem === 0) {
               // search downward for an id that has a slot
               do {
-                retVal = comm.findSlotById(searchId);
-                slotItem = retVal;
+                slotItem = comm.findSlotById(searchId);
                 searchId = (searchId - 1) & 0xff;
               } while (slotItem === 0);
             }
-            let newSlot = new CNetPlayerSlot();
+            const slotMemory = new CNetPlayerSlot();
             const off = int16(readPos);
             // the 16 payload bytes are the by-value SOCKADDR_IN, passed as four dwords
-            newSlot = newSlot.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
+            const newSlot = slotMemory.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
               rd32(this.payload, off + 8), rd32(this.payload, off + 0xc), ownPlayerId);
             slotList.insertItem(LIST_INSERT.AFTER, newSlot);
             newSlot.setListed(1);
           }
           readPos = (readPos + 0x10) & 0xffff;
           recordIndex = (recordIndex + 1) & 0xffff;
-          if (!(int16(recordIndex) < recordCount)) break;
+          if (int16(recordIndex) >= recordCount) break;
         }
       }
       // second pass: delete the slots that stayed unmarked
       // Original bug: after a deletion the pass restarts at the head and then steps to the next slot at once, so the
       // new head is never tested; an unlisted slot there survives this rebuild.
-      retVal = slotList.moveFirst();
-      slotItem = retVal;
+      slotItem = slotList.moveFirst();
       if (slotItem !== 0) {
         do {
-          retVal = slotItem.isListed();
-          if ((retVal & 0xffff) === 0) {
-            retVal = slotList.removeCurrent();
+          if ((slotItem.isListed() & 0xffff) === 0) {
+            slotList.removeCurrent();
             if ((slotItem as CNetPlayerSlot | 0) !== 0) {
-              retVal = slotItem.destroy(1);
+              slotItem.destroy(1);
             }
-            retVal = slotList.moveFirst();
+            slotList.moveFirst();
           }
-          retVal = slotList.moveNext();
-          slotItem = retVal;
+          slotItem = slotList.moveNext();
         } while (slotItem !== 0);
       }
-      // the last navigate result (0)
-      return retVal;
     }
 
     // Original: sub_45a908 at 0x45a908

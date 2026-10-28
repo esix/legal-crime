@@ -69,16 +69,13 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444980 at 0x444980
-    // Returns the result of the last call made.
     /** Appends the item to the list; deletes it if the insert fails. */
-    appendItem(item: CGameSetupPlayer) {
-      let result: any = this.items.insertItem(LIST_INSERT.BACK, item);   // any: the insert's status, then the destructor's result
-      if ((result & 0xffff) !== 1) {
+    appendItem(item: CGameSetupPlayer): void {
+      if ((this.items.insertItem(LIST_INSERT.BACK, item) & 0xffff) !== 1) {
         if ((item as CGameSetupPlayer | 0) !== 0) {
-          result = item.destroy(1);
+          item.destroy(1);
         }
       }
-      return result;
     }
 
     // Original: sub_4449f0 at 0x4449f0
@@ -198,19 +195,15 @@ export class CGameSetupPlayerList {
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
     areAllItemsReady() {
       let allReady = 1;
-      let result: any = this.items.getCount();   // any: the count, then items and ready flags
-      if (int16(result) < allReady) {
+      if (int16(this.items.getCount()) < 1) {
         return 0;
       }
-      result = this.items.moveFirst();
-      let item: CGameSetupPlayer | 0 = result;
+      let item: CGameSetupPlayer | 0 = this.items.moveFirst();
       while (item !== 0) {
-        result = item.getReadyFlag();
-        if ((result & 0xffff) === 0) {
+        if ((item.getReadyFlag() & 0xffff) === 0) {
           allReady = 0;
         }
-        result = this.items.moveNext();
-        item = result;
+        item = this.items.moveNext();
       }
       return allReady;
     }

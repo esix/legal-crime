@@ -156,12 +156,11 @@ export class CNetPlayerSlot extends CRefItem {
     // the in-order run. A CONTROL_MSG.PING is answered with a PING_REPLY CPacketAck sent through sendPacket; a
     // PING_REPLY is passed to recordPingReply. A packet already delivered is deleted.
     /** Record receive, process ack, insert in order, answer pings. */
-    receivePacket(packet: CPacketAck) {
+    receivePacket(packet: CPacketAck): void {
       this.lastReceiveTick = readTickCount() | 0;
       const { sequence, ackSequence } = packet.readHeader();
       this.acknowledgeUpTo(ackSequence);
-      let result: any = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq);   // any: a flag, then numbers and packets
-      let isDuplicate = (result & 0xffff) !== 0;               // already delivered
+      let isDuplicate = (this.isSeqAtOrBefore(sequence, this.lastInOrderSeq) & 0xffff) !== 0;   // already delivered
       if (!isDuplicate) {
         // insert it before the first queued packet that does not come before it
         const scanList = this.receivedList;
@@ -172,8 +171,7 @@ export class CNetPlayerSlot extends CRefItem {
         if (item === 0) {
           this.receivedList.insertItem(LIST_INSERT.BACK, packet);
         } else {
-          result = item.getSequence();
-          isDuplicate = result === sequence;
+          isDuplicate = item.getSequence() === sequence;
           if (!isDuplicate) {
             this.receivedList.insertItem(LIST_INSERT.BEFORE, packet);
           }
@@ -193,25 +191,24 @@ export class CNetPlayerSlot extends CRefItem {
             item = runList.moveNext();
           } while (item !== 0);
         }
-        result = packet.getControlMessageType();
-        if (result === CONTROL_MSG.PING) {
+        if (packet.getControlMessageType() === CONTROL_MSG.PING) {
           // Original bug: when readPingMessage fails to parse the stamp, the original uses stack garbage; 0 here.
           const sendTick = packet.readPingMessage().sendTick ?? 0;
           let reply = new CPacketAck().initPacketAck();
           reply.buildPingReply(this.senderId & 0xff, sendTick);
-          return this.sendPacket(reply);
+          this.sendPacket(reply);
+          return;
         }
-        result = packet.getControlMessageType();
-        if (result !== CONTROL_MSG.PING_REPLY) {
-          return result;
+        if (packet.getControlMessageType() !== CONTROL_MSG.PING_REPLY) {
+          return;
         }
         // Original bug: when readPingReplyMessage fails to parse the stamp, the original uses stack garbage; 0 here.
-        return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
+        this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
+        return;
       }
       if ((packet as CPacketAck | 0) !== 0) {
-        result = packet.destroy(1);
+        packet.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_45b030 at 0x45b030
@@ -304,7 +301,7 @@ export class CNetPlayerSlot extends CRefItem {
     // seq == ref + 1, or the wrap case seq == 0 && ref == -2.
     /** Returns 1 if seq is the successor of ref (with wrap). */
     isNextSeq(seq: number, ref: number) {
-      if (!((seq | 0) !== 0) && (ref | 0) === -2) {
+      if ((seq | 0) === 0 && (ref | 0) === -2) {
         return 1;
       }
       const refNext = (ref + 1) | 0;

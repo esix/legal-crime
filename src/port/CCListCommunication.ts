@@ -131,18 +131,18 @@ export class CCListCommunication {
     }
 
     // Original: sub_4401e1 at 0x4401e1
-    // The message carries (host, port). Returns the result of the last call (no caller reads it).
+    // The message carries (host, port).
     /** Adds the server address in the message to the server address list if new; frees the message. */
-    addServerAddressFromMessage(message: CDatagram) {
-      return addAddressIfNew(this.serverAddressList, message, message.readDiscoveryServer());
+    addServerAddressFromMessage(message: CDatagram): void {
+      addAddressIfNew(this.serverAddressList, message, message.readDiscoveryServer());
     }
 
     // Original: sub_4402e0 at 0x4402e0
     // The same as addServerAddressFromMessage, but the message carries (name, host, port) and the item goes to the
-    // peer list. Returns the result of the last call (no caller reads it).
+    // peer list.
     /** Adds the peer address in the message to the peer list if new; frees the message. */
-    addPeerAddressFromMessage(message: CDatagram) {
-      return addAddressIfNew(this.peerList, message, message.readDiscoveryPeer());
+    addPeerAddressFromMessage(message: CDatagram): void {
+      addAddressIfNew(this.peerList, message, message.readDiscoveryPeer());
     }
 
     // Original: sub_4405f8 at 0x4405f8
@@ -205,9 +205,9 @@ export class CCListCommunication {
       });
       licenceFile.close();
       if ((this.licenceId | 0) >= LICENCE_ID_FIRST_CHECKED) {
-        checksum = stage;
+        checksum = 0;
         // checksum of the first five licence words: odd indices count once, even indices ten times
-        let i = stage;
+        let i = 0;
         do {
           if ((i & 1) === 1) {
             checksum = (checksum + licenceWords[i]) | 0;
@@ -986,7 +986,7 @@ export class CCListCommunication {
                 if (msg.getMessageType() === DATAGRAM_TYPE.LOGOUT_ACK) {
                   done = 1;
                   if (msg !== 0) {
-                    msg.destroy(done);
+                    msg.destroy(1);
                   }
                   continue;
                 }
@@ -1080,12 +1080,11 @@ export class CCListCommunication {
         return datagram;
       }
       sender.isActive = 1;
-      const peers2 = this.peerList;
-      peers2.removeCurrent();
-      let peer = peers2.moveFirst();
+      peers.removeCurrent();
+      let peer = peers.moveFirst();
       if (peer !== 0 && peer.isActive !== 0) {
         do {
-          peer = peers2.moveNext();
+          peer = peers.moveNext();
           if (peer === 0) break;
         } while (peer.isActive !== 0);
       }
@@ -1101,41 +1100,33 @@ export class CCListCommunication {
 // The body of addServerAddressFromMessage and addPeerAddressFromMessage (the original has two identical copies):
 // builds a CNetAddress for the address read from the message and appends it to the list unless an item with the
 // same address (sinAddr) and port (sinPort) is already there; otherwise deletes it. The message is always deleted.
-// Returns the result of the last call.
-function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null) {
-  let result: any = address !== null ? 1 : 0;   // any: a flag, the new item, then call results
+function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null): void {
   if (address !== null) {
     const addrItem = new CNetAddress().initNetAddress();
-    result = addrItem;
     if ((addrItem as CNetAddress | 0) !== 0) {
-      result = addrItem.resolveAddress(address.host, address.port);
-      if (result !== 0) {
+      if (addrItem.resolveAddress(address.host, address.port) !== 0) {
         let found = false;
-        result = list.moveFirst();
-        let item: CNetAddress | 0 = result;
+        let item: CNetAddress | 0 = list.moveFirst();
         while (item !== 0) {
           if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
             found = true;
             break;
           }
-          result = list.moveNext();
-          item = result;
+          item = list.moveNext();
         }
         let inserted = false;
         if (!found) {
-          result = list.insertItem(LIST_INSERT.BACK, addrItem);
-          inserted = (result & 0xffff) === 1;
+          inserted = (list.insertItem(LIST_INSERT.BACK, addrItem) & 0xffff) === 1;
         }
         if (!inserted) {
-          result = addrItem.destroy(1);
+          addrItem.destroy(1);
         }
       } else {
-        result = addrItem.destroy(1);
+        addrItem.destroy(1);
       }
     }
   }
   if ((message as CDatagram | 0) !== 0) {
-    result = message.destroy(1);
+    message.destroy(1);
   }
-  return result;
 }

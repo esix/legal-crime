@@ -132,13 +132,13 @@ export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messa
     }
     if (sumChatLineCounts(chatList, 0) > CHAT_MAX_LINES) {
         for (;;) {
-            if (!(sumChatLineCounts(chatList, 1) > CHAT_MAX_LINES)) break;
+            if (sumChatLineCounts(chatList, 1) <= CHAT_MAX_LINES) break;
             item = chatList.moveFirst();
             chatList.removeCurrent();
             if (item !== 0) {
                 item.destroy(1);
             }
-            if (!(sumChatLineCounts(chatList, 0) > CHAT_MAX_LINES)) break;
+            if (sumChatLineCounts(chatList, 0) <= CHAT_MAX_LINES) break;
         }
     }
     return 0;

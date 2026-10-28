@@ -240,25 +240,21 @@ export class CCUDPGameServerComm implements GameCommunication {
     // CPacketAck every 1000 ms when isPingEnabled is set (recorded with recordPingSent), receives all pending
     // datagrams, dispatches the in-order packets (control / message / game), sends the outgoing packets (moving
     // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(LOOP_SLEEP_MS).
+    // (The original returns whatever Sleep left; the only caller ignores it.)
     /** Network thread loop: pings, receive, dispatch, send and resend packets. */
-    runThreadLoop() {
+    runThreadLoop(): void {
       let packet: CPacketAck | 0 = 0;
-      let result: any = 1;   // any: reused for numbers and packets (popped, peeked or due for resending)
-      this.isThreadRunning = result;
-      if (result === 0) {
-        return;
-      }
+      this.isThreadRunning = 1;
+      // (the original then tests the flag it has just set)
       do {
-        result = this.lock();
-        if (result !== 0) {
+        if (this.lock() !== 0) {
           if (this.isPingEnabled !== 0) {
-            result = readTickCount();
-            if ((result | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
+            if ((readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
               let ping = new CPacketAck().initPacketAck();
               if ((ping as CPacketAck | 0) !== 0) {
-                result = readTickCount();
-                this.lastPingTick = result | 0;
-                ping.buildPingRequest(this.localPlayerId & 0xff, result);
+                const now = readTickCount();
+                this.lastPingTick = now | 0;
+                ping.buildPingRequest(this.localPlayerId & 0xff, now);
                 ping.setHeader(0, 0, this.receiveSequence);
                 this.transmitToServer(ping);
                 this.recordPingSent(this.lastPingTick);
@@ -270,45 +266,34 @@ export class CCUDPGameServerComm implements GameCommunication {
             this.acceptIncomingPacket(received);
           }
           // dispatch the queued messages
-          result = this.popInOrderPacket();
-          packet = result;
-          if (result !== 0) {
+          packet = this.popInOrderPacket();
+          if (packet !== 0) {
             do {
-              result = (packet as CPacketAck).isLinkControlMessage();
-              if (result !== 0) {
-                this.applyControlPacket(packet as CPacketAck);
+              if (packet.isLinkControlMessage() !== 0) {
+                this.applyControlPacket(packet);
+              } else if (packet.isTextControlMessage() !== 0) {
+                this.enqueueMessagePacket(packet);
               } else {
-                result = (packet as CPacketAck).isTextControlMessage();
-                if (result !== 0) {
-                  this.enqueueMessagePacket(packet as CPacketAck);
-                } else {
-                  this.enqueueGamePacket(packet as CPacketAck);
-                }
+                this.enqueueGamePacket(packet);
               }
-              result = this.popInOrderPacket();
-              packet = result;
-            } while (result !== 0);
+              packet = this.popInOrderPacket();
+            } while (packet !== 0);
           }
           // send the outgoing packets, moving each one sent to the awaiting-ack list
-          result = this.peekOutgoingPacket();
-          packet = result;
-          if (result !== 0) {
+          packet = this.peekOutgoingPacket();
+          if (packet !== 0) {
             for (;;) {
-              result = this.transmitToServer(packet as CPacketAck);
-              if (result === 0) break;
+              if (this.transmitToServer(packet) === 0) break;
               this.moveSentToAwaitingAck();
-              result = this.peekOutgoingPacket();
-              packet = result;
-              if (result === 0) break;
+              packet = this.peekOutgoingPacket();
+              if (packet === 0) break;
             }
           }
           // resend overdue packets
           for (;;) {
-            result = this.findPacketToResend();
-            packet = result;
-            if (result === 0) break;
-            result = this.transmitToServer(result);
-            if (result === 0) break;
+            packet = this.findPacketToResend();
+            if (packet === 0) break;
+            if (this.transmitToServer(packet) === 0) break;
             // empty function
             doNothing();
           }
@@ -316,9 +301,6 @@ export class CCUDPGameServerComm implements GameCommunication {
         }
         Sleep(LOOP_SLEEP_MS);
       } while (this.isThreadRunning !== 0);
-      // Divergence: the original returns whatever Sleep left; the only caller ignores it, so nothing is returned
-      // here.
-      return;
     }
 
     // Original: sub_465e00 at 0x465e00
@@ -541,59 +523,44 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Link control message: JOIN_ACCEPTED stores the parsed id byte in localPlayerId; GAME_FULL queues a new
     // CONTROL_MSG.GAME_FULL ("-1 10") CPacket on messagePacketInbox (deleted if the insert fails); PLAYER_DROPPED and
     // the others do nothing. The packet is always deleted.
-    // Returns the last callee's result (tracked below; the only caller ignores it).
     /** Applies a link control packet: JOIN_ACCEPTED sets own id, GAME_FULL queues a message; deletes it. */
-    applyControlPacket(packet: CPacketAck) {
-      let result = packet.parseControlType();
-      if (result === LINK_CONTROL_MSG.JOIN_ACCEPTED) {
-        result = packet.readControlPlayerId();
-        this.localPlayerId = int8(result);
-      } else if (result === LINK_CONTROL_MSG.GAME_FULL) {
-        result = new CPacket();
-        let newPacket = result;
+    applyControlPacket(packet: CPacketAck): void {
+      const type = packet.parseControlType();
+      if (type === LINK_CONTROL_MSG.JOIN_ACCEPTED) {
+        this.localPlayerId = int8(packet.readControlPlayerId());
+      } else if (type === LINK_CONTROL_MSG.GAME_FULL) {
+        // (the original also tests operator new's result, which JS new cannot fail)
+        const newPacket = new CPacket().initPacket() as CPacket | 0;
         if (newPacket !== 0) {
-          result = newPacket.initPacket();
-          newPacket = result;
-        }
-        if (newPacket !== 0) {
-          result = newPacket.writeGameFullMessage();
-          result = this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket);
-          if ((result & 0xffff) !== 1 && newPacket !== 0) {
-            result = newPacket.destroy(1);
+          newPacket.writeGameFullMessage();
+          if ((this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket) & 0xffff) !== 1 && (newPacket as CPacket | 0) !== 0) {
+            newPacket.destroy(1);
           }
         }
       }
       if ((packet as CPacketAck | 0) !== 0) {
-        result = packet.destroy(1);
+        packet.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_465b00 at 0x465b00
-    // Returns the last callee's result (the only caller ignores it).
     /** Appends a message packet to the message inbox; deletes it if insert fails. */
-    enqueueMessagePacket(packet: CPacketAck) {
-      let result: any = this.messagePacketInbox.insertItem(LIST_INSERT.BACK, packet);   // any: the insert's status, then the destructor's result
-      if ((result & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
-        result = packet.destroy(1);
+    enqueueMessagePacket(packet: CPacketAck): void {
+      if ((this.messagePacketInbox.insertItem(LIST_INSERT.BACK, packet) & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
+        packet.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_465b35 at 0x465b35
-    // Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount. Returns the last callee's result (the only caller
-    // ignores it).
+    // Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount.
     /** Counts TURN_BEGIN packets, appends to the game inbox; deletes it if insert fails. */
-    enqueueGamePacket(packet: CPacketAck) {
-      let result: any = packet.isTurnBegin();   // any: a flag, the insert's status, then the destructor's result
-      if ((result & 0xffff) !== 0) {
+    enqueueGamePacket(packet: CPacketAck): void {
+      if ((packet.isTurnBegin() & 0xffff) !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }
-      result = this.gamePacketInbox.insertItem(LIST_INSERT.BACK, packet);
-      if ((result & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
-        result = packet.destroy(1);
+      if ((this.gamePacketInbox.insertItem(LIST_INSERT.BACK, packet) & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
+        packet.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_465d46 at 0x465d46
@@ -631,68 +598,56 @@ export class CCUDPGameServerComm implements GameCommunication {
     // receiveQueue in order; then receiveSequence is advanced over consecutive items. A duplicate / old packet is
     // deleted.
     /** Handles ping replies, trims acked sends, inserts new packets in sequence order and advances seq. */
-    acceptIncomingPacket(packet: CPacketAck) {
-      let result: any = packet.isTextControlMessage();   // any: reused for numbers and packets
-      if (result !== 0) {
-        result = packet.getControlMessageType();
-        if (result === CONTROL_MSG.PING_REPLY) {
+    acceptIncomingPacket(packet: CPacketAck): void {
+      if (packet.isTextControlMessage() !== 0) {
+        if (packet.getControlMessageType() === CONTROL_MSG.PING_REPLY) {
           // Original bug: when the stamp does not parse, the original uses stack garbage; 0 here.
-          return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
+          this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
+          return;
         }
       }
       const { sequence, ackSequence } = packet.readHeader();
       this.releaseAckedPackets(ackSequence);
-      result = isSequenceAtOrBefore(sequence, this.receiveSequence);
-      if ((result & 0xffff) === 0) {
+      if ((isSequenceAtOrBefore(sequence, this.receiveSequence) & 0xffff) === 0) {
         let queued: CPacketAck | 0;
         const queue = this.receiveQueue;
         queued = queue.moveFirst();
-        result = queued;
         if (queued !== 0) {
-          result = isSequenceBefore(queued.getSequence(), sequence);
-          if ((result & 0xffff) !== 0) {
+          if ((isSequenceBefore(queued.getSequence(), sequence) & 0xffff) !== 0) {
             for (;;) {
               queued = queue.moveNext();
-              result = queued;
               if (queued === 0) break;
-              result = isSequenceBefore(queued.getSequence(), sequence);
-              if ((result & 0xffff) === 0) break;
+              if ((isSequenceBefore(queued.getSequence(), sequence) & 0xffff) === 0) break;
             }
           }
         }
         let isDuplicate = false;
         if (queued === 0) {
-          result = this.receiveQueue.insertItem(LIST_INSERT.BACK, packet);
+          this.receiveQueue.insertItem(LIST_INSERT.BACK, packet);
         } else {
-          result = queued.getSequence();
-          if ((result | 0) === (sequence | 0)) {
+          if ((queued.getSequence() | 0) === (sequence | 0)) {
             isDuplicate = true;
           } else {
-            result = this.receiveQueue.insertItem(LIST_INSERT.BEFORE, packet);
+            this.receiveQueue.insertItem(LIST_INSERT.BEFORE, packet);
           }
         }
         if (!isDuplicate) {
           queued = queue.moveFirst();
-          result = queued;
           if (queued !== 0) {
             do {
-              result = isSequenceSuccessor(queued.getSequence(), this.receiveSequence);
-              if ((result & 0xffff) !== 0) {
+              if ((isSequenceSuccessor(queued.getSequence(), this.receiveSequence) & 0xffff) !== 0) {
                 this.receiveSequence = (this.receiveSequence + 1) | 0;
-                result = Math.floor((this.receiveSequence >>> 0) / 0xffffffff);
                 this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
               }
               queued = queue.moveNext();
-              result = queued;
             } while (queued !== 0);
           }
-          return result;
+          return;
         }
       }
       if ((packet as CPacketAck | 0) !== 0) {
-        result = packet.destroy(1);
+        packet.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_466172 at 0x466172
@@ -717,18 +672,15 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_4661e0 at 0x4661e0
-    // Returns 0 (empty list) or insertItem's result.
     /** Timestamps the outgoing queue head and moves it to the awaiting-ack list. */
-    moveSentToAwaitingAck() {
+    moveSentToAwaitingAck(): void {
       const sendQ = this.sendQueue;
       const packet = sendQ.moveFirst();
-      let result: any = packet;   // any: the packet, then the insert's status
       if (packet !== 0) {
         packet.stampSendTimes();
         sendQ.removeCurrent();
-        result = this.awaitingAckList.insertItem(LIST_INSERT.BACK, packet);
+        this.awaitingAckList.insertItem(LIST_INSERT.BACK, packet);
       }
-      return result;
     }
 
     // Original: sub_466221 at 0x466221
@@ -755,28 +707,22 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466290 at 0x466290
-    // Returns the last navigate / isSequenceAtOrBefore result.
     // Original bug: the acknowledged packets are only unlinked, never deleted (a leak); the peer-to-peer twin,
     // CNetPlayerSlot.acknowledgeUpTo, deletes them.
     /** Removes awaiting-ack packets whose sequence is <= the acknowledged sequence. */
-    releaseAckedPackets(ackSequence: number) {
+    releaseAckedPackets(ackSequence: number): void {
       const list = this.awaitingAckList;
       let packet = list.moveFirst();
-      let result: any = packet;   // any: the packet, then numbers
       if (packet !== 0) {
-        result = isSequenceAtOrBefore(packet.getSequence(), ackSequence);
-        if ((result & 0xffff) !== 0) {
+        if ((isSequenceAtOrBefore(packet.getSequence(), ackSequence) & 0xffff) !== 0) {
           for (;;) {
             list.removeCurrent();
             packet = list.moveFirst();
-            result = packet;
             if (packet === 0) break;
-            result = isSequenceAtOrBefore(packet.getSequence(), ackSequence);
-            if ((result & 0xffff) === 0) break;
+            if ((isSequenceAtOrBefore(packet.getSequence(), ackSequence) & 0xffff) === 0) break;
           }
         }
       }
-      return result;
     }
 
     // Original: sub_4651e4 at 0x4651e4

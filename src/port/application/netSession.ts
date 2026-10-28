@@ -206,11 +206,11 @@ export function startNetSession(app: CApp, isHost: number) {
 // Original: sub_41c9c3 at 0x41c9c3
 // If the host address is set, drops everything up to and including its first '/', creates the comm object
 // (server comm or peer-to-peer comm, per shouldUseServerComm) and connects to (hostAddress, hostPort); on connect
-// failure, or when the retry counter exceeds 3, shows a CInfoWindow. Returns the original's leftover value on each path (the caller ignores it).
+// failure, or when the retry counter exceeds 3, shows a CInfoWindow. (The original returns a leftover value on
+// each path; the only caller ignores it.)
 /** Creates the comm object and connects to the host address; shows errors on failure. */
-export function tryJoinByAddress(app: CApp) {
+export function tryJoinByAddress(app: CApp): void {
     let textBuf = "";
-    let result: any = app.hostAddress;   // any: the host address text, then 0 for the flags
     // Shared tail: delete the InfoWindow, then return.
     const discardInfoWindow = (infoWin: CInfoWindow) => {
         infoWin.releaseSurface();
@@ -232,7 +232,8 @@ export function tryJoinByAddress(app: CApp) {
         }
         const comm = app.gameComm;
         if (!comm || comm.openSocket() !== 0) {
-            return PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+            PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
+            return;
         }
         let startError;
         if (app.shouldUseServerComm() !== 0) {
@@ -251,17 +252,18 @@ export function tryJoinByAddress(app: CApp) {
                 textBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x16), app.hostAddress);   // "Target game in address %s do not answer!"
                 infoWin.setBodyLine(0, textBuf);
                 infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x17));   // "Try another game!"
-                return app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
+                app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
+                return;
             }
-            return discardInfoWindow(infoWin);
+            discardInfoWindow(infoWin);
+            return;
         }
-        result = 0;
-        app.isJoinPending = result;
-        app.joinViaServer = result;
+        app.isJoinPending = 0;
+        app.joinViaServer = 0;
     }
     // retry counter
     if (app.joinRetryCount <= 3) {
-        return result;
+        return;
     }
     app.isJoinPending = 0;
     app.joinViaServer = 0;
@@ -270,9 +272,10 @@ export function tryJoinByAddress(app: CApp) {
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x19));   // "Can't get game address!"
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x1a));   // "Game list server might be busy!"
         infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x1b));   // "Try another game!"
-        return app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
+        app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
+        return;
     }
-    return discardInfoWindow(infoWin);
+    discardInfoWindow(infoWin);
 }
 
 // Original: sub_41cd36 at 0x41cd36

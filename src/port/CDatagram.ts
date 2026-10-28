@@ -170,21 +170,16 @@ export class CDatagram extends CRefItem {
     // LIST_REMOVE: +0x28) == port (low word, signed); else 0.
     /** Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given game id, 16-byte host name and port. */
     matchesGameHostKey(gameId: number, hostName: string, port: number) {
-      let value;
       if (this.payloadLength < 0x1e) {
         return 0;
       }
-      value = this.getMessageType();
-      if (value !== DATAGRAM_TYPE.LIST_RECORD) {
-        value = this.getMessageType();
-        if (value !== DATAGRAM_TYPE.LIST_REMOVE) {
+      if (this.getMessageType() !== DATAGRAM_TYPE.LIST_RECORD) {
+        if (this.getMessageType() !== DATAGRAM_TYPE.LIST_REMOVE) {
           return 0;
         }
       }
-      value = this.getMessageType();
-      if (value === DATAGRAM_TYPE.LIST_RECORD) {
-        value = ntohl(rd32(this.payload, 8));
-        if ((value | 0) !== (gameId | 0)) {
+      if (this.getMessageType() === DATAGRAM_TYPE.LIST_RECORD) {
+        if ((ntohl(rd32(this.payload, 8)) | 0) !== (gameId | 0)) {
           return 0;
         }
 
@@ -200,8 +195,7 @@ export class CDatagram extends CRefItem {
         }
         return 1;
       }
-      value = ntohl(rd32(this.payload, 8));
-      if ((value | 0) !== (gameId | 0)) {
+      if ((ntohl(rd32(this.payload, 8)) | 0) !== (gameId | 0)) {
         return 0;
       }
       if (this.payloadText(0x10, 0x10) !== cString(hostName)) {
@@ -630,7 +624,7 @@ export class CDatagram extends CRefItem {
       const dst = this.payload;
       memset(dst, 0, 0x100);
       let copyLen = 0x100;
-      if (!((length | 0) > copyLen)) {
+      if ((length | 0) <= copyLen) {
         copyLen = length;
       }
       const result = memmove(dst, srcBytes, copyLen);
@@ -910,17 +904,13 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 4) {
         return null;
       }
-      let value = this.getMessageType();
-      if (value < DATAGRAM_TYPE.LOBBY_JOIN) {
+      if (this.getMessageType() < DATAGRAM_TYPE.LOBBY_JOIN) {
         return null;
       }
-      value = this.getMessageType();
-      if (value > DATAGRAM_TYPE.LOBBY_ACK) {
+      if (this.getMessageType() > DATAGRAM_TYPE.LOBBY_ACK) {
         return null;
       }
-      value = ntohl(rd32(this.payload, 2));
-      const sequence = value;
-      return sequence;
+      return ntohl(rd32(this.payload, 2));
     }
 
     // Original: sub_43ffa0 at 0x43ffa0
@@ -930,14 +920,11 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0xa) {
         return null;
       }
-      let value = this.getMessageType();
-      if (value !== DATAGRAM_TYPE.DISCOVERY_COUNTS) {
+      if (this.getMessageType() !== DATAGRAM_TYPE.DISCOVERY_COUNTS) {
         return null;
       }
-      value = ntohl(rd32(this.payload, 2));
-      const peerCount = value;
-      value = ntohl(rd32(this.payload, 6));
-      const serverCount = value;
+      const peerCount = ntohl(rd32(this.payload, 2));
+      const serverCount = ntohl(rd32(this.payload, 6));
       return { peerCount, serverCount };
     }
 

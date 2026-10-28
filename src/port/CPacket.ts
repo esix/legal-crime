@@ -177,7 +177,7 @@ export class CPacket extends CRefItem {
             return 0;
         }
         const len = this.payloadLength;
-        if (!(len <= 0xdc)) {
+        if (len > 0xdc) {
             return 0;
         }
 
@@ -275,7 +275,7 @@ export class CPacket extends CRefItem {
         const dest = this.payload;
         memset(dest, 0, 0x100);
         let copyLen = 0x100;
-        if (!(count > copyLen)) {
+        if (count <= copyLen) {
             copyLen = count;
         }
 

@@ -190,36 +190,31 @@ export class CGameList {
 
     // Original: sub_43e332 at 0x43e332
     // LIST_RECORD: update matching items or insert a new CGameSessionInfo (with a sound / Beep); LIST_REMOVE: remove
-    // matching items; the packet is deleted unless it was consumed. Returns the result of the last call made.
+    // matching items; the packet is deleted unless it was consumed.
     /** Handles LIST_RECORD (add/update game record, with sound) and LIST_REMOVE (remove record) packets. */
-    handleGameListPacket(packet: CDatagram) {
+    handleGameListPacket(packet: CDatagram): void {
       let pkt: CDatagram | 0 = packet;
       let record: CGameSessionInfo | 0;
-      let result: any = pkt.getMessageType();   // any: the message type, then records, the sort mode and call results
-      if (result === DATAGRAM_TYPE.LIST_RECORD) {
+      const msgType = pkt.getMessageType();
+      if (msgType === DATAGRAM_TYPE.LIST_RECORD) {
         record = this.gameRecords.moveFirst();
-        result = record;
         while (record !== 0) {
-          result = record.refreshSessionFromPacket(pkt as CDatagram);   // pkt becomes 0 only as the loop ends
-          if (result !== 0) {
+          if (record.refreshSessionFromPacket(pkt as CDatagram) !== 0) {   // pkt becomes 0 only as the loop ends
             pkt = 0;
             record = 0;
           } else {
             record = this.gameRecords.moveNext();
-            result = record;
           }
         }
         if (pkt === 0) {
-          result = this.sortMode;
-          if (result > GAME_SORT.HOST_NAME) {
+          const mode = this.sortMode;
+          if (mode > GAME_SORT.HOST_NAME) {
             // Quirk of the original: meant to re-sort the refreshed record, but setSortMode re-sorts only when the
             // mode changes, so this does nothing and the record keeps its old position.
-            this.setSortMode(result);
-            // Divergence: setSortMode returns nothing, so the original returns a stale value here, which cannot be
-            // represented; the port returns nothing.
+            this.setSortMode(mode);
             return;
           }
-          return result;
+          return;
         }
 
         if (G.app.isGameScreenActive() === 0) {
@@ -231,30 +226,26 @@ export class CGameList {
         }
 
         record = new CGameSessionInfo().initGameSessionInfo(pkt);
-        result = record;
         if ((record as CGameSessionInfo | 0) !== 0) {
-          return this.insertSorted(record);
+          this.insertSorted(record);
+          return;
         }
 
-      } else if (result === DATAGRAM_TYPE.LIST_REMOVE) {
+      } else if (msgType === DATAGRAM_TYPE.LIST_REMOVE) {
         record = this.gameRecords.moveFirst();
-        result = record;
         while (record !== 0) {
-          result = record.matchesSessionPacket(pkt);
-          if (result !== 0) {
-            result = this.removeCurrentItem();
+          if (record.matchesSessionPacket(pkt) !== 0) {
+            this.removeCurrentItem();
             record = 0;
           } else {
             record = this.gameRecords.moveNext();
-            result = record;
           }
         }
       }
       // any other packet type falls through to here
       if ((pkt as CDatagram | 0) !== 0) {
-        result = pkt.destroy(1);
+        pkt.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_43e465 at 0x43e465

@@ -130,10 +130,7 @@ export function dispatchListCommPackets(app: CApp): void {
 
     // new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button
     const newInfoWindow = (strId: number) => {
-        let win = new CInfoWindow();
-        const str = G.stringTable.getString(TEXT_GROUP.APP, strId);
-        win = win.initInfoWindow(str, 1);
-        return win;
+        return new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, strId), 1);
     };
 
     while (message !== 0) {
