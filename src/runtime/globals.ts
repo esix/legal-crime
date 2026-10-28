@@ -120,7 +120,7 @@ export function initGlobals(): void {
     G.cdAudio = zeroInit({}, 'CCDAudio'); // embedded object CCDAudio (vtable 0x48e7c8) (0x4a0e54)
     G.selectedScenario = 0; // the scenario chosen on the scenario screen (0xa: a single map, see selectedMapPath) (0x4a0e74)
     G.selectedMapPath = ""; // map path "Maps\<name>.map" of the chosen scenario (0x4a0e78)
-    G.businessVisionGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 vision scratch grid of the business buildings (0x4a0fa4)
+    G.businessVisionGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) vision scratch grid of the business buildings (0x4a0fa4)
     // Labels of the unit command buttons (string-table group 0x1d, set when the HUD is first filled).
     G.commandLabelGoTo = 0; // ptr -> char (string-table entry) (0x4a1368)
     G.commandLabelAttack = 0; // ptr -> char (string-table entry) (0x4a136c)
@@ -137,11 +137,11 @@ export function initGlobals(): void {
     G.commandLabelPaySnitch = 0; // ptr -> char (string-table entry) (0x4a1398)
     G.businessCategoryNames = Array.from({ length: 6 }, () => 0); // the six business category names (char*[6], from the string table) (0x4a139c)
     G.netTickerText = ""; // the scrolling ticker text of the net screen (0x4a13b4)
-    G.staticObjectVisionGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 vision scratch grid of the static objects (0x4a14b4)
+    G.staticObjectVisionGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) vision scratch grid of the static objects (0x4a14b4)
     G.bigNumberOpBuffer = new Uint8Array(256); // uint8[0x100] ("OPBUF") (0x4a1878)
     G.relayGamePool = Array.from({ length: 1000 }, () => zeroInit({}, 'CRelayGame')); // array struct CRelayGame[1000] (0x8c each, no vtable) (0x4a1978)
     G.relayPlayerPool = Array.from({ length: 1000 }, () => zeroInit({}, 'CRelayPlayer')); // array struct CRelayPlayer[1000] (0x80 each, no vtable) (0x4c3c58)
-    G.visibilityShapeGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 scratch grid of computeVisibilityShape (0x4e3058)
+    G.visibilityShapeGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) scratch grid of computeVisibilityShape (0x4e3058)
     G.infoTipLines = Array.from({ length: 21 }, () => new Array(18).fill(0)); // TIPTEXT of the 21 episodes for the info window (char*[21][18]) (0x4e341c)
     G.udpGameComm = 0; // the UDP game communication object (CCUDPGameCommunication), or 0 (0x4e3a04)
     G.tickerNames = Array.from({ length: 8 }, () => 0); // the eight names of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
@@ -154,7 +154,7 @@ export function initGlobals(): void {
     G.commandLinePlayerName = ""; // char[0x1e] in the original (player name from "-name") (0x4e4dcc)
 }
 
-// Not in G: runtime-library (CRT) internal state, owned by the host CRT shims:
+// Not in G: runtime-library (CRT) internal state; port/crt.ts keeps what it needs of it as module state:
 //   0x49f568 (array of 8-byte records (runtime library))
 //   0x49fb0c (array uint8[0x3c] (flag bytes, runtime library))
 //   0x49fb48 (array dword[0x3c] (handles, runtime library))

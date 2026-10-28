@@ -587,7 +587,7 @@ function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void
             if (b.length > 0) b[b.length - 1] = 0;
             if (!crtWarned.has(who)) {
                 crtWarned.add(who);
-                console.warn('UNVERIFIED (X8): ' + who + ' overflowed a ' + b.length + '-byte buffer; truncated');
+                console.warn('UNVERIFIED: ' + who + ' overflowed a ' + b.length + '-byte buffer; truncated');
             }
         },
     };
