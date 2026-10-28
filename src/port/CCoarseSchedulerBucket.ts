@@ -78,7 +78,7 @@ export class CCoarseSchedulerBucket {
     // Original: sub_417810 at 0x417810
     // Callback of the bucket array's vector destructor.
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
-    destructCoarseSchedulerBucket(flags: number): this {
+    destroy(flags: number): this {
         setClass(this, CCoarseSchedulerBucket);
         this.items.destroyList();     // CList destroy
         if ((flags & 1) !== 0) {

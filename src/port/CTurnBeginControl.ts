@@ -1,4 +1,5 @@
-// Network control that starts a lockstep turn; extends CControl. Factory id 5.
+// Network control that starts the next turn sync phase (the number CTurnAckControl acknowledges); extends CControl.
+// Factory id 5.
 // Original: vtable 0x476284, size 0x14.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
@@ -12,7 +13,7 @@ export class CTurnBeginControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
-    declare lockstepTurn: number;
+    declare syncPhase: number;               // the sync phase to begin (int8)
 
     // Original: sub_404756 at 0x404756
     getFactoryId() {
@@ -25,18 +26,18 @@ export class CTurnBeginControl extends CControl {
       // Draws a random number and discards the result. Keep it: every peer executes this control, so the draw
       // keeps the peers' random number generators in step with the original's.
       randomBelow(0x7fff);
-      this.world.beginLockstepTurn(this.lockstepTurn);
+      this.world.beginLockstepTurn(this.syncPhase);
       return 1;
     }
 
     // Original: sub_404788 at 0x404788
     writeToStream(stream: CGameOutput) {
-      return stream.writeInt8(this.lockstepTurn);
+      return stream.writeInt8(this.syncPhase);
     }
 
     // Original: sub_4047a3 at 0x4047a3
     readFromStream(stream: CGameInput) {
-      this.lockstepTurn = stream.readInt8();
+      this.syncPhase = stream.readInt8();
     }
 
     // Original: sub_4047c0 at 0x4047c0
@@ -46,7 +47,7 @@ export class CTurnBeginControl extends CControl {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CTurnBeginControl);
-      this.lockstepTurn = 0;
+      this.syncPhase = 0;
       return this;
     }
 
@@ -56,7 +57,7 @@ export class CTurnBeginControl extends CControl {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined
       setClass(this, CTurnBeginControl);
-      this.lockstepTurn = (turn << 24) >> 24;
+      this.syncPhase = (turn << 24) >> 24;
       return this;
     }
 }

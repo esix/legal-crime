@@ -9,9 +9,10 @@ import type { CObList } from "./classes.ts";
 
 export class CFootprintObject extends CStaticObject {
     declare footprintList: CObList;
-    declare unknown58: number;
-    declare unknown70: number;
-    declare unknown74: number;
+    // Only zeroed by the layout: the class is dead code, so nothing names these.
+    declare unused58: number;
+    declare unused70: number;
+    declare unused74: number;
 
     getKind(..._args: any[]) { return deadCode('sub_403340'); }   // not ported (dead code)
 

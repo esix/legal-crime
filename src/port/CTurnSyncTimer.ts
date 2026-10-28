@@ -25,8 +25,8 @@ export const TURN_SYNC_EVENT = {
 export class CTurnSyncTimer extends CGameObject {
     declare world: CWorld;              // set by the constructor, never cleared
     declare syncStartTick: number;
-    declare isSyncTimedOut: number;
-    declare hasLocalNotice: number;
+    declare isLocalTurnDone: number;    // this period's turn was ended (sync interval timed out, or the comm reported)
+    declare hasSentTurnAck: number;     // this period's CTurnAckControl was issued
     declare lastSyncPhase: number;
 
     // Original: sub_436fa7 at 0x436fa7
@@ -35,8 +35,8 @@ export class CTurnSyncTimer extends CGameObject {
       const timeRef = this.world.getGameTimeValue();
       const periodTime = roundUpToNextPeriod(timeRef);
       this.syncStartTick = readTickCount() | 0;
-      this.isSyncTimedOut = 0;
-      this.hasLocalNotice = 0;
+      this.isLocalTurnDone = 0;
+      this.hasSentTurnAck = 0;
       this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
       return this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
     }
@@ -52,24 +52,24 @@ export class CTurnSyncTimer extends CGameObject {
           this.world.receiveRelayedCommand();
           return 0;
         }
-        if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
+        if (this.hasSentTurnAck === 0 && this.world.getLocalPlayer() !== 0) {
           const ack = new CTurnAckControl();
           const syncPhase = this.world.getSyncPhase();
           const localPlayerNumber = this.world.getLocalPlayerNumber();
           this.world.issueCommand(ack.initTurnAckControl(localPlayerNumber, syncPhase));
-          this.hasLocalNotice = 1;
+          this.hasSentTurnAck = 1;
         }
-        if (this.isSyncTimedOut === 0) {
+        if (this.isLocalTurnDone === 0) {
           const now = readTickCount();
           const deadline = (this.world.getSyncIntervalMs() + this.syncStartTick) | 0;
           if ((now | 0) > deadline) {
             this.world.markLocalTurnDoneAndBroadcastNext();
-            this.isSyncTimedOut = 1;
+            this.isLocalTurnDone = 1;
           }
         }
-        if (this.isSyncTimedOut === 0 && (queryCommStatus() & 0xffff) !== 0) {
+        if (this.isLocalTurnDone === 0 && (queryCommStatus() & 0xffff) !== 0) {
           this.world.markLocalTurnDoneAndBroadcastNext();
-          this.isSyncTimedOut = 1;
+          this.isLocalTurnDone = 1;
         }
         do {
           if ((this.world.getSyncPhase() & 0xff) !== (this.lastSyncPhase & 0xff)) {
@@ -77,21 +77,21 @@ export class CTurnSyncTimer extends CGameObject {
           }
         } while (this.world.receiveRelayedCommand() !== 0);
         if ((this.world.getSyncPhase() & 0xff) !== (this.lastSyncPhase & 0xff) &&
-            (this.world.isEpisodeLoadedAndJoined() === 0 || this.isSyncTimedOut !== 0)) {
-          this.isSyncTimedOut = 0;
-          this.hasLocalNotice = 0;
+            (this.world.isEpisodeLoadedAndJoined() === 0 || this.isLocalTurnDone !== 0)) {
+          this.isLocalTurnDone = 0;
+          this.hasSentTurnAck = 0;
           this.lastSyncPhase = (this.world.getSyncPhase() << 24) >> 24;
           const timeRef = this.world.getGameTimeValue();
           const periodTime = roundUpToNextPeriod(timeRef);
           this.syncStartTick = readTickCount() | 0;
           // result unused
           this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
-          if (this.hasLocalNotice === 0 && this.world.getLocalPlayer() !== 0) {
+          if (this.hasSentTurnAck === 0 && this.world.getLocalPlayer() !== 0) {
             const ack = new CTurnAckControl();
             const syncPhase = this.world.getSyncPhase();
             const localPlayerNumber = this.world.getLocalPlayerNumber();
             this.world.issueCommand(ack.initTurnAckControl(localPlayerNumber, syncPhase));
-            this.hasLocalNotice = 1;
+            this.hasSentTurnAck = 1;
           }
           this.world.checkVictoryConditionsAndEndEpisode();          // result unused
           result = 1;

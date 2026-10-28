@@ -11,9 +11,9 @@ import { SOUND } from "../soundIds.ts";
 // </imports>
 import type { CCharacter, CTileSet } from "../classes.ts";
 
-// Attack animation frames per unit-type group, indexed [ticksPerSecond][animFrame]; ticksPerSecond is always 3..10
+// Attack animation frames of the thug, pistol man, Thompson man and hit man (drawMobile), indexed [ticksPerSecond][animFrame]; ticksPerSecond is always 3..10
 // (CApp clamps it), animFrame 0..9.
-const ATTACK_FRAMES_TYPE0 = [
+const ATTACK_FRAMES_THUG = [
     [], [], [],   // 0..2 never occur
     [1, 3, 4, 0, 0, 0, 0, 0, 0, 0],   // 3
     [0, 2, 3, 4, 0, 0, 0, 0, 0, 0],   // 4
@@ -24,7 +24,7 @@ const ATTACK_FRAMES_TYPE0 = [
     [0, 0, 1, 2, 3, 3, 4, 5, 5, 0],   // 9
     [0, 0, 1, 2, 2, 3, 3, 4, 5, 5],   // 10
 ];
-const ATTACK_FRAMES_TYPE1 = [
+const ATTACK_FRAMES_PISTOL_MAN = [
     [], [], [],   // 0..2 never occur
     [0, 2, 3, 0, 0, 0, 0, 0, 0, 0],   // 3
     [0, 1, 2, 3, 0, 0, 0, 0, 0, 0],   // 4
@@ -35,7 +35,7 @@ const ATTACK_FRAMES_TYPE1 = [
     [0, 0, 0, 1, 1, 1, 2, 2, 3, 0],   // 9
     [0, 0, 0, 1, 1, 1, 2, 2, 3, 3],   // 10
 ];
-const ATTACK_FRAMES_TYPE2 = [
+const ATTACK_FRAMES_THOMPSON_MAN = [
     [], [], [],   // 0..2 never occur
     [0, 4, 9, 0, 0, 0, 0, 0, 0, 0],   // 3
     [0, 4, 7, 9, 0, 0, 0, 0, 0, 0],   // 4
@@ -46,7 +46,7 @@ const ATTACK_FRAMES_TYPE2 = [
     [0, 1, 2, 3, 4, 5, 6, 7, 9, 0],   // 9
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],   // 10
 ];
-const ATTACK_FRAMES_TYPE9 = [
+const ATTACK_FRAMES_HITMAN = [
     [], [], [],   // 0..2 never occur
     [0, 2, 3, 0, 0, 0, 0, 0, 0, 0],   // 3
     [0, 1, 2, 3, 0, 0, 0, 0, 0, 0],   // 4
@@ -184,16 +184,16 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
   if (int16(character.getAnimationKind()) === ANIMATION_KIND.ATTACKING) {
     switch (character.unitType) {              // attacking: a jump table for types 0..9
       case UNIT_TYPE.THUG:                // 0x42e947
-        frame = attackFrame(character, ATTACK_FRAMES_TYPE0);
+        frame = attackFrame(character, ATTACK_FRAMES_THUG);
         break;
       case UNIT_TYPE.PISTOL_MAN:          // 0x42e98b
-        frame = attackFrame(character, ATTACK_FRAMES_TYPE1);
+        frame = attackFrame(character, ATTACK_FRAMES_PISTOL_MAN);
         break;
       case UNIT_TYPE.THOMPSON_MAN:        // 0x42e9cf
-        frame = attackFrame(character, ATTACK_FRAMES_TYPE2);
+        frame = attackFrame(character, ATTACK_FRAMES_THOMPSON_MAN);
         break;
       case UNIT_TYPE.HITMAN:              // 0x42ea65
-        frame = attackFrame(character, ATTACK_FRAMES_TYPE9);
+        frame = attackFrame(character, ATTACK_FRAMES_HITMAN);
         break;
       case UNIT_TYPE.SNIPER:              // 0x42ea13
         if (character.animFrame > 9) {

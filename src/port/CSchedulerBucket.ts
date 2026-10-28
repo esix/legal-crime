@@ -78,7 +78,7 @@ export class CSchedulerBucket {
     // Original: sub_417790 at 0x417790
     // Used as the vector-destructor callback for the day array.
     /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
-    destroySchedList(flags: number) {
+    destroy(flags: number) {
         setClass(this, CSchedulerBucket);
         this.items.destroyList();
         if ((flags & 1) !== 0) {

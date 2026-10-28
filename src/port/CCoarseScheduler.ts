@@ -223,5 +223,5 @@ export class CCoarseScheduler extends CScheduler {
 // Runs the vector destructor over a day's CCoarseSchedulerBucket entries.
 /** Destroys a day's SLOT_BUCKETS_PER_DAY ten-minute buckets of the coarse scheduler. */
 export function destroyCoarseSchedulerDayLists(dayBuckets: CCoarseSchedulerBucket[]) {
-    return crtVecDtor(dayBuckets, SCHED_BUCKET_SIZE, SLOT_BUCKETS_PER_DAY, (bucket: CCoarseSchedulerBucket, flags: number) => bucket.destructCoarseSchedulerBucket(flags));
+    return crtVecDtor(dayBuckets, SCHED_BUCKET_SIZE, SLOT_BUCKETS_PER_DAY, (bucket: CCoarseSchedulerBucket, flags: number) => bucket.destroy(flags));
 }

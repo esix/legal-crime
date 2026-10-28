@@ -587,7 +587,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     }],
     // CTurnBeginControl — vtable 0x476284, size 0x14, base CControl
     "CTurnBeginControl": ["CControl", (o) => {
-        o.lockstepTurn = 0;
+        o.syncPhase = 0;
     }],
     // CJoinRequestControl — vtable 0x4762f0, size 0x18, base CControl
     "CJoinRequestControl": ["CControl", (o) => {
@@ -656,9 +656,9 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     // CFootprintObject — vtable 0x475c48, size 0x78, base CStaticObject (minimum from highest access; dead code)
     "CFootprintObject": ["CStaticObject", (o) => {
         o.footprintList = zeroInit({}, "CObList");
-        o.unknown58 = 0;
-        o.unknown70 = 0;
-        o.unknown74 = 0;
+        o.unused58 = 0;
+        o.unused70 = 0;
+        o.unused74 = 0;
     }],
     // CGameCommunication — vtable 0x48d86c, size 0x4 (abstract; vtable only)
     "CGameCommunication": [null, (o) => {
@@ -692,8 +692,8 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     // CTurnSyncTimer — vtable 0x488cbc, size 0x20, base CGameObject
     "CTurnSyncTimer": ["CGameObject", (o) => {
         o.syncStartTick = 0;
-        o.isSyncTimedOut = 0;
-        o.hasLocalNotice = 0;
+        o.isLocalTurnDone = 0;
+        o.hasSentTurnAck = 0;
         o.lastSyncPhase = 0;
     }],
     // CGameOutput — vtable 0x47654c, size 0x4 (abstract)
@@ -869,7 +869,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     "CMobileObject": ["CMapObject", (o) => {
         o.hostObject = 0;
         o.mobileCellPos = 0;
-        o.auxValue = 0;
+        o.unused30 = 0;
         o.stepCountdown = 0;
         o.animFrame = 0;
     }],
@@ -4004,7 +4004,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CAddPlayerControl": { field_0x10: "createdPlayerId", field_0x12: "createdPlayerKind", field_0x13: "createdPlayerName" },
     "CAddEpisodePlayerControl": { field_0x78: "spawnsStartingHq", field_0x7c: "aiDifficulty", field_0x7e: "episodeFileId" },
     "CTurnAckControl": { field_0x10: "senderPlayerNumber", field_0x12: "syncPhase" },
-    "CTurnBeginControl": { field_0x10: "lockstepTurn" },
+    "CTurnBeginControl": { field_0x10: "syncPhase" },
     "CJoinRequestControl": { field_0x10: "unused10", field_0x14: "sessionId" },
     "CAssignPlayerNumberControl": { field_0x10: "sessionId", field_0x14: "playerNumber" },
     "CMapBlockChunkControl": { field_0x10: "blockRecords", field_0x88: "blockRecordCount" },
@@ -4012,13 +4012,13 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CCop": { field_0x3c: "assignedCommand", field_0x40: "policeStation", field_0x44: "pursuitState" },
     "CPoliceCar": { field_0x3c: "isMinimapFlashing", field_0x40: "facing" },
     "CEmptyLotSprite": { field_0x44: "unknown44" },
-    "CFootprintObject": { field_0x44: "footprintList", field_0x58: "unknown58", field_0x70: "unknown70", field_0x74: "unknown74" },
+    "CFootprintObject": { field_0x44: "footprintList", field_0x58: "unused58", field_0x70: "unused70", field_0x74: "unused74" },
     "CGameInput": { field_0x4: "world" },
     "CGameInput_File": { field_0x8: "filePos", field_0xc: "file", field_0x10: "fileName" },
     "CGameInput_Packet": { field_0x8: "comm", field_0xc: "packetData", field_0x110: "readCursor" },
     "CGameInput_Text": { field_0x34: "maxStringLen" },
     "CGameObject": { field_0x4: "objectId", field_0x8: "world", field_0xc: "auxFlag" },
-    "CTurnSyncTimer": { field_0x10: "syncStartTick", field_0x14: "isSyncTimedOut", field_0x18: "hasLocalNotice", field_0x1c: "lastSyncPhase" },
+    "CTurnSyncTimer": { field_0x10: "syncStartTick", field_0x14: "isLocalTurnDone", field_0x18: "hasSentTurnAck", field_0x1c: "lastSyncPhase" },
     "CGameOutput_Text": { field_0x4: "comm", field_0x8: "packetText", field_0x10c: "writeCursor" },
     "CGameScreen": { field_0x0: "backSurface", field_0x4: "buttonSurface", field_0x8: "minimapSurface", field_0xc: "palette", field_0x10: "syncSurface", field_0x14: "bloodSurface", field_0x18: "menuSurface", field_0x1c: "sprites", field_0x20: "hudButtons", field_0x890: "tooltipButtonIndex", field_0x894: "sliderValues", field_0x8a8: "activeSlider", field_0x8ac: "scrollX", field_0x8b0: "scrollY", field_0x8b4: "world", field_0x8b8: "selectionList", field_0x8cc: "rubberBandState", field_0x8d0: "rubberBandStartX", field_0x8d4: "rubberBandStartY", field_0x8d8: "rubberBandEndX", field_0x8dc: "rubberBandEndY", field_0x8e0: "armedCommand", field_0x8e4: "lastAnimTick", field_0x8e8: "colorTable", field_0x8fc: "isMinimapTerrainReady", field_0x900: "mapViewLeft", field_0x904: "mapViewTop", field_0x908: "mapViewWidth", field_0x90c: "mapViewHeight", field_0x910: "notifyFlag910", field_0x914: "messageLog", field_0x924: "edgeScrollDirX", field_0x928: "edgeScrollDirY", field_0x92c: "isAnimFrameDue", field_0x930: "recruitButtonSlot", field_0x934: "recruitIconSprite", field_0x938: "isRecruitInProgress", field_0x93c: "textEntryWidget", field_0x940: "hoveredMenuButton", field_0x944: "allyWindow", field_0x948: "unitGroups", field_0xa10: "selectedGroupNumber", field_0xa14: "messageSendWindow", field_0xa18: "textEntryMode", field_0xa1c: "createTick", field_0xa20: "rankWindow", field_0xa24: "markerAnimFrame", field_0xa28: "markedObject", field_0xa2c: "recruitOrderTick", field_0xa30: "bloodAnimFrame", field_0xa34: "syncPhaseSnapshot", field_0xa38: "syncWaitStartTick", field_0xa3c: "isSyncWindowShown", field_0xa40: "isBannerShown", field_0xa44: "bannerText", field_0xa94: "syncWindowText", field_0xae4: "moneyWindow", field_0xae8: "lastEdgeScrollTick", field_0xaec: "edgeScrollSpeed", field_0xaf0: "infoWindow" },
     "CHotelHQ": { field_0x44: "isNameRevealed", field_0x48: "currentCommand", field_0x4c: "hotelNameIndex" },
@@ -4031,7 +4031,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CStringKeyListNode": { field_0x18: "unknown18" },
     "CMapList": { field_0x0: "maps" },
     "CMapObject": { field_0x10: "selected", field_0x14: "owner", field_0x18: "localRelation", field_0x1c: "lastSeenTime", field_0x20: "hitPoints", field_0x24: "selectionMarkerFrame" },
-    "CMobileObject": { field_0x28: "hostObject", field_0x2c: "mobileCellPos", field_0x30: "auxValue", field_0x34: "stepCountdown", field_0x38: "animFrame" },
+    "CMobileObject": { field_0x28: "hostObject", field_0x2c: "mobileCellPos", field_0x30: "unused30", field_0x34: "stepCountdown", field_0x38: "animFrame" },
     "CMsgLog": { field_0x0: "messages" },
     "CTickerTextList": { field_0x0: "names", field_0x10: "selectedIndex" },
     "CNetIncomeCondition": { field_0x4: "player", field_0x8: "netIncomeThreshold" },

@@ -240,5 +240,5 @@ export class CScheduler {
 // Original: sub_417760 at 0x417760
 /** Destroys a day's MINUTE_BUCKETS_PER_DAY per-minute buckets. */
 export function destroySchedulerDayLists(dayBuckets: CSchedulerBucket[]) {
-    return crtVecDtor(dayBuckets, SCHED_BUCKET_SIZE, MINUTE_BUCKETS_PER_DAY, (bucket: CSchedulerBucket, flags: number) => bucket.destroySchedList(flags));
+    return crtVecDtor(dayBuckets, SCHED_BUCKET_SIZE, MINUTE_BUCKETS_PER_DAY, (bucket: CSchedulerBucket, flags: number) => bucket.destroy(flags));
 }

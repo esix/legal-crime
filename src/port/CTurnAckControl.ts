@@ -1,5 +1,5 @@
 // Control that acknowledges a turn sync phase for a player (extends CControl): carries the sender's player
-// number (int16) and the phase (int8).
+// number (int16) and the sync phase (int8) that CTurnBeginControl began.
 // Original: vtable 0x476218, size 0x14, factory id 4.
 // <imports>
 import { CControl, setClass } from "./classes.ts";
