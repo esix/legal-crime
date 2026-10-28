@@ -50,9 +50,9 @@ export function scanSurroundings(character: CCharacter): void {
   if (!character.isAlive()) {
     return;
   }
-  const orderTgt = character.orderTarget;
-  if (orderTgt) {
-    if (!orderTgt.isAlive()) {
+  const orderTarget = character.orderTarget;
+  if (orderTarget) {
+    if (!orderTarget.isAlive()) {
       character.orderTarget = 0;
     }
   }
@@ -158,11 +158,11 @@ function findTargets(character: CCharacter): ScanTargets {
           // mobile standing in the cell object
           const unit = cellObj.getFirstOccupant();
           if (unit) {
-            let reveal2 = character.world.getLocalPlayer() === character.owner;
-            if (!reveal2) {
-              reveal2 = !!character.isInformant();
+            let revealUnit = character.world.getLocalPlayer() === character.owner;
+            if (!revealUnit) {
+              revealUnit = !!character.isInformant();
             }
-            if (reveal2) {
+            if (revealUnit) {
               unit.markSeen();
               unit.updateRelation();
             }
@@ -281,9 +281,9 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
     }
     case ORDER_ACTION.ATTACK: {
       attackOrderTarget: {
-        const orderTgt1 = character.orderTarget;
-        if (orderTgt1) {
-          if (orderTgt1.isMobileObject()) {
+        const mobileTarget = character.orderTarget;
+        if (mobileTarget) {
+          if (mobileTarget.isMobileObject()) {
             if (character.isTargetInRange(character.orderTarget)) {
               break attackOrderTarget;
             }
@@ -298,11 +298,11 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
             return true;
           }
         }
-        const orderTgt2 = character.orderTarget;
-        if (!orderTgt2) {
+        const ownedTarget = character.orderTarget;
+        if (!ownedTarget) {
           return true;
         }
-        if (!orderTgt2.getOwner()) {
+        if (!ownedTarget.getOwner()) {
           return true;
         }
         if (!character.isTargetInRange(character.orderTarget)) {
@@ -356,9 +356,9 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
  * nearer enemy (per orderMode), or else steps off a crowded cell and stands.
  */
 function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, nearestFighter: CCharacter | 0) {
-  const orderTgt3 = character.orderTarget;
-  if (orderTgt3) {
-    if (character.isTargetInRange(orderTgt3)) {
+  const orderTarget = character.orderTarget;
+  if (orderTarget) {
+    if (character.isTargetInRange(orderTarget)) {
       if (character.isAutoTargeting === 0 || (character.orderTarget as CMapObject).isMobileObject()) {
         character.attack(character.orderTarget as CMapObject);
         return;
@@ -377,9 +377,9 @@ function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, 
       }
     }
   }
-  const orderTgt4 = character.orderTarget;
-  if (orderTgt4) {
-    if (orderTgt4.getOwner()) {
+  const ownedTarget = character.orderTarget;
+  if (ownedTarget) {
+    if (ownedTarget.getOwner()) {
       if (character.isTargetInRange(character.orderTarget)) {
         character.attack(character.orderTarget as CMapObject);
         return;

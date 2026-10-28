@@ -78,8 +78,8 @@ export class CPatrolCommand extends CUnitOrderCommand {
       this.setTargetId(0, secondId);
       const firstId = firstPoint.getObjectId();
       this.setTargetId(1, firstId);
-      const secondId2 = secondPoint.getObjectId();
-      this.setTargetId(2, secondId2);
+      const thirdTargetId = secondPoint.getObjectId();
+      this.setTargetId(2, thirdTargetId);
       this.setParam(0, ORDER_ACTION.ATTACK);
       return this;
     }

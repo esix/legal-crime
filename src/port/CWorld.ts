@@ -542,8 +542,8 @@ export class CWorld {
             } while (cur !== object && cur !== 0);
         }
         if (cur !== 0) {
-            const listRef = this.categoryLists[listIndex];
-            return listRef.removeCurrent();
+            const sameList = this.categoryLists[listIndex];
+            return sameList.removeCurrent();
         }
         return cur;
     }

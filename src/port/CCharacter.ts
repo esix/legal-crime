@@ -21,7 +21,7 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, idiv32, int16, setLo16, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
+import { highInt16, idiv32, int16, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, x87Le, x87LtOrUnordered } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
@@ -593,8 +593,8 @@ export class CCharacter extends CMobileObject {
       if (maskSize < maskX) {
         return 0;
       }
-      const maskSize2 = 2 * int16(this.getMaxVisionRadius()) + 1;
-      if (maskSize2 < maskY) {
+      const maskSizeForY = 2 * int16(this.getMaxVisionRadius()) + 1;
+      if (maskSizeForY < maskY) {
         return 0;
       }
       // Original bug: the original can read past the end of the vision mask here: the bound checks accept up to 2R+1
@@ -671,21 +671,21 @@ export class CCharacter extends CMobileObject {
             const localPl = this.world.getLocalPlayer();
             const myOwner = this.owner;
             if (localPl === myOwner && myOwner !== 0) {
-              let message2: string;
+              let warning: string;
               if (killer.getOwner() === 0) {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const nameStr = killer.getTypeName();
                 const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x11);   // "%s stole $%s."
-                message2 = format(fmt, nameStr, moneyStr);
+                warning = format(fmt, nameStr, moneyStr);
               } else {
                 const moneyStr = formatNumberWithSpaces(this.carriedMoney);
                 const rival = killer.getOwner() as CPlayer;
                 const nameStr = rival.getName();
                 const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x12);   // "%s stole $%s."
-                message2 = format(fmt, nameStr, moneyStr);
+                warning = format(fmt, nameStr, moneyStr);
               }
               const pos = this.getPosition();
-              postGameMessage(MESSAGE_KIND.WARNING, pos, message2);
+              postGameMessage(MESSAGE_KIND.WARNING, pos, warning);
             }
           }
         }
@@ -747,11 +747,9 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42bcf7 at 0x42bcf7
-    // The original writes only the low 16 bits of the result; the upper 16 bits stay those of type * 0x34.
     /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
     getReloadTime() {
-      const row = Math.imul(this.unitType, 0x34);
-      return setLo16(row, UNIT_TYPES[this.unitType].reloadTime);
+      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].reloadTime);
     }
 
     // Original: sub_42bd15 at 0x42bd15

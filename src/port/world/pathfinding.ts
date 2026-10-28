@@ -112,8 +112,8 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
     const sideCell = stepCellInDirection(packedCell, sideDir);
     const sideClass = classifyPathCellForMover(world, mover, sideCell, packedGoal);
     if (int16(sideClass) > PATH_CELL_CLASS.OCCUPANT_BUSY) {
-        const sideCell2 = stepCellInDirection(packedCell, sideDir);
-        const sideNext = stepCellInDirection(sideCell2, dir);
+        const sideStepCell = stepCellInDirection(packedCell, sideDir);
+        const sideNext = stepCellInDirection(sideStepCell, dir);
         if (canObjectEnterCell(world, mover, sideNext) !== 0) {
             return sideDir;
         }
@@ -122,8 +122,8 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
     const altCell = stepCellInDirection(packedCell, altDir);
     const altClass = classifyPathCellForMover(world, mover, altCell, packedGoal);
     if (int16(altClass) > PATH_CELL_CLASS.OCCUPANT_BUSY) {
-        const altCell2 = stepCellInDirection(packedCell, altDir);
-        const altNext = stepCellInDirection(altCell2, dir);
+        const altStepCell = stepCellInDirection(packedCell, altDir);
+        const altNext = stepCellInDirection(altStepCell, dir);
         if (canObjectEnterCell(world, mover, altNext) !== 0) {
             return altDir;
         }
