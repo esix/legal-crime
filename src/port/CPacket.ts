@@ -279,7 +279,7 @@ export class CPacket extends CRefItem {
             copyLen = count;
         }
 
-        // UNVERIFIED: a negative byteCount passes the signed clamp and memmove gets a huge size_t (the original
+        // Original bug: a negative byteCount passes the signed clamp and memmove gets a huge size_t (the original
         // overruns the payload; the memmove shim throws on the first out-of-bounds write).
         const result = memmove(dest, sourceBytes, copyLen);
         this.payloadLength = count;
@@ -313,7 +313,7 @@ export class CPacket extends CRefItem {
     // playerNumber; else 0.
     /** True if the packet's third token parses to the given player number. */
     isForPlayer(playerNumber: number) {
-      // UNVERIFIED: if the payload holds no NUL after [1] before the second space, the original reads past the
+      // Original bug: if the payload holds no NUL after [1] before the second space, the original reads past the
       // 256-byte array (into payloadLength and beyond) here.
       const { pos, spaces } = skipSpacesUnchecked(this.payload, 1, 2);
       if (spaces === 2) {
@@ -521,8 +521,8 @@ export class CPacket extends CRefItem {
     // Message layout: "<x> <y> <num0> <num1> <n1> <name> <n2> <text> <value0> <value1>": skips two words, then
     // reads two atoi values, the n1-byte name and n2-byte text (each NUL-terminated) and two atol values. ok is 1
     // on success, 0 on a parse failure; the fields parsed before a failure are still set.
-    // UNVERIFIED: indices are never bounded; the original can read past the payload into payloadLength here.
-    // UNVERIFIED: the name/text copies are unbounded (the original can overflow the caller's buffers).
+    // Original bug: indices are never bounded; the original can read past the payload into payloadLength here.
+    // Original bug: the name/text copies are unbounded (the original can overflow the caller's buffers).
     /** Parses a type-3 game-settings packet: mode, max players, map name, description, starting cash, allied victory. */
     readGameSettingsMessage(): { ok: number; gameMode?: number; maxPlayers?: number; mapName?: string; description?: string;
         startingCash?: number; alliedVictory?: number } {
@@ -576,8 +576,8 @@ export class CPacket extends CRefItem {
     // Message layout: "<x> <y> <n1> <sender> <n2> <text> <id> <id> ...": skips two words, copies the sender and
     // text (each NUL-terminated), then scans the remaining words; ok is 1 if any word's low 16 bits equal playerId's,
     // else 0.
-    // UNVERIFIED: indices are never bounded; the original can read past the payload into payloadLength here.
-    // UNVERIFIED: the sender/text copies are unbounded (the original can overflow the caller's buffers).
+    // Original bug: indices are never bounded; the original can read past the payload into payloadLength here.
+    // Original bug: the sender/text copies are unbounded (the original can overflow the caller's buffers).
     /** Parses a type-9 chat packet: sender and text; ok is 1 if playerId is a recipient. */
     readTargetedChatMessage(playerId: number): { ok: number; sender?: string; text?: string } {
       let sender: string | undefined;
@@ -663,7 +663,7 @@ export class CPacket extends CRefItem {
     // (The original stores the low byte through a pointer and returns it merged into the sscanf count.)
     /** Returns the low byte of the third payload number ("%*d %*d %d"): a TURN_ACK's sync phase. */
     readTurnAckPhase(): number {
-      // UNVERIFIED: in the original the value is an uninitialised local (garbage if sscanf does not assign it).
+      // Original bug: the value is an uninitialised local (garbage if sscanf does not assign it); 0 here.
       return (scanText(this.payload.subarray(1), "%*d %*d %d").values[0] ?? 0) & 0xff;
     }
 
@@ -671,7 +671,7 @@ export class CPacket extends CRefItem {
     // Compares the low 16 bits of the first number (the factory id).
     /** Returns 1 if the payload is a TURN_ACK control packet (factory id 4), else 0. */
     isTurnAck() {
-      // UNVERIFIED: in the original the type is an uninitialised local (garbage if sscanf does not assign it).
+      // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
       const type = scanText(this.payload.subarray(1), "%d").values[0] ?? 0;
       return (type & 0xffff) === FACTORY_ID.TURN_ACK ? 1 : 0;
     }
@@ -681,7 +681,7 @@ export class CPacket extends CRefItem {
     // players, the start) or do nothing; the comm queues them at once instead of with the turn they arrive in.
     /** Returns 1 if the payload is a setup control packet (map, players, start, no-op), else 0. */
     isSetupControl() {
-      // UNVERIFIED: in the original the type is an uninitialised local (garbage if sscanf does not assign it).
+      // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
       const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
       let result: number;
       if (type === FACTORY_ID.MAP_SETUP ||

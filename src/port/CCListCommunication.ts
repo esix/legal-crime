@@ -186,7 +186,7 @@ export class CCListCommunication {
         if (addrItem !== 0) {
           // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
           // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
-          // UNVERIFIED: in the original those heap bytes are whatever operator new left there.
+          // Divergence: in the original those heap bytes are whatever operator new left there.
           memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
           this.licenceServerAddress.sinZero.fill(0);              // sin_zero
         }
@@ -232,7 +232,7 @@ export class CCListCommunication {
       // ---- each server address
       for (;;) {
         // Same 16-byte copy as above: address fields field-wise, the trailing 8 bytes zeroed into sin_zero.
-        // UNVERIFIED: in the original those heap bytes are whatever operator new left there.
+        // Divergence: in the original those heap bytes are whatever operator new left there.
         memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
         this.licenceServerAddress.sinZero.fill(0);            // sin_zero
         retryCount = 0;
@@ -430,7 +430,7 @@ export class CCListCommunication {
       }
       let result: number;
       localAddr.sinAddr = 0;                                 // INADDR_ANY
-      // UNVERIFIED: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
+      // Divergence: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
       let port: number = NET_PORT.LIST_CLIENT;
       let isBound = 0;
       do {
@@ -570,7 +570,7 @@ export class CCListCommunication {
                 serverCount = G.app.getConfig().getServerAddressCount();
                 hostIdx = irem32(nextIdx, serverCount, 0x44183b);
               }
-              // UNVERIFIED: the original can overflow serverHostName (char[0x100]) here.
+              // Original bug: the original can overflow serverHostName (char[0x100]) here.
               this.serverHostName = G.app.getConfig().getServerAddress(serverIdx);
               if (!isDottedQuad(this.serverHostName)) {
                 const hostEnt = gethostbyname(this.serverHostName) as HostEnt | 0;
@@ -900,7 +900,7 @@ export class CCListCommunication {
     // there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
     // on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
     // LOGOUT (licenceId, sessionId) with sendToServer, and poll up to 5 times (Sleep POLL_SLEEP_MS) for a LOGOUT_ACK.
-    // UNVERIFIED: the original returns the result of its last call (after a final Sleep, whatever the API left); the
+    // Divergence: the original returns the result of its last call (after a final Sleep, whatever the API left); the
     // port returns nothing. The 3 callers ignore it.
     /** Stops the receive thread and sends LOGOUT messages until a LOGOUT_ACK. */
     stop(): void {
@@ -1046,7 +1046,7 @@ export class CCListCommunication {
         if ((datagram.getMessageType() | 0) < DATAGRAM_TYPE.SERVER_LOGIN) return datagram;
         if ((datagram.getMessageType() | 0) > DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST) return datagram;
         if ((datagram.getMessageType() | 0) === DATAGRAM_TYPE.SERVER_ACK) return datagram;
-        // UNVERIFIED: readServerSequence returns nothing when the payload is shorter than 6 bytes; the original
+        // Original bug: readServerSequence returns nothing when the payload is shorter than 6 bytes; the original
         // then sends stack garbage, the port sends 0.
         const sequence = datagram.readServerSequence() ?? 0;
         const ack = new CDatagram().initDatagram();

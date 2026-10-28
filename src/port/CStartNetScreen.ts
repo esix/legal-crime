@@ -740,7 +740,8 @@ export class CStartNetScreen {
               isEven = (v % 2) === 0;
             }
             if (isEven) {
-              // UNVERIFIED: the index is not range-checked here; outside 0..5 the original reads past G.gameTypeNames[6].
+              // Original bug: the index is not range-checked here; outside 0..5 the original reads past
+              // G.gameTypeNames[6].
               textBuf = format("%s (S)", G.gameTypeNames[int16(session.getSessionGameOption())]);
             } else {
               textBuf = format("%s", session.getSessionVersionText());
@@ -1117,7 +1118,7 @@ export class CStartNetScreen {
     /** Handles a lobby packet: acks lobby messages, chat lines, player list, ticker messages, acks; frees it. */
     handleNetworkPacket(packet: CDatagram) {
       const listComm = G.app.getListCommunication();
-      // UNVERIFIED: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
+      // Original bug: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
       // then sends its stack garbage; 0 is sent here.
       const peerAddr = new SockAddrIn();
       if ((packet.getMessageType() | 0) >= DATAGRAM_TYPE.LOBBY_JOIN && (packet.getMessageType() | 0) < DATAGRAM_TYPE.LOBBY_ACK) {

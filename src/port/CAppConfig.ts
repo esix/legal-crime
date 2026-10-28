@@ -434,7 +434,7 @@ export class CAppConfig {
         const bytes = encodeCp1251(this.localAddress.slice(0, 4));
         return (bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24) | 0;   // past the text: its NUL and zeros
       }
-      // UNVERIFIED: a negative index reads the fields before commSettings in the original; ported literally as
+      // Original bug: a negative index reads the fields before commSettings in the original; ported literally as
       // arr[idx]. All known callers pass constants 0..4.
       return this.commSettings[slot];
     }
@@ -454,7 +454,7 @@ export class CAppConfig {
     // Original: sub_442170 at 0x442170
     /** Returns the 16-bit usage counter for the given index (no bound check). */
     getUsageCounter(index: number) {
-      // UNVERIFIED: no bound check in the original; i >= 4 would read usageFlags / beyond, i < 0 before the
+      // Original bug: no bound check in the original; i >= 4 would read usageFlags / beyond, i < 0 before the
       // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
       return this.usageCounters[index];
     }

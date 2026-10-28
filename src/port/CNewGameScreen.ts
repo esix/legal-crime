@@ -560,12 +560,12 @@ export class CNewGameScreen {
             }
             if (cbyte(item.getPlayerName(), 0) !== 0) {
               if (item.isDemoPlayer() !== 0) {
-                // UNVERIFIED: original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
+                // Original bug: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of an
                 // entry string)
                 const entryName = item.getPlayerName();
                 text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 2), entryName);   // "%s (demo)"
               } else {
-                // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
+                // Original bug: the original can overflow the 0x54-byte stack buffer here
                 text = format("%s", item.getPlayerName());
               }
             } else {
@@ -588,7 +588,7 @@ export class CNewGameScreen {
               drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
             }
             if (cbyte(item.getInfoText(), 0) !== 0) {
-              // UNVERIFIED: original can overflow the 0x54-byte stack buffer here
+              // Original bug: the original can overflow the 0x54-byte stack buffer here
               text = format("%s", item.getInfoText());
               drawShadowedTextAligned(backBuf, text, NG_LAYOUT.infoInput.left, rowY, 0x154, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
             }

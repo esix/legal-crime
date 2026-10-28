@@ -204,7 +204,7 @@ export class CAppStats {
             }
             unit = unitList.seek(LIST_OP.NEXT, 0);
           }
-          // UNVERIFIED: if the player search above ended with playerObj = 0, the original calls through a NULL
+          // Original bug: if the player search above ended with playerObj = 0, the original calls through a NULL
           // object below; ported literally (the JS access throws).
           const player = playerObj as CPlayer;
           if (this.columnSamples === 0) {

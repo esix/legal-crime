@@ -38,7 +38,7 @@ export class CLobbyPlayer extends CRefItem {
         this.presentMark = 1;
         const defaultName = G.stringTable.getString(TEXT_GROUP.LOBBY_PLAYER, 0);   // "Error"
         this.nameText = cString(defaultName);
-        // UNVERIFIED: the original copies len-0x1e bytes into infoText (char[0xf]) without a bound, so a long record
+        // Original bug: the original copies len-0x1e bytes into infoText (char[0xf]) without a bound, so a long record
         // overwrites the following fields.
         const info = packet.readLobbyPlayer();
         this.isValid = info !== null ? 1 : 0;
@@ -92,7 +92,7 @@ export class CLobbyPlayer extends CRefItem {
             return 0;
         }
         this.presentMark = 1;
-        // UNVERIFIED: a name longer than 19 chars overflows nameText (char[0x14]) in the original.
+        // Original bug: a name longer than 19 chars overflows nameText (char[0x14]) in the original.
         this.nameText = info.name;
         this.infoText = info.text;
         if ((packet as CDatagram | 0) !== 0) {

@@ -101,7 +101,7 @@ export class CGameSetupPlayerList {
     /** Routes a packet to matching player items, removing on type 7 or appending a new item. */
     applyPlayerPacket(packet: CPacket) {
       let msg: CPacket | 0 = packet;
-      // UNVERIFIED: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
+      // Original bug: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
       // it with 0 and stores its trailing atoi result through that NULL pointer, so both reads of the id see stack
       // garbage. It is kept as 0 here, so every type-7 packet fails the id >= 1 check and is deleted.
       const noticeId = 0;

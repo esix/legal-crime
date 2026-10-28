@@ -171,7 +171,8 @@ export class CPacketAck extends CPacket {
         const headerLength = storeText(this.payload, 1, format("-2 %ld %u %u\n", ACK_CONTROL_MSG.RELAY, senderId & 0xff, targetId & 0xff));
         const innerLength = innerPacket.getPayloadLength();
         this.payload[headerLength + 2] = innerLength & 0xff;
-        // UNVERIFIED: the original can overflow payload here (the inner length is not checked against the space left)
+        // Original bug: the original can overflow payload here (the inner length is not checked against the space
+        // left); here memmove throws at the end of the payload.
         memmove(this.payload.subarray(headerLength + 3), innerPacket.getPayloadBuffer(), innerLength);
         // The length byte counts the header text, its NUL, the inner length byte and the inner payload; the payload
         // length is read back from it as a signed byte.
@@ -229,9 +230,10 @@ export class CPacketAck extends CPacket {
         let slot: CNetPlayerSlot | 0 = value;
         while (slot !== 0) {
             value = slot.getPlayerId();
-            // UNVERIFIED: the original can overflow payload here (this byte store and the 0x10-byte copy): the offset
+            // Original bug: the original can overflow payload here (this byte store and the 0x10-byte copy): the offset
             // grows by 1 + 0x10 per item with no bound against 0x100, so writes past the payload would hit payloadLength
-            // and the rest of the object. Ported literally, no bounds check.
+            // and the rest of the object. Ported literally, no bounds check: here a byte store past the payload is
+            // dropped and the memmove throws there.
             this.payload[(offset << 16) >> 16] = value & 0xff;
             offset = (offset + 1) & 0xffff;
             value = slot.getAddress();
@@ -252,7 +254,7 @@ export class CPacketAck extends CPacket {
     // sscanf(text, "%*d %ld") and returns the second number of the text.
     /** Parses and returns the second number of the payload text (the control message type). */
     parseControlType() {
-        // UNVERIFIED: the type is an uninitialised local in the original; 0 here if sscanf assigns nothing.
+        // Original bug: the type is an uninitialised local in the original; 0 here if sscanf assigns nothing.
         return scanText(this.payload.subarray(1), "%*d %ld").values[0] ?? 0;
     }
 
@@ -361,7 +363,7 @@ export class CPacketAck extends CPacket {
     // (The original stores them through pointers; its return value is not used.)
     /** Parses a type-14 drop notice: slot id, drop turn and reason. */
     readPlayerDroppedNotice(): { slotId: number; dropTurn: number; reason: number } {
-      // UNVERIFIED: the three values are uninitialised locals in the original (stack garbage where sscanf assigns
+      // Original bug: the three values are uninitialised locals in the original (stack garbage where sscanf assigns
       // nothing); 0 here.
       const [slotId = 0, dropTurn = 0, reason = 0] = scanText(this.payload.subarray(1), "%*d %*ld %u %u %d").values;
       return { slotId: slotId & 0xff, dropTurn: dropTurn & 0xff, reason: reason & 0xffff };
@@ -373,7 +375,7 @@ export class CPacketAck extends CPacket {
     // low bytes of the two numbers (which the original stores through pointers).
     /** Parses a type-15 relay header: the recovery peer and slot ids, and a new CPacketAck of the embedded bytes. */
     unwrapRelayedPacket(): { packet: CPacketAck | 0; recoveryPeerId: number; slotId: number } {
-      // UNVERIFIED: the two values are uninitialised locals in the original (garbage if sscanf does not assign
+      // Original bug: the two values are uninitialised locals in the original (garbage if sscanf does not assign
       // them); 0 here.
       const text = this.payload.subarray(1);
       const [peerId = 0, slotId = 0] = scanText(text, "%*d %*ld %u %u").values;
@@ -391,7 +393,7 @@ export class CPacketAck extends CPacket {
     // count; no caller reads that.)
     /** Returns the low byte of the third payload field ("%*d %*ld %u"): a player id. */
     readControlPlayerId(): number {
-      // UNVERIFIED: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0 here.
+      // Original bug: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0 here.
       return (scanText(this.payload.subarray(1), "%*d %*ld %u").values[0] ?? 0) & 0xff;
     }
 

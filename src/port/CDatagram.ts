@@ -188,7 +188,7 @@ export class CDatagram extends CRefItem {
           return 0;
         }
 
-        // UNVERIFIED: the 16-byte name may lack a NUL; the original's strcmp then reads past its copy.
+        // Original bug: the 16-byte name may lack a NUL; the original's strcmp then reads past its copy.
         if (this.payloadText(0xe, 0x10) !== cString(hostName)) {
           return 0;
         }
@@ -254,11 +254,11 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 2, htonl(sequence));
       wr32(this.payload, 6, htonl(0));
       wr32(this.payload, 0xa, htonl(slot));
-      // UNVERIFIED: the original can overflow the payload (into +0x108 and beyond) here.
+      // Original bug: unbounded strcpy; the original can overflow the payload (into +0x108 and beyond) here.
       strcpy(this.payload.subarray(0xe), playerName);
       this.payload[0x21] = 0;
       const locationDst = this.payload.subarray(0x22);
-      // UNVERIFIED: the original can overflow the payload here.
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(locationDst, locationName);
       this.payload[0x2b] = 0;
       const msgLength = (strlen(locationDst) + 0x22) | 0;
@@ -297,14 +297,14 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 2, htonl(sequence));
       wr32(this.payload, 6, htonl(0));
       wr32(this.payload, 0xa, htonl(slot));
-      // UNVERIFIED: the original can overflow the payload here.
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0xe), playerName);
       this.payload[0x21] = 0;
-      // UNVERIFIED: the original can overflow the payload here.
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x22), locationName);
       this.payload[0x2b] = 0;
       const textDst = this.payload.subarray(0x2c);
-      // UNVERIFIED: the original can overflow the payload here.
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(textDst, text);
       this.payload[0x7b] = 0;
       const msgLength = (strlen(textDst) + 0x2c) | 0;
@@ -382,11 +382,11 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_JOIN));
       wr32(this.payload, 2, htonl(sequence));
       wr32(this.payload, 6, htonl(0));
-      // UNVERIFIED: the original can overflow the payload here.
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0xa), playerName);
       this.payload[0x1d] = 0;
       const locationDst = this.payload.subarray(0x1e);
-      // UNVERIFIED: the original can overflow the payload here.
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(locationDst, locationName);
       this.payload[0x27] = 0;
       const msgLength = (strlen(locationDst) + 0x1e) | 0;
@@ -435,14 +435,14 @@ export class CDatagram extends CRefItem {
       // version word
       wr16(this.payload, 0x14, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x16), title);
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x3e), playerName);
       this.payload[0x51] = 0;
       wr16(this.payload, 0x52, unportedHtons(playerCount));
       wr16(this.payload, 0x54, unportedHtons(maxPlayers));
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x56), locationName);
       this.payload[0x5f] = 0;
       wr16(this.payload, 0x60, unportedHtons(gameOption));
@@ -496,21 +496,21 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 0x10, unportedHtonl(gameKey));
       // The original computes only the low 16 bits of this argument; the upper bits are whatever the htonl import
       // left in the register. htons reads only the low 16 bits, so the 16-bit value is passed.
-      // UNVERIFIED: the stale upper bits are not reproduced.
+      // Divergence: the stale upper bits are not reproduced.
       const versionWord = (highUint16(G.versionAndUnlicensedFlag) + 1) & 0xffff;
       wr16(this.payload, 0x14, unportedHtons(versionWord));
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x16), hostAddress);
       wr16(this.payload, 0x26, unportedHtons(serverPort));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x28), title);
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x50), playerName);
       this.payload[0x63] = 0;
       wr16(this.payload, 0x64, unportedHtons(playerCount));
       wr16(this.payload, 0x66, unportedHtons(maxPlayers));
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x68), locationName);
       this.payload[0x71] = 0;
       wr16(this.payload, 0x72, unportedHtons(gameOption));
@@ -571,10 +571,10 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 8, unportedHtonl(licenceId));
       wr32(this.payload, 0xc, unportedHtonl(clientId));
       wr16(this.payload, 0x10, unportedHtons(0));
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x12), playerName);
       this.payload[0x25] = 0;
-      // UNVERIFIED: the original can overflow the payload here (unbounded strcpy)
+      // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(this.payload.subarray(0x26), locationName);
       this.payload[0x2f] = 0;
       wr16(this.payload, 0x30, unportedHtons(1));
@@ -666,7 +666,7 @@ export class CDatagram extends CRefItem {
       const sequence = unportedNtohl(rd32(this.payload, 2));
       const playerKey = unportedNtohl(rd32(this.payload, 6));
       const name = this.payloadText(0xa, 0x13);
-      // UNVERIFIED: a length in 0xa..0x1d makes the original copy a huge count; here the text is empty.
+      // Original bug: a length in 0xa..0x1d makes the original copy a huge count; here the text is empty.
       const text = this.payloadText(0x1e, this.payloadLength - 0x1e);
       return { sequence, playerKey, name, text };
     }

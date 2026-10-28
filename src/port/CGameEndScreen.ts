@@ -550,7 +550,7 @@ export class CGameEndScreen {
             const pingPlayer = stats.getPlayer(cur);
             // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
             // slot lookup compares the slot ids' low byte with the low byte of the player's heap address.
-            // UNVERIFIED: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids start
+            // Divergence: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids start
             // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
             const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
             if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {

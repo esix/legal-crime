@@ -4,7 +4,7 @@
 // without a verified licence, which the screens show as "<name> (demo)".
 //
 // In the original infoText is a char[0x3c] block that also holds the presence flag (byte 0x34) and the selected flag
-// (byte 0x38); here the flags are their own fields. UNVERIFIED: infoText is copied with a length taken from the
+// (byte 0x38); here the flags are their own fields. Original bug: infoText is copied with a length taken from the
 // packet, so a text of 0x34 chars or more overwrites the flags in the original.
 // Original: vtable 0x48d8c4, size 0x64.
 // <imports>
@@ -59,7 +59,7 @@ export class CGameSetupPlayer extends CRefItem {
     /** Returns the player id word at +0x8. */
     getPlayerId() {
       // The original loads only the low 16 bits of the return register; the upper half is left over from the
-      // object pointer. UNVERIFIED: not modelled (the call sites seen use only the low word).
+      // object pointer. Divergence: that stale half is not modelled (the call sites seen use only the low word).
       return this.playerId;
     }
 
@@ -68,7 +68,7 @@ export class CGameSetupPlayer extends CRefItem {
     /** Returns the ready flag word at +0xa. */
     getReadyFlag() {
       // The original loads only the low 16 bits of the return register; the upper half is left over from the
-      // object pointer. UNVERIFIED: not modelled; every caller uses the low word only.
+      // object pointer. Divergence: that stale half is not modelled; every caller uses the low word only.
       return this.readyFlag;
     }
 

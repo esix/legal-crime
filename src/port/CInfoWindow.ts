@@ -179,7 +179,7 @@ export class CInfoWindow {
         // the 17 lines of the tip
         let tipY = 0xb4;
         for (let tipLineIdx = 0; tipLineIdx < 17; tipLineIdx++) {
-          // UNVERIFIED: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
+          // Original bug: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
           const tipLine = G.infoTipLines[this.tipIndex][tipLineIdx];
           if (tipLine !== 0 && tipLine !== "") {
             drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
@@ -256,7 +256,7 @@ export class CInfoWindow {
     setBodyLine(lineIndex: number, text: CText | 0) {
       const lineIdx = lineIndex | 0;
       if (lineIdx < 10) {
-        // UNVERIFIED: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);
+        // Original bug: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);
         // not representable (JS array index -> undefined).
         this.bodyLines[lineIdx] = cString(text);
         return this.bodyLines[lineIdx];

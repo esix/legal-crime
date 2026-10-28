@@ -81,7 +81,7 @@ export class CGameSessionInfo extends CRefItem {
     // All callers use the low 16 bits only.
     /** Returns the 16-bit game version word of a network game record. */
     getVersionCode() {
-        // UNVERIFIED: returns the 16-bit value only; the upper half (pointer bits) cannot be represented.
+        // Divergence: returns the 16-bit value only; the upper half (pointer bits) cannot be represented.
         return this.versionCode;
     }
 
@@ -89,7 +89,7 @@ export class CGameSessionInfo extends CRefItem {
     // CGameSessionInfo accessor.
     /** Returns the 16-bit max player count (+0x24) of this game-session record. */
     getSessionMaxPlayers() {
-        // UNVERIFIED: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
+        // Divergence: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
         return this.maxPlayers;
     }
 
@@ -97,7 +97,7 @@ export class CGameSessionInfo extends CRefItem {
     // CGameSessionInfo accessor.
     /** Returns the 16-bit current player count (+0x22) of this game-session record. */
     getSessionPlayerCount() {
-        // UNVERIFIED: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
+        // Divergence: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
         return this.playerCount;
     }
 
@@ -139,7 +139,7 @@ export class CGameSessionInfo extends CRefItem {
     // CGameSessionInfo accessor.
     /** Returns the 16-bit port (+0x118) of this game-session record. */
     getSessionPort() {
-        // UNVERIFIED: the original leaves garbage in the upper 16 bits, and its caller passes on the full 32-bit
+        // Divergence: the original leaves garbage in the upper 16 bits, and its caller passes on the full 32-bit
         // value. The stored 16-bit value is returned.
         return this.port;
     }
@@ -184,7 +184,7 @@ export class CGameSessionInfo extends CRefItem {
     // Original: sub_436ee0 at 0x436ee0
     /** Returns the game-session record's int16 game option index (+0x62). */
     getSessionGameOption() {
-      // UNVERIFIED: the original leaves garbage in the upper 16 bits; every caller uses the low 16 bits only.
+      // Divergence: the original leaves garbage in the upper 16 bits; every caller uses the low 16 bits only.
       return this.gameOption;
     }
 

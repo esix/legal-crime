@@ -265,13 +265,13 @@ export class CJoinGameScreen {
             }
             if (cbyte(entry.getPlayerName(), 0) !== 0) {
               if (entry.isDemoPlayer() !== 0) {
-                // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
+                // Original bug: the original can overflow the 0x54-byte stack buffer here (unbounded sprintf of a
                 // packet string)
                 const entryName = entry.getPlayerName();
                 text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 2), entryName);   // "%s (demo)"
               } else {
                 // "%s"
-                // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
+                // Original bug: the original can overflow the 0x54-byte stack buffer here
                 text = format("%s", entry.getPlayerName());
               }
             } else {
@@ -294,7 +294,7 @@ export class CJoinGameScreen {
               drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
             }
             if (cbyte(entry.getInfoText(), 0) !== 0) {
-              // UNVERIFIED: the original can overflow the 0x54-byte stack buffer here
+              // Original bug: the original can overflow the 0x54-byte stack buffer here
               text = format("%s", entry.getInfoText());
               drawShadowedTextAligned(backBuffer, text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
             }
@@ -469,7 +469,7 @@ export class CJoinGameScreen {
         }
         case CONTROL_MSG.GAME_SETTINGS: {
           // A field the message does not reach keeps its value.
-          // UNVERIFIED: the allied-victory flag is an uninitialised local in the original when it is not reached; 0
+          // Original bug: the allied-victory flag is an uninitialised local in the original when it is not reached; 0
           // here.
           const settings = packet.readGameSettingsMessage();
           this.gameMode = settings.gameMode ?? this.gameMode;
@@ -701,7 +701,7 @@ export class CJoinGameScreen {
 
 // Helper (not an original function): the shared tail of handleNetworkPacket (at 0x418b10) when opening an info
 // window failed.
-// UNVERIFIED: the original carries operator delete's leftover value (p - 4) onward as handleNetworkPacket's result;
+// Divergence: the original carries operator delete's leftover value (p - 4) onward as handleNetworkPacket's result;
 // the port returns nothing. No caller reads that result.
 function discardPacketInfoWindow(infoWin: CInfoWindow | 0) {
   if (infoWin === 0) {
@@ -713,7 +713,7 @@ function discardPacketInfoWindow(infoWin: CInfoWindow | 0) {
 
 // Helper (not an original function): the shared tail of updateJoinHandshake (at 0x418eec) when opening an info
 // window failed.
-// UNVERIFIED: the original returns operator delete's leftover value (p - 4), which cannot be represented; the port
+// Divergence: the original returns operator delete's leftover value (p - 4), which cannot be represented; the port
 // returns nothing. The only caller ignores updateJoinHandshake's result.
 function discardHandshakeInfoWindow(infoWin: CInfoWindow | 0) {
   if (infoWin) {

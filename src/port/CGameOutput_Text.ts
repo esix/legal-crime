@@ -42,7 +42,8 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_4054e0 at 0x4054e0
     // Writes a length-prefixed string: the length byte at the cursor, then the text. Returns the new cursor.
     writeString(text: string) {
-        // UNVERIFIED: no bounds check in the original (cursor index into the 0x104-byte buffer).
+        // Original bug: no bounds check (cursor index into the 0x104-byte buffer); a typed-array store past the end
+        // is dropped here.
         this.packetText[this.writeCursor] = int8(strlen(text));
         this.writeCursor = (this.writeCursor + 1) | 0;
         return this.appendText(cString(text));
@@ -56,7 +57,8 @@ export class CGameOutput_Text extends CGameOutput {
         const text = this.packetText.subarray(1);
         const textLen = strlen(text);
         const gameComm = this.comm;
-        // UNVERIFIED: no bounds check in the original (textLen + 2 may exceed the 0x104-byte buffer).
+        // Original bug: no bounds check (textLen + 2 may exceed the 0x104-byte buffer); a typed-array store past the
+        // end is dropped here.
         this.packetText[textLen + 1] = 0xa;
         this.packetText[textLen + 2] = 0;
         const packetLen = strlen(text);

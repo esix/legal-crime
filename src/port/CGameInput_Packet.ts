@@ -43,7 +43,7 @@ export class CGameInput_Packet extends CGameInput {
     }
 
     // Parses the number at the cursor with format and moves the cursor past its token.
-    // UNVERIFIED: when there is no number the original leaves the caller's variable unchanged (an uninitialised
+    // Original bug: when there is no number the original leaves the caller's variable unchanged (an uninitialised
     // local in most callers); 0 here.
     private readNumber(format: string): number {
         const value = scanText(this.packetData.subarray(this.readCursor), format).values[0] ?? 0;
@@ -83,7 +83,7 @@ export class CGameInput_Packet extends CGameInput {
         }
         const lengthPos = this.readCursor;
         const length = this.packetData[lengthPos];
-        // UNVERIFIED: a negative length byte is a huge copy count in the original; here it reads nothing.
+        // Original bug: a negative length byte is a huge copy count in the original; here it reads nothing.
         return cString(this.packetData.subarray(lengthPos + 1, lengthPos + 1 + Math.max(length, 0)));
     }
 

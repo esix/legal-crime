@@ -103,7 +103,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         bindAddr.sinFamily = AF_INET;
         bindAddr.sinAddr = 0;
-        // UNVERIFIED: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
+        // Divergence: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
         memmove(addrBytes, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNo: number = NET_PORT.GAME;
@@ -562,9 +562,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     setRetryTimeout(index: number, ms: number) {
       const idx = int16(index);
       if (idx < 3) {
-        // UNVERIFIED: a negative index writes before the array in the original; the typed array ignores it.
+        // Original bug: a negative index writes before the array in the original; the typed array ignores it.
         this.retryTimeouts[idx] = ms | 0;
-        // UNVERIFIED: the original returns the low 16 bits of the object address here; the port returns the object.
+        // Divergence: the original returns the low 16 bits of the object address here; the port returns the object.
         // No caller reads it.
         return this;
       }
@@ -577,7 +577,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     getRetryTimeout(index: number) {
       const idx = int16(index);
       if (idx < 2) {
-        // UNVERIFIED: a negative index reads before the array in the original; the typed array yields no element.
+        // Original bug: a negative index reads before the array in the original; the typed array yields no element.
         return this.retryTimeouts[idx];
       }
       return this.retryTimeouts[2];
@@ -751,7 +751,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           newSlot.sendPacket(idPkt);
           this.nextPlayerId = (this.nextPlayerId + 1) | 0;
           let tablePkt = new CPacketAck().initPacketAck();
-          // UNVERIFIED: playerTableParam is never written in the original (uninitialised heap); it is 0 here.
+          // Original bug: playerTableParam is never written in the original (uninitialised heap); it is 0 here.
           tablePkt.buildPlayerTable(this.playerTableParam, slots);
           this.broadcastPacket(tablePkt);
           result = packet.getSequence();
@@ -789,7 +789,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           break;
         }
         case ACK_CONTROL_MSG.PLAYER_DROPPED: {
-          // UNVERIFIED: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
+          // Original bug: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
           const drop = packet.readPlayerDroppedNotice();
           const droppedSlot = this.findSlotById(drop.slotId);
           // The original calls through localSlot and senderSlot below without a NULL test.
@@ -981,7 +981,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /** When all slots are ready, drains their packets, bumps the turn sequence and updates stats. */
     advanceTurnIfAllReady() {
       let allReady = 1;                                        // int16 flag
-      // UNVERIFIED: if no TURN_ACK packet was found, the original reads an uninitialised local here; the port uses 0.
+      // Original bug: if no TURN_ACK packet was found, the original reads an uninitialised local here; 0 here.
       let turnSequence = 0;                                    // the sync phase of the last TURN_ACK read
       const slots = this.playerSlots;
       let item = slots.moveFirst();
@@ -1053,7 +1053,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       wr32(sendBuf, 5, 0);
       const len = packet.getPayloadLength();
       const src = packet.getPayloadBuffer();
-      // UNVERIFIED: the original can overflow the 0x103-byte payload area of its stack buffer when len > 0x103.
+      // Original bug: when len > 0x103 the original overflows the 0x103-byte payload area of its stack buffer.
       memmove(sendBuf.subarray(9), src, len);
       const addrOut = new SockAddrIn();
       const to = addressSource.copyAddressTo(addrOut);
@@ -1109,7 +1109,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.isPingEnabled = 1;
       this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
       G.udpGameComm = this;
-      // UNVERIFIED: playerTableParam is never written in the original (operator new does not zero memory, so the
+      // Original bug: playerTableParam is never written in the original (operator new does not zero memory, so the
       // original reads heap garbage there); it stays 0 from zeroInit.
       return this;
     }
@@ -1179,7 +1179,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       wr32(sendBuf, 5, packet.getAckNumber());
       const len = packet.getPayloadLength();
       const src = packet.getPayloadBuffer();
-      // UNVERIFIED: the original can overflow the 0x103-byte payload area of its stack buffer when len > 0x103.
+      // Original bug: when len > 0x103 the original overflows the 0x103-byte payload area of its stack buffer.
       memmove(sendBuf.subarray(9), src, len);
       const to = slot.getAddress();
       const sendLength = (packet.getPayloadLength() + 9) | 0;

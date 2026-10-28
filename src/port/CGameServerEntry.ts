@@ -108,7 +108,7 @@ export class CGameServerEntry extends CRefItem {
     // Server-entry method. The packet is a record of type 0x7b and is not deleted here.
     /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
     isPacketFromHostAddress(packet: CDatagram) {
-        // UNVERIFIED: in the original the host and port are uninitialised locals when readListRemoveKey fails; ""
+        // Original bug: in the original the host and port are uninitialised locals when readListRemoveKey fails; ""
         // and 0 here.
         const addr = new SockAddrIn();
         const hostKey = packet.readListRemoveKey() ?? { hostName: "", port: 0 };
@@ -136,7 +136,7 @@ export class CGameServerEntry extends CRefItem {
     // after deleting the packet.
     /** If the packet comes from this host's address, re-parses host info, deletes packet. */
     refreshHostFromPacket(packet: CDatagram) {
-      // UNVERIFIED: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
+      // Original bug: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
       // "" here.
       const addr = new SockAddrIn();
       const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };

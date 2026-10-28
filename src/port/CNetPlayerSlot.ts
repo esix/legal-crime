@@ -2,7 +2,7 @@
 // player too), a CRefItem with tag 0. Keeps the reliable-delivery state for that peer: outgoing / unacknowledged /
 // received / turn / archived packet lists, send and acknowledge sequence numbers, ping round-trip samples and
 // drop/recovery bookkeeping.
-// UNVERIFIED (the narrow getters: getPlayerId, isTurnReady, isInGame, isConnected, getDropNoticeCount,
+// Divergence (the narrow getters: getPlayerId, isTurnReady, isInGame, isConnected, getDropNoticeCount,
 // getRecoveryPeerId, getDropReason, isListed): the original sets only the low 8 or 16 bits of the return value and
 // the upper bits hold part of the object pointer; the port returns the narrow value only, so a caller that used the
 // upper bits would differ.
@@ -194,7 +194,7 @@ export class CNetPlayerSlot extends CRefItem {
         }
         result = packet.getControlMessageType();
         if (result === CONTROL_MSG.PING) {
-          // UNVERIFIED: when readPingMessage fails to parse the stamp, the original uses stack garbage; 0 here.
+          // Original bug: when readPingMessage fails to parse the stamp, the original uses stack garbage; 0 here.
           const sendTick = packet.readPingMessage().sendTick ?? 0;
           let reply = new CPacketAck().initPacketAck();
           reply.buildPingReply(this.senderId & 0xff, sendTick);
@@ -204,7 +204,7 @@ export class CNetPlayerSlot extends CRefItem {
         if (result !== CONTROL_MSG.PING_REPLY) {
           return result;
         }
-        // UNVERIFIED: when readPingReplyMessage fails to parse the stamp, the original uses stack garbage; 0 here.
+        // Original bug: when readPingReplyMessage fails to parse the stamp, the original uses stack garbage; 0 here.
         return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
       }
       if ((packet as CPacketAck | 0) !== 0) {
@@ -352,7 +352,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b250 at 0x45b250
-    // A narrow getter (8 bits; see the header's UNVERIFIED note).
+    // A narrow getter (8 bits; see the header's Divergence note).
     /** Return the remote player's id byte (+0x88). */
     getPlayerId() {
       return this.playerId & 0xff;
@@ -461,7 +461,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** If in game, return count of queued TURN_ACK packets; else 1. */
     isTurnReady() {
       if ((this.inGameFlag & 0xffff) !== 0) {
-        // a narrow (16-bit) value on this path; see the header's UNVERIFIED note
+        // a narrow (16-bit) value on this path; see the header's Divergence note
         return this.turnAckCount;
       }
       return 1;
@@ -477,7 +477,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b520 at 0x45b520
-    // A narrow getter (16 bits; see the header's UNVERIFIED note).
+    // A narrow getter (16 bits; see the header's Divergence note).
     /** Return the in-game flag word (+0x6a). */
     isInGame() {
       return this.inGameFlag;
@@ -493,7 +493,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b560 at 0x45b560
-    // A narrow getter (16 bits; see the header's UNVERIFIED note).
+    // A narrow getter (16 bits; see the header's Divergence note).
     /** Return the connected flag word (+0x6c). */
     isConnected() {
       return this.connectedFlag;
@@ -518,7 +518,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b5c0 at 0x45b5c0
     /** Return number of drop notices received for this player (+0x6e). */
     getDropNoticeCount() {
-      // a narrow (16-bit) getter; see the header's UNVERIFIED note
+      // a narrow (16-bit) getter; see the header's Divergence note
       return this.dropNoticeCount;
     }
 
@@ -542,14 +542,14 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b620 at 0x45b620
     /** Return id of peer resupplying this dropped player's turns (+0x71). */
     getRecoveryPeerId() {
-      // a narrow (8-bit) getter; see the header's UNVERIFIED note
+      // a narrow (8-bit) getter; see the header's Divergence note
       return this.recoveryPeerId;
     }
 
     // Original: sub_45b640 at 0x45b640
     /** Return drop reason word (+0x72). */
     getDropReason() {
-      // a narrow (16-bit) getter; see the header's UNVERIFIED note
+      // a narrow (16-bit) getter; see the header's Divergence note
       return this.dropReason;
     }
 
@@ -571,7 +571,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b6a0 at 0x45b6a0
     /** Return mark word set while rebuilding from the player table (+0x74). */
     isListed() {
-      // a narrow (16-bit) getter; see the header's UNVERIFIED note
+      // a narrow (16-bit) getter; see the header's Divergence note
       return this.listedMark;
     }
 

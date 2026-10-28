@@ -93,8 +93,8 @@ export class CCUDPGameServerComm implements GameCommunication {
         let rc: number;
         this.localAddress.sinFamily = AF_INET;
         // Copies h_addr_list[0] into the address field.
-        // UNVERIFIED: HOSTENT is a host object. Destination is a struct field, source a host byte buffer: memmove
-        // deserializes the bytes into the struct.
+        // Assumption: HOSTENT is the host stub's object (it has no layout). The destination is a struct field and the
+        // source a host byte buffer, so memmove deserializes the bytes into the struct.
         memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         memmove(hostAddr, hostEnt.h_addr_list[0], 4);
         let bound = 0;
@@ -152,8 +152,8 @@ export class CCUDPGameServerComm implements GameCommunication {
           return 2;
         }
         // Copies h_addr_list[0] into the address field.
-        // UNVERIFIED: HOSTENT is a host object. Destination is a struct field, source a host byte buffer: memmove
-        // deserializes the bytes into the struct.
+        // Assumption: HOSTENT is the host stub's object (it has no layout). The destination is a struct field and the
+        // source a host byte buffer, so memmove deserializes the bytes into the struct.
         memmove(fieldPtr(this.serverAddress, 4), result.h_addr_list[0], int16(result.h_length));
       }
       if ((this.serverAddress.sinAddr | 0) === -1) {
@@ -316,7 +316,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         }
         Sleep(LOOP_SLEEP_MS);
       } while (this.isThreadRunning !== 0);
-      // UNVERIFIED: the original returns whatever Sleep left; the only caller ignores it, so nothing is returned
+      // Divergence: the original returns whatever Sleep left; the only caller ignores it, so nothing is returned
       // here.
       return;
     }
@@ -367,10 +367,10 @@ export class CCUDPGameServerComm implements GameCommunication {
         // 16-bit result: the index; the upper half is stale in the original.
         return idx;
       }
-      // UNVERIFIED: a negative index makes the original write before retryTimeouts (into keepAliveInterval and lower fields);
-      // ported literally as an out-of-range Int32Array index.
+      // Original bug: a negative index makes the original write before retryTimeouts (into keepAliveInterval and
+      // lower fields); ported literally as an out-of-range Int32Array index, whose store is dropped.
       this.retryTimeouts[idx] = ms;
-      // UNVERIFIED: the original returns the low 16 bits of the object pointer, which cannot be represented; the
+      // Divergence: the original returns the low 16 bits of the object pointer, which cannot be represented; the
       // object itself is returned instead.
       return this;
     }
@@ -611,8 +611,8 @@ export class CCUDPGameServerComm implements GameCommunication {
       wr32(sendBuf, 5, value);
       const len = packet.getPayloadLength();
       const data = packet.getPayloadBuffer();
-      // UNVERIFIED: original can overflow the 0x103-byte tail of the stack buffer here when the payload length
-      // exceeds 0x103 (the length is stored unclamped).
+      // Original bug: when the payload length exceeds 0x103 the original overflows the 0x103-byte tail of the stack
+      // buffer here (the length is stored unclamped).
       memmove(sendBuf.subarray(9), data, len);
       const sendLength = (packet.getPayloadLength() + 9) | 0;
       value = sendto(this.socket, sendBuf, sendLength, 0, this.serverAddress, 0x10);
@@ -635,7 +635,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       if (result !== 0) {
         result = packet.getControlMessageType();
         if (result === CONTROL_MSG.PING_REPLY) {
-          // UNVERIFIED: when the stamp does not parse, the original uses stack garbage; 0 here.
+          // Original bug: when the stamp does not parse, the original uses stack garbage; 0 here.
           return this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
         }
       }
