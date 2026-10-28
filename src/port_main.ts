@@ -69,9 +69,10 @@
 //   simulation, map grid, objects, episodes     port/CWorld.ts (runSchedulerTick, issueCommand) and port/world/ (path
 //                                               search, line of sight, episode files, random names)
 //   in-game drawing and input                   port/CGameScreen.ts and port/gameScreen/
-//   units / buildings / players / AI            port/CCharacter.ts, CBusinessBuilding.ts, CHotelHQ.ts, CPlayer.ts,
-//                                               CAIPlayer.ts; orders in the C*Command.ts files; victory rules in
-//                                               the C*Condition.ts files; map loading in CMapSetupControl.ts
+//   units / buildings / players / AI            port/CCharacter.ts (and character/), CBusinessBuilding.ts (and
+//                                               business/), CHotelHQ.ts, CPlayer.ts (and player/), CAIPlayer.ts;
+//                                               orders in the C*Command.ts files; victory rules in the
+//                                               C*Condition.ts files; map loading in CMapSetupControl.ts
 //   class map and conventions                   port/classes.ts
 //   fields of a class, in order                 runtime/layouts.ts
 //   static tables, texts, ids                   port/gameData.ts, gameText.ts, ids.ts, soundIds.ts, textGroups.ts

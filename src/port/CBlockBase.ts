@@ -1,6 +1,6 @@
 // Base of city blocks: keeps one money-collector record per player owning a business in the block (respawning
 // collectors weekly) and the block's brownout, which the mayor arranges for brownout favours: until brownoutUntil the
-// block's businesses earn nothing (CBusinessBuilding's income slots, CPlayer.recomputeEconomy) and are drawn dark.
+// block's businesses earn nothing (CBusinessBuilding's income slots, player/economy.ts) and are drawn dark.
 // Base CStaticObject.
 // cellRangeX / cellRangeY are packed ranges: low 16 bits min, high 16 bits max.
 // Original: vtable 0x47caa8, size 0x64.

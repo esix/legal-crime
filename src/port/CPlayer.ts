@@ -1,6 +1,7 @@
 // A player of the game (base CGameObject): cash, income and expenses, bribe shares and totals and favour
 // points per bribed body (army/FBI/politician/police), scheduled economy events, relations to other players, the recruit
 // menu and the favour-paid effects other players can trigger on it (FBI raid, investigation, rumour, ...).
+// The hourly economy recompute is in player/economy.ts and the timed FBI reports in player/fbiReports.ts.
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
