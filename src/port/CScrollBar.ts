@@ -11,6 +11,26 @@ import { readTickCount } from "./gameTime.ts";
 import type { Surface } from "../host/display.ts";
 import type { Rect } from "./classes.ts";
 
+// The value at offset pixels along the track: min + (max - min) * offset / trackLength (stepMode 1). divSite is the
+// original's address of the division (idiv32 reports it on a fault).
+function linearValueAtOffset(bar: CScrollBar, offset: number, divSite: number): number {
+  const maxValue = bar.maxValue;
+  const minValue = bar.minValue;
+  return (idiv32(Math.imul((maxValue - minValue) | 0, offset), bar.trackLength, divSite) + minValue) | 0;
+}
+
+// The same, rounded to the nearest multiple of stepSize above the minimum (any other stepMode). Math.imul keeps the
+// low 32 bits, as the original's imul. (The original's copies in dragThumb and handleMouseDown.)
+function steppedValueAtOffset(bar: CScrollBar, offset: number, rawDivSite: number, stepDivSite: number): number {
+  const maxValue = bar.maxValue;
+  const minValue = bar.minValue;
+  const raw = idiv32(Math.imul((maxValue - minValue) | 0, offset), bar.trackLength, rawDivSite);
+  const step = bar.stepSize;
+  const halfStep = (step / 2) | 0;
+  const steps = idiv32((raw + halfStep) | 0, step, stepDivSite);
+  return (Math.imul(steps, step) + minValue) | 0;
+}
+
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
     // Fields in layout order (runtime/layouts.ts "CScrollBar").
@@ -135,77 +155,25 @@ export class CScrollBar extends CTextWidgetBase {
       if (released !== 0) {
         this.pressedPart = 0;
       }
-      let offset, base, halfStep, step;
+      // the value at the mouse position along the track (the original has one copy per orientation)
       if (this.isVertical !== 0) {
-        offset = (mouseY - this.trackOrigin) | 0;
-        base = this.stepMode;
-        if (base === 1) {
-          value = this.maxValue;
-          base = this.minValue;
-          value = (value - base) | 0;
-          value = Math.imul(value, offset);
-          value = idiv32(value, this.trackLength, 0x406c57);
-          value = (value + base) | 0;
-          this.currentValue = value;
-        } else {
-          value = this.maxValue;
-          base = this.minValue;
-          value = (value - base) | 0;
-          value = Math.imul(value, offset);
-          value = idiv32(value, this.trackLength, 0x406c70);
-          const pushed = value;
-          value = this.stepSize;
-          const stepY = value;
-          value = (value / 2) | 0;                 // stepSize: an integer (setStep's callers pass 6, 7 or 0x28)
-          halfStep = value;
-          value = pushed;
-          value = (value + halfStep) | 0;
-          step = stepY;
-          value = idiv32(value, step, 0x406c88);
-          value = Math.imul(value, step);          // low 32 bits
-          value = (value + base) | 0;
-          this.currentValue = value;
-        }
+        const offset = (mouseY - this.trackOrigin) | 0;
+        this.currentValue = this.stepMode === 1 ? linearValueAtOffset(this, offset, 0x406c57)
+          : steppedValueAtOffset(this, offset, 0x406c70, 0x406c88);
       } else {
-        offset = (mouseX - this.trackOrigin) | 0;
-        base = this.stepMode;
-        if (base === 1) {
-          value = this.maxValue;
-          base = this.minValue;
-          value = (value - base) | 0;
-          value = Math.imul(value, offset);
-          value = idiv32(value, this.trackLength, 0x406cb2);
-          value = (value + base) | 0;
-          this.currentValue = value;
-        } else {
-          value = this.maxValue;
-          base = this.minValue;
-          value = (value - base) | 0;
-          value = Math.imul(value, offset);
-          value = idiv32(value, this.trackLength, 0x406cc8);
-          const pushed = value;
-          value = this.stepSize;
-          const stepX = value;
-          value = (value / 2) | 0;                 // stepSize: an integer (setStep's callers pass 6, 7 or 0x28)
-          halfStep = value;
-          value = pushed;
-          value = (value + halfStep) | 0;
-          step = stepX;
-          value = idiv32(value, step, 0x406ce0);
-          value = Math.imul(value, step);          // low 32 bits
-          value = (value + base) | 0;
-          this.currentValue = value;
-        }
+        const offset = (mouseX - this.trackOrigin) | 0;
+        this.currentValue = this.stepMode === 1 ? linearValueAtOffset(this, offset, 0x406cb2)
+          : steppedValueAtOffset(this, offset, 0x406cc8, 0x406ce0);
       }
       value = this.currentValue;
-      base = this.minValue;
-      if (value < base) {
-        this.currentValue = base;
+      const minValue = this.minValue;
+      if (value < minValue) {
+        this.currentValue = minValue;
       }
       value = this.currentValue;
-      base = this.maxValue;
-      if (value > base) {
-        this.currentValue = base;
+      const maxValue = this.maxValue;
+      if (value > maxValue) {
+        this.currentValue = maxValue;
       }
       return value;
     }
@@ -365,14 +333,7 @@ export class CScrollBar extends CTextWidgetBase {
             outcome = 'stepUp';
           }
         } else {
-          const minValue = this.minValue;
-          const range = (this.maxValue - minValue) | 0;
-          const offset = (mouseY - this.trackOrigin) | 0;
-          const raw = idiv32(Math.imul(range, offset), this.trackLength, 0x407188);   // Math.imul: low 32 bits
-          const step = this.stepSize;
-          const halfStep = (step / 2) | 0;
-          const steps = idiv32((raw + halfStep) | 0, step, 0x4071a0);
-          const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
+          const value = steppedValueAtOffset(this, (mouseY - this.trackOrigin) | 0, 0x407188, 0x4071a0);
           this.currentValue = value;
           outcome = (value >= this.minValue) ? 'clamp' : 'clampLow';
         }
@@ -388,14 +349,7 @@ export class CScrollBar extends CTextWidgetBase {
             outcome = 'stepDown';
           }
         } else {
-          const minValue = this.minValue;
-          const range = (this.maxValue - minValue) | 0;
-          const offset = (mouseX - this.trackOrigin) | 0;
-          const raw = idiv32(Math.imul(range, offset), this.trackLength, 0x4070b7);   // Math.imul: low 32 bits
-          const step = this.stepSize;
-          const halfStep = (step / 2) | 0;
-          const steps = idiv32((raw + halfStep) | 0, step, 0x4070cf);
-          const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
+          const value = steppedValueAtOffset(this, (mouseX - this.trackOrigin) | 0, 0x4070b7, 0x4070cf);
           this.currentValue = value;
           outcome = (value >= this.minValue) ? 'clamp' : 'clampLow';
         }
