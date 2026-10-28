@@ -6,10 +6,11 @@
 import { fieldPtr, highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
-import { CGameObject, randomBelow, setClass } from "./classes.ts";
+import { CGameObject, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND, NOTIFY, RELATION } from "./ids.ts";
+import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CTileSet, CWorld } from "./classes.ts";

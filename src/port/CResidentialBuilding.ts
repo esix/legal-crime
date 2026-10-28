@@ -8,12 +8,13 @@
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
-import { CPtr, CStaticObject, randomBelow, randomCoinFlip, setClass } from "./classes.ts";
+import { CPtr, CStaticObject, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
 import { DISTRICT_CLASS, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
+import { randomBelow, randomCoinFlip } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";

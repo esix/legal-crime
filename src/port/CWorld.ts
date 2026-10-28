@@ -34,6 +34,7 @@ import { TextFile } from "./gameFiles.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
 import { FACTORY_ID, KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "./math.ts";
+import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { spreadVisibility } from "./visibility.ts";
@@ -2144,22 +2145,6 @@ export class CWorld {
         return uint16(level16);
     }
 
-}
-
-// Original: sub_43ad83 at 0x43ad83
-/** Returns rand() / 0x3fff, used as a random tie-break (mostly 0 or 1). */
-export function randomCoinFlip() {
-    const r = rand();
-    // signed, truncating
-    return (r / 0x3fff) | 0;
-}
-
-// Original: sub_43b187 at 0x43b187
-/** Returns rand() modulo the int16 limit. */
-export function randomBelow(limit: number) {
-    const r = rand();
-    const n = int16(limit);
-    return irem32(r, n, 0x43b194);
 }
 
 // Original: sub_43c300 at 0x43c300

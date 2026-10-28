@@ -4,9 +4,10 @@
 // Original: vtable 0x47cf28, size 0x68.
 // <imports>
 import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runtime/mem.ts";
-import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, randomBelow, setClass } from "./classes.ts";
+import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, setClass } from "./classes.ts";
 import { BLOCK_TYPES, BUSINESS_TYPES } from "./gameData.ts";
 import { DISTRICT_CLASS, ILLEGAL_KIND } from "./ids.ts";
+import { randomBelow } from "./random.ts";
 // </imports>
 import type { CStaticObject, CWorld } from "./classes.ts";
 

@@ -4,9 +4,10 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
-import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, randomBelow, setClass } from "./classes.ts";
+import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
+import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CCityBlock, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";

@@ -1,8 +1,9 @@
 // Network control that starts a lockstep turn; extends CControl. Factory id 5.
 // Original: vtable 0x476284, size 0x14.
 // <imports>
-import { CControl, randomBelow, setClass } from "./classes.ts";
+import { CControl, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
+import { randomBelow } from "./random.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 

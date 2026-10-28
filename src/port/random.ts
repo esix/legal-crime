@@ -1,7 +1,8 @@
 // Pseudo-random generators (game, AI) and the random countdown.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highUint16 } from "../runtime/mem.ts";
+import { highUint16, int16, irem32 } from "../runtime/mem.ts";
+import { rand } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
 
@@ -36,4 +37,20 @@ export function aiRand(): number {
     G.aiRandomState = (G.aiRandomState + 0x3039) | 0;
     // high word of the state
     return highUint16(G.aiRandomState) & 0x7fff;
+}
+
+// Original: sub_43ad83 at 0x43ad83
+/** Returns rand() / 0x3fff, used as a random tie-break (mostly 0 or 1). */
+export function randomCoinFlip() {
+    const r = rand();
+    // signed, truncating
+    return (r / 0x3fff) | 0;
+}
+
+// Original: sub_43b187 at 0x43b187
+/** Returns rand() modulo the int16 limit. */
+export function randomBelow(limit: number) {
+    const r = rand();
+    const n = int16(limit);
+    return irem32(r, n, 0x43b194);
 }
