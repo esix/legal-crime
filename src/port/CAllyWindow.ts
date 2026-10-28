@@ -54,7 +54,7 @@ const ICON_SLOTS = [
 export class CAllyWindow {
     // Fields in layout order (runtime/layouts.ts "CAllyWindow").
     declare surface: Surface | 0;
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // -1 none, else the button index
     declare world: CWorld;                         // set by the constructor
     declare draggedItem: CAllyWindowIcon | 0;
     declare playerItems: CList<CAllyWindowIcon>;

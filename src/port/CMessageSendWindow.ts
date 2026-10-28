@@ -33,7 +33,7 @@ const ZONES = [
 export class CMessageSendWindow {
     // Fields in layout order (runtime/layouts.ts "CMessageSendWindow").
     declare surface: Surface | 0;
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // -1 none, else the button index
     declare world: CWorld;                         // set by the constructor
     declare draggedItem: CMessageSendIcon | 0;
     declare playerItems: CList<CMessageSendIcon>;

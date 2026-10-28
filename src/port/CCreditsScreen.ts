@@ -17,7 +17,7 @@ export class CCreditsScreen {
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // -1 none, else the button index
     declare unused10: number;                     // only set by the constructor (-10)
     declare unused14: number;                     // only zeroed by the constructor
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)

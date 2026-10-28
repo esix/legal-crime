@@ -22,7 +22,7 @@ import type { CList, CScrollBar, CWorld } from "./classes.ts";
 export class CMoneyWindow {
     // Fields in layout order (runtime/layouts.ts "CMoneyWindow").
     declare surface: Surface | 0;
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
     declare world: CWorld;                         // set by the constructor
     declare amountSlider: CScrollBar;
     declare recipientItems: CList<CMoneyRecipient>;

@@ -33,7 +33,7 @@ export class CInfoWindow {
     declare buttonMode: number;
     declare title: string;
     declare bodyLines: string[];
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // 0 none, 1..3 a button (unlike the other screens, which use -1 for none)
     declare tipIndex: number;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }

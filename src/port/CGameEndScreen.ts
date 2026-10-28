@@ -84,7 +84,7 @@ export class CGameEndScreen {
     declare buttonSurface: Surface | 0;
     declare animSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // -1 none, else the button index
     declare animFrame: number;
     declare animId: number;
     declare lastAnimTick: number;

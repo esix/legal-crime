@@ -41,7 +41,7 @@ export class CPreferencesScreen {
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // -1 none, else the button index
     declare playerNameInput: CTextWidget;
     declare locationNameInput: CTextWidget;
     declare viewInsetSlider: CScrollBar;

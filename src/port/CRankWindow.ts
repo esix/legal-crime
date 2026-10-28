@@ -37,7 +37,7 @@ const RANK_BARS = [
 export class CRankWindow {
     // Fields in layout order (runtime/layouts.ts "CRankWindow").
     declare surface: Surface | 0;
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // -1 none, else the button index
     declare rankBarLengths: Int32Array;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }

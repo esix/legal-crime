@@ -33,7 +33,7 @@ export class CLicenceScreen {
     declare backgroundSurface: Surface | 0;
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;
+    declare hoveredButton: number;                 // -1 none, else the button index
     declare isLicenceValid: number;
     declare licenceNumbers: Int32Array;
     declare numberInputs: CTextWidget[];
