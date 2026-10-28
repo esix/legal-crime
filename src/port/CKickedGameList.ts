@@ -10,6 +10,9 @@ import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 // </imports>
 
+// A kick is remembered this long.
+const KICK_MEMORY_MS = 600000;
+
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
 export class CKickedGameList {
     declare entries: CList<CKickedGameEntry>;
@@ -87,13 +90,13 @@ export class CKickedGameList {
 
     // Original: sub_464307 at 0x464307
     // The timestamp comparison is signed.
-    /** Deletes entries older than 600000 ms (ten minutes). */
+    /** Deletes entries older than KICK_MEMORY_MS (ten minutes). */
     expireOldEntries() {
       let entry = this.entries.moveFirst();
       let result = entry;
       while (entry !== 0) {
         const t = readTickCount();
-        const expiry = (entry.getKickTick() + 0x927c0) | 0;
+        const expiry = (entry.getKickTick() + KICK_MEMORY_MS) | 0;
         if ((t | 0) > expiry) {
           this.entries.removeCurrent();
           if ((entry as CKickedGameEntry | 0) !== 0) {

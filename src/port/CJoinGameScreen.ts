@@ -29,6 +29,18 @@ const JOIN_LAYOUT = {
     playerList: { left: 36, top: 150, right: 749, bottom: 270 },       // only top and bottom are used
 };
 
+// The starting cash shown until the host's game settings arrive (the new-game screen's default: 4 x 50000).
+const DEFAULT_STARTING_CASH = 200000;
+
+// Timings, in ms.
+const READY_BLINK_MS = 250;               // the own ready mark blinks with this half-period while not ready
+const BUTTON_PRESS_SLEEP_MS = 250;        // the pressed leave button stays on screen this long
+const ADDRESS_POLL_MS = 5000;             // without a comm: the period of the join request to the list server
+const HANDSHAKE_POLL_MS = 1000;           // with a comm: the period of the join request / status packet to the host
+// A player whose ping is at most PING_GOOD_MS is drawn in colour 0, at most PING_FAIR_MS in colour 2, else 1.
+const PING_GOOD_MS = 1000;
+const PING_FAIR_MS = 1500;
+
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
     // Fields in layout order (runtime/layouts.ts "CJoinGameScreen").
@@ -97,7 +109,7 @@ export class CJoinGameScreen {
       this.blinkState = 1;
       this.blinkTick = readTickCount() >>> 0;
       this.hostAlliedVictory = 1;
-      this.startingCash = 0x30d40;
+      this.startingCash = DEFAULT_STARTING_CASH;
       this.joinRequestSent = 0;
       return this;
     }
@@ -203,7 +215,7 @@ export class CJoinGameScreen {
         srcRect.bottom = JOIN_LAYOUT.ownReadyMarkSrc.bottom;
         backBuffer.drawSurface(this.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, (JOIN_LAYOUT.readyBox.top + 4) | 0);
       }
-      if ((readTickCount() | 0) > ((this.blinkTick + 0xfa) | 0)) {
+      if ((readTickCount() | 0) > ((this.blinkTick + READY_BLINK_MS) | 0)) {
         this.blinkTick = readTickCount() >>> 0;
         this.blinkState = (1 - this.blinkState) | 0;
       }
@@ -276,9 +288,9 @@ export class CJoinGameScreen {
               ping = comm.getPlayerPing(playerId);
               text = format("%ld", ping);
             }
-            if ((ping | 0) <= 0x3e8) {
+            if ((ping | 0) <= PING_GOOD_MS) {
               drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 0);
-            } else if ((ping | 0) <= 0x5dc) {
+            } else if ((ping | 0) <= PING_FAIR_MS) {
               drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 2);
             } else {
               drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, 1, 1);
@@ -398,7 +410,7 @@ export class CJoinGameScreen {
             }
           }
         }
-        Sleep(0xfa);
+        Sleep(BUTTON_PRESS_SLEEP_MS);
         return 1;
       }
       if (mx >= JOIN_LAYOUT.readyBox.left && mx <= JOIN_LAYOUT.readyBox.right && my >= JOIN_LAYOUT.readyBox.top && my <= JOIN_LAYOUT.readyBox.bottom) {
@@ -605,7 +617,7 @@ export class CJoinGameScreen {
           return res;
         }
         res = readTickCount();
-        let deadline = (this.lastPollTick + 0x1388) | 0;
+        let deadline = (this.lastPollTick + ADDRESS_POLL_MS) | 0;
         if ((res | 0) <= deadline) {
           return res;
         }
@@ -658,7 +670,7 @@ export class CJoinGameScreen {
         return res;
       }
       res = readTickCount();
-      let deadline = (this.lastPollTick + 0x3e8) | 0;
+      let deadline = (this.lastPollTick + HANDSHAKE_POLL_MS) | 0;
       if ((res | 0) <= deadline) {
         return res;
       }

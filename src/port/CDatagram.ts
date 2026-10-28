@@ -15,6 +15,7 @@ import { htonl, htons, ntohl, ntohs } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import type { SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.ts";
+import { NET_PORT } from "./sockets.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./winsock.ts";
 // </imports>
@@ -23,7 +24,10 @@ import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./wi
 // the game list), to lobby chat servers and to game hosts; the names say what the messages carry, as the senders
 // and readers use them.
 export const DATAGRAM_TYPE = {
+    UNUSED_0: 0,                  // types 0, 2 and 3 are never built or read; the senders only route them
     JOIN_REQUEST: 1,              // to a game host: the session id and the client id
+    UNUSED_2: 2,
+    UNUSED_3: 3,
     HOST_ADDRESS: 6,              // a host name and port
     VERSION_TOO_OLD: 9,
     GAME_DELETED: 0xa,            // the game the player is joining was removed
@@ -62,6 +66,21 @@ export const DATAGRAM_TYPE = {
     LICENCE_INVALID: 0x102,
     LICENCE_NOT_FOUND: 0x103,     // CApp handles it, but its builder (sub_43f2c0) has no callers
     LICENCE_IN_USE: 0x104,        // another game with the same licence is running
+} as const;
+
+// The progress word of a CONNECT_STATUS message (the start-net screen shows it while it has no server reply).
+export const CONNECT_STATUS = {
+    SEARCHING: 0,                 // looking for servers (discovery)
+    AUTHENTICATING: 1,            // the licence check is running
+    TRYING_ANOTHER_SERVER: 2,     // the licence server did not answer; the next address is tried
+    REGISTERING: 3,               // the licence check is over; logging in to the list server
+} as const;
+
+// The status word of a LICENCE_REPLY (a LICENCE_CHALLENGE's status is 0 or an error).
+export const LICENCE_STATUS = {
+    OK: 0,
+    IN_USE: 2,                    // another game with the same licence is running
+    PENDING: 3,                   // wait: the final reply follows
 } as const;
 
 // The sub-word of a LIST_RECORD / LIST_REMOVE message (readListRecordKind): which list the record belongs to.
@@ -154,14 +173,14 @@ export class CDatagram extends CRefItem {
         return 0;
       }
       value = this.getMessageType();
-      if (value !== 0x7a) {
+      if (value !== DATAGRAM_TYPE.LIST_RECORD) {
         value = this.getMessageType();
-        if (value !== 0x7b) {
+        if (value !== DATAGRAM_TYPE.LIST_REMOVE) {
           return 0;
         }
       }
       value = this.getMessageType();
-      if (value === 0x7a) {
+      if (value === DATAGRAM_TYPE.LIST_RECORD) {
         value = ntohl(rd32(this.payload, 8));
         if ((value | 0) !== (gameId | 0)) {
           return 0;
@@ -742,14 +761,14 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fab0 at 0x43fab0
-    /** Reads a HOST_ADDRESS (6): the host string and optional port (default 0x2a08), or null. */
+    /** Reads a HOST_ADDRESS (6): the host string and optional port (default NET_PORT.GAME), or null. */
     readHostAddress(): { host: string; port: number } | null {
       let port: number;
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.HOST_ADDRESS) return null;
       const host = this.payloadText(0xa - 8);
-      port = 0x2a08;
+      port = NET_PORT.GAME;
       if (this.payloadLength > 0x14) {
         port = int16(ntohs(rd16u(buf, 0x1b - 8)));
       }
@@ -890,11 +909,11 @@ export class CDatagram extends CRefItem {
         return null;
       }
       let value = this.getMessageType();
-      if (value < 0x3c) {
+      if (value < DATAGRAM_TYPE.LOBBY_JOIN) {
         return null;
       }
       value = this.getMessageType();
-      if (value > 0x40) {
+      if (value > DATAGRAM_TYPE.LOBBY_ACK) {
         return null;
       }
       value = ntohl(rd32(this.payload, 2));
@@ -910,7 +929,7 @@ export class CDatagram extends CRefItem {
         return null;
       }
       let value = this.getMessageType();
-      if (value !== 0x29) {
+      if (value !== DATAGRAM_TYPE.DISCOVERY_COUNTS) {
         return null;
       }
       value = ntohl(rd32(this.payload, 2));

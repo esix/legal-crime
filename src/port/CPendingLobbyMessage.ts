@@ -9,6 +9,9 @@ import { readTickCount } from "./gameTime.ts";
 import type { CCListCommunication } from "./classes.ts";
 // </imports>
 
+// A lobby message is resent when more than RESEND_AFTER_MS have passed since its last send.
+const RESEND_AFTER_MS = 5000;
+
 // vtable 0x48e4a4
 export class CPendingLobbyMessage extends CRefItem {
     declare lastSendTick: number;
@@ -30,7 +33,7 @@ export class CPendingLobbyMessage extends CRefItem {
     initPendingLobbyMessage(pkt: CDatagram, id: number): this {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingLobbyMessage);
-        this.lastSendTick = 0xffffec78 | 0;
+        this.lastSendTick = -RESEND_AFTER_MS;
         this.packet = pkt;
         this.ackId = id | 0;
         return this;
@@ -61,15 +64,15 @@ export class CPendingLobbyMessage extends CRefItem {
     }
 
     // Original: sub_45f350 at 0x45f350
-    // When more than 5000 ms have passed since lastSendTick, builds a CDatagram copy of the packet (payload and
-    // 16-byte address block) and queues it on the app's communication object; on success lastSendTick = now.
-    /** Resends a copy of the stored packet when 5000 ms have passed since the last send. */
+    // When more than RESEND_AFTER_MS have passed since lastSendTick, builds a CDatagram copy of the packet (payload and
+    // 16-byte address block) and queues it on the app's list communication; on success lastSendTick = now.
+    /** Resends a copy of the stored packet when RESEND_AFTER_MS have passed since the last send. */
     resendIfDue() {
         // Held as bytes because both copies are byte copies of the CDatagram's 16-byte peer address field.
         const peerAddr = new Int8Array(0x10);
         const commList = G.app.getListCommunication();
         let rc = readTickCount();
-        const dueTick = (this.lastSendTick + 0x1388) | 0;
+        const dueTick = (this.lastSendTick + RESEND_AFTER_MS) | 0;
         if ((rc | 0) <= dueTick) {
             return rc;
         }

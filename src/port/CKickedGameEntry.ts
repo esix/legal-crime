@@ -57,7 +57,7 @@ export class CKickedGameEntry extends CRefItem {
     }
 
     // Original: sub_464440 at 0x464440
-    // The caller adds 0x927c0 (10 minutes).
+    // The caller (CKickedGameList.expireOldEntries) adds its KICK_MEMORY_MS (10 minutes).
     /** Returns the GetTickCount time (+0x20) when this kicked-game record was made. */
     getKickTick() {
         return this.timestamp;

@@ -8,6 +8,9 @@ import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
 
+// A pending packet is resent when more than RESEND_AFTER_MS have passed since its last send.
+const RESEND_AFTER_MS = 2000;
+
 // vtable 0x48e7f4
 export class CPendingServerPacket extends CRefItem {
     declare lastSendTick: number;
@@ -29,7 +32,7 @@ export class CPendingServerPacket extends CRefItem {
     initPendingServerPacket(pkt: CDatagram): this {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingServerPacket);
-        this.lastSendTick = 0xffffec78 | 0;
+        this.lastSendTick = -5000;                         // long ago: the first send is due at once
         this.packet = pkt;
         this.sendCount = 0;
         return this;
@@ -66,8 +69,8 @@ export class CPendingServerPacket extends CRefItem {
 
     // Original: sub_4610c8 at 0x4610c8
     // CPendingServerPacket method (+0x8 last send tick, +0xc packet, +0x10 send count). Resends the packet when
-    // more than 2000 ms have passed: builds a CDatagram copy and queues it on the app's communication object.
-    /** Resends a copy of the pending packet if over 2000 ms passed; bumps the send count. */
+    // more than RESEND_AFTER_MS have passed: builds a CDatagram copy and queues it on the app's list communication.
+    /** Resends a copy of the pending packet if over RESEND_AFTER_MS passed; bumps the send count. */
     resendPendingPacketIfDue() {
         let rc: any = G.app.getListCommunication();
         const commList = rc;
@@ -75,7 +78,7 @@ export class CPendingServerPacket extends CRefItem {
             return rc;
         }
         rc = readTickCount();
-        const dueTick = (this.lastSendTick + 0x7d0) | 0;
+        const dueTick = (this.lastSendTick + RESEND_AFTER_MS) | 0;
         if ((rc | 0) <= dueTick) {
             return rc;
         }
@@ -104,7 +107,7 @@ export class CPendingServerPacket extends CRefItem {
     }
 
     // Original: sub_4614f0 at 0x4614f0
-    // CPendingServerPacket accessor; the caller compares the count with 5.
+    // CPendingServerPacket accessor; the caller (CListServerLink.updateQueue) compares the count with its MAX_RESENDS.
     /** Returns how many times this pending packet has been resent (+0x10). */
     getPendingResendCount() {
         return this.sendCount;

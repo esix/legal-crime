@@ -11,9 +11,22 @@ import { cString, crtOperatorDelete, crtSleep, format } from "../crt.ts";
 import { MESSAGE_KIND } from "../ids.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
+import { NET_PORT } from "../sockets.ts";
 import { onWorldLoadNotifyPtr } from "./gameSession.ts";
 // </imports>
 import type { CApp, GameCommunication } from "../classes.ts";
+
+// The peer-to-peer comm's tuning when it is not read from the config: the three resend timeouts (by resend count),
+// the keep-alive interval (ms) and the send window (packets in flight).
+const DEFAULT_RETRY0_MS = 300;
+const DEFAULT_RETRY1_MS = 1000;
+const DEFAULT_RETRY2_MS = 2000;
+const DEFAULT_KEEPALIVE_MS = 1500;
+const DEFAULT_SEND_WINDOW = 2;
+// The indices of the config's comm settings (CAppConfig.getCommSetting).
+// TODO(r13): move to CAppConfig (P5).
+const COMM_SETTING = { RETRY0_MS: 0, RETRY1_MS: 1, RETRY2_MS: 2, KEEPALIVE_MS: 3, SEND_WINDOW: 4 } as const;
+const COMM_SETUP_SLEEP_MS = 100;          // the pause after opening the socket
 
 // Original: sub_41c250 at 0x41c250
 // Host: create the comm object (server or client, per shouldUseServerComm), start it, then the new-game
@@ -41,7 +54,7 @@ export function startNetSession(app: CApp, isHost: number) {
         if (comm.openSocket() !== 0) {
             return 4;
         }
-        Sleep(0x64);
+        Sleep(COMM_SETUP_SLEEP_MS);
         if (app.shouldUseServerComm() !== 0) {
             const cfg = app.config;
             const port = int16(cfg.getServerPort());
@@ -53,12 +66,12 @@ export function startNetSession(app: CApp, isHost: number) {
             }
         } else {
             const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-            udpComm.setRetryTimeout(0, 0x12c);
-            udpComm.setRetryTimeout(1, 0x3e8);
-            udpComm.setRetryTimeout(2, 0x7d0);
-            udpComm.setKeepAliveInterval(0x5dc);
-            udpComm.setSendWindow(2);
-            if (udpComm.start(0, 0x2a08) !== 0) {
+            udpComm.setRetryTimeout(0, DEFAULT_RETRY0_MS);
+            udpComm.setRetryTimeout(1, DEFAULT_RETRY1_MS);
+            udpComm.setRetryTimeout(2, DEFAULT_RETRY2_MS);
+            udpComm.setKeepAliveInterval(DEFAULT_KEEPALIVE_MS);
+            udpComm.setSendWindow(DEFAULT_SEND_WINDOW);
+            if (udpComm.start(0, NET_PORT.GAME) !== 0) {
                 const str = G.stringTable.getString(TEXT_GROUP.APP, 8);   // "Server setup failed!"
                 app.clearScreen(1, str, 1);
                 return 5;
@@ -224,11 +237,11 @@ export function tryJoinByAddress(app: CApp) {
             startError = comm.start(app.hostAddress, int16(app.hostPort));
         } else {
             const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-            udpComm.setRetryTimeout(0, 0x12c);
-            udpComm.setRetryTimeout(1, 0x3e8);
-            udpComm.setRetryTimeout(2, 0x7d0);
-            udpComm.setKeepAliveInterval(0x5dc);
-            udpComm.setSendWindow(2);
+            udpComm.setRetryTimeout(0, DEFAULT_RETRY0_MS);
+            udpComm.setRetryTimeout(1, DEFAULT_RETRY1_MS);
+            udpComm.setRetryTimeout(2, DEFAULT_RETRY2_MS);
+            udpComm.setKeepAliveInterval(DEFAULT_KEEPALIVE_MS);
+            udpComm.setSendWindow(DEFAULT_SEND_WINDOW);
             startError = udpComm.start(app.hostAddress, int16(app.hostPort));
         }
         if (startError !== 0) {
@@ -267,13 +280,13 @@ export function tryJoinByAddress(app: CApp) {
 // Original: sub_41cd36 at 0x41cd36
 // Called from initWindowAndDisplay. Creates the CCListCommunication if missing. hostAddress == 0 (host):
 // client comm object configured from CAppConfig, started, then the new-game screen. Otherwise (join): join
-// screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, 0x2a08).
+// screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, NET_PORT.GAME).
 // Returns 1 on success, else 0.
 /** Hosts (no address) or joins the given host at launch; returns 1 on success. */
 export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) {
     let msgBuf = "";
     if (app.listCommunication === 0) {
-        const listComm = new CCListCommunication().initListCommunication(0x31de);
+        const listComm = new CCListCommunication().initListCommunication(NET_PORT.LIST_SERVER);
         app.listCommunication = listComm;
         if (!listComm) {
             return 0;
@@ -299,19 +312,19 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
         if (comm.openSocket() !== 0) {
             return 0;
         }
-        Sleep(0x64);
+        Sleep(COMM_SETUP_SLEEP_MS);
         const hostCfg = app.config;
-        let r = hostCfg.getCommSetting(0);
+        let r = hostCfg.getCommSetting(COMM_SETTING.RETRY0_MS);
         comm.setRetryTimeout(0, r);
-        r = hostCfg.getCommSetting(1);
+        r = hostCfg.getCommSetting(COMM_SETTING.RETRY1_MS);
         comm.setRetryTimeout(1, r);
-        r = hostCfg.getCommSetting(2);
+        r = hostCfg.getCommSetting(COMM_SETTING.RETRY2_MS);
         comm.setRetryTimeout(2, r);
-        r = hostCfg.getCommSetting(3);
+        r = hostCfg.getCommSetting(COMM_SETTING.KEEPALIVE_MS);
         comm.setKeepAliveInterval(r);
-        r = hostCfg.getCommSetting(4);
+        r = hostCfg.getCommSetting(COMM_SETTING.SEND_WINDOW);
         comm.setSendWindow(r);
-        if (comm.start(0, 0x2a08) !== 0) {
+        if (comm.start(0, NET_PORT.GAME) !== 0) {
             const str = G.stringTable.getString(TEXT_GROUP.APP, 0x20);   // "Server setup failed!"
             app.clearScreen(1, str, 1);
             return 0;
@@ -347,18 +360,19 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
         return 0;
     }
     const joinCfg = app.config;
-    let r = joinCfg.getCommSetting(0);
+    let r = joinCfg.getCommSetting(COMM_SETTING.RETRY0_MS);
     comm.setRetryTimeout(0, r);
-    r = joinCfg.getCommSetting(1);
+    r = joinCfg.getCommSetting(COMM_SETTING.RETRY1_MS);
     comm.setRetryTimeout(1, r);
-    r = joinCfg.getCommSetting(2);
+    r = joinCfg.getCommSetting(COMM_SETTING.RETRY2_MS);
     comm.setRetryTimeout(2, r);
-    r = joinCfg.getCommSetting(3);
+    r = joinCfg.getCommSetting(COMM_SETTING.KEEPALIVE_MS);
     comm.setKeepAliveInterval(r);
-    // the original uses index 2 here (the host path above uses 4)
-    r = joinCfg.getCommSetting(2);
+    // Quirk of the original: the send window is read from setting 2 (the third resend timeout) here; the host path
+    // above reads SEND_WINDOW.
+    r = joinCfg.getCommSetting(COMM_SETTING.RETRY2_MS);
     comm.setSendWindow(r);
-    if (comm.start(app.hostAddress, 0x2a08) === 0) {
+    if (comm.start(app.hostAddress, NET_PORT.GAME) === 0) {
         app.joinRetryCount = 0;
         app.isJoinPending = 0;
         app.joinViaServer = 0;

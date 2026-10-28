@@ -14,6 +14,11 @@ import { LIST_INSERT } from "./ids.ts";
 import type { CList } from "./classes.ts";
 // </imports>
 
+// While connected, a SERVER_PRESENCE keep-alive is queued every KEEPALIVE_PERIOD_MS; a pending packet sent more
+// than MAX_RESENDS times drops the connection and the whole queue.
+const KEEPALIVE_PERIOD_MS = 30000;
+const MAX_RESENDS = 5;
+
 // CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
 export class CListServerLink {
     declare pendingPackets: CList<CPendingServerPacket>;
@@ -165,7 +170,7 @@ export class CListServerLink {
       }
       if (this.connected !== 0) {
         // The tick count is unsigned but the original compares it as signed 32-bit
-        if ((readTickCount() | 0) > ((this.lastKeepaliveTick + 0x7530) | 0)) {
+        if ((readTickCount() | 0) > ((this.lastKeepaliveTick + KEEPALIVE_PERIOD_MS) | 0)) {
           const keepalive = new CDatagram().initDatagram();
           if (keepalive !== 0) {
             keepalive.buildServerPresence(1);
@@ -187,7 +192,7 @@ export class CListServerLink {
         return rc;
       }
       for (;;) {
-        if (entry.getPendingResendCount() > 5) {
+        if (entry.getPendingResendCount() > MAX_RESENDS) {
           this.connected = 0;
           this.pendingPackets.removeCurrent();
           if ((entry as CPendingServerPacket | 0) !== 0) {

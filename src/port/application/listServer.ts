@@ -12,6 +12,11 @@ import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
 import type { CApp } from "../classes.ts";
 
+// The SERVER_LOGIN is retried every ANNOUNCE_RETRY_MS while the list-server link is not connected; the housekeeping
+// (kicked-game expiry, server reachability, join retries) runs every HOUSEKEEPING_PERIOD_MS.
+const ANNOUNCE_RETRY_MS = 2000;
+const HOUSEKEEPING_PERIOD_MS = 5000;
+
 // Read-only string used in the message-9 info window (the tail of the game title).
 const MSG9_NAME_STRING = ": Дон Капоне»";
 
@@ -29,7 +34,7 @@ export function tickMenusAndNetwork(app: CApp) {
     if (app.listCommunication !== 0) {
         if (app.listServerLink.isConnected() === 0) {
             const tick = readTickCount() | 0;
-            const nextAnnounce = (app.lastAnnounceTick + 0x7d0) | 0;
+            const nextAnnounce = (app.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0;
             if (tick > nextAnnounce) {
                 const peerAddr = app.listCommunication.findFirstActivePeerAddress();
                 if (peerAddr) {
@@ -51,7 +56,7 @@ export function tickMenusAndNetwork(app: CApp) {
         app.listServerLink.updateQueue();
     }
 
-    if (((app.lastHousekeepingTick + 0x1388) | 0) < now) {
+    if (((app.lastHousekeepingTick + HOUSEKEEPING_PERIOD_MS) | 0) < now) {
         app.kickedGames.expireOldEntries();
         if (app.startNetScreen) {
             app.startNetScreen.checkServerReachable();

@@ -9,16 +9,27 @@
 import { initLayout } from "../runtime/layouts.ts";
 import { fieldPtr, int16, int8, localRef, pack16, rd16u, rd32, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
-import { ACK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
+import { ACK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.ts";
-import { setSocketNonBlocking } from "./sockets.ts";
+import { NET_PORT, setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { doNothing } from "./trivial.ts";
 import type { CList, GameCommunication, HostEnt } from "./classes.ts";
 // </imports>
+
+// Timings, in ms.
+const PING_INTERVAL_MS = 1000;
+const RESEND_AFTER_MS = 1500;             // an unacknowledged packet is resent after this (findPacketToResend)
+const LOOP_SLEEP_MS = 10;                 // the network thread's pause between rounds
+const MUTEX_WAIT_MS = 2500;
+const STOP_WAIT_MS = 5000;
+// The constructor's tuning: keep-alive interval and resend timeouts (by resend count; never read in this class).
+const DEFAULT_KEEPALIVE_MS = 1500;
+const DEFAULT_RETRY0_MS = 99;
+const DEFAULT_RETRY_MS = 2000;
 
 // Original: sub_4654a1 at 0x4654a1
 // Thread procedure started by start(). Runs the receive/send loop, then _endthread (does not return).
@@ -62,7 +73,8 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_4654b3 at 0x4654b3
     // WSAStartup(1.1), creates the UDP socket, resolves the local host address into localAddress
-    // (gethostname/gethostbyname) and binds the socket to port htons(0x2a08) (the loop tries only 0x2a08). Returns 0 on success (or when the socket already exists),
+    // (gethostname/gethostbyname) and binds the socket to port htons(NET_PORT.GAME) (the loop tries only that port).
+    // Returns 0 on success (or when the socket already exists),
     // 1 (WSAStartup failed), 2 (wrong Winsock version), 3 (socket/host/bind failure).
     /** WSAStartup, create and bind the UDP socket; returns 0 or an error code. */
     openSocket() {
@@ -106,7 +118,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         memmove(fieldPtr(this.localAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
         memmove(hostAddr, (hostEnt as HostEnt).h_addr_list[0], 4);
         let bound = 0;
-        let portNum = 0x2a08;
+        let portNum: number = NET_PORT.GAME;
         do {
           this.localAddress.sinPort = htons(portNum) & 0xffff;
           rc = bind(this.socket, this.localAddress, 0x10);
@@ -115,13 +127,13 @@ export class CCUDPGameServerComm implements GameCommunication {
           }
           portNum = (portNum & 0xffff0000) | ((portNum + 1) & 0xffff);
           if ((bound) !== 0) break;
-        } while ((portNum & 0xffff) < 0x2a09);
+        } while ((portNum & 0xffff) < NET_PORT.GAME + 1);
         if ((bound) === 0) {
           fail = true;
         } else {
           // ntohs reads only the low 16 bits, so the port word is passed.
           rc = ntohs(this.localAddress.sinPort);
-          if ((rc & 0xffff) > 0x2a08) {
+          if ((rc & 0xffff) > NET_PORT.GAME) {
             rc = ntohs(this.localAddress.sinPort) & 0xffff;
             // "Default port is not selected!"
             appendErrorLog("Default port is not selected!", rc);
@@ -249,7 +261,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Runs on the network thread. Sets isThreadRunning and loops while it is nonzero: under the mutex, sends a ping
     // CPacketAck every 1000 ms when isPingEnabled is set (recorded with recordPingSent), receives all pending
     // datagrams, dispatches the in-order packets (control / message / game), sends the outgoing packets (moving
-    // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(10).
+    // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(LOOP_SLEEP_MS).
     /** Network thread loop: keep-alives, receive, dispatch, send and resend packets. */
     runThreadLoop() {
       let packet: CPacketAck | 0 = 0;
@@ -263,7 +275,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         if (result !== 0) {
           if (this.isPingEnabled !== 0) {
             result = readTickCount();
-            if ((result | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
+            if ((result | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
               let ping = new CPacketAck().initPacketAck();
               if ((ping as CPacketAck | 0) !== 0) {
                 result = readTickCount();
@@ -324,7 +336,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           }
           this.unlock();
         }
-        Sleep(0xa);
+        Sleep(LOOP_SLEEP_MS);
       } while (this.isThreadRunning !== 0);
       // UNVERIFIED: the original returns whatever Sleep left; the only caller ignores it, so nothing is returned
       // here.
@@ -338,7 +350,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     stop() {
       if (this.isThreadRunning !== 0) {
         this.isThreadRunning = 0;
-        const waitResult = WaitForSingleObject(this.threadHandle, 0x1388);
+        const waitResult = WaitForSingleObject(this.threadHandle, STOP_WAIT_MS);
         if ((waitResult | 0) === -1) {
           const err = GetLastError();
           // "CCUDPGameServerComm::Stop wait failed"
@@ -438,39 +450,40 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466334 at 0x466334
-    // Signed division.
-    /** Average of the 10 round-trip time samples. */
+    // Signed division. The ping ring is CNetPlayerSlot's (see there).
+    /** Average of the PING_RING_SIZE round-trip time samples. */
     getAverageRoundTrip() {
       let sum = 0;
       let i = 0;
-      const count = 10;
+      const count = PING_RING_SIZE;
       do {
         sum = (sum + this.roundTripSamples[i]) | 0;
         i = i + 1;
       } while (count > i);
-      return (sum / 10) | 0;
+      return (sum / PING_RING_SIZE) | 0;
     }
 
     // Original: sub_466368 at 0x466368
-    // Stores timestamp into pingSentTicks[pingRingIndex] and advances pingRingIndex = (pingRingIndex + 1) % 10.
+    // Stores timestamp into pingSentTicks[pingRingIndex] and advances pingRingIndex = (pingRingIndex + 1) %
+    // PING_RING_SIZE.
     // Returns the division quotient.
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: number) {
       this.pingSentTicks[this.pingRingIndex] = timestamp;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
-      const quotient = (this.pingRingIndex / 10) | 0;
-      this.pingRingIndex = this.pingRingIndex % 10;
+      const quotient = (this.pingRingIndex / PING_RING_SIZE) | 0;
+      this.pingRingIndex = this.pingRingIndex % PING_RING_SIZE;
       return quotient;
     }
 
     // Original: sub_466395 at 0x466395
     // Finds the pingSentTicks slot equal to the echoed timestamp; stores now - stamp into the matching
-    // roundTripSamples slot and resets the pingSentTicks slot to -1000. Returns the stored difference, or the last
+    // roundTripSamples slot and resets the pingSentTicks slot to NO_PING_STAMP. Returns the stored difference, or the last
     // pingSentTicks value read when no slot matches.
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: number) {
       let i = 0;
-      const count = 10;
+      const count = PING_RING_SIZE;
       let value: number;
       do {
         value = this.pingSentTicks[i];
@@ -478,7 +491,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           const now = readTickCount();
           value = (now - this.pingSentTicks[i]) | 0;
           this.roundTripSamples[i] = value;
-          this.pingSentTicks[i] = -1000;
+          this.pingSentTicks[i] = NO_PING_STAMP;
           return value;
         }
         i = i + 1;
@@ -538,7 +551,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     lock() {
       let result = this.mutex;
       if (result !== 0) {
-        result = WaitForSingleObject(result, 0x9c4);
+        result = WaitForSingleObject(result, MUTEX_WAIT_MS);
         if (result === 0) {
           return 1;
         }
@@ -741,7 +754,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_466221 at 0x466221
     // Signed time compare.
-    /** Returns the first awaiting-ack packet older than 1500 ms (re-timestamped), else 0. */
+    /** Returns the first awaiting-ack packet older than RESEND_AFTER_MS (re-timestamped), else 0. */
     findPacketToResend() {
       const ackList = this.awaitingAckList;
       let packet = ackList.moveFirst();
@@ -751,7 +764,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       for (;;) {
         const now = readTickCount();
         const lastSend = packet.getLastSendTick();
-        const dueTick = (lastSend + 0x5dc) | 0;
+        const dueTick = (lastSend + RESEND_AFTER_MS) | 0;
         if ((now | 0) > dueTick) break;
         packet = ackList.moveNext();
         if (packet === 0) {
@@ -801,22 +814,22 @@ export class CCUDPGameServerComm implements GameCommunication {
       this.isThreadRunning = 0;
       this.threadHandle = 0;
       this.serverHostName = "";
-      this.keepAliveInterval = 0x5dc;
-      this.retryTimeouts[0] = 0x63;
-      this.retryTimeouts[1] = 0x7d0;
-      this.retryTimeouts[2] = 0x7d0;
+      this.keepAliveInterval = DEFAULT_KEEPALIVE_MS;
+      this.retryTimeouts[0] = DEFAULT_RETRY0_MS;
+      this.retryTimeouts[1] = DEFAULT_RETRY_MS;
+      this.retryTimeouts[2] = DEFAULT_RETRY_MS;
       this.sendWindow = 2;
       this.localPlayerId = 0;
       this.maxPlayers = 2;
       this.isPingEnabled = 1;
-      this.lastPingTick = -1000;
+      this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
       let i = 0;
       do {
         const idx = (i << 16) >> 16;
-        this.roundTripSamples[idx] = 0x3e8;
-        this.pingSentTicks[idx] = -1000;
+        this.roundTripSamples[idx] = INITIAL_ROUND_TRIP_MS;
+        this.pingSentTicks[idx] = NO_PING_STAMP;
         i = (i + 1) & 0xffff;
-      } while (i < 0xa);
+      } while (i < PING_RING_SIZE);
       this.nextSendSequence = 1;
       this.receiveSequence = 0;
       this.queuedGamePacketCount = 0;

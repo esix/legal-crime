@@ -11,15 +11,37 @@ import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, csbyte, fieldPtr, highInt16, int16, irem32, localRef, rd16u, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WSAStartup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto, socket } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
-import { CDatagram, CNetAddress, DATAGRAM_TYPE, SockAddrIn } from "./classes.ts";
+import { CDatagram, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { listCommReceiveThreadMain, setSocketNonBlocking } from "./sockets.ts";
+import { listCommReceiveThreadMain, NET_PORT, setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { CList } from "./classes.ts";
 // </imports>
+
+// Timings, in ms (Sleep, the mutex wait, the keep-alive period).
+const MUTEX_WAIT_MS = 2500;
+const STOP_WAIT_MS = 5000;
+const POLL_SLEEP_MS = 100;                // one poll of the receive thread and of stop()
+const HANDSHAKE_SLEEP_MS = 200;           // one wait step of the licence handshake
+const KEEPALIVE_PERIOD_MS = 120000;       // the KEEPALIVE to the peers or the secondary server
+// Server discovery (the receive thread's phase 1) gives up after this many polls of POLL_SLEEP_MS (150 s).
+const DISCOVERY_POLLS = 1500;
+
+// The licence check. Licence ids below LICENCE_ID_FIRST_CHECKED skip the LCData.bin checksum; the checksum of the
+// first five licence words is taken modulo LICENCE_CHECKSUM_MODULUS and compared with the sixth; a challenge is
+// answered with modularExponentiate(challenge, licence words, LICENCE_MODULUS).
+const LICENCE_ID_FIRST_CHECKED = 2500;
+const LICENCE_CHECKSUM_MODULUS = 12345;
+const LICENCE_MODULUS = 0x78b9aa25;
+
+// sendToServer sends these two type ranges (the licence server's replies and handshake) to the message's own address.
+const LICENCE_REPLY_TYPES_FIRST = 0x14;
+const LICENCE_REPLY_TYPES_LAST = DATAGRAM_TYPE.LOGOUT_ACK;
+const LICENCE_HANDSHAKE_TYPES_FIRST = DATAGRAM_TYPE.LICENCE_RESPONSE;
+const LICENCE_HANDSHAKE_TYPES_LAST = DATAGRAM_TYPE.LICENCE_CHALLENGE;
 
 /** A winsock HOSTENT, as gethostbyname returns it (only the two fields the game reads). */
 export interface HostEnt {
@@ -62,7 +84,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_440001 at 0x440001
-    // The port is 0x31de at every allocation.
+    // The port is NET_PORT.LIST_SERVER at every allocation.
     /** Constructor: inits queues, picks a random server host, stores port, creates the mutex. */
     initListCommunication(port: number): this {
       this.outgoingQueue.initList();
@@ -156,9 +178,9 @@ export class CCListCommunication {
     // Returns the result of the last call (the caller does not read it).
     /** Reads LCData.bin and runs the licence handshake state machine against server addresses. */
     runLicenceHandshake() {
-      let status = 0;                                       // the status word of the last 0x86 / 0x15 reply
+      let status = 0;                                       // the status word of the last LICENCE_CHALLENGE / LICENCE_REPLY
       let stage = 0;
-      let challenge = 0;                                    // the challenge of the last 0x86 reply
+      let challenge = 0;                                    // the challenge of the last LICENCE_CHALLENGE
       let response = 0;
       const licenceWords = new Int32Array(6);                   // six dwords written by fscanf
       let msg: any = 0;                         // the current CDatagram
@@ -175,7 +197,7 @@ export class CCListCommunication {
       let retryCount = 0;
       let waitCount = 0;
       let checksum = 0;
-      // Set when a 0x86 challenge was answered: ends the current wait loop so the response is sent at once.
+      // Set when a LICENCE_CHALLENGE was answered: ends the current wait loop so the response is sent at once.
       let hasResponse = 0;
       let result: any;
       let inserted: number;
@@ -204,7 +226,7 @@ export class CCListCommunication {
       });
       licenceFile.close();
       let pc;
-      if ((this.licenceId | 0) < 0x9c4) {
+      if ((this.licenceId | 0) < LICENCE_ID_FIRST_CHECKED) {
         pc = 0x44088d;
       } else {
         checksum = stage;
@@ -218,7 +240,7 @@ export class CCListCommunication {
           }
           i = (i + 1) | 0;
         } while (ult(i, 5));
-        const sumMod = (checksum >>> 0) % 0x3039;
+        const sumMod = (checksum >>> 0) % LICENCE_CHECKSUM_MODULUS;
         checksum = sumMod;
         if (sumMod === (licenceWords[5] >>> 0)) {
           pc = 0x44088d;
@@ -241,7 +263,7 @@ export class CCListCommunication {
             }
             pc = 0x440a9f; break;
           case 0x440747:
-            result = Sleep(0xc8);
+            result = Sleep(HANDSHAKE_SLEEP_MS);
             if (stage === 2) { pc = 0x440abf; break; }
             waitCount = (waitCount + 0xa) | 0;
             pc = 0x440c27; break;
@@ -250,7 +272,7 @@ export class CCListCommunication {
             if (((retryCount % 4) | 0) !== 2) { pc = 0x440b59; break; }
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x440b59; break; }
-            msg.buildConnectStatus(1);
+            msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440b30; break; }
             if (msg !== 0) {
@@ -263,7 +285,7 @@ export class CCListCommunication {
             if (result === 0) { pc = 0x440b91; break; }
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x440b91; break; }
-            msg.buildConnectStatus(2);
+            msg.buildConnectStatus(CONNECT_STATUS.TRYING_ANOTHER_SERVER);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440b68; break; }
             if (msg !== 0) {
@@ -328,7 +350,7 @@ export class CCListCommunication {
             if ((status & 0xffff) !== 0) { pc = 0x440a11; break; }
             hasResponse = 1;
             stage = 1;
-            result = modularExponentiate(challenge, licenceWords, 0x78b9aa25);
+            result = modularExponentiate(challenge, licenceWords, LICENCE_MODULUS);
             response = result;
             pc = 0x440a9f; break;
           case 0x440a11:
@@ -379,7 +401,7 @@ export class CCListCommunication {
             result = new CDatagram();
             msg = result.initDatagram();
             if (msg === 0) { pc = 0x440c27; break; }
-            msg.buildConnectStatus(1);
+            msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
             result = this.lockQueues();
             if (result !== 0) { pc = 0x440bfe; break; }
             if (msg !== 0) {
@@ -410,17 +432,17 @@ export class CCListCommunication {
             pc = 0x4408bc; break;
           case 0x440ba0: {
             const statusWord = int16(status);
-            if (statusWord === 0) {
+            if (statusWord === LICENCE_STATUS.OK) {
               if (msg !== 0) {
                 result = msg.destroy(1);
               }
               return result;
             }
-            if (statusWord === 2) {
+            if (statusWord === LICENCE_STATUS.IN_USE) {
               msg.buildLicenceInUse();
               pc = 0x440a65; break;
             }
-            if (statusWord === 3) {
+            if (statusWord === LICENCE_STATUS.PENDING) {
               stage = 2;
               waitCount = 0;
               retryCount = 0;
@@ -466,8 +488,9 @@ export class CCListCommunication {
     }
 
     // Original: sub_440c90 at 0x440c90
-    // WSAStartup(1.1), creates the UDP socket, binds it to local port 0x29fe, resolves the server address (from
-    // serverHostName / serverPort) and the secondary address (the config's local address, port 0x31dc, also added
+    // WSAStartup(1.1), creates the UDP socket, binds it to local port NET_PORT.LIST_CLIENT, resolves the server address
+    // (from serverHostName / serverPort) and the secondary address (the config's local address, port
+    // NET_PORT.LOCAL_LIST_SERVER, also added
     // to the peer list), makes the socket non-blocking and starts the receive thread.
     // Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
     /** Starts Winsock, binds the UDP socket, resolves server addresses, starts receive thread. */
@@ -512,7 +535,7 @@ export class CCListCommunication {
       }
       localAddr.sinAddr = 0;                                 // INADDR_ANY
       // UNVERIFIED: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
-      let port = 0x29fe;
+      let port: number = NET_PORT.LIST_CLIENT;
       let isBound = 0;
       do {
         localAddr.sinPort = htons(port) & 0xffff;
@@ -522,7 +545,7 @@ export class CCListCommunication {
         }
         port = (port & 0xffff0000) | ((port + 1) & 0xffff);
         if ((isBound & 0xffff) !== 0) break;
-      } while ((port & 0xffff) < 0x29ff);
+      } while ((port & 0xffff) < NET_PORT.LIST_CLIENT + 1);
       // The failure exits after the socket exists: close it, clean up Winsock and return the failure code.
       const closeAndFail = (code: number) => {
         closesocket(this.socket);
@@ -568,10 +591,10 @@ export class CCListCommunication {
         } else {
           this.secondaryServerAddress.sinAddr = inet_addr(secondaryHost) >>> 0;
         }
-        this.secondaryServerAddress.sinPort = htons(0x31dc) & 0xffff;
+        this.secondaryServerAddress.sinPort = htons(NET_PORT.LOCAL_LIST_SERVER) & 0xffff;
         const peerAddr = new CNetAddress().initNetAddress();
         if ((peerAddr as CNetAddress | 0) !== 0) {
-          result = peerAddr.resolveAddress(secondaryHost, 0x31dc);
+          result = peerAddr.resolveAddress(secondaryHost, NET_PORT.LOCAL_LIST_SERVER);
           let inserted = false;
           if (result !== 0) {
             result = this.peerList.insertItem(LIST_INSERT.FRONT, peerAddr);
@@ -624,7 +647,7 @@ export class CCListCommunication {
     lockQueues() {
       const mutex = this.queueMutex;
       if (mutex !== 0) {
-        if (WaitForSingleObject(mutex, 0x9c4) === 0) {
+        if (WaitForSingleObject(mutex, MUTEX_WAIT_MS) === 0) {
           return 1;
         }
       }
@@ -632,11 +655,12 @@ export class CCListCommunication {
     }
 
     // Original: sub_4412e3 at 0x4412e3
-    // Phase 1 (up to 0x5dc polls with Sleep(100)): receives messages, handles types 0x29 (peer/server counts),
-    // 0x2a (addPeerAddressFromMessage) and 0x2b (addServerAddressFromMessage), forwards the rest to the incoming
-    // queue, and periodically re-sends a server request, cycling through the server host list.
+    // Phase 1 (up to DISCOVERY_POLLS polls with Sleep(POLL_SLEEP_MS)): receives messages, handles DISCOVERY_COUNTS
+    // (peer/server counts), DISCOVERY_PEER (addPeerAddressFromMessage) and DISCOVERY_SERVER
+    // (addServerAddressFromMessage), forwards the rest to the incoming queue, and periodically re-sends a
+    // DISCOVERY_REQUEST, cycling through the server host list.
     // Phase 2: licence handshake, then the main loop while isRunning: sends the outgoing queue, receives messages
-    // (types 0x15 / 0x16 handled locally), keep-alive every 120 s.
+    // (LICENCE_REPLY / LICENCE_CHECK handled locally), keep-alive every KEEPALIVE_PERIOD_MS.
     // Returns the last value computed (the caller does not read it).
     /** Receive-thread body: server discovery, licence check, then send/receive loop. */
     runReceiveThread() {
@@ -646,7 +670,7 @@ export class CCListCommunication {
       let expectedAddrs = 0;
       let resendCounter = 0x33;
       let hostRetry = 0;
-      let lastKeepAlive = 0xfffe2b40 | 0;
+      let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
       let msg: any = 0;                         // the current CDatagram
       // Receives the next datagram into msg (left as it was when nothing arrives); returns 1 if one arrived.
       const receive = () => {
@@ -676,7 +700,7 @@ export class CCListCommunication {
             do {
               result = this.lockQueues();
             } while (result === 0);
-            msg.buildConnectStatus(3);
+            msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
             result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) !== 1 && msg !== 0) {
               result = msg.destroy(1);
@@ -714,9 +738,9 @@ export class CCListCommunication {
             this.unlockQueues();
             pc = 0x4414ba; break;
           case 0x4414ba: {
-            Sleep(0x64);
+            Sleep(POLL_SLEEP_MS);
             const now = readTickCount();
-            if ((now | 0) <= ((lastKeepAlive + 0x1d4c0) | 0)) { pc = 0x441552; break; }
+            if ((now | 0) <= ((lastKeepAlive + KEEPALIVE_PERIOD_MS) | 0)) { pc = 0x441552; break; }
             peer = this.peerList.moveFirst();
             if (peer !== 0) { pc = 0x44176a; break; }
             pc = 0x4414e8; break;
@@ -751,7 +775,7 @@ export class CCListCommunication {
             pc = 0x4415bc; break;
           case 0x4415bc:
             if (receive() !== 0) { pc = 0x44193d; break; }
-            if (pollCount > 5 && phase1Ticks < 0x5dc) { pc = 0x4419c1; break; }
+            if (pollCount > 5 && phase1Ticks < DISCOVERY_POLLS) { pc = 0x4419c1; break; }
             pollCount = (pollCount + 1) | 0;
             pc = 0x4415e5; break;
           case 0x4415e5: {
@@ -769,11 +793,11 @@ export class CCListCommunication {
             discoveryDone = 1;
             pc = 0x441646; break;
           case 0x441646:
-            Sleep(0x64);
+            Sleep(POLL_SLEEP_MS);
             phase1Ticks = (phase1Ticks + 1) | 0;
             if (this.isRunning === 0) { pc = 0x441341; break; }
             if (discoveryDone !== 0) { pc = 0x441341; break; }
-            if (ult(phase1Ticks, 0x5dc)) { pc = 0x4415a0; break; }
+            if (ult(phase1Ticks, DISCOVERY_POLLS)) { pc = 0x4415a0; break; }
             pc = 0x441341; break;
           // ---------------------------------------------------------------- phase 2: no server addresses
           case 0x441679:
@@ -864,10 +888,10 @@ export class CCListCommunication {
                 msg.destroy(1);
               }
             }
-            if (!ult(phase1Ticks, 0x5dc)) { pc = 0x4415bc; break; }
+            if (!ult(phase1Ticks, DISCOVERY_POLLS)) { pc = 0x4415bc; break; }
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x4415bc; break; }
-            msg.buildConnectStatus(0);
+            msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
             result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415bc; break; }
             pc = 0x4419a9; break;
@@ -899,13 +923,13 @@ export class CCListCommunication {
             msg = new CDatagram().initDatagram();
             if (msg === 0) { pc = 0x4415e5; break; }
             pollCount = 0;
-            msg.buildConnectStatus(0);
+            msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
             result = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             if ((result & 0xffff) === 1) { pc = 0x4415e5; break; }
             if (msg === 0) { pc = 0x4415e5; break; }
             msg.destroy(1);
             pc = 0x4415e5; break;
-          // ---------------------------------------------------------------- phase 2: message 0x16
+          // ---------------------------------------------------------------- phase 2: LICENCE_CHECK
           case 0x441a27:
             const challengeWord = msg.readLicenceCheck();
             if (challengeWord !== null) {
@@ -937,9 +961,10 @@ export class CCListCommunication {
     }
 
     // Original: sub_441ab6 at 0x441ab6
-    // Picks the destination by message type: types 1/2/3/0x3c..0x40 and 0x78..0x7e go to the address stored in the
-    // message when its port is nonzero (port 0: nothing sent, returns 1), type 0x66 to licenceServerAddress, anything
-    // else to every peer in the peer list (only the first one when firstPeerOnly != 0). Returns 1 when every sendto
+    // Picks the destination by message type: types 1/2/3, the lobby messages (LOBBY_JOIN..LOBBY_ACK) and the server
+    // messages SERVER_LOGIN..SERVER_ACK go to the address stored in the message when its port is nonzero (port 0:
+    // nothing sent, returns 1), GAME_STARTED to licenceServerAddress, anything else to every peer in the peer list
+    // (only the first one when firstPeerOnly != 0). Returns 1 when every sendto
     // sent the whole message (or nothing was sent), else 0.
     /** Sends a message to its stored address, last sender, or every (or first) peer by type. */
     sendToPeers(message: CDatagram, firstPeerOnly: number) {
@@ -947,7 +972,7 @@ export class CCListCommunication {
       let peer: CNetAddress | 0 = 0;
       let result = message.getMessageType();
       let pc;
-      if (result === DATAGRAM_TYPE.JOIN_REQUEST || result === 2 || result === 3 ||
+      if (result === DATAGRAM_TYPE.JOIN_REQUEST || result === DATAGRAM_TYPE.UNUSED_2 || result === DATAGRAM_TYPE.UNUSED_3 ||
           result === DATAGRAM_TYPE.LOBBY_JOIN || result === DATAGRAM_TYPE.LOBBY_LEAVE ||
           result === DATAGRAM_TYPE.LOBBY_PLAYER || result === DATAGRAM_TYPE.LOBBY_CHAT ||
           result === DATAGRAM_TYPE.LOBBY_ACK) {
@@ -1027,16 +1052,16 @@ export class CCListCommunication {
     }
 
     // Original: sub_441c40 at 0x441c40
-    // The second argument is never read. Picks the destination by message type: 0x3c..0x40 go to a copy of the
-    // secondary server address with port 0x31df, 0x66 to licenceServerAddress, anything else (type 3 included) to the
-    // secondary server address if its port is nonzero. Returns 1 when the whole message was sent (or nothing was
+    // The second argument is never read. Picks the destination by message type: the lobby messages
+    // (LOBBY_JOIN..LOBBY_ACK) go to a copy of the secondary server address with port NET_PORT.LOBBY, GAME_STARTED to
+    // licenceServerAddress, anything else (type 3 included) to the secondary server address if its port is nonzero. Returns 1 when the whole message was sent (or nothing was
     // sent), else 0.
     /** Sends a message to the secondary server address (or the licence server) by type. */
     sendToSecondaryServer(message: CDatagram, unused1: number) {
       const addr = new SockAddrIn();
       let result = message.getMessageType();
       let pc;
-      if (result === 3) {
+      if (result === DATAGRAM_TYPE.UNUSED_3) {
         pc = 0x441c7c;
       } else if (result === DATAGRAM_TYPE.LOBBY_JOIN || result === DATAGRAM_TYPE.LOBBY_LEAVE ||
                  result === DATAGRAM_TYPE.LOBBY_PLAYER || result === DATAGRAM_TYPE.LOBBY_CHAT ||
@@ -1058,7 +1083,7 @@ export class CCListCommunication {
             return 1;
           case 0x441c9d: {
             memmove(addr, this.secondaryServerAddress, 0x10);
-            addr.sinPort = htons(0x31df) & 0xffff;
+            addr.sinPort = htons(NET_PORT.LOBBY) & 0xffff;
             const len = message.getPayloadLength();
             const buf = message.getPayloadBytes();
             result = sendto(this.socket, buf, len, 0, addr, 0x10);
@@ -1097,27 +1122,27 @@ export class CCListCommunication {
     }
 
     // Original: sub_441d74 at 0x441d74
-    // Message types 0x14..0x19 and 0x80..0x86 (signed compares) are sent to the address stored in the message; every
-    // other type goes to serverAddress. Returns 1 when sendto sent the whole message, else 0.
+    // Message types LICENCE_REPLY_TYPES_FIRST..LAST and LICENCE_HANDSHAKE_TYPES_FIRST..LAST (signed compares) are
+    // sent to the address stored in the message; every other type goes to serverAddress. Returns 1 when sendto sent the whole message, else 0.
     /** Sends a message to the server address or the message's stored address by type. */
     sendToServer(message: CDatagram) {
       const addr = new SockAddrIn();
       let result;
       let pc;
       result = message.getMessageType();
-      if ((result | 0) < 0x14) {
+      if ((result | 0) < LICENCE_REPLY_TYPES_FIRST) {
         pc = 0x441d99;
       } else {
         result = message.getMessageType();
-        pc = ((result | 0) <= 0x19) ? 0x441db5 : 0x441d99;
+        pc = ((result | 0) <= LICENCE_REPLY_TYPES_LAST) ? 0x441db5 : 0x441d99;
       }
       if (pc === 0x441d99) {
         result = message.getMessageType();
-        if ((result | 0) < 0x80) {
+        if ((result | 0) < LICENCE_HANDSHAKE_TYPES_FIRST) {
           pc = 0x441df9;
         } else {
           result = message.getMessageType();
-          pc = ((result | 0) > 0x86) ? 0x441df9 : 0x441db5;
+          pc = ((result | 0) > LICENCE_HANDSHAKE_TYPES_LAST) ? 0x441df9 : 0x441db5;
         }
       }
       if (pc === 0x441db5) {
@@ -1143,12 +1168,12 @@ export class CCListCommunication {
     }
 
     // Original: sub_441e32 at 0x441e32
-    // If the receive thread is running: when the packet queue is connected, queues a message 0x79 there; clears
-    // isRunning, waits up to 5000 ms for the thread and logs "CCListCommunication::Stop wait failed" on WAIT_FAILED.
-    // Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh logout message
-    // (licenceId, sessionId) with sendToServer, and poll up to 5 times (Sleep 100) for a type 0x19 reply.
+    // If the receive thread is running: when the list-server link is connected, queues a SERVER_PRESENCE (leaving)
+    // there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
+    // on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
+    // LOGOUT (licenceId, sessionId) with sendToServer, and poll up to 5 times (Sleep POLL_SLEEP_MS) for a LOGOUT_ACK.
     // Returns the result of the last call (the 3 callers ignore it).
-    /** Stops the receive thread and sends logout messages awaiting a type 0x19 reply. */
+    /** Stops the receive thread and sends LOGOUT messages until a LOGOUT_ACK. */
     stop() {
       let attempt = 0;
       let done = 0;
@@ -1173,13 +1198,13 @@ export class CCListCommunication {
         msg = new CDatagram().initDatagram();
         result = msg;
         if (msg !== 0) {
-          msg.buildServerPresence(0);
+          msg.buildServerPresence(0);                       // status 0: leaving
           result = packetQueue.enqueuePacket(msg);
           result = packetQueue.updateQueue();
         }
       }
       this.isRunning = 0;
-      result = WaitForSingleObject(this.receiveThread, 0x1388);
+      result = WaitForSingleObject(this.receiveThread, STOP_WAIT_MS);
       if ((result | 0) === -1) {
         result = GetLastError();
         // "CCListCommunication::Stop wait failed"
@@ -1199,7 +1224,7 @@ export class CCListCommunication {
             result = this.sendToSecondaryServer(msg, 0);
           } else {
             result = msg.getMessageType();
-            if (result === 0 || result === 2 || result === 3) {
+            if (result === DATAGRAM_TYPE.UNUSED_0 || result === DATAGRAM_TYPE.UNUSED_2 || result === DATAGRAM_TYPE.UNUSED_3) {
               result = this.sendToPeers(msg, 1);
             } else {
               result = this.sendToPeers(msg, 0);
@@ -1255,7 +1280,7 @@ export class CCListCommunication {
             }
             // UNVERIFIED: Sleep returns nothing; in the original the return value after it is whatever the API left.
             // The previous value is kept here (no caller reads the result).
-            Sleep(0x64);
+            Sleep(POLL_SLEEP_MS);
             sleepCount = (sleepCount + 1) | 0;
             if (uge(sleepCount, 5)) break;
             if (waiting === 0) break;
@@ -1284,11 +1309,11 @@ export class CCListCommunication {
     }
 
     // Original: sub_441040 at 0x441040
-    // Receives up to 0xff bytes into a new CDatagram (stored in outBuffer), tagged with the sender address. Message
-    // types 0x78..0x7f except 0x7e are acknowledged with a message 0x7e. Type 0x65 updates the matching peer's
-    // isActive flag and re-inserts it in the peer list. (The original stores the datagram through a pointer and
+    // Receives up to 0xff bytes into a new CDatagram (stored in outBuffer), tagged with the sender address. The server
+    // messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST except SERVER_ACK are acknowledged with a SERVER_ACK. A
+    // PEER_STATUS updates the matching peer's isActive flag and re-inserts it in the peer list. (The original stores the datagram through a pointer and
     // returns 1.)
-    /** Receives one UDP datagram as a new CDatagram (acking 0x78-0x7f, updating peers on 0x65); it, or 0. */
+    /** Receives one UDP datagram as a new CDatagram (acking server messages, updating peers on PEER_STATUS); it, or 0. */
     receiveDatagram(): CDatagram | 0 {
       const fromLen = localRef(0x10);
       const fromAddr = new SockAddrIn();                   // sender address

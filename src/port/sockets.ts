@@ -6,6 +6,15 @@ import { crtEndThread } from "./crt.ts";
 // </imports>
 import type { CCListCommunication } from "./classes.ts";
 
+// The UDP ports of the network channels (see the network map in CGameCommunication.ts).
+export const NET_PORT = {
+    GAME: 0x2a08,                 // game traffic; the game comms bind it and the host listens on it
+    LIST_CLIENT: 0x29fe,          // the local port the list communication binds
+    LOCAL_LIST_SERVER: 0x31dc,    // the list server of the config's local address (local list server mode)
+    LIST_SERVER: 0x31de,          // the list server
+    LOBBY: 0x31df,                // the lobby chat server
+} as const;
+
 // Original: sub_433af0 at 0x433af0
 // ioctlsocket(socket, FIONBIO = 0x8004667e, &1) through WSOCK32 ordinal 12. Returns the socket, or -1 if the
 // call's result is negative.

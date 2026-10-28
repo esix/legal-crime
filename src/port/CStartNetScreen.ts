@@ -11,10 +11,11 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONNECT_STATUS, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countLobbyPlayers, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, iterateChatLines, iteratePlayerList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets, sumChatLineCounts } from "./lobby.ts";
+import { NET_PORT } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -65,6 +66,14 @@ const SERVER_BUTTON = AREAS[20];
 const SERVER_LIST = AREAS[21];
 const LOBBY_LIST = AREAS[22];
 const CHAT_LIST = AREAS[23];
+
+// Timings, in ms. After a server is selected, the server list stays closed and the status line blinks for
+// SERVER_SELECT_LOCK_MS (the blink stops after SERVER_SELECT_BLINK_MS once lobby players arrive).
+const SERVER_SELECT_LOCK_MS = 10000;
+const SERVER_SELECT_BLINK_MS = 1000;
+const ANIM_FRAME_MS = 199;                // the animation advances when more than this has passed
+const LOBBY_KEEPALIVE_MS = 5000;          // the period of updateGameConnection's keep-alive / prune step
+const BUTTON_PRESS_SLEEP_MS = 250;        // the pressed button stays on screen this long
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen {
@@ -191,7 +200,7 @@ export class CStartNetScreen {
       serverBar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
       this.onlinePlayerCount = 0;
       memset(this.hostSockAddr, 0, 0x10);
-      this.hostSockAddr.sinPort = unportedHtons(0x31df) & 0xffff;
+      this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
       const lobbyBar = this.lobbyScrollBar;
       lobbyBar.setMaxValue(0);
       lobbyBar.setValue(0);
@@ -244,7 +253,7 @@ export class CStartNetScreen {
     // Original: sub_434366 at 0x434366
     // If the chat input holds a non-empty string, builds a CDatagram message from it and queues it in
     // pendingMessages; then clears the input. Returns setText's result.
-    /** Queues the typed chat text as a reliable msg 0x3f to the joined host, then clears the input. */
+    /** Queues the typed chat text as a reliable LOBBY_CHAT to the joined host, then clears the input. */
     sendChatInput() {
       const text = this.chatInput.getText();
       const config = G.app.getConfig();
@@ -328,7 +337,7 @@ export class CStartNetScreen {
         this.chatLines.deleteAllItems();
         this.joinedSlot = -1;
         memset(this.hostSockAddr, 0, 0x10);
-        result = unportedHtons(0x31df);
+        result = unportedHtons(NET_PORT.LOBBY);
         this.hostSockAddr.sinPort = result & 0xffff;
         this.leaveState = -1;
         return result;
@@ -416,10 +425,10 @@ export class CStartNetScreen {
       this.lobbyScrollBar.autoRepeatPressedButton();
 
       // ---- blink cycle counter G.serverStatusBlinkCounter ----
-      if ((readTickCount() | 0) < ((this.serverSelectTick + 0x2710) | 0)) {
-        if ((countLobbyPlayers(this.lobbyPlayers) | 0) >= 1 && (readTickCount() | 0) >= ((this.serverSelectTick + 0x3e8) | 0)) {
+      if ((readTickCount() | 0) < ((this.serverSelectTick + SERVER_SELECT_LOCK_MS) | 0)) {
+        if ((countLobbyPlayers(this.lobbyPlayers) | 0) >= 1 && (readTickCount() | 0) >= ((this.serverSelectTick + SERVER_SELECT_BLINK_MS) | 0)) {
           G.serverStatusBlinkCounter = 0;
-          this.serverSelectTick = 0xffffd8f0;
+          this.serverSelectTick = (-SERVER_SELECT_LOCK_MS) >>> 0;   // ends the lock
         } else {
           G.serverStatusBlinkCounter = (G.serverStatusBlinkCounter + 1) | 0;
           G.serverStatusBlinkCounter = (G.serverStatusBlinkCounter % 6) | 0;
@@ -573,7 +582,7 @@ export class CStartNetScreen {
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x254, 0x13);
       }
 
-      if ((readTickCount() | 0) > ((this.lastAnimTick + 0xc7) | 0)) {
+      if ((readTickCount() | 0) > ((this.lastAnimTick + ANIM_FRAME_MS) | 0)) {
         this.lastAnimTick = readTickCount() >>> 0;
         this.animFrame = (this.animFrame + 1) | 0;
       }
@@ -863,14 +872,14 @@ export class CStartNetScreen {
         backBuffer.drawSurface(this.buttonsSurface, rect, 0x64, 0xfa);
         const status = int16(this.serverStatus);
         let idx;
-        if (status === 1) {
-          idx = 9;
-        } else if (status === 2) {
-          idx = 0xa;
-        } else if (status === 3) {
-          idx = 0xb;
+        if (status === CONNECT_STATUS.AUTHENTICATING) {
+          idx = 9;                                        // "Doing authentication!! Please wait!"
+        } else if (status === CONNECT_STATUS.TRYING_ANOTHER_SERVER) {
+          idx = 0xa;                                      // "Trying another server!! Please wait!"
+        } else if (status === CONNECT_STATUS.REGISTERING) {
+          idx = 0xb;                                      // "Registering to server!! Please wait!"
         } else {
-          idx = 0xc;
+          idx = 0xc;                                      // "Searching servers!! Please wait!"
         }
         drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, 0x68, 0);
       }
@@ -958,7 +967,7 @@ export class CStartNetScreen {
           (this.leaveState | 0) < 0) {
         if (this.isServerListOpen === 0) {
           const now = readTickCount();
-          if ((now | 0) < ((this.serverSelectTick + 0x2710) | 0)) {
+          if ((now | 0) < ((this.serverSelectTick + SERVER_SELECT_LOCK_MS) | 0)) {
             return 0;
           }
         }
@@ -1029,7 +1038,7 @@ export class CStartNetScreen {
             srcRect.bottom = AREAS[spriteRow].y2;
             primary.drawSurface(this.buttonsSurface, srcRect, AREAS[i].x, AREAS[i].y);
             this.leaveState = 0;
-            Sleep(0xfa);
+            Sleep(BUTTON_PRESS_SLEEP_MS);
             this.chosenButton = (i + 1) | 0;
             return 0;
           }
@@ -1116,13 +1125,13 @@ export class CStartNetScreen {
 
     // Original: sub_4366a5 at 0x4366a5
     // packet is a CDatagram. Returns the result of the last call on the path taken.
-    /** Handles a lobby packet: acks 0x3c-0x3f, chat lines, player list, names, acks; frees it. */
+    /** Handles a lobby packet: acks lobby messages, chat lines, player list, ticker names, acks; frees it. */
     handleNetworkPacket(packet: CDatagram) {
       const listComm = G.app.getListCommunication();
       // UNVERIFIED: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
       // then sends its stack garbage; 0 is sent here.
       const peerAddr = new SockAddrIn();
-      if ((packet.getMessageType() | 0) >= 0x3c && (packet.getMessageType() | 0) < 0x40) {
+      if ((packet.getMessageType() | 0) >= DATAGRAM_TYPE.LOBBY_JOIN && (packet.getMessageType() | 0) < DATAGRAM_TYPE.LOBBY_ACK) {
         let reply = new CDatagram().initDatagram();
         if (reply !== 0) {
           const sequence = packet.readLobbySequence();
@@ -1137,7 +1146,7 @@ export class CStartNetScreen {
         }
       }
       let result: any = packet.getMessageType();
-      if (result === 0x100) {
+      if (result === DATAGRAM_TYPE.CONNECT_STATUS) {
         if (this.isListServerConnected === 0) {
           this.silentTickCount = 0;
         }
@@ -1145,13 +1154,13 @@ export class CStartNetScreen {
         if (status !== null) {
           this.serverStatus = status;
         }
-      } else if (result === 0xb) {
+      } else if (result === DATAGRAM_TYPE.TICKER_NAME) {
         return this.tickerNames.addItemIfAbsent(packet);
-      } else if (result === 0x7a || result === 0x7b) {
+      } else if (result === DATAGRAM_TYPE.LIST_RECORD || result === DATAGRAM_TYPE.LIST_REMOVE) {
         return result;
-      } else if (result === 0x3e) {
+      } else if (result === DATAGRAM_TYPE.LOBBY_PLAYER) {
         return addOrUpdatePlayer(this.lobbyPlayers, packet);
-      } else if (result === 0x3f) {
+      } else if (result === DATAGRAM_TYPE.LOBBY_CHAT) {
         const info = packet.readLobbyChat();
         if (info !== null) {
           const chatList = this.chatLines;
@@ -1161,7 +1170,7 @@ export class CStartNetScreen {
           }
         }
         result = 0;                                       // the original returns ReleaseDC's DD_OK here
-      } else if (result === 0x40) {
+      } else if (result === DATAGRAM_TYPE.LOBBY_ACK) {
         return removeAckedPacket(this.pendingMessages, packet);
       }
       if ((packet as CDatagram | 0) !== 0) {
@@ -1172,7 +1181,7 @@ export class CStartNetScreen {
 
     // Original: sub_4368a0 at 0x4368a0
     // Periodic connect/retry step. Returns the result of the last call on the path taken.
-    /** Joins the chosen session (msg 0x3c) or every 5 s sends keepalive 0x3e and prunes players. */
+    /** Joins the selected server's lobby (LOBBY_JOIN), or every 5 s sends a LOBBY_PLAYER keep-alive and prunes players. */
     updateGameConnection() {
       const config = G.app.getConfig();
       G.app.getListCommunication();                       // kept: the original calls it and ignores the result
@@ -1183,7 +1192,7 @@ export class CStartNetScreen {
       // sign of the 16-bit value
       if (int16(this.joinedSlot) >= 0) {
         result = readTickCount();
-        if ((result | 0) <= ((this.lastKeepaliveTick + 0x1388) | 0)) {
+        if ((result | 0) <= ((this.lastKeepaliveTick + LOBBY_KEEPALIVE_MS) | 0)) {
           return result;
         }
         result = readTickCount();
@@ -1230,7 +1239,7 @@ export class CStartNetScreen {
       const entryAddr = entry.getSockAddr();
       const hostAddr = this.hostSockAddr;
       memmove(hostAddr, entryAddr, 0x10);
-      result = unportedHtons(0x31df);
+      result = unportedHtons(NET_PORT.LOBBY);
       this.hostSockAddr.sinPort = result & 0xffff;
       this.joinedSlot = 0;
       const msg = new CDatagram().initDatagram();

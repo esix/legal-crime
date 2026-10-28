@@ -16,10 +16,22 @@ import { ACK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPack
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { setSocketNonBlocking } from "./sockets.ts";
+import { NET_PORT, setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { CList, GameCommunication, HostEnt } from "./classes.ts";
 // </imports>
+
+// Timings, in ms.
+const PING_INTERVAL_MS = 1000;            // while pings are enabled and there is more than one slot
+const DROP_SILENCE_MS = 60000;            // a connected slot silent this long is dropped
+const STATS_PERIOD_MS = 300000;           // the traffic statistics restart after this
+const LOOP_SLEEP_MS = 10;                 // the receive thread's pause between rounds
+const MUTEX_WAIT_MS = 2500;
+const STOP_WAIT_MS = 5000;
+// The constructor's tuning (netSession sets its own): keep-alive interval and resend timeouts by resend count.
+const DEFAULT_KEEPALIVE_MS = 1500;
+const DEFAULT_RETRY0_MS = 99;
+const DEFAULT_RETRY_MS = 2000;
 
 // Original: sub_4584a0 at 0x4584a0
 /** Receive thread entry: runs the communication object's loop, then ends the thread. */
@@ -67,7 +79,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     declare lastPingTick: number;
     // Original: sub_4584b2 at 0x4584b2
     // WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
-    // the first free local port in [0x2a08, 0x2a09) and stores that port in localAddress.
+    // the first free local port in [NET_PORT.GAME, NET_PORT.GAME + 1) and stores that port in localAddress.
     // Returns 0 on success (or when the socket already exists), 1/2/3 at the failure points.
     openSocket() {
       // WSADATA (0x190 bytes); no W32_WSADATA layout exists, so it is a raw buffer.
@@ -114,7 +126,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         // UNVERIFIED: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
         memmove(addrBytes, (hostEnt as HostEnt).h_addr_list[0], 4);
         let bound = 0;
-        let portNo = 0x2a08;
+        let portNo: number = NET_PORT.GAME;
         do {
           bindAddr.sinPort = htons(portNo) & 0xffff;
           rc = bind(this.socket, bindAddr, 0x10);
@@ -123,11 +135,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           }
           portNo = (portNo & 0xffff0000) | ((portNo + 1) & 0xffff);
           if ((bound) !== 0) break;
-        } while ((portNo & 0xffff) < 0x2a09);
+        } while ((portNo & 0xffff) < NET_PORT.GAME + 1);
         if ((bound) !== 0) {
           // ntohs
           rc = ntohs(bindAddr.sinPort);
-          if ((rc & 0xffff) > 0x2a08) {
+          if ((rc & 0xffff) > NET_PORT.GAME) {
             rc = ntohs(bindAddr.sinPort) & 0xffff;
             // "Default port is not selected!"
             appendErrorLog("Default port is not selected!", rc);
@@ -338,9 +350,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_4595d0 at 0x4595d0
     // The receive/ack loop of the receive thread. Sets isThreadRunning and loops while it is set: under the mutex
-    // it sends the periodic ping (every 1000 ms when enabled and there is more than one slot), dispatches received
-    // datagrams, drains every slot's received and outgoing packets, resends unacknowledged packets, sends
-    // keep-alives, advances the turn, drops slots silent for 60000 ms and posts their drop notices; then Sleep(10).
+    // it sends the periodic ping (every PING_INTERVAL_MS when enabled and there is more than one slot), dispatches
+    // received datagrams, drains every slot's received and outgoing packets, resends unacknowledged packets, sends
+    // keep-alives, advances the turn, drops slots silent for DROP_SILENCE_MS and posts their drop notices; then
+    // Sleep(LOOP_SLEEP_MS).
     // Returns a pointer to isThreadRunning (fieldPtr), as the original does.
     runThreadLoop() {
       this.isThreadRunning = 1;
@@ -354,7 +367,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       do {
         if (this.lock() !== 0) {
           if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
-              (readTickCount() | 0) > ((this.lastPingTick + 0x3e8) | 0)) {
+              (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
             const pingPkt = new CPacketAck().initPacketAck();
             if ((pingPkt as CPacketAck | 0) !== 0) {
               this.lastPingTick = readTickCount() | 0;
@@ -481,7 +494,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             do {
               if ((slot.isConnected() & 0xffff) !== 0) {
                 const now = readTickCount();
-                const silenceLimit = (slot.getLastReceiveTime() + 0xea60) | 0;
+                const silenceLimit = (slot.getLastReceiveTime() + DROP_SILENCE_MS) | 0;
                 if ((now | 0) > silenceLimit) {
                   slot.setDropTurn(this.turnSequence);
                   this.dropPlayer(slot, 0);
@@ -506,12 +519,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               }
             } while (slot !== 0);
           }
-          if ((readTickCount() | 0) > ((this.statsStartTick + 0x493e0) | 0)) {
+          if ((readTickCount() | 0) > ((this.statsStartTick + STATS_PERIOD_MS) | 0)) {
             this.resetStats();
           }
           this.unlock();
         }
-        Sleep(0xa);
+        Sleep(LOOP_SLEEP_MS);
       } while (this.isThreadRunning !== 0);
       return fieldPtr(this, 0x1a0);
     }
@@ -539,12 +552,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459dc0 at 0x459dc0
-    // If the thread loop runs, clears the flag and waits up to 5000 ms for the thread; on WAIT_FAILED logs
+    // If the thread loop runs, clears the flag and waits up to STOP_WAIT_MS for the thread; on WAIT_FAILED logs
     // "CCUDPGameCommunication::Stop wait failed" with GetLastError.
     stop() {
       if (this.isThreadRunning !== 0) {
         this.isThreadRunning = 0;
-        const waitResult = WaitForSingleObject(this.threadHandle, 0x1388);
+        const waitResult = WaitForSingleObject(this.threadHandle, STOP_WAIT_MS);
         if ((waitResult | 0) === -1) {
           appendErrorLog("CCUDPGameCommunication::Stop wait failed", GetLastError());
         }
@@ -704,7 +717,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     lock() {
       let result = this.mutex;
       if (result !== 0) {
-        result = WaitForSingleObject(result, 0x9c4);
+        result = WaitForSingleObject(result, MUTEX_WAIT_MS);
         if (result === 0) {
           return 1;
         }
@@ -1100,9 +1113,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.nextPlayerId = 2;
       this.threadHandle = 0;
       this.turnSequence = 0x7f;
-      this.keepAliveInterval = 0x5dc;
-      this.retryTimeouts[0] = 0x63;
-      value = 0x7d0;
+      this.keepAliveInterval = DEFAULT_KEEPALIVE_MS;
+      this.retryTimeouts[0] = DEFAULT_RETRY0_MS;
+      value = DEFAULT_RETRY_MS;
       this.retryTimeouts[1] = value;
       this.retryTimeouts[2] = value;
       this.sendWindow = 2;
@@ -1122,7 +1135,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.keepAlivesSent = 0;
       this.maxPlayers = 2;
       this.isPingEnabled = 1;
-      this.lastPingTick = -1000;
+      this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
       G.udpGameComm = this;
       // UNVERIFIED: playerTableParam is never written in the original (operator new does not zero memory, so the
       // original reads heap garbage there); it stays 0 from zeroInit.

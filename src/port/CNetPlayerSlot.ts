@@ -18,6 +18,13 @@ import { LIST_INSERT } from "./ids.ts";
 import type { CCUDPGameCommunication, CList, SockAddrIn } from "./classes.ts";
 // </imports>
 
+// The ping ring of a slot (and of CCUDPGameServerComm, which keeps the same ring for its server): the send ticks of
+// the last PING_RING_SIZE pings and the round-trip time measured for each. A sample starts at
+// INITIAL_ROUND_TRIP_MS; a send tick is NO_PING_STAMP while no ping is outstanding in it.
+export const PING_RING_SIZE = 10;
+export const INITIAL_ROUND_TRIP_MS = 1000;
+export const NO_PING_STAMP = -1000;
+
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
     declare outgoingQueue: CList<CPacketAck>;
@@ -375,30 +382,30 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b275 at 0x45b275
-    // Sums the 10 samples and returns sum / 10 (signed division).
+    // Sums the PING_RING_SIZE samples and returns their average (signed division).
     /** Average of the 10 round-trip time samples. */
     getAverageRoundTrip() {
       let sum = 0;
       let i = 0;
-      const end = 10;
+      const end = PING_RING_SIZE;
       do {
         sum = (sum + this.roundTripSamples[i]) | 0;
         i = i + 1;
       } while (end > i);
       // signed, truncates toward zero
-      return (sum / 0xa) | 0;
+      return (sum / PING_RING_SIZE) | 0;
     }
 
     // Original: sub_45b2b0 at 0x45b2b0
-    // Stores timestamp into pingSendTimes at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % 10.
-    // Returns the division quotient ((pingRingIndex + 1) / 10).
+    // Stores timestamp into pingSendTimes at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % PING_RING_SIZE.
+    // Returns the division quotient ((pingRingIndex + 1) / PING_RING_SIZE).
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: number) {
       const idx = this.pingRingIndex;
       // No bounds check in the original.
       this.pingSendTimes[idx] = timestamp | 0;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
-      const ringSize = 0xa;
+      const ringSize = PING_RING_SIZE;
       const next = this.pingRingIndex;
       const quot = (next / ringSize) | 0;
       const rem = (next % ringSize) | 0;
@@ -408,13 +415,13 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b2e0 at 0x45b2e0
     // Finds the first pingSendTimes entry equal to timestamp; stores (now - entry) into the same index of
-    // roundTripSamples and resets the entry to -1000. Returns that difference; if nothing matches, returns the last
+    // roundTripSamples and resets the entry to NO_PING_STAMP. Returns that difference; if nothing matches, returns the last
     // entry read (pingSendTimes[9]).
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: number) {
       const stamp = timestamp | 0;                               // 32-bit equality
       let i = 0;                                      // index into pingSendTimes
-      const end = 10;
+      const end = PING_RING_SIZE;
       let value: number;
       do {
         value = this.pingSendTimes[i];
@@ -423,7 +430,7 @@ export class CNetPlayerSlot extends CRefItem {
           const idx = i;
           value = (t - this.pingSendTimes[idx]) | 0;
           this.roundTripSamples[idx] = value;
-          this.pingSendTimes[idx] = -1000;
+          this.pingSendTimes[idx] = NO_PING_STAMP;
           return value;
         }
         i = i + 1;
@@ -636,8 +643,8 @@ export class CNetPlayerSlot extends CRefItem {
       this.recoveryPeerId = (flag << 24) >> 24;
       let k = 0;
       do {
-        this.roundTripSamples[k] = 0x3e8;
-        this.pingSendTimes[k] = -1000;
+        this.roundTripSamples[k] = INITIAL_ROUND_TRIP_MS;
+        this.pingSendTimes[k] = NO_PING_STAMP;
         k = k + 1;
       } while (ugt(0x28, Math.imul(k, 4)));             // unsigned
       this.pingRingIndex = 0;
@@ -679,8 +686,8 @@ export class CNetPlayerSlot extends CRefItem {
       this.recoveryPeerId = (flag << 24) >> 24;
       let k = 0;
       do {
-        this.roundTripSamples[k] = 0x3e8;
-        this.pingSendTimes[k] = -1000;
+        this.roundTripSamples[k] = INITIAL_ROUND_TRIP_MS;
+        this.pingSendTimes[k] = NO_PING_STAMP;
         k = k + 1;
       } while (ugt(0x28, Math.imul(k, 4)));
       this.pingRingIndex = 0;

@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -58,6 +58,20 @@ const NG_LAYOUT = {
     alliedVictoryBox: { left: 28, top: 447, right: 50, bottom: 470 }, // the allied-victory tick box; tick drawn at left + 4
 };
 
+// The starting money is the money spinner's value times this.
+const STARTING_MONEY_STEP = 50000;
+
+// Timings, in ms. The game is re-announced to the list server ANNOUNCE_RETRY_MS after a change (of the options or
+// the description), else every ANNOUNCE_PERIOD_MS; the status / join packet goes to the players every STATUS_PERIOD_MS.
+const ANNOUNCE_RETRY_MS = 5000;
+const ANNOUNCE_PERIOD_MS = 30000;
+const STATUS_PERIOD_MS = 1000;
+// A player whose ping is at most PING_GOOD_MS is drawn in colour 0, at most PING_FAIR_MS in colour 2, else 1.
+const PING_GOOD_MS = 1000;
+const PING_FAIR_MS = 1500;
+const KICK_PRESS_SLEEP_MS = 250;          // the pressed kick button stays on screen this long
+const BUTTON_PRESS_SLEEP_MS = 500;        // the same for the start and back buttons
+
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
 export class CNewGameScreen {
     // Fields in layout order (runtime/layouts.ts "CNewGameScreen").
@@ -91,13 +105,13 @@ export class CNewGameScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_41eef0 at 0x41eef0
-    /** Returns the game key, the second value from server message 0x7c (-1 until received). */
+    /** Returns the game key, the second value of the server's GAME_REGISTERED reply (-1 until received). */
     getRegisteredGameKey() {
       return this.registeredGameKey;
     }
 
     // Original: sub_41ef10 at 0x41ef10
-    /** Returns the peer id from server message 0x7c (-1 until received). */
+    /** Returns the peer id of the server's GAME_REGISTERED reply (-1 until received). */
     getRegisteredPeerId() {
       return this.registeredPeerId;
     }
@@ -118,10 +132,10 @@ export class CNewGameScreen {
     }
 
     // Original: sub_41f120 at 0x41f120
-    /** Returns spinner #4's value multiplied by 50000. */
+    /** Returns the starting money: the money spinner's value times STARTING_MONEY_STEP. */
     getStartingMoney() {
       const value = this.startingMoneySpinner.getValue();
-      return Math.imul(value, 0xc350);
+      return Math.imul(value, STARTING_MONEY_STEP);
     }
 
     // Original: sub_424360 at 0x424360
@@ -219,8 +233,8 @@ export class CNewGameScreen {
       this.isAnnounceDirty = 1;
       this.canStartGame = 0;
       this.hasSelectedPlayer = 0;
-      this.lastAnnounceTick = -5000;
-      this.lastStatusTick = -5000;
+      this.lastAnnounceTick = -5000;                      // long ago: the first announcement and status packet
+      this.lastStatusTick = -5000;                        // are due at once
       this.alliedVictory = 1;
       const descEdit = this.gameDescriptionInput;
       descEdit.configureTextBox(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
@@ -517,7 +531,7 @@ export class CNewGameScreen {
       }
       text = format("%ld", this.maxPlayersSpinner.getValue());
       drawShadowedTextAligned(backBuf, text, 0x148, 0x17c, 0x3b, 2, 2);
-      const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), 0xc350));
+      const moneyText = formatNumberWithSpaces(Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP));
       text = moneyText;
       drawShadowedTextAligned(backBuf, text, 0x125, 0x19c, 0x64, 2, 2);
       let rowY = NG_LAYOUT.playerList.top;
@@ -570,9 +584,9 @@ export class CNewGameScreen {
               ping = comm.getPlayerPing(peerId);
               text = format("%ld", ping);
             }
-            if ((ping | 0) <= 0x3e8) {
+            if ((ping | 0) <= PING_GOOD_MS) {
               drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 0);
-            } else if ((ping | 0) <= 0x5dc) {
+            } else if ((ping | 0) <= PING_FAIR_MS) {
               drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 2);
             } else {
               drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, 1, 1);
@@ -770,7 +784,7 @@ export class CNewGameScreen {
             srcRect.bottom = pressedSrc.bottom;
             primary.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
             this.hoveredButton = -1;
-            Sleep(0xfa);
+            Sleep(KICK_PRESS_SLEEP_MS);
             return 0;
           }
           G.app.setFocusedWidget(0);
@@ -812,7 +826,7 @@ export class CNewGameScreen {
           srcRect.right = pressedSrc.right;
           srcRect.bottom = pressedSrc.bottom;
           primary.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
-          Sleep(0x1f4);
+          Sleep(BUTTON_PRESS_SLEEP_MS);
           return index + 1;
         }
         index = index + 1;
@@ -1027,8 +1041,8 @@ export class CNewGameScreen {
         result = strlen(result);
         this.lastDescriptionLength = result | 0;
       }
-      if ((this.isAnnounceDirty !== 0 && ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x1388) | 0)) ||
-          ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + 0x7530) | 0)) {
+      if ((this.isAnnounceDirty !== 0 && ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
+          ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
         let announce = new CDatagram().initDatagram(); // new memory is zero-filled
         if (announce === 0) {
           return 0;
@@ -1077,7 +1091,7 @@ export class CNewGameScreen {
         this.isAnnounceDirty = 0;
       }
       result = readTickCount();
-      if ((result | 0) <= ((this.lastStatusTick + 0x3e8) | 0)) {
+      if ((result | 0) <= ((this.lastStatusTick + STATUS_PERIOD_MS) | 0)) {
         return result;
       }
       this.lastStatusTick = readTickCount() | 0;
@@ -1118,7 +1132,7 @@ export class CNewGameScreen {
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
           const alliedVictory = this.alliedVictory;
           result = this.startingMoneySpinner.getValue();
-          const startingMoney = Math.imul(result, 0xc350);
+          const startingMoney = Math.imul(result, STARTING_MONEY_STEP);
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
@@ -1126,7 +1140,7 @@ export class CNewGameScreen {
         } else {
           const alliedVictory = this.alliedVictory;
           result = this.startingMoneySpinner.getValue();
-          const startingMoney = Math.imul(result, 0xc350);
+          const startingMoney = Math.imul(result, STARTING_MONEY_STEP);
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
@@ -1165,12 +1179,12 @@ export class CNewGameScreen {
 }
 
 // Original: sub_4262e0 at 0x4262e0
-// Network message handler. Message 0x7c → reads registeredPeerId and registeredGameKey from it.
+// Network message handler. A GAME_REGISTERED message → reads registeredPeerId and registeredGameKey from it.
 // The message is always deleted.
-/** Reads message 0x7c into the new-game screen's fields, then deletes the message. */
+/** Reads a GAME_REGISTERED message into the new-game screen's fields, then deletes the message. */
 export function handleNewGameScreenMessage(screen: CNewGameScreen, message: CDatagram) {
   let result: any = message.getMessageType();       // the message type, then the destructor's result
-  if (result === 0x7c) {
+  if (result === DATAGRAM_TYPE.GAME_REGISTERED) {
     const registration = message.readGameRegistered();
     if (registration !== null) {
       screen.registeredPeerId = registration.peerId;
