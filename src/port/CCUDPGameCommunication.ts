@@ -16,7 +16,7 @@ import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { setSocketNonBlocking } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
-import type { CList, GameCommunication } from "./classes.ts";
+import type { CList, GameCommunication, HostEnt } from "./classes.ts";
 // </imports>
 
 // Original: sub_4584a0 at 0x4584a0
@@ -71,7 +71,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       // WSADATA (0x190 bytes); no W32_WSADATA layout exists, so it is a raw buffer.
       const wsaData = new Uint8Array(0x190);
       const hostNameBuf = new Uint8Array(0x100);
-      let hostEnt: any = 0;                                    // gethostbyname result
+      let hostEnt: HostEnt | 0 = 0;                            // gethostbyname result
       const addrBytes = new Uint8Array(4);                   // written once, never read
       const bindAddr = new SockAddrIn();
       if ((this.socket | 0) !== -1) {
@@ -106,11 +106,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(fieldPtr(this.localAddress, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
         bindAddr.sinFamily = 2;
         bindAddr.sinAddr = 0;
         // UNVERIFIED: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
-        memmove(addrBytes, hostEnt.h_addr_list[0], 4);
+        memmove(addrBytes, (hostEnt as HostEnt).h_addr_list[0], 4);
         let bound = 0;
         let portNo = 0x2a08;
         do {
@@ -836,11 +836,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           }
           if (relayArchived) {
             result = droppedSlot.nextArchivedPacket(1);
-            let archived: any = result;
+            let archived: CPacketAck | 0 = result;
             if (result === 0) break;
             for (;;) {
               const relay = new CPacketAck().initPacketAck();
-              relay.buildRelayedPacket(this.localPlayerId, drop.slotId, archived);
+              relay.buildRelayedPacket(this.localPlayerId, drop.slotId, archived as CPacketAck);
               senderSlot.sendPacket(relay);
               result = droppedSlot.nextArchivedPacket(0);
               archived = result;
