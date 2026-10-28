@@ -37,8 +37,8 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.buttonSurface = 0;
         o.palette = 0;
         o.hoveredButton = 0;
-        o.unknown10 = 0;
-        o.unknown14 = 0;
+        o.unused10 = 0;
+        o.unused14 = 0;
     }],
     // CMainMenuScreen — no vtable, size 0x40
     "CMainMenuScreen": [null, (o) => {
@@ -49,7 +49,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.lastAnimTick = 0;
         o.slotAnimFrames = new Int32Array(5);
         o.slotAnimIds = new Int32Array(5);
-        o.unknown3c = 0;
+        o.unused3c = 0;
     }],
     // CTileSet — no vtable, size 0x2c
     "CTileSet": [null, (o) => {
@@ -118,7 +118,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.hoveredButton = 0;
         o.selectedScenario = 0;
         o.mapList = zeroInit({}, "CMapList");
-        o.unknown24 = 0;
+        o.unused24 = 0;
         o.scrollBar = zeroInit({}, "CScrollBar");
     }],
     // CVideoPlayer — no vtable, size 0x8
@@ -736,7 +736,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
         o.mapViewTop = 0;
         o.mapViewWidth = 0;
         o.mapViewHeight = 0;
-        o.notifyFlag910 = 0;
+        o.unused910 = 0;
         o.messageLog = zeroInit({}, "CMsgLog");
         o.edgeScrollDirX = 0;
         o.edgeScrollDirY = 0;
@@ -3961,15 +3961,15 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
     "W32_RECT": { field_0x0: "left", field_0x4: "top", field_0x8: "right", field_0xc: "bottom" },
     "W32_POINT": { field_0x0: "x", field_0x4: "y" },
-    "CCreditsScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "unknown10", field_0x14: "unknown14" },
-    "CMainMenuScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "lastAnimTick", field_0x14: "slotAnimFrames", field_0x28: "slotAnimIds", field_0x3c: "unknown3c" },
+    "CCreditsScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "unused10", field_0x14: "unused14" },
+    "CMainMenuScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "lastAnimTick", field_0x14: "slotAnimFrames", field_0x28: "slotAnimIds", field_0x3c: "unused3c" },
     "CTileSet": { field_0x0: "imageSurfaces", field_0x4: "imageCount", field_0x8: "tiles", field_0xc: "tileCount", field_0x10: "globalFrame", field_0x14: "maxFrameCount", field_0x18: "clipLeft", field_0x1c: "clipTop", field_0x20: "clipRight", field_0x24: "clipBottom", field_0x28: "colorKey" },
     "CGameEndScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "animSurface", field_0xc: "palette", field_0x10: "hoveredButton", field_0x14: "animFrame", field_0x18: "animId", field_0x1c: "lastAnimTick", field_0x20: "chatInput", field_0x68: "chatLog", field_0x78: "graphMode", field_0x7c: "graphMaxValue" },
     "CAllyWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "draggedItem", field_0x10: "playerItems" },
     "CMessageSendWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "draggedItem", field_0x10: "playerItems" },
     "CRankWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "rankBarLengths" },
     "CMoneyWindow": { field_0x0: "surface", field_0x4: "hoveredButton", field_0x8: "world", field_0xc: "amountSlider", field_0xac: "recipientItems" },
-    "CScenarioScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "selectedScenario", field_0x14: "mapList", field_0x24: "unknown24", field_0x28: "scrollBar" },
+    "CScenarioScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "selectedScenario", field_0x14: "mapList", field_0x24: "unused24", field_0x28: "scrollBar" },
     "CVideoPlayer": { field_0x0: "hwnd", field_0x4: "fileName" },
     "CAIPlayer": { field_0x1d4: "wantsRecruitBest", field_0x1d8: "wantsRecruitThug", field_0x1dc: "wantsOpenBusiness", field_0x1e0: "isOutgunned", field_0x1e4: "isAttackingIntruder", field_0x1e8: "isAttackingRival", field_0x1ec: "isAttackingLocalPlayer", field_0x1f0: "rivalTarget", field_0x1f4: "intruderTarget", field_0x1f8: "businessPreference", field_0x210: "aiParams" },
     "CApp": { field_0x0: "display", field_0x4: "primarySurface", field_0x8: "backBuffer", field_0xc: "isActive", field_0x10: "arrowCursor", field_0x14: "gotoCursor", field_0x18: "attackCursor", field_0x1c: "protectCursor", field_0x20: "cursorIndex", field_0x24: "mainMenu", field_0x28: "creditsScreen", field_0x2c: "preferencesScreen", field_0x30: "newGameScreen", field_0x34: "joinGameScreen", field_0x38: "startNetScreen", field_0x3c: "gameEndScreen", field_0x40: "scenarioScreen", field_0x44: "videoPlayer", field_0x48: "isInGame", field_0x4c: "gameScreen", field_0x50: "font14", field_0x54: "font16", field_0x58: "font24Bold", field_0x5c: "font16Bold", field_0x60: "font28Bold", field_0x64: "listCommunication", field_0x68: "gameList", field_0x7c: "lastHousekeepingTick", field_0x80: "hostAddress", field_0xd0: "hostPort", field_0xd4: "isJoinPending", field_0xd8: "joinViaServer", field_0xdc: "joinRetryCount", field_0xe0: "gameComm", field_0xe4: "audio", field_0xe8: "soundSlots", field_0xd450: "config", field_0xd874: "focusedWidget", field_0xd878: "world", field_0xd87c: "isHost", field_0xd880: "hasGameStarted", field_0xd884: "infoWindow", field_0xd888: "infoWindowMode", field_0xd88c: "gameEndMessage", field_0xe890: "hasWon", field_0xe894: "schedulerStepMs", field_0xe898: "avgFrameMs", field_0xe89c: "timerPeriodMs", field_0xe8a0: "schedulerTimeSum", field_0xe8a4: "frameTimeSum", field_0xe8a8: "lastSyncPhase", field_0xe8ac: "syncPhaseSamples", field_0xe8b0: "frameSamples", field_0xe8b4: "licenceScreen", field_0xe8b8: "stats", field_0x107d0: "soundVolume", field_0x107d4: "musicVolume", field_0x107d8: "listServerLink", field_0x10808: "lastAnnounceTick", field_0x1080c: "isCharTranslationOn", field_0x10810: "serverList", field_0x10824: "playerList", field_0x10834: "kickedGames" },
@@ -4020,7 +4020,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CGameObject": { field_0x4: "objectId", field_0x8: "world", field_0xc: "auxFlag" },
     "CTurnSyncTimer": { field_0x10: "syncStartTick", field_0x14: "isLocalTurnDone", field_0x18: "hasSentTurnAck", field_0x1c: "lastSyncPhase" },
     "CGameOutput_Text": { field_0x4: "comm", field_0x8: "packetText", field_0x10c: "writeCursor" },
-    "CGameScreen": { field_0x0: "backSurface", field_0x4: "buttonSurface", field_0x8: "minimapSurface", field_0xc: "palette", field_0x10: "syncSurface", field_0x14: "bloodSurface", field_0x18: "menuSurface", field_0x1c: "sprites", field_0x20: "hudButtons", field_0x890: "tooltipButtonIndex", field_0x894: "sliderValues", field_0x8a8: "activeSlider", field_0x8ac: "scrollX", field_0x8b0: "scrollY", field_0x8b4: "world", field_0x8b8: "selectionList", field_0x8cc: "rubberBandState", field_0x8d0: "rubberBandStartX", field_0x8d4: "rubberBandStartY", field_0x8d8: "rubberBandEndX", field_0x8dc: "rubberBandEndY", field_0x8e0: "armedCommand", field_0x8e4: "lastAnimTick", field_0x8e8: "colorTable", field_0x8fc: "isMinimapTerrainReady", field_0x900: "mapViewLeft", field_0x904: "mapViewTop", field_0x908: "mapViewWidth", field_0x90c: "mapViewHeight", field_0x910: "notifyFlag910", field_0x914: "messageLog", field_0x924: "edgeScrollDirX", field_0x928: "edgeScrollDirY", field_0x92c: "isAnimFrameDue", field_0x930: "recruitButtonSlot", field_0x934: "recruitIconSprite", field_0x938: "isRecruitInProgress", field_0x93c: "textEntryWidget", field_0x940: "hoveredMenuButton", field_0x944: "allyWindow", field_0x948: "unitGroups", field_0xa10: "selectedGroupNumber", field_0xa14: "messageSendWindow", field_0xa18: "textEntryMode", field_0xa1c: "createTick", field_0xa20: "rankWindow", field_0xa24: "markerAnimFrame", field_0xa28: "markedObject", field_0xa2c: "recruitOrderTick", field_0xa30: "bloodAnimFrame", field_0xa34: "syncPhaseSnapshot", field_0xa38: "syncWaitStartTick", field_0xa3c: "isSyncWindowShown", field_0xa40: "isBannerShown", field_0xa44: "bannerText", field_0xa94: "syncWindowText", field_0xae4: "moneyWindow", field_0xae8: "lastEdgeScrollTick", field_0xaec: "edgeScrollSpeed", field_0xaf0: "infoWindow" },
+    "CGameScreen": { field_0x0: "backSurface", field_0x4: "buttonSurface", field_0x8: "minimapSurface", field_0xc: "palette", field_0x10: "syncSurface", field_0x14: "bloodSurface", field_0x18: "menuSurface", field_0x1c: "sprites", field_0x20: "hudButtons", field_0x890: "tooltipButtonIndex", field_0x894: "sliderValues", field_0x8a8: "activeSlider", field_0x8ac: "scrollX", field_0x8b0: "scrollY", field_0x8b4: "world", field_0x8b8: "selectionList", field_0x8cc: "rubberBandState", field_0x8d0: "rubberBandStartX", field_0x8d4: "rubberBandStartY", field_0x8d8: "rubberBandEndX", field_0x8dc: "rubberBandEndY", field_0x8e0: "armedCommand", field_0x8e4: "lastAnimTick", field_0x8e8: "colorTable", field_0x8fc: "isMinimapTerrainReady", field_0x900: "mapViewLeft", field_0x904: "mapViewTop", field_0x908: "mapViewWidth", field_0x90c: "mapViewHeight", field_0x910: "unused910", field_0x914: "messageLog", field_0x924: "edgeScrollDirX", field_0x928: "edgeScrollDirY", field_0x92c: "isAnimFrameDue", field_0x930: "recruitButtonSlot", field_0x934: "recruitIconSprite", field_0x938: "isRecruitInProgress", field_0x93c: "textEntryWidget", field_0x940: "hoveredMenuButton", field_0x944: "allyWindow", field_0x948: "unitGroups", field_0xa10: "selectedGroupNumber", field_0xa14: "messageSendWindow", field_0xa18: "textEntryMode", field_0xa1c: "createTick", field_0xa20: "rankWindow", field_0xa24: "markerAnimFrame", field_0xa28: "markedObject", field_0xa2c: "recruitOrderTick", field_0xa30: "bloodAnimFrame", field_0xa34: "syncPhaseSnapshot", field_0xa38: "syncWaitStartTick", field_0xa3c: "isSyncWindowShown", field_0xa40: "isBannerShown", field_0xa44: "bannerText", field_0xa94: "syncWindowText", field_0xae4: "moneyWindow", field_0xae8: "lastEdgeScrollTick", field_0xaec: "edgeScrollSpeed", field_0xaf0: "infoWindow" },
     "CHotelHQ": { field_0x44: "isNameRevealed", field_0x48: "currentCommand", field_0x4c: "hotelNameIndex" },
     "CHudButton": { field_0x0: "buttonId", field_0x4: "commandCode", field_0x8: "spriteIndex", field_0xc: "isPressed", field_0x10: "tooltipText", field_0x62: "hotkeyLower", field_0x64: "hotkeyUpper", field_0x68: "x", field_0x6c: "y", field_0x70: "width", field_0x74: "height" },
     "CInfoWindow": { field_0x0: "surface", field_0x4: "buttonMode", field_0x8: "title", field_0x108: "bodyLines", field_0x6bc: "hoveredButton", field_0x6c0: "tipIndex" },

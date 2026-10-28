@@ -35,7 +35,7 @@ export class CMainMenuScreen {
     declare lastAnimTick: number;
     declare slotAnimFrames: Int32Array;
     declare slotAnimIds: Int32Array;
-    declare unknown3c: number;                     // only zeroed by the constructor
+    declare unused3c: number;                     // only zeroed by the constructor
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -47,7 +47,7 @@ export class CMainMenuScreen {
       this.buttonSurface = 0;
       this.palette = 0;
       this.hoveredButton = -1;
-      this.unknown3c = 0;
+      this.unused3c = 0;
       // slotOff is a byte offset into the int32 slot arrays.
       let slotOff = 0;
       do {

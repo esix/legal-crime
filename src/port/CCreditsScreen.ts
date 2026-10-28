@@ -18,8 +18,8 @@ export class CCreditsScreen {
     declare buttonSurface: Surface | 0;
     declare palette: number;                       // only zeroed by the constructor
     declare hoveredButton: number;
-    declare unknown10: number;                     // only set by the constructor (-10)
-    declare unknown14: number;                     // only zeroed by the constructor
+    declare unused10: number;                     // only set by the constructor (-10)
+    declare unused14: number;                     // only zeroed by the constructor
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
 
@@ -31,8 +31,8 @@ export class CCreditsScreen {
       this.buttonSurface = 0;
       this.palette = 0;
       this.hoveredButton = -1;
-      this.unknown10 = -10;
-      this.unknown14 = 0;
+      this.unused10 = -10;
+      this.unused14 = 0;
       G.creditLines[0] = G.stringTable.getString(TEXT_GROUP.CREDITS, 0);   // "Music"
       G.creditLines[5] = G.stringTable.getString(TEXT_GROUP.CREDITS, 1);   // "Voices"
       G.creditLines[12] = G.stringTable.getString(TEXT_GROUP.CREDITS, 2);   // "Sound Effects"

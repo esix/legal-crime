@@ -109,7 +109,7 @@ export function handleObjectNotification(screen: CGameScreen, flags: number, obj
     }
   }
   if ((byteN(flags, 1) & 0x10) !== 0) {                // NOTIFY.PLAYER_ELIMINATED (0x1000)
-    screen.notifyFlag910 = 1;
+    screen.unused910 = 1;
     retVal = G.app.getCommObject();
     const comm = retVal;
     if (comm !== 0) {

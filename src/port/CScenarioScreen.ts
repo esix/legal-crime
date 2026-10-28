@@ -46,7 +46,7 @@ export class CScenarioScreen {
     declare hoveredButton: number;
     declare selectedScenario: number;
     declare mapList: CMapList;
-    declare unknown24: number;                     // only zeroed by the constructor
+    declare unused24: number;                     // only zeroed by the constructor
     declare scrollBar: CScrollBar;
     // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
     constructor() { initLayout(this, new.target); }
@@ -81,7 +81,7 @@ export class CScenarioScreen {
       this.buttonSurface = 0;
       this.palette = 0;
       this.hoveredButton = -1;
-      this.unknown24 = 0;
+      this.unused24 = 0;
       const episode = G.app.getConfig().getCurrentEpisode();
       this.selectedScenario = episode | 0;
       const bar = this.scrollBar;

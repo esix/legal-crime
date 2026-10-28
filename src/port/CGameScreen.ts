@@ -94,7 +94,7 @@ export class CGameScreen {
     declare mapViewTop: number;
     declare mapViewWidth: number;
     declare mapViewHeight: number;
-    declare notifyFlag910: number;                 // set by handleObjectNotification on a player-drop flag; never read
+    declare unused910: number;                     // set to 1 by handleObjectNotification on NOTIFY.PLAYER_ELIMINATED; never read
     declare messageLog: CMsgLog;
     declare edgeScrollDirX: number;
     declare edgeScrollDirY: number;
@@ -207,7 +207,7 @@ export class CGameScreen {
       if (this.mapViewHeight > 0x17c) {
         this.mapViewHeight = 0x17c;
       }
-      this.notifyFlag910 = 0;
+      this.unused910 = 0;
       this.edgeScrollDirX = -1;
       this.edgeScrollDirY = -1;
       this.isAnimFrameDue = 0;
