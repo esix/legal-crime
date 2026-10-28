@@ -7,7 +7,7 @@ import { csbyte, fieldPtr, int16 } from "../runtime/mem.ts";
 import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
 import { CRefItem, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
-import type { CDatagram } from "./classes.ts";
+import type { CDatagram, HostEnt } from "./classes.ts";
 // </imports>
 
 // vtable 0x48e48c
@@ -37,7 +37,7 @@ export class CGameServerEntry extends CRefItem {
     initGameServerEntry(packet: CDatagram): this {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CGameServerEntry);
-        let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
+        let hostEnt: HostEnt | 0 = 0;                // gethostbyname result; read only on the path that sets it
         this.flagB0 = 1;
         this.nameText = "No name given";
         this.commentText = "Have fun!";
@@ -58,7 +58,7 @@ export class CGameServerEntry extends CRefItem {
         const host = hostPort.hostName;
         let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
-            hostEnt = gethostbyname(host);
+            hostEnt = gethostbyname(host) as HostEnt | 0;
             if (hostEnt === 0) {
                 this.isValid = 0;
                 return this;
@@ -72,7 +72,7 @@ export class CGameServerEntry extends CRefItem {
             // with h_length (int16) and h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
             // memmove's struct<->bytes rule.
-            memmove(fieldPtr(this.address, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+            memmove(fieldPtr(this.address, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
         } else {
             this.address.sinAddr = inet_addr(host) >>> 0;
         }
@@ -128,12 +128,12 @@ export class CGameServerEntry extends CRefItem {
         // UNVERIFIED: in the original the host and port are uninitialised locals when readListRemoveKey fails; ""
         // and 0 here.
         const addr = new SockAddrIn();
-        let hostEnt: any = 0;                        // gethostbyname result; read only on the path that sets it
+        let hostEnt: HostEnt | 0 = 0;                // gethostbyname result; read only on the path that sets it
         const hostKey = packet.readListRemoveKey() ?? { hostName: "", port: 0 };
         const host = hostKey.hostName;
         let firstChar = csbyte(host, 0);
         if (firstChar < 0x30 || firstChar > 0x39) {
-            hostEnt = gethostbyname(host);
+            hostEnt = gethostbyname(host) as HostEnt | 0;
             if (hostEnt === 0) {
                 return 0;
             }
@@ -146,7 +146,7 @@ export class CGameServerEntry extends CRefItem {
             // with h_length (int16) and h_addr_list (JS Array of byte buffers).
             // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
             // memmove's struct<->bytes rule.
-            memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+            memmove(fieldPtr(addr, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
         } else {
             addr.sinAddr = inet_addr(host) >>> 0;
         }
@@ -173,12 +173,12 @@ export class CGameServerEntry extends CRefItem {
       // UNVERIFIED: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
       // "" here.
       const addr = new SockAddrIn();
-      let hostEnt: any = 0;                                        // gethostbyname result; read only on the path that sets it
+      let hostEnt: HostEnt | 0 = 0;                                // gethostbyname result; read only on the path that sets it
       const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };
       const host = hostPort.hostName;
       let firstChar = csbyte(host, 0);
       if (firstChar < 0x30 || firstChar > 0x39) {
-        hostEnt = gethostbyname(host);
+        hostEnt = gethostbyname(host) as HostEnt | 0;
         if (hostEnt === 0) {
           return 0;
         }
@@ -191,7 +191,7 @@ export class CGameServerEntry extends CRefItem {
         // with h_length (int16) and h_addr_list (JS Array of byte buffers).
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(addr, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(fieldPtr(addr, 4), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
       } else {
         addr.sinAddr = inet_addr(host) >>> 0;
       }
