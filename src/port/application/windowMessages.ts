@@ -7,7 +7,7 @@ import { G } from "../../runtime/globals.ts";
 import { byteN, idiv32, int8, setByteN, uge, ugt } from "../../runtime/mem.ts";
 import { KillTimer, PostMessageA, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { setCdMusicMode } from "../app.ts";
-import { CGameEndScreen, CInfoWindow, CMainMenuScreen, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, MUSIC_MODE, SCENARIO, prepareStartNetScreen } from "../classes.ts";
+import { CGameEndScreen, CInfoWindow, CPacket, CStartNetScreen, CVideoPlayer, CVoiceMessageCommand, CWorld, MUSIC_MODE, prepareStartNetScreen } from "../classes.ts";
 import { cString, crtOperatorDelete, ctypeFlags } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { VK_CONTROL, VK_SHIFT, isKeyDown } from "../keyState.ts";
@@ -15,9 +15,9 @@ import { MENU_SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { emptyProcedure } from "../trivial.ts";
-import { onWorldLoadNotify, teardownGameSession } from "./gameSession.ts";
+import { teardownGameSession } from "./gameSession.ts";
 import { dispatchListCommPackets } from "./listServer.ts";
-import { handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, pollStartNetScreen } from "./menuScreens.ts";
+import { deleteListCommunication, handleCreditsClick, handleGameEndScreenClick, handleGameScreenClick, handleJoinScreenClick, handleLicenceScreenClick, handleMainMenuClick, handleNewGameScreenClick, handlePreferencesScreenClick, handleScenarioScreenClick, openMainMenuOrClose, pollStartNetScreen, startSinglePlayerEpisode } from "./menuScreens.ts";
 import { processCommPackets, tryJoinByAddress } from "./netSession.ts";
 import { SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudio } from "./sound.ts";
 // </imports>
@@ -105,14 +105,18 @@ function applySoundVolume(app: CApp) {
 // Opens a new main menu (WM_KEYDOWN while the video plays, and MCIWNDM_NOTIFYMODE), then
 // applyMusicVolumeAndWelcome; on failure posts WM_CLOSE first.
 function openMainMenu(app: CApp, hwnd: Hwnd) {
-    const menu = new CMainMenuScreen().initMainMenu();
-    app.mainMenu = menu;
-    if (menu && menu.openScreen() !== 0) {
-        applyMusicVolumeAndWelcome(app);
-        return;
-    }
-    PostMessageA(hwnd, WM_CLOSE, 0, 0);
+    openMainMenuOrClose(app, hwnd);
     applyMusicVolumeAndWelcome(app);
+}
+
+// Deletes the video player (the intro video).
+function deleteVideoPlayer(app: CApp) {
+    const player = app.videoPlayer;
+    if (player) {
+        player.destroyVideoWindow();
+        crtOperatorDelete(app.videoPlayer);
+    }
+    app.videoPlayer = 0;
 }
 
 // Opens a new start-net screen; on failure posts WM_CLOSE to the main window.
@@ -260,12 +264,7 @@ export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
 /** WM_KEYDOWN: skips the intro video, Enter / Esc, navigation keys, F1..F12 and Scroll Lock; other keys go to the game screen. */
 export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam: number) {
     if (app.videoPlayer !== 0) {
-        const player = app.videoPlayer;
-        if (player) {
-            player.destroyVideoWindow();
-            crtOperatorDelete(app.videoPlayer);
-        }
-        app.videoPlayer = 0;
+        deleteVideoPlayer(app);
         app.clearScreen(1, 0, 0);
         startAudio(app);
         openMainMenu(app, hwnd);
@@ -453,14 +452,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
         startAudio(app);
         handled = 1;
         app.clearScreen(1, 0, 0);
-        const menuScreen = new CMainMenuScreen().initMainMenu();
-        app.mainMenu = menuScreen;
-        if (!(menuScreen && menuScreen.openScreen() !== 0)) {
-            PostMessageA(hwnd, WM_CLOSE, 0, 0);
-        }
-        const r = app.config.getMusicVolume();
-        G.cdAudio.setMusicLevel(r);
-        playSound(app, MENU_SOUND.WELCOME, 0);
+        openMainMenu(app, hwnd);
     }
     // offer the click to the open screen; handled is already 1 after the movie branch above
     if (app.licenceScreen !== 0) {               // no handled test
@@ -503,7 +495,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
 
 /** A click while an info window is open: when the window closes, acts on infoWindowMode (INFO_WINDOW_MODE). */
 function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number) {
-    let clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
+    const clickResult = (app.infoWindow as CInfoWindow).handleClick(lParam, mouseY);
     if (clickResult === 0) {
         return;
     }
@@ -527,12 +519,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                 crtOperatorDelete(app.startNetScreen);
             }
             app.startNetScreen = 0;
-            const menu = new CMainMenuScreen().initMainMenu();
-            app.mainMenu = menu;
-            if (menu && menu.openScreen() !== 0) {
-                return;
-            }
-            postCloseToHwnd(hwnd);
+            openMainMenuOrClose(app, hwnd);
             return;
         }
         case 1:                                     // INFO_WINDOW_MODE.BACK_TO_GAME_LIST
@@ -573,12 +560,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                 }
             }
             teardownGameSession(app, 0);
-            const menu = new CMainMenuScreen().initMainMenu();
-            app.mainMenu = menu;
-            if (menu && menu.openScreen() !== 0) {
-                return;
-            }
-            postCloseToHwnd(hwnd);
+            openMainMenuOrClose(app, hwnd);
             return;
         }
         case 5: {                                   // INFO_WINDOW_MODE.GAME_OVER
@@ -602,23 +584,9 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                 netScreen.destroyStartNetScreen();
                 crtOperatorDelete(app.startNetScreen);
                 app.startNetScreen = 0;
-                const listComm = app.listCommunication;
-                if (listComm) {
-                    listComm.stop();
-                    const stoppedComm = app.listCommunication;
-                    if (stoppedComm) {
-                        stoppedComm.destroyListCommunication();
-                        crtOperatorDelete(app.listCommunication);
-                    }
-                    app.listCommunication = 0;
-                }
+                deleteListCommunication(app);
             }
-            const menu = new CMainMenuScreen().initMainMenu();
-            app.mainMenu = menu;
-            if (menu && menu.openScreen() !== 0) {
-                return;
-            }
-            postCloseToHwnd(hwnd);
+            openMainMenuOrClose(app, hwnd);
             return;
         }
         case 7: {                                   // INFO_WINDOW_MODE.RESTART_EPISODE
@@ -629,32 +597,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                 postCloseToHwnd(hwnd);
                 return;
             }
-            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
-            app.clearScreen(1, str, 0);
-            const world = new CWorld().initWorldC(1, 0, 0);
-            app.world = world;
-            if (!world) {
-                // "Game world creation failed!"
-                appendErrorLog("Game world creation failed!", 1);
-                PostMessageA(hwnd, WM_CLOSE, 0, 0);
-                return;
-            }
-            world.setNotifyCallback(onWorldLoadNotify, app);
-            app.isHost = 1;
-            app.playerList.clearItems();
-            if (G.selectedScenario === SCENARIO.WITH_MAP_PATH) {
-                // G.selectedMapPath is the map path
-                clickResult = (app.world as CWorld).loadEpisode(G.selectedScenario, G.selectedMapPath);
-            } else {
-                clickResult = (app.world as CWorld).loadEpisode(G.selectedScenario, 0);
-            }
-            if (clickResult === 0) {
-                // "Episode initialization failed!"
-                appendErrorLog("Episode initialization failed!", 0x8b0);
-                PostMessageA(hwnd, WM_CLOSE, 0, 0);
-                return;
-            }
-            app.clearScreen(0, 0, 0);
+            startSinglePlayerEpisode(app, hwnd, 0x8b0);
             return;
         }
         case 8:
@@ -756,12 +699,7 @@ export function onVideoNotifyMessage(app: CApp, hwnd: Hwnd, lParam: number) {
     if (lParam !== MCI_MODE_STOP) {
         return;
     }
-    const player = app.videoPlayer;
-    if (player) {
-        player.destroyVideoWindow();
-        crtOperatorDelete(app.videoPlayer);
-    }
-    app.videoPlayer = 0;
+    deleteVideoPlayer(app);
     startAudio(app);
     app.clearScreen(1, 0, 0);
     openMainMenu(app, hwnd);
