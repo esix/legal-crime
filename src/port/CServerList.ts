@@ -1,4 +1,4 @@
-// The list of known multiplayer game servers, embedded in CApp. Holds a CList (records) of CGameServerEntry
+// The list of known multiplayer game servers, embedded in CApp (the twin of CGameList). Holds a CList (records) of CGameServerEntry
 // items kept sorted by sortMode (0: by name, 1: by comment, 5: by number).
 // Original: size 0x14, no vtable.
 // <imports>
@@ -39,10 +39,12 @@ export class CServerList {
     insertSorted(item: CGameServerEntry) {
       let atHead = 1;
       let result;
-      let target;                           // insert to make, labelled by original address: 0x45efd7 (mode 8), 0x45f02d (mode 6), 0x45f0a0 (mode 4)
+      // where the item goes: BACK (no record sorts after it), else before the first record it sorts before (FRONT
+      // when that is the head, BEFORE the cursor otherwise)
+      let insertMode;
       let cur = this.records.moveFirst();
       if (cur === 0) {
-        target = 0x45efd7;
+        insertMode = LIST_INSERT.BACK;
       } else {
         for (;;) {
           const sortKind = this.sortMode;
@@ -65,33 +67,20 @@ export class CServerList {
           }
           // any other mode: never greater
           if (greater) {
-            target = (atHead !== 0) ? 0x45f0a0 : 0x45f02d;
+            insertMode = (atHead !== 0) ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE;
             break;
           }
           atHead = 0;
           cur = this.records.moveNext();
           if (cur === 0) {
-            target = 0x45efd7;
+            insertMode = LIST_INSERT.BACK;
             break;
           }
         }
       }
-      if (target === 0x45efd7) {
-        result = this.records.insertItem(LIST_INSERT.BACK, item);
-        if ((result & 0xffff) === 1) {
-          return result;
-        }
-      } else if (target === 0x45f02d) {
-        result = this.records.insertItem(LIST_INSERT.BEFORE, item);
-        if ((result & 0xffff) === 1) {
-          return result;
-        }
-      } else {
-        result = this.records.insertItem(LIST_INSERT.FRONT, item);
-        if ((result & 0xffff) === 1) {
-          return result;
-        }
-
+      result = this.records.insertItem(insertMode, item);
+      if ((result & 0xffff) === 1) {
+        return result;
       }
       if ((item as CGameServerEntry | 0) !== 0) {
         result = item.destroy(1);

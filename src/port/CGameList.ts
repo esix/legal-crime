@@ -1,5 +1,6 @@
 // The app's list of network game sessions (CGameSessionInfo records), kept sorted by one of six sort modes and
-// updated from game-list packets. Embedded in CApp.
+// updated from game-list packets. Embedded in CApp. CServerList is its twin (the same insert, re-sort and destructor
+// code over server entries).
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -58,10 +59,12 @@ export class CGameList {
     insertSorted(item: CGameSessionInfo) {
       let atHead = 1;
       let result;
-      let target;                           // insert site reached: 0x43e139 (insert mode 8), 0x43e1b3 (mode 6), 0x43e2d8 (mode 4)
+      // where the item goes: BACK (no record sorts after it), else before the first record it sorts before (FRONT
+      // when that is the head, BEFORE the cursor otherwise)
+      let insertMode;
       let cur = this.gameRecords.moveFirst();
       if (cur === 0) {
-        target = 0x43e139;
+        insertMode = LIST_INSERT.BACK;
       } else {
         for (;;) {
           const sortKind = this.sortMode;
@@ -125,33 +128,20 @@ export class CGameList {
             }
           }
           if (greater) {
-            target = (atHead !== 0) ? 0x43e2d8 : 0x43e1b3;
+            insertMode = (atHead !== 0) ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE;
             break;
           }
           atHead = 0;
           cur = this.gameRecords.moveNext();
           if (cur === 0) {
-            target = 0x43e139;
+            insertMode = LIST_INSERT.BACK;
             break;
           }
         }
       }
-      if (target === 0x43e139) {
-        result = this.gameRecords.insertItem(LIST_INSERT.BACK, item);
-        if ((result & 0xffff) === 1) {
-          return result;
-        }
-      } else if (target === 0x43e1b3) {
-        result = this.gameRecords.insertItem(LIST_INSERT.BEFORE, item);
-        if ((result & 0xffff) === 1) {
-          return result;
-        }
-      } else {
-        result = this.gameRecords.insertItem(LIST_INSERT.FRONT, item);
-        if ((result & 0xffff) === 1) {
-          return result;
-        }
-
+      result = this.gameRecords.insertItem(insertMode, item);
+      if ((result & 0xffff) === 1) {
+        return result;
       }
       if ((item as CGameSessionInfo | 0) !== 0) {
         result = item.destroy(1);
