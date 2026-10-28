@@ -90,13 +90,13 @@ export class CGameObject {
 
     // Original: sub_414f27 at 0x414f27
     /** Serialises object state into a save buffer; returns bytes written. */
-    saveToBuffer(buffer: any) {
+    saveToBuffer(buffer: Uint8Array) {
         return 4;
     }
 
     // Original: sub_414f33 at 0x414f33
     /** Restores object state from a save buffer; returns bytes read. */
-    loadFromBuffer(buffer: any) {
+    loadFromBuffer(buffer: Uint8Array) {
         return 4;
     }
 

@@ -14,20 +14,20 @@ export class CFootprintObject extends CStaticObject {
     declare unused70: number;
     declare unused74: number;
 
-    getKind(..._args: any[]) { return deadCode('sub_403340'); }   // not ported (dead code)
+    getKind(..._args: unknown[]) { return deadCode('sub_403340'); }   // not ported (dead code)
 
-    getPlacementKind(..._args: any[]) { return deadCode('sub_403350'); }   // not ported (dead code)
+    getPlacementKind(..._args: unknown[]) { return deadCode('sub_403350'); }   // not ported (dead code)
 
-    onAddedToWorld(..._args: any[]) { return deadCode('sub_402ef3'); }   // not ported (dead code)
+    onAddedToWorld(..._args: unknown[]) { return deadCode('sub_402ef3'); }   // not ported (dead code)
 
-    onTimerEvent(..._args: any[]) { return deadCode('sub_402f61'); }   // not ported (dead code)
+    onTimerEvent(..._args: unknown[]) { return deadCode('sub_402f61'); }   // not ported (dead code)
 
-    getFootprintSize(..._args: any[]) { return deadCode('sub_403360'); }   // not ported (dead code)
+    getFootprintSize(..._args: unknown[]) { return deadCode('sub_403360'); }   // not ported (dead code)
 
-    getSpriteId(..._args: any[]) { return deadCode('sub_403370'); }   // not ported (dead code)
+    getSpriteId(..._args: unknown[]) { return deadCode('sub_403370'); }   // not ported (dead code)
 
-    setOwner(..._args: any[]) { return deadCode('sub_403380'); }   // not ported (dead code)
+    setOwner(..._args: unknown[]) { return deadCode('sub_403380'); }   // not ported (dead code)
 
-    getFirstLinkedObject(..._args: any[]) { return deadCode('sub_4033f0'); }   // not ported (dead code)
+    getFirstLinkedObject(..._args: unknown[]) { return deadCode('sub_4033f0'); }   // not ported (dead code)
 
 }

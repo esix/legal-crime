@@ -9,6 +9,7 @@ import { memmove } from "./crt.ts";
 import { FACTORY_ID } from "./ids.ts";
 import type { CGameInput, CGameOutput, CMapSetupControl, MapBlockRecord } from "./classes.ts";
 // </imports>
+import type { ElemPtr } from "../runtime/mem.ts";
 
 // vtable 0x475ff8
 export class CMapBlockChunkControl extends CControl {
@@ -63,7 +64,7 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403da1 at 0x403da1
     // Copies count records. Returns this.
     /** Constructor (CMapBlockChunkControl). */
-    initMapBlockChunkControl(records: any, count: number): this {
+    initMapBlockChunkControl(records: ElemPtr, count: number): this {
         this.initFactoryObject();
         setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapBlockChunkControl);

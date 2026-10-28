@@ -13,7 +13,7 @@ import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 /** playEventSound events. */
 export const SOUND_EVENT = {
@@ -423,12 +423,11 @@ export abstract class CMapObject extends CGameObject {
                 cellPos = setHi16(cellPos, highInt16(cellPos) + offsetY);
                 if (this.world.isCellInMapBounds(cellPos)) {
                   const cellObjectId = this.world.getCellObjectId(cellPos);
-                  // any: the cell's static object, then the mobile in it
-                  let victim: any = this.world.getObjectById(cellObjectId);
-                  // The cell grid only ever holds static objects (buildings, roads, lots, HQ, police, businesses),
-                  // which all share the same getFirstOccupant.
-                  if (victim.getFirstOccupant()) {
-                    victim = victim.getFirstOccupant();
+                  // The cell's static object, then the mobile in it. The cell grid only ever holds static objects
+                  // (buildings, roads, lots, HQ, police, businesses), which all share the same getFirstOccupant.
+                  let victim: CMapObject = this.world.getObjectById(cellObjectId) as CStaticObject;
+                  if ((victim as CStaticObject).getFirstOccupant()) {
+                    victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
                   }
                   const scatterRoll = randomBelow(0x64);
                   const scatterChance = this.getScatterChance();
@@ -455,9 +454,9 @@ export abstract class CMapObject extends CGameObject {
                     // always true here
                     if (found !== 0) {
                       const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
-                      victim = this.world.getObjectById(scatterObjectId);
-                      if (victim.getFirstOccupant()) {
-                        victim = victim.getFirstOccupant();
+                      victim = this.world.getObjectById(scatterObjectId) as CStaticObject;
+                      if ((victim as CStaticObject).getFirstOccupant()) {
+                        victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
                       }
                     }
                   }
@@ -470,7 +469,8 @@ export abstract class CMapObject extends CGameObject {
                       const negMinDamage = (-this.getMinDamage(victim)) | 0;
                       const damageRange = (this.getMaxDamage(victim) - this.getMinDamage(victim)) | 0;
                       const delta = (negMinDamage - randomBelow(damageRange)) | 0;
-                      victim.adjustHitPoints(delta, this);
+                      // The attacker is a unit or a business; adjustHitPoints types its source as the unit.
+                      victim.adjustHitPoints(delta, this as CMapObject as CCharacter);
                     }
                   }
                 }

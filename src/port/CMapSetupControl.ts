@@ -12,6 +12,7 @@ import { TextFile } from "./gameFiles.ts";
 import { FACTORY_ID, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
+import type { FieldPtr } from "../runtime/mem.ts";
 
 /** One block of the map: the block type placed with its top-left corner at cell (x, y). */
 export interface MapBlockRecord {
@@ -106,7 +107,7 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403607 at 0x403607
     // count is read as int16.
     /** Appends 6-byte block records to the block array and advances the cursor. */
-    appendBlockRecords(records: any, count: number) {
+    appendBlockRecords(records: FieldPtr, count: number) {
       // UNVERIFIED: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS).
       memmove(elemPtr(this.blockRecords, this.blockRecordCursor, BLOCK_RECORD_SIZE), records, int16(count) * BLOCK_RECORD_SIZE);
       this.blockRecordCursor = ((this.blockRecordCursor + int16(count)) << 16) >> 16;
@@ -118,7 +119,7 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403640 at 0x403640
     // count is read as int16.
     /** Appends start points; when all received, builds city and queues itself for deletion. */
-    appendStartPoints(points: any, count: number) {
+    appendStartPoints(points: FieldPtr, count: number) {
       // UNVERIFIED: the original can overflow startPoints here (no bound check against MAX_START_POINTS).
       memmove(elemPtr(this.startPoints, this.startPointCursor, START_POINT_SIZE), points, int16(count) << 2);   // count * START_POINT_SIZE
       this.startPointCursor = ((this.startPointCursor + int16(count)) << 16) >> 16;

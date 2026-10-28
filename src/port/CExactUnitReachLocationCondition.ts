@@ -14,7 +14,7 @@ export class CExactUnitReachLocationCondition extends CVictoryCondition {
     declare maxDistance: number;        // float32
     declare unitType: number;
 
-    isEpisodeEndMet(..._args: any[]) { return deadCode('sub_463e07'); }   // not ported (dead code)
+    isEpisodeEndMet(..._args: unknown[]) { return deadCode('sub_463e07'); }   // not ported (dead code)
 
-    isVictoryFor(..._args: any[]) { return deadCode('sub_463ec0'); }   // not ported (dead code)
+    isVictoryFor(..._args: unknown[]) { return deadCode('sub_463ec0'); }   // not ported (dead code)
 }

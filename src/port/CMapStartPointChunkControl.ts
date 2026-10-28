@@ -10,6 +10,7 @@ import { memmove } from "./crt.ts";
 import { FACTORY_ID } from "./ids.ts";
 import type { CGameInput, CGameOutput, CMapSetupControl, MapStartPoint } from "./classes.ts";
 // </imports>
+import type { ElemPtr } from "../runtime/mem.ts";
 
 // vtable 0x476064
 export class CMapStartPointChunkControl extends CControl {
@@ -63,7 +64,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Original: sub_403f30 at 0x403f30
     // Copies `count` start points from srcPoints.
     /** Constructor (CMapStartPointChunkControl). */
-    initMapStartPointChunkControl(srcPoints: any, count: number): this {
+    initMapStartPointChunkControl(srcPoints: ElemPtr, count: number): this {
         this.initFactoryObject();
         setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapStartPointChunkControl);
