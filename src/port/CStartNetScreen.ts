@@ -104,7 +104,7 @@ export class CStartNetScreen {
     declare sessionScrollBar: CScrollBar;
     declare tickerX: number;
     declare tickerCharIndex: number;
-    declare tickerNames: CTickerTextList;
+    declare tickerMessages: CTickerTextList;
     declare animFrame: number;
     declare lastAnimTick: number;
     declare serverList: CServerList;               // set by the constructor (the app's embedded server list)
@@ -141,7 +141,7 @@ export class CStartNetScreen {
     /** Ctor: builds widgets/lists, loads the TEXT_GROUP.START_NET game type names, sets scroll bars and the chat port. */
     initStartNetScreen(): this {
       this.sessionScrollBar.initScrollBar();
-      this.tickerNames.initTickerTextList();
+      this.tickerMessages.initTickerTextList();
       this.serverScrollBar.initScrollBar();
       this.lobbyScrollBar.initScrollBar();
       this.chatInput.initTextWidget();
@@ -191,7 +191,7 @@ export class CStartNetScreen {
       if (cbyte(localAddress, 0) !== 0) {
         G.netTickerText = cString(G.stringTable.getString(TEXT_GROUP.START_NET, 6));   // "This game client is run local list server mode!..."
       } else {
-        G.netTickerText = cString(this.tickerNames.getCurrentMessage());
+        G.netTickerText = cString(this.tickerMessages.getCurrentMessage());
       }
       this.animFrame = 0;
       this.lastAnimTick = readTickCount() >>> 0;
@@ -230,7 +230,7 @@ export class CStartNetScreen {
       this.chatInput.destructTextBox();
       this.lobbyScrollBar.destructSlider();
       this.serverScrollBar.destructSlider();
-      this.tickerNames.destroyTickerTextList();
+      this.tickerMessages.destroyTickerTextList();
       return this.sessionScrollBar.destructSlider();
     }
 
@@ -770,8 +770,8 @@ export class CStartNetScreen {
           this.tickerX = TICKER_STRIP.right;
           this.tickerCharIndex = 0;
           if (cbyte(G.app.getConfig().getLocalAddress(), 0) === 0) {
-            this.tickerNames.advanceSelection();
-            G.netTickerText = cString(this.tickerNames.getCurrentMessage());
+            this.tickerMessages.advanceSelection();
+            G.netTickerText = cString(this.tickerMessages.getCurrentMessage());
           }
         }
       }
@@ -1114,7 +1114,7 @@ export class CStartNetScreen {
 
     // Original: sub_4366a5 at 0x4366a5
     // packet is a CDatagram. Returns the result of the last call on the path taken.
-    /** Handles a lobby packet: acks lobby messages, chat lines, player list, ticker names, acks; frees it. */
+    /** Handles a lobby packet: acks lobby messages, chat lines, player list, ticker messages, acks; frees it. */
     handleNetworkPacket(packet: CDatagram) {
       const listComm = G.app.getListCommunication();
       // UNVERIFIED: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
@@ -1143,8 +1143,8 @@ export class CStartNetScreen {
         if (status !== null) {
           this.serverStatus = status;
         }
-      } else if (result === DATAGRAM_TYPE.TICKER_NAME) {
-        return this.tickerNames.addItemIfAbsent(packet);
+      } else if (result === DATAGRAM_TYPE.TICKER_MESSAGE) {
+        return this.tickerMessages.addItemIfAbsent(packet);
       } else if (result === DATAGRAM_TYPE.LIST_RECORD || result === DATAGRAM_TYPE.LIST_REMOVE) {
         return result;
       } else if (result === DATAGRAM_TYPE.LOBBY_PLAYER) {

@@ -31,7 +31,7 @@ export const DATAGRAM_TYPE = {
     HOST_ADDRESS: 6,              // a host name and port
     VERSION_TOO_OLD: 9,
     GAME_DELETED: 0xa,            // the game the player is joining was removed
-    TICKER_NAME: 0xb,             // a name for the net screen's ticker
+    TICKER_MESSAGE: 0xb,          // a message for the net screen's ticker
     LICENCE_REPLY: 0x15,          // the licence server's verdict: status word, client id, session id
     LICENCE_CHECK: 0x16,          // a check word from the licence server ...
     LICENCE_CHECK_REPLY: 0x17,    // ... answered with the word and the licence id
@@ -645,9 +645,9 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43f5f0 at 0x43f5f0
     // Requires length >= 5; copies length-2 bytes and terminates them.
-    /** Returns a TICKER_NAME (0xb) message's text (the bytes after the type word), or null. */
-    readTickerName(): string | null {
-      if (this.payloadLength < 5 || this.getMessageType() !== DATAGRAM_TYPE.TICKER_NAME) {
+    /** Returns a TICKER_MESSAGE (0xb) message's text (the bytes after the type word), or null. */
+    readTickerMessage(): string | null {
+      if (this.payloadLength < 5 || this.getMessageType() !== DATAGRAM_TYPE.TICKER_MESSAGE) {
         return null;
       }
       const text = this.payloadText(2, this.payloadLength - 2);
