@@ -69,13 +69,7 @@ export class CBlockBase extends CStaticObject {
       let collector = new CCharacter();
       const owner = building.getOwner() as CPlayer;
       const hqOwner = building.getOwner();
-      const hq = this.findHeadquartersOfOwner(hqOwner) as CHotelHQ;
-      const spawnCell = this.world.findFreeRoadCellNearObject(hq);
-      collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
-      this.world.registerObject(collector);
-      const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
-      const gameTime = this.world.getGameTimeValue();
-      this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, gameTime);
+      collector = this.spawnCollector(collector, owner, hqOwner);
       record.ownerId = ownerId;
       record.collectorId = int16(collector.getObjectId());
       record.collectorActive = 1;
@@ -100,21 +94,9 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_41fda0 at 0x41fda0
     /** Marks the collector record inactive and stamps the time, starting its respawn delay. */
     onCollectorLost(collector: CCharacter) {
-      const records = this.collectorRecords;
-      let record = records.seek(LIST_OP.FIRST, 0);
+      const record = this.findRecordOfCollector(collector);
       if (record === 0) {
         return record;
-      }
-      let collectorId;
-      for (;;) {
-        collectorId = collector.getObjectId();
-        if ((collectorId & 0xffff) === (record.collectorId & 0xffff)) {
-          break;
-        }
-        record = records.seek(LIST_OP.NEXT, 0);
-        if (record === 0) {
-          return record;
-        }
       }
       record.collectorActive = 0;
       const now = this.world.getGameTimeValue();
@@ -123,26 +105,50 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_41fe20 at 0x41fe20
+    // The original returns the collector's object id; the only caller (CCollectorCommand) ignores the result.
     /** Marks the record of this collector unit active (flag = 1). */
     onCollectorStarted(collector: CCharacter) {
+      const record = this.findRecordOfCollector(collector);
+      if (record === 0) {
+        return record;
+      }
+      record.collectorActive = 1;
+      return;
+    }
+
+    // Helper (not an original function): the record search that onCollectorLost and onCollectorStarted each have a
+    // copy of. Returns the first record of collectorRecords whose collectorId matches the collector's object id (low
+    // 16 bits), asking the collector for its id once per record, or 0.
+    private findRecordOfCollector(collector: CCharacter) {
       const records = this.collectorRecords;
       let record = records.seek(LIST_OP.FIRST, 0);
       if (record === 0) {
         return record;
       }
-      let collectorId;
       for (;;) {
-        collectorId = collector.getObjectId();
+        const collectorId = collector.getObjectId();
         if ((collectorId & 0xffff) === (record.collectorId & 0xffff)) {
-          break;
+          return record;
         }
         record = records.seek(LIST_OP.NEXT, 0);
         if (record === 0) {
           return record;
         }
       }
-      record.collectorActive = 1;
-      return collectorId;
+    }
+
+    // Helper (not an original function): the collector spawn that ensureCollectorFor and onTimerEvent each have a copy
+    // of. Constructs the allocated collector as a UNIT_TYPE.COLLECTOR unit of owner on a free road cell near hqOwner's
+    // HQ (the original assumes there is one), registers it and starts its CCollectorCommand at once. Returns the unit.
+    private spawnCollector(collector: CCharacter, owner: CPlayer, hqOwner: CPlayer | 0) {
+      const hq = this.findHeadquartersOfOwner(hqOwner) as CHotelHQ;
+      const spawnCell = this.world.findFreeRoadCellNearObject(hq);
+      collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
+      this.world.registerObject(collector);
+      const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
+      const startTime = this.world.getGameTimeValue();
+      this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, startTime);
+      return collector;
     }
 
     // Original: sub_41fe80 at 0x41fe80
@@ -198,13 +204,7 @@ export class CBlockBase extends CStaticObject {
               // unsigned due < now
               if (isUnsignedLess(due, now)) {
                 collector = new CCharacter();
-                const hq = this.findHeadquartersOfOwner(owner) as CHotelHQ;   // the original assumes the owner still has an HQ
-                const spawnCell = this.world.findFreeRoadCellNearObject(hq);
-                collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
-                this.world.registerObject(collector);
-                const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
-                const startTime = this.world.getGameTimeValue();
-                this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, startTime);
+                collector = this.spawnCollector(collector, owner, owner);   // the original assumes the owner still has an HQ
                 const collectorId = collector.getObjectId();
                 record.collectorId = int16(collectorId);
               }

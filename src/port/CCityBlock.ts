@@ -11,6 +11,16 @@ import { randomBelow } from "./random.ts";
 // </imports>
 import type { CStaticObject, CWorld } from "./classes.ts";
 
+// Helper (not an original function): the business cell of initCityBlock, which the original writes out for each of
+// the cell codes B, C, M and H. Creates a CBusinessBuilding without an owner, of a random legal business type of the
+// block's district and the given tier (pickRandomBusinessType).
+function createBusinessCell(block: CCityBlock, cellPos: number, tier: number): CBusinessBuilding {
+    const business = new CBusinessBuilding();
+    const district = CCityBlock.prototype.getDistrictClass.call(block);
+    const bizType = block.pickRandomBusinessType(district, tier);
+    return business.initBusinessBuilding(block.world, cellPos, 0, bizType);
+}
+
 // vtable 0x47cf28
 export class CCityBlock extends CBlockBase {
     declare blockType: number;          // index into BLOCK_TYPES
@@ -52,10 +62,10 @@ export class CCityBlock extends CBlockBase {
         do {
             const pick = randomBelow(BUSINESS_TYPE_COUNT);
             const bizType = BUSINESS_TYPES[int16(pick)];
-            let key = bizType.districtClass;
-            if (key === DISTRICT_CLASS.ANY || key === (districtKey | 0)) {
-                key = bizType.tier;
-                if (key === 0 || key === (sizeKey | 0)) {
+            const district = bizType.districtClass;
+            if (district === DISTRICT_CLASS.ANY || district === (districtKey | 0)) {
+                const tier = bizType.tier;
+                if (tier === 0 || tier === (sizeKey | 0)) {
                     if (bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
                         result = int16(pick);
                         found = 1;
@@ -116,34 +126,22 @@ export class CCityBlock extends CBlockBase {
                             cellObj = new CEmptyLot().initEmptyLot(this.world, cellPos);
                         } else if (cellChar === 0x42) {   // 'B'
                             if ((randomBelow(4) & 0xffff) !== 0) {
-                                const business = new CBusinessBuilding();
-                                const district = CCityBlock.prototype.getDistrictClass.call(this);
-                                const bizType = this.pickRandomBusinessType(district, 1);
-                                cellObj = business.initBusinessBuilding(this.world, cellPos, 0, bizType);
+                                cellObj = createBusinessCell(this, cellPos, 1);
                             } else {
                                 cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                             }
                         } else if (cellChar === 0x43) {   // 'C'
                             if ((randomBelow(4) & 0xffff) !== 0) {
-                                const business = new CBusinessBuilding();
-                                const district = CCityBlock.prototype.getDistrictClass.call(this);
-                                const bizType = this.pickRandomBusinessType(district, 2);
-                                cellObj = business.initBusinessBuilding(this.world, cellPos, 0, bizType);
+                                cellObj = createBusinessCell(this, cellPos, 2);
                             } else {
                                 cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                             }
                         } else if (cellChar === 0x50) {   // 'P'
                             cellObj = new CPoliceStation().initPoliceStation(this.world, cellPos);
                         } else if (cellChar === 0x4d) {   // 'M'
-                            const business = new CBusinessBuilding();
-                            const district = CCityBlock.prototype.getDistrictClass.call(this);
-                            const bizType = this.pickRandomBusinessType(district, 3);
-                            cellObj = business.initBusinessBuilding(this.world, cellPos, 0, bizType);
-                        } else if (cellChar === 0x48) {   // 'H'
-                            const business = new CBusinessBuilding();
-                            const district = CCityBlock.prototype.getDistrictClass.call(this);
-                            const bizType = this.pickRandomBusinessType(district, 3);
-                            cellObj = business.initBusinessBuilding(this.world, cellPos, 0, bizType);
+                            cellObj = createBusinessCell(this, cellPos, 3);
+                        } else if (cellChar === 0x48) {   // 'H': the same as 'M'
+                            cellObj = createBusinessCell(this, cellPos, 3);
                         } else if (cellChar === 0x44) {   // 'D'
                             cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                         } else if (cellChar === 0x47) {   // 'G'
