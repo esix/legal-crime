@@ -286,6 +286,17 @@ export function attack(character: CCharacter, target: CMapObject): void {
   // (The original calls getPosition again for y.)
   const deltaY = int16(myY - highInt16(target.getPosition()));
   // face the target: actionState 5..8
+  character.actionState = attackFacing(deltaX, deltaY);
+  // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.
+  if (character.unitType === UNIT_TYPE.TERRORIST) {
+    character.hitPoints = 0;
+    character.onDestroyed(0);
+  }
+}
+
+// Part of attack in the original.
+/** The attack state (ACTION_STATE.ATTACK_*) facing a target at (own x - target x, own y - target y). */
+function attackFacing(deltaX: number, deltaY: number): number {
   let facingState;
   if (deltaX === 0) {
     facingState = (deltaY < 0) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
@@ -304,12 +315,7 @@ export function attack(character: CCharacter, target: CMapObject): void {
       facingState = ACTION_STATE.ATTACK_Y_PLUS;
     }
   }
-  character.actionState = facingState;
-  // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.
-  if (character.unitType === UNIT_TYPE.TERRORIST) {
-    character.hitPoints = 0;
-    character.onDestroyed(0);
-  }
+  return facingState;
 }
 
 // Original: sub_42c890 at 0x42c890
