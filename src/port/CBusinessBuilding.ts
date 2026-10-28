@@ -42,7 +42,7 @@ const FULL_INCOME_PERCENT = 100;
 const DISTRICT1_INCOME_FACTOR = 1.25;
 const DISTRICT2_INCOME_FACTOR = 1.875;
 // A business sells for this fraction of its price (double).
-const SALE_PRICE_FACTOR = 0.5;
+export const SALE_PRICE_FACTOR = 0.5;
 // Condition income factor: 0 at or below CONDITION_ZERO_FRACTION of max HP, rising over CONDITION_RAMP_FRACTION
 // of max HP (doubles).
 const CONDITION_ZERO_FRACTION = 0.75;

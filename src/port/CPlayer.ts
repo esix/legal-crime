@@ -85,7 +85,7 @@ export interface PlayerRelation {
 }
 
 // A timedEffectTimes value meaning "never fired".
-const NEVER_FIRED = 0xffffffff;
+export const NEVER_FIRED = 0xffffffff;
 
 /** Timer event codes of CPlayer. */
 const PLAYER_EVENT = {
@@ -352,14 +352,14 @@ export class CPlayer extends CGameObject {
       this.netIncome = net;
       const totals = new Int32Array(MARKET_CATEGORY_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
       const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = players.seek(LIST_OP.FIRST, 0);
-      if (player !== 0) {
+      let listedPlayer = players.seek(LIST_OP.FIRST, 0);
+      if (listedPlayer !== 0) {
         do {
           for (let cat = 0; cat < MARKET_CATEGORY_COUNT; cat++) {
-            totals[cat] = (totals[cat] + player.getCategoryIncome(cat)) | 0;
+            totals[cat] = (totals[cat] + listedPlayer.getCategoryIncome(cat)) | 0;
           }
-          player = players.seek(LIST_OP.NEXT, 0);
-        } while (player !== 0);
+          listedPlayer = players.seek(LIST_OP.NEXT, 0);
+        } while (listedPlayer !== 0);
       }
       for (let i = 0; i < MARKET_CATEGORY_COUNT; i++) {
         if (totals[i] < MIN_MARKET_TOTAL) {
@@ -749,8 +749,8 @@ export class CPlayer extends CGameObject {
         return;
       }
       for (;;) {
-        const player = rival;
-        if (player !== this && player.isAlive() !== 0) {
+        const rivalPlayer = rival;
+        if (rivalPlayer !== this && rivalPlayer.isAlive() !== 0) {
           let gangSize = 0;
           const units = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
           let item = units.seek(LIST_OP.FIRST, 0);
