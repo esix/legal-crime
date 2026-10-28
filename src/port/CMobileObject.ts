@@ -11,8 +11,40 @@ import { randomBelow } from "./random.ts";
 // </imports>
 import type { CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
-// The direction table stepInDirection copies onto the stack: the y step for directions 0..3, then the x step.
-const DIRECTION_STEPS = [0, 1, 0, -1, -1, 0, 1, 0];
+// Source of truth: stepInDirection's direction table (DIRECTION_STEPS below) and the directions that
+// CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) picks toward a goal.
+/** Map step directions 0..3 (stepInDirection, chooseStepDirectionTowardGoal), named by the axis they move along. */
+export const DIRECTION = {
+    /** x - 1. */
+    X_MINUS: 0,
+    /** y + 1. */
+    Y_PLUS: 1,
+    /** x + 1. */
+    X_PLUS: 2,
+    /** y - 1. */
+    Y_MINUS: 3,
+} as const;
+
+/** The x step of each DIRECTION. */
+export const DIRECTION_DX = [-1, 0, 1, 0];
+/** The y step of each DIRECTION. */
+export const DIRECTION_DY = [0, 1, 0, -1];
+// The direction table stepInDirection copies onto the stack: the y steps of directions 0..3, then the x steps.
+const DIRECTION_STEPS = [...DIRECTION_DY, ...DIRECTION_DX];
+
+// Source of truth: CMobileObject.advanceAnimation and the overrides of getAnimationKind and advanceAnimation
+// (CCharacter, character/animation.ts, CCadillac).
+/** getAnimationKind results: how advanceAnimation animates a mobile and how drawMobile picks its frame. */
+export const ANIMATION_KIND = {
+    /** Walking, or any other state with a command: the frames loop. The base class returns it for every state. */
+    WALKING: 0,
+    /** Attacking: a frame step per fire interval. */
+    ATTACKING: 1,
+    /** Standing, or any other state without a command: idle fidgets. */
+    STANDING: 2,
+    /** Dying: the death animation runs up to its last frame. */
+    DYING: 3,
+} as const;
 
 /** Timer event codes of CMobileObject. CCharacter handles SCAN itself and adds its own (CHARACTER_EVENT). */
 export const MOBILE_EVENT = {
@@ -76,9 +108,9 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424210 at 0x424210
-    /** Animation class of the current state (e.g. 1 walking, 3 dying); base returns 0. */
-    getAnimationKind() {
-      return 0;
+    /** Animation class of the current state (ANIMATION_KIND); the base returns WALKING, so the frames loop. */
+    getAnimationKind(): number {
+      return ANIMATION_KIND.WALKING;
     }
 
     // Original: sub_424230 at 0x424230
@@ -128,7 +160,7 @@ export abstract class CMobileObject extends CMapObject {
     // Original: sub_439690 at 0x439690
     // Detaches from the host, steps mobileCellPos by the direction table, attaches to the map object at the new
     // position. Returns 0x3c.
-    /** Moves one cell in direction 0..3, re-attaching to the new host; sets step timer. */
+    /** Moves one cell in a DIRECTION, re-attaching to the new host; sets step timer. */
     stepInDirection(direction: number, unused: number) {
       // UNVERIFIED: for a direction outside 0..3 the original reads its x step past the x half and its y step into
       // the x half or past the table copy (stack garbage); a read past the table throws here.
@@ -177,7 +209,7 @@ export abstract class CMobileObject extends CMapObject {
       }
       const spriteId = int16(this.getSpriteId());
       let result = this.getAnimationKind();
-      if (int16(result) >= 0 || force !== 0) {
+      if (int16(result) >= ANIMATION_KIND.WALKING || force !== 0) {   // every ANIMATION_KIND
         const nextFrame = (this.animFrame + 1) | 0;
         const frameCount = tileSet.getTileFrameCount(spriteId);
         result = idiv32(nextFrame, frameCount, 0x4397a9);

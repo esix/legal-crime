@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { fieldPtr, highInt16, idiv32, int16 } from "../runtime/mem.ts";
-import { CMobileObject, setClass } from "./classes.ts";
+import { CMobileObject, DIRECTION, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -103,21 +103,21 @@ export class CPoliceCar extends CMobileObject {
     // Moves one step in a direction (only the low 16 bits of direction are used, signed).
     stepInDirection(direction: number, unused: number) {
       const dir = int16(direction);
-      // (A jump table for directions 0..3 in the original.)
+      // (A jump table for directions 0..3 in the original.) The facing is 3 - direction.
       switch (dir) {
-        case 0:
+        case DIRECTION.X_MINUS:
           this.facing = 3;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
-        case 1:
+        case DIRECTION.Y_PLUS:
           this.facing = 2;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
-        case 2:
+        case DIRECTION.X_PLUS:
           this.facing = 1;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;
-        case 3:
+        case DIRECTION.Y_MINUS:
           this.facing = 0;
           this.stepCountdown = (getAppTicksPerSecond() << 16) >> 16;
           break;

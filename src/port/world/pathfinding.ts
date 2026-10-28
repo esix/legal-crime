@@ -106,7 +106,11 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
 // Original: sub_427ef5 at 0x427ef5
 // Some paths of the original return only a 16-bit value with stale upper bits; they are returned as the
 // 16-bit value here.
-/** Picks next step direction 0..3 toward goal (4 at goal/blocked, 5 no move), tie-broken by route line. */
+/**
+ * Picks the next step toward the goal: a DIRECTION 0..3, tie-broken by the route line; STEP_RESULT.AT_GOAL (4) at the
+ * goal, or next to it when the goal cell cannot be entered; STEP_RESULT.BLOCKED (5) when no cell toward the goal can
+ * be entered (DIRECTION and STEP_RESULT: CMobileObject.ts, CMovementCommand.ts).
+ */
 export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) {
     let dirCount = 0;                                          // 16-bit counter
     const w = new Int16Array(4);

@@ -234,7 +234,7 @@ export class CWorld {
         return this.halfMapWidth;
     }
 
-    /** Picks next step direction 0..3 toward goal (4 at goal/blocked, 5 no move), tie-broken by route line (world/pathfinding.ts). */
+    /** The next step toward the goal: a DIRECTION, STEP_RESULT.AT_GOAL or STEP_RESULT.BLOCKED (world/pathfinding.ts). */
     chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) { return chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
 
     /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts). */

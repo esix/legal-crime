@@ -21,6 +21,15 @@ export interface PositionHistoryEntry {
     y: number;
 }
 
+// Source of truth: CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) and onTimerEvent below.
+/** CWorld.chooseStepDirectionTowardGoal's results besides a DIRECTION (0..3). */
+export const STEP_RESULT = {
+    /** At the goal, or next to it but the goal cell cannot be entered: the movement ends (or a detour does). */
+    AT_GOAL: 4,
+    /** No cell toward the goal can be entered: the movement looks for a detour waypoint. */
+    BLOCKED: 5,
+} as const;
+
 /** Timer event codes of the movement commands. */
 export const MOVEMENT_EVENT = {
     /** The next step: the commands reschedule themselves with it (any code but FACTORY_EVENT.EXECUTE steps). */
@@ -63,10 +72,10 @@ export class CMovementCommand extends CCommand {
       // The direction search also gets the line from the start position to the destination.
       let lineEnd = (this.destination as CMapObject).getPosition();
       let step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
-      let dir = (step << 16) >> 16;     // 4 = at the goal, 5 = blocked
+      let dir = (step << 16) >> 16;     // a DIRECTION or a STEP_RESULT
       // Leaving this block early ends the movement: the actor has arrived or is stuck.
       move: {
-        if (dir === 4) {
+        if (dir === STEP_RESULT.AT_GOAL) {
           if (this.isDetouring === 0) {
             break move;
           }
@@ -77,7 +86,7 @@ export class CMovementCommand extends CCommand {
           step = this.world.chooseStepDirectionTowardGoal(this.actor as CMobileObject, curPos, goalPos, this.actorStartPos, lineEnd);
           dir = (step << 16) >> 16;
         }
-        if (dir === 5) {
+        if (dir === STEP_RESULT.BLOCKED) {
           if (this.isDetouring !== 0) {
             break move;
           }

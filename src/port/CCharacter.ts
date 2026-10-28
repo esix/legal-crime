@@ -12,7 +12,7 @@ import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } 
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
-import { CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, FACTORY_EVENT, MOBILE_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
+import { ANIMATION_KIND, CBoardCarCommand, CExtortCommand, CGameObject, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CPtr, CStealCommand, CUnitOrderCommand, DIRECTION, FACTORY_EVENT, MOBILE_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, format } from "./crt.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect, readTickCount } from "./gameTime.ts";
@@ -41,19 +41,19 @@ export const INFORMANT_EXPOSED_TIME = 0x1e8480;
 
 // Source of truth: the actionState stores (stepInDirection, attack, onDestroyed, the DEATH_ANIMATION event) and its
 // readers (getSpriteId, getVisionRadius, isUnderAttack, getAnimationKind). Directions are map axes: stepInDirection's
-// directions 0..3 move by x - 1, y + 1, x + 1, y - 1. An attack state is the walk state of the same facing + 4.
+// DIRECTION 0..3 moves by x - 1, y + 1, x + 1, y - 1. An attack state is the walk state of the same facing + 4.
 // States 9..0xb are never set.
 /** Values of CCharacter.actionState: standing, walking or attacking (with the facing), dying or gone. */
 export const ACTION_STATE = {
     /** Standing: set by the constructor and when a scan finds nothing to do. */
     STANDING: 0,
-    /** Walking towards y - 1 (direction 3). */
+    /** Walking towards y - 1 (DIRECTION.Y_MINUS). */
     WALK_Y_MINUS: 1,
-    /** Walking towards x + 1 (direction 2). */
+    /** Walking towards x + 1 (DIRECTION.X_PLUS). */
     WALK_X_PLUS: 2,
-    /** Walking towards y + 1 (direction 1, and any direction outside 0..3). */
+    /** Walking towards y + 1 (DIRECTION.Y_PLUS, and any direction outside 0..3). */
     WALK_Y_PLUS: 3,
-    /** Walking towards x - 1 (direction 0). */
+    /** Walking towards x - 1 (DIRECTION.X_MINUS). */
     WALK_X_MINUS: 4,
     /** Attacking a target at smaller y (also a target in the same cell). */
     ATTACK_Y_MINUS: 5,
@@ -463,23 +463,23 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a9d0 at 0x42a9d0
-    // Starts one step in a direction (0..3, 16-bit); returns the step duration.
+    // Starts one step in a DIRECTION (16-bit); returns the step duration.
     stepInDirection(direction: number, unused: number) {
       const dir = int16(direction);
       switch (ugt(dir, 3) ? -1 : dir) {
-        case 0:
+        case DIRECTION.X_MINUS:
           this.actionState = ACTION_STATE.WALK_X_MINUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
-        case 1:
+        case DIRECTION.Y_PLUS:
           this.actionState = ACTION_STATE.WALK_Y_PLUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
-        case 2:
+        case DIRECTION.X_PLUS:
           this.actionState = ACTION_STATE.WALK_X_PLUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
-        case 3:
+        case DIRECTION.Y_MINUS:
           this.actionState = ACTION_STATE.WALK_Y_MINUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
           break;
@@ -1489,24 +1489,24 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e610 at 0x42e610
-    // Animation class of the current state: 0 walking (or any other state with a command), 1 attacking, 2 standing
-    // (or any other state without a command), 3 dying.
+    // Animation class of the current state (ANIMATION_KIND): WALKING (or any other state with a command),
+    // ATTACKING, STANDING (or any other state without a command), DYING.
     getAnimationKind() {
       // (A jump table for states 0..8 in the original.)
       const state = this.actionState;
       if (state === ACTION_STATE.STANDING) {
-        return 2;
+        return ANIMATION_KIND.STANDING;
       }
       if (state >= ACTION_STATE.WALK_Y_MINUS && state <= ACTION_STATE.WALK_X_MINUS) {
-        return 0;
+        return ANIMATION_KIND.WALKING;
       }
       if (state >= ACTION_STATE.ATTACK_Y_MINUS && state <= ACTION_STATE.ATTACK_X_MINUS) {
-        return 1;
+        return ANIMATION_KIND.ATTACKING;
       }
       if (state >= ACTION_STATE.DYING_FIRST && state < ACTION_STATE.GONE) {
-        return 3;
+        return ANIMATION_KIND.DYING;
       }
-      return this.currentCommand !== 0 ? 0 : 2;
+      return this.currentCommand !== 0 ? ANIMATION_KIND.WALKING : ANIMATION_KIND.STANDING;
     }
 
     /** Animation tick (character/animation.ts). */

@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { highInt16, idiv32, int16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
-import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, setClass } from "./classes.ts";
+import { ACTION_STATE, ANIMATION_KIND, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, setClass } from "./classes.ts";
 import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
@@ -286,7 +286,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f494 at 0x42f494
     // Neither argument is read. Decrements stepCountdown by 3 (clamped at 0), then returns getAnimationKind();
-    // if its low word is 0..3, animFrame is reset first.
+    // if its low word is an ANIMATION_KIND, animFrame is reset first.
     advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = ((this.stepCountdown + -3) << 16) >> 16;
@@ -297,7 +297,7 @@ export class CCadillac extends CCharacter {
       const animKind = this.getAnimationKind();
       const kindIdx = int16(animKind);
       // (A jump table for kinds 0..3 in the original, all four entries the same block.)
-      if (kindIdx >= 0 && kindIdx <= 3) {
+      if (kindIdx >= ANIMATION_KIND.WALKING && kindIdx <= ANIMATION_KIND.DYING) {   // every ANIMATION_KIND
         this.animFrame = 0;
       }
       return animKind;

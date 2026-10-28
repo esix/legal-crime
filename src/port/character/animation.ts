@@ -3,7 +3,7 @@
 // <imports>
 import { int16, irem32 } from "../../runtime/mem.ts";
 import { playGameSound } from "../app.ts";
-import { ACTION_STATE } from "../classes.ts";
+import { ACTION_STATE, ANIMATION_KIND } from "../classes.ts";
 import { getAppTicksPerSecond, readTickCount } from "../gameTime.ts";
 import { UNIT_TYPE } from "../ids.ts";
 import { tickRandomCountdown } from "../random.ts";
@@ -87,7 +87,7 @@ export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force
   }
   const spriteId = int16(character.getSpriteId());
   switch (int16(character.getAnimationKind())) {
-    case 0:                               // walking (0x42e6a1): loop through the sprite's frames
+    case ANIMATION_KIND.WALKING:          // 0x42e6a1: loop through the sprite's frames
       character.idleFidgetCount = 0;
       if (tileSet.getTileFrameCount(spriteId) > character.animFrame) {
         advanceTileFrame(character, tileSet, spriteId);
@@ -95,7 +95,7 @@ export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force
         character.animFrame = 0;
       }
       return;
-    case 1: {                             // attacking (0x42e6be): steps once fireAnimCounter reaches the interval
+    case ANIMATION_KIND.ATTACKING: {      // 0x42e6be: steps once fireAnimCounter reaches the interval
       character.idleFidgetCount = 0;
       if (getAppTicksPerSecond() <= character.animFrame || int16(character.getFireInterval()) > character.fireAnimCounter) {
         character.animFrame = 0;
@@ -109,7 +109,7 @@ export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force
       character.animFrame = irem32(nextFrame, getAppTicksPerSecond(), 0x42e708);
       return;
     }
-    case 2: {                             // idle (0x42e712)
+    case ANIMATION_KIND.STANDING: {       // idle (0x42e712)
       const frameCount = tileSet.getTileFrameCount(spriteId);
       const frame = character.animFrame;
       if (!(frameCount > frame)) {
@@ -121,7 +121,7 @@ export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force
       }
       return;
     }
-    case 3:                               // dying (0x42e8a7): run up to frame 4 and stay there
+    case ANIMATION_KIND.DYING:            // 0x42e8a7: run up to frame 4 and stay there
       character.idleFidgetCount = 0;
       if (character.animFrame >= 4) {
         character.animFrame = 4;
@@ -169,7 +169,7 @@ function startIdleFidget(character: CCharacter) {
 // per-type attack tables or the shot effect counter. animate is never read.
 export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: number, drawY: number, animate: number) {
   let baseY = drawY;
-  if ((character.getAnimationKind() & 0xffff) === 3) {
+  if ((character.getAnimationKind() & 0xffff) === ANIMATION_KIND.DYING) {
     baseY = (baseY + -4) | 0;
   } else {
     baseY = (baseY + -8) | 0;
@@ -181,7 +181,7 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
   }
   let frame: number;
   let showsShotEffect = false;            // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
-  if (int16(character.getAnimationKind()) === 1) {
+  if (int16(character.getAnimationKind()) === ANIMATION_KIND.ATTACKING) {
     switch (character.unitType) {              // attacking: a jump table for types 0..9
       case UNIT_TYPE.THUG:                // 0x42e947
         frame = attackFrame(character, ATTACK_FRAMES_TYPE0);

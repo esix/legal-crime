@@ -3,7 +3,7 @@
 // <imports>
 import { highInt16, int16, pack16, ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Le, x87Lt } from "../../runtime/x87.ts";
-import { ACTION_STATE, CUnitOrderCommand, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
+import { ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
 import { FACTORY_ID, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { randomBelow } from "../random.ts";
 // </imports>
@@ -14,10 +14,8 @@ const FAR_DISTANCE = 10000;
 // Distance up to which a unit in ORDER_MODE.DEFAULT (and a terrorist against a cadillac) attacks (float32).
 const CLOSE_ATTACK_DISTANCE = 5;
 
-// moveOffCrowdedCell's steps for directions 0..3 (x - 1, y + 1, x + 1, y - 1), as stepInDirection moves. The original
-// copies them onto the stack as four dwords holding the int16 values dy[0..3], dx[0..3].
-const DIRECTION_DX = [-1, 0, 1, 0];
-const DIRECTION_DY = [0, 1, 0, -1];
+// moveOffCrowdedCell steps by DIRECTION_DX / DIRECTION_DY, as stepInDirection moves. (The original copies them onto
+// the stack as four dwords holding the int16 values dy[0..3], dx[0..3].)
 
 // Original: sub_42aa86 at 0x42aa86..0x42b3bd
 // Periodic vision and target scan: rebuilds the vision mask when the unit moved, reveals what it sees, and
@@ -430,7 +428,7 @@ function moveOffCrowdedCell(character: CCharacter) {
     const cellX = int16(character.mobileCellPos);
     dir = ((i + startDir) % 4) | 0;
     const k = (dir << 16) >> 16;
-    // k is always 0..3: both i and startDir are 0..3.
+    // k is always a DIRECTION 0..3: both i and startDir are 0..3.
     const newX = ((cellX + DIRECTION_DX[k]) << 16) >> 16;
     const cellY = highInt16(character.mobileCellPos);
     const newY = ((cellY + DIRECTION_DY[k]) << 16) >> 16;
