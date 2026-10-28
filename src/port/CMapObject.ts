@@ -358,9 +358,9 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4387e0 at 0x4387e0
-    // The base version just sets hit points to 1. Returns this.
+    // The base version just sets hit points to 1. Returns this (no caller reads the result).
     /** Handles death/destruction when HP reaches zero. */
-    onDestroyed(killer: CMapObject | 0) {
+    onDestroyed(killer: CMapObject | 0): unknown {
       this.hitPoints = 1;
       return this;
     }
@@ -390,7 +390,7 @@ export abstract class CMapObject extends CGameObject {
     // unless the victim is this object or rand(100) > getHitChance(distance), the victim's hit points are
     // adjusted by -min - rand(max - min) (getMinDamage / getMaxDamage of the victim).
     /** Performs an attack volley against the target and its area. */
-    attack(target: CMapObject) {
+    attack(target: CMapObject): unknown {
       let shotsLeft = int16(this.getShotsPerAttack());
       if (shotsLeft < 1) {
         shotsLeft = 1;

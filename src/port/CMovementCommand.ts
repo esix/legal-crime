@@ -138,16 +138,14 @@ export class CMovementCommand extends CCommand {
 
     // Original: sub_428470 at 0x428470
     // Unschedules the command, then runs the virtual finishCommand: the subclass's arrival action, if it has one.
-    // Returns any: subclasses return other values (the original returns whatever the last call left).
-    cancelCommand(): any {
+    cancelCommand(): void {
       this.world.unregisterObject(this);
-      return this.finishCommand();
+      this.finishCommand();
     }
 
     // Original: sub_428490 at 0x428490
-    // Returns any: subclasses return other values (the original returns whatever the last call left).
-    finishCommand(): any {
-      return this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
+    finishCommand(): void {
+      this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
     }
 
     // Original: sub_427910 at 0x427910

@@ -115,6 +115,16 @@ interface TypeTable {
 function forType(table: TypeTable, type: number): number {
     return type >= 0 && type < table.byType.length ? table.byType[type] : table.other;
 }
+// paySalaryAndHeal: the voice of the local player's unit leaving unpaid (the *Resign.wav files; types 0, 5, 6, 7, 10
+// and the others use the thug's). A switch on a jump table for types 0..11 in the original.
+const RESIGN_SOUNDS: TypeTable = {
+    byType: [
+        SOUND.THUG_RESIGN, SOUND.PISTOL_RESIGN, SOUND.THOMPSON_RESIGN, SOUND.BOMBMAN_RESIGN, SOUND.SNIPER_RESIGN,
+        SOUND.THUG_RESIGN, SOUND.THUG_RESIGN, SOUND.THUG_RESIGN, SOUND.SHOTGUN_RESIGN, SOUND.HITMAN_RESIGN, SOUND.THUG_RESIGN,
+        SOUND.THIEF_RESIGN,
+    ],
+    other: SOUND.THUG_RESIGN,
+};
 // onDestroyed: the death cry of the local player's unit (0x42b94d..0x42bb4a).
 const DEATH_SOUNDS: TypeTable = {
     byType: [
@@ -300,113 +310,30 @@ export class CCharacter extends CMobileObject {
       if ((this.owner as CPlayer).isPlayer()) {
         this.auxFlag = 1;
       }
-      let result: any = this.world.getLocalPlayer();
-      if (result === this.owner) {
-        result = this.world.addToCategoryList(this, WORLD_LIST.LOCAL_CHARACTERS);
+      if (this.world.getLocalPlayer() === this.owner) {
+        this.world.addToCategoryList(this, WORLD_LIST.LOCAL_CHARACTERS);
         this.auxFlag = 1;
       }
-      return result;
     }
 
     // Original: sub_42a535 at 0x42a535
-    // Timer events (16-bit code, CHARACTER_EVENT): PAY_SALARY pays the daily salary (an unpaid unit leaves its
-    // owner, except a collector) and heals, MONTH_OF_SERVICE counts a month of service, MOBILE_EVENT.SCAN scans the
-    // surroundings, DEATH_ANIMATION advances the death animation; others go to the base class. Always returns 1.
+    // Timer events (16-bit code): CHARACTER_EVENT.PAY_SALARY pays the daily salary and heals (paySalaryAndHeal),
+    // MONTH_OF_SERVICE counts a month of service, MOBILE_EVENT.SCAN scans the surroundings, DEATH_ANIMATION advances
+    // the death animation; others go to the base class. Always returns 1.
     onTimerEvent(eventCode: number) {
-      const eventIdx = int16(eventCode) - 1;
-      let caseIdx = -1;                     // -1: default
-      if (ule(eventIdx, 5)) {
-        caseIdx = eventIdx;
-      }
-      switch (caseIdx) {
-        case 0: {                   // PAY_SALARY: pay the daily salary, then heal
-          if (this.owner === 0) {
-            break;
-          }
-          if (!this.isAlive()) {
-            break;
-          }
-          const canPay = this.owner.canAfford((this.salary / 7) | 0);
-          if (canPay === 0) {
-            if (this.unitType !== UNIT_TYPE.COLLECTOR) {
-              const localPlayer = this.world.getLocalPlayer();
-              if (localPlayer === this.owner) {
-                const typeId = this.unitType;
-                let typeIdx = -1;           // -1: default
-                if (ule(typeId, 0xb)) {
-                  typeIdx = typeId;
-                }
-                // Voice line of the unit type leaving (the *Resign.wav files).
-                switch (typeIdx) {
-                  case UNIT_TYPE.PISTOL_MAN:
-                    playGameSound(SOUND.PISTOL_RESIGN, 0);
-                    break;
-                  case UNIT_TYPE.THOMPSON_MAN:
-                    playGameSound(SOUND.THOMPSON_RESIGN, 0);
-                    break;
-                  case UNIT_TYPE.TERRORIST:
-                    playGameSound(SOUND.BOMBMAN_RESIGN, 0);
-                    break;
-                  case UNIT_TYPE.SNIPER:
-                    playGameSound(SOUND.SNIPER_RESIGN, 0);
-                    break;
-                  case UNIT_TYPE.SHOTGUN_MAN:
-                    playGameSound(SOUND.SHOTGUN_RESIGN, 0);
-                    break;
-                  case UNIT_TYPE.HITMAN:
-                    playGameSound(SOUND.HITMAN_RESIGN, 0);
-                    break;
-                  case UNIT_TYPE.THIEF:
-                    playGameSound(SOUND.THIEF_RESIGN, 0);
-                    break;
-                  default:
-                    // types 0, 5, 6, 7, 10 and out of range: ThugResign.wav
-                    playGameSound(SOUND.THUG_RESIGN, 0);
-                    break;
-                }
-              }
-              this.setOwner(0);
-            } else {
-              // a collector: try again later
-              const now = this.world.getGameTimeValue();
-              const weekLen = getMinutesPerWeekIndirect();
-              const unpaidNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
-              this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, unpaidNext);
-            }
-          } else {
-            this.owner.spendMoney((this.salary / 7) | 0);
-            const now = this.world.getGameTimeValue();
-            const weekLen = getMinutesPerWeekIndirect();
-            const payNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
-            this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, payNext);
-          }
-          const maxHp = this.getMaxHitPoints();
-          if (ule(maxHp, uint16(this.hitPoints))) {
-            break;
-          }
-          // Heal 10% of max HP once a day has passed since the last hit.
-          const healNow = this.world.getGameTimeValue();
-          const dayLen = getMinutesPerDay();
-          const healDelay = dayLen >>> 0;
-          const healReady = addGameTime(this.lastHitTime.value, healDelay);
-          const healReadyVal = healReady >>> 0;
-          const canHeal = isUnsignedLess(healReadyVal, healNow);
-          if (canHeal === 0) {
-            break;
-          }
-          const maxHpInt = this.getMaxHitPoints() | 0;
-          const healAmount = crtFtoUint16(mul(fromInt32(maxHpInt), fromDouble(HEAL_FRACTION)));  // truncated to uint16
-          super.adjustHitPoints(healAmount, 0);
+      // (A jump table for codes 1..6 in the original; codes 3, 4 and the others go to the base class.)
+      switch (int16(eventCode)) {
+        case CHARACTER_EVENT.PAY_SALARY:
+          this.paySalaryAndHeal();
           break;
-        }
-        case 1: {                   // MONTH_OF_SERVICE
+        case CHARACTER_EVENT.MONTH_OF_SERVICE: {
           this.monthsServed = ((this.monthsServed + 1) << 16) >> 16;
           const now = this.world.getGameTimeValue();
           const monthNext = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
           this.world.scheduleEvent(this, CHARACTER_EVENT.MONTH_OF_SERVICE, monthNext);
           break;
         }
-        case 5: {                   // DEATH_ANIMATION: advance the death animation
+        case CHARACTER_EVENT.DEATH_ANIMATION: {
           this.actionState = (this.actionState + 1) | 0;
           if (this.actionState >= ACTION_STATE.GONE) {
             this.world.unregisterObject(this);
@@ -418,7 +345,7 @@ export class CCharacter extends CMobileObject {
           this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, dieNext);
           break;
         }
-        case 4: {                   // MOBILE_EVENT.SCAN: scan the surroundings
+        case MOBILE_EVENT.SCAN: {
           if (this.actionState >= ACTION_STATE.GONE) {
             break;
           }
@@ -431,13 +358,65 @@ export class CCharacter extends CMobileObject {
           this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, scanNextVal);
           break;
         }
-        default: {
-          // events 3, 4 and out of range
+        default:
           super.onTimerEvent(eventCode);
           break;
-        }
       }
       return 1;
+    }
+
+    // Part of onTimerEvent (CHARACTER_EVENT.PAY_SALARY) in the original.
+    /**
+     * Pays a day's salary (salary / 7) and reschedules PAY_SALARY a day later. A unit its owner cannot pay leaves the
+     * owner (the local player hears its resign voice); a collector waits a day instead. Then heals 10% of the maximum
+     * hit points once a day has passed since the last hit.
+     */
+    paySalaryAndHeal() {
+      if (this.owner === 0) {
+        return;
+      }
+      if (!this.isAlive()) {
+        return;
+      }
+      const canPay = this.owner.canAfford((this.salary / 7) | 0);
+      if (canPay === 0) {
+        if (this.unitType !== UNIT_TYPE.COLLECTOR) {
+          const localPlayer = this.world.getLocalPlayer();
+          if (localPlayer === this.owner) {
+            playGameSound(forType(RESIGN_SOUNDS, this.unitType), 0);
+          }
+          this.setOwner(0);
+        } else {
+          // a collector: try again later
+          const now = this.world.getGameTimeValue();
+          const weekLen = getMinutesPerWeekIndirect();
+          const unpaidNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
+          this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, unpaidNext);
+        }
+      } else {
+        this.owner.spendMoney((this.salary / 7) | 0);
+        const now = this.world.getGameTimeValue();
+        const weekLen = getMinutesPerWeekIndirect();
+        const payNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
+        this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, payNext);
+      }
+      const maxHp = this.getMaxHitPoints();
+      if (ule(maxHp, uint16(this.hitPoints))) {
+        return;
+      }
+      // Heal 10% of max HP once a day has passed since the last hit.
+      const healNow = this.world.getGameTimeValue();
+      const dayLen = getMinutesPerDay();
+      const healDelay = dayLen >>> 0;
+      const healReady = addGameTime(this.lastHitTime.value, healDelay);
+      const healReadyVal = healReady >>> 0;
+      const canHeal = isUnsignedLess(healReadyVal, healNow);
+      if (canHeal === 0) {
+        return;
+      }
+      const maxHpInt = this.getMaxHitPoints() | 0;
+      const healAmount = crtFtoUint16(mul(fromInt32(maxHpInt), fromDouble(HEAL_FRACTION)));  // truncated to uint16
+      super.adjustHitPoints(healAmount, 0);
     }
 
     // Original: sub_42a890 at 0x42a890
@@ -457,11 +436,10 @@ export class CCharacter extends CMobileObject {
     // into super.onRemovedFromWorld().
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
-      let result = this.currentCommand;
-      if (result) {
-        result = result.cancelCommand();
+      const command = this.currentCommand;
+      if (command) {
+        command.cancelCommand();
       }
-      return result;
     }
 
     // Original: sub_42a9d0 at 0x42a9d0
@@ -509,28 +487,24 @@ export class CCharacter extends CMobileObject {
     /** Returns 1 if the unit can be seen: not hidden by a disguise or, for a hit man, by not having fired recently. */
     isRevealed() {
       if (this.unitType === UNIT_TYPE.HITMAN) {
-        const now1 = this.world.getGameTimeValue();
-        const interval1 = getBaseTimeInterval();
-        const delay1 = (Math.imul(interval1, RECENT_SHOT_HOURS)) >>> 0;
-        const ready1 = addGameTime(this.lastShotTime.value, delay1);
-        const readyVal1 = ready1 >>> 0;
-        const pending = isUnsignedGreater(readyVal1, now1);
-        if (pending === 0) {
+        // fired within the last RECENT_SHOT_HOURS
+        const now = this.world.getGameTimeValue();
+        const shotWindow = (Math.imul(getBaseTimeInterval(), RECENT_SHOT_HOURS)) >>> 0;
+        const windowEnd = addGameTime(this.lastShotTime.value, shotWindow) >>> 0;
+        if (isUnsignedGreater(windowEnd, now) === 0) {
           return 0;
         }
         return 1;
       }
       const now = this.world.getGameTimeValue();
-      const interval = getBaseTimeInterval();
-      const disguiseEnd = (Math.imul(interval, DISGUISE_HOURS) + this.disguiseStartTime) | 0;
+      const disguiseEnd = (Math.imul(getBaseTimeInterval(), DISGUISE_HOURS) + this.disguiseStartTime) | 0;
       if ((now | 0) >= disguiseEnd) {
-        return 1;
+        return 1;                           // no disguise running
       }
-      const interval2 = getBaseTimeInterval();
-      const delay = (Math.imul(interval2, RECENT_SHOT_HOURS)) >>> 0;
-      const ready = addGameTime(this.lastShotTime.value, delay);
-      const later = this.world.getGameTimeValue();
-      if (uge(ready, later)) {
+      const shotWindow = (Math.imul(getBaseTimeInterval(), RECENT_SHOT_HOURS)) >>> 0;
+      const windowEnd = addGameTime(this.lastShotTime.value, shotWindow);
+      // fired within the last RECENT_SHOT_HOURS (the original reads the time again here)
+      if (uge(windowEnd, this.world.getGameTimeValue())) {
         return 1;
       }
       return 0;
@@ -608,11 +582,12 @@ export class CCharacter extends CMobileObject {
     // killer is the attacker or 0. Plays the death sound, transfers the carried money to the killer's owner
     // with a message, schedules CHARACTER_EVENT.DEATH_ANIMATION and detaches from the host. A terrorist
     // instead attacks its host when killed by someone.
-    onDestroyed(killer: CMapObject | 0): any {
+    onDestroyed(killer: CMapObject | 0): void {
       if (this.unitType === UNIT_TYPE.TERRORIST) {
         if (killer !== 0) {
           const hostA = this.getHostObject();
-          return this.attack(hostA);
+          this.attack(hostA);
+          return;
         }
       }
       if (killer !== 0) {
@@ -684,12 +659,10 @@ export class CCharacter extends CMobileObject {
       this.actionState = ACTION_STATE.DYING_FIRST;
       this.animFrame = 0;
       const host = this.hostObject;
-      let result = host.getKind();
-      if (result !== KIND.CHARACTER) {
+      if (host.getKind() !== KIND.CHARACTER) {
         const staticHost = this.hostObject as CStaticObject;   // not KIND.CHARACTER: a static object
-        result = staticHost.moveOccupantToBack(this);
+        staticHost.moveOccupantToBack(this);
       }
-      return result;
     }
 
     // Original: sub_42bbb0 at 0x42bbb0
@@ -747,23 +720,19 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42bd15 at 0x42bd15
     // Counts attack ticks (attackTickCount, fireAnimCounter), fires through the base class when the fire
     // interval and reload time have passed, then faces the target (actionState 5..8).
-    attack(target: CMapObject): any {
-      let result;
+    attack(target: CMapObject): void {
       let host = this.getHostObject();
       if (host.getKind() === KIND.CHARACTER) {
-        result = this.canFireFromCar();
-        if (uint16(result) === 0) {
-          return result;
+        if (uint16(this.canFireFromCar()) === 0) {
+          return;
         }
       }
       const myHost = this.getHostObject();
-      result = myHost.getKind();
-      if (result === KIND.COP) {
-        return result;
+      if (myHost.getKind() === KIND.COP) {
+        return;
       }
-      result = this.getMaxDamage(target);
-      if (uint16(result) === 0) {
-        return result;
+      if (uint16(this.getMaxDamage(target)) === 0) {
+        return;
       }
       if (this.getUnitType() === UNIT_TYPE.SNIPER) {
         const prevTarget = this.orderTarget;
@@ -839,12 +808,10 @@ export class CCharacter extends CMobileObject {
         }
       }
       const myX = int16(this.mobileCellPos);
-      const targetPos = target.getPosition();
-      const deltaX = ((myX - int16(targetPos)) << 16) >> 16;
+      const deltaX = ((myX - int16(target.getPosition())) << 16) >> 16;
       const myY = highInt16(this.mobileCellPos);
-      const targetPos2 = target.getPosition();
-      result = targetPos2;
-      const deltaY = ((myY - highInt16(targetPos2)) << 16) >> 16;
+      // (The original calls getPosition again for y.)
+      const deltaY = ((myY - highInt16(target.getPosition())) << 16) >> 16;
       // face the target: actionState 5..8
       let facingState;
       if (deltaX === 0) {
@@ -855,11 +822,9 @@ export class CCharacter extends CMobileObject {
         if (deltaY >= deltaX) {
           facingState = ACTION_STATE.ATTACK_Y_MINUS;
         } else {
-          result = (-deltaY) | 0;
-          facingState = (result >= deltaX) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_X_MINUS;
+          facingState = (((-deltaY) | 0) >= deltaX) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_X_MINUS;
         }
       } else {
-        result = setLo16(result, deltaX);
         if (deltaY > deltaX) {
           facingState = (((-deltaY) | 0) > deltaX) ? ACTION_STATE.ATTACK_X_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
         } else {
@@ -869,9 +834,8 @@ export class CCharacter extends CMobileObject {
       this.actionState = facingState;
       if (this.unitType === UNIT_TYPE.TERRORIST) {
         this.hitPoints = 0;
-        result = this.onDestroyed(0);
+        this.onDestroyed(0);
       }
-      return result;
     }
 
     // Original: sub_42c0c0 at 0x42c0c0..0x42c16f
@@ -1029,12 +993,12 @@ export class CCharacter extends CMobileObject {
     handleNotification(eventCode: number, sender: CPlayer | 0): any {
       const code = eventCode & 0xffff;
       if (code === UNIT_COMMAND.STAND_GROUND) {
-        let result = this.currentCommand;
-        if (result) {
-          result = result.cancelCommand();
+        const command = this.currentCommand;
+        if (command) {
+          command.cancelCommand();
         }
         this.unusedB4 = 0;
-        return result;
+        return;
       }
       if (code === UNIT_COMMAND.DISGUISE) {
         const owner = this.owner;

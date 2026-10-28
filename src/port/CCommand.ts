@@ -294,18 +294,17 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426f24 at 0x426f24
+    // No caller reads the result of cancelCommand or finishCommand (in the original, whatever the last call left).
     /** Removes the command from world table/scheduler, then finishes it. */
-    // Returns any: subclasses return other values (the original returns whatever the last call left).
-    cancelCommand(): any {
+    cancelCommand(): void {
       this.world.unregisterObject(this);
-      return this.finishCommand();
+      this.finishCommand();
     }
 
     // Original: sub_426f40 at 0x426f40
     /** Completes the command: queues it on the world's delete queue (the unit orders also clear the actor's command). */
-    // Returns any: subclasses return other values (the original returns whatever the last call left).
-    finishCommand(): any {
-      return this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
+    finishCommand(): void {
+      this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
     }
 
     // Original: sub_426a90 at 0x426a90

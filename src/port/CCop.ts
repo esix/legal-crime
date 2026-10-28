@@ -116,10 +116,9 @@ export class CCop extends CMobileObject {
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       const cmd = this.assignedCommand;
-      if (!cmd) {
-        return cmd;
+      if (cmd) {
+        cmd.cancelCommand();
       }
-      return cmd.cancelCommand();
     }
 
     // Original: sub_423c70 at 0x423c70

@@ -137,7 +137,7 @@ export abstract class CMobileObject extends CMapObject {
       const jitter16 = int16(jitter);
       const wakeTime = (now + jitter16) | 0;
       const wakeValue = wakeTime >>> 0;
-      return this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, wakeValue);
+      this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, wakeValue);
     }
 
     // Original: sub_439620 at 0x439620
