@@ -221,38 +221,40 @@ export class CPoliceStation extends CStaticObject {
         } while (!inBounds);
         const destId = this.world.getCellObjectId(pack16(destX, destY));   // one packed slot
         const destObj = this.world.getObjectById(destId) as CStaticObject;
-        const cmd1 = new CCopMoveCommand().initCopMoveCommand(this.world, destObj, cop);
-        const when1 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd1, FACTORY_EVENT.EXECUTE, when1);
+        this.sendCop(cop, destObj);
         return;
       }
       if (code === COP_REPORT.SAW_RACKET) {
-        this.isCancellingOrder = 1;
-        if (cop.getCurrentCommand()) {
-          (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
-        }
-        this.isCancellingOrder = 0;
-        const cmd2 = new CCopMoveCommand().initCopMoveCommand(this.world, target as CMapObject, cop);
-        const when2 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd2, FACTORY_EVENT.EXECUTE, when2);
+        this.cancelOrderAndSendCop(cop, target as CMapObject);
         return;
       }
       if ((code === COP_REPORT.RAID_DONE || code === COP_REPORT.ORDER_DONE) && int16(this.isCancellingOrder) === 0) {
-        const cmd3 = new CCopMoveCommand().initCopMoveCommand(this.world, this, cop);
-        const when3 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd3, FACTORY_EVENT.EXECUTE, when3);
+        this.sendCop(cop, this);
         return;
       }
       if (code === COP_REPORT.SAW_FIGHT) {
-        this.isCancellingOrder = 1;
-        if (cop.getCurrentCommand()) {
-          (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
-        }
-        this.isCancellingOrder = 0;
-        const cmd4 = new CCopMoveCommand().initCopMoveCommand(this.world, target as CMapObject, cop);
-        const when4 = this.world.getGameTimeValue() >>> 0;
-        this.world.scheduleEvent(cmd4, FACTORY_EVENT.EXECUTE, when4);
+        this.cancelOrderAndSendCop(cop, target as CMapObject);
       }
+    }
+
+    // Helper (not an original function): the order code that issueCopOrders repeats for each report. Starts a
+    // CCopMoveCommand of the cop to destination at once.
+    private sendCop(cop: CCop, destination: CMapObject) {
+      const command = new CCopMoveCommand().initCopMoveCommand(this.world, destination, cop);
+      const now = this.world.getGameTimeValue() >>> 0;
+      this.world.scheduleEvent(command, FACTORY_EVENT.EXECUTE, now);
+    }
+
+    // Helper (not an original function): the identical SAW_RACKET and SAW_FIGHT reports of issueCopOrders. Cancels
+    // the cop's current order (isCancellingOrder makes the ORDER_DONE report of that cancel a no-op), then sends the
+    // cop after target.
+    private cancelOrderAndSendCop(cop: CCop, target: CMapObject) {
+      this.isCancellingOrder = 1;
+      if (cop.getCurrentCommand()) {
+        (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
+      }
+      this.isCancellingOrder = 0;
+      this.sendCop(cop, target);
     }
 
     // Original: sub_42a143 at 0x42a143

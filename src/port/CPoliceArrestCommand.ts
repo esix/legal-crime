@@ -109,21 +109,17 @@ export class CPoliceArrestCommand extends CMovementCommand {
           stopGameSound(SOUND.POLICE_S);
           this.arrestPhase = ARREST_PHASE.RETURN;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-          const timeVal2 = this.world.getGameTimeValue();
-          const wake2 = timeVal2 >>> 0;
-          return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake2);
+          return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
         }
         this.arrestPhase = ARREST_PHASE.CLOSE_IN;
         this.destination = this.suspect;
         this.phaseStartTime = this.world.getGameTimeValue() | 0;
-        const timeVal = this.world.getGameTimeValue();
-        const wake = timeVal >>> 0;
-        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
+        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);   // read again
       }
       if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
         stopGameSound(SOUND.POLICE_S);
-        const distance2 = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-        const distanceFp = fromDouble(distance2);
+        const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
+        const distanceFp = fromDouble(distance);
         const one = fromInt32(1);
         if (x87Ge(one, distanceFp)) {               // 1.0 >= distance
           const suspectOwner = this.suspect.getOwner();
@@ -148,9 +144,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
         }
         this.arrestPhase = ARREST_PHASE.RETURN;
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-        const timeVal3 = this.world.getGameTimeValue();
-        const wake3 = timeVal3 >>> 0;
-        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake3);
+        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
       }
       if (this.hasSuspectAboard !== 0) {
         let doArrest = 1;
@@ -170,11 +164,9 @@ export class CPoliceArrestCommand extends CMovementCommand {
         if (doArrest !== 0) {
           this.suspect.arrest();
         } else {
-          const carHost = (this.policeCar as CPoliceCar).getHostObject();
-          this.suspect.setHostObject(carHost);
-          const suspect = this.suspect;
-          const carHost2 = (this.policeCar as CPoliceCar).getHostObject();
-          carHost2.addOccupant(suspect);
+          // the gangster gets out of the car onto the car's cell (the original asks for the car's host twice)
+          this.suspect.setHostObject((this.policeCar as CPoliceCar).getHostObject());
+          (this.policeCar as CPoliceCar).getHostObject().addOccupant(this.suspect);
           const carPos = (this.policeCar as CPoliceCar).getPosition();
           this.suspect.setCellPosition(carPos);
           if (this.world.getLocalPlayer() === owner) {
