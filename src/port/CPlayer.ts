@@ -1365,7 +1365,7 @@ export class CPlayer extends CGameObject {
       G.businessCategoryNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
       this.playerName = "Unknown";
       this.world = world;
-      this.auxFlag = 1;
+      this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
       this.alive = 1;
       this.playerIndex = int16(index);
       for (let body = 0; body < BRIBE_BODY_COUNT; body++) {

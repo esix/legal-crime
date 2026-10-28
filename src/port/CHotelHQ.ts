@@ -562,7 +562,7 @@ export class CHotelHQ extends CStaticObject {
     initHotelHQ(world: CWorld, packedPos: number, ownerPlayer: CPlayer): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CHotelHQ);
-      this.auxFlag = 1;
+      this.auxFlag = 1;                       // written, never read (getAuxFlag has no caller)
       this.owner = ownerPlayer;
       this.isNameRevealed = 0;
       const nameIndex = randomBelow(0x10);

@@ -420,7 +420,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     // CCityBlock — vtable 0x47cf28, size 0x68, base CBlockBase
     "CCityBlock": ["CBlockBase", (o) => {
         o.blockType = 0;
-        o.reserved66 = 0;
+        o.unused66 = 0;
     }],
     // CCommand — vtable 0x483830, size 0x28, base CFactoryObject (inferred: fields end at +0x27; direct leaves are 0x28)
     "CCommand": ["CFactoryObject", (o) => {
@@ -642,7 +642,7 @@ const INIT: Record<string, [string | null, (o: any) => void]> = {
     }],
     // CEmptyLotSprite — vtable 0x48d30c, size 0x48, base CEmptyLot
     "CEmptyLotSprite": ["CEmptyLot", (o) => {
-        o.unknown44 = 0;
+        o.unused44 = 0;
     }],
     // CEmptyLot_G — vtable 0x47d3a4, size 0x44, base CEmptyLot
     "CEmptyLot_G": ["CEmptyLot", (o) => {
@@ -3988,7 +3988,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CCUDPGameServerComm": { field_0x4: "socket", field_0x8: "serverPort", field_0xc: "mutex", field_0x10: "threadHandle", field_0x14: "localAddress", field_0x24: "serverAddress", field_0x34: "serverHostName", field_0x134: "nextSendSequence", field_0x138: "receiveSequence", field_0x13c: "queuedGamePacketCount", field_0x140: "keepAliveInterval", field_0x144: "retryTimeouts", field_0x150: "sendWindow", field_0x154: "receiveQueue", field_0x164: "sendQueue", field_0x174: "gamePacketInbox", field_0x184: "messagePacketInbox", field_0x194: "awaitingAckList", field_0x1a4: "localPlayerId", field_0x1a6: "maxPlayers", field_0x1a8: "isThreadRunning", field_0x1ac: "isPingEnabled", field_0x1b0: "lastPingTick", field_0x1b4: "roundTripSamples", field_0x1dc: "pingSentTicks", field_0x204: "pingRingIndex" },
     "CCadillac": { field_0xfc: "passengers" },
     "CCharacter": { field_0x3c: "unitName", field_0xa0: "salary", field_0xa4: "carriedMoney", field_0xa8: "currentCommand", field_0xac: "monthsServed", field_0xb0: "unitType", field_0xb4: "unusedB4", field_0xb8: "orderTarget", field_0xbc: "actionState", field_0xc0: "orderMode", field_0xc4: "isAutoTargeting", field_0xc8: "attackTickCount", field_0xca: "fireAnimCounter", field_0xcc: "lastHitTime", field_0xd0: "lastShotTime", field_0xd4: "disguiseStartTime", field_0xd8: "exposedTime", field_0xdc: "idleFidgetCount", field_0xe0: "lastVoiceTick", field_0xe4: "visionMask", field_0xe8: "visionCenterX", field_0xea: "visionCenterY", field_0xec: "visionMaskRadius", field_0xf0: "isActive", field_0xf4: "shotEffectFrame", field_0xf8: "aiControlDisabled" },
-    "CCityBlock": { field_0x64: "blockType", field_0x66: "reserved66" },
+    "CCityBlock": { field_0x64: "blockType", field_0x66: "unused66" },
     "CCommand": { field_0x10: "issuingPlayerId", field_0x14: "actorIds", field_0x18: "targetIds", field_0x1c: "params", field_0x20: "actorCount", field_0x22: "targetCount", field_0x24: "paramCount" },
     "CMovementCommand": { field_0x28: "actor", field_0x2c: "destination", field_0x30: "actorStartPos", field_0x34: "isDetouring", field_0x38: "detourWaypoint", field_0x3c: "positionHistory", field_0x54: "moveStartTime", field_0x58: "resumeStepPending" },
     "CPoliceArrestCommand": { field_0x5c: "suspect", field_0x60: "policeCar", field_0x64: "policeStation", field_0x68: "bypassFavours", field_0x6c: "hasSuspectAboard", field_0x70: "arrestPhase", field_0x74: "phaseStartTime" },
@@ -4011,7 +4011,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CMapStartPointChunkControl": { field_0x10: "startPoints", field_0x88: "startPointCount" },
     "CCop": { field_0x3c: "assignedCommand", field_0x40: "policeStation", field_0x44: "pursuitState" },
     "CPoliceCar": { field_0x3c: "isMinimapFlashing", field_0x40: "facing" },
-    "CEmptyLotSprite": { field_0x44: "unknown44" },
+    "CEmptyLotSprite": { field_0x44: "unused44" },
     "CFootprintObject": { field_0x44: "footprintList", field_0x58: "unused58", field_0x70: "unused70", field_0x74: "unused74" },
     "CGameInput": { field_0x4: "world" },
     "CGameInput_File": { field_0x8: "filePos", field_0xc: "file", field_0x10: "fileName" },

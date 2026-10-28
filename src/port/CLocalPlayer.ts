@@ -55,7 +55,7 @@ export class CLocalPlayer extends CPlayer {
     initLocalPlayer(cash: number, world: CWorld, index: number): this {
       this.initPlayer(cash, world, index);
       setClass(this, CLocalPlayer);
-      this.auxFlag = 1;
+      this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
       return this;
     }
 }

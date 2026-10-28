@@ -36,7 +36,7 @@ export function initCityBlock(block: CCityBlock, world: CWorld | 0, packedPos: n
     // low 16 = h + y - 1
     const lastY = blockDef.height + posY + 0xffff;
     block.cellRangeY = setHi16(block.cellRangeY, lastY);  // last y
-    block.reserved66 = 0;
+    block.unused66 = 0;
     block.owner = 0;
     let col = 0;                     // int16 column counter
     // The original leaves this uninitialised, but it is never read uninitialised: every cell of all 38 block
@@ -111,7 +111,7 @@ export function initCityBlock(block: CCityBlock, world: CWorld | 0, packedPos: n
 // vtable 0x47cf28
 export class CCityBlock extends CBlockBase {
     declare blockType: number;          // index into BLOCK_TYPES
-    declare reserved66: number;
+    declare unused66: number;           // only zeroed by initCityBlock
     // Original: sub_420790 at 0x420790
     // Returns the sprite index of a cell; packedCell = {int16 x (lo), int16 y (hi)}.
     getCellSpriteIndex(packedCell: number) {
