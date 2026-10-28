@@ -141,7 +141,7 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_438c20 at 0x438c20
     // Draws the cell: the block's ground sprite, fog-of-war sprites for road cells, then the mobiles of this
     // cell and of the four neighbouring cells that overlap it. blockSpriteArg is the packed cell position.
-    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number): void {
       // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
       const list = this.occupants;
       let occupant = list.seek(LIST_OP.LAST, 0);
@@ -197,12 +197,9 @@ export abstract class CStaticObject extends CMapObject {
       neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
       const mapHeight = this.world.getMapHeight();
       if (!(int16(mapHeight) > highInt16(neighbourPos))) {
-        // Divergence: the original returns only the low 16 bits of getMapHeight here (the upper half is garbage); the
-        // port returns the whole value. Callers ignore the result.
-        return mapHeight;
+        return;
       }
       drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx < b.dx && a.dy > b.dy);
-      return 0;                              // the last seek result, which ended the loop
     }
 
     // Original: sub_4392f0 at 0x4392f0
