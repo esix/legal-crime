@@ -20,12 +20,12 @@ const BLOOD_METER_SCALE = 210;              // recruit progress (0..1) to blood 
 // Draws the local player's recruit menu and the Blood.bmp meter (recruit progress × 210), the pending recruit
 // sprite, the 12 small buttons and their tooltip; with a non-empty selection also the selection frame, the 6
 // large buttons and their tooltip.
+// The only caller ignores the original's result (the last call's), so the port returns nothing.
 /** Draws player report, blood meter, small buttons, and with a selection the frame and large buttons. */
-export function drawCommandPanel(screen: CGameScreen) {
+export function drawCommandPanel(screen: CGameScreen): void {
   const backBuffer = G.app.getBackBuffer() as Surface;
   let shiftHeld = 0;
   const localPlayer = screen.world.getLocalPlayer();
-  let res: number;
   if (isKeyDown(VK_SHIFT)) {
     shiftHeld = 1;
   }
@@ -63,10 +63,10 @@ export function drawCommandPanel(screen: CGameScreen) {
         screen.isRecruitInProgress = 0;
         screen.recruitButtonSlot = -1;
       }
-      res = screen.recruitIconSprite;
-      if (res > -1 && screen.recruitButtonSlot > -1) {
+      const iconSprite = screen.recruitIconSprite;
+      if (iconSprite > -1 && screen.recruitButtonSlot > -1) {
         const slotPos = SMALL_BUTTONS[screen.recruitButtonSlot];
-        (screen.sprites as CTileSet).drawSprite(res, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
+        (screen.sprites as CTileSet).drawSprite(iconSprite, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
         if (screen.isRecruitInProgress === 0) {
           if ((readTickCount() | 0) > ((screen.recruitOrderTick + 0x2710) | 0)) {
             screen.recruitButtonSlot = -1;
@@ -80,10 +80,9 @@ export function drawCommandPanel(screen: CGameScreen) {
           k = k + 1;
         } while (k < 12);
       }
-      res = screen.tooltipButtonIndex;
-      if (res > 5 && res < 0x12) {
-        res = screen.hudButtons[res].hasCommand();
-        if (res !== 0) {
+      const tooltipIndex = screen.tooltipButtonIndex;
+      if (tooltipIndex > 5 && tooltipIndex < 0x12) {
+        if (screen.hudButtons[tooltipIndex].hasCommand() !== 0) {
           screen.hudButtons[screen.tooltipButtonIndex].drawTooltipText();
         } else {
           screen.tooltipButtonIndex = -1;
@@ -94,13 +93,12 @@ export function drawCommandPanel(screen: CGameScreen) {
   // release the 12 small buttons
   let k = 0;
   do {
-    res = screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(0);
+    screen.hudButtons[FIRST_SMALL_BUTTON + k].setPressed(0);
     k = k + 1;
   } while (k < 12);
   // selection count
-  res = screen.selectionList.items.getCount();
-  if (uint16(res) === 0) {
-    return res;
+  if (uint16(screen.selectionList.items.getCount()) === 0) {
+    return;
   }
   (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
   // the 6 large buttons
@@ -109,11 +107,10 @@ export function drawCommandPanel(screen: CGameScreen) {
     screen.hudButtons[k].drawIcon((screen.sprites as CTileSet));
     k = k + 1;
   } while (k < 6);
-  res = screen.tooltipButtonIndex;
-  if (res > -1 && res < 6) {
-    res = screen.hudButtons[res].hasCommand();
-    if (res !== 0) {
-      res = screen.hudButtons[screen.tooltipButtonIndex].drawTooltipText();
+  const tooltipIndex = screen.tooltipButtonIndex;
+  if (tooltipIndex > -1 && tooltipIndex < 6) {
+    if (screen.hudButtons[tooltipIndex].hasCommand() !== 0) {
+      screen.hudButtons[screen.tooltipButtonIndex].drawTooltipText();
     } else {
       screen.tooltipButtonIndex = -1;
     }
@@ -122,11 +119,10 @@ export function drawCommandPanel(screen: CGameScreen) {
     // release the 6 large buttons
     k = 0;
     do {
-      res = screen.hudButtons[k].setPressed(0);
+      screen.hudButtons[k].setPressed(0);
       k = k + 1;
     } while (k < 6);
   }
-  return res;
 }
 
 // Original: sub_40c103 at 0x40c103
