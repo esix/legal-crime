@@ -154,7 +154,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               if (b.isMobileObject() === 0) break;
               if (screen.armedCommand <= -1) break;
               // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-              if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+              if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
               const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
               switch (t) {
@@ -196,7 +196,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               if (b.isMobileObject() === 0) break;
               if (screen.armedCommand <= -1) break;
               // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-              if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+              if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
               const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
               switch (t) {
@@ -237,7 +237,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               if (b.isMobileObject() === 0) break;
               if (screen.armedCommand <= -1) break;
               // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-              if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+              if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
               const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
               if (ugt(t, 6)) break;
               switch (t) {
@@ -311,7 +311,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
                 // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-                if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+                if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
                 const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
                 if (!ugt(t, 6)) {
                   switch (t) {
@@ -350,7 +350,7 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
               const b = lst.seek(LIST_OP.FIRST, 0);
               if (b !== 0 && b.isMobileObject() !== 0 && screen.armedCommand > -1) {
                 // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
-                if (screen.armedCommand >= 18) throw new Error('hudButtonAt: button index ' + screen.armedCommand + ' is past the 18 CHudButton elements');
+                if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
                 const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
                 if (!ugt(t, 6)) {
                   switch (t) {
