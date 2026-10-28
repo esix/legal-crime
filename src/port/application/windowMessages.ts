@@ -24,6 +24,38 @@ import { SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudio } from "./sound.
 import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CTextWidget } from "../classes.ts";
 
+// Virtual-key codes (winuser.h) the handlers test. TODO(r13): move to keyState.ts with the other VK_* names.
+const VK_TAB = 0x09;
+const VK_RETURN = 0x0d;
+const VK_ESCAPE = 0x1b;
+const VK_PRIOR = 0x21;
+const VK_F1 = 0x70;
+const VK_F8 = 0x77;
+const VK_F9 = 0x78;
+const VK_F11 = 0x7a;
+const VK_F12 = 0x7b;
+const VK_SCROLL = 0x91;
+// lParam bit 24 of WM_KEYDOWN / WM_CHAR: an extended key (arrows, PageUp, ...). TODO(r13): move to keyState.ts.
+const KEY_EXTENDED_FLAG = 0x1000000;
+// The ctype bit of control characters (crt.ts ctypeFlags). TODO(r13): use crt.ts CTYPE.CONTROL.
+const CTYPE_CONTROL = 0x20;
+// The highest sound / music volume level.
+const MAX_VOLUME_LEVEL = 0xf;
+// retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
+// uses (1011, not 1000) to turn a period into ticks per second and back.
+const MIN_SYNC_SAMPLES = 0xf;
+const MIN_FRAME_SAMPLES = 0xa;
+const MIN_FRAME_MS = 0x32;
+const MIN_SCHEDULER_TIME_SUM = 0xa;
+const MIN_SCHEDULER_STEP_MS = 0xa;
+const MS_PER_SECOND = 0x3e8;
+const SCHEDULER_MARGIN_MS = 0x32;
+const PERIOD_SLACK_MS = 0xa;
+const MIN_TIMER_PERIOD_MS = 0x65;
+const IDLE_TIMER_PERIOD_MS = 0x64;
+const MIN_TICKS_PER_SECOND = 3;
+export const TIMER_MS_PER_SECOND = 0x3f3;
+
 // Shared tail blocks (targets of several jumps in the original, at the address in each comment); each call
 // ends the message (it is followed by `return` in the handlers below, by `break dflt` in windowProc).
 // 0x41b063: WM_CLOSE to hwnd
@@ -206,11 +238,11 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
 /** WM_CHAR / WM_DEADCHAR (keyCode already translated): to the focused text widget, or Tab selects the next object. */
 export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
     const focused = app.focusedWidget;
-    if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & 0x20) === 0) {
+    if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & CTYPE_CONTROL) === 0) {
         (app.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
         return;
     }
-    if (keyCode !== 9) {
+    if (keyCode !== VK_TAB) {
         return;
     }
     if (app.hasGameStarted === 0) {
@@ -239,7 +271,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         openMainMenu(app, hwnd);
         return;
     }
-    if (keyCode === 0xd) {
+    if (keyCode === VK_RETURN) {
         if (app.gameScreen) {
             app.gameScreen.toggleChatEntry(0);
         }
@@ -252,17 +284,17 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
     const focused = app.focusedWidget;
     if (focused && focused.getWidgetKind() === 0 &&
-        ((ctypeFlags(keyCode) & 0x20) !== 0 || (lParam & 0x1000000) !== 0)) {
+        ((ctypeFlags(keyCode) & CTYPE_CONTROL) !== 0 || (lParam & KEY_EXTENDED_FLAG) !== 0)) {
         const keyHandled = (app.focusedWidget as CTextWidget).handleKey(keyCode, lParam);
         if (keyHandled !== 0) {
             return;
         }
     }
-    if ((lParam & 0x1000000) !== 0) {
+    if ((lParam & KEY_EXTENDED_FLAG) !== 0) {
         onNavigationKey(app, keyCode);
         return;
     }
-    if (keyCode === 0x1b) {                         // VK_ESCAPE
+    if (keyCode === VK_ESCAPE) {
         if (app.mainMenu !== 0) {
             PostMessageA(hwnd, WM_CLOSE, 0, 0);
         }
@@ -283,9 +315,9 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         }
         return;
     }
-    if (keyCode >= 0x70 && keyCode <= 0x77) {           // VK_F1..VK_F8 (eight identical blocks)
+    if (keyCode >= VK_F1 && keyCode <= VK_F8) {         // (eight identical blocks in the original)
         // k = 0..7 is the voice message each block sends
-        const k = (keyCode - 0x70) | 0;
+        const k = (keyCode - VK_F1) | 0;
         if (app.isInGame === 0) {
             return;
         }
@@ -303,14 +335,14 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         app.world.issueCommand(command);
         return;
     }
-    if (keyCode === 0x78 || keyCode === 0x7a || keyCode === 0x7b) {   // VK_F9, VK_F11, VK_F12
+    if (keyCode === VK_F9 || keyCode === VK_F11 || keyCode === VK_F12) {
         const gameScreen = app.gameScreen;
         if (gameScreen) {
-            gameScreen.openPrivateChatEntry(keyCode === 0x78 ? 9 : (keyCode === 0x7a ? 0xb : 0xc));
+            gameScreen.openPrivateChatEntry(keyCode === VK_F9 ? 9 : (keyCode === VK_F11 ? 0xb : 0xc));
         }
         return;
     }
-    if (keyCode === 0x91) {                         // VK_SCROLL
+    if (keyCode === VK_SCROLL) {
         // toggles only the low byte of the field
         app.isCharTranslationOn = setByteN(app.isCharTranslationOn, 0, byteN(app.isCharTranslationOn, 0) ^ 1);
         return;
@@ -329,7 +361,7 @@ const ARROW_SCROLL_DIRECTIONS = [3, 0, 1, 2];
  *  Ctrl / Shift, else the map view size. */
 function onNavigationKey(app: CApp, keyCode: number) {
     // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
-    const navKey = (keyCode - 0x21) | 0;
+    const navKey = (keyCode - VK_PRIOR) | 0;
     if (ugt(navKey, 7)) {
         return;
     }
@@ -346,8 +378,8 @@ function onNavigationKey(app: CApp, keyCode: number) {
             switch (navKey) {
                 case 0:
                     app.soundVolume = (app.soundVolume + 1) | 0;
-                    if (app.soundVolume > 0xf) {
-                        app.soundVolume = 0xf;
+                    if (app.soundVolume > MAX_VOLUME_LEVEL) {
+                        app.soundVolume = MAX_VOLUME_LEVEL;
                     }
                     break;
                 case 1:
@@ -360,7 +392,7 @@ function onNavigationKey(app: CApp, keyCode: number) {
                     app.soundVolume = 0;
                     break;
                 case 3:
-                    app.soundVolume = 0xf;
+                    app.soundVolume = MAX_VOLUME_LEVEL;
                     break;
             }
         }
@@ -372,8 +404,8 @@ function onNavigationKey(app: CApp, keyCode: number) {
             switch (navKey) {
                 case 0:
                     app.musicVolume = (app.musicVolume + 1) | 0;
-                    if (app.musicVolume > 0xf) {
-                        app.musicVolume = 0xf;
+                    if (app.musicVolume > MAX_VOLUME_LEVEL) {
+                        app.musicVolume = MAX_VOLUME_LEVEL;
                     }
                     break;
                 case 1:
@@ -386,7 +418,7 @@ function onNavigationKey(app: CApp, keyCode: number) {
                     app.musicVolume = 0;
                     break;
                 case 3:
-                    app.musicVolume = 0xf;
+                    app.musicVolume = MAX_VOLUME_LEVEL;
                     break;
             }
         }
@@ -738,56 +770,55 @@ export function onVideoNotifyMessage(app: CApp, hwnd: Hwnd, lParam: number) {
 // Original: sub_4198a0 at 0x4198a0
 /** Recomputes frame timing from sampled durations and re-arms window timer 1. */
 export function retuneFrameTimer(app: CApp) {
-    if (app.syncPhaseSamples < 0xf) {
+    if (app.syncPhaseSamples < MIN_SYNC_SAMPLES) {
         return; // the original returns no value here
     }
     const frameCount = app.frameSamples;
-    if (frameCount > 0xa) {
+    if (frameCount > MIN_FRAME_SAMPLES) {
         const avgMs = idiv32(app.frameTimeSum, frameCount, 0x4198d0);
-        if (avgMs > 0x32) {
+        if (avgMs > MIN_FRAME_MS) {
             app.avgFrameMs = avgMs;
         }
     }
     const oldPeriod = app.timerPeriodMs;
-    let value = app.schedulerTimeSum;
-    if (value > 0xa) {
-        let avgMs = idiv32(value, app.syncPhaseSamples, 0x4198f8);
+    const schedulerTimeSum = app.schedulerTimeSum;
+    if (schedulerTimeSum > MIN_SCHEDULER_TIME_SUM) {
+        let avgMs = idiv32(schedulerTimeSum, app.syncPhaseSamples, 0x4198f8);
         if (avgMs > 0xf) {
-            let divisor = idiv32((0x3e8 - ((avgMs + 0x32) | 0)) | 0, app.avgFrameMs, 0x419910);
+            let divisor = idiv32((MS_PER_SECOND - ((avgMs + SCHEDULER_MARGIN_MS) | 0)) | 0, app.avgFrameMs, 0x419910);
             if (divisor < 1) {
                 divisor = 1;
             }
             avgMs = idiv32(avgMs, divisor, 0x419928);
         }
-        if (avgMs < 0xa) {
-            avgMs = 0xa;
+        if (avgMs < MIN_SCHEDULER_STEP_MS) {
+            avgMs = MIN_SCHEDULER_STEP_MS;
         }
         app.schedulerStepMs = avgMs;
-        const period = (((app.avgFrameMs + avgMs) | 0) + 0xa) | 0;
+        const period = (((app.avgFrameMs + avgMs) | 0) + PERIOD_SLACK_MS) | 0;
         app.timerPeriodMs = period;
-        if (period < 0x65) {
-            app.timerPeriodMs = 0x65;
+        if (period < MIN_TIMER_PERIOD_MS) {
+            app.timerPeriodMs = MIN_TIMER_PERIOD_MS;
         }
-        let ticksPerSec = idiv32(0x3f3, app.timerPeriodMs, 0x419963);
-        if (ticksPerSec < 3) {
-            ticksPerSec = 3;
+        let ticksPerSec = idiv32(TIMER_MS_PER_SECOND, app.timerPeriodMs, 0x419963);
+        if (ticksPerSec < MIN_TICKS_PER_SECOND) {
+            ticksPerSec = MIN_TICKS_PER_SECOND;
         }
-        app.timerPeriodMs = idiv32(0x3f3, ticksPerSec, 0x41997c);
+        app.timerPeriodMs = idiv32(TIMER_MS_PER_SECOND, ticksPerSec, 0x41997c);
     }
     if (app.schedulerTimeSum === 0) {
-        app.timerPeriodMs = 0x64;
+        app.timerPeriodMs = IDLE_TIMER_PERIOD_MS;
     }
-    value = 0;
-    app.schedulerTimeSum = value;
-    app.frameTimeSum = value;
-    app.syncPhaseSamples = value;
-    app.frameSamples = value;
-    if (G.mainWindow === value) {
-        return value;
+    app.schedulerTimeSum = 0;
+    app.frameTimeSum = 0;
+    app.syncPhaseSamples = 0;
+    app.frameSamples = 0;
+    if (G.mainWindow === 0) {                   // no window (yet)
+        return 0;
     }
-    value = app.timerPeriodMs;
-    if (value === oldPeriod) {
-        return value;
+    const newPeriod = app.timerPeriodMs;
+    if (newPeriod === oldPeriod) {
+        return newPeriod;
     }
     KillTimer(G.mainWindow, 1);
     return SetTimer(G.mainWindow, 1, app.timerPeriodMs, 0);
