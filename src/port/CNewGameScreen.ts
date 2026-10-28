@@ -162,15 +162,15 @@ export class CNewGameScreen {
       this.buttonSurface = 0;
       this.palette = 0;
       if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-        const optSpinOff = this.newGameOptionSpinner;
-        optSpinOff.setMaxValue(0);
-        optSpinOff.setValue(0);
+        const spinner = this.newGameOptionSpinner;
+        spinner.setMaxValue(0);
+        spinner.setValue(0);
       } else {
-        const optSpinOn = this.newGameOptionSpinner;
-        optSpinOn.setMaxValue(4);
+        const spinner = this.newGameOptionSpinner;
+        spinner.setMaxValue(4);
         const config = G.app.getConfig();
         const option = config.getNewGameOption();
-        optSpinOn.setValue(option);
+        spinner.setValue(option);
       }
       const optSpin = this.newGameOptionSpinner;
       optSpin.setBarRect(NG_LAYOUT.optionBar.left, NG_LAYOUT.optionBar.top, NG_LAYOUT.optionBar.right, NG_LAYOUT.optionBar.bottom, 0);
@@ -385,30 +385,29 @@ export class CNewGameScreen {
       const config = G.app.getConfig();
       const comm = G.app.getCommObject();
       const entries = this.playerEntries;
-      let flag_4b0 = false;
+      let canStart = false;
       if (uint16(entries.areAllItemsReady()) !== 0) {
         if ((this.registeredPeerId | 0) !== -1 || G.networkFromCommandLine !== 0) {
           const count = entries.items.getSignedCount();
           const playersSpin = this.maxPlayersSpinner;
           if (!((playersSpin.getMinValue() | 0) > count)) {
             if (!((playersSpin.getValue() | 0) < count)) {
-              flag_4b0 = true;
+              canStart = true;
             }
           }
         }
       }
-      if (flag_4b0) {
+      if (canStart) {
         this.canStartGame = 1;
       } else {
         this.canStartGame = 0;
       }
-      const entries2 = this.playerEntries;
-      let item = entries2.getFirstOrNextItem(1);
+      let item = entries.getFirstOrNextItem(1);
       this.hasSelectedPlayer = 0;
       if (item !== 0) {
         if (item.isSelected() === 0) {
           do {
-            item = entries2.getFirstOrNextItem(0);
+            item = entries.getFirstOrNextItem(0);
             if (item === 0) break;
           } while (item.isSelected() === 0);
         }
@@ -425,9 +424,9 @@ export class CNewGameScreen {
           playerBar.setValue(count);
         }
       } else {
-        const playerBar0 = this.playerListScrollBar;
-        playerBar0.setMaxValue(0);
-        playerBar0.setValue(0);
+        const playerBar = this.playerListScrollBar;
+        playerBar.setMaxValue(0);
+        playerBar.setValue(0);
       }
       count = (this.mapList.getMapCount() + -8) | 0;
       if (count > 0) {
@@ -437,9 +436,9 @@ export class CNewGameScreen {
           mapBar.setValue(count);
         }
       } else {
-        const mapBar0 = this.mapListScrollBar;
-        mapBar0.setMaxValue(0);
-        mapBar0.setValue(0);
+        const mapBar = this.mapListScrollBar;
+        mapBar.setMaxValue(0);
+        mapBar.setValue(0);
       }
 
       const maps = this.mapList;
@@ -454,13 +453,13 @@ export class CNewGameScreen {
       }
       if (item !== 0) {
         const mapPlayers = item.getMapPlayerCount();
-        const playersSpin2 = this.maxPlayersSpinner;
-        playersSpin2.setMaxValue(mapPlayers);
-        const value = playersSpin2.getValue();
-        const maxVal = playersSpin2.getMaxValue();
+        const playersSpin = this.maxPlayersSpinner;
+        playersSpin.setMaxValue(mapPlayers);
+        const value = playersSpin.getValue();
+        const maxVal = playersSpin.getMaxValue();
         if ((value | 0) > (maxVal | 0)) {
-          const clampTo = playersSpin2.getMaxValue();
-          playersSpin2.setValue(clampTo);
+          const clampTo = playersSpin.getMaxValue();
+          playersSpin.setValue(clampTo);
         }
       }
       if (comm !== 0) {
@@ -546,15 +545,14 @@ export class CNewGameScreen {
       item = rowEntries.getFirstOrNextItem(1);
       count = 0;
       if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-        const playerBar2 = this.playerListScrollBar;
+        const playerBar = this.playerListScrollBar;
         do {
           item = rowEntries.getFirstOrNextItem(0);
           count = (count + 1) | 0;
-          if ((playerBar2.getValue() | 0) <= count) break;
+          if ((playerBar.getValue() | 0) <= count) break;
         } while (item !== 0);
       }
       if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
-        const rowEntries2 = this.playerEntries;
         for (;;) {
           if (uint16(item.getPlayerId()) === uint16(this.localPlayerId)) {
             text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 5));   // "None"
@@ -605,7 +603,7 @@ export class CNewGameScreen {
             }
             rowY = (rowY + 0xf) | 0;
           }
-          item = rowEntries2.getFirstOrNextItem(0);
+          item = rowEntries.getFirstOrNextItem(0);
           if (item === 0) break;
           if (!(((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY)) break;
         }
@@ -614,16 +612,15 @@ export class CNewGameScreen {
       item = rowMaps.iterateMaps(1);
       count = 0;
       if ((this.mapListScrollBar.getValue() | 0) > 0 && item !== 0) {
-        const mapBar2 = this.mapListScrollBar;
+        const mapBar = this.mapListScrollBar;
         do {
           item = rowMaps.iterateMaps(0);
           count = (count + 1) | 0;
-          if ((mapBar2.getValue() | 0) <= count) break;
+          if ((mapBar.getValue() | 0) <= count) break;
         } while (item !== 0);
       }
       rowY = NG_LAYOUT.mapList.top;
       if (item !== 0 && ((NG_LAYOUT.mapList.bottom + -0xe) | 0) > NG_LAYOUT.mapList.top) {
-        const rowMaps2 = this.mapList;
         do {
           if (item.isSelected() !== 0) {
             fillRect(backBuf, NG_LAYOUT.mapList.left, rowY, NG_LAYOUT.mapList.right, (rowY + 0xf) | 0, 0x000000);
@@ -632,7 +629,7 @@ export class CNewGameScreen {
           const mapText = item.getDisplayText();
           drawShadowedTextAligned(backBuf, mapText, NG_LAYOUT.mapList.left, rowY, w_r, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
           rowY = (rowY + 0xf) | 0;
-          item = rowMaps2.iterateMaps(0);
+          item = rowMaps.iterateMaps(0);
           if (item === 0) break;
         } while (((NG_LAYOUT.mapList.bottom + -0xe) | 0) > rowY);
       }
@@ -641,15 +638,14 @@ export class CNewGameScreen {
       count = 0;
       rowY = NG_LAYOUT.playerList.top;
       if ((this.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-        const playerBar3 = this.playerListScrollBar;
+        const playerBar = this.playerListScrollBar;
         do {
           item = markEntries.getFirstOrNextItem(0);
           count = (count + 1) | 0;
-          if ((playerBar3.getValue() | 0) <= count) break;
+          if ((playerBar.getValue() | 0) <= count) break;
         } while (item !== 0);
       }
       if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
-        const markEntries2 = this.playerEntries;
         do {
           if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
             if (uint16(item.getReadyFlag()) !== 0) {
@@ -661,7 +657,7 @@ export class CNewGameScreen {
             }
             rowY = (rowY + 0xf) | 0;
           }
-          item = markEntries2.getFirstOrNextItem(0);
+          item = markEntries.getFirstOrNextItem(0);
           if (item === 0) break;
         } while (((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
       }
@@ -796,8 +792,8 @@ export class CNewGameScreen {
           }
           G.app.setFocusedWidget(0);
           if (index === 2) {
-            const entries2 = this.playerEntries;
-            let item = entries2.getFirstOrNextItem(1);
+            const entryList = this.playerEntries;
+            let item = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
               do {
                 if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
@@ -812,7 +808,7 @@ export class CNewGameScreen {
                     }
                   }
                 }
-                item = entries2.getFirstOrNextItem(0);
+                item = entryList.getFirstOrNextItem(0);
               } while (item !== 0);
             }
             const notice = new CPacket().initPacket();
@@ -877,12 +873,12 @@ export class CNewGameScreen {
       if (clickX >= NG_LAYOUT.playerList.left && clickX <= NG_LAYOUT.playerList.right && clickY >= NG_LAYOUT.playerList.top && clickY <= NG_LAYOUT.playerList.bottom) {
         const scrollPos = this.playerListScrollBar.getValue();
         const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / 0xf) | 0)) | 0;
-        const entries3 = this.playerEntries;
-        if (((entries3.items.getSignedCount() - 1) | 0) <= index) {
+        const entryList = this.playerEntries;
+        if (((entryList.items.getSignedCount() - 1) | 0) <= index) {
           return 0;
         }
         let rowIndex = 0;
-        let item = entries3.getFirstOrNextItem(1);
+        let item = entryList.getFirstOrNextItem(1);
         if (item === 0) {
           return 0;
         }
@@ -900,7 +896,7 @@ export class CNewGameScreen {
             }
             rowIndex = (rowIndex + 1) | 0;
           }
-          item = entries3.getFirstOrNextItem(0);
+          item = entryList.getFirstOrNextItem(0);
           if (item === 0) {
             return 0;
           }

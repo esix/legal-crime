@@ -383,9 +383,9 @@ export class CStartNetScreen {
           sessionBar.setValue(sessionMax);
         }
       } else {
-        const sessionBar2 = this.sessionScrollBar;
-        sessionBar2.setValue(0);
-        sessionBar2.setMaxValue(0);
+        const sessionBar = this.sessionScrollBar;
+        sessionBar.setValue(0);
+        sessionBar.setMaxValue(0);
       }
       this.sessionScrollBar.autoRepeatPressedButton();
 
@@ -399,9 +399,9 @@ export class CStartNetScreen {
           serverBar.setValue(serverMax);
         }
       } else {
-        const serverBar2 = this.serverScrollBar;
-        serverBar2.setValue(0);
-        serverBar2.setMaxValue(0);
+        const serverBar = this.serverScrollBar;
+        serverBar.setValue(0);
+        serverBar.setMaxValue(0);
       }
       this.serverScrollBar.autoRepeatPressedButton();
 
@@ -414,9 +414,9 @@ export class CStartNetScreen {
           lobbyBar.setValue(lobbyMax);
         }
       } else {
-        const lobbyBar2 = this.lobbyScrollBar;
-        lobbyBar2.setMaxValue(0);
-        lobbyBar2.setValue(0);
+        const lobbyBar = this.lobbyScrollBar;
+        lobbyBar.setMaxValue(0);
+        lobbyBar.setValue(0);
       }
       this.lobbyScrollBar.autoRepeatPressedButton();
 
@@ -664,8 +664,8 @@ export class CStartNetScreen {
           do {
             const lineText = lineGroup.getLineText(lineIdx);
             if (lineIdx !== 0) {
-              const textX2 = (CHAT_LIST.x + 0x14) | 0;
-              drawShadowedTextAligned(backBuffer, lineText, textX2, textY, (CHAT_LIST.x2 - textX2) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+              const textX = (CHAT_LIST.x + 0x14) | 0;
+              drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.x2 - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
             } else {
               drawShadowedTextAligned(backBuffer, lineText, CHAT_LIST.x, textY, (CHAT_LIST.x2 - CHAT_LIST.x) | 0, FONT.ARIAL16,
                 ALIGNED_TEXT_COLOR.GREEN);
@@ -740,8 +740,8 @@ export class CStartNetScreen {
             }
           } else {
             let isEven = false;
-            const nextVersion2 = highInt16(G.versionAndUnlicensedFlag) + 1;
-            if (nextVersion2 === int16(item.getVersionCode())) {
+            const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
+            if (nextVersion === int16(item.getVersionCode())) {
               const v = int16(item.getVersionCode());
               const signMask = v >> 31;
               isEven = (signMask + ((v ^ signMask) & 1)) === 0;
