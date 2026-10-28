@@ -5,7 +5,7 @@
 import { drawText, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { ugt } from "../runtime/mem.ts";
+import { int16, ugt } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
 import { FONT } from "./textStyle.ts";
 import { emptyHudButtonBaseDtor } from "./trivial.ts";
@@ -178,7 +178,7 @@ export class CHudButton {
     /** Assigns command code, sprite, tooltip text and lower/upper-case hotkey. */
     setCommand(commandCode: number, spriteIndex: number, text: CText | 0, hotkey: number) {
       this.spriteIndex = spriteIndex | 0;
-      this.commandCode = (commandCode << 16) >> 16;
+      this.commandCode = int16(commandCode);
       if (text !== 0) {
         this.tooltipText = cString(text).slice(0, 0x50);     // strncpy into char[0x50]
       } else {
@@ -186,9 +186,9 @@ export class CHudButton {
       }
       const key = hotkey & 0xffff;
       let keyCase = tolower(key);
-      this.hotkeyLower = (keyCase << 16) >> 16;
+      this.hotkeyLower = int16(keyCase);
       keyCase = toupper(key);
-      this.hotkeyUpper = (keyCase << 16) >> 16;
+      this.hotkeyUpper = int16(keyCase);
       return keyCase;
     }
 

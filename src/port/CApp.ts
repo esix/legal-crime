@@ -260,7 +260,7 @@ export class CApp {
     forwardWorldNotify(value: CGameObject | 0, code: number) {
         const code16 = code & 0xffff;
         if (code16 !== NOTIFY.SELECTION_REMOVED) {
-            const postResult = PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, (code16 << 16) >> 16, value);
+            const postResult = PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, int16(code16), value);
             // Divergence: on this path the original sets only the low word of the result, PostMessageA's low word; its
             // upper half is stale. No caller uses the result.
             return postResult & 0xffff;

@@ -4,7 +4,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { idiv32 } from "../runtime/mem.ts";
+import { idiv32, int8 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -121,7 +121,7 @@ export class CAppStats {
       let playerObj: CPlayer | 0;
       if (this.playerCount === 0) {
         const phase = world.getSyncPhase();
-        if (((phase << 24) >> 24) < 2) {
+        if (int8(phase) < 2) {
           return;
         }
         this.playerCount = 1;
