@@ -3,17 +3,13 @@
 // Original: vtable 0x483f74, size 0x28.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { postGameMessage } from "./app.ts";
+import { NO_MESSAGE_POS_U32, postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
 import { FACTORY_ID, MESSAGE_KIND, NOTIFY } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
-
-// Message position "none" (written 0xffffffff here; the other copies spell it -1, which postGameMessage stores as
-// given). TODO(r13): move to app.ts next to postGameMessage (P1's NO_MESSAGE_POS).
-const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483f74
 export class CDemoTimeoutCommand extends CCommand {
@@ -22,7 +18,7 @@ export class CDemoTimeoutCommand extends CCommand {
     onTimerEvent(eventCode: number) {
       const loser = this.world.getObjectById(this.targetId(0)) as CPlayer | 0;
       if (loser) {
-        const msgPos = NO_MESSAGE_POS;
+        const msgPos = NO_MESSAGE_POS_U32;
         this.world.invokeNotifyCallback(loser, NOTIFY.PLAYER_ELIMINATED);
         if (this.world.getLocalPlayer() === loser) {
           postGameMessage(MESSAGE_KIND.DEFEAT, msgPos, G.stringTable.getString(TEXT_GROUP.COMMANDS, 5));   // "Game over. Your demo time ..."

@@ -19,6 +19,9 @@ import type { Hwnd } from "../host/state.ts";
 
 /** The position argument of postGameMessage for "no map position" ((-1, -1) as a packed cell). */
 export const NO_MESSAGE_POS = -1;
+/** NO_MESSAGE_POS as the uint32 some routines pass. Both spellings act the same: the game screen's addMessage tests
+ *  only the signed 16-bit halves and replaces a negative position before CMsgLog stores it. */
+export const NO_MESSAGE_POS_U32 = 0xffffffff;
 
 // Original: sub_408a70 at 0x408a70
 // position is a packed map cell x | y << 16 (NO_MESSAGE_POS: none). Only the first three arguments are read. Some

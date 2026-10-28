@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { int16, uint16, ult } from "../runtime/mem.ts";
 import { fromDouble, x87Lt } from "../runtime/x87.ts";
-import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
+import { clearGameHudButton, NO_MESSAGE_POS, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET, CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, favourButtonText, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
 import { getBaseTimeInterval } from "./gameTime.ts";
@@ -25,8 +25,6 @@ const HOTEL_NAMES = [
 ];
 // Maximum distance for an action at a cell (double 2.1).
 const ACTION_RANGE = 2.1;
-// Message position "none". TODO(r13): move to app.ts (NO_MESSAGE_POS next to postGameMessage, from P1).
-const NO_MESSAGE_POS = -1;
 /** Timer event codes of CHotelHQ (onTimerEvent does not read the code). */
 const HQ_EVENT = {
     /** The periodic scan. */

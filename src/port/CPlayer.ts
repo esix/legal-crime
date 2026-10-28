@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32, x87Ge, x87Lt } from "../runtime/x87.ts";
-import { clearGameHudButton, hideBannerText, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
+import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
@@ -53,11 +53,6 @@ const NO_RECRUIT_PROGRESS = -1;
 const BRIBE_CUT_FACTOR = 0.75;
 // Message position of the bankruptcy message.
 const BANKRUPTCY_MESSAGE_POS = 0;
-// Message position "none". Some routines pass it as the uint32 0xffffffff; CMessageLogEntry keeps only the two 16-bit
-// halves, so both spellings store the same location.
-// TODO(r13): move to app.ts (NO_MESSAGE_POS next to postGameMessage, from P1).
-const NO_MESSAGE_POS = -1;
-const NO_MESSAGE_POS_U32 = 0xffffffff;
 // Timed favour effects, slots 0..7: the favour action (= event code) each slot fires and its interval in days.
 const TIMED_EFFECT_ACTIONS = [            // action 12 has no effect
     FAVOUR.REVEAL_BUSINESS, FAVOUR.REPORT_FUNDS, FAVOUR.REPORT_INCOME, FAVOUR.REPORT_GANG_SIZE,

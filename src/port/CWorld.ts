@@ -27,7 +27,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
-import { isNetPlayerStatusNegative, postGameMessage, queryCommError } from "./app.ts";
+import { isNetPlayerStatusNegative, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
@@ -76,9 +76,6 @@ export const NAME_KIND = {
     /** A boss's name, for an AI player (CAddPlayerControl). */
     BOSS: 6,
 } as const;
-// postGameMessage's position "none". TODO(r13): import NO_MESSAGE_POS from app.ts (P1 exports it next to
-// postGameMessage).
-const NO_MESSAGE_POS = -1;
 // Initial HQ position of the local player before the scan (0).
 const NO_HQ_POS = 0;
 // The initial bribeSharePercents[0]: the local player keeps 100% of the income (the other shares start at 0).

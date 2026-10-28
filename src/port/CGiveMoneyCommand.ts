@@ -3,7 +3,7 @@
 // Original: vtable 0x483ee8, size 0x28.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { playGameSound, postGameMessage } from "./app.ts";
+import { NO_MESSAGE_POS_U32, playGameSound, postGameMessage } from "./app.ts";
 import { CCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
 import { FACTORY_ID, MESSAGE_KIND } from "./ids.ts";
@@ -12,10 +12,6 @@ import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 // </imports>
-
-// Message position "none" (written 0xffffffff here; the other copies spell it -1, which postGameMessage stores as
-// given). TODO(r13): move to app.ts next to postGameMessage (P1's NO_MESSAGE_POS).
-const NO_MESSAGE_POS = 0xffffffff;
 
 // vtable 0x483ee8
 export class CGiveMoneyCommand extends CCommand {
@@ -43,7 +39,7 @@ export class CGiveMoneyCommand extends CCommand {
       payer.spendMoney(amount);
       payee.addIncome(amount);
       if (this.world.getLocalPlayer() === payer) {
-        const msgPos = NO_MESSAGE_POS;
+        const msgPos = NO_MESSAGE_POS_U32;
         const amountText = formatNumberWithSpaces(amount);
         const name = payee.getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 3);   // "$%s given to %s."
@@ -53,7 +49,7 @@ export class CGiveMoneyCommand extends CCommand {
         playGameSound(SOUND.BUSINESS, 0);
       } else {
         if (this.world.getLocalPlayer() === payee) {
-          const msgPos2 = NO_MESSAGE_POS;
+          const msgPos2 = NO_MESSAGE_POS_U32;
           const amountText = formatNumberWithSpaces(amount);
           const name = payer.getName();
           const fmt = G.stringTable.getString(TEXT_GROUP.COMMANDS, 4);   // "$%s received from %s."
