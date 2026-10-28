@@ -45,16 +45,8 @@ export class CListServerLink {
     // Original: sub_4611b0 at 0x4611b0
     /** Destructor: deletes every pending packet, then destroys the list. */
     destroyListServerLink() {
-      let entry = this.pendingPackets.moveFirst();
-      if (entry !== 0) {
-        do {
-          this.pendingPackets.removeCurrent();
-          if ((entry as CPendingServerPacket | 0) !== 0) {
-            entry.destroy(1);
-          }
-          entry = this.pendingPackets.moveFirst();
-        } while (entry !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.pendingPackets.deleteAllItems();
       this.pendingPackets.destroyList();
       return; // the original returns a stale, unset value
     }
@@ -156,17 +148,8 @@ export class CListServerLink {
       let rc: any = G.app.getListCommunication();
       let entry;
       if (rc === 0) {
-        entry = this.pendingPackets.moveFirst();
-        rc = entry;
-        while (entry !== 0) {
-          this.pendingPackets.removeCurrent();
-          if ((entry as CPendingServerPacket | 0) !== 0) {
-            entry.destroy(1);
-          }
-          entry = this.pendingPackets.moveFirst();
-          rc = entry;
-        }
-        return rc;
+        // (the original's inline loops here and below make the calls of CList.deleteAllItems)
+        return this.pendingPackets.deleteAllItems();
       }
       if (this.connected !== 0) {
         // The tick count is unsigned but the original compares it as signed 32-bit
@@ -198,16 +181,8 @@ export class CListServerLink {
           if ((entry as CPendingServerPacket | 0) !== 0) {
             entry.destroy(1);
           }
-          entry = this.pendingPackets.moveFirst();
+          entry = this.pendingPackets.deleteAllItems();
           rc = entry;
-          while (entry !== 0) {
-            this.pendingPackets.removeCurrent();
-            if ((entry as CPendingServerPacket | 0) !== 0) {
-              entry.destroy(1);
-            }
-            entry = this.pendingPackets.moveFirst();
-            rc = entry;
-          }
         } else {
           entry = this.pendingPackets.moveNext();
           rc = entry;

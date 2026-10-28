@@ -442,18 +442,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Returns 0 (the final list-call result).
     /** Delete every packet in the archived turn list (+0x48). */
     clearTurnHistory() {
-      const archive = this.archivedTurnList;
-      let packet = archive.moveFirst();
-      if (packet !== 0) {
-        do {
-          archive.removeCurrent();
-          if ((packet as CPacketAck | 0) !== 0) {
-            packet.destroy(1);
-          }
-          packet = archive.moveFirst();
-        } while (packet !== 0);
-      }
-      return packet;
+      return this.archivedTurnList.deleteAllItems();    // the original's inline loop makes the same calls
     }
 
     // Original: sub_45b440 at 0x45b440

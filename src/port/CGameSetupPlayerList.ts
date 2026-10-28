@@ -31,16 +31,8 @@ export class CGameSetupPlayerList {
     // Original: sub_444936 at 0x444936
     /** Destructor: pops and deletes every item, then destroys the CList. */
     destroySetupPlayerList() {
-      let item = this.items.moveFirst();
-      if (item !== 0) {
-        do {
-          this.items.removeCurrent();
-          if (item !== 0) {
-            item.destroy(1);
-          }
-          item = this.items.moveFirst();
-        } while (item !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.items.deleteAllItems();
       this.items.destroyList();
       return; // the original returns no value
     }
@@ -49,19 +41,7 @@ export class CGameSetupPlayerList {
     // Returns the last list-call result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
     clearItems() {
-      let item = this.items.moveFirst();
-      let result = item;
-      if (item !== 0) {
-        do {
-          this.items.removeCurrent();
-          if (item !== 0) {
-            item.destroy(1);
-          }
-          item = this.items.moveFirst();
-          result = item;
-        } while (item !== 0);
-      }
-      return result;
+      return this.items.deleteAllItems();               // the original's inline loop makes the same calls
     }
 
     // Original: sub_444a21 at 0x444a21

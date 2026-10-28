@@ -33,14 +33,8 @@ export class CGameList {
     // Original: sub_43e0d0 at 0x43e0d0
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
-      let record = this.gameRecords.moveFirst();
-      if (record !== 0) {
-        do {
-          this.gameRecords.removeCurrent();
-          record.destroy(1);
-          record = this.gameRecords.moveFirst();
-        } while (record !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.gameRecords.deleteAllItems();
       this.gameRecords.destroyList();
       return; // the original returns a stale value
     }

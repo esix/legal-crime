@@ -844,65 +844,16 @@ export class CCUDPGameServerComm implements GameCommunication {
       setClass(this, CCUDPGameServerComm);
       CCUDPGameServerComm.prototype.stop.call(this);
       // receiveQueue
-      const recvQueue = this.receiveQueue;
-      let item: CPacket | 0 = recvQueue.moveFirst();
-      if (item !== 0) {
-        do {
-          recvQueue.removeCurrent();
-          if ((item as CPacket | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = recvQueue.moveFirst();
-        } while (item !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.receiveQueue.deleteAllItems();
       // gamePacketInbox
-      const gameInbox = this.gamePacketInbox;
-      item = gameInbox.moveFirst();
-      if (item !== 0) {
-        do {
-          gameInbox.removeCurrent();
-          if ((item as CPacket | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = gameInbox.moveFirst();
-        } while (item !== 0);
-      }
+      this.gamePacketInbox.deleteAllItems();
       // messagePacketInbox
-      const msgInbox = this.messagePacketInbox;
-      item = msgInbox.moveFirst();
-      if (item !== 0) {
-        do {
-          msgInbox.removeCurrent();
-          if ((item as CPacket | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = msgInbox.moveFirst();
-        } while (item !== 0);
-      }
+      this.messagePacketInbox.deleteAllItems();
       // sendQueue
-      const sendQ = this.sendQueue;
-      item = sendQ.moveFirst();
-      if (item !== 0) {
-        do {
-          sendQ.removeCurrent();
-          if ((item as CPacket | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = sendQ.moveFirst();
-        } while (item !== 0);
-      }
+      this.sendQueue.deleteAllItems();
       // awaitingAckList
-      const ackList = this.awaitingAckList;
-      item = ackList.moveFirst();
-      if (item !== 0) {
-        do {
-          ackList.removeCurrent();
-          if ((item as CPacket | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = ackList.moveFirst();
-        } while (item !== 0);
-      }
+      this.awaitingAckList.deleteAllItems();
       const sock = this.socket;
       if ((sock | 0) !== -1) {
         closesocket(sock);

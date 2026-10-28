@@ -1145,41 +1145,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       setClass(this, CCUDPGameCommunication);
       CCUDPGameCommunication.prototype.stop.call(this);
       // ---- unusedPacketList
-      const unusedList = this.unusedPacketList;
-      let item = unusedList.moveFirst();
-      if (item !== 0) {
-        do {
-          unusedList.removeCurrent();
-          if (item !== 0) {
-            item.destroy(1);
-          }
-          item = unusedList.moveFirst();
-        } while (item !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.unusedPacketList.deleteAllItems();
       // ---- gamePacketQueue
-      const gameQueue = this.gamePacketQueue;
-      item = gameQueue.moveFirst();
-      if (item !== 0) {
-        do {
-          gameQueue.removeCurrent();
-          if (item !== 0) {
-            item.destroy(1);
-          }
-          item = gameQueue.moveFirst();
-        } while (item !== 0);
-      }
+      this.gamePacketQueue.deleteAllItems();
       // ---- messagePacketQueue
-      const msgQueue = this.messagePacketQueue;
-      item = msgQueue.moveFirst();
-      if (item !== 0) {
-        do {
-          msgQueue.removeCurrent();
-          if (item !== 0) {
-            item.destroy(1);
-          }
-          item = msgQueue.moveFirst();
-        } while (item !== 0);
-      }
+      this.messagePacketQueue.deleteAllItems();
       const sock = this.socket;
       if ((sock | 0) !== -1) {
         closesocket(sock);

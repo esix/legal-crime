@@ -33,16 +33,8 @@ export function initReliableMessageList(list: CList<CPendingLobbyMessage>): CLis
 // Original: sub_45f416 at 0x45f416
 /** Deletes every pending reliable message in the list, then destroys the list. */
 export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): void {
-  let item = list.moveFirst();
-  if (item !== 0) {
-    do {
-      list.removeCurrent();
-      if ((item as CPendingLobbyMessage | 0) !== 0) {
-        item.destroy(1);
-      }
-      item = list.moveFirst();
-    } while (item !== 0);
-  }
+  // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+  list.deleteAllItems();
   list.destroyList();
   return; // the original returns a stale value
 }
@@ -120,16 +112,8 @@ export function initChatLineList(chatList: CList<CLobbyChatLine>): CList<CLobbyC
 // Original: sub_45f746 at 0x45f746
 /** Deletes every chat-line item and destroys the list. */
 export function destroyChatLineList(chatList: CList<CLobbyChatLine>): void {
-    let item = chatList.moveFirst();
-    if (item !== 0) {
-        do {
-            chatList.removeCurrent();
-            if ((item as CLobbyChatLine | 0) !== 0) {
-                item.destroy(1);
-            }
-            item = chatList.moveFirst();
-        } while (item !== 0);
-    }
+    // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+    chatList.deleteAllItems();
     chatList.destroyList();
     return; // the original returns a stale value
 }
@@ -226,16 +210,8 @@ export function initPlayerList(playerList: CList<CLobbyPlayer>): CList<CLobbyPla
 // Original: sub_45fad0 at 0x45fad0
 /** Deletes every lobby player item and destroys the list. */
 export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
-    let item = playerList.moveFirst();
-    if (item !== 0) {
-        do {
-            playerList.removeCurrent();
-            if ((item as CLobbyPlayer | 0) !== 0) {
-                item.destroy(1);
-            }
-            item = playerList.moveFirst();
-        } while (item !== 0);
-    }
+    // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+    playerList.deleteAllItems();
     playerList.destroyList();
     return; // the original returns a stale value
 }

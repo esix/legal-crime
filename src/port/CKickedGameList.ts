@@ -29,16 +29,8 @@ export class CKickedGameList {
     // Original: sub_4641d0 at 0x4641d0
     /** Destructor: deletes every entry, then destroys the list. */
     destroyKickedGameList() {
-      let entry = this.entries.moveFirst();
-      if (entry !== 0) {
-        do {
-          this.entries.removeCurrent();
-          if ((entry as CKickedGameEntry | 0) !== 0) {
-            entry.destroy(1);
-          }
-          entry = this.entries.moveFirst();
-        } while (entry !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.entries.deleteAllItems();
       this.entries.destroyList();
       return; // the original returns no value here
     }

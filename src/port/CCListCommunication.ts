@@ -115,28 +115,9 @@ export class CCListCommunication {
     // Original: sub_4400f6 at 0x4400f6
     /** Destructor: drains queues, closes socket and mutex, destroys the four lists. */
     destroyListCommunication() {
-      const outQueue = this.outgoingQueue;
-      let item = outQueue.moveFirst();
-      if (item !== 0) {
-        do {
-          outQueue.removeCurrent();
-          if ((item as CDatagram | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = outQueue.moveFirst();
-        } while (item !== 0);
-      }
-      const inQueue = this.incomingQueue;
-      item = inQueue.moveFirst();
-      if (item !== 0) {
-        do {
-          inQueue.removeCurrent();
-          if ((item as CDatagram | 0) !== 0) {
-            item.destroy(1);
-          }
-          item = inQueue.moveFirst();
-        } while (item !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.outgoingQueue.deleteAllItems();
+      this.incomingQueue.deleteAllItems();
       const sock = this.socket;
       if (sock !== -1) {
         closesocket(sock);

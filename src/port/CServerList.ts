@@ -27,14 +27,8 @@ export class CServerList {
     // Original: sub_45ef70 at 0x45ef70
     /** Destructor: deletes every record, then destroys the list. */
     destroySortedList() {
-      let record = this.records.moveFirst();
-      if (record !== 0) {
-        do {
-          this.records.removeCurrent();
-          record.destroy(1);
-          record = this.records.moveFirst();
-        } while (record !== 0);
-      }
+      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+      this.records.deleteAllItems();
       this.records.destroyList();
       return; // the original returns a stale value here
     }
