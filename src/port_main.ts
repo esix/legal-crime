@@ -12,9 +12,10 @@
 //                 it is not game state.
 //   src/runtime/  the machine model the game code is written against: integer widths and memory aliasing (mem.ts),
 //                 x87 80-bit float emulation (x87.ts), the field layout of every class and struct (layouts.ts), the
-//                 original's global variables in the one object G (globals.ts), the Win32 import table (win32.ts,
-//                 re-exporting the host functions of USER32, KERNEL32, the registry, MCI and WinSock), cp1251
-//                 text, code pointers and process exit.
+//                 original's global variables in the one object G (globals.ts), the Win32 import table (win32.ts:
+//                 it re-exports the host functions the game calls, from USER32, KERNEL32, the registry, MCI,
+//                 GetStockObject, Beep and the WinSock byte swaps; the sockets are placeholders that throw), the
+//                 Win32 constants (winsdk.ts: WM_, VK_, MCI_, ...), cp1251 text, code pointers and process exit.
 //   src/port/     the game itself: one file per original class (C*.ts, imported through classes.ts, which also maps
 //                 the class hierarchy and the coding conventions), the C runtime (crt.ts), free functions, and the
 //                 read-only data of the exe (gameData.ts, gameText.ts) with named ids (ids.ts, soundIds.ts,
@@ -53,9 +54,12 @@
 // works in passes of at most timeBudget ms each, until the current game hour has no pending events, a handler
 // returns 0, or the per-tick quota is reached. The quota is the hour's events spread over one second of ticks,
 // recomputed when the sync phase changes, which also advances the scheduler one hour (except on the world's first
-// tick). Player orders are CCommand objects passed to CWorld.issueCommand, which runs them at once or schedules
-// them for the next game hour (in a network game it sends them out instead, and CTurnSyncTimer feeds the received
-// ones back in).
+// tick). The sync phase changes once per turn: in single player the world starts the next turn itself once
+// CTurnSyncTimer's period has lasted syncIntervalMs (1000 real ms), so a game hour takes about a second (the game
+// clock paragraph of the CWorld.ts header); in a network game the comm delivers the next TURN_BEGIN (the turns
+// paragraph of CGameCommunication.ts). Player orders are CCommand objects passed to CWorld.issueCommand, which runs
+// them at once or schedules them for the next game hour (in a network game it sends them out instead, and
+// CTurnSyncTimer feeds the received ones back in).
 // World → UI: CWorld calls a notify callback in CApp with a NOTIFY code (port/ids.ts). NOTIFY.WORLD_LOADED (map and
 // episode loaded, local player joined) creates the CGameScreen; after that, every code except SELECTION_REMOVED is
 // posted as window message WM_WORLD_NOTIFY (0x3e9), which reaches CGameScreen.handleObjectNotification while isInGame
@@ -73,16 +77,38 @@
 //                                               business/), CHotelHQ.ts, CPlayer.ts (and player/), CAIPlayer.ts;
 //                                               orders in the C*Command.ts files; victory rules in the
 //                                               C*Condition.ts files; map loading in CMapSetupControl.ts
+//   combat                                      port/CCharacter.ts (its header maps a fight; attack, onDestroyed),
+//                                               character/perception.ts (the hourly target scan), CMapObject.ts
+//                                               (attack: volley, hit roll, damage; adjustHitPoints)
+//   money                                       a business accrues income in its income slots (onIncomeSlotEvent,
+//                                               CBusinessBuilding.ts); a collector (CCollectorCommand) carries it
+//                                               to a cash depot, where CPlayer.addIncome splits off the bribe
+//                                               shares and adds the rest to cash; salaries are paid by
+//                                               CCharacter.paySalaryAndHeal; player/economy.ts only computes the
+//                                               statistics
+//   AI                                          port/CAIPlayer.ts (AI_PARAM, DIFFICULTY_PRESETS); the level comes
+//                                               from the episode file's PLAYER line (world/episodeFile.ts →
+//                                               CAddEpisodePlayerControl → applyDifficulty)
+//   game clock and turns                        port/gameTime.ts (minutes per hour, day, week), CTurnSyncTimer.ts,
+//                                               CWorld.runSchedulerTick; network turns in CGameCommunication.ts
+//   HUD command flow                            port/hudIds.ts (its header)
+//   random numbers                              rand() in port/crt.ts (the game), aiRand in port/random.ts (the AI)
+//   episode files                               port/world/episodeFile.ts (PLAYER, VCOND, ...), episode.ts (the
+//                                               text sections)
 //   class map and conventions                   port/classes.ts
 //   fields of a class, in order                 runtime/layouts.ts
-//   static tables, texts, ids                   port/gameData.ts, gameText.ts, ids.ts, soundIds.ts, textGroups.ts
+//   static tables, texts, ids                   port/gameData.ts, gameText.ts, ids.ts, hudIds.ts, soundIds.ts,
+//                                               textGroups.ts; fonts, alignment and text colours in textStyle.ts;
+//                                               Win32 constants in runtime/winsdk.ts
+//   C runtime, integer and float model          port/crt.ts, runtime/mem.ts, runtime/x87.ts
 //   small helpers through the global app        port/app.ts (game messages and sounds, banner, HUD buttons, comm
 //                                               status, the window procedure, the command-line parser)
 //   a USER32 / KERNEL32 / registry / MCI /      runtime/win32.ts → the host module that implements it
 //     WinSock call
 //   DirectDraw, GDI text, DirectSound, files    imported from host/ directly: display.ts, draw.ts, audio.ts,
 //                                               files.ts (through port/gameFiles.ts)
-//   the safety net                              test/replay.mjs (headless replays compared with golden runs)
+//   the safety net                              test/replay.mjs (headless replays compared with golden runs; see
+//                                               "Safety net" in port/classes.ts)
 import { boot } from './host/winmain.ts';
 import { cheat } from './dev/cheat.ts';   // user-requested developer cheat console (not part of the port)
 import { SCREEN_H, SCREEN_W } from './runtime/winsdk.ts';

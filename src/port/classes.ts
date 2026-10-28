@@ -46,19 +46,11 @@
 //              (target, time, code).
 //   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
-//   comm       network play. Real sockets are not ported (winsock.ts), so none of it runs in the browser. Three
-//              channels, all UDP:
-//              1. the list server (port 0x31de): CCListCommunication sends and receives binary CDatagram messages,
-//                 CListServerLink (in CApp) resends them until acknowledged, application/listServer.ts dispatches
-//                 what arrives;
-//              2. the lobby chat (port 0x31df): CStartNetScreen and lobby.ts, in the same datagram format, with the
-//                 CPendingLobbyMessage acknowledgement queue;
-//              3. game traffic (port 0x2a08): the GameCommunication interface (CGameCommunication.ts), implemented
-//                 by the peer-to-peer comm CGameCommunication → CCUDPGameCommunication (also used by the host; a
-//                 CNetPlayerSlot per peer) and by the server comm CCUDPGameServerComm (a separate root class, the
-//                 client of a game server). Both carry text CPackets: "-1 ..." control messages, "-2 ..." link
-//                 control messages (acks), and commands as "<factory id> <fields>" (CGameOutput_Text streams,
-//                 read back through objectFactory.ts).
+//   comm       network play: the list server (CCListCommunication, NET_PORT.LIST_SERVER), the lobby chat
+//              (CStartNetScreen, NET_PORT.LOBBY) and game traffic (CCUDPGameCommunication, CCUDPGameServerComm,
+//              NET_PORT.GAME). The network map and the turn model are in the CGameCommunication.ts header. Network
+//              play is not ported (the sockets are placeholders in runtime/win32.ts), so none of it runs in the
+//              browser and the replays check none of this code: compare a change here with the original.
 //              The relay server (CRelayGame, CRelayPlayer, CTcpClientConnection, relayServer.ts) is dead code: only
 //              its two pools are built at boot (host/winmain.ts); nothing calls the rest.
 // Structs (structs.ts): Rect, Point, WinMsg, WndClass, SockAddrIn. Files: TextFile, BinaryFile (gameFiles.ts).
@@ -126,13 +118,21 @@
 //   it. A constant only names the original number.
 // Divisions: the last argument of idiv32 / irem32 / udiv32 / urem32 is the address of the original's div
 //   instruction; it is used only in the DivideError message (runtime/mem.ts).
-// Imports: a file's imports sit between `// <imports>` and `// </imports>` lines, sorted by path (the markers come
-//   from the tool that once rewrote these blocks; keep them and add new imports inside, in path order). `import
-//   type` lines may follow the closing marker.
+// Imports: in port/ and dev/ files, the imports sit between `// <imports>` and `// </imports>` lines (the markers come
+//   from the tool that once rewrote these blocks; keep them and add new imports inside, roughly in path order, which
+//   nothing enforces). `import type` lines may sit inside the block or follow the closing marker. Files without
+//   imports, and the host/ and runtime/ files, have no markers.
+// Helper folders: character/, business/ and player/ hold functions that their class imports, and they import
+//   classes.ts back. Inside that cycle a module-level use of a classes.ts value (say, a table built from a constant
+//   of a class file) would read it before it is initialised; use such values only inside function bodies.
 // Safety net: test/replay.mjs plays the scenarios in test/scenarios headless and compares frames, audio and
-//   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation
-//   (some goldens were re-recorded from the port after equivalence was checked; frame pictures may differ, and
-//   --logic leaves them out), so a FAIL means the game now behaves differently. Before committing run
+//   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation,
+//   the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) this code was converted from, which
+//   is not in this repo (some goldens were re-recorded from the port after equivalence was checked; frame pictures
+//   may differ, and --logic leaves them out), so a FAIL means the game now behaves differently. A deliberate
+//   gameplay change fails every scenario that reaches it, often at a state checkpoint long before anything is
+//   drawn: check that the failures are the expected ones, then re-record the goldens with
+//   `node test/replay.mjs --record`. The network code is not covered (see comm above). Before committing run
 //   `npx tsc -p .`, `node test/replay.mjs`, and `npm run build && node test/replay.mjs --dist`.
 import * as classes from './classes.ts';
 import { registerClasses } from '../runtime/layouts.ts';

@@ -2,6 +2,9 @@
 // sequence of presented frames (hashes), the audio events and game-state checkpoints with the recorded golden run.
 // The state checkpoints (one per second of virtual time, src runs only) hash every game object reachable from the
 // globals, so they stay comparable when the rendering changes.
+// "The reference" below is the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) that this code
+// was converted from; it is not in this repo. The goldens come from it, some re-recorded from this port after
+// equivalence was checked.
 //
 //   node test/replay.mjs                    run every scenario in test/scenarios, compare with test/golden
 //   node test/replay.mjs --record           (re)write the golden files
