@@ -798,19 +798,11 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
     return;
   }
   screen.tooltipButtonIndex = -1;
+  // the HUD button under the cursor: the large buttons 0..5, then the small ones 6..17 (two loops in the original)
   const cursorY = uint16(mouseY);
   let buttonIndex = 0;
   do {
     if (screen.hudButtons[buttonIndex].containsPoint((screen.sprites as CTileSet), mx, cursorY, 0) !== 0) {
-      screen.tooltipButtonIndex = buttonIndex;
-    }
-    buttonIndex = (buttonIndex + 1) | 0;
-  } while (ult(buttonIndex, 6));
-  buttonIndex = 6;
-  // the small buttons, elements 6..17
-  const cursorY2 = uint16(mouseY);
-  do {
-    if (screen.hudButtons[buttonIndex].containsPoint((screen.sprites as CTileSet), mx, cursorY2, 0) !== 0) {
       screen.tooltipButtonIndex = buttonIndex;
     }
     buttonIndex = (buttonIndex + 1) | 0;

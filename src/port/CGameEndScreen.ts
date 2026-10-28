@@ -307,8 +307,8 @@ export class CGameEndScreen {
             srcRect.top = Math.imul(this.animId, 0x64);
             srcRect.right = (srcRect.left + 0x64) | 0;
             srcRect.bottom = (srcRect.top + 0x64) | 0;
-            const animPos2 = GAME_END_RECTS[3 + this.animId];
-            backBuffer.drawSurface(this.animSurface, srcRect, animPos2.left, animPos2.top);
+            const animPos = GAME_END_RECTS[3 + this.animId];
+            backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
           } else {
             srcRect.left = Math.imul(this.animFrame, 0x1e);
             srcRect.top = 0;
@@ -439,7 +439,7 @@ export class CGameEndScreen {
       drawShadowedTextAligned(backBuffer, numText, 0xee, 0xb4, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
       // Axis and zero line: solid 0x848c7b.
       const axisColor = 0x848c7b;
-      drawLine(backBuffer, 0xf1, 0xb9, 0xf1, 0x1d1, axisColor);
+      drawLine(backBuffer, 0xf1, GRAPH.top, 0xf1, GRAPH.bottom, axisColor);
       const max80 = fromInt32(graphMax);
       const maxD = toDouble(max80);                     // double max
       const min80 = fromInt32(graphMin);
@@ -459,14 +459,15 @@ export class CGameEndScreen {
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
         lineY = toDouble(zeroLineY80);
         const zeroLineY = crtFtol(zeroLineY80);
+        // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
         const zeroLineY2 = crtFtol(fromDouble(lineY));
         drawLine(backBuffer, 0xf1, zeroLineY, 0x1ea, zeroLineY2, axisColor);
       } else {
         if (graphMin === 0) {
-          drawLine(backBuffer, 0xf1, 0x1d1, 0x1ea, 0x1d1, axisColor);
+          drawLine(backBuffer, 0xf1, GRAPH.bottom, 0x1ea, GRAPH.bottom, axisColor);
         }
         if (graphMax === 0) {
-          drawLine(backBuffer, 0xf1, 0xb9, 0x1ea, 0xb9, axisColor);
+          drawLine(backBuffer, 0xf1, GRAPH.top, 0x1ea, GRAPH.top, axisColor);
         }
       }
       cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;

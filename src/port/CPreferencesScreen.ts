@@ -255,9 +255,9 @@ export class CPreferencesScreen {
         return 0;
       }
       if (this.locationNameInput.containsPoint(px, py) !== 0) {
-        const focused2 = G.app.getFocusedWidget();
-        if (focused2 !== 0) {
-          focused2.setFocused(0);
+        const focused = G.app.getFocusedWidget();
+        if (focused !== 0) {
+          focused.setFocused(0);
         }
         const locInput = this.locationNameInput;
         G.app.setFocusedWidget(locInput);
