@@ -444,20 +444,20 @@ export class CScrollBar extends CTextWidgetBase {
         }
       }
       this.pressedPart = 0;
-      // Shared tails of the original, selected by `target` (jump address):
-      //   0x4070e9 thumb grabbed, 0x407092 page up-value, 0x407209 page down-value,
-      //   0x4071ae clamp-low then 0x4071b4 clamp-high (drag-to-click formula paths).
-      let target;
+      // The outcome of a click on the track: grab the thumb, step the value up or down by stepSize (beside the
+      // thumb), or move the value to the click (stepMode != 1) and clamp it: 'clampLow' when below the minimum,
+      // else 'clamp'. (The original jumps to shared tails at 0x4070e9, 0x407092, 0x407209, 0x4071ae and 0x4071b4.)
+      let outcome: 'grab' | 'stepUp' | 'stepDown' | 'clampLow' | 'clamp';
       if (this.isVertical !== 0) {
         if (this.stepMode === 1) {
           const scaled = Math.imul(this.currentValue, this.trackLength);
           const thumbY = (idiv32(scaled, (this.maxValue - this.minValue) | 0, 0x407070) + this.trackOrigin) | 0;
           if (thumbY < mouseY && ((((this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0) + thumbY) | 0) > mouseY) {
-            target = 0x4070e9;
+            outcome = 'grab';
           } else if (mouseY < thumbY) {
-            target = 0x407209;
+            outcome = 'stepDown';
           } else {
-            target = 0x407092;
+            outcome = 'stepUp';
           }
         } else {
           const minValue = this.minValue;
@@ -469,18 +469,18 @@ export class CScrollBar extends CTextWidgetBase {
           const steps = idiv32((raw + halfStep) | 0, step, 0x4071a0);
           const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
           this.currentValue = value;
-          target = (value >= this.minValue) ? 0x4071b4 : 0x4071ae;
+          outcome = (value >= this.minValue) ? 'clamp' : 'clampLow';
         }
       } else {
         if (this.stepMode === 1) {
           const scaled = Math.imul(this.currentValue, this.trackLength);
           const thumbX = (idiv32(scaled, (this.maxValue - this.minValue) | 0, 0x4071e8) + this.trackOrigin) | 0;
           if (thumbX < mouseX && ((((this.thumbSrcRect.right - this.thumbSrcRect.left) | 0) + thumbX) | 0) > mouseX) {
-            target = 0x4070e9;
+            outcome = 'grab';
           } else if (mouseX >= thumbX) {
-            target = 0x407092;
+            outcome = 'stepUp';
           } else {
-            target = 0x407209;
+            outcome = 'stepDown';
           }
         } else {
           const minValue = this.minValue;
@@ -492,28 +492,27 @@ export class CScrollBar extends CTextWidgetBase {
           const steps = idiv32((raw + halfStep) | 0, step, 0x4070cf);
           const value = (Math.imul(steps, step) + minValue) | 0;     // Math.imul: low 32 bits
           this.currentValue = value;
-          target = (value >= this.minValue) ? 0x4071b4 : 0x4071ae;
+          outcome = (value >= this.minValue) ? 'clamp' : 'clampLow';
         }
       }
-      if (target === 0x407092) {
+      if (outcome === 'stepUp') {
         this.currentValue = (this.currentValue + this.stepSize) | 0;
         if (this.currentValue > this.maxValue) {
           this.currentValue = this.maxValue;
         }
         return this.pressedPart;
       }
-      if (target === 0x407209) {
+      if (outcome === 'stepDown') {
         this.currentValue = (this.currentValue - this.stepSize) | 0;
         if (this.currentValue < this.minValue) {
           this.currentValue = this.minValue;
         }
         return this.pressedPart;
       }
-      if (target === 0x4071ae) {
+      if (outcome === 'clampLow') {
         this.currentValue = this.minValue;
-        target = 0x4071b4;
       }
-      if (target === 0x4071b4) {
+      if (outcome === 'clampLow' || outcome === 'clamp') {
         const maxValue = this.maxValue;
         if (this.currentValue > maxValue) {
           this.currentValue = maxValue;
