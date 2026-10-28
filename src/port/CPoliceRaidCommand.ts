@@ -8,7 +8,7 @@ import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
 import { RAID_FAVOURS } from "./favours.ts";
-import { getBaseTimeInterval } from "./gameTime.ts";
+import { getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -117,7 +117,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
           postGameMessage(MESSAGE_KIND.WARNING, pos, msg);
         }
         const now = this.world.getGameTimeValue();
-        const interval = getBaseTimeInterval();
+        const interval = getMinutesPerHour();
         const delay = Math.imul(interval, 0xf);
         const wakeTime = (now + delay) | 0;
         const wake = wakeTime >>> 0;

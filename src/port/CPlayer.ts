@@ -12,7 +12,7 @@ import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, clock, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { PERMIT_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "./gameData.ts";
-import { addGameTime, getBaseTimeInterval, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
+import { addGameTime, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, isGameTimeEqual, readTickCount } from "./gameTime.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_CATEGORY_COUNT, MESSAGE_KIND, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedLess, lookupStepTable } from "./math.ts";
@@ -265,7 +265,7 @@ export class CPlayer extends CGameObject {
             hideBannerText();
           }
         }
-        scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getBaseTimeInterval() >>> 0);
+        scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getMinutesPerHour() >>> 0);
         return 1;
       }
       if (code === PLAYER_EVENT.TIMED_EFFECTS) {
@@ -821,7 +821,7 @@ export class CPlayer extends CGameObject {
           if (o.isAlive() !== 0 && item.getLocalRelation() !== RELATION.ENEMY) {
             if (this.getRelation(item.getOwner()) === RELATION.ENEMY) {
               playGameSound(SOUND.FBI_INFORMS, 0);
-              const delayMin = Math.imul(getBaseTimeInterval(), GANGSTER_REVEAL_HOURS);
+              const delayMin = Math.imul(getMinutesPerHour(), GANGSTER_REVEAL_HOURS);
               const delayVal = delayMin >>> 0;
               const now = this.world.getGameTimeValue();
               const exposeUntil = addGameTime(now, delayVal);
@@ -1035,13 +1035,13 @@ export class CPlayer extends CGameObject {
     /** True while the FBI raid period (FBI_RAID_HOURS, 1800 game minutes) has not expired. */
     isFbiRaidActive() {
       const now = this.world.getGameTimeValue();
-      let raidEnd = Math.imul(getBaseTimeInterval(), FBI_RAID_HOURS);
+      let raidEnd = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
       raidEnd = (raidEnd + this.fbiRaidStartTime) | 0;
       return ((now | 0) < raidEnd) ? 1 : 0;
     }
 
     // Original: sub_432691 at 0x432691
-    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(getBaseTimeInterval() * FBI_RAID_HOURS),
+    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(getMinutesPerHour() * FBI_RAID_HOURS),
     // 0, 1).
     /** Returns the fraction (0..1) of the FBI raid period elapsed. */
     getFbiRaidProgress(): number {
@@ -1054,7 +1054,7 @@ export class CPlayer extends CGameObject {
       if (x87Lt(elapsedFp, fromInt32(0))) {
         return toDouble(fromInt32(0));
       }
-      const raidDuration = Math.imul(getBaseTimeInterval(), FBI_RAID_HOURS);
+      const raidDuration = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
       const durationFp = crtLoadDouble(crtUint32ToDouble(raidDuration));
       const quotient = div(fromDouble(ratio), durationFp);
       ratio = toDouble(quotient);
@@ -1363,7 +1363,7 @@ export class CPlayer extends CGameObject {
       for (let slot = 0; slot < 8; slot++) {
         this.timedEffectTimes[slot].setValue(NEVER_FIRED);
       }
-      const baseInterval = getBaseTimeInterval();
+      const baseInterval = getMinutesPerHour();
       this.fbiRaidStartTime = ((-Math.imul(baseInterval, FBI_RAID_HOURS)) - 1) | 0;   // the raid period is over
       // two weeks and a minute in the past (INVESTIGATION_WEEKS / RUMOUR_WEEKS), so neither effect runs at the start;
       // the week length is read for each

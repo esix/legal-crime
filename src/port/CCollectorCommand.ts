@@ -7,7 +7,7 @@ import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
-import { addGameTime, getBaseTimeInterval, getMinutesPerWeek } from "./gameTime.ts";
+import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater } from "./math.ts";
 // </imports>
@@ -82,10 +82,10 @@ export class CCollectorCommand extends CUnitOrderCommand {
     }
 
     // Part of finishCommand in the original (0x428f90 and its inline copies).
-    /** Schedules the next movement step one game hour (getBaseTimeInterval()) from now. */
+    /** Schedules the next movement step one game hour (getMinutesPerHour()) from now. */
     scheduleNextStep() {
       const now = this.world.getGameTimeValue();
-      const interval = getBaseTimeInterval();
+      const interval = getMinutesPerHour();
       const wakeTime = (now + interval) | 0;
       return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime >>> 0));
     }
@@ -131,11 +131,11 @@ export class CCollectorCommand extends CUnitOrderCommand {
       actor.getHostObject().removeOccupant(actor);
       const now = this.world.getGameTimeValue();
       const quarterWeek = getMinutesPerWeek() >>> 2;
-      // The next round starts a quarter week after the current one, or one game hour (getBaseTimeInterval())
+      // The next round starts a quarter week after the current one, or one game hour (getMinutesPerHour())
       // from now if that moment has already passed.
       const roundEnd = addGameTime(this.collectionRoundTime.value, quarterWeek >>> 0);
       if (isUnsignedGreater((roundEnd >>> 0), now) === 0) {
-        const interval = getBaseTimeInterval() >>> 0;
+        const interval = getMinutesPerHour() >>> 0;
         nextRound = addGameTime(this.world.getGameTimeValue(), interval) >>> 0;
       } else {
         const quarterWeekAgain = getMinutesPerWeek() >>> 2;

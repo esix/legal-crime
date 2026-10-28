@@ -8,7 +8,7 @@ import { fromDouble, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, NO_MESSAGE_POS, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET, CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, favourButtonText, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
-import { getBaseTimeInterval } from "./gameTime.ts";
+import { getMinutesPerHour } from "./gameTime.ts";
 import { BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE, MAP_SPRITE } from "./hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, MESSAGE_KIND, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
@@ -102,7 +102,7 @@ export class CHotelHQ extends CStaticObject {
       if (this.world.getLocalPlayer() === this.owner) {
         this.scanSurroundings();
       }
-      scheduleAfter(this.world, this, HQ_EVENT.PERIODIC_SCAN, getBaseTimeInterval() >>> 0);
+      scheduleAfter(this.world, this, HQ_EVENT.PERIODIC_SCAN, getMinutesPerHour() >>> 0);
       return 1;
     }
 

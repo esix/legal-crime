@@ -10,7 +10,7 @@ import { FPU_C0, FPU_C2, div, fcomSW, fromDouble, fromInt32, mul, toFloat32, x87
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, PERCENT, setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, UNIT_TYPES } from "./gameData.ts";
-import { getBaseTimeInterval } from "./gameTime.ts";
+import { getMinutesPerHour } from "./gameTime.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
 // </imports>
@@ -615,7 +615,7 @@ export class CAIPlayer extends CPlayer {
     /** Schedules eventCode for this player the given number of game hours from now. */
     private scheduleAfterHours(eventCode: number, hours: number) {
       const time = this.world.getGameTimeValue();
-      const interval = getBaseTimeInterval();
+      const interval = getMinutesPerHour();
       const dueTime = ((time + Math.imul(hours, interval)) | 0) >>> 0;
       return this.world.scheduleEvent(this, eventCode, dueTime);
     }

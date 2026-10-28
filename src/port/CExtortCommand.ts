@@ -3,7 +3,7 @@
 // Original: vtable 0x483d24, size 0x64.
 // <imports>
 import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
-import { getBaseTimeInterval } from "./gameTime.ts";
+import { getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
@@ -35,7 +35,7 @@ export class CExtortCommand extends CUnitOrderCommand {
         return alive;
       }
       const now = this.world.getGameTimeValue();
-      const wakeTime = (now + getBaseTimeInterval()) | 0;
+      const wakeTime = (now + getMinutesPerHour()) | 0;
       const wake = wakeTime >>> 0;
       return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
     }

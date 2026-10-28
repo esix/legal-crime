@@ -3,7 +3,7 @@
 // <imports>
 import { highInt16, int16, int8, pack16, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Eq, x87Lt } from "../../runtime/x87.ts";
-import { addGameTime, getBaseTimeInterval, roundUpToNextPeriod } from "../gameTime.ts";
+import { addGameTime, getMinutesPerHour, roundUpToNextPeriod } from "../gameTime.ts";
 import { FACTORY_ID, KIND } from "../ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "../math.ts";
 import { randomBelow } from "../random.ts";
@@ -62,7 +62,7 @@ function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCel
     }
     if ((command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER) {
         const nextPeriod = roundUpToNextPeriod(world.getGameTimeValue());
-        const interval = getBaseTimeInterval() >>> 0;
+        const interval = getMinutesPerHour() >>> 0;
         const deadline = addGameTime((command as CUnitOrderCommand).getTimestamp(), interval) >>> 0;
         if (isUnsignedLess(deadline, nextPeriod) !== 0) {
             return 4;

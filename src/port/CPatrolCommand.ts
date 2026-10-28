@@ -3,7 +3,7 @@
 // Original: vtable 0x483e54, size 0x68.
 // <imports>
 import { CUnitOrderCommand, FACTORY_EVENT, MOVEMENT_EVENT, ORDER_ACTION, setClass } from "./classes.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
 import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
@@ -41,7 +41,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
       } else {
         this.destination = this.waypointB;
       }
-      const interval = getBaseTimeInterval();
+      const interval = getMinutesPerHour();
       const intervalTime = interval >>> 0;
       const nowTime = this.world.getGameTimeValue();
       const wakeTime = addGameTime(nowTime, intervalTime);

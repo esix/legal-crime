@@ -4,7 +4,7 @@
 // Original: vtable 0x483c98, size 0x30.
 // <imports>
 import { CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 import type { CStaticObject, CWorld } from "./classes.ts";
 // </imports>
@@ -40,7 +40,7 @@ export class CRepairCommand extends CCommand {
         return 1;
       }
       // The repair ends after one game hour per 5 missing hit points (the original reads the hit points again).
-      const interval = getBaseTimeInterval();
+      const interval = getMinutesPerHour();
       const missingHp = (building.getMaxHitPoints() - building.getHitPoints()) | 0;
       // unsigned multiply, low 32 bits kept
       const delay = ((Math.imul(interval, missingHp) >>> 0) / 5) >>> 0;
@@ -48,7 +48,7 @@ export class CRepairCommand extends CCommand {
       this.repairEndTime.setValue(endTime >>> 0);
       building.adjustHitPoints(5, 0);
       player.spendMoney(building.getRepairCost());
-      const wakeTime = (this.world.getGameTimeValue() + getBaseTimeInterval()) | 0;
+      const wakeTime = (this.world.getGameTimeValue() + getMinutesPerHour()) | 0;
       this.world.scheduleEvent(this, REPAIR_EVENT.STEP, wakeTime >>> 0);
       return 1;
     }

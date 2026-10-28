@@ -5,7 +5,7 @@
 // <imports>
 import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { CMapObject, setClass } from "./classes.ts";
-import { addGameTime, getBaseTimeInterval } from "./gameTime.ts";
+import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
 import { PLACEMENT_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
@@ -49,7 +49,7 @@ export const ANIMATION_KIND = {
 
 /** Timer event codes of CMobileObject. CCharacter handles SCAN itself and adds its own (CHARACTER_EVENT). */
 export const MOBILE_EVENT = {
-    /** While alive, scan the surroundings and reschedule after one game hour (getBaseTimeInterval()). */
+    /** While alive, scan the surroundings and reschedule after one game hour (getMinutesPerHour()). */
     SCAN: 5,
 } as const;
 
@@ -201,11 +201,11 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4395c0 at 0x4395c0
-    // Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below one game hour (getBaseTimeInterval()).
+    // Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below one game hour (getMinutesPerHour()).
     onAddedToWorld() {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
-      const baseInterval = getBaseTimeInterval();
+      const baseInterval = getMinutesPerHour();
       const jitter = randomBelow(baseInterval);
       const jitter16 = int16(jitter);
       const wakeTime = (now + jitter16) | 0;
@@ -214,12 +214,12 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439620 at 0x439620
-    // MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getBaseTimeInterval()).
+    // MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getMinutesPerHour()).
     onTimerEvent(eventCode: number) {
       if (uint16(eventCode) === MOBILE_EVENT.SCAN) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
-          const baseInterval = getBaseTimeInterval();
+          const baseInterval = getMinutesPerHour();
           const delay = baseInterval >>> 0;
           const now = this.world.getGameTimeValue();
           const wakeTime = addGameTime(now, delay);

@@ -12,7 +12,7 @@ import { CObjectActionCommand, CPoliceArrestCommand, CPoliceRaidCommand, CRepair
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { DEMOLISH_FAVOURS, RAID_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, FAVOUR_ACTIONS, UNIT_TYPES } from "./gameData.ts";
-import { addGameTime, getBaseTimeInterval, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
+import { addGameTime, getMinutesPerHour, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, HUD_PORTRAIT, HUD_SPRITE } from "./hudIds.ts";
 import { BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
@@ -187,7 +187,7 @@ export class CBusinessBuilding extends CStaticObject {
             this.adjustHitPoints(5, 0);
           }
         }
-        scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getBaseTimeInterval() >>> 0);
+        scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getMinutesPerHour() >>> 0);
         return 1;
       }
       if (code === BUSINESS_EVENT.INCOME_SLOT) {
@@ -1255,9 +1255,9 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4237b0 at 0x4237b0
-    // Returns 1 iff lastDamageTime + the base time interval >= now (unsigned).
+    // Returns 1 iff lastDamageTime + one game hour >= now (unsigned).
     isUnderAttack() {
-      const interval = getBaseTimeInterval();
+      const interval = getMinutesPerHour();
       const intervalRef = interval >>> 0;
       const expiry = addGameTime(this.lastDamageTime.value, intervalRef);
       const now = this.world.getGameTimeValue();

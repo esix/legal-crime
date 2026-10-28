@@ -1,7 +1,7 @@
 // Game time: the time constants (game minutes per hour, day and week), time arithmetic and rounding, and the tick
 // count. Game time counts game minutes. The original has several separate functions that return the same constant
-// (getMinutesPerWeek, getWeekLengthMinutes and getMinutesPerWeekIndirect all give 10080; getBaseTimeInterval and
-// getBaseTimeIntervalIndirect both give 60); each caller keeps the one the original calls.
+// (getMinutesPerWeek, getWeekLengthMinutes and getMinutesPerWeekIndirect all give 10080; getMinutesPerHour and
+// getMinutesPerHourIndirect both give 60); each caller keeps the one the original calls.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { udiv32 } from "../runtime/mem.ts";
@@ -44,10 +44,10 @@ export function getAppTicksPerSecond(): number {
 }
 
 // Original: sub_416790 at 0x416790
-// The game's base time interval is one game hour: scheduled events advance hour by hour (roundUpToNextPeriod), and
-// durations in game hours are written as Math.imul(getBaseTimeInterval(), hours).
+// The game's scheduling period is one game hour: scheduled events advance hour by hour (roundUpToNextPeriod), and
+// durations in game hours are written as Math.imul(getMinutesPerHour(), hours).
 /** Returns 0x3c (60), the number of game minutes in one game hour. */
-export function getBaseTimeInterval(): number {
+export function getMinutesPerHour(): number {
     return 0x3c;
 }
 
@@ -58,9 +58,9 @@ export function getMinutesPerDay(): number {
 }
 
 // Original: sub_4298d0 at 0x4298d0
-/** Returns 60 (game minutes per hour) through getBaseTimeInterval, as a separate function of the original. */
-export function getBaseTimeIntervalIndirect(): number {
-    return getBaseTimeInterval();
+/** Returns 60 (game minutes per hour) through getMinutesPerHour, as a separate function of the original. */
+export function getMinutesPerHourIndirect(): number {
+    return getMinutesPerHour();
 }
 
 // Original: sub_42fc20 at 0x42fc20
@@ -79,12 +79,12 @@ export function isGameTimeEqual(firstTime: number, secondTime: number): number {
 }
 
 // Original: sub_429870 at 0x429870 (a CPtr method)
-// P * (time / P + 1), unsigned, with P = getBaseTimeIntervalIndirect() = 60. (The original reads the time from a CPtr
+// P * (time / P + 1), unsigned, with P = getMinutesPerHourIndirect() = 60. (The original reads the time from a CPtr
 // and stores the result in another.)
 /** Returns the next multiple of 60 minutes strictly above a game time. */
 export function roundUpToNextPeriod(time: number): number {
-    const periodA = getBaseTimeIntervalIndirect();
-    const periodB = getBaseTimeIntervalIndirect();
+    const periodA = getMinutesPerHourIndirect();
+    const periodB = getMinutesPerHourIndirect();
     const q = udiv32(time, periodB, 0x42988d);
     return Math.imul(periodA, (q + 1) | 0) >>> 0;
 }

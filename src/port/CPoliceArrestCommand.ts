@@ -8,7 +8,7 @@ import { int16, ule } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, x87Ge, x87Le } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
-import { getBaseTimeInterval, readTickCount } from "./gameTime.ts";
+import { getMinutesPerHour, readTickCount } from "./gameTime.ts";
 import { FACTORY_ID, FAVOUR, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
@@ -83,7 +83,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           doStop = true;
         } else {
           const now = this.world.getGameTimeValue();
-          const deadline = (Math.imul(getBaseTimeInterval(), CLOSE_IN_HOURS) + this.phaseStartTime) | 0;
+          const deadline = (Math.imul(getMinutesPerHour(), CLOSE_IN_HOURS) + this.phaseStartTime) | 0;
           if (!ule(now, deadline)) {
             doStop = true;
           }

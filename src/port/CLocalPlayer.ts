@@ -3,7 +3,7 @@
 // <imports>
 import { int16, urem32 } from "../runtime/mem.ts";
 import { CBribeAllocationCommand, CPlayer, setClass } from "./classes.ts";
-import { getBaseTimeInterval } from "./gameTime.ts";
+import { getMinutesPerHour } from "./gameTime.ts";
 import { scheduleAfter } from "./schedule.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
@@ -25,7 +25,7 @@ export class CLocalPlayer extends CPlayer {
       // UNVERIFIED: the dividend is (uint32)this, the heap address of the object.
       // JS objects have no address; 0 is used as a stand-in, so the remainder below is always 0.
       const thisAddr = 0;
-      const baseInterval = getBaseTimeInterval();           // returns 0x3c
+      const baseInterval = getMinutesPerHour();           // returns 0x3c
       const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);
       const phase = urem32(thisAddr, period, 0x438462);
       const wakeTime = (now + phase) | 0;
@@ -45,7 +45,7 @@ export class CLocalPlayer extends CPlayer {
       const categoryFactors = this.world.getBribeSharePercents();
       command = command.initBribeAllocationCommand(this.world, categoryFactors);
       this.world.issueCommand(command);
-      const period = Math.imul(getBaseTimeInterval(), BRIBE_ALLOCATION_HOURS);
+      const period = Math.imul(getMinutesPerHour(), BRIBE_ALLOCATION_HOURS);
       scheduleAfter(this.world, this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, period >>> 0);
       return 1;
     }

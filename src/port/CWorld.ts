@@ -32,7 +32,7 @@ import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseSched
 import { crtChkstk, crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
-import { getAppTicksPerSecond, getBaseTimeInterval, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
+import { getAppTicksPerSecond, getMinutesPerHour, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
 import { KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELATION, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -743,7 +743,7 @@ export class CWorld {
                 let print = 1;
                 if (uint16(isNetPlayerStatusNegative(playerNum)) !== 0) {
                     const gameTime = this.getGameTimeValue();
-                    const endTime = Math.imul(getBaseTimeInterval(), DEMO_TIME_LIMIT_HOURS);
+                    const endTime = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
                     if ((gameTime | 0) === endTime) {
                         print = 0;
                     }
@@ -1259,7 +1259,7 @@ export class CWorld {
     schedulePlayerTimeoutCommand(player: CPlayer) {
         const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
-        const ticks = Math.imul(getBaseTimeInterval(), DEMO_TIME_LIMIT_HOURS);
+        const ticks = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
         const delay = ticks >>> 0;
         return this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, delay);
     }
