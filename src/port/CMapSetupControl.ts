@@ -6,7 +6,7 @@
 import { G } from "../runtime/globals.ts";
 import { elemPtr, int16, pack16, uint16 } from "../runtime/mem.ts";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.ts";
-import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, initCityBlock, setClass } from "./classes.ts";
+import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, setClass } from "./classes.ts";
 import { clock, memmove, srand } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { FACTORY_ID, WORLD_LIST } from "./ids.ts";
@@ -143,7 +143,7 @@ export class CMapSetupControl extends CControl {
           const rec = this.blockRecords[i];
           const packedPos = pack16(rec.x, rec.y);
           let block = new CCityBlock();
-          block = initCityBlock(block, this.world, packedPos, rec.blockType);
+          block = block.initCityBlock(this.world, packedPos, rec.blockType);
           (this.world as CWorld).registerObject(block);
           i = ((i + 1) << 16) >> 16;
         } while (this.blockRecordCount > i);
