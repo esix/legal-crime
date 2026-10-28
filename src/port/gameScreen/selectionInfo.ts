@@ -4,7 +4,7 @@ import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
 import { int16, udiv32, ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, mul, toDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
-import { CTileSet, Rect } from "../classes.ts";
+import { CTileSet, NO_PROGRESS, PERCENT, Rect } from "../classes.ts";
 import { cString, crtFtol, format } from "../crt.ts";
 import { HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
@@ -17,8 +17,6 @@ import { FONT, TEXT_COLOR } from "../textStyle.ts";
 import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 
-const PERCENT_SCALE = 100;                  // fraction to percent in the info texts
-const NO_PROGRESS = -1;                     // command progress value meaning "none"
 const DEFAULT_PROGRESS = 50;                // progress shown instead of NO_PROGRESS
 const PROGRESS_BAR_WIDTH = 252;             // command progress bar width in pixels at progress 1
 
@@ -133,17 +131,17 @@ export function drawSelectionInfo(screen: CGameScreen) {
     } else {
       drawShadowedText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), 0x140, 0x1a3, 0xa5,
           FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);   // "Headquarters"
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT_SCALE)));
+      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT)));
       // sprintf(buf, fmt, double)
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1b), sharePercent);   // "Bootlegging: %3.0f%%"
       drawShadowedText(backBuf, textBuf, 0x140, 0x1b2, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT_SCALE)));
+      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1c), sharePercent);   // "Entertainment: %3.0f%%"
       drawShadowedText(backBuf, textBuf, 0x140, 0x1c1, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT_SCALE)));
+      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1d), sharePercent);   // "Gambling: %3.0f%%"
       drawShadowedText(backBuf, textBuf, 0x140, 0x1d0, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT_SCALE)));
+      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1e), sharePercent);   // "Troubleshooting: %3.0f%%"
       drawShadowedText(backBuf, textBuf, 0x140, 0x1df, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
@@ -194,7 +192,7 @@ export function drawSelectionInfo(screen: CGameScreen) {
       }
       // the market share of the four illegal kinds with a market (illegal kind 1..4)
       if (!ugt((selected.getIllegalKind() - 1) | 0, 3)) {
-        sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(selected.getIllegalKind())), fromDouble(PERCENT_SCALE)));
+        sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(selected.getIllegalKind())), fromDouble(PERCENT)));
         textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x24), sharePercent);   // "Market share: %3.0f%%"
         drawShadowedText(backBuf, textBuf, 0x140, 0x1d6, 0xa5, FONT.ARIAL16, TEXT_COLOR.GREEN);
       }

@@ -13,6 +13,11 @@ import { crtOperatorDelete } from "./crt.ts";
 import type { CPacket } from "./classes.ts";
 // </imports>
 
+// The new-game and join screens draw a player's ping (ms) in green up to PING_GOOD_MS, yellow up to PING_FAIR_MS,
+// else red.
+export const PING_GOOD_MS = 1000;
+export const PING_FAIR_MS = 1500;
+
 // vtable 0x48d8c4
 export class CGameSetupPlayer extends CRefItem {
     declare playerId: number;

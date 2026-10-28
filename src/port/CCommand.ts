@@ -17,8 +17,8 @@ import { WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CLocalPlayer, CMapObject, CPlayer, CPtr, CWorld } from "./classes.ts";
 
-// Progress reported by commands without a duration (float32).
-const NO_PROGRESS = -1;
+// Progress reported by commands without a duration (float32; the selection panel shows a default instead).
+export const NO_PROGRESS = -1;
 
 // Original: the getProgress of CRepairCommand (sub_428b63), CRecruitCommand (sub_427850) and CUpgradeBusinessCommand
 // (sub_427450), which are the same code. The quotient is an x87 division of two int32 values, rounded to float32.

@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONFIG_FILE_PATH, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDOW_MODE, PING_FAIR_MS, PING_GOOD_MS, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -67,9 +67,6 @@ const STARTING_MONEY_STEP = 50000;
 const ANNOUNCE_RETRY_MS = 5000;
 const ANNOUNCE_PERIOD_MS = 30000;
 const STATUS_PERIOD_MS = 1000;
-// A player whose ping is at most PING_GOOD_MS is drawn in colour 0, at most PING_FAIR_MS in colour 2, else 1.
-const PING_GOOD_MS = 1000;
-const PING_FAIR_MS = 1500;
 const KICK_PRESS_SLEEP_MS = 250;          // the pressed kick button stays on screen this long
 const BUTTON_PRESS_SLEEP_MS = 500;        // the same for the start and back buttons
 

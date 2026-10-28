@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, PING_FAIR_MS, PING_GOOD_MS, Rect } from "./classes.ts";
 import { crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -38,9 +38,6 @@ const READY_BLINK_MS = 250;               // the own ready mark blinks with this
 const BUTTON_PRESS_SLEEP_MS = 250;        // the pressed leave button stays on screen this long
 const ADDRESS_POLL_MS = 5000;             // without a comm: the period of the join request to the list server
 const HANDSHAKE_POLL_MS = 1000;           // with a comm: the period of the join request / status packet to the host
-// A player whose ping is at most PING_GOOD_MS is drawn in colour 0, at most PING_FAIR_MS in colour 2, else 1.
-const PING_GOOD_MS = 1000;
-const PING_FAIR_MS = 1500;
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen {
