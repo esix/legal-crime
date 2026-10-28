@@ -1900,7 +1900,6 @@ export function crtVecDtor(array: unknown[] | ElemPtr | 0, elemSize: number, cou
         const [arr, base] = vecElems(array, elemSize, 'sub_46b7c4');
         for (let i = (count >>> 0) - 1; i >= 0; i--) dtor(arr[base + i], 2);
     }
-    return;                                                   // the original returns a stale value
 }
 
 // ===================================================================================
@@ -2063,9 +2062,7 @@ export function crtLdiv(divisorHigh: number, dividendHigh: number, dividendLow: 
 // Original: sub_46ca33 at 0x46ca33
 // Stack probe; it only adjusts the stack pointer.
 /** CRT __chkstk stack probe: no-op in the port. */
-export function crtChkstk(): void {
-    return;                                                   // the original returns a stale value
-}
+export function crtChkstk(): void {}
 
 // Original: sub_46c310 at 0x46c310
 // Sleep(seconds * 1000); the host Sleep busy-waits.
