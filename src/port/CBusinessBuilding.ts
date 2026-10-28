@@ -811,8 +811,8 @@ export class CBusinessBuilding extends CStaticObject {
       const category = this.getBusinessCategory();
       let result = -1;
       if (category === BUSINESS_CATEGORY.FORTIFICATION) {
-        // only the low 16 bits are replaced; the upper half stays 0xffff
-        result = 0xffff0000 | UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].hitChance;
+        // (The original replaces only the low 16 bits of the -1; the only caller, CMapObject.attack, reads only those.)
+        result = UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].hitChance;
       }
       return result;
     }

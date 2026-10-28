@@ -3,7 +3,7 @@
 // <imports>
 import { codePointer } from "../runtime/codePointer.ts";
 import { G } from "../runtime/globals.ts";
-import { cbyte, int16, setLo16, ult } from "../runtime/mem.ts";
+import { cbyte, int16, ult } from "../runtime/mem.ts";
 import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
 import { BLOCK_TYPES, BLOCK_TYPE_COUNT, BUSINESS_TYPES, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.ts";
 import { DISTRICT_CLASS } from "./ids.ts";
@@ -19,23 +19,19 @@ export function getBlockTypeCount(): number {
 }
 
 // Original: sub_4207e0 at 0x4207e0
-// Only the low 16 bits of the block type are used. Returns BLOCK_TYPES[type].width; the upper 16 bits of the result
-// are those of (type << 4).
+// Only the low 16 bits of the block type are used. (The original's result keeps the upper half of type << 4, the
+// table offset; every caller reads only the low 16 bits.)
 /** Returns the cell width of a city block type from the block type table. */
 export function getBlockTypeWidth(blockType: number): number {
-    let offset = int16(blockType);
-    offset = offset << 4;
-    return setLo16(offset, BLOCK_TYPES[int16(blockType)].width);
+    return BLOCK_TYPES[int16(blockType)].width;
 }
 
 // Original: sub_4207f3 at 0x4207f3
-// Only the low 16 bits of the block type are used. Returns BLOCK_TYPES[type].height; the upper 16 bits of the
-// result are those of (type << 4).
+// Only the low 16 bits of the block type are used. (The original's result keeps the upper half of type << 4, the
+// table offset; every caller reads only the low 16 bits.)
 /** Returns the cell height of a city block type from the block type table. */
 export function getBlockTypeHeight(blockType: number): number {
-    let offset = int16(blockType);
-    offset = offset << 4;
-    return setLo16(offset, BLOCK_TYPES[int16(blockType)].height);
+    return BLOCK_TYPES[int16(blockType)].height;
 }
 
 // Original: sub_420806 at 0x420806

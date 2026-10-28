@@ -2,7 +2,7 @@
 // curve, nearby units, hit points) and the alarm that unowned businesses raise.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, idiv32, int16, pack16, setLo16, ugt } from "../../runtime/mem.ts";
+import { highInt16, idiv32, int16, pack16, ugt } from "../../runtime/mem.ts";
 import { div, fromDouble, fromInt32, toFloat32, x87Lt } from "../../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
 import { CPoliceArrestCommand, FACTORY_EVENT } from "../classes.ts";
@@ -29,6 +29,8 @@ const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chanc
 
 // Original: sub_422f50 at 0x422f50
 // Base by district class (slum → 10, middle class → 5, else 0) plus a bonus by unit type; negative (as int16) → 0.
+// (The original adds the bonus to the low word only; the upper half is 0 and the sum stays small, so a plain add
+// gives the same int16.)
 /** Attempt count (by district and unit type) at which a capture raises an alarm. */
 function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
   const blk = building.parentBlock as CCityBlock;
@@ -43,10 +45,10 @@ function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
   }
   if (!ugt(unitType, 9)) {
     switch (unitType) {
-      case UNIT_TYPE.PISTOL_MAN: case UNIT_TYPE.SHOTGUN_MAN: attempts = setLo16(attempts, attempts + 1); break;
-      case UNIT_TYPE.THOMPSON_MAN: attempts = setLo16(attempts, attempts + 3); break;
-      case UNIT_TYPE.TERRORIST: case UNIT_TYPE.HITMAN: attempts = setLo16(attempts, attempts + 5); break;
-      case UNIT_TYPE.SNIPER: attempts = setLo16(attempts, attempts + -2); break;
+      case UNIT_TYPE.PISTOL_MAN: case UNIT_TYPE.SHOTGUN_MAN: attempts = attempts + 1; break;
+      case UNIT_TYPE.THOMPSON_MAN: attempts = attempts + 3; break;
+      case UNIT_TYPE.TERRORIST: case UNIT_TYPE.HITMAN: attempts = attempts + 5; break;
+      case UNIT_TYPE.SNIPER: attempts = attempts + -2; break;
       default: break;                                        // unit types 0, 5, 6, 7
     }
   }
@@ -178,8 +180,9 @@ function getUnitCaptureInfluence(building: CBusinessBuilding, unit: CMobileObjec
 
 // Original: sub_423330 at 0x423330
 // Base chance interpolated by income from CAPTURE_CHANCE_CURVE, then adjusted by getUnitCaptureInfluence of the units
-// in the 9x9 cells around the building (CAPTURE_SCAN_RADIUS): added for the attacker's units, subtracted for others. The chance is
-// the low 16 bits of the result; the original leaves the last loop value in the upper half, reproduced here.
+// in the 9x9 cells around the building (CAPTURE_SCAN_RADIUS): added for the attacker's units, subtracted for others.
+// Returns the int16 chance. (The original returns it in the low 16 bits with the last loop bound in the upper half;
+// attemptCapture, the only caller, reads only the low 16 bits.)
 /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
 function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter) {
   const income = building.computeIncome();
@@ -232,5 +235,5 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
       value = int16(building.cellPos) + CAPTURE_SCAN_RADIUS;
     } while (value >= cellX);
   }
-  return setLo16(value, chance) | 0;
+  return chance;
 }

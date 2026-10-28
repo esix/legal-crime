@@ -5,7 +5,7 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, setLo16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
+import { int16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32, x87Ge, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { getBusinessValueTier } from "./cityMap.ts";
@@ -331,7 +331,7 @@ export class CPlayer extends CGameObject {
           // the same place, so nothing differs.
           const w = (idx === RELATION_TABLE_SIZE) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
           if (w === 0) break;
-          if (!(idx < RELATION_TABLE_SIZE)) break;
+          if (idx >= RELATION_TABLE_SIZE) break;
         }
       }
       if (idx < RELATION_TABLE_SIZE) {
@@ -368,7 +368,7 @@ export class CPlayer extends CGameObject {
         if (w === 0) {
           return RELATION.ENEMY;
         }
-        if (!(idx < RELATION_TABLE_SIZE)) {
+        if (idx >= RELATION_TABLE_SIZE) {
           return RELATION.ENEMY;
         }
       }
@@ -411,7 +411,7 @@ export class CPlayer extends CGameObject {
       let entry = list.seek(LIST_OP.FIRST, 0);
       while (entry !== 0) {
         if (entry.getKind() === KIND.BUSINESS && (entry as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
-          count = setLo16(count, count + 1);      // 16-bit; upper half kept
+          count = count + 1;                      // a 16-bit add in the original; the count stays far below 0x10000
         }
         entry = list.seek(LIST_OP.NEXT, 0);
       }

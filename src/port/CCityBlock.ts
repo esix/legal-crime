@@ -26,22 +26,20 @@ export class CCityBlock extends CBlockBase {
     declare blockType: number;          // index into BLOCK_TYPES
     declare unused66: number;           // only zeroed by initCityBlock
     // Original: sub_420790 at 0x420790
-    // Returns the sprite index of a cell; packedCell = {int16 x (lo), int16 y (hi)}.
+    // Returns the sprite index of a cell, packedCell = {int16 x (lo), int16 y (hi)}: spriteBase + (x - x0) * height +
+    // (height - 1 - (y - y0)). The block's sprites are column-major, each column from the bottom row up.
+    // Only the low 16 bits of the result are defined, and every caller reads only those: in the original the upper
+    // bits come from stale register halves, and its "- 1" is an add of 0xffff to the low word.
     getCellSpriteIndex(packedCell: number) {
-        // Divergence: in the original the upper 16 bits here are a stale register value; the port uses 0. Only the
-        // low 16 bits of the result are fully defined.
         let index = packedCell & 0xffff;
         index = (index - this.cellRangeX) | 0;   // whole dword
-        let typeOfs = int16(this.blockType) << 4;
-        // Divergence: in the original the upper 16 bits of typeOfs are a stale register value; the port uses 0.
         const height = BLOCK_TYPES[int16(this.blockType)].height;
         index = Math.imul(index, height);
         index = (index + BLOCK_TYPES[int16(this.blockType)].spriteBase) | 0;
         index = (index + height) | 0;
-        typeOfs = setLo16(typeOfs, highUint16(packedCell));    // upper half stays type<<4's upper half
-        typeOfs = (typeOfs - this.cellRangeY) | 0;   // whole dword
-        index = (index - typeOfs) | 0;
-        index = (index + 0xffff) | 0;
+        const rowOffset = (highUint16(packedCell) - this.cellRangeY) | 0;   // whole dword
+        index = (index - rowOffset) | 0;
+        index = (index - 1) | 0;
         return index;
     }
 
@@ -96,10 +94,10 @@ export class CCityBlock extends CBlockBase {
         let rowIdx = 0;
         let colIdx = 0;
         // low 16 = w + x - 1
-        const lastX = blockDef.width + posX + 0xffff;
+        const lastX = blockDef.width + posX - 1;
         this.cellRangeX = setHi16(this.cellRangeX, lastX);  // last x
         // low 16 = h + y - 1
-        const lastY = blockDef.height + posY + 0xffff;
+        const lastY = blockDef.height + posY - 1;
         this.cellRangeY = setHi16(this.cellRangeY, lastY);  // last y
         this.unused66 = 0;
         this.owner = 0;
@@ -117,36 +115,36 @@ export class CCityBlock extends CBlockBase {
                     do {
                         // {int16 x (lo), int16 y = row + pos.y (hi)}
                         const cellPos = pack16(cellX, rowIdx + highInt16(packedPos));
-                        const cellChar = blockDef.rows[int16(rowIdx)].charCodeAt(colIdx);
-                        if (cellChar === 0x52) {   // 'R'
+                        const cellChar = blockDef.rows[int16(rowIdx)][colIdx];
+                        if (cellChar === "R") {
                             cellObj = new CRoad().initRoad(this.world, cellPos);
-                        } else if (cellChar === 0x53) {   // 'S'
+                        } else if (cellChar === "S") {
                             cellObj = new CRoad_S().initRoadS(this.world, cellPos);
-                        } else if (cellChar === 0x46) {   // 'F'
+                        } else if (cellChar === "F") {
                             cellObj = new CEmptyLot().initEmptyLot(this.world, cellPos);
-                        } else if (cellChar === 0x42) {   // 'B'
+                        } else if (cellChar === "B") {
                             if ((randomBelow(4) & 0xffff) !== 0) {
                                 cellObj = createBusinessCell(this, cellPos, 1);
                             } else {
                                 cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                             }
-                        } else if (cellChar === 0x43) {   // 'C'
+                        } else if (cellChar === "C") {
                             if ((randomBelow(4) & 0xffff) !== 0) {
                                 cellObj = createBusinessCell(this, cellPos, 2);
                             } else {
                                 cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                             }
-                        } else if (cellChar === 0x50) {   // 'P'
+                        } else if (cellChar === "P") {
                             cellObj = new CPoliceStation().initPoliceStation(this.world, cellPos);
-                        } else if (cellChar === 0x4d) {   // 'M'
+                        } else if (cellChar === "M") {
                             cellObj = createBusinessCell(this, cellPos, 3);
-                        } else if (cellChar === 0x48) {   // 'H': the same as 'M'
+                        } else if (cellChar === "H") {   // the same as M
                             cellObj = createBusinessCell(this, cellPos, 3);
-                        } else if (cellChar === 0x44) {   // 'D'
+                        } else if (cellChar === "D") {
                             cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
-                        } else if (cellChar === 0x47) {   // 'G'
+                        } else if (cellChar === "G") {
                             cellObj = new CEmptyLot_G().initEmptyLotG(this.world, cellPos);
-                        } else if (cellChar === 0x49) {   // 'I'
+                        } else if (cellChar === "I") {
                             cellObj = new CEmptyLot_I().initEmptyLotI(this.world, cellPos);
                         }
                         // (any other character: cellObj keeps its previous value)

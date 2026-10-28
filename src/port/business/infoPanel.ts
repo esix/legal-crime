@@ -47,10 +47,11 @@ export function drawInfoPanel(building: CBusinessBuilding, surface: CTileSet, sh
 // MENU_SUPPORT). An "Upgrade to %s" button for each of the first five business types of the menu's illegal kind
 // that fit the block's district and this business's tier and that the owner may open, then "Back".
 function fillBusinessTypeMenu(building: CBusinessBuilding) {
-  let row = 0;                         // 16-bit counter
-  // 16-bit counter. (The original's do-while loop runs its first pass unconditionally; 0 passes the test anyway.)
-  for (let bizType = 0; bizType < BUSINESS_TYPE_COUNT; bizType = (bizType + 1) & 0xffff) {
-    const bizEntry = BUSINESS_TYPES[int16(bizType)];
+  let row = 0;
+  // (16-bit counters in the original, which 0..160 fit; its do-while loop runs its first pass unconditionally, and 0
+  // passes the test anyway.)
+  for (let bizType = 0; bizType < BUSINESS_TYPE_COUNT; bizType++) {
+    const bizEntry = BUSINESS_TYPES[bizType];
     const districtClass = bizEntry.districtClass;
     if (districtClass !== DISTRICT_CLASS.ANY) {
       const blk = building.parentBlock as CCityBlock;
@@ -65,11 +66,11 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
       continue;
     }
     const own = building.owner as CPlayer;
-    if (own.canOpenBusiness(int16(bizType)) === 0) {
+    if (own.canOpenBusiness(bizType) === 0) {
       continue;
     }
     if (row < 5) {
-      const favourCost = own.getPermitFavourCost(int16(bizType));
+      const favourCost = own.getPermitFavourCost(bizType);
       let message;
       if (favourCost < 1) {
         const numStr = formatNumberWithSpaces(bizEntry.price);
@@ -84,9 +85,9 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
         const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xb);   // "Upgrade to %s ($%s and %ld Police favour points)"
         message = format(fmt, bizEntry.name, numStr, favourCost);
       }
-      setGameHudButton((bizType + BUILDING_COMMAND.UPGRADE_FIRST) & 0xffff, int16(row), HUD_SPRITE.UPGRADE, message, 0x75);   // 'u'
+      setGameHudButton(bizType + BUILDING_COMMAND.UPGRADE_FIRST, row, HUD_SPRITE.UPGRADE, message, 0x75);   // 'u'
     }
-    row = (row + 1) & 0xffff;
+    row++;
   }
   const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xc);   // "Back"
   setGameHudButton(BUILDING_COMMAND.MENU_BACK, 5, HUD_SPRITE.BACK, label, 0x72);   // 'r'
