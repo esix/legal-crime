@@ -1,5 +1,5 @@
-// The new-game (host lobby) screen: option spinners, the joined-player and map lists, the player info and
-// game description inputs; announces the hosted game on the network and keeps the player list current.
+// The new-game screen, the host's side of the game setup: option spinners, the joined-player and map lists, the player
+// info and game description inputs; announces the hosted game on the network and keeps the player list current.
 // Original: size 0x510, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
@@ -324,9 +324,11 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424c51 at 0x424c51
-    // Updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and
-    // spinner #0, blits the background, the enabled/hovered buttons, draws the widgets, then the texts and the visible
-    // rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick box, and finally removes every player entry (other than the local player) whose ping is 0. Every exit returns 0.
+    // Updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and the
+    // max-players spinner, blits the background, the enabled/hovered buttons, draws the widgets, then the texts and the
+    // visible rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick
+    // box, and finally walks the player list, deleting an entry for each other player whose ping is 0 (Original bug:
+    // it deletes the list's first entry, not the silent one; see prunePlayersWithoutPing). Every exit returns 0.
     /** Draws background, buttons, widgets, texts and lists; prunes stale player entries. */
     drawScreen() {
       const backBuf = G.app.getBackBuffer();
@@ -609,7 +611,7 @@ export class CNewGameScreen {
 
     // Original: sub_426150 at 0x426150
     // Only the low 16 bits of x and y are used. Hit-tests the point against the three button rectangles
-    // (x0,y0,x1,y1 per 16-byte entry): entry 0 counts only when hasSelectedPlayer != 0, entry 1 only when
+    // (left, top, right, bottom per 16-byte entry): entry 0 counts only when hasSelectedPlayer != 0, entry 1 only when
     // canStartGame != 0, entry 2 always; the last hit index (or -1) becomes hoveredButton, with OverButton.wav when it
     // is a hit that differs from the old one. Then forwards the point with flag 0 to the five widgets. Returns the last
     // dragThumb() result.
@@ -651,9 +653,10 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426280 at 0x426280
-    // Network message handler. Type 2 → reads localPlayerId from the message, then the message is deleted.
-    // Types 7/4 → the message is added to the player list (not deleted). Other types → the message is deleted.
-    /** Handles a control packet: type 2 sets localPlayerId, types 7/4 join the player list. */
+    // Network message handler. PLAYER_ID → reads localPlayerId from the message, then the message is deleted.
+    // NOTICE / PLAYER_INFO → the message is handed to the player list (not deleted). Other types → the message is
+    // deleted.
+    /** Handles a control packet: PLAYER_ID sets localPlayerId, NOTICE / PLAYER_INFO go to the player list. */
     handleControlMessage(message: CPacket) {
       let result: any = message.getControlMessageType();   // any: the message type, then the destructor's result
       if (result === CONTROL_MSG.PLAYER_ID) {

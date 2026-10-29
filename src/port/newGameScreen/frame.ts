@@ -320,8 +320,8 @@ export function drawAlliedVictoryTick(screen: CNewGameScreen, backBuf: Surface, 
 }
 
 /**
- * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk (the
- * original deletes the list's first entry, not the silent one). Returns 0 when the walk ends; drawScreen returns it.
+ * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk.
+ * Returns 0 when the walk ends; drawScreen returns it.
  */
 export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const pruneEntries = screen.playerEntries;
@@ -334,6 +334,7 @@ export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommun
       // (comm is not NULL-checked here in the original)
       const peerId = item.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(peerId) === 0) {
+        // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 navigates to the first item).
         pruneEntries.deleteFirstItem();
         item = pruneEntries.getFirstOrNextItem(1);
         if (item === 0) {

@@ -1,4 +1,4 @@
-// The multiplayer "join game" lobby screen on the client side: game info sent by the host, the player list with
+// The join-game screen, the joining player's side of the game setup: game info sent by the host, the player list with
 // pings, a chat/name input box, and the join/leave handshake with the host.
 // The screen geometry is JOIN_LAYOUT (joinGameScreen/layout.ts).
 // Original: size 0x29c, no vtable.
@@ -146,7 +146,8 @@ export class CJoinGameScreen {
     // Original: sub_417c90 at 0x417c90
     // Updates the scroll range from the list count, blits the background, the hovered button and the blinking
     // button, draws both widgets, then the game info texts and the visible list rows, then blits a ready marker per
-    // visible row, and finally removes every other player whose ping is 0.
+    // visible row, and finally walks the player list, deleting an entry for each other player whose ping is 0
+    // (Original bug: it deletes the list's first entry, not the silent one; see prunePlayersWithoutPing).
     // Always returns 0.
     /** Draws background, buttons, game info and player rows; drops players that stopped responding. */
     drawFrame() {

@@ -194,8 +194,8 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
 }
 
 /**
- * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk (the
- * original deletes the list's first entry, not the silent one). Returns 0 when the walk ends; drawFrame returns it.
+ * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk.
+ * Returns 0 when the walk ends; drawFrame returns it.
  */
 export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommunication | 0) {
   const pruneList = screen.playerList;
@@ -207,6 +207,7 @@ export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommu
     if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
       const playerId = entry.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
+        // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 navigates to the first item).
         pruneList.deleteFirstItem();
         entry = pruneList.getFirstOrNextItem(1);
         if (entry === 0) {
