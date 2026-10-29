@@ -8,7 +8,7 @@
 import { int16 } from "../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
 import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
-import { crtDoubleToUint32, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
+import { crtDoubleToUint32Of, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND } from "./hudIds.ts";
 import { DISTRICT_CLASS, FAVOUR, KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -26,13 +26,6 @@ const BLOCK_EVENT = {
 
 // Length of the brownout bought with FAVOUR.BROWNOUT_HALF_WEEK, in days (double 3.5).
 const BROWNOUT_HALF_WEEK_DAYS = 3.5;
-
-// The two dwords [lo, hi] of a double, as the original reloads a stored qword.
-const qwordView = new DataView(new ArrayBuffer(8));
-function qwordHalves(x: number) {
-  qwordView.setFloat64(0, x, true);
-  return [qwordView.getUint32(0, true) >>> 0, qwordView.getUint32(4, true) >>> 0];
-}
 
 // vtable 0x47caa8
 export class CBlockBase extends CStaticObject {
@@ -263,8 +256,7 @@ export class CBlockBase extends CStaticObject {
         // (double)(uint32) dayMinutes, loaded as an X87 value
         const dayMinutesX87 = crtLoadDouble(crtUint32ToDouble(dayMinutes));
         const scaled = toDouble(mul(dayMinutesX87, fromDouble(BROWNOUT_HALF_WEEK_DAYS)));
-        const [lo, hi] = qwordHalves(scaled);
-        const duration = crtDoubleToUint32(hi, lo) >>> 0;
+        const duration = crtDoubleToUint32Of(scaled) >>> 0;
         const now = this.world.getGameTimeValue();
         const endTime = addGameTime(now, duration);
         const brownoutEnd = endTime >>> 0;

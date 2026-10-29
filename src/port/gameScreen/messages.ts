@@ -7,7 +7,7 @@ import { GetCursorPos } from "../../runtime/win32.ts";
 import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
 import { CPacket, Point, Rect } from "../classes.ts";
-import { crtFloor, format } from "../crt.ts";
+import { crtFloorOf, format } from "../crt.ts";
 import { UNIT_COMMAND } from "../hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, KIND, LIST_OP, MESSAGE_KIND, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
@@ -313,8 +313,7 @@ function drawBudgetSliderTexts(screen: CGameScreen, backBuf: Surface, cursor: Po
       drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
       if (body !== BRIBE_BODY.KEPT) {
         const q = (localPlayer as CLocalPlayer).getFavourPoints(body);
-        const [lo, hi] = qwordSlots(toDouble(fromDouble(q)));
-        const favourFloor = crtFloor(lo, hi);
+        const favourFloor = crtFloorOf(toDouble(fromDouble(q)));
         const favour = toDouble(favourFloor);
         if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
           textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.points), favour);
@@ -361,11 +360,4 @@ function drawMessageIcons(screen: CGameScreen, backBuf: Surface) {
       iconY = (iconY + 0x10) | 0;
     } while (iconLog.iterateMessages(0) !== null);
   }
-}
-
-// The two 32-bit halves (low, high) of a double, for crtFloor, which takes them as separate arguments.
-const qwordView = new DataView(new ArrayBuffer(8));
-function qwordSlots(x: number) {
-  qwordView.setFloat64(0, x, true);
-  return [qwordView.getInt32(0, true), qwordView.getInt32(4, true)];
 }
