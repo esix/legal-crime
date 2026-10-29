@@ -9,9 +9,9 @@ import { int16, uge, uint16, ult } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
-import { drawShadowedTextAligned, formatNumberWithSpaces } from "./text.ts";
+import { formatNumberWithSpaces } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
+import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 

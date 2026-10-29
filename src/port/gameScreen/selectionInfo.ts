@@ -10,10 +10,10 @@ import { cString, crtFtol, format } from "../crt.ts";
 import { HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
 import { DISTRICT_CLASS, FACTORY_ID, ILLEGAL_KIND, KIND, LIST_OP, PERCENT, RELATION, UNIT_TYPE } from "../ids.ts";
 import { isKeyDown } from "../keyState.ts";
-import { drawShadowedText, formatNumberWithSpaces } from "../text.ts";
+import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";
-import { FONT, TEXT_COLOR } from "../textStyle.ts";
+import { FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";

@@ -45,10 +45,9 @@ import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
-import { drawShadowedText } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGN_CENTER, FONT, TEXT_COLOR } from "./textStyle.ts";
+import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "./textStyle.ts";
 // </imports>
 import type { CGameObject, CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";

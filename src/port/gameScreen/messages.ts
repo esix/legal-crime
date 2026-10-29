@@ -11,12 +11,11 @@ import { crtFloor, format } from "../crt.ts";
 import { UNIT_COMMAND } from "../hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, KIND, LIST_OP, MESSAGE_KIND, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
-import { drawShadowedText } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { CHAT_TARGET } from "./chatEntry.ts";
 import { HUD, SLIDERS } from "./layout.ts";
 import { cellToScreen, findObjectAtScreen, viewX, viewY } from "./mapView.ts";
-import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
+import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";

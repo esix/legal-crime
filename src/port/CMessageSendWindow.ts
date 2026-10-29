@@ -10,9 +10,8 @@ import { int16, uint16 } from "../runtime/mem.ts";
 import { CMessageSendIcon, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
-import { drawShadowedTextAligned } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT } from "./textStyle.ts";
+import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CList, CPlayer, CWorld } from "./classes.ts";

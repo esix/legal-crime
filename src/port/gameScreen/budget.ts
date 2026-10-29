@@ -6,9 +6,9 @@ import { ult } from "../../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32, x87Gt, x87Lt } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol, format } from "../crt.ts";
-import { drawShadowedText, formatNumberWithSpaces } from "../text.ts";
+import { formatNumberWithSpaces } from "../text.ts";
 import { HUD, SLIDERS } from "./layout.ts";
-import { FONT, TEXT_COLOR } from "../textStyle.ts";
+import { FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";

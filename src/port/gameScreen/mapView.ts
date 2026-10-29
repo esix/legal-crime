@@ -9,9 +9,8 @@ import { CTileSet } from "../classes.ts";
 import { format } from "../crt.ts";
 import { MAP_SPRITE } from "../hudIds.ts";
 import { KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
-import { drawShadowedText } from "../text.ts";
 import { MAP_VIEW, TILE } from "./layout.ts";
-import { ALIGN_CENTER, FONT, TEXT_COLOR } from "../textStyle.ts";
+import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";

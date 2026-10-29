@@ -11,11 +11,10 @@ import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
 import { MENU_SOUND } from "./soundIds.ts";
-import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { CONFIG_FILE_PATH, MAX_VIEW_INSET, Rect } from "./classes.ts";
-import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
+import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CScrollBar, CTextWidget } from "./classes.ts";
 // </imports>
