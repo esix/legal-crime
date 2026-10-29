@@ -1,7 +1,8 @@
 // A network host address (the fields of a sockaddr_in: family, port, IPv4 address); extends CRefItem.
 // Original: vtable 0x48d6b0, size 0x1c.
 // <imports>
-import { fieldPtr, int16 } from "../runtime/mem.ts";
+import { fieldPtrOf } from "../runtime/layouts.ts";
+import { int16 } from "../runtime/mem.ts";
 import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
@@ -50,7 +51,7 @@ export class CNetAddress extends CRefItem {
       this.sinFamily = AF_INET;
       if (!isDottedQuad(host)) {
         // Copies h_addr_list[0] into sinAddr. Assumption: the hostent shape comes from the WSOCK32 host stub.
-        memmove(fieldPtr(this, 0xc), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
+        memmove(fieldPtrOf(this, "sinAddr"), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
       } else {
         this.sinAddr = inet_addr(host) | 0;
       }

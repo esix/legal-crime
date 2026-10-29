@@ -10,7 +10,8 @@
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, int16, int8, localRef, pack16, rd32, setLo16, uint8, wr32 } from "../runtime/mem.ts";
+import { fieldPtrOf } from "../runtime/layouts.ts";
+import { int16, int8, localRef, pack16, rd32, setLo16, uint8, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
@@ -100,7 +101,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(fieldPtrOf(this.localAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         bindAddr.sinFamily = AF_INET;
         bindAddr.sinAddr = 0;
         // Divergence: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
@@ -161,7 +162,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         // copy h_addr_list[0] into sin_addr
         // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
         // memmove's struct<->bytes rule.
-        memmove(fieldPtr(hostAddr, 4), result.h_addr_list[0], int16(result.h_length));
+        memmove(fieldPtrOf(hostAddr, "sinAddr"), result.h_addr_list[0], int16(result.h_length));
       } else {
         result = inet_addr(this.hostName);
         hostAddr.sinAddr = result >>> 0;

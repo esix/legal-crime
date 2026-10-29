@@ -6,8 +6,8 @@
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, fieldPtr, highInt16, int16, irem32, localRef, setLo16, uge, ult } from "../runtime/mem.ts";
+import { fieldPtrOf, initLayout } from "../runtime/layouts.ts";
+import { cbyte, highInt16, int16, irem32, localRef, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
@@ -188,8 +188,7 @@ export class CCListCommunication {
           // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
           // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
           // Divergence: in the original those heap bytes are whatever operator new left there.
-          // TODO(r16): fieldPtrOf(addrItem, "sinFamily") once R1's helper lands
-          memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
+          memmove(this.licenceServerAddress, fieldPtrOf(addrItem, "sinFamily"), 8);
           this.licenceServerAddress.sinZero.fill(0);              // sin_zero
         }
         G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
@@ -235,8 +234,7 @@ export class CCListCommunication {
       for (;;) {
         // Same 16-byte copy as above: address fields field-wise, the trailing 8 bytes zeroed into sin_zero.
         // Divergence: in the original those heap bytes are whatever operator new left there.
-        // TODO(r16): fieldPtrOf(addrItem, "sinFamily") once R1's helper lands
-        memmove(this.licenceServerAddress, fieldPtr(addrItem, 8), 8);
+        memmove(this.licenceServerAddress, fieldPtrOf(addrItem, "sinFamily"), 8);
         this.licenceServerAddress.sinZero.fill(0);            // sin_zero
         retryCount = 0;
         // ---- each try at this address
@@ -398,7 +396,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_440c40 at 0x440c40
-    // Returns the SOCKADDR_IN part (fieldPtr(item, 8)) of the first peer whose isActive flag is nonzero, else 0.
+    // Returns the SOCKADDR_IN part (from sinFamily on) of the first peer whose isActive flag is nonzero, else 0.
     /** Returns the socket address of the first flagged peer in the peer list, else 0. */
     findFirstActivePeerAddress() {
       const list = this.peerList;
@@ -408,8 +406,7 @@ export class CCListCommunication {
       }
       do {
         if (item.isActive !== 0) {
-          // TODO(r16): fieldPtrOf(item, "sinFamily") once R1's helper lands
-          return fieldPtr(item, 8);
+          return fieldPtrOf(item, "sinFamily");
         }
         item = list.moveNext();
       } while (item !== 0);
@@ -589,7 +586,7 @@ export class CCListCommunication {
                 const hostEnt = gethostbyname(this.serverHostName) as HostEnt | 0;
                 if (hostEnt !== 0) {
                   // h_addr_list[0] into sin_addr, as in start()
-                  memmove(fieldPtr(this.serverAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+                  memmove(fieldPtrOf(this.serverAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
                 }
               } else {
                 this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
@@ -790,7 +787,7 @@ export class CCListCommunication {
 
     // Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0. (Not
     // an original function: the step every destination of the three send methods below repeats.)
-    sendWhole(message: CDatagram, to: SockAddrIn | Uint8Array | Int8Array | ReturnType<typeof fieldPtr>) {
+    sendWhole(message: CDatagram, to: SockAddrIn | Uint8Array | Int8Array | ReturnType<typeof fieldPtrOf>) {
       const len = message.getPayloadLength();
       const buf = message.getPayloadBytes();
       const sent = sendto(this.socket, buf, len, 0, to, 0x10);
@@ -828,8 +825,8 @@ export class CCListCommunication {
       }
       let peer = this.peerList.moveFirst();
       while (peer !== 0) {
-        // the peer item's SOCKADDR_IN part (TODO(r16): fieldPtrOf(peer, "sinFamily") once R1's helper lands)
-        if (this.sendWhole(message, fieldPtr(peer, 8)) === 0) {
+        // the peer item's SOCKADDR_IN part
+        if (this.sendWhole(message, fieldPtrOf(peer, "sinFamily")) === 0) {
           return 0;
         }
         if (firstPeerOnly !== 0) {

@@ -6,7 +6,8 @@
 // Original: vtable 0x475790, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtr, int16, ult } from "../runtime/mem.ts";
+import { fieldPtrOf } from "../runtime/layouts.ts";
+import { int16, ult } from "../runtime/mem.ts";
 import { clearGameHudButton } from "./app.ts";
 import { CPtr, CStaticObject, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
@@ -144,8 +145,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Appends inhabitants (4 bytes) after the base class data; returns the new offset.
     saveToBuffer(buffer: Uint8Array) {
       const offset = super.saveToBuffer(buffer);
-      // fieldPtr(this, 0x44) is inhabitants
-      memmove(buffer.subarray(int16(offset)), fieldPtr(this, 0x44), 4);
+      memmove(buffer.subarray(int16(offset)), fieldPtrOf(this, "inhabitants"), 4);
       return (offset + 4) | 0;
     }
 
@@ -153,8 +153,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Reads inhabitants (4 bytes) after the base class data; returns the new offset.
     loadFromBuffer(buffer: Uint8Array) {
       const offset = super.loadFromBuffer(buffer);
-      // fieldPtr(this, 0x44) is inhabitants
-      memmove(fieldPtr(this, 0x44), buffer.subarray(int16(offset)), 4);
+      memmove(fieldPtrOf(this, "inhabitants"), buffer.subarray(int16(offset)), 4);
       return (offset + 4) | 0;
     }
 

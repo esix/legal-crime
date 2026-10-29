@@ -6,8 +6,8 @@
 // (htonl / ntohl); CCUDPGameCommunication sends them in host order, so the two are not wire-compatible.
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
-import { fieldPtr, int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
+import { fieldPtrOf, initLayout } from "../runtime/layouts.ts";
+import { int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
@@ -95,7 +95,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         // Copies h_addr_list[0] into the address field.
         // Assumption: HOSTENT is the host stub's object (it has no layout). The destination is a struct field and the
         // source a host byte buffer, so memmove deserializes the bytes into the struct.
-        memmove(fieldPtr(this.localAddress, 4), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        memmove(fieldPtrOf(this.localAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         memmove(hostAddr, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNum: number = NET_PORT.GAME;
@@ -154,7 +154,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         // Copies h_addr_list[0] into the address field.
         // Assumption: HOSTENT is the host stub's object (it has no layout). The destination is a struct field and the
         // source a host byte buffer, so memmove deserializes the bytes into the struct.
-        memmove(fieldPtr(this.serverAddress, 4), result.h_addr_list[0], int16(result.h_length));
+        memmove(fieldPtrOf(this.serverAddress, "sinAddr"), result.h_addr_list[0], int16(result.h_length));
       }
       if ((this.serverAddress.sinAddr | 0) === -1) {
         return 3;
