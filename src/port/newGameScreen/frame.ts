@@ -10,7 +10,7 @@ import { format } from "../crt.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "../textStyle.ts";
-import { NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./layout.ts";
+import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS, NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CAppConfig, CNewGameScreen, CScrollBar, GameCommunication, Rect } from "../classes.ts";
 // </imports>
@@ -55,7 +55,7 @@ export function updateButtonFlags(screen: CNewGameScreen) {
 
 /** Sets the ranges of the player and map list scroll bars (8 visible rows each) and clamps their values. */
 export function updateListScrollRanges(screen: CNewGameScreen) {
-  let count = (screen.playerEntries.items.getSignedCount() + -8) | 0;
+  let count = (screen.playerEntries.items.getSignedCount() + -LIST_VISIBLE_ROWS) | 0;
   if (count > 0) {
     const playerBar = screen.playerListScrollBar;
     playerBar.setMaxValue(count);
@@ -67,7 +67,7 @@ export function updateListScrollRanges(screen: CNewGameScreen) {
     playerBar.setMaxValue(0);
     playerBar.setValue(0);
   }
-  count = (screen.mapList.getMapCount() + -8) | 0;
+  count = (screen.mapList.getMapCount() + -LIST_VISIBLE_ROWS) | 0;
   if (count > 0) {
     const mapBar = screen.mapListScrollBar;
     mapBar.setMaxValue(count);
@@ -158,7 +158,7 @@ export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, confi
     config.saveConfigFile(CONFIG_FILE_PATH);
   }
   if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-    drawShadowedTextAligned(backBuf, G.gameTypeNames[5], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+    drawShadowedTextAligned(backBuf, G.gameTypeNames[DEMO_GAME_TYPE], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   } else {
     const optIdx = screen.newGameOptionSpinner.getValue();
     drawShadowedTextAligned(backBuf, G.gameTypeNames[optIdx], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
@@ -189,7 +189,7 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
       if ((playerBar.getValue() | 0) <= count) break;
     } while (item !== 0);
   }
-  if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
+  if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     for (;;) {
       if (uint16(item.getPlayerId()) === uint16(screen.localPlayerId)) {
         text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 5));   // "None"
@@ -202,7 +202,7 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
           textColor = ALIGNED_TEXT_COLOR.YELLOW;
         }
         if (item.isSelected() !== 0) {
-          fillRect(backBuf, NG_LAYOUT.playerList.left, rowY, NG_LAYOUT.playerList.right, (rowY + 0xf) | 0, 0x000000);
+          fillRect(backBuf, NG_LAYOUT.playerList.left, rowY, NG_LAYOUT.playerList.right, (rowY + LIST_ROW_HEIGHT) | 0, 0x000000);
         }
         if (cbyte(item.getPlayerName(), 0) !== 0) {
           if (item.isDemoPlayer() !== 0) {
@@ -238,11 +238,11 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
           text = format("%s", item.getInfoText());
           drawShadowedTextAligned(backBuf, text, NG_LAYOUT.infoInput.left, rowY, 0x154, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         }
-        rowY = (rowY + 0xf) | 0;
+        rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
       item = rowEntries.getFirstOrNextItem(0);
       if (item === 0) break;
-      if (!(((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY)) break;
+      if (!(((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY)) break;
     }
   }
 }
@@ -261,18 +261,18 @@ export function drawMapRows(screen: CNewGameScreen, backBuf: Surface) {
     } while (mapRow !== 0);
   }
   let rowY = NG_LAYOUT.mapList.top;
-  if (mapRow !== 0 && ((NG_LAYOUT.mapList.bottom + -0xe) | 0) > NG_LAYOUT.mapList.top) {
+  if (mapRow !== 0 && ((NG_LAYOUT.mapList.bottom + -LIST_ROW_LAST_LINE) | 0) > NG_LAYOUT.mapList.top) {
     do {
       if (mapRow.isSelected() !== 0) {
-        fillRect(backBuf, NG_LAYOUT.mapList.left, rowY, NG_LAYOUT.mapList.right, (rowY + 0xf) | 0, 0x000000);
+        fillRect(backBuf, NG_LAYOUT.mapList.left, rowY, NG_LAYOUT.mapList.right, (rowY + LIST_ROW_HEIGHT) | 0, 0x000000);
       }
       const w_r = (NG_LAYOUT.mapList.right - NG_LAYOUT.mapList.left) | 0;
       const mapText = mapRow.getDisplayText();
       drawShadowedTextAligned(backBuf, mapText, NG_LAYOUT.mapList.left, rowY, w_r, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      rowY = (rowY + 0xf) | 0;
+      rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       mapRow = rowMaps.iterateMaps(0);
       if (mapRow === 0) break;
-    } while (((NG_LAYOUT.mapList.bottom + -0xe) | 0) > rowY);
+    } while (((NG_LAYOUT.mapList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY);
   }
 }
 
@@ -290,7 +290,7 @@ export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect
       if ((playerBar.getValue() | 0) <= count) break;
     } while (item !== 0);
   }
-  if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
+  if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     do {
       if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
         if (uint16(item.getReadyFlag()) !== 0) {
@@ -300,11 +300,11 @@ export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect
           srcRect.bottom = NG_LAYOUT.readyMarkSrc.bottom;
           backBuf.drawSurface(screen.buttonSurface, srcRect, (NG_LAYOUT.playerList.left + 0xc) | 0, rowY);
         }
-        rowY = (rowY + 0xf) | 0;
+        rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
       item = markEntries.getFirstOrNextItem(0);
       if (item === 0) break;
-    } while (((NG_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
+    } while (((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY);
   }
 }
 

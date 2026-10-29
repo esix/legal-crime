@@ -10,6 +10,7 @@ import { readTickCount } from "../gameTime.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "../textStyle.ts";
+import { LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS } from "../newGameScreen/layout.ts";
 import { JOIN_LAYOUT, READY_BLINK_MS } from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CGameSetupPlayer, CJoinGameScreen, GameCommunication, Rect } from "../classes.ts";
@@ -18,7 +19,7 @@ import type { CGameSetupPlayer, CJoinGameScreen, GameCommunication, Rect } from 
 /** Sets the player list scroll bar's range (8 visible rows), clamps its value and repeats a held scroll button. */
 export function updatePlayerScrollRange(screen: CJoinGameScreen) {
   // count of the player list's embedded CList
-  const res = (screen.playerList.items.getSignedCount() + -8) | 0;
+  const res = (screen.playerList.items.getSignedCount() + -LIST_VISIBLE_ROWS) | 0;
   let count = res;
   if (res > 0) {
     const scrollBar = screen.playerListScrollBar;
@@ -104,7 +105,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
       if (entry === 0) break;
     } while ((screen.playerListScrollBar.getValue() | 0) > count);
   }
-  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
+  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     const rowList = screen.playerList;
     for (;;) {
       if (uint16(entry.getPlayerId()) === uint16(screen.playerSlotId)) {
@@ -152,11 +153,11 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
           text = format("%s", entry.getInfoText());
           drawShadowedTextAligned(backBuffer, text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         }
-        rowY = (rowY + 0xf) | 0;
+        rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
       entry = rowList.getFirstOrNextItem(0);
       if (entry === 0) break;
-      if (!(((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY)) break;
+      if (!(((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY)) break;
     }
   }
 }
@@ -174,7 +175,7 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
       if (entry === 0) break;
     } while ((screen.playerListScrollBar.getValue() | 0) > count);
   }
-  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY) {
+  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     const markList = screen.playerList;
     do {
       if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
@@ -185,11 +186,11 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
           srcRect.bottom = JOIN_LAYOUT.peerReadyMarkSrc.bottom;
           backBuffer.drawSurface(screen.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, rowY);
         }
-        rowY = (rowY + 0xf) | 0;
+        rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
       entry = markList.getFirstOrNextItem(0);
       if (entry === 0) break;
-    } while (((JOIN_LAYOUT.playerList.bottom + -0xe) | 0) > rowY);
+    } while (((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY);
   }
 }
 

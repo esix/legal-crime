@@ -11,7 +11,7 @@ import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDO
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { clampMaxPlayersToMap, drawAlliedVictoryTick, drawButtons, drawGameSettings, drawMapRows, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updateButtonFlags, updateListScrollRanges } from "./newGameScreen/frame.ts";
-import { NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
+import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -109,6 +109,7 @@ export class CNewGameScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
+      // an unlicensed game always uses DEMO_GAME_TYPE: its spinner is pinned at 0
       if (uint16(G.versionAndUnlicensedFlag) !== 0) {
         const spinner = this.newGameOptionSpinner;
         spinner.setMaxValue(0);
@@ -519,7 +520,7 @@ export class CNewGameScreen {
       const clickX = uint16(x);
       if (clickX >= NG_LAYOUT.mapList.left && clickX <= NG_LAYOUT.mapList.right && clickY >= NG_LAYOUT.mapList.top && clickY <= NG_LAYOUT.mapList.bottom) {
         const scrollPos = this.mapListScrollBar.getValue();
-        const index = (scrollPos + ((((clickY - NG_LAYOUT.mapList.top) | 0) / 0xf) | 0)) | 0;
+        const index = (scrollPos + ((((clickY - NG_LAYOUT.mapList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;
         const maps = this.mapList;
         if ((maps.getMapCount() | 0) <= index) {
           return 0;
@@ -553,7 +554,7 @@ export class CNewGameScreen {
       }
       if (clickX >= NG_LAYOUT.playerList.left && clickX <= NG_LAYOUT.playerList.right && clickY >= NG_LAYOUT.playerList.top && clickY <= NG_LAYOUT.playerList.bottom) {
         const scrollPos = this.playerListScrollBar.getValue();
-        const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / 0xf) | 0)) | 0;
+        const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;
         const entryList = this.playerEntries;
         if (((entryList.items.getSignedCount() - 1) | 0) <= index) {
           return 0;
@@ -743,7 +744,7 @@ export class CNewGameScreen {
           const gameKey = this.registeredGameKey;
           const peerId = this.registeredPeerId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, 5, mapName, description);
+          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description);
         } else if (G.app.shouldUseServerComm() !== 0) {
           const serverPort = announceConfig.getServerPort();
           const hostAddress = announceConfig.getHostAddress();
@@ -823,7 +824,7 @@ export class CNewGameScreen {
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(5, maxPlayers, mapName, description, startingMoney, alliedVictory);
+          settingsPacket.writeGameSettingsMessage(DEMO_GAME_TYPE, maxPlayers, mapName, description, startingMoney, alliedVictory);
         } else {
           const alliedVictory = this.alliedVictory;
           result = this.startingMoneySpinner.getValue();
