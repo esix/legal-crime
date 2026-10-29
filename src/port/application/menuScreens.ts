@@ -38,7 +38,7 @@ export const SCENARIO_SCREEN_RESULT = {
     BACK: 2,
 } as const;
 
-/** CNewGameScreen.handleClick: 0 = nothing to do. */
+/** CNewGameScreen.handleMouseDown: 0 = nothing to do. */
 export const NEW_GAME_RESULT = {
     /** Never returned: the kick button returns 0. */
     KICK: 1,
@@ -311,7 +311,7 @@ export function handlePreferencesScreenClick(app: CApp, hwnd: Hwnd, x: number, y
 // Original: sub_41d5c0 at 0x41d5c0
 /** Forwards a click to the new-game screen; starts the net game or goes back. */
 export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    const res = (app.newGameScreen as CNewGameScreen).handleClick(x, y);
+    const res = (app.newGameScreen as CNewGameScreen).handleMouseDown(x, y);
     if (res === NEW_GAME_RESULT.KICK) {
         return;
     }

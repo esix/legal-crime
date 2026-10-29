@@ -150,7 +150,7 @@ export class CJoinGameScreen {
     // (Original bug: it deletes the list's first entry, not the silent one; see prunePlayersWithoutPing).
     // Always returns 0.
     /** Draws background, buttons, game info and player rows; drops players that stopped responding. */
-    drawFrame() {
+    drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const comm = G.app.getCommObject();
       updatePlayerScrollRange(this);

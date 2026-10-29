@@ -379,7 +379,7 @@ export class CNewGameScreen {
     // x and y are used as unsigned 16-bit values; compares against the int32 tables are signed.
     // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry button RECT table.
     /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
-    handleClick(x: number, y: number) {
+    handleMouseDown(x: number, y: number) {
       const clickY = uint16(y);
       const comm = G.app.getCommObject();
       const primary = G.app.getPrimarySurface();

@@ -1,5 +1,5 @@
-// The per-frame steps of CJoinGameScreen.drawFrame (sub_417c90), in call order: the player list scroll range, then the
-// screen drawn back to front, and last the removal of players whose ping is 0 (its result is drawFrame's). The text
+// The per-frame steps of CJoinGameScreen.drawScreen (sub_417c90), in call order: the player list scroll range, then the
+// screen drawn back to front, and last the removal of players whose ping is 0 (its result is drawScreen's). The text
 // helpers format into a local text (a 0x54-byte stack buffer in the original).
 // <imports>
 import { G } from "../../runtime/globals.ts";
@@ -196,7 +196,7 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
 
 /**
  * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk.
- * Returns 0 when the walk ends; drawFrame returns it.
+ * Returns 0 when the walk ends; drawScreen returns it.
  */
 export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommunication | 0) {
   const pruneList = screen.playerList;
@@ -208,7 +208,7 @@ export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommu
     if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
       const playerId = entry.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
-        // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 navigates to the first item).
+        // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 goes to the first item).
         pruneList.deleteFirstItem();
         entry = pruneList.getFirstOrNextItem(1);
         if (entry === 0) {

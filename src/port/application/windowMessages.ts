@@ -201,7 +201,7 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
         app.newGameScreen.drawScreen();
     }
     if (app.joinGameScreen) {
-        app.joinGameScreen.drawFrame();
+        app.joinGameScreen.drawScreen();
     }
     if (app.videoPlayer) {
         emptyProcedure();

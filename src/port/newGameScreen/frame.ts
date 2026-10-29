@@ -334,7 +334,7 @@ export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommun
       // (comm is not NULL-checked here in the original)
       const playerId = item.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
-        // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 navigates to the first item).
+        // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 goes to the first item).
         pruneEntries.deleteFirstItem();
         item = pruneEntries.getFirstOrNextItem(1);
         if (item === 0) {
