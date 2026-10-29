@@ -25,11 +25,10 @@ export const NO_MESSAGE_POS = -1;
 export const NO_MESSAGE_POS_U32 = 0xffffffff;
 
 // Original: sub_408a70 at 0x408a70
-// position is a packed map cell x | y << 16 (NO_MESSAGE_POS: none). Only the first three arguments are read. Some
-// callers pass more: values that were left on the stack after the original formatted the text (the format, its
-// arguments); the rest parameter accepts them and nothing reads them.
+// position is a packed map cell x | y << 16 (NO_MESSAGE_POS: none). (Some of the original's callers leave more
+// values on the stack, from formatting the text; the function reads only these three.)
 /** Forwards a message of the given kind (MESSAGE_KIND) to the app's game-message display, if the app exists. */
-export function postGameMessage(kind: number, position: number, text: CText | 0, ..._staleArgs: unknown[]): void {
+export function postGameMessage(kind: number, position: number, text: CText | 0): void {
     if ((G.app as CApp | 0) !== 0) {
         G.app.showGameMessage(kind, text, position);
     }
