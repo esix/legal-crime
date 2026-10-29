@@ -15,15 +15,10 @@ import { drawShadowedTextAligned } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT } from "./textStyle.ts";
-import { Rect } from "./classes.ts";
+import { LICENCE_CHECKSUM_MODULUS, LICENCE_ID_FIRST_CHECKED, Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { CTextWidget } from "./classes.ts";
 // </imports>
-
-// The licence check of the licence screen, the same values as CCListCommunication's. TODO(r16): import
-// LICENCE_ID_FIRST_CHECKED and LICENCE_CHECKSUM_MODULUS from CCListCommunication.ts once they are exported.
-const LICENCE_ID_FIRST_CHECKED = 2500;
-const LICENCE_CHECKSUM_MODULUS = 12345;
 
 // Original: sub_45d060 at 0x45d060
 // The vector destructor of the screen's array of 7 CTextWidgets (a JS Array); only destroyLicenceScreen calls it.

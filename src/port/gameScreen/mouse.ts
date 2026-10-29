@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
-import { VK_SHIFT } from "../../runtime/winsdk.ts";
+import { MK_SHIFT, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
 import { crtOperatorDelete } from "../crt.ts";
@@ -19,9 +19,6 @@ import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 // </imports>
 import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObject } from "../classes.ts";
-
-// The MK_SHIFT flag of a mouse message's key state (winuser.h). TODO(r16): move to runtime/winsdk.ts.
-const MK_SHIFT = 4;
 
 // Mouse click on a large button: the cursor of the armed command, by unit command id - 1 (ids 1..6; the original's
 // jump table at 0x4771e8 holds the address of each setCursor call). Any other id shows CURSOR.GOTO.

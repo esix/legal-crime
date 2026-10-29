@@ -15,7 +15,7 @@
 // Source of truth: CCharacter (issueCommand, issueCommandAtCell, canExecuteCommand, hasCommandButton,
 // handleNotification, drawInfoPanel) and CCadillac; the labels are GAME_TEXT group 0x1d (TEXT_GROUP.CHARACTER)
 // assigned in initCharacter. COMMAND_BUTTON_SPRITES and COMMAND_HOTKEYS (gameData.ts) are indexed by these ids. Id 7
-// has an empty label and is never enabled.
+// (EMPTY) has an empty label; canExecuteCommand and hasCommandButton return 0 for it, so no unit shows or runs it.
 /** HUD command ids of units (CCharacter, CCadillac): issueCommand, issueCommandAtCell, handleNotification. */
 export const UNIT_COMMAND = {
     /** "Go To": move (board a cadillac, steal, extort or move-and-engage, by the target). */
@@ -32,6 +32,8 @@ export const UNIT_COMMAND = {
     FORCE_GO_TO: 5,
     /** "Force Attack": attack the target only. */
     FORCE_ATTACK: 6,
+    /** The empty label: no unit gets a button for it, and canExecuteCommand refuses it. */
+    EMPTY: 7,
     /** "Patrol". */
     PATROL: 8,
     /** "Unload": a cadillac drops its passengers (CCadillac). */

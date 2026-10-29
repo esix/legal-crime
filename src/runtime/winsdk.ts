@@ -26,6 +26,7 @@ export const WM_LBUTTONDOWN = 0x201;   // handler 0x41b709
 export const WM_LBUTTONUP = 0x202;     // handler 0x41b905
 export const WM_RBUTTONDOWN = 0x204;   // handler 0x41b995
 export const HTCLIENT = 1;             // WM_SETCURSOR lParam low word
+export const MK_SHIFT = 4;             // a mouse message's wParam key-state flags: Shift is down
 
 // ---- virtual-key codes (winuser.h) ----
 export const VK_BACK = 0x08;

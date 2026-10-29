@@ -16,9 +16,6 @@ import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
 
-// The unit command id with an empty label, which no unit ever gets a button for.
-const UNIT_COMMAND_EMPTY = 7;
-   // TODO(r16): move to hudIds.ts as UNIT_COMMAND.EMPTY
 // What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).
 const SNITCH_PRICE = 0x30d40;
 // Milliseconds after an order voice within which the next order plays the "hurry" voice (QUICK_ORDER_SOUNDS).
@@ -268,7 +265,7 @@ export function issueCommandAtCell(character: CCharacter, commandId: number, cel
       command = command.initPatrolCommand(character.world, character, host, cellObj);
       return character.world.issueCommand(command);
     }
-    default:                              // STAND_GROUND, UNIT_COMMAND_EMPTY and the ids outside 0..8
+    default:                              // STAND_GROUND, EMPTY and the ids outside 0..8
       return result;
   }
 }
@@ -533,13 +530,13 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
 }
 
 // Original: sub_42d890 at 0x42d890
-// Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND_EMPTY (7) need a target cell, if the unit can execute them
+// Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND.EMPTY (7) need a target cell, if the unit can execute them
 // (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
 export function needsTargetCell(character: CCharacter, commandId: number) {
   if (character.canExecuteCommand(commandId) === 0) return 0;
   const cmd = int16(commandId);
   // (A jump table for commands 0..8 in the original.)
   if (cmd < UNIT_COMMAND.GO_TO || cmd > UNIT_COMMAND.PATROL) return 0;
-  if (cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND_EMPTY) return 0;
+  if (cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND.EMPTY) return 0;
   return 1;
 }
