@@ -488,7 +488,7 @@ export function createNetworkGameWorld(app: CApp) {
     }
     const map = (app.newGameScreen as CNewGameScreen).getSelectedMapName(0);
     const mapPath = format("Maps\\%s.map", map);
-    const peerId = (app.newGameScreen as CNewGameScreen).getRegisteredPeerId();
+    const peerId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
     const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
     if ((gameKey | 0) !== -1 && (peerId | 0) !== -1 && app.isListServerConnected() !== 0) {
         const serverMsg = new CDatagram().initDatagram();

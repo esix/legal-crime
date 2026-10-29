@@ -69,7 +69,7 @@ export function teardownGameSession(app: CApp, keepComm: number) {
         }
         if (app.newGameScreen) {
             gameKey = app.newGameScreen.getRegisteredGameKey();
-            peerId = app.newGameScreen.getRegisteredPeerId();
+            peerId = app.newGameScreen.getRegisteredSessionId();
         }
         if (gameKey !== -1 && peerId !== -1 && app.isListServerConnected() !== 0) {
             const packet = new CDatagram().initDatagram();

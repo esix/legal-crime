@@ -45,7 +45,7 @@ export class CNewGameScreen {
     declare localPlayerId: number;
     declare playerEntries: CGameSetupPlayerList;
     declare pruneCounter: number;
-    declare registeredPeerId: number;
+    declare registeredSessionId: number;
     declare registeredGameKey: number;
     declare mapList: CMapList;
     declare isAnnounceDirty: number;
@@ -66,9 +66,9 @@ export class CNewGameScreen {
     }
 
     // Original: sub_41ef10 at 0x41ef10
-    /** Returns the peer id of the server's GAME_REGISTERED reply (-1 until received). */
-    getRegisteredPeerId() {
-      return this.registeredPeerId;
+    /** Returns the session id the list server gave the hosted game (its GAME_REGISTERED reply; -1 until received). */
+    getRegisteredSessionId() {
+      return this.registeredSessionId;
     }
 
     // Original: sub_41f0e0 at 0x41f0e0
@@ -184,7 +184,7 @@ export class CNewGameScreen {
       this.hoveredButton = -1;
       this.pruneCounter = 0;
       this.localPlayerId = 0;
-      this.registeredPeerId = -1;
+      this.registeredSessionId = -1;
       this.registeredGameKey = -1;
       this.isAnnounceDirty = 1;
       this.canStartGame = 0;
@@ -450,8 +450,8 @@ export class CNewGameScreen {
                   item.setSelected(0);
                   const packet = new CPacket().initPacket();
                   if (packet !== 0) {
-                    const peerId = item.getPlayerId();
-                    packet.writeKickPlayerMessage(peerId);
+                    const playerId = item.getPlayerId();
+                    packet.writeKickPlayerMessage(playerId);
                     if ((comm as GameCommunication).sendPacket(packet) === 0) {
                       if (packet !== 0) {
                         packet.destroy(1);
@@ -481,8 +481,8 @@ export class CNewGameScreen {
                 if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
                   const packet = new CPacket().initPacket();
                   if (packet !== 0) {
-                    const peerId = item.getPlayerId();
-                    packet.writeKickPlayerMessage(peerId);
+                    const playerId = item.getPlayerId();
+                    packet.writeKickPlayerMessage(playerId);
                     if ((comm as GameCommunication).sendPacket(packet) === 0) {
                       if (packet !== 0) {
                         packet.destroy(1);
@@ -679,13 +679,13 @@ export class CNewGameScreen {
     // CInfoWindow (TEXT_GROUP.NEW_GAME strings 7, 8 and 9) and returns. Otherwise: re-sends the game announcement packet
     // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
     // (status / join request, pruning the player list after 16 sends); then copies the session comment of the game
-    // list entry whose session id equals registeredPeerId into titleText.
+    // list entry whose session id equals registeredSessionId into titleText.
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
     updateNetworkAnnouncements() {
       let result;
       const comm = G.app.getCommObject();
       const config = G.app.getConfig();
-      const packetQueue = G.app.getListServerLink();
+      const listServerLink = G.app.getListServerLink();
       const listComm = G.app.getListCommunication();
       const announceConfig = G.app.getConfig();  // a second getConfig() call (kept: the original makes it)
       result = G.app.isListServerConnected();
@@ -742,9 +742,9 @@ export class CNewGameScreen {
           const playerCount = this.getPlayerEntryCount();
           const playerName = announceConfig.getPlayerName();
           const gameKey = this.registeredGameKey;
-          const peerId = this.registeredPeerId;
+          const sessionId = this.registeredSessionId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description);
+          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description);
         } else if (G.app.shouldUseServerComm() !== 0) {
           const serverPort = announceConfig.getServerPort();
           const hostAddress = announceConfig.getHostAddress();
@@ -756,9 +756,9 @@ export class CNewGameScreen {
           const playerCount = this.getPlayerEntryCount();
           const playerName = announceConfig.getPlayerName();
           const gameKey = this.registeredGameKey;
-          const peerId = this.registeredPeerId;
+          const sessionId = this.registeredSessionId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounceWithHost(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description, hostAddress, serverPort);
+          announce.buildGameAnnounceWithHost(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description, hostAddress, serverPort);
         } else {
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(0);
@@ -768,11 +768,11 @@ export class CNewGameScreen {
           const playerCount = this.getPlayerEntryCount();
           const playerName = announceConfig.getPlayerName();
           const gameKey = this.registeredGameKey;
-          const peerId = this.registeredPeerId;
+          const sessionId = this.registeredSessionId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description);
+          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description);
         }
-        packetQueue.enqueuePacket(announce);
+        listServerLink.enqueuePacket(announce);
         this.lastAnnounceTick = readTickCount() | 0;
         this.isAnnounceDirty = 0;
       }
@@ -848,32 +848,33 @@ export class CNewGameScreen {
           this.pruneCounter = (this.pruneCounter + 1) | 0;
         }
       }
-      const peers = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
-      let peer = peers.getFirstOrNextItem(1);
-      if (peer === 0) {
+      const gameList = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
+      let session = gameList.getFirstOrNextItem(1);
+      if (session === 0) {
         return 0;
       }
       do {
-        result = peer.getSessionId();
-        if (result === this.registeredPeerId) {
-          result = peer.getSessionComment();
+        result = session.getSessionId();
+        if (result === this.registeredSessionId) {
+          result = session.getSessionComment();
           this.titleText = cString(result);
         }
-        peer = peers.getFirstOrNextItem(0);
-      } while (peer !== 0);
+        session = gameList.getFirstOrNextItem(0);
+      } while (session !== 0);
       return 0;
     }
 
     // Original: sub_4262e0 at 0x4262e0
-    // Network message handler (list server). A GAME_REGISTERED message → reads registeredPeerId and registeredGameKey
-    // from it. The message is always deleted.
+    // Network message handler (list server). A GAME_REGISTERED message → reads registeredSessionId and registeredGameKey
+    // from it (readGameRegistered calls the id peerId; the game list knows the hosted game by it as its session id,
+    // see updateNetworkAnnouncements). The message is always deleted.
     /** Reads a GAME_REGISTERED message into the screen's fields, then deletes the message. */
     handleRegistrationMessage(message: CDatagram) {
       let result: any = message.getMessageType();       // the message type, then the destructor's result
       if (result === DATAGRAM_TYPE.GAME_REGISTERED) {
         const registration = message.readGameRegistered();
         if (registration !== null) {
-          this.registeredPeerId = registration.peerId;
+          this.registeredSessionId = registration.peerId;
           this.registeredGameKey = registration.gameKey;
         }
       }

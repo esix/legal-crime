@@ -273,7 +273,7 @@ export class CJoinGameScreen {
     handleNetworkPacket(packet: CPacket): void {
       const comm = G.app.getCommObject();
       const kickedGames = G.app.getKickedGames();
-      const peers = G.app.getGameList();
+      const gameList = G.app.getGameList();
       let infoWin: CInfoWindow | 0 = 0;                    // written before every read
       switch (packet.getControlMessageType()) {
         case CONTROL_MSG.PLAYER_ID: {
@@ -343,7 +343,7 @@ export class CJoinGameScreen {
             }
           }
           // the chosen game is the one we were kicked from
-          const session = peers.findChosenSession();
+          const session = gameList.findChosenSession();
           if (session === 0) break;
           kickedGames.recordKick(session);
           break;

@@ -23,7 +23,7 @@ export function updateButtonFlags(screen: CNewGameScreen) {
   const entries = screen.playerEntries;
   let canStart = false;
   if (uint16(entries.areAllItemsReady()) !== 0) {
-    if ((screen.registeredPeerId | 0) !== -1 || G.networkFromCommandLine !== 0) {
+    if ((screen.registeredSessionId | 0) !== -1 || G.networkFromCommandLine !== 0) {
       const count = entries.items.getSignedCount();
       const playersSpin = screen.maxPlayersSpinner;
       if (!((playersSpin.getMinValue() | 0) > count)) {
@@ -222,8 +222,8 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
         if (comm === 0) {
           text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 4));   // "None"
         } else {
-          const peerId = item.getPlayerId();
-          ping = comm.getPlayerPing(peerId);
+          const playerId = item.getPlayerId();
+          ping = comm.getPlayerPing(playerId);
           text = format("%ld", ping);
         }
         if ((ping | 0) <= PING_GOOD_MS) {
@@ -332,8 +332,8 @@ export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommun
   for (;;) {
     if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
       // (comm is not NULL-checked here in the original)
-      const peerId = item.getPlayerId();
-      if ((comm as GameCommunication).getPlayerPing(peerId) === 0) {
+      const playerId = item.getPlayerId();
+      if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
         // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 navigates to the first item).
         pruneEntries.deleteFirstItem();
         item = pruneEntries.getFirstOrNextItem(1);
