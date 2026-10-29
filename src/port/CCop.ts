@@ -24,6 +24,8 @@ export const COP_PURSUIT = {
 } as const;
 // How far the scan reaches from the cop's cell along x and y (a 25 x 25 square).
 const COP_SCAN_RADIUS = 0xc;
+// A cop's hit points (getMaxHitPoints); not from a table.
+const COP_MAX_HIT_POINTS = 10;
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
@@ -233,7 +235,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423ea0 at 0x423ea0
     getMaxHitPoints() {
-      return 0xa;
+      return COP_MAX_HIT_POINTS;
     }
 
     // Original: sub_423aa0 at 0x423aa0
