@@ -344,7 +344,7 @@ export class CApp {
     /** CApp destructor: deletes screens, world, comm, fonts and sub-objects; clears the surface fields. */
     destroyApp() {
         if (this.infoWindow) {
-            this.infoWindow.releaseSurface();
+            this.infoWindow.destroyInfoWindow();
             crtOperatorDelete(this.infoWindow);
             this.infoWindow = 0;
         }
@@ -684,7 +684,7 @@ export class CApp {
                 if (infoWin.openWindow() === 0) {
                     const failedWindow = this.infoWindow;
                     if (failedWindow) {
-                        failedWindow.releaseSurface();
+                        failedWindow.destroyInfoWindow();
                         crtOperatorDelete(this.infoWindow);
                     }
                     this.infoWindow = 0;
@@ -765,7 +765,7 @@ export class CApp {
     replaceInfoWindow(infoWindow: CInfoWindow | 0, mode: number) {
         const oldWindow = this.infoWindow;
         if (oldWindow) {
-            oldWindow.releaseSurface();
+            oldWindow.destroyInfoWindow();
             crtOperatorDelete(this.infoWindow);
             this.infoWindow = 0;
         }

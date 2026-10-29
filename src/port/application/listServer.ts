@@ -113,7 +113,7 @@ export function dispatchListCommPackets(app: CApp): void {
     // delete infoWin if it exists
     const discardNewInfoWindow = () => {
         if (infoWin !== 0) {
-            infoWin.releaseSurface();
+            infoWin.destroyInfoWindow();
             crtOperatorDelete(infoWin);
         }
     };
@@ -122,7 +122,7 @@ export function dispatchListCommPackets(app: CApp): void {
     const deleteInfoWindow = () => {
         const openWindow = app.infoWindow;
         if (openWindow) {
-            (app.infoWindow as CInfoWindow).releaseSurface();
+            (app.infoWindow as CInfoWindow).destroyInfoWindow();
             crtOperatorDelete(app.infoWindow);
         }
         app.infoWindow = 0;
@@ -172,7 +172,7 @@ export function dispatchListCommPackets(app: CApp): void {
                     app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
                 } else {
                     if (win) {
-                        win.releaseSurface();
+                        win.destroyInfoWindow();
                         crtOperatorDelete(win);
                     }
                 }

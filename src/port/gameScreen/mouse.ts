@@ -32,7 +32,7 @@ const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.PROTECT, CURSOR.GOTO, CURSOR.AT
 // Deletes the CInfoWindow (or 0) and returns 1.
 function discardInfoWindow(infoWindow: CInfoWindow | 0) {
   if (infoWindow) {
-    infoWindow.releaseSurface();
+    infoWindow.destroyInfoWindow();
     crtOperatorDelete(infoWindow);
   }
   return 1;
@@ -130,7 +130,7 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
   if (screen.infoWindow) {
     if (screen.infoWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.infoWindow) {
-        screen.infoWindow.releaseSurface();
+        screen.infoWindow.destroyInfoWindow();
         crtOperatorDelete(screen.infoWindow);
       }
       screen.infoWindow = 0;

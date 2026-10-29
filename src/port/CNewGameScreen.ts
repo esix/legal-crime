@@ -705,7 +705,7 @@ export class CNewGameScreen {
           if ((infoWin as CInfoWindow | 0) === 0) {
             return result;
           }
-          infoWin.releaseSurface();
+          infoWin.destroyInfoWindow();
           result = crtOperatorDelete(infoWin);
           return result;
         }

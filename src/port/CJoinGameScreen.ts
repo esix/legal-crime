@@ -528,7 +528,7 @@ function discardPacketInfoWindow(infoWin: CInfoWindow | 0) {
   if (infoWin === 0) {
     return;
   }
-  infoWin.releaseSurface();
+  infoWin.destroyInfoWindow();
   crtOperatorDelete(infoWin);
 }
 
@@ -538,7 +538,7 @@ function discardPacketInfoWindow(infoWin: CInfoWindow | 0) {
 // returns nothing. The only caller ignores updateJoinHandshake's result.
 function discardHandshakeInfoWindow(infoWin: CInfoWindow | 0) {
   if (infoWin) {
-    infoWin.releaseSurface();
+    infoWin.destroyInfoWindow();
     crtOperatorDelete(infoWin);
   }
 }

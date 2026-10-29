@@ -121,7 +121,7 @@ export function startNetSession(app: CApp, isHost: number) {
         if (!infoWin) {
             return 1;
         }
-        infoWin.releaseSurface();
+        infoWin.destroyInfoWindow();
         crtOperatorDelete(infoWin);
         return 1;
     };
@@ -213,7 +213,7 @@ export function tryJoinByAddress(app: CApp): void {
     let textBuf = "";
     // Shared tail: delete the InfoWindow, then return.
     const discardInfoWindow = (infoWin: CInfoWindow) => {
-        infoWin.releaseSurface();
+        infoWin.destroyInfoWindow();
         crtOperatorDelete(infoWin);
         // Divergence: the original returns operator delete's leftover value, which cannot be represented; the only
         // caller does not read it.
@@ -374,7 +374,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
         return 0;
     }
     if (infoWin) {
-        infoWin.releaseSurface();
+        infoWin.destroyInfoWindow();
         crtOperatorDelete(infoWin);
     }
     return 0;

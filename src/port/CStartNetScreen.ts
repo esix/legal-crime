@@ -741,7 +741,7 @@ export class CStartNetScreen {
         if ((infoWindow as CInfoWindow | 0) === 0) {
           return result;
         }
-        infoWindow.releaseSurface();
+        infoWindow.destroyInfoWindow();
         result = crtOperatorDelete(infoWindow);
         return result;
       }

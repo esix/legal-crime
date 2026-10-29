@@ -276,7 +276,7 @@ export class CGameScreen {
       } while (ult(soundId, SOUND_SLOT_COUNT));
       G.app.setFocusedWidget(0);
       if (this.infoWindow !== 0) {
-        this.infoWindow.releaseSurface();
+        this.infoWindow.destroyInfoWindow();
         crtOperatorDelete(this.infoWindow);
         this.infoWindow = 0;
       }
@@ -587,7 +587,7 @@ export class CGameScreen {
       if (this.infoWindow.openWindow() !== 0) {
         return;
       }
-      this.infoWindow.releaseSurface();
+      this.infoWindow.destroyInfoWindow();
       crtOperatorDelete(this.infoWindow);
       this.infoWindow = 0;
     }

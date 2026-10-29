@@ -473,7 +473,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
     }
     const oldWindow = app.infoWindow;
     if (oldWindow) {
-        oldWindow.releaseSurface();
+        oldWindow.destroyInfoWindow();
         crtOperatorDelete(app.infoWindow);
     }
     app.infoWindow = 0;
