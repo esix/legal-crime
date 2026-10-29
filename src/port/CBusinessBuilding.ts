@@ -903,7 +903,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.unusedTimeB8.setValue(0);
       this.buildingAnimFrame = 0;
       this.collectorActive = 1;
-      // Quirk of the original: the game clock starts at 0, so isUnderAttack() is 1 until game minute 50 and every
+      // Quirk of the original: the game clock starts at 0, so isInCombat() is 1 until game minute 50 and every
       // business the local player has seen blinks on the minimap (shouldFlashOnMinimap) until then.
       const damageTime = (-0xa) >>> 0;
       this.lastDamageTime.setValue(damageTime);
