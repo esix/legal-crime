@@ -30,8 +30,8 @@ const NO_STATUS_LINE = -1;
 const STATUS_COLOR_BY_RELATION = [TEXT_COLOR.GREEN, TEXT_COLOR.RED, TEXT_COLOR.PALE_YELLOW, TEXT_COLOR.MINT, TEXT_COLOR.GREEN,
   NO_STATUS_LINE];
 // The unit name (TEXT_GROUP.GAME_SCREEN index) by unit type 0..12 (table at 0x476dc4); any other type: 0xb
-// "Unknown".
-const UNIT_NAME_TEXT = [1, 2, 3, 4, 5, 7, 0xb, 6, 8, 9, 0xb, 0xa, 0x57];
+// "Unknown". The cheat console (dev/cheat.ts) names unit types with it too.
+export const UNIT_NAME_TEXT = [1, 2, 3, 4, 5, 7, 0xb, 6, 8, 9, 0xb, 0xa, 0x57];
 // The business type name (TEXT_GROUP.GAME_SCREEN index) by illegal kind 1..5 (table at 0x476e34; kind 0, legal, is
 // named by district); any other kind: 0x18 "Unknown".
 const ILLEGAL_KIND_NAME_TEXT = [0, 0x13, 0x14, 0x15, 0x16, 0x17];

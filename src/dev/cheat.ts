@@ -29,6 +29,7 @@ import { NO_MESSAGE_POS, playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.ts';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES } from '../port/gameData.ts';
+import { UNIT_NAME_TEXT } from '../port/gameScreen/selectionInfo.ts';
 import { KIND, LIST_OP, MESSAGE_KIND, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
 import { SOUND } from '../port/soundIds.ts';
 import { TEXT_GROUP } from '../port/textGroups.ts';
@@ -85,8 +86,7 @@ const UNIT_TYPE_MAX = 12;
 const unitCost = (t: number) => UNIT_TYPES[t].cost;
 
 // Type -> display name, as the unit info panel prints it: the TEXT_GROUP.GAME_SCREEN index by unit type 0..12; any
-// other type: 0xb "Unknown". A copy of UNIT_NAME_TEXT in gameScreen/selectionInfo.ts (not exported there).
-const UNIT_NAME_TEXT = [1, 2, 3, 4, 5, 7, 0xb, 6, 8, 9, 0xb, 0xa, 0x57];
+// other type: 0xb "Unknown" (UNIT_NAME_TEXT, gameScreen/selectionInfo.ts).
 function unitTypeName(t: number): string {
     const idx = t > 0xc ? 0xb : UNIT_NAME_TEXT[t];
     return strings().getString(TEXT_GROUP.GAME_SCREEN, idx);
