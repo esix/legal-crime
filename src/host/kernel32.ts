@@ -7,7 +7,7 @@
 import { H } from './state.ts';
 import { hostTickMs } from '../runtime/hosttime.ts';
 import { cstrToJs } from './text.ts';
-import type { CText } from './draw.ts';
+import type { CText } from '../runtime/mem.ts';
 
 // ---- time ----
 

@@ -10,8 +10,7 @@
 import { H } from './state.ts';
 import { cstrToJs } from './text.ts';
 import type { RegistryKey } from './state.ts';
-import type { CText } from './draw.ts';
-import type { Ref } from '../runtime/mem.ts';
+import type { CText, Ref } from '../runtime/mem.ts';
 
 // Static host registry: full key path (root name + '\' + subkey, compared case-insensitively) ->
 // { values: { NAME: { type, data: Uint8Array } } }. Empty: video is treated as not installed.

@@ -56,7 +56,8 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import { emptyAppConfigDtor } from "./trivial.ts";
-import type { CText, Font } from "../host/draw.ts";
+import type { Font } from "../host/draw.ts";
+import type { CText } from "../runtime/mem.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CursorHandle, HostModule, Hwnd } from "../host/state.ts";
 // </imports>

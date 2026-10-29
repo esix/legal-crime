@@ -16,7 +16,7 @@ import { PostMessageA, hostRegisterChildWindow } from './user32.ts';
 import { cstrToJs } from './text.ts';
 import { MCI_MODE_NOT_READY, MCI_MODE_STOP, MCI_OPEN, MCI_OPEN_TYPE, MCI_OPEN_TYPE_ID, MCI_PLAY, MCIWNDM_NOTIFYMODE } from '../runtime/winsdk.ts';
 import type { ChildWindow, HostModule, Hwnd, LParam, MainWindow, WParam } from './state.ts';
-import type { CText } from './draw.ts';
+import type { CText } from '../runtime/mem.ts';
 import type { Rect } from '../port/structs.ts';
 
 // The MCIWnd host window object (MCIWndCreateA).

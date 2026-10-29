@@ -18,7 +18,7 @@ import { enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, tim
 import { SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER } from '../runtime/winsdk.ts';
 import { cursorCss, loadCursor, loadIcon } from './cursor.ts';
 import { cp1251Byte, cstrToJs } from './text.ts';
-import type { CText } from './draw.ts';
+import type { CText } from '../runtime/mem.ts';
 import type { GdiBrush, GdiFont, GdiPen } from './dc.ts';
 import type { ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam } from './state.ts';
 import type { Point, WinMsg, WndClass } from '../port/structs.ts';

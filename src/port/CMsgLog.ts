@@ -9,7 +9,7 @@ import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 // </imports>
 import type { CList } from "./classes.ts";
-import type { CText } from "../host/draw.ts";
+import type { CText } from "../runtime/mem.ts";
 
 // CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
 export class CMsgLog {

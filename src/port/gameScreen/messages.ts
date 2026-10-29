@@ -19,7 +19,7 @@ import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.t
 // </imports>
 import type { CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
-import type { CText } from "../../host/draw.ts";
+import type { CText } from "../../runtime/mem.ts";
 
 const FAVOUR_TEXT_THRESHOLD = 1.5;          // favour above this selects the second hover text
 

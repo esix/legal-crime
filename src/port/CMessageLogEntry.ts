@@ -7,7 +7,7 @@ import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
-import type { CText } from "../host/draw.ts";
+import type { CText } from "../runtime/mem.ts";
 
 // vtable 0x48d48c
 export class CMessageLogEntry extends CRefItem {

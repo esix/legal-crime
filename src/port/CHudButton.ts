@@ -10,7 +10,7 @@ import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
 import { FONT } from "./textStyle.ts";
 import { emptyHudButtonBaseDtor } from "./trivial.ts";
 import type { Surface } from "../host/display.ts";
-import type { CText } from "../host/draw.ts";
+import type { CText } from "../runtime/mem.ts";
 // </imports>
 import type { CTileSet } from "./classes.ts";
 

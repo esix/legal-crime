@@ -51,8 +51,7 @@ import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "./textStyle.ts
 // </imports>
 import type { CGameObject, CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
-import type { CText } from "../host/draw.ts";
-import type { ElemPtr } from "../runtime/mem.ts";
+import type { CText, ElemPtr } from "../runtime/mem.ts";
 
 // ---- Constants (read-only data of the original executable; the HUD layout is in gameScreen/layout.ts) ----
 

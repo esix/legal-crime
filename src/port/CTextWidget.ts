@@ -13,7 +13,8 @@ import { readTickCount } from "./gameTime.ts";
 import { TEXT_BOX_ALT_COLOR } from "./textStyle.ts";
 import type { CApp } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
-import type { CText, Font } from "../host/draw.ts";
+import type { Font } from "../host/draw.ts";
+import type { CText } from "../runtime/mem.ts";
 // </imports>
 
 // The key handleKey tests besides the virtual keys (winsdk.ts): it moves the focus back. winuser.h reserves virtual
