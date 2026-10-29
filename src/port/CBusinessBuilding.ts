@@ -6,7 +6,7 @@
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, fieldPtr, highInt16, int16, pack16, udiv32, uge, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, pack16, udiv32, uge, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
@@ -637,19 +637,19 @@ export class CBusinessBuilding extends CStaticObject {
     // Fortifications (BUSINESS_CATEGORY.FORTIFICATION, which can shoot) scan the visibility grid
     // G.businessVisionGrid for a visible hostile or unowned character and attack the last one found; they also
     // reveal the area for their local owner. Other buildings of the local player use the base scan.
-    scanSurroundings() {
+    scanSurroundings(): void {
       const localPlayer = this.world.getLocalPlayer();
       if (localPlayer === this.owner) {
         const ownCategory = this.getBusinessCategory();
         if (ownCategory !== BUSINESS_CATEGORY.FORTIFICATION) {
-          return super.scanSurroundings();
+          super.scanSurroundings();
+          return;
         }
       }
       const category = this.getBusinessCategory();
       if (category !== BUSINESS_CATEGORY.FORTIFICATION) {
-        return category;
+        return;
       }
-      let result: any;                    // the original's return value: the loop bound, cellPos's address, or a call result
       let target: CCharacter | 0 = 0;
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);
@@ -711,32 +711,23 @@ export class CBusinessBuilding extends CStaticObject {
           }
           x = int16(x + 1);
         } while ((int16(this.cellPos) + radius) >= x);
-        result = int16(this.cellPos) + radius;
-      } else {
-        // the original returns a pointer to cellPos here
-        result = fieldPtr(this, 0x28);
       }
       if (target === 0) {
-        return result;
+        return;
       }
       this.attack(target);
       if (this.isVisible() === 0) {
         if (target.isVisible() === 0) {
-          result = target.getKind();
-          if (result !== KIND.CHARACTER) {
-            return result;
+          if (target.getKind() !== KIND.CHARACTER) {
+            return;
           }
           const host = target.getHostObject();
-          result = host.isVisible();
-          if (result === 0) {
-            return result;
+          if (host.isVisible() === 0) {
+            return;
           }
         }
       }
       playGameSound(SOUND.GUN, 0);
-      // Divergence: the original returns whatever playGameSound leaves behind; the port returns nothing. No caller
-      // uses the result for a business building.
-      return; // the original returns a stale value here
     }
 
     // Original: sub_4237b0 at 0x4237b0
