@@ -34,7 +34,7 @@ export const NG_LAYOUT = {
     maxPlayersBar: { left: 25, top: 382, right: 315, bottom: 402 },
     infoInput: { left: 406, top: 115, right: 764, bottom: 143 },     // also the info-text column of the player list
     playerList: { left: 37, top: 150, right: 749, bottom: 270 },     // 15-pixel rows; ready marks at left + 0xc
-    optionBar: { left: 25, top: 325, right: 155, bottom: 345 },
+    gameTypeBar: { left: 25, top: 325, right: 155, bottom: 345 },
     readyMarkSrc: { left: 179, top: 358, right: 187, bottom: 373 },  // source rect in the buttons picture
     moneyBar: { left: 174, top: 415, right: 281, bottom: 435 },
     alliedVictoryBox: { left: 28, top: 447, right: 50, bottom: 470 }, // the allied-victory tick box; tick drawn at left + 4

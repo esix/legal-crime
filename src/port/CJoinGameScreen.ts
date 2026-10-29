@@ -38,7 +38,7 @@ export class CJoinGameScreen {
     declare mapName: string;
     declare gameDescription: string;
     declare maxPlayers: number;
-    declare gameMode: number;
+    declare gameType: number;
     declare isReady: number;
     declare lastPollTick: number;
     declare pollAttempts: number;
@@ -83,7 +83,7 @@ export class CJoinGameScreen {
       // "?" until the host's game settings arrive
       this.mapName = "?";
       this.gameDescription = "?";
-      this.gameMode = 0;
+      this.gameType = 0;
       this.maxPlayers = 2;
       this.playerSlotId = 0;
       this.lastPollTick = readTickCount() >>> 0;
@@ -293,7 +293,7 @@ export class CJoinGameScreen {
           // Original bug: the allied-victory flag is an uninitialised local in the original when it is not reached; 0
           // here.
           const settings = packet.readGameSettingsMessage();
-          this.gameMode = settings.gameMode ?? this.gameMode;
+          this.gameType = settings.gameMode ?? this.gameType;
           this.maxPlayers = settings.maxPlayers ?? this.maxPlayers;
           this.mapName = settings.mapName ?? this.mapName;
           this.gameDescription = settings.description ?? this.gameDescription;

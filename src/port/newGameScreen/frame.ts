@@ -143,25 +143,25 @@ export function drawButtons(screen: CNewGameScreen, backBuf: Surface, srcRect: R
  * Draws the host's name, the game type (saving a changed option to the config file), the max players and the
  * starting money.
  */
-export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, config: CAppConfig, optSpin: CScrollBar) {
+export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, config: CAppConfig, typeSpinner: CScrollBar) {
   // The original's stack text buffer is 0x54 bytes.
   let text = "";
   const nameColumnWidth = (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0;
   const playerName = config.getPlayerName();
   drawShadowedTextAligned(backBuf, playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, nameColumnWidth, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-  const savedOpt = config.getNewGameOption();
-  const curOpt = optSpin.getValue();
-  if (savedOpt !== curOpt) {
-    const value = optSpin.getValue();
-    config.setNewGameOption(value);
+  const savedType = config.getGameType();
+  const spinnerType = typeSpinner.getValue();
+  if (savedType !== spinnerType) {
+    const value = typeSpinner.getValue();
+    config.setGameType(value);
     // config file name pointer
     config.saveConfigFile(CONFIG_FILE_PATH);
   }
   if (uint16(G.versionAndUnlicensedFlag) !== 0) {
     drawShadowedTextAligned(backBuf, G.gameTypeNames[DEMO_GAME_TYPE], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   } else {
-    const optIdx = screen.newGameOptionSpinner.getValue();
-    drawShadowedTextAligned(backBuf, G.gameTypeNames[optIdx], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+    const gameType = screen.gameTypeSpinner.getValue();
+    drawShadowedTextAligned(backBuf, G.gameTypeNames[gameType], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   }
   text = format("%ld", screen.maxPlayersSpinner.getValue());
   drawShadowedTextAligned(backBuf, text, 0x148, 0x17c, 0x3b, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);

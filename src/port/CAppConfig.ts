@@ -34,7 +34,7 @@ export const COMM_SETTING = {
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig {
     declare playerName: string;
-    declare newGameOption: number;
+    declare gameType: number;
     declare viewInset: number;
     declare serverAddresses: string[];
     declare serverAddressCount: number;
@@ -56,7 +56,7 @@ export class CAppConfig {
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */
     initAppConfig(): this {
       this.playerName = "Mobster";
-      this.newGameOption = 1;
+      this.gameType = 1;
       this.viewInset = 0;
       this.serverAddressCount = 4;
       this.serverAddresses.fill("");
@@ -144,14 +144,14 @@ export class CAppConfig {
         this.setPlayerName(line.slice(0, -1));
       }
 
-      // ---- line 2: newGameOption (1..4) ----
+      // ---- line 2: gameType (1..4) ----
       line = file.readLine(0xff);
       if (line === null) {
         return rewrite();
       }
       if (line.length > 1) {
         const value = atol(line.slice(0, -1));
-        this.newGameOption = value < 1 ? 1 : value > 4 ? 4 : value;
+        this.gameType = value < 1 ? 1 : value > 4 ? 4 : value;
       }
 
       // ---- line 3: viewInset (0..MAX_VIEW_INSET) ----
@@ -276,7 +276,7 @@ export class CAppConfig {
       if (!path) {
         return 1;
       }
-      let text = format("%s\n%ld\n%ld\n", this.playerName, this.newGameOption, this.viewInset);
+      let text = format("%s\n%ld\n%ld\n", this.playerName, this.gameType, this.viewInset);
       text += this.localAddress !== "" ? format(" LOCAL %s\n", this.localAddress) : "\n";
       text += format("%s\n%ld\n%ld\n", this.locationName, this.soundVolume, this.musicVolume);
       text += format("%ld %ld %ld %ld %ld\n", this.commSettings[0], this.commSettings[1], this.commSettings[2],
@@ -401,12 +401,12 @@ export class CAppConfig {
     }
 
     // Original: sub_405fa8 at 0x405fa8
-    /** Sets the saved new-game slider option if it is within 1..4. */
-    setNewGameOption(value: number) {
+    /** Sets the saved game type (the new-game screen's spinner) if it is within 1..4. */
+    setGameType(value: number) {
       if (value <= 0 || value >= 5) {
         return;
       }
-      this.newGameOption = value | 0;
+      this.gameType = value | 0;
       return this;
     }
 
@@ -440,9 +440,9 @@ export class CAppConfig {
     }
 
     // Original: sub_4268d0 at 0x4268d0
-    /** Returns the saved new-game slider option (1..4). */
-    getNewGameOption() {
-      return this.newGameOption;
+    /** Returns the saved game type (1..4), the new-game screen's spinner start value. */
+    getGameType() {
+      return this.gameType;
     }
 
     // Original: sub_436c50 at 0x436c50

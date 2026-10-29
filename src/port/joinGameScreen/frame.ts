@@ -67,7 +67,7 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
 export function drawGameInfo(screen: CJoinGameScreen, backBuffer: Surface) {
   // 0x54-byte stack buffer in the original
   let text = "";
-  drawShadowedTextAligned(backBuffer, G.gameTypeNames[screen.gameMode], 0x147, 0x155, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  drawShadowedTextAligned(backBuffer, G.gameTypeNames[screen.gameType], 0x147, 0x155, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   drawShadowedTextAligned(backBuffer, screen.mapName, 0x147, 0x133, 0x24a, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   // "%ld"
   text = format("%ld", screen.maxPlayers);

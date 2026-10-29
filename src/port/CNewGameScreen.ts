@@ -35,7 +35,7 @@ export class CNewGameScreen {
     declare palette: number;                       // only zeroed by the constructor
     declare hoveredButton: number;
     declare maxPlayersSpinner: CScrollBar;
-    declare newGameOptionSpinner: CScrollBar;
+    declare gameTypeSpinner: CScrollBar;
     declare playerListScrollBar: CScrollBar;
     declare mapListScrollBar: CScrollBar;
     declare playerInfoTextInput: CTextWidget;
@@ -98,7 +98,7 @@ export class CNewGameScreen {
     /** Constructor: builds the widgets and lists and initializes all screen fields. */
     initNewGameScreen(): this {
       this.maxPlayersSpinner.initScrollBar();
-      this.newGameOptionSpinner.initScrollBar();
+      this.gameTypeSpinner.initScrollBar();
       this.playerListScrollBar.initScrollBar();
       this.mapListScrollBar.initScrollBar();
       this.playerInfoTextInput.initTextWidget();
@@ -111,21 +111,21 @@ export class CNewGameScreen {
       this.palette = 0;
       // an unlicensed game always uses DEMO_GAME_TYPE: its spinner is pinned at 0
       if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-        const spinner = this.newGameOptionSpinner;
+        const spinner = this.gameTypeSpinner;
         spinner.setMaxValue(0);
         spinner.setValue(0);
       } else {
-        const spinner = this.newGameOptionSpinner;
+        const spinner = this.gameTypeSpinner;
         spinner.setMaxValue(4);
         const config = G.app.getConfig();
-        const option = config.getNewGameOption();
-        spinner.setValue(option);
+        const savedType = config.getGameType();
+        spinner.setValue(savedType);
       }
-      const optSpin = this.newGameOptionSpinner;
-      optSpin.setBarRect(NG_LAYOUT.optionBar.left, NG_LAYOUT.optionBar.top, NG_LAYOUT.optionBar.right, NG_LAYOUT.optionBar.bottom, 0);
-      optSpin.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
-      optSpin.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
-      optSpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
+      const typeSpinner = this.gameTypeSpinner;
+      typeSpinner.setBarRect(NG_LAYOUT.gameTypeBar.left, NG_LAYOUT.gameTypeBar.top, NG_LAYOUT.gameTypeBar.right, NG_LAYOUT.gameTypeBar.bottom, 0);
+      typeSpinner.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
+      typeSpinner.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
+      typeSpinner.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
 
       const playersSpin = this.maxPlayersSpinner;
       playersSpin.setMaxValue(0x14);
@@ -219,7 +219,7 @@ export class CNewGameScreen {
       this.playerInfoTextInput.destructTextBox();
       this.mapListScrollBar.destructSlider();
       this.playerListScrollBar.destructSlider();
-      this.newGameOptionSpinner.destructSlider();
+      this.gameTypeSpinner.destructSlider();
       return this.maxPlayersSpinner.destructSlider();
     }
 
@@ -311,7 +311,7 @@ export class CNewGameScreen {
         surface = loadPictureSurface("Pics\\NewGameB.bmp");
         this.buttonSurface = surface;
         if (surface !== 0) {
-          this.newGameOptionSpinner.setSourceSurface(this.buttonSurface);
+          this.gameTypeSpinner.setSourceSurface(this.buttonSurface);
           this.maxPlayersSpinner.setSourceSurface(this.buttonSurface);
           this.mapListScrollBar.setSourceSurface(this.buttonSurface);
           this.playerListScrollBar.setSourceSurface(this.buttonSurface);
@@ -338,7 +338,7 @@ export class CNewGameScreen {
       updateButtonFlags(this);
       updateListScrollRanges(this);
       clampMaxPlayersToMap(this, comm);
-      this.newGameOptionSpinner.autoRepeatPressedButton();
+      this.gameTypeSpinner.autoRepeatPressedButton();
       this.maxPlayersSpinner.autoRepeatPressedButton();
       this.mapListScrollBar.autoRepeatPressedButton();
       this.playerListScrollBar.autoRepeatPressedButton();
@@ -359,15 +359,15 @@ export class CNewGameScreen {
       }
       backBuf.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       drawButtons(this, backBuf, srcRect);
-      const optSpin = this.newGameOptionSpinner;
-      optSpin.draw();
+      const typeSpinner = this.gameTypeSpinner;
+      typeSpinner.draw();
       this.maxPlayersSpinner.draw();
       this.playerInfoTextInput.draw();
       this.gameDescriptionInput.draw();
       this.mapListScrollBar.draw();
       this.playerListScrollBar.draw();
       this.startingMoneySpinner.draw();
-      drawGameSettings(this, backBuf, config, optSpin);
+      drawGameSettings(this, backBuf, config, typeSpinner);
       drawPlayerRows(this, backBuf, comm);
       drawMapRows(this, backBuf);
       drawReadyMarks(this, backBuf, srcRect);
@@ -384,7 +384,7 @@ export class CNewGameScreen {
       const comm = G.app.getCommObject();
       const primary = G.app.getPrimarySurface();
       const xPos = uint16(x);
-      if (this.newGameOptionSpinner.handleMouseDown(xPos, clickY) !== 0) {
+      if (this.gameTypeSpinner.handleMouseDown(xPos, clickY) !== 0) {
         return 0;
       }
       if (this.maxPlayersSpinner.handleMouseDown(xPos, clickY) !== 0) {
@@ -603,7 +603,7 @@ export class CNewGameScreen {
       const py = uint16(y);
       const flag = 1;
       this.isAnnounceDirty = flag;
-      this.newGameOptionSpinner.dragThumb(px, py, flag);
+      this.gameTypeSpinner.dragThumb(px, py, flag);
       this.maxPlayersSpinner.dragThumb(px, py, 1);
       this.mapListScrollBar.dragThumb(px, py, 1);
       this.playerListScrollBar.dragThumb(px, py, 1);
@@ -646,7 +646,7 @@ export class CNewGameScreen {
         }
       }
       this.hoveredButton = hit;
-      this.newGameOptionSpinner.dragThumb(px, py, 0);
+      this.gameTypeSpinner.dragThumb(px, py, 0);
       this.maxPlayersSpinner.dragThumb(px, py, 0);
       this.mapListScrollBar.dragThumb(px, py, 0);
       this.playerListScrollBar.dragThumb(px, py, 0);
@@ -750,7 +750,7 @@ export class CNewGameScreen {
           const hostAddress = announceConfig.getHostAddress();
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(0);
-          const newGameOption = announceConfig.getNewGameOption();
+          const gameType = announceConfig.getGameType();
           const locationName = announceConfig.getLocationName();
           const maxPlayers = this.getMaxPlayersValue();
           const playerCount = this.getPlayerEntryCount();
@@ -758,11 +758,11 @@ export class CNewGameScreen {
           const gameKey = this.registeredGameKey;
           const peerId = this.registeredPeerId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounceWithHost(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, newGameOption, mapName, description, hostAddress, serverPort);
+          announce.buildGameAnnounceWithHost(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description, hostAddress, serverPort);
         } else {
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(0);
-          const newGameOption = announceConfig.getNewGameOption();
+          const gameType = announceConfig.getGameType();
           const locationName = announceConfig.getLocationName();
           const maxPlayers = this.getMaxPlayersValue();
           const playerCount = this.getPlayerEntryCount();
@@ -770,7 +770,7 @@ export class CNewGameScreen {
           const gameKey = this.registeredGameKey;
           const peerId = this.registeredPeerId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, newGameOption, mapName, description);
+          announce.buildGameAnnounce(clientId, peerId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description);
         }
         packetQueue.enqueuePacket(announce);
         this.lastAnnounceTick = readTickCount() | 0;
@@ -832,8 +832,8 @@ export class CNewGameScreen {
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
-          const gameMode = this.newGameOptionSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(gameMode, maxPlayers, mapName, description, startingMoney, alliedVictory);
+          const gameType = this.gameTypeSpinner.getValue();
+          settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description, startingMoney, alliedVictory);
         }
         result = (comm as GameCommunication).sendPacket(settingsPacket);
         if (result === 0) {
