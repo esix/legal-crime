@@ -10,11 +10,11 @@ import { initLayout } from "../runtime/layouts.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { cString, crtChkstk } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
-import { drawShadowedTextAligned, textLines } from "./text.ts";
+import { textLines } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
-import { ALIGNED_TEXT_COLOR, FONT } from "./textStyle.ts";
+import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "./textStyle.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 import type { CText } from "../host/draw.ts";

@@ -17,10 +17,10 @@ import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { crtChkstk } from "./crt.ts";
 import { readEpisodeMapName, readEpisodeSection } from "./episode.ts";
 import { MENU_SOUND } from "./soundIds.ts";
-import { drawShadowedTextAligned, textLines } from "./text.ts";
+import { textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { CONFIG_FILE_PATH, Rect, SCENARIO } from "./classes.ts";
-import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT } from "./textStyle.ts";
+import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, drawShadowedTextAligned, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CMapList, CScrollBar } from "./classes.ts";
 // </imports>
