@@ -39,7 +39,7 @@ import { initLayout } from "../runtime/layouts.ts";
 import { cadd, cbyte, highUint16, idiv32, int16, ugt, uint16 } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
-import { mainWindowProc, shutdownAppWindow } from "./app.ts";
+import { GAME_TITLE, mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { deleteListCommunication } from "./application/menuScreens.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
@@ -503,7 +503,7 @@ export class CApp {
         // SM_CYSCREEN is queried before SM_CXSCREEN.
         const screenH = GetSystemMetrics(SM_CYSCREEN);
         const screenW = GetSystemMetrics(SM_CXSCREEN);
-        const hwnd = CreateWindowExA(0, "Legal Crime", "«Чикаго, 1932: Дон Капоне»", WS_POPUP, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
+        const hwnd = CreateWindowExA(0, "Legal Crime", GAME_TITLE, WS_POPUP, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
         if (!hwnd) {
             appendErrorLog("Window creation failed!", 919);
             return 0;

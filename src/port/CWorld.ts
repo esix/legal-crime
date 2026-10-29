@@ -37,7 +37,7 @@
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
-import { isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
+import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
@@ -1015,7 +1015,7 @@ export class CWorld {
         const localPlayer = this.getLocalPlayer();
         const playerName = (localPlayer as CLocalPlayer).getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);   // "Welcome to %s, %s !"
-        const message = format(fmt, "«Чикаго, 1932: Дон Капоне»", playerName);
+        const message = format(fmt, GAME_TITLE, playerName);
         postGameMessage(MESSAGE_KIND.INFO, hqPos, message);
         return;
     }
