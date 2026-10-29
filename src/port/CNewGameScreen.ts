@@ -213,7 +213,7 @@ export class CNewGameScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.gameDescriptionInput.destructTextBox();
-      this.mapList.clearMaps();
+      this.mapList.destroyMapList();
       this.playerEntries.destroySetupPlayerList();
       this.startingMoneySpinner.destructSlider();
       this.playerInfoTextInput.destructTextBox();

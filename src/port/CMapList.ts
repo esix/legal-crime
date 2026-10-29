@@ -30,8 +30,8 @@ export class CMapList {
     }
 
     // Original: sub_448350 at 0x448350
-    /** Removes and deletes every map item, then resets the list. */
-    clearMaps() {
+    /** Destructor: removes and deletes every map item, then destroys the list. */
+    destroyMapList() {
       let mapItem = this.maps.moveFirst();
       if (mapItem !== 0) {
         do {

@@ -108,7 +108,7 @@ export class CScenarioScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.scrollBar.destructSlider();
-      this.mapList.clearMaps();
+      this.mapList.destroyMapList();
     }
 
     // Original: sub_4648c5 at 0x4648c5
