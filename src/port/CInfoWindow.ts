@@ -17,7 +17,7 @@ import { Rect } from "./classes.ts";
 import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "./textStyle.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
-import type { CText } from "../host/draw.ts";
+import type { CText } from "../runtime/mem.ts";
 
 // char* addresses of the file names "episode\\ep1.epi" .. "episode\\ep21.epi" whose TIPTEXT sections fill the
 // tip table (one row per file). Table at 0x48dcf4.

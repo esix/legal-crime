@@ -37,7 +37,7 @@ export class CServerList {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.records.deleteAllItems();
       this.records.destroyList();
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_45efb3 at 0x45efb3
@@ -113,7 +113,7 @@ export class CServerList {
             record = this.records.moveNext();
           }
         }
-        return; // the original returns a stale value here
+        return;
       }
       record = this.records.moveFirst();
       while (record !== 0) {
@@ -132,17 +132,17 @@ export class CServerList {
           // refreshed record keeps its old position.
           this.setSortMode(mode);
         }
-        return; // the original returns a stale value here
+        return;
       }
       record = new CGameServerEntry().initGameServerEntry(pkt);
       if ((record as CGameServerEntry | 0) !== 0) {
         this.insertSorted(record);
-        return; // the original returns a stale value here
+        return;
       }
       if ((pkt as CDatagram | 0) !== 0) {
         pkt.destroy(1);
       }
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_45f1e8 at 0x45f1e8
@@ -174,7 +174,7 @@ export class CServerList {
         }
       }
       tmpList.destroyList();
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_45f0b6 at 0x45f0b6

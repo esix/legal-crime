@@ -333,7 +333,7 @@ export class CPlayer extends CGameObject {
     setRelation(otherPlayer: CPlayer | 0, relation: number) {
       let idx = 0;
       if (otherPlayer === 0) {
-        return; // the original returns a stale value here
+        return;
       }
       const otherId = otherPlayer.getObjectId();
       if (uint16(this.relationTable[0].playerId) !== 0) {
@@ -501,12 +501,12 @@ export class CPlayer extends CGameObject {
         button = (button + 1) | 0;
       } while (ult(button, SMALL_BUTTON_END));
       if (this.findRecruitBase() === 0) {
-        return;                             // the original returns a stale value here
+        return;
       }
       // Only while no recruit command runs (progress -1).
       const p = this.getRecruitProgress();
       if (!x87Lt(fromDouble(p), fromInt32(0))) {
-        return;                             // the original returns a stale value here
+        return;
       }
       const thugPrice = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
       const thugFmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
@@ -523,7 +523,7 @@ export class CPlayer extends CGameObject {
           setGameHudButton(entry.slot, FIRST_SMALL_BUTTON + entry.slot, entry.sprite, message, entry.hotkey);
         }
       }
-      return;                               // the original returns a stale value here
+      return;
     }
 
     // Original: sub_432384 at 0x432384

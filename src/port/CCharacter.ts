@@ -123,8 +123,9 @@ const DISGUISE_HOURS = 0x3c;
 // time 0.
 const NEVER_EXPOSED_TIME = -62;
 // lastVoiceTick before the first order voice (the constructor's value, in milliseconds): far enough in the past that
-// the first order plays the normal voice, not the "hurry" one (QUICK_ORDER_WINDOW_MS). The compare is signed, so once
-// the tick count passes 2^31 (about 24.9 days after the machine started) the first order plays the "hurry" voice.
+// the first order plays the normal voice, not the "hurry" one (QUICK_ORDER_WINDOW_MS). The compare is signed, so while
+// the tick count is between 2^31 and 2^32 (about 24.9 to 49.7 days after the machine started) the first order plays
+// the "hurry" voice.
 const NO_VOICE_YET_TICK = -1000;
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;

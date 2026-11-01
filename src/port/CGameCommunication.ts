@@ -89,7 +89,7 @@ export class CGameCommunication {
     // Original: sub_4447e0 at 0x4447e0
     /** Store the max-player count under the mutex (base: no-op). */
     setMaxPlayers(count: number) {
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_4447f0 at 0x4447f0

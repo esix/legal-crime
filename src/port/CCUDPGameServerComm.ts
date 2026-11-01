@@ -317,7 +317,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           appendErrorLog("CCUDPGameServerComm::Stop wait failed", err);
         }
       }
-      return; // the original returns a stale value here, which no caller reads
+      return;
     }
 
     // Original: sub_465e43 at 0x465e43
@@ -399,7 +399,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Original: sub_466430 at 0x466430 (an empty function)
     /** Slot 0x44: does nothing. */
     getCommError() {
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_465fd8 at 0x465fd8
@@ -796,7 +796,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       this.gamePacketInbox.destroyList();
       this.sendQueue.destroyList();
       this.receiveQueue.destroyList();
-      return; // the original returns a stale value here
+      return;
     }
 }
 

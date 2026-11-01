@@ -249,12 +249,12 @@ export class CBusinessBuilding extends CStaticObject {
         case BUILDING_COMMAND.MENU_TROUBLESHOOTING: case BUILDING_COMMAND.MENU_SUPPORT: {
           G.businessMenuBuilding = this;
           G.businessMenuKind = int16(cmd + -2);
-          return; // the original returns a stale value here
+          return;
         }
         case BUILDING_COMMAND.MENU_BACK: {
           G.businessMenuBuilding = this;
           G.businessMenuKind = 0;
-          return; // the original returns a stale value here
+          return;
         }
         case BUILDING_COMMAND.BROWNOUT: {
           let command = new CObjectActionCommand();
@@ -269,7 +269,7 @@ export class CBusinessBuilding extends CStaticObject {
         default: {
           // any other id
           if (cmd < BUILDING_COMMAND.UPGRADE_FIRST) {
-            return; // the original returns a stale value here
+            return;
           }
           const command = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, this,
             cmd + -BUILDING_COMMAND.UPGRADE_FIRST);
@@ -300,7 +300,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
         case BUILDING_COMMAND.SET_TRAINING_CENTER: {
           if (this.owner === 0) {
-            return; // the original returns a stale value here
+            return;
           }
           if (this.getBusinessCategory() !== BUSINESS_CATEGORY.TRAINING_CENTER) {
             return;
@@ -323,7 +323,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
         case BUILDING_COMMAND.DEMOLISH: {
           if (sender === 0) {
-            return; // the original returns a stale value here
+            return;
           }
           if (this.isAlive() === 0) {
             return;
@@ -346,7 +346,7 @@ export class CBusinessBuilding extends CStaticObject {
           return;
         }
         default:
-          return; // the original returns a stale value here
+          return;
       }
     }
 
@@ -518,7 +518,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (selected === 0 && this === G.businessMenuBuilding) {
         G.businessMenuBuilding = 0;
       }
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_422d82 at 0x422d82

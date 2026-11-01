@@ -475,7 +475,7 @@ export class CHotelHQ extends CStaticObject {
         playGameSound(SOUND.SELECT, 0);
       }
       this.selectionMarkerFrame = 0;
-      return;                                                  // the original returns a stale value here
+      return;
     }
 
     // Original: sub_4166b0 at 0x4166b0

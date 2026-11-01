@@ -40,7 +40,7 @@ export function runUdpCommReceiveThread(comm: CCUDPGameCommunication) {
   comm.runThreadLoop();
   crtEndThread();
   // unreachable after _endthread
-  return;                                             // the original returns a stale value
+  return;
 }
 
 // vtable 0x48dee4
@@ -544,7 +544,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           appendErrorLog("CCUDPGameCommunication::Stop wait failed", GetLastError());
         }
       }
-      return;                                             // the original returns a stale value
+      return;
     }
 
     // Original: sub_459e06 at 0x459e06

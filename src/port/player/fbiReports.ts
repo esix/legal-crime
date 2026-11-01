@@ -56,7 +56,7 @@ export function runTimedFavourEffects(player: CPlayer) {
         const action = TIMED_EFFECT_ACTIONS[slotIdx];
         const caseIdx = (action - FAVOUR.REVEAL_BUSINESS) | 0;
         if (ugt(caseIdx, 8)) {
-          return;                       // the original returns a stale value here
+          return;
         }
         // The original returns a stale value after each effect.
         switch (action) {
@@ -91,7 +91,7 @@ export function runTimedFavourEffects(player: CPlayer) {
     }
     slot = int16(slot - 1);
   } while (slot >= 0);
-  return;                               // the original returns a stale value here
+  return;
 }
 
 // Part of runTimedFavourEffects (sub_431542; the original has a copy in the REVEAL_BUSINESS and REVEAL_GANGSTER

@@ -226,13 +226,13 @@ export class CBlockBase extends CStaticObject {
     // weeks, one week or 3.5 days. Returns nothing.
     handleNotification(eventCode: number, sender: CPlayer | 0) {
       if (int16(eventCode) !== BLOCK_COMMAND.BROWNOUT) {
-        return;                               // the original returns a stale value
+        return;
       }
       if (sender === 0) {
-        return;                               // the original returns a stale value
+        return;
       }
       if (!this.isBrownoutOver()) {
-        return;                               // the original returns a stale value
+        return;
       }
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_TWO_WEEKS)) {
         let minutes = getMinutesPerWeek();

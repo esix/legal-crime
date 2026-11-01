@@ -137,7 +137,7 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_429d94 at 0x429d94
     // Empty; commandId is unused.
     issueCommand(commandId: number) {
-      return; // the original returns a stale value here
+      return;
     }
 
     // Original: sub_429da0 at 0x429da0

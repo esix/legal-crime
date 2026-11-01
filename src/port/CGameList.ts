@@ -47,7 +47,7 @@ export class CGameList {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.gameRecords.deleteAllItems();
       this.gameRecords.destroyList();
-      return; // the original returns a stale value
+      return;
     }
 
     // Original: sub_436cb0 at 0x436cb0
@@ -277,7 +277,7 @@ export class CGameList {
         }
       }
       tmpList.destroyList();
-      return; // the original returns a stale value
+      return;
     }
 }
 

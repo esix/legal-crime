@@ -6,9 +6,6 @@ import { G } from "../runtime/globals.ts";
 import { cbyte, int8 } from "../runtime/mem.ts";
 import { CTYPE, ctypeFlags, format } from "./crt.ts";
 // </imports>
-// TODO(r16): the last importers of these two names (CScenarioScreen, CInfoWindow, newGameScreen/frame,
-// joinGameScreen/frame) switch to ./textStyle.ts, then this re-export goes.
-export { drawShadowedText, drawShadowedTextAligned } from "./textStyle.ts";
 import type { CText } from "../runtime/mem.ts";
 
 // Original: sub_404fd8 at 0x404fd8

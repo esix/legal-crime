@@ -133,7 +133,7 @@ export class CRelayGame {
           node = node.getNext();
         } while (node);
       }
-      return; // the original returns a stale value here (0 when the loop ran)
+      return;
     }
 
 }

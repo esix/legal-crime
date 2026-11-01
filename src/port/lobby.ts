@@ -36,7 +36,7 @@ export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): v
   // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
   list.deleteAllItems();
   list.destroyList();
-  return; // the original returns a stale value
+  return;
 }
 
 // Original: sub_45f460 at 0x45f460
@@ -105,7 +105,7 @@ export function destroyChatLineList(chatList: CList<CLobbyChatLine>): void {
     // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
     chatList.deleteAllItems();
     chatList.destroyList();
-    return; // the original returns a stale value
+    return;
 }
 
 // Original: sub_45f790 at 0x45f790
@@ -203,7 +203,7 @@ export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
     // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
     playerList.deleteAllItems();
     playerList.destroyList();
-    return; // the original returns a stale value
+    return;
 }
 
 // Original: sub_45fb13 at 0x45fb13
