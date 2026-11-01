@@ -41,7 +41,8 @@ const MIN_TICKS_PER_SECOND = 3;
 export const TIMER_MS_PER_SECOND = 0x3f3;
 
 // Shared tail blocks (targets of several jumps in the original, at the address in each comment); each call
-// ends the message: the handlers below return right after it.
+// ends the message: the handlers below return right after it, except the Esc key in onKeyDownMessage, which
+// goes on to the open screens after closing the main menu.
 // 0x41b063: WM_CLOSE to hwnd (postCloseToHwnd); 0x41be41: WM_CLOSE to the main window (postCloseToMainWindow).
 
 // 0x41bb74: CD music level from the config, then Welcome.wav

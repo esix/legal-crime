@@ -80,7 +80,7 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 // and 0x4796b4).
 //   name           business name
 //   price          purchase price; it also picks the value tier, and so the permit, raid and demolish favours
-//                  (getBusinessValueTier in cityMap.ts)
+//                  (getBusinessValueTier in favours.ts)
 //   income         base income per week, paid out in 441 slots (CBusinessBuilding's onIncomeSlotEvent); a negative
 //                  income is an upkeep the owner pays
 //   tier           size tier (1..4); block cells ask for tier 1/2/3, 0 = any

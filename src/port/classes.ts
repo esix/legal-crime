@@ -123,9 +123,10 @@
 //   nothing enforces). `import type` lines may sit inside the block or follow the closing marker. Most files
 //   without imports, and most host/ and runtime/ files, have no markers; a few have an empty pair or (host/winmain.ts)
 //   markers of their own.
-// Helper folders: character/, business/ and player/ hold functions that their class imports, and they import
-//   classes.ts back. Inside that cycle a module-level use of a classes.ts value (say, a table built from a constant
-//   of a class file) would read it before it is initialised; use such values only inside function bodies.
+// Helper folders: the subfolders of port/ (character/, business/, world/, gameScreen/, ...) hold functions that a
+//   class file imports, and most of them import values from classes.ts back. Inside that cycle a module-level use of
+//   a classes.ts value (say, a table built from a constant of a class file) would read it before it is initialised;
+//   use such values only inside function bodies.
 // Safety net: test/replay.mjs plays the scenarios in test/scenarios headless and compares frames, audio and
 //   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation,
 //   the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) this code was converted from, which

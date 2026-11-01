@@ -240,7 +240,8 @@ export class CAIPlayer extends CPlayer {
     // Gives an idle AI unit an order: attack intruderTarget, attack the local player's recruit base, attack
     // rivalTarget's recruit base (all ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME,
     // either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
-    // when the distance >= 10.0f. A thug always goes to the business search, so the AI never orders a thug to attack.
+    // when the distance >= 10.0f. A thug always goes to the business search, so the AI only ever orders a thug to
+    // extort a business (the search's CExtortCommand), never to attack.
     // The original returns the result of its last call or test; the only caller (orderIdleUnits) ignores it.
     /** Order a unit to attack targets, hunt businesses, or return to the recruit base. */
     assignUnitOrder(unit: CCharacter) {

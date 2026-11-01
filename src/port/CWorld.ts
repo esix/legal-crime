@@ -31,8 +31,9 @@
 //   2. when every player has acknowledged, that issues CTurnBeginControl(syncPhase + 1 mod 0x80), which runs at once
 //      and calls beginLockstepTurn;
 //   3. the next runSchedulerTick sees the new phase and advances the scheduler one hour.
-// So a game hour takes about one real second. In a network game startsOwnTurns is 0 on every machine: the comm
-// builds the TURN_BEGIN control itself (CGameCommunication.ts) and it arrives through receiveRelayedCommand.
+// So a game hour takes about one real second. In a network game startsOwnTurns is 0 on every machine: the TURN_BEGIN
+// control comes from the comm (built by CCUDPGameCommunication.advanceTurnIfAllReady, or sent by the game server to
+// a server comm; "Turns" in CGameCommunication.ts) and arrives through receiveRelayedCommand.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";

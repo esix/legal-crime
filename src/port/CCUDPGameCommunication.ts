@@ -467,9 +467,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           }
           this.advanceTurnIfAllReady();
           // The drop rule: a connected slot silent for DROP_SILENCE_MS is disconnected here (dropPlayer broadcasts a
-          // PLAYER_DROPPED notice). A disconnected slot is removed, and a DROP_PLAYER message queued for the game,
-          // only once it holds at least activeCount - 1 drop notices (activeCount: the connected in-game slots
-          // counted above) and its drop turn is the current turn.
+          // PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected slot is removed, and a
+          // DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop notices
+          // (activeCount: the connected in-game slots counted above) and its drop turn is the current turn.
           slot = this.playerSlots.moveFirst();
           if (slot !== 0) {
             dropQuorum = activeCount - 1;
@@ -713,8 +713,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     //   PLAYER_DROPPED: a drop notice; RELAY: a relayed turn packet of a dropped player.
     // (The original switches through a jump table on type - JOIN_REQUEST; parseControlType returns an int32, so a
     // switch on the type takes the same case.)
-    // A PLAYER_DROPPED notice counts in the dropped slot's dropNoticeCount (see the drop rule in runThreadLoop) and
-    // disconnects the slot if it was still connected.
+    // A PLAYER_DROPPED notice is ignored when this player sent it, when the dropped slot is unknown, or when this
+    // player's own slot is not in the game. Otherwise it counts in the dropped slot's dropNoticeCount (see the drop
+    // rule in runThreadLoop) and disconnects the slot if it was still connected.
     /** Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet. */
     dispatchControlPacket(packet: CPacketAck): void {
       switch (packet.parseControlType()) {

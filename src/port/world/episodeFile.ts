@@ -176,8 +176,10 @@ function parsePlayerLines(world: CWorld, reader: EpisodeReader): boolean {
         }
         const [episodeId, aiLevel, startsWithHq, name] = player.values;
         const kind = int16(aiLevel) === 0 ? PLAYER_KIND.LOCAL_HUMAN : PLAYER_KIND.AI;
-        // Every episode player gets player id 1, as in the original; the players are told apart only by their
-        // episode id (see the Original bug note in CAddEpisodePlayerControl.onTimerEvent).
+        // Every episode player gets player id 1, as in the original, and carries its episode id (setEpisodeId). So
+        // CAddEpisodePlayerControl.onTimerEvent makes every line this machine's player (CLocalPlayer or CAIPlayer)
+        // when the local player number is 1, and a plain CPlayer otherwise; its Original bug note covers an AI line
+        // in that second case.
         const control = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, kind, name, int16(startsWithHq), aiLevel, episodeId);
         if ((control as CAddEpisodePlayerControl | 0) === 0) {
             appendErrorLog("Add player failed!", 109);

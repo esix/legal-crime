@@ -16,8 +16,9 @@
 //   4. The victim's adjustHitPoints (character/combat.ts, then CMapObject.adjustHitPoints).
 //   5. onDestroyed (character/combat.ts), then the CHARACTER_EVENT.DEATH_ANIMATION events (onTimerEvent here).
 //   6. The muzzle flash: shotEffectFrame, drawn by drawMobile (character/animation.ts).
-// Other attackers: fortified businesses (CBusinessBuilding), CExtortCommand, and a terrorist, who attacks his own
-// cell when killed and blows himself up at the end of every attack call. A unit order (CUnitOrderCommand) only moves
+// Other attackers: fortified businesses (CBusinessBuilding), CExtortCommand, and a terrorist, who attacks his host
+// object when killed by someone (a non-zero killer) and blows himself up at the end of every attack call that gets
+// past its early returns. A unit order (CUnitOrderCommand) only moves
 // the unit; the scan cancels it when the unit engages.
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
@@ -122,7 +123,8 @@ const DISGUISE_HOURS = 0x3c;
 // time 0.
 const NEVER_EXPOSED_TIME = -62;
 // lastVoiceTick before the first order voice (the constructor's value, in milliseconds): far enough in the past that
-// the first order never plays the "hurry" voice (QUICK_ORDER_WINDOW_MS).
+// the first order plays the normal voice, not the "hurry" one (QUICK_ORDER_WINDOW_MS). The compare is signed, so once
+// the tick count passes 2^31 (about 24.9 days after the machine started) the first order plays the "hurry" voice.
 const NO_VOICE_YET_TICK = -1000;
 // Fraction of the maximum hit points healed per heal tick (float32 0.1).
 const HEAL_FRACTION = 0.10000000149011612;

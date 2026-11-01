@@ -133,10 +133,10 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430790 at 0x430790
-    // While netIncome > 0 the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
+    // If netIncome > 0, the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
     // bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
     // favourPoints[body]; the cash gets amount - pool + what is left of the pool after the four shares (truncated
-    // after each subtraction). Returns that amount.
+    // after each subtraction). Otherwise the cash gets the whole amount. Returns what the cash got.
     /** Add income to cash after diverting the bribe shares into the per-body bribe totals and favour points. */
     addIncome(amount: number) {
       let adjusted = amount | 0;
