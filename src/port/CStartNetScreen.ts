@@ -11,7 +11,7 @@ import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
 import { cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
+import { CDatagram, CInfoWindow, DATAGRAM_TYPE, GAME_SORT, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets } from "./lobby.ts";
@@ -497,28 +497,28 @@ export class CStartNetScreen {
       // sort mode buttons
       if (headerX >= SORT_HOST_HEADER.left && headerX <= SORT_HOST_HEADER.right && mouseY >= SORT_HOST_HEADER.top && mouseY <= SORT_HOST_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        if (gameList.getSortMode() !== 0) {
-          gameList.setSortMode(0);
+        if (gameList.getSortMode() !== GAME_SORT.HOST_LOCATION) {
+          gameList.setSortMode(GAME_SORT.HOST_LOCATION);
         } else {
-          gameList.setSortMode(2);
+          gameList.setSortMode(GAME_SORT.HOST_NAME);
         }
         return 0;
       }
       if (headerX >= SORT_PLAYERS_HEADER.left && headerX <= SORT_PLAYERS_HEADER.right && mouseY >= SORT_PLAYERS_HEADER.top && mouseY <= SORT_PLAYERS_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        gameList.setSortMode(3);
+        gameList.setSortMode(GAME_SORT.DESCRIPTION);
         return 0;
       }
       if (headerX >= SORT_OPTION_HEADER.left && headerX <= SORT_OPTION_HEADER.right && mouseY >= SORT_OPTION_HEADER.top && mouseY <= SORT_OPTION_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        gameList.setSortMode(5);
+        gameList.setSortMode(GAME_SORT.GAME_TYPE);
         return 0;
       }
       if (headerX < SORT_COMMENT_HEADER.left || headerX > SORT_COMMENT_HEADER.right || mouseY < SORT_COMMENT_HEADER.top || mouseY > SORT_COMMENT_HEADER.bottom) {
         return 0;
       }
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-      gameList.setSortMode(4);
+      gameList.setSortMode(GAME_SORT.COMMENT);
       return 0;
     }
 

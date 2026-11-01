@@ -2,6 +2,7 @@
 // <imports>
 import { highInt16, int16, setHi16, setLo16, ugt, ult } from "../runtime/mem.ts";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
+import { DIRECTION } from "./classes.ts";
 import { pow } from "./crt.ts";
 // </imports>
 import type { X87 } from "../runtime/x87.ts";
@@ -15,21 +16,21 @@ export function isUnsignedLess(a: number, b: number): number {
 // Original: sub_427c28 at 0x427c28
 // packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table; other
 // directions leave the cell unchanged.
-/** Returns the packed cell moved one square in direction 0..3 (x-1, y+1, x+1, y-1). */
+/** Returns the packed cell moved one square in a DIRECTION (0..3: x-1, y+1, x+1, y-1). */
 export function stepCellInDirection(packedCell: number, direction: number): number {
     let v = packedCell;                                          // modified in place by the original
     const dir = int16(direction);
     switch (dir) {
-        case 0:
+        case DIRECTION.X_MINUS:
             v = setLo16(v, int16(v) - 1);
             break;
-        case 1:
+        case DIRECTION.Y_PLUS:
             v = setHi16(v, highInt16(v) + 1);
             break;
-        case 2:
+        case DIRECTION.X_PLUS:
             v = setLo16(v, int16(v) + 1);
             break;
-        case 3:
+        case DIRECTION.Y_MINUS:
             v = setHi16(v, highInt16(v) - 1);
             break;
     }
