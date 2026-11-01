@@ -26,8 +26,8 @@ export function updateButtonFlags(screen: CNewGameScreen) {
     if ((screen.registeredSessionId | 0) !== -1 || G.networkFromCommandLine !== 0) {
       const count = entries.items.getSignedCount();
       const playersSpin = screen.maxPlayersSpinner;
-      if (!((playersSpin.getMinValue() | 0) > count)) {
-        if (!((playersSpin.getValue() | 0) < count)) {
+      if ((playersSpin.getMinValue() | 0) <= count) {
+        if ((playersSpin.getValue() | 0) >= count) {
           canStart = true;
         }
       }
@@ -56,26 +56,24 @@ export function updateButtonFlags(screen: CNewGameScreen) {
 /** Sets the ranges of the player and map list scroll bars (8 visible rows each) and clamps their values. */
 export function updateListScrollRanges(screen: CNewGameScreen) {
   let count = (screen.playerEntries.items.getSignedCount() + -LIST_VISIBLE_ROWS) | 0;
+  const playerBar = screen.playerListScrollBar;
   if (count > 0) {
-    const playerBar = screen.playerListScrollBar;
     playerBar.setMaxValue(count);
     if ((playerBar.getValue() | 0) > count) {
       playerBar.setValue(count);
     }
   } else {
-    const playerBar = screen.playerListScrollBar;
     playerBar.setMaxValue(0);
     playerBar.setValue(0);
   }
   count = (screen.mapList.getMapCount() + -LIST_VISIBLE_ROWS) | 0;
+  const mapBar = screen.mapListScrollBar;
   if (count > 0) {
-    const mapBar = screen.mapListScrollBar;
     mapBar.setMaxValue(count);
     if ((mapBar.getValue() | 0) > count) {
       mapBar.setValue(count);
     }
   } else {
-    const mapBar = screen.mapListScrollBar;
     mapBar.setMaxValue(0);
     mapBar.setValue(0);
   }
@@ -178,13 +176,13 @@ export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, confi
 export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: GameCommunication | 0) {
   let text: string;
   let rowY = NG_LAYOUT.playerList.top;
-  const rowEntries = screen.playerEntries;
-  let item = rowEntries.getFirstOrNextItem(1);
+  const entries = screen.playerEntries;
+  let item = entries.getFirstOrNextItem(1);
   let count = 0;
   if ((screen.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
     const playerBar = screen.playerListScrollBar;
     do {
-      item = rowEntries.getFirstOrNextItem(0);
+      item = entries.getFirstOrNextItem(0);
       count = (count + 1) | 0;
       if ((playerBar.getValue() | 0) <= count) break;
     } while (item !== 0);
@@ -240,9 +238,9 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
         }
         rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
-      item = rowEntries.getFirstOrNextItem(0);
+      item = entries.getFirstOrNextItem(0);
       if (item === 0) break;
-      if (!(((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY)) break;
+      if (((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) <= rowY) break;
     }
   }
 }
@@ -278,14 +276,14 @@ export function drawMapRows(screen: CNewGameScreen, backBuf: Surface) {
 
 /** Blits a ready mark on the visible row of each ready player (the local player's entry has no row). */
 export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect: Rect) {
-  const markEntries = screen.playerEntries;
-  let item = markEntries.getFirstOrNextItem(1);
+  const entries = screen.playerEntries;
+  let item = entries.getFirstOrNextItem(1);
   let count = 0;
   let rowY = NG_LAYOUT.playerList.top;
   if ((screen.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
     const playerBar = screen.playerListScrollBar;
     do {
-      item = markEntries.getFirstOrNextItem(0);
+      item = entries.getFirstOrNextItem(0);
       count = (count + 1) | 0;
       if ((playerBar.getValue() | 0) <= count) break;
     } while (item !== 0);
@@ -302,7 +300,7 @@ export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect
         }
         rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
-      item = markEntries.getFirstOrNextItem(0);
+      item = entries.getFirstOrNextItem(0);
       if (item === 0) break;
     } while (((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY);
   }
@@ -324,8 +322,8 @@ export function drawAlliedVictoryTick(screen: CNewGameScreen, backBuf: Surface, 
  * Returns 0 when the walk ends; drawScreen returns it.
  */
 export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommunication | 0) {
-  const pruneEntries = screen.playerEntries;
-  let item = pruneEntries.getFirstOrNextItem(1);
+  const entries = screen.playerEntries;
+  let item = entries.getFirstOrNextItem(1);
   if (item === 0) {
     return item;
   }
@@ -335,15 +333,15 @@ export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommun
       const playerId = item.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
         // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 goes to the first item).
-        pruneEntries.deleteFirstItem();
-        item = pruneEntries.getFirstOrNextItem(1);
+        entries.deleteFirstItem();
+        item = entries.getFirstOrNextItem(1);
         if (item === 0) {
           return item;
         }
         continue;
       }
     }
-    item = pruneEntries.getFirstOrNextItem(0);
+    item = entries.getFirstOrNextItem(0);
     if (item === 0) {
       return item;
     }

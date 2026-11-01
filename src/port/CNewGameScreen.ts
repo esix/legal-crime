@@ -441,7 +441,7 @@ export class CNewGameScreen {
           }
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const srcRect = new Rect();
-          if ((index) <= 0) {
+          if (index <= 0) {
             const entryList = this.playerEntries;
             let item = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
@@ -601,9 +601,8 @@ export class CNewGameScreen {
     handleMouseUp(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
-      const flag = 1;
-      this.isAnnounceDirty = flag;
-      this.gameTypeSpinner.dragThumb(px, py, flag);
+      this.isAnnounceDirty = 1;
+      this.gameTypeSpinner.dragThumb(px, py, 1);
       this.maxPlayersSpinner.dragThumb(px, py, 1);
       this.mapListScrollBar.dragThumb(px, py, 1);
       this.playerListScrollBar.dragThumb(px, py, 1);
@@ -624,8 +623,7 @@ export class CNewGameScreen {
       let i = 0;
       do {
         const btn = NG_BUTTONS[i];
-        if (!(btn.left > px) && !(px > btn.right) &&
-            !(py < btn.top) && !(py > btn.bottom)) {
+        if (btn.left <= px && px <= btn.right && py >= btn.top && py <= btn.bottom) {
           if (i === 0) {
             if (this.hasSelectedPlayer !== 0) {
               hit = i;

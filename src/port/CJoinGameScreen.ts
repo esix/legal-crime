@@ -235,7 +235,7 @@ export class CJoinGameScreen {
       if (mx >= JOIN_LAYOUT.readyBox.left && mx <= JOIN_LAYOUT.readyBox.right && my >= JOIN_LAYOUT.readyBox.top && my <= JOIN_LAYOUT.readyBox.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         // only the low word of the result is stored
-        this.isReady = ((1 - this.isReady) << 16) >> 16;
+        this.isReady = int16(1 - this.isReady);
         return 0;
       }
       return 0;
@@ -386,11 +386,7 @@ export class CJoinGameScreen {
           if (G.app.hasInfoWindow() !== 0) {
             return;
           }
-          let errorWindow: CInfoWindow | 0 = new CInfoWindow();
-          if (errorWindow) {
-            const title = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11);   // "Error"
-            errorWindow = errorWindow.initInfoWindow(title, 1);
-          }
+          const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11), 1);   // "Error"
           if ((errorWindow as CInfoWindow | 0) === 0) {
             return;
           }
@@ -417,10 +413,7 @@ export class CJoinGameScreen {
         if (session === 0) {
           return;
         }
-        let request: CDatagram | 0 = new CDatagram();
-        if (request) {
-          request = request.initDatagram();
-        }
+        const request = new CDatagram().initDatagram();
         if (request === 0) {
           return;
         }
@@ -442,10 +435,7 @@ export class CJoinGameScreen {
         return;
       }
       this.lastPollTick = readTickCount() >>> 0;
-      let packet: CPacket | 0 = new CPacket();
-      if (packet) {
-        packet = packet.initPacket();
-      }
+      const packet = new CPacket().initPacket();
       if (packet === 0) {
         return;
       }
@@ -475,11 +465,7 @@ export class CJoinGameScreen {
           return;
         }
         // the packet is not deleted on this path
-        let errorWindow: CInfoWindow | 0 = new CInfoWindow();
-        if (errorWindow) {
-          const title = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15);   // "Error"
-          errorWindow = errorWindow.initInfoWindow(title, 1);
-        }
+        const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15), 1);   // "Error"
         if ((errorWindow as CInfoWindow | 0) === 0) {
           return;
         }

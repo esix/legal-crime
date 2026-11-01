@@ -96,17 +96,16 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
   let text: string;
   let rowY = JOIN_LAYOUT.playerList.top;
   let count = 0;
-  const skipList = screen.playerList;
-  let entry: CGameSetupPlayer | 0 = skipList.getFirstOrNextItem(1);
+  const playerList = screen.playerList;
+  let entry: CGameSetupPlayer | 0 = playerList.getFirstOrNextItem(1);
   if (entry !== 0 && (screen.playerListScrollBar.getValue() | 0) > 0) {
     do {
       count = (count + 1) | 0;
-      entry = skipList.getFirstOrNextItem(0);
+      entry = playerList.getFirstOrNextItem(0);
       if (entry === 0) break;
     } while ((screen.playerListScrollBar.getValue() | 0) > count);
   }
   if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
-    const rowList = screen.playerList;
     for (;;) {
       if (uint16(entry.getPlayerId()) === uint16(screen.playerSlotId)) {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
@@ -155,9 +154,9 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
         }
         rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
-      entry = rowList.getFirstOrNextItem(0);
+      entry = playerList.getFirstOrNextItem(0);
       if (entry === 0) break;
-      if (!(((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY)) break;
+      if (((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) <= rowY) break;
     }
   }
 }
@@ -166,17 +165,16 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
 export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, srcRect: Rect) {
   let rowY = JOIN_LAYOUT.playerList.top;
   let count = 0;
-  const markSkipList = screen.playerList;
-  let entry: CGameSetupPlayer | 0 = markSkipList.getFirstOrNextItem(1);
+  const playerList = screen.playerList;
+  let entry: CGameSetupPlayer | 0 = playerList.getFirstOrNextItem(1);
   if (entry !== 0 && (screen.playerListScrollBar.getValue() | 0) > 0) {
     do {
       count = (count + 1) | 0;
-      entry = markSkipList.getFirstOrNextItem(0);
+      entry = playerList.getFirstOrNextItem(0);
       if (entry === 0) break;
     } while ((screen.playerListScrollBar.getValue() | 0) > count);
   }
   if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
-    const markList = screen.playerList;
     do {
       if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
         if (uint16(entry.getReadyFlag()) !== 0) {
@@ -188,7 +186,7 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
         }
         rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
-      entry = markList.getFirstOrNextItem(0);
+      entry = playerList.getFirstOrNextItem(0);
       if (entry === 0) break;
     } while (((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY);
   }
@@ -199,8 +197,8 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
  * Returns 0 when the walk ends; drawScreen returns it.
  */
 export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommunication | 0) {
-  const pruneList = screen.playerList;
-  let entry: CGameSetupPlayer | 0 = pruneList.getFirstOrNextItem(1);
+  const playerList = screen.playerList;
+  let entry: CGameSetupPlayer | 0 = playerList.getFirstOrNextItem(1);
   if (entry === 0) {
     return 0;
   }
@@ -209,15 +207,15 @@ export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommu
       const playerId = entry.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
         // Original bug: this deletes the list's first entry, not the silent one (sub_4449f0 goes to the first item).
-        pruneList.deleteFirstItem();
-        entry = pruneList.getFirstOrNextItem(1);
+        playerList.deleteFirstItem();
+        entry = playerList.getFirstOrNextItem(1);
         if (entry === 0) {
           return 0;
         }
         continue;
       }
     }
-    entry = pruneList.getFirstOrNextItem(0);
+    entry = playerList.getFirstOrNextItem(0);
     if (entry === 0) {
       return 0;
     }
