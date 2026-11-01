@@ -9,6 +9,7 @@ import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
@@ -109,7 +110,7 @@ export class CCreditsScreen {
         blitRect.left = 0;
         blitRect.top = 0;
         blitRect.right = 0xc8;
-        blitRect.bottom = 0x2a;
+        blitRect.bottom = BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
       }
       blitRect.left = 0x64;
@@ -148,11 +149,11 @@ export class CCreditsScreen {
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
-      blitRect.top = 0x2a;
+      blitRect.top = BUTTON_HEIGHT;
       blitRect.right = 0xc8;
       blitRect.bottom = 0x54;
       primarySurf.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
-      Sleep(0xfa);
+      Sleep(BUTTON_PRESS_MS);
       return 1;
     }
 

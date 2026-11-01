@@ -19,6 +19,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, ALIGN_RIGHT, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
 import type { CAppStats, CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
@@ -244,7 +245,7 @@ export class CGameEndScreen {
         srcRect.left = 0;
         srcRect.top = 0;
         srcRect.right = 0x11b;
-        srcRect.bottom = 0x2a;
+        srcRect.bottom = BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, srcRect, EXIT_BUTTON.left, EXIT_BUTTON.top);
       }
       this.drawEndAnimation(backBuffer, srcRect);
@@ -580,13 +581,13 @@ export class CGameEndScreen {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         const srcRect = new Rect();
         srcRect.left = 0;
-        srcRect.top = 0x2a;
+        srcRect.top = BUTTON_HEIGHT;
         srcRect.right = 0x11b;
-        srcRect.bottom = (srcRect.top + 0x2a) | 0;
+        srcRect.bottom = (srcRect.top + BUTTON_HEIGHT) | 0;
         // hoveredButton is only ever 0 or -1
         const pressedPos = this.hoveredButton === 0 ? EXIT_BUTTON : EXIT_BUTTON_UNHOVERED_POS;
         primarySurf.drawSurface(this.buttonSurface, srcRect, pressedPos.left, pressedPos.top);
-        Sleep(0xfa);
+        Sleep(BUTTON_PRESS_MS);
         return 1;
       }
       if (clickY <= 0x90) {

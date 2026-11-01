@@ -8,6 +8,7 @@ import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { readTickCount } from "./gameTime.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -119,9 +120,9 @@ export class CMainMenuScreen {
       backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       if ((this.hoveredButton | 0) >= 0) {
         blitRect.left = 0;
-        blitRect.top = Math.imul(this.hoveredButton, 0x2a);
+        blitRect.top = Math.imul(this.hoveredButton, BUTTON_HEIGHT);
         blitRect.right = 0x11b;
-        blitRect.bottom = (blitRect.top + 0x2a) | 0;
+        blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
         backBuffer.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[this.hoveredButton].top);
       }
       if ((readTickCount() | 0) > ((this.lastAnimTick + 0xc8) | 0)) {
@@ -175,12 +176,12 @@ export class CMainMenuScreen {
           if (my < MENU_BUTTONS.rows[btnIndex].bottom) {
             const blitRect = new Rect();
             blitRect.left = 0;
-            blitRect.top = (Math.imul(btnIndex, 0x2a) + 0xd2) | 0;
+            blitRect.top = (Math.imul(btnIndex, BUTTON_HEIGHT) + 0xd2) | 0;
             blitRect.right = 0x11b;
-            blitRect.bottom = (blitRect.top + 0x2a) | 0;
+            blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
             primarySurf.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[btnIndex].top);
             G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-            Sleep(0xfa);
+            Sleep(BUTTON_PRESS_MS);
             return btnIndex + 1;
           }
         }

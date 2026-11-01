@@ -99,7 +99,8 @@
 //   fields of a class, in order                 runtime/layouts.ts
 //   static tables, texts, ids                   port/gameData.ts, gameText.ts, ids.ts, hudIds.ts, soundIds.ts,
 //                                               textGroups.ts; fonts, alignment and text colours in textStyle.ts;
-//                                               Win32 constants in runtime/winsdk.ts
+//                                               the menu buttons' row height and press time in uiStyle.ts; Win32
+//                                               constants in runtime/winsdk.ts
 //   C runtime, integer and float model          port/crt.ts, runtime/mem.ts, runtime/x87.ts
 //   small helpers through the global app        port/app.ts (game messages and sounds, banner, HUD buttons, comm
 //                                               status, the window procedure, the command-line parser)

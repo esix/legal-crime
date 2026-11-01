@@ -18,9 +18,10 @@ import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, 
 import { NET_PORT } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawAnimation, drawButtonHighlights, drawChatLines, drawConnectStatusPanel, drawLeavePanelOrFocusChat, drawLinkedServerComment, drawLobbyPlayers, drawOnlinePlayerCount, drawSelectedServerStatus, drawServerListPanel, drawSessionRows, drawTicker, redrawTickerStripEdges, updateHasChosenSession, updateListScrollRanges, updateServerStatusBlink } from "./startNetScreen/frame.ts";
-import { AREAS, BUTTON_PRESS_SLEEP_MS, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_COMMENT_HEADER, SORT_HOST_HEADER, SORT_OPTION_HEADER, SORT_PLAYERS_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
+import { AREAS, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_COMMENT_HEADER, SORT_HOST_HEADER, SORT_OPTION_HEADER, SORT_PLAYERS_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { unportedHtons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
 import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
@@ -486,7 +487,7 @@ export class CStartNetScreen {
             srcRect.bottom = AREAS[spriteRow].bottom;
             primary.drawSurface(this.buttonsSurface, srcRect, AREAS[i].left, AREAS[i].top);
             this.leaveState = 0;
-            Sleep(BUTTON_PRESS_SLEEP_MS);
+            Sleep(BUTTON_PRESS_MS);
             this.chosenButton = (i + 1) | 0;
             return 0;
           }

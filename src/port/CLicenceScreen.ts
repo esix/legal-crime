@@ -14,6 +14,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { LICENCE_CHECKSUM_MODULUS, LICENCE_ID_FIRST_CHECKED, Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { CTextWidget } from "./classes.ts";
@@ -170,13 +171,13 @@ export class CLicenceScreen {
         srcRect.left = 0;
         srcRect.top = 0;
         srcRect.right = 0xc6;
-        srcRect.bottom = 0x2a;
+        srcRect.bottom = BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
       }
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
-        srcRect.top = 0x2a;
+        srcRect.top = BUTTON_HEIGHT;
         srcRect.right = 0xc6;
         srcRect.bottom = 0x54;
         backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
@@ -250,7 +251,7 @@ export class CLicenceScreen {
           if (!writeTextFile("LCData.bin", text)) {
             return 0;
           }
-          Sleep(0xfa);
+          Sleep(BUTTON_PRESS_MS);
           return 1;
         }
       }
@@ -269,7 +270,7 @@ export class CLicenceScreen {
       srcRect.right = 0xc6;
       srcRect.bottom = 0xd2;
       primary.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
-      Sleep(0xfa);
+      Sleep(BUTTON_PRESS_MS);
       return 2;
     }
 

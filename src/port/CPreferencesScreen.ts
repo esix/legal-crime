@@ -15,6 +15,7 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { CONFIG_FILE_PATH, MAX_VIEW_INSET, Rect } from "./classes.ts";
 import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import type { Surface } from "../host/display.ts";
 import type { CScrollBar, CTextWidget } from "./classes.ts";
 // </imports>
@@ -194,7 +195,7 @@ export class CPreferencesScreen {
           srcRect.left = 0;
           srcRect.top = 0;
           srcRect.right = 0xc8;
-          srcRect.bottom = 0x2a;
+          srcRect.bottom = BUTTON_HEIGHT;
           dstX = PREFS_BUTTONS[0].left;
           dstY = PREFS_BUTTONS[0].top;
         } else if (hovered === 1) {
@@ -281,11 +282,11 @@ export class CPreferencesScreen {
           }
           const srcRect = new Rect();                      // stack-local SDK struct
           srcRect.left = 0;
-          srcRect.top = (Math.imul(button, 0x54) + 0x2a) | 0;
+          srcRect.top = (Math.imul(button, 0x54) + BUTTON_HEIGHT) | 0;
           srcRect.right = 0xc8;
-          srcRect.bottom = (srcRect.top + 0x2a) | 0;
+          srcRect.bottom = (srcRect.top + BUTTON_HEIGHT) | 0;
           primary.drawSurface(this.buttonSurface, srcRect, PREFS_BUTTONS[button].left, PREFS_BUTTONS[button].top);
-          Sleep(0xfa);
+          Sleep(BUTTON_PRESS_MS);
           return 1;
         }
         button = button + 1;
