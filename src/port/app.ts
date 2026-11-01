@@ -245,6 +245,15 @@ export function clearGameHudButton(buttonIndex: number): void {
     screen.clearHudButton(buttonIndex);
 }
 
+// The large HUD buttons, hudButtons 0..5 (the small recruit buttons follow at gameScreen/layout.ts FIRST_SMALL_BUTTON).
+const LARGE_HUD_BUTTON_COUNT = 6;
+/** Clears the six large HUD buttons in index order (the first step of most drawInfoPanel methods). */
+export function clearLargeHudButtons(): void {
+    for (let buttonIndex = 0; buttonIndex < LARGE_HUD_BUTTON_COUNT; buttonIndex++) {
+        clearGameHudButton(buttonIndex);
+    }
+}
+
 // Original: sub_4383b0 at 0x4383b0
 /** Configures a HUD command button on the game screen. */
 export function setGameHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number): void {

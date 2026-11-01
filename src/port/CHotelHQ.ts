@@ -5,7 +5,7 @@
 import { G } from "../runtime/globals.ts";
 import { int16, uint16, ult } from "../runtime/mem.ts";
 import { fromDouble, x87Lt } from "../runtime/x87.ts";
-import { clearGameHudButton, NO_MESSAGE_POS, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
+import { NO_MESSAGE_POS, clearLargeHudButtons, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET } from "./business/drawing.ts";
 import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, isIdleOrRecruiting, isRecruitCommand, setClass } from "./classes.ts";
 import { format } from "./crt.ts";
@@ -213,9 +213,7 @@ export class CHotelHQ extends CStaticObject {
       // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte stack buffers; an overflow of the
       // button text buffer would run into the repair text buffer. The port formats into JS strings, so nothing is
       // overwritten.
-      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
-        clearGameHudButton(i);
-      }
+      clearLargeHudButtons();
       if (this.currentCommand === 0 && this.world.getLocalPlayer() === this.owner) {
         // ---- the local player owns this HQ and no command is pending ----
         if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.BRIBING_INVESTIGATION)) {

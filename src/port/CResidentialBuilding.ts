@@ -7,8 +7,8 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { fieldPtrOf } from "../runtime/layouts.ts";
-import { int16, ult } from "../runtime/mem.ts";
-import { clearGameHudButton } from "./app.ts";
+import { int16 } from "../runtime/mem.ts";
+import { clearLargeHudButtons } from "./app.ts";
 import { CPtr, CStaticObject, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
@@ -127,11 +127,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_402680 at 0x402680
     // Clears the six HUD buttons and draws the building's sprite. shiftHeld is never read.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      let i = 0;
-      do {
-        clearGameHudButton(i);
-        i = (i + 1) | 0;
-      } while (ult(i, 6));
+      clearLargeHudButtons();
       const spriteId = this.getSpriteId();
       return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }

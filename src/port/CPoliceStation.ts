@@ -2,9 +2,9 @@
 // Original: vtable 0x47cc3c, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16, ugt, ult } from "../runtime/mem.ts";
+import { highInt16, int16, pack16, ugt } from "../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
-import { clearGameHudButton } from "./app.ts";
+import { clearLargeHudButtons } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
 import { FAR_DISTANCE, KIND, LIST_OP, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
@@ -129,9 +129,7 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_429d53 at 0x429d53
     // shiftHeld is unused.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
-        clearGameHudButton(i);
-      }
+      clearLargeHudButtons();
       const spriteId = this.getSpriteId();
       return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }

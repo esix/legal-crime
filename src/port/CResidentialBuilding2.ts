@@ -2,8 +2,8 @@
 // and for one B or C cell in four): no shopping event, an info panel with only its sprite, no commands.
 // Original: vtable 0x475a90, size 0x48.
 // <imports>
-import { int16, ult } from "../runtime/mem.ts";
-import { clearGameHudButton } from "./app.ts";
+import { int16 } from "../runtime/mem.ts";
+import { clearLargeHudButtons } from "./app.ts";
 import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
@@ -27,9 +27,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402795 at 0x402795
     // vtable slot +0x10; shiftHeld is never read.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
-        clearGameHudButton(i);
-      }
+      clearLargeHudButtons();
       const spriteId = this.getSpriteId();
       return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }

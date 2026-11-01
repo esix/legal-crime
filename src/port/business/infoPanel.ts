@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16, ult } from "../../runtime/mem.ts";
-import { clearGameHudButton, setGameHudButton } from "../app.ts";
+import { clearLargeHudButtons, setGameHudButton } from "../app.ts";
 import { isIdleOrRecruiting } from "../classes.ts";
 import { format } from "../crt.ts";
 import { DEMOLISH_FAVOURS, RAID_FAVOURS, favourButtonText, findFavourLadderStep, getBusinessValueTier } from "../favours.ts";
@@ -22,9 +22,7 @@ import type { CBusinessBuilding, CCityBlock, CLocalPlayer, CPlayer, CTileSet } f
 export function drawBusinessInfoPanel(building: CBusinessBuilding, surface: CTileSet, shiftHeld: number) {
   // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte buffer and run into other
   // locals; the port formats into JS strings, so nothing is overwritten.
-  for (let i = 0; ult(i, 6); i = (i + 1) | 0) {
-    clearGameHudButton(i);
-  }
+  clearLargeHudButtons();
   if (building.world.getLocalPlayer() === building.owner && building.currentCommand === 0) {
     if (G.businessMenuBuilding !== 0 && int16(G.businessMenuKind) !== 0) {
       // an open business type menu shows only on the building it was opened on
