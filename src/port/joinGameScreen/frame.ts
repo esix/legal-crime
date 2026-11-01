@@ -95,16 +95,8 @@ export function drawGameInfo(screen: CJoinGameScreen, backBuffer: Surface) {
 export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, comm: GameCommunication | 0) {
   let text: string;
   let rowY = JOIN_LAYOUT.playerList.top;
-  let count = 0;
+  let entry = firstVisibleEntry(screen);
   const playerList = screen.playerList;
-  let entry: CGameSetupPlayer | 0 = playerList.getFirstOrNextItem(1);
-  if (entry !== 0 && (screen.playerListScrollBar.getValue() | 0) > 0) {
-    do {
-      count = (count + 1) | 0;
-      entry = playerList.getFirstOrNextItem(0);
-      if (entry === 0) break;
-    } while ((screen.playerListScrollBar.getValue() | 0) > count);
-  }
   if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     for (;;) {
       if (uint16(entry.getPlayerId()) === uint16(screen.playerSlotId)) {
@@ -164,16 +156,8 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
 /** Blits a ready mark on the visible row of each other player that is ready. */
 export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, srcRect: Rect) {
   let rowY = JOIN_LAYOUT.playerList.top;
-  let count = 0;
+  let entry = firstVisibleEntry(screen);
   const playerList = screen.playerList;
-  let entry: CGameSetupPlayer | 0 = playerList.getFirstOrNextItem(1);
-  if (entry !== 0 && (screen.playerListScrollBar.getValue() | 0) > 0) {
-    do {
-      count = (count + 1) | 0;
-      entry = playerList.getFirstOrNextItem(0);
-      if (entry === 0) break;
-    } while ((screen.playerListScrollBar.getValue() | 0) > count);
-  }
   if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     do {
       if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
@@ -220,4 +204,19 @@ export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommu
       return 0;
     }
   }
+}
+
+/** The first player entry in view: the list's first entry after skipping the rows scrolled off the top (or 0). */
+function firstVisibleEntry(screen: CJoinGameScreen): CGameSetupPlayer | 0 {
+  let count = 0;
+  const playerList = screen.playerList;
+  let entry: CGameSetupPlayer | 0 = playerList.getFirstOrNextItem(1);
+  if (entry !== 0 && (screen.playerListScrollBar.getValue() | 0) > 0) {
+    do {
+      count = (count + 1) | 0;
+      entry = playerList.getFirstOrNextItem(0);
+      if (entry === 0) break;
+    } while ((screen.playerListScrollBar.getValue() | 0) > count);
+  }
+  return entry;
 }

@@ -176,17 +176,8 @@ export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, confi
 export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: GameCommunication | 0) {
   let text: string;
   let rowY = NG_LAYOUT.playerList.top;
+  let item = firstVisiblePlayer(screen);
   const entries = screen.playerEntries;
-  let item = entries.getFirstOrNextItem(1);
-  let count = 0;
-  if ((screen.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-    const playerBar = screen.playerListScrollBar;
-    do {
-      item = entries.getFirstOrNextItem(0);
-      count = (count + 1) | 0;
-      if ((playerBar.getValue() | 0) <= count) break;
-    } while (item !== 0);
-  }
   if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     for (;;) {
       if (uint16(item.getPlayerId()) === uint16(screen.localPlayerId)) {
@@ -276,18 +267,9 @@ export function drawMapRows(screen: CNewGameScreen, backBuf: Surface) {
 
 /** Blits a ready mark on the visible row of each ready player (the local player's entry has no row). */
 export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect: Rect) {
+  let item = firstVisiblePlayer(screen);
   const entries = screen.playerEntries;
-  let item = entries.getFirstOrNextItem(1);
-  let count = 0;
   let rowY = NG_LAYOUT.playerList.top;
-  if ((screen.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
-    const playerBar = screen.playerListScrollBar;
-    do {
-      item = entries.getFirstOrNextItem(0);
-      count = (count + 1) | 0;
-      if ((playerBar.getValue() | 0) <= count) break;
-    } while (item !== 0);
-  }
   if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     do {
       if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
@@ -346,4 +328,20 @@ export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommun
       return item;
     }
   }
+}
+
+/** The first player entry in view: the list's first entry after skipping the rows scrolled off the top (or 0). */
+function firstVisiblePlayer(screen: CNewGameScreen) {
+  const entries = screen.playerEntries;
+  let item = entries.getFirstOrNextItem(1);
+  let count = 0;
+  if ((screen.playerListScrollBar.getValue() | 0) > 0 && item !== 0) {
+    const playerBar = screen.playerListScrollBar;
+    do {
+      item = entries.getFirstOrNextItem(0);
+      count = (count + 1) | 0;
+      if ((playerBar.getValue() | 0) <= count) break;
+    } while (item !== 0);
+  }
+  return item;
 }

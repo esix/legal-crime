@@ -17,7 +17,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget } from "./classes.ts";
+import type { CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The starting cash shown until the host's game settings arrive (the new-game screen's default: 4 x 50000).
@@ -206,26 +206,7 @@ export class CJoinGameScreen {
         srcRect.right = 0xc8;
         srcRect.bottom = 0x54;
         primary.drawSurface(this.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
-        if (comm !== 0) {
-          let packet = new CPacket().initPacket();
-          if (packet !== 0) {
-            const slotId = int16(this.playerSlotId);             // signed 16-bit test below
-            if (slotId > 0) {
-              const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 6);   // "Neah, leaving!"
-              const playerName = G.app.getConfig().getPlayerName();
-              packet.writeNoticeMessage(playerName, str, slotId);
-            } else {
-              const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 7);   // "Neah, leaving!"
-              const playerName = G.app.getConfig().getPlayerName();
-              packet.writeNoticeMessage(playerName, str, 0);
-            }
-            if (comm.sendPacket(packet) === 0) {
-              if (packet !== 0) {
-                packet.destroy(1);
-              }
-            }
-          }
-        }
+        sendLeavingNotice(this, comm, 6, 7);                // texts 6 / 7: "Neah, leaving!"
         Sleep(BUTTON_PRESS_SLEEP_MS);
         return 1;
       }
@@ -319,26 +300,7 @@ export class CJoinGameScreen {
           infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 9));   // "You were kicked out from game!"
           infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xa));   // "Click OK to return to game list"
           G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
-          if (comm !== 0) {
-            const notice: CPacket | 0 = new CPacket().initPacket();
-            if (notice !== 0) {
-              const slotId = int16(this.playerSlotId);           // signed 16-bit test below
-              if (slotId > 0) {
-                const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xb);   // "Neah, leaving!"
-                const playerName = G.app.getConfig().getPlayerName();
-                notice.writeNoticeMessage(playerName, str as string, slotId);
-              } else {
-                const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xc);   // "Neah, leaving!"
-                const playerName = G.app.getConfig().getPlayerName();
-                notice.writeNoticeMessage(playerName, str as string, 0);
-              }
-              if (comm.sendPacket(notice) === 0) {
-                if ((notice as CPacket | 0) !== 0) {
-                  notice.destroy(1);
-                }
-              }
-            }
-          }
+          sendLeavingNotice(this, comm, 0xb, 0xc);          // texts 0xb / 0xc: "Neah, leaving!"
           // the chosen game is the one we were kicked from
           const session = gameList.findChosenSession();
           if (session === 0) break;
@@ -523,5 +485,33 @@ function discardHandshakeInfoWindow(infoWin: CInfoWindow | 0) {
   if (infoWin) {
     infoWin.destroyInfoWindow();
     crtOperatorDelete(infoWin);
+  }
+}
+
+// Helper (not an original function): when there is a comm object, sends the host a NOTICE with the player's name and
+// the leaving text: TEXT_GROUP.JOIN_GAME string textIdWithSlot and the slot id when the player has a slot, else
+// string textIdNoSlot and 0. A packet the comm does not take is deleted. (The leave button and the KICK_PLAYER message
+// of handleMouseDown / handleNetworkPacket.)
+function sendLeavingNotice(screen: CJoinGameScreen, comm: GameCommunication | 0, textIdWithSlot: number,
+  textIdNoSlot: number) {
+  if (comm !== 0) {
+    const packet = new CPacket().initPacket();
+    if (packet !== 0) {
+      const slotId = int16(screen.playerSlotId);             // signed 16-bit test below
+      if (slotId > 0) {
+        const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, textIdWithSlot);
+        const playerName = G.app.getConfig().getPlayerName();
+        packet.writeNoticeMessage(playerName, str, slotId);
+      } else {
+        const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, textIdNoSlot);
+        const playerName = G.app.getConfig().getPlayerName();
+        packet.writeNoticeMessage(playerName, str, 0);
+      }
+      if (comm.sendPacket(packet) === 0) {
+        if (packet !== 0) {
+          packet.destroy(1);
+        }
+      }
+    }
   }
 }
