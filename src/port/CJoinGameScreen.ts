@@ -12,7 +12,8 @@ import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } 
 import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { drawGameInfo, drawLeaveButtonAndReadyMark, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updatePlayerScrollRange } from "./joinGameScreen/frame.ts";
-import { ADDRESS_POLL_MS, BUTTON_PRESS_SLEEP_MS, HANDSHAKE_POLL_MS, JOIN_LAYOUT } from "./joinGameScreen/layout.ts";
+import { ADDRESS_POLL_MS, HANDSHAKE_POLL_MS, JOIN_LAYOUT } from "./joinGameScreen/layout.ts";
+import { BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -207,7 +208,7 @@ export class CJoinGameScreen {
         srcRect.bottom = 0x54;
         primary.drawSurface(this.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
         sendLeavingNotice(this, comm, 6, 7);                // texts 6 / 7: "Neah, leaving!"
-        Sleep(BUTTON_PRESS_SLEEP_MS);
+        Sleep(BUTTON_PRESS_MS);   // the pressed leave button stays on screen this long
         return 1;
       }
       if (mx >= JOIN_LAYOUT.readyBox.left && mx <= JOIN_LAYOUT.readyBox.right && my >= JOIN_LAYOUT.readyBox.top && my <= JOIN_LAYOUT.readyBox.bottom) {

@@ -13,6 +13,5 @@ export const JOIN_LAYOUT = {
 
 // Timings, in ms.
 export const READY_BLINK_MS = 250;               // the own ready mark blinks with this half-period while not ready
-export const BUTTON_PRESS_SLEEP_MS = 250;        // the pressed leave button stays on screen this long
 export const ADDRESS_POLL_MS = 5000;             // without a comm: the period of the join request to the list server
 export const HANDSHAKE_POLL_MS = 1000;           // with a comm: the period of the join request / status packet to the host

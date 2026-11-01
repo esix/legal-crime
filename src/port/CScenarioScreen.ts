@@ -19,6 +19,7 @@ import { readEpisodeMapName, readEpisodeSection } from "./episode.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
+import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { CONFIG_FILE_PATH, Rect, SCENARIO } from "./classes.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, drawShadowedTextAligned, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
@@ -216,7 +217,7 @@ export class CScenarioScreen {
         blitRect.left = 0;
         blitRect.top = 0;
         blitRect.right = 0xc8;
-        blitRect.bottom = 0x2a;
+        blitRect.bottom = BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
       } else if (hovered === 1) {
         blitRect.left = 0;
@@ -300,15 +301,15 @@ export class CScenarioScreen {
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const blitRect = new Rect();                      // stack-local SDK struct
           blitRect.left = 0;
-          blitRect.top = (Math.imul(btnIndex, 0x54) + 0x2a) | 0;
+          blitRect.top = (Math.imul(btnIndex, 0x54) + BUTTON_HEIGHT) | 0;
           blitRect.right = 0xc8;
-          blitRect.bottom = (blitRect.top + 0x2a) | 0;
+          blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
           primarySurf.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[btnIndex].left, SCEN_BUTTONS[btnIndex].top);
           if (btnIndex === 0) {
             G.app.getConfig().setCurrentEpisode(this.selectedScenario);
             G.app.getConfig().saveConfigFile(CONFIG_FILE_PATH);
           }
-          Sleep(0xfa);
+          Sleep(BUTTON_PRESS_MS);
           return btnIndex + 1;
         }
         btnIndex = btnIndex + 1;
