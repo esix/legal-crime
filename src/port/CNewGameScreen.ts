@@ -16,7 +16,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CCListCommunication, CGameSetupPlayer, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Timings, in ms. The game is re-announced to the list server ANNOUNCE_RETRY_MS after a change (of the options or
@@ -395,35 +395,17 @@ export class CNewGameScreen {
         return 0;
       }
       if (this.playerInfoTextInput.containsPoint(xPos, clickY) !== 0) {
-        const focused = G.app.getFocusedWidget();
-        if (focused !== 0) {
-          focused.setFocused(0);
-        }
-        const infoInput = this.playerInfoTextInput;
-        G.app.setFocusedWidget(infoInput);
-        infoInput.setFocused(1);
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        focusTextInput(this.playerInfoTextInput);
         return 0;
       }
       if (this.gameDescriptionInput.containsPoint(xPos, clickY) !== 0) {
-        const focused = G.app.getFocusedWidget();
-        if (focused !== 0) {
-          focused.setFocused(0);
-        }
-        const descInput = this.gameDescriptionInput;
-        G.app.setFocusedWidget(descInput);
-        descInput.setFocused(1);
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        focusTextInput(this.gameDescriptionInput);
         return 0;
       }
       let index = 0;
       for (;;) {
-        hit: {
-          const btn = NG_BUTTONS[index];
-          if (btn.left > xPos) break hit;
-          if (uint16(x) > btn.right) break hit;
-          if (clickY < btn.top) break hit;
-          if (clickY > btn.bottom) break hit;
+        const btn = NG_BUTTONS[index];
+        if (btn.left <= xPos && uint16(x) <= btn.right && clickY >= btn.top && clickY <= btn.bottom) {
           if (index === 1) {
             if (this.canStartGame === 0) {
               return 0;
@@ -443,16 +425,7 @@ export class CNewGameScreen {
               do {
                 if (item.isSelected() !== 0) {
                   item.setSelected(0);
-                  const packet = new CPacket().initPacket();
-                  if (packet !== 0) {
-                    const playerId = item.getPlayerId();
-                    packet.writeKickPlayerMessage(playerId);
-                    if ((comm as GameCommunication).sendPacket(packet) === 0) {
-                      if (packet !== 0) {
-                        packet.destroy(1);
-                      }
-                    }
-                  }
+                  sendKick(comm, item);
                 }
                 item = entryList.getFirstOrNextItem(0);
               } while (item !== 0);
@@ -474,16 +447,7 @@ export class CNewGameScreen {
             if (item !== 0) {
               do {
                 if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-                  const packet = new CPacket().initPacket();
-                  if (packet !== 0) {
-                    const playerId = item.getPlayerId();
-                    packet.writeKickPlayerMessage(playerId);
-                    if ((comm as GameCommunication).sendPacket(packet) === 0) {
-                      if (packet !== 0) {
-                        packet.destroy(1);
-                      }
-                    }
-                  }
+                  sendKick(comm, item);
                 }
                 item = entryList.getFirstOrNextItem(0);
               } while (item !== 0);
@@ -650,7 +614,8 @@ export class CNewGameScreen {
     // Network message handler. PLAYER_ID → reads localPlayerId from the message, then the message is deleted.
     // NOTICE / PLAYER_INFO → the message is handed to the player list (not deleted). Other types → the message is
     // deleted.
-    // (The original returns the message type, applyPlayerPacket's or the destructor's result; the only caller ignores it.)
+    // (The original returns the message type, applyPlayerPacket's or the destructor's result; the only caller ignores
+    // it.)
     /** Handles a control packet: PLAYER_ID sets localPlayerId, NOTICE / PLAYER_INFO go to the player list. */
     handleControlMessage(message: CPacket): void {
       const messageType = message.getControlMessageType();
@@ -799,22 +764,15 @@ export class CNewGameScreen {
         if (settingsPacket === 0) {
           return;
         }
-        if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-          const alliedVictory = this.alliedVictory;
-          const startingMoney = Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP);
-          const description = this.gameDescriptionInput.getText();
-          const mapName = this.getSelectedMapName(1);
-          const maxPlayers = this.maxPlayersSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(DEMO_GAME_TYPE, maxPlayers, mapName, description, startingMoney, alliedVictory);
-        } else {
-          const alliedVictory = this.alliedVictory;
-          const startingMoney = Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP);
-          const description = this.gameDescriptionInput.getText();
-          const mapName = this.getSelectedMapName(1);
-          const maxPlayers = this.maxPlayersSpinner.getValue();
-          const gameType = this.gameTypeSpinner.getValue();
-          settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description, startingMoney, alliedVictory);
-        }
+        // An unlicensed game sends DEMO_GAME_TYPE. (The original tests the flag first; the calls before it here do not
+        // change it.)
+        const alliedVictory = this.alliedVictory;
+        const startingMoney = Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP);
+        const description = this.gameDescriptionInput.getText();
+        const mapName = this.getSelectedMapName(1);
+        const maxPlayers = this.maxPlayersSpinner.getValue();
+        const gameType = uint16(G.versionAndUnlicensedFlag) !== 0 ? DEMO_GAME_TYPE : this.gameTypeSpinner.getValue();
+        settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description, startingMoney, alliedVictory);
         if ((comm as GameCommunication).sendPacket(settingsPacket) === 0) {
           if (settingsPacket !== 0) {
             settingsPacket.destroy(1);
@@ -858,4 +816,31 @@ export class CNewGameScreen {
         message.destroy(1);
       }
     }
+}
+
+// Helper (not an original function): gives a text input the keyboard focus, taking it from the focused widget, with
+// the click sound (handleMouseDown, for both text inputs).
+function focusTextInput(input: CTextWidget) {
+  const focused = G.app.getFocusedWidget();
+  if (focused !== 0) {
+    focused.setFocused(0);
+  }
+  G.app.setFocusedWidget(input);
+  input.setFocused(1);
+  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+}
+
+// Helper (not an original function): sends a KICK_PLAYER packet for the player entry; a packet the comm does not take
+// is deleted (handleMouseDown's kick and back buttons).
+function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
+  const packet = new CPacket().initPacket();
+  if (packet !== 0) {
+    const playerId = item.getPlayerId();
+    packet.writeKickPlayerMessage(playerId);
+    if ((comm as GameCommunication).sendPacket(packet) === 0) {
+      if (packet !== 0) {
+        packet.destroy(1);
+      }
+    }
+  }
 }
