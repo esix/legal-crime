@@ -258,7 +258,6 @@ function centerViewOnFirstHq(screen: CGameScreen) {
   }
   centerViewOnCell(screen, headquarters.getPosition());
   playGameSound(SOUND.CLICK, 0);
-  return;
 }
 
 // onKeyDown, Ctrl+M: opens the message window unless it is open (and deletes it again if it fails to open).
@@ -280,7 +279,6 @@ function openMessageSendWindow(screen: CGameScreen) {
     crtOperatorDelete(screen.messageSendWindow);
   }
   screen.messageSendWindow = 0;
-  return;
 }
 
 // onKeyDown, Ctrl+I: opens the rank window unless it is open (and deletes it again if it fails to open).
@@ -302,7 +300,6 @@ function openRankWindow(screen: CGameScreen) {
     crtOperatorDelete(screen.rankWindow);
   }
   screen.rankWindow = 0;
-  return;
 }
 
 // onKeyDown, Ctrl+G: opens the money window unless it is open (and deletes it again if it fails to open).
@@ -324,7 +321,6 @@ function openMoneyWindow(screen: CGameScreen) {
     crtOperatorDelete(screen.moneyWindow);
   }
   screen.moneyWindow = 0;
-  return;
 }
 
 // onKeyDown, Ctrl+A: opens the ally window unless it is open (and deletes it again if it fails to open).
@@ -346,7 +342,6 @@ function openAllyWindow(screen: CGameScreen) {
     crtOperatorDelete(screen.allyWindow);
   }
   screen.allyWindow = 0;
-  return;
 }
 
 // onKeyDown, 'D': issues large button 4's command to the first selected object, if it is one of the local player's
@@ -370,7 +365,6 @@ function issueUnitButton4(screen: CGameScreen) {
   btnD.setPressed(1);
   selected.issueCommand(btnD.getCommandCode());
   G.app.setCursor(CURSOR.ARROW);
-  return;
 }
 
 // onKeyDown, 'R': issues large button 5's command to the one selected business, if it is the local player's and idle.
@@ -398,7 +392,6 @@ function issueBusinessButton5(screen: CGameScreen) {
   const btnR = screen.hudButtons[5];
   playGameSound(SOUND.CLICK, 0);
   selected.issueCommand(btnR.getCommandCode());
-  return;
 }
 
 // onKeyDown, Ctrl+'0'..'9': assigns the selection to unit group groupIdx (own units except collectors,
@@ -468,7 +461,6 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   }
   screen.unitGroups[groupIdx].insert(LIST_INSERT.BACK, entry);
   screen.selectedGroupNumber = -1;
-  return;
 }
 
 // onKeyDown, '0'..'9' without Ctrl: selects unit group groupIdx (a building group centres the view on it; Shift
@@ -507,5 +499,4 @@ function recallUnitGroup(screen: CGameScreen, groupIdx: number) {
     } while (entry !== 0);
   }
   screen.selectedGroupNumber = groupIdx;
-  return;
 }
