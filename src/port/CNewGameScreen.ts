@@ -239,20 +239,15 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4249a0 at 0x4249a0
-    // Returns the last getFocusedWidget() result, or setText()'s result when the description input is cleared.
+    // (The original returns the last getFocusedWidget() or setText() result; the only caller ignores it.)
     /** Clears the text of whichever of the two text inputs currently has focus. */
-    clearFocusedTextInput() {
-      let focused: any = G.app.getFocusedWidget();   // any: the focused widget, then setText's result
-      let input = this.playerInfoTextInput;
-      if (focused === input) {
-        input.setText("");
+    clearFocusedTextInput(): void {
+      if (G.app.getFocusedWidget() === this.playerInfoTextInput) {
+        this.playerInfoTextInput.setText("");
       }
-      focused = G.app.getFocusedWidget();
-      input = this.gameDescriptionInput;
-      if (focused === input) {
-        focused = input.setText("");
+      if (G.app.getFocusedWidget() === this.gameDescriptionInput) {
+        this.gameDescriptionInput.setText("");
       }
-      return focused;
     }
 
     // Original: sub_4249e7 at 0x4249e7
@@ -655,21 +650,22 @@ export class CNewGameScreen {
     // Network message handler. PLAYER_ID → reads localPlayerId from the message, then the message is deleted.
     // NOTICE / PLAYER_INFO → the message is handed to the player list (not deleted). Other types → the message is
     // deleted.
+    // (The original returns the message type, applyPlayerPacket's or the destructor's result; the only caller ignores it.)
     /** Handles a control packet: PLAYER_ID sets localPlayerId, NOTICE / PLAYER_INFO go to the player list. */
-    handleControlMessage(message: CPacket) {
-      let result: any = message.getControlMessageType();   // any: the message type, then the destructor's result
-      if (result === CONTROL_MSG.PLAYER_ID) {
+    handleControlMessage(message: CPacket): void {
+      const messageType = message.getControlMessageType();
+      if (messageType === CONTROL_MSG.PLAYER_ID) {
         const playerId = message.readPlayerIdMessage();
         if (playerId !== null) {
           this.localPlayerId = playerId;
         }
-      } else if (result === CONTROL_MSG.NOTICE || result === CONTROL_MSG.PLAYER_INFO) {
-        return this.playerEntries.applyPlayerPacket(message);
+      } else if (messageType === CONTROL_MSG.NOTICE || messageType === CONTROL_MSG.PLAYER_INFO) {
+        this.playerEntries.applyPlayerPacket(message);
+        return;
       }
       if ((message as CPacket | 0) !== 0) {
-        result = message.destroy(1);
+        message.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_426325 at 0x426325
@@ -678,58 +674,49 @@ export class CNewGameScreen {
     // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
     // (status / join request, pruning the player list after 16 sends); then copies the session comment of the game
     // list entry whose session id equals registeredSessionId into titleText.
+    // (The original returns the last value it computed; the only caller ignores it.)
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
-    updateNetworkAnnouncements() {
-      let result;
+    updateNetworkAnnouncements(): void {
       const comm = G.app.getCommObject();
       const config = G.app.getConfig();
       const listServerLink = G.app.getListServerLink();
       const listComm = G.app.getListCommunication();
       const announceConfig = G.app.getConfig();  // a second getConfig() call (kept: the original makes it)
-      result = G.app.isListServerConnected();
-      if (result === 0 && G.networkFromCommandLine === 0) {
-        result = G.app.hasInfoWindow();
-        if (result !== 0) {
-          return result;
+      if (G.app.isListServerConnected() === 0 && G.networkFromCommandLine === 0) {
+        if (G.app.hasInfoWindow() !== 0) {
+          return;
         }
         const newWindow = new CInfoWindow();             // new memory is zero-filled
         const msgText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 7);   // "Error!"
         const infoWin = newWindow.initInfoWindow(msgText, 1);
         if ((infoWin as CInfoWindow | 0) === 0) {
-          return 0;                                       // allocation or initInfoWindow failed
+          return;                                         // allocation or initInfoWindow failed
         }
-        result = infoWin.openWindow();
-        if (result === 0) {
+        if (infoWin.openWindow() === 0) {
           if ((infoWin as CInfoWindow | 0) === 0) {
-            return result;
+            return;
           }
           infoWin.destroyInfoWindow();
-          result = crtOperatorDelete(infoWin);
-          return result;
+          crtOperatorDelete(infoWin);
+          return;
         }
-        result = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 8);   // "Game list server doesn't answer!"
-        infoWin.setBodyLine(0, result);
-        result = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 9);   // "Click OK to return to game list"
-        infoWin.setBodyLine(2, result);
+        infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.NEW_GAME, 8));   // "Game list server doesn't answer!"
+        infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.NEW_GAME, 9));   // "Click OK to return to game list"
         G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
-        result = G.app.setFocusedWidget(0);
-        return result;
+        G.app.setFocusedWidget(0);
+        return;
       }
 
       const descInput = this.gameDescriptionInput;
-      result = descInput.getText();
-      result = strlen(result);
-      if (result !== this.lastDescriptionLength) {
+      if (strlen(descInput.getText()) !== this.lastDescriptionLength) {
         this.isAnnounceDirty = 1;
-        result = descInput.getText();
-        result = strlen(result);
-        this.lastDescriptionLength = result | 0;
+        this.lastDescriptionLength = strlen(descInput.getText()) | 0;
       }
-      if ((this.isAnnounceDirty !== 0 && ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
-          ((result = readTickCount()) | 0) > ((this.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
-        let announce = new CDatagram().initDatagram(); // new memory is zero-filled
+      if ((this.isAnnounceDirty !== 0 && (readTickCount() | 0) > ((this.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
+          (readTickCount() | 0) > ((this.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
+        const announce = new CDatagram().initDatagram(); // new memory is zero-filled
         if (announce === 0) {
-          return 0;
+          return;
         }
         // each argument list is evaluated last argument first, as the original pushes it
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
@@ -774,29 +761,27 @@ export class CNewGameScreen {
         this.lastAnnounceTick = readTickCount() | 0;
         this.isAnnounceDirty = 0;
       }
-      result = readTickCount();
-      if ((result | 0) <= ((this.lastStatusTick + STATUS_PERIOD_MS) | 0)) {
-        return result;
+      if ((readTickCount() | 0) <= ((this.lastStatusTick + STATUS_PERIOD_MS) | 0)) {
+        return;
       }
       this.lastStatusTick = readTickCount() | 0;
       const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
       if (statusPacket === 0) {
-        return 0;
+        return;
       }
       if (this.localPlayerId < 1) {
         // no slot yet: the join request, until one was sent; a packet not sent is deleted
         let sent = false;
         if (this.isJoinRequestSent === 0) {
           statusPacket.writeJoinRequestMessage();
-          result = (comm as GameCommunication).sendPacket(statusPacket);
-          if (result !== 0) {
+          if ((comm as GameCommunication).sendPacket(statusPacket) !== 0) {
             this.isJoinRequestSent = 1;
             sent = true;
           }
         }
         if (!sent) {
           if (statusPacket !== 0) {
-            result = statusPacket.destroy(1);
+            statusPacket.destroy(1);
           }
         }
       } else {
@@ -805,38 +790,34 @@ export class CNewGameScreen {
         const playerName = config.getPlayerName();
         // the callee reads only the low word, so the int16 field is passed.
         statusPacket.writePlayerInfoMessage(this.localPlayerId, playerName, 0, infoText, 1, clientId);
-        result = (comm as GameCommunication).sendPacket(statusPacket);
-        if (result === 0) {
+        if ((comm as GameCommunication).sendPacket(statusPacket) === 0) {
           if (statusPacket !== 0) {
-            result = statusPacket.destroy(1);
+            statusPacket.destroy(1);
           }
         }
         const settingsPacket = new CPacket().initPacket();  // new memory is zero-filled
         if (settingsPacket === 0) {
-          return 0;
+          return;
         }
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
           const alliedVictory = this.alliedVictory;
-          result = this.startingMoneySpinner.getValue();
-          const startingMoney = Math.imul(result, STARTING_MONEY_STEP);
+          const startingMoney = Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP);
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
           settingsPacket.writeGameSettingsMessage(DEMO_GAME_TYPE, maxPlayers, mapName, description, startingMoney, alliedVictory);
         } else {
           const alliedVictory = this.alliedVictory;
-          result = this.startingMoneySpinner.getValue();
-          const startingMoney = Math.imul(result, STARTING_MONEY_STEP);
+          const startingMoney = Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP);
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(1);
           const maxPlayers = this.maxPlayersSpinner.getValue();
           const gameType = this.gameTypeSpinner.getValue();
           settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description, startingMoney, alliedVictory);
         }
-        result = (comm as GameCommunication).sendPacket(settingsPacket);
-        if (result === 0) {
+        if ((comm as GameCommunication).sendPacket(settingsPacket) === 0) {
           if (settingsPacket !== 0) {
-            result = settingsPacket.destroy(1);
+            settingsPacket.destroy(1);
           }
         }
         if (this.pruneCounter > 0xf) {
@@ -849,27 +830,24 @@ export class CNewGameScreen {
       const gameList = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
       let session = gameList.getFirstOrNextItem(1);
       if (session === 0) {
-        return 0;
+        return;
       }
       do {
-        result = session.getSessionId();
-        if (result === this.registeredSessionId) {
-          result = session.getSessionComment();
-          this.titleText = cString(result);
+        if (session.getSessionId() === this.registeredSessionId) {
+          this.titleText = cString(session.getSessionComment());
         }
         session = gameList.getFirstOrNextItem(0);
       } while (session !== 0);
-      return 0;
     }
 
     // Original: sub_4262e0 at 0x4262e0
     // Network message handler (list server). A GAME_REGISTERED message → reads registeredSessionId and registeredGameKey
     // from it (readGameRegistered calls the id peerId; the game list knows the hosted game by it as its session id,
     // see updateNetworkAnnouncements). The message is always deleted.
+    // (The original returns the message type or the destructor's result; both callers ignore it.)
     /** Reads a GAME_REGISTERED message into the screen's fields, then deletes the message. */
-    handleRegistrationMessage(message: CDatagram) {
-      let result: any = message.getMessageType();       // the message type, then the destructor's result
-      if (result === DATAGRAM_TYPE.GAME_REGISTERED) {
+    handleRegistrationMessage(message: CDatagram): void {
+      if (message.getMessageType() === DATAGRAM_TYPE.GAME_REGISTERED) {
         const registration = message.readGameRegistered();
         if (registration !== null) {
           this.registeredSessionId = registration.peerId;
@@ -877,8 +855,7 @@ export class CNewGameScreen {
         }
       }
       if ((message as CDatagram | 0) !== 0) {
-        result = message.destroy(1);
+        message.destroy(1);
       }
-      return result;
     }
 }

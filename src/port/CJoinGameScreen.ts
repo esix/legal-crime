@@ -109,15 +109,12 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_417ae6 at 0x417ae6
-    // Returns the focused widget, or setText's result when the text is cleared.
+    // (The original returns the focused widget or setText's result; the only caller ignores it.)
     /** Clears the chat input if it currently has keyboard focus. */
-    clearFocusedChatInput() {
-      const focused = G.app.getFocusedWidget();
-      const input = this.nameInput;
-      if (focused === input) {
-        return input.setText("");
+    clearFocusedChatInput(): void {
+      if (G.app.getFocusedWidget() === this.nameInput) {
+        this.nameInput.setText("");
       }
-      return focused;
     }
 
     // Original: sub_417b13 at 0x417b13
