@@ -5,10 +5,10 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { idiv32, int16 } from "../runtime/mem.ts";
-import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
+import { clearGameHudButton, playGameSound } from "./app.ts";
 import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { isFightVisible } from "./character/combat.ts";
-import { COMMAND_BUTTON_SPRITES, COMMAND_HOTKEYS } from "./gameData.ts";
+import { setUnitButton } from "./character/commands.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { HUD_PORTRAIT, UNIT_COMMAND } from "./hudIds.ts";
 import { KIND, UNIT_TYPE } from "./ids.ts";
@@ -31,12 +31,12 @@ const TERRORIST_CRASH_DAMAGE = 0x3e8;
 function setCarButtons(car: CCadillac) {
     if (car.world.getLocalPlayer() === car.owner) {
       if (car.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
-        setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][car.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
+        setUnitButton(car, UNIT_COMMAND.GO_TO, 0, G.commandLabelGoTo);
       } else {
         clearGameHudButton(0);
       }
       if (int16(car.getPassengerCount()) !== 0) {
-        setGameHudButton(UNIT_COMMAND.UNLOAD, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.UNLOAD][car.unitType], G.commandLabelUnload, COMMAND_HOTKEYS[UNIT_COMMAND.UNLOAD]);
+        setUnitButton(car, UNIT_COMMAND.UNLOAD, 1, G.commandLabelUnload);
       } else {
         clearGameHudButton(1);
       }

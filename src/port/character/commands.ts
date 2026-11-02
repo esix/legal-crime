@@ -15,6 +15,7 @@ import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
+import type { CText } from "../../runtime/mem.ts";
 
 // What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).
 const SNITCH_PRICE = 0x30d40;
@@ -58,47 +59,28 @@ const ORDER_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_ORDER,
 };
+/** Puts command's button in a large HUD slot, with the sprite of the unit's type (also the car's buttons, CCadillac). */
+export function setUnitButton(character: CCharacter, command: number, slot: number, label: CText | 0) {
+    setGameHudButton(command, slot, COMMAND_BUTTON_SPRITES[command][character.unitType], label, COMMAND_HOTKEYS[command]);
+}
+/** The slot's button if the unit has shownIf's button (Shift can make the button a different command), else no button. */
+function setSlotIfShown(character: CCharacter, slot: number, shownIf: number, command: number, label: CText | 0) {
+    if (character.hasCommandButton(shownIf) !== 0) {
+      setUnitButton(character, command, slot, label);
+    } else {
+      clearGameHudButton(slot);
+    }
+}
 /** The command buttons of the local player's own unit (drawInfoPanel and drawGroupPanel draw the same ones). */
 function setOwnUnitButtons(character: CCharacter, shiftHeld: number) {
-    if (character.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
-      if (shiftHeld !== 0) {
-        setGameHudButton(UNIT_COMMAND.FORCE_GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][character.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
-      } else {
-        setGameHudButton(UNIT_COMMAND.GO_TO, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.GO_TO][character.unitType], G.commandLabelGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.GO_TO]);
-      }
-    } else {
-      clearGameHudButton(0);
-    }
-    if (character.hasCommandButton(UNIT_COMMAND.ATTACK) !== 0) {
-      if (shiftHeld !== 0) {
-        setGameHudButton(UNIT_COMMAND.FORCE_ATTACK, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_ATTACK][character.unitType], G.commandLabelForceAttack, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_ATTACK]);
-      } else {
-        setGameHudButton(UNIT_COMMAND.ATTACK, 1, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.ATTACK][character.unitType], G.commandLabelAttack, COMMAND_HOTKEYS[UNIT_COMMAND.ATTACK]);
-      }
-    } else {
-      clearGameHudButton(1);
-    }
-    if (character.hasCommandButton(UNIT_COMMAND.EXTORT) !== 0) {
-      setGameHudButton(UNIT_COMMAND.EXTORT, 2, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.EXTORT][character.unitType], G.commandLabelExtort, COMMAND_HOTKEYS[UNIT_COMMAND.EXTORT]);
-    } else {
-      clearGameHudButton(2);
-    }
+    const force = shiftHeld !== 0;
+    setSlotIfShown(character, 0, UNIT_COMMAND.GO_TO, force ? UNIT_COMMAND.FORCE_GO_TO : UNIT_COMMAND.GO_TO, force ? G.commandLabelForceGoTo : G.commandLabelGoTo);
+    setSlotIfShown(character, 1, UNIT_COMMAND.ATTACK, force ? UNIT_COMMAND.FORCE_ATTACK : UNIT_COMMAND.ATTACK, force ? G.commandLabelForceAttack : G.commandLabelAttack);
+    setSlotIfShown(character, 2, UNIT_COMMAND.EXTORT, UNIT_COMMAND.EXTORT, G.commandLabelExtort);
     // hasCommandButton returns 0 for STAND_GROUND, so this always clears button 3.
-    if (character.hasCommandButton(UNIT_COMMAND.STAND_GROUND) !== 0) {
-      setGameHudButton(UNIT_COMMAND.STAND_GROUND, 3, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.STAND_GROUND][character.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[UNIT_COMMAND.STAND_GROUND]);
-    } else {
-      clearGameHudButton(3);
-    }
-    if (character.hasCommandButton(UNIT_COMMAND.DISGUISE) !== 0) {
-      setGameHudButton(UNIT_COMMAND.DISGUISE, 4, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.DISGUISE][character.unitType], G.commandLabelDisguise, COMMAND_HOTKEYS[UNIT_COMMAND.DISGUISE]);
-    } else {
-      clearGameHudButton(4);
-    }
-    if (character.hasCommandButton(UNIT_COMMAND.PATROL) !== 0) {
-      setGameHudButton(UNIT_COMMAND.PATROL, 5, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.PATROL][character.unitType], G.commandLabelPatrol, COMMAND_HOTKEYS[UNIT_COMMAND.PATROL]);
-    } else {
-      clearGameHudButton(5);
-    }
+    setSlotIfShown(character, 3, UNIT_COMMAND.STAND_GROUND, UNIT_COMMAND.STAND_GROUND, G.commandLabelStandGround);
+    setSlotIfShown(character, 4, UNIT_COMMAND.DISGUISE, UNIT_COMMAND.DISGUISE, G.commandLabelDisguise);
+    setSlotIfShown(character, 5, UNIT_COMMAND.PATROL, UNIT_COMMAND.PATROL, G.commandLabelPatrol);
 }
 /**
  * UNIT_COMMAND.ASK_COPS_TO_ARREST on a rival unit (canExecuteCommand and hasCommandButton): 1 if the local player has
