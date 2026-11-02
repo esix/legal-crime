@@ -181,13 +181,12 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
  * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk. A ping of
  * 0 doubles as "the comm has no slot for this id" (getPlayerPing): a silent peer keeps its slot and last average until
  * the comm's drop rule. The silence check of this list is CGameSetupPlayerList.pruneStaleItems.
- * Returns 0 when the walk ends; drawScreen returns it.
  */
 export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommunication | 0) {
   const playerList = screen.playerList;
   let entry: CGameSetupPlayer | 0 = playerList.getFirstOrNextItem(1);
   if (entry === 0) {
-    return 0;
+    return;
   }
   for (;;) {
     if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
@@ -197,14 +196,14 @@ export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommu
         playerList.deleteFirstItem();
         entry = playerList.getFirstOrNextItem(1);
         if (entry === 0) {
-          return 0;
+          return;
         }
         continue;
       }
     }
     entry = playerList.getFirstOrNextItem(0);
     if (entry === 0) {
-      return 0;
+      return;
     }
   }
 }

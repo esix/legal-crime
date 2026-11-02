@@ -147,7 +147,6 @@ export class CJoinGameScreen {
     // button, draws both widgets, then the game info texts and the visible list rows, then blits a ready marker per
     // visible row, and finally walks the player list, deleting an entry for each other player whose ping is 0
     // (Original bug: it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
-    // Always returns 0.
     /** Draws background, buttons, game info and player rows; deletes player entries the comm has no slot for. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
@@ -159,13 +158,13 @@ export class CJoinGameScreen {
       srcRect.right = 0x320;
       srcRect.bottom = 0x258;
       if (backBuffer === 0) {
-        return 0;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return 0;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return 0;
+        return;
       }
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       drawLeaveButtonAndReadyMark(this, backBuffer, srcRect);
@@ -174,7 +173,7 @@ export class CJoinGameScreen {
       drawGameInfo(this, backBuffer);
       drawPlayerRows(this, backBuffer, comm);
       drawReadyMarks(this, backBuffer, srcRect);
-      return prunePlayersWithoutPing(this, comm);
+      prunePlayersWithoutPing(this, comm);
     }
 
     // Original: sub_418500 at 0x418500
@@ -224,7 +223,7 @@ export class CJoinGameScreen {
     // Original: sub_418741 at 0x418741
     /** Mouse release: forwards (x, y, released) to the scroll bar widget. */
     handleMouseUp(x: number, y: number) {
-      return this.playerListScrollBar.dragThumb(uint16(x), uint16(y), 1);
+      this.playerListScrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_418765 at 0x418765
@@ -241,7 +240,7 @@ export class CJoinGameScreen {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hover;
-      return this.playerListScrollBar.dragThumb(mx, uint16(y), 0);
+      this.playerListScrollBar.dragThumb(mx, uint16(y), 0);
     }
 
     // Original: sub_4187d7 at 0x4187d7

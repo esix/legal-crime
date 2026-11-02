@@ -217,7 +217,6 @@ export class CGameEndScreen {
     // graph-mode tab and the text widget, then draws the message log, the labels, the y-axis min/max values and
     // the per-player history graph lines on the back buffer. (One function in the original; the parts are the
     // draw* methods below, called in the original order.)
-    // Returns 0 (no back buffer or done) or this (a surface missing).
     /** Drains network messages and draws background, button, animation, chat log and history graphs. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
@@ -235,13 +234,13 @@ export class CGameEndScreen {
       srcRect.right = SCREEN_W;
       srcRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
-        return 0;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return this;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return this;
+        return;
       }
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       if (this.hoveredButton === 0) {
@@ -258,7 +257,6 @@ export class CGameEndScreen {
       const endText = G.app.getGameEndText();
       drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, FONT.ARIAL24_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
       this.drawHistoryGraph(backBuffer, stats, commObj);
-      return 0;
     }
 
     // drawScreen, part 1: the win animation (one of three, every 250 ms, restarted at random) or the loss animation.
@@ -649,7 +647,7 @@ export class CGameEndScreen {
 
     // Original: sub_43dcc0 at 0x43dcc0
     // x and y are used as unsigned 16-bit values; compares against the int32 button table are signed.
-    // Sets hoveredButton to 0 over the button, else -1; plays OverButton.wav when entering the button. Returns this.
+    // Sets hoveredButton to 0 over the button, else -1; plays OverButton.wav when entering the button.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
@@ -668,13 +666,12 @@ export class CGameEndScreen {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hovered;
-      return this;
     }
 
     // Original: sub_43ca14 at 0x43ca14
     // When cancel == 0, the text box holds non-empty text and a comm object exists, builds a chat CPacket with the
     // player name and the text and sends it; if the send returns 0 the packet is deleted. Always clears the text
-    // box to "". Returns setText()'s result.
+    // box to "".
     /** Unless cancelled, sends the non-empty chat box text as a packet; always clears the box. */
     submitChatText(cancel: number) {
       const commObj = G.app.getCommObject();
@@ -692,13 +689,13 @@ export class CGameEndScreen {
           }
         }
       }
-      return this.chatInput.setText("");
+      this.chatInput.setText("");
     }
 
     // Original: sub_43ccb0 at 0x43ccb0
     /** Appends a MESSAGE_KIND.CHAT message to the screen's message log. */
     addChatMessage(text: string, location: number) {
-      return this.chatLog.addMessage(text, location, MESSAGE_KIND.CHAT);
+      this.chatLog.addMessage(text, location, MESSAGE_KIND.CHAT);
     }
 
 }

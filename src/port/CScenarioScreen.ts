@@ -174,7 +174,7 @@ export class CScenarioScreen {
     // Sets the scroll bar's range from the map count (max = count - 13 when count > 13, clamping the value), runs the
     // scroll bar's auto-repeat, blits ScenDisp.bmp, the static button strip and the hovered button from ScenDiBu.bmp,
     // a column of 7-pixel steps for the selected index, then draws the selected ScenarioText record's name, story
-    // and objective lines, and finally its map name. Returns 0.
+    // and objective lines, and finally its map name.
     /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
@@ -198,13 +198,13 @@ export class CScenarioScreen {
       blitRect.right = SCREEN_W;
       blitRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
-        return 0;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return this;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return this;
+        return;
       }
       backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       blitRect.left = 0;
@@ -257,7 +257,6 @@ export class CScenarioScreen {
       }
       drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d,
           FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-      return 0;
     }
 
     // Original: sub_464e46 at 0x464e46
@@ -321,16 +320,16 @@ export class CScenarioScreen {
 
     // Original: sub_465018 at 0x465018
     // x and y are read as zero-extended words.
-    /** Forwards a mouse button release to the scroll bar and returns its result. */
+    /** Forwards a mouse button release to the scroll bar. */
     handleMouseUp(x: number, y: number) {
-      return this.scrollBar.dragThumb(uint16(x), uint16(y), 1);
+      this.scrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_465040 at 0x465040
     // x and y are read as zero-extended words; the compares against the int32 button table are signed.
     // Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries, -1 none),
-    // plays OverButton.wav when it changes to a button, stores it in hoveredButton and returns it.
-    /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound; returns it. */
+    // plays OverButton.wav when it changes to a button, stores it in hoveredButton.
+    /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound. */
     handleMouseMove(x: number, y: number) {
       const my = uint16(y);
       let hovered = -1;
@@ -352,7 +351,6 @@ export class CScenarioScreen {
         }
       }
       this.hoveredButton = hovered;
-      return hovered;
     }
 
 }

@@ -106,8 +106,7 @@ export class CLicenceScreen {
     // Blits the background; for each of the 7 fields parses its text with atol into licenceNumbers[i], re-formats it
     // with "%ld" and writes the result back into the field when it differs (unless both the number is 0 and the text
     // is empty), and draws the field. Then recomputes isLicenceValid from the checksum, blits the accept button (if
-    // valid) and the hovered button, and draws string-table text 0xa/0. Returns 0 (no back buffer), this (a surface
-    // missing) or 0 once drawn; the only caller ignores it.
+    // valid) and the hovered button, and draws string-table text 0xa/0.
     /** Draws background and fields, parses licence numbers and updates the valid flag. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
@@ -117,13 +116,13 @@ export class CLicenceScreen {
       srcRect.right = SCREEN_W;
       srcRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
-        return 0;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return this;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return this;
+        return;
       }
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       // Parse each field into licenceNumbers, normalise its text ("%ld" of the number, unless both are empty / 0)
@@ -190,7 +189,6 @@ export class CLicenceScreen {
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
       drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
-      return 0;
     }
 
     // Original: sub_45c8b1 at 0x45c8b1

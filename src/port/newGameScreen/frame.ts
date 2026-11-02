@@ -303,13 +303,12 @@ export function drawAlliedVictoryTick(screen: CNewGameScreen, backBuf: Surface, 
  * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk. A ping of
  * 0 doubles as "the comm has no slot for this id" (getPlayerPing): a silent peer keeps its slot and last average until
  * the comm's drop rule. The silence check of this list is CGameSetupPlayerList.pruneStaleItems.
- * Returns 0 when the walk ends; drawScreen returns it.
  */
 export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const entries = screen.playerEntries;
   let item = entries.getFirstOrNextItem(1);
   if (item === 0) {
-    return item;
+    return;
   }
   for (;;) {
     if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
@@ -320,14 +319,14 @@ export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommun
         entries.deleteFirstItem();
         item = entries.getFirstOrNextItem(1);
         if (item === 0) {
-          return item;
+          return;
         }
         continue;
       }
     }
     item = entries.getFirstOrNextItem(0);
     if (item === 0) {
-      return item;
+      return;
     }
   }
 }

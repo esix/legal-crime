@@ -99,7 +99,6 @@ export class CGameServerEntry extends CRefItem {
     /** Sets the selected flag of a server address-book entry. */
     setSelected(selected: number) {
         this.selectedFlag = selected | 0;
-        return selected;
     }
 
     // Original: sub_45edb6 at 0x45edb6

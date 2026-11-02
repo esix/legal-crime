@@ -242,29 +242,25 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_406960 at 0x406960
-    // Returns 0 when the box has no text yet, the text when text is 0, else the length of the new text.
     // Original bug: a text longer than the capacity overflows the buffer in the original (strcpy).
-    /** Sets the text, puts the caret at its end and scrolls to the start; returns the new length. */
+    /** Sets the text, puts the caret at its end and scrolls to the start. */
     setText(text: CText | 0) {
         if (this.text === 0) {
-            return 0;
+            return;
         }
         if (text === 0) {
-            return this.text;
+            return;
         }
         this.text = cString(text);
         this.caretPos = this.text.length;
         this.scrollOffset = 0;
-        return this.text.length;
     }
 
     // Original: sub_4072e0 at 0x4072e0
-    // No caller uses the result.
     /** Sets the focus byte. */
     setFocused(focused: number) {
         const flag = focused & 0xff;
         this.isFocused = flag;
-        return flag;
     }
 
     // Original: sub_414e00 at 0x414e00

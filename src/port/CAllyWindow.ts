@@ -141,8 +141,7 @@ export class CAllyWindow {
 
     // Original: sub_45ba83 at 0x45ba83
     // Blits the background and the hovered button, removes and deletes every item whose player is gone, blits each
-    // item's icon (the dragged item with a different source rect), then draws each item's name. Returns the back
-    // buffer (0 when there is none, or the window has no surface) or 0 once drawn.
+    // item's icon (the dragged item with a different source rect), then draws each item's name.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
@@ -152,10 +151,10 @@ export class CAllyWindow {
       srcRect.right = 0x190;
       srcRect.bottom = 0x17c;
       if (backBuffer === 0) {
-        return backBuffer;
+        return;
       }
       if (this.surface === 0) {
-        return backBuffer;
+        return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const hovered = this.hoveredButton;
@@ -224,7 +223,6 @@ export class CAllyWindow {
           item = nameList.moveNext();
         } while (item !== 0);
       }
-      return 0;
     }
 
     // Original: sub_45bd30 at 0x45bd30
@@ -291,7 +289,7 @@ export class CAllyWindow {
       let dropY = uint16(y);
       const dragged = this.draggedItem;
       if (dragged === 0) {
-        return SPLIT_X;                                    // the last value computed
+        return;
       }
       dropY = (dropY - 0xf) & 0xffff;
       dropX = (dropX - 0xf) & 0xffff;
@@ -312,9 +310,8 @@ export class CAllyWindow {
       if (dropX > zone.right) {
         dropX = zone.right;
       }
-      const retVal = (this.draggedItem as CAllyWindowIcon).setIconPosition(dropX, dropY);
+      (this.draggedItem as CAllyWindowIcon).setIconPosition(dropX, dropY);
       this.draggedItem = 0;
-      return retVal;
     }
 
     // Original: sub_45c0a0 at 0x45c0a0
@@ -352,7 +349,8 @@ export class CAllyWindow {
         if (moveX < ZONES[0].left) {
           moveX = ZONES[0].left;
         }
-        return (this.draggedItem as CAllyWindowIcon).setIconPosition(moveX, moveY);
+        (this.draggedItem as CAllyWindowIcon).setIconPosition(moveX, moveY);
+        return;
       }
       if (moveY > 0x1f2 && moveY < 0x20b) {
         if (moveX > 0xfa && moveX < 0x15e) {
@@ -366,7 +364,6 @@ export class CAllyWindow {
       if ((retVal | 0) > -1 && retVal !== oldHover) {
         retVal = G.app.playSound(SOUND.SELECT, 0);
       }
-      return retVal;
     }
 
 }

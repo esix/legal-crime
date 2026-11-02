@@ -44,10 +44,9 @@ export class CMapListEntry extends CRefItem {
     }
 
     // Original: sub_426a30 at 0x426a30
-    /** Sets the map entry's selected flag; returns the value. */
+    /** Sets the map entry's selected flag. */
     setSelected(selected: number) {
       this.selected = selected | 0;
-      return selected;
     }
 
     // Original: sub_448250 at 0x448250

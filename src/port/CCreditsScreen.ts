@@ -97,13 +97,13 @@ export class CCreditsScreen {
       blitRect.right = SCREEN_W;
       blitRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
-        return backBuffer;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return this;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return this;
+        return;
       }
       backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       if (this.hoveredButton === 0) {
@@ -122,7 +122,7 @@ export class CCreditsScreen {
       blitRect.top = 0x1f4;
       blitRect.right = 0x2bc;
       blitRect.bottom = 0x217;
-      return backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x1f4);
+      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x1f4);
     }
 
     // Original: sub_4076c0 at 0x4076c0
@@ -159,7 +159,7 @@ export class CCreditsScreen {
 
     // Original: sub_407760 at 0x407760
     // x and y are compared as unsigned 16-bit values. Sets hoveredButton to 0 inside the button box, else -1;
-    // plays OverButton.wav when it changes to the button. Returns this.
+    // plays OverButton.wav when it changes to the button.
     /** Sets the hovered-button state from the point, playing a sound when entering the button. */
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
@@ -174,7 +174,6 @@ export class CCreditsScreen {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hovered;
-      return this;
     }
 
 }

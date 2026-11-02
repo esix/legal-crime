@@ -160,27 +160,26 @@ export class CPreferencesScreen {
     // Original: sub_4334b7 at 0x4334b7
     // Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
     // sound / music values to the app (plus OverButton.wav) and the CD audio, and with the "-name" command-line flag
-    // (G.playerNameFromCommandLine) draws string-table text 0xd/0 (and returns 0). Returns the result of the last call (tracked in
-    // `result`; callers ignore it).
+    // (G.playerNameFromCommandLine) draws string-table text 0xd/0.
     /** Draws background, hovered button and widgets; applies changed slider values to app and CD audio. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
       this.soundVolumeSlider.autoRepeatPressedButton();
-      let result: any = this.musicVolumeSlider.autoRepeatPressedButton();   // any: reused for the results of calls of several types
+      this.musicVolumeSlider.autoRepeatPressedButton();
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
       srcRect.right = SCREEN_W;
       srcRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
-        return result;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return result;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return result;
+        return;
       }
       G.app.clearScreen(0, 0, 0);
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
@@ -214,25 +213,21 @@ export class CPreferencesScreen {
       const soundSlider = this.soundVolumeSlider;
       soundSlider.draw();
       this.musicVolumeSlider.draw();
-      result = soundSlider.getValue();
-      if ((result | 0) !== this.lastSoundVolume) {
-        result = soundSlider.getValue();
-        this.lastSoundVolume = result | 0;
-        G.app.setSoundVolume(result);
-        result = G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);   // a preview of the new sound volume
+      const soundVolume = soundSlider.getValue();
+      if ((soundVolume | 0) !== this.lastSoundVolume) {
+        this.lastSoundVolume = soundVolume | 0;
+        G.app.setSoundVolume(soundVolume);
+        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);   // a preview of the new sound volume
       }
-      result = this.musicVolumeSlider.getValue();
-      if ((result | 0) !== this.lastMusicVolume) {
-        result = this.musicVolumeSlider.getValue();
-        this.lastMusicVolume = result | 0;
-        result = G.cdAudio.setMusicLevel(result);
+      const musicVolume = this.musicVolumeSlider.getValue();
+      if ((musicVolume | 0) !== this.lastMusicVolume) {
+        this.lastMusicVolume = musicVolume | 0;
+        G.cdAudio.setMusicLevel(musicVolume);
       }
       if (G.playerNameFromCommandLine !== 0) {
         const str = G.stringTable.getString(TEXT_GROUP.PREFERENCES, 0);   // "(locked)"
         drawShadowedTextAligned(backBuffer, str, 0x2d0, 0x91, 0x32, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-        result = 0;                                          // the original returns ReleaseDC's DD_OK here
       }
-      return result;                                         // the result of the last call on the path
     }
 
     // Original: sub_433705 at 0x433705
@@ -300,20 +295,19 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433986 at 0x433986
-    // x and y are read as 16-bit values. Returns the last slider's result.
+    // x and y are read as 16-bit values.
     /** Forwards a mouse-button release (x, y, 1) to the three sliders. */
     handleMouseUp(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
       this.viewInsetSlider.dragThumb(px, py, 1);
       this.soundVolumeSlider.dragThumb(px, py, 1);
-      return this.musicVolumeSlider.dragThumb(px, py, 1);
+      this.musicVolumeSlider.dragThumb(px, py, 1);
     }
 
     // Original: sub_4339e7 at 0x4339e7
     // x and y are read as 16-bit values. Hit-tests the 2 PREFS_BUTTONS (the last hit wins), plays OverButton.wav
     // when the hovered button changes to another button, stores it and forwards (x, y, 0) to the three sliders.
-    // Returns the last slider's result.
     /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
     handleMouseMove(x: number, y: number) {
       const px = uint16(x);
@@ -333,7 +327,7 @@ export class CPreferencesScreen {
       this.hoveredButton = hovered;
       this.viewInsetSlider.dragThumb(px, py, 0);
       this.soundVolumeSlider.dragThumb(px, py, 0);
-      return this.musicVolumeSlider.dragThumb(px, py, 0);
+      this.musicVolumeSlider.dragThumb(px, py, 0);
     }
 
 }

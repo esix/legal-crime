@@ -97,7 +97,6 @@ export class CRankWindow {
     }
 
     // Original: sub_460290 at 0x460290
-    // Returns the result of the last call made (see return sites).
     /** Blits the rank panel and the five rank bars. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
@@ -108,19 +107,18 @@ export class CRankWindow {
       srcRect.right = 0x258;
       srcRect.bottom = 0x190;
       if (backBuffer === 0) {
-        return backBuffer;
+        return;
       }
       if (this.surface === 0) {
-        return backBuffer;                                       // stale result: the back buffer
+        return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
-      let retVal;
       if (this.hoveredButton === 0) {
         srcRect.left = 0;
         srcRect.top = 0x190;
         srcRect.right = 0x64;
         srcRect.bottom = 0x1a9;
-        retVal = backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1d4);
+        backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1d4);
       }
       srcRect.left = 0x64;
       srcRect.top = 0x190;
@@ -129,10 +127,9 @@ export class CRankWindow {
       let barIdx = 0;                                      // index into RANK_BARS and rankBarLengths
       do {
         const bar = RANK_BARS[barIdx];
-        retVal = backBuffer.drawSurface(this.surface, srcRect, bar.left, (bar.top + this.rankBarLengths[barIdx]) | 0);
+        backBuffer.drawSurface(this.surface, srcRect, bar.left, (bar.top + this.rankBarLengths[barIdx]) | 0);
         barIdx = barIdx + 1;
       } while (barIdx < RANK_BARS.length);
-      return retVal;
     }
 
     // Original: sub_4603a2 at 0x4603a2
@@ -165,9 +162,8 @@ export class CRankWindow {
       }
       const hover = this.hoveredButton;
       if ((hover | 0) > -1 && hover !== oldHover) {
-        return G.app.playSound(SOUND.SELECT, 0);
+        G.app.playSound(SOUND.SELECT, 0);
       }
-      return hover;
     }
 
 }

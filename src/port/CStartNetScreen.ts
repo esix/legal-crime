@@ -411,18 +411,18 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436502 at 0x436502
-    // x and y are read as words. Returns the last dragThumb result.
+    // x and y are read as words.
     /** Mouse release: forwards (x, y, released) to the three scroll bar widgets. */
     handleMouseUp(x: number, y: number) {
       const mouseX = uint16(x);
       const mouseY = uint16(y);
       this.sessionScrollBar.dragThumb(mouseX, mouseY, 1);
       this.serverScrollBar.dragThumb(mouseX, mouseY, 1);
-      return this.lobbyScrollBar.dragThumb(mouseX, mouseY, 1);
+      this.lobbyScrollBar.dragThumb(mouseX, mouseY, 1);
     }
 
     // Original: sub_436560 at 0x436560
-    // x and y are read as words. Returns nothing.
+    // x and y are read as words.
     /** Mouse move: tracks hovered button (hover sound) and drags the three scroll bars. */
     handleMouseMove(x: number, y: number) {
       const mouseX = uint16(x);

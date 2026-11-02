@@ -142,7 +142,6 @@ export class CGameScreen {
     /** Clears the banner-visible flag. */
     hideBanner() {
       this.isBannerShown = 0;
-      return this;
     }
 
     // Original: sub_4094b0 at 0x4094b0
@@ -318,7 +317,6 @@ export class CGameScreen {
         retVal = (this.sprites as CTileSet).advanceGlobalFrame();
         this.lastAnimTick = now >>> 0;
       }
-      return retVal;
     }
 
     // Original: sub_40a118 at 0x40a118
@@ -370,7 +368,6 @@ export class CGameScreen {
     releaseSyncWindow() {
         this.syncSurface = 0;
         this.isSyncWindowShown = 0;
-        return 0;
     }
 
     // Original: sub_40fa16 at 0x40fa16
@@ -439,20 +436,17 @@ export class CGameScreen {
     }
 
     // Original: sub_40ff60 at 0x40ff60
-    // Loads Pics\SyncWin.bmp into syncSurface. Returns 1, or 0 after an error message.
-    /** Loads Pics\SyncWin.bmp into syncSurface; returns 1, or 0 after an error message. */
+    /** Loads Pics\SyncWin.bmp into syncSurface; logs an error when it fails. */
     loadSyncWindow() {
         const loadedSurf = loadPictureSurface("Pics\\SyncWin.bmp");
         this.syncSurface = loadedSurf;
         if (loadedSurf === 0) {
             appendErrorLog("Couldn't load surface", 0);
-            return 0;
         }
-        return 1;
     }
 
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for MESSAGE_KIND.CHAT. */
-    addMessage(kind: number, text: CText | 0, position: number) { return addMessage(this, kind, text, position); }
+    addMessage(kind: number, text: CText | 0, position: number) { addMessage(this, kind, text, position); }
 
     // Original: sub_410110 at 0x410110
     // Per-frame update and draw of the game screen: clears/blits the back buffer, prunes the selection and group
@@ -517,17 +511,17 @@ export class CGameScreen {
     /** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
     onLeftButtonDown(mouseX: number, mouseY: number) { return onLeftButtonDown(this, mouseX, mouseY); }
 
-    /** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click; returns 0. */
-    onMouseButtonUp(mouseX: number, mouseY: number, keyFlags: number) { return onMouseButtonUp(this, mouseX, mouseY, keyFlags); }
+    /** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click. */
+    onMouseButtonUp(mouseX: number, mouseY: number, keyFlags: number) { onMouseButtonUp(this, mouseX, mouseY, keyFlags); }
 
     /** Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags. */
-    onMouseMove(mouseX: number, mouseY: number) { return onMouseMove(this, mouseX, mouseY); }
+    onMouseMove(mouseX: number, mouseY: number) { onMouseMove(this, mouseX, mouseY); }
 
     /** Right-click: orders the selected units to the clicked map object or minimap cell. */
-    onRightButtonDown(mouseX: number, mouseY: number) { return onRightButtonDown(this, mouseX, mouseY); }
+    onRightButtonDown(mouseX: number, mouseY: number) { onRightButtonDown(this, mouseX, mouseY); }
 
     /** On object-change message: drops it from selection/groups by flags and may notify the network. */
-    handleObjectNotification(flags: number, object: CGameObject | 0) { return handleObjectNotification(this, flags, object); }
+    handleObjectNotification(flags: number, object: CGameObject | 0) { handleObjectNotification(this, flags, object); }
 
     // Original: sub_414683 at 0x414683
     // Forwards commandCode, spriteIndex, text and hotkey to setCommand of the HUD button.
@@ -580,29 +574,28 @@ export class CGameScreen {
     setBannerText(text: CText | 0) {
       this.bannerText = cString(text);
       this.isBannerShown = 1;
-      return this;
     }
 
     /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
     toggleChatEntry(cancel: number): void { toggleChatEntry(this, cancel); }
 
     /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
-    addChatPacketMessage(packet: CPacket) { return addChatPacketMessage(this, packet); }
+    addChatPacketMessage(packet: CPacket) { addChatPacketMessage(this, packet); }
 
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
     openPrivateChatEntry(keyCode: number): void { openPrivateChatEntry(this, keyCode); }
 
     /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
-    onKeyDown(keyCode: number, unused1: number) { return onKeyDown(this, keyCode, unused1); }
+    onKeyDown(keyCode: number, unused1: number) { onKeyDown(this, keyCode, unused1); }
 
     /** Scrolls the map view by half its size in direction 0..3 (up/right/down/left), clamped. */
-    scrollViewHalfPage(direction: number) { return scrollViewHalfPage(this, direction); }
+    scrollViewHalfPage(direction: number) { scrollViewHalfPage(this, direction); }
 
     /** Resizes the map view rectangle for view-size keys 0x21..0x24. */
-    zoomViewByKey(keyCode: number) { return zoomViewByKey(this, keyCode); }
+    zoomViewByKey(keyCode: number) { zoomViewByKey(this, keyCode); }
 
     /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
-    selectNextObject() { return selectNextObject(this); }
+    selectNextObject() { selectNextObject(this); }
 
 }
 

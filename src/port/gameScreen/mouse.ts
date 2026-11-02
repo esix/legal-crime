@@ -560,8 +560,8 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
 // Original: sub_413350 at 0x413350
 // Only the low 16 bits of mouseX/mouseY are used.
 // Mouse button up: forwards to an open sub-window, or ends a rubber-band selection (rubberBandState == 2)
-// or a click (rubberBandState == 1). Returns 0 on every path.
-/** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click; returns 0. */
+// or a click (rubberBandState == 1).
+/** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click. */
 export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: number, keyFlags: number) {
   const mx = uint16(mouseX);
   let selectedAny = 0;
@@ -569,27 +569,27 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
   if (allyWindow !== 0) {
     // reads only the low 16 bits of both
     allyWindow.handleMouseUp(mx, mouseY);
-    return 0;
+    return;
   }
   if (screen.messageSendWindow !== 0) {
     screen.messageSendWindow.handleMouseUp(mx, mouseY);
-    return 0;
+    return;
   }
   if (screen.rankWindow !== 0) {
-    return 0;
+    return;
   }
   if (screen.infoWindow !== 0) {
-    return 0;
+    return;
   }
   if (screen.moneyWindow !== 0) {
     screen.moneyWindow.handleMouseUp(mx, mouseY);
-    return 0;
+    return;
   }
   if (screen.isSyncWindowShown !== 0) {
-    return 0;
+    return;
   }
   if (screen.isBannerShown !== 0) {
-    return 0;
+    return;
   }
   if (screen.activeSlider > -1) {
     dragActiveSlider(screen, mx);
@@ -598,7 +598,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
   if (!isInMapView(screen, mx, uint16(mouseY))) {
     if (screen.rubberBandState !== 2) {
       screen.rubberBandState = 0;
-      return 0;
+      return;
     }
   }
   const state = screen.rubberBandState;
@@ -636,11 +636,11 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
       }
     }
     screen.rubberBandState = 0;
-    return 0;
+    return;
   }
   if (state !== 2) {
     screen.rubberBandState = 0;
-    return 0;
+    return;
   }
   // rubber-band end point, clamped to the view rectangle
   setRubberBandEndInView(screen, mx, mouseY);
@@ -683,33 +683,35 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
     } while (unit !== 0);
   }
   screen.rubberBandState = 0;
-  return 0;
 }
 
 // Original: sub_413a04 at 0x413a04
 // Only the low 16 bits of mouseX/mouseY are used.
 // Mouse move: forwards to an open sub-window, else updates the menu hover zone (hoveredMenuButton), the hovered
 // HUD button (tooltipButtonIndex), the rubber band and the edge-scroll directions.
-// The only caller ignores the result; the port returns the sub-window handler's result, else nothing (the
-// original leaves a stale register value).
 /** Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags. */
 export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number) {
   const mx = uint16(mouseX);
   const infoWindow = screen.infoWindow;
   if (infoWindow !== 0) {
-    return infoWindow.handleMouseMove(mx, mouseY);
+    infoWindow.handleMouseMove(mx, mouseY);
+    return;
   }
   if (screen.allyWindow !== 0) {
-    return screen.allyWindow.handleMouseMove(mx, mouseY);
+    screen.allyWindow.handleMouseMove(mx, mouseY);
+    return;
   }
   if (screen.messageSendWindow !== 0) {
-    return screen.messageSendWindow.handleMouseMove(mx, mouseY);
+    screen.messageSendWindow.handleMouseMove(mx, mouseY);
+    return;
   }
   if (screen.rankWindow !== 0) {
-    return screen.rankWindow.handleMouseMove(mx, mouseY);
+    screen.rankWindow.handleMouseMove(mx, mouseY);
+    return;
   }
   if (screen.moneyWindow !== 0) {
-    return screen.moneyWindow.handleMouseMove(mx, mouseY);
+    screen.moneyWindow.handleMouseMove(mx, mouseY);
+    return;
   }
   if (screen.hoveredMenuButton > MENU_HOVER.CLOSED) {
     screen.hoveredMenuButton = MENU_HOVER.NONE;
@@ -771,15 +773,12 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
   } else if (!(uint16(mouseY) < 0x256)) {             // SCREEN_H - 2
     screen.edgeScrollDirY = 1;
   }
-  return;
 }
 
 // Original: sub_413ea2 at 0x413ea2
 // Only the low 16 bits of mouseX/mouseY are used.
 // Right-button press: when no sub-window is open, orders the selected units to the clicked target (an object
 // hit in the map view, or a map cell clicked on the minimap rectangle).
-// Divergence: the only caller ignores the result, so the port returns nothing; the original returns what it leaves in
-// a register, on several early exits with garbage in the upper 16 bits.
 /** Right-click: orders the selected units to the clicked map object or minimap cell. */
 export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
   let shiftHeld = 0;

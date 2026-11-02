@@ -86,8 +86,7 @@ for (const letter of Object.keys(LETTER_ACTIONS)) {
 }
 
 // Original: sub_410ec3 at 0x410ec3
-// Only the low 16 bits of keyCode are used; unused1 is never read. The only caller ignores the result, so the
-// port returns nothing.
+// Only the low 16 bits of keyCode are used; unused1 is never read.
 /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
 export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number) {
   const localPlayer = screen.world.getLocalPlayer();

@@ -137,8 +137,7 @@ export class CMessageSendWindow {
 
     // Original: sub_45d3e0 at 0x45d3e0
     // Pass 1 drops icons of players who left; pass 2 blits each icon (the dragged one with the alternate source
-    // rect); pass 3 draws each player's name. Returns the back buffer (0 when there is none, or the window has no
-    // surface) or 0 once drawn.
+    // rect); pass 3 draws each player's name.
     /** Draws the background, hovered button, player icons and their names; drops dead players. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
@@ -149,10 +148,10 @@ export class CMessageSendWindow {
       srcRect.right = 0x258;
       srcRect.bottom = 0x190;
       if (backBuffer === 0) {
-        return backBuffer;
+        return;
       }
       if (this.surface === 0) {
-        return backBuffer;
+        return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
       const hovered = this.hoveredButton;
@@ -221,7 +220,6 @@ export class CMessageSendWindow {
           item = nameList.moveNext();
         } while (item !== 0);
       }
-      return 0;
     }
 
     // Original: sub_45d686 at 0x45d686
@@ -308,7 +306,8 @@ export class CMessageSendWindow {
         moveX = (moveX - 0xf) & 0xffff;
         moveY = (moveY - 0xf) & 0xffff;
         ({ x: moveX, y: moveY } = clampIconIntoZone(moveX, moveY));
-        return this.draggedItem.setIconPosition(moveX, moveY);
+        this.draggedItem.setIconPosition(moveX, moveY);
+        return;
       }
       let coordY = moveY;
       if (coordY > OK_BUTTON.top && coordY < OK_BUTTON.bottom) {
@@ -323,9 +322,8 @@ export class CMessageSendWindow {
       }
       const hover = this.hoveredButton;
       if ((hover | 0) > -1 && hover !== oldHover) {
-        return G.app.playSound(SOUND.SELECT, 0);
+        G.app.playSound(SOUND.SELECT, 0);
       }
-      return hover;
     }
 
 }

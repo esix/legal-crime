@@ -95,7 +95,7 @@ function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts:
 // Original: sub_40ffd0 at 0x40ffd0
 // position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
 // (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; MESSAGE_KIND.CHAT plays Message.wav. Appends the message to
-// messageLog and returns its result.
+// messageLog.
 /** Appends a message to the log, defaulting position to the HQ and playing a sound for a chat line. */
 export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, position: number) {
   if (int16(position) < 0 || highInt16(position) < 0) {
@@ -117,12 +117,12 @@ export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, p
   if (kind === MESSAGE_KIND.CHAT) {
     playGameSound(SOUND.MESSAGE, 0);
   }
-  return screen.messageLog.addMessage(text, position, kind);
+  screen.messageLog.addMessage(text, position, kind);
 }
 
 // Original: sub_410080 at 0x410080
 // Splits the message into sender and text; on success formats "%s: %s" and appends it as a MESSAGE_KIND.CHAT
-// message with position (-1,-1) via addMessage. Returns 0 on failure or addMessage's result.
+// message with position (-1,-1) via addMessage.
 /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
 export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
   let message = "";
@@ -132,14 +132,14 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
   // into JS strings, so nothing is overwritten.
   const chat = packet.readTargetedChatMessage(playerNumber);
   if (chat.ok === 0) {
-    return 0;
+    return;
   }
   const noPosition = -1;
   const posLo = noPosition & 0xffff;
   const posHi = noPosition & 0xffff;
   message = format("%s: %s", chat.sender, chat.text);
   // packed posLo | posHi<<16
-  return addMessage(screen, MESSAGE_KIND.CHAT, message, pack16(posLo, posHi));
+  addMessage(screen, MESSAGE_KIND.CHAT, message, pack16(posLo, posHi));
 }
 
 // Original: sub_40c2c2 at 0x40c2c2

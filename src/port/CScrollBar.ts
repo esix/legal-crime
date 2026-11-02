@@ -136,20 +136,19 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406c00 at 0x406c00
-    // Mouse move/drag on the thumb. Returns 0 when nothing is pressed, the pressed part when it is > 1, otherwise
-    // the new value clamped to the minimum only (currentValue itself is clamped to both ends).
+    // Mouse move/drag on the thumb.
     /** Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release. */
     dragThumb(mouseX: number, mouseY: number, released: number) {
       let value = this.pressedPart;
       if (value === 0) {
-        return value;
+        return;
       }
       if (value > 1) {
         if (released === 0) {
-          return value;
+          return;
         }
         this.pressedPart = 0;
-        return value;
+        return;
       }
       if (released !== 0) {
         this.pressedPart = 0;
@@ -174,7 +173,6 @@ export class CScrollBar extends CTextWidgetBase {
       if (value > maxValue) {
         this.currentValue = maxValue;
       }
-      return value;
     }
 
     // Original: sub_406d24 at 0x406d24

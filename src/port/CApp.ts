@@ -168,10 +168,9 @@ export class CApp {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_4072c0 at 0x4072c0
-    /** Stores the focused text widget pointer and returns it. */
+    /** Stores the focused text widget pointer. */
     setFocusedWidget(widget: CTextWidget | 0) {
         this.focusedWidget = widget;
-        return widget;
     }
 
     // Original: sub_407800 at 0x407800
@@ -445,9 +444,9 @@ export class CApp {
     /** Clears the back buffer; optionally draws a centred message, flips and sleeps 1 s. */
     clearScreen(present: number, message: CText | 0, pause: number) {
         let surface = this.backBuffer;
-        let res = (surface as Surface).fill(0, 0);
+        (surface as Surface).fill(0, 0);
         if (present === 0) {
-            return res;
+            return;
         }
         if (message) {
             const font = G.app.getFont(FONT.ARIAL24_BOLD);
@@ -458,11 +457,11 @@ export class CApp {
             drawShadowedTextAligned(surface, message, textX, 0x122, boxW, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
         }
         this.flipPrimarySurface();
-        res = (this.backBuffer as Surface).fill(0, 0);
+        (this.backBuffer as Surface).fill(0, 0);
         if (pause === 0) {
-            return res;
+            return;
         }
-        return Sleep(0x3e8);
+        Sleep(0x3e8);
     }
 
     // Original: sub_419f10 at 0x419f10
@@ -724,20 +723,18 @@ export class CApp {
         }
         const gameScreen = this.gameScreen;
         if (gameScreen) {
-            return gameScreen.addMessage(kind, text, position);
+            gameScreen.addMessage(kind, text, position);
         }
-        return gameScreen;
     }
 
     /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
     playSound(slotIndex: number, loop: number) { return playSound(this, slotIndex, loop); }
 
     // Original: sub_41e970 at 0x41e970
-    // Returns SetCursor's result.
     /** Records the cursor index (CURSOR) and shows that cursor. */
     setCursor(cursorIndex: number) {
         this.cursorIndex = cursorIndex | 0;
-        return SetCursor(this.cursorHandle(cursorIndex));
+        SetCursor(this.cursorHandle(cursorIndex));
     }
 
     // The cursor handle of a CURSOR index; an index past PROTECT gives the arrow. (Inlined in setCursor and in
@@ -762,7 +759,7 @@ export class CApp {
     setSoundVolume(level: number) { return setSoundVolume(this, level); }
 
     // Original: sub_41ea00 at 0x41ea00
-    /** Deletes the current info window and stores the new one and its mode (INFO_WINDOW_MODE); returns mode. */
+    /** Deletes the current info window and stores the new one and its mode (INFO_WINDOW_MODE). */
     replaceInfoWindow(infoWindow: CInfoWindow | 0, mode: number) {
         const oldWindow = this.infoWindow;
         if (oldWindow) {
@@ -772,7 +769,6 @@ export class CApp {
         }
         this.infoWindow = infoWindow;
         this.infoWindowMode = mode | 0;
-        return mode;
     }
 
     // Original: sub_41ea50 at 0x41ea50
@@ -781,9 +777,9 @@ export class CApp {
     /** Flips the primary surface (not while the video plays). */
     flipPrimarySurface() {
         if (this.videoPlayer !== 0) {
-            return this;
+            return;
         }
-        return (this.primarySurface as Surface).flip(0, 0);
+        (this.primarySurface as Surface).flip(0, 0);
     }
 
     /** Stops a sound slot and rewinds it to position 0. */

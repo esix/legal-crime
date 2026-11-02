@@ -32,25 +32,25 @@ export class CMsgLog {
     }
 
     // Original: sub_43c563 at 0x43c563
-    // `location` is a packed map cell (two 16-bit words). An empty text is ignored and returns 0.
-    /** Appends a non-empty message, trimming to 20 entries; returns 0 ok, 1 alloc fail, 2 append fail. */
+    // `location` is a packed map cell (two 16-bit words). An empty text is ignored.
+    /** Appends a non-empty message, trimming to 20 entries. */
     addMessage(text: CText | 0, location: number, kind: number) {
       if (text === 0) {
-        return 0;
+        return;
       }
       // text is a string or a byte view: read through cbyte
       if (cbyte(text, 0) === 0) {
-        return 0;
+        return;
       }
       let msgItem: CMessageLogEntry | 0 = new CMessageLogEntry().initMessageLogEntry(text, location, kind);
       if (!msgItem) {
-        return 1;
+        return;
       }
       if (uint16(this.messages.insertItem(LIST_INSERT.BACK, msgItem)) !== 1) {
         if ((msgItem as CMessageLogEntry | 0) !== 0) {
           msgItem.destroy(1);
         }
-        return 2;
+        return;
       }
       if (int16(this.messages.getCount()) > 0x14) {
         do {
@@ -61,7 +61,6 @@ export class CMsgLog {
           }
         } while (int16(this.messages.getCount()) > 0x14);
       }
-      return 0;
     }
 
     // Original: sub_43c688 at 0x43c688

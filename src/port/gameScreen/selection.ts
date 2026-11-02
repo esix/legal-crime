@@ -18,22 +18,19 @@ export const UNIT_GROUP_COUNT = 0xa;
 /** Empties the selection list (deselecting each object), then selects the object alone if non-null. */
 export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
   const selection = screen.selectionList;
-  let retVal = selection.seek(LIST_OP.FIRST, 0);
-  let selected = retVal;
+  let selected = selection.seek(LIST_OP.FIRST, 0);
   if (selected !== 0) {
     do {
       selected.setSelected(0);
       selection.removeCurrent();
-      retVal = selection.seek(LIST_OP.FIRST, 0);
-      selected = retVal;
+      selected = selection.seek(LIST_OP.FIRST, 0);
     } while (selected !== 0);
   }
   if (object !== 0) {
     object.setSelected(1);
-    retVal = screen.selectionList.insert(LIST_INSERT.BACK, object);
+    screen.selectionList.insert(LIST_INSERT.BACK, object);
   }
   screen.selectedGroupNumber = -1;
-  return retVal;
 }
 
 // Original: sub_409b84 at 0x409b84
@@ -55,7 +52,6 @@ export function toggleObjectSelection(screen: CGameScreen, object: CCharacter) {
     screen.selectionList.removeCurrent();
   }
   screen.selectedGroupNumber = -1;
-  return screen;
 }
 
 // Original: sub_4144e2 at 0x4144e2
@@ -69,23 +65,22 @@ export function deselectObject(screen: CGameScreen, object: CCharacter) {
     } while (item !== 0 && object !== item);
   }
   if (item === 0) {
-    return 0;                                         // the last list call's result
+    return;
   }
   object.setSelected(0);
   screen.selectionList.removeCurrent();
   // selection count
   const count = screen.selectionList.items.getCount();
   if (int16(count) >= 1) {
-    return count;
+    return;
   }
   screen.armedCommand = -1;
-  return G.app.setCursor(CURSOR.ARROW);
+  G.app.setCursor(CURSOR.ARROW);
 }
 
 // Original: sub_4143e8 at 0x4143e8
 // flags are NOTIFY bits (the original tests them in the low byte and in the second byte). The object is a unit for
-// UNIT_REMOVED, a business for BUILDING_DESTROYED and a player for PLAYER_ELIMINATED. (The original returns the last
-// call's result; no caller reads it.)
+// UNIT_REMOVED, a business for BUILDING_DESTROYED and a player for PLAYER_ELIMINATED.
 /** On object-change message: drops it from selection/groups by flags and may notify the network. */
 export function handleObjectNotification(screen: CGameScreen, flags: number, object: CGameObject | 0): void {
   if ((flags & (NOTIFY.UNIT_REMOVED | NOTIFY.BUILDING_DESTROYED)) !== 0) {
@@ -123,10 +118,10 @@ export function selectNextObject(screen: CGameScreen) {
   let wrapped = 0;
   let found = 0;
   if (screen.isSyncWindowShown !== 0) {
-    return screen;
+    return;
   }
   if (screen.isBannerShown !== 0) {
-    return screen;
+    return;
   }
   let current = screen.selectionList.seek(LIST_OP.FIRST, 0);
   if (current !== 0) {
@@ -189,9 +184,9 @@ export function selectNextObject(screen: CGameScreen) {
     }
   }
   if (candidate === 0) {
-    return 0;
+    return;
   }
   selectOnly(screen, candidate);
   const position = candidate.getPosition();
-  return centerViewOnCell(screen, position);
+  centerViewOnCell(screen, position);
 }

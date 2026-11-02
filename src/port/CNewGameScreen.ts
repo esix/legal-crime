@@ -324,7 +324,7 @@ export class CNewGameScreen {
     // max-players spinner, blits the background, the enabled/hovered buttons, draws the widgets, then the texts and the
     // visible rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick
     // box, and finally walks the player list, deleting an entry for each other player whose ping is 0 (Original bug:
-    // it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing). Every exit returns 0.
+    // it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
     /** Draws background, buttons, widgets, texts and lists; deletes player entries the comm has no slot for. */
     drawScreen() {
       const backBuf = G.app.getBackBuffer();
@@ -344,13 +344,13 @@ export class CNewGameScreen {
       srcRect.right = 0x320;
       srcRect.bottom = 0x258;
       if (backBuf === 0) {
-        return 0;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return 0;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return 0;
+        return;
       }
       backBuf.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       drawButtons(this, backBuf, srcRect);
@@ -367,7 +367,7 @@ export class CNewGameScreen {
       drawMapRows(this, backBuf);
       drawReadyMarks(this, backBuf, srcRect);
       drawAlliedVictoryTick(this, backBuf, srcRect);
-      return prunePlayersWithoutPing(this, comm);
+      prunePlayersWithoutPing(this, comm);
     }
 
     // Original: sub_425983 at 0x425983
@@ -430,7 +430,7 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4260b8 at 0x4260b8
-    // Only the low 16 bits of x and y are used. Returns the last dragThumb() result.
+    // Only the low 16 bits of x and y are used.
     /** Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets. */
     handleMouseUp(x: number, y: number) {
       const px = uint16(x);
@@ -440,15 +440,14 @@ export class CNewGameScreen {
       this.maxPlayersSpinner.dragThumb(px, py, 1);
       this.mapListScrollBar.dragThumb(px, py, 1);
       this.playerListScrollBar.dragThumb(px, py, 1);
-      return this.startingMoneySpinner.dragThumb(px, py, 1);
+      this.startingMoneySpinner.dragThumb(px, py, 1);
     }
 
     // Original: sub_426150 at 0x426150
     // Only the low 16 bits of x and y are used. Hit-tests the point against the three button rectangles
     // (left, top, right, bottom per 16-byte entry): entry 0 counts only when hasSelectedPlayer != 0, entry 1 only when
     // canStartGame != 0, entry 2 always; the last hit index (or -1) becomes hoveredButton, with OverButton.wav when it
-    // is a hit that differs from the old one. Then forwards the point with flag 0 to the five widgets. Returns the last
-    // dragThumb() result.
+    // is a hit that differs from the old one. Then forwards the point with flag 0 to the five widgets.
     /** Updates the hovered button (with sound) and forwards the mouse move to the widgets. */
     handleMouseMove(x: number, y: number) {
       const px = uint16(x);
@@ -482,7 +481,7 @@ export class CNewGameScreen {
       this.maxPlayersSpinner.dragThumb(px, py, 0);
       this.mapListScrollBar.dragThumb(px, py, 0);
       this.playerListScrollBar.dragThumb(px, py, 0);
-      return this.startingMoneySpinner.dragThumb(px, py, 0);
+      this.startingMoneySpinner.dragThumb(px, py, 0);
     }
 
     // Original: sub_426280 at 0x426280

@@ -235,9 +235,8 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4385d5 at 0x4385d5
-    // Returns the argument.
     /** Sets the selection flag, playing the select sound and resetting the marker frame. */
-    setSelected(selected: number): unknown {
+    setSelected(selected: number) {
       if (selected !== 0) {
         if (this.selected === 0) {
           this.playEventSound(SOUND_EVENT.SELECTED);
@@ -245,7 +244,6 @@ export abstract class CMapObject extends CGameObject {
       }
       this.selected = selected | 0;
       this.selectionMarkerFrame = 0;
-      return selected;
     }
 
     // Original: sub_438605 at 0x438605

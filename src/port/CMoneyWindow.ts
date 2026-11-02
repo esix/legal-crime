@@ -122,7 +122,6 @@ export class CMoneyWindow {
     }
 
     // Original: sub_462c13 at 0x462c13
-    // Returns the back buffer (0 when there is none, or the window has no surface) or 0 once drawn.
     /** Draws the window, hovered button, slider, recipient check boxes, names and amount. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
@@ -132,10 +131,10 @@ export class CMoneyWindow {
       srcRect.right = 0x190;
       srcRect.bottom = 0x12c;
       if (backBuffer === 0) {
-        return backBuffer;
+        return;
       }
       if (this.surface === 0) {
-        return backBuffer;
+        return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const hovered = this.hoveredButton;
@@ -185,7 +184,6 @@ export class CMoneyWindow {
       }
       const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0);
       drawShadowedTextAligned(backBuffer, amountText, 0x1f5, 0x182, 0x50, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-      return 0;
     }
 
     // Original: sub_4630a8 at 0x4630a8
@@ -238,13 +236,13 @@ export class CMoneyWindow {
     }
 
     // Original: sub_463426 at 0x463426
-    /** Forwards the release to the amount slider (drag with release flag); returns its result. */
+    /** Forwards the release to the amount slider (drag with release flag). */
     handleMouseUp(x: number, y: number) {
-      return this.amountSlider.dragThumb(uint16(x), uint16(y), 1);
+      this.amountSlider.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_463450 at 0x463450
-    // hoveredButton: 0 none, 1 OK, 2 Cancel. Returns the new hoveredButton, or playSound's result when it was called.
+    // hoveredButton: 0 none, 1 OK, 2 Cancel.
     /** Drags the slider and updates the hovered button, playing a sound on a new hover. */
     handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
@@ -262,7 +260,6 @@ export class CMoneyWindow {
       if (res > 0 && res !== prevHovered) {
         res = G.app.playSound(SOUND.SELECT, 0);
       }
-      return res;
     }
 
 }

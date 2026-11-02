@@ -135,10 +135,9 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_426a10 at 0x426a10
-    /** Sets the selected flag of a network player list entry and returns it. */
+    /** Sets the selected flag of a network player list entry. */
     setSelected(selected: number) {
         this.selectedFlag = selected | 0;
-        return selected;
     }
 
     // Stores the fields a player-info message reached (a field it did not reach keeps its value).

@@ -114,10 +114,10 @@ export class CInfoWindow {
       srcRect.right = 0x190;
       srcRect.bottom = 0x12c;
       if (backBuffer === 0) {
-        return backBuffer;
+        return;
       }
       if (this.surface === 0) {
-        return backBuffer;
+        return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const mode = this.buttonMode;
@@ -187,7 +187,6 @@ export class CInfoWindow {
           tipY = (tipY + 0xf) | 0;
         }
       }
-      return 0;
     }
 
     // Original: sub_448010 at 0x448010
@@ -222,7 +221,7 @@ export class CInfoWindow {
 
     // Original: sub_4480c1 at 0x4480c1
     // x and y are compared as unsigned 16-bit values. Sets hoveredButton (0..3); plays sound 9 when it becomes a
-    // different non-zero value. Returns playSound's result when the sound is played, else hoveredButton.
+    // different non-zero value.
     // Sound 9 is OverButton.wav in the menus and select.wav (SOUND.SELECT) in the game.
     /** Sets the hovered button from the mouse position, playing a sound when it changes. */
     handleMouseMove(x: number, y: number) {
@@ -245,13 +244,12 @@ export class CInfoWindow {
       }
       const hover = this.hoveredButton;
       if (hover > 0 && hover !== prevHover) {
-        return G.app.playSound(9, 0);
+        G.app.playSound(9, 0);
       }
-      return hover;
     }
 
     // Original: sub_4481a5 at 0x4481a5
-    // lineIndex is compared signed. Returns the line's text when set, else lineIndex.
+    // lineIndex is compared signed.
     /** Sets body line lineIndex if it is below 10. */
     setBodyLine(lineIndex: number, text: CText | 0) {
       const lineIdx = lineIndex | 0;
@@ -259,9 +257,7 @@ export class CInfoWindow {
         // Original bug: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);
         // not representable (JS array index -> undefined).
         this.bodyLines[lineIdx] = cString(text);
-        return this.bodyLines[lineIdx];
       }
-      return lineIdx;
     }
 
 }

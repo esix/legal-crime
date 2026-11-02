@@ -109,13 +109,13 @@ export class CMainMenuScreen {
       blitRect.right = SCREEN_W;
       blitRect.bottom = SCREEN_H;
       if (backBuffer === 0) {
-        return backBuffer;
+        return;
       }
       if (this.backgroundSurface === 0) {
-        return backBuffer;
+        return;
       }
       if (this.buttonSurface === 0) {
-        return backBuffer;
+        return;
       }
       backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       if ((this.hoveredButton | 0) >= 0) {
@@ -153,7 +153,6 @@ export class CMainMenuScreen {
           }
         }
       }
-      return 0;
     }
 
     // Original: sub_4092a4 at 0x4092a4
@@ -192,7 +191,7 @@ export class CMainMenuScreen {
 
     // Original: sub_409380 at 0x409380
     // x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed. Takes the
-    // last matching button (no early exit), else -1; plays OverButton.wav when it changes to a button. Returns this.
+    // last matching button (no early exit), else -1; plays OverButton.wav when it changes to a button.
     /** Sets the hovered menu button from the point, playing a sound when it changes. */
     handleMouseMove(x: number, y: number) {
       const my = uint16(y);
@@ -211,7 +210,6 @@ export class CMainMenuScreen {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hovered;
-      return this;
     }
 
 }
