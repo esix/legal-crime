@@ -94,99 +94,80 @@ export class CGameSetupPlayerList {
     // NOTICE packet whose id matches an item removes and deletes that item; other packets are offered to each item
     // and consumed when one accepts. If nothing consumed it, a new CGameSetupPlayer is built from the packet and
     // appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
-    // Returns the result of the last call made on the exit path taken.
     /** Routes a packet to matching player items, removing on NOTICE or appending a new item. */
-    applyPlayerPacket(packet: CPacket) {
+    applyPlayerPacket(packet: CPacket): void {
       let msg: CPacket | 0 = packet;
       // Original bug: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
       // it with 0 and stores its trailing atoi result through that NULL pointer, so both reads of the id see stack
       // garbage. It is kept as 0 here, so every NOTICE packet fails the id >= 1 check and is deleted.
       const noticeId = 0;
-      let res;
       let item: CGameSetupPlayer | 0;
       dropPacket: {
-        res = msg.getControlMessageType();
-        if (res === CONTROL_MSG.NOTICE) {
-          res = msg.readNoticeMessage().ok;
-          if (res === 0) {
+        if (msg.getControlMessageType() === CONTROL_MSG.NOTICE) {
+          if (msg.readNoticeMessage().ok === 0) {
             break dropPacket;
           }
           if (int16(noticeId) < 1) {
             break dropPacket;
           }
         }
-        res = this.items.moveFirst();
-        item = res;
+        item = this.items.moveFirst();
         for (;;) {
           if (item === 0) {
             if (msg === 0) {
-              return res;
+              return;
             }
-            res = msg.getControlMessageType();
-            if (res === CONTROL_MSG.NOTICE) {
+            if (msg.getControlMessageType() === CONTROL_MSG.NOTICE) {
               break dropPacket;
             }
-            res = new CGameSetupPlayer();
-            item = res;
+            item = new CGameSetupPlayer();
             if ((item as CGameSetupPlayer | 0) !== 0) {
-              res = item.initGameSetupPlayer(msg);
-              item = res;
+              item = item.initGameSetupPlayer(msg);
             }
             if ((item as CGameSetupPlayer | 0) === 0) {
               if ((msg as CPacket | 0) !== 0) {
-                res = msg.destroy(1);
+                msg.destroy(1);
               }
-              return res;
+              return;
             }
-            res = this.items.getCount();
-            if (int16(res) > 0) {
-              res = G.app.isAppActive();
-              if (res !== 0) {
+            if (int16(this.items.getCount()) > 0) {
+              if (G.app.isAppActive() !== 0) {
                 playGameSound(MENU_SOUND.NEW_GAMER, 0);
-                // playGameSound returns nothing: res keeps the isAppActive result.
               } else {
-                res = Beep(0x5dc, 0xfa);
+                Beep(0x5dc, 0xfa);
               }
             }
-            res = this.items.insertItem(LIST_INSERT.BACK, item);
-            if ((res & 0xffff) === 1) {
-              return res;
+            if ((this.items.insertItem(LIST_INSERT.BACK, item) & 0xffff) === 1) {
+              return;
             }
             if ((item as CGameSetupPlayer | 0) === 0) {
-              return res;
+              return;
             }
-            res = item.destroy(1);
-            return res;
+            item.destroy(1);
+            return;
           }
-          res = (msg as CPacket).getControlMessageType();
-          if (res !== CONTROL_MSG.NOTICE) {
-            res = item.updateFromPacket(msg as CPacket);
-            if (res !== 0) {
+          if ((msg as CPacket).getControlMessageType() !== CONTROL_MSG.NOTICE) {
+            if (item.updateFromPacket(msg as CPacket) !== 0) {
               msg = 0;
               item = 0;
               continue;
             }
-          } else {
-            res = item.getPlayerId();
-            if ((res & 0xffff) === (noticeId & 0xffff)) {
-              res = this.items.removeCurrent();
-              if ((item as CGameSetupPlayer | 0) !== 0) {
-                res = item.destroy(1);
-              }
-              if (msg !== 0) {
-                res = msg.destroy(1);
-              }
-              return res;
+          } else if ((item.getPlayerId() & 0xffff) === (noticeId & 0xffff)) {
+            this.items.removeCurrent();
+            if ((item as CGameSetupPlayer | 0) !== 0) {
+              item.destroy(1);
             }
+            if (msg !== 0) {
+              msg.destroy(1);
+            }
+            return;
           }
-          res = this.items.moveNext();
-          item = res;
+          item = this.items.moveNext();
         }
       }
       if ((msg as CPacket | 0) !== 0) {
-        res = msg.destroy(1);
+        msg.destroy(1);
       }
-      return res;
     }
 
     // Original: sub_444c20 at 0x444c20
