@@ -17,14 +17,14 @@
 // initial -1). The scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at construction.
 // Creators add new map objects and players with registerObject (object table, and cell grid for static objects);
 // objects join the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
-// Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in relay
-// mode (network games), written to commandOutput; received ones come back through receiveRelayedCommand, called by
+// Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in a network
+// game (isNetworkGame), written to commandOutput; received ones come back through receiveNetworkCommand, called by
 // timerObject (CTurnSyncTimer), which also runs the victory checks.
 // The world reports to CApp through notifyCallback (NOTIFY.WORLD_LOADED: map, episode and local player all ready); it
 // clears the callback when the episode ends or the game is decided.
 //
 // The game clock: game time moves on only when the sync phase changes. In single player (initWorldC with
-// startsOwnTurns set and relay mode off) the world starts its own turns:
+// startsOwnTurns set and isNetworkGame off) the world starts its own turns:
 //   1. CTurnSyncTimer's PERIOD event issues the local CTurnAckControl, which acknowledgeSyncPhase counts, and once
 //      syncIntervalMs (1000) real milliseconds have passed since the period began it calls
 //      markLocalTurnDoneAndBroadcastNext;
@@ -33,7 +33,7 @@
 //   3. the next runSchedulerTick sees the new phase and advances the scheduler one hour.
 // So a game hour takes about one real second. In a network game startsOwnTurns is 0 on every machine: the TURN_BEGIN
 // control comes from the comm (built by CCUDPGameCommunication.advanceTurnIfAllReady, or sent by the game server to
-// a server comm; "Turns" in CGameCommunication.ts) and arrives through receiveRelayedCommand.
+// a server comm; "Turns" in CGameCommunication.ts) and arrives through receiveNetworkCommand.
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
@@ -120,7 +120,7 @@ export class CWorld {
     // the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds network
     // players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
     declare startsOwnTurns: number;
-    declare isRelayMode: number;        // issued commands go to commandOutput (network games), see issueCommand
+    declare isNetworkGame: number;      // issued commands go to commandOutput, see issueCommand
     declare localPlayerNumber: number;
     declare playerCount: number;        // players taking part in the turns: the acks a turn waits for
     declare phaseAckCount: number;      // CTurnAckControls counted for the current sync phase
@@ -225,9 +225,9 @@ export class CWorld {
     }
 
     // Original: sub_414da0 at 0x414da0
-    /** Returns the flag that makes issued commands go to the output channel */
-    isCommandRelayEnabled() {
-        return this.isRelayMode;
+    /** Returns whether this is a network game, where issued commands go to the output channel */
+    isInNetworkGame() {
+        return this.isNetworkGame;
     }
 
     // Original: sub_414de0 at 0x414de0
@@ -622,9 +622,9 @@ export class CWorld {
 
     // Original: sub_43b297 at 0x43b297
     // A scheduled command gets FACTORY_EVENT.EXECUTE.
-    /** Relays the command to the output channel or executes it now / schedules it next hour */
+    /** Sends the command to the output channel (network game) or executes it now / schedules it next hour */
     issueCommand(command: CFactoryObject) {
-        if (this.isRelayMode !== 0) {
+        if (this.isNetworkGame !== 0) {
             command.onBeforeIssue();
             (this.commandOutput as CGameOutput_Text).writeCommand(command);
             command.onAfterIssue();
@@ -657,10 +657,10 @@ export class CWorld {
     }
 
     // Original: sub_43b354 at 0x43b354
-    // Does nothing unless relay mode is on.
+    // Does nothing outside a network game.
     /** Reads one command from the input channel and executes or schedules it; 1 if read */
-    receiveRelayedCommand() {
-        if (this.isRelayMode === 0) {
+    receiveNetworkCommand() {
+        if (this.isNetworkGame === 0) {
             return 0;
         }
         const cmd = (this.commandInput as CGameInput_Packet).readCommand();
@@ -732,11 +732,11 @@ export class CWorld {
     }
 
     // Original: sub_43b677 at 0x43b677
-    // The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in relay mode.
+    // The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in a network game.
     /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
     eliminatePlayerWithMessage(player: CPlayer) {
         this.invokeNotifyCallback(player, NOTIFY.PLAYER_ELIMINATED);
-        if (this.isRelayMode !== 0) {
+        if (this.isNetworkGame !== 0) {
             if (this.getLocalPlayer() === player) {
                 postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
             } else {
@@ -750,12 +750,12 @@ export class CWorld {
     }
 
     // Original: sub_43b711 at 0x43b711
-    // In relay mode it then checks the remaining players (WORLD_LIST.PLAYERS) for the end of the game (messages
+    // In a network game it then checks the remaining players (WORLD_LIST.PLAYERS) for the end of the game (messages
     // TEXT_GROUP.WORLD 3 and 4).
     /** Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks. */
     removePlayerAndCheckVictory(player: CPlayer) {
         this.unregisterObject(player);
-        if (this.isRelayMode === 0) {
+        if (this.isNetworkGame === 0) {
             return this;
         }
         let aliveCount = 0;                // 16-bit counter
@@ -1129,9 +1129,9 @@ export class CWorld {
     }
 
     // The middle part of every constructor, after initCoreState (and initWorld / initWorldB's initError = 0).
-    /** Sets relay mode and the defaults, creates the scheduler, the object table and the timer object, whose first event is at time 0. */
+    /** Sets isNetworkGame and the defaults, creates the scheduler, the object table and the timer object, whose first event is at time 0. */
     private initTablesAndTimer() {
-        this.isRelayMode = 1;
+        this.isNetworkGame = 1;
         this.startingMoney = 0;
         this.lastAppliedSyncPhase = -1;
         this.eventsPerTickBudget = 1;
@@ -1156,7 +1156,7 @@ export class CWorld {
         this.localPlayer = 0;
         const timer = new CTurnSyncTimer().initTurnSyncTimer(this);
         this.timerObject = timer;
-        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RELAY_COMMAND, 0);
+        this.scheduleEvent(this.timerObject, TURN_SYNC_EVENT.RECEIVE_COMMAND, 0);
         this.scheduler.seekFirstEvent();
     }
 
@@ -1217,7 +1217,7 @@ export class CWorld {
         this.initCoreState(startsOwnTurns | 0);
         this.initTablesAndTimer();
         if (relayFlag === 0) {
-            this.isRelayMode = 0;
+            this.isNetworkGame = 0;
             if (this.startsOwnTurns !== 0) {
                 this.localPlayerNumber = 1;
             } else {

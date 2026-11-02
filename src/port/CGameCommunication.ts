@@ -17,7 +17,7 @@
 //     player table, drop, relay) and "<factory id> ..." (the game's controls and commands, CGameOutput_Text).
 //     application/netSession.ts starts a session and dispatches the CONTROL_MSGs.
 //
-// Turns (the lockstep model of a network game; the world is in relay mode, CWorld.isRelayMode):
+// Turns (the lockstep model of a network game; CWorld.isNetworkGame is set):
 //  - CWorld.issueCommand does not run a command: it writes it to the command stream (CGameOutput_Text, one packet
 //    per command, sendPacket) and deletes it. The peer-to-peer comm broadcasts the packet to every slot, this
 //    player's own slot included, so even the sender's command comes back from the network.
@@ -27,7 +27,7 @@
 //    advanceTurnIfAllReady moves each slot's packets up to its TURN_ACK into gamePacketQueue, in slot order, deletes
 //    the TURN_ACKs and queues a TURN_BEGIN it builds itself for (phase + 1) % 0x80. With a server comm, the TURN_BEGIN
 //    packets come from the game server.
-//  - CTurnSyncTimer reads the queued commands (CWorld.receiveRelayedCommand, through CGameInput_Packet) until the sync
+//  - CTurnSyncTimer reads the queued commands (CWorld.receiveNetworkCommand, through CGameInput_Packet) until the sync
 //    phase changes: controls run at once, commands are scheduled for the next game hour. The TURN_BEGIN control
 //    calls CWorld.beginLockstepTurn, which ignores a phase the world already has, and the next runSchedulerTick
 //    advances the scheduler one hour.

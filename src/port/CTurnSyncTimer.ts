@@ -1,6 +1,6 @@
 // The world's per-period timer, created for every game (single player too), not only network games. Each period
 // (game hour) it sends the local turn acknowledgement once, ends the local turn when the sync interval times out,
-// relays received commands, and then either starts the next period, checking the victory conditions, or deletes
+// reads received commands, and then either starts the next period, checking the victory conditions, or deletes
 // one entry of the world's delete queue (WORLD_LIST.DELETE_QUEUE). Extends CGameObject.
 // Original: vtable 0x488cbc, size 0x20.
 // <imports>
@@ -15,8 +15,8 @@ import type { CWorld } from "./classes.ts";
 
 /** Timer event codes of CTurnSyncTimer. */
 export const TURN_SYNC_EVENT = {
-    /** Relay a received command and return whether the game is still running (CWorld schedules it at start). */
-    RELAY_COMMAND: 1,
+    /** Read a received command and return whether the game is still running (CWorld schedules it at start). */
+    RECEIVE_COMMAND: 1,
     /** The per-period update. */
     PERIOD: 2,
 } as const;
@@ -43,14 +43,14 @@ export class CTurnSyncTimer extends CGameObject {
     }
 
     // Original: sub_437000 at 0x437000
-    // Event handler. PERIOD: per-period update; RELAY_COMMAND: relay a command and return the game-over state.
+    // Event handler. PERIOD: per-period update; RECEIVE_COMMAND: read a received command and return the game-over state.
     // Other codes return 0.
     onTimerEvent(eventCode: number) {
       let result = 0;
       const code = int16(eventCode);
       if (code === TURN_SYNC_EVENT.PERIOD) {
         if (this.world.isGameRunning() === 0) {
-          this.world.receiveRelayedCommand();
+          this.world.receiveNetworkCommand();
           return 0;
         }
         this.sendTurnAckOnce();
@@ -70,7 +70,7 @@ export class CTurnSyncTimer extends CGameObject {
           if ((this.world.getSyncPhase() & 0xff) !== (this.lastSyncPhase & 0xff)) {
             break;
           }
-        } while (this.world.receiveRelayedCommand() !== 0);
+        } while (this.world.receiveNetworkCommand() !== 0);
         if ((this.world.getSyncPhase() & 0xff) !== (this.lastSyncPhase & 0xff) &&
             (this.world.isEpisodeLoadedAndJoined() === 0 || this.isLocalTurnDone !== 0)) {
           this.isLocalTurnDone = 0;
@@ -95,8 +95,8 @@ export class CTurnSyncTimer extends CGameObject {
             }
           }
         }
-      } else if (code === TURN_SYNC_EVENT.RELAY_COMMAND) {
-        this.world.receiveRelayedCommand();            // result unused
+      } else if (code === TURN_SYNC_EVENT.RECEIVE_COMMAND) {
+        this.world.receiveNetworkCommand();            // result unused
         result = this.world.isGameRunning();
       }
       return result;

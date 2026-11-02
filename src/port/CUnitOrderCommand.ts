@@ -45,7 +45,7 @@ export class CUnitOrderCommand extends CMovementCommand {
         if (!this.destination) {
           return 1;
         }
-        if (this.world.isCommandRelayEnabled() === 0) {
+        if (this.world.isInNetworkGame() === 0) {
           const host = this.actor.getHostObject();
           if (host) {
             if (host.getKind() === KIND.COP) {

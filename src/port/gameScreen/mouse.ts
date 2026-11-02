@@ -198,7 +198,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
   }
   // menu item: restart
   if (menuOpen !== 0 && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
-    if (screen.world.isCommandRelayEnabled() === 0) {
+    if (screen.world.isInNetworkGame() === 0) {
       screen.hoveredMenuButton = noButton;
       return openExitConfirmWindow(INFO_WINDOW_MODE.RESTART_EPISODE);
     }

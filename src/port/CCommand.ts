@@ -3,7 +3,7 @@
 // allocArgLists: actor ids and target ids (Int16Array) and params (Int32Array).
 // Lifecycle: a command is created and passed to CWorld.issueCommand, which calls onBeforeIssue (the order voice),
 // then either runs it at once (executesImmediately) or schedules FACTORY_EVENT.EXECUTE for the next game hour (in a
-// network game it is written to the stream instead and arrives back through receiveRelayedCommand). onTimerEvent
+// network game it is written to the stream instead and arrives back through receiveNetworkCommand). onTimerEvent
 // (FACTORY_EVENT.EXECUTE) resolves the ids and starts the work; a timed or moving command reschedules itself with its
 // own event codes (MOVEMENT_EVENT.STEP, ...). When it is done, finishCommand queues it on WORLD_LIST.DELETE_QUEUE
 // (see CMovementCommand for finishCommand as the arrival hook), and CTurnSyncTimer deletes one queued object per

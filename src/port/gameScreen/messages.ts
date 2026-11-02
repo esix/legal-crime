@@ -181,7 +181,7 @@ function drawMessageLog(screen: CGameScreen, backBuf: Surface) {
         case MESSAGE_KIND.DEFEAT:
         case MESSAGE_KIND.VICTORY:
         case MESSAGE_KIND.ELIMINATED:
-          if (screen.world.isCommandRelayEnabled() !== 0) {
+          if (screen.world.isInNetworkGame() !== 0) {
             drawShadowedText(backBuf, msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
           }
           break;
