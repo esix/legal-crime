@@ -7,8 +7,8 @@
 // world/episodeFile.ts and the random names in world/names.ts.
 // Original: vtable 0x48d2f0, size 0x50c.
 //
-// How it fits in: CApp creates the world (initWorldC for a single-player episode; in a network game initWorld on the
-// hosting machine and initWorldB on a joining one) and deletes it when the session ends. Each WM_TIMER, CApp calls
+// How it fits in: CApp creates the world (initSinglePlayerWorld for a single-player episode; in a network game initHostWorld on the
+// hosting machine and initJoiningWorld on a joining one) and deletes it when the session ends. Each WM_TIMER, CApp calls
 // runSchedulerTick, the simulation step: it fires events from the scheduler cursor in time order, setting gameTime to
 // each event's time and calling target.onTimerEvent(code). It works in passes of at most timeBudget ms each, until the
 // current game hour has no pending events, a handler returns 0, or the per-tick quota is reached. The quota
@@ -23,7 +23,7 @@
 // The world reports to CApp through notifyCallback (NOTIFY.WORLD_LOADED: map, episode and local player all ready); it
 // clears the callback when the episode ends or the game is decided.
 //
-// The game clock: game time moves on only when the sync phase changes. In single player (initWorldC with
+// The game clock: game time moves on only when the sync phase changes. In single player (initSinglePlayerWorld with
 // startsOwnTurns set and isNetworkGame off) the world starts its own turns:
 //   1. CTurnSyncTimer's PERIOD event issues the local CTurnAckControl, which acknowledgeSyncPhase counts, and once
 //      syncIntervalMs (1000) real milliseconds have passed since the period began it calls
@@ -106,7 +106,7 @@ export class CWorld {
     declare objectTable: (CGameObject | 0)[] | 0;   // by object id
     declare objectCount: number;
     declare categoryLists: CObList<CGameObject | CVictoryCondition>[];   // by WORLD_LIST index, see WorldListItems
-    // scheduler, timerObject: set by every constructor (initWorld*), never cleared
+    // scheduler, timerObject: set by every constructor, never cleared
     declare scheduler: CScheduler;
     declare unused15e: number;          // never read or written (only zeroed by the layout)
     declare localPlayer: CLocalPlayer | 0;
@@ -116,7 +116,7 @@ export class CWorld {
     declare timerObject: CTurnSyncTimer;
     declare notifyCallback: WorldNotifyCallback | 0;
     declare notifyContext: CApp | 0;
-    // Set only by initWorldC (single player, from the 1 the caller passes); 0 in both network constructors. While set,
+    // Set only by initSinglePlayerWorld (single player, from the 1 the caller passes); 0 in both network constructors. While set,
     // the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds network
     // players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
     declare startsOwnTurns: number;
@@ -133,7 +133,7 @@ export class CWorld {
     declare startPositions: Uint32Array;    // packed cells of the map's start positions (setStartPositions)
     declare startPositionCount: number;
     declare isRandomStart: number;
-    // commandOutput, commandInput: set by initWorld and initWorldB (the only classes they create); initWorldC
+    // commandOutput, commandInput: set by initHostWorld and initJoiningWorld (the only classes they create); initSinglePlayerWorld
     // leaves them 0
     declare commandOutput: CGameOutput_Text | 0;
     declare commandInput: CGameInput_Packet | 0;
@@ -1107,7 +1107,7 @@ export class CWorld {
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
     computeVisibilityArea(visBuffer: Uint8Array, packedCenter: number, radius: number) { return computeVisibilityArea(this, visBuffer, packedCenter, radius); }
 
-    // The start of every constructor (initWorld, initWorldB, initWorldC; the original repeats the code in each).
+    // The start of every constructor (initHostWorld, initJoiningWorld, initSinglePlayerWorld; the original repeats the code in each).
     /** Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags. */
     private initCoreState(startsOwnTurns: number) {
         // 16 CObLists, constructor at 0x414bc0
@@ -1128,7 +1128,7 @@ export class CWorld {
         this.isMapLoaded = 0;
     }
 
-    // The middle part of every constructor, after initCoreState (and initWorld / initWorldB's initError = 0).
+    // The middle part of every constructor, after initCoreState (and initHostWorld / initJoiningWorld's initError = 0).
     /** Sets isNetworkGame and the defaults, creates the scheduler, the object table and the timer object, whose first event is at time 0. */
     private initTablesAndTimer() {
         this.isNetworkGame = 1;
@@ -1170,7 +1170,7 @@ export class CWorld {
         this.localSessionId = 0;
     }
 
-    // Part of initWorld and initWorldB (the original repeats the code in each).
+    // Part of initHostWorld and initJoiningWorld (the original repeats the code in each).
     /** Creates the command streams of a network game on the comm: commandInput, then commandOutput. */
     private createCommandStreams(comm: GameCommunication | 0) {
         const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
@@ -1180,9 +1180,9 @@ export class CWorld {
     }
 
     // Original: sub_43a100 at 0x43a100
-    /** Constructor (CWorld). */
+    /** Constructor (CWorld): a network game, on the hosting machine. */
     // comm is the app's communication object (0 only outside network games, which never create this world).
-    initWorld(comm: GameCommunication | 0): this {
+    initHostWorld(comm: GameCommunication | 0): this {
         this.initCoreState(0);
         this.initError = 0;
         this.initTablesAndTimer();
@@ -1196,9 +1196,9 @@ export class CWorld {
 
     // Original: sub_43a365 at 0x43a365
     // The second argument is never read (the only caller passes 0).
-    /** Constructor (CWorld). */
+    /** Constructor (CWorld): a network game, on a joining machine. */
     // comm is the app's communication object (0 only outside network games, which never create this world).
-    initWorldB(comm: GameCommunication | 0, unused: number): this {
+    initJoiningWorld(comm: GameCommunication | 0, unused: number): this {
         this.initCoreState(0);
         this.initError = 0;
         this.initTablesAndTimer();
@@ -1211,12 +1211,13 @@ export class CWorld {
     }
 
     // Original: sub_43a5a7 at 0x43a5a7
-    // The second argument is never read.
-    /** Constructor (CWorld). */
-    initWorldC(startsOwnTurns: number, unused: number, relayFlag: number): this {
+    // The second argument is never read. The only caller passes (1, 0, 0), so the path with keepNetworkFlag set, which
+    // leaves isNetworkGame on, never runs.
+    /** Constructor (CWorld): a single-player episode. */
+    initSinglePlayerWorld(startsOwnTurns: number, unused: number, keepNetworkFlag: number): this {
         this.initCoreState(startsOwnTurns | 0);
         this.initTablesAndTimer();
-        if (relayFlag === 0) {
+        if (keepNetworkFlag === 0) {
             this.isNetworkGame = 0;
             if (this.startsOwnTurns !== 0) {
                 this.localPlayerNumber = 1;

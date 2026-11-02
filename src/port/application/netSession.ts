@@ -459,7 +459,7 @@ export function createNetworkGameWorld(app: CApp) {
     if (app.isHost === 0) {
         const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
         app.clearScreen(1, str, 0);
-        const world = new CWorld().initWorldB(app.gameComm, 0);
+        const world = new CWorld().initJoiningWorld(app.gameComm, 0);
         app.world = world;
         if (!world) {
             return 5;
@@ -520,7 +520,7 @@ export function createNetworkGameWorld(app: CApp) {
         }
         return 6;
     }
-    const world = new CWorld().initWorld(app.gameComm);
+    const world = new CWorld().initHostWorld(app.gameComm);
     app.world = world;
     if (!world) {
         appendErrorLog("Game world creation failed!", 1);

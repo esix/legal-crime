@@ -118,7 +118,7 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
 export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number) {
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x43);   // "Initializing single player game. Please, wait!"
     app.clearScreen(1, str, 0);
-    const world = new CWorld().initWorldC(1, 0, 0);
+    const world = new CWorld().initSinglePlayerWorld(1, 0, 0);
     app.world = world;
     if (!world) {
         appendErrorLog("Game world creation failed!", 1);
