@@ -39,7 +39,7 @@ export class CGameInput_Packet extends CGameInput {
 
     // Original: sub_404fd3 at 0x404fd3
     endRead() {
-        return; // the original returns no value here
+        return;
     }
 
     // Parses the number at the cursor with format and moves the cursor past its token.

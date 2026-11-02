@@ -79,8 +79,7 @@ export class CTileSet {
     }
 
     // Original: sub_4376c3 at 0x4376c3
-    // No caller reads the original's result (whatever the last call left), so the port returns nothing. operator
-    // delete is a no-op shim and the freed pointers stay in the object.
+    // operator delete is a no-op shim and the freed pointers stay in the object.
     /** Destroys all tiles and frees the tile and image-surface pointer arrays. */
     destroyTileSet(): void {
       const tiles = this.tiles;

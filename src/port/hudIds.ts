@@ -283,6 +283,7 @@ export const CURSOR = {
     GOTO: 1,
     /** An attack command is armed. */
     ATTACK: 2,
-    /** UNIT_COMMAND.EXTORT is armed (key E, CURSOR_BY_COMMAND in gameScreen/mouse.ts). The exe's resource is "ProtectCu". PATROL shows GOTO. */
+    /** UNIT_COMMAND.EXTORT is armed (key E, CURSOR_BY_COMMAND in gameScreen/mouse.ts). PATROL shows GOTO. The exe
+     *  calls this cursor resource "ProtectCu". */
     EXTORT: 3,
 };

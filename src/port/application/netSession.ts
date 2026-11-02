@@ -216,8 +216,7 @@ function showVersionMismatchWindow(app: CApp) {
 // Original: sub_41c9c3 at 0x41c9c3
 // If the host address is set, drops everything up to and including its first '/', creates the comm object
 // (server comm or peer-to-peer comm, per shouldUseServerComm) and connects to (hostAddress, hostPort); on connect
-// failure, or when the retry counter exceeds 3, shows a CInfoWindow. (The original returns a leftover value on
-// each path; the only caller ignores it.)
+// failure, or when the retry counter exceeds 3, shows a CInfoWindow.
 /** Creates the comm object and connects to the host address; shows errors on failure. */
 export function tryJoinByAddress(app: CApp): void {
     let textBuf = "";
@@ -225,9 +224,6 @@ export function tryJoinByAddress(app: CApp): void {
     const discardInfoWindow = (infoWin: CInfoWindow) => {
         infoWin.destroyInfoWindow();
         crtOperatorDelete(infoWin);
-        // Divergence: the original returns operator delete's leftover value, which cannot be represented; the only
-        // caller does not read it.
-        return;
     };
     if (app.hostAddress !== "") {
         // drop everything up to the first '/'

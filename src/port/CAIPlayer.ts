@@ -178,8 +178,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_461781 at 0x461781
     // Searches square rings of growing radius around the unit's cell and calls tryTargetBusinessAt on each
-    // cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings. (The original returns
-    // the last tryTargetBusinessAt result; no caller reads it.)
+    // cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings.
     /** Scan growing square rings around the unit for an unowned or rival business to target. */
     searchBusinessTargetNear(unit: CCharacter) {
       const pos = unit.getPosition();
@@ -457,7 +456,6 @@ export class CAIPlayer extends CPlayer {
     // Original: sub_461f24 at 0x461f24
     // Executes the plan flags set by updatePlan.
     /** Carry out plan flags: recruit best/thug if the recruit base is idle, then open a business. */
-    // The original returns the result of its last call; the only caller (onTimerEvent) ignores it.
     executePlan() {
       const base = this.findRecruitBase();
       if (base !== 0 && base.getCurrentCommand() === 0) {
@@ -612,7 +610,6 @@ export class CAIPlayer extends CPlayer {
           this.isAttackingLocalPlayer = 0;
         }
       }
-      // The original returns a leftover register value; the only caller ignores it.
     }
 
     // Original: sub_4623e4 at 0x4623e4
@@ -693,7 +690,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4626b5 at 0x4626b5
     // Only the low word of level is read. Sets the AI parameters of DIFFICULTY_PRESETS[level] through setAiParam, in
-    // order; other levels change nothing. (The original returns the last setAiParam result; no caller reads it.)
+    // order; other levels change nothing.
     /** Overwrite AI tuning parameters according to the difficulty level. */
     applyDifficulty(level: number) {
       const preset = DIFFICULTY_PRESETS[uint16(level)];

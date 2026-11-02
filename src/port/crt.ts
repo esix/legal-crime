@@ -1877,14 +1877,14 @@ function crtPowCore(baseMagnitude: number, exponent: number, negateResult: numbe
 // ===================================================================================
 
 // Original: sub_46af0c at 0x46af0c
-// No-op. The original returns p - 4; no caller reads it.
+// No-op.
 /** CRT operator delete: no-op in the port. */
 export function crtOperatorDelete(_block: unknown): void {
     return;
 }
 
 // Original: sub_46b5c0 at 0x46b5c0
-// No-op. The original returns p - 4; no caller reads it.
+// No-op.
 /** CRT free: no-op in the port. */
 export function free(_block: unknown): void {
     return;

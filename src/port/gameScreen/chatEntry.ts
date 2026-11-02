@@ -117,7 +117,7 @@ function closeChatEntry(screen: CGameScreen) {
 // Original: sub_410ae5 at 0x410ae5
 // In network games with no text entry active (textEntryMode < 0), keys 9 / 0xb / 0xc open the text-entry
 // CTextWidget addressed to the first other live player of message group 1 / 2 / 3 (WORLD_LIST.PLAYERS), and store
-// the key in textEntryMode. The only caller ignores the original's result, so the port returns nothing.
+// the key in textEntryMode.
 /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
 export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void {
   if (G.app.getCommObject() === 0) {

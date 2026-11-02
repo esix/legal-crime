@@ -34,7 +34,7 @@ export class CGameSetupPlayerList {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.items.deleteAllItems();
       this.items.destroyList();
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_4449b0 at 0x4449b0
@@ -78,7 +78,6 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_4449f0 at 0x4449f0
-    // (The original returns the result of its last call; no caller reads it.)
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
     deleteFirstItem(): void {
       const item = this.items.moveFirst();
@@ -176,8 +175,7 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444c75 at 0x444c75
-    // Restarts from the first item after each removal. (The original returns its last list-call result, 0; no caller
-    // reads it.)
+    // Restarts from the first item after each removal.
     /** Deletes player items not marked present, then clears the present flag on the rest. */
     pruneStaleItems(): void {
       let item = this.items.moveFirst();

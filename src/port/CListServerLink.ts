@@ -48,7 +48,7 @@ export class CListServerLink {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.pendingPackets.deleteAllItems();
       this.pendingPackets.destroyList();
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_41ee70 at 0x41ee70
@@ -93,7 +93,7 @@ export class CListServerLink {
     }
 
     // Original: sub_461288 at 0x461288
-    // The received packet is deleted here. (The original returns the result of its last call; no caller reads it.)
+    // The received packet is deleted here.
     /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
     handleServerReply(packet: CDatagram): void {
       const type = packet.getMessageType();
@@ -124,7 +124,6 @@ export class CListServerLink {
     }
 
     // Original: sub_461350 at 0x461350
-    // (The original returns 0, its last list navigation result; no caller reads it.)
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */
     updateQueue(): void {
       if (G.app.getListCommunication() === 0) {

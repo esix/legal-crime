@@ -54,7 +54,6 @@ export function runTimedFavourEffects(player: CPlayer) {
         const nowVal = player.world.getGameTimeValue();
         player.timedEffectTimes[slotIdx].setValue(nowVal);
         const action = TIMED_EFFECT_ACTIONS[slotIdx];
-        // The original returns a stale value after each effect.
         switch (action) {
           case FAVOUR.REVEAL_BUSINESS:
             revealRivalBusiness(player);

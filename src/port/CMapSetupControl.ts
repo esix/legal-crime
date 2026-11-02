@@ -116,9 +116,6 @@ export class CMapSetupControl extends CControl {
       // port's memmove has no memory past the array, so the overwrite is not reproduced.
       memmove(elemPtr(this.blockRecords, this.blockRecordCursor, BLOCK_RECORD_SIZE), records, int16(count) * BLOCK_RECORD_SIZE);
       this.blockRecordCursor = int16(this.blockRecordCursor + int16(count));
-      // Divergence: the original returns a pointer that has no JS equivalent; the port returns nothing. The known
-      // caller (via G.currentMapSetupControl) discards it.
-      return;
     }
 
     // Original: sub_403640 at 0x403640

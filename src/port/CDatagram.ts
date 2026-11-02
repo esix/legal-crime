@@ -224,7 +224,6 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.SERVER_ACK));
       wr32(this.payload, 2, htonl(sequence));
       this.payloadLength = 6;
-      // the original returns no value
       return;
     }
 
@@ -241,7 +240,6 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 0xa, htonl(challenge));
       wr32(this.payload, 0xe, htonl(response));
       this.payloadLength = 0x12;
-      // the original returns no value
       return;
     }
 
@@ -273,7 +271,6 @@ export class CDatagram extends CRefItem {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_INVALID));
       this.payloadLength = 2;
-      // the original returns no value
       return;
     }
 
@@ -284,7 +281,6 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_ACK));
       wr32(this.payload, 2, htonl(sequence));
       this.payloadLength = 6;
-      // the original returns no value
       return;
     }
 
@@ -319,7 +315,6 @@ export class CDatagram extends CRefItem {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_IN_USE));
       this.payloadLength = 2;
-      // the original returns no value
       return;
     }
 
@@ -331,7 +326,6 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 2, htonl(licenceId));
       wr32(this.payload, 6, htonl(sessionId));
       this.payloadLength = 0xa;
-      // the original returns no value
       return;
     }
 
@@ -345,7 +339,6 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
       wr32(this.payload, 6, htonl(licenceId));
       this.payloadLength = 0xa;
-      // the original returns no value
       return;
     }
 
@@ -357,7 +350,6 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 2, htons(0));
       wr16(this.payload, 4, htons(playerCount));
       this.payloadLength = 6;
-      // the original returns no value
       return;
     }
 
@@ -370,7 +362,6 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 2, htons(checkWord));
       wr32(this.payload, 4, htonl(licenceId));
       this.payloadLength = 8;
-      // the original returns no value
       return;
     }
 
@@ -403,7 +394,7 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 2, unportedHtonl(sessionId));
       wr32(this.payload, 6, unportedHtonl(clientId));
       this.payloadLength = 0xa;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43ee10 at 0x43ee10
@@ -415,7 +406,7 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 6, unportedHtonl(0));
       wr32(this.payload, 0xa, unportedHtonl(slot));
       this.payloadLength = 0xe;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43ee63 at 0x43ee63
@@ -477,7 +468,7 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(status));
       this.payloadLength = 8;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43f020 at 0x43f020
@@ -543,7 +534,7 @@ export class CDatagram extends CRefItem {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LICENCE_UNVERIFIED));
       this.payloadLength = 2;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43f328 at 0x43f328
@@ -557,7 +548,7 @@ export class CDatagram extends CRefItem {
       wr32(this.payload, 8, unportedHtonl(sessionId));
       wr32(this.payload, 0xc, unportedHtonl(gameKey));
       this.payloadLength = 0x22;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43f386 at 0x43f386
@@ -580,7 +571,7 @@ export class CDatagram extends CRefItem {
       this.payload[0x2f] = 0;
       wr16(this.payload, 0x30, unportedHtons(1));
       this.payloadLength = 0x32;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43f420 at 0x43f420
@@ -590,7 +581,7 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.KEEPALIVE));
       wr16(this.payload, 2, unportedHtons(1));
       this.payloadLength = 4;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43f460 at 0x43f460
@@ -600,7 +591,7 @@ export class CDatagram extends CRefItem {
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.CONNECT_STATUS));
       wr16(this.payload, 2, unportedHtons(status));
       this.payloadLength = 4;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43f4f0 at 0x43f4f0
@@ -620,7 +611,7 @@ export class CDatagram extends CRefItem {
       // the whole int32 is passed; htons uses its low 16 bits.
       wr16(this.payload, 0xe, unportedHtons(G.versionAndUnlicensedFlag));
       this.payloadLength = 0x10;
-      return; // the original returns no value
+      return;
     }
 
     // Original: sub_43f5a5 at 0x43f5a5
@@ -940,7 +931,7 @@ export class CDatagram extends CRefItem {
     stampServerSequence(sequence: number) {
       const netValue = htonl(sequence);
       wr32(this.payload, 2, netValue);
-      return;                                             // the original returns no value
+      return;
     }
 
     // Original: sub_4421d0 at 0x4421d0

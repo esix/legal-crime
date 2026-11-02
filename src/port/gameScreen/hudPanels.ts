@@ -20,7 +20,6 @@ const BLOOD_METER_SCALE = 210;              // recruit progress (0..1) to blood 
 // Draws the local player's recruit menu and the Blood.bmp meter (recruit progress × 210), the pending recruit
 // sprite, the 12 small buttons and their tooltip; with a non-empty selection also the selection frame, the 6
 // large buttons and their tooltip.
-// The only caller ignores the original's result (the last call's), so the port returns nothing.
 /** Draws recruit menu, blood meter, small buttons, and with a selection the frame and large buttons. */
 export function drawCommandPanel(screen: CGameScreen): void {
   const backBuffer = G.app.getBackBuffer() as Surface;

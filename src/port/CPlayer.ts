@@ -469,7 +469,6 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431fb4 at 0x431fb4
-    // (The original returns the building's object id; no caller reads it.)
     /** Make the given building (an HQ or a training centre) the player's recruit base. */
     setRecruitBase(building: CHotelHQ | CBusinessBuilding) {
       const baseId = building.getObjectId();

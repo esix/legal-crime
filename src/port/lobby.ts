@@ -53,7 +53,6 @@ export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packe
 }
 
 // Original: sub_45f4d0 at 0x45f4d0
-// (The original returns the result of its last call; no caller reads it. So for the other void functions here.)
 /** Deletes the pending packet matched by an ack packet; the ack packet is always freed. */
 export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackPacket: CDatagram): void {
     let item: CPendingLobbyMessage | 0 = pendingList.moveFirst();

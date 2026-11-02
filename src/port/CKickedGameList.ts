@@ -32,11 +32,10 @@ export class CKickedGameList {
       // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
       this.entries.deleteAllItems();
       this.entries.destroyList();
-      return; // the original returns no value here
+      return;
     }
 
     // Original: sub_464213 at 0x464213
-    // (The original returns the result of its last call; the only caller ignores it.)
     /** Records being kicked from the session (id, host name, port). */
     recordKick(session: CGameSessionInfo): void {
       const newEntry = new CKickedGameEntry();

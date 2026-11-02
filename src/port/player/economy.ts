@@ -26,7 +26,6 @@ const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.110
 const MIN_MARKET_TOTAL = 0x4c4b40;
 
 // Original: sub_430c30 at 0x430c30
-// (The original returns the last legalization level read; the only caller ignores it.)
 // The income formula, which this method feeds. CBusinessBuilding.computeIncome, with each step truncated to an int:
 //   negative table income: used as it is, with no factors (upkeep)
 //   else: income * getConditionIncomeFactor (hit points), * getDistrictIncomeFactor if legal (1, 1.25, 1.875), and for
