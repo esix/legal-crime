@@ -262,7 +262,7 @@ export abstract class CStaticObject extends CMapObject {
         if ((cellY + radius) >= scanY) {
           do {
             // truncated to 16 bits
-            const gridX = int16(scanX - this.cellPos + radius);
+            const gridX = int16(scanX - int16(this.cellPos) + radius);
             const gridY = int16(scanY - highInt16(this.cellPos) + radius);
             if (this.world.isCellInMapBounds(pack16(scanX, scanY)) !== 0) {
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
