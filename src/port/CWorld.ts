@@ -758,18 +758,8 @@ export class CWorld {
         if (this.isNetworkGame === 0) {
             return this;
         }
-        let aliveCount = 0;                // 16-bit counter
         const players = this.getCategoryList(WORLD_LIST.PLAYERS);
-        let cand = players.seek(LIST_OP.FIRST, 0);
-        if (cand !== 0) {
-            do {
-                if (cand.isAlive() !== 0) {
-                    aliveCount = uint16(aliveCount + 1);
-                }
-                cand = players.seek(LIST_OP.NEXT, 0);
-            } while (cand !== 0);
-        }
-        if (uint16(aliveCount) < 2) {
+        if (countLivingPlayers(players) < 2) {
             if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
                 const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
                 let print = 1;
@@ -791,55 +781,7 @@ export class CWorld {
         if (this.isAlliedVictory === 0) {
             return this;
         }
-        // Each pass takes the first living player at or after list index firstIndex as the candidate, and tests it
-        // against every living player. The inner loop moves the same list cursor, so each pass seeks the candidate
-        // again from the start of the list.
-        let firstIndex = 0;
-        let enemiesFound = 0;               // some living player is an ENEMY of another
-        let hasMore = 1;
-        let index = 0;                      // 16-bit list index of the candidate
-        for (;;) {
-            index = 0;
-            cand = players.seek(LIST_OP.FIRST, 0);
-            if (cand !== 0) {
-                if (int16(firstIndex) > 0 || cand.isAlive() === 0) {
-                    for (;;) {
-                        index = int16(index + 1);
-                        cand = players.seek(LIST_OP.NEXT, 0);
-                        if (cand === 0) {
-                            break;
-                        }
-                        if (index < int16(firstIndex)) {
-                            continue;
-                        }
-                        if (cand.isAlive() === 0) {
-                            continue;
-                        }
-                        break;
-                    }
-                }
-            }
-            if (cand !== 0) {
-                let other = players.seek(LIST_OP.FIRST, 0);
-                while (other !== 0) {
-                    if (other.isAlive() !== 0) {
-                        if ((other.getRelation(cand) | 0) === RELATION.ENEMY) {
-                            enemiesFound = 1;
-                        } else if ((cand.getRelation(other) | 0) === RELATION.ENEMY) {
-                            enemiesFound = 1;
-                        }
-                    }
-                    other = players.seek(LIST_OP.NEXT, 0);
-                }
-            } else {
-                hasMore = 0;
-            }
-            firstIndex = int16(index + 1);
-            if (hasMore === 0 || enemiesFound !== 0) {
-                break;
-            }
-        }
-        if (enemiesFound !== 0) {
+        if (anyLivingEnemies(players)) {
             // the original returns the 0 left by the last list call
             return 0;
         }
@@ -1363,4 +1305,59 @@ export class CWorld {
 export function destroyWorldObListArray(obLists: CObList[]) {
     crtVecDtor(obLists, 0x14, 0x10, (list: CObList, flags: number) => list.destroyList(flags));
     return;
+}
+
+// Part of removePlayerAndCheckVictory: the number of living players (a 16-bit counter).
+function countLivingPlayers(players: CObList<CPlayer>) {
+    let count = 0;
+    let player = players.seek(LIST_OP.FIRST, 0);
+    while (player !== 0) {
+        if (player.isAlive() !== 0) {
+            count = uint16(count + 1);
+        }
+        player = players.seek(LIST_OP.NEXT, 0);
+    }
+    return count;
+}
+
+// Part of removePlayerAndCheckVictory: whether a living player is an ENEMY of another (in either direction). Each pass
+// tests the next living candidate against every living player. The inner loop moves the same list cursor, so each pass
+// seeks the candidate again from the start of the list.
+function anyLivingEnemies(players: CObList<CPlayer>) {
+    let firstIndex = 0;
+    for (;;) {
+        const [cand, index] = seekLivingPlayerFrom(players, firstIndex);
+        if (cand === 0) {
+            return false;
+        }
+        let enemiesFound = false;
+        let other = players.seek(LIST_OP.FIRST, 0);
+        while (other !== 0) {
+            if (other.isAlive() !== 0 &&
+                ((other.getRelation(cand) | 0) === RELATION.ENEMY || (cand.getRelation(other) | 0) === RELATION.ENEMY)) {
+                enemiesFound = true;
+            }
+            other = players.seek(LIST_OP.NEXT, 0);
+        }
+        if (enemiesFound) {
+            return true;
+        }
+        firstIndex = int16(index + 1);
+    }
+}
+
+// Part of removePlayerAndCheckVictory: the first living player at or after list index firstIndex (or 0), and its index.
+function seekLivingPlayerFrom(players: CObList<CPlayer>, firstIndex: number): [CPlayer | 0, number] {
+    let index = 0;                      // 16-bit list index
+    let cand = players.seek(LIST_OP.FIRST, 0);
+    if (cand !== 0 && (firstIndex > 0 || cand.isAlive() === 0)) {
+        for (;;) {
+            index = int16(index + 1);
+            cand = players.seek(LIST_OP.NEXT, 0);
+            if (cand === 0 || (index >= firstIndex && cand.isAlive() !== 0)) {
+                break;
+            }
+        }
+    }
+    return [cand, index];
 }
