@@ -73,7 +73,7 @@ export class CTickerTextList {
         }
         messageItem = this.messages.moveNext();
       }
-      this.messages.appendOrDeleteItem(new CTickerText().initTickerText(item));
+      this.messages.appendItem(new CTickerText().initTickerText(item));
     }
 
     // Original: sub_45c563 at 0x45c563

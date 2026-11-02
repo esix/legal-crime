@@ -141,7 +141,8 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f3e0 at 0x41f3e0
-    // Only the low 16 bits of mode are used. Returns 1.
+    // Only the low 16 bits of mode are used. The original returns 1, or 10 if allocating the node fails, which some
+    // callers test; the port's new cannot fail, so it returns nothing.
     /** Wraps item in a new node and links it (LIST_INSERT: 4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: number, item: T) {
         const newNode = new CListNode();
@@ -152,7 +153,7 @@ export class CList<T extends CRefItem = CRefItem> {
             this.tail = node;
             this.cursor = node;
             this.itemCount = 1;
-            return 1;
+            return;
         }
         switch (mode & 0xffff) {
             case LIST_INSERT.FRONT: {
@@ -239,7 +240,6 @@ export class CList<T extends CRefItem = CRefItem> {
         }
         // Quirk: a mode outside 4..8 skips linking but still increments count.
         this.itemCount = int16(this.itemCount + 1);
-        return 1;
     }
 
     // Original: sub_41f670 at 0x41f670
@@ -309,13 +309,9 @@ export class CList<T extends CRefItem = CRefItem> {
 
     // Original: sub_45c443 at 0x45c443
     // Called on the CList at the start of a CTickerTextList.
-    /** Appends item at the tail (LIST_INSERT.BACK); deletes the item if insertion fails. */
-    appendOrDeleteItem(item: T) {
-        if ((this.insertItem(LIST_INSERT.BACK, item) & 0xffff) !== 1) {
-            if ((item as T | 0) !== 0) {
-                item.destroy(1);
-            }
-        }
+    /** Appends item at the tail (LIST_INSERT.BACK). */
+    appendItem(item: T) {
+        this.insertItem(LIST_INSERT.BACK, item);
     }
 
     // Original: sub_45c5e0 at 0x45c5e0

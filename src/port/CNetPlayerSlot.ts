@@ -243,7 +243,7 @@ export class CNetPlayerSlot extends CRefItem {
     archiveTurnPacket(packet: CPacketAck) {
       let copy = new CPacketAck().initPacketAck();
       copy.assignFromPacketAck(packet);
-      return this.archivedTurnList.insertItem(LIST_INSERT.BACK, copy);
+      this.archivedTurnList.insertItem(LIST_INSERT.BACK, copy);
     }
 
     // Original: sub_45b0f3 at 0x45b0f3
