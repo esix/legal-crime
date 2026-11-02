@@ -646,68 +646,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (category !== BUSINESS_CATEGORY.FORTIFICATION) {
         return;
       }
-      let target: CCharacter | 0 = 0;
-      const visionRadius = this.getVisionRadius();
-      const radius = int16(visionRadius);
-      this.world.computeVisibilityArea(G.businessVisionGrid, this.cellPos, visionRadius);
-      const cellX = int16(this.cellPos);
-      // only the low 16 bits
-      let x = int16(cellX - radius);
-      if ((cellX + radius) >= x) {
-        do {
-          const cellY = highInt16(this.cellPos);
-          // low 16 bits only
-          let y = int16(cellY - radius);
-          if ((cellY + radius) >= y) {
-            do {
-              // truncated to 16 bits
-              const gridX = int16(x - int16(this.cellPos) + radius);
-              const gridY = int16(y - highInt16(this.cellPos) + radius);
-              if (this.world.isCellInMapBounds(pack16(x, y)) !== 0) {
-                // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
-                const idx = ((2 * radius + 1) * gridY) + gridX;
-                if (cbyte(G.businessVisionGrid, idx) !== 0) {
-                  const objectId = this.world.getCellObjectId(pack16(x, y));
-                  const cellObj = this.world.getObjectById(objectId) as CStaticObject;
-                  const occupant = cellObj.getFirstOccupant();
-                  if (this.world.getLocalPlayer() === this.owner) {
-                    cellObj.markSeen();
-                    cellObj.updateRelation();
-                    if (occupant !== 0) {
-                      occupant.markSeen();
-                      occupant.updateRelation();
-                    }
-                  }
-                  if (occupant !== 0) {
-                    if (occupant.getKind() === KIND.CHARACTER) {
-                      if (occupant.isAlive() !== 0) {
-                        if ((occupant as CCharacter).isRevealed() !== 0) {
-                          let take = false;
-                          if (this.owner !== 0) {
-                            const occupantOwner = occupant.getOwner();
-                            const owner = this.owner;
-                            if (owner.getRelation(occupantOwner) === RELATION.ENEMY) {
-                              take = true;
-                            }
-                          }
-                          if (!take && occupant.getOwner() === 0) {
-                            take = true;
-                          }
-                          if (take) {
-                            target = occupant as CCharacter;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-              y = int16(y + 1);
-            } while ((highInt16(this.cellPos) + radius) >= y);
-          }
-          x = int16(x + 1);
-        } while ((int16(this.cellPos) + radius) >= x);
-      }
+      const target = this.findFortificationTarget();
       if (target === 0) {
         return;
       }
@@ -724,6 +663,57 @@ export class CBusinessBuilding extends CStaticObject {
         }
       }
       playGameSound(SOUND.GUN, 0);
+    }
+
+    // Part of scanSurroundings (sub_423500). Fills G.businessVisionGrid and walks its square: reveals each visible cell and
+    // its occupant to a local owner, and returns the last occupant that isFortificationTarget accepts, or 0.
+    private findFortificationTarget(): CCharacter | 0 {
+      let target: CCharacter | 0 = 0;
+      const visionRadius = this.getVisionRadius();
+      const radius = int16(visionRadius);
+      this.world.computeVisibilityArea(G.businessVisionGrid, this.cellPos, visionRadius);
+      const centerX = int16(this.cellPos);
+      const centerY = highInt16(this.cellPos);
+      for (let x = int16(centerX - radius); (centerX + radius) >= x; x = int16(x + 1)) {
+        for (let y = int16(centerY - radius); (centerY + radius) >= y; y = int16(y + 1)) {
+          if (this.world.isCellInMapBounds(pack16(x, y)) === 0) {
+            continue;
+          }
+          const gridX = int16(x - centerX + radius);
+          const gridY = int16(y - centerY + radius);
+          // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
+          const idx = ((2 * radius + 1) * gridY) + gridX;
+          if (cbyte(G.businessVisionGrid, idx) === 0) {
+            continue;
+          }
+          const objectId = this.world.getCellObjectId(pack16(x, y));
+          const cellObj = this.world.getObjectById(objectId) as CStaticObject;
+          const occupant = cellObj.getFirstOccupant();
+          if (this.world.getLocalPlayer() === this.owner) {
+            cellObj.markSeen();
+            cellObj.updateRelation();
+            if (occupant !== 0) {
+              occupant.markSeen();
+              occupant.updateRelation();
+            }
+          }
+          if (occupant !== 0 && this.isFortificationTarget(occupant)) {
+            target = occupant as CCharacter;
+          }
+        }
+      }
+      return target;
+    }
+
+    // Part of scanSurroundings (sub_423500): a living, revealed character that is this owner's ENEMY or has no owner.
+    private isFortificationTarget(occupant: CMobileObject) {
+      if (occupant.getKind() !== KIND.CHARACTER || occupant.isAlive() === 0 || (occupant as CCharacter).isRevealed() === 0) {
+        return false;
+      }
+      if (this.owner !== 0 && this.owner.getRelation(occupant.getOwner()) === RELATION.ENEMY) {
+        return true;
+      }
+      return occupant.getOwner() === 0;
     }
 
     // Original: sub_4237b0 at 0x4237b0
