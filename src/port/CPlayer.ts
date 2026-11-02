@@ -335,29 +335,17 @@ export class CPlayer extends CGameObject {
     // Returns the other player's id (a stale value on the NULL path in the original).
     /** Store the relation value toward another player in the relation table. */
     setRelation(otherPlayer: CPlayer | 0, relation: number) {
-      let idx = 0;
       if (otherPlayer === 0) {
         return;
       }
       const otherId = otherPlayer.getObjectId();
-      if (uint16(this.relationTable[0].playerId) !== 0) {
-        for (;;) {
-          if (uint16(this.relationTable[int16(idx)].playerId) === uint16(otherId)) {
-            this.relationTable[int16(idx)].relation = relation | 0;
-            return otherId;
-          }
-          idx = (idx + 1) & 0xffff;
-          // Original bug: the original reads past the end of relationTable here when idx == RELATION_TABLE_SIZE: the low word of
-          // timedEffectTimes[0], which follows it. The port reads that word too; both outcomes of the compare lead to
-          // the same place, so nothing differs.
-          const w = (idx === RELATION_TABLE_SIZE) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
-          if (w === 0) break;
-          if (idx >= RELATION_TABLE_SIZE) break;
+      const slot = this.findRelationSlot(otherId);
+      if (slot < RELATION_TABLE_SIZE) {
+        const entry = this.relationTable[slot];
+        if (uint16(entry.playerId) === 0) {
+          entry.playerId = int16(otherId);
         }
-      }
-      if (idx < RELATION_TABLE_SIZE) {
-        this.relationTable[int16(idx)].playerId = int16(otherId);
-        this.relationTable[int16(idx)].relation = relation | 0;
+        entry.relation = relation | 0;
       }
       return otherId;
     }
@@ -366,33 +354,31 @@ export class CPlayer extends CGameObject {
     // Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
     /** Return relation toward another player: 3 for none, 0 for self, stored or 1. */
     getRelation(otherPlayer: CPlayer | 0) {
-      let idx = 0;
       if (otherPlayer === 0) {
         return RELATION.NO_OWNER;
       }
       if (otherPlayer === this) {
         return RELATION.SELF;
       }
-      const otherId = otherPlayer.getObjectId();
-      if (uint16(this.relationTable[0].playerId) === 0) {
+      const slot = this.findRelationSlot(otherPlayer.getObjectId());
+      if (slot === RELATION_TABLE_SIZE || uint16(this.relationTable[slot].playerId) === 0) {
         return RELATION.ENEMY;
       }
-      for (;;) {
-        if (uint16(this.relationTable[int16(idx)].playerId) === uint16(otherId)) {
-          return this.relationTable[int16(idx)].relation;
-        }
-        idx = (idx + 1) & 0xffff;
-        // Original bug: the original reads past the end of relationTable here when idx == RELATION_TABLE_SIZE: the low word of
-        // timedEffectTimes[0], which follows it. The port reads that word too; both outcomes of the compare return 1,
-        // so nothing differs.
-        const w = (idx === RELATION_TABLE_SIZE) ? uint16(this.timedEffectTimes[0].value) : uint16(this.relationTable[int16(idx)].playerId);
-        if (w === 0) {
-          return RELATION.ENEMY;
-        }
-        if (idx >= RELATION_TABLE_SIZE) {
-          return RELATION.ENEMY;
+      return this.relationTable[slot].relation;
+    }
+
+    // Helper (not an original function): the table search that setRelation and getRelation each have a copy of. Returns
+    // the index of otherId's entry, else of the first empty entry, else RELATION_TABLE_SIZE.
+    // Original bug: after a full table's last entry both copies read the word past it, the low word of
+    // timedEffectTimes[0]. Either outcome of that compare ends the search the same way, so the port does not read it.
+    private findRelationSlot(otherId: number) {
+      for (let idx = 0; idx < RELATION_TABLE_SIZE; idx++) {
+        const entryId = uint16(this.relationTable[idx].playerId);
+        if (entryId === 0 || entryId === uint16(otherId)) {
+          return idx;
         }
       }
+      return RELATION_TABLE_SIZE;
     }
 
     // Original: sub_431244 at 0x431244
