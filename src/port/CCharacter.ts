@@ -270,6 +270,14 @@ export class CCharacter extends CMobileObject {
       return 1;
     }
 
+    /** Schedules CHARACTER_EVENT.PAY_SALARY a day (a seventh of a week) from now. */
+    private scheduleNextSalary() {
+      const now = this.world.getGameTimeValue();
+      const weekLen = getMinutesPerWeekIndirect();
+      const next = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
+      this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, next);
+    }
+
     // Part of onTimerEvent (CHARACTER_EVENT.PAY_SALARY) in the original.
     /**
      * Pays a day's salary (salary / 7) and reschedules PAY_SALARY a day later. A unit its owner cannot pay leaves the
@@ -293,17 +301,11 @@ export class CCharacter extends CMobileObject {
           this.setOwner(0);
         } else {
           // a collector: try again later
-          const now = this.world.getGameTimeValue();
-          const weekLen = getMinutesPerWeekIndirect();
-          const unpaidNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
-          this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, unpaidNext);
+          this.scheduleNextSalary();
         }
       } else {
         this.owner.spendMoney((this.salary / 7) | 0);
-        const now = this.world.getGameTimeValue();
-        const weekLen = getMinutesPerWeekIndirect();
-        const payNext = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
-        this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, payNext);
+        this.scheduleNextSalary();
       }
       const maxHp = this.getMaxHitPoints();
       if (ule(maxHp, uint16(this.hitPoints))) {

@@ -14,7 +14,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CBusinessBuilding, CLocalPlayer, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
 // Close box rectangle (exclusive bounds; RECT at 0x48e4dc).
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
@@ -172,6 +172,43 @@ export class CRankWindow {
 
 }
 
+// The player's units, not counting collectors.
+function countUnits(world: CWorld, player: CPlayer | 0) {
+  let count = 0;
+  const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
+  let unit = units.seek(LIST_OP.FIRST, 0);
+  if (unit !== 0) {
+    do {
+      if (unit.getOwner() === player && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
+        count = (count + 1) | 0;
+      }
+      unit = units.seek(LIST_OP.NEXT, 0);
+    } while (unit !== 0);
+  }
+  return count;
+}
+
+// The player's businesses, illegal and legal.
+function countBusinesses(world: CWorld, player: CPlayer | 0) {
+  let illegalCount = 0;
+  let legalCount = 0;
+  const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
+  let building = buildings.seek(LIST_OP.FIRST, 0);
+  if (building !== 0) {
+    do {
+      if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
+        if ((building as CBusinessBuilding).isIllegal() !== 0) {
+          illegalCount = (illegalCount + 1) | 0;
+        } else {
+          legalCount = (legalCount + 1) | 0;
+        }
+      }
+      building = buildings.seek(LIST_OP.NEXT, 0);
+    } while (building !== 0);
+  }
+  return { illegalCount, legalCount };
+}
+
 // initGameRank: the minimum and maximum of each stat over the live players, into mm (RANK_MM).
 function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
@@ -191,39 +228,14 @@ function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
         if ((player.getCash() | 0) < mm[RANK_MM.CASH_MIN]) {
           mm[RANK_MM.CASH_MIN] = player.getCash();
         }
-        let unitCount = 0;
-        const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
-        let unit = units.seek(LIST_OP.FIRST, 0);
-        if (unit !== 0) {
-          do {
-            if (unit.getOwner() === player && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
-              unitCount = (unitCount + 1) | 0;
-            }
-            unit = units.seek(LIST_OP.NEXT, 0);
-          } while (unit !== 0);
-        }
+        const unitCount = countUnits(world, player);
         if (unitCount > mm[RANK_MM.UNITS_MAX]) {
           mm[RANK_MM.UNITS_MAX] = unitCount;
         }
         if (unitCount < mm[RANK_MM.UNITS_MIN]) {
           mm[RANK_MM.UNITS_MIN] = unitCount;
         }
-        let illegalCount = 0;
-        let legalCount = 0;
-        const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
-        let building = buildings.seek(LIST_OP.FIRST, 0);
-        if (building !== 0) {
-          do {
-            if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
-              if ((building as CBusinessBuilding).isIllegal() !== 0) {
-                illegalCount = (illegalCount + 1) | 0;
-              } else {
-                legalCount = (legalCount + 1) | 0;
-              }
-            }
-            building = buildings.seek(LIST_OP.NEXT, 0);
-          } while (building !== 0);
-        }
+        const { illegalCount, legalCount } = countBusinesses(world, player);
         if (illegalCount > mm[RANK_MM.ILLEGAL_MAX]) {
           mm[RANK_MM.ILLEGAL_MAX] = illegalCount;
         }
@@ -270,50 +282,20 @@ function setBarLengths(rank: CRankWindow, world: CWorld, mm: Int32Array) {
           break;
         }
         case RANK_STAT.UNITS: {
-          let tally = 0;
-          const units = world.getCategoryList(WORLD_LIST.CHARACTERS);
-          let unit = units.seek(LIST_OP.FIRST, 0);
-          if (unit !== 0) {
-            do {
-              if (unit.getOwner() === localPlayer && (unit.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
-                tally = (tally + 1) | 0;
-              }
-              unit = units.seek(LIST_OP.NEXT, 0);
-            } while (unit !== 0);
-          }
+          const tally = countUnits(world, localPlayer);
           // signed, truncating; range > 0 here
           const offset = idiv32(Math.imul((tally - mm[RANK_MM.UNITS_MIN]) | 0, barMax), range, 0x45feae);
           rank.rankBarLengths[RANK_STAT.UNITS] = (barMax - offset) | 0;
           break;
         }
         case RANK_STAT.LEGAL_BUSINESSES: {
-          let tally = 0;
-          const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
-          let building = buildings.seek(LIST_OP.FIRST, 0);
-          if (building !== 0) {
-            do {
-              if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).isIllegal() === 0) {
-                tally = (tally + 1) | 0;
-              }
-              building = buildings.seek(LIST_OP.NEXT, 0);
-            } while (building !== 0);
-          }
+          const tally = countBusinesses(world, localPlayer).legalCount;
           const offset = idiv32(Math.imul((tally - mm[RANK_MM.LEGAL_MIN]) | 0, barMax), range, 0x45feeb);
           rank.rankBarLengths[RANK_STAT.LEGAL_BUSINESSES] = (barMax - offset) | 0;
           break;
         }
         case RANK_STAT.ILLEGAL_BUSINESSES: {
-          let tally = 0;
-          const buildings = world.getCategoryList(WORLD_LIST.BUILDINGS);
-          let building = buildings.seek(LIST_OP.FIRST, 0);
-          if (building !== 0) {
-            do {
-              if (building.getOwner() === localPlayer && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).isIllegal() !== 0) {
-                tally = (tally + 1) | 0;
-              }
-              building = buildings.seek(LIST_OP.NEXT, 0);
-            } while (building !== 0);
-          }
+          const tally = countBusinesses(world, localPlayer).illegalCount;
           const offset = idiv32(Math.imul((tally - mm[RANK_MM.ILLEGAL_MIN]) | 0, barMax), range, 0x45ff28);
           rank.rankBarLengths[RANK_STAT.ILLEGAL_BUSINESSES] = (barMax - offset) | 0;
           break;
