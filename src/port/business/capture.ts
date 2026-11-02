@@ -167,55 +167,50 @@ function getUnitCaptureInfluence(building: CBusinessBuilding, unit: CMobileObjec
 // attemptBusinessCapture, the only caller, reads only the low 16 bits.)
 /** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
 function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter) {
-  const income = building.computeIncome();
-  let tier = 0;
+  let chance = captureChanceFromIncome(building.computeIncome());
+  const attackerOwner = attacker.getOwner();
+  const centerX = int16(building.cellPos);
+  const centerY = highInt16(building.cellPos);
+  const lastX = centerX + CAPTURE_SCAN_RADIUS;
+  const lastY = centerY + CAPTURE_SCAN_RADIUS;
+  for (let cellX = int16(centerX - CAPTURE_SCAN_RADIUS); lastX >= cellX; cellX = int16(cellX + 1)) {
+    for (let cellY = int16(centerY - CAPTURE_SCAN_RADIUS); lastY >= cellY; cellY = int16(cellY + 1)) {
+      if (building.world.isCellInMapBounds(pack16(cellX, cellY)) === 0) {
+        continue;
+      }
+      const objectId = building.world.getCellObjectId(pack16(cellX, cellY));
+      const cell = building.world.getObjectById(objectId) as CStaticObject;
+      const occupant = cell.getFirstOccupant();
+      if (occupant !== 0) {
+        if (occupant.getOwner() !== attackerOwner) {
+          chance = int16(chance - getUnitCaptureInfluence(building, occupant));
+        } else {
+          chance = int16(chance + getUnitCaptureInfluence(building, occupant));
+        }
+      }
+    }
+  }
+  return chance;
+}
+
+// Part of computeCaptureChance: the income's segment of CAPTURE_CHANCE_CURVE, interpolated from its upper end.
+function captureChanceFromIncome(income: number) {
+  let segment = 0;
   if (CAPTURE_CHANCE_CURVE[1].income < income) {
     let threshold;
     do {
-      tier = int16(tier + 1);
-      threshold = CAPTURE_CHANCE_CURVE[tier + 1].income;
+      segment = int16(segment + 1);
+      threshold = CAPTURE_CHANCE_CURVE[segment + 1].income;
     } while (threshold < income);
   }
-  let value = CAPTURE_CHANCE_CURVE[tier].chance;
-  value = (value - CAPTURE_CHANCE_CURVE[tier + 1].chance) | 0;
-  const upperThreshold = CAPTURE_CHANCE_CURVE[tier + 1].income;
-  const belowUpper = (upperThreshold - income) | 0;
-  value = Math.imul(value, belowUpper);                   // low 32 bits
-  const bracketWidth = (upperThreshold - CAPTURE_CHANCE_CURVE[tier].income) | 0;
-  // bracketWidth is never 0: the thresholds 0, 25000, 100000, 1000000, 0x7fffffff strictly increase and the scan
+  const lower = CAPTURE_CHANCE_CURVE[segment];
+  const upper = CAPTURE_CHANCE_CURVE[segment + 1];
+  const chanceDrop = (lower.chance - upper.chance) | 0;
+  const belowUpper = (upper.income - income) | 0;
+  const scaled = Math.imul(chanceDrop, belowUpper);       // low 32 bits
+  // The segment width is never 0: the incomes 0, 25000, 100000, 1000000, 0x7fffffff strictly increase and the scan
   // above stops at the last one.
-  value = idiv32(value, bracketWidth, 0x4233a4);
-  value = (value + CAPTURE_CHANCE_CURVE[tier + 1].chance) | 0;   // the original reads the int16 value as a dword here
-  let chance = int16(value);
-  const attackerOwner = attacker.getOwner();
-  value = int16(building.cellPos) + CAPTURE_SCAN_RADIUS;
-  let cellX = int16(int16(building.cellPos) + -CAPTURE_SCAN_RADIUS);
-  if (value >= cellX) {
-    do {
-      value = highInt16(building.cellPos) + CAPTURE_SCAN_RADIUS;
-      let cellY = int16(highInt16(building.cellPos) + -CAPTURE_SCAN_RADIUS);
-      if (value >= cellY) {
-        let yLimit;
-        do {
-          if (building.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
-            const objectId = building.world.getCellObjectId(pack16(cellX, cellY));
-            const cell = building.world.getObjectById(objectId) as CStaticObject;
-            const occupant = cell.getFirstOccupant();
-            if (occupant !== 0) {
-              if (occupant.getOwner() !== attackerOwner) {
-                chance = int16(chance - getUnitCaptureInfluence(building, occupant));
-              } else {
-                chance = int16(chance + getUnitCaptureInfluence(building, occupant));
-              }
-            }
-          }
-          cellY = int16(cellY + 1);
-          yLimit = highInt16(building.cellPos) + CAPTURE_SCAN_RADIUS;
-        } while (yLimit >= cellY);
-      }
-      cellX = int16(cellX + 1);
-      value = int16(building.cellPos) + CAPTURE_SCAN_RADIUS;
-    } while (value >= cellX);
-  }
-  return chance;
+  const width = (upper.income - lower.income) | 0;
+  // (The original reads the int16 upper chance as a dword here.)
+  return int16((idiv32(scaled, width, 0x4233a4) + upper.chance) | 0);
 }
