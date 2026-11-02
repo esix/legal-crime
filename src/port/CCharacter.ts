@@ -162,15 +162,6 @@ const PORTRAIT_SPRITES: TypeTable = {
     other: USE_SPRITE_ID,
 };
 
-/**
- * A per-type stat read the way the original returns it: the original loads the 16-bit stat into the low half of a
- * register that still holds type * 0x34 (the offset of the type's row in the stats table), so the upper 16 bits of
- * the result are those of type * 0x34 (0 for every valid type, so the full value equals the stat).
- */
-export function withTypeRowHighBits(unitType: number, stat: number): number {
-    return (Math.imul(unitType, 0x34) & 0xffff0000) | stat;
-}
-
 /** The game time at which the unit's disguise runs out: DISGUISE_HOURS after disguiseStartTime. */
 export function disguiseEndTime(character: CCharacter): number {
     return (Math.imul(getMinutesPerHour(), DISGUISE_HOURS) + character.disguiseStartTime) | 0;
@@ -392,7 +383,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42aa68 at 0x42aa68
     /** Returns per-type movement step delay (UNIT_TYPES[type].stepDuration). */
     getStepDuration() {
-      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].stepDuration);
+      return UNIT_TYPES[this.unitType].stepDuration;
     }
 
     /** Periodic vision and target scan (character/perception.ts). */
@@ -467,7 +458,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42bcf7 at 0x42bcf7
     /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
     getReloadTime() {
-      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].reloadTime);
+      return UNIT_TYPES[this.unitType].reloadTime;
     }
 
     /** Paces the attack, fires through CMapObject.attack when ready, faces the target (character/combat.ts). */
@@ -508,7 +499,7 @@ export class CCharacter extends CMobileObject {
         const hitChance = UNIT_TYPES[this.unitType].hitChance;
         return crtFtoUint16(mul(fromInt32(hitChance), fromDouble(CAR_HIT_CHANCE_FACTOR)));
       }
-      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].hitChance);
+      return UNIT_TYPES[this.unitType].hitChance;
     }
 
     // Original: sub_42ca90 at 0x42ca90
@@ -518,12 +509,12 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42cab0 at 0x42cab0
     getAttackRadius() {
-      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].attackRadius);
+      return UNIT_TYPES[this.unitType].attackRadius;
     }
 
     // Original: sub_42cad0 at 0x42cad0
     getScatterChance() {
-      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].scatterChance);
+      return UNIT_TYPES[this.unitType].scatterChance;
     }
 
     /** Returns 1 if the given command id may be executed by this unit now (character/commands.ts). */
@@ -561,10 +552,10 @@ export class CCharacter extends CMobileObject {
       const state = this.actionState;
       if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||
           state === ACTION_STATE.WALK_X_PLUS) {
-        return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].walkVisionRadius);
+        return UNIT_TYPES[this.unitType].walkVisionRadius;
       }
       if (this.actionState < ACTION_STATE.DYING_FIRST) {
-        return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].visionRadius);
+        return UNIT_TYPES[this.unitType].visionRadius;
       }
       let scaled = sub(fromDouble(DEATH_END_STATE), fromInt32(this.actionState));   // 27 - actionState
       scaled = div(scaled, fromDouble(DEATH_STATE_SPAN));
@@ -587,7 +578,7 @@ export class CCharacter extends CMobileObject {
         // value.
         return maxRadius & 0xffff;
       }
-      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].visionRadius);
+      return UNIT_TYPES[this.unitType].visionRadius;
     }
 
     // Original: sub_42e454 at 0x42e454
@@ -613,7 +604,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e4f3 at 0x42e4f3
     /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
     canFireFromCar() {
-      return withTypeRowHighBits(this.unitType, UNIT_TYPES[this.unitType].canFireFromCar);
+      return UNIT_TYPES[this.unitType].canFireFromCar;
     }
 
     // Original: sub_42e511 at 0x42e511

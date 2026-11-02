@@ -6,7 +6,7 @@ import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, ugt, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, x87LtOrUnordered } from "../../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
-import { ACTION_STATE, CHARACTER_EVENT, CMobileObject, SHOT_EFFECT, forType, recentShotWindowEnd, withTypeRowHighBits } from "../classes.ts";
+import { ACTION_STATE, CHARACTER_EVENT, CMobileObject, SHOT_EFFECT, forType, recentShotWindowEnd } from "../classes.ts";
 import { format } from "../crt.ts";
 import { UNIT_TYPES } from "../gameData.ts";
 import { addGameTime, readTickCount } from "../gameTime.ts";
@@ -329,9 +329,9 @@ export function getMinDamage(character: CCharacter, target: CMapObject) {
         return HITMAN_FIXED_MIN_DAMAGE;
       }
     }
-    return withTypeRowHighBits(character.unitType, UNIT_TYPES[character.unitType].minDamageVsPerson);
+    return UNIT_TYPES[character.unitType].minDamageVsPerson;
   }
-  return withTypeRowHighBits(character.unitType, UNIT_TYPES[character.unitType].minDamage);
+  return UNIT_TYPES[character.unitType].minDamage;
 }
 
 // Original: sub_42c960 at 0x42c960
@@ -346,9 +346,9 @@ export function getMaxDamage(character: CCharacter, target: CMapObject) {
         return HITMAN_FIXED_MAX_DAMAGE;
       }
     }
-    return withTypeRowHighBits(character.unitType, UNIT_TYPES[character.unitType].maxDamageVsPerson);
+    return UNIT_TYPES[character.unitType].maxDamageVsPerson;
   }
-  return withTypeRowHighBits(character.unitType, UNIT_TYPES[character.unitType].maxDamage);
+  return UNIT_TYPES[character.unitType].maxDamage;
 }
 
 // Original: sub_42e4c1 at 0x42e4c1
