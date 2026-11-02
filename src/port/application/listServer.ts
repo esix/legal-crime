@@ -104,32 +104,7 @@ export function tickMenusAndNetwork(app: CApp): void {
 /** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
 export function dispatchListCommPackets(app: CApp): void {
     let message: CDatagram | 0;                        // the current incoming message
-    let infoWin: CInfoWindow | 0 = 0;                  // info window under construction
-    let textBuf = "";
     message = (app.listCommunication as CCListCommunication).popIncomingMessage();
-
-    // delete infoWin if it exists
-    const discardNewInfoWindow = () => {
-        if (infoWin !== 0) {
-            infoWin.destroyInfoWindow();
-            crtOperatorDelete(infoWin);
-        }
-    };
-
-    // delete the open info window and clear the pointer
-    const deleteInfoWindow = () => {
-        const openWindow = app.infoWindow;
-        if (openWindow) {
-            (app.infoWindow as CInfoWindow).destroyInfoWindow();
-            crtOperatorDelete(app.infoWindow);
-        }
-        app.infoWindow = 0;
-    };
-
-    // new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button
-    const newInfoWindow = (strId: number) => {
-        return new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, strId), 1);
-    };
 
     while (message !== 0) {
         let deletePacket = false;
@@ -143,50 +118,13 @@ export function dispatchListCommPackets(app: CApp): void {
             const pkt = message;
             pkt.destroy(1);
         } else if (msgType === DATAGRAM_TYPE.GAME_DELETED) {
-            if (app.isJoinPending !== 0) {
-                const win = newInfoWindow(0x27);             // "Error!"
-                infoWin = win;
-                if (win && win.openWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
-                    win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
-                    app.replaceInfoWindow(win, INFO_WINDOW_MODE.JOIN_FAILED);
-                } else {
-                    discardNewInfoWindow();
-                }
-            }
+            showGameDeletedWindow(app);
         } else if (msgType === DATAGRAM_TYPE.VERSION_TOO_OLD) {
-            if (app.infoWindow === 0) {
-                const win = newInfoWindow(0x2a);             // "Error!"
-                if (win && win.openWindow() !== 0) {
-                    win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
-                    const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
-                    textBuf = format(fmt, VERSION_STRING);
-                    win.setBodyLine(1, textBuf);
-                    win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x2d));   // "Your must update your game before you may play a..."
-                    win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x2e));   // "Get current version from our www server."
-                    win.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x2f));   // "http://www.byteenchanters.net"
-                    app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
-                } else {
-                    if (win) {
-                        win.destroyInfoWindow();
-                        crtOperatorDelete(win);
-                    }
-                }
-            }
+            showVersionTooOldWindow(app);
             deletePacket = true;
         } else if (licenceWindows().some((w) => w.type === msgType)) {
             const licenceWindow = licenceWindows().find((w) => w.type === msgType)!;
-            deleteInfoWindow();
-            const win = newInfoWindow(licenceWindow.title);
-            infoWin = win;
-            if (win && win.openWindow() !== 0) {
-                for (const [line, stringId] of licenceWindow.lines) {
-                    win.setBodyLine(line, G.stringTable.getString(TEXT_GROUP.APP, stringId));
-                }
-                app.replaceInfoWindow(win, licenceWindow.mode);
-            } else {
-                discardNewInfoWindow();
-            }
+            showLicenceWindow(app, licenceWindow);
         } else if (msgType === DATAGRAM_TYPE.LIST_RECORD || msgType === DATAGRAM_TYPE.LIST_REMOVE) {
             const subType = message.readListRecordKind();
             if (subType === null) {
@@ -202,21 +140,7 @@ export function dispatchListCommPackets(app: CApp): void {
                 }
             }
         } else if (msgType === DATAGRAM_TYPE.SERVER_PRESENCE) {
-            const reply = message.readServerPresence();
-            if (reply !== null) {
-                if (int16(reply.status) === 1) {                // online
-                    const netScreen = app.startNetScreen;
-                    if (netScreen) {
-                        netScreen.setOnlinePlayerCount(reply.count);
-                    }
-                    if (app.listServerLink.isConnected() === 0) {
-                        app.listServerLink.markConnected();
-                        const blk = app.listServerLink.getServerAddress();
-                        message.copyPeerAddressTo(blk);
-                    }
-                }
-                app.listServerLink.handleServerReply(message);
-            }
+            handleServerPresence(app, message);
         } else if (msgType === DATAGRAM_TYPE.GAME_REGISTERED) {
             if (app.newGameScreen !== 0) {
                 app.newGameScreen.handleRegistrationMessage(message);
@@ -243,4 +167,98 @@ export function dispatchListCommPackets(app: CApp): void {
     }
 
     tickMenusAndNetwork(app);
+}
+
+// Helper (not an original function): the shared tail of the info windows that did not open: deletes the new window.
+function discardNewInfoWindow(infoWin: CInfoWindow | 0) {
+    if (infoWin !== 0) {
+        infoWin.destroyInfoWindow();
+        crtOperatorDelete(infoWin);
+    }
+}
+
+// Helper (not an original function): deletes the open info window and clears the pointer.
+function deleteInfoWindow(app: CApp) {
+    const openWindow = app.infoWindow;
+    if (openWindow) {
+        (app.infoWindow as CInfoWindow).destroyInfoWindow();
+        crtOperatorDelete(app.infoWindow);
+    }
+    app.infoWindow = 0;
+}
+
+// Helper (not an original function): a new CInfoWindow with the title string TEXT_GROUP.APP / strId and an OK button.
+function newInfoWindow(strId: number) {
+    return new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.APP, strId), 1);
+}
+
+// Helper (not an original function): GAME_DELETED: the error window, while a join is pending.
+function showGameDeletedWindow(app: CApp) {
+    if (app.isJoinPending !== 0) {
+        const win = newInfoWindow(0x27);             // "Error!"
+        if (win && win.openWindow() !== 0) {
+            win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
+            win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
+            app.replaceInfoWindow(win, INFO_WINDOW_MODE.JOIN_FAILED);
+        } else {
+            discardNewInfoWindow(win);
+        }
+    }
+}
+
+// Helper (not an original function): VERSION_TOO_OLD: the error window, whose OK button quits, unless a window is open.
+function showVersionTooOldWindow(app: CApp) {
+    if (app.infoWindow === 0) {
+        const win = newInfoWindow(0x2a);             // "Error!"
+        if (win && win.openWindow() !== 0) {
+            win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
+            const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
+            const textBuf = format(fmt, VERSION_STRING);
+            win.setBodyLine(1, textBuf);
+            win.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x2d));   // "Your must update your game before you may play a..."
+            win.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0x2e));   // "Get current version from our www server."
+            win.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x2f));   // "http://www.byteenchanters.net"
+            app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
+        } else {
+            if (win) {
+                win.destroyInfoWindow();
+                crtOperatorDelete(win);
+            }
+        }
+    }
+}
+
+// Helper (not an original function): a licence message (licenceWindows): its window replaces the open one.
+function showLicenceWindow(app: CApp, licenceWindow: ReturnType<typeof licenceWindows>[number]) {
+    deleteInfoWindow(app);
+    const win = newInfoWindow(licenceWindow.title);
+    if (win && win.openWindow() !== 0) {
+        for (const [line, stringId] of licenceWindow.lines) {
+            win.setBodyLine(line, G.stringTable.getString(TEXT_GROUP.APP, stringId));
+        }
+        app.replaceInfoWindow(win, licenceWindow.mode);
+    } else {
+        discardNewInfoWindow(win);
+    }
+}
+
+// Helper (not an original function): SERVER_PRESENCE, the answer to SERVER_LOGIN (step 3 of the session order in
+// CGameCommunication.ts): an online status shows the player count on the start-net screen and connects the list server
+// link, whose address becomes the sender's. The link then handles the reply.
+function handleServerPresence(app: CApp, message: CDatagram) {
+    const reply = message.readServerPresence();
+    if (reply !== null) {
+        if (int16(reply.status) === 1) {                // online
+            const netScreen = app.startNetScreen;
+            if (netScreen) {
+                netScreen.setOnlinePlayerCount(reply.count);
+            }
+            if (app.listServerLink.isConnected() === 0) {
+                app.listServerLink.markConnected();
+                const blk = app.listServerLink.getServerAddress();
+                message.copyPeerAddressTo(blk);
+            }
+        }
+        app.listServerLink.handleServerReply(message);
+    }
 }
