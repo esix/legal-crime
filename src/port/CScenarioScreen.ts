@@ -208,9 +208,9 @@ export class CScenarioScreen {
       }
       backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       blitRect.left = 0;
-      blitRect.top = 0xa8;
+      blitRect.top = 4 * BUTTON_HEIGHT;
       blitRect.right = 0xc8;
-      blitRect.bottom = 0xd2;
+      blitRect.bottom = 5 * BUTTON_HEIGHT;
       backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[0].left, SCEN_BUTTONS[0].top);
       const hovered = this.hoveredButton;
       if (hovered === 0) {

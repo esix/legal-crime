@@ -266,9 +266,9 @@ export class CLicenceScreen {
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       const srcRect = new Rect();
       srcRect.left = 0;
-      srcRect.top = 0xa8;
+      srcRect.top = 4 * BUTTON_HEIGHT;
       srcRect.right = 0xc6;
-      srcRect.bottom = 0xd2;
+      srcRect.bottom = 5 * BUTTON_HEIGHT;
       primary.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
       Sleep(BUTTON_PRESS_MS);
       return 2;
