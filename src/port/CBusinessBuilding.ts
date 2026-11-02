@@ -140,8 +140,8 @@ export class CBusinessBuilding extends CStaticObject {
         scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getMinutesPerHour() >>> 0);
         return 1;
       }
-      // INCOME_SLOT and WEEKLY_RESET reschedule themselves only for a nonzero income; no business type has income 0, so
-      // they always continue.
+      // INCOME_SLOT and WEEKLY_RESET reschedule themselves only for a nonzero income. No shipped business type has income
+      // 0, so they always continue; a row with income 0 would stop both for good, even after a conversion.
       if (code === BUSINESS_EVENT.INCOME_SLOT) {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
           return this.onIncomeSlotEvent();

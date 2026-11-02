@@ -86,23 +86,46 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 //   income         base income per week, accrued in slots of 22 game minutes that each add income / 441, so about
 //                  3.9% more per week than this figure (INCOME_WEEK_DIVISOR in CBusinessBuilding.ts); a negative
 //                  income is an upkeep the owner pays
-//   tier           size tier (1..4); block cells ask for tier 1/2/3, 0 = any
+//   tier           size tier. A building keeps its tier: block cells ask for 1/2/3 (CCityBlock), a conversion needs an
+//                  equal tier and a re-roll asks for the same one, so the tier 4 rows (157, 159, 160) are never
+//                  reached. 0 matches any size only in pickRandomBusinessType; the menu and the AI test equality.
 //   illegalKind    ILLEGAL_KIND: 0 LEGAL, 1 BOOTLEGGING, 2 ENTERTAINMENT, 3 GAMBLING, 4 TROUBLESHOOTING, 5 SUPPORT
 //   maxHitPoints   16-bit, and not 0 (getRepairCost divides by it); baseRisk
 //   upgradeTime    game time an upgrade to this type takes
 //   visibility     2 = an ownership change is announced to the other players
-//   districtClass  DISTRICT_CLASS: 0 SLUM, 1 MIDDLE_CLASS, 2 CENTER, 3 ANY (fits any district)
+//   districtClass  DISTRICT_CLASS: 0 SLUM, 1 MIDDLE_CLASS, 2 CENTER, 3 ANY. ANY fits every district but has no permit
+//                  rung (PERMIT_FAVOURS), so it suits only legal and SUPPORT rows: a row of kind 1..4 with ANY fails
+//                  canOpenBusiness for everyone and is never offered.
 //   category       BUSINESS_CATEGORY: 0 LEGAL, 2 RACKET, 3 COLLECTION_CENTER, 4 TRAINING_CENTER, 7 FORTIFICATION (no
 //                  type uses 1, 5 or 6; a fortification shoots like UNIT_TYPE.PISTOL_MAN)
-//   needsFavour    nonzero: finishing an upgrade to this type costs FAVOUR.PERMIT_CENTER_TIER2 (word)
+//   needsFavour    nonzero: finishing an upgrade to this type costs FAVOUR.PERMIT_CENTER_TIER2 (word), on top of the
+//                  permit at its start. If that second payment fails the building locks up for good (an original bug,
+//                  see CUpgradeBusinessCommand's DONE); it affects the reachable rows 151, 156 and 158.
+// How a row enters the game (a row has no sprite, portrait or sound of its own: they come from category and
+// illegalKind, see business/drawing.ts and setSelected, and from tier and district, see getSpriteId):
+//   - Legal rows (42, all price 0, ANY, category 0): only through CCityBlock.pickRandomBusinessType, at map creation
+//     and when a sale or police raid re-rolls a building (rerollAndRelease). Nothing converts to one.
+//   - Illegal rows, kinds 1..4: only by converting an owned legal building of the same tier (the menu buttons exist
+//     only on a legal building, fillOwnBuildingButtons; the AI filters the same way, openBusinessNearBase). An illegal
+//     business cannot convert again.
+//   - Support rows (kind 5): the same road, with a negative income and category 3, 4 or 7.
 // Changing this table:
 //   - The number, order and legality of the rows feed the random draws of map generation
 //     (CCityBlock.pickRandomBusinessType draws randomBelow(BUSINESS_TYPE_COUNT) until a legal type fits), so adding
-//     or moving a row changes every generated map and fails every replay golden.
-//   - The upgrade menu shows only the first 5 types that fit (business/infoPanel.ts).
-//   - The AI opens only types whose illegalKind is its businessPreference, 1..3 (CAIPlayer.chooseBusinessType).
-//   - The income also sets the capture chance (CAPTURE_CHANCE_CURVE in business/capture.ts); collectors skip types
-//     with income 0 (CCollectorCommand).
+//     or moving a row changes every generated map and fails every replay golden. That loop has no other exit: a legal
+//     row must exist for every (district, tier 1..3) asked, or the page hangs.
+//   - The upgrade menu shows only the first 5 types that fit (business/infoPanel.ts). Rows 42.. are sorted by price, so
+//     those are the 5 cheapest, and an appended row stays hidden once 5 earlier rows fit (6 rows fit kind 1 / slum /
+//     tier 2).
+//   - The AI has no weight to tune: it takes the most expensive type whose illegalKind is its fixed businessPreference,
+//     1..3, and most AIs never get the favours for a permit, so most would never open a new row (the table in
+//     CAIPlayer.chooseBusinessType's comment).
+//   - For a legal row the income also sets the capture chance (CAPTURE_CHANCE_CURVE in business/capture.ts); an illegal
+//     business falls only below 15% hit points. Collectors skip types with income 0 (CCollectorCommand).
+//   - A row of kind 5 must have a negative income: a positive one reaches getCategoryMultiplier(5), past the 5-element
+//     array (the next field in the original; undefined here, which fromDouble turns into an infinite factor, no error).
+//   - Income 0 stops a building's INCOME_SLOT and WEEKLY_RESET timers for good, even after it converts to a paying type
+//     (CBusinessBuilding.onTimerEvent).
 export interface BusinessType {
     name: string;
     price: number;

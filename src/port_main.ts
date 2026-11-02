@@ -86,8 +86,10 @@
 //                                               shares and adds the rest to cash; salaries are paid by
 //                                               CCharacter.paySalaryAndHeal; player/economy.ts only computes the
 //                                               statistics
-//   AI                                          port/CAIPlayer.ts (AI_PARAM, DIFFICULTY_PRESETS); the level comes
-//                                               from the episode file's PLAYER line (world/episodeFile.ts →
+//   new business type                           port/gameData.ts ("Changing this table", above BUSINESS_TYPES)
+//   AI                                          port/CAIPlayer.ts (AI_PARAM, DIFFICULTY_PRESETS; updatePlan decides,
+//                                               chooseBusinessType picks what to open); the level comes from the
+//                                               episode file's PLAYER line (world/episodeFile.ts →
 //                                               CAddEpisodePlayerControl → applyDifficulty)
 //   game clock and turns                        port/gameTime.ts (minutes per hour, day, week), CTurnSyncTimer.ts,
 //                                               CWorld.runSchedulerTick; network turns in CGameCommunication.ts
