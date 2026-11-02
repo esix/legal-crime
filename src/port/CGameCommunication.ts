@@ -1,8 +1,9 @@
 // Abstract base of CCUDPGameCommunication, the game's network transport. No fields; the methods here are the
 // defaults it inherits or overrides.
 //
-// The network in a nutshell: three channels, all UDP. None of it runs in the browser (sockets are not ported), so
-// the replays check none of this code: compare a change here with the original.
+// The network in a nutshell: three channels, all UDP. The code is ported; the OS calls under it are not, so none of it
+// runs in the browser (see "What stops it running") and the replays check none of it: compare a change here with the
+// original.
 //  1. The list server (NET_PORT.LIST_SERVER): CCListCommunication owns the socket, its receive thread and the in/out
 //     queues of binary CDatagram messages (DATAGRAM_TYPE); CListServerLink (embedded in CApp) stamps messages with a
 //     sequence number and resends them until the server's SERVER_ACK; application/listServer.ts drains the incoming
@@ -16,6 +17,38 @@
 //     game setup and session messages), "-2 <type> ..." LINK_CONTROL_MSG (the peer-to-peer comm's link control: join,
 //     player table, drop, relay) and "<factory id> ..." (the game's controls and commands, CGameOutput_Text).
 //     application/netSession.ts starts a session and dispatches the CONTROL_MSGs.
+// The list comm is mandatory, even for a direct connection: the setup screens' network steps
+// (CNewGameScreen.updateNetworkAnnouncements, CJoinGameScreen.updateJoinHandshake, which also read its client id) run
+// only from the tail of dispatchListCommPackets, and onTimerMessage calls that only when a list comm exists.
+//
+// Who is who (the CCListCommunication fields, unless named otherwise):
+//  - discovery server: serverAddress, one of the config's four addresses. It answers DISCOVERY_REQUEST with the next
+//    two lists.
+//  - list servers: peerList (DISCOVERY_PEER). The first active one becomes the CListServerLink's address.
+//  - licence servers: serverAddressList (DISCOVERY_SERVER). Only runLicenceHandshake walks it; licenceServerAddress is
+//    the one in use.
+//  - local list server: secondaryServerAddress, the config's LOCAL address on NET_PORT.LOCAL_LIST_SERVER, also put in
+//    peerList. When set, the outgoing queue and the keep-alive go to it instead of the list servers.
+//  - lobby chat servers: CServerList's CGameServerEntry items (LIST_RECORD_KIND.SERVER_ENTRY): the entry's address
+//    with NET_PORT.LOBBY.
+//  - game server: CCUDPGameServerComm.serverAddress, the far end of the server comm. Unrelated to CServerList.
+//
+// A session on the wire:
+//  1. Discovery (the list comm's thread): DISCOVERY_REQUEST, answered by DISCOVERY_COUNTS, DISCOVERY_PEER and
+//     DISCOVERY_SERVER. With no licence server listed, the thread posts LICENCE_UNVERIFIED and ends.
+//  2. Licence: LICENCE_REQUEST, LICENCE_CHALLENGE, LICENCE_RESPONSE, LICENCE_REPLY. Without LCData.bin this is skipped
+//     and the unlicensed flag set.
+//  3. Login: a KEEPALIVE to the list servers, whose PEER_STATUS marks them active; SERVER_LOGIN through the link to the
+//     first active one, whose SERVER_PRESENCE connects the link. LIST_RECORDs fill the game and server lists. The
+//     selected server entry gets a LOBBY_JOIN.
+//  4. Host: comm.start(0, GAME), and the host's own slot gets PLAYER_ID 1. GAME_ANNOUNCE through the link, answered by
+//     GAME_REGISTERED, which enables Start. PLAYER_INFO and GAME_SETTINGS go out every second.
+//  5. Join: a JOIN_REQUEST datagram, answered by HOST_ADDRESS; tryJoinByAddress calls comm.start(host, port), which
+//     queues the link JOIN_REQUEST. The host replies JOIN_ACCEPTED and PLAYER_ID and broadcasts PLAYER_TABLE. The joiner
+//     sends PLAYER_INFO every second.
+//  6. Start: the host's createNetworkGameWorld sends LIST_REMOVE, GAME_STARTED and START_GAME. Back on its own slot,
+//     START_GAME makes the host send every slot ASSIGN_PLAYER_NUMBER and JOIN_CONFIRMED; joiners build their world on
+//     receipt. The map and CAddPlayerControls follow as setup controls, then TURN_ACK and TURN_BEGIN as in "Turns".
 //
 // Turns (the lockstep model of a network game; CWorld.isNetworkGame is set):
 //  - CWorld.issueCommand does not run a command: it writes it to the command stream (CGameOutput_Text, one packet
@@ -33,6 +66,17 @@
 //    advances the scheduler one hour.
 // Single player has no comm: there the world starts its own turns (CWorld.markLocalTurnDoneAndBroadcastNext, when
 // CTurnSyncTimer's sync interval runs out).
+//
+// What stops it running: the first throw on the multiplayer path is CreateMutexA (initListCommunication, reached from
+// menuScreens.openStartNetWithListServer), not a socket; topLevelCatch then stops the pump, so the click leaves a frozen
+// canvas and a console error. Four families of stubs stand in the way:
+//  - sockets: the WSOCK32 placeholders in runtime/win32.ts;
+//  - byte swaps: the stand-ins of winsock.ts (initStartNetScreen calls one);
+//  - synchronisation: CreateMutexA, ReleaseMutex, WaitForSingleObject and CloseHandle in host/kernel32.ts;
+//  - threads: crtBeginThread and crtEndThread in crt.ts.
+// The three thread bodies (CCListCommunication.runReceiveThread, the two comms' runThreadLoop) cannot simply be started:
+// Sleep busy-waits (host/kernel32.ts), so a thread loop on the main thread hangs the page and no WebSocket event can
+// arrive during it.
 // Original: vtable 0x48d86c, size 0x4.
 // <imports>
 import { initLayout } from "../runtime/layouts.ts";

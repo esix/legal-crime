@@ -31,7 +31,7 @@
 // to the browser after each WM_TIMER and whenever the queue is empty.
 // One WM_TIMER is one frame (CApp.windowProc → onTimerMessage in port/application/windowMessages.ts):
 //   1. if a CWorld exists, CWorld.runSchedulerTick: the simulation step (below);
-//   2. network packets and pending joins;
+//   2. network packets and pending joins (and, under the list comm's dispatch, the setup screens' network steps);
 //   3. while the app is active, drawing into the back buffer. In a game: CGameScreen.runFrame, unless the game has
 //      started and the world no longer reports it running (polled with isGameRunning, while no info window is
 //      open); then the session is torn down and CGameEndScreen opens. Otherwise each open menu screen draws itself

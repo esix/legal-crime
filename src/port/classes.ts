@@ -48,9 +48,9 @@
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
 //   comm       network play: the list server (CCListCommunication, NET_PORT.LIST_SERVER), the lobby chat
 //              (CStartNetScreen, NET_PORT.LOBBY) and game traffic (CCUDPGameCommunication, CCUDPGameServerComm,
-//              NET_PORT.GAME). The network map and the turn model are in the CGameCommunication.ts header. Network
-//              play is not ported (the sockets are placeholders in runtime/win32.ts), so none of it runs in the
-//              browser and the replays check none of this code: compare a change here with the original.
+//              NET_PORT.GAME). The network map and the turn model are in the CGameCommunication.ts header. The code
+//              is ported; the OS calls under it (sockets, mutexes, threads) are not, so none of it runs in the browser
+//              and the replays check none of this code: compare a change here with the original.
 //              The relay server (CRelayGame, CRelayPlayer, CTcpClientConnection, relayServer.ts) is dead code: only
 //              its two pools are built at boot (host/winmain.ts); nothing calls the rest.
 // Structs (structs.ts): Rect, Point, WinMsg, WndClass, SockAddrIn. Files: TextFile, BinaryFile (gameFiles.ts).

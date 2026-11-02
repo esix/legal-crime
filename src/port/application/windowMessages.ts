@@ -123,6 +123,8 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
         }
         app.schedulerTimeSum = (app.schedulerTimeSum + elapsed) | 0;
     }
+    // Its tail runs the setup screens' network steps (tickMenusAndNetwork), so a network game needs a list comm even on
+    // a direct connection: without one, PLAYER_INFO and GAME_SETTINGS stop silently.
     if (app.listCommunication !== 0) {
         dispatchListCommPackets(app);
     }
