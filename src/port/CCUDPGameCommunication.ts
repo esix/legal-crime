@@ -340,173 +340,210 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // (The original returns a pointer to isThreadRunning; the only caller ignores it.)
     runThreadLoop(): void {
       this.isThreadRunning = 1;
-      let packet: CPacketAck | 0 = 0;
       const srcAddr = new SockAddrIn();
       const addrOut = new SockAddrIn();
-      let activeCount = 0;                                     // int16 count (always set before use)
-      let dropQuorum = 0;
-      let slot: CNetPlayerSlot | 0 = 0;
-      let slots: CList<CNetPlayerSlot> | 0 = 0;
       do {
         if (this.lock() !== 0) {
-          if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
-              (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
-            const pingPkt = new CPacketAck().initPacketAck();
-            this.lastPingTick = readTickCount() | 0;
-            slot = this.playerSlots.moveFirst();
-            if (slot !== 0) {
-              slots = this.playerSlots;
-              do {
-                slot.recordPingSent(this.lastPingTick);
-                slot = slots.moveNext();
-              } while (slot !== 0);
-            }
-            pingPkt.buildPingRequest(uint8(this.localPlayerId), this.lastPingTick);
-            this.broadcastPacket(pingPkt);
-          }
-          while ((packet = this.receiveDatagram()) !== 0) {
-            const fromAddr = packet.copyAddressTo(addrOut);
-            // copy the 16-byte SOCKADDR_IN
-            srcAddr.sinFamily = fromAddr.sinFamily;
-            srcAddr.sinPort = fromAddr.sinPort;
-            srcAddr.sinAddr = fromAddr.sinAddr;
-            srcAddr.sinZero.set(fromAddr.sinZero);
-            slot = this.findSlotByAddress(srcAddr);
-            if (slot === 0) {
-              if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
-                this.dispatchControlPacket(packet);
-              } else {
-                packet.destroy(1);
-              }
-            } else if ((slot.isConnected() & 0xffff) !== 0) {
-              slot.receivePacket(packet);
-            } else {
-              packet.destroy(1);
-            }
-          }
-          slots = this.playerSlots;
-          let anyReceived = 0;                                   // int16 flag
-          do {
-            anyReceived = 0;
-            slot = this.playerSlots.moveFirst();
-            if (slot !== 0) {
-              do {
-                packet = slot.popReceivedPacket();
-                if (packet !== 0) {
-                  anyReceived = 1;
-                  if (packet.isLinkControlMessage() !== 0) {
-                    this.dispatchControlPacket(packet);
-                  } else if (packet.isTextControlMessage() !== 0) {
-                    this.routeMessagePacket(packet);
-                  } else {
-                    this.routeGamePacket(slot, packet);
-                  }
-                }
-                slot = slots.moveNext();
-              } while (slot !== 0);
-            }
-          } while ((anyReceived & 0xffff) !== 0);
-          slots = this.playerSlots;
-          let anySent = 0;                                       // int16 flag
-          do {
-            anySent = 0;
-            slot = this.playerSlots.moveFirst();
-            while (slot !== 0) {
-              packet = slot.peekOutgoingPacket();
-              if (packet !== 0) {
-                anySent = 1;
-                if (this.transmitPacketToSlot(packet, slot) === 0) {
-                  anySent = 0;
-                  break;
-                }
-                slot.markHeadSent();
-              }
-              slot = slots.moveNext();
-            }
-          } while ((anySent & 0xffff) !== 0);
-          activeCount = 0;
-          slot = this.playerSlots.moveFirst();
-          if (slot !== 0) {
-            do {
-              if ((slot.isConnected() & 0xffff) !== 0 && (slot.isInGame() & 0xffff) !== 0) {
-                activeCount = int16(activeCount + 1);
-              }
-              packet = slot.findPacketToResend(this);
-              if (packet !== 0) {
-                do {
-                  packet.setAckNumber(slot.getAckSequence());
-                  packet.incrementResendCount();
-                  if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
-                    this.resendCount = (this.resendCount + 1) | 0;
-                  }
-                  if (this.transmitPacketToSlot(packet, slot) !== 0) {
-                    slot.touchSendTime();
-                  }
-                  packet = slot.findPacketToResend(this);
-                } while (packet !== 0);
-              }
-              const now = readTickCount();
-              const keepAliveDue = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
-              if ((now | 0) > keepAliveDue) {
-                const keepAlive = new CPacketAck().initPacketAck();
-                const ackSeq = slot.getAckSequence();
-                // localPlayerId is used as a byte
-                keepAlive.setHeader(0, this.localPlayerId, ackSeq);
-                if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
-                  this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
-                }
-                if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
-                  slot.touchSendTime();
-                }
-                keepAlive.destroy(1);
-              }
-              slot = this.playerSlots.moveNext();
-            } while (slot !== 0);
-          }
-          this.advanceTurnIfAllReady();
-          // The drop rule: a connected slot silent for DROP_SILENCE_MS is disconnected here (dropPlayer broadcasts a
-          // PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected slot is removed, and a
-          // DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop notices
-          // (activeCount: the connected in-game slots counted above) and its drop turn is the current turn.
-          slot = this.playerSlots.moveFirst();
-          if (slot !== 0) {
-            dropQuorum = activeCount - 1;
-            slots = this.playerSlots;
-            do {
-              if ((slot.isConnected() & 0xffff) !== 0) {
-                const now = readTickCount();
-                const silenceLimit = (slot.getLastReceiveTime() + DROP_SILENCE_MS) | 0;
-                if ((now | 0) > silenceLimit) {
-                  slot.setDropTurn(this.turnSequence);
-                  this.dropPlayer(slot, 0);
-                  slot = slots.moveNext();
-                  continue;
-                }
-              }
-              if ((slot.isConnected() & 0xffff) !== 0 || int16(slot.getDropNoticeCount()) < dropQuorum ||
-                  (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
-                slot = slots.moveNext();
-              } else {
-                const dropNotice = new CPacket().initPacket();
-                const dropReason = slot.getDropReason();
-                const playerId = slot.getPlayerId() & 0xff;
-                dropNotice.writeDropPlayerMessage(playerId, dropReason);
-                this.messagePacketQueue.insertItem(LIST_INSERT.BACK, dropNotice);
-                slots.removeCurrent();
-                if ((slot as CNetPlayerSlot | 0) !== 0) {
-                  slot.destroy(1);
-                }
-                slot = slots.moveFirst();
-              }
-            } while (slot !== 0);
-          }
-          if ((readTickCount() | 0) > ((this.statsStartTick + STATS_PERIOD_MS) | 0)) {
-            this.resetStats();
-          }
+          this.runRound(srcAddr, addrOut);
           this.unlock();
         }
         Sleep(LOOP_SLEEP_MS);
       } while (this.isThreadRunning !== 0);
+    }
+
+    // Helper (not an original function): one round of the network thread, with the mutex held. srcAddr and addrOut are
+    // the thread's two scratch addresses.
+    private runRound(srcAddr: SockAddrIn, addrOut: SockAddrIn): void {
+      this.sendPingIfDue();
+      this.receivePendingDatagrams(srcAddr, addrOut);
+      this.dispatchReceivedPackets();
+      this.flushOutgoingPackets();
+      const activeCount = this.resendAndKeepAlive();
+      this.advanceTurnIfAllReady();
+      this.applyDropRule(activeCount);
+      if ((readTickCount() | 0) > ((this.statsStartTick + STATS_PERIOD_MS) | 0)) {
+        this.resetStats();
+      }
+    }
+
+    // Helper (not an original function): every PING_INTERVAL_MS, when enabled and there is more than one slot, records the
+    // ping time in every slot and broadcasts a ping.
+    private sendPingIfDue(): void {
+      if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
+          (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
+        const pingPkt = new CPacketAck().initPacketAck();
+        this.lastPingTick = readTickCount() | 0;
+        let slot = this.playerSlots.moveFirst();
+        if (slot !== 0) {
+          const slots = this.playerSlots;
+          do {
+            slot.recordPingSent(this.lastPingTick);
+            slot = slots.moveNext();
+          } while (slot !== 0);
+        }
+        pingPkt.buildPingRequest(uint8(this.localPlayerId), this.lastPingTick);
+        this.broadcastPacket(pingPkt);
+      }
+    }
+
+    // Helper (not an original function): drains the socket. A datagram from a connected slot goes to that slot's received
+    // packets; one from an unknown address is dispatched if it is a link JOIN_REQUEST; every other one is deleted.
+    private receivePendingDatagrams(srcAddr: SockAddrIn, addrOut: SockAddrIn): void {
+      let packet: CPacketAck | 0;
+      while ((packet = this.receiveDatagram()) !== 0) {
+        const fromAddr = packet.copyAddressTo(addrOut);
+        // copy the 16-byte SOCKADDR_IN
+        srcAddr.sinFamily = fromAddr.sinFamily;
+        srcAddr.sinPort = fromAddr.sinPort;
+        srcAddr.sinAddr = fromAddr.sinAddr;
+        srcAddr.sinZero.set(fromAddr.sinZero);
+        const slot = this.findSlotByAddress(srcAddr);
+        if (slot === 0) {
+          if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
+            this.dispatchControlPacket(packet);
+          } else {
+            packet.destroy(1);
+          }
+        } else if ((slot.isConnected() & 0xffff) !== 0) {
+          slot.receivePacket(packet);
+        } else {
+          packet.destroy(1);
+        }
+      }
+    }
+
+    // Helper (not an original function): takes one received packet per slot per pass, until a pass finds none: link control
+    // (dispatchControlPacket), text control (routeMessagePacket) or a game packet (routeGamePacket).
+    private dispatchReceivedPackets(): void {
+      const slots = this.playerSlots;
+      let anyReceived = 0;                                   // int16 flag
+      do {
+        anyReceived = 0;
+        let slot = this.playerSlots.moveFirst();
+        if (slot !== 0) {
+          do {
+            const packet = slot.popReceivedPacket();
+            if (packet !== 0) {
+              anyReceived = 1;
+              if (packet.isLinkControlMessage() !== 0) {
+                this.dispatchControlPacket(packet);
+              } else if (packet.isTextControlMessage() !== 0) {
+                this.routeMessagePacket(packet);
+              } else {
+                this.routeGamePacket(slot, packet);
+              }
+            }
+            slot = slots.moveNext();
+          } while (slot !== 0);
+        }
+      } while ((anyReceived & 0xffff) !== 0);
+    }
+
+    // Helper (not an original function): sends one outgoing packet per slot per pass, until a pass finds none or a send
+    // fails.
+    private flushOutgoingPackets(): void {
+      const slots = this.playerSlots;
+      let anySent = 0;                                       // int16 flag
+      do {
+        anySent = 0;
+        let slot = this.playerSlots.moveFirst();
+        while (slot !== 0) {
+          const packet = slot.peekOutgoingPacket();
+          if (packet !== 0) {
+            anySent = 1;
+            if (this.transmitPacketToSlot(packet, slot) === 0) {
+              anySent = 0;
+              break;
+            }
+            slot.markHeadSent();
+          }
+          slot = slots.moveNext();
+        }
+      } while ((anySent & 0xffff) !== 0);
+    }
+
+    // Helper (not an original function): for each slot, resends its overdue packets, and sends a keep-alive when nothing was
+    // sent to it for keepAliveInterval. Returns the number of connected in-game slots (the drop rule's activeCount).
+    private resendAndKeepAlive(): number {
+      let activeCount = 0;                                     // int16 count
+      let slot = this.playerSlots.moveFirst();
+      if (slot !== 0) {
+        do {
+          if ((slot.isConnected() & 0xffff) !== 0 && (slot.isInGame() & 0xffff) !== 0) {
+            activeCount = int16(activeCount + 1);
+          }
+          let packet = slot.findPacketToResend(this);
+          if (packet !== 0) {
+            do {
+              packet.setAckNumber(slot.getAckSequence());
+              packet.incrementResendCount();
+              if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
+                this.resendCount = (this.resendCount + 1) | 0;
+              }
+              if (this.transmitPacketToSlot(packet, slot) !== 0) {
+                slot.touchSendTime();
+              }
+              packet = slot.findPacketToResend(this);
+            } while (packet !== 0);
+          }
+          const now = readTickCount();
+          const keepAliveDue = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
+          if ((now | 0) > keepAliveDue) {
+            const keepAlive = new CPacketAck().initPacketAck();
+            const ackSeq = slot.getAckSequence();
+            // localPlayerId is used as a byte
+            keepAlive.setHeader(0, this.localPlayerId, ackSeq);
+            if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
+              this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
+            }
+            if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
+              slot.touchSendTime();
+            }
+            keepAlive.destroy(1);
+          }
+          slot = this.playerSlots.moveNext();
+        } while (slot !== 0);
+      }
+      return activeCount;
+    }
+
+    // Helper (not an original function): the drop rule. A connected slot silent for DROP_SILENCE_MS is disconnected here (dropPlayer broadcasts a
+    // PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected slot is removed, and a
+    // DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop notices
+    // (activeCount: the connected in-game slots counted above) and its drop turn is the current turn.
+    private applyDropRule(activeCount: number): void {
+      let slot = this.playerSlots.moveFirst();
+      if (slot !== 0) {
+        const dropQuorum = activeCount - 1;
+        const slots = this.playerSlots;
+        do {
+          if ((slot.isConnected() & 0xffff) !== 0) {
+            const now = readTickCount();
+            const silenceLimit = (slot.getLastReceiveTime() + DROP_SILENCE_MS) | 0;
+            if ((now | 0) > silenceLimit) {
+              slot.setDropTurn(this.turnSequence);
+              this.dropPlayer(slot, 0);
+              slot = slots.moveNext();
+              continue;
+            }
+          }
+          if ((slot.isConnected() & 0xffff) !== 0 || int16(slot.getDropNoticeCount()) < dropQuorum ||
+              (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
+            slot = slots.moveNext();
+          } else {
+            const dropNotice = new CPacket().initPacket();
+            const dropReason = slot.getDropReason();
+            const playerId = slot.getPlayerId() & 0xff;
+            dropNotice.writeDropPlayerMessage(playerId, dropReason);
+            this.messagePacketQueue.insertItem(LIST_INSERT.BACK, dropNotice);
+            slots.removeCurrent();
+            if ((slot as CNetPlayerSlot | 0) !== 0) {
+              slot.destroy(1);
+            }
+            slot = slots.moveFirst();
+          }
+        } while (slot !== 0);
+      }
     }
 
     // Original: sub_459bb0 at 0x459bb0
@@ -713,7 +750,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // switch on the type takes the same case.)
     // A PLAYER_DROPPED notice is ignored when this player sent it, when the dropped slot is unknown, or when this
     // player's own slot is not in the game. Otherwise it counts in the dropped slot's dropNoticeCount (see the drop
-    // rule in runThreadLoop) and disconnects the slot if it was still connected.
+    // rule, applyDropRule) and disconnects the slot if it was still connected.
     /** Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet. */
     dispatchControlPacket(packet: CPacketAck): void {
       switch (packet.parseControlType()) {

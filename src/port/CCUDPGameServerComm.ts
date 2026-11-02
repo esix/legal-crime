@@ -241,62 +241,66 @@ export class CCUDPGameServerComm implements GameCommunication {
     // (The original returns whatever Sleep left; the only caller ignores it.)
     /** Network thread loop: pings, receive, dispatch, send and resend packets. */
     runThreadLoop(): void {
-      let packet: CPacketAck | 0 = 0;
       this.isThreadRunning = 1;
       // (the original then tests the flag it has just set)
       do {
         if (this.lock() !== 0) {
-          if (this.isPingEnabled !== 0) {
-            if ((readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
-              let ping = new CPacketAck().initPacketAck();
-              const now = readTickCount();
-              this.lastPingTick = now | 0;
-              ping.buildPingRequest(this.localPlayerId & 0xff, now);
-              ping.setHeader(0, 0, this.receiveSequence);
-              this.transmitToServer(ping);
-              this.recordPingSent(this.lastPingTick);
-            }
-          }
-          // receive every pending datagram
-          for (let received = this.receiveDatagram(); received !== 0; received = this.receiveDatagram()) {
-            this.acceptIncomingPacket(received);
-          }
-          // dispatch the queued messages
-          packet = this.popInOrderPacket();
-          if (packet !== 0) {
-            do {
-              if (packet.isLinkControlMessage() !== 0) {
-                this.applyControlPacket(packet);
-              } else if (packet.isTextControlMessage() !== 0) {
-                this.enqueueMessagePacket(packet);
-              } else {
-                this.enqueueGamePacket(packet);
-              }
-              packet = this.popInOrderPacket();
-            } while (packet !== 0);
-          }
-          // send the outgoing packets, moving each one sent to the awaiting-ack list
-          packet = this.peekOutgoingPacket();
-          if (packet !== 0) {
-            for (;;) {
-              if (this.transmitToServer(packet) === 0) break;
-              this.moveSentToAwaitingAck();
-              packet = this.peekOutgoingPacket();
-              if (packet === 0) break;
-            }
-          }
-          // resend overdue packets
-          for (;;) {
-            packet = this.findPacketToResend();
-            if (packet === 0) break;
-            if (this.transmitToServer(packet) === 0) break;
-            // empty function
-            doNothing();
-          }
+          this.runRound();
           this.unlock();
         }
         Sleep(LOOP_SLEEP_MS);
       } while (this.isThreadRunning !== 0);
+    }
+
+    // Helper (not an original function): one round of the network thread, with the mutex held.
+    private runRound(): void {
+      if (this.isPingEnabled !== 0) {
+        if ((readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
+          let ping = new CPacketAck().initPacketAck();
+          const now = readTickCount();
+          this.lastPingTick = now | 0;
+          ping.buildPingRequest(this.localPlayerId & 0xff, now);
+          ping.setHeader(0, 0, this.receiveSequence);
+          this.transmitToServer(ping);
+          this.recordPingSent(this.lastPingTick);
+        }
+      }
+      // receive every pending datagram
+      for (let received = this.receiveDatagram(); received !== 0; received = this.receiveDatagram()) {
+        this.acceptIncomingPacket(received);
+      }
+      // dispatch the queued messages
+      let packet: CPacketAck | 0 = this.popInOrderPacket();
+      if (packet !== 0) {
+        do {
+          if (packet.isLinkControlMessage() !== 0) {
+            this.applyControlPacket(packet);
+          } else if (packet.isTextControlMessage() !== 0) {
+            this.enqueueMessagePacket(packet);
+          } else {
+            this.enqueueGamePacket(packet);
+          }
+          packet = this.popInOrderPacket();
+        } while (packet !== 0);
+      }
+      // send the outgoing packets, moving each one sent to the awaiting-ack list
+      packet = this.peekOutgoingPacket();
+      if (packet !== 0) {
+        for (;;) {
+          if (this.transmitToServer(packet) === 0) break;
+          this.moveSentToAwaitingAck();
+          packet = this.peekOutgoingPacket();
+          if (packet === 0) break;
+        }
+      }
+      // resend overdue packets
+      for (;;) {
+        packet = this.findPacketToResend();
+        if (packet === 0) break;
+        if (this.transmitToServer(packet) === 0) break;
+        // empty function
+        doNothing();
+      }
     }
 
     // Original: sub_465e00 at 0x465e00
