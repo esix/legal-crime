@@ -10,6 +10,7 @@ import { readTickCount } from "../gameTime.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "../textStyle.ts";
+import { BUTTON_HEIGHT } from "../uiStyle.ts";
 import { LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS } from "../newGameScreen/layout.ts";
 import { JOIN_LAYOUT, READY_BLINK_MS } from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
@@ -44,7 +45,7 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
     srcRect.left = 0;
     srcRect.top = 0;
     srcRect.right = 0xc8;
-    srcRect.bottom = 0x2a;
+    srcRect.bottom = BUTTON_HEIGHT;
     backBuffer.drawSurface(screen.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
   }
   if (uint16(screen.isReady) === 1 || screen.blinkState !== 0) {

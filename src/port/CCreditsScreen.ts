@@ -151,7 +151,7 @@ export class CCreditsScreen {
       blitRect.left = 0;
       blitRect.top = BUTTON_HEIGHT;
       blitRect.right = 0xc8;
-      blitRect.bottom = 0x54;
+      blitRect.bottom = 2 * BUTTON_HEIGHT;
       primarySurf.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
       Sleep(BUTTON_PRESS_MS);
       return 1;

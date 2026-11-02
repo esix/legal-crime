@@ -200,9 +200,9 @@ export class CPreferencesScreen {
           dstY = PREFS_BUTTONS[0].top;
         } else if (hovered === 1) {
           srcRect.left = 0;
-          srcRect.top = 0x54;
+          srcRect.top = 2 * BUTTON_HEIGHT;
           srcRect.right = 0xc8;
-          srcRect.bottom = 0x7e;
+          srcRect.bottom = 3 * BUTTON_HEIGHT;
           dstX = PREFS_BUTTONS[1].left;
           dstY = PREFS_BUTTONS[1].top;
         }
@@ -282,7 +282,7 @@ export class CPreferencesScreen {
           }
           const srcRect = new Rect();                      // stack-local SDK struct
           srcRect.left = 0;
-          srcRect.top = (Math.imul(button, 0x54) + BUTTON_HEIGHT) | 0;
+          srcRect.top = (Math.imul(button, 2 * BUTTON_HEIGHT) + BUTTON_HEIGHT) | 0;
           srcRect.right = 0xc8;
           srcRect.bottom = (srcRect.top + BUTTON_HEIGHT) | 0;
           primary.drawSurface(this.buttonSurface, srcRect, PREFS_BUTTONS[button].left, PREFS_BUTTONS[button].top);

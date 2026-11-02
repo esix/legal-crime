@@ -179,13 +179,13 @@ export class CLicenceScreen {
         srcRect.left = 0;
         srcRect.top = BUTTON_HEIGHT;
         srcRect.right = 0xc6;
-        srcRect.bottom = 0x54;
+        srcRect.bottom = 2 * BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
       } else if (hovered === 1) {
         srcRect.left = 0;
-        srcRect.top = 0x54;
+        srcRect.top = 2 * BUTTON_HEIGHT;
         srcRect.right = 0xc6;
-        srcRect.bottom = 0x7e;
+        srcRect.bottom = 3 * BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
@@ -242,9 +242,9 @@ export class CLicenceScreen {
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const srcRect = new Rect();
           srcRect.left = 0;
-          srcRect.top = 0x7e;
+          srcRect.top = 3 * BUTTON_HEIGHT;
           srcRect.right = 0xc6;
-          srcRect.bottom = 0xa8;
+          srcRect.bottom = 4 * BUTTON_HEIGHT;
           primary.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
           const text = format("%ld %ld %ld %ld %ld %ld %ld\n", this.licenceNumbers[0], this.licenceNumbers[1], this.licenceNumbers[2],
             this.licenceNumbers[3], this.licenceNumbers[4], this.licenceNumbers[5], this.licenceNumbers[6]);

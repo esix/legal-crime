@@ -221,9 +221,9 @@ export class CScenarioScreen {
         backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
       } else if (hovered === 1) {
         blitRect.left = 0;
-        blitRect.top = 0x54;
+        blitRect.top = 2 * BUTTON_HEIGHT;
         blitRect.right = 0xc8;
-        blitRect.bottom = 0x7e;
+        blitRect.bottom = 3 * BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
       }
       blitRect.left = 0x2de;
@@ -301,7 +301,7 @@ export class CScenarioScreen {
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const blitRect = new Rect();                      // stack-local SDK struct
           blitRect.left = 0;
-          blitRect.top = (Math.imul(btnIndex, 0x54) + BUTTON_HEIGHT) | 0;
+          blitRect.top = (Math.imul(btnIndex, 2 * BUTTON_HEIGHT) + BUTTON_HEIGHT) | 0;
           blitRect.right = 0xc8;
           blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
           primarySurf.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[btnIndex].left, SCEN_BUTTONS[btnIndex].top);

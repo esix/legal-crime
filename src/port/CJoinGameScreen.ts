@@ -13,7 +13,7 @@ import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { drawGameInfo, drawLeaveButtonAndReadyMark, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updatePlayerScrollRange } from "./joinGameScreen/frame.ts";
 import { ADDRESS_POLL_MS, HANDSHAKE_POLL_MS, JOIN_LAYOUT } from "./joinGameScreen/layout.ts";
-import { BUTTON_PRESS_MS } from "./uiStyle.ts";
+import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -203,9 +203,9 @@ export class CJoinGameScreen {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         const srcRect = new Rect();                        // left, top, right, bottom
         srcRect.left = 0;
-        srcRect.top = 0x2a;
+        srcRect.top = BUTTON_HEIGHT;
         srcRect.right = 0xc8;
-        srcRect.bottom = 0x54;
+        srcRect.bottom = 2 * BUTTON_HEIGHT;
         primary.drawSurface(this.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
         sendLeavingNotice(this, comm, 6, 7);                // texts 6 / 7: "Neah, leaving!"
         Sleep(BUTTON_PRESS_MS);   // the pressed leave button stays on screen this long
