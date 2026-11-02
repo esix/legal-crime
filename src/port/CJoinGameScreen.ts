@@ -1,5 +1,6 @@
 // The join-game screen, the joining player's side of the game setup: game info sent by the host, the player list with
-// pings, a chat/name input box, and the join/leave handshake with the host.
+// pings, the player info text box (sent in PLAYER_INFO; the name comes from the config), and the join/leave handshake
+// with the host.
 // The screen geometry is JOIN_LAYOUT (joinGameScreen/layout.ts).
 // Original: size 0x29c, no vtable.
 // <imports>
@@ -32,7 +33,7 @@ export class CJoinGameScreen {
     declare palette: number;                       // only zeroed by the constructor
     declare hoveredButton: number;
     declare playerListScrollBar: CScrollBar;
-    declare nameInput: CTextWidget;
+    declare playerInfoTextInput: CTextWidget;
     declare playerSlotId: number;
     declare playerList: CGameSetupPlayerList;
     declare pruneCounter: number;
@@ -52,10 +53,10 @@ export class CJoinGameScreen {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_417860 at 0x417860
-    /** Ctor: builds scroll bar, chat input and player list; resets game info and timers. */
+    /** Ctor: builds scroll bar, player info input and player list; resets game info and timers. */
     initJoinGameScreen(): this {
       this.playerListScrollBar.initScrollBar();
-      this.nameInput.initTextWidget();
+      this.playerInfoTextInput.initTextWidget();
       this.playerList.initSetupPlayerList();
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
@@ -71,7 +72,7 @@ export class CJoinGameScreen {
       scrollBar.setThumbSrcRect(0x28, 0x54, 0x3c, 0x6c);
       scrollBar.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
       scrollBar.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
-      const input = this.nameInput;
+      const input = this.playerInfoTextInput;
       input.configureTextBox(0x28, JOIN_LAYOUT.textBox.left, JOIN_LAYOUT.textBox.top, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 2,
         (JOIN_LAYOUT.textBox.bottom - JOIN_LAYOUT.textBox.top) | 0);
       input.setScrollWhenFull(1);
@@ -105,16 +106,16 @@ export class CJoinGameScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.playerList.destroySetupPlayerList();
-      this.nameInput.destructTextBox();
+      this.playerInfoTextInput.destructTextBox();
       return this.playerListScrollBar.destructSlider();
     }
 
     // Original: sub_417ae6 at 0x417ae6
     // (The original returns the focused widget or setText's result; the only caller ignores it.)
-    /** Clears the chat input if it currently has keyboard focus. */
+    /** Clears the player info input if it currently has keyboard focus. */
     clearFocusedChatInput(): void {
-      if (G.app.getFocusedWidget() === this.nameInput) {
-        this.nameInput.setText("");
+      if (G.app.getFocusedWidget() === this.playerInfoTextInput) {
+        this.playerInfoTextInput.setText("");
       }
     }
 
@@ -168,7 +169,7 @@ export class CJoinGameScreen {
       }
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       drawLeaveButtonAndReadyMark(this, backBuffer, srcRect);
-      this.nameInput.draw();
+      this.playerInfoTextInput.draw();
       this.playerListScrollBar.draw();
       drawGameInfo(this, backBuffer);
       drawPlayerRows(this, backBuffer, comm);
@@ -179,18 +180,18 @@ export class CJoinGameScreen {
     // Original: sub_418500 at 0x418500
     // x and y are read as unsigned 16-bit values; the compares against the RECT table are signed.
     // Returns 0, or 1 after the leave button (JOIN_LAYOUT.leaveButton) was pressed.
-    /** Click: focuses chat, scrolls, toggles the ready flag, or leaves (sends notice, returns 1). */
+    /** Click: focuses the player info input, scrolls, toggles the ready flag, or leaves (sends notice, returns 1). */
     handleMouseDown(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
       const primary = G.app.getPrimarySurface();
       const comm = G.app.getCommObject();
-      if (this.nameInput.containsPoint(mx, my) !== 0) {
+      if (this.playerInfoTextInput.containsPoint(mx, my) !== 0) {
         const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);
         }
-        const input = this.nameInput;
+        const input = this.playerInfoTextInput;
         G.app.setFocusedWidget(input);
         input.setFocused(1);
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
@@ -390,7 +391,7 @@ export class CJoinGameScreen {
         const myClientId = (listComm as CCListCommunication).getClientId();
         // the callee reads only the low word
         const readyFlag = this.isReady;
-        const inputText = this.nameInput.getText();
+        const inputText = this.playerInfoTextInput.getText();
         const playerName = config.getPlayerName();
         // the callee reads only the low word of playerSlotId
         packet.writePlayerInfoMessage(this.playerSlotId, playerName, 0, inputText as string, readyFlag, myClientId);

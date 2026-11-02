@@ -7,7 +7,7 @@ export const JOIN_LAYOUT = {
     ownReadyMarkSrc: { left: 100, top: 84, right: 113, bottom: 106 },  // source rect in the buttons picture
     peerReadyMarkSrc: { left: 113, top: 84, right: 121, bottom: 99 },  // source rect in the buttons picture
     readyBox: { left: 35, top: 114, right: 71, bottom: 144 },          // toggles isReady; marks drawn at left + 0xc
-    textBox: { left: 406, top: 115, right: 764, bottom: 143 },         // chat/name input; also the info-text column
+    textBox: { left: 406, top: 115, right: 764, bottom: 143 },         // player info input; also the info-text column
     playerList: { left: 36, top: 150, right: 749, bottom: 270 },       // only top and bottom are used
 };
 
