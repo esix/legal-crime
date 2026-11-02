@@ -51,121 +51,91 @@ function applyConfigTuning(comm: CCUDPGameCommunication, config: CAppConfig, sen
 }
 
 // Original: sub_41c250 at 0x41c250
-// Host: create the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), start it, then the new-game
-// screen. Join: pick a received packet from the game list, check its version against G.versionAndUnlicensedFlag (low word
-// a flag, high word the version), then join (CDatagram packet + CJoinGameScreen) or show a CInfoWindow error.
 // Returns 0 (ok), 1, 4, 5, 6 or 7.
 /** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
 export function startNetSession(app: CApp, isHost: number) {
     app.joinViaServer = 0;
     app.isHost = isHost;
     if (isHost !== 0) {
-        app.isJoinPending = 0;
-        app.clearScreen(1, 0, 0);
-        if (app.shouldUseServerComm() !== 0) {
-            app.gameComm = new CCUDPGameServerComm().initCUDPGameServerComm();
-        } else {
-            app.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
-        }
-        const comm = app.gameComm;
-        if (comm.openSocket() !== 0) {
-            return 4;
-        }
-        Sleep(COMM_SETUP_SLEEP_MS);
-        if (app.shouldUseServerComm() !== 0) {
-            const cfg = app.config;
-            const port = int16(cfg.getServerPort());
-            const host = cfg.getHostAddress();
-            if (comm.start(host, port) !== 0) {
-                const str = G.stringTable.getString(TEXT_GROUP.APP, 7);   // "Server setup failed!"
-                app.clearScreen(1, str, 1);
-                return 5;
-            }
-        } else {
-            const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
-            applyDefaultTuning(udpComm);
-            if (udpComm.start(0, NET_PORT.GAME) !== 0) {
-                const str = G.stringTable.getString(TEXT_GROUP.APP, 8);   // "Server setup failed!"
-                app.clearScreen(1, str, 1);
-                return 5;
-            }
-        }
-        if (app.startNetScreen) {
-            app.startNetScreen.destroyStartNetScreen();
-            crtOperatorDelete(app.startNetScreen);
-        }
-        app.startNetScreen = 0;
-        const newGameScreen = new CNewGameScreen().initNewGameScreen();
-        app.newGameScreen = newGameScreen;
-        if (newGameScreen.loadMapListAndBitmaps() === 0) {
-            // "New game display creation failed!"
-            appendErrorLog("New game display creation failed!", 1);
-            return 6;
-        }
-        app.clearScreen(0, 0, 0);
-        return 0;
+        return hostNetSession(app);
     }
+    return joinNetSession(app);
+}
 
-    // join path
+// Helper (not an original function): the host's side of a session (step 4 of the session order in CGameCommunication.ts):
+// creates the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), starts it, then the new-game screen.
+// Returns 0, 4 (no socket), 5 (the comm did not start) or 6 (no new-game screen).
+function hostNetSession(app: CApp): number {
+    app.isJoinPending = 0;
+    app.clearScreen(1, 0, 0);
+    if (app.shouldUseServerComm() !== 0) {
+        app.gameComm = new CCUDPGameServerComm().initCUDPGameServerComm();
+    } else {
+        app.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
+    }
+    const comm = app.gameComm;
+    if (comm.openSocket() !== 0) {
+        return 4;
+    }
+    Sleep(COMM_SETUP_SLEEP_MS);
+    if (app.shouldUseServerComm() !== 0) {
+        const cfg = app.config;
+        const port = int16(cfg.getServerPort());
+        const host = cfg.getHostAddress();
+        if (comm.start(host, port) !== 0) {
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 7);   // "Server setup failed!"
+            app.clearScreen(1, str, 1);
+            return 5;
+        }
+    } else {
+        const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
+        applyDefaultTuning(udpComm);
+        if (udpComm.start(0, NET_PORT.GAME) !== 0) {
+            const str = G.stringTable.getString(TEXT_GROUP.APP, 8);   // "Server setup failed!"
+            app.clearScreen(1, str, 1);
+            return 5;
+        }
+    }
+    if (app.startNetScreen) {
+        app.startNetScreen.destroyStartNetScreen();
+        crtOperatorDelete(app.startNetScreen);
+    }
+    app.startNetScreen = 0;
+    const newGameScreen = new CNewGameScreen().initNewGameScreen();
+    app.newGameScreen = newGameScreen;
+    if (newGameScreen.loadMapListAndBitmaps() === 0) {
+        // "New game display creation failed!"
+        appendErrorLog("New game display creation failed!", 1);
+        return 6;
+    }
+    app.clearScreen(0, 0, 0);
+    return 0;
+}
+
+// Helper (not an original function): the joiner's side of a session (step 5 of the session order in CGameCommunication.ts):
+// takes the chosen game from the game list and checks it against G.versionAndUnlicensedFlag (low word a flag, high word the
+// version), then sends the JOIN_REQUEST datagram and opens the join screen, or shows a CInfoWindow error. Returns 0 (also
+// after the error window), 1 (no chosen game, or the error window did not open) or 7 (no join screen).
+function joinNetSession(app: CApp): number {
     const session = app.gameList.findChosenSession();
     if (!session) {
         return 1;
     }
-    // Shared tail (InfoWindow failure): delete it if present, then return 1.
-    const discardInfoWindow = (infoWin: CInfoWindow | 0) => {
-        if (!infoWin) {
-            return 1;
-        }
-        infoWin.destroyInfoWindow();
-        crtOperatorDelete(infoWin);
-        return 1;
-    };
     if (app.kickedGames.isKickedFrom(session) !== 0) {
-        // CInfoWindow with the APP strings 9..0xd
-        const newWindow = new CInfoWindow();
-        const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
-        const infoWin = newWindow.initInfoWindow(str, 1);
-        if (infoWin.openWindow() === 0) {
-            return discardInfoWindow(infoWin);
-        }
-        infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xa));   // "You have been kicked from this game!"
-        infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0xb));   // "You can't join again to this game within"
-        infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0xc));   // "next ten minutes!"
-        infoWin.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0xd));   // "Try another game!"
-        app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.NONE);
-        (app.startNetScreen as CStartNetScreen).clearChosenButton();
-        return 0;
+        return showKickedFromGameWindow(app);
     }
-    // Shared block (version mismatch): CInfoWindow with the APP strings 0xe..0x14
-    const showVersionMismatch = () => {
-        const newWindow = new CInfoWindow();
-        const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
-        const infoWin = newWindow.initInfoWindow(str, 1);
-        if (infoWin.openWindow() === 0) {
-            return discardInfoWindow(infoWin);
-        }
-        infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xf));   // "Your game client and game starter's client are n..."
-        infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x10));   // "compatible! Demo game can't join to server game(..."
-        infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x11));   // "Use the same version of the game!"
-        infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x12));   // "Compatible games are listed with yellow or green..."
-        infoWin.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x13));   // "Get current version from our www server."
-        infoWin.setBodyLine(6, G.stringTable.getString(TEXT_GROUP.APP, 0x14));   // "http://www.byteenchanters.net"
-        app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.NONE);
-        (app.startNetScreen as CStartNetScreen).clearChosenButton();
-        return 0;
-    };
     if (uint16(session.getVersionCode()) !== highUint16(G.versionAndUnlicensedFlag)) {
         const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
         if (nextVersion !== int16(session.getVersionCode())) {
-            return showVersionMismatch();
+            return showVersionMismatchWindow(app);
         }
         // an odd version (the original computes the signed remainder v % 2 branch-free)
         const v = int16(session.getVersionCode());
         if ((v % 2) !== 0) {
-            return showVersionMismatch();
+            return showVersionMismatchWindow(app);
         }
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-            return showVersionMismatch();
+            return showVersionMismatchWindow(app);
         }
         app.joinViaServer = 1;
     }
@@ -192,6 +162,53 @@ export function startNetSession(app: CApp, isHost: number) {
     }
     app.isJoinPending = 1;
     app.joinRetryCount = 0;
+    return 0;
+}
+
+// Helper (not an original function): the shared tail of the two error windows: deletes the window, then returns 1.
+function discardFailedInfoWindow(infoWin: CInfoWindow | 0) {
+    if (!infoWin) {
+        return 1;
+    }
+    infoWin.destroyInfoWindow();
+    crtOperatorDelete(infoWin);
+    return 1;
+}
+
+// Helper (not an original function): the error window of a game this player was kicked from.
+function showKickedFromGameWindow(app: CApp): number {
+    // CInfoWindow with the APP strings 9..0xd
+    const newWindow = new CInfoWindow();
+    const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
+    const infoWin = newWindow.initInfoWindow(str, 1);
+    if (infoWin.openWindow() === 0) {
+        return discardFailedInfoWindow(infoWin);
+    }
+    infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xa));   // "You have been kicked from this game!"
+    infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0xb));   // "You can't join again to this game within"
+    infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0xc));   // "next ten minutes!"
+    infoWin.setBodyLine(4, G.stringTable.getString(TEXT_GROUP.APP, 0xd));   // "Try another game!"
+    app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.NONE);
+    (app.startNetScreen as CStartNetScreen).clearChosenButton();
+    return 0;
+}
+
+// Helper (not an original function): the error window of a game of another version (the APP strings 0xe..0x14).
+function showVersionMismatchWindow(app: CApp) {
+    const newWindow = new CInfoWindow();
+    const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
+    const infoWin = newWindow.initInfoWindow(str, 1);
+    if (infoWin.openWindow() === 0) {
+        return discardFailedInfoWindow(infoWin);
+    }
+    infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xf));   // "Your game client and game starter's client are n..."
+    infoWin.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.APP, 0x10));   // "compatible! Demo game can't join to server game(..."
+    infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x11));   // "Use the same version of the game!"
+    infoWin.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.APP, 0x12));   // "Compatible games are listed with yellow or green..."
+    infoWin.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x13));   // "Get current version from our www server."
+    infoWin.setBodyLine(6, G.stringTable.getString(TEXT_GROUP.APP, 0x14));   // "http://www.byteenchanters.net"
+    app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.NONE);
+    (app.startNetScreen as CStartNetScreen).clearChosenButton();
     return 0;
 }
 
