@@ -83,7 +83,8 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 //   name           business name
 //   price          purchase price; it also picks the value tier, and so the permit, raid and demolish favours
 //                  (getBusinessValueTier in favours.ts)
-//   income         base income per week, paid out in 441 slots (CBusinessBuilding's onIncomeSlotEvent); a negative
+//   income         base income per week, accrued in slots of 22 game minutes that each add income / 441, so about
+//                  3.9% more per week than this figure (INCOME_WEEK_DIVISOR in CBusinessBuilding.ts); a negative
 //                  income is an upkeep the owner pays
 //   tier           size tier (1..4); block cells ask for tier 1/2/3, 0 = any
 //   illegalKind    ILLEGAL_KIND: 0 LEGAL, 1 BOOTLEGGING, 2 ENTERTAINMENT, 3 GAMBLING, 4 TROUBLESHOOTING, 5 SUPPORT

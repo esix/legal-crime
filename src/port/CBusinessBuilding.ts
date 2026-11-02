@@ -36,8 +36,10 @@ const BUSINESS_EVENT = {
     SCAN: 4,
 } as const;
 
-// The week is split into this many income slots (onIncomeSlotEvent).
-const INCOME_SLOTS_PER_WEEK = 0x1b9;
+// Quirk of the original: not the number of slots in a week. A slot is a week / 441, truncated to 22 game minutes
+// (incomeSlotLength), so a week holds about 458 slots, and each still adds or costs income / 441 (onIncomeSlotEvent).
+// A business really earns (or costs) about 3.9% more than its table income, and more than netIncome and grossIncome show.
+const INCOME_WEEK_DIVISOR = 0x1b9;
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
@@ -932,9 +934,9 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
-    // (from 0x42101f). The week is split into INCOME_SLOTS_PER_WEEK slots: each slot adds that share of a positive weekly
-    // income (while no brownout runs in the block, no command runs and a collector is active); a negative income is paid
-    // by the owner. Reschedules for the next slot with a random jitter. Returns 1.
+    // (from 0x42101f). Each slot adds income / INCOME_WEEK_DIVISOR of a positive weekly income (while no brownout runs in
+    // the block, no command runs and a collector is active); the same share of a negative income is paid by the owner.
+    // Reschedules for the next slot with a random jitter. Returns 1.
     private onIncomeSlotEvent() {
       const nowValue = this.world.getGameTimeValue() >>> 0;
       const minutesPerWeek = getMinutesPerWeek();
@@ -946,7 +948,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.getCurrentCommand() === 0) {
             if (this.collectorActive !== 0) {
               const income = this.computeIncome();
-              this.accumulatedIncome = (this.accumulatedIncome + (((income >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0)) | 0;
+              this.accumulatedIncome = (this.accumulatedIncome + (((income >>> 0) / INCOME_WEEK_DIVISOR) >>> 0)) | 0;
             }
           }
         }
@@ -955,7 +957,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       const netIncome = this.computeIncome();
       // signed, truncates toward 0
-      const upkeep = (((-netIncome) | 0) / INCOME_SLOTS_PER_WEEK) | 0;
+      const upkeep = (((-netIncome) | 0) / INCOME_WEEK_DIVISOR) | 0;
       const owner = this.owner;
       if (owner) {
         owner.spendMoney(upkeep);
@@ -983,8 +985,8 @@ export class CBusinessBuilding extends CStaticObject {
     }
 }
 
-// Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_SLOTS_PER_WEEK,
-// unsigned), which the original computes inline each time, reading the week length anew.
+// Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_WEEK_DIVISOR,
+// unsigned and truncated: 22), which the original computes inline each time, reading the week length anew.
 function incomeSlotLength() {
-  return ((getMinutesPerWeek() >>> 0) / INCOME_SLOTS_PER_WEEK) >>> 0;
+  return ((getMinutesPerWeek() >>> 0) / INCOME_WEEK_DIVISOR) >>> 0;
 }
