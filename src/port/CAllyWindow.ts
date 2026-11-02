@@ -88,20 +88,17 @@ export class CAllyWindow {
       do {
         if (player !== localPlayer) {
           if (player.isAlive() !== 0) {
-            let item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
-            if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
-              // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither
-              let zone;
-              if (player.getRelation(localPlayer) === RELATION.ENEMY) {
-                zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 0 : 1;
-              } else {
-                zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
-              }
-              item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
-              zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 0xd;
+            const item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
+            items.insertItem(LIST_INSERT.BACK, item);
+            // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither
+            let zone;
+            if (player.getRelation(localPlayer) === RELATION.ENEMY) {
+              zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 0 : 1;
             } else {
-              item.destroy(1);                          // (the original tests item again)
+              zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
             }
+            item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
+            zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 0xd;
           }
         }
         player = playerList.seek(LIST_OP.NEXT, 0);

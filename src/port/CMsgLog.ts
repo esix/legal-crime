@@ -43,10 +43,7 @@ export class CMsgLog {
         return;
       }
       let msgItem: CMessageLogEntry | 0 = new CMessageLogEntry().initMessageLogEntry(text, location, kind);
-      if (uint16(this.messages.insertItem(LIST_INSERT.BACK, msgItem)) !== 1) {
-        msgItem.destroy(1);
-        return;
-      }
+      this.messages.insertItem(LIST_INSERT.BACK, msgItem);
       if (int16(this.messages.getCount()) > 0x14) {
         do {
           msgItem = this.messages.moveFirst();

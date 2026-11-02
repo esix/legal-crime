@@ -77,11 +77,8 @@ export class CMoneyWindow {
       const items = this.recipientItems;
       do {
         if (player !== localPlayer && player.isAlive() !== 0) {
-          let item = new CMoneyRecipient().initMoneyRecipient(player);
-          if (uint16(items.insertItem(LIST_INSERT.BACK, item)) !== 1) {
-            item.destroy(1);
-            return this;
-          }
+          const item = new CMoneyRecipient().initMoneyRecipient(player);
+          items.insertItem(LIST_INSERT.BACK, item);
         }
         player = playerList.seek(LIST_OP.NEXT, 0);
       } while (player !== 0);

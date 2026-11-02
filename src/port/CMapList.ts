@@ -85,16 +85,12 @@ export class CMapList {
         for (let cursor = this.maps.moveFirst(); cursor !== 0 && !inserted; cursor = this.maps.moveNext()) {
           if (strcmp(cursor.getDisplayText(), item.getDisplayText()) > 0) {
             inserted = true;
-            if (uint16(this.maps.insertItem(first ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE, item)) !== 1) {
-              item.destroy(1);
-              return 0;
-            }
+            this.maps.insertItem(first ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE, item);
           }
           first = false;
         }
-        if (!inserted && uint16(this.maps.insertItem(LIST_INSERT.BACK, item)) !== 1) {
-          item.destroy(1);
-          return 0;
+        if (!inserted) {
+          this.maps.insertItem(LIST_INSERT.BACK, item);
         }
       }
       if (int16(this.maps.getCount()) < 1) {

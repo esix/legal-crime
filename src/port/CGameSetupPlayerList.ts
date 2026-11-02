@@ -68,13 +68,9 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444980 at 0x444980
-    /** Appends the item to the list; deletes it if the insert fails. */
+    /** Appends the item to the list. */
     appendItem(item: CGameSetupPlayer): void {
-      if ((this.items.insertItem(LIST_INSERT.BACK, item) & 0xffff) !== 1) {
-        if ((item as CGameSetupPlayer | 0) !== 0) {
-          item.destroy(1);
-        }
-      }
+      this.items.insertItem(LIST_INSERT.BACK, item);
     }
 
     // Original: sub_4449f0 at 0x4449f0
@@ -127,10 +123,7 @@ export class CGameSetupPlayerList {
                 Beep(0x5dc, 0xfa);
               }
             }
-            if ((this.items.insertItem(LIST_INSERT.BACK, item) & 0xffff) === 1) {
-              return;
-            }
-            item.destroy(1);
+            this.items.insertItem(LIST_INSERT.BACK, item);
             return;
           }
           if ((msg as CPacket).getControlMessageType() !== CONTROL_MSG.NOTICE) {
