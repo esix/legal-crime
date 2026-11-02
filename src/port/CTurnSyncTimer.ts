@@ -25,7 +25,7 @@ export const TURN_SYNC_EVENT = {
 export class CTurnSyncTimer extends CGameObject {
     declare world: CWorld;              // set by the constructor, never cleared
     declare syncStartTick: number;
-    declare isLocalTurnDone: number;    // this period's turn was ended (sync interval timed out, or the comm reported)
+    declare isLocalTurnDone: number;    // this period's turn was ended (sync interval timed out, or on a server comm)
                                         // (a separate flag from CWorld.isLocalTurnDone)
     declare hasSentTurnAck: number;     // this period's CTurnAckControl was issued
     declare lastSyncPhase: number;
@@ -62,6 +62,8 @@ export class CTurnSyncTimer extends CGameObject {
             this.isLocalTurnDone = 1;
           }
         }
+        // getCommStatus is 0 on the peer-to-peer comm and the send window (2 by default) on a server comm: this means "on
+        // a server comm the local turn ends at once".
         if (this.isLocalTurnDone === 0 && (queryCommStatus() & 0xffff) !== 0) {
           this.world.markLocalTurnDoneAndBroadcastNext();
           this.isLocalTurnDone = 1;

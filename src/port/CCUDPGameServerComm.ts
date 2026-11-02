@@ -397,6 +397,8 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466430 at 0x466430 (an empty function)
+    // Original bug: the function is `ret 4`, but queryCommError (sub_408d10) pushes no argument, so that caller pops
+    // the wrong values and returns to a wrong address. Here it returns undefined, which queryCommError's callers read as 0.
     /** Slot 0x44: does nothing. */
     getCommError() {
       return;

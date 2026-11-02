@@ -48,8 +48,9 @@
 // an info window instead); F9, F11, F12 (private chat entry); Scroll Lock (switches the keyboard layout translation of
 // typed characters).
 // Game tick: the game logic runs as scheduled events. CWorld owns a scheduler: a CScheduler (one event list per game
-// minute), or its subclass CCoarseScheduler (10-minute buckets) when queryCommError() is non-zero at world
-// creation. Objects schedule events for themselves (CWorld.scheduleEvent) and act in onTimerEvent(code).
+// minute); its subclass CCoarseScheduler (10-minute buckets) is never built, since no comm reports the error that selects
+// it (CWorld.initTablesAndTimer). Objects schedule events for themselves (CWorld.scheduleEvent) and act in
+// onTimerEvent(code).
 // runSchedulerTick fires events from the scheduler cursor in time order, setting gameTime to each event's time. It
 // works in passes of at most timeBudget ms each, until the current game hour has no pending events, a handler
 // returns 0, or the per-tick quota is reached. The quota is the hour's events spread over one second of ticks,

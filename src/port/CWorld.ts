@@ -14,7 +14,8 @@
 // current game hour has no pending events, a handler returns 0, or the per-tick quota is reached. The quota
 // (eventsPerTickBudget) is the hour's events spread over one second of ticks, recomputed when the sync phase changes,
 // which also advances the scheduler one hour (except on the first change, while lastAppliedSyncPhase still holds its
-// initial -1). The scheduler is a CScheduler, or a CCoarseScheduler when queryCommError() is non-zero at construction.
+// initial -1). The scheduler is always a CScheduler in the port: CCoarseScheduler needs a non-zero queryCommError() at
+// construction, and no comm returns one.
 // Creators add new map objects and players with registerObject (object table, and cell grid for static objects);
 // objects join the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
 // Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in a network
@@ -1086,6 +1087,7 @@ export class CWorld {
         for (let i = 0; i < 6; i++) {
             this.legalizationLevels[i] = 0;
         }
+        // No comm returns a non-zero error, so the else is unreachable; a new comm that did would swap the game's scheduler.
         if (uint16(queryCommError()) === 0) {
             const sched = new CScheduler().initScheduler();
             this.scheduler = sched;

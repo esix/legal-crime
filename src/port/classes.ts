@@ -41,8 +41,8 @@
 //   lists      CRefItem: base of list records (most small records extend it); CList: doubly linked list of
 //              CListNode with a cursor; CObList: list of object pointers (CObjectRef); list wrappers such as
 //              CGameList, CServerList, CMapList, CGameSetupPlayerList; CPtr: a 32-bit value member (game times).
-//   scheduler  CScheduler (one bucket per game minute) → CCoarseScheduler (10-minute buckets; it keeps using its
-//              base's cursor fields), their CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent
+//   scheduler  CScheduler (one bucket per game minute) → CCoarseScheduler (10-minute buckets, never built: see
+//              CWorld.initTablesAndTimer; it keeps using its base's cursor fields), their CSchedulerBucket / CCoarseSchedulerBucket lists of CScheduledEvent
 //              (target, time, code).
 //   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
