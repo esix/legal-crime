@@ -125,7 +125,7 @@ export function startNetSession(app: CApp, isHost: number) {
         const newWindow = new CInfoWindow();
         const str = G.stringTable.getString(TEXT_GROUP.APP, 9);   // "Error!"
         const infoWin = newWindow.initInfoWindow(str, 1);
-        if (!infoWin || infoWin.openWindow() === 0) {
+        if (infoWin.openWindow() === 0) {
             return discardInfoWindow(infoWin);
         }
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xa));   // "You have been kicked from this game!"
