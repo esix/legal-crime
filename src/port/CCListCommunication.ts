@@ -333,7 +333,7 @@ export class CCListCommunication {
     }
 
     // The handshake's end with a message for the screens: waits for the mutex as long as it takes, then queues msg on
-    // the incoming queue (an insert failure is not checked) and releases the mutex.
+    // the incoming queue and releases the mutex.
     postAndFinish(msg: CDatagram) {
       let locked;
       do {
@@ -350,20 +350,10 @@ export class CCListCommunication {
       this.postAndFinish(msg);
     }
 
-    // Not an original function: the "queue it, or delete it if the insert fails" step the original writes inline
-    // (the caller holds the mutex).
-    /** Appends msg to the incoming queue; deletes it if the insert fails. */
-    private enqueueIncoming(msg: CDatagram) {
-      const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-      if ((inserted & 0xffff) !== 1) {
-        msg.destroy(1);
-      }
-    }
-
-    // Queues msg on the incoming queue when the mutex can be taken (deleting it if the insert fails); else deletes it.
+    // Queues msg on the incoming queue when the mutex can be taken; else deletes it.
     postIfLocked(msg: CDatagram) {
       if (this.lockQueues() !== 0) {
-        this.enqueueIncoming(msg);
+        this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
         this.unlockQueues();
       } else {
         msg.destroy(1);
@@ -449,13 +439,9 @@ export class CCListCommunication {
         }
         this.localListServerAddress.sinPort = htons(NET_PORT.LOCAL_LIST_SERVER) & 0xffff;
         const listServerAddr = new CNetAddress().initNetAddress();
-        result = listServerAddr.resolveAddress(localHost, NET_PORT.LOCAL_LIST_SERVER);
-        let inserted = false;
-        if (result !== 0) {
-          result = this.listServerList.insertItem(LIST_INSERT.FRONT, listServerAddr);
-          inserted = (result & 0xffff) === 1;
-        }
-        if (!inserted) {
+        if (listServerAddr.resolveAddress(localHost, NET_PORT.LOCAL_LIST_SERVER) !== 0) {
+          this.listServerList.insertItem(LIST_INSERT.FRONT, listServerAddr);
+        } else {
           listServerAddr.destroy(1);
         }
       }
@@ -527,7 +513,7 @@ export class CCListCommunication {
         }
         const msg = new CDatagram().initDatagram();
         msg.buildLicenceUnverified();
-        this.enqueueIncoming(msg);
+        this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
         this.unlockQueues();
         return;
       }
@@ -539,7 +525,7 @@ export class CCListCommunication {
         locked = this.lockQueues();
       } while (locked === 0);
       msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
-      this.enqueueIncoming(msg);
+      this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
       this.unlockQueues();
       this.runMainLoop();
     }
@@ -582,7 +568,7 @@ export class CCListCommunication {
             if (ult(phase1Ticks, DISCOVERY_POLLS)) {             // always true: the loop ends when it fails
               msg = new CDatagram().initDatagram();
               msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
-              this.enqueueIncoming(msg);
+              this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             }
           } else {
             resendCounter = (resendCounter + 1) | 0;
@@ -601,14 +587,14 @@ export class CCListCommunication {
             } else if (msgType === DATAGRAM_TYPE.DISCOVERY_LICENCE_SERVER) {
               this.addLicenceServerFromMessage(msg);
             } else {
-              this.enqueueIncoming(msg);
+              this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
             }
           }
           if (pollCount > 5 && phase1Ticks < DISCOVERY_POLLS) {   // (the second test is always true, as above)
             msg = new CDatagram().initDatagram();
             pollCount = 0;
             msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
-            this.enqueueIncoming(msg);
+            this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
           } else {
             pollCount = (pollCount + 1) | 0;
           }
@@ -727,7 +713,7 @@ export class CCListCommunication {
           this.sendToDiscoveryOrLicenceServer(msg);
           msg.destroy(1);
         } else if (msg.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
-          this.enqueueIncoming(msg);
+          this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
         } else {
           this.challengeWord = -1;
           msg.destroy(1);
@@ -951,15 +937,10 @@ export class CCListCommunication {
     // Returns 0 without inserting if the lock could not be taken.
     /** Inserts a message into the outgoing queue under the mutex; returns 1 on success. */
     queueOutgoingMessage(message: CDatagram) {
-      let result = this.lockQueues();
-      if (result === 0) {
+      if (this.lockQueues() === 0) {
         return 0;
       }
-      result = this.outgoingQueue.insertItem(LIST_INSERT.BACK, message);
-      if ((result & 0xffff) !== 1) {
-        this.unlockQueues();
-        return 0;
-      }
+      this.outgoingQueue.insertItem(LIST_INSERT.BACK, message);
       this.unlockQueues();
       return 1;
     }
@@ -1064,11 +1045,9 @@ function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: 
         }
         item = list.moveNext();
       }
-      let inserted = false;
       if (!found) {
-        inserted = (list.insertItem(LIST_INSERT.BACK, addrItem) & 0xffff) === 1;
-      }
-      if (!inserted) {
+        list.insertItem(LIST_INSERT.BACK, addrItem);
+      } else {
         addrItem.destroy(1);
       }
     } else {
