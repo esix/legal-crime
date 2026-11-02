@@ -5,7 +5,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { idiv32, irem32 } from "../runtime/mem.ts";
+import { irem32 } from "../runtime/mem.ts";
 import { CTile, Rect } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, format } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
@@ -31,14 +31,11 @@ export class CTileSet {
     constructor() { initLayout(this, new.target); }
 
     // Original: sub_414ca0 at 0x414ca0
-    /** Advances the global animation frame modulo the max frame count; returns the wrap quotient. */
+    /** Advances the global animation frame modulo the max frame count. */
     advanceGlobalFrame() {
       const next = (this.globalFrame + 1) | 0;
-      // signed quotient and remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only
-      // raises it)
-      const wrapped = irem32(next, this.maxFrameCount, 0x414ca8);
-      idiv32(next, this.maxFrameCount, 0x414ca8);
-      this.globalFrame = wrapped;
+      // signed remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only raises it)
+      this.globalFrame = irem32(next, this.maxFrameCount, 0x414ca8);
     }
 
     // Original: sub_414d10 at 0x414d10
