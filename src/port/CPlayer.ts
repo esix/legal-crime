@@ -831,7 +831,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432ce0 at 0x432ce0
-    /** Returns the income multiplier for a business category. */
+    /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
     getCategoryMultiplier(category: number): number {
       const value = fromDouble(this.categoryIncomeMultiplier[category]);
       return toFloat32(value);

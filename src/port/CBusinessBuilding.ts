@@ -2,7 +2,7 @@
 // gameData.ts), owner, name, income, hit points and current command.
 // Handles income timers, capture attempts, the info-panel buttons and drawing.
 // The building sprites are drawn in business/drawing.ts, the capture rules are in business/capture.ts and the info
-// panel buttons in business/infoPanel.ts.
+// panel buttons in business/infoPanel.ts. The income formula is written out above recomputeEconomy in player/economy.ts.
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.ts";

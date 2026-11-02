@@ -852,14 +852,14 @@ export class CWorld {
     }
 
     // Original: sub_43b955 at 0x43b955
-    /** Spiral search from the object's cell for an unoccupied road cell; returns that road object. */
+    /** Searches growing squares around the object's cell for an unoccupied road cell; returns that road object. */
     findFreeRoadCellNearObject(object: CMapObject) {
         const origin = object.getPosition();
         return this.findFreeRoadCellNear(int16(origin), highInt16(origin), false);
     }
 
     // Original: sub_43ba34 at 0x43ba34
-    /** Spiral search from the object's cell for an unoccupied, unrestricted road cell; returns it. */
+    /** Searches growing squares around the object's cell for an unoccupied, unrestricted road cell; returns it. */
     findFreeUnrestrictedRoadCellNearObject(object: CMapObject) {
         const origin = object.getPosition();
         return this.findFreeRoadCellNear(int16(origin), highInt16(origin), true);
@@ -867,15 +867,16 @@ export class CWorld {
 
     // Original: sub_43bc06 at 0x43bc06
     // Only the low words of x and y are used.
-    /** Spiral search outward from (x, y) for an unoccupied road cell; returns that road object. */
+    /** Searches growing squares around (x, y) for an unoccupied road cell; returns that road object. */
     findFreeRoadCellNearXY(x: number, y: number) {
         return this.findFreeRoadCellNear(int16(x), int16(y), false);
     }
 
     // The search loop of findFreeRoadCellNearObject, findFreeUnrestrictedRoadCellNearObject and findFreeRoadCellNearXY
-    // (the original has a copy in each). It walks the square rings of growing radius around the origin, column by
-    // column, and has no other exit (the ring counters are int16 and wrap).
-    /** Spiral search from cell (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly. */
+    // (the original has a copy in each). Each pass scans the whole filled square from origin - radius to origin + radius,
+    // column by column, so inner cells are tested again and the found cell follows that order. It has no other exit (the
+    // counters are int16 and wrap; only after that wrap can negRadius > radius skip a pass).
+    /** Searches growing squares around (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly. */
     private findFreeRoadCellNear(originX: number, originY: number, unrestrictedOnly: boolean): CRoad {
         let radius = 1;
         let negRadius = -1;
