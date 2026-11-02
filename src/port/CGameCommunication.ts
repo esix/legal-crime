@@ -107,7 +107,7 @@ export interface GameCommunication {
     receiveGamePacket(): CPacket | 0;
     /** The next queued message/control packet as a new CPacket, or 0. */
     receiveMessagePacket(): CPacket | 0;
-    /** Average round-trip time of the player (the server comm: of the server), 0 when unknown. */
+    /** Average round-trip time of the player (the server comm: of the server); on the peer-to-peer comm, 0 when it has no slot for the id. */
     getPlayerPing(playerId: number): number;
     /** Peer-to-peer comm: store the player count (the mutex result, 0 when not taken). Server comm: set the keep-alive interval. */
     setMaxPlayers(count: number): number;

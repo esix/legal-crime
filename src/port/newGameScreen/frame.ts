@@ -300,7 +300,9 @@ export function drawAlliedVictoryTick(screen: CNewGameScreen, backBuf: Surface, 
 }
 
 /**
- * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk.
+ * Walks the player entries and, at each other player whose ping is 0, deletes an entry and restarts the walk. A ping of
+ * 0 doubles as "the comm has no slot for this id" (getPlayerPing): a silent peer keeps its slot and last average until
+ * the comm's drop rule. The silence check of this list is CGameSetupPlayerList.pruneStaleItems.
  * Returns 0 when the walk ends; drawScreen returns it.
  */
 export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommunication | 0) {

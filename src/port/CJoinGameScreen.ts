@@ -147,7 +147,7 @@ export class CJoinGameScreen {
     // visible row, and finally walks the player list, deleting an entry for each other player whose ping is 0
     // (Original bug: it deletes the list's first entry, not the silent one; see prunePlayersWithoutPing).
     // Always returns 0.
-    /** Draws background, buttons, game info and player rows; drops players that stopped responding. */
+    /** Draws background, buttons, game info and player rows; deletes player entries the comm has no slot for. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const comm = G.app.getCommObject();

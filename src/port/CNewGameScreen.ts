@@ -325,7 +325,7 @@ export class CNewGameScreen {
     // visible rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick
     // box, and finally walks the player list, deleting an entry for each other player whose ping is 0 (Original bug:
     // it deletes the list's first entry, not the silent one; see prunePlayersWithoutPing). Every exit returns 0.
-    /** Draws background, buttons, widgets, texts and lists; prunes stale player entries. */
+    /** Draws background, buttons, widgets, texts and lists; deletes player entries the comm has no slot for. */
     drawScreen() {
       const backBuf = G.app.getBackBuffer();
       const config = G.app.getConfig();
