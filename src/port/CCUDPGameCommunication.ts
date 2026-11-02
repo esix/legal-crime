@@ -35,7 +35,7 @@ const DEFAULT_KEEPALIVE_MS = 1500;
 const DEFAULT_RETRY0_MS = 99;
 const DEFAULT_RETRY_MS = 2000;
 
-// Whether this player's turn is past the drop turn, modulo 0x80 (the case dispatchControlPacket relays a dropped player's
+// Whether this player's turn is past the drop turn, modulo 0x80 (the case handlePlayerDroppedNotice relays a dropped player's
 // archived turn packets in): 0 follows 0x7f, and 0x7f does not follow 0.
 function isPastDropTurn(curTurn: number, dropTurn: number): boolean {
   if (dropTurn === 0x7f && curTurn === 0) {

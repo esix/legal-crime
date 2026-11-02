@@ -16,7 +16,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameSetupPlayer, CGameSetupPlayerList, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CCListCommunication, CGameSetupPlayer, CGameSetupPlayerList, CListServerLink, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Timings, in ms. The game is re-announced to the list server ANNOUNCE_RETRY_MS after a change (of the options or
@@ -406,138 +406,17 @@ export class CNewGameScreen {
       for (;;) {
         const btn = NG_BUTTONS[index];
         if (btn.left <= xPos && uint16(x) <= btn.right && clickY >= btn.top && clickY <= btn.bottom) {
-          if (index === NG_BUTTON.START) {
-            if (this.canStartGame === 0) {
-              return 0;
-            }
-          }
-          if (index === NG_BUTTON.KICK) {
-            if (this.hasSelectedPlayer === 0) {
-              return 0;
-            }
-          }
-          G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-          const srcRect = new Rect();
-          if (index <= NG_BUTTON.KICK) {
-            const entryList = this.playerEntries;
-            let item = entryList.getFirstOrNextItem(1);
-            if (item !== 0) {
-              do {
-                if (item.isSelected() !== 0) {
-                  item.setSelected(0);
-                  sendKick(comm, item);
-                }
-                item = entryList.getFirstOrNextItem(0);
-              } while (item !== 0);
-            }
-            const pressedSrc = NG_BUTTONS[index].pressedSrc;
-            srcRect.left = pressedSrc.left;
-            srcRect.top = pressedSrc.top;
-            srcRect.right = pressedSrc.right;
-            srcRect.bottom = pressedSrc.bottom;
-            primary.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
-            this.hoveredButton = -1;
-            Sleep(KICK_PRESS_SLEEP_MS);
-            return 0;
-          }
-          G.app.setFocusedWidget(0);
-          if (index === NG_BUTTON.BACK) {
-            const entryList = this.playerEntries;
-            let item = entryList.getFirstOrNextItem(1);
-            if (item !== 0) {
-              do {
-                if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-                  sendKick(comm, item);
-                }
-                item = entryList.getFirstOrNextItem(0);
-              } while (item !== 0);
-            }
-            const notice = new CPacket().initPacket();
-            const noticeText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 6);   // "I don't create game!"
-            const playerName = G.app.getConfig().getPlayerName();
-            notice.writeNoticeMessage(playerName, noticeText as string, 0);
-            if ((comm as GameCommunication).sendPacket(notice) === 0) {
-              notice.destroy(1);
-            }
-          }
-          const pressedSrc = NG_BUTTONS[index].pressedSrc;
-          srcRect.left = pressedSrc.left;
-          srcRect.top = pressedSrc.top;
-          srcRect.right = pressedSrc.right;
-          srcRect.bottom = pressedSrc.bottom;
-          primary.drawSurface(this.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
-          Sleep(BUTTON_PRESS_SLEEP_MS);
-          return index + 1;
+          return pressSetupButton(this, index, comm, primary);
         }
         index = index + 1;
         if (index >= 3) break;
       }
       const clickX = uint16(x);
       if (clickX >= NG_LAYOUT.mapList.left && clickX <= NG_LAYOUT.mapList.right && clickY >= NG_LAYOUT.mapList.top && clickY <= NG_LAYOUT.mapList.bottom) {
-        const scrollPos = this.mapListScrollBar.getValue();
-        const index = (scrollPos + ((((clickY - NG_LAYOUT.mapList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;
-        const maps = this.mapList;
-        if ((maps.getMapCount() | 0) <= index) {
-          return 0;
-        }
-        let mapIndex = 0;
-        let item = maps.iterateMaps(1);
-        if (item === 0) {
-          return 0;
-        }
-        const spinner = this.maxPlayersSpinner;
-        for (;;) {
-          if (index === mapIndex) {
-            if (item.isSelected() === 0) {
-              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-              this.isAnnounceDirty = 1;
-              item.setSelected(1);
-              const mapPlayers = item.getMapPlayerCount();
-              spinner.setMaxValue(mapPlayers);
-              const maxVal = spinner.getMaxValue();
-              spinner.setValue(maxVal);
-            }
-          } else {
-            item.setSelected(0);
-          }
-          mapIndex = (mapIndex + 1) | 0;
-          item = maps.iterateMaps(0);
-          if (item === 0) {
-            return 0;
-          }
-        }
+        return selectMapRow(this, clickY);
       }
       if (clickX >= NG_LAYOUT.playerList.left && clickX <= NG_LAYOUT.playerList.right && clickY >= NG_LAYOUT.playerList.top && clickY <= NG_LAYOUT.playerList.bottom) {
-        const scrollPos = this.playerListScrollBar.getValue();
-        const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;
-        const entryList = this.playerEntries;
-        if (((entryList.items.getSignedCount() - 1) | 0) <= index) {
-          return 0;
-        }
-        let rowIndex = 0;
-        let item = entryList.getFirstOrNextItem(1);
-        if (item === 0) {
-          return 0;
-        }
-        for (;;) {
-          if (uint16(item.getPlayerId()) !== uint16(this.localPlayerId)) {
-            if (index === rowIndex) {
-              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-              if (item.isSelected() !== 0) {
-                item.setSelected(0);
-              } else {
-                item.setSelected(1);
-              }
-            } else {
-              item.setSelected(0);
-            }
-            rowIndex = (rowIndex + 1) | 0;
-          }
-          item = entryList.getFirstOrNextItem(0);
-          if (item === 0) {
-            return 0;
-          }
-        }
+        return selectPlayerRow(this, clickY);
       }
       if (clickX < NG_LAYOUT.alliedVictoryBox.left || clickX > NG_LAYOUT.alliedVictoryBox.right) {
         return 0;
@@ -642,133 +521,17 @@ export class CNewGameScreen {
       const listComm = G.app.getListCommunication();
       const announceConfig = G.app.getConfig();  // a second getConfig() call (kept: the original makes it)
       if (G.app.isListServerConnected() === 0 && G.networkFromCommandLine === 0) {
-        if (G.app.hasInfoWindow() !== 0) {
-          return;
-        }
-        const newWindow = new CInfoWindow();             // new memory is zero-filled
-        const msgText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 7);   // "Error!"
-        const infoWin = newWindow.initInfoWindow(msgText, 1);
-        if (infoWin.openWindow() === 0) {
-          infoWin.destroyInfoWindow();
-          crtOperatorDelete(infoWin);
-          return;
-        }
-        infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.NEW_GAME, 8));   // "Game list server doesn't answer!"
-        infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.NEW_GAME, 9));   // "Click OK to return to game list"
-        G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
-        G.app.setFocusedWidget(0);
+        showListServerLostWindow();
         return;
       }
 
-      const descInput = this.gameDescriptionInput;
-      if (strlen(descInput.getText()) !== this.lastDescriptionLength) {
-        this.isAnnounceDirty = 1;
-        this.lastDescriptionLength = strlen(descInput.getText()) | 0;
-      }
-      if ((this.isAnnounceDirty !== 0 && (readTickCount() | 0) > ((this.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
-          (readTickCount() | 0) > ((this.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
-        const announce = new CDatagram().initDatagram(); // new memory is zero-filled
-        // each argument list is evaluated last argument first, as the original pushes it
-        if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-          const description = this.gameDescriptionInput.getText();
-          const mapName = this.getSelectedMapName(0);
-          const locationName = announceConfig.getLocationName();
-          const maxPlayers = this.getMaxPlayersValue();
-          const playerCount = this.getPlayerEntryCount();
-          const playerName = announceConfig.getPlayerName();
-          const gameKey = this.registeredGameKey;
-          const sessionId = this.registeredSessionId;
-          const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description as string);
-        } else if (G.app.shouldUseServerComm() !== 0) {
-          const serverPort = announceConfig.getServerPort();
-          const hostAddress = announceConfig.getHostAddress();
-          const description = this.gameDescriptionInput.getText();
-          const mapName = this.getSelectedMapName(0);
-          const gameType = announceConfig.getGameType();
-          const locationName = announceConfig.getLocationName();
-          const maxPlayers = this.getMaxPlayersValue();
-          const playerCount = this.getPlayerEntryCount();
-          const playerName = announceConfig.getPlayerName();
-          const gameKey = this.registeredGameKey;
-          const sessionId = this.registeredSessionId;
-          const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounceWithHost(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string, hostAddress, serverPort);
-        } else {
-          const description = this.gameDescriptionInput.getText();
-          const mapName = this.getSelectedMapName(0);
-          const gameType = announceConfig.getGameType();
-          const locationName = announceConfig.getLocationName();
-          const maxPlayers = this.getMaxPlayersValue();
-          const playerCount = this.getPlayerEntryCount();
-          const playerName = announceConfig.getPlayerName();
-          const gameKey = this.registeredGameKey;
-          const sessionId = this.registeredSessionId;
-          const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string);
-        }
-        listServerLink.enqueuePacket(announce);
-        this.lastAnnounceTick = readTickCount() | 0;
-        this.isAnnounceDirty = 0;
-      }
+      announceGameIfDue(this, listServerLink, listComm, announceConfig);
       if ((readTickCount() | 0) <= ((this.lastStatusTick + STATUS_PERIOD_MS) | 0)) {
         return;
       }
       this.lastStatusTick = readTickCount() | 0;
-      const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
-      if (this.localPlayerId < 1) {
-        // no slot yet: the CONTROL_MSG.JOIN_REQUEST (nobody reads it), until one was sent; a packet not sent is deleted
-        let sent = false;
-        if (this.isJoinRequestSent === 0) {
-          statusPacket.writeJoinRequestMessage();
-          if ((comm as GameCommunication).sendPacket(statusPacket) !== 0) {
-            this.isJoinRequestSent = 1;
-            sent = true;
-          }
-        }
-        if (!sent) {
-          statusPacket.destroy(1);
-        }
-      } else {
-        const clientId = (listComm as CCListCommunication).getClientId();
-        const infoText = this.playerInfoTextInput.getText();
-        const playerName = config.getPlayerName();
-        // the callee reads only the low word, so the int16 field is passed.
-        statusPacket.writePlayerInfoMessage(this.localPlayerId, playerName, 0, infoText as string, 1, clientId);
-        if ((comm as GameCommunication).sendPacket(statusPacket) === 0) {
-          statusPacket.destroy(1);
-        }
-        const settingsPacket = new CPacket().initPacket();  // new memory is zero-filled
-        // An unlicensed game sends DEMO_GAME_TYPE. (The original tests the flag first; the calls before it here do not
-        // change it.)
-        const alliedVictory = this.alliedVictory;
-        const startingMoney = Math.imul(this.startingMoneySpinner.getValue(), STARTING_MONEY_STEP);
-        const description = this.gameDescriptionInput.getText();
-        const mapName = this.getSelectedMapName(1);
-        const maxPlayers = this.maxPlayersSpinner.getValue();
-        const gameType = uint16(G.versionAndUnlicensedFlag) !== 0 ? DEMO_GAME_TYPE : this.gameTypeSpinner.getValue();
-        settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description as string, startingMoney, alliedVictory);
-        if ((comm as GameCommunication).sendPacket(settingsPacket) === 0) {
-          settingsPacket.destroy(1);
-        }
-        if (this.pruneCounter > 0xf) {
-          this.playerEntries.pruneStaleItems();
-          this.pruneCounter = 0;
-        } else {
-          this.pruneCounter = (this.pruneCounter + 1) | 0;
-        }
-      }
-      const gameList = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
-      let session = gameList.getFirstOrNextItem(1);
-      if (session === 0) {
-        return;
-      }
-      do {
-        if (session.getSessionId() === this.registeredSessionId) {
-          this.titleText = cString(session.getSessionDescription());
-        }
-        session = gameList.getFirstOrNextItem(0);
-      } while (session !== 0);
+      sendSetupStatusPackets(this, comm, config, listComm);
+      refreshTitleFromGameList(this);
     }
 
     // Original: sub_4262e0 at 0x4262e0
@@ -809,5 +572,294 @@ function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
   packet.writeKickPlayerMessage(playerId);
   if ((comm as GameCommunication).sendPacket(packet) === 0) {
     packet.destroy(1);
+  }
+}
+
+// Helper (not an original function): the error window when the list server connection is lost (no connection, and not
+// started from the command line), unless a window is open already.
+function showListServerLostWindow() {
+  if (G.app.hasInfoWindow() !== 0) {
+    return;
+  }
+  const newWindow = new CInfoWindow();             // new memory is zero-filled
+  const msgText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 7);   // "Error!"
+  const infoWin = newWindow.initInfoWindow(msgText, 1);
+  if (infoWin.openWindow() === 0) {
+    infoWin.destroyInfoWindow();
+    crtOperatorDelete(infoWin);
+    return;
+  }
+  infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.NEW_GAME, 8));   // "Game list server doesn't answer!"
+  infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.NEW_GAME, 9));   // "Click OK to return to game list"
+  G.app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
+  G.app.setFocusedWidget(0);
+}
+
+// Helper (not an original function): re-announces the hosted game through the list server link (GAME_ANNOUNCE, answered
+// by GAME_REGISTERED): ANNOUNCE_RETRY_MS after a change of the description or the options, else every ANNOUNCE_PERIOD_MS.
+function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLink, listComm: CCListCommunication | 0, announceConfig: CAppConfig) {
+  const descInput = screen.gameDescriptionInput;
+  if (strlen(descInput.getText()) !== screen.lastDescriptionLength) {
+    screen.isAnnounceDirty = 1;
+    screen.lastDescriptionLength = strlen(descInput.getText()) | 0;
+  }
+  if ((screen.isAnnounceDirty !== 0 && (readTickCount() | 0) > ((screen.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
+      (readTickCount() | 0) > ((screen.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
+    const announce = new CDatagram().initDatagram(); // new memory is zero-filled
+    // each argument list is evaluated last argument first, as the original pushes it
+    if (uint16(G.versionAndUnlicensedFlag) !== 0) {
+      const description = screen.gameDescriptionInput.getText();
+      const mapName = screen.getSelectedMapName(0);
+      const locationName = announceConfig.getLocationName();
+      const maxPlayers = screen.getMaxPlayersValue();
+      const playerCount = screen.getPlayerEntryCount();
+      const playerName = announceConfig.getPlayerName();
+      const gameKey = screen.registeredGameKey;
+      const sessionId = screen.registeredSessionId;
+      const clientId = (listComm as CCListCommunication).getClientId();
+      announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description as string);
+    } else if (G.app.shouldUseServerComm() !== 0) {
+      const serverPort = announceConfig.getServerPort();
+      const hostAddress = announceConfig.getHostAddress();
+      const description = screen.gameDescriptionInput.getText();
+      const mapName = screen.getSelectedMapName(0);
+      const gameType = announceConfig.getGameType();
+      const locationName = announceConfig.getLocationName();
+      const maxPlayers = screen.getMaxPlayersValue();
+      const playerCount = screen.getPlayerEntryCount();
+      const playerName = announceConfig.getPlayerName();
+      const gameKey = screen.registeredGameKey;
+      const sessionId = screen.registeredSessionId;
+      const clientId = (listComm as CCListCommunication).getClientId();
+      announce.buildGameAnnounceWithHost(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string, hostAddress, serverPort);
+    } else {
+      const description = screen.gameDescriptionInput.getText();
+      const mapName = screen.getSelectedMapName(0);
+      const gameType = announceConfig.getGameType();
+      const locationName = announceConfig.getLocationName();
+      const maxPlayers = screen.getMaxPlayersValue();
+      const playerCount = screen.getPlayerEntryCount();
+      const playerName = announceConfig.getPlayerName();
+      const gameKey = screen.registeredGameKey;
+      const sessionId = screen.registeredSessionId;
+      const clientId = (listComm as CCListCommunication).getClientId();
+      announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string);
+    }
+    listServerLink.enqueuePacket(announce);
+    screen.lastAnnounceTick = readTickCount() | 0;
+    screen.isAnnounceDirty = 0;
+  }
+}
+
+// Helper (not an original function): the once-a-second packets to the players: before the host has its slot, the
+// CONTROL_MSG.JOIN_REQUEST; then its PLAYER_INFO and the GAME_SETTINGS, and every 17th time a prune of the player entries.
+function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication | 0, config: CAppConfig, listComm: CCListCommunication | 0) {
+  const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
+  if (screen.localPlayerId < 1) {
+    // no slot yet: the CONTROL_MSG.JOIN_REQUEST (nobody reads it), until one was sent; a packet not sent is deleted
+    let sent = false;
+    if (screen.isJoinRequestSent === 0) {
+      statusPacket.writeJoinRequestMessage();
+      if ((comm as GameCommunication).sendPacket(statusPacket) !== 0) {
+        screen.isJoinRequestSent = 1;
+        sent = true;
+      }
+    }
+    if (!sent) {
+      statusPacket.destroy(1);
+    }
+  } else {
+    const clientId = (listComm as CCListCommunication).getClientId();
+    const infoText = screen.playerInfoTextInput.getText();
+    const playerName = config.getPlayerName();
+    // the callee reads only the low word, so the int16 field is passed.
+    statusPacket.writePlayerInfoMessage(screen.localPlayerId, playerName, 0, infoText as string, 1, clientId);
+    if ((comm as GameCommunication).sendPacket(statusPacket) === 0) {
+      statusPacket.destroy(1);
+    }
+    const settingsPacket = new CPacket().initPacket();  // new memory is zero-filled
+    // An unlicensed game sends DEMO_GAME_TYPE. (The original tests the flag first; the calls before it here do not
+    // change it.)
+    const alliedVictory = screen.alliedVictory;
+    const startingMoney = Math.imul(screen.startingMoneySpinner.getValue(), STARTING_MONEY_STEP);
+    const description = screen.gameDescriptionInput.getText();
+    const mapName = screen.getSelectedMapName(1);
+    const maxPlayers = screen.maxPlayersSpinner.getValue();
+    const gameType = uint16(G.versionAndUnlicensedFlag) !== 0 ? DEMO_GAME_TYPE : screen.gameTypeSpinner.getValue();
+    settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description as string, startingMoney, alliedVictory);
+    if ((comm as GameCommunication).sendPacket(settingsPacket) === 0) {
+      settingsPacket.destroy(1);
+    }
+    if (screen.pruneCounter > 0xf) {
+      screen.playerEntries.pruneStaleItems();
+      screen.pruneCounter = 0;
+    } else {
+      screen.pruneCounter = (screen.pruneCounter + 1) | 0;
+    }
+  }
+}
+
+// Helper (not an original function): the screen's title follows the description the game list holds for the registered session.
+function refreshTitleFromGameList(screen: CNewGameScreen) {
+  const gameList = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
+  let session = gameList.getFirstOrNextItem(1);
+  if (session === 0) {
+    return;
+  }
+  do {
+    if (session.getSessionId() === screen.registeredSessionId) {
+      screen.titleText = cString(session.getSessionDescription());
+    }
+    session = gameList.getFirstOrNextItem(0);
+  } while (session !== 0);
+}
+
+// Helper (not an original function): a click on one of the three buttons (NG_BUTTON): the start and kick buttons only
+// when enabled. Kick stays on this screen; start and back return their button's number, which the caller acts on.
+function pressSetupButton(screen: CNewGameScreen, index: number, comm: GameCommunication | 0, primary: Surface): number {
+  if (index === NG_BUTTON.START) {
+    if (screen.canStartGame === 0) {
+      return 0;
+    }
+  }
+  if (index === NG_BUTTON.KICK) {
+    if (screen.hasSelectedPlayer === 0) {
+      return 0;
+    }
+  }
+  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+  const srcRect = new Rect();
+  if (index <= NG_BUTTON.KICK) {
+    kickSelectedPlayers(screen, comm);
+    drawPressedButton(screen, primary, srcRect, index);
+    screen.hoveredButton = -1;
+    Sleep(KICK_PRESS_SLEEP_MS);
+    return 0;
+  }
+  G.app.setFocusedWidget(0);
+  if (index === NG_BUTTON.BACK) {
+    kickOthersAndCancelGame(screen, comm);
+  }
+  drawPressedButton(screen, primary, srcRect, index);
+  Sleep(BUTTON_PRESS_SLEEP_MS);
+  return index + 1;
+}
+
+// Helper (not an original function): the kick button: every selected player entry is deselected and gets a KICK_PLAYER.
+function kickSelectedPlayers(screen: CNewGameScreen, comm: GameCommunication | 0) {
+  const entryList = screen.playerEntries;
+  let item = entryList.getFirstOrNextItem(1);
+  if (item !== 0) {
+    do {
+      if (item.isSelected() !== 0) {
+        item.setSelected(0);
+        sendKick(comm, item);
+      }
+      item = entryList.getFirstOrNextItem(0);
+    } while (item !== 0);
+  }
+}
+
+// Helper (not an original function): the back button: every other player gets a KICK_PLAYER, and everyone the NOTICE that
+// this game will not start.
+function kickOthersAndCancelGame(screen: CNewGameScreen, comm: GameCommunication | 0) {
+  const entryList = screen.playerEntries;
+  let item = entryList.getFirstOrNextItem(1);
+  if (item !== 0) {
+    do {
+      if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
+        sendKick(comm, item);
+      }
+      item = entryList.getFirstOrNextItem(0);
+    } while (item !== 0);
+  }
+  const notice = new CPacket().initPacket();
+  const noticeText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 6);   // "I don't create game!"
+  const playerName = G.app.getConfig().getPlayerName();
+  notice.writeNoticeMessage(playerName, noticeText as string, 0);
+  if ((comm as GameCommunication).sendPacket(notice) === 0) {
+    notice.destroy(1);
+  }
+}
+
+// Helper (not an original function): draws the button's pressed sprite straight to the screen.
+function drawPressedButton(screen: CNewGameScreen, primary: Surface, srcRect: Rect, index: number) {
+  const pressedSrc = NG_BUTTONS[index].pressedSrc;
+  srcRect.left = pressedSrc.left;
+  srcRect.top = pressedSrc.top;
+  srcRect.right = pressedSrc.right;
+  srcRect.bottom = pressedSrc.bottom;
+  primary.drawSurface(screen.buttonSurface, srcRect, NG_BUTTONS[index].left, NG_BUTTONS[index].top);
+}
+
+// Helper (not an original function): a click in the map list selects that row's map and deselects the others. A newly
+// selected map marks the announce dirty and sets the max-players spinner's maximum and value to its player count.
+function selectMapRow(screen: CNewGameScreen, clickY: number): number {
+  const scrollPos = screen.mapListScrollBar.getValue();
+  const index = (scrollPos + ((((clickY - NG_LAYOUT.mapList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;
+  const maps = screen.mapList;
+  if ((maps.getMapCount() | 0) <= index) {
+    return 0;
+  }
+  let mapIndex = 0;
+  let item = maps.iterateMaps(1);
+  if (item === 0) {
+    return 0;
+  }
+  const spinner = screen.maxPlayersSpinner;
+  for (;;) {
+    if (index === mapIndex) {
+      if (item.isSelected() === 0) {
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        screen.isAnnounceDirty = 1;
+        item.setSelected(1);
+        const mapPlayers = item.getMapPlayerCount();
+        spinner.setMaxValue(mapPlayers);
+        const maxVal = spinner.getMaxValue();
+        spinner.setValue(maxVal);
+      }
+    } else {
+      item.setSelected(0);
+    }
+    mapIndex = (mapIndex + 1) | 0;
+    item = maps.iterateMaps(0);
+    if (item === 0) {
+      return 0;
+    }
+  }
+}
+
+// Helper (not an original function): a click in the player list toggles that row's selection (for the kick button) and
+// deselects the others. Rows skip this player's own entry.
+function selectPlayerRow(screen: CNewGameScreen, clickY: number): number {
+  const scrollPos = screen.playerListScrollBar.getValue();
+  const index = (scrollPos + ((((clickY - NG_LAYOUT.playerList.top) | 0) / LIST_ROW_HEIGHT) | 0)) | 0;
+  const entryList = screen.playerEntries;
+  if (((entryList.items.getSignedCount() - 1) | 0) <= index) {
+    return 0;
+  }
+  let rowIndex = 0;
+  let item = entryList.getFirstOrNextItem(1);
+  if (item === 0) {
+    return 0;
+  }
+  for (;;) {
+    if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
+      if (index === rowIndex) {
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        if (item.isSelected() !== 0) {
+          item.setSelected(0);
+        } else {
+          item.setSelected(1);
+        }
+      } else {
+        item.setSelected(0);
+      }
+      rowIndex = (rowIndex + 1) | 0;
+    }
+    item = entryList.getFirstOrNextItem(0);
+    if (item === 0) {
+      return 0;
+    }
   }
 }
