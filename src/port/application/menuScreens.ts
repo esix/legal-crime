@@ -59,8 +59,11 @@ export const START_NET_RESULT = {
 } as const;
 
 // The result of the mouse-down handlers of the screens with a single exit button (credits, preferences, join game, game
-// end) and of CGameScreen.onLeftButtonDown (the game menu's quit item): 1 = that button was pressed, else 0.
+// end): 1 = that button was pressed, else 0.
 const EXIT_PRESSED = 1;
+// CGameScreen.onLeftButtonDown's result when the confirmation window of the game menu's restart or quit item could not
+// be opened, else 0. Choosing quit returns 0: the session ends later, through INFO_WINDOW_MODE.LEAVE_GAME.
+const INFO_WINDOW_FAILED = 1;
 
 // Opens a new main menu; when it cannot be opened, posts WM_CLOSE to hwnd. Returns true when it opened.
 export function openMainMenuOrClose(app: CApp, hwnd: Hwnd): boolean {
@@ -403,9 +406,9 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
 }
 
 // Original: sub_41ab30 at 0x41ab30
-/** Forwards a click to the game screen; posts WM_CLOSE when the game menu's quit item was chosen. */
+/** Forwards a click to the game screen; posts WM_CLOSE when a confirmation window could not be opened. */
 export function handleGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
-    if ((app.gameScreen as CGameScreen).onLeftButtonDown(x, y) === EXIT_PRESSED) {
+    if ((app.gameScreen as CGameScreen).onLeftButtonDown(x, y) === INFO_WINDOW_FAILED) {
         postCloseToHwnd(hwnd);
     }
 }
