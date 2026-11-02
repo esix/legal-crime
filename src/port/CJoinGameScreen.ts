@@ -19,7 +19,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The starting cash shown until the host's game settings arrive (the new-game screen's default: 4 x 50000).
@@ -337,42 +337,7 @@ export class CJoinGameScreen {
       const listComm = G.app.getListCommunication();
       const gameList: CGameList = G.app.getGameList();
       if (comm === 0) {
-        // no comm object yet: ask the list server for the chosen game's address every ADDRESS_POLL_MS, and give up
-        // after 5 tries
-        if (this.pollAttempts > 5) {
-          if (G.app.hasInfoWindow() !== 0) {
-            return;
-          }
-          const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11), 1);   // "Error"
-          if (errorWindow.openWindow() === 0) {
-            discardHandshakeInfoWindow(errorWindow);
-            return;
-          }
-          errorWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x12));   // "Problem with list server!"
-          errorWindow.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x13));   // "Can't get game's ip address!"
-          errorWindow.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x14));   // "Click OK to return to game list"
-          G.app.replaceInfoWindow(errorWindow, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
-          return;
-        }
-        const now = readTickCount();
-        const deadline = (this.lastPollTick + ADDRESS_POLL_MS) | 0;
-        if ((now | 0) <= deadline) {
-          return;
-        }
-        this.lastPollTick = readTickCount() >>> 0;
-        if (listComm === 0) {
-          return;
-        }
-        const session = gameList.findChosenSession();
-        if (session === 0) {
-          return;
-        }
-        const request = new CDatagram().initDatagram();
-        const clientId = listComm.getClientId();
-        request.buildListJoinRequest(session.getSessionId(), clientId);
-        request.setPeerAddress(session.getHostAddress());
-        listComm.queueOutgoingMessage(request);
-        this.pollAttempts = (this.pollAttempts + 1) | 0;
+        pollForHostAddress(this, listComm, gameList);
         return;
       }
       // a comm object: every HANDSHAKE_POLL_MS, the player info once the host gave a slot. Before that, one
@@ -389,48 +354,10 @@ export class CJoinGameScreen {
       this.lastPollTick = readTickCount() >>> 0;
       const packet = new CPacket().initPacket();
       if (this.playerSlotId >= 1) {
-        const myClientId = (listComm as CCListCommunication).getClientId();
-        // the callee reads only the low word
-        const readyFlag = this.isReady;
-        const inputText = this.playerInfoTextInput.getText();
-        const playerName = config.getPlayerName();
-        // the callee reads only the low word of playerSlotId
-        packet.writePlayerInfoMessage(this.playerSlotId, playerName, 0, inputText as string, readyFlag, myClientId);
-        if (comm.sendPacket(packet) === 0) {
-          packet.destroy(1);
-        }
-        if (this.pruneCounter > 0xf) {
-          this.playerList.pruneStaleItems();
-          this.pruneCounter = 0;
-          return;
-        }
-        this.pruneCounter = (this.pruneCounter + 1) | 0;
+        sendPlayerInfoToHost(this, comm, packet, config, listComm);
         return;
       }
-      if (this.pollAttempts > 0x19) {
-        if (G.app.hasInfoWindow() !== 0) {
-          return;
-        }
-        // the packet is not deleted on this path
-        const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15), 1);   // "Error"
-        if (errorWindow.openWindow() === 0) {
-          discardHandshakeInfoWindow(errorWindow);
-          return;
-        }
-        errorWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x16));   // "Can't get connection to game!"
-        errorWindow.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x17));   // "Click OK to return to game list"
-        G.app.replaceInfoWindow(errorWindow, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
-        return;
-      }
-      this.pollAttempts = (this.pollAttempts + 1) | 0;
-      if (this.joinRequestSent === 0) {
-        packet.writeJoinRequestMessage();
-        if (comm.sendPacket(packet) !== 0) {
-          this.joinRequestSent = 1;
-          return;
-        }
-      }
-      packet.destroy(1);
+      sendJoinRequestOrGiveUp(this, comm, packet);
     }
 
     // Original: sub_41f160 at 0x41f160
@@ -487,4 +414,95 @@ function sendLeavingNotice(screen: CJoinGameScreen, comm: GameCommunication | 0,
       packet.destroy(1);
     }
   }
+}
+
+// Helper (not an original function): before there is a comm object: asks the list server for the chosen game's address
+// (the JOIN_REQUEST datagram of step 5 of the session order in CGameCommunication.ts).
+function pollForHostAddress(screen: CJoinGameScreen, listComm: CCListCommunication | 0, gameList: CGameList) {
+  // no comm object yet: ask the list server for the chosen game's address every ADDRESS_POLL_MS, and give up
+  // after 5 tries
+  if (screen.pollAttempts > 5) {
+    if (G.app.hasInfoWindow() !== 0) {
+      return;
+    }
+    const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11), 1);   // "Error"
+    if (errorWindow.openWindow() === 0) {
+      discardHandshakeInfoWindow(errorWindow);
+      return;
+    }
+    errorWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x12));   // "Problem with list server!"
+    errorWindow.setBodyLine(1, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x13));   // "Can't get game's ip address!"
+    errorWindow.setBodyLine(3, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x14));   // "Click OK to return to game list"
+    G.app.replaceInfoWindow(errorWindow, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
+    return;
+  }
+  const now = readTickCount();
+  const deadline = (screen.lastPollTick + ADDRESS_POLL_MS) | 0;
+  if ((now | 0) <= deadline) {
+    return;
+  }
+  screen.lastPollTick = readTickCount() >>> 0;
+  if (listComm === 0) {
+    return;
+  }
+  const session = gameList.findChosenSession();
+  if (session === 0) {
+    return;
+  }
+  const request = new CDatagram().initDatagram();
+  const clientId = listComm.getClientId();
+  request.buildListJoinRequest(session.getSessionId(), clientId);
+  request.setPeerAddress(session.getHostAddress());
+  listComm.queueOutgoingMessage(request);
+  screen.pollAttempts = (screen.pollAttempts + 1) | 0;
+}
+
+// Helper (not an original function): a joiner with a slot: its PLAYER_INFO to the host, and every 17th time a prune of
+// the player list.
+function sendPlayerInfoToHost(screen: CJoinGameScreen, comm: GameCommunication, packet: CPacket, config: CAppConfig, listComm: CCListCommunication | 0) {
+  const myClientId = (listComm as CCListCommunication).getClientId();
+  // the callee reads only the low word
+  const readyFlag = screen.isReady;
+  const inputText = screen.playerInfoTextInput.getText();
+  const playerName = config.getPlayerName();
+  // the callee reads only the low word of playerSlotId
+  packet.writePlayerInfoMessage(screen.playerSlotId, playerName, 0, inputText as string, readyFlag, myClientId);
+  if (comm.sendPacket(packet) === 0) {
+    packet.destroy(1);
+  }
+  if (screen.pruneCounter > 0xf) {
+    screen.playerList.pruneStaleItems();
+    screen.pruneCounter = 0;
+    return;
+  }
+  screen.pruneCounter = (screen.pruneCounter + 1) | 0;
+}
+
+// Helper (not an original function): a joiner without a slot yet: the CONTROL_MSG.JOIN_REQUEST until one was sent, and
+// the error window when the 25 tries have run out.
+function sendJoinRequestOrGiveUp(screen: CJoinGameScreen, comm: GameCommunication, packet: CPacket) {
+  if (screen.pollAttempts > 0x19) {
+    if (G.app.hasInfoWindow() !== 0) {
+      return;
+    }
+    // the packet is not deleted on this path
+    const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15), 1);   // "Error"
+    if (errorWindow.openWindow() === 0) {
+      discardHandshakeInfoWindow(errorWindow);
+      return;
+    }
+    errorWindow.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x16));   // "Can't get connection to game!"
+    errorWindow.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x17));   // "Click OK to return to game list"
+    G.app.replaceInfoWindow(errorWindow, INFO_WINDOW_MODE.BACK_TO_GAME_LIST);
+    return;
+  }
+  screen.pollAttempts = (screen.pollAttempts + 1) | 0;
+  if (screen.joinRequestSent === 0) {
+    packet.writeJoinRequestMessage();
+    if (comm.sendPacket(packet) !== 0) {
+      screen.joinRequestSent = 1;
+      return;
+    }
+  }
+  packet.destroy(1);
 }

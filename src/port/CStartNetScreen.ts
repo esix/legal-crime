@@ -24,7 +24,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { unportedHtons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
+import type { CCListCommunication, CGameList, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
 // </imports>
 
 // The setup the constructor gives each of the three list scroll bars (written out three times in the original): empty
@@ -361,37 +361,7 @@ export class CStartNetScreen {
       if (this.isServerListOpen !== 0) {
         const clickX = uint16(x);
         if (clickX >= SERVER_LIST.left && clickX <= SERVER_LIST.right && mouseY >= SERVER_LIST.top && mouseY <= SERVER_LIST.bottom) {
-          let index = this.serverScrollBar.getValue();
-          const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 0xf | 0;
-          index = (index + rowOffset) | 0;
-          // serverList points to a CServerList whose CList is its records
-          if ((this.serverList.records.getCountSigned() | 0) <= index) {
-            return 0;
-          }
-          let i = 0;
-          let entry = this.serverList.iterateEntries(1);
-          if (entry === 0) {
-            return 0;
-          }
-          for (;;) {
-            if (i === index) {
-              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-              // sign of the 16-bit value
-              if (entry.isSelected() === 0 && int16(this.lobbySlot) >= 0) {
-                this.serverSelectTick = readTickCount() >>> 0;
-                this.leaveState = 0;
-              }
-              entry.setSelected(1);
-              this.isServerListOpen = 0;
-            } else {
-              entry.setSelected(0);
-            }
-            i = (i + 1) | 0;
-            entry = this.serverList.iterateEntries(0);
-            if (entry === 0) {
-              return 0;
-            }
-          }
+          return selectServerRow(this, mouseY);
         }
         if (this.serverScrollBar.handleMouseDown(clickX, mouseY) !== 0) {
           return 0;
@@ -412,30 +382,7 @@ export class CStartNetScreen {
       }
       this.isServerListOpen = 0;
       if (pointX >= SESSION_LIST.left && pointX <= SESSION_LIST.right && mouseY >= SESSION_LIST.top && mouseY <= SESSION_LIST.bottom) {
-        let index = this.sessionScrollBar.getValue();
-        const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 0xf | 0;
-        index = (index + rowOffset) | 0;
-        if ((gameList.getItemCount() | 0) <= index) {
-          return 0;
-        }
-        let entry = gameList.getFirstOrNextItem(1);
-        let i = 0;
-        this.hasChosenSession = i;
-        if (entry !== 0) {
-          for (;;) {
-            if (i === index) {
-              this.hasChosenSession = 1;
-              entry.setSessionChosen(1);
-            } else {
-              entry.setSessionChosen(0);
-            }
-            i = (i + 1) | 0;
-            entry = gameList.getFirstOrNextItem(0);
-            if (entry === 0) break;
-          }
-        }
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        return 0;
+        return chooseSessionRow(this, gameList, mouseY);
       }
       if (this.lobbyScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
         return 0;
@@ -454,61 +401,13 @@ export class CStartNetScreen {
           const button = AREAS[i];
           if (!(button.left > mouseX) && !(uint16(x) > button.right) && !(mouseY < button.top) &&
               !(mouseY > button.bottom)) {
-            let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
-            if (i === START_NET_BUTTON.JOIN) {
-              spriteRow = BUTTON_SPRITE.JOIN_PRESSED;
-            } else if (i === START_NET_BUTTON.HOST) {
-              if (this.isListServerConnected === 0) {
-                return 0;
-              }
-              spriteRow = BUTTON_SPRITE.HOST_PRESSED;
-            } else if (i === START_NET_BUTTON.BACK) {
-              spriteRow = BUTTON_SPRITE.BACK_PRESSED;
-            }
-            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-            const srcRect = new Rect();                    // stack-local SDK struct
-            srcRect.left = AREAS[spriteRow].left;
-            srcRect.top = AREAS[spriteRow].top;
-            srcRect.right = AREAS[spriteRow].right;
-            srcRect.bottom = AREAS[spriteRow].bottom;
-            primary.drawSurface(this.buttonsSurface, srcRect, AREAS[i].left, AREAS[i].top);
-            this.leaveState = 0;
-            Sleep(BUTTON_PRESS_MS);
-            this.chosenButton = (i + 1) | 0;
-            return 0;
+            return pressStartNetButton(this, i, primary);
           }
           i = (i + 1) | 0;
         } while (i < 3);
       }
       const headerX = uint16(x);
-      // sort mode buttons
-      if (headerX >= SORT_HOST_HEADER.left && headerX <= SORT_HOST_HEADER.right && mouseY >= SORT_HOST_HEADER.top && mouseY <= SORT_HOST_HEADER.bottom) {
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        if (gameList.getSortMode() !== GAME_SORT.HOST_LOCATION) {
-          gameList.setSortMode(GAME_SORT.HOST_LOCATION);
-        } else {
-          gameList.setSortMode(GAME_SORT.HOST_NAME);
-        }
-        return 0;
-      }
-      // The rows of this column show "(players/max) mapName": the sort key is CGameSessionInfo.mapName, never the player
-      // count.
-      if (headerX >= SORT_MAP_HEADER.left && headerX <= SORT_MAP_HEADER.right && mouseY >= SORT_MAP_HEADER.top && mouseY <= SORT_MAP_HEADER.bottom) {
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        gameList.setSortMode(GAME_SORT.MAP_NAME);
-        return 0;
-      }
-      if (headerX >= SORT_OPTION_HEADER.left && headerX <= SORT_OPTION_HEADER.right && mouseY >= SORT_OPTION_HEADER.top && mouseY <= SORT_OPTION_HEADER.bottom) {
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        gameList.setSortMode(GAME_SORT.GAME_TYPE);
-        return 0;
-      }
-      if (headerX < SORT_DESCRIPTION_HEADER.left || headerX > SORT_DESCRIPTION_HEADER.right || mouseY < SORT_DESCRIPTION_HEADER.top || mouseY > SORT_DESCRIPTION_HEADER.bottom) {
-        return 0;
-      }
-      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-      gameList.setSortMode(GAME_SORT.DESCRIPTION);
-      return 0;
+      return clickSortHeader(gameList, headerX, mouseY);
     }
 
     // Original: sub_436502 at 0x436502
@@ -733,3 +632,129 @@ export function prepareStartNetScreen(screen: CStartNetScreen) {
   return loaded === 0 ? 0 : 1;
 }
 
+// Helper (not an original function): a click in the open server list selects that row's server and closes the list. A
+// newly selected server, while in the lobby, starts the lobby leave (leaveState 0) and the SERVER_SELECT_LOCK_MS before
+// the list opens again.
+function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
+  let index = screen.serverScrollBar.getValue();
+  const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 0xf | 0;
+  index = (index + rowOffset) | 0;
+  // serverList points to a CServerList whose CList is its records
+  if ((screen.serverList.records.getCountSigned() | 0) <= index) {
+    return 0;
+  }
+  let i = 0;
+  let entry = screen.serverList.iterateEntries(1);
+  if (entry === 0) {
+    return 0;
+  }
+  for (;;) {
+    if (i === index) {
+      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+      // sign of the 16-bit value
+      if (entry.isSelected() === 0 && int16(screen.lobbySlot) >= 0) {
+        screen.serverSelectTick = readTickCount() >>> 0;
+        screen.leaveState = 0;
+      }
+      entry.setSelected(1);
+      screen.isServerListOpen = 0;
+    } else {
+      entry.setSelected(0);
+    }
+    i = (i + 1) | 0;
+    entry = screen.serverList.iterateEntries(0);
+    if (entry === 0) {
+      return 0;
+    }
+  }
+}
+
+// Helper (not an original function): a click in the game list marks that row's game as the chosen session
+// (hasChosenSession) and clears the others.
+function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: number): number {
+  let index = screen.sessionScrollBar.getValue();
+  const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 0xf | 0;
+  index = (index + rowOffset) | 0;
+  if ((gameList.getItemCount() | 0) <= index) {
+    return 0;
+  }
+  let entry = gameList.getFirstOrNextItem(1);
+  let i = 0;
+  screen.hasChosenSession = i;
+  if (entry !== 0) {
+    for (;;) {
+      if (i === index) {
+        screen.hasChosenSession = 1;
+        entry.setSessionChosen(1);
+      } else {
+        entry.setSessionChosen(0);
+      }
+      i = (i + 1) | 0;
+      entry = gameList.getFirstOrNextItem(0);
+      if (entry === 0) break;
+    }
+  }
+  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+  return 0;
+}
+
+// Helper (not an original function): a click on one of the three buttons (START_NET_BUTTON): hosting needs the list
+// server connection. Draws the pressed sprite straight to the screen; chosenButton (button + 1) is what the screen's
+// caller acts on.
+function pressStartNetButton(screen: CStartNetScreen, i: number, primary: Surface): number {
+  let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
+  if (i === START_NET_BUTTON.JOIN) {
+    spriteRow = BUTTON_SPRITE.JOIN_PRESSED;
+  } else if (i === START_NET_BUTTON.HOST) {
+    if (screen.isListServerConnected === 0) {
+      return 0;
+    }
+    spriteRow = BUTTON_SPRITE.HOST_PRESSED;
+  } else if (i === START_NET_BUTTON.BACK) {
+    spriteRow = BUTTON_SPRITE.BACK_PRESSED;
+  }
+  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+  const srcRect = new Rect();                    // stack-local SDK struct
+  srcRect.left = AREAS[spriteRow].left;
+  srcRect.top = AREAS[spriteRow].top;
+  srcRect.right = AREAS[spriteRow].right;
+  srcRect.bottom = AREAS[spriteRow].bottom;
+  primary.drawSurface(screen.buttonsSurface, srcRect, AREAS[i].left, AREAS[i].top);
+  screen.leaveState = 0;
+  Sleep(BUTTON_PRESS_MS);
+  screen.chosenButton = (i + 1) | 0;
+  return 0;
+}
+
+// Helper (not an original function): a click on a column header of the game list sets the sort mode; the host column
+// toggles between host name and location.
+function clickSortHeader(gameList: CGameList, headerX: number, mouseY: number): number {
+  // sort mode buttons
+  if (headerX >= SORT_HOST_HEADER.left && headerX <= SORT_HOST_HEADER.right && mouseY >= SORT_HOST_HEADER.top && mouseY <= SORT_HOST_HEADER.bottom) {
+    G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+    if (gameList.getSortMode() !== GAME_SORT.HOST_LOCATION) {
+      gameList.setSortMode(GAME_SORT.HOST_LOCATION);
+    } else {
+      gameList.setSortMode(GAME_SORT.HOST_NAME);
+    }
+    return 0;
+  }
+  // The rows of this column show "(players/max) mapName": the sort key is CGameSessionInfo.mapName, never the player
+  // count.
+  if (headerX >= SORT_MAP_HEADER.left && headerX <= SORT_MAP_HEADER.right && mouseY >= SORT_MAP_HEADER.top && mouseY <= SORT_MAP_HEADER.bottom) {
+    G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+    gameList.setSortMode(GAME_SORT.MAP_NAME);
+    return 0;
+  }
+  if (headerX >= SORT_OPTION_HEADER.left && headerX <= SORT_OPTION_HEADER.right && mouseY >= SORT_OPTION_HEADER.top && mouseY <= SORT_OPTION_HEADER.bottom) {
+    G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+    gameList.setSortMode(GAME_SORT.GAME_TYPE);
+    return 0;
+  }
+  if (headerX < SORT_DESCRIPTION_HEADER.left || headerX > SORT_DESCRIPTION_HEADER.right || mouseY < SORT_DESCRIPTION_HEADER.top || mouseY > SORT_DESCRIPTION_HEADER.bottom) {
+    return 0;
+  }
+  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+  gameList.setSortMode(GAME_SORT.DESCRIPTION);
+  return 0;
+}
