@@ -401,6 +401,10 @@ export class CAppConfig {
     }
 
     // Original: sub_405fa8 at 0x405fa8
+    // Quirk of the original: the new-game spinner reaches 0 ("Newbie") but 0 is refused here and the config loader
+    // clamps to 1..4, so Newbie is never remembered. While the spinner is at 0 (an unlicensed game's stays there),
+    // drawGameSettings sees a changed type and rewrites the config file on every frame. A licensed host's game list
+    // announcement also keeps the last saved type; only its GAME_SETTINGS message sends Newbie.
     /** Sets the saved game type (the new-game screen's spinner) if it is within 1..4. */
     setGameType(value: number) {
       if (value <= 0 || value >= 5) {
