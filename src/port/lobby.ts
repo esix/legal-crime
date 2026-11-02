@@ -40,16 +40,10 @@ export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): v
 }
 
 // Original: sub_45f460 at 0x45f460
-// Returns 0 if inserted, 2 if the insert failed (item deleted).
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
-export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packet: CDatagram, sequenceId: number): number {
-    let item: CPendingLobbyMessage | 0 = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
-    const r = pendingList.insertItem(LIST_INSERT.BACK, item);
-    if ((r & 0xffff) === 1) {
-        return 0;
-    }
-    item.destroy(1);
-    return 2;
+export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packet: CDatagram, sequenceId: number): void {
+    const item = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
+    pendingList.insertItem(LIST_INSERT.BACK, item);
 }
 
 // Original: sub_45f4d0 at 0x45f4d0
@@ -98,21 +92,16 @@ export function destroyChatLineList(chatList: CList<CLobbyChatLine>): void {
 
 // Original: sub_45f790 at 0x45f790
 // Trims head nodes while both line totals (with and without the head) exceed 10.
-// Returns 2 if the insert failed, else 0.
 /** Appends a word-wrapped chat line and trims old lines to keep at most 10 total. */
-export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messageId: number): number {
+export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messageId: number): void {
     if (!text) {
-        return 0;
+        return;
     }
     if (cbyte(text, 0) === 0) {
-        return 0;
+        return;
     }
     let item: CLobbyChatLine | 0 = new CLobbyChatLine().initLobbyChatLine(text, messageId);
-    const r = chatList.insertItem(LIST_INSERT.BACK, item);
-    if ((r & 0xffff) !== 1) {
-        item.destroy(1);
-        return 2;
-    }
+    chatList.insertItem(LIST_INSERT.BACK, item);
     if (sumChatLineCounts(chatList, 0) > CHAT_MAX_LINES) {
         for (;;) {
             if (sumChatLineCounts(chatList, 1) <= CHAT_MAX_LINES) break;
@@ -124,7 +113,6 @@ export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messa
             if (sumChatLineCounts(chatList, 0) <= CHAT_MAX_LINES) break;
         }
     }
-    return 0;
 }
 
 // Original: sub_45f860 at 0x45f860
@@ -192,7 +180,7 @@ export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
 // Original: sub_45fb13 at 0x45fb13
 // Inserts before the first node whose name compares greater (LIST_INSERT.FRONT at the head, BEFORE otherwise);
 // appends (BACK) if there is none.
-/** Inserts a lobby player into the list in name order; deletes it if insertion fails. */
+/** Inserts a lobby player into the list in name order. */
 export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer): void {
     let atHead = 1;
     let item: CLobbyPlayer | 0 = playerList.moveFirst();
@@ -208,10 +196,7 @@ export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLob
         item = playerList.moveNext();
     }
     const insertMode = !found ? LIST_INSERT.BACK : (atHead !== 0 ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE);
-    if ((playerList.insertItem(insertMode, player as CLobbyPlayer) & 0xffff) === 1) {
-        return;
-    }
-    player.destroy(1);
+    playerList.insertItem(insertMode, player as CLobbyPlayer);
 }
 
 // Original: sub_45fbb5 at 0x45fbb5

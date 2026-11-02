@@ -251,8 +251,7 @@ export class CStartNetScreen {
 
     // Original: sub_4345f1 at 0x4345f1
     // State machine on leaveState (-1/0/1) while lobbySlot >= 0: state 0 queues a LOBBY_LEAVE message in
-    // pendingMessages and goes to state 1 (it stays in state 0 when the queue insert fails); state 1 resets chatLines,
-    // lobbySlot, lobbyServerAddress and the state.
+    // pendingMessages and goes to state 1; state 1 resets chatLines, lobbySlot, lobbyServerAddress and the state.
     // Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
     // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
     /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and the server's address. */
@@ -283,10 +282,7 @@ export class CStartNetScreen {
       const slot = this.getLobbySlot();
       msg.buildLobbyLeave(seq, slot);
       msg.setPeerAddress(this.lobbyServerAddress);
-      if (addPendingPacket(this.pendingMessages, msg, seq) !== 0) {
-        msg.destroy(1);
-        return;
-      }
+      addPendingPacket(this.pendingMessages, msg, seq);
       this.leaveState = 1;
     }
 
