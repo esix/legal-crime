@@ -169,7 +169,7 @@ export class CMoneyWindow {
         backBuffer.drawSurface(this.surface, srcRect, column.boxX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 0xba);
         if (item.isRecipientChecked() !== 0) {
           // Original bug: this y does not restart per column, so a check mark in the second or third column is
-          // drawn far below its box.
+          // drawn far below its box; from row 14 on it is past the bottom of the screen and is not drawn.
           backBuffer.drawSurface(this.surface, checkRect, column.checkX, row * RECIPIENT_ROW_HEIGHT + 0xbd);
         }
         item = recipients.moveNext();

@@ -1,4 +1,4 @@
-// The game screen's four modal sub-windows, held in CGameScreen fields while open. An open one takes the clicks
+// The game screen's four sub-windows, held in CGameScreen fields while open. An open one takes the clicks
 // (clickOpenWindow in mouse.ts).
 // <imports>
 import { crtOperatorDelete } from "../crt.ts";
