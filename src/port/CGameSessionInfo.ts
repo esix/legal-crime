@@ -20,10 +20,11 @@ export class CGameSessionInfo extends CRefItem {
     declare versionText: string;
     declare hostLocation: string;
     declare gameType: number;               // an index into G.gameTypeNames
-    // The record (CDatagram.readGameRecord) has the layout of a GAME_ANNOUNCE (buildGameAnnounce) 0xa bytes later,
-    // field for field, so if the list server (not part of Capone.EXE) copies the fields, description is the announced
-    // mapName and comment the announced description. The start-net screen shows them under "Карта" (map) and
-    // "Описание" (description).
+    // Assumption: description is the announced mapName and comment the announced description, if the list server (not
+    // part of Capone.EXE) copies the fields. The record (CDatagram.readGameRecord) has the layout of a
+    // GAME_ANNOUNCE_WITH_HOST (buildGameAnnounceWithHost) 8 bytes earlier for every field from the version word on, and
+    // that of a GAME_ANNOUNCE 0xa bytes later from the title on. The start-net screen shows them under "Карта" (map) and
+    // "Описание" (description). An empty comment falls back to the title (readGameRecord).
     declare comment: string;
     declare description: string;
     declare chosenFlag: number;
