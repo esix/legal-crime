@@ -807,7 +807,7 @@ export class CPlayer extends CGameObject {
      * 0 only for an episode player with no starting HQ (CAddEpisodePlayerControl). It decides three things: whether the
      * local player's budget panel is drawn (CGameScreen.runFrame), whether a unit shows the Extort button
      * (hasCommandButton), and whether a GO_TO or a plain click on a rival's business is an extortion
-     * (issueCommandAtCell, issueOrderOnTarget).
+     * (issueHudCommandAtCell, issueOrderOnTarget).
      */
     isRacketEconomyEnabled() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the

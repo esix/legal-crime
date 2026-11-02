@@ -363,7 +363,7 @@ function issueUnitButton4(screen: CGameScreen) {
   const btnD = screen.hudButtons[4];
   playGameSound(SOUND.CLICK, 0);
   btnD.setPressed(1);
-  selected.issueCommand(btnD.getCommandCode());
+  selected.issueHudCommand(btnD.getCommandCode());
   G.app.setCursor(CURSOR.ARROW);
 }
 
@@ -391,7 +391,7 @@ function issueBusinessButton5(screen: CGameScreen) {
   }
   const btnR = screen.hudButtons[5];
   playGameSound(SOUND.CLICK, 0);
-  selected.issueCommand(btnR.getCommandCode());
+  selected.issueHudCommand(btnR.getCommandCode());
 }
 
 // onKeyDown, Ctrl+'0'..'9': assigns the selection to unit group groupIdx (own units except collectors,

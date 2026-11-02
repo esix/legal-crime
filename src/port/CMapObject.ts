@@ -71,8 +71,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4029e0 at 0x4029e0
-    /** Reacts to a notification event code sent by another object or player. */
-    handleNotification(eventCode: number, sender: CPlayer | 0) {
+    /**
+     * Runs the code of a CObjectActionCommand that reached this object (a HUD id; unrelated to the world notifications:
+     * notifyChange, NOTIFY, WM_WORLD_NOTIFY). sender is the issuing player. See the hudIds.ts header.
+     */
+    onObjectAction(eventCode: number, sender: CPlayer | 0) {
       return;
     }
 
@@ -91,7 +94,8 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_402a10 at 0x402a10
     /**
      * Returns 1 if the HUD command needs a target cell: clicking its button arms the target cursor, and the next map
-     * click calls issueCommandAtCell. At 0 a click issues the command at once to every selected object (issueCommand).
+     * click calls issueHudCommandAtCell. At 0 a click issues the command at once to every selected object
+     * (issueHudCommand).
      * See gameScreen/mouse.ts and the hudIds.ts header.
      */
     needsTargetCell(commandId: number) {
@@ -111,14 +115,14 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_402a40 at 0x402a40
-    /** Executes a command-button request, creating and issuing a command object. */
-    issueCommand(commandId: number) {
+    /** Executes a command-button request (a HUD id): builds a command object and passes it to CWorld.issueCommand. */
+    issueHudCommand(commandId: number) {
       return;
     }
 
     // Original: sub_402a50 at 0x402a50
-    /** Executes a command targeting a map cell. */
-    issueCommandAtCell(commandId: number, cellPos: number) {
+    /** As issueHudCommand, for a command targeting a map cell. */
+    issueHudCommandAtCell(commandId: number, cellPos: number) {
       return;
     }
 

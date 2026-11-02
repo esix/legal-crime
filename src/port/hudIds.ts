@@ -5,10 +5,10 @@
 // How a HUD command flows: the selected object's drawInfoPanel / drawGroupPanel fills the large buttons with
 // setGameHudButton(command id, button index, sprite, label, hotkey); CPlayer.fillRecruitMenu fills the small recruit
 // buttons the same way. A click on a large button arms it when needsTargetCell(command) is nonzero (unit commands that
-// need a target: the next map click calls issueCommandAtCell(command, cell)); otherwise every selected object gets
-// issueCommand(command). Both build a command object for CWorld.issueCommand. For many ids that is a
-// CObjectActionCommand carrying the id, whose execution calls the target's handleNotification(id, issuing player);
-// so one id appears in drawInfoPanel, issueCommand and handleNotification. A recruit button calls
+// need a target: the next map click calls issueHudCommandAtCell(command, cell)); otherwise every selected object gets
+// issueHudCommand(command). Both build a command object for CWorld.issueCommand. For many ids that is a
+// CObjectActionCommand carrying the id, whose execution calls the target's onObjectAction(id, issuing player);
+// so one id appears in drawInfoPanel, issueHudCommand and onObjectAction. A recruit button calls
 // CPlayer.orderRecruit(RECRUIT_SLOT).
 //
 // Hotkeys skip the needsTargetCell test, and the `hotkey` argument above is stored and never read: the keys are
@@ -20,7 +20,7 @@
 // Adding a command:
 // - The buttons are rebuilt every frame (CGameScreen.runFrame, drawSelectionInfo). canExecuteCommand and
 //   hasCommandButton are UI checks on the issuing machine: they branch on getLocalPlayer and do not run at execution.
-// - handleNotification runs at the next game hour and, in a network game, on every machine. So it must re-validate
+// - onObjectAction runs at the next game hour and, in a network game, on every machine. So it must re-validate
 //   (cash, alive; validateCommand only checks commands received from the network) and decide only from shared state.
 // - CCadillac has its own overrides: a CCharacter change does not reach cars.
 // - The large slots are positional (setOwnUnitButtons): 0 go, 1 attack, 2 extort, 3 stand ground (always empty, see
@@ -37,11 +37,11 @@
 //   G.stringTable.getString at draw time does not.
 
 // ---- Unit commands ----
-// Source of truth: CCharacter (issueCommand, issueCommandAtCell, canExecuteCommand, hasCommandButton,
-// handleNotification, drawInfoPanel) and CCadillac; the labels are GAME_TEXT group 0x1d (TEXT_GROUP.CHARACTER)
+// Source of truth: CCharacter (issueHudCommand, issueHudCommandAtCell, canExecuteCommand, hasCommandButton,
+// onObjectAction, drawInfoPanel) and CCadillac; the labels are GAME_TEXT group 0x1d (TEXT_GROUP.CHARACTER)
 // assigned in initCharacter. COMMAND_BUTTON_SPRITES and COMMAND_HOTKEYS (gameData.ts) are indexed by these ids. Id 7
 // (EMPTY) has an empty label; canExecuteCommand and hasCommandButton return 0 for it, so no unit shows or runs it.
-/** HUD command ids of units (CCharacter, CCadillac): issueCommand, issueCommandAtCell, handleNotification. */
+/** HUD command ids of units (CCharacter, CCadillac): issueHudCommand, issueHudCommandAtCell, onObjectAction. */
 export const UNIT_COMMAND = {
     /** "Go To": move (board a cadillac, steal, extort or move-and-engage, by the target). */
     GO_TO: 0,
@@ -50,7 +50,7 @@ export const UNIT_COMMAND = {
     /** "Extort Business". */
     EXTORT: 2,
     /**
-     * "Stand Ground": handleNotification cancels the current command. Never issued: hasCommandButton returns 0 for it,
+     * "Stand Ground": onObjectAction cancels the current command. Never issued: hasCommandButton returns 0 for it,
      * so large button 3 is always empty on a unit.
      */
     STAND_GROUND: 3,
@@ -78,10 +78,10 @@ export const UNIT_COMMAND = {
 } as const;
 
 // ---- Building commands ----
-// Source of truth: CBusinessBuilding (drawInfoPanel, issueCommand, handleNotification) and CHotelHQ (the same three);
+// Source of truth: CBusinessBuilding (drawInfoPanel, issueHudCommand, onObjectAction) and CHotelHQ (the same three);
 // the labels are GAME_TEXT groups 0x1e (TEXT_GROUP.BUSINESS) and 0x11 (TEXT_GROUP.HQ). The two classes share one id
 // space: REPAIR, SET_TRAINING_CENTER and CANCEL_RECRUIT mean the same on both. Ids 0xa and 0xf..0x13 are unused.
-/** HUD command ids of businesses and HQs: issueCommand, handleNotification. */
+/** HUD command ids of businesses and HQs: issueHudCommand, onObjectAction. */
 export const BUILDING_COMMAND = {
     /** "Repair". */
     REPAIR: 1,
@@ -133,9 +133,9 @@ export const BUILDING_COMMAND = {
     UPGRADE_FIRST: 0x1e,
 } as const;
 
-// Source of truth: CBlockBase.handleNotification and its one sender, CBusinessBuilding.issueCommand
+// Source of truth: CBlockBase.onObjectAction and its one sender, CBusinessBuilding.issueHudCommand
 // (BUILDING_COMMAND.BROWNOUT).
-/** Notification codes of a city block (CBlockBase.handleNotification), sent by a CObjectActionCommand. */
+/** Action codes of a city block (CBlockBase.onObjectAction), sent by a CObjectActionCommand. */
 export const BLOCK_COMMAND = {
     /** Arrange a brownout: spends a brownout favour; the block's businesses earn nothing until it ends. */
     BROWNOUT: 1,

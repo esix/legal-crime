@@ -34,7 +34,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
 
     // Original: sub_4027d6 at 0x4027d6
     // vtable slot +0xbc; reads neither this nor its argument.
-    issueCommand(commandId: number) {
+    issueHudCommand(commandId: number) {
       return; // the original returns no value
     }
 

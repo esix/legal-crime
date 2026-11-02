@@ -17,8 +17,8 @@
 // game has not ended (draws the whole frame into the back buffer; CApp flips it), the mouse and key handlers
 // (onLeftButtonDown, onMouseMove, onKeyDown, ...), and handleObjectNotification for world notifications
 // (WM_WORLD_NOTIFY). Orders from the HUD go to the selected map objects
-// (issueCommand, issueCommandAtCell), which build commands for CWorld.issueCommand. The screen itself issues only the
-// cancel-recruit command (a CObjectActionCommand to the HQ, BUILDING_COMMAND.CANCEL_RECRUIT); CAllyWindow and
+// (issueHudCommand, issueHudCommandAtCell), which build commands for CWorld.issueCommand. The screen itself issues only
+// the cancel-recruit command (a CObjectActionCommand to the HQ, BUILDING_COMMAND.CANCEL_RECRUIT); CAllyWindow and
 // CMoneyWindow issue their own. The command ids and the HUD sprites are named in hudIds.ts.
 // <imports>
 import { rgb565 } from "../host/colors.ts";

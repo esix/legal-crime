@@ -405,7 +405,7 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
           do {
             // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
             // the low 16 bits.
-            unit.issueCommand(issueBtn.getCommandCode());
+            unit.issueHudCommand(issueBtn.getCommandCode());
             unit = selection.seek(LIST_OP.NEXT, 0);
           } while (unit);
         }
@@ -483,7 +483,7 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     while (unit) {
       // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
       // as a HUD button index (below)
-      unit.issueCommandAtCell(screen.armedCommand, clickCell);
+      unit.issueHudCommandAtCell(screen.armedCommand, clickCell);
       unit = selList.seek(LIST_OP.NEXT, 0);
     }
     return markTargetCell(screen, clickCell);
@@ -495,16 +495,16 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     // Original bug: armedCommand, a command id, is used as a HUD button index, and that button's code is issued (a
     // cleared button keeps its last code). Ids 0..2 sit on their own buttons. FORCE_GO_TO (5) reads large button 5 and
     // issues PATROL; FORCE_ATTACK (6) reads recruit slot 0 and issues GO_TO; PATROL (8) reads recruit slot 2 and issues
-    // EXTORT once the Thompson button has been filled (on the cell object, with no kind test, see issueCommandAtCell),
-    // GO_TO before that. A new targeted id 13..17 issues what that recruit button holds: GO_TO while unfilled, and 14
-    // becomes PATROL once the thief button has been filled.
+    // EXTORT once the Thompson button has been filled (on the cell object, with no kind test, see
+    // issueHudCommandAtCell), GO_TO before that. A new targeted id 13..17 issues what that recruit button holds: GO_TO
+    // while unfilled, and 14 becomes PATROL once the thief button has been filled.
     const bi = int16(screen.armedCommand);
     // Original bug: an index outside 0..17 addresses memory outside the 18 hudButtons elements; the port throws.
     if (bi < 0 || bi >= 18) throw new Error('clickLowerHud: hudButtons index ' + bi + ' is outside its 18 elements');
     const commandCode = screen.hudButtons[bi].getCommandCode();
     // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
     // the low 16 bits.
-    unit.issueCommandAtCell(commandCode, clickCell);
+    unit.issueHudCommandAtCell(commandCode, clickCell);
     unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
   return markTargetCell(screen, clickCell);
@@ -595,7 +595,7 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
   }
   do {
     // armedCommand is passed as the command id here, as on the minimap of a map up to 100 cells wide
-    unit.issueCommandAtCell(screen.armedCommand, clickCell);
+    unit.issueHudCommandAtCell(screen.armedCommand, clickCell);
     unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
   return markTargetCell(screen, clickCell);

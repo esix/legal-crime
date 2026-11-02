@@ -3,8 +3,8 @@
 // from UNIT_TYPES (gameData.ts); the original's per-type switches are the tables below. The target scan lives
 // in character/perception.ts, the sprite choice in character/sprites.ts and the animation and drawing in
 // character/animation.ts, the HUD commands in character/commands.ts and the combat in character/combat.ts; the class
-// keeps every method and forwards to them. The HUD command flow (buttons, arming, issueCommand / issueCommandAtCell)
-// is described in the hudIds.ts header.
+// keeps every method and forwards to them. The HUD command flow (buttons, arming, issueHudCommand /
+// issueHudCommandAtCell) is described in the hudIds.ts header.
 //
 // Combat in a nutshell:
 //   1. Every game hour onTimerEvent(MOBILE_EVENT.SCAN) runs scanSurroundings (character/perception.ts): findTargets,
@@ -28,7 +28,7 @@ import { div, fromDouble, fromInt32, mul, sub, x87Le } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { adjustHitPoints, arrest, attack, getMaxDamage, getMinDamage, isTargetInRange, onDestroyed } from "./character/combat.ts";
-import { canExecuteCommand, drawGroupPanel, drawInfoPanel, handleNotification, hasCommandButton, isEnemyAt, issueCommand, issueCommandAtCell, issueOrderOnTarget, needsTargetCell, playEventSound } from "./character/commands.ts";
+import { canExecuteCommand, drawGroupPanel, drawInfoPanel, onObjectAction, hasCommandButton, isEnemyAt, issueHudCommand, issueHudCommandAtCell, issueOrderOnTarget, needsTargetCell, playEventSound } from "./character/commands.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
 import { ANIMATION_KIND, CGameObject, CMobileObject, CPtr, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, ORDER_ACTION, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
@@ -465,16 +465,16 @@ export class CCharacter extends CMobileObject {
     attack(target: CMapObject): void { return attack(this, target); }
 
     /** Runs a HUD command that needs no target cell (character/commands.ts). */
-    issueCommand(commandId: number) { return issueCommand(this, commandId); }
+    issueHudCommand(commandId: number) { return issueHudCommand(this, commandId); }
 
     /** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit (character/commands.ts). */
     isEnemyAt(pos: number) { return isEnemyAt(this, pos); }
 
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
-    issueCommandAtCell(commandId: number, cellPos: number) { return issueCommandAtCell(this, commandId, cellPos); }
+    issueHudCommandAtCell(commandId: number, cellPos: number) { return issueHudCommandAtCell(this, commandId, cellPos); }
 
     /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
-    handleNotification(eventCode: number, sender: CPlayer | 0): number | void { return handleNotification(this, eventCode, sender); }
+    onObjectAction(eventCode: number, sender: CPlayer | 0): number | void { return onObjectAction(this, eventCode, sender); }
 
     /** The default order on a clicked object; the modifier picks the forced one (character/commands.ts). */
     issueOrderOnTarget(target: CStaticObject, modifier: number) { return issueOrderOnTarget(this, target, modifier); }

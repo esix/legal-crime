@@ -107,7 +107,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f0e0 at 0x42f0e0
     // Command request; commandId is a 16-bit value. UNIT_COMMAND.UNLOAD queues a CObjectActionCommand.
-    issueCommand(commandId: number) {
+    issueHudCommand(commandId: number) {
       const cmd = int16(commandId);
       const result = this.canExecuteCommand(cmd);
       if (result === 0) {
@@ -124,7 +124,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f138 at 0x42f138
     // Command at a cell (cellPos packed x | y << 16). Returns the canExecuteCommand result, or the
     // world.issueCommand result when a CUnitOrderCommand was queued.
-    issueCommandAtCell(commandId: number, cellPos: number) {
+    issueHudCommandAtCell(commandId: number, cellPos: number) {
       const objectId = this.world.getCellObjectId(cellPos);
       const target = this.world.getObjectById(objectId) as CStaticObject;
       const result = this.canExecuteCommand(commandId);
@@ -258,7 +258,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f475 at 0x42f475
     // On UNIT_COMMAND.UNLOAD it unloads the passengers. sender is never read.
-    handleNotification(eventCode: number, sender: CPlayer | 0) {
+    onObjectAction(eventCode: number, sender: CPlayer | 0) {
       if (int16(eventCode) === UNIT_COMMAND.UNLOAD) {
         this.unloadPassengers();
       }

@@ -232,9 +232,9 @@ export class CBusinessBuilding extends CStaticObject {
     // Handles a HUD command (16-bit BUILDING_COMMAND id): REPAIR, POLICE_RAID, MENU_BOOTLEGGING..MENU_SUPPORT open the
     // business type menu of illegal kind 1..5 (id - 2), MENU_BACK closes it, BROWNOUT goes to the city block, SELL /
     // SET_TRAINING_CENTER / DEMOLISH become object actions (CObjectActionCommand, which runs in step in network games
-    // and calls handleNotification with the same id), UPGRADE_FIRST + n converts to business type n. (The original
+    // and calls onObjectAction with the same id), UPGRADE_FIRST + n converts to business type n. (The original
     // switches through a jump table on id - 1 for ids 1..14; the other ids, CANCEL_RECRUIT and 0xa go to the default.)
-    issueCommand(commandId: number) {
+    issueHudCommand(commandId: number) {
       const cmd = int16(commandId);
       switch (cmd) {
         case BUILDING_COMMAND.REPAIR: {
@@ -282,11 +282,11 @@ export class CBusinessBuilding extends CStaticObject {
 
 
     // Original: sub_421e40 at 0x421e40
-    // The object actions of issueCommand, BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half
+    // The object actions of issueHudCommand, BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half
     // the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the owner's recruit base,
     // CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the sender's favours). (The
     // original switches through a jump table on id - 0xb; other ids return at once.)
-    handleNotification(eventCode: number, sender: CPlayer | 0) {
+    onObjectAction(eventCode: number, sender: CPlayer | 0) {
       switch (int16(eventCode)) {
         case BUILDING_COMMAND.SELL: {
           const ownerPlayer = this.owner;
@@ -530,7 +530,7 @@ export class CBusinessBuilding extends CStaticObject {
       return this.rerollAndRelease();
     }
 
-    // Helper (not an original function): the tail that rerollBusinessType and handleNotification's SELL each have a
+    // Helper (not an original function): the tail that rerollBusinessType and onObjectAction's SELL each have a
     // copy of. Rerolls the business type for the block's district and the current tier, drops the accumulated income
     // and releases the business to no owner; returns setOwner's result.
     private rerollAndRelease() {
@@ -543,7 +543,7 @@ export class CBusinessBuilding extends CStaticObject {
       return this.setOwner(0);
     }
 
-    // Helper (not an original function): the sale price that handleNotification's SELL and the info panel's sell button
+    // Helper (not an original function): the sale price that onObjectAction's SELL and the info panel's sell button
     // each compute: price * SALE_PRICE_FACTOR (float64 0.5), truncated to int32.
     /** The money the owner gets for selling the business. */
     getSalePrice() {

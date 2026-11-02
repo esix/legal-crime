@@ -1,5 +1,5 @@
-// Command that sends a notification code to one object on behalf of the issuing player. Extends CCommand and adds
-// no fields: the target object id is targetIds[0] and the notification code is params[0].
+// Command that sends an action code to one object on behalf of the issuing player (the object's onObjectAction).
+// Extends CCommand and adds no fields: the target object id is targetIds[0] and the action code is params[0].
 // Original: vtable 0x483af4, size 0x28, factory id 0x18.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
@@ -18,7 +18,7 @@ export class CObjectActionCommand extends CCommand {
         return 1;
       }
       const player = this.getIssuingPlayer();
-      object.handleNotification(this.param(0), player);
+      object.onObjectAction(this.param(0), player);
       this.finishCommand();
       return 1;
     }
@@ -35,13 +35,13 @@ export class CObjectActionCommand extends CCommand {
 
     // Original: sub_428752 at 0x428752
     /** Constructor (CObjectActionCommand). */
-    initObjectActionCommand(world: CWorld, target: CGameObject, notifyCode: number): this {
+    initObjectActionCommand(world: CWorld, target: CGameObject, actionCode: number): this {
       this.initCommand(world);
       setClass(this, CObjectActionCommand);
       this.allocArgLists(0, 1, 1);              // no actors, one target id, one param
       const id = target.getObjectId();      // 16-bit id
       this.setTargetId(0, id);
-      this.setParam(0, int16(notifyCode));
+      this.setParam(0, int16(actionCode));
       return this;
     }
 

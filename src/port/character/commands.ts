@@ -1,5 +1,5 @@
 // CCharacter's HUD commands: the command buttons of the info and group panels, which commands a unit can take,
-// issuing a command at once or at a target cell, the commands sent to the unit (handleNotification) and the unit's
+// issuing a command at once or at a target cell, the commands sent to the unit (onObjectAction) and the unit's
 // voices. CCharacter forwards its methods here; the HUD command flow is described in the hudIds.ts header.
 // <imports>
 import { G } from "../../runtime/globals.ts";
@@ -128,13 +128,13 @@ function canStartDisguise(character: CCharacter) {
 
 // Original: sub_42c0c0 at 0x42c0c0..0x42c16f
 // Command request; commandId is a 16-bit value. (The original switches on a jump table for commands 0..12.)
-export function issueCommand(character: CCharacter, commandId: number) {
+export function issueHudCommand(character: CCharacter, commandId: number) {
   const cmd = int16(commandId);
   const result = character.canExecuteCommand(cmd);
   if (result === 0) {
     return result;
   }
-  // These commands act on the unit itself; the others are given on a cell (issueCommandAtCell).
+  // These commands act on the unit itself; the others are given on a cell (issueHudCommandAtCell).
   switch (cmd) {
     case UNIT_COMMAND.STAND_GROUND:
     case UNIT_COMMAND.DISGUISE:
@@ -182,7 +182,7 @@ export function isEnemyAt(character: CCharacter, pos: number) {
 // Original: sub_42c1f6 at 0x42c1f6..0x42c501
 // Command on a target cell (commandId 16-bit, cellPos packed). The target is the cell's first occupant,
 // or the cell object itself.
-export function issueCommandAtCell(character: CCharacter, commandId: number, cellPos: number) {
+export function issueHudCommandAtCell(character: CCharacter, commandId: number, cellPos: number) {
   const objId = character.world.getCellObjectId(cellPos);
   const cellObj = character.world.getObjectById(objId) as CStaticObject;
   const occupant = cellObj.getFirstOccupant();
@@ -272,13 +272,13 @@ export function issueCommandAtCell(character: CCharacter, commandId: number, cel
 }
 
 // Original: sub_42c503 at 0x42c503
-// Notifications (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
+// Actions (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
 // (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
 // sender buy the unit for SNITCH_PRICE.
 // Quirk of the original (kept): the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
 // spends it, so an arrest that falls through to it (any unit type whose own tier was not paid, e.g. a thug or
 // pistol man whose sender lacks ARREST_LOW) is free.
-export function handleNotification(character: CCharacter, eventCode: number, sender: CPlayer | 0): number | void {
+export function onObjectAction(character: CCharacter, eventCode: number, sender: CPlayer | 0): number | void {
   const code = eventCode & 0xffff;
   if (code === UNIT_COMMAND.STAND_GROUND) {
     const command = character.currentCommand;
@@ -359,7 +359,7 @@ export function handleNotification(character: CCharacter, eventCode: number, sen
 export function issueOrderOnTarget(character: CCharacter, target: CStaticObject, modifier: number) {
   if (character.getUnitType() === UNIT_TYPE.THIEF) {
     const pos = target.getPosition();
-    return character.issueCommandAtCell(UNIT_COMMAND.GO_TO, pos);
+    return character.issueHudCommandAtCell(UNIT_COMMAND.GO_TO, pos);
   }
   let order = 1;                          // 1 = move/attack, 0 = extort (UNIT_COMMAND.EXTORT)
   if (target.getKind() === KIND.BUSINESS && target.getOwner() !== character.owner &&
@@ -374,16 +374,16 @@ export function issueOrderOnTarget(character: CCharacter, target: CStaticObject,
   if (order) {
     if (character.isEnemyAt(target.getPosition()) !== 0) {
       if (modifier !== 0) {
-        return character.issueCommandAtCell(UNIT_COMMAND.FORCE_ATTACK, target.getPosition());
+        return character.issueHudCommandAtCell(UNIT_COMMAND.FORCE_ATTACK, target.getPosition());
       }
-      return character.issueCommandAtCell(UNIT_COMMAND.ATTACK, target.getPosition());
+      return character.issueHudCommandAtCell(UNIT_COMMAND.ATTACK, target.getPosition());
     }
     if (modifier !== 0) {
-      return character.issueCommandAtCell(UNIT_COMMAND.FORCE_GO_TO, target.getPosition());
+      return character.issueHudCommandAtCell(UNIT_COMMAND.FORCE_GO_TO, target.getPosition());
     }
-    return character.issueCommandAtCell(UNIT_COMMAND.GO_TO, target.getPosition());
+    return character.issueHudCommandAtCell(UNIT_COMMAND.GO_TO, target.getPosition());
   }
-  return character.issueCommandAtCell(UNIT_COMMAND.EXTORT, target.getPosition());
+  return character.issueHudCommandAtCell(UNIT_COMMAND.EXTORT, target.getPosition());
 }
 
 // The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a

@@ -48,7 +48,7 @@ interface LegalizeCategory {
     announcements: number[];         // the message posted when the level is legalized
 }
 
-// The legalizable categories, in the order of the original's code (drawInfoPanel and handleNotification).
+// The legalizable categories, in the order of the original's code (drawInfoPanel and onObjectAction).
 const LEGALIZE_CATEGORIES: LegalizeCategory[] = [
     {
         kind: ILLEGAL_KIND.BOOTLEGGING, command: BUILDING_COMMAND.LEGALIZE_BOOTLEGGING, slot: 1, sprite: HUD_SPRITE.BOOTLEGGING,
@@ -67,7 +67,7 @@ const LEGALIZE_CATEGORIES: LegalizeCategory[] = [
     },
 ];
 
-/** A favour-paid action against a rival's HQ: its HUD button, and what handleNotification does with it. */
+/** A favour-paid action against a rival's HQ: its HUD button, and what onObjectAction does with it. */
 interface RivalHqAction {
     favour: number;                  // FAVOUR the button needs and the action spends
     command: number;                 // BUILDING_COMMAND of the button
@@ -78,7 +78,7 @@ interface RivalHqAction {
     apply?: (owner: CPlayer) => void;        // the effect on the HQ's owner (FBI_SNITCH has its own code)
 }
 
-// The actions against a rival's HQ, in the order of the original's code (drawInfoPanel and handleNotification).
+// The actions against a rival's HQ, in the order of the original's code (drawInfoPanel and onObjectAction).
 const RIVAL_HQ_ACTIONS: RivalHqAction[] = [
     {
         favour: FAVOUR.FBI_TALK_TO_BOSS, command: BUILDING_COMMAND.FBI_TALK_TO_BOSS, slot: 0, sprite: HUD_SPRITE.FBI,
@@ -114,7 +114,7 @@ const RIVAL_HQ_ACTIONS: RivalHqAction[] = [
 // vtable 0x477644
 export class CHotelHQ extends CStaticObject {
     // Set by the constructor and never changed: setOwner eliminates the owner instead of replacing it. (The original
-    // still NULL-tests it in issueCommand and handleNotification's SET_TRAINING_CENTER.)
+    // still NULL-tests it in issueHudCommand and onObjectAction's SET_TRAINING_CENTER.)
     declare owner: CPlayer;
     declare isNameRevealed: number;
     declare currentCommand: CCommand | 0;   // a running recruit or repair
@@ -269,8 +269,8 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415d24 at 0x415d24
     // A clicked HUD button (BUILDING_COMMAND id, read as int16). REPAIR starts a repair command; the panel's other
     // commands are wrapped in a CObjectActionCommand, so that they run in step in network games, and come back
-    // unchanged as handleNotification(commandId, issuing player).
-    issueCommand(commandId: number) {
+    // unchanged as onObjectAction(commandId, issuing player).
+    issueHudCommand(commandId: number) {
       const owner = this.owner as CPlayer | 0;
       if (!owner) {
         return;
@@ -372,10 +372,10 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415ff0 at 0x415ff0
-    // Runs a HUD command that issueCommand sent through a CObjectActionCommand. eventCode (the BUILDING_COMMAND id) is
-    // read as a 16-bit value; sender is the acting player. The original returns whatever its last call returned; the
+    // Runs a HUD command that issueHudCommand sent through a CObjectActionCommand. eventCode (the BUILDING_COMMAND id)
+    // is read as a 16-bit value; sender is the acting player. The original returns whatever its last call returned; the
     // only caller (CObjectActionCommand) ignores it, so nothing is returned here.
-    handleNotification(eventCode: number, sender: CPlayer | 0) {
+    onObjectAction(eventCode: number, sender: CPlayer | 0) {
       const code = eventCode & 0xffff;
       // The original uses the sender without a NULL test.
       const player = sender as CPlayer;
@@ -450,7 +450,7 @@ export class CHotelHQ extends CStaticObject {
       }
     }
 
-    // Helper (not an original function): a LEGALIZE_* command of handleNotification, the same code for each of
+    // Helper (not an original function): a LEGALIZE_* command of onObjectAction, the same code for each of
     // the three categories. Legalizes the category's next level (0 → 1 → 2 → 3) if the sender can pay its
     // LEGALIZE_FAVOURS entry, and announces it. The original tests the levels in order, reading the level again
     // before each test.

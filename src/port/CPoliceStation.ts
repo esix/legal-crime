@@ -136,7 +136,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429d94 at 0x429d94
     // Empty; commandId is unused.
-    issueCommand(commandId: number) {
+    issueHudCommand(commandId: number) {
       return;
     }
 
