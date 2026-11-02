@@ -129,10 +129,8 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442b70 at 0x442b70
-    // Returns this, typed any: its many callers keep the original's NULL test of the new packet, which TS rejects for
-    // a CPacket.
     /** Constructor (CPacket). */
-    initPacket(): any {
+    initPacket(): this {
         this.initRefItem(0);                                 // tag 0
         setClass(this, CPacket);
         this.payloadLength = 0;
@@ -271,7 +269,7 @@ export class CPacket extends CRefItem {
     // Original: sub_443150 at 0x443150
     // Returns memmove's result (the payload).
     /** Clears the payload, copies up to 256 bytes into it and sets the length. */
-    setPayloadBytes(sourceBytes: Uint8Array, byteCount: number) {
+    setPayloadBytes(sourceBytes: Uint8Array | Int8Array, byteCount: number) {
         const count = byteCount | 0;
         const dest = this.payload;
         memset(dest, 0, 0x100);

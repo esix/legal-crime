@@ -121,15 +121,7 @@ export class CGameSetupPlayerList {
               break dropPacket;
             }
             item = new CGameSetupPlayer();
-            if ((item as CGameSetupPlayer | 0) !== 0) {
-              item = item.initGameSetupPlayer(msg);
-            }
-            if ((item as CGameSetupPlayer | 0) === 0) {
-              if ((msg as CPacket | 0) !== 0) {
-                msg.destroy(1);
-              }
-              return;
-            }
+            item = item.initGameSetupPlayer(msg);
             if (int16(this.items.getCount()) > 0) {
               if (G.app.isAppActive() !== 0) {
                 playGameSound(MENU_SOUND.NEW_GAMER, 0);
@@ -138,9 +130,6 @@ export class CGameSetupPlayerList {
               }
             }
             if ((this.items.insertItem(LIST_INSERT.BACK, item) & 0xffff) === 1) {
-              return;
-            }
-            if ((item as CGameSetupPlayer | 0) === 0) {
               return;
             }
             item.destroy(1);
@@ -154,9 +143,7 @@ export class CGameSetupPlayerList {
             }
           } else if ((item.getPlayerId() & 0xffff) === (noticeId & 0xffff)) {
             this.items.removeCurrent();
-            if ((item as CGameSetupPlayer | 0) !== 0) {
-              item.destroy(1);
-            }
+            item.destroy(1);
             if (msg !== 0) {
               msg.destroy(1);
             }

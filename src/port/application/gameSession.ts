@@ -40,7 +40,7 @@ export function createGameScreen(app: CApp) {
     const screen = new CGameScreen().initGameScreen();
     app.gameScreen = screen;
     // (the display exists from initWindowAndDisplay on)
-    if (screen && screen.startScreen(app.display as Display) !== 0) {
+    if (screen.startScreen(app.display as Display) !== 0) {
         if (app.isHost !== 0) {
             (app.world as CWorld).issueCommand(new CStartGameControl().initStartGameControl());
         }
@@ -51,7 +51,7 @@ export function createGameScreen(app: CApp) {
 }
 
 // Original: sub_419d00 at 0x419d00
-// Returns 0, or 1 when the CDatagram allocation fails.
+// Returns 0.
 /** Deletes game/net screens and the world (and the comm object unless keepComm). */
 export function teardownGameSession(app: CApp, keepComm: number) {
     let gameKey = -1;
@@ -73,9 +73,6 @@ export function teardownGameSession(app: CApp, keepComm: number) {
         }
         if (gameKey !== -1 && sessionId !== -1 && app.isListServerConnected() !== 0) {
             const packet = new CDatagram().initDatagram();
-            if (!packet) {
-                return 1;
-            }
             packet.buildListRemove(sessionId, gameKey);
             app.listServerLink.enqueuePacket(packet);
         }

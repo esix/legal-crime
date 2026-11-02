@@ -226,10 +226,8 @@ export class CGameList {
         }
 
         record = new CGameSessionInfo().initGameSessionInfo(pkt);
-        if ((record as CGameSessionInfo | 0) !== 0) {
-          this.insertSorted(record);
-          return;
-        }
+        this.insertSorted(record);
+        return;
 
       } else if (msgType === DATAGRAM_TYPE.LIST_REMOVE) {
         record = this.gameRecords.moveFirst();

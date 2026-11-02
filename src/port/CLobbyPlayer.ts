@@ -48,9 +48,7 @@ export class CLobbyPlayer extends CRefItem {
             this.nameText = info.name;
             this.infoText = info.text;
         }
-        if ((packet as CDatagram | 0) !== 0) {
-            packet.destroy(1);
-        }
+        packet.destroy(1);
         return this;
     }
 

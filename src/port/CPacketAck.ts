@@ -382,7 +382,6 @@ export class CPacketAck extends CPacket {
       let ack = new CPacketAck().initPacketAck();
       const textOff = int16(textLen);
       const len = int8(this.payload[2 + textOff]);
-      // (called even when the new packet is NULL, as in the original)
       ack.setPayloadBytes(this.payload.subarray(3 + textOff), len);
       return { packet: ack, recoveryPeerId: peerId & 0xff, slotId: slotId & 0xff };
     }

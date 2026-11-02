@@ -293,7 +293,6 @@ export class CJoinGameScreen {
           const kickWindow = new CInfoWindow();
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 8);   // "Info"
           infoWin = kickWindow.initInfoWindow(str, 1);
-          if ((infoWin as CInfoWindow | 0) === 0) break;
           if (infoWin.openWindow() === 0) {
             discardPacketInfoWindow(infoWin);
             break;
@@ -312,7 +311,6 @@ export class CJoinGameScreen {
           const fullWindow = new CInfoWindow();
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0xd);   // "Info"
           infoWin = fullWindow.initInfoWindow(str, 1);
-          if ((infoWin as CInfoWindow | 0) === 0) break;
           if (infoWin.openWindow() === 0) {
             discardPacketInfoWindow(infoWin);
             break;
@@ -326,9 +324,7 @@ export class CJoinGameScreen {
         default:                                          // CHAT, DROP_PLAYER, TARGETED_CHAT and any other type
           break;
       }
-      if ((packet as CPacket | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_418b30 at 0x418b30
@@ -347,9 +343,6 @@ export class CJoinGameScreen {
             return;
           }
           const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x11), 1);   // "Error"
-          if ((errorWindow as CInfoWindow | 0) === 0) {
-            return;
-          }
           if (errorWindow.openWindow() === 0) {
             discardHandshakeInfoWindow(errorWindow);
             return;
@@ -374,9 +367,6 @@ export class CJoinGameScreen {
           return;
         }
         const request = new CDatagram().initDatagram();
-        if (request === 0) {
-          return;
-        }
         const clientId = listComm.getClientId();
         request.buildListJoinRequest(session.getSessionId(), clientId);
         request.setPeerAddress(session.getHostAddress());
@@ -396,9 +386,6 @@ export class CJoinGameScreen {
       }
       this.lastPollTick = readTickCount() >>> 0;
       const packet = new CPacket().initPacket();
-      if (packet === 0) {
-        return;
-      }
       if (this.playerSlotId >= 1) {
         const myClientId = (listComm as CCListCommunication).getClientId();
         // the callee reads only the low word
@@ -408,9 +395,7 @@ export class CJoinGameScreen {
         // the callee reads only the low word of playerSlotId
         packet.writePlayerInfoMessage(this.playerSlotId, playerName, 0, inputText as string, readyFlag, myClientId);
         if (comm.sendPacket(packet) === 0) {
-          if ((packet as CPacket | 0) !== 0) {
-            packet.destroy(1);
-          }
+          packet.destroy(1);
         }
         if (this.pruneCounter > 0xf) {
           this.playerList.pruneStaleItems();
@@ -426,9 +411,6 @@ export class CJoinGameScreen {
         }
         // the packet is not deleted on this path
         const errorWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 0x15), 1);   // "Error"
-        if ((errorWindow as CInfoWindow | 0) === 0) {
-          return;
-        }
         if (errorWindow.openWindow() === 0) {
           discardHandshakeInfoWindow(errorWindow);
           return;
@@ -445,9 +427,6 @@ export class CJoinGameScreen {
           this.joinRequestSent = 1;
           return;
         }
-      }
-      if ((packet as CPacket | 0) === 0) {
-        return;
       }
       packet.destroy(1);
     }
@@ -470,10 +449,7 @@ export class CJoinGameScreen {
 // window failed.
 // Divergence: the original carries operator delete's leftover value (p - 4) onward as handleNetworkPacket's result;
 // the port returns nothing. No caller reads that result.
-function discardPacketInfoWindow(infoWin: CInfoWindow | 0) {
-  if (infoWin === 0) {
-    return;
-  }
+function discardPacketInfoWindow(infoWin: CInfoWindow) {
   infoWin.destroyInfoWindow();
   crtOperatorDelete(infoWin);
 }
@@ -482,11 +458,9 @@ function discardPacketInfoWindow(infoWin: CInfoWindow | 0) {
 // window failed.
 // Divergence: the original returns operator delete's leftover value (p - 4), which cannot be represented; the port
 // returns nothing. The only caller ignores updateJoinHandshake's result.
-function discardHandshakeInfoWindow(infoWin: CInfoWindow | 0) {
-  if (infoWin) {
-    infoWin.destroyInfoWindow();
-    crtOperatorDelete(infoWin);
-  }
+function discardHandshakeInfoWindow(infoWin: CInfoWindow) {
+  infoWin.destroyInfoWindow();
+  crtOperatorDelete(infoWin);
 }
 
 // Helper (not an original function): when there is a comm object, sends the host a NOTICE with the player's name and
@@ -497,22 +471,18 @@ function sendLeavingNotice(screen: CJoinGameScreen, comm: GameCommunication | 0,
   textIdNoSlot: number) {
   if (comm !== 0) {
     const packet = new CPacket().initPacket();
-    if (packet !== 0) {
-      const slotId = int16(screen.playerSlotId);             // signed 16-bit test below
-      if (slotId > 0) {
-        const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, textIdWithSlot);
-        const playerName = G.app.getConfig().getPlayerName();
-        packet.writeNoticeMessage(playerName, str, slotId);
-      } else {
-        const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, textIdNoSlot);
-        const playerName = G.app.getConfig().getPlayerName();
-        packet.writeNoticeMessage(playerName, str, 0);
-      }
-      if (comm.sendPacket(packet) === 0) {
-        if (packet !== 0) {
-          packet.destroy(1);
-        }
-      }
+    const slotId = int16(screen.playerSlotId);             // signed 16-bit test below
+    if (slotId > 0) {
+      const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, textIdWithSlot);
+      const playerName = G.app.getConfig().getPlayerName();
+      packet.writeNoticeMessage(playerName, str as string, slotId);
+    } else {
+      const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, textIdNoSlot);
+      const playerName = G.app.getConfig().getPlayerName();
+      packet.writeNoticeMessage(playerName, str as string, 0);
+    }
+    if (comm.sendPacket(packet) === 0) {
+      packet.destroy(1);
     }
   }
 }

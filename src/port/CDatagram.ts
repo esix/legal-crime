@@ -133,10 +133,9 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e618 at 0x43e618
-    // Length 0, payload zeroed. Returns this, typed any: its many callers keep the original's NULL test of the new
-    // datagram, which TS rejects for a CDatagram.
+    // Length 0, payload zeroed.
     /** Constructor (CDatagram). */
-    initDatagram(): any {
+    initDatagram(): this {
       this.initRefItem(0);
       setClass(this, CDatagram);
       this.payloadLength = 0;

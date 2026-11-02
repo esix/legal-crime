@@ -52,7 +52,7 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_405536 at 0x405536
     // Appends "\n", sets the length byte, copies packetText into a new CPacket and sends it through comm;
     // deletes the packet if the send returns 0.
-    // Returns 0 if the packet could not be allocated; else the send result; if that was 0, the destructor's result.
+    // Returns the send result; if that was 0, the destructor's result.
     endWrite() {
         const text = this.packetText.subarray(1);
         const textLen = strlen(text);
@@ -68,7 +68,7 @@ export class CGameOutput_Text extends CGameOutput {
         // zero-extended length byte + 1
         const payloadLen = (buf[0] & 0xff) + 1;
         packet.setPayloadBytes(buf, payloadLen);
-        let result = gameComm.sendPacket(packet);
+        let result: number | CPacket = gameComm.sendPacket(packet);
         if (result === 0) {
             result = packet.destroy(1);
         }

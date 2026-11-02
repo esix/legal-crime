@@ -164,7 +164,7 @@ export class CCListCommunication {
       let challenge = 0;                                    // the challenge of the last LICENCE_CHALLENGE
       let response = 0;
       const licenceWords = new Int32Array(6);                   // six dwords written by fscanf
-      let msg: any = 0;                         // the current CDatagram, or 0 (any: its NULL tests of new datagrams)
+      let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
       let addrItem: CNetAddress | 0 = 0;                    // current server address item
       let retryCount = 0;
       let waitCount = 0;
@@ -210,7 +210,7 @@ export class CCListCommunication {
         checksum = sumMod;
         if (sumMod !== (licenceWords[5] >>> 0)) {
           msg = new CDatagram().initDatagram();
-          msg.buildLicenceInvalid();                                // no null check
+          msg.buildLicenceInvalid();
           this.postAndFinish(msg);
           return;
         }
@@ -231,103 +231,91 @@ export class CCListCommunication {
         for (;;) {
           waitCount = 0;
           msg = new CDatagram().initDatagram();
-          if (msg !== 0) {
-            if (stage === 0) {
-              msg.buildLicenceRequest(this.licenceId);
-              msg.setPeerAddress(this.licenceServerAddress);
-            } else if (stage === 1 || stage === 2) {
-              msg.buildLicenceResponse(this.licenceId, challenge, response);
-              msg.setPeerAddress(this.licenceServerAddress);
-            }
-            this.sendToServer(msg);
-            if (msg !== 0) {
-              msg.destroy(1);
-            }
-            hasResponse = 0;
-            // ---- wait for the replies
-            for (;;) {
-              // handle every message received (until a challenge was answered)
-              // Original bug: the receive runs before the hasResponse test, so after an answered challenge the next
-              // datagram is received and then dropped (never handled nor deleted).
-              while ((msg = this.receiveDatagram()) !== 0 && hasResponse === 0) {
-                const type = msg.getMessageType();
-                if (type === DATAGRAM_TYPE.LICENCE_CHALLENGE) {
-                  const challengeReply = msg.readLicenceChallenge();
-                  if (challengeReply === null) {
-                    msg.buildLicenceInvalid();
-                    this.postAndFinish(msg);
-                    return;
-                  }
-                  status = challengeReply.status;
-                  challenge = challengeReply.challenge;
-                  if ((status & 0xffff) !== 0) {
-                    msg.buildLicenceInvalid();
-                    this.postAndFinish(msg);
-                    return;
-                  }
-                  hasResponse = 1;
-                  stage = 1;
-                  response = modularExponentiate(challenge, licenceWords, LICENCE_MODULUS);
-                } else if (type === DATAGRAM_TYPE.LICENCE_REPLY) {
-                  const loginReply = msg.readLicenceReply();
-                  let statusWord = -1;                      // a reply that does not parse is invalid
-                  if (loginReply !== null) {
-                    status = loginReply.status;
-                    this.clientId = loginReply.clientId;
-                    this.sessionId = loginReply.sessionId;
-                    statusWord = int16(status);
-                    if (statusWord === LICENCE_STATUS.OK) {
-                      if (msg !== 0) {
-                        msg.destroy(1);
-                      }
-                      return;
-                    }
-                    if (statusWord === LICENCE_STATUS.IN_USE) {
-                      msg.buildLicenceInUse();
-                      this.postAndFinish(msg);
-                      return;
-                    }
-                  }
-                  if (statusWord !== LICENCE_STATUS.PENDING) {
-                    msg.buildLicenceInvalid();
-                    this.postAndFinish(msg);
-                    return;
-                  }
-                  stage = 2;
-                  waitCount = 0;
-                  retryCount = 0;
-                  if (msg !== 0) {
+          if (stage === 0) {
+            msg.buildLicenceRequest(this.licenceId);
+            msg.setPeerAddress(this.licenceServerAddress);
+          } else if (stage === 1 || stage === 2) {
+            msg.buildLicenceResponse(this.licenceId, challenge, response);
+            msg.setPeerAddress(this.licenceServerAddress);
+          }
+          this.sendToServer(msg);
+          msg.destroy(1);
+          hasResponse = 0;
+          // ---- wait for the replies
+          for (;;) {
+            // handle every message received (until a challenge was answered)
+            // Original bug: the receive runs before the hasResponse test, so after an answered challenge the next
+            // datagram is received and then dropped (never handled nor deleted).
+            while ((msg = this.receiveDatagram()) !== 0 && hasResponse === 0) {
+              const type = msg.getMessageType();
+              if (type === DATAGRAM_TYPE.LICENCE_CHALLENGE) {
+                const challengeReply = msg.readLicenceChallenge();
+                if (challengeReply === null) {
+                  msg.buildLicenceInvalid();
+                  this.postAndFinish(msg);
+                  return;
+                }
+                status = challengeReply.status;
+                challenge = challengeReply.challenge;
+                if ((status & 0xffff) !== 0) {
+                  msg.buildLicenceInvalid();
+                  this.postAndFinish(msg);
+                  return;
+                }
+                hasResponse = 1;
+                stage = 1;
+                response = modularExponentiate(challenge, licenceWords, LICENCE_MODULUS);
+              } else if (type === DATAGRAM_TYPE.LICENCE_REPLY) {
+                const loginReply = msg.readLicenceReply();
+                let statusWord = -1;                      // a reply that does not parse is invalid
+                if (loginReply !== null) {
+                  status = loginReply.status;
+                  this.clientId = loginReply.clientId;
+                  this.sessionId = loginReply.sessionId;
+                  statusWord = int16(status);
+                  if (statusWord === LICENCE_STATUS.OK) {
                     msg.destroy(1);
+                    return;
                   }
-                } else {
-                  this.postIfLocked(msg);
-                }
-              }
-              Sleep(HANDSHAKE_SLEEP_MS);
-              if (stage === 2) {
-                waitCount = (waitCount + 1) | 0;
-                if (((waitCount % 10) | 0) === 5) {
-                  msg = new CDatagram().initDatagram();
-                  if (msg !== 0) {
-                    msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
-                    this.postIfLocked(msg);
+                  if (statusWord === LICENCE_STATUS.IN_USE) {
+                    msg.buildLicenceInUse();
+                    this.postAndFinish(msg);
+                    return;
                   }
                 }
+                if (statusWord !== LICENCE_STATUS.PENDING) {
+                  msg.buildLicenceInvalid();
+                  this.postAndFinish(msg);
+                  return;
+                }
+                stage = 2;
+                waitCount = 0;
+                retryCount = 0;
+                msg.destroy(1);
               } else {
-                waitCount = (waitCount + 0xa) | 0;
+                this.postIfLocked(msg);
               }
-              if ((waitCount) >= 0x64) break;
-              if (hasResponse !== 0) break;
             }
+            Sleep(HANDSHAKE_SLEEP_MS);
+            if (stage === 2) {
+              waitCount = (waitCount + 1) | 0;
+              if (((waitCount % 10) | 0) === 5) {
+                msg = new CDatagram().initDatagram();
+                msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
+                this.postIfLocked(msg);
+              }
+            } else {
+              waitCount = (waitCount + 0xa) | 0;
+            }
+            if ((waitCount) >= 0x64) break;
+            if (hasResponse !== 0) break;
           }
           // ---- the next try
           retryCount = (retryCount + 1) | 0;
           if (((retryCount % 4) | 0) === 2) {
             msg = new CDatagram().initDatagram();
-            if (msg !== 0) {
-              msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
-              this.postIfLocked(msg);
-            }
+            msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
+            this.postIfLocked(msg);
           }
           if ((retryCount) >= 0xa) break;
         }
@@ -335,10 +323,8 @@ export class CCListCommunication {
         addrItem = this.serverAddressList.moveNext();
         if (addrItem !== 0) {
           msg = new CDatagram().initDatagram();
-          if (msg !== 0) {
-            msg.buildConnectStatus(CONNECT_STATUS.TRYING_ANOTHER_SERVER);
-            this.postIfLocked(msg);
-          }
+          msg.buildConnectStatus(CONNECT_STATUS.TRYING_ANOTHER_SERVER);
+          this.postIfLocked(msg);
         }
         if (addrItem === 0) {
           this.postUnverifiedAndFinish();
@@ -358,10 +344,10 @@ export class CCListCommunication {
       this.unlockQueues();
     }
 
-    // The same with a new LICENCE_UNVERIFIED message (no server address answered); the message is not NULL-tested.
+    // The same with a new LICENCE_UNVERIFIED message (no server address answered).
     postUnverifiedAndFinish() {
       const msg = new CDatagram().initDatagram();
-      msg.buildLicenceUnverified();                              // no null check
+      msg.buildLicenceUnverified();
       this.postAndFinish(msg);
     }
 
@@ -370,7 +356,7 @@ export class CCListCommunication {
     /** Appends msg to the incoming queue; deletes it if the insert fails. */
     private enqueueIncoming(msg: CDatagram) {
       const inserted = this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
-      if ((inserted & 0xffff) !== 1 && (msg as CDatagram | 0) !== 0) {
+      if ((inserted & 0xffff) !== 1) {
         msg.destroy(1);
       }
     }
@@ -380,7 +366,7 @@ export class CCListCommunication {
       if (this.lockQueues() !== 0) {
         this.enqueueIncoming(msg);
         this.unlockQueues();
-      } else if ((msg as CDatagram | 0) !== 0) {
+      } else {
         msg.destroy(1);
       }
     }
@@ -464,16 +450,14 @@ export class CCListCommunication {
         }
         this.secondaryServerAddress.sinPort = htons(NET_PORT.LOCAL_LIST_SERVER) & 0xffff;
         const peerAddr = new CNetAddress().initNetAddress();
-        if ((peerAddr as CNetAddress | 0) !== 0) {
-          result = peerAddr.resolveAddress(secondaryHost, NET_PORT.LOCAL_LIST_SERVER);
-          let inserted = false;
-          if (result !== 0) {
-            result = this.peerList.insertItem(LIST_INSERT.FRONT, peerAddr);
-            inserted = (result & 0xffff) === 1;
-          }
-          if (!inserted) {
-            peerAddr.destroy(1);
-          }
+        result = peerAddr.resolveAddress(secondaryHost, NET_PORT.LOCAL_LIST_SERVER);
+        let inserted = false;
+        if (result !== 0) {
+          result = this.peerList.insertItem(LIST_INSERT.FRONT, peerAddr);
+          inserted = (result & 0xffff) === 1;
+        }
+        if (!inserted) {
+          peerAddr.destroy(1);
         }
       }
       result = setSocketNonBlocking(this.socket);
@@ -543,7 +527,7 @@ export class CCListCommunication {
       let resendCounter = 0x33;                                // above 0x28: the first poll sends the request
       let hostRetry = 0;
       let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
-      let msg: any = 0;                         // the current CDatagram, or 0 (any: its NULL tests of new datagrams)
+      let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
       const tick = readTickCount();
       let serverCount = G.app.getConfig().getServerAddressCount();
       let hostIdx = irem32(tick, serverCount, 0x441329);
@@ -575,20 +559,14 @@ export class CCListCommunication {
               }
             }
             msg = new CDatagram().initDatagram();
-            if (msg !== 0) {
-              resendCounter = 0;
-              msg.buildDiscoveryRequest();
-              this.sendToServer(msg);
-              if (msg !== 0) {
-                msg.destroy(1);
-              }
-            }
+            resendCounter = 0;
+            msg.buildDiscoveryRequest();
+            this.sendToServer(msg);
+            msg.destroy(1);
             if (ult(phase1Ticks, DISCOVERY_POLLS)) {             // always true: the loop ends when it fails
               msg = new CDatagram().initDatagram();
-              if (msg !== 0) {
-                msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
-                this.enqueueIncoming(msg);
-              }
+              msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
+              this.enqueueIncoming(msg);
             }
           } else {
             resendCounter = (resendCounter + 1) | 0;
@@ -601,9 +579,7 @@ export class CCListCommunication {
               if (counts !== null) {
                 expectedAddrs = (counts.peerCount + counts.serverCount) | 0;
               }
-              if (msg !== 0) {
-                msg.destroy(1);
-              }
+              msg.destroy(1);
             } else if (msgType === DATAGRAM_TYPE.DISCOVERY_PEER) {
               this.addPeerAddressFromMessage(msg);
             } else if (msgType === DATAGRAM_TYPE.DISCOVERY_SERVER) {
@@ -614,11 +590,9 @@ export class CCListCommunication {
           }
           if (pollCount > 5 && phase1Ticks < DISCOVERY_POLLS) {   // (the second test is always true, as above)
             msg = new CDatagram().initDatagram();
-            if (msg !== 0) {
-              pollCount = 0;
-              msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
-              this.enqueueIncoming(msg);
-            }
+            pollCount = 0;
+            msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
+            this.enqueueIncoming(msg);
           } else {
             pollCount = (pollCount + 1) | 0;
           }
@@ -645,25 +619,21 @@ export class CCListCommunication {
           return;
         }
         msg = new CDatagram().initDatagram();
-        if (msg !== 0) {
-          msg.buildLicenceUnverified();
-          this.enqueueIncoming(msg);
-        }
+        msg.buildLicenceUnverified();
+        this.enqueueIncoming(msg);
         this.unlockQueues();
         return;
       }
       // ---------------------------------------------------------------- phase 2: the licence check
       this.runLicenceHandshake();
       msg = new CDatagram().initDatagram();
-      if (msg !== 0) {
-        let locked;
-        do {
-          locked = this.lockQueues();
-        } while (locked === 0);
-        msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
-        this.enqueueIncoming(msg);
-        this.unlockQueues();
-      }
+      let locked;
+      do {
+        locked = this.lockQueues();
+      } while (locked === 0);
+      msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
+      this.enqueueIncoming(msg);
+      this.unlockQueues();
       // ---------------------------------------------------------------- phase 2: the main loop
       pollCount = 0;
       if (this.isRunning === 0) {
@@ -683,16 +653,12 @@ export class CCListCommunication {
             }
             if (sent) {
               this.outgoingQueue.removeCurrent();
-              if (msg !== 0) {
-                msg.destroy(1);
-              }
+              msg.destroy(1);
               msg = this.outgoingQueue.moveFirst();
             } else {
               appendErrorLog("Send Failed", msg.getMessageType());
               this.outgoingQueue.removeCurrent();
-              if (msg !== 0) {
-                msg.destroy(1);
-              }
+              msg.destroy(1);
               msg = 0;
             }
           }
@@ -706,16 +672,12 @@ export class CCListCommunication {
               msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
               msg.setPeerAddress(this.licenceServerAddress);
               this.sendToServer(msg);
-              if (msg !== 0) {
-                msg.destroy(1);
-              }
+              msg.destroy(1);
             } else if (msg.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
               this.enqueueIncoming(msg);
             } else {
               this.challengeWord = -1;
-              if (msg !== 0) {
-                msg.destroy(1);
-              }
+              msg.destroy(1);
             }
           }
           this.unlockQueues();
@@ -731,32 +693,24 @@ export class CCListCommunication {
           }
           lastKeepAlive = readTickCount() | 0;
           msg = new CDatagram().initDatagram();
-          if (msg !== 0) {
-            msg.buildKeepalive();
-            if ((ntohs(this.secondaryServerAddress.sinPort) & 0xffff) !== 0) {
-              this.sendToSecondaryServer(msg, 0);
-            } else {
-              this.sendToPeers(msg, 0);
-            }
-            if (msg !== 0) {
-              msg.destroy(1);
-            }
+          msg.buildKeepalive();
+          if ((ntohs(this.secondaryServerAddress.sinPort) & 0xffff) !== 0) {
+            this.sendToSecondaryServer(msg, 0);
+          } else {
+            this.sendToPeers(msg, 0);
           }
+          msg.destroy(1);
         }
         if (pollCount > 5) {
           // every sixth round: answer the last licence check again
           pollCount = 0;
           if (int16(this.challengeWord) > -1) {
             msg = new CDatagram().initDatagram();
-            if (msg !== 0) {
-              // challengeWord is int16; the callee uses 16 bits
-              msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
-              msg.setPeerAddress(this.licenceServerAddress);
-              this.sendToServer(msg);
-              if (msg !== 0) {
-                msg.destroy(1);
-              }
-            }
+            // challengeWord is int16; the callee uses 16 bits
+            msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
+            msg.setPeerAddress(this.licenceServerAddress);
+            this.sendToServer(msg);
+            msg.destroy(1);
           }
         } else {
           pollCount = (pollCount + 1) | 0;
@@ -881,7 +835,7 @@ export class CCListCommunication {
     stop(): void {
       let attempt = 0;
       let done = 0;
-      let msg: any = 0;                         // the current CDatagram, or 0 (any: its NULL tests of new datagrams)
+      let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
       let waiting = 0;
       const listServerLink = G.app.getListServerLink();
       if (this.isRunning === 0) {
@@ -889,11 +843,9 @@ export class CCListCommunication {
       }
       if (listServerLink.isConnected() !== 0) {
         msg = new CDatagram().initDatagram();
-        if (msg !== 0) {
-          msg.buildServerPresence(0);                       // status 0: leaving
-          listServerLink.enqueuePacket(msg);
-          listServerLink.updateQueue();
-        }
+        msg.buildServerPresence(0);                       // status 0: leaving
+        listServerLink.enqueuePacket(msg);
+        listServerLink.updateQueue();
       }
       this.isRunning = 0;
       if ((WaitForSingleObject(this.receiveThread, STOP_WAIT_MS) | 0) === -1) {
@@ -921,23 +873,15 @@ export class CCListCommunication {
           }
           if (sent !== 0) {
             outQueue.removeCurrent();
-            if (msg !== 0) {
-              msg.destroy(1);
-            }
+            msg.destroy(1);
           }
         }
         if (done === 0) {
           msg = new CDatagram().initDatagram();
-          if (msg !== 0) {
-            msg.buildLogout(this.licenceId, this.sessionId);
-            msg.setPeerAddress(licenceAddr);
-            this.sendToServer(msg);
-            if (msg !== 0) {
-              msg.destroy(1);
-            }
-          } else {
-            done = 1;
-          }
+          msg.buildLogout(this.licenceId, this.sessionId);
+          msg.setPeerAddress(licenceAddr);
+          this.sendToServer(msg);
+          msg.destroy(1);
         }
         listServerLink.updateQueue();
         let sleepCount = 0;
@@ -948,18 +892,14 @@ export class CCListCommunication {
               if ((msg = this.receiveDatagram()) !== 0) {
                 if (msg.getMessageType() === DATAGRAM_TYPE.LOGOUT_ACK) {
                   done = 1;
-                  if (msg !== 0) {
-                    msg.destroy(1);
-                  }
+                  msg.destroy(1);
                   continue;
                 }
                 if (msg.getMessageType() === DATAGRAM_TYPE.SERVER_PRESENCE) {
                   listServerLink.handleServerReply(msg);
                   continue;
                 }
-                if (msg !== 0) {
-                  msg.destroy(1);
-                }
+                msg.destroy(1);
                 continue;
               }
             }
@@ -1016,14 +956,11 @@ export class CCListCommunication {
         // then sends stack garbage, the port sends 0.
         const sequence = datagram.readServerSequence() ?? 0;
         const ack = new CDatagram().initDatagram();
-        if (ack === 0) return datagram;
         ack.buildServerAck(sequence);
         const len = ack.getPayloadLength();
         const buf = ack.getPayloadBytes();
         sendto(this.socket, buf, len, 0, fromAddr, 0x10);
-        if (ack !== 0) {
-          ack.destroy(1);
-        }
+        ack.destroy(1);
         return datagram;
       }
       const peers = this.peerList;
@@ -1066,27 +1003,25 @@ export class CCListCommunication {
 function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: { host: string; port: number } | null): void {
   if (address !== null) {
     const addrItem = new CNetAddress().initNetAddress();
-    if ((addrItem as CNetAddress | 0) !== 0) {
-      if (addrItem.resolveAddress(address.host, address.port) !== 0) {
-        let found = false;
-        let item: CNetAddress | 0 = list.moveFirst();
-        while (item !== 0) {
-          if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
-            found = true;
-            break;
-          }
-          item = list.moveNext();
+    if (addrItem.resolveAddress(address.host, address.port) !== 0) {
+      let found = false;
+      let item: CNetAddress | 0 = list.moveFirst();
+      while (item !== 0) {
+        if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
+          found = true;
+          break;
         }
-        let inserted = false;
-        if (!found) {
-          inserted = (list.insertItem(LIST_INSERT.BACK, addrItem) & 0xffff) === 1;
-        }
-        if (!inserted) {
-          addrItem.destroy(1);
-        }
-      } else {
+        item = list.moveNext();
+      }
+      let inserted = false;
+      if (!found) {
+        inserted = (list.insertItem(LIST_INSERT.BACK, addrItem) & 0xffff) === 1;
+      }
+      if (!inserted) {
         addrItem.destroy(1);
       }
+    } else {
+      addrItem.destroy(1);
     }
   }
   if ((message as CDatagram | 0) !== 0) {

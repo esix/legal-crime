@@ -54,7 +54,7 @@ function applyConfigTuning(comm: CCUDPGameCommunication, config: CAppConfig, sen
 // Host: create the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), start it, then the new-game
 // screen. Join: pick a received packet from the game list, check its version against G.versionAndUnlicensedFlag (low word
 // a flag, high word the version), then join (CDatagram packet + CJoinGameScreen) or show a CInfoWindow error.
-// Returns 0 (ok), 1, 3, 4, 5, 6 or 7.
+// Returns 0 (ok), 1, 4, 5, 6 or 7.
 /** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
 export function startNetSession(app: CApp, isHost: number) {
     app.joinViaServer = 0;
@@ -68,11 +68,6 @@ export function startNetSession(app: CApp, isHost: number) {
             app.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
         }
         const comm = app.gameComm;
-        if (!comm) {
-            // "Game communication creation failed!"
-            appendErrorLog("Game communication creation failed!", 1);
-            return 3;
-        }
         if (comm.openSocket() !== 0) {
             return 4;
         }
@@ -102,7 +97,7 @@ export function startNetSession(app: CApp, isHost: number) {
         app.startNetScreen = 0;
         const newGameScreen = new CNewGameScreen().initNewGameScreen();
         app.newGameScreen = newGameScreen;
-        if (!newGameScreen || newGameScreen.loadMapListAndBitmaps() === 0) {
+        if (newGameScreen.loadMapListAndBitmaps() === 0) {
             // "New game display creation failed!"
             appendErrorLog("New game display creation failed!", 1);
             return 6;
@@ -146,7 +141,7 @@ export function startNetSession(app: CApp, isHost: number) {
         const newWindow = new CInfoWindow();
         const str = G.stringTable.getString(TEXT_GROUP.APP, 0xe);   // "Error!"
         const infoWin = newWindow.initInfoWindow(str, 1);
-        if (!infoWin || infoWin.openWindow() === 0) {
+        if (infoWin.openWindow() === 0) {
             return discardInfoWindow(infoWin);
         }
         infoWin.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0xf));   // "Your game client and game starter's client are n..."
@@ -176,9 +171,6 @@ export function startNetSession(app: CApp, isHost: number) {
     }
     // join request packet
     const datagram = new CDatagram().initDatagram();
-    if (!datagram) {
-        return 1;
-    }
     const clientId = (app.listCommunication as CCListCommunication).getClientId();
     const sessionId = session.getSessionId();
     datagram.buildListJoinRequest(sessionId, clientId);
@@ -194,7 +186,7 @@ export function startNetSession(app: CApp, isHost: number) {
     app.startNetScreen = 0;
     const joinScreen = new CJoinGameScreen().initJoinGameScreen();
     app.joinGameScreen = joinScreen;
-    if (!joinScreen || joinScreen.prepareSurfaces() === 0) {
+    if (joinScreen.prepareSurfaces() === 0) {
         PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
         return 7;
     }
@@ -231,7 +223,7 @@ export function tryJoinByAddress(app: CApp): void {
             app.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
         }
         const comm = app.gameComm;
-        if (!comm || comm.openSocket() !== 0) {
+        if (comm.openSocket() !== 0) {
             PostMessageA(G.mainWindow, WM_CLOSE, 0, 0);
             return;
         }
@@ -293,9 +285,6 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
     if (app.listCommunication === 0) {
         const listComm = new CCListCommunication().initListCommunication(NET_PORT.LIST_SERVER);
         app.listCommunication = listComm;
-        if (!listComm) {
-            return 0;
-        }
         if (listComm.start() !== 0) {
             return 0;
         }
@@ -309,11 +298,6 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
         app.clearScreen(1, 0, 0);
         const comm = new CCUDPGameCommunication().initCUDPGameCommunication();
         app.gameComm = comm;
-        if (!comm) {
-            const str = G.stringTable.getString(TEXT_GROUP.APP, 0x1f);   // "Game communication creation failed!"
-            appendErrorLog(str, 1);
-            return 0;
-        }
         if (comm.openSocket() !== 0) {
             return 0;
         }
@@ -326,7 +310,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
         }
         const newGameScreen = new CNewGameScreen().initNewGameScreen();
         app.newGameScreen = newGameScreen;
-        if (!newGameScreen || newGameScreen.loadMapListAndBitmaps() === 0) {
+        if (newGameScreen.loadMapListAndBitmaps() === 0) {
             const str = G.stringTable.getString(TEXT_GROUP.APP, 0x21);   // "New game display creation failed!"
             appendErrorLog(str, 1);
             return 0;
@@ -339,18 +323,12 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
     app.clearScreen(1, 0, 0);
     const joinScreen = new CJoinGameScreen().initJoinGameScreen();
     app.joinGameScreen = joinScreen;
-    if (!joinScreen) {
-        return 0;
-    }
     if (joinScreen.prepareSurfaces() === 0) {
         return 0;
     }
     app.hostAddress = cString(hostAddress);
     const comm = new CCUDPGameCommunication().initCUDPGameCommunication();
     app.gameComm = comm;
-    if (!comm) {
-        return 0;
-    }
     if (comm.openSocket() !== 0) {
         return 0;
     }
@@ -370,17 +348,15 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
     const newWindow = new CInfoWindow();
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x22);   // "Error!"
     const infoWin = newWindow.initInfoWindow(str, 1);
-    if (infoWin && infoWin.openWindow() !== 0) {
+    if (infoWin.openWindow() !== 0) {
         msgBuf = format(G.stringTable.getString(TEXT_GROUP.APP, 0x23), app.hostAddress);   // "Target game in address %s do not answer!"
         infoWin.setBodyLine(0, msgBuf);
         infoWin.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x24));   // "Try another game!"
         app.replaceInfoWindow(infoWin, INFO_WINDOW_MODE.JOIN_FAILED);
         return 0;
     }
-    if (infoWin) {
-        infoWin.destroyInfoWindow();
-        crtOperatorDelete(infoWin);
-    }
+    infoWin.destroyInfoWindow();
+    crtOperatorDelete(infoWin);
     return 0;
 }
 
@@ -465,9 +441,6 @@ export function createNetworkGameWorld(app: CApp) {
         app.clearScreen(1, str, 0);
         const world = new CWorld().initJoiningWorld(app.gameComm, 0);
         app.world = world;
-        if (!world) {
-            return 5;
-        }
         if (world.getInitError() !== 0) {
             return 6;
         }
@@ -496,16 +469,10 @@ export function createNetworkGameWorld(app: CApp) {
     const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
     if ((gameKey | 0) !== -1 && (sessionId | 0) !== -1 && app.isListServerConnected() !== 0) {
         const serverMsg = new CDatagram().initDatagram();
-        if (!serverMsg) {
-            return 1;
-        }
         serverMsg.buildListRemove(sessionId, gameKey);
         app.listServerLink.enqueuePacket(serverMsg);
     }
     const listMsg = new CDatagram().initDatagram();
-    if (!listMsg) {
-        return 1;
-    }
     const playerEntries = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
     // playerEntries is a CGameSetupPlayerList; the count is read from its embedded CList
     const playerCount = playerEntries.items.getSignedCount();
@@ -514,29 +481,20 @@ export function createNetworkGameWorld(app: CApp) {
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x41);   // "Starting game! Building city! Please, wait!"
     app.clearScreen(1, str, 1);
     const startPacket = new CPacket().initPacket();
-    if (!startPacket) {
-        return 5;
-    }
     startPacket.writeStartGameMessage();
     if ((app.gameComm as GameCommunication).sendPacket(startPacket) === 0) {   // hosting: there is one
-        if (startPacket) {
-            startPacket.destroy(1);
-        }
+        startPacket.destroy(1);
         return 6;
     }
     const world = new CWorld().initHostWorld(app.gameComm);
     app.world = world;
-    if (!world) {
-        appendErrorLog("Game world creation failed!", 1);
-        return 2;
-    }
     world.setNotifyCallback(onWorldLoadNotifyPtr, app);
     // (the original writes the next three lines twice, once per allied-victory value)
     const alliedVictory = (app.newGameScreen as CNewGameScreen).isAlliedVictoryChecked() !== 0 ? 1 : 0;
     const control = new CMapSetupControl();
     const startingMoney = (app.newGameScreen as CNewGameScreen).getStartingMoney();
     const setupControl = control.initMapSetupControl((app.world as CWorld), startingMoney, alliedVictory);
-    if (!setupControl || setupControl.loadMapFile(mapPath) === 0) {
+    if (setupControl.loadMapFile(mapPath) === 0) {
         appendErrorLog("World creation failed!", 1);
         return 3;
     }

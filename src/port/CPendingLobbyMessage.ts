@@ -80,9 +80,6 @@ export class CPendingLobbyMessage extends CRefItem {
             return;
         }
         const outMsg = new CDatagram().initDatagram();
-        if (outMsg === 0) {
-            return;
-        }
 
         const payloadLength = (this.packet as CDatagram).getPayloadLength();
         const payloadBytes = (this.packet as CDatagram).getPayloadBytes();
@@ -90,9 +87,7 @@ export class CPendingLobbyMessage extends CRefItem {
         (this.packet as CDatagram).copyPeerAddressTo(peerAddr);
         outMsg.setPeerAddress(peerAddr);
         if ((commList as CCListCommunication).queueOutgoingMessage(outMsg) === 0) {
-            if (outMsg !== 0) {
-                outMsg.destroy(1);
-            }
+            outMsg.destroy(1);
             return;
         }
         this.lastSendTick = readTickCount() | 0;

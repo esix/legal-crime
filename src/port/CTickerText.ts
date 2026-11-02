@@ -29,9 +29,7 @@ export class CTickerText extends CRefItem {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CTickerText);
         this.messageText = packet.readTickerMessage() ?? this.messageText;
-        if ((packet as CDatagram | 0) !== 0) {
-            packet.destroy(1);
-        }
+        packet.destroy(1);
         return this;
     }
 

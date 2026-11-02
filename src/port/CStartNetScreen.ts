@@ -201,14 +201,12 @@ export class CStartNetScreen {
       G.app.getListCommunication();                       // kept: the original calls it and ignores the result
       if (cbyte(text, 0) !== 0) {
         let msg = new CDatagram().initDatagram();
-        if (msg !== 0) {
-          const seq = this.nextMessageSequence();
-          const location = config.getLocationName();
-          const playerName = config.getPlayerName();
-          msg.buildLobbyChat(seq, int16(this.joinedSlot), playerName, location, text);
-          msg.setPeerAddress(this.hostSockAddr);
-          addPendingPacket(this.pendingMessages, msg, seq);
-        }
+        const seq = this.nextMessageSequence();
+        const location = config.getLocationName();
+        const playerName = config.getPlayerName();
+        msg.buildLobbyChat(seq, int16(this.joinedSlot), playerName, location, text as string);
+        msg.setPeerAddress(this.hostSockAddr);
+        addPendingPacket(this.pendingMessages, msg, seq);
       }
       return this.chatInput.setText("");
     }
@@ -253,8 +251,7 @@ export class CStartNetScreen {
 
     // Original: sub_4345f1 at 0x4345f1
     // State machine on leaveState (-1/0/1) while joinedSlot >= 0: state 0 queues a LOBBY_LEAVE message in
-    // pendingMessages and goes to state 1 (also when the datagram could not be allocated; it stays in state 0 when
-    // the queue insert fails); state 1 resets chatLines,
+    // pendingMessages and goes to state 1 (it stays in state 0 when the queue insert fails); state 1 resets chatLines,
     // joinedSlot, hostSockAddr and the state. (The original returns the result of its last call; the only caller ignores it.)
     // Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
     // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
@@ -282,17 +279,13 @@ export class CStartNetScreen {
         return;
       }
       const msg = new CDatagram().initDatagram();
-      if (msg !== 0) {
-        const seq = this.nextMessageSequence();
-        const slot = this.getJoinedSlot();
-        msg.buildLobbyLeave(seq, slot);
-        msg.setPeerAddress(this.hostSockAddr);
-        if (addPendingPacket(this.pendingMessages, msg, seq) !== 0) {
-          if ((msg as CDatagram | 0) !== 0) {
-            msg.destroy(1);
-          }
-          return;
-        }
+      const seq = this.nextMessageSequence();
+      const slot = this.getJoinedSlot();
+      msg.buildLobbyLeave(seq, slot);
+      msg.setPeerAddress(this.hostSockAddr);
+      if (addPendingPacket(this.pendingMessages, msg, seq) !== 0) {
+        msg.destroy(1);
+        return;
       }
       this.leaveState = 1;
     }
@@ -576,16 +569,12 @@ export class CStartNetScreen {
       const peerAddr = new SockAddrIn();
       if ((packet.getMessageType() | 0) >= DATAGRAM_TYPE.LOBBY_JOIN && (packet.getMessageType() | 0) < DATAGRAM_TYPE.LOBBY_ACK) {
         let reply = new CDatagram().initDatagram();
-        if (reply !== 0) {
-          const sequence = packet.readLobbySequence();
-          packet.copyPeerAddressTo(peerAddr);
-          reply.buildLobbyAck(sequence ?? 0);
-          reply.setPeerAddress(peerAddr);
-          if ((listComm as CCListCommunication).queueOutgoingMessage(reply) === 0) {
-            if (reply !== 0) {
-              reply.destroy(1);
-            }
-          }
+        const sequence = packet.readLobbySequence();
+        packet.copyPeerAddressTo(peerAddr);
+        reply.buildLobbyAck(sequence ?? 0);
+        reply.setPeerAddress(peerAddr);
+        if ((listComm as CCListCommunication).queueOutgoingMessage(reply) === 0) {
+          reply.destroy(1);
         }
       }
       const messageType = packet.getMessageType();
@@ -618,9 +607,7 @@ export class CStartNetScreen {
         removeAckedPacket(this.pendingMessages, packet);
         return;
       }
-      if ((packet as CDatagram | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_4368a0 at 0x4368a0
@@ -642,14 +629,12 @@ export class CStartNetScreen {
         if ((this.keepaliveCounter | 0) > 2) {
           this.keepaliveCounter = 0;
           const keepalive = new CDatagram().initDatagram();
-          if (keepalive !== 0) {
-            const seq = this.nextMessageSequence();
-            const locationName = config.getLocationName();
-            const playerName = config.getPlayerName();
-            keepalive.buildLobbyPlayer(seq, int16(this.joinedSlot), playerName, locationName);
-            keepalive.setPeerAddress(this.hostSockAddr);
-            addPendingPacket(this.pendingMessages, keepalive, seq);
-          }
+          const seq = this.nextMessageSequence();
+          const locationName = config.getLocationName();
+          const playerName = config.getPlayerName();
+          keepalive.buildLobbyPlayer(seq, int16(this.joinedSlot), playerName, locationName);
+          keepalive.setPeerAddress(this.hostSockAddr);
+          addPendingPacket(this.pendingMessages, keepalive, seq);
         } else {
           this.keepaliveCounter = (this.keepaliveCounter + 1) | 0;
         }
@@ -682,14 +667,12 @@ export class CStartNetScreen {
       this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
       this.joinedSlot = 0;
       const msg = new CDatagram().initDatagram();
-      if (msg !== 0) {
-        const seq = this.nextMessageSequence();
-        const locationName = config.getLocationName();
-        const playerName = config.getPlayerName();
-        msg.buildLobbyJoin(seq, playerName, locationName);
-        msg.setPeerAddress(hostAddr);
-        addPendingPacket(this.pendingMessages, msg, seq);
-      }
+      const seq = this.nextMessageSequence();
+      const locationName = config.getLocationName();
+      const playerName = config.getPlayerName();
+      msg.buildLobbyJoin(seq, playerName, locationName);
+      msg.setPeerAddress(hostAddr);
+      addPendingPacket(this.pendingMessages, msg, seq);
       this.keepaliveCounter = 3;
       this.pruneCounter = 0;
     }
@@ -718,13 +701,7 @@ export class CStartNetScreen {
       const newWindow = new CInfoWindow();
       const titleText = G.stringTable.getString(TEXT_GROUP.START_NET, 0xf);   // "Error!"
       const infoWindow = newWindow.initInfoWindow(titleText, 1);
-      if ((infoWindow as CInfoWindow | 0) === 0) {
-        return;
-      }
       if (infoWindow.openWindow() === 0) {
-        if ((infoWindow as CInfoWindow | 0) === 0) {
-          return;
-        }
         infoWindow.destroyInfoWindow();
         crtOperatorDelete(infoWindow);
         return;

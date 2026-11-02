@@ -73,7 +73,7 @@ const INFO_WINDOW_FAILED = 1;
 export function openMainMenuOrClose(app: CApp, hwnd: Hwnd): boolean {
     const menu = new CMainMenuScreen().initMainMenu();
     app.mainMenu = menu;
-    if (menu && menu.openScreen() !== 0) {
+    if (menu.openScreen() !== 0) {
         return true;
     }
     postCloseToHwnd(hwnd);
@@ -101,7 +101,7 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
     if (app.listCommunication === 0) {
         const listComm = new CCListCommunication().initListCommunication(NET_PORT.LIST_SERVER);
         app.listCommunication = listComm;
-        if (!listComm || listComm.start() !== 0) {
+        if (listComm.start() !== 0) {
             postCloseToHwnd(hwnd);
             return;
         }
@@ -124,11 +124,6 @@ export function startSinglePlayerEpisode(app: CApp, hwnd: Hwnd, logLine: number)
     app.clearScreen(1, str, 0);
     const world = new CWorld().initSinglePlayerWorld(1, 0, 0);
     app.world = world;
-    if (!world) {
-        appendErrorLog("Game world creation failed!", 1);
-        postCloseToHwnd(hwnd);
-        return;
-    }
     world.setNotifyCallback(onWorldLoadNotifyPtr, app);
     app.isHost = 1;
     app.playerList.clearItems();
@@ -236,7 +231,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
         app.clearScreen(1, 0, 0);
         const screen = new CScenarioScreen().initScenarioScreen();
         app.scenarioScreen = screen;
-        if (screen && screen.openScreen() !== 0) {
+        if (screen.openScreen() !== 0) {
             return;
         }
         break;
@@ -246,7 +241,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
         closeMainMenu(app);
         const screen = new CPreferencesScreen().initPreferencesScreen();
         app.preferencesScreen = screen;
-        if (screen && screen.openScreen() !== 0) {
+        if (screen.openScreen() !== 0) {
             return;
         }
         break;
@@ -256,7 +251,7 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
         closeMainMenu(app);
         const screen = new CCreditsScreen().initCreditsScreen();
         app.creditsScreen = screen;
-        if (screen && screen.openScreen() !== 0) {
+        if (screen.openScreen() !== 0) {
             return;
         }
         break;
@@ -337,7 +332,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     }
     const screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
-    if (screen && prepareStartNetScreen(screen) !== 0) {
+    if (prepareStartNetScreen(screen) !== 0) {
         return;
     }
     postCloseToMainWindow();
@@ -353,7 +348,7 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
     if (teardownGameSession(app, 0) === 0) {
         const screen = new CStartNetScreen().initStartNetScreen();
         app.startNetScreen = screen;
-        if (screen && prepareStartNetScreen(screen) !== 0) {
+        if (prepareStartNetScreen(screen) !== 0) {
             return;
         }
     }
@@ -373,15 +368,13 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     let hadComm = false;
     if (app.gameComm !== 0) {
         const packet = new CPacket().initPacket();
-        if (packet) {
-            const playerName = app.config.getPlayerName();
-            packet.writeNoticeMessage(playerName, app.gameEndMessage, 0);
-            const noticeComm = app.gameComm;
-            if (noticeComm.sendPacket(packet) === 0 && packet) {
-                packet.destroy(1);
-            }
-            Sleep(LEAVE_NOTICE_FLUSH_MS);
+        const playerName = app.config.getPlayerName();
+        packet.writeNoticeMessage(playerName, app.gameEndMessage, 0);
+        const noticeComm = app.gameComm;
+        if (noticeComm.sendPacket(packet) === 0) {
+            packet.destroy(1);
         }
+        Sleep(LEAVE_NOTICE_FLUSH_MS);
         const comm = app.gameComm;
         comm.stop();
         const oldComm = app.gameComm;

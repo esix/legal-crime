@@ -138,7 +138,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_4586a8 at 0x4586a8
     // hostName 0 means this machine hosts the game. Builds the host address (the local host address when hosting,
     // else inet_addr(hostName)), creates the player slot for the host (id 1) and queues its first packet, makes
-    // the socket non-blocking and starts the receive thread. Returns 0 on success, 1..6 at the failure points.
+    // the socket non-blocking and starts the receive thread. Returns 0 on success, 1, 2, 3, 5 or 6 at the failure points.
     start(hostName: string | 0, port: number) {
       const hostAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
@@ -174,22 +174,15 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         this.localPlayerId = 1;
         let hostSlot = new CNetPlayerSlot().initNetPlayerSlot(1, pack16(hostAddr.sinFamily, hostAddr.sinPort), hostAddr.sinAddr | 0,
           rd32(hostAddr.sinZero, 0), rd32(hostAddr.sinZero, 4), 1);
-        if ((hostSlot as CNetPlayerSlot | 0) === 0) {
-          return 4;
-        }
         this.playerSlots.insertItem(LIST_INSERT.BACK, hostSlot);
         let idPkt = new CPacketAck().initPacketAck();
-        // called even when NULL, as in the original
         idPkt.writePlayerIdMessage(1);
         hostSlot.sendPacket(idPkt);
       } else {
         let hostSlot = new CNetPlayerSlot().initNetPlayerSlotFromHost(1, hostName, port, 0);
-        if ((hostSlot as CNetPlayerSlot | 0) === 0) {
-          return 4;
-        }
         this.playerSlots.insertItem(LIST_INSERT.BACK, hostSlot);
         let joinPkt = new CPacketAck().initPacketAck();
-        joinPkt.buildJoinRequest();                                // even when NULL
+        joinPkt.buildJoinRequest();
         hostSlot.sendPacket(joinPkt);
       }
       result = setSocketNonBlocking(this.socket);
@@ -227,9 +220,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const data = queued.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       queue.removeCurrent();
-      if ((queued as CPacketAck | 0) !== 0) {
-        queued.destroy(1);
-      }
+      queued.destroy(1);
       this.unlock();
       return packet;
     }
@@ -252,9 +243,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const data = queued.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       queue.removeCurrent();
-      if ((queued as CPacket | 0) !== 0) {
-        queued.destroy(1);
-      }
+      queued.destroy(1);
       this.unlock();
       return packet;
     }
@@ -350,19 +339,17 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
               (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
             const pingPkt = new CPacketAck().initPacketAck();
-            if ((pingPkt as CPacketAck | 0) !== 0) {
-              this.lastPingTick = readTickCount() | 0;
-              slot = this.playerSlots.moveFirst();
-              if (slot !== 0) {
-                slots = this.playerSlots;
-                do {
-                  slot.recordPingSent(this.lastPingTick);
-                  slot = slots.moveNext();
-                } while (slot !== 0);
-              }
-              pingPkt.buildPingRequest(uint8(this.localPlayerId), this.lastPingTick);
-              this.broadcastPacket(pingPkt);
+            this.lastPingTick = readTickCount() | 0;
+            slot = this.playerSlots.moveFirst();
+            if (slot !== 0) {
+              slots = this.playerSlots;
+              do {
+                slot.recordPingSent(this.lastPingTick);
+                slot = slots.moveNext();
+              } while (slot !== 0);
             }
+            pingPkt.buildPingRequest(uint8(this.localPlayerId), this.lastPingTick);
+            this.broadcastPacket(pingPkt);
           }
           while ((packet = this.receiveDatagram()) !== 0) {
             const fromAddr = packet.copyAddressTo(addrOut);
@@ -375,12 +362,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             if (slot === 0) {
               if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
                 this.dispatchControlPacket(packet);
-              } else if ((packet as CPacketAck | 0) !== 0) {
+              } else {
                 packet.destroy(1);
               }
             } else if ((slot.isConnected() & 0xffff) !== 0) {
               slot.receivePacket(packet);
-            } else if ((packet as CPacketAck | 0) !== 0) {
+            } else {
               packet.destroy(1);
             }
           }
@@ -458,9 +445,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
                 if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
                   slot.touchSendTime();
                 }
-                if ((keepAlive as CPacketAck | 0) !== 0) {
-                  keepAlive.destroy(1);
-                }
+                keepAlive.destroy(1);
               }
               slot = this.playerSlots.moveNext();
             } while (slot !== 0);
@@ -727,14 +712,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           if (int16(slots.getCount()) >= int16(this.maxPlayers)) {
             // ---- game full
             const fullReply = new CPacketAck().initPacketAck();
-            fullReply.buildGameFullReply();                      // even when NULL
+            fullReply.buildGameFullReply();
             this.sendUnsequencedReply(fullReply, packet);
-            if ((fullReply as CPacketAck | 0) !== 0) {
-              fullReply.destroy(1);
-            }
-            if ((packet as CPacketAck | 0) !== 0) {
-              packet.destroy(1);
-            }
+            fullReply.destroy(1);
+            packet.destroy(1);
             return;
           }
           const slotMemory = new CNetPlayerSlot();
@@ -779,10 +760,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           break;
         case LINK_CONTROL_MSG.GAME_FULL: {
           const message = new CPacket().initPacket();
-          if (message === 0) break;
           message.writeGameFullMessage();
           if ((this.messagePacketQueue.insertItem(LIST_INSERT.BACK, message) & 0xffff) === 1) break;
-          if (message === 0) break;
           message.destroy(1);
           break;
         }
@@ -852,9 +831,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           break;
         }
       }
-      if ((packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_459154 at 0x459154
@@ -871,9 +848,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         if (packet.getControlMessageType() === CONTROL_MSG.PING_REPLY) drop = true;
       }
       if (drop) {
-        if ((packet as CPacketAck | 0) !== 0) {
-          packet.destroy(1);
-        }
+        packet.destroy(1);
         return;
       }
       if (packet.getControlMessageType() === CONTROL_MSG.START_GAME) {
@@ -918,9 +893,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           return;
         }
       }
-      if ((packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_459300 at 0x459300
@@ -1124,9 +1097,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           slot = slots.moveNext();
         } while (slot !== 0);
       }
-      if ((packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_459c60 at 0x459c60

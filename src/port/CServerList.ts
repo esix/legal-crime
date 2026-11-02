@@ -135,14 +135,7 @@ export class CServerList {
         return;
       }
       record = new CGameServerEntry().initGameServerEntry(pkt);
-      if ((record as CGameServerEntry | 0) !== 0) {
-        this.insertSorted(record);
-        return;
-      }
-      if ((pkt as CDatagram | 0) !== 0) {
-        pkt.destroy(1);
-      }
-      return;
+      this.insertSorted(record);
     }
 
     // Original: sub_45f1e8 at 0x45f1e8

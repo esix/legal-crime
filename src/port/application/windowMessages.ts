@@ -103,7 +103,7 @@ function deleteVideoPlayer(app: CApp) {
 function openStartNetScreen(app: CApp) {
     const screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
-    if (screen && prepareStartNetScreen(screen) !== 0) {
+    if (prepareStartNetScreen(screen) !== 0) {
         return;
     }
     postCloseToMainWindow();
@@ -170,7 +170,7 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
             }
             const endScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
             app.gameEndScreen = endScreen;
-            if (endScreen && endScreen.openScreen() !== 0) {
+            if (endScreen.openScreen() !== 0) {
                 finishTimerTick(app);
                 return;
             }
@@ -522,16 +522,14 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             }
             if (app.gameComm !== 0) {
                 const packet = new CPacket().initPacket();
-                if (packet) {
-                    const str = G.stringTable.getString(TEXT_GROUP.APP, 2);   // "I left game!"
-                    const playerName = app.config.getPlayerName();
-                    packet.writeNoticeMessage(playerName, str, 0);
-                    const sent = app.gameComm.sendPacket(packet);
-                    if (sent === 0 && packet) {
-                        packet.destroy(1);
-                    }
-                    Sleep(LEFT_GAME_NOTICE_FLUSH_MS);
+                const str = G.stringTable.getString(TEXT_GROUP.APP, 2);   // "I left game!"
+                const playerName = app.config.getPlayerName();
+                packet.writeNoticeMessage(playerName, str as string, 0);
+                const sent = app.gameComm.sendPacket(packet);
+                if (sent === 0) {
+                    packet.destroy(1);
                 }
+                Sleep(LEFT_GAME_NOTICE_FLUSH_MS);
             }
             teardownGameSession(app, 0);
             openMainMenuOrClose(app, hwnd);
@@ -542,7 +540,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             teardownGameSession(app, 1);
             const newEndScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
             app.gameEndScreen = newEndScreen;
-            if (newEndScreen && newEndScreen.openScreen() !== 0) {
+            if (newEndScreen.openScreen() !== 0) {
                 return;
             }
             postCloseToHwnd(hwnd);
@@ -581,10 +579,8 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             Sleep(0x3e8);
             const player = new CVideoPlayer().initVideoPlayer("Final.avi");
             app.videoPlayer = player;
-            if (player) {
-                if (player.openVideoWindow(G.mainWindow, G.hInstance) !== 0) {
-                    return;
-                }
+            if (player.openVideoWindow(G.mainWindow, G.hInstance) !== 0) {
+                return;
             }
             appendErrorLog("Out of memory while allocation memory to video display!", 2240);
             return;

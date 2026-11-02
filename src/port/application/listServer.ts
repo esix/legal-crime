@@ -65,16 +65,14 @@ export function tickMenusAndNetwork(app: CApp): void {
                 if (peerAddr) {
                     memmove(app.listServerLink.getServerAddress(), peerAddr, 0x10);
                     let packet = new CDatagram().initDatagram();
-                    if (packet) {
-                        const locationName = app.config.getLocationName();
-                        const playerName = app.config.getPlayerName();
-                        const clientId = app.listCommunication.getClientId();
-                        // arguments are evaluated last to first, as in the original
-                        const licenceId = app.listCommunication.getLicenceId();
-                        packet.buildServerLogin(licenceId, clientId, playerName, locationName);
-                        app.listServerLink.enqueuePacket(packet);
-                        app.lastAnnounceTick = readTickCount() | 0;
-                    }
+                    const locationName = app.config.getLocationName();
+                    const playerName = app.config.getPlayerName();
+                    const clientId = app.listCommunication.getClientId();
+                    // arguments are evaluated last to first, as in the original
+                    const licenceId = app.listCommunication.getLicenceId();
+                    packet.buildServerLogin(licenceId, clientId, playerName, locationName);
+                    app.listServerLink.enqueuePacket(packet);
+                    app.lastAnnounceTick = readTickCount() | 0;
                 }
             }
         }
@@ -142,10 +140,8 @@ export function dispatchListCommPackets(app: CApp): void {
                 app.hostAddress = server.host;
                 app.hostPort = server.port;
             }
-            if ((message as CDatagram | 0) !== 0) {
-                const pkt = message;
-                pkt.destroy(1);
-            }
+            const pkt = message;
+            pkt.destroy(1);
         } else if (msgType === DATAGRAM_TYPE.GAME_DELETED) {
             if (app.isJoinPending !== 0) {
                 const win = newInfoWindow(0x27);             // "Error!"
@@ -240,10 +236,8 @@ export function dispatchListCommPackets(app: CApp): void {
             }
         }
         if (deletePacket) {
-            if ((message as CDatagram | 0) !== 0) {
-                const pkt = message;
-                pkt.destroy(1);
-            }
+            const pkt = message;
+            pkt.destroy(1);
         }
         message = (app.listCommunication as CCListCommunication).popIncomingMessage();
     }

@@ -204,9 +204,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       const data = inPacket.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       this.gamePacketInbox.removeCurrent();
-      if ((inPacket as CPacketAck | 0) !== 0) {
-        inPacket.destroy(1);
-      }
+      inPacket.destroy(1);
       this.unlock();
       return packet;
     }
@@ -230,9 +228,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       const data = inPacket.getPayloadBuffer();
       packet.setPayloadBytes(data, len);
       inbox.removeCurrent();
-      if ((inPacket as CPacket | 0) !== 0) {
-        inPacket.destroy(1);
-      }
+      inPacket.destroy(1);
       this.unlock();
       return packet;
     }
@@ -253,14 +249,12 @@ export class CCUDPGameServerComm implements GameCommunication {
           if (this.isPingEnabled !== 0) {
             if ((readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
               let ping = new CPacketAck().initPacketAck();
-              if ((ping as CPacketAck | 0) !== 0) {
-                const now = readTickCount();
-                this.lastPingTick = now | 0;
-                ping.buildPingRequest(this.localPlayerId & 0xff, now);
-                ping.setHeader(0, 0, this.receiveSequence);
-                this.transmitToServer(ping);
-                this.recordPingSent(this.lastPingTick);
-              }
+              const now = readTickCount();
+              this.lastPingTick = now | 0;
+              ping.buildPingRequest(this.localPlayerId & 0xff, now);
+              ping.setHeader(0, 0, this.receiveSequence);
+              this.transmitToServer(ping);
+              this.recordPingSent(this.lastPingTick);
             }
           }
           // receive every pending datagram
@@ -533,13 +527,10 @@ export class CCUDPGameServerComm implements GameCommunication {
       if (type === LINK_CONTROL_MSG.JOIN_ACCEPTED) {
         this.localPlayerId = int8(packet.readControlPlayerId());
       } else if (type === LINK_CONTROL_MSG.GAME_FULL) {
-        // (the original also tests operator new's result, which JS new cannot fail)
-        const newPacket = new CPacket().initPacket() as CPacket | 0;
-        if (newPacket !== 0) {
-          newPacket.writeGameFullMessage();
-          if ((this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket) & 0xffff) !== 1 && (newPacket as CPacket | 0) !== 0) {
-            newPacket.destroy(1);
-          }
+        const newPacket = new CPacket().initPacket();
+        newPacket.writeGameFullMessage();
+        if ((this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket) & 0xffff) !== 1) {
+          newPacket.destroy(1);
         }
       }
       if ((packet as CPacketAck | 0) !== 0) {
@@ -649,9 +640,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           return;
         }
       }
-      if ((packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_466172 at 0x466172

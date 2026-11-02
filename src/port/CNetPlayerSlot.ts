@@ -206,9 +206,7 @@ export class CNetPlayerSlot extends CRefItem {
         this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
         return;
       }
-      if ((packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_45b030 at 0x45b030

@@ -683,13 +683,11 @@ export class CGameEndScreen {
         if (cbyte(input.getText(), 0) !== 0) {
           if (commObj !== 0) {
             const packet = new CPacket().initPacket();
-            if (packet !== 0) {
-              const chatText = input.getText();
-              const playerName = G.app.getConfig().getPlayerName();
-              packet.writeChatMessage(playerName, chatText);
-              if (commObj.sendPacket(packet) === 0) {
-                packet.destroy(1);                        // (the original tests packet again)
-              }
+            const chatText = input.getText();
+            const playerName = G.app.getConfig().getPlayerName();
+            packet.writeChatMessage(playerName, chatText as string);
+            if (commObj.sendPacket(packet) === 0) {
+              packet.destroy(1);
             }
           }
         }

@@ -74,7 +74,7 @@ export class CListServerLink {
     }
 
     // Original: sub_4611f3 at 0x4611f3
-    // Returns 1 (record allocation failed), 0 (queued) or 2 (insert failed; record deleted).
+    // Returns 0 (queued) or 2 (insert failed; record deleted).
     /** Stamps a packet with the next sequence number and server address and queues it for resend. */
     enqueuePacket(packet: CDatagram) {
       packet.stampServerSequence(this.sequenceNumber);
@@ -83,17 +83,12 @@ export class CListServerLink {
         this.sequenceNumber = 1;
       }
       let entry = new CPendingServerPacket().initPendingServerPacket(packet);
-      if ((entry as CPendingServerPacket | 0) === 0) {
-        return 1;
-      }
       packet.setPeerAddress(this.serverAddressBlock);
       const status = this.pendingPackets.insertItem(LIST_INSERT.BACK, entry);
       if ((status & 0xffff) === 1) {
         return 0;
       }
-      if ((entry as CPendingServerPacket | 0) !== 0) {
-        entry.destroy(1);
-      }
+      entry.destroy(1);
       return 2;
     }
 
@@ -106,13 +101,9 @@ export class CListServerLink {
         let entry = this.pendingPackets.moveFirst();
         while (entry !== 0) {
           if (entry.matchesPendingPacketSequence(packet) !== 0) {
-            if ((packet as CDatagram | 0) !== 0) {
-              packet.destroy(1);
-            }
+            packet.destroy(1);
             this.pendingPackets.removeCurrent();
-            if ((entry as CPendingServerPacket | 0) !== 0) {
-              entry.destroy(1);
-            }
+            entry.destroy(1);
             return;
           }
           entry = this.pendingPackets.moveNext();
@@ -129,9 +120,7 @@ export class CListServerLink {
         }
       }
       // any other packet type
-      if ((packet as CDatagram | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_461350 at 0x461350
@@ -147,11 +136,9 @@ export class CListServerLink {
         // The tick count is unsigned but the original compares it as signed 32-bit
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + KEEPALIVE_PERIOD_MS) | 0)) {
           const keepalive = new CDatagram().initDatagram();
-          if (keepalive !== 0) {
-            keepalive.buildServerPresence(1);
-            if (this.enqueuePacket(keepalive) === 0) {
-              this.lastKeepaliveTick = readTickCount() | 0;
-            }
+          keepalive.buildServerPresence(1);
+          if (this.enqueuePacket(keepalive) === 0) {
+            this.lastKeepaliveTick = readTickCount() | 0;
           }
         }
       }
@@ -166,9 +153,7 @@ export class CListServerLink {
           // too many resends: the connection is lost and the whole queue dropped
           this.connected = 0;
           this.pendingPackets.removeCurrent();
-          if ((entry as CPendingServerPacket | 0) !== 0) {
-            entry.destroy(1);
-          }
+          entry.destroy(1);
           entry = this.pendingPackets.deleteAllItems();
         } else {
           entry = this.pendingPackets.moveNext();

@@ -453,15 +453,11 @@ export class CNewGameScreen {
               } while (item !== 0);
             }
             const notice = new CPacket().initPacket();
-            if (notice !== 0) {
-              const noticeText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 6);   // "I don't create game!"
-              const playerName = G.app.getConfig().getPlayerName();
-              notice.writeNoticeMessage(playerName, noticeText, 0);
-              if ((comm as GameCommunication).sendPacket(notice) === 0) {
-                if (notice !== 0) {
-                  notice.destroy(1);
-                }
-              }
+            const noticeText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 6);   // "I don't create game!"
+            const playerName = G.app.getConfig().getPlayerName();
+            notice.writeNoticeMessage(playerName, noticeText as string, 0);
+            if ((comm as GameCommunication).sendPacket(notice) === 0) {
+              notice.destroy(1);
             }
           }
           const pressedSrc = NG_BUTTONS[index].pressedSrc;
@@ -628,9 +624,7 @@ export class CNewGameScreen {
         this.playerEntries.applyPlayerPacket(message);
         return;
       }
-      if ((message as CPacket | 0) !== 0) {
-        message.destroy(1);
-      }
+      message.destroy(1);
     }
 
     // Original: sub_426325 at 0x426325
@@ -654,13 +648,7 @@ export class CNewGameScreen {
         const newWindow = new CInfoWindow();             // new memory is zero-filled
         const msgText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 7);   // "Error!"
         const infoWin = newWindow.initInfoWindow(msgText, 1);
-        if ((infoWin as CInfoWindow | 0) === 0) {
-          return;                                         // allocation or initInfoWindow failed
-        }
         if (infoWin.openWindow() === 0) {
-          if ((infoWin as CInfoWindow | 0) === 0) {
-            return;
-          }
           infoWin.destroyInfoWindow();
           crtOperatorDelete(infoWin);
           return;
@@ -680,9 +668,6 @@ export class CNewGameScreen {
       if ((this.isAnnounceDirty !== 0 && (readTickCount() | 0) > ((this.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
           (readTickCount() | 0) > ((this.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
         const announce = new CDatagram().initDatagram(); // new memory is zero-filled
-        if (announce === 0) {
-          return;
-        }
         // each argument list is evaluated last argument first, as the original pushes it
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
           const description = this.gameDescriptionInput.getText();
@@ -694,7 +679,7 @@ export class CNewGameScreen {
           const gameKey = this.registeredGameKey;
           const sessionId = this.registeredSessionId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description);
+          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description as string);
         } else if (G.app.shouldUseServerComm() !== 0) {
           const serverPort = announceConfig.getServerPort();
           const hostAddress = announceConfig.getHostAddress();
@@ -708,7 +693,7 @@ export class CNewGameScreen {
           const gameKey = this.registeredGameKey;
           const sessionId = this.registeredSessionId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounceWithHost(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description, hostAddress, serverPort);
+          announce.buildGameAnnounceWithHost(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string, hostAddress, serverPort);
         } else {
           const description = this.gameDescriptionInput.getText();
           const mapName = this.getSelectedMapName(0);
@@ -720,7 +705,7 @@ export class CNewGameScreen {
           const gameKey = this.registeredGameKey;
           const sessionId = this.registeredSessionId;
           const clientId = (listComm as CCListCommunication).getClientId();
-          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description);
+          announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string);
         }
         listServerLink.enqueuePacket(announce);
         this.lastAnnounceTick = readTickCount() | 0;
@@ -731,9 +716,6 @@ export class CNewGameScreen {
       }
       this.lastStatusTick = readTickCount() | 0;
       const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
-      if (statusPacket === 0) {
-        return;
-      }
       if (this.localPlayerId < 1) {
         // no slot yet: the CONTROL_MSG.JOIN_REQUEST (nobody reads it), until one was sent; a packet not sent is deleted
         let sent = false;
@@ -745,25 +727,18 @@ export class CNewGameScreen {
           }
         }
         if (!sent) {
-          if (statusPacket !== 0) {
-            statusPacket.destroy(1);
-          }
+          statusPacket.destroy(1);
         }
       } else {
         const clientId = (listComm as CCListCommunication).getClientId();
         const infoText = this.playerInfoTextInput.getText();
         const playerName = config.getPlayerName();
         // the callee reads only the low word, so the int16 field is passed.
-        statusPacket.writePlayerInfoMessage(this.localPlayerId, playerName, 0, infoText, 1, clientId);
+        statusPacket.writePlayerInfoMessage(this.localPlayerId, playerName, 0, infoText as string, 1, clientId);
         if ((comm as GameCommunication).sendPacket(statusPacket) === 0) {
-          if (statusPacket !== 0) {
-            statusPacket.destroy(1);
-          }
+          statusPacket.destroy(1);
         }
         const settingsPacket = new CPacket().initPacket();  // new memory is zero-filled
-        if (settingsPacket === 0) {
-          return;
-        }
         // An unlicensed game sends DEMO_GAME_TYPE. (The original tests the flag first; the calls before it here do not
         // change it.)
         const alliedVictory = this.alliedVictory;
@@ -772,11 +747,9 @@ export class CNewGameScreen {
         const mapName = this.getSelectedMapName(1);
         const maxPlayers = this.maxPlayersSpinner.getValue();
         const gameType = uint16(G.versionAndUnlicensedFlag) !== 0 ? DEMO_GAME_TYPE : this.gameTypeSpinner.getValue();
-        settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description, startingMoney, alliedVictory);
+        settingsPacket.writeGameSettingsMessage(gameType, maxPlayers, mapName, description as string, startingMoney, alliedVictory);
         if ((comm as GameCommunication).sendPacket(settingsPacket) === 0) {
-          if (settingsPacket !== 0) {
-            settingsPacket.destroy(1);
-          }
+          settingsPacket.destroy(1);
         }
         if (this.pruneCounter > 0xf) {
           this.playerEntries.pruneStaleItems();
@@ -812,9 +785,7 @@ export class CNewGameScreen {
           this.registeredGameKey = registration.gameKey;
         }
       }
-      if ((message as CDatagram | 0) !== 0) {
-        message.destroy(1);
-      }
+      message.destroy(1);
     }
 }
 
@@ -834,13 +805,9 @@ function focusTextInput(input: CTextWidget) {
 // is deleted (handleMouseDown's kick and back buttons).
 function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
   const packet = new CPacket().initPacket();
-  if (packet !== 0) {
-    const playerId = item.getPlayerId();
-    packet.writeKickPlayerMessage(playerId);
-    if ((comm as GameCommunication).sendPacket(packet) === 0) {
-      if (packet !== 0) {
-        packet.destroy(1);
-      }
-    }
+  const playerId = item.getPlayerId();
+  packet.writeKickPlayerMessage(playerId);
+  if ((comm as GameCommunication).sendPacket(packet) === 0) {
+    packet.destroy(1);
   }
 }

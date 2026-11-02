@@ -95,7 +95,7 @@ import type { CPacket } from "./classes.ts";
 export interface GameCommunication {
     /** WSAStartup, create and bind the socket: 0, or an error code 1..3. */
     openSocket(): number;
-    /** Start the network thread (host 0 = local host): 0, or an error code 1..6. */
+    /** Start the network thread (host 0 = local host): 0, or an error code 1, 2, 3, 5 or 6. */
     start(host: string | 0, port: number): number;
     /** Stop the network thread. */
     stop(): void;

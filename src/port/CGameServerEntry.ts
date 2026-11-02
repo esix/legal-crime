@@ -51,9 +51,7 @@ export class CGameServerEntry extends CRefItem {
         // readServerEntryHost cannot fail here: it makes the checks readServerEntryTexts already passed.
         const hostPort = packet.readServerEntryHost()!;
         this.isValid = 1;
-        if ((packet as CDatagram | 0) !== 0) {
-            packet.destroy(1);
-        }
+        packet.destroy(1);
         const host = hostPort.hostName;
         if (resolveHostInto(this.address, host) === 0) {
             this.isValid = 0;

@@ -62,9 +62,7 @@ export class CGameSessionInfo extends CRefItem {
       }
       // htons reads only the low 16 bits of the port dword.
       this.address.sinPort = htons(this.port) & 0xffff;
-      if ((packet as CDatagram | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
       this.chosenFlag = 0;
       return this;
     }
