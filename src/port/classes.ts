@@ -64,8 +64,8 @@
 //   the layout's whatever order the constructor writes in (the replay digest hashes it); embedded objects and array
 //   elements already exist and are constructed in place (`this.config.initAppConfig()`, crtVecCtor); each level sets
 //   the class itself, so during a base constructor the object is of the base class, as in C++; and some classes have
-//   several constructors (CWorld.initWorld / initWorldB / initWorldC). crtOperatorDelete stays where the original
-//   deletes; it frees nothing.
+//   several constructors (CWorld.initHostWorld / initJoiningWorld / initSinglePlayerWorld). crtOperatorDelete stays
+//   where the original deletes; it frees nothing.
 // Fields: src/runtime/layouts.ts is the source of truth for which fields a class has and in which order. A class
 //   declares its own layout's fields with `declare` (`declare foo: number;`), in layout order. Never write a plain
 //   `foo: number;` or `foo = 0;`: it creates an own property, which changes the layout and the replay digest. A
