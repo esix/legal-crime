@@ -4,6 +4,9 @@
 // src/host module that implements it; the others are placeholders that throw when called. DirectDraw, DirectSound
 // and the GDI text calls are not here: the port calls host/display.ts, audio.ts and draw.ts directly.
 import { unported } from './mem.ts';
+import type { Ref } from './mem.ts';
+import type { HostEnt } from '../port/sockets.ts';
+import type { SockAddrIn } from '../port/structs.ts';
 
 export { Beep } from '../host/audio.ts';
 export { GetStockObject } from '../host/gdi.ts';
@@ -114,23 +117,27 @@ export const mmioCreateChunk = unported('mmioCreateChunk'); // dead code
 export const mmioWrite = unported('mmioWrite'); // dead code
 
 // WinSock 1.1 (WSOCK32), which the exe imports by ordinal (kept in each placeholder's error text): not ported, network play
-// needs real sockets.
-export const accept = unported('Ordinal_WSOCK32_1'); // network: not ported
-export const bind = unported('Ordinal_WSOCK32_2'); // network: not ported
-export const closesocket = unported('Ordinal_WSOCK32_3'); // network: not ported
-export const connect = unported('Ordinal_WSOCK32_4'); // network: not ported
-export const getsockname = unported('Ordinal_WSOCK32_6'); // network: not ported
-export const inet_addr = unported('Ordinal_WSOCK32_10'); // network: not ported
-export const ioctlsocket = unported('Ordinal_WSOCK32_12'); // network: not ported
-export const listen = unported('Ordinal_WSOCK32_13'); // network: not ported
-export const recv = unported('Ordinal_WSOCK32_16'); // network: not ported
-export const recvfrom = unported('Ordinal_WSOCK32_17'); // network: not ported
-export const select = unported('Ordinal_WSOCK32_18'); // network: not ported
-export const send = unported('Ordinal_WSOCK32_19'); // network: not ported
-export const sendto = unported('Ordinal_WSOCK32_20'); // network: not ported
-export const socket = unported('Ordinal_WSOCK32_23'); // network: not ported
-export const gethostbyname = unported('Ordinal_WSOCK32_52'); // network: not ported
-export const gethostname = unported('Ordinal_WSOCK32_57'); // network: not ported
-export const WSAGetLastError = unported('Ordinal_WSOCK32_111'); // network: not ported
-export const WSAStartup = unported('Ordinal_WSOCK32_115'); // network: not ported
-export const WSACleanup = unported('Ordinal_WSOCK32_116'); // network: not ported
+// needs real sockets. The signatures are the contract for implementing them, as the callers use them: a socket is a
+// number (-1 for none), an address a SockAddrIn, a buffer a Uint8Array; `0` means failure where a result can be 0.
+export const accept: (s: number, addr: SockAddrIn, addrLen: Ref<number>) => number = unported('Ordinal_WSOCK32_1'); // network: not ported
+export const bind: (s: number, addr: SockAddrIn, addrLen: number) => number = unported('Ordinal_WSOCK32_2'); // network: not ported; 0 when bound
+export const closesocket: (s: number) => number = unported('Ordinal_WSOCK32_3'); // network: not ported
+export const connect: (s: number, addr: SockAddrIn, addrLen: number) => number = unported('Ordinal_WSOCK32_4'); // network: not ported
+export const getsockname: (s: number, addr: SockAddrIn, addrLen: Ref<number>) => number = unported('Ordinal_WSOCK32_6'); // network: not ported
+export const inet_addr: (dottedQuad: string) => number = unported('Ordinal_WSOCK32_10'); // network: not ported
+export const ioctlsocket: (s: number, command: number, arg: Ref<number>) => number = unported('Ordinal_WSOCK32_12'); // network: not ported; negative on failure
+export const listen: (s: number, backlog: number) => number = unported('Ordinal_WSOCK32_13'); // network: not ported
+export const recv: (s: number, buf: Uint8Array, len: number, flags: number) => number = unported('Ordinal_WSOCK32_16'); // network: not ported
+// The sender goes to `from`. Non-blocking: a result <= 0 means "nothing has arrived".
+export const recvfrom: (s: number, buf: Uint8Array, len: number, flags: number, from: SockAddrIn, fromLen: Ref<number>) => number = unported('Ordinal_WSOCK32_17'); // network: not ported
+export const select: (nfds: number, read: unknown, write: unknown, except: unknown, timeout: unknown) => number = unported('Ordinal_WSOCK32_18'); // network: not ported
+export const send: (s: number, buf: Uint8Array, len: number, flags: number) => number = unported('Ordinal_WSOCK32_19'); // network: not ported
+// The count sent; the callers compare it with len or test it for > 0.
+export const sendto: (s: number, buf: Uint8Array, len: number, flags: number, to: SockAddrIn, toLen: number) => number = unported('Ordinal_WSOCK32_20'); // network: not ported
+export const socket: (family: number, type: number, protocol: number) => number = unported('Ordinal_WSOCK32_23'); // network: not ported; -1 on failure
+// The name comes as a string or as the buffer gethostname filled.
+export const gethostbyname: (name: string | Uint8Array) => HostEnt | 0 = unported('Ordinal_WSOCK32_52'); // network: not ported
+export const gethostname: (buf: Uint8Array, len: number) => number = unported('Ordinal_WSOCK32_57'); // network: not ported; -1 on failure
+export const WSAGetLastError: () => number = unported('Ordinal_WSOCK32_111'); // network: not ported
+export const WSAStartup: (version: number, data: Uint8Array) => number = unported('Ordinal_WSOCK32_115'); // network: not ported; 0 when started, data[0..1] the version
+export const WSACleanup: () => number = unported('Ordinal_WSOCK32_116'); // network: not ported

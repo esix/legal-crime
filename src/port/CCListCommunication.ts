@@ -16,7 +16,6 @@ import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { AF_INET, isDottedQuad, listCommReceiveThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
-import type { HostEnt } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { CList } from "./classes.ts";
 // </imports>
@@ -396,7 +395,8 @@ export class CCListCommunication {
     }
 
     // Original: sub_440c40 at 0x440c40
-    // Returns the SOCKADDR_IN part (from sinFamily on) of the first peer whose isActive flag is nonzero, else 0.
+    // Returns the address of the first peer whose isActive flag is nonzero, else 0. (The original returns a pointer to
+    // the item's SOCKADDR_IN part; the only caller copies it at once.)
     /** Returns the socket address of the first flagged peer in the peer list, else 0. */
     findFirstActivePeerAddress() {
       const list = this.peerList;
@@ -406,7 +406,7 @@ export class CCListCommunication {
       }
       do {
         if (item.isActive !== 0) {
-          return fieldPtrOf(item, "sinFamily");
+          return item.getSockAddr();
         }
         item = list.moveNext();
       } while (item !== 0);
@@ -583,7 +583,7 @@ export class CCListCommunication {
               // Original bug: the original can overflow serverHostName (char[0x100]) here.
               this.serverHostName = G.app.getConfig().getServerAddress(serverIdx);
               if (!isDottedQuad(this.serverHostName)) {
-                const hostEnt = gethostbyname(this.serverHostName) as HostEnt | 0;
+                const hostEnt = gethostbyname(this.serverHostName);
                 if (hostEnt !== 0) {
                   // h_addr_list[0] into sin_addr, as in start()
                   memmove(fieldPtrOf(this.serverAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
@@ -787,7 +787,7 @@ export class CCListCommunication {
 
     // Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0. (Not
     // an original function: the step every destination of the three send methods below repeats.)
-    sendWhole(message: CDatagram, to: SockAddrIn | Uint8Array | Int8Array | ReturnType<typeof fieldPtrOf>) {
+    sendWhole(message: CDatagram, to: SockAddrIn) {
       const len = message.getPayloadLength();
       const buf = message.getPayloadBytes();
       const sent = sendto(this.socket, buf, len, 0, to, 0x10);
@@ -825,8 +825,7 @@ export class CCListCommunication {
       }
       let peer = this.peerList.moveFirst();
       while (peer !== 0) {
-        // the peer item's SOCKADDR_IN part
-        if (this.sendWhole(message, fieldPtrOf(peer, "sinFamily")) === 0) {
+        if (this.sendWhole(message, peer.getSockAddr()) === 0) {
           return 0;
         }
         if (firstPeerOnly !== 0) {

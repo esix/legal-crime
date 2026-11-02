@@ -5,8 +5,8 @@
 //   SockAddrIn (structs.ts)      most fields and locals; sinAddr kept unsigned (>>> 0)
 //   Int8Array(16)                CDatagram.peerAddress
 //   Uint8Array(16)               CListServerLink.serverAddressBlock
-//   three inline fields          CNetAddress: sinFamily, sinPort, sinAddr, the last two kept signed; sockets take a
-//                                FieldPtr to sinFamily
+//   three inline fields          CNetAddress: sinFamily, sinPort, sinAddr, the last two kept signed; getSockAddr gives
+//                                a SockAddrIn
 //   four dwords by value         pack16(family, port), addr, the two sin_zero dwords (initNetPlayerSlot,
 //                                initPacketAckFromAddr)
 // So address compares use >>> 0 or | 0 to suit the sides. Do not unify them: CApp embeds the Uint8Array, so its shape is
@@ -92,7 +92,7 @@ export function lookupLocalHost(): HostEnt | 0 {
     if ((gethostname(hostNameBuf, 0xff) | 0) === -1) {
         return 0;
     }
-    return gethostbyname(hostNameBuf) as HostEnt | 0;
+    return gethostbyname(hostNameBuf);
 }
 
 // The test the network code makes before resolving a host: a host that starts with a digit is a dotted IPv4 address
@@ -108,7 +108,7 @@ export function isDottedQuad(host: string): boolean {
 export function resolveHostInto(addr: SockAddrIn, host: string): number {
     let hostEnt: HostEnt | 0 = 0;                     // set only on the gethostbyname path, read only there
     if (!isDottedQuad(host)) {
-        hostEnt = gethostbyname(host) as HostEnt | 0;
+        hostEnt = gethostbyname(host);
         if (hostEnt === 0) {
             return 0;
         }

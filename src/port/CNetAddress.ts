@@ -4,7 +4,7 @@
 import { fieldPtrOf } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
 import { AF_INET, isDottedQuad } from "./sockets.ts";
 import type { HostEnt } from "./sockets.ts";
@@ -43,7 +43,7 @@ export class CNetAddress extends CRefItem {
       // The steps of resolveHostInto (sockets.ts), into this object's own address fields (sinAddr kept signed).
       let hostEnt: HostEnt | 0 = 0;                   // set only on the gethostbyname path, read only there
       if (!isDottedQuad(host)) {
-        hostEnt = gethostbyname(host) as HostEnt | 0;
+        hostEnt = gethostbyname(host);
         if (hostEnt === 0) {
           return 0;
         }
@@ -57,5 +57,16 @@ export class CNetAddress extends CRefItem {
       }
       this.sinPort = int16(htons(port));
       return 1;
+    }
+
+    // Not an original function: where the original uses the item's fields as a SOCKADDR_IN in place. Its trailing 8
+    // bytes (never written) are zero here.
+    /** A new SockAddrIn holding this address. */
+    getSockAddr(): SockAddrIn {
+      const addr = new SockAddrIn();
+      addr.sinFamily = this.sinFamily;
+      addr.sinPort = this.sinPort & 0xffff;
+      addr.sinAddr = this.sinAddr >>> 0;
+      return addr;
     }
 }
