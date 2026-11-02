@@ -384,8 +384,8 @@ export class CJoinGameScreen {
         this.pollAttempts = (this.pollAttempts + 1) | 0;
         return;
       }
-      // a comm object: every HANDSHAKE_POLL_MS, the player info once the host gave a slot, else the join request
-      // (given up after 25 tries)
+      // a comm object: every HANDSHAKE_POLL_MS, the player info once the host gave a slot. Before that, one
+      // CONTROL_MSG.JOIN_REQUEST, which nobody reads (comm.start already queued the real join), until the 25 tries run out
       if (G.app.hasInfoWindow() !== 0) {
         return;
       }

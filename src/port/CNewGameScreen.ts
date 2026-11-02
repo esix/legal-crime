@@ -735,7 +735,7 @@ export class CNewGameScreen {
         return;
       }
       if (this.localPlayerId < 1) {
-        // no slot yet: the join request, until one was sent; a packet not sent is deleted
+        // no slot yet: the CONTROL_MSG.JOIN_REQUEST (nobody reads it), until one was sent; a packet not sent is deleted
         let sent = false;
         if (this.isJoinRequestSent === 0) {
           statusPacket.writeJoinRequestMessage();

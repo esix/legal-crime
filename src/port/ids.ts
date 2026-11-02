@@ -298,7 +298,7 @@ export const FACTORY_ID = {
     TURN_ACK: 4,
     /** CTurnBeginControl. */
     TURN_BEGIN: 5,
-    /** CJoinRequestControl. */
+    /** CJoinRequestControl: nothing issues it (the joins are DATAGRAM_TYPE and LINK_CONTROL_MSG.JOIN_REQUEST). */
     JOIN_REQUEST: 6,
     /** CAssignPlayerNumberControl. */
     ASSIGN_PLAYER_NUMBER: 7,

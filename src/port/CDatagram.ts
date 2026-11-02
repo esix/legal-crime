@@ -26,15 +26,16 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./winsock.ts";
 // </imports>
 
-// Message types: the first payload word. The game talks to a list server (server discovery, the licence check,
-// the game list), to lobby chat servers and to game hosts; the names say what the messages carry, as the senders
-// and readers use them.
+// Message types: the first payload word. The game talks to the discovery, licence, list and lobby chat servers ("Who is
+// who" in CGameCommunication.ts), never to a game host; the names say what the messages carry, as the senders and
+// readers use them.
 export const DATAGRAM_TYPE = {
     UNUSED_0: 0,                  // types 0, 2 and 3 are never built or read; the senders only route them
-    JOIN_REQUEST: 1,              // to a game host: the session id and the client id
+    JOIN_REQUEST: 1,              // the session id and the client id, to the chosen record's address; no game client
+                                  // handles it, and HOST_ADDRESS answers (see CGameSessionInfo.getHostAddress)
     UNUSED_2: 2,
     UNUSED_3: 3,
-    HOST_ADDRESS: 6,              // a host name and port
+    HOST_ADDRESS: 6,              // the chosen game's host name and port, the answer to a JOIN_REQUEST
     VERSION_TOO_OLD: 9,
     GAME_DELETED: 0xa,            // the game the player is joining was removed
     TICKER_MESSAGE: 0xb,          // a message for the net screen's ticker

@@ -1,4 +1,4 @@
-// A network game listing: the session id, version, host name and socket address, title and descriptions,
+// A network game listing: the session id, version, the address to ask for the game's host, title and descriptions,
 // built from a received CDatagram record. Extends CRefItem (tag 0).
 // Original: vtable 0x48d620, size 0x11c.
 // <imports>
@@ -75,8 +75,11 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_4191c0 at 0x4191c0
-    // The address is an embedded SOCKADDR_IN.
-    /** Returns the host socket address embedded in a network game record. */
+    // The address is an embedded SOCKADDR_IN, resolved from the record's hostName.
+    // Assumption: it is the list server's, not the game host's. A JOIN_REQUEST datagram goes there and HOST_ADDRESS, the
+    // game's address, comes back; no game client handles a JOIN_REQUEST; and the failure text is "Problem with list
+    // server! Can't get game's ip address!".
+    /** Returns the socket address of a network game record, where its JOIN_REQUEST goes. */
     getHostAddress() {
         return this.address;
     }

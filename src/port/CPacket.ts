@@ -18,7 +18,8 @@ import { lengthPrefixed, storeMessage, storeText } from "./packets.ts";
 // game and join screens and the UDP communications dispatch on them.
 export const CONTROL_MSG = {
     START_GAME: 0,                // the host starts the game; the joined players then build their world
-    JOIN_REQUEST: 1,
+    JOIN_REQUEST: 1,              // no reader on the peer-to-peer comm: queued, then deleted by the setup screens. The
+                                  // real join is LINK_CONTROL_MSG.JOIN_REQUEST.
     PLAYER_ID: 2,                 // the slot id the host gives a player
     GAME_SETTINGS: 3,             // game type, max players, map, description, starting cash, option flag
     PLAYER_INFO: 4,               // a setup roster player's slot, name, ready flag and client id
