@@ -51,4 +51,4 @@ export const CHAT_LIST = AREAS[23];
 export const SERVER_SELECT_LOCK_MS = 10000;
 export const SERVER_SELECT_BLINK_MS = 1000;
 export const ANIM_FRAME_MS = 199;                // the animation advances when more than this has passed
-export const LOBBY_KEEPALIVE_MS = 5000;          // the period of updateGameConnection's keep-alive / prune step
+export const LOBBY_KEEPALIVE_MS = 5000;          // the period of updateLobbyConnection's keep-alive / prune step

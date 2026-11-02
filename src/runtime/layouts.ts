@@ -1332,11 +1332,11 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.serverStatus = 0;
         o.lobbyScrollBar = zeroInit({}, "CScrollBar");
         o.chatInput = zeroInit({}, "CTextWidget");
-        o.joinedSlot = 0;
+        o.lobbySlot = 0;
         o.keepaliveCounter = 0;
         o.pruneCounter = 0;
         o.chatLines = zeroInit({}, "CList");
-        o.hostSockAddr = zeroInit({}, "SOCKADDR_IN");
+        o.lobbyServerAddress = zeroInit({}, "SOCKADDR_IN");
         o.lobbyPlayers = zeroInit({}, "CList");
         o.messageSequence = 0;
         o.pendingMessages = zeroInit({}, "CList");
@@ -4087,7 +4087,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CScheduler": { field_0x4: "pages", field_0x8: "yearOverflowCount", field_0xc: "currentDay", field_0x10: "currentHour", field_0x14: "currentMinute", field_0x18: "cursorPage", field_0x1c: "cursorDay", field_0x20: "cursorHour", field_0x24: "cursorMinute" },
     "CCoarseScheduler": { field_0x28: "slotPages", field_0x2c: "currentSlot" },
     "CSoundSlot": { field_0x0: "wavePath", field_0x100: "waveFormat", field_0x104: "soundBuffer" },
-    "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "isListServerConnected", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "sessionScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerMessages", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "joinedSlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "hostSockAddr", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
+    "CStartNetScreen": { field_0x0: "backgroundSurface", field_0x4: "buttonsSurface", field_0x8: "palette", field_0xc: "hoveredButton", field_0x10: "hasChosenSession", field_0x14: "isListServerConnected", field_0x18: "silentTickCount", field_0x1c: "isUnreachableWindowShown", field_0x20: "sessionScrollBar", field_0xc0: "tickerX", field_0xc4: "tickerCharIndex", field_0xc8: "tickerMessages", field_0xdc: "animFrame", field_0xe0: "lastAnimTick", field_0xe4: "serverList", field_0xe8: "serverScrollBar", field_0x188: "isServerListOpen", field_0x18c: "onlinePlayerCount", field_0x190: "serverStatus", field_0x194: "lobbyScrollBar", field_0x234: "chatInput", field_0x27c: "lobbySlot", field_0x280: "keepaliveCounter", field_0x284: "pruneCounter", field_0x288: "chatLines", field_0x298: "lobbyServerAddress", field_0x2a8: "lobbyPlayers", field_0x2b8: "messageSequence", field_0x2bc: "pendingMessages", field_0x2cc: "lastKeepaliveTick", field_0x2d0: "leaveState", field_0x2d4: "chosenButton", field_0x2d8: "serverSelectTick" },
     "CStaticObject": { field_0x28: "cellPos", field_0x2c: "occupants", field_0x40: "parentBlock" },
     "CStringTable": { field_0x128: "language" },
     "ScenarioText": { field_0x0: "name", field_0x4: "storyLines", field_0x3c: "objectiveLines", field_0x48: "mapName" },

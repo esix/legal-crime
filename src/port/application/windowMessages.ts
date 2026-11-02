@@ -140,7 +140,7 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
     const netScreen = app.startNetScreen;
     if (netScreen) {
         netScreen.resendPendingMessages();
-        (app.startNetScreen as CStartNetScreen).updateGameConnection();
+        (app.startNetScreen as CStartNetScreen).updateLobbyConnection();
     }
     if (app.isActive === 0) {
         retuneFrameTimer(app);

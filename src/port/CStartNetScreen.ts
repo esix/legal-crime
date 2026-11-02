@@ -1,6 +1,6 @@
 // The "start network game" screen: the game sessions and servers lists, the lobby chat server's player list and
-// chat, a scrolling ticker text, and the reliable message queue to the lobby chat server (hostSockAddr).
-// serverStatus and joinedSlot are int16 fields. The ticker text is the global G.netTickerText;
+// chat, a scrolling ticker text, and the reliable message queue to the lobby chat server (lobbyServerAddress).
+// serverStatus and lobbySlot are int16 fields. The ticker text is the global G.netTickerText;
 // G.gameTypeNames holds 6 strings of TEXT_GROUP.START_NET.
 // AREAS (startNetScreen/layout.ts) holds the screen areas and button sprite rectangles { left, top, right, bottom }
 // (inclusive); every compare on it is signed.
@@ -64,11 +64,11 @@ export class CStartNetScreen {
     declare serverStatus: number;
     declare lobbyScrollBar: CScrollBar;
     declare chatInput: CTextWidget;
-    declare joinedSlot: number;
+    declare lobbySlot: number;                     // 0 once this client joined the lobby chat, else -1
     declare keepaliveCounter: number;
     declare pruneCounter: number;
     declare chatLines: CList<CLobbyChatLine>;
-    declare hostSockAddr: SockAddrIn;
+    declare lobbyServerAddress: SockAddrIn;
     declare lobbyPlayers: CList<CLobbyPlayer>;
     declare messageSequence: number;
     declare pendingMessages: CList<CPendingLobbyMessage>;
@@ -148,8 +148,8 @@ export class CStartNetScreen {
       setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.right + 3) | 0, SERVER_LIST.top, (SERVER_LIST.right + 0x17) | 0,
         SERVER_LIST.bottom);
       this.onlinePlayerCount = 0;
-      memset(this.hostSockAddr, 0, 0x10);
-      this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
+      memset(this.lobbyServerAddress, 0, 0x10);
+      this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
       setUpListScrollBar(this.lobbyScrollBar, 6, 0xd9, 0x6d, 0xed, 0x138);
       const chatBox = this.chatInput;
       chatBox.configureTextBox(0x4f, 0xf3, 0x11b, 0x209, 0x66, 0x18);
@@ -159,7 +159,7 @@ export class CStartNetScreen {
       chatBox.setNextWidget(chatBox);
       chatBox.setPrevWidget(chatBox);
       this.keepaliveCounter = 0;
-      this.joinedSlot = -1;
+      this.lobbySlot = -1;
       this.pruneCounter = 0;
       this.messageSequence = 0;
       this.lastKeepaliveTick = 0;
@@ -194,7 +194,7 @@ export class CStartNetScreen {
     // Original: sub_434366 at 0x434366
     // If the chat input holds a non-empty string, builds a CDatagram message from it and queues it in
     // pendingMessages; then clears the input. Returns setText's result.
-    /** Queues the typed chat text as a reliable LOBBY_CHAT to the joined host, then clears the input. */
+    /** Queues the typed chat text as a reliable LOBBY_CHAT to the lobby chat server, then clears the input. */
     sendChatInput() {
       const text = this.chatInput.getText();
       const config = G.app.getConfig();
@@ -204,8 +204,8 @@ export class CStartNetScreen {
         const seq = this.nextMessageSequence();
         const location = config.getLocationName();
         const playerName = config.getPlayerName();
-        msg.buildLobbyChat(seq, int16(this.joinedSlot), playerName, location, text as string);
-        msg.setPeerAddress(this.hostSockAddr);
+        msg.buildLobbyChat(seq, int16(this.lobbySlot), playerName, location, text as string);
+        msg.setPeerAddress(this.lobbyServerAddress);
         addPendingPacket(this.pendingMessages, msg, seq);
       }
       return this.chatInput.setText("");
@@ -250,16 +250,16 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4345f1 at 0x4345f1
-    // State machine on leaveState (-1/0/1) while joinedSlot >= 0: state 0 queues a LOBBY_LEAVE message in
+    // State machine on leaveState (-1/0/1) while lobbySlot >= 0: state 0 queues a LOBBY_LEAVE message in
     // pendingMessages and goes to state 1 (it stays in state 0 when the queue insert fails); state 1 resets chatLines,
-    // joinedSlot, hostSockAddr and the state. (The original returns the result of its last call; the only caller ignores it.)
+    // lobbySlot, lobbyServerAddress and the state. (The original returns the result of its last call; the only caller ignores it.)
     // Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
     // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
-    /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and host sockaddr. */
-    stepLeaveGameHandshake(): void {
+    /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and the server's address. */
+    stepLobbyLeave(): void {
       readTickCount();                                    // kept: the original calls it and ignores the result
       // sign of the 16-bit value
-      if (int16(this.joinedSlot) < 0) {
+      if (int16(this.lobbySlot) < 0) {
         this.leaveState = -1;
         return;
       }
@@ -272,17 +272,17 @@ export class CStartNetScreen {
           return;
         }
         this.chatLines.deleteAllItems();
-        this.joinedSlot = -1;
-        memset(this.hostSockAddr, 0, 0x10);
-        this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
+        this.lobbySlot = -1;
+        memset(this.lobbyServerAddress, 0, 0x10);
+        this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
         this.leaveState = -1;
         return;
       }
       const msg = new CDatagram().initDatagram();
       const seq = this.nextMessageSequence();
-      const slot = this.getJoinedSlot();
+      const slot = this.getLobbySlot();
       msg.buildLobbyLeave(seq, slot);
-      msg.setPeerAddress(this.hostSockAddr);
+      msg.setPeerAddress(this.lobbyServerAddress);
       if (addPendingPacket(this.pendingMessages, msg, seq) !== 0) {
         msg.destroy(1);
         return;
@@ -341,7 +341,7 @@ export class CStartNetScreen {
       drawConnectStatusPanel(this, backBuffer, rect);
       drawLeavePanelOrFocusChat(this, backBuffer, rect);
 
-      this.stepLeaveGameHandshake();
+      this.stepLobbyLeave();
       if (this.leaveState < 0) {
         return this.chosenButton;
       }
@@ -377,7 +377,7 @@ export class CStartNetScreen {
             if (i === index) {
               G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
               // sign of the 16-bit value
-              if (entry.isSelected() === 0 && int16(this.joinedSlot) >= 0) {
+              if (entry.isSelected() === 0 && int16(this.lobbySlot) >= 0) {
                 this.serverSelectTick = readTickCount() >>> 0;
                 this.leaveState = 0;
               }
@@ -613,7 +613,7 @@ export class CStartNetScreen {
     // Original: sub_4368a0 at 0x4368a0
     // Periodic connect/retry step. (The original returns the result of its last call; the only caller ignores it.)
     /** Joins the selected server's lobby (LOBBY_JOIN), or every 5 s sends a LOBBY_PLAYER keep-alive and prunes players. */
-    updateGameConnection(): void {
+    updateLobbyConnection(): void {
       const config = G.app.getConfig();
       G.app.getListCommunication();                       // kept: the original calls it and ignores the result
       if ((this.leaveState | 0) >= 0) {
@@ -621,7 +621,7 @@ export class CStartNetScreen {
         return;
       }
       // sign of the 16-bit value
-      if (int16(this.joinedSlot) >= 0) {
+      if (int16(this.lobbySlot) >= 0) {
         if ((readTickCount() | 0) <= ((this.lastKeepaliveTick + LOBBY_KEEPALIVE_MS) | 0)) {
           return;
         }
@@ -632,8 +632,8 @@ export class CStartNetScreen {
           const seq = this.nextMessageSequence();
           const locationName = config.getLocationName();
           const playerName = config.getPlayerName();
-          keepalive.buildLobbyPlayer(seq, int16(this.joinedSlot), playerName, locationName);
-          keepalive.setPeerAddress(this.hostSockAddr);
+          keepalive.buildLobbyPlayer(seq, int16(this.lobbySlot), playerName, locationName);
+          keepalive.setPeerAddress(this.lobbyServerAddress);
           addPendingPacket(this.pendingMessages, keepalive, seq);
         } else {
           this.keepaliveCounter = (this.keepaliveCounter + 1) | 0;
@@ -662,16 +662,16 @@ export class CStartNetScreen {
         return;
       }
       const entryAddr = entry.getSockAddr();
-      const hostAddr = this.hostSockAddr;
-      memmove(hostAddr, entryAddr, 0x10);
-      this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
-      this.joinedSlot = 0;
+      const lobbyAddr = this.lobbyServerAddress;
+      memmove(lobbyAddr, entryAddr, 0x10);
+      this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
+      this.lobbySlot = 0;
       const msg = new CDatagram().initDatagram();
       const seq = this.nextMessageSequence();
       const locationName = config.getLocationName();
       const playerName = config.getPlayerName();
       msg.buildLobbyJoin(seq, playerName, locationName);
-      msg.setPeerAddress(hostAddr);
+      msg.setPeerAddress(lobbyAddr);
       addPendingPacket(this.pendingMessages, msg, seq);
       this.keepaliveCounter = 3;
       this.pruneCounter = 0;
@@ -716,9 +716,9 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436c70 at 0x436c70
-    /** Returns the int16 joined-game slot, sign-extended (-1 when not in a game). */
-    getJoinedSlot() {
-        return int16(this.joinedSlot);
+    /** Returns the int16 lobby slot, sign-extended: 0 in the lobby, -1 outside it. */
+    getLobbySlot() {
+        return int16(this.lobbySlot);
     }
 }
 
