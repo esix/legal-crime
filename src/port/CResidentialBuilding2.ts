@@ -29,7 +29,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_4027d6 at 0x4027d6

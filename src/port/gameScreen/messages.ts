@@ -143,7 +143,6 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
 }
 
 // Original: sub_40c2c2 at 0x40c2c2
-// Returns 0, or the result of the text-entry widget's first virtual method.
 // Draws the message log, the HUD tooltip values under the cursor (y >= 0x17c) or the hover text of the
 // map object under the cursor, the text-entry prompt, then blits one icon per message.
 /** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
@@ -157,12 +156,9 @@ export function drawMessagesAndTooltips(screen: CGameScreen) {
   drawMessageIcons(screen, backBuf);
   const widget = screen.textEntryWidget;
   if (widget !== 0) {
-    // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw. Divergence: on its early exits
-    // draw() returns nothing; the original returns a stale value (the CTextWidget vtable pointer) and the port
-    // returns undefined. The only caller ignores the result.
-    return widget.draw();
+    // textEntryWidget is either 0 or a CTextWidget, so this is CTextWidget.draw.
+    widget.draw();
   }
-  return 0;
 }
 
 // drawMessagesAndTooltips, part 1: the message log, one line per message, coloured by message kind.

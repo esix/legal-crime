@@ -177,7 +177,7 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
   const offset = character.getDrawOffset(0);
   const visible = character.isVisible();
   if (visible === 0) {
-    return visible;
+    return;
   }
   let frame: number;
   let showsShotEffect = false;            // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
@@ -232,11 +232,10 @@ export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: numb
   const y = (baseY + offset.dy) | 0;
   const x = (drawX + offset.dx) | 0;
   const spriteId = character.getSpriteId();
-  const result = tileSet.drawSprite(int16(spriteId), x, y, frame);
+  tileSet.drawSprite(int16(spriteId), x, y, frame);
   if (showsShotEffect) {
     character.shotEffectFrame = (character.shotEffectFrame + 1) | 0;
   }
-  return result;
 }
 
 /** drawMobile's attack frame from a per-type table, indexed [ticksPerSecond][animFrame]; animFrame wraps past 9. */

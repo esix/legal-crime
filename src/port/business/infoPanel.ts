@@ -36,7 +36,7 @@ export function drawBusinessInfoPanel(building: CBusinessBuilding, surface: CTil
     fillRivalBuildingButtons(building);
   }
   const spriteId = building.getSpriteId();
-  return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+  surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
 }
 
 // Part of drawBusinessInfoPanel (sub_421370): the open business type menu (BUILDING_COMMAND.MENU_BOOTLEGGING ..

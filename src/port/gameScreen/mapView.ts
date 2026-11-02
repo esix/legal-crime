@@ -468,7 +468,6 @@ function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
 }
 
 // Original: sub_40b914 at 0x40b914
-// Returns 0.
 // Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
 // MAP_SPRITE.ORDER_TARGET_MARKER animation, the group number above selected units and the rubber-band rectangle.
 /** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
@@ -484,5 +483,4 @@ export function drawMapView(screen: CGameScreen) {
   drawOrderTargetMarker(screen);
   drawGroupNumbers(screen, backBuf);
   drawRubberBand(screen, backBuf);
-  return 0;
 }

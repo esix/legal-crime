@@ -13,7 +13,7 @@ import type { CCharacter, CGameScreen, CLocalPlayer, CMapObject, CStaticObject, 
 import type { PixelRect, Surface } from "../../host/display.ts";
 
 // Original: sub_40dd60 at 0x40dd60
-// Returns the new value of G.blinkPhase (toggled each call; it makes flashing objects blink).
+// Toggles G.blinkPhase each call; it makes flashing objects blink.
 // Renders the minimap terrain into the off-screen surface (minimapSurface) once, blits it, then draws the live
 // minimap layer (objects and the viewport frame) straight into the back buffer.
 // A map whose diamond (width + height pixels across) does not fit the 200 x 200 minimap is drawn at half scale,
@@ -58,7 +58,6 @@ export function drawMinimap(screen: CGameScreen) {
   live.commit();
   const value = (1 - G.blinkPhase) | 0;
   G.blinkPhase = value;
-  return value;
 }
 
 // Original: sub_40df43 at 0x40df43

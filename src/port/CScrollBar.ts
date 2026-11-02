@@ -56,51 +56,50 @@ export class CScrollBar extends CTextWidgetBase {
     declare stepMode: number;
     // Original: sub_406a95 at 0x406a95
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
-    // Returns the back buffer on the early exits, otherwise the last drawSurface result.
     draw() {
       const backBuffer = G.app.getBackBuffer() as Surface;
-      let result: Surface | number = backBuffer;
       if (((this.maxValue - this.minValue) | 0) === 0) {
-        return result;
+        return;
       }
       const source = this.sourceSurface;
       if (!source) {
-        return result;
+        return;
       }
       if (this.decButtonSrcRect.left !== this.decButtonSrcRect.right && this.pressedPart !== 2) {
-        result = backBuffer.drawSurface(source, this.decButtonSrcRect, this.barLeft, this.barTop);
+        backBuffer.drawSurface(source, this.decButtonSrcRect, this.barLeft, this.barTop);
       } else if (this.decButtonPressedSrcRect.left !== this.decButtonPressedSrcRect.right && this.pressedPart === 2) {
-        result = backBuffer.drawSurface(this.sourceSurface, this.decButtonPressedSrcRect, this.barLeft, this.barTop);
+        backBuffer.drawSurface(this.sourceSurface, this.decButtonPressedSrcRect, this.barLeft, this.barTop);
       }
       if (this.isVertical !== 0) {
         const minValue = this.minValue;
         const scaled = Math.imul((this.currentValue - minValue) | 0, this.trackLength);
         const thumbY = (idiv32(scaled, (this.maxValue - minValue) | 0, 0x406b37) + this.trackOrigin) | 0;
-        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, this.barLeft, thumbY);
+        backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, this.barLeft, thumbY);
       } else {
         // same thumb position formula
         const minValue = this.minValue;
         const scaled = Math.imul((this.currentValue - minValue) | 0, this.trackLength);
         const thumbX = (idiv32(scaled, (this.maxValue - minValue) | 0, 0x406b69) + this.trackOrigin) | 0;
-        result = backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, thumbX, this.barTop);
+        backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, thumbX, this.barTop);
       }
       const incLeft = this.incButtonSrcRect.left;
       const incRight = this.incButtonSrcRect.right;
       if (incLeft !== incRight && this.pressedPart !== 3) {
         const y = (this.barBottom - ((this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0)) | 0;
         const x = (this.barRight - ((incRight - incLeft) | 0)) | 0;
-        return backBuffer.drawSurface(this.sourceSurface, this.incButtonSrcRect, x, y);
+        backBuffer.drawSurface(this.sourceSurface, this.incButtonSrcRect, x, y);
+        return;
       }
       if (this.incButtonPressedSrcRect.left === this.incButtonPressedSrcRect.right) {
-        return result;
+        return;
       }
       if (this.pressedPart !== 3) {
-        return result;
+        return;
       }
       // positioned by the unpressed increment button's size
       const y = (this.barBottom - ((this.incButtonSrcRect.bottom - this.incButtonSrcRect.top) | 0)) | 0;
       const x = (this.barRight - ((this.incButtonSrcRect.right - this.incButtonSrcRect.left) | 0)) | 0;
-      return backBuffer.drawSurface(this.sourceSurface, this.incButtonPressedSrcRect, x, y);
+      backBuffer.drawSurface(this.sourceSurface, this.incButtonPressedSrcRect, x, y);
     }
 
     // Original: sub_406a34 at 0x406a34

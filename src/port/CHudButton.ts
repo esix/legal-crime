@@ -80,7 +80,7 @@ export class CHudButton {
       // signed w/2, truncating (width is an int32)
       let centerX = (this.width / 2) | 0;
       centerX = (centerX + this.x) | 0;
-      return spriteDrawer.drawSprite(sprite, centerX, bottomY, -1);
+      spriteDrawer.drawSprite(sprite, centerX, bottomY, -1);
     }
 
     // Original: sub_4020b2 at 0x4020b2
@@ -114,7 +114,6 @@ export class CHudButton {
         // line 2
         drawText(backSurf, line2, line2.length, 0xe8, 0x23a, font, textColor);
       }
-      return 0;
     }
 
     // Original: sub_4022e0 at 0x4022e0

@@ -507,10 +507,11 @@ export function drawInfoPanel(character: CCharacter, surface: CTileSet, shiftHel
   const state = character.actionState;
   if (state >= ACTION_STATE.DYING_FIRST && state <= ACTION_STATE.GONE) {
     const sprite = character.getSpriteId();
-    return surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, 0);
+    surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, 0);
+    return;
   }
   const portrait = character.getPortraitSprite();
-  return surface.drawSprite(int16(portrait), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+  surface.drawSprite(int16(portrait), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
 }
 
 // Original: sub_42d5e8 at 0x42d5e8..0x42d886

@@ -130,7 +130,7 @@ export class CPoliceStation extends CStaticObject {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_429d94 at 0x429d94
@@ -141,12 +141,11 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429da0 at 0x429da0
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
-      const result = this.isVisible();
-      if (!result) {
-        return result;
+      if (!this.isVisible()) {
+        return;
       }
       const spriteId = this.getSpriteId();
-      return tileDrawer.drawSprite(int16(spriteId), x, y, -1);
+      tileDrawer.drawSprite(int16(spriteId), x, y, -1);
     }
 
     // Original: sub_429dd2 at 0x429dd2
@@ -155,7 +154,7 @@ export class CPoliceStation extends CStaticObject {
       // The parent block of a live police station is always a CCityBlock.
       const parent = this.parentBlock as CCityBlock;
       const spriteId = parent.getCellSpriteIndex(cellPos);
-      return tileDrawer.drawSprite(int16(spriteId), x, y, -1);
+      tileDrawer.drawSprite(int16(spriteId), x, y, -1);
     }
 
     // Original: sub_429e02 at 0x429e02

@@ -482,7 +482,7 @@ export abstract class CMapObject extends CGameObject {
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_438b50 at 0x438b50
@@ -490,7 +490,6 @@ export abstract class CMapObject extends CGameObject {
     markSeen() {
       const now = this.world.getGameTimeValue();
       this.lastSeenTime = now | 0;
-      return now;
     }
 
     // Original: sub_438b80 at 0x438b80

@@ -29,8 +29,7 @@ export class CEmptyLot extends CStaticObject {
       clearLargeHudButtons();
       // CEmptyLotSprite overrides getSpriteId.
       const spriteId = this.getSpriteId();
-      // the drawSprite result is returned
-      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_420a70 at 0x420a70

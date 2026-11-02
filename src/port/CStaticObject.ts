@@ -118,24 +118,21 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_438bb1 at 0x438bb1
     // Draws this object's sprite, then its first occupant's.
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
-      let result = this.isVisible();
-      if (result === 0) {
-        return result;
+      if (this.isVisible() === 0) {
+        return;
       }
       const list = this.occupants;
       const occupant = list.seek(LIST_OP.FIRST, 0);
       const spriteId = this.getSpriteId();
-      result = tileDrawer.drawSprite(int16(spriteId), x, y, -1);
+      tileDrawer.drawSprite(int16(spriteId), x, y, -1);
       if (occupant === 0) {
-        return result;
+        return;
       }
-      result = occupant.isVisible();
-      if (result === 0) {
-        return result;
+      if (occupant.isVisible() === 0) {
+        return;
       }
       const occupantSpriteId = occupant.getSpriteId();
-      result = tileDrawer.drawSprite(int16(occupantSpriteId), x, y, -1);
-      return result;
+      tileDrawer.drawSprite(int16(occupantSpriteId), x, y, -1);
     }
 
     // Original: sub_438c20 at 0x438c20
@@ -242,7 +239,6 @@ export abstract class CStaticObject extends CMapObject {
       if (lastFrame > this.selectionMarkerFrame) {
         this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0;
       }
-      return lastFrame;
     }
 
     // Original: sub_4393c6 at 0x4393c6

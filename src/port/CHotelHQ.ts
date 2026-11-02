@@ -263,7 +263,7 @@ export class CHotelHQ extends CStaticObject {
         }
       }
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_415d24 at 0x415d24
@@ -298,7 +298,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415de0 at 0x415de0
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       const spriteId = this.getSpriteId();
-      return tileDrawer.drawSprite(int16(spriteId), x, y, -1);
+      tileDrawer.drawSprite(int16(spriteId), x, y, -1);
     }
 
     // Original: sub_415e07 at 0x415e07
@@ -307,27 +307,30 @@ export class CHotelHQ extends CStaticObject {
     draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
       const parent = this.parentBlock as CCityBlock;
       const cellSprite = parent.getCellSpriteIndex(cellPos);
-      const result = tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
+      tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
       if (this.localRelation === RELATION.SELF) {
         if ((this.parentBlock as CCityBlock).isBrownoutOver()) {
-          return tileDrawer.drawSprite(MAP_SPRITE.HQ_OWN, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+          tileDrawer.drawSprite(MAP_SPRITE.HQ_OWN, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+          return;
         }
       } else {
         const relation = this.localRelation;
         if (relation === RELATION.ENEMY) {
           if ((this.parentBlock as CCityBlock).isBrownoutOver()) {
-            return tileDrawer.drawSprite(MAP_SPRITE.HQ_ENEMY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            tileDrawer.drawSprite(MAP_SPRITE.HQ_ENEMY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            return;
           }
         } else {
           if (relation !== RELATION.ALLY) {
-            return result;
+            return;
           }
           if ((this.parentBlock as CCityBlock).isBrownoutOver()) {
-            return tileDrawer.drawSprite(MAP_SPRITE.HQ_ALLY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            tileDrawer.drawSprite(MAP_SPRITE.HQ_ALLY, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+            return;
           }
         }
       }
-      return tileDrawer.drawSprite(MAP_SPRITE.HQ_BROWNOUT, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+      tileDrawer.drawSprite(MAP_SPRITE.HQ_BROWNOUT, x, (y + BUILDING_Y_OFFSET) | 0, -1);
     }
 
     // Original: sub_415ed7 at 0x415ed7

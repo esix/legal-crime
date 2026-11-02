@@ -91,11 +91,11 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42ef07 at 0x42ef07
-    // Command panel plus portrait. shiftHeld is never read. Returns the drawSprite result.
+    // Command panel plus portrait. shiftHeld is never read.
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       setCarButtons(this);
       const sprite = this.getPortraitSprite();
-      return surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+      surface.drawSprite(int16(sprite), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_42f003 at 0x42f003
@@ -262,8 +262,8 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f494 at 0x42f494
-    // Neither argument is read. Decrements stepCountdown by 3 (clamped at 0), then returns getAnimationKind();
-    // if its low word is an ANIMATION_KIND, animFrame is reset first.
+    // Neither argument is read. Decrements stepCountdown by 3 (clamped at 0); if the low word of getAnimationKind() is
+    // an ANIMATION_KIND, animFrame is reset.
     advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = int16(this.stepCountdown + -3);
@@ -277,7 +277,6 @@ export class CCadillac extends CCharacter {
       if (kindIdx >= 0 && kindIdx <= 3) {
         this.animFrame = 0;
       }
-      return animKind;
     }
 
     // Original: sub_42f4e0 at 0x42f4e0

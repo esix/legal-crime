@@ -107,14 +107,11 @@ export class CTextWidget extends CTextWidgetBase {
                 }
             }
         }
-        let result = readTickCount();
-        if ((result | 0) <= ((this.lastBlinkTick + 0x1f4) | 0)) {
-            return result;
+        if ((readTickCount() | 0) <= ((this.lastBlinkTick + 0x1f4) | 0)) {
+            return;
         }
         this.lastBlinkTick = readTickCount() >>> 0;
-        result = (1 - this.isCaretVisible) | 0;
-        this.isCaretVisible = result;
-        return result;
+        this.isCaretVisible = (1 - this.isCaretVisible) | 0;
     }
 
     // Original: sub_406470 at 0x406470

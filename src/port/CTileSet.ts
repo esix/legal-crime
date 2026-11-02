@@ -132,20 +132,19 @@ export class CTileSet {
       destX = (destX - ((width / 2) | 0)) | 0;
       const height = tileObj.getHeight();
       destY = (destY - height) | 0;
-      // The early exits return the last value the original computed.
       if (this.clipRight < destX) {
-        return height;
+        return;
       }
       const spriteRight = (tileObj.getWidth() + destX) | 0;
       if (spriteRight < this.clipLeft) {
-        return spriteRight;
+        return;
       }
       if (this.clipBottom < destY) {
-        return spriteRight;
+        return;
       }
       const spriteBottom = (tileObj.getHeight() + destY) | 0;
       if (spriteBottom < this.clipTop) {
-        return spriteBottom;
+        return;
       }
       const clipLeft = this.clipLeft;
       if (clipLeft > destX) {
@@ -169,7 +168,7 @@ export class CTileSet {
       if (drawBottom > clipBottom) {
         rect.bottom = (rect.bottom - ((drawBottom - clipBottom) | 0)) | 0;
       }
-      return backBuffer.drawSurface(srcSurface, rect, destX, destY);
+      backBuffer.drawSurface(srcSurface, rect, destX, destY);
     }
 
     // Original: sub_437910 at 0x437910

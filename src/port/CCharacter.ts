@@ -534,10 +534,10 @@ export class CCharacter extends CMobileObject {
     playEventSound(eventId: number) { playEventSound(this, eventId); }
 
     /** Fills the HUD buttons and portrait of the info panel for this unit (character/commands.ts). */
-    drawInfoPanel(surface: CTileSet, shiftHeld: number) { return drawInfoPanel(this, surface, shiftHeld); }
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) { drawInfoPanel(this, surface, shiftHeld); }
 
     /** Fills the HUD buttons of the group panel for this unit (character/commands.ts). */
-    drawGroupPanel(surface: CTileSet, shiftHeld: number) { return drawGroupPanel(this, surface, shiftHeld); }
+    drawGroupPanel(surface: CTileSet, shiftHeld: number) { drawGroupPanel(this, surface, shiftHeld); }
 
     /** 1 if the HUD command needs a target cell (see CMapObject.needsTargetCell) (character/commands.ts). */
     needsTargetCell(commandId: number) { return needsTargetCell(this, commandId); }
@@ -682,10 +682,10 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Animation tick (character/animation.ts). */
-    advanceAnimation(tileSet: CTileSet, force: number): void { return advanceAnimation(this, tileSet, force); }
+    advanceAnimation(tileSet: CTileSet, force: number): void { advanceAnimation(this, tileSet, force); }
 
     /** Draws the unit at (drawX, drawY) (character/animation.ts). */
-    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { return drawMobile(this, tileSet, drawX, drawY, animate); }
+    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { drawMobile(this, tileSet, drawX, drawY, animate); }
 
     // Original: sub_42eb70 at 0x42eb70
     // Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId().

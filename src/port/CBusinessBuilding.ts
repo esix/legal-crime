@@ -198,7 +198,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /** Sets up this building's HUD buttons and draws its portrait in the info panel (business/infoPanel.ts). */
-    drawInfoPanel(surface: CTileSet, shiftHeld: number) { return drawBusinessInfoPanel(this, surface, shiftHeld); }
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) { drawBusinessInfoPanel(this, surface, shiftHeld); }
 
     // Original: sub_421c53 at 0x421c53
     getKind() {
@@ -439,16 +439,14 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422244 at 0x422244
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
-      let value = this.isVisible();
-      if (value !== 0) {
-        value = this.getSpriteId();
-        value = tileDrawer.drawSprite(int16(value), x, y, -1);
+      if (this.isVisible() !== 0) {
+        const spriteId = this.getSpriteId();
+        tileDrawer.drawSprite(int16(spriteId), x, y, -1);
       }
-      return value;
     }
 
     /** Draws the ground sprite, then the building sprite for its relation and category (business/drawing.ts). */
-    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) { return drawBusiness(this, tileDrawer, x, y, cellPos, animate); }
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) { drawBusiness(this, tileDrawer, x, y, cellPos, animate); }
 
     // Original: sub_422af4 at 0x422af4
     // Income of businessType scaled by incomePercent / 100, the condition factor, the district factor (legal

@@ -60,11 +60,11 @@ const UNOWNED_Y_OFFSET = -15;
 
 // Original: sub_422276 at 0x422276
 // Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
-// when animate is set. Returns the result of the last drawSprite call.
+// when animate is set.
 export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
   const parent = building.parentBlock as CCityBlock;
-  let baseResult = parent.getCellSpriteIndex(cellPos);
-  baseResult = tileDrawer.drawSprite(int16(baseResult), x, y, -1);
+  const groundSprite = parent.getCellSpriteIndex(cellPos);
+  tileDrawer.drawSprite(int16(groundSprite), x, y, -1);
 
   if (building.localRelation === RELATION.NO_OWNER) {
     if (animate !== 0) {
@@ -72,7 +72,8 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
     }
     const blk = building.parentBlock as CCityBlock;
     blk.isBrownoutOver();   // the original calls it here and ignores the result (it only reads the clock)
-    return tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + UNOWNED_Y_OFFSET) | 0, building.buildingAnimFrame);
+    tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + UNOWNED_Y_OFFSET) | 0, building.buildingAnimFrame);
+    return;
   }
 
   const relation = building.localRelation;
@@ -84,7 +85,7 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
   } else if (relation === RELATION.ALLY) {
     sprites = ALLY_RELATION_SPRITES;
   } else {
-    return baseResult;
+    return;
   }
   const isLegal = BUSINESS_TYPES[building.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL;
   if (animate !== 0) {
@@ -97,12 +98,13 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
   const blk = building.parentBlock as CCityBlock;
   if (blk.isBrownoutOver() === 0) {
     const brownoutSprite = isLegal ? LEGAL_BROWNOUT_SPRITE : pickIllegalBuildingSprite(building, BROWNOUT_SPRITES);
-    return tileDrawer.drawSprite(brownoutSprite, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+    tileDrawer.drawSprite(brownoutSprite, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+    return;
   }
   // Without an active collector the local player's own building does not animate.
   const frame = (relation === RELATION.SELF && building.collectorActive === 0) ? 0 : building.buildingAnimFrame;
   const sprite = isLegal ? sprites.legal : pickIllegalBuildingSprite(building, sprites.illegal);
-  return tileDrawer.drawSprite(sprite, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+  tileDrawer.drawSprite(sprite, x, (y + BUILDING_Y_OFFSET) | 0, frame);
 }
 
 // Helper (not an original function): the animation step of draw(): the next frame of spriteId, wrapping at its frame

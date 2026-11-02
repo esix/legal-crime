@@ -238,5 +238,4 @@ export function drawBudgetPanel(screen: CGameScreen) {
     fillRect(backBuffer, barRect.left, barRect.top, barRect.right, barRect.bottom, 0x00ff00);
     i = (i + 1) | 0;
   } while (ult(i, 5));
-  return 0;
 }

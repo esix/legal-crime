@@ -177,7 +177,7 @@ export class CCop extends CMobileObject {
         i = (i + 1) | 0;
       } while ((i >>> 0) < 9);
       const spriteId = this.getSpriteId();
-      return surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_423e61 at 0x423e61

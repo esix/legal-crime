@@ -126,7 +126,6 @@ export function drawCommandPanel(screen: CGameScreen): void {
 }
 
 // Original: sub_40c103 at 0x40c103
-// Returns the last drawSurface result.
 // Blits the menu button strip (GameButt.bmp) and, if a menu button is hovered (hoveredMenuButton >= 0),
 // its highlight cell from Menu.bmp.
 /** Blits the menu button strip and the highlight of the hovered menu button. */
@@ -138,7 +137,8 @@ export function drawMenuStrip(screen: CGameScreen) {
     srcRect.top = 0x2b;
     srcRect.right = 0xd0;
     srcRect.bottom = 0x38;
-    return backBuf.drawSurface(screen.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
+    backBuf.drawSurface(screen.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
+    return;
   }
   srcRect.left = 0xd0;
   srcRect.top = 0x2b;
@@ -198,5 +198,5 @@ export function drawMenuStrip(screen: CGameScreen) {
         break;
     }
   }
-  return backBuf.drawSurface(screen.menuSurface, srcRect, HUD.menuButton.left, HUD.menuButton.bottom);
+  backBuf.drawSurface(screen.menuSurface, srcRect, HUD.menuButton.left, HUD.menuButton.bottom);
 }

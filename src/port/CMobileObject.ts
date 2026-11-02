@@ -3,7 +3,7 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { highInt16, idiv32, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { highInt16, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { CMapObject, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
@@ -291,23 +291,18 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439764 at 0x439764
-    // The result is the last division's quotient or the animation kind; the only caller (CGameScreen) ignores it, and
-    // the overrides return other things (CPoliceCar a pointer, CCharacter nothing), hence unknown.
     /** Per-tick update: decrements step countdown and advances the animation frame. */
-    advanceAnimation(tileSet: CTileSet, force: number): unknown {
+    advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
         this.stepCountdown = int16(this.stepCountdown - 1);
       }
       const spriteId = int16(this.getSpriteId());
-      let result = this.getAnimationKind();
       // The original tests the sign of the kind: true for every ANIMATION_KIND.
-      if (int16(result) >= 0 || force !== 0) {
+      if (int16(this.getAnimationKind()) >= 0 || force !== 0) {
         const nextFrame = (this.animFrame + 1) | 0;
         const frameCount = tileSet.getTileFrameCount(spriteId);
-        result = idiv32(nextFrame, frameCount, 0x4397a9);
         this.animFrame = irem32(nextFrame, frameCount, 0x4397a9);
       }
-      return result;
     }
 
     // Original: sub_4397b4 at 0x4397b4
@@ -317,13 +312,13 @@ export abstract class CMobileObject extends CMapObject {
       const offset = this.getDrawOffset(0);
       const visible = this.isVisible();
       if (visible === 0) {
-        return visible;
+        return;
       }
       const frame = this.animFrame;
       const drawY = (baseY + offset.dy) | 0;
       const drawX = (x + offset.dx) | 0;
       const spriteId = int16(this.getSpriteId());
-      return tileSet.drawSprite(spriteId, drawX, drawY, frame);
+      tileSet.drawSprite(spriteId, drawX, drawY, frame);
     }
 
     // Original: sub_423f80 at 0x423f80
