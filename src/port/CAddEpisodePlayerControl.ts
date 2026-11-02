@@ -49,7 +49,7 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       if (this.spawnsStartingHq !== 0) {
         this.createStartingHqAndUnits(startPos, newPlayer);
       } else {
-        newPlayer.setBribePanelEnabled(0);
+        newPlayer.setRacketEconomyEnabled(0);
         const condition = new CPlayerEliminatedCondition().initPlayerEliminatedCondition(newPlayer);
         this.world.addVictoryCondition(condition);
       }

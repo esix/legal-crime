@@ -125,7 +125,7 @@ export class CPlayer extends CGameObject {
     declare relationTable: PlayerRelation[];
     declare timedEffectTimes: CPtr[];
     declare messageGroup: number;
-    declare bribePanelEnabled: number;
+    declare racketEconomyEnabled: number;
     // The original compares the world's local player with this inline.
     /** True if this is the world's local player. */
     private isLocalPlayer(): boolean {
@@ -795,19 +795,24 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432c60 at 0x432c60
-    /** Set flag that enables the bribery allocation panel; cleared when episode gives no HQ. */
-    setBribePanelEnabled(enabled: number) {
+    /** Sets the flag of isRacketEconomyEnabled; cleared when the episode gives the player no HQ. */
+    setRacketEconomyEnabled(enabled: number) {
       const flag = int16(enabled);
-      this.bribePanelEnabled = flag;
+      this.racketEconomyEnabled = flag;
       return flag;                              // the original returns only 16 defined bits
     }
 
     // Original: sub_432c80 at 0x432c80
-    /** Return flag deciding whether the bribery allocation panel is drawn. */
-    isBribePanelEnabled() {
+    /**
+     * 0 only for an episode player with no starting HQ (CAddEpisodePlayerControl). It decides three things: whether the
+     * local player's budget panel is drawn (CGameScreen.runFrame), whether a unit shows the Extort button
+     * (hasCommandButton), and whether a GO_TO or a plain click on a rival's business is an extortion
+     * (issueCommandAtCell, issueOrderOnTarget).
+     */
+    isRacketEconomyEnabled() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
       // 16-bit value. Each caller extends it itself, so nothing differs.
-      return this.bribePanelEnabled;
+      return this.racketEconomyEnabled;
     }
 
     // Original: sub_432ca0 at 0x432ca0
@@ -930,7 +935,7 @@ export class CPlayer extends CGameObject {
         this.categoryIncome[cat] = 0;
         this.categoryIncomeMultiplier[cat] = toFloat32(fromInt32(0));
       }
-      this.bribePanelEnabled = 1;
+      this.racketEconomyEnabled = 1;
       return this;
     }
 

@@ -220,7 +220,7 @@ export function issueCommandAtCell(character: CCharacter, commandId: number, cel
         const cellOwner = cellObj.getOwner();
         const myOwner = character.owner;
         if (cellOwner !== myOwner && myOwner !== 0) {
-          if (uint16(myOwner.isBribePanelEnabled()) !== 0) {
+          if (uint16(myOwner.isRacketEconomyEnabled()) !== 0) {
             const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
             return character.world.issueCommand(command);
           }
@@ -367,7 +367,7 @@ export function issueOrderOnTarget(character: CCharacter, target: CStaticObject,
     const player = character.owner;
     if (!player) {
       order = 0;
-    } else if ((player.isBribePanelEnabled() & 0xffff) !== 0) {
+    } else if ((player.isRacketEconomyEnabled() & 0xffff) !== 0) {
       order = 0;
     }
   }
@@ -437,7 +437,7 @@ export function canExecuteCommand(character: CCharacter, commandId: number) {
 // Original: sub_42cce5 at 0x42cce5
 /**
  * Returns 1 if the command panel shows the button for this command id. Beyond canExecuteCommand it adds the extort
- * gate (isBribePanelEnabled) and refuses STAND_GROUND, FRENZY, FORCE_GO_TO and FORCE_ATTACK. A new id goes in both
+ * gate (isRacketEconomyEnabled) and refuses STAND_GROUND, FRENZY, FORCE_GO_TO and FORCE_ATTACK. A new id goes in both
  * functions.
  */
 export function hasCommandButton(character: CCharacter, commandId: number) {
@@ -446,7 +446,7 @@ export function hasCommandButton(character: CCharacter, commandId: number) {
   if (character.world.getLocalPlayer() === character.owner) {
     if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.EXTORT) {
-      if (((character.owner as CPlayer).isBribePanelEnabled() & 0xffff) === 0) return 0;
+      if (((character.owner as CPlayer).isRacketEconomyEnabled() & 0xffff) === 0) return 0;
     }
     if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT ||
         cmd === UNIT_COMMAND.PATROL) return 1;

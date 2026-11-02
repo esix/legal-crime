@@ -499,7 +499,7 @@ export class CGameScreen {
       drawCommandPanel(this);
       drawMapView(this);
       drawMinimap(this);
-      if (((this.world.getLocalPlayer() as CLocalPlayer).isBribePanelEnabled() & 0xffff) !== 0) {
+      if (((this.world.getLocalPlayer() as CLocalPlayer).isRacketEconomyEnabled() & 0xffff) !== 0) {
         drawBudgetPanel(this);
       }
       drawMessagesAndTooltips(this);
