@@ -152,7 +152,7 @@ export abstract class CMobileObject extends CMapObject {
     // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
     declare hostObject: CMapObject;
     declare mobileCellPos: number;      // packed x | y << 16
-    declare unused30: number;           // written (0, as two 16-bit halves) by the constructor, never read
+    declare unused30: number;           // written (0; two 16-bit halves in the original) by the constructor, never read
     declare stepCountdown: number;
     declare animFrame: number;
 
@@ -334,8 +334,7 @@ export abstract class CMobileObject extends CMapObject {
       this.hostObject = host;
       this.stepCountdown = 0;
       setClass(this, CMobileObject);
-      this.unused30 = setLo16(this.unused30, 0);    // written as two 16-bit halves
-      this.unused30 = setHi16(this.unused30, 0);
+      this.unused30 = 0;
       this.animFrame = 0;
       return this;
     }

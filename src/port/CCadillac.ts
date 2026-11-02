@@ -4,7 +4,7 @@
 // Original: vtable 0x48563c, size 0x10c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { idiv32, int16, setLo16 } from "../runtime/mem.ts";
+import { idiv32, int16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, setGameHudButton } from "./app.ts";
 import { ACTION_STATE, CCharacter, CHARACTER_EVENT, CObjectActionCommand, CUnitOrderCommand, ORDER_ACTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { isFightVisible } from "./character/combat.ts";
@@ -144,7 +144,7 @@ export class CCadillac extends CCharacter {
       let count = 0;
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         if (this.passengers[slot] !== 0) {
-          count = setLo16(count, count + 1);   // a 16-bit increment; the upper half stays 0
+          count = count + 1;
         }
       }
       return count;

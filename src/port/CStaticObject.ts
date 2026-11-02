@@ -4,7 +4,7 @@
 // Original: vtable 0x475920, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, pack16, setLo16 } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { CMapObject, CObList, NEVER_SEEN_TIME, setClass } from "./classes.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, STRUCTURE_KIND } from "./ids.ts";
@@ -303,7 +303,7 @@ export abstract class CStaticObject extends CMapObject {
       }
       do {
         if (occupant.isAlive() !== 0) {
-          count = setLo16(count, count + 1);   // a 16-bit increment; the upper half stays 0
+          count = count + 1;
         }
         occupant = list.seek(LIST_OP.NEXT, 0);
       } while (occupant !== 0);

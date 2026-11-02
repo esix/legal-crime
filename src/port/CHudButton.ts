@@ -209,7 +209,7 @@ export class CHudButton {
     // Original: sub_414d40 at 0x414d40
     /** Returns 1 if a command sprite is assigned (sprite index >= 0), else 0. */
     hasCommand() {
-      return (this.spriteIndex >>> 31) === 0 ? 1 : 0;   // the sign bit clear: spriteIndex >= 0
+      return this.spriteIndex >= 0 ? 1 : 0;
     }
 
     // Original: sub_414d60 at 0x414d60

@@ -3,7 +3,7 @@
 // <imports>
 import { frameRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { byteN, highInt16, highUint16, idiv32, int16, irem32, pack16, setByteN, setHi16, setLo16, ugt, uint16 } from "../../runtime/mem.ts";
+import { highInt16, highUint16, idiv32, int16, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../../runtime/mem.ts";
 import { VK_PRIOR } from "../../runtime/winsdk.ts";
 import { CTileSet } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -46,8 +46,7 @@ export function viewY(screen: CGameScreen, y: number): number {
 // (The original stores the cell through a pointer and returns the x quotient.)
 /** Projects a map-space screen point to a packed map cell (x low 16 bits, y high 16 bits). */
 export function screenToCell(screen: CGameScreen, screenX: number, screenY: number): number {
-  // signed screenX / 2, truncating toward zero
-  const halfX = ((screenX - (screenX >> 31)) | 0) >> 1;
+  const halfX = (screenX / 2) | 0;
   const rowOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.height);
   const cellY = idiv32((rowOrigin + ((screenY - halfX) | 0)) | 0, TILE.height, 0x414ac7);
   const rowStart = Math.imul(int16(cellY), TILE.height);
@@ -363,8 +362,7 @@ export function drawMapView(screen: CGameScreen) {
       } else {
         rowCell = setHi16(rowCell, highUint16(rowCell) + 1);
       }
-      // the dword only ever holds 0/1, so the low-byte xor is the dword xor
-      stepX = setByteN(stepX, 0, byteN(stepX, 0) ^ 1);
+      stepX ^= 1;
       ({ x: posX, y: posY } = cellToScreen(screen, cell));
       let drawY = viewY(screen, posY);
       let drawX = viewX(screen, posX);

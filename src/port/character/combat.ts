@@ -243,9 +243,8 @@ export function attack(character: CCharacter, target: CMapObject): void {
     character.fireAnimCounter = int16(character.fireAnimCounter + 1);
   }
   if (character.getUnitType() === UNIT_TYPE.SNIPER) {
-    // signed /2, toward zero
     const fireInterval = int16(character.getFireInterval());
-    const half = (fireInterval - (fireInterval >> 31)) >> 1;
+    const half = (fireInterval / 2) | 0;
     if (half < character.attackTickCount) {
       if ((character.world as CWorld | 0) !== 0) {
         const targetOwner = target.getOwner();
