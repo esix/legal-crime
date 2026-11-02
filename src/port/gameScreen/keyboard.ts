@@ -7,7 +7,6 @@ import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
 import { VK_CONTROL, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
-import { crtOperatorDelete } from "../crt.ts";
 import { CURSOR } from "../hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { isKeyDown } from "../keyState.ts";
@@ -15,6 +14,7 @@ import { SOUND } from "../soundIds.ts";
 import { FIRST_SMALL_BUTTON } from "./layout.ts";
 import { centerViewOnCell } from "./mapView.ts";
 import { UNIT_GROUP_COUNT, toggleObjectSelection } from "./selection.ts";
+import { openSubWindow } from "./subWindows.ts";
 // </imports>
 import type { CGameScreen } from "../classes.ts";
 
@@ -172,7 +172,9 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.MESSAGE_OR_RECRUIT_2: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
       if (isKeyDown(VK_CONTROL)) {
-        openMessageSendWindow(screen);
+        if (screen.messageSendWindow === 0) {
+          openSubWindow(screen, "messageSendWindow", new CMessageSendWindow().initMessSend(screen.world));
+        }
         return;
       }
       orderRecruitSlot(2);
@@ -200,7 +202,9 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.RANK_OR_RECRUIT_8: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
       if (isKeyDown(VK_CONTROL)) {
-        openRankWindow(screen);
+        if (screen.rankWindow === 0) {
+          openSubWindow(screen, "rankWindow", new CRankWindow().initGameRank(screen.world));
+        }
         return;
       }
       orderRecruitSlot(8);
@@ -208,7 +212,9 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.MONEY_OR_BUTTON_0: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
       if (isKeyDown(VK_CONTROL)) {
-        openMoneyWindow(screen);
+        if (screen.moneyWindow === 0) {
+          openSubWindow(screen, "moneyWindow", new CMoneyWindow().initMoneyWin(screen.world));
+        }
         return;
       }
       armLargeButton(0, CURSOR.GOTO);
@@ -216,7 +222,9 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     }
     case KEY_ACTION.ALLY_OR_BUTTON_1: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
       if (isKeyDown(VK_CONTROL)) {
-        openAllyWindow(screen);
+        if (screen.allyWindow === 0) {
+          openSubWindow(screen, "allyWindow", new CAllyWindow().initAllyWin(screen.world));
+        }
         return;
       }
       armLargeButton(1, CURSOR.ATTACK);
@@ -274,90 +282,6 @@ function centerViewOnFirstHq(screen: CGameScreen) {
   }
   centerViewOnCell(screen, headquarters.getPosition());
   playGameSound(SOUND.CLICK, 0);
-}
-
-// onKeyDown, Ctrl+M: opens the message window unless it is open (and deletes it again if it fails to open).
-function openMessageSendWindow(screen: CGameScreen) {
-  if (screen.messageSendWindow !== 0) {
-    return;
-  }
-  const newWin = new CMessageSendWindow().initMessSend(screen.world);
-  screen.messageSendWindow = newWin;
-  if ((newWin as CMessageSendWindow | 0) === 0) {
-    return;
-  }
-  if ((screen.messageSendWindow as CMessageSendWindow).openWindow() !== 0) {
-    return;
-  }
-  const oldMsgWin = screen.messageSendWindow;
-  if ((oldMsgWin as CMessageSendWindow | 0) !== 0) {
-    oldMsgWin.destroyWindow();
-    crtOperatorDelete(screen.messageSendWindow);
-  }
-  screen.messageSendWindow = 0;
-}
-
-// onKeyDown, Ctrl+I: opens the rank window unless it is open (and deletes it again if it fails to open).
-function openRankWindow(screen: CGameScreen) {
-  if (screen.rankWindow !== 0) {
-    return;
-  }
-  const newWin = new CRankWindow().initGameRank(screen.world);
-  screen.rankWindow = newWin;
-  if ((newWin as CRankWindow | 0) === 0) {
-    return;
-  }
-  if ((screen.rankWindow as CRankWindow).openWindow() !== 0) {
-    return;
-  }
-  const oldRankWin = screen.rankWindow;
-  if ((oldRankWin as CRankWindow | 0) !== 0) {
-    oldRankWin.destroyWindow();
-    crtOperatorDelete(screen.rankWindow);
-  }
-  screen.rankWindow = 0;
-}
-
-// onKeyDown, Ctrl+G: opens the money window unless it is open (and deletes it again if it fails to open).
-function openMoneyWindow(screen: CGameScreen) {
-  if (screen.moneyWindow !== 0) {
-    return;
-  }
-  const newWin = new CMoneyWindow().initMoneyWin(screen.world);
-  screen.moneyWindow = newWin;
-  if ((newWin as CMoneyWindow | 0) === 0) {
-    return;
-  }
-  if ((screen.moneyWindow as CMoneyWindow).openWindow() !== 0) {
-    return;
-  }
-  const oldMoneyWin = screen.moneyWindow;
-  if ((oldMoneyWin as CMoneyWindow | 0) !== 0) {
-    oldMoneyWin.destroyWindow();
-    crtOperatorDelete(screen.moneyWindow);
-  }
-  screen.moneyWindow = 0;
-}
-
-// onKeyDown, Ctrl+A: opens the ally window unless it is open (and deletes it again if it fails to open).
-function openAllyWindow(screen: CGameScreen) {
-  if (screen.allyWindow !== 0) {
-    return;
-  }
-  const newWin = new CAllyWindow().initAllyWin(screen.world);
-  screen.allyWindow = newWin;
-  if ((newWin as CAllyWindow | 0) === 0) {
-    return;
-  }
-  if ((screen.allyWindow as CAllyWindow).openWindow() !== 0) {
-    return;
-  }
-  const oldAllyWin = screen.allyWindow;
-  if ((oldAllyWin as CAllyWindow | 0) !== 0) {
-    oldAllyWin.destroyWindow();
-    crtOperatorDelete(screen.allyWindow);
-  }
-  screen.allyWindow = 0;
 }
 
 // onKeyDown, 'D': issues large button 4's command to the first selected object, if it is one of the local player's

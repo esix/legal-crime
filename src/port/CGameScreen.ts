@@ -42,6 +42,7 @@ import { drawMinimap } from "./gameScreen/minimap.ts";
 import { onLeftButtonDown, onMouseButtonUp, onMouseMove, onRightButtonDown } from "./gameScreen/mouse.ts";
 import { UNIT_GROUP_COUNT, handleObjectNotification, selectNextObject, selectOnly } from "./gameScreen/selection.ts";
 import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
+import { SUB_WINDOW_FIELDS, closeSubWindow } from "./gameScreen/subWindows.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -279,25 +280,8 @@ export class CGameScreen {
         crtOperatorDelete(this.infoWindow);
         this.infoWindow = 0;
       }
-      if (this.allyWindow !== 0) {
-        this.allyWindow.destroyWindow();
-        crtOperatorDelete(this.allyWindow);
-        this.allyWindow = 0;
-      }
-      if (this.messageSendWindow !== 0) {
-        this.messageSendWindow.destroyWindow();
-        crtOperatorDelete(this.messageSendWindow);
-        this.messageSendWindow = 0;
-      }
-      if (this.rankWindow !== 0) {
-        this.rankWindow.destroyWindow();
-        crtOperatorDelete(this.rankWindow);
-        this.rankWindow = 0;
-      }
-      if (this.moneyWindow !== 0) {
-        this.moneyWindow.destroyWindow();
-        crtOperatorDelete(this.moneyWindow);
-        this.moneyWindow = 0;
+      for (const field of SUB_WINDOW_FIELDS) {
+        closeSubWindow(this, field);
       }
       if (this.textEntryWidget !== 0) {
         this.textEntryWidget.destructTextBox();

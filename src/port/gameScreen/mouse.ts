@@ -17,6 +17,7 @@ import { rebalanceSliders } from "./budget.ts";
 import { FIRST_SMALL_BUTTON, HUD, LARGE_BUTTONS, MENU_HOVER, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
 import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts";
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
+import { SUB_WINDOW_FIELDS, closeSubWindow, openSubWindow } from "./subWindows.ts";
 // </imports>
 import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObject } from "../classes.ts";
 
@@ -134,45 +135,14 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
     }
     return true;
   }
-  if (screen.allyWindow !== 0) {
-    if (screen.allyWindow.handleMouseDown(mouseX, mouseY) !== 0) {
-      if (screen.allyWindow) {
-        screen.allyWindow.destroyWindow();
-        crtOperatorDelete(screen.allyWindow);
+  for (const field of SUB_WINDOW_FIELDS) {
+    const win = screen[field];
+    if (win !== 0) {
+      if (win.handleMouseDown(mouseX, mouseY) !== 0) {
+        closeSubWindow(screen, field);
       }
-      screen.allyWindow = 0;
+      return true;
     }
-    return true;
-  }
-  if (screen.messageSendWindow !== 0) {
-    if (screen.messageSendWindow.handleMouseDown(mouseX, mouseY) !== 0) {
-      if (screen.messageSendWindow) {
-        screen.messageSendWindow.destroyWindow();
-        crtOperatorDelete(screen.messageSendWindow);
-      }
-      screen.messageSendWindow = 0;
-    }
-    return true;
-  }
-  if (screen.rankWindow !== 0) {
-    if (screen.rankWindow.handleMouseDown(mouseX, mouseY) !== 0) {
-      if (screen.rankWindow) {
-        screen.rankWindow.destroyWindow();
-        crtOperatorDelete(screen.rankWindow);
-      }
-      screen.rankWindow = 0;
-    }
-    return true;
-  }
-  if (screen.moneyWindow !== 0) {
-    if (screen.moneyWindow.handleMouseDown(mouseX, mouseY) !== 0) {
-      if (screen.moneyWindow) {
-        screen.moneyWindow.destroyWindow();
-        crtOperatorDelete(screen.moneyWindow);
-      }
-      screen.moneyWindow = 0;
-    }
-    return true;
   }
 
   return false;
@@ -196,72 +166,28 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
   if (menuHover > noButton && x >= MENU_ITEMS.allies.left && x <= MENU_ITEMS.allies.right && y >= MENU_ITEMS.allies.top && y <= MENU_ITEMS.allies.bottom) {
     screen.hoveredMenuButton = noButton;
     // (the original first deletes an open allyWindow here; there is none: an open window takes the click above)
-    screen.allyWindow = new CAllyWindow().initAllyWin(screen.world);
-    if (!screen.allyWindow) {
-      return 0;
-    }
-    if (screen.allyWindow.openWindow() !== 0) {
-      return 0;
-    }
-    if (screen.allyWindow) {
-      screen.allyWindow.destroyWindow();
-      crtOperatorDelete(screen.allyWindow);
-    }
-    screen.allyWindow = 0;
+    openSubWindow(screen, "allyWindow", new CAllyWindow().initAllyWin(screen.world));
     return 0;
   }
   // menu item: rank
   if (menuOpen !== 0 && x >= MENU_ITEMS.rank.left && x <= MENU_ITEMS.rank.right && y >= MENU_ITEMS.rank.top && y <= MENU_ITEMS.rank.bottom) {
     screen.hoveredMenuButton = noButton;
     // (the original first deletes an open rankWindow here; there is none: an open window takes the click above)
-    screen.rankWindow = new CRankWindow().initGameRank(screen.world);
-    if (!screen.rankWindow) {
-      return 0;
-    }
-    if (screen.rankWindow.openWindow() !== 0) {
-      return 0;
-    }
-    if (screen.rankWindow) {
-      screen.rankWindow.destroyWindow();
-      crtOperatorDelete(screen.rankWindow);
-    }
-    screen.rankWindow = 0;
+    openSubWindow(screen, "rankWindow", new CRankWindow().initGameRank(screen.world));
     return 0;
   }
   // menu item: message
   if (menuOpen !== 0 && x >= MENU_ITEMS.message.left && x <= MENU_ITEMS.message.right && y >= MENU_ITEMS.message.top && y <= MENU_ITEMS.message.bottom) {
     screen.hoveredMenuButton = noButton;
     // (the original first deletes an open messageSendWindow here; there is none: an open window takes the click above)
-    screen.messageSendWindow = new CMessageSendWindow().initMessSend(screen.world);
-    if (!screen.messageSendWindow) {
-      return 0;
-    }
-    if (screen.messageSendWindow.openWindow() !== 0) {
-      return 0;
-    }
-    if (screen.messageSendWindow) {
-      screen.messageSendWindow.destroyWindow();
-      crtOperatorDelete(screen.messageSendWindow);
-    }
-    screen.messageSendWindow = 0;
+    openSubWindow(screen, "messageSendWindow", new CMessageSendWindow().initMessSend(screen.world));
     return 0;
   }
   // menu item: money
   if (menuOpen !== 0 && x >= MENU_ITEMS.money.left && x <= MENU_ITEMS.money.right && y >= MENU_ITEMS.money.top && y <= MENU_ITEMS.money.bottom) {
     screen.hoveredMenuButton = noButton;
     // (the original first deletes an open moneyWindow here; there is none: an open window takes the click above)
-    screen.moneyWindow = new CMoneyWindow().initMoneyWin(screen.world);
-    if (!screen.moneyWindow) {
-      return 0;
-    }
-    if (screen.moneyWindow.openWindow() !== 0) {
-      return 0;
-    }
-    if (screen.moneyWindow) {
-      screen.moneyWindow.destroyWindow();
-      crtOperatorDelete(screen.moneyWindow);
-    }
-    screen.moneyWindow = 0;
+    openSubWindow(screen, "moneyWindow", new CMoneyWindow().initMoneyWin(screen.world));
     return 0;
   }
   // menu item: help
