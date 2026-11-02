@@ -55,6 +55,9 @@ const GRAPH = {
     unitStartValue: 2,          // start value of every unit-count line (graph mode 2)
 };
 
+// The graph's axis and zero line: solid.
+const AXIS_COLOR = 0x848c7b;
+
 /** CGameEndScreen.graphMode: which history the graph shows (the tab strip). */
 const GRAPH_MODE = { INCOME: 0, CASH: 1, UNITS: 2 };
 // The starting range of the income graph is INCOME_GRAPH_MIN..0; the cash graph starts at 0..starting money, or
@@ -382,9 +385,46 @@ export class CGameEndScreen {
     // labels and lines, then per player (last first) the legend entry, the polyline and, in a network game, the
     // name in the list of players whose ping is positive.
     private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0) {
+      const { graphMin, graphMax } = this.graphValueRange(stats);
+      this.drawGraphAxis(backBuffer, graphMin, graphMax);
+      const max80 = fromInt32(graphMax);
+      const maxD = toDouble(max80);                     // double max
+      const min80 = fromInt32(graphMin);
+      const minD = toDouble(min80);                     // double min
+      const rangeD = toDouble(sub(max80, min80));       // double range (max - min)
+      this.drawGraphZeroLine(backBuffer, graphMin, graphMax, minD, maxD);
+      let playerListY = 0;
+      let cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
+      if (cur >= 0) {
+        const startY = this.graphStartY(minD, rangeD);
+        const hasComm = (commObj === 0) ? 0 : 1;
+        // legend row y
+        let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
+        do {
+          this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD);
+          if (hasComm !== 0) {
+            const pingPlayer = stats.getPlayer(cur);
+            // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
+            // slot lookup compares the slot ids' low byte with the low byte of the player's heap address.
+            // Divergence: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids start
+            // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
+            const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
+            if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
+              const pingName = stats.getPlayerName(cur);
+              drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+              playerListY = (playerListY + 0xf) | 0;
+            }
+          }
+          legendY = (legendY + -0xf) | 0;
+          cur = (cur - 1) | 0;
+        } while (cur >= 0);
+      }
+    }
+
+    // drawHistoryGraph: the graph's range: graphMode's starting range, widened to every sample of every player.
+    private graphValueRange(stats: CAppStats) {
       let graphMin = 0;
       let graphMax = 0xa;
-      let playerListY = 0;
       // the starting range (any other mode keeps 0..10)
       {
         const rangeMode = this.graphMode;
@@ -432,23 +472,22 @@ export class CGameEndScreen {
           graphMax = minPlus5;
         }
       }
+      return { graphMin, graphMax };
+    }
+
+    // drawHistoryGraph: the labels of the y axis' two ends and the axis.
+    private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number) {
       // char[0x14]; fully written by sprintf before each use
       let numText = "";
       numText = format("%ld", graphMin);
       drawShadowedTextAligned(backBuffer, numText, 0xee, 0x1c2, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
       numText = format("%ld", graphMax);
       drawShadowedTextAligned(backBuffer, numText, 0xee, 0xb4, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
-      // Axis and zero line: solid 0x848c7b.
-      const axisColor = 0x848c7b;
-      drawLine(backBuffer, 0xf1, GRAPH.top, 0xf1, GRAPH.bottom, axisColor);
-      const max80 = fromInt32(graphMax);
-      const maxD = toDouble(max80);                     // double max
-      const min80 = fromInt32(graphMin);
-      const minD = toDouble(min80);                     // double min
-      const rangeD = toDouble(sub(max80, min80));       // double range (max - min)
-      // lineY is uninitialised in the original but never read before a write (graphMode is always 0, 1 or 2, so
-      // one of the stores below always runs first).
-      let lineY = 0;
+      drawLine(backBuffer, 0xf1, GRAPH.top, 0xf1, GRAPH.bottom, AXIS_COLOR);
+    }
+
+    // drawHistoryGraph: the line and label of value 0, when 0 is on the graph.
+    private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number) {
       if (graphMin < 0 && graphMax > 0) {
         // 457.0 - (-min * 280.0) / (max - min)
         const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
@@ -458,112 +497,95 @@ export class CGameEndScreen {
         // 465.0 - (-min * 280.0) / (max - min)
         const zeroLineY80 = sub(fromDouble(GRAPH.bottom),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
-        lineY = toDouble(zeroLineY80);
+        const zeroLineD = toDouble(zeroLineY80);
         const zeroLineY = crtFtol(zeroLineY80);
         // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
-        const zeroLineY2 = crtFtol(fromDouble(lineY));
-        drawLine(backBuffer, 0xf1, zeroLineY, 0x1ea, zeroLineY2, axisColor);
+        const zeroLineY2 = crtFtol(fromDouble(zeroLineD));
+        drawLine(backBuffer, 0xf1, zeroLineY, 0x1ea, zeroLineY2, AXIS_COLOR);
       } else {
         if (graphMin === 0) {
-          drawLine(backBuffer, 0xf1, GRAPH.bottom, 0x1ea, GRAPH.bottom, axisColor);
+          drawLine(backBuffer, 0xf1, GRAPH.bottom, 0x1ea, GRAPH.bottom, AXIS_COLOR);
         }
         if (graphMax === 0) {
-          drawLine(backBuffer, 0xf1, GRAPH.top, 0x1ea, GRAPH.top, axisColor);
+          drawLine(backBuffer, 0xf1, GRAPH.top, 0x1ea, GRAPH.top, AXIS_COLOR);
         }
       }
-      cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
-      if (cur >= 0) {
-        const incomeRefY = toDouble(sub(fromDouble(GRAPH.bottom),
+    }
+
+    // drawHistoryGraph: where every player's line starts: graphMode's start value on the graph, clamped to it.
+    // (The original tests the three modes one after the other; graphMode is never anything else.)
+    private graphStartY(minD: number, rangeD: number) {
+      let lineY: number;
+      if (this.graphMode === GRAPH_MODE.INCOME) {
+        lineY = toDouble(sub(fromDouble(GRAPH.bottom),
           div(mul(sub(fromDouble(GRAPH.incomeStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
-        const unitRefY = toDouble(sub(fromDouble(GRAPH.bottom),
+      } else if (this.graphMode === GRAPH_MODE.CASH) {
+        lineY = toDouble(sub(fromDouble(GRAPH.bottom),
+          div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
+      } else {
+        lineY = toDouble(sub(fromDouble(GRAPH.bottom),
           div(mul(sub(fromDouble(GRAPH.unitStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
-        const hasComm = (commObj === 0) ? 0 : 1;
-        // legend row y
-        let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
-        // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
-        // DC's default opaque white background, so the gaps of dotted and dashed lines are filled with white.
-        let lineStyle: LineStyle;
-        let lineColor = 0;
-        const gapColor = 0xffffff;
+      }
+      if (x87Lt(fromDouble(lineY), fromDouble(GRAPH.top))) {
+        lineY = GRAPH.top;
+      }
+      if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
+        lineY = GRAPH.bottom;
+      }
+      return crtFtol(fromDouble(lineY));
+    }
+
+    // drawHistoryGraph: one player's legend entry and polyline.
+    private drawPlayerLine(backBuffer: Surface, stats: CAppStats, player: number, legendY: number, startY: number, minD: number, rangeD: number) {
+      // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
+      // DC's default opaque white background, so the gaps of dotted and dashed lines are filled with white.
+      let lineStyle: LineStyle;
+      let lineColor = 0;
+      const gapColor = 0xffffff;
+      if (player < 0xb) {
+        lineStyle = 'solid';
+      } else if (player < 0x16) {
+        lineStyle = 'dot';
+      } else {
+        lineStyle = 'dash';
+      }
+      const colorIndex = player % 0xb;
+      if (!ugt(colorIndex, 0xa)) {                    // always true: player is 0 or more here
+        lineColor = PLAYER_LINE_COLORS[colorIndex];
+      }
+      const legendName = stats.getPlayerName(player);
+      drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, FONT.ARIAL14, ALIGNED_TEXT_COLOR.YELLOW);
+      drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
+      // The graph is a polyline starting at (0xf2, startY).
+      let penX = 0xf2;
+      let penY = startY;
+      let sample = 0;
+      if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
+        let sampleX = 0xfa;
         do {
-          if (cur < 0xb) {
-            lineStyle = 'solid';
-          } else if (cur < 0x16) {
-            lineStyle = 'dot';
-          } else {
-            lineStyle = 'dash';
-          }
-          const colorIndex = cur % 0xb;
-          if (!ugt(colorIndex, 0xa)) {                    // always true: cur is 0 or more here
-            lineColor = PLAYER_LINE_COLORS[colorIndex];
-          }
-          const legendName = stats.getPlayerName(cur);
-          drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, FONT.ARIAL14, ALIGNED_TEXT_COLOR.YELLOW);
-          drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
-          if (this.graphMode === GRAPH_MODE.INCOME) {
-            lineY = incomeRefY;
-          }
-          if (this.graphMode === GRAPH_MODE.CASH) {
-            lineY = toDouble(sub(fromDouble(GRAPH.bottom),
-              div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
-          }
-          if (this.graphMode === GRAPH_MODE.UNITS) {
-            lineY = unitRefY;
-          }
-          if (x87Lt(fromDouble(lineY), fromDouble(GRAPH.top))) {
-            lineY = GRAPH.top;
-          }
-          if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
-            lineY = GRAPH.bottom;
-          }
-          const startY = crtFtol(fromDouble(lineY));
-          // The graph is a polyline starting at (0xf2, startY).
-          let penX = 0xf2;
-          let penY = startY;
-          let sample = 0;
-          if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
-            let sampleX = 0xfa;
-            do {
-              const plotMode = this.graphMode;
-              if (plotMode === GRAPH_MODE.INCOME || plotMode === GRAPH_MODE.CASH || plotMode === GRAPH_MODE.UNITS) {
-                const baseY = fromDouble(GRAPH.bottom);  // kept as an 80-bit x87 value
-                const sampleVal = sampleOf(stats, plotMode, cur, sample);
-                // 465.0 - (v - min) * 280.0 / range
-                const sampleY80 = sub(baseY,
-                  div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
-                lineY = toDouble(sampleY80);
-                // compared with 185.0 before rounding
-                if (x87Lt(sampleY80, fromDouble(GRAPH.top))) {
-                  lineY = GRAPH.top;
-                }
-                if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
-                  lineY = GRAPH.bottom;
-                }
-                const sampleY = crtFtol(fromDouble(lineY));
-                drawLine(backBuffer, penX, penY, sampleX, sampleY, lineColor, lineStyle, gapColor);
-                penX = sampleX;
-                penY = sampleY;
-              }
-              sampleX = (sampleX + 8) | 0;
-              sample = (sample + 1) | 0;
-            } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
-          }
-          if (hasComm !== 0) {
-            const pingPlayer = stats.getPlayer(cur);
-            // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
-            // slot lookup compares the slot ids' low byte with the low byte of the player's heap address.
-            // Divergence: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids start
-            // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
-            const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
-            if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
-              const pingName = stats.getPlayerName(cur);
-              drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-              playerListY = (playerListY + 0xf) | 0;
+          const plotMode = this.graphMode;
+          if (plotMode === GRAPH_MODE.INCOME || plotMode === GRAPH_MODE.CASH || plotMode === GRAPH_MODE.UNITS) {
+            const baseY = fromDouble(GRAPH.bottom);  // kept as an 80-bit x87 value
+            const sampleVal = sampleOf(stats, plotMode, player, sample);
+            // 465.0 - (v - min) * 280.0 / range
+            const sampleY80 = sub(baseY,
+              div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
+            let lineY = toDouble(sampleY80);
+            // compared with 185.0 before rounding
+            if (x87Lt(sampleY80, fromDouble(GRAPH.top))) {
+              lineY = GRAPH.top;
             }
+            if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
+              lineY = GRAPH.bottom;
+            }
+            const sampleY = crtFtol(fromDouble(lineY));
+            drawLine(backBuffer, penX, penY, sampleX, sampleY, lineColor, lineStyle, gapColor);
+            penX = sampleX;
+            penY = sampleY;
           }
-          legendY = (legendY + -0xf) | 0;
-          cur = (cur - 1) | 0;
-        } while (cur >= 0);
+          sampleX = (sampleX + 8) | 0;
+          sample = (sample + 1) | 0;
+        } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
       }
     }
 
