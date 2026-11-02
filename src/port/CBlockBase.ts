@@ -39,24 +39,24 @@ export class CBlockBase extends CStaticObject {
     onAddedToWorld() {
       const delay = randomBelow(getMinutesPerWeek());
       scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, int16(delay) >>> 0);
-      this.brownoutUntil.setValue(0);     // (the original returns a pointer to a temporary copy of the time; no caller reads it)
+      this.brownoutUntil.setValue(0);
     }
 
     // Original: sub_41fc15 at 0x41fc15
     /** Registers the building owner's money collector, spawning a UNIT_TYPE.COLLECTOR unit from HQ if absent. */
     ensureCollectorFor(building: CBusinessBuilding) {
       if (building.getOwner() === 0) {
-        return 0;
+        return;
       }
       if (this.findHeadquartersOfOwner(building.getOwner()) === 0) {
-        return 0;
+        return;
       }
       const ownerObjectId = (building.getOwner() as CPlayer).getObjectId();
       const ownerId = int16(ownerObjectId);
       const records = this.collectorRecords;
       const existing = records.containsObjectId(ownerObjectId);
       if (existing !== 0) {
-        return existing;
+        return;
       }
       const record = new CCollectorRecord().initCollectorRecord();
       let collector = new CCharacter();
@@ -68,7 +68,7 @@ export class CBlockBase extends CStaticObject {
       record.collectorActive = 1;
       record.unused14 = 0;
       record.timeStamp.setValue(0);
-      return records.insert(LIST_INSERT.BACK, record);
+      records.insert(LIST_INSERT.BACK, record);
     }
 
     // Original: sub_41fd70 at 0x41fd70
@@ -288,7 +288,6 @@ export class CBlockBase extends CStaticObject {
     // Original: sub_4209a0 at 0x4209a0
     setOwner(owner: CPlayer | 0) {
       this.owner = owner;
-      return owner;
     }
 
     // Original: sub_4209c0 at 0x4209c0

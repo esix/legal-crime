@@ -266,18 +266,14 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_438630 at 0x438630
     // Recomputes localRelation: SELF when the object is a KIND.CHARACTER owned by the local player, else UNSEEN.
-    // Returns the last value computed (the kind, or the local player).
     onAddedToWorld() {
-      let result: any = this.getKind();   // any: the kind, then the local player
-      if (result === KIND.CHARACTER) {
-        result = this.world.getLocalPlayer();
-        if (result === this.owner) {
+      if (this.getKind() === KIND.CHARACTER) {
+        if (this.world.getLocalPlayer() === this.owner) {
           this.localRelation = RELATION.SELF;
-          return result;
+          return;
         }
       }
       this.localRelation = RELATION.UNSEEN;
-      return result;
     }
 
     // Original: sub_438661 at 0x438661
@@ -308,13 +304,12 @@ export abstract class CMapObject extends CGameObject {
       const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
       const relation = localPlayer.getRelation(this.owner);
       this.localRelation = relation | 0;
-      return relation;
     }
 
     // Original: sub_4386f5 at 0x4386f5
     // Forwards to the base class.
     notifyChange(changeFlags: number) {
-      return super.notifyChange(changeFlags);
+      super.notifyChange(changeFlags);
     }
 
     // Original: sub_438710 at 0x438710
@@ -363,11 +358,10 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4387e0 at 0x4387e0
-    // The base version just sets hit points to 1. Returns this (no caller reads the result).
+    // The base version just sets hit points to 1.
     /** Handles death/destruction when HP reaches zero. */
-    onDestroyed(killer: CMapObject | 0): unknown {
+    onDestroyed(killer: CMapObject | 0) {
       this.hitPoints = 1;
-      return this;
     }
 
     // Original: sub_4387f6 at 0x4387f6
@@ -395,7 +389,7 @@ export abstract class CMapObject extends CGameObject {
     // unless the victim is this object or rand(100) > getHitChance(distance), the victim's hit points are
     // adjusted by -min - rand(max - min), from this attacker's getMinDamage(victim) / getMaxDamage(victim).
     /** Performs an attack volley against the target and its area. */
-    attack(target: CMapObject): unknown {
+    attack(target: CMapObject) {
       let shotCount = int16(this.getShotsPerAttack());
       if (shotCount < 1) {
         shotCount = 1;
@@ -475,9 +469,6 @@ export abstract class CMapObject extends CGameObject {
           }
         }
       }
-      // Divergence: the original returns 0 in the low 16 bits and stale upper 16 bits from an earlier call. No caller
-      // reads it.
-      return 0;
     }
 
     // Original: sub_438af7 at 0x438af7

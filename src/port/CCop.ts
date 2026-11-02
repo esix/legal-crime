@@ -35,7 +35,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423af1 at 0x423af1
     onAddedToWorld() {
-      return super.onAddedToWorld();
+      super.onAddedToWorld();
     }
 
     // Original: sub_423b04 at 0x423b04
@@ -103,7 +103,6 @@ export class CCop extends CMobileObject {
         }
       }
       this.assignedCommand = command;
-      return command;
     }
 
     // Original: sub_423c50 at 0x423c50
@@ -184,7 +183,7 @@ export class CCop extends CMobileObject {
     // Original: sub_423e61 at 0x423e61
     onDestroyed(killer: CMapObject | 0): void {
       playGameSound(2, 0);                      // slot 2 has no wave file, so this is silent
-      return;                                   // the original returns no value
+      return;
     }
 
     // Original: sub_423e74 at 0x423e74
@@ -230,7 +229,6 @@ export class CCop extends CMobileObject {
     // Original: sub_424160 at 0x424160
     setCellPosition(packedPos: number) {
       this.mobileCellPos = packedPos | 0;
-      return packedPos;
     }
 
     // Original: sub_423ea0 at 0x423ea0

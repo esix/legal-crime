@@ -219,7 +219,6 @@ export abstract class CMobileObject extends CMapObject {
     setCellPosition(packedPos: number) {
       const cellPos = packedPos | 0;
       this.mobileCellPos = cellPos;
-      return cellPos;
     }
 
     // Original: sub_4395c0 at 0x4395c0

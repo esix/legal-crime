@@ -208,7 +208,7 @@ export abstract class CStaticObject extends CMapObject {
     addOccupant(occupant: CMapObject) {
       const list = this.occupants as CObList<CMapObject>;
       list.removeAll(occupant);
-      return list.insert(LIST_INSERT.FRONT, occupant);
+      list.insert(LIST_INSERT.FRONT, occupant);
     }
 
     // Original: sub_439320 at 0x439320
@@ -216,13 +216,13 @@ export abstract class CStaticObject extends CMapObject {
     moveOccupantToBack(occupant: CCharacter) {
       const list = this.occupants;
       list.removeAll(occupant);
-      return list.insert(LIST_INSERT.BACK, occupant);
+      list.insert(LIST_INSERT.BACK, occupant);
     }
 
     // Original: sub_439350 at 0x439350
     removeOccupant(occupant: CMapObject) {
       const list = this.occupants as CObList<CMapObject>;
-      return list.removeAll(occupant);
+      list.removeAll(occupant);
     }
 
     // Original: sub_439370 at 0x439370

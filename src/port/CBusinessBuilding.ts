@@ -87,7 +87,7 @@ export class CBusinessBuilding extends CStaticObject {
         return;
       }
       this.world.addToCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
-      return this.updateRelation();
+      this.updateRelation();
     }
 
     // Original: sub_420e50 at 0x420e50
@@ -96,7 +96,6 @@ export class CBusinessBuilding extends CStaticObject {
       super.updateRelation();
       const type = this.businessType;
       this.displayedBusinessType = type;
-      return type;
     }
 
     // Original: sub_420e70 at 0x420e70
@@ -195,7 +194,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
       }
       const blk = this.parentBlock as CCityBlock;
-      return blk.ensureCollectorFor(this);
+      blk.ensureCollectorFor(this);
     }
 
     /** Sets up this building's HUD buttons and draws its portrait in the info panel (business/infoPanel.ts). */
@@ -361,7 +360,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422070 at 0x422070
-    /** Converts to a new business type, adjusts HP and notifies; returns its price. */
+    /** Converts to a new business type, adjusts HP and notifies. */
     setBusinessType(businessType: number) {
       let wasFull = 0;
       const oldMaxHp = this.getMaxHitPoints();
@@ -393,7 +392,6 @@ export class CBusinessBuilding extends CStaticObject {
           postGameMessage(MESSAGE_KIND.WARNING, pos, message);
         }
       }
-      return BUSINESS_TYPES[businessType].price;
     }
 
     // Original: sub_422158 at 0x422158
@@ -527,12 +525,12 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.world.getLocalPlayer() !== this.owner) {
         this.localRelation = RELATION.UNSEEN;
       }
-      return this.rerollAndRelease();
+      this.rerollAndRelease();
     }
 
     // Helper (not an original function): the tail that rerollBusinessType and onObjectAction's SELL each have a
     // copy of. Rerolls the business type for the block's district and the current tier, drops the accumulated income
-    // and releases the business to no owner; returns setOwner's result.
+    // and releases the business to no owner.
     private rerollAndRelease() {
       const tier = BUSINESS_TYPES[this.businessType].tier;
       const blk = this.parentBlock as CCityBlock;
@@ -540,7 +538,7 @@ export class CBusinessBuilding extends CStaticObject {
       const newType = (this.parentBlock as CCityBlock).pickRandomBusinessType(districtClass, tier);
       this.setBusinessType(newType);
       this.collectIncome();
-      return this.setOwner(0);
+      this.setOwner(0);
     }
 
     // Helper (not an original function): the sale price that onObjectAction's SELL and the info panel's sell button
@@ -552,10 +550,10 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422de0 at 0x422de0
-    onDestroyed(killer: CMapObject | 0): number {
+    onDestroyed(killer: CMapObject | 0) {
       playGameSound(SOUND.CRASH, 0);
       this.notifyChange(NOTIFY.BUILDING_DESTROYED);
-      return this.world.replaceBuildingWithEmptyLots(this);
+      this.world.replaceBuildingWithEmptyLots(this);
     }
 
     // Original: sub_422e50 at 0x422e50
@@ -734,7 +732,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Also records the time of the damage.
     adjustHitPoints(delta: number, source: CMapObject | 0) {
       super.adjustHitPoints(delta, source);
-      this.lastDamageTime.setValue(this.world.getGameTimeValue());   // (the original returns a pointer to a temporary copy of the time; no caller reads it)
+      this.lastDamageTime.setValue(this.world.getGameTimeValue());
     }
 
     // Original: sub_423840 at 0x423840
@@ -815,7 +813,6 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_4239a0 at 0x4239a0
     setCurrentCommand(command: CCommand | 0) {
       this.currentCommand = command;
-      return command;
     }
 
     // Original: sub_4239c0 at 0x4239c0

@@ -135,7 +135,7 @@ export class CHotelHQ extends CStaticObject {
         return;
       }
       this.world.addToCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
-      return this.updateRelation();
+      this.updateRelation();
     }
 
     // Original: sub_415150 at 0x415150
@@ -160,7 +160,7 @@ export class CHotelHQ extends CStaticObject {
     setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner === owner) {
-        return oldOwner;
+        return;
       }
       if (this.world.getLocalPlayer() === this.owner) {
         const msg = G.stringTable.getString(TEXT_GROUP.HQ, 0);   // "You have just lost your headquarters."
@@ -174,7 +174,7 @@ export class CHotelHQ extends CStaticObject {
         postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
         this.updateRelation();
       }
-      return this.world.eliminatePlayerWithMessage(this.owner);
+      this.world.eliminatePlayerWithMessage(this.owner);
     }
 
     // Original: sub_415258 at 0x415258
@@ -342,7 +342,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415f20 at 0x415f20
     // killer is not read.
-    onDestroyed(killer: CMapObject | 0): number {
+    onDestroyed(killer: CMapObject | 0) {
       playGameSound(SOUND.CRASH, 0);
       const localPlayer = this.world.getLocalPlayer();
       const hqOwner = this.getOwner();
@@ -359,7 +359,7 @@ export class CHotelHQ extends CStaticObject {
         postGameMessage(MESSAGE_KIND.INFO, this.cellPos, message);
       }
       this.world.eliminatePlayerWithMessage(this.getOwner() as CPlayer);
-      return this.world.replaceBuildingWithEmptyLots(this);
+      this.world.replaceBuildingWithEmptyLots(this);
     }
 
     // Original: sub_415fd0 at 0x415fd0
@@ -490,7 +490,6 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_4166f0 at 0x4166f0
     setCurrentCommand(command: CCommand | 0) {
       this.currentCommand = command;
-      return command;
     }
 
     // Original: sub_416710 at 0x416710
@@ -501,7 +500,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_416730 at 0x416730
     updateRelation() {
       this.isNameRevealed = 1;
-      return super.updateRelation();
+      super.updateRelation();
     }
 
     // Original: sub_416750 at 0x416750

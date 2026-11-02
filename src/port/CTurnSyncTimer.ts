@@ -39,7 +39,7 @@ export class CTurnSyncTimer extends CGameObject {
       this.isLocalTurnDone = 0;
       this.hasSentTurnAck = 0;
       this.lastSyncPhase = int8(this.world.getSyncPhase());
-      return this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
+      this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
     }
 
     // Original: sub_437000 at 0x437000

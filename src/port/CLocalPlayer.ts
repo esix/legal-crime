@@ -31,7 +31,7 @@ export class CLocalPlayer extends CPlayer {
       const wakeTime = (now + phase) | 0;
       const wakeTimeRef = wakeTime >>> 0;
       this.world.scheduleEvent(this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, wakeTimeRef);
-      return super.onAddedToWorld();
+      super.onAddedToWorld();
     }
 
     // Original: sub_438490 at 0x438490

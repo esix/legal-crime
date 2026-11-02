@@ -213,7 +213,7 @@ export class CCadillac extends CCharacter {
       } else {
         this.damagePassengers(TERRORIST_CRASH_DAMAGE);
       }
-      return this.unloadPassengers();
+      this.unloadPassengers();
     }
 
     // Original: sub_42f370 at 0x42f370

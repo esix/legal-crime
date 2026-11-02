@@ -39,7 +39,7 @@ export class CResidentialBuilding extends CStaticObject {
       const weekValue = roundDownToWeek(now);
       const eventTime = addGameTime(weekValue, delayValue);
       const eventTimeValue = eventTime >>> 0;
-      return this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTimeValue);
+      this.world.scheduleEvent(this, RESIDENTIAL_EVENT.SHOPPING, eventTimeValue);
     }
 
     // Original: sub_402490 at 0x402490
@@ -91,11 +91,11 @@ export class CResidentialBuilding extends CStaticObject {
         } while (business !== 0);
       }
       if (found === 0) {
-        return business;                                 // last list result
+        return;
       }
       const income = bestBusiness.collectIncome(bestPrice);
       const spending = this.getResidentSpending(income, bestPrice);
-      return bestBusiness.getBusinessPrice(spending);
+      bestBusiness.getBusinessPrice(spending);
     }
 
     // Original: sub_4025b8 at 0x4025b8

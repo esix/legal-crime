@@ -15,7 +15,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402740 at 0x402740
     // vtable slot +0x24. Calls CMapObject's version directly, so these buildings never schedule the shopping event.
     onAddedToWorld() {
-      return CMapObject.prototype.onAddedToWorld.call(this);
+      CMapObject.prototype.onAddedToWorld.call(this);
     }
 
     // Original: sub_402782 at 0x402782

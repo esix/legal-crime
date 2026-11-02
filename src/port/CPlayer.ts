@@ -136,7 +136,7 @@ export class CPlayer extends CGameObject {
     // If netIncome > 0, the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
     // bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
     // favourPoints[body]; the cash gets amount - pool + what is left of the pool after the four shares (truncated
-    // after each subtraction). Otherwise the cash gets the whole amount. Returns what the cash got.
+    // after each subtraction). Otherwise the cash gets the whole amount.
     /** Add income to cash after diverting the bribe shares into the per-body bribe totals and favour points. */
     addIncome(amount: number) {
       let adjusted = amount | 0;
@@ -161,7 +161,6 @@ export class CPlayer extends CGameObject {
         adjusted = (adjusted + leftover) | 0;
       }
       this.cash = (this.cash + adjusted) | 0;
-      return adjusted;
     }
 
     // Helper (not an original function): the x87 expression that addIncome computes three times per body: the body's
@@ -171,14 +170,13 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430860 at 0x430860
-    // Returns old cash - new cash. addIncome is not the inverse: it takes the bribe shares.
+    // addIncome is not the inverse: it takes the bribe shares.
     /**
      * Deducts amount if canAfford allows it. Otherwise a live player is still charged, past CREDIT_LIMIT, if netIncome
      * >= 0 or it has gangsters, and else is eliminated and not charged; a dead player is not charged. So test canAfford
      * first (see CBuyBusinessCommand).
      */
     spendMoney(amount: number) {
-      const oldCash = this.cash;
       let doSub;
       if (this.canAfford(amount) !== 0) {
         doSub = true;
@@ -200,7 +198,6 @@ export class CPlayer extends CGameObject {
       if (doSub) {
         this.cash = (this.cash - amount) | 0;
       }
-      return (oldCash - this.cash) | 0;
     }
 
     // Original: sub_4308f0 at 0x4308f0
@@ -246,7 +243,7 @@ export class CPlayer extends CGameObject {
       // the timed effects start at a random minute of the coming week
       const now = this.world.getGameTimeValue();
       const jitter = urem32(readTickCount(), getMinutesPerWeek(), 0x430a1b);
-      return this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, ((now + jitter) | 0) >>> 0);
+      this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, ((now + jitter) | 0) >>> 0);
     }
 
     // Original: sub_430a40 at 0x430a40
@@ -332,7 +329,6 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431142 at 0x431142
     // relationTable: RELATION_TABLE_SIZE entries {int16 id, int32 value}, keyed by the other player's object id.
-    // Returns the other player's id (a stale value on the NULL path in the original).
     /** Store the relation value toward another player in the relation table. */
     setRelation(otherPlayer: CPlayer | 0, relation: number) {
       if (otherPlayer === 0) {
@@ -347,7 +343,6 @@ export class CPlayer extends CGameObject {
         }
         entry.relation = relation | 0;
       }
-      return otherId;
     }
 
     // Original: sub_4311c3 at 0x4311c3

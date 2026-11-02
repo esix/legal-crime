@@ -86,7 +86,7 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_429c40 at 0x429c40
     onAddedToWorld() {
       super.onAddedToWorld();
-      return this.world.addToCategoryList(this, WORLD_LIST.POLICE_STATIONS);
+      this.world.addToCategoryList(this, WORLD_LIST.POLICE_STATIONS);
     }
 
     // Original: sub_429c60 at 0x429c60
@@ -113,7 +113,6 @@ export class CPoliceStation extends CStaticObject {
     // Police stations have no owner; the argument is unused.
     setOwner(owner: CPlayer | 0) {
       this.owner = 0;
-      return this;
     }
 
     // Original: sub_429d30 at 0x429d30

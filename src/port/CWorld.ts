@@ -301,7 +301,7 @@ export class CWorld {
 
     // Original: sub_43a873 at 0x43a873
     /** Allocates the width x height map grid and fills every cell with the empty id */
-    initMapGrid(width: number, height: number): number {
+    initMapGrid(width: number, height: number) {
         const h = int16(height);
         const w = int16(width);
         this.mapWidth = w;
@@ -321,29 +321,26 @@ export class CWorld {
                 rowIdx = int16(rowIdx + 1);
             } while (rowIdx < h);
         }
-        let result = 0;
         let cellX = 0;
         if (int16(this.mapWidth) > 0) {
             do {
                 let cellY = 0;
                 if (int16(this.mapHeight) > 0) {
                     do {
-                        result = this.setCellObjectId(pack16(cellX, cellY), EMPTY_CELL_ID);
+                        this.setCellObjectId(pack16(cellX, cellY), EMPTY_CELL_ID);
                         cellY = int16(cellY + 1);
                     } while (int16(this.mapHeight) > cellY);
                 }
                 cellX = int16(cellX + 1);
             } while (int16(this.mapWidth) > cellX);
         }
-        // no caller uses the result
-        return result;
     }
 
     // Original: sub_43a946 at 0x43a946
     /** Activates the timer object and seeks the scheduler to its first event */
     startWorldTimers() {
         this.timerObject.onAddedToWorld();
-        return this.scheduler.seekFirstEvent();
+        this.scheduler.seekFirstEvent();
     }
 
     // Original: sub_43a965 at 0x43a965
@@ -358,7 +355,7 @@ export class CWorld {
 
     // Original: sub_43a990 at 0x43a990
     // Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
-    /** Assigns the next object id, stores it in the table, stamps static footprints; returns id */
+    /** Assigns the next object id, stores it in the table, stamps static footprints */
     registerObject(object: CGameObject) {
         if (!(uint16(this.objectCount) < MAX_OBJECTS)) {
             appendErrorLog("Maximum number of objects exceeded.", 1317);
@@ -373,7 +370,6 @@ export class CWorld {
         if (uint16(object.getPlacementKind()) === PLACEMENT_KIND.STATIC) {
             this.stampFootprint(object as CStaticObject);     // PLACEMENT_KIND.STATIC: a static object
         }
-        return uint16(this.objectCount - 1);
     }
 
     // Part of registerObject in the original.
@@ -454,7 +450,7 @@ export class CWorld {
                 break;
         }
         // removes every scheduled event of this target
-        return this.scheduler.removeEventsFor(object);
+        this.scheduler.removeEventsFor(object);
     }
 
     // Original: sub_43abd0 at 0x43abd0
@@ -524,7 +520,6 @@ export class CWorld {
                 keepGoing = 0;
             }
         } while (keepGoing !== 0);
-        return processed;
     }
 
     // Original: sub_43ae61 at 0x43ae61
@@ -532,7 +527,7 @@ export class CWorld {
     addToCategoryList(object: CGameObject | CVictoryCondition, listIndex: number) {
         const list = this.categoryLists[listIndex];
         // CObList insert, mode 8 = append
-        return list.insert(LIST_INSERT.BACK, object);
+        list.insert(LIST_INSERT.BACK, object);
     }
 
     // Original: sub_43ae84 at 0x43ae84
@@ -547,9 +542,8 @@ export class CWorld {
         }
         if (cur !== 0) {
             const sameList = this.categoryLists[listIndex];
-            return sameList.removeCurrent();
+            sameList.removeCurrent();
         }
-        return cur;
     }
 
     // Original: sub_43aef0 at 0x43aef0
@@ -616,9 +610,9 @@ export class CWorld {
     invokeNotifyCallback(param: CGameObject | 0, eventCode: number) {
         const callback = this.notifyCallback;
         if (callback === 0) {
-            return callback;
+            return;
         }
-        return callback(this.notifyContext as CApp, param, eventCode);   // the context is set with the callback
+        callback(this.notifyContext as CApp, param, eventCode);   // the context is set with the callback
     }
 
     // Original: sub_43b297 at 0x43b297
@@ -712,7 +706,6 @@ export class CWorld {
             this.phaseAckCount = 0;
             this.isLocalTurnDone = 0;
         }
-        return phase;                // only the low byte is meaningful in the original
     }
 
     // Original: sub_43b490 at 0x43b490
@@ -747,7 +740,7 @@ export class CWorld {
                 postGameMessage(MESSAGE_KIND.ELIMINATED, NO_MESSAGE_POS, message);
             }
         }
-        return this.removePlayerAndCheckVictory(player);
+        this.removePlayerAndCheckVictory(player);
     }
 
     // Original: sub_43b711 at 0x43b711
@@ -757,7 +750,7 @@ export class CWorld {
     removePlayerAndCheckVictory(player: CPlayer) {
         this.unregisterObject(player);
         if (this.isNetworkGame === 0) {
-            return this;
+            return;
         }
         const players = this.getCategoryList(WORLD_LIST.PLAYERS);
         if (countLivingPlayers(players) < 2) {
@@ -777,21 +770,19 @@ export class CWorld {
             }
             this.gameRunning = 0;
             this.notifyCallback = 0;
-            return this;
+            return;
         }
         if (this.isAlliedVictory === 0) {
-            return this;
+            return;
         }
         if (anyLivingEnemies(players)) {
-            // the original returns the 0 left by the last list call
-            return 0;
+            return;
         }
         if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
             postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
-        return this;
     }
 
     // Original: sub_43b955 at 0x43b955
@@ -874,7 +865,7 @@ export class CWorld {
                 offX = int16(offX + 1);
             } while (int16(building.getFootprintSize()) > offX);
         }
-        return this.unregisterObject(building);
+        this.unregisterObject(building);
     }
 
     // Original: sub_43bd80 at 0x43bd80
@@ -1021,7 +1012,7 @@ export class CWorld {
         const list = this.getCategoryList(WORLD_LIST.VICTORY_CONDITIONS);
         let cond = list.seek(LIST_OP.FIRST, 0);
         if (cond === 0) {
-            return cond;
+            return;
         }
         for (;;) {
             // The list holds only victory conditions (added by addVictoryCondition).
@@ -1029,7 +1020,7 @@ export class CWorld {
             if (met !== 0) break;
             cond = list.seek(LIST_OP.NEXT, 0);
             if (cond === 0) {
-                return cond;
+                return;
             }
         }
         if (cond.isVictoryFor(this.localPlayer) !== 0) {
@@ -1044,7 +1035,6 @@ export class CWorld {
         }
         this.gameRunning = 0;
         this.notifyCallback = 0;
-        return;
     }
 
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
@@ -1244,7 +1234,7 @@ export class CWorld {
 
         const ticks = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
         const delay = ticks >>> 0;
-        return this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, delay);
+        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, delay);
     }
 
     // Original: sub_43bff1 at 0x43bff1
@@ -1268,12 +1258,12 @@ export class CWorld {
     dropPlayerById(playerId: number, reasonFlag: number) {
         const player = this.findPlayerById(playerId);
         if (player === 0) {
-            return player;
+            return;
         }
 
         const alive = player.isAlive();
         if (alive === 0) {
-            return alive;
+            return;
         }
 
         if (uint16(reasonFlag) !== 0) {
@@ -1288,7 +1278,7 @@ export class CWorld {
             postGameMessage(MESSAGE_KIND.WARNING, NO_MESSAGE_POS, leaveMsg);
         }
 
-        return this.removePlayerAndCheckVictory(player);
+        this.removePlayerAndCheckVictory(player);
     }
 
     // Original: sub_43c130 at 0x43c130

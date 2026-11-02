@@ -197,7 +197,6 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
       }
     }
   }
-  // (The original returns a pointer to a temporary copy of the time; no caller reads it.)
   character.lastHitTime.setValue(character.world.getGameTimeValue());
 }
 

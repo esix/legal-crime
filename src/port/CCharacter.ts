@@ -330,14 +330,12 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a890 at 0x42a890
-    // Returns command.
     setCurrentCommand(command: CUnitOrderCommand | 0) {
       this.currentCommand = command;
       this.unusedB4 = 0;
       if (this.currentCommand !== 0) {
         this.orderTarget = 0;
       }
-      return command;
     }
 
     // Original: sub_42a8c0 at 0x42a8c0
@@ -389,7 +387,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Periodic vision and target scan (character/perception.ts). */
-    scanSurroundings() { return scanSurroundings(this); }
+    scanSurroundings() { scanSurroundings(this); }
 
     // Original: sub_42b3c0 at 0x42b3c0
     // A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
@@ -441,7 +439,7 @@ export class CCharacter extends CMobileObject {
     isTargetInRange(target: CMapObject | 0) { return isTargetInRange(this, target); }
 
     /** Death: sound, carried money to the killer's owner, the death animation (character/combat.ts). */
-    onDestroyed(killer: CMapObject | 0): void { return onDestroyed(this, killer); }
+    onDestroyed(killer: CMapObject | 0): void { onDestroyed(this, killer); }
 
     // Original: sub_42bbb0 at 0x42bbb0
     // f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f (ordered), else 1.0 / f truncated to uint16.
@@ -455,7 +453,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Takes damage or healing, resets the attack counters, records the hit time (character/combat.ts). */
-    adjustHitPoints(delta: number, source: CMapObject | 0) { return adjustHitPoints(this, delta, source); }
+    adjustHitPoints(delta: number, source: CMapObject | 0) { adjustHitPoints(this, delta, source); }
 
     // Original: sub_42bcf7 at 0x42bcf7
     /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
@@ -464,7 +462,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Paces the attack, fires through CMapObject.attack when ready, faces the target (character/combat.ts). */
-    attack(target: CMapObject): void { return attack(this, target); }
+    attack(target: CMapObject): void { attack(this, target); }
 
     /** Runs a HUD command that needs no target cell (character/commands.ts). */
     issueHudCommand(commandId: number) { issueHudCommand(this, commandId); }

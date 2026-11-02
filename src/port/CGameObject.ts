@@ -127,7 +127,7 @@ export class CGameObject {
     // Original: sub_414f80 at 0x414f80
     /** Forwards a change notification with flags to the world's UI callback. */
     notifyChange(changeFlags: number) {
-        return (this.world as CWorld).invokeNotifyCallback(this, changeFlags);
+        (this.world as CWorld).invokeNotifyCallback(this, changeFlags);
     }
 
     // Original: sub_414fa0 at 0x414fa0

@@ -645,7 +645,7 @@ export class CAIPlayer extends CPlayer {
       this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, 1);
       this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, 2);
       this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, AI_THINK_HOURS);
-      return this.scheduleAfterHours(AI_EVENT.APPLY_BRIBES, AI_THINK_HOURS);
+      this.scheduleAfterHours(AI_EVENT.APPLY_BRIBES, AI_THINK_HOURS);
     }
 
     // The rescheduling code of onAddedToWorld and onTimerEvent (the original repeats it at each place).
@@ -654,7 +654,7 @@ export class CAIPlayer extends CPlayer {
       const time = this.world.getGameTimeValue();
       const interval = getMinutesPerHour();
       const dueTime = ((time + Math.imul(hours, interval)) | 0) >>> 0;
-      return this.world.scheduleEvent(this, eventCode, dueTime);
+      this.world.scheduleEvent(this, eventCode, dueTime);
     }
 
     // The command issuing code of the AI (the original repeats it at each place).
