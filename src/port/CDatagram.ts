@@ -171,11 +171,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e670 at 0x43e670
-    // Returns 1 when the message is a LIST_RECORD / LIST_REMOVE, length >= 0x1e, ntohl([0x8]) == gameId, the 16 name
+    // Returns 1 when the message is a LIST_RECORD / LIST_REMOVE, length >= 0x1e, ntohl([0x8]) == sessionId, the 16 name
     // bytes (LIST_RECORD: [0xe], LIST_REMOVE: [0x10]) compare equal to hostName and ntohs(LIST_RECORD: [0x1e],
     // LIST_REMOVE: [0x20]) == port (low word, signed); else 0.
-    /** Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given game id, 16-byte host name and port. */
-    matchesGameHostKey(gameId: number, hostName: string, port: number) {
+    /** Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given session id, 16-byte host name and port. */
+    matchesGameHostKey(sessionId: number, hostName: string, port: number) {
       if (this.payloadLength < 0x1e) {
         return 0;
       }
@@ -185,7 +185,7 @@ export class CDatagram extends CRefItem {
         }
       }
       if (this.getMessageType() === DATAGRAM_TYPE.LIST_RECORD) {
-        if ((ntohl(rd32(this.payload, 8)) | 0) !== (gameId | 0)) {
+        if ((ntohl(rd32(this.payload, 8)) | 0) !== (sessionId | 0)) {
           return 0;
         }
 
@@ -201,7 +201,7 @@ export class CDatagram extends CRefItem {
         }
         return 1;
       }
-      if ((ntohl(rd32(this.payload, 8)) | 0) !== (gameId | 0)) {
+      if ((ntohl(rd32(this.payload, 8)) | 0) !== (sessionId | 0)) {
         return 0;
       }
       if (this.payloadText(0x10, 0x10) !== cString(hostName)) {
@@ -849,15 +849,15 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fde0 at 0x43fde0
-    /** Reads the game id, 16-byte host name and port of a LIST_REMOVE (0x7b), or null. */
-    readListRemoveKey(): { gameId: number; hostName: string; port: number } | null {
+    /** Reads the session id, 16-byte host name and port of a LIST_REMOVE (0x7b), or null. */
+    readListRemoveKey(): { sessionId: number; hostName: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x22) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
-      const gameId = ntohl(rd32(buf, 0x8)) | 0;
+      const sessionId = ntohl(rd32(buf, 0x8)) | 0;
       const hostName = this.payloadText(0x10, 0xf);
       const port = int16(ntohs(rd16u(buf, 0x20)));
-      return { gameId, hostName, port };
+      return { sessionId, hostName, port };
     }
 
     // Original: sub_43fe40 at 0x43fe40
