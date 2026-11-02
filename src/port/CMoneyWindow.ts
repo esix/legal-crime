@@ -5,7 +5,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { int16, uge, uint16, ult } from "../runtime/mem.ts";
+import { int16, uint16 } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -18,6 +18,28 @@ import type { Surface } from "../host/display.ts";
 // The amount step of the slider: slider value v sends (v + 1) * MONEY_STEP.
 const MONEY_STEP = 0xc350;
 import type { CList, CScrollBar, CWorld } from "./classes.ts";
+
+// The recipients' check boxes: RECIPIENT_COLUMN_ROWS to a column, filled column by column; further recipients have
+// none. hitLeft and hitRight are exclusive (handleMouseDown); the first column's hit area is wider, as in the original.
+const RECIPIENT_COLUMNS = [
+    { boxX: 0xda, checkX: 0xe0, nameX: 0xf8, hitLeft: 0xdc, hitRight: 0xf6 },
+    { boxX: 0x152, checkX: 0x158, nameX: 0x170, hitLeft: 0x154, hitRight: 0x164 },
+    { boxX: 0x1ca, checkX: 0x1d0, nameX: 0x1e8, hitLeft: 0x1cc, hitRight: 0x1dc },
+];
+const RECIPIENT_COLUMN_ROWS = 6;
+const RECIPIENT_MAX_SHOWN = RECIPIENT_COLUMNS.length * RECIPIENT_COLUMN_ROWS;
+const RECIPIENT_ROW_HEIGHT = 0x1e;
+
+/** Flips the check box of the list's row-th recipient, if there is one. */
+function toggleRecipient(recipients: CList<CMoneyRecipient>, row: number) {
+    let item = recipients.moveFirst();
+    for (let skipped = 0; item !== 0 && skipped < row; skipped++) {
+        item = recipients.moveNext();
+    }
+    if (item !== 0) {
+        item.setRecipientChecked(item.isRecipientChecked() !== 0 ? 0 : 1);
+    }
+}
 
 export class CMoneyWindow {
     // Fields in layout order (runtime/layouts.ts "CMoneyWindow").
@@ -115,7 +137,6 @@ export class CMoneyWindow {
       if (this.surface === 0) {
         return backBuffer;
       }
-      let item: CMoneyRecipient | 0;
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       const hovered = this.hoveredButton;
       if (hovered === 1) {
@@ -141,87 +162,26 @@ export class CMoneyWindow {
       checkRect.top = 0x12c;
       checkRect.right = 0x138;
       checkRect.bottom = 0x13e;
-      let count = 0;
       const recipients = this.recipientItems;      // an embedded list, never reassigned
+      let item = recipients.moveFirst();
+      for (let row = 0; item !== 0 && row < RECIPIENT_MAX_SHOWN; row++) {
+        const column = RECIPIENT_COLUMNS[(row / RECIPIENT_COLUMN_ROWS) | 0];
+        backBuffer.drawSurface(this.surface, srcRect, column.boxX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 0xba);
+        if (item.isRecipientChecked() !== 0) {
+          // Original bug: this y does not restart per column, so a check mark in the second or third column is
+          // drawn far below its box.
+          backBuffer.drawSurface(this.surface, checkRect, column.checkX, row * RECIPIENT_ROW_HEIGHT + 0xbd);
+        }
+        item = recipients.moveNext();
+      }
       item = recipients.moveFirst();
-      if (item !== 0) {
-        let boxY = 0xbd;
-        do {
-          backBuffer.drawSurface(this.surface, srcRect, 0xda, (boxY + -3) | 0);
-          if (item.isRecipientChecked() !== 0) {
-            backBuffer.drawSurface(this.surface, checkRect, 0xe0, boxY);
-          }
-          item = recipients.moveNext();
-          boxY = (boxY + 0x1e) | 0;
-          if (uge(boxY, 0x171)) break;
-        } while (item !== 0);
-        count = ((boxY + -0xbd) / 0x1e) | 0;
-      }
-      if (count < 0xc && item !== 0) {
-        let boxY2 = (Math.imul(count, 0x1e) + 0xbd) | 0;
-        do {
-          backBuffer.drawSurface(this.surface, srcRect, 0x152, (boxY2 + -0xb7) | 0);
-          if (item.isRecipientChecked() !== 0) {
-            backBuffer.drawSurface(this.surface, checkRect, 0x158, boxY2);
-          }
-          item = recipients.moveNext();
-          boxY2 = (boxY2 + 0x1e) | 0;
-          count = (count + 1) | 0;
-          if (count >= 0xc) break;
-        } while (item !== 0);
-      }
-      if (count < 0x12 && item !== 0) {
-        let boxY3 = (Math.imul(count, 0x1e) + 0xbd) | 0;
-        do {
-          backBuffer.drawSurface(this.surface, srcRect, 0x1ca, (boxY3 + -0x16b) | 0);
-          if (item.isRecipientChecked() !== 0) {
-            backBuffer.drawSurface(this.surface, checkRect, 0x1d0, boxY3);
-          }
-          item = recipients.moveNext();
-          boxY3 = (boxY3 + 0x1e) | 0;
-          count = (count + 1) | 0;
-          if (count >= 0x12) break;
-        } while (item !== 0);
-      }
-      count = 0;
-      item = recipients.moveFirst();
-      if (item !== 0) {
-        let nameY = 0xc1;
-        do {
-          const playerName = item.getPlayerName();
-          if ((playerName as string | 0) !== 0) {
-            drawShadowedTextAligned(backBuffer, playerName, 0xf8, nameY, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-          }
-          item = recipients.moveNext();
-          nameY = (nameY + 0x1e) | 0;
-          if (uge(nameY, 0x175)) break;
-        } while (item !== 0);
-        count = ((nameY + -0xc1) / 0x1e) | 0;
-      }
-      if (count < 0xc && item !== 0) {
-        let nameY2 = (Math.imul(count, 0x1e) + 0xd) | 0;
-        do {
-          const playerName = item.getPlayerName();
-          if ((playerName as string | 0) !== 0) {
-            drawShadowedTextAligned(backBuffer, playerName, 0x170, nameY2, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-          }
-          item = recipients.moveNext();
-          nameY2 = (nameY2 + 0x1e) | 0;
-          if (nameY2 >= 0x175) break;
-        } while (item !== 0);
-        count = ((nameY2 + -0xd) / 0x1e) | 0;
-      }
-      if (count < 0x12 && item !== 0) {
-        let nameY3 = (Math.imul(count, 0x1e) + -0xa7) | 0;
-        do {
-          const playerName = item.getPlayerName();
-          if ((playerName as string | 0) !== 0) {
-            drawShadowedTextAligned(backBuffer, playerName, 0x1e8, nameY3, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-          }
-          item = recipients.moveNext();
-          nameY3 = (nameY3 + 0x1e) | 0;
-          if (nameY3 >= 0x175) break;
-        } while (item !== 0);
+      for (let row = 0; item !== 0 && row < RECIPIENT_MAX_SHOWN; row++) {
+        const column = RECIPIENT_COLUMNS[(row / RECIPIENT_COLUMN_ROWS) | 0];
+        const playerName = item.getPlayerName();
+        if ((playerName as string | 0) !== 0) {
+          drawShadowedTextAligned(backBuffer, playerName, column.nameX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 0xc1, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        }
+        item = recipients.moveNext();
       }
       const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0);
       drawShadowedTextAligned(backBuffer, amountText, 0x1f5, 0x182, 0x50, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
@@ -262,94 +222,18 @@ export class CMoneyWindow {
         G.app.playSound(SOUND.CLICK, 0);
         return 2;
       }
-      let recipItem!: CMoneyRecipient | 0;                      // used by the common tail below; set on every path to it
-      let found = false;                                  // control-flow flag: a column-2 hit goes to the common tail
-      if (x > 0xdc && x < 0xf6) {
-        let row1 = 0;
-        const col1List = this.recipientItems;
-        let rowBottom = 0xd5;
-        do {
-          if ((rowBottom - 0x18) < my && my < rowBottom && int16(col1List.getCount()) > row1) {
-            let skipped = 0;
-            const col1Scan = this.recipientItems;
-            recipItem = col1Scan.moveFirst();
-            if (recipItem !== 0 && row1 !== 0) {
-              do {
-                skipped = (skipped + 1) | 0;
-                recipItem = col1Scan.moveNext();
-                if (recipItem === 0) break;
-              } while (skipped < row1);
-            }
-            if (recipItem === 0) {
-              return 0;
-            }
-            if (recipItem.isRecipientChecked() !== 0) {
-              recipItem.setRecipientChecked(0);
-              return 0;
-            }
-            recipItem.setRecipientChecked(1);
-            return 0;
-          }
-          rowBottom = (rowBottom + 0x1e) | 0;
-          row1 = (row1 + 1) | 0;
-        } while (ult(row1, 6));
-      }
-      if (x > 0x154 && x < 0x164) {
-        const col2List = this.recipientItems;
-        let row2 = 6;
-        let rowBottom = 0xd5;
-        do {
-          if ((rowBottom - 0x18) < my && my < rowBottom && int16(col2List.getCount()) > row2) {
-            let skipped = 0;
-            const col2Scan = this.recipientItems;
-            recipItem = col2Scan.moveFirst();
-            while (recipItem !== 0 && row2 > skipped) {
-              recipItem = col2Scan.moveNext();
-              skipped = (skipped + 1) | 0;
-            }
-            found = true;
-            break;
-          }
-          row2 = (row2 + 1) | 0;
-          rowBottom = (rowBottom + 0x1e) | 0;
-        } while (ult(row2, 0xc));
-      }
-      if (!found) {
-        if (x <= 0x1cc) {
-          return 0;
-        }
-        if (x >= 0x1dc) {
-          return 0;
-        }
-        const col3List = this.recipientItems;
-        let row3 = 0xc;
-        let rowBottom = 0xd5;
-        for (;;) {
-          if ((rowBottom - 0x18) < my && my < rowBottom && int16(col3List.getCount()) > row3) {
-            let skipped = 0;
-            const col3Scan = this.recipientItems;
-            recipItem = col3Scan.moveFirst();
-            while (recipItem !== 0 && row3 > skipped) {
-              recipItem = col3Scan.moveNext();
-              skipped = (skipped + 1) | 0;
-            }
-            break;                                        // to the common tail
-          }
-          row3 = (row3 + 1) | 0;
-          rowBottom = (rowBottom + 0x1e) | 0;
-          if (uge(row3, 0x12)) {
-            return 0;
-          }
-        }
-      }
-      if (recipItem === 0) {
+      const columnIndex = RECIPIENT_COLUMNS.findIndex((column) => x > column.hitLeft && x < column.hitRight);
+      if (columnIndex < 0) {
         return 0;
       }
-      if (recipItem.isRecipientChecked() === 0) {
-        recipItem.setRecipientChecked(1);
-        return 0;
+      for (let rowInColumn = 0; rowInColumn < RECIPIENT_COLUMN_ROWS; rowInColumn++) {
+        const rowBottom = rowInColumn * RECIPIENT_ROW_HEIGHT + 0xd5;
+        const row = columnIndex * RECIPIENT_COLUMN_ROWS + rowInColumn;
+        if ((rowBottom - 0x18) < my && my < rowBottom && int16(this.recipientItems.getCount()) > row) {
+          toggleRecipient(this.recipientItems, row);
+          return 0;
+        }
       }
-      recipItem.setRecipientChecked(0);
       return 0;
     }
 
