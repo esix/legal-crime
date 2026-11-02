@@ -635,7 +635,6 @@ export class CAIPlayer extends CPlayer {
     setAiParam(index: number, value: number) {
       // Original bug: no bounds check; an index outside 0..12 writes past aiParams. All callers use 0..11.
       this.aiParams[index] = value | 0;
-      return value;
     }
 
     // Original: sub_462480 at 0x462480

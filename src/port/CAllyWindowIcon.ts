@@ -46,11 +46,10 @@ export class CAllyWindowIcon extends CRefItem {
     }
 
     // Original: sub_45c240 at 0x45c240
-    /** Sets the alliance-window icon position; returns y. */
+    /** Sets the alliance-window icon position. */
     setIconPosition(x: number, y: number) {
       this.iconX = x | 0;
       this.iconY = y | 0;
-      return y;
     }
 
     // Original: sub_45c260 at 0x45c260

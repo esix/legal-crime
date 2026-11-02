@@ -33,12 +33,11 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_417480 at 0x417480
-    // Appends a new event record (LIST_INSERT.BACK); only the low 16 bits of code are used. Returns the
-    // CList insertItem result.
+    // Appends a new event record (LIST_INSERT.BACK); only the low 16 bits of code are used.
     /** Append a new scheduled event record (target, code, time) to this bucket */
     addEvent(target: CGameObject, code: number, time: number) {
         const record = new CScheduledEvent().initScheduledEvent(target, code, time);
-        return this.items.insertItem(LIST_INSERT.BACK, record);
+        this.items.insertItem(LIST_INSERT.BACK, record);
     }
 
     // Original: sub_4174c0 at 0x4174c0

@@ -148,19 +148,17 @@ export class CCDAudio {
     }
 
     // Original: sub_460a10 at 0x460a10
-    // Returns mode (restart == 0), 0 (level <= 0), or the result of play().
     /** Stores the music mode (MUSIC_MODE); if restart, stops and plays a newly picked track when music is on. */
     setMusicMode(mode: number, restart: number) {
       this.musicMode = mode | 0;
       if (restart === 0) {
-        return mode;
+        return;
       }
       this.stop();
       if (this.musicLevel > 0) {
         this.pickNextTrack();
-        return this.play(0);
+        this.play(0);
       }
-      return 0;
     }
 
     // Original: sub_460a44 at 0x460a44
@@ -171,18 +169,19 @@ export class CCDAudio {
       const newLevel = level | 0;
       if (newLevel === 0) {
         this.musicLevel = newLevel;
-        return this.stop();
+        this.stop();
+        return;
       }
       if (this.musicLevel === 0) {
         this.musicLevel = newLevel;
-        return this.play(0);
+        this.play(0);
+        return;
       }
       const oldLevel = this.musicLevel;
       if (oldLevel === newLevel) {
         return;
       }
       this.musicLevel = newLevel;
-      return;
     }
 
     // Original: sub_460846 at 0x460846

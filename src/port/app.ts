@@ -57,7 +57,7 @@ export function stopGameSound(slotIndex: number): void {
 /** Sets the CD audio music mode (restart read as int16). */
 export function setCdMusicMode(mode: number, restart: number) {
     const restartFlag = int16(restart);
-    return G.cdAudio.setMusicMode(mode, restartFlag);
+    G.cdAudio.setMusicMode(mode, restartFlag);
 }
 
 // Original: sub_408c10 at 0x408c10

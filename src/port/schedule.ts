@@ -6,9 +6,9 @@ import type { CGameObject, CWorld } from "./classes.ts";
 
 // Helper (not an original function): reads the game time, adds delayMinutes (addGameTime, a 32-bit add) and
 // schedules eventCode for target at the result as a uint32. Callers compute delayMinutes (a uint32) first, as the
-// original computes it before it reads the time. Returns scheduleEvent's result.
+// original computes it before it reads the time.
 export function scheduleAfter(world: CWorld, target: CGameObject, eventCode: number, delayMinutes: number) {
   const now = world.getGameTimeValue();
   const due = addGameTime(now, delayMinutes);
-  return world.scheduleEvent(target, eventCode, due >>> 0);
+  world.scheduleEvent(target, eventCode, due >>> 0);
 }

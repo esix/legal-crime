@@ -93,12 +93,12 @@ export class CMoneyWindow {
     }
 
     // Original: sub_462b30 at 0x462b30
-    // Non-virtual destructor. Returns the slider destructor's result.
+    // Non-virtual destructor.
     /** Clears the surface field, destroys the recipient list and the amount slider. */
     destroyWindow() {
       this.surface = 0;
       this.recipientItems.destroyList();                         // CList dtor
-      return this.amountSlider.destructSlider();                   // CScrollBar dtor
+      this.amountSlider.destructSlider();                   // CScrollBar dtor
     }
 
     // Original: sub_462b60 at 0x462b60

@@ -121,7 +121,7 @@ export class CAddPlayerControl extends CControl {
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.createdPlayerId);
       stream.writeInt8(this.createdPlayerKind);
-      return stream.writeString(this.createdPlayerName);
+      stream.writeString(this.createdPlayerName);
     }
 
     // Original: sub_4042f5 at 0x4042f5

@@ -30,7 +30,7 @@ export class CJoinRequestControl extends CControl {
     // Original: sub_404830 at 0x404830
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.unused10);
-      return stream.writeInt32(this.sessionId);
+      stream.writeInt32(this.sessionId);
     }
 
     // Original: sub_404860 at 0x404860

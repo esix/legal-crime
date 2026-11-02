@@ -48,11 +48,10 @@ export class CMessageSendIcon extends CRefItem {
     }
 
     // Original: sub_45dcd0 at 0x45dcd0
-    /** Sets the message-window icon position; returns y. */
+    /** Sets the message-window icon position. */
     setIconPosition(x: number, y: number) {
         this.iconX = x | 0;
         this.iconY = y | 0;
-        return y | 0;
     }
 
     // Original: sub_45dcf0 at 0x45dcf0

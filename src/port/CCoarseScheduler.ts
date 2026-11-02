@@ -173,7 +173,7 @@ export class CCoarseScheduler extends CScheduler {
         const roundedTime = (time - ((time >>> 0) % MINUTES_PER_SLOT)) | 0;
         const idx = (Math.imul(tm.tm_hour, SLOTS_PER_HOUR) + tenMinSlot) | 0;
         const bucket = this.slotPages[0][dayOfYear][idx];
-        return bucket.addEvent(target, code, roundedTime >>> 0);
+        bucket.addEvent(target, code, roundedTime >>> 0);
     }
 
     // Original: sub_4173a6 at 0x4173a6

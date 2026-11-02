@@ -350,7 +350,6 @@ export class CWorld {
         const x = int16(packedPos);
         const y = highInt16(packedPos);
         (this.cellGridRows as Uint16Array[])[y][x] = id;
-        return id;
     }
 
     // Original: sub_43a990 at 0x43a990
@@ -560,7 +559,7 @@ export class CWorld {
     // Original: sub_43af10 at 0x43af10
     /** Schedules a timer event with code for target at the given game time */
     scheduleEvent(target: CGameObject, eventCode: number, time: number) {
-        return this.scheduler.scheduleEvent(target, eventCode, time);
+        this.scheduler.scheduleEvent(target, eventCode, time);
     }
 
     // Original: sub_43af34 at 0x43af34
@@ -996,7 +995,7 @@ export class CWorld {
     // Original: sub_43c198 at 0x43c198
     /** Inserts a victory-condition object into WORLD_LIST.VICTORY_CONDITIONS. */
     addVictoryCondition(condition: CVictoryCondition) {
-        return this.addToCategoryList(condition, WORLD_LIST.VICTORY_CONDITIONS);
+        this.addToCategoryList(condition, WORLD_LIST.VICTORY_CONDITIONS);
     }
 
     // Original: sub_43c1b2 at 0x43c1b2
@@ -1279,7 +1278,6 @@ export class CWorld {
     setLegalizationLevel(illegalKind: number, level: number) {
         const level16 = int16(level);
         this.legalizationLevels[illegalKind] = level16;
-        return uint16(level16);
     }
 
 }

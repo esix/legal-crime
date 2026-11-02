@@ -717,12 +717,12 @@ export function retuneFrameTimer(app: CApp) {
     app.syncPhaseSamples = 0;
     app.frameSamples = 0;
     if (G.mainWindow === 0) {                   // no window (yet)
-        return 0;
+        return;
     }
     const newPeriod = app.timerPeriodMs;
     if (newPeriod === oldPeriod) {
-        return newPeriod;
+        return;
     }
     KillTimer(G.mainWindow, 1);
-    return SetTimer(G.mainWindow, 1, app.timerPeriodMs, 0);
+    SetTimer(G.mainWindow, 1, app.timerPeriodMs, 0);
 }

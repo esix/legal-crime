@@ -36,25 +36,24 @@ export function elapsedFraction(world: CWorld, start: CPtr, end: CPtr): number {
 
 /**
  * CCommand.writeToStream's copy (three in the original) for one argument list: a missing list (0) is written as a
- * 32-bit 0; otherwise its 16-bit count, then each element as a 32-bit number (ids keep their low words). Returns the
- * result of the last stream call.
+ * 32-bit 0; otherwise its 16-bit count, then each element as a 32-bit number (ids keep their low words).
  */
 function writeArgList(stream: CGameOutput, list: Int16Array | Int32Array | 0, count: number, element: (value: number) => number) {
     if (list === 0) {
-      return stream.writeInt32(0);
+      stream.writeInt32(0);
+      return;
     }
-    let result = stream.writeInt16(count);
+    stream.writeInt16(count);
     let i = 0;
     if (count > i) {
       for (;;) {
-        result = stream.writeInt32(element(list[i]));
+        stream.writeInt32(element(list[i]));
         i = int16(i + 1);
         if (i >= count) {
           break;
         }
       }
     }
-    return result;
 }
 
 // vtable 0x483830
@@ -83,12 +82,10 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_4242f0 at 0x4242f0
-    // Returns the 16-bit id; in the original the upper 16 bits of the return value are stale.
     /** Stores the issuing player's id (a word). */
     setIssuingPlayerId(playerId: number) {
       const id16 = playerId & 0xffff;
       this.issuingPlayerId = id16;
-      return id16;
     }
 
     // Original: sub_426b11 at 0x426b11
@@ -110,13 +107,12 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426b50 at 0x426b50
-    // The issuing player, then the actor ids, the target ids and the params (see writeArgList). Returns the result of
-    // the last stream call.
+    // The issuing player, then the actor ids, the target ids and the params (see writeArgList).
     writeToStream(stream: CGameOutput) {
       stream.writeInt32(this.issuingPlayerId & 0xffff);
       writeArgList(stream, this.actorIds, this.actorCount, (id) => id & 0xffff);
       writeArgList(stream, this.targetIds, this.targetCount, (id) => id & 0xffff);
-      return writeArgList(stream, this.params, this.paramCount, (value) => value | 0);
+      writeArgList(stream, this.params, this.paramCount, (value) => value | 0);
     }
 
     // Original: sub_426c60 at 0x426c60
@@ -202,8 +198,6 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426ea0 at 0x426ea0
-    // Returns the params buffer when one is allocated; otherwise only the low 16 bits (the param count) are
-    // defined in the original, the upper half being stale.
     /** Sets list counts and allocates actor-id, target-id (int16) and param (int32) buffers. */
     allocArgLists(actorCount: number, targetCount: number, paramCount: number) {
       const numActors = int16(actorCount);
@@ -222,9 +216,7 @@ export class CCommand extends CFactoryObject {
       if (paramLen > 0) {
         const buf = new Int32Array(paramLen);
         this.params = buf;
-        return buf;
       }
-      return paramLen;
     }
 
     // Element access to the argument lists. A command only reads and writes the lists it has: its constructor

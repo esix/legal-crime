@@ -59,19 +59,14 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_408ef5 at 0x408ef5
-    // Returns 0 if a surface field was cleared, otherwise the primary surface.
     /** Destructor (called before operator delete): clears the main menu and button surface fields. */
     destroyMainMenuScreen() {
-      let res: Surface | 0 = G.app.getPrimarySurface();
       if (this.backgroundSurface !== 0) {
-        res = 0;
         this.backgroundSurface = 0;
       }
       if (this.buttonSurface !== 0) {
-        res = 0;
         this.buttonSurface = 0;
       }
-      return res;
     }
 
     // Original: sub_408f60 at 0x408f60

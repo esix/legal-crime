@@ -31,7 +31,7 @@ export class CAssignPlayerNumberControl extends CControl {
     // Serializes the control.
     writeToStream(stream: CGameOutput) {
       stream.writeInt32(this.sessionId);
-      return stream.writeInt16(this.playerNumber);
+      stream.writeInt16(this.playerNumber);
     }
 
     // Original: sub_404980 at 0x404980

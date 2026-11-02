@@ -766,7 +766,6 @@ export class CPlayer extends CGameObject {
     setEpisodeId(id: number) {
       const id16 = int16(id);
       this.episodePlayerId = id16;
-      return id16;                              // the original returns only 16 defined bits
     }
 
     // Original: sub_432c40 at 0x432c40
@@ -782,7 +781,6 @@ export class CPlayer extends CGameObject {
     setRacketEconomyEnabled(enabled: number) {
       const flag = int16(enabled);
       this.racketEconomyEnabled = flag;
-      return flag;                              // the original returns only 16 defined bits
     }
 
     // Original: sub_432c80 at 0x432c80
@@ -861,7 +859,6 @@ export class CPlayer extends CGameObject {
     setMessageGroup(group: number) {
       const group16 = int16(group);
       this.messageGroup = group16;
-      return group16;                              // the original returns only 16 defined bits
     }
 
     // Original: sub_4305a0 at 0x4305a0

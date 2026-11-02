@@ -222,7 +222,7 @@ export class CApp {
     // Original: sub_414b80 at 0x414b80
     /** Resets the embedded CAppStats. */
     resetStats() {
-        return this.stats.resetStats();
+        this.stats.resetStats();
     }
 
     // Original: sub_414e50 at 0x414e50
@@ -657,7 +657,7 @@ export class CApp {
     }
 
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
-    loadSoundSlots(mode: number) { return loadSoundSlots(this, mode); }
+    loadSoundSlots(mode: number) { loadSoundSlots(this, mode); }
 
     // Original: sub_41d3e0 at 0x41d3e0
     // Kinds 2/3 (game lost / won) open the info window (if none is open) and fill up to 10 lines from text.

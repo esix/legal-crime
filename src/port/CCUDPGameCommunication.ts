@@ -624,7 +624,6 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459ec0 at 0x459ec0
-    // Returns 0.
     /** Reset traffic statistics and start time; state 1 becomes 2. */
     resetStats() {
       this.statsStartTick = readTickCount() | 0;
@@ -640,7 +639,6 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (this.statsState === 1) {
         this.statsState = 2;
       }
-      return 0;
     }
 
     // Original: sub_459f20 at 0x459f20

@@ -114,7 +114,6 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433250 at 0x433250
-    // Returns the result of the last text box destructor.
     /** Clears app focus and the surface fields, and destroys the embedded widgets. */
     destroyPreferencesScreen() {
       G.app.setFocusedWidget(0);
@@ -124,7 +123,7 @@ export class CPreferencesScreen {
       this.soundVolumeSlider.destructSlider();                        // CScrollBar dtor
       this.viewInsetSlider.destructSlider();                         // CScrollBar dtor
       this.locationNameInput.destructTextBox();                         // CTextWidget dtor
-      return this.playerNameInput.destructTextBox();                  // CTextWidget dtor
+      this.playerNameInput.destructTextBox();                  // CTextWidget dtor
     }
 
     // Original: sub_4332f0 at 0x4332f0

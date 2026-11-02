@@ -33,7 +33,7 @@ export class CTurnBeginControl extends CControl {
 
     // Original: sub_404788 at 0x404788
     writeToStream(stream: CGameOutput) {
-      return stream.writeInt8(this.syncPhase);
+      stream.writeInt8(this.syncPhase);
     }
 
     // Original: sub_4047a3 at 0x4047a3

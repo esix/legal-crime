@@ -22,9 +22,6 @@ export class CGameObject {
     setObjectId(objectId: number) {
         const id = int16(objectId);
         this.objectId = id;
-        // Divergence: the original returns only a 16-bit value (the upper 16 bits are stale); the port returns the
-        // int16.
-        return id;
     }
 
     // Original: sub_402850 at 0x402850

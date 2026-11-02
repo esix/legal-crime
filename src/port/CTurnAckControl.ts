@@ -34,7 +34,7 @@ export class CTurnAckControl extends CControl {
     writeToStream(stream: CGameOutput) {
       stream.writeInt16(this.senderPlayerNumber);
       // the original pushes a dword here (reading 2 bytes past the object end); writeInt8 reads only the low byte
-      return stream.writeInt8(this.syncPhase);
+      stream.writeInt8(this.syncPhase);
     }
 
     // Original: sub_4046d1 at 0x4046d1

@@ -41,13 +41,12 @@ export class CSoundSlot {
         }
         this.soundBuffer = 0;
         this.waveFormat = 0;
-        return 0;
     }
 
     // Original: sub_4085b3 at 0x4085b3
     /** Same as releaseSound. */
     unloadSound() {
-        return this.releaseSound();
+        this.releaseSound();
     }
 
     // Original: sub_4085f6 at 0x4085f6

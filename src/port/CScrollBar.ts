@@ -176,7 +176,6 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406d24 at 0x406d24
-    // Returns the thumb extent along the bar.
     /** Sets the bar rect and step mode, then recomputes track origin and length. */
     setBarRect(left: number, top: number, right: number, bottom: number, stepMode: number) {
       this.stepMode = stepMode;
@@ -184,22 +183,21 @@ export class CScrollBar extends CTextWidgetBase {
       this.barTop = top;
       this.barRight = right;
       this.barBottom = bottom;
-      return this.recomputeTrack();
+      this.recomputeTrack();
     }
 
     // Original: sub_406db0 at 0x406db0
-    // Returns the thumb extent along the bar.
     /** Sets the thumb source rect and recomputes track origin and length. */
     setThumbSrcRect(left: number, top: number, right: number, bottom: number) {
       this.thumbSrcRect.left = left;
       this.thumbSrcRect.top = top;
       this.thumbSrcRect.right = right;
       this.thumbSrcRect.bottom = bottom;
-      return this.recomputeTrack();
+      this.recomputeTrack();
     }
 
     // Original: sub_406e32 at 0x406e32
-    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
+    // The pressed rect is the normal rect shifted right by the given x shift.
     /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
     setDecButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       this.decButtonSrcRect.left = left;
@@ -210,11 +208,11 @@ export class CScrollBar extends CTextWidgetBase {
       this.decButtonPressedSrcRect.top = top;
       this.decButtonPressedSrcRect.right = (right + pressedShiftX) | 0;
       this.decButtonPressedSrcRect.bottom = bottom;
-      return this.recomputeTrack();
+      this.recomputeTrack();
     }
 
     // Original: sub_406ed0 at 0x406ed0
-    // The pressed rect is the normal rect shifted right by the given x shift. Returns the thumb extent along the bar.
+    // The pressed rect is the normal rect shifted right by the given x shift.
     /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
     setIncButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       this.incButtonSrcRect.left = left;
@@ -225,13 +223,13 @@ export class CScrollBar extends CTextWidgetBase {
       this.incButtonPressedSrcRect.top = top;
       this.incButtonPressedSrcRect.right = (right + pressedShiftX) | 0;
       this.incButtonPressedSrcRect.bottom = bottom;
-      return this.recomputeTrack();
+      this.recomputeTrack();
     }
 
     // Recomputes trackOrigin (the bar start past the decrement button) and trackLength (the bar length minus both
-    // buttons and the thumb, at least 1) along the bar's direction; returns the thumb extent. (Written out in each of
+    // buttons and the thumb, at least 1) along the bar's direction. (Written out in each of
     // the four setters in the original.)
-    recomputeTrack(): number {
+    recomputeTrack() {
       let value, trackLen;
       if (this.isVertical !== 0) {
         value = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
@@ -257,7 +255,6 @@ export class CScrollBar extends CTextWidgetBase {
       if (trackLen < 1) {
         this.trackLength = 1;
       }
-      return value;
     }
 
     // Original: sub_406f74 at 0x406f74
@@ -379,16 +376,14 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_407228 at 0x407228
-    // Returns the step's result when the pressed part is 2 or 3, otherwise the pressed part.
     /** While a button is held (part 2 or 3), runs its auto-repeat step. */
     autoRepeatPressedButton() {
-      let result = this.pressedPart;
-      if (result === 2) {
-        result = this.repeatStepDown();
-      } else if (result === 3) {
-        result = this.repeatStepUp();
+      const part = this.pressedPart;
+      if (part === 2) {
+        this.repeatStepDown();
+      } else if (part === 3) {
+        this.repeatStepUp();
       }
-      return result;
     }
 
     // Original: sub_407253 at 0x407253

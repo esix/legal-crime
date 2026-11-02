@@ -83,7 +83,6 @@ export class CAppStats {
     }
 
     // Original: sub_460b36 at 0x460b36
-    // Returns the tick count it stored.
     /** Clears all sample tables, players and names, resets counters and the sample timer. */
     resetStats() {
       // The original steps byte offsets (0x7c per row, 4 per column) through the three int32[20][31] tables, with
@@ -105,7 +104,6 @@ export class CAppStats {
       this.columnSamples = 0;
       const tick = readTickCount();
       this.lastSampleTick = tick | 0;
-      return tick;
     }
 
     // Original: sub_460be4 at 0x460be4

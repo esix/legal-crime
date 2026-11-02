@@ -198,9 +198,6 @@ export class CTextWidget extends CTextWidgetBase {
     /** Non-virtual dtor: restores the vtable and frees the text. */
     destructTextBox() {
         setClass(this, CTextWidget);
-        // Divergence: the original returns a heap pointer left over from operator delete (or 0 without a text);
-        // the port returns 0.
-        return 0;
     }
 
     // Original: sub_4068a6 at 0x4068a6

@@ -37,13 +37,10 @@ export function loadEpisode(world: CWorld, episode: number, unused: string | 0) 
 }
 
 // Original: sub_43c2e3 at 0x43c2e3
-// Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. No caller
-// reads the result.
 /** Stores the episode RANDOM flag selecting random vs first-free start positions. */
 function setRandomStartPositions(world: CWorld, randomFlag: number) {
     const flag = int16(randomFlag);
     world.isRandomStart = flag;
-    return flag;
 }
 
 // Original: sub_467050 at 0x467050

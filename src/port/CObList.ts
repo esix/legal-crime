@@ -31,11 +31,10 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     }
 
     // Original: sub_4169e4 at 0x4169e4
-    // Returns the CList insertItem result.
     /** Wrap pointer in a new list element and insert it with the given LIST_INSERT mode */
     insert(mode: number, item: T) {
         const refItem = new CObjectRef().initObjectRef(item);
-        return this.items.insertItem(mode, refItem);
+        this.items.insertItem(mode, refItem);
     }
 
     // Original: sub_416a20 at 0x416a20

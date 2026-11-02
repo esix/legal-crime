@@ -800,13 +800,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fb20 at 0x42fb20
-    // Divergence: the original defines only the low 16 bits of the result (the upper bits are stale); the port
-    // returns the 16-bit value.
     /** Sets current hit points (16-bit). */
     setCurrentHp(hp: number) {
       const value = hp & 0xffff;
       this.hitPoints = value;
-      return value;
     }
 
     // Original: sub_42fb60 at 0x42fb60
@@ -837,13 +834,10 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fbe0 at 0x42fbe0
-    // Divergence: the original defines only the low 16 bits of the result (the upper bits are stale); the port
-    // returns the 16-bit value.
     /** Sets aiControlDisabled (scenario flag; nonzero makes AI skip ordering this unit). */
     setAiControlDisabled(flag: number) {
       const value = flag & 0xffff;
       this.aiControlDisabled = int16(value);
-      return value;
     }
 
     // Original: sub_42fc00 at 0x42fc00

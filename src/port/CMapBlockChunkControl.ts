@@ -32,9 +32,8 @@ export class CMapBlockChunkControl extends CControl {
     }
 
     // Original: sub_403e86 at 0x403e86
-    // Returns the result of the last stream call.
     writeToStream(stream: CGameOutput) {
-        let lastResult = stream.writeInt16(this.blockRecordCount);
+        stream.writeInt16(this.blockRecordCount);
         let idx = 0;
         if (int16(this.blockRecordCount) > idx) {
             do {
@@ -43,11 +42,10 @@ export class CMapBlockChunkControl extends CControl {
                 const record = this.blockRecords[idx];
                 stream.writeInt16(record.x);
                 stream.writeInt16(record.y);
-                lastResult = stream.writeInt16(record.blockType);
+                stream.writeInt16(record.blockType);
                 idx = int16(idx + 1);
             } while (int16(this.blockRecordCount) > idx);
         }
-        return lastResult;
     }
 
     // Original: sub_403f00 at 0x403f00

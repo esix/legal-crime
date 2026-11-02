@@ -22,7 +22,7 @@ export class CCollectorList {
     // Original: sub_41f8d0 at 0x41f8d0
     /** Insert item into the embedded list with the given LIST_INSERT mode */
     insert(mode: number, item: CCollectorRecord) {
-        return this.items.insertItem(mode, item);
+        this.items.insertItem(mode, item);
     }
 
     // Original: sub_41f8f0 at 0x41f8f0

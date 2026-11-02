@@ -129,7 +129,6 @@ export class CGameEndScreen {
     // Original: sub_43c891 at 0x43c891
     // Clears the app's focused widget and the three surface fields, then switches to the menu music, empties the
     // message log and destroys the text widget.
-    // Returns the text widget destructor's result.
     /** Clears surface fields, switches music, clears the message log and destroys the text box. */
     destroyGameEndScreen() {
       G.app.setFocusedWidget(0);
@@ -138,8 +137,7 @@ export class CGameEndScreen {
       this.animSurface = 0;
       setCdMusicMode(MUSIC_MODE.MENU, 1);
       this.chatLog.clearMessages();
-      const retVal = this.chatInput.destructTextBox();
-      return retVal;
+      this.chatInput.destructTextBox();
     }
 
     // Original: sub_43c930 at 0x43c930

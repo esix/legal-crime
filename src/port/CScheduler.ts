@@ -190,7 +190,7 @@ export class CScheduler {
         }
         const idx = (((time >>> 0) % SCHED_MINUTES_PER_HOUR) + Math.imul(tm.tm_hour, SCHED_MINUTES_PER_HOUR)) | 0;
         const bucket = this.pages[0][yday][idx];
-        return bucket.addEvent(target, code, time);
+        bucket.addEvent(target, code, time);
     }
 
     // Original: sub_416ef8 at 0x416ef8

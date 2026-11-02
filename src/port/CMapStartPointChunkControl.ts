@@ -33,9 +33,9 @@ export class CMapStartPointChunkControl extends CControl {
     }
 
     // Original: sub_404004 at 0x404004
-    // Writes the control to a stream. Returns the result of the last stream call.
+    // Writes the control to a stream.
     writeToStream(stream: CGameOutput) {
-        let lastResult = stream.writeInt16(this.startPointCount);
+        stream.writeInt16(this.startPointCount);
         let idx = 0;
         if (int16(this.startPointCount) > idx) {
             do {
@@ -43,11 +43,10 @@ export class CMapStartPointChunkControl extends CControl {
                 // the access throws.
                 const point = this.startPoints[idx];
                 stream.writeInt16(point.x);
-                lastResult = stream.writeInt16(point.y);
+                stream.writeInt16(point.y);
                 idx = int16(idx + 1);
             } while (int16(this.startPointCount) > idx);
         }
-        return lastResult;
     }
 
     // Original: sub_404067 at 0x404067

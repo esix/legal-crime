@@ -87,24 +87,21 @@ export class CBlockBase extends CStaticObject {
     onCollectorLost(collector: CCharacter) {
       const record = this.findRecordOfCollector(collector);
       if (record === 0) {
-        return record;
+        return;
       }
       record.collectorActive = 0;
       const now = this.world.getGameTimeValue();
-      record.timeStamp.setValue(now);           // (the original returns a pointer to a temporary copy of the time; no caller reads it)
-      return;
+      record.timeStamp.setValue(now);
     }
 
     // Original: sub_41fe20 at 0x41fe20
-    // The original returns the collector's object id; the only caller (CCollectorCommand) ignores the result.
     /** Marks the record of this collector unit active (flag = 1). */
     onCollectorStarted(collector: CCharacter) {
       const record = this.findRecordOfCollector(collector);
       if (record === 0) {
-        return record;
+        return;
       }
       record.collectorActive = 1;
-      return;
     }
 
     // Helper (not an original function): the record search that onCollectorLost and onCollectorStarted each have a
