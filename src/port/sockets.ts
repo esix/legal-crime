@@ -1,5 +1,16 @@
 // Socket helpers shared by the network objects: the ports, opening the UDP socket, resolving a host name and the
 // list communication's thread entry.
+//
+// A socket address has five representations; memmove's struct<->bytes rule (crt.ts) converts between the first three.
+//   SockAddrIn (structs.ts)      most fields and locals; sinAddr kept unsigned (>>> 0)
+//   Int8Array(16)                CDatagram.peerAddress
+//   Uint8Array(16)               CListServerLink.serverAddressBlock
+//   three inline fields          CNetAddress: sinFamily, sinPort, sinAddr, the last two kept signed; sockets take a
+//                                FieldPtr to sinFamily
+//   four dwords by value         pack16(family, port), addr, the two sin_zero dwords (initNetPlayerSlot,
+//                                initPacketAckFromAddr)
+// So address compares use >>> 0 or | 0 to suit the sides. Do not unify them: CApp embeds the Uint8Array, so its shape is
+// in the state digest.
 // <imports>
 import { fieldPtrOf } from "../runtime/layouts.ts";
 import { csbyte, int16, localRef, rd16u } from "../runtime/mem.ts";
