@@ -454,47 +454,50 @@ export function processCommPackets(app: CApp) {
 /** Creates the CWorld and players for a hosted or joined game; returns 0 or an error code. */
 export function createNetworkGameWorld(app: CApp) {
     if (app.isHost === 0) {
-        const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
-        app.clearScreen(1, str, 0);
-        const world = new CWorld().initJoiningWorld(app.gameComm, 0);
-        app.world = world;
-        if (world.getInitError() !== 0) {
-            return 6;
-        }
-        (app.world as CWorld).setNotifyCallback(onWorldLoadNotifyPtr, app);
-        const slotList = (app.joinGameScreen as CJoinGameScreen).getPlayerSlotList();
-        app.playerList.clearItems();
-        let entry = slotList.popFirstItem();
-        if (entry) {
-            do {
-                app.playerList.appendItem(entry);
-                entry = slotList.popFirstItem();
-            } while (entry);
-        }
-        if (app.joinGameScreen) {
-            app.joinGameScreen.destroyJoinGameScreen();
-            crtOperatorDelete(app.joinGameScreen);
-        }
-        app.joinGameScreen = 0;
-        app.clearScreen(0, 0, 0);
-        app.isInGame = 1;
-        return 0;
+        return createJoinerWorld(app);
     }
+    return createHostWorld(app);
+}
+
+// Helper (not an original function): a joiner's world, built on receipt of START_GAME (step 6 of the session order in
+// CGameCommunication.ts): moves the join screen's player slots to the player list and deletes the screen. Returns 0, or
+// 6 when the world failed.
+function createJoinerWorld(app: CApp): number {
+    const str = G.stringTable.getString(TEXT_GROUP.APP, 0x42);   // "Game starting! Building city! Please Wait!"
+    app.clearScreen(1, str, 0);
+    const world = new CWorld().initJoiningWorld(app.gameComm, 0);
+    app.world = world;
+    if (world.getInitError() !== 0) {
+        return 6;
+    }
+    (app.world as CWorld).setNotifyCallback(onWorldLoadNotifyPtr, app);
+    const slotList = (app.joinGameScreen as CJoinGameScreen).getPlayerSlotList();
+    app.playerList.clearItems();
+    let entry = slotList.popFirstItem();
+    if (entry) {
+        do {
+            app.playerList.appendItem(entry);
+            entry = slotList.popFirstItem();
+        } while (entry);
+    }
+    if (app.joinGameScreen) {
+        app.joinGameScreen.destroyJoinGameScreen();
+        crtOperatorDelete(app.joinGameScreen);
+    }
+    app.joinGameScreen = 0;
+    app.clearScreen(0, 0, 0);
+    app.isInGame = 1;
+    return 0;
+}
+
+// Helper (not an original function): the host's world (step 6 of the session order in CGameCommunication.ts): tells the
+// list servers, sends START_GAME to the players, then issues the map's setup control and a CAddPlayerControl per
+// player, and deletes the new-game screen. Returns 0, 3 when the map did not load or 6 when START_GAME could not be
+// sent.
+function createHostWorld(app: CApp): number {
     const map = (app.newGameScreen as CNewGameScreen).getSelectedMapName(0);
     const mapPath = format("Maps\\%s.map", map);
-    const sessionId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
-    const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
-    if ((gameKey | 0) !== -1 && (sessionId | 0) !== -1 && app.isListServerConnected() !== 0) {
-        const serverMsg = new CDatagram().initDatagram();
-        serverMsg.buildListRemove(sessionId, gameKey);
-        app.listServerLink.enqueuePacket(serverMsg);
-    }
-    const listMsg = new CDatagram().initDatagram();
-    const playerEntries = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
-    // playerEntries is a CGameSetupPlayerList; the count is read from its embedded CList
-    const playerCount = playerEntries.items.getSignedCount();
-    listMsg.buildGameStarted(playerCount);
-    (app.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
+    tellListServersGameStarted(app);
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x41);   // "Starting game! Building city! Please, wait!"
     app.clearScreen(1, str, 1);
     const startPacket = new CPacket().initPacket();
@@ -517,6 +520,37 @@ export function createNetworkGameWorld(app: CApp) {
     }
     (app.world as CWorld).issueCommand(setupControl);
     crtSleep(1);                                        // a second's pause (the original's; its reason is not known)
+    addSetupPlayersToWorld(app);
+    if (app.newGameScreen) {
+        app.newGameScreen.destroyNewGameScreen();
+        crtOperatorDelete(app.newGameScreen);
+    }
+    app.newGameScreen = 0;
+    app.clearScreen(0, 0, 0);
+    return 0;
+}
+
+// Helper (not an original function): LIST_REMOVE through the link when the game is registered and the list server
+// connected, and GAME_STARTED through the list comm.
+function tellListServersGameStarted(app: CApp) {
+    const sessionId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
+    const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
+    if ((gameKey | 0) !== -1 && (sessionId | 0) !== -1 && app.isListServerConnected() !== 0) {
+        const serverMsg = new CDatagram().initDatagram();
+        serverMsg.buildListRemove(sessionId, gameKey);
+        app.listServerLink.enqueuePacket(serverMsg);
+    }
+    const listMsg = new CDatagram().initDatagram();
+    const playerEntries = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
+    // playerEntries is a CGameSetupPlayerList; the count is read from its embedded CList
+    const playerCount = playerEntries.items.getSignedCount();
+    listMsg.buildGameStarted(playerCount);
+    (app.listCommunication as CCListCommunication).queueOutgoingMessage(listMsg);
+}
+
+// Helper (not an original function): moves the new-game screen's player entries to the player list, issuing a
+// CAddPlayerControl for each.
+function addSetupPlayersToWorld(app: CApp) {
     const entryList = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
     app.playerList.clearItems();
     let entry = entryList.popFirstItem();
@@ -531,11 +565,4 @@ export function createNetworkGameWorld(app: CApp) {
             entry = entryList.popFirstItem();
         } while (entry);
     }
-    if (app.newGameScreen) {
-        app.newGameScreen.destroyNewGameScreen();
-        crtOperatorDelete(app.newGameScreen);
-    }
-    app.newGameScreen = 0;
-    app.clearScreen(0, 0, 0);
-    return 0;
 }
