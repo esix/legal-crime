@@ -144,7 +144,7 @@ function parseEpisodeHeader(world: CWorld, reader: EpisodeReader): boolean {
         return false;
     }
     const mapControl = new CMapSetupControl().initMapSetupControl(world, funds, 0);
-    if ((mapControl as CMapSetupControl | 0) === 0 || mapControl.loadMapFile(format("Maps\\%s", mapName)) === 0) {
+    if (mapControl.loadMapFile(format("Maps\\%s", mapName)) === 0) {
         failParse(reader, "World creation failed! Episode map!", 73);
         return false;
     }
@@ -178,10 +178,6 @@ function parsePlayerLines(world: CWorld, reader: EpisodeReader): boolean {
         // when the local player number is 1, and a plain CPlayer otherwise; its Original bug note covers an AI line
         // in that second case.
         const control = new CAddEpisodePlayerControl().initAddEpisodePlayerControl(1, kind, name, int16(startsWithHq), aiLevel, episodeId);
-        if ((control as CAddEpisodePlayerControl | 0) === 0) {
-            appendErrorLog("Add player failed!", 109);
-            return false;
-        }
         world.issueCommand(control);
         // (The original's format here lacks the leading space of the other section reads.)
         reader.word = readWord(reader, "%s ");

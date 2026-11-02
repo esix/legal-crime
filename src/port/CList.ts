@@ -141,15 +141,12 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f3e0 at 0x41f3e0
-    // Only the low 16 bits of mode are used. Returns 0xa if the node allocation fails, else 1.
+    // Only the low 16 bits of mode are used. Returns 1.
     /** Wraps item in a new node and links it (LIST_INSERT: 4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: number, item: T) {
         const newNode = new CListNode();
         const key = item.getSortKey();
         const node = newNode.initListNode(9, item, key);
-        if ((node as CListNode | 0) === 0) {    // the original's allocation-failure test
-            return 0xa;
-        }
         if (this.itemCount === 0) {
             this.head = node;
             this.tail = node;

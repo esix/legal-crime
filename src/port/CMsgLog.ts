@@ -43,13 +43,8 @@ export class CMsgLog {
         return;
       }
       let msgItem: CMessageLogEntry | 0 = new CMessageLogEntry().initMessageLogEntry(text, location, kind);
-      if (!msgItem) {
-        return;
-      }
       if (uint16(this.messages.insertItem(LIST_INSERT.BACK, msgItem)) !== 1) {
-        if ((msgItem as CMessageLogEntry | 0) !== 0) {
-          msgItem.destroy(1);
-        }
+        msgItem.destroy(1);
         return;
       }
       if (int16(this.messages.getCount()) > 0x14) {

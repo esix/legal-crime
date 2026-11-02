@@ -84,21 +84,19 @@ export class CMessageSendWindow {
         do {
           if (otherPlayer !== localPlayer && otherPlayer.isAlive() !== 0) {
             let item = new CMessageSendIcon().initMessageSendIcon(otherPlayer, this.world);
-            if ((item as CMessageSendIcon | 0) !== 0) {
-              if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
-                // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown). The original
-                // calls getMessageGroup again for each use of it, as here.
-                // Two columns per zone: row = (count / 2) % 6, column = count % 2 (signed, truncating).
-                const rowCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
-                const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 0x32) + ZONES[int16(otherPlayer.getMessageGroup())].top) | 0;
-                const columnCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
-                const iconX = ((((columnCount % 2) * 0x49 + ZONES[int16(otherPlayer.getMessageGroup())].left) | 0) + 0x16) | 0;
-                item.setIconPosition(iconX, iconY);
-                const nextCount = ((zoneCounters[int16(otherPlayer.getMessageGroup())] + 1) | 0) % 12;
-                zoneCounters[int16(otherPlayer.getMessageGroup())] = nextCount;
-              } else {
-                item.destroy(1);                          // (the original tests item again)
-              }
+            if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
+              // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown). The original
+              // calls getMessageGroup again for each use of it, as here.
+              // Two columns per zone: row = (count / 2) % 6, column = count % 2 (signed, truncating).
+              const rowCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
+              const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 0x32) + ZONES[int16(otherPlayer.getMessageGroup())].top) | 0;
+              const columnCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
+              const iconX = ((((columnCount % 2) * 0x49 + ZONES[int16(otherPlayer.getMessageGroup())].left) | 0) + 0x16) | 0;
+              item.setIconPosition(iconX, iconY);
+              const nextCount = ((zoneCounters[int16(otherPlayer.getMessageGroup())] + 1) | 0) % 12;
+              zoneCounters[int16(otherPlayer.getMessageGroup())] = nextCount;
+            } else {
+              item.destroy(1);                          // (the original tests item again)
             }
           }
           otherPlayer = playerList.seek(LIST_OP.NEXT, 0);

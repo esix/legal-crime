@@ -89,20 +89,18 @@ export class CAllyWindow {
         if (player !== localPlayer) {
           if (player.isAlive() !== 0) {
             let item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
-            if ((item as CAllyWindowIcon | 0) !== 0) {
-              if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
-                // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither
-                let zone;
-                if (player.getRelation(localPlayer) === RELATION.ENEMY) {
-                  zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 0 : 1;
-                } else {
-                  zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
-                }
-                item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
-                zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 0xd;
+            if (uint16(items.insertItem(LIST_INSERT.BACK, item)) === 1) {
+              // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither
+              let zone;
+              if (player.getRelation(localPlayer) === RELATION.ENEMY) {
+                zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 0 : 1;
               } else {
-                item.destroy(1);                          // (the original tests item again)
+                zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
               }
+              item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
+              zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 0xd;
+            } else {
+              item.destroy(1);                          // (the original tests item again)
             }
           }
         }
@@ -244,11 +242,8 @@ export class CAllyWindow {
           do {
             // left of the split: enemy, right of it: ally (one copy per side in the original)
             const relation = (item.getIconX() | 0) < SPLIT_X ? RELATION.ENEMY : RELATION.ALLY;
-            const cmd = new CSetAllianceCommand().initSetAllianceCommand(this.world, item.getPlayer() as CPlayer,
-                relation) as CSetAllianceCommand | 0;   // (the original tests it)
-            if (cmd !== 0) {
-              this.world.issueCommand(cmd);
-            }
+            const cmd = new CSetAllianceCommand().initSetAllianceCommand(this.world, item.getPlayer() as CPlayer, relation);
+            this.world.issueCommand(cmd);
             item = okList.moveNext();
           } while (item !== 0);
           return 1;

@@ -526,7 +526,7 @@ export class CApp {
         } else {
             const videoWin = new CVideoPlayer().initVideoPlayer("Welcome.avi");
             this.videoPlayer = videoWin;
-            if (!(videoWin && videoWin.openVideoWindow(hwnd, hInstance) !== 0)) {
+            if (videoWin.openVideoWindow(hwnd, hInstance) === 0) {
                 appendErrorLog("Out of memory while allocation memory to video display!", 1187);
                 return shutdownAppWindow(hwnd);
             }
@@ -675,44 +675,42 @@ export class CApp {
             const str = G.stringTable.getString(TEXT_GROUP.APP, 0x25);   // "Game Over!"
             const infoWin = newWindow.initInfoWindow(str, 1);
             this.infoWindow = infoWin;
-            if (infoWin) {
-                if (infoWin.openWindow() === 0) {
-                    const failedWindow = this.infoWindow;
-                    if (failedWindow) {
-                        failedWindow.destroyInfoWindow();
-                        crtOperatorDelete(this.infoWindow);
-                    }
-                    this.infoWindow = 0;
-                } else {
-                    let textOff = 0;                             // byte offset into text
-                    let lineNo = 0;
-                    if (cbyte(text, 0) !== 0) {
-                        for (;;) {
-                            lineBuf[0] = 0;
-                            // text is a string (e.g. a string-table entry) or a byte view (a caller's buffer)
-                            const src = cadd(text, textOff);
-                            const n = copyTextLine(lineBuf, src);
-                            textOff = (textOff + n) | 0;
-                            if (cbyte(text, textOff) === 0xa) {
-                                textOff = (textOff + 1) | 0;
-                            }
-                            if (strlen(lineBuf) !== 0) {
-                                (this.infoWindow as CInfoWindow).setBodyLine(int16(lineNo), lineBuf);
-                            }
-                            lineNo = (lineNo + 1) & 0xffff;
-                            if (lineNo >= 0xa) {
-                                break;
-                            }
-                            if (cbyte(text, textOff) === 0) {
-                                break;
-                            }
+            if (infoWin.openWindow() === 0) {
+                const failedWindow = this.infoWindow;
+                if (failedWindow) {
+                    failedWindow.destroyInfoWindow();
+                    crtOperatorDelete(this.infoWindow);
+                }
+                this.infoWindow = 0;
+            } else {
+                let textOff = 0;                             // byte offset into text
+                let lineNo = 0;
+                if (cbyte(text, 0) !== 0) {
+                    for (;;) {
+                        lineBuf[0] = 0;
+                        // text is a string (e.g. a string-table entry) or a byte view (a caller's buffer)
+                        const src = cadd(text, textOff);
+                        const n = copyTextLine(lineBuf, src);
+                        textOff = (textOff + n) | 0;
+                        if (cbyte(text, textOff) === 0xa) {
+                            textOff = (textOff + 1) | 0;
+                        }
+                        if (strlen(lineBuf) !== 0) {
+                            (this.infoWindow as CInfoWindow).setBodyLine(int16(lineNo), lineBuf);
+                        }
+                        lineNo = (lineNo + 1) & 0xffff;
+                        if (lineNo >= 0xa) {
+                            break;
+                        }
+                        if (cbyte(text, textOff) === 0) {
+                            break;
                         }
                     }
-                    if (this.hasWon !== 0 && G.selectedScenario === SCENARIO.FINAL_EPISODE && (this.world as CWorld).isInNetworkGame() === 0) {
-                        this.infoWindowMode = INFO_WINDOW_MODE.FINAL_VIDEO;
-                    } else {
-                        this.infoWindowMode = INFO_WINDOW_MODE.GAME_OVER;
-                    }
+                }
+                if (this.hasWon !== 0 && G.selectedScenario === SCENARIO.FINAL_EPISODE && (this.world as CWorld).isInNetworkGame() === 0) {
+                    this.infoWindowMode = INFO_WINDOW_MODE.FINAL_VIDEO;
+                } else {
+                    this.infoWindowMode = INFO_WINDOW_MODE.GAME_OVER;
                 }
             }
         }

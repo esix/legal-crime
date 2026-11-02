@@ -170,11 +170,9 @@ export function dispatchListCommPackets(app: CApp): void {
 }
 
 // Helper (not an original function): the shared tail of the info windows that did not open: deletes the new window.
-function discardNewInfoWindow(infoWin: CInfoWindow | 0) {
-    if (infoWin !== 0) {
-        infoWin.destroyInfoWindow();
-        crtOperatorDelete(infoWin);
-    }
+function discardNewInfoWindow(infoWin: CInfoWindow) {
+    infoWin.destroyInfoWindow();
+    crtOperatorDelete(infoWin);
 }
 
 // Helper (not an original function): deletes the open info window and clears the pointer.
@@ -196,7 +194,7 @@ function newInfoWindow(strId: number) {
 function showGameDeletedWindow(app: CApp) {
     if (app.isJoinPending !== 0) {
         const win = newInfoWindow(0x27);             // "Error!"
-        if (win && win.openWindow() !== 0) {
+        if (win.openWindow() !== 0) {
             win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x28));   // "Selected game is deleted!"
             win.setBodyLine(2, G.stringTable.getString(TEXT_GROUP.APP, 0x29));   // "Try another game!"
             app.replaceInfoWindow(win, INFO_WINDOW_MODE.JOIN_FAILED);
@@ -210,7 +208,7 @@ function showGameDeletedWindow(app: CApp) {
 function showVersionTooOldWindow(app: CApp) {
     if (app.infoWindow === 0) {
         const win = newInfoWindow(0x2a);             // "Error!"
-        if (win && win.openWindow() !== 0) {
+        if (win.openWindow() !== 0) {
             win.setBodyLine(0, G.stringTable.getString(TEXT_GROUP.APP, 0x2b));   // "Your game version is too old!"
             const fmt = G.stringTable.getString(TEXT_GROUP.APP, 0x2c);   // "This version (%s) is not supported anymore!"
             const textBuf = format(fmt, VERSION_STRING);
@@ -220,10 +218,8 @@ function showVersionTooOldWindow(app: CApp) {
             win.setBodyLine(5, G.stringTable.getString(TEXT_GROUP.APP, 0x2f));   // "http://www.byteenchanters.net"
             app.replaceInfoWindow(win, INFO_WINDOW_MODE.QUIT);
         } else {
-            if (win) {
-                win.destroyInfoWindow();
-                crtOperatorDelete(win);
-            }
+            win.destroyInfoWindow();
+            crtOperatorDelete(win);
         }
     }
 }
@@ -232,7 +228,7 @@ function showVersionTooOldWindow(app: CApp) {
 function showLicenceWindow(app: CApp, licenceWindow: ReturnType<typeof licenceWindows>[number]) {
     deleteInfoWindow(app);
     const win = newInfoWindow(licenceWindow.title);
-    if (win && win.openWindow() !== 0) {
+    if (win.openWindow() !== 0) {
         for (const [line, stringId] of licenceWindow.lines) {
             win.setBodyLine(line, G.stringTable.getString(TEXT_GROUP.APP, stringId));
         }

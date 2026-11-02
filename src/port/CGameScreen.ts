@@ -402,11 +402,7 @@ export class CGameScreen {
         // The minimap terrain is drawn opaque over a transparent background.
         (this.minimapSurface as Surface).clear();
         if (this.sprites === 0) {
-            let tileSet = new CTileSet().initTileSet();
-            this.sprites = tileSet;
-            if (tileSet === 0) {
-                return 0;
-            }
+            this.sprites = new CTileSet().initTileSet();
             // setColorKey reads only the low byte of the colour.
             (this.sprites as CTileSet).setColorKey(this.colorTable[0]);
             if ((this.sprites as CTileSet).loadTileFile("Chicago.tile") !== 0) {

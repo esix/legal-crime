@@ -56,9 +56,6 @@ export class CMapListEntry extends CRefItem {
     /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
     loadMapInfo() {
       const mapCtl = new CMapSetupControl().initMapSetupControlDefault();
-      if ((mapCtl as CMapSetupControl | 0) === 0) {
-        return 0;
-      }
       this.displayText = format("Maps\\%s.map", this.mapName);
       if (mapCtl.loadMapFile(this.displayText) === 0) {
         crtOperatorDelete(mapCtl);

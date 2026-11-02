@@ -44,12 +44,8 @@ export class CKickedGameList {
       const hostName = session.getSessionHostName();
       const sessionId = session.getSessionId();
       const entry = newEntry.initKickedGameEntry(sessionId, hostName, port);
-      if ((entry as CKickedGameEntry | 0) !== 0) {
-        if ((this.entries.insertItem(LIST_INSERT.BACK, entry) & 0xffff) !== 1) {
-          if ((entry as CKickedGameEntry | 0) !== 0) {
-            entry.destroy(1);
-          }
-        }
+      if ((this.entries.insertItem(LIST_INSERT.BACK, entry) & 0xffff) !== 1) {
+        entry.destroy(1);
       }
     }
 

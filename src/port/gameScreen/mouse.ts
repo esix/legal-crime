@@ -27,12 +27,10 @@ const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.PROTECT, CURSOR.GOTO, CURSOR.AT
 
 // The shared tails of the original (0x412421, 0x412884, 0x412ee7), called by the click handlers below.
 
-// Deletes the CInfoWindow (or 0) and returns 1.
-function discardInfoWindow(infoWindow: CInfoWindow | 0) {
-  if (infoWindow) {
-    infoWindow.destroyInfoWindow();
-    crtOperatorDelete(infoWindow);
-  }
+// Deletes the CInfoWindow and returns 1.
+function discardInfoWindow(infoWindow: CInfoWindow) {
+  infoWindow.destroyInfoWindow();
+  crtOperatorDelete(infoWindow);
   return 1;
 }
 
@@ -55,9 +53,6 @@ function markTargetCell(screen: CGameScreen, clickCell: number) {
 // acts as mode (an INFO_WINDOW_MODE); returns the click's result. (The original's two copies.)
 function openExitConfirmWindow(mode: number): number {
   const confirmWindow = new CInfoWindow().initInfoWindow(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x52), 2);   // "Exit game"
-  if (!confirmWindow) {
-    return discardInfoWindow(confirmWindow);
-  }
   if (confirmWindow.openWindow() === 0) {
     return discardInfoWindow(confirmWindow);
   }
