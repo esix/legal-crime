@@ -280,22 +280,22 @@ export class CGameScreen {
         this.infoWindow = 0;
       }
       if (this.allyWindow !== 0) {
-        this.allyWindow.destroyAllyWin();
+        this.allyWindow.destroyWindow();
         crtOperatorDelete(this.allyWindow);
         this.allyWindow = 0;
       }
       if (this.messageSendWindow !== 0) {
-        this.messageSendWindow.destroyMessSend();
+        this.messageSendWindow.destroyWindow();
         crtOperatorDelete(this.messageSendWindow);
         this.messageSendWindow = 0;
       }
       if (this.rankWindow !== 0) {
-        this.rankWindow.destroyRankWindow();
+        this.rankWindow.destroyWindow();
         crtOperatorDelete(this.rankWindow);
         this.rankWindow = 0;
       }
       if (this.moneyWindow !== 0) {
-        this.moneyWindow.destroyMoneyWin();
+        this.moneyWindow.destroyWindow();
         crtOperatorDelete(this.moneyWindow);
         this.moneyWindow = 0;
       }

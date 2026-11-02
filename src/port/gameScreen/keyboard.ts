@@ -291,7 +291,7 @@ function openMessageSendWindow(screen: CGameScreen) {
   }
   const oldMsgWin = screen.messageSendWindow;
   if ((oldMsgWin as CMessageSendWindow | 0) !== 0) {
-    oldMsgWin.destroyMessSend();
+    oldMsgWin.destroyWindow();
     crtOperatorDelete(screen.messageSendWindow);
   }
   screen.messageSendWindow = 0;
@@ -312,7 +312,7 @@ function openRankWindow(screen: CGameScreen) {
   }
   const oldRankWin = screen.rankWindow;
   if ((oldRankWin as CRankWindow | 0) !== 0) {
-    oldRankWin.destroyRankWindow();
+    oldRankWin.destroyWindow();
     crtOperatorDelete(screen.rankWindow);
   }
   screen.rankWindow = 0;
@@ -333,7 +333,7 @@ function openMoneyWindow(screen: CGameScreen) {
   }
   const oldMoneyWin = screen.moneyWindow;
   if ((oldMoneyWin as CMoneyWindow | 0) !== 0) {
-    oldMoneyWin.destroyMoneyWin();
+    oldMoneyWin.destroyWindow();
     crtOperatorDelete(screen.moneyWindow);
   }
   screen.moneyWindow = 0;
@@ -354,7 +354,7 @@ function openAllyWindow(screen: CGameScreen) {
   }
   const oldAllyWin = screen.allyWindow;
   if ((oldAllyWin as CAllyWindow | 0) !== 0) {
-    oldAllyWin.destroyAllyWin();
+    oldAllyWin.destroyWindow();
     crtOperatorDelete(screen.allyWindow);
   }
   screen.allyWindow = 0;

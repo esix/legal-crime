@@ -137,7 +137,7 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
   if (screen.allyWindow !== 0) {
     if (screen.allyWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.allyWindow) {
-        screen.allyWindow.destroyAllyWin();
+        screen.allyWindow.destroyWindow();
         crtOperatorDelete(screen.allyWindow);
       }
       screen.allyWindow = 0;
@@ -147,7 +147,7 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
   if (screen.messageSendWindow !== 0) {
     if (screen.messageSendWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.messageSendWindow) {
-        screen.messageSendWindow.destroyMessSend();
+        screen.messageSendWindow.destroyWindow();
         crtOperatorDelete(screen.messageSendWindow);
       }
       screen.messageSendWindow = 0;
@@ -157,7 +157,7 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
   if (screen.rankWindow !== 0) {
     if (screen.rankWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.rankWindow) {
-        screen.rankWindow.destroyRankWindow();
+        screen.rankWindow.destroyWindow();
         crtOperatorDelete(screen.rankWindow);
       }
       screen.rankWindow = 0;
@@ -167,7 +167,7 @@ function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): b
   if (screen.moneyWindow !== 0) {
     if (screen.moneyWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.moneyWindow) {
-        screen.moneyWindow.destroyMoneyWin();
+        screen.moneyWindow.destroyWindow();
         crtOperatorDelete(screen.moneyWindow);
       }
       screen.moneyWindow = 0;
@@ -204,7 +204,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
       return 0;
     }
     if (screen.allyWindow) {
-      screen.allyWindow.destroyAllyWin();
+      screen.allyWindow.destroyWindow();
       crtOperatorDelete(screen.allyWindow);
     }
     screen.allyWindow = 0;
@@ -222,7 +222,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
       return 0;
     }
     if (screen.rankWindow) {
-      screen.rankWindow.destroyRankWindow();
+      screen.rankWindow.destroyWindow();
       crtOperatorDelete(screen.rankWindow);
     }
     screen.rankWindow = 0;
@@ -240,7 +240,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
       return 0;
     }
     if (screen.messageSendWindow) {
-      screen.messageSendWindow.destroyMessSend();
+      screen.messageSendWindow.destroyWindow();
       crtOperatorDelete(screen.messageSendWindow);
     }
     screen.messageSendWindow = 0;
@@ -258,7 +258,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
       return 0;
     }
     if (screen.moneyWindow) {
-      screen.moneyWindow.destroyMoneyWin();
+      screen.moneyWindow.destroyWindow();
       crtOperatorDelete(screen.moneyWindow);
     }
     screen.moneyWindow = 0;
