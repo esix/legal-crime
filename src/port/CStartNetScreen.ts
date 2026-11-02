@@ -18,7 +18,7 @@ import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, 
 import { NET_PORT } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawAnimation, drawButtonHighlights, drawChatLines, drawConnectStatusPanel, drawLeavePanelOrFocusChat, drawLinkedServerComment, drawLobbyPlayers, drawOnlinePlayerCount, drawSelectedServerStatus, drawServerListPanel, drawSessionRows, drawTicker, redrawTickerStripEdges, updateHasChosenSession, updateListScrollRanges, updateServerStatusBlink } from "./startNetScreen/frame.ts";
-import { AREAS, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_DESCRIPTION_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
+import { AREAS, BUTTON_SPRITE, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_DESCRIPTION_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, START_NET_BUTTON, TICKER_STRIP } from "./startNetScreen/layout.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_PRESS_MS } from "./uiStyle.ts";
@@ -454,16 +454,16 @@ export class CStartNetScreen {
           const button = AREAS[i];
           if (!(button.left > mouseX) && !(uint16(x) > button.right) && !(mouseY < button.top) &&
               !(mouseY > button.bottom)) {
-            let spriteRow = 9;
-            if (i === 0) {
-              spriteRow = 5;
-            } else if (i === 1) {
+            let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
+            if (i === START_NET_BUTTON.JOIN) {
+              spriteRow = BUTTON_SPRITE.JOIN_PRESSED;
+            } else if (i === START_NET_BUTTON.HOST) {
               if (this.isListServerConnected === 0) {
                 return 0;
               }
-              spriteRow = 7;
-            } else if (i === 2) {
-              spriteRow = 9;
+              spriteRow = BUTTON_SPRITE.HOST_PRESSED;
+            } else if (i === START_NET_BUTTON.BACK) {
+              spriteRow = BUTTON_SPRITE.BACK_PRESSED;
             }
             G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
             const srcRect = new Rect();                    // stack-local SDK struct
@@ -542,7 +542,7 @@ export class CStartNetScreen {
           const button = AREAS[i];
           if (!(button.left > mouseX) && !(mouseX > button.right) && !(mouseY < button.top) &&
               !(mouseY > button.bottom)) {
-            if (i !== 1 || this.isListServerConnected !== 0) {
+            if (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0) {
               hovered = i;
             }
           }

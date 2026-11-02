@@ -10,7 +10,7 @@ import { format } from "../crt.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "../textStyle.ts";
-import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS, NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./layout.ts";
+import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS, NG_BUTTON, NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CAppConfig, CNewGameScreen, CScrollBar, GameCommunication, Rect } from "../classes.ts";
 // </imports>
@@ -113,19 +113,19 @@ export function clampMaxPlayersToMap(screen: CNewGameScreen, comm: GameCommunica
  * hovered), then the hovered button.
  */
 export function drawButtons(screen: CNewGameScreen, backBuf: Surface, srcRect: Rect) {
-  if (screen.hasSelectedPlayer !== 0 && screen.hoveredButton !== 0) {
+  if (screen.hasSelectedPlayer !== 0 && screen.hoveredButton !== NG_BUTTON.KICK) {
     srcRect.left = NG_BUTTON_ENABLED_SRC[0].left;
     srcRect.top = NG_BUTTON_ENABLED_SRC[0].top;
     srcRect.right = NG_BUTTON_ENABLED_SRC[0].right;
     srcRect.bottom = NG_BUTTON_ENABLED_SRC[0].bottom;
-    backBuf.drawSurface(screen.buttonSurface, srcRect, NG_BUTTONS[0].left, NG_BUTTONS[0].top);
+    backBuf.drawSurface(screen.buttonSurface, srcRect, NG_BUTTONS[NG_BUTTON.KICK].left, NG_BUTTONS[NG_BUTTON.KICK].top);
   }
-  if (screen.canStartGame !== 0 && screen.hoveredButton !== 1) {
+  if (screen.canStartGame !== 0 && screen.hoveredButton !== NG_BUTTON.START) {
     srcRect.left = NG_BUTTON_ENABLED_SRC[1].left;
     srcRect.top = NG_BUTTON_ENABLED_SRC[1].top;
     srcRect.right = NG_BUTTON_ENABLED_SRC[1].right;
     srcRect.bottom = NG_BUTTON_ENABLED_SRC[1].bottom;
-    backBuf.drawSurface(screen.buttonSurface, srcRect, NG_BUTTONS[1].left, NG_BUTTONS[1].top);
+    backBuf.drawSurface(screen.buttonSurface, srcRect, NG_BUTTONS[NG_BUTTON.START].left, NG_BUTTONS[NG_BUTTON.START].top);
   }
   if (screen.hoveredButton >= 0) {
     const btn = NG_BUTTONS[screen.hoveredButton];

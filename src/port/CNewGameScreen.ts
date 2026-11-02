@@ -11,7 +11,7 @@ import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDO
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { clampMaxPlayersToMap, drawAlliedVictoryTick, drawButtons, drawGameSettings, drawMapRows, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updateButtonFlags, updateListScrollRanges } from "./newGameScreen/frame.ts";
-import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
+import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, NG_BUTTON, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./newGameScreen/layout.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
@@ -406,19 +406,19 @@ export class CNewGameScreen {
       for (;;) {
         const btn = NG_BUTTONS[index];
         if (btn.left <= xPos && uint16(x) <= btn.right && clickY >= btn.top && clickY <= btn.bottom) {
-          if (index === 1) {
+          if (index === NG_BUTTON.START) {
             if (this.canStartGame === 0) {
               return 0;
             }
           }
-          if (index === 0) {
+          if (index === NG_BUTTON.KICK) {
             if (this.hasSelectedPlayer === 0) {
               return 0;
             }
           }
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const srcRect = new Rect();
-          if (index <= 0) {
+          if (index <= NG_BUTTON.KICK) {
             const entryList = this.playerEntries;
             let item = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
@@ -441,7 +441,7 @@ export class CNewGameScreen {
             return 0;
           }
           G.app.setFocusedWidget(0);
-          if (index === 2) {
+          if (index === NG_BUTTON.BACK) {
             const entryList = this.playerEntries;
             let item = entryList.getFirstOrNextItem(1);
             if (item !== 0) {
@@ -579,11 +579,11 @@ export class CNewGameScreen {
       do {
         const btn = NG_BUTTONS[i];
         if (btn.left <= px && px <= btn.right && py >= btn.top && py <= btn.bottom) {
-          if (i === 0) {
+          if (i === NG_BUTTON.KICK) {
             if (this.hasSelectedPlayer !== 0) {
               hit = i;
             }
-          } else if (i === 1) {
+          } else if (i === NG_BUTTON.START) {
             if (this.canStartGame !== 0) {
               hit = i;
             }

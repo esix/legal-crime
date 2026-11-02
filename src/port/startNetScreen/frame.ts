@@ -11,7 +11,7 @@ import { readTickCount } from "../gameTime.ts";
 import { countLobbyPlayers, iterateChatLines, iteratePlayerList, sumChatLineCounts } from "../lobby.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { ALIGN_CENTER, ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "../textStyle.ts";
-import { ANIM_FRAME_MS, AREAS, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE, SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, TICKER_STRIP } from "./layout.ts";
+import { ANIM_FRAME_MS, AREAS, BUTTON_SPRITE, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE, SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, START_NET_BUTTON, TICKER_STRIP } from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect } from "../classes.ts";
 // </imports>
@@ -109,19 +109,19 @@ export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surfac
   // is taken one of its cases sets both. The initial 0 is never read.
   let srcRow = 0;
   let dstRow = 0;
-  if (screen.hasChosenSession !== 0 && screen.hoveredButton !== 0) {
-    rect.left = AREAS[10].left;
-    rect.top = AREAS[10].top;
-    rect.right = AREAS[10].right;
-    rect.bottom = AREAS[10].bottom;
-    backBuffer.drawSurface(screen.buttonsSurface, rect, AREAS[0].left, AREAS[0].top);
+  if (screen.hasChosenSession !== 0 && screen.hoveredButton !== START_NET_BUTTON.JOIN) {
+    rect.left = AREAS[BUTTON_SPRITE.JOIN_ENABLED].left;
+    rect.top = AREAS[BUTTON_SPRITE.JOIN_ENABLED].top;
+    rect.right = AREAS[BUTTON_SPRITE.JOIN_ENABLED].right;
+    rect.bottom = AREAS[BUTTON_SPRITE.JOIN_ENABLED].bottom;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, AREAS[START_NET_BUTTON.JOIN].left, AREAS[START_NET_BUTTON.JOIN].top);
   }
   if (screen.isListServerConnected !== 0) {
-    rect.left = AREAS[17].left;
-    rect.top = AREAS[17].top;
-    rect.right = AREAS[17].right;
-    rect.bottom = AREAS[17].bottom;
-    backBuffer.drawSurface(screen.buttonsSurface, rect, AREAS[1].left, AREAS[1].top);
+    rect.left = AREAS[BUTTON_SPRITE.HOST_ENABLED].left;
+    rect.top = AREAS[BUTTON_SPRITE.HOST_ENABLED].top;
+    rect.right = AREAS[BUTTON_SPRITE.HOST_ENABLED].right;
+    rect.bottom = AREAS[BUTTON_SPRITE.HOST_ENABLED].bottom;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, AREAS[START_NET_BUTTON.HOST].left, AREAS[START_NET_BUTTON.HOST].top);
   }
   let minHoverButton = 1;
   if (screen.hasChosenSession !== 0) {
@@ -129,15 +129,15 @@ export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surfac
   }
   const hovered = screen.hoveredButton;
   if (hovered >= minHoverButton) {
-    if (hovered === 0) {
-      srcRow = 4;
-      dstRow = 0;
-    } else if (hovered === 1) {
-      srcRow = 6;
-      dstRow = 1;
-    } else if (hovered === 2) {
-      srcRow = 8;
-      dstRow = 2;
+    if (hovered === START_NET_BUTTON.JOIN) {
+      srcRow = BUTTON_SPRITE.JOIN_HOVER;
+      dstRow = START_NET_BUTTON.JOIN;
+    } else if (hovered === START_NET_BUTTON.HOST) {
+      srcRow = BUTTON_SPRITE.HOST_HOVER;
+      dstRow = START_NET_BUTTON.HOST;
+    } else if (hovered === START_NET_BUTTON.BACK) {
+      srcRow = BUTTON_SPRITE.BACK_HOVER;
+      dstRow = START_NET_BUTTON.BACK;
     }
     // rect = table row srcRow
     rect.left = AREAS[srcRow].left;
@@ -146,7 +146,7 @@ export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surfac
     rect.bottom = AREAS[srcRow].bottom;
     const dstX = AREAS[dstRow].left;
     const dstY = AREAS[dstRow].top;
-    if (screen.hoveredButton !== 1 || screen.isListServerConnected !== 0) {
+    if (screen.hoveredButton !== START_NET_BUTTON.HOST || screen.isListServerConnected !== 0) {
       backBuffer.drawSurface(screen.buttonsSurface, rect, dstX, dstY);
     }
   }
