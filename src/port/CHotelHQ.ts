@@ -1,5 +1,5 @@
 // A player's hotel headquarters (base CStaticObject). Its info panel offers the favour-paid actions against
-// rivals (FBI raid, investigation, rumour, ...) and category upgrades; losing it eliminates the owner.
+// rivals (FBI raid, investigation, rumour, ...) and legalization; losing it eliminates the owner.
 // Original: vtable 0x477644, size 0x50; no class derives from it.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -35,11 +35,11 @@ const HQ_EVENT = {
     PERIODIC_SCAN: 1,
 } as const;
 
-// The legalize favours by the category's current level: the next level costs LEGALIZE_FAVOURS[level].
+// The legalize favours by the illegal kind's current level: the next level costs LEGALIZE_FAVOURS[level].
 const LEGALIZE_FAVOURS = [FAVOUR.LEGALIZE_LEVEL1, FAVOUR.LEGALIZE_LEVEL2, FAVOUR.LEGALIZE_LEVEL3];
 
-/** An illegal category the mayor can legalize: its HUD button and its HQ message ids per level 0..2. */
-interface LegalizeCategory {
+/** An illegal kind the mayor can legalize: its HUD button and its HQ message ids per level 0..2. */
+interface LegalizeKind {
     kind: number;                    // ILLEGAL_KIND
     command: number;                 // BUILDING_COMMAND of the button
     slot: number;                    // HUD button slot
@@ -48,8 +48,8 @@ interface LegalizeCategory {
     announcements: number[];         // the message posted when the level is legalized
 }
 
-// The legalizable categories, in the order of the original's code (drawInfoPanel and onObjectAction).
-const LEGALIZE_CATEGORIES: LegalizeCategory[] = [
+// The legalizable kinds, in the order of the original's code (drawInfoPanel and onObjectAction).
+const LEGALIZE_KINDS: LegalizeKind[] = [
     {
         kind: ILLEGAL_KIND.BOOTLEGGING, command: BUILDING_COMMAND.LEGALIZE_BOOTLEGGING, slot: 1, sprite: HUD_SPRITE.BOOTLEGGING,
         buttonTexts: [[5, 6], [7, 8], [9, 0xa]],             // "Ask Mayor to legalize beer" / "... wines" / "... spirits"
@@ -220,16 +220,16 @@ export class CHotelHQ extends CStaticObject {
           const line = favourButtonText(FAVOUR.BRIBING_INVESTIGATION, TEXT_GROUP.HQ, 3, 4);   // "Ask Mayor to start bribing investigations"
           setGameHudButton(BUILDING_COMMAND.BRIBING_INVESTIGATION, 0, HUD_SPRITE.MAYOR, line, 0x72);
         }
-        // The legalize buttons: a category shows the one for its next level. Later buttons of a category reuse its
+        // The legalize buttons: a kind shows the one for its next level. Later buttons of a kind reuse its
         // slot, but at most one level matches.
-        for (const category of LEGALIZE_CATEGORIES) {
+        for (const entry of LEGALIZE_KINDS) {
           for (let level = 0; level < 3; level++) {
             const favour = LEGALIZE_FAVOURS[level];
             if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour)) {
-              if (uint16(this.world.getLegalizationLevel(category.kind)) === level) {
-                const [pluralMsg, singularMsg] = category.buttonTexts[level];
+              if (uint16(this.world.getLegalizationLevel(entry.kind)) === level) {
+                const [pluralMsg, singularMsg] = entry.buttonTexts[level];
                 const line = favourButtonText(favour, TEXT_GROUP.HQ, pluralMsg, singularMsg);
-                setGameHudButton(category.command, category.slot, category.sprite, line, 0x72);
+                setGameHudButton(entry.command, entry.slot, entry.sprite, line, 0x72);
               }
             }
           }
@@ -403,9 +403,9 @@ export class CHotelHQ extends CStaticObject {
         }
         return;
       }
-      const legalizeCategory = LEGALIZE_CATEGORIES.find((category) => category.command === code);
-      if (legalizeCategory !== undefined) {
-        this.legalizeNextLevel(player, legalizeCategory);
+      const legalizable = LEGALIZE_KINDS.find((entry) => entry.command === code);
+      if (legalizable !== undefined) {
+        this.legalizeNextLevel(player, legalizable);
         return;
       }
       if (code === BUILDING_COMMAND.BRIBING_INVESTIGATION) {
@@ -451,15 +451,15 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Helper (not an original function): a LEGALIZE_* command of onObjectAction, the same code for each of
-    // the three categories. Legalizes the category's next level (0 → 1 → 2 → 3) if the sender can pay its
+    // the three kinds. Legalizes the kind's next level (0 → 1 → 2 → 3) if the sender can pay its
     // LEGALIZE_FAVOURS entry, and announces it. The original tests the levels in order, reading the level again
     // before each test.
-    legalizeNextLevel(player: CPlayer, category: LegalizeCategory) {
+    legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
       for (let level = 0; level < 3; level++) {
-        if ((this.world.getLegalizationLevel(category.kind) & 0xffff) === level &&
+        if ((this.world.getLegalizationLevel(entry.kind) & 0xffff) === level &&
             player.spendFavoursFor(LEGALIZE_FAVOURS[level]) !== 0) {
-          this.world.setLegalizationLevel(category.kind, level + 1);
-          const message = G.stringTable.getString(TEXT_GROUP.HQ, category.announcements[level]);
+          this.world.setLegalizationLevel(entry.kind, level + 1);
+          const message = G.stringTable.getString(TEXT_GROUP.HQ, entry.announcements[level]);
           postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
           return;
         }

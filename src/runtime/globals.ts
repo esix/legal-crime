@@ -69,7 +69,7 @@ export interface Globals {
     commandLabelDisguise: TextPtr;
     commandLabelAskCopsToArrest: TextPtr;
     commandLabelPaySnitch: TextPtr;
-    businessCategoryNames: TextPtr[];
+    illegalKindNames: TextPtr[];
     netTickerText: string;
     staticObjectVisionGrid: Uint8Array;
     bigNumberOpBuffer: Uint8Array;
@@ -140,7 +140,7 @@ export function initGlobals(): void {
     G.commandLabelDisguise = 0; // ptr -> char (string-table entry) (0x4a1390)
     G.commandLabelAskCopsToArrest = 0; // ptr -> char (string-table entry) (0x4a1394)
     G.commandLabelPaySnitch = 0; // ptr -> char (string-table entry) (0x4a1398)
-    G.businessCategoryNames = Array.from({ length: 6 }, () => 0); // the six business category names (char*[6], from the string table) (0x4a139c)
+    G.illegalKindNames = Array.from({ length: 6 }, () => 0); // the six illegal kind names (char*[6], from the string table) (0x4a139c)
     G.netTickerText = ""; // the scrolling ticker text of the net screen (0x4a13b4)
     G.staticObjectVisionGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) vision scratch grid of the static objects (0x4a14b4)
     G.bigNumberOpBuffer = new Uint8Array(256); // uint8[0x100] ("OPBUF") (0x4a1878)

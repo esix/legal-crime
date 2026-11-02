@@ -82,8 +82,8 @@ export const UNIT_TYPE = {
 } as const;
 
 // ---- Businesses ----
-// Source of truth: BUSINESS_TYPES (gameData.ts) and the category names of GAME_TEXT group 0x14 (messages 3..8).
-/** Illegal kinds: BUSINESS_TYPES illegalKind, getIllegalKind(); also the market share categories. */
+// Source of truth: BUSINESS_TYPES (gameData.ts) and the kind names of GAME_TEXT group 0x14 (messages 3..8).
+/** Illegal kinds: BUSINESS_TYPES illegalKind, getIllegalKind(); also the indices of the per-kind market arrays. */
 export const ILLEGAL_KIND = {
     /** A legal business. */
     LEGAL: 0,
@@ -127,9 +127,9 @@ export const DISTRICT_CLASS = {
     ANY: 3,
 } as const;
 
-// The market share categories are the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.
-/** Number of market share categories: the length of CPlayer's per-category arrays (categoryIncome, ...). */
-export const MARKET_CATEGORY_COUNT = 5;
+// The market share arrays cover the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.
+/** Number of market share kinds: the length of CPlayer's per-kind arrays (kindIncome, ...). */
+export const MARKET_KIND_COUNT = 5;
 /** 100 (float32 where it is loaded): bribe shares, market shares and the AI's salary limit are percentages. */
 export const PERCENT = 100;
 

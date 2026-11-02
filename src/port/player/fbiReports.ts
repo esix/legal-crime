@@ -224,22 +224,22 @@ function reportRivalGangSizes(player: CPlayer) {
 }
 
 // FAVOUR.REPORT_MARKET_SHARE case of runTimedFavourEffects (sub_431542).
-/** Reports every living rival's market share in a random illegal category (1..4, from clock()). */
+/** Reports every living rival's market share in a random illegal kind (1..4, from clock()). */
 function reportRivalMarketShares(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   let item = players.seek(LIST_OP.FIRST, 0);
   playGameSound(SOUND.FBI_INFORMS, 0);
-  const category = ((clock() | 0) % 4 + 1) | 0;
+  const kind = ((clock() | 0) % 4 + 1) | 0;
   if (item === 0) {
     return;
   }
-  const catNameIdx = int16(category);
+  const kindNameIdx = int16(kind);
   for (;;) {
     if (item !== player && item.isAlive() !== 0) {
-      const p = item.getMarketShare(category);
+      const p = item.getMarketShare(kind);
       const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
       const name = item.getName();
-      const str = G.businessCategoryNames[catNameIdx];
+      const str = G.illegalKindNames[kindNameIdx];
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xd);   // "%s's market share in %s is ..."
       // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
       // port formats into a JS string, so nothing is overwritten.

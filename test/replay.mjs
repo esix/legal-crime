@@ -154,7 +154,7 @@ function stateDigest(G) {
     const TEXT_GLOBALS = new Set(['commandLinePlayerName', 'data_4a0dec', 'data_4a0e78', 'data_4a13b4', 'data_4e341c', 'data_4e3a2c',
         'data_4e4068', 'data_4e4dcc', 'helpTipLines', 'infoTipLines', 'lastFormattedNumber', 'netTickerText',
         'scenarioTexts', 'selectedMapPath']);
-    const STRING_POINTER_GLOBALS = new Set(['businessCategoryNames', 'commandLabelAskCopsToArrest', 'commandLabelAttack', 'commandLabelDisguise',
+    const STRING_POINTER_GLOBALS = new Set(['illegalKindNames', 'commandLabelAskCopsToArrest', 'commandLabelAttack', 'commandLabelDisguise',
         'commandLabelEmpty', 'commandLabelExtort', 'commandLabelForceAttack', 'commandLabelForceGoTo',
         'commandLabelFrenzy', 'commandLabelGoTo', 'commandLabelPatrol', 'commandLabelPaySnitch',
         'commandLabelStandGround', 'commandLabelUnload', 'creditLines', 'data_476744', 'data_488c10', 'data_4a1368',

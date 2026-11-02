@@ -452,7 +452,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422af4 at 0x422af4
     // Income of businessType scaled by incomePercent / 100, the condition factor, the district factor (legal
-    // businesses only) and the owner's category multiplier.
+    // businesses only) and the owner's multiplier for the illegal kind.
     computeIncomeForType(businessType: number) {
       const baseIncome = BUSINESS_TYPES[businessType].income;
       if (baseIncome < 0) {
@@ -463,7 +463,7 @@ export class CBusinessBuilding extends CStaticObject {
         const acc = fromInt32(income);
         const illegalKind = this.getIllegalKind();
         const owner = this.owner;
-        const factor = owner.getCategoryMultiplier(illegalKind);
+        const factor = owner.getKindMultiplier(illegalKind);
         const product = mul(fromDouble(factor), acc);
         income = crtFtol(product);
       }

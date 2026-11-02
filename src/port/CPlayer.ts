@@ -15,7 +15,7 @@ import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, UNIT_TYPES } from "
 import { getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
 import { FIRST_SMALL_BUTTON } from "./gameScreen/layout.ts";
 import { HUD_SPRITE, RECRUIT_SLOT } from "./hudIds.ts";
-import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_CATEGORY_COUNT, MESSAGE_KIND, PERCENT, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, INVESTIGATION_WEEKS, KIND, LIST_OP, MARKET_KIND_COUNT, MESSAGE_KIND, PERCENT, RELATION, RUMOUR_WEEKS, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { recomputeEconomy } from "./player/economy.ts";
 import { NEVER_FIRED, runTimedFavourEffects } from "./player/fbiReports.ts";
 import { randomBelow } from "./random.ts";
@@ -114,10 +114,10 @@ export class CPlayer extends CGameObject {
     declare favourPoints: Float32Array;
     declare playerIndex: number;
     declare recruitBaseId: number;
-    declare categoryIncome: Int32Array;
-    declare categoryBuildingCount: Int32Array;
-    declare categoryMarketShare: Float32Array;
-    declare categoryIncomeMultiplier: Float32Array;
+    declare kindIncome: Int32Array;
+    declare kindBuildingCount: Int32Array;
+    declare kindMarketShare: Float32Array;
+    declare kindIncomeMultiplier: Float32Array;
     declare fbiRaidStartTime: number;
     declare investigationStartTime: number;
     declare rumourStartTime: number;
@@ -818,22 +818,22 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432ca0 at 0x432ca0
-    /** Returns the player's market share for a business category. */
-    getMarketShare(category: number): number {
-      const value = fromDouble(this.categoryMarketShare[category]);
+    /** Returns the player's market share for an illegal kind. */
+    getMarketShare(kind: number): number {
+      const value = fromDouble(this.kindMarketShare[kind]);
       return toFloat32(value);
     }
 
     // Original: sub_432cc0 at 0x432cc0
-    /** Return the player's income for a business category. */
-    getCategoryIncome(category: number) {
-      return this.categoryIncome[category];
+    /** Return the player's income for an illegal kind. */
+    getKindIncome(kind: number) {
+      return this.kindIncome[kind];
     }
 
     // Original: sub_432ce0 at 0x432ce0
     /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
-    getCategoryMultiplier(category: number): number {
-      const value = fromDouble(this.categoryIncomeMultiplier[category]);
+    getKindMultiplier(kind: number): number {
+      const value = fromDouble(this.kindIncomeMultiplier[kind]);
       return toFloat32(value);
     }
 
@@ -897,12 +897,12 @@ export class CPlayer extends CGameObject {
       crtVecCtor(this.timedEffectTimes, 4, 8, (time: CPtr) => time.clearValue(), 0);
       setClass(this, CPlayer);
       // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
-      G.businessCategoryNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
-      G.businessCategoryNames[1] = G.stringTable.getString(TEXT_GROUP.PLAYER, 4);   // "Bootlegging"
-      G.businessCategoryNames[2] = G.stringTable.getString(TEXT_GROUP.PLAYER, 5);   // "Entertainment"
-      G.businessCategoryNames[3] = G.stringTable.getString(TEXT_GROUP.PLAYER, 6);   // "Gambling"
-      G.businessCategoryNames[4] = G.stringTable.getString(TEXT_GROUP.PLAYER, 7);   // "Troubleshooting"
-      G.businessCategoryNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
+      G.illegalKindNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
+      G.illegalKindNames[1] = G.stringTable.getString(TEXT_GROUP.PLAYER, 4);   // "Bootlegging"
+      G.illegalKindNames[2] = G.stringTable.getString(TEXT_GROUP.PLAYER, 5);   // "Entertainment"
+      G.illegalKindNames[3] = G.stringTable.getString(TEXT_GROUP.PLAYER, 6);   // "Gambling"
+      G.illegalKindNames[4] = G.stringTable.getString(TEXT_GROUP.PLAYER, 7);   // "Troubleshooting"
+      G.illegalKindNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
       this.playerName = "Unknown";
       this.world = world;
       this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
@@ -931,11 +931,11 @@ export class CPlayer extends CGameObject {
       this.messageGroup = 0;
       this.grossIncome = 0;                                 // second store (the original sets it twice)
       this.recruitBaseId = NO_RECRUIT_BASE_ID;
-      for (let cat = 0; cat < MARKET_CATEGORY_COUNT; cat++) {
-        this.categoryMarketShare[cat] = toFloat32(fromInt32(0));
-        this.categoryBuildingCount[cat] = 0;
-        this.categoryIncome[cat] = 0;
-        this.categoryIncomeMultiplier[cat] = toFloat32(fromInt32(0));
+      for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
+        this.kindMarketShare[kind] = toFloat32(fromInt32(0));
+        this.kindBuildingCount[kind] = 0;
+        this.kindIncome[kind] = 0;
+        this.kindIncomeMultiplier[kind] = toFloat32(fromInt32(0));
       }
       this.racketEconomyEnabled = 1;
       return this;
