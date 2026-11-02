@@ -55,9 +55,9 @@ export function setSocketNonBlocking(socket: number): number {
 
 // Original: sub_4403e0 at 0x4403e0
 // _endthread never returns.
-/** Thread entry: runs the owner's receive loop, then ends the thread. */
-export function listCommReceiveThreadMain(owner: CCListCommunication): void {
-  owner.runReceiveThread();
+/** Thread entry: runs the owner's network thread body, then ends the thread. */
+export function listCommNetworkThreadMain(owner: CCListCommunication): void {
+  owner.runNetworkThread();
   crtEndThread();
   return; // unreachable
 }

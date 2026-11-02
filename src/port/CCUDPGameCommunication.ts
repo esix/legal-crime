@@ -1,5 +1,6 @@
 // The peer-to-peer comm: the UDP implementation of CGameCommunication for network play without a game server (see
-// the network map in CGameCommunication.ts). A socket, a receive thread (runThreadLoop) and a mutex guarding the
+// the network map in CGameCommunication.ts). A socket, a network thread (runThreadLoop: it sends, resends, receives,
+// advances the lockstep turn and drops silent players) and a mutex guarding the
 // packet queues and the list of CNetPlayerSlot peers. Every player, the host (player 1) included, talks to every
 // other one; the slot list also holds a slot for this player itself.
 // Datagrams are [dword sequence][byte player id][dword ack number][payload] in host byte order; the server comm
@@ -26,7 +27,7 @@ import type { CList, GameCommunication } from "./classes.ts";
 const PING_INTERVAL_MS = 1000;            // while pings are enabled and there is more than one slot
 const DROP_SILENCE_MS = 60000;            // a connected slot silent this long is dropped
 const STATS_PERIOD_MS = 300000;           // the traffic statistics restart after this
-const LOOP_SLEEP_MS = 10;                 // the receive thread's pause between rounds
+const LOOP_SLEEP_MS = 10;                 // the network thread's pause between rounds
 const MUTEX_WAIT_MS = 2500;
 const STOP_WAIT_MS = 5000;
 // The constructor's tuning (netSession sets its own): keep-alive interval and resend timeouts by resend count.
@@ -35,8 +36,8 @@ const DEFAULT_RETRY0_MS = 99;
 const DEFAULT_RETRY_MS = 2000;
 
 // Original: sub_4584a0 at 0x4584a0
-/** Receive thread entry: runs the communication object's loop, then ends the thread. */
-export function runUdpCommReceiveThread(comm: CCUDPGameCommunication) {
+/** Network thread entry: runs the communication object's loop, then ends the thread. */
+export function runUdpCommNetworkThread(comm: CCUDPGameCommunication) {
   comm.runThreadLoop();
   crtEndThread();
   // unreachable after _endthread
@@ -138,7 +139,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_4586a8 at 0x4586a8
     // hostName 0 means this machine hosts the game. Builds the host address (the local host address when hosting,
     // else inet_addr(hostName)), creates the player slot for the host (id 1) and queues its first packet, makes
-    // the socket non-blocking and starts the receive thread. Returns 0 on success, 1, 2, 3, 5 or 6 at the failure points.
+    // the socket non-blocking and starts the network thread. Returns 0 on success, 1, 2, 3, 5 or 6 at the failure points.
     start(hostName: string | 0, port: number) {
       const hostAddr = new SockAddrIn();
       const hostNameBuf = new Uint8Array(0x100);
@@ -190,7 +191,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         return 5;
       }
       // thread procedure: runUdpCommReceiveThread
-      result = crtBeginThread(runUdpCommReceiveThread, 0, this);
+      result = crtBeginThread(runUdpCommNetworkThread, 0, this);
       this.threadHandle = result;
       if ((result | 0) === -1) {
         closesocket(this.socket);
@@ -319,7 +320,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4595d0 at 0x4595d0
-    // The receive/ack loop of the receive thread. Sets isThreadRunning and loops while it is set: under the mutex
+    // The loop of the network thread. Sets isThreadRunning and loops while it is set: under the mutex
     // it sends the periodic ping (every PING_INTERVAL_MS when enabled and there is more than one slot), dispatches
     // received datagrams, drains every slot's received and outgoing packets, resends unacknowledged packets, sends
     // keep-alives, advances the turn, drops slots silent for DROP_SILENCE_MS and posts their drop notices; then

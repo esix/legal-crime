@@ -4,7 +4,7 @@
 // The network in a nutshell: three channels, all UDP. The code is ported; the OS calls under it are not, so none of it
 // runs in the browser (see "What stops it running") and the replays check none of it: compare a change here with the
 // original.
-//  1. The list servers: CCListCommunication owns the socket, its receive thread and the in/out
+//  1. The list servers: CCListCommunication owns the socket, its network thread and the in/out
 //     queues of binary CDatagram messages (DATAGRAM_TYPE); CListServerLink (embedded in CApp) stamps messages with a
 //     sequence number and resends them until the server's SERVER_ACK; application/listServer.ts drains the incoming
 //     queue and dispatches it to the screens and lists.

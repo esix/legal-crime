@@ -34,7 +34,7 @@ const DEFAULT_RETRY0_MS = 99;
 const DEFAULT_RETRY_MS = 2000;
 
 // Original: sub_4654a1 at 0x4654a1
-// Thread procedure started by start(). Runs the receive/send loop, then _endthread (does not return).
+// Thread procedure started by start(). Runs the network thread's loop, then _endthread (does not return).
 /** Server comm thread entry: runs the object's loop, then ends the thread. */
 export function runUdpServerCommThread(comm: CCUDPGameServerComm) {
   comm.runThreadLoop();

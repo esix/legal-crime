@@ -1,5 +1,5 @@
 // UDP communication with the discovery, licence and list servers ("Who is who" in CGameCommunication.ts): owns the socket
-// and a receive thread, an outgoing and an incoming message queue guarded by a mutex and the lists of licence and list
+// and a network thread, an outgoing and an incoming message queue guarded by a mutex and the lists of licence and list
 // servers, and runs the licence handshake. Messages are CDatagram objects.
 // See also: CListServerLink (reliable sends), application/listServer.ts (dispatch), the network map in
 // CGameCommunication.ts.
@@ -15,7 +15,7 @@ import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { AF_INET, isDottedQuad, listCommReceiveThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import { AF_INET, isDottedQuad, listCommNetworkThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { CList } from "./classes.ts";
 // </imports>
@@ -23,10 +23,10 @@ import type { CList } from "./classes.ts";
 // Timings, in ms (Sleep, the mutex wait, the keep-alive period).
 const MUTEX_WAIT_MS = 2500;
 const STOP_WAIT_MS = 5000;
-const POLL_SLEEP_MS = 100;                // one poll of the receive thread and of stop()
+const POLL_SLEEP_MS = 100;                // one poll of the network thread and of stop()
 const HANDSHAKE_SLEEP_MS = 200;           // one wait step of the licence handshake
 const KEEPALIVE_PERIOD_MS = 120000;       // the KEEPALIVE to the list servers or the local list server
-// Discovery (the receive thread's phase 1) gives up after this many polls of POLL_SLEEP_MS (150 s).
+// Discovery (the network thread's phase 1) gives up after this many polls of POLL_SLEEP_MS (150 s).
 const DISCOVERY_POLLS = 1500;
 
 // The licence check. Licence ids below LICENCE_ID_FIRST_CHECKED skip the LCData.bin checksum; the checksum of the
@@ -55,7 +55,7 @@ export class CCListCommunication {
     declare isRunning: number;
     declare listServerList: CList<CNetAddress>;
     declare licenceServerList: CList<CNetAddress>;
-    declare receiveThread: number;   // thread handle from _beginthread, -1 on failure
+    declare networkThread: number;   // thread handle from _beginthread, -1 on failure
     declare clientId: number;
     declare sessionId: number;
     declare licenceId: number;
@@ -96,7 +96,7 @@ export class CCListCommunication {
       this.queueMutex = 0;
       this.queueMutex = CreateMutexA(0, 0, 0);
       this.isRunning = 0;
-      this.receiveThread = 0;
+      this.networkThread = 0;
       this.clientId = -1;
       this.sessionId = -1;
       this.licenceId = -1;
@@ -145,7 +145,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_4405f8 at 0x4405f8
-    // Called once, from the receive thread. Reads "LCData.bin" ("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu")
+    // Called once, from the network thread. Reads "LCData.bin" ("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu")
     // into licenceId and six local dwords, then runs the licence handshake against the licence servers, posting
     // its progress and outcome to the incoming queue under the mutex:
     // - for each licence server (CONNECT_STATUS TRYING_ANOTHER_SERVER when moving on), up to 10 tries: send the
@@ -394,9 +394,9 @@ export class CCListCommunication {
     // WSAStartup(1.1), creates the UDP socket, binds it to local port NET_PORT.LIST_CLIENT, resolves the discovery server's address
     // (from discoveryServerHostName / discoveryServerPort) and the local list server's (the config's local address, port
     // NET_PORT.LOCAL_LIST_SERVER, also added
-    // to listServerList), makes the socket non-blocking and starts the receive thread.
+    // to listServerList), makes the socket non-blocking and starts the network thread.
     // Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
-    /** Starts Winsock, binds the UDP socket, resolves the addresses, starts receive thread. */
+    /** Starts Winsock, binds the UDP socket, resolves the addresses, starts network thread. */
     start() {
       // WSADATA as a raw buffer
       const wsaData = new Uint8Array(0x190);
@@ -465,8 +465,8 @@ export class CCListCommunication {
         return closeAndFail(5);
       }
       // address of the thread procedure
-      result = crtBeginThread(listCommReceiveThreadMain, 0, this);
-      this.receiveThread = result;
+      result = crtBeginThread(listCommNetworkThreadMain, 0, this);
+      this.networkThread = result;
       if ((result | 0) === -1) {
         return closeAndFail(6);
       }
@@ -518,8 +518,8 @@ export class CCListCommunication {
     // Phase 2: licence handshake, then the main loop while isRunning: sends the outgoing queue, receives messages
     // (LICENCE_REPLY / LICENCE_CHECK handled locally), keep-alive every KEEPALIVE_PERIOD_MS.
     // (The original returns the last value computed; the caller does not read it.)
-    /** Receive-thread body: server discovery, licence check, then send/receive loop. */
-    runReceiveThread(): void {
+    /** Network-thread body: discovery, licence check, then send/receive loop. */
+    runNetworkThread(): void {
       let discoveryDone = 0;
       let pollCount = 0;
       let phase1Ticks = 0;
@@ -823,7 +823,7 @@ export class CCListCommunication {
     }
 
     // Original: sub_441e32 at 0x441e32
-    // If the receive thread is running: when the list-server link is connected, queues a SERVER_PRESENCE (leaving)
+    // If the network thread is running: when the list-server link is connected, queues a SERVER_PRESENCE (leaving)
     // there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
     // on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
     // LOGOUT (licenceId, sessionId) with sendToDiscoveryOrLicenceServer, and poll up to 5 times (Sleep POLL_SLEEP_MS) for a LOGOUT_ACK.
@@ -831,7 +831,7 @@ export class CCListCommunication {
     // port returns nothing. The 3 callers ignore it.
     // The wait polls recvfrom between busy-waiting Sleeps on the calling thread, so a transport that delivers by event
     // cannot show it the LOGOUT_ACK.
-    /** Stops the receive thread and sends LOGOUT messages until a LOGOUT_ACK. */
+    /** Stops the network thread and sends LOGOUT messages until a LOGOUT_ACK. */
     stop(): void {
       let attempt = 0;
       let done = 0;
@@ -848,7 +848,7 @@ export class CCListCommunication {
         listServerLink.updateQueue();
       }
       this.isRunning = 0;
-      if ((WaitForSingleObject(this.receiveThread, STOP_WAIT_MS) | 0) === -1) {
+      if ((WaitForSingleObject(this.networkThread, STOP_WAIT_MS) | 0) === -1) {
         // "CCListCommunication::Stop wait failed"
         appendErrorLog("CCListCommunication::Stop wait failed", GetLastError());
       }

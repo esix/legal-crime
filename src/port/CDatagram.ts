@@ -67,7 +67,7 @@ export const DATAGRAM_TYPE = {
     LICENCE_RESPONSE: 0x80,       // licence id, challenge and response
     LICENCE_REQUEST: 0x85,        // licence id
     LICENCE_CHALLENGE: 0x86,      // status word and challenge
-    // Posted by the list communication's receive thread to its own incoming queue, for the screens:
+    // Posted by the list communication's network thread to its own incoming queue, for the screens:
     CONNECT_STATUS: 0x100,        // progress word of the discovery and the licence check
     LICENCE_UNVERIFIED: 0x101,    // no server answered
     LICENCE_INVALID: 0x102,
