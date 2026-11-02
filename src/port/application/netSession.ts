@@ -283,7 +283,7 @@ export function tryJoinByAddress(app: CApp): void {
 export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) {
     let msgBuf = "";
     if (app.listCommunication === 0) {
-        const listComm = new CCListCommunication().initListCommunication(NET_PORT.LIST_SERVER);
+        const listComm = new CCListCommunication().initListCommunication(NET_PORT.DISCOVERY_SERVER);
         app.listCommunication = listComm;
         if (listComm.start() !== 0) {
             return 0;

@@ -61,9 +61,9 @@ export function tickMenusAndNetwork(app: CApp): void {
             const tick = readTickCount() | 0;
             const nextAnnounce = (app.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0;
             if (tick > nextAnnounce) {
-                const peerAddr = app.listCommunication.findFirstActivePeerAddress();
-                if (peerAddr) {
-                    memmove(app.listServerLink.getServerAddress(), peerAddr, 0x10);
+                const listServerAddr = app.listCommunication.findFirstActiveListServerAddress();
+                if (listServerAddr) {
+                    memmove(app.listServerLink.getServerAddress(), listServerAddr, 0x10);
                     let packet = new CDatagram().initDatagram();
                     const locationName = app.config.getLocationName();
                     const playerName = app.config.getPlayerName();

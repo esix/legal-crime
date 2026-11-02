@@ -1,4 +1,4 @@
-// A network host address (the fields of a sockaddr_in: family, port, IPv4 address); extends CRefItem.
+// A list or licence server's address (the fields of a sockaddr_in: family, port, IPv4 address); extends CRefItem.
 // Original: vtable 0x48d6b0, size 0x1c.
 // <imports>
 import { fieldPtrOf } from "../runtime/layouts.ts";
@@ -15,7 +15,7 @@ export class CNetAddress extends CRefItem {
     declare sinFamily: number;
     declare sinPort: number;
     declare sinAddr: number;
-    declare isActive: number;   // set by a 0x65 reply (flag 1, compatible version); cleared before each keep-alive
+    declare isActive: number;   // set by a LIST_SERVER_STATUS (flag 1, compatible version); cleared before each keep-alive
     // Original: sub_442110 at 0x442110
     // Deleting destructor.
     destroy(flags: number) {

@@ -99,7 +99,7 @@ export function deleteListCommunication(app: CApp) {
 // multiplayer button and a network game's end screen.)
 function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () => void) {
     if (app.listCommunication === 0) {
-        const listComm = new CCListCommunication().initListCommunication(NET_PORT.LIST_SERVER);
+        const listComm = new CCListCommunication().initListCommunication(NET_PORT.DISCOVERY_SERVER);
         app.listCommunication = listComm;
         if (listComm.start() !== 0) {
             postCloseToHwnd(hwnd);

@@ -1,4 +1,4 @@
-// The list of known multiplayer game servers, embedded in CApp (the twin of CGameList). Holds a CList (records) of
+// The list of known lobby chat servers ("Who is who" in CGameCommunication.ts), embedded in CApp (the twin of CGameList). Holds a CList (records) of
 // CGameServerEntry items kept sorted by sortMode (SERVER_SORT).
 // Original: size 0x14, no vtable.
 // <imports>

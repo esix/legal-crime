@@ -34,8 +34,8 @@ const FIONBIO = 0x8004667e;   // ioctlsocket command: set non-blocking mode
 export const NET_PORT = {
     GAME: 0x2a08,                 // game traffic; the game comms bind it and the host listens on it
     LIST_CLIENT: 0x29fe,          // the local port the list communication binds
-    LOCAL_LIST_SERVER: 0x31dc,    // the list server of the config's local address (local list server mode)
-    LIST_SERVER: 0x31de,          // the list server
+    LOCAL_LIST_SERVER: 0x31dc,    // the local list server (the config's LOCAL address)
+    DISCOVERY_SERVER: 0x31de,          // the discovery server (the list servers' ports come in DISCOVERY_LIST_SERVER)
     LOBBY: 0x31df,                // the lobby chat server
 } as const;
 

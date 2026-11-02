@@ -46,7 +46,7 @@
 //              (target, time, code).
 //   streams    CGameInput (_Packet; _File and _Text are dead code), CGameOutput (_Text): commands as text.
 //   packets    CPacket → CPacketAck; CDatagram, CNetAddress, CGameSessionInfo, ... (CRefItem records).
-//   comm       network play: the list server (CCListCommunication, NET_PORT.LIST_SERVER), the lobby chat
+//   comm       network play: the list servers (CCListCommunication), the lobby chat
 //              (CStartNetScreen, NET_PORT.LOBBY) and game traffic (CCUDPGameCommunication, CCUDPGameServerComm,
 //              NET_PORT.GAME). The network map and the turn model are in the CGameCommunication.ts header. The code
 //              is ported; the OS calls under it (sockets, mutexes, threads) are not, so none of it runs in the browser

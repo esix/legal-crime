@@ -4,7 +4,7 @@
 // The network in a nutshell: three channels, all UDP. The code is ported; the OS calls under it are not, so none of it
 // runs in the browser (see "What stops it running") and the replays check none of it: compare a change here with the
 // original.
-//  1. The list server (NET_PORT.LIST_SERVER): CCListCommunication owns the socket, its receive thread and the in/out
+//  1. The list servers: CCListCommunication owns the socket, its receive thread and the in/out
 //     queues of binary CDatagram messages (DATAGRAM_TYPE); CListServerLink (embedded in CApp) stamps messages with a
 //     sequence number and resends them until the server's SERVER_ACK; application/listServer.ts drains the incoming
 //     queue and dispatches it to the screens and lists.
@@ -22,23 +22,23 @@
 // only from the tail of dispatchListCommPackets, and onTimerMessage calls that only when a list comm exists.
 //
 // Who is who (the CCListCommunication fields, unless named otherwise):
-//  - discovery server: serverAddress, one of the config's four addresses. It answers DISCOVERY_REQUEST with the next
-//    two lists.
-//  - list servers: peerList (DISCOVERY_PEER). The first active one becomes the CListServerLink's address.
-//  - licence servers: serverAddressList (DISCOVERY_SERVER). Only runLicenceHandshake walks it; licenceServerAddress is
-//    the one in use.
-//  - local list server: secondaryServerAddress, the config's LOCAL address on NET_PORT.LOCAL_LIST_SERVER, also put in
-//    peerList. When set, the outgoing queue and the keep-alive go to it instead of the list servers.
+//  - discovery server: discoveryServerAddress, one of the config's four addresses on NET_PORT.DISCOVERY_SERVER. It
+//    answers DISCOVERY_REQUEST with the next two lists.
+//  - list servers: listServerList (DISCOVERY_LIST_SERVER). The first active one becomes the CListServerLink's address.
+//  - licence servers: licenceServerList (DISCOVERY_LICENCE_SERVER). Only runLicenceHandshake walks it;
+//    licenceServerAddress is the one in use.
+//  - local list server: localListServerAddress, the config's LOCAL address on NET_PORT.LOCAL_LIST_SERVER, also put in
+//    listServerList. When set, the outgoing queue and the keep-alive go to it instead of the list servers.
 //  - lobby chat servers: CServerList's CGameServerEntry items (LIST_RECORD_KIND.SERVER_ENTRY): the entry's address
 //    with NET_PORT.LOBBY.
 //  - game server: CCUDPGameServerComm.serverAddress, the far end of the server comm. Unrelated to CServerList.
 //
 // A session on the wire:
-//  1. Discovery (the list comm's thread): DISCOVERY_REQUEST, answered by DISCOVERY_COUNTS, DISCOVERY_PEER and
-//     DISCOVERY_SERVER. With no licence server listed, the thread posts LICENCE_UNVERIFIED and ends.
+//  1. Discovery (the list comm's thread): DISCOVERY_REQUEST, answered by DISCOVERY_COUNTS, DISCOVERY_LIST_SERVER and
+//     DISCOVERY_LICENCE_SERVER. With no licence server listed, the thread posts LICENCE_UNVERIFIED and ends.
 //  2. Licence: LICENCE_REQUEST, LICENCE_CHALLENGE, LICENCE_RESPONSE, LICENCE_REPLY. Without LCData.bin this is skipped
 //     and the unlicensed flag set.
-//  3. Login: a KEEPALIVE to the list servers, whose PEER_STATUS marks them active; SERVER_LOGIN through the link to the
+//  3. Login: a KEEPALIVE to the list servers, whose LIST_SERVER_STATUS marks them active; SERVER_LOGIN through the link to the
 //     first active one, whose SERVER_PRESENCE connects the link. LIST_RECORDs fill the game and server lists. The
 //     selected server entry gets a LOBBY_JOIN.
 //  4. Host: comm.start(0, GAME), and the host's own slot gets PLAYER_ID 1. GAME_ANNOUNCE through the link, answered by

@@ -37,7 +37,7 @@ export class CAppConfig {
     declare gameType: number;
     declare viewInset: number;
     declare serverAddresses: string[];
-    declare serverAddressCount: number;
+    declare serverAddressCount: number;   // of serverAddresses, the discovery servers
     declare locationName: string;
     declare soundVolume: number;
     declare musicVolume: number;
