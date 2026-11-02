@@ -42,7 +42,7 @@ export class CCop extends CMobileObject {
     /** Plays PoliceRaid.wav and raids the business: it gets a new random type and loses its owner. */
     raidBuilding(building: CBusinessBuilding) {
       playGameSound(SOUND.POLICE_RAID, 0);
-      return building.rerollBusinessType();
+      building.rerollBusinessType();
     }
 
     // Original: sub_423b22 at 0x423b22
@@ -55,7 +55,7 @@ export class CCop extends CMobileObject {
       // takes it as a float* out-param and stores through it: an access violation at address 0x1b, which crashes the
       // original (CBusinessBuilding.arrestSlot throws there). Which one occurs depends on the assigned command's
       // target.
-      return target.arrestSlot(SOUND.POLICE_ARREST1);
+      target.arrestSlot(SOUND.POLICE_ARREST1);
     }
 
     // Original: sub_423b40 at 0x423b40

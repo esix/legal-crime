@@ -251,15 +251,11 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438605 at 0x438605
     // SOUND_EVENT.SELECTED plays select.wav.
     /** Plays the selection/acknowledgement sound for a SOUND_EVENT. */
-    playEventSound(eventId: number): number | undefined {
+    playEventSound(eventId: number) {
       const eventCode = int16(eventId);
       if (eventCode === SOUND_EVENT.SELECTED) {
         playGameSound(SOUND.SELECT, 0);
-        // Divergence: when the app object exists, the original returns whatever playGameSound left behind instead of
-        // the event code, which cannot be represented. No caller reads the result for SOUND_EVENT.SELECTED.
-        return eventCode;
       }
-      return eventCode;
     }
 
     // Original: sub_438623 at 0x438623

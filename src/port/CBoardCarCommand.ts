@@ -42,7 +42,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
           }
         }
       }
-      return super.finishCommand();
+      super.finishCommand();
     }
 
     // Original: sub_42fc90 at 0x42fc90

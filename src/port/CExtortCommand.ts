@@ -17,28 +17,31 @@ export class CExtortCommand extends CUnitOrderCommand {
     // attempt attacks and reschedules itself.
     finishCommand() {
       if (!(this.actor as CCharacter).isAlive()) {
-        return super.finishCommand();
+        super.finishCommand();
+        return;
       }
       const target = this.destination;
       if (!target) {
-        return super.finishCommand();
+        super.finishCommand();
+        return;
       }
       if (!isWithinOneCell(this.actor as CCharacter, target)) {
-        return super.finishCommand();
+        super.finishCommand();
+        return;
       }
       if ((this.destination as CBusinessBuilding).attemptCapture(this.actor as CCharacter, this.attemptCount)) {
-        return super.finishCommand();
+        super.finishCommand();
+        return;
       }
       this.attemptCount = int16(this.attemptCount + 1);
       (this.actor as CCharacter).attack(this.destination as CBusinessBuilding);
-      const alive = (this.actor as CCharacter).isAlive();
-      if (!alive) {
-        return alive;
+      if (!(this.actor as CCharacter).isAlive()) {
+        return;
       }
       const now = this.world.getGameTimeValue();
       const wakeTime = (now + getMinutesPerHour()) | 0;
       const wake = wakeTime >>> 0;
-      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
+      this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
     }
 
     // Original: sub_428cd5 at 0x428cd5
@@ -46,7 +49,7 @@ export class CExtortCommand extends CUnitOrderCommand {
     // where the inherited cancelCommand would run the virtual one. Do not simplify it to the inherited version.
     cancelCommand() {
       this.world.unregisterObject(this);
-      return super.finishCommand();
+      super.finishCommand();
     }
 
     // Original: sub_429a50 at 0x429a50

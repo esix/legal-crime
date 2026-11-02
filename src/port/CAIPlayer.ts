@@ -242,7 +242,6 @@ export class CAIPlayer extends CPlayer {
     // either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
     // when the distance >= 10.0f. A thug always goes to the business search, so the AI only ever orders a thug to
     // extort a business (the search's CExtortCommand), never to attack.
-    // The original returns the result of its last call or test; the only caller (orderIdleUnits) ignores it.
     /** Order a unit to attack targets, hunt businesses, or return to the recruit base. */
     assignUnitOrder(unit: CCharacter) {
       const disabled = unit.isAiControlDisabled();
@@ -256,7 +255,8 @@ export class CAIPlayer extends CPlayer {
       } else {
         if (this.isAttackingIntruder !== 0) {
           const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, ORDER_ACTION.ATTACK);
-          return this.issueAsSelf(cmd);
+          this.issueAsSelf(cmd);
+          return;
         }
         if (this.isAttackingLocalPlayer !== 0) {
           const localPlayer = this.world.getLocalPlayer();
@@ -267,7 +267,8 @@ export class CAIPlayer extends CPlayer {
               return;
             }
             const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localBase, unit, ORDER_ACTION.ATTACK);
-            return this.issueAsSelf(cmd);
+            this.issueAsSelf(cmd);
+            return;
           }
         }
         if (this.isAttackingRival !== 0) {
@@ -277,7 +278,8 @@ export class CAIPlayer extends CPlayer {
               return;
             }
             const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, rivalBase, unit, ORDER_ACTION.ATTACK);
-            return this.issueAsSelf(cmd);
+            this.issueAsSelf(cmd);
+            return;
           }
         }
         if (this.getNetIncome() < this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME]) {
@@ -287,7 +289,8 @@ export class CAIPlayer extends CPlayer {
         }
       }
       if (toBusinessSearch) {
-        return this.searchBusinessTargetNear(unit);
+        this.searchBusinessTargetNear(unit);
+        return;
       }
       unitType = unit.getUnitType();
       if (unitType === UNIT_TYPE.CADILLAC) {
@@ -304,7 +307,7 @@ export class CAIPlayer extends CPlayer {
         return;
       }
       const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, base, unit, ORDER_ACTION.MOVE_ENGAGE);
-      return this.issueAsSelf(cmd);
+      this.issueAsSelf(cmd);
     }
 
     // Original: sub_461b80 at 0x461b80
@@ -315,7 +318,7 @@ export class CAIPlayer extends CPlayer {
         return;
       }
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, UNIT_TYPE.THUG);
-      return this.issueAsSelf(cmd);
+      this.issueAsSelf(cmd);
     }
 
     // Original: sub_461bd7 at 0x461bd7
@@ -344,7 +347,7 @@ export class CAIPlayer extends CPlayer {
       }
       const unitType = this.chooseRecruitType();
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, unitType);
-      return this.issueAsSelf(cmd);
+      this.issueAsSelf(cmd);
     }
 
     // Original: sub_461ca8 at 0x461ca8
@@ -448,7 +451,7 @@ export class CAIPlayer extends CPlayer {
         return;
       }
       const cmd = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);
-      return this.issueAsSelf(cmd);
+      this.issueAsSelf(cmd);
     }
 
     // Original: sub_461f24 at 0x461f24
@@ -624,7 +627,7 @@ export class CAIPlayer extends CPlayer {
       shares[BRIBE_BODY.POLITICIAN] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLITICIAN_SHARE]));
       shares[BRIBE_BODY.POLICE] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLICE_SHARE]));
       const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
-      return this.issueAsSelf(cmd);
+      this.issueAsSelf(cmd);
     }
 
     // Original: sub_462460 at 0x462460
@@ -659,7 +662,7 @@ export class CAIPlayer extends CPlayer {
     private issueAsSelf(cmd: CCommand) {
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
-      return this.world.issueCommand(cmd);
+      this.world.issueCommand(cmd);
     }
 
     // Original: sub_462590 at 0x462590

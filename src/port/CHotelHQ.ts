@@ -275,14 +275,14 @@ export class CHotelHQ extends CStaticObject {
       if (!owner) {
         return;
       }
-      const alive = owner.isAlive();
-      if (!alive) {
+      if (!owner.isAlive()) {
         return;
       }
       const commandCode = int16(commandId);
       if (commandCode === BUILDING_COMMAND.REPAIR) {
         const command = new CRepairCommand().initRepairCommand(this.world, this);
-        return this.world.issueCommand(command);
+        this.world.issueCommand(command);
+        return;
       }
       if (commandCode === BUILDING_COMMAND.SET_TRAINING_CENTER || commandCode === BUILDING_COMMAND.FBI_TALK_TO_BOSS ||
           commandCode === BUILDING_COMMAND.INVESTIGATION || commandCode === BUILDING_COMMAND.EVIL_RUMOUR ||
@@ -291,7 +291,7 @@ export class CHotelHQ extends CStaticObject {
           commandCode === BUILDING_COMMAND.LEGALIZE_GAMBLING || commandCode === BUILDING_COMMAND.BRIBING_INVESTIGATION ||
           commandCode === BUILDING_COMMAND.FBI_SNITCH) {
         const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, commandId);
-        return this.world.issueCommand(command);
+        this.world.issueCommand(command);
       }
     }
 
@@ -373,8 +373,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415ff0 at 0x415ff0
     // Runs a HUD command that issueHudCommand sent through a CObjectActionCommand. eventCode (the BUILDING_COMMAND id)
-    // is read as a 16-bit value; sender is the acting player. The original returns whatever its last call returned; the
-    // only caller (CObjectActionCommand) ignores it, so nothing is returned here.
+    // is read as a 16-bit value; sender is the acting player.
     onObjectAction(eventCode: number, sender: CPlayer | 0) {
       const code = eventCode & 0xffff;
       // The original uses the sender without a NULL test.

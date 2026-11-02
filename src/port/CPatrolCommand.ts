@@ -37,14 +37,15 @@ export class CPatrolCommand extends CUnitOrderCommand {
     finishCommand() {
       this.resetPositionHistory();
       if (!(this.actor as CCharacter).isAlive()) {
-        return super.finishCommand();
+        super.finishCommand();
+        return;
       }
       if (this.destination === this.waypointB) {
         this.destination = this.waypointA;
       } else {
         this.destination = this.waypointB;
       }
-      return scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, getMinutesPerHour() >>> 0);
+      scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, getMinutesPerHour() >>> 0);
     }
 
     // Original: sub_429450 at 0x429450
@@ -53,7 +54,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // version.
     cancelCommand() {
       this.world.unregisterObject(this);
-      return super.finishCommand();
+      super.finishCommand();
     }
 
     // Original: sub_429b70 at 0x429b70

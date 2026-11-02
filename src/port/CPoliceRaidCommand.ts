@@ -143,11 +143,12 @@ export class CPoliceRaidCommand extends CMovementCommand {
         this.raidPhase = RAID_PHASE.AT_TARGET;
         const now = this.world.getGameTimeValue();
         const wake = now >>> 0;
-        return this.world.scheduleEvent(this, POLICE_RAID_EVENT.ARRIVED, wake);
+        this.world.scheduleEvent(this, POLICE_RAID_EVENT.ARRIVED, wake);
+        return;
       }
       super.finishCommand();
       this.world.unregisterObject(this.policeCar as CPoliceCar);
-      return this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
+      this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
     }
 
     // Original: sub_4303d0 at 0x4303d0

@@ -109,33 +109,29 @@ export class CCadillac extends CCharacter {
     // Command request; commandId is a 16-bit value. UNIT_COMMAND.UNLOAD queues a CObjectActionCommand.
     issueHudCommand(commandId: number) {
       const cmd = int16(commandId);
-      const result = this.canExecuteCommand(cmd);
-      if (result === 0) {
-        return result;
+      if (this.canExecuteCommand(cmd) === 0) {
+        return;
       }
       // (A jump table for commands 0..9 in the original, where only UNLOAD has a case of its own.)
       if (cmd === UNIT_COMMAND.UNLOAD) {
         const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
-        return this.world.issueCommand(command);
+        this.world.issueCommand(command);
       }
-      return result;
     }
 
     // Original: sub_42f138 at 0x42f138
-    // Command at a cell (cellPos packed x | y << 16). Returns the canExecuteCommand result, or the
-    // world.issueCommand result when a CUnitOrderCommand was queued.
+    // Command at a cell (cellPos packed x | y << 16).
     issueHudCommandAtCell(commandId: number, cellPos: number) {
       const objectId = this.world.getCellObjectId(cellPos);
       const target = this.world.getObjectById(objectId) as CStaticObject;
-      const result = this.canExecuteCommand(commandId);
-      if (result === 0) {
-        return result;
+      if (this.canExecuteCommand(commandId) === 0) {
+        return;
       }
       if (int16(commandId) !== UNIT_COMMAND.GO_TO) {
-        return result;
+        return;
       }
       const command = new CUnitOrderCommand().initUnitOrderCommand(this.world, target, this, ORDER_ACTION.MOVE);
-      return this.world.issueCommand(command);
+      this.world.issueCommand(command);
     }
 
     // Original: sub_42f1b0 at 0x42f1b0

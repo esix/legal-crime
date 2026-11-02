@@ -24,32 +24,39 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // the collector takes its income and moves on to the next one of the block, or to the nearest cash depot when
     // there is none; at a depot (an HQ or a collection centre) it hands the money over and starts the next round;
     // otherwise it heads for the next business of the block. A dead collector is reported lost; one with no business
-    // left to visit retires. Returns the result of the last call on each path.
+    // left to visit retires.
     finishCommand() {
       this.resetPositionHistory();
       if (!(this.actor as CCharacter).isAlive()) {
-        return this.reportCollectorLost();
+        this.reportCollectorLost();
+        return;
       }
       if (this.destination === 0) {
-        return this.scheduleNextBusinessOrRetire();
+        this.scheduleNextBusinessOrRetire();
+        return;
       }
       if (!isWithinOneCell(this.actor as CCharacter, this.destination)) {
-        return this.scheduleNextBusinessOrRetire();
+        this.scheduleNextBusinessOrRetire();
+        return;
       }
       if (this.destination.getKind() === KIND.HQ) {
-        return this.depositAndStartNextRound();
+        this.depositAndStartNextRound();
+        return;
       }
       if (this.destination.getKind() === KIND.BUSINESS &&
           (this.destination as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-        return this.depositAndStartNextRound();
+        this.depositAndStartNextRound();
+        return;
       }
       if (this.destination.getKind() !== KIND.BUSINESS) {
-        return this.scheduleNextBusinessOrRetire();
+        this.scheduleNextBusinessOrRetire();
+        return;
       }
       const targetOwner = this.destination.getOwner();
       const actorOwner = (this.actor as CCharacter).getOwner();
       if (targetOwner !== actorOwner) {
-        return this.scheduleNextBusinessOrRetire();
+        this.scheduleNextBusinessOrRetire();
+        return;
       }
       const income = (this.destination as CBusinessBuilding).collectIncome();
       (this.actor as CCharacter).addCarriedMoney(income);
@@ -64,7 +71,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       // Detach the actor from the map object hosting it.
       const actor = this.actor as CCharacter;
       actor.getHostObject().removeOccupant(actor);
-      return this.scheduleNextStep();
+      this.scheduleNextStep();
     }
 
     // Part of finishCommand in the original (the blocks at 0x428ec2 and 0x428f20, which do the same).
@@ -75,10 +82,11 @@ export class CCollectorCommand extends CUnitOrderCommand {
         this.blockScanIndex = 0;
         this.destination = this.findNextIncomeBusinessInBlock();
         if (this.destination === 0) {
-          return this.retire();
+          this.retire();
+          return;
         }
       }
-      return this.scheduleNextStep();
+      this.scheduleNextStep();
     }
 
     // Part of finishCommand in the original (0x428f90 and its inline copies).
@@ -87,7 +95,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       const now = this.world.getGameTimeValue();
       const interval = getMinutesPerHour();
       const wakeTime = (now + interval) | 0;
-      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime >>> 0));
+      this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime >>> 0));
     }
 
     // Part of finishCommand in the original (0x428f42).
@@ -98,14 +106,14 @@ export class CCollectorCommand extends CUnitOrderCommand {
       super.finishCommand();
       (this.actor as CCharacter).markForRemoval();
       this.world.addToCategoryList(this.actor as CCharacter, WORLD_LIST.DELETE_QUEUE);
-      return this.world.unregisterObject(this.actor as CCharacter);
+      this.world.unregisterObject(this.actor as CCharacter);
     }
 
     // Part of finishCommand in the original (0x428fcc).
     /** The collector died: tells the block, then finishes the order. */
     reportCollectorLost() {
       this.collectionBlock.onCollectorLost(this.actor as CCharacter);
-      return super.finishCommand();
+      super.finishCommand();
     }
 
     // Part of finishCommand in the original (0x428fe6).
@@ -123,7 +131,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
       this.blockScanIndex = 0;
       this.destination = this.findNextIncomeBusinessInBlock();
       if (this.destination === 0) {
-        return this.retire();
+        this.retire();
+        return;
       }
       let nextRound = 0;
       // Detach the actor from the map object hosting it.
@@ -142,7 +151,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
         nextRound = addGameTime(this.collectionRoundTime.value, quarterWeekAgain >>> 0) >>> 0;
       }
       this.collectionRoundTime.setValue(nextRound);
-      return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, nextRound);
+      this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, nextRound);
     }
 
     // Original: sub_429b00 at 0x429b00

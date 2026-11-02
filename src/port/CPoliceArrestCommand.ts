@@ -109,12 +109,14 @@ export class CPoliceArrestCommand extends CMovementCommand {
           stopGameSound(SOUND.POLICE_S);
           this.arrestPhase = ARREST_PHASE.RETURN;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-          return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+          this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+          return;
         }
         this.arrestPhase = ARREST_PHASE.CLOSE_IN;
         this.destination = this.suspect;
         this.phaseStartTime = this.world.getGameTimeValue() | 0;
-        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);   // read again
+        this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+        return;   // read again
       }
       if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
         stopGameSound(SOUND.POLICE_S);
@@ -143,7 +145,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
         }
         this.arrestPhase = ARREST_PHASE.RETURN;
         this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-        return this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+        this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
+        return;
       }
       if (this.hasSuspectAboard !== 0) {
         let doArrest = 1;
@@ -177,7 +180,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       }
       super.finishCommand();
       this.world.unregisterObject(this.policeCar as CPoliceCar);
-      return this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
+      this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
     }
 
     // Original: sub_4466d0 at 0x4466d0

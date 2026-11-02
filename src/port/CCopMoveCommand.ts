@@ -35,7 +35,7 @@ export class CCopMoveCommand extends CMovementCommand {
     // Original: sub_423f50 at 0x423f50
     finishCommand() {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
-      return this.actor.setCurrentCommand(0);
+      this.actor.setCurrentCommand(0);
     }
 
     // Original: sub_424270 at 0x424270

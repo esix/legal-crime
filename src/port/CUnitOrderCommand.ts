@@ -107,11 +107,9 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_4286f0 at 0x4286f0
-    // Returns unknown: subclasses return other values (the original returns whatever the last call left); no caller
-    // reads it.
-    finishCommand(): unknown {
+    finishCommand() {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
-      return (this.actor as CCharacter).setCurrentCommand(0);
+      (this.actor as CCharacter).setCurrentCommand(0);
     }
 
     // Original: sub_428711 at 0x428711
@@ -119,14 +117,14 @@ export class CUnitOrderCommand extends CMovementCommand {
     onBeforeIssue() {
       const actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
       if (!actor) {
-        return actor;
+        return;
       }
       const owner = actor.getOwner();
       const localPlayer = this.world.getLocalPlayer();
       if (owner !== localPlayer) {
-        return owner;
+        return;
       }
-      return actor.playEventSound(SOUND_EVENT.ORDER_ACK);
+      actor.playEventSound(SOUND_EVENT.ORDER_ACK);
     }
 
     // Original: sub_4298e0 at 0x4298e0

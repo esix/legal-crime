@@ -33,7 +33,7 @@ export class CStealCommand extends CUnitOrderCommand {
           }
         }
       }
-      return super.finishCommand();
+      super.finishCommand();
     }
 
     // Part of finishCommand in the original.

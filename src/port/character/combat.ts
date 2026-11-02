@@ -360,5 +360,5 @@ export function arrest(character: CCharacter) {
     command.cancelCommand();
   }
   character.notifyChange(NOTIFY.UNIT_REMOVED);
-  return character.world.unregisterObject(character);
+  character.world.unregisterObject(character);
 }

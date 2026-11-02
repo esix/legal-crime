@@ -239,11 +239,13 @@ export class CBusinessBuilding extends CStaticObject {
       switch (cmd) {
         case BUILDING_COMMAND.REPAIR: {
           const command = new CRepairCommand().initRepairCommand(this.world, this);
-          return this.world.issueCommand(command);
+          this.world.issueCommand(command);
+          return;
         }
         case BUILDING_COMMAND.POLICE_RAID: {
           const command = new CPoliceRaidCommand().initPoliceRaidCommand(this.world, this, 1);
-          return this.world.issueCommand(command);
+          this.world.issueCommand(command);
+          return;
         }
         case BUILDING_COMMAND.MENU_BOOTLEGGING: case BUILDING_COMMAND.MENU_ENTERTAINMENT: case BUILDING_COMMAND.MENU_GAMBLING:
         case BUILDING_COMMAND.MENU_TROUBLESHOOTING: case BUILDING_COMMAND.MENU_SUPPORT: {
@@ -260,11 +262,13 @@ export class CBusinessBuilding extends CStaticObject {
           let command = new CObjectActionCommand();
           const block = this.getParentBlock() as CCityBlock;
           command = command.initObjectActionCommand(this.world, block, BLOCK_COMMAND.BROWNOUT);
-          return this.world.issueCommand(command);
+          this.world.issueCommand(command);
+          return;
         }
         case BUILDING_COMMAND.SELL: case BUILDING_COMMAND.SET_TRAINING_CENTER: case BUILDING_COMMAND.DEMOLISH: {
           const command = new CObjectActionCommand().initObjectActionCommand(this.world, this, cmd);
-          return this.world.issueCommand(command);
+          this.world.issueCommand(command);
+          return;
         }
         default: {
           // any other id
@@ -273,9 +277,9 @@ export class CBusinessBuilding extends CStaticObject {
           }
           const command = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, this,
             cmd + -BUILDING_COMMAND.UPGRADE_FIRST);
-          const result = this.world.issueCommand(command);
+          this.world.issueCommand(command);
           G.businessMenuKind = 0;
-          return result;
+          return;
         }
       }
     }

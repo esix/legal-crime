@@ -552,7 +552,7 @@ export class CPlayer extends CGameObject {
         return;
       }
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, recruitBase, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
-      return this.world.issueCommand(cmd);
+      this.world.issueCommand(cmd);
     }
 
     // Original: sub_4325c7 at 0x4325c7

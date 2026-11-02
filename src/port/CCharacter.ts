@@ -467,19 +467,19 @@ export class CCharacter extends CMobileObject {
     attack(target: CMapObject): void { return attack(this, target); }
 
     /** Runs a HUD command that needs no target cell (character/commands.ts). */
-    issueHudCommand(commandId: number) { return issueHudCommand(this, commandId); }
+    issueHudCommand(commandId: number) { issueHudCommand(this, commandId); }
 
     /** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit (character/commands.ts). */
     isEnemyAt(pos: number) { return isEnemyAt(this, pos); }
 
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
-    issueHudCommandAtCell(commandId: number, cellPos: number) { return issueHudCommandAtCell(this, commandId, cellPos); }
+    issueHudCommandAtCell(commandId: number, cellPos: number) { issueHudCommandAtCell(this, commandId, cellPos); }
 
     /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
-    onObjectAction(eventCode: number, sender: CPlayer | 0): number | void { return onObjectAction(this, eventCode, sender); }
+    onObjectAction(eventCode: number, sender: CPlayer | 0) { onObjectAction(this, eventCode, sender); }
 
     /** The default order on a clicked object; the modifier picks the forced one (character/commands.ts). */
-    issueOrderOnTarget(target: CStaticObject, modifier: number) { return issueOrderOnTarget(this, target, modifier); }
+    issueOrderOnTarget(target: CStaticObject, modifier: number) { issueOrderOnTarget(this, target, modifier); }
 
     // Original: sub_42c868 at 0x42c868
     // Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16.
@@ -533,7 +533,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Plays the unit's voice for a SOUND_EVENT (character/commands.ts). */
-    playEventSound(eventId: number) { return playEventSound(this, eventId); }
+    playEventSound(eventId: number) { playEventSound(this, eventId); }
 
     /** Fills the HUD buttons and portrait of the info panel for this unit (character/commands.ts). */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) { return drawInfoPanel(this, surface, shiftHeld); }
@@ -601,7 +601,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Zeroes HP, cancels the command, posts NOTIFY.UNIT_REMOVED, leaves the world (character/combat.ts). */
-    arrest() { return arrest(this); }
+    arrest() { arrest(this); }
 
     // Original: sub_42e4f3 at 0x42e4f3
     /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
@@ -925,7 +925,7 @@ export class CCharacter extends CMobileObject {
     // Vtable slot +0x1a0, which CCharacter fills with arrest. CCop.arrestTarget calls it through the slot with a stray
     // argument, which arrest never reads.
     arrestSlot(unusedArg: number) {
-      return this.arrest();
+      this.arrest();
     }
 
 }
