@@ -164,52 +164,21 @@ export class CCListCommunication {
       let challenge = 0;                                    // the challenge of the last LICENCE_CHALLENGE
       let response = 0;
       const licenceWords = new Int32Array(6);                   // six dwords written by fscanf
-      let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
       let addrItem: CNetAddress | 0 = 0;                    // current licence server item
       let retryCount = 0;
       let waitCount = 0;
-      let checksum = 0;
       // Set when a LICENCE_CHALLENGE was answered: ends the current wait loop so the response is sent at once.
       let hasResponse = 0;
       const licenceFile = TextFile.open("LCData.bin");
       if (licenceFile === null) {
-        addrItem = this.licenceServerList.moveFirst();
-        if (addrItem !== 0) {
-          // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
-          // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
-          // Divergence: in the original those heap bytes are whatever operator new left there.
-          memmove(this.licenceServerAddress, fieldPtrOf(addrItem, "sinFamily"), 8);
-          this.licenceServerAddress.sinZero.fill(0);              // sin_zero
-        }
-        G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
+        this.continueWithoutLicence();
         return;
       }
-      const [licenceId, ...words] = licenceFile.scanValues("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu").values;
-      if (licenceId !== undefined) {
-        this.licenceId = licenceId;
-      }
-      words.forEach((word, i) => {
-        if (word !== undefined) {
-          licenceWords[i] = word;
-        }
-      });
-      licenceFile.close();
+      this.readLicenceFile(licenceFile, licenceWords);
       if ((this.licenceId | 0) >= LICENCE_ID_FIRST_CHECKED) {
-        checksum = 0;
-        // checksum of the first five licence words: odd indices count once, even indices ten times
-        let i = 0;
-        do {
-          if ((i & 1) === 1) {
-            checksum = (checksum + licenceWords[i]) | 0;
-          } else {
-            checksum = (checksum + Math.imul(licenceWords[i], 10)) | 0;
-          }
-          i = (i + 1) | 0;
-        } while (ult(i, 5));
-        const sumMod = (checksum >>> 0) % LICENCE_CHECKSUM_MODULUS;
-        checksum = sumMod;
+        const sumMod = licenceChecksum(licenceWords);
         if (sumMod !== (licenceWords[5] >>> 0)) {
-          msg = new CDatagram().initDatagram();
+          const msg = new CDatagram().initDatagram();
           msg.buildLicenceInvalid();
           this.postAndFinish(msg);
           return;
@@ -230,7 +199,7 @@ export class CCListCommunication {
         // ---- each try at this address
         for (;;) {
           waitCount = 0;
-          msg = new CDatagram().initDatagram();
+          const msg = new CDatagram().initDatagram();
           if (stage === 0) {
             msg.buildLicenceRequest(this.licenceId);
             msg.setPeerAddress(this.licenceServerAddress);
@@ -243,6 +212,7 @@ export class CCListCommunication {
           hasResponse = 0;
           // ---- wait for the replies
           for (;;) {
+            let msg: CDatagram | 0;
             // handle every message received (until a challenge was answered)
             // Original bug: the receive runs before the hasResponse test, so after an answered challenge the next
             // datagram is received and then dropped (never handled nor deleted).
@@ -300,9 +270,7 @@ export class CCListCommunication {
             if (stage === 2) {
               waitCount = (waitCount + 1) | 0;
               if (((waitCount % 10) | 0) === 5) {
-                msg = new CDatagram().initDatagram();
-                msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
-                this.postIfLocked(msg);
+                this.postConnectStatus(CONNECT_STATUS.AUTHENTICATING);
               }
             } else {
               waitCount = (waitCount + 0xa) | 0;
@@ -313,24 +281,55 @@ export class CCListCommunication {
           // ---- the next try
           retryCount = (retryCount + 1) | 0;
           if (((retryCount % 4) | 0) === 2) {
-            msg = new CDatagram().initDatagram();
-            msg.buildConnectStatus(CONNECT_STATUS.AUTHENTICATING);
-            this.postIfLocked(msg);
+            this.postConnectStatus(CONNECT_STATUS.AUTHENTICATING);
           }
           if ((retryCount) >= 0xa) break;
         }
         // ---- the next licence server
         addrItem = this.licenceServerList.moveNext();
         if (addrItem !== 0) {
-          msg = new CDatagram().initDatagram();
-          msg.buildConnectStatus(CONNECT_STATUS.TRYING_ANOTHER_SERVER);
-          this.postIfLocked(msg);
+          this.postConnectStatus(CONNECT_STATUS.TRYING_ANOTHER_SERVER);
         }
         if (addrItem === 0) {
           this.postUnverifiedAndFinish();
           return;
         }
       }
+    }
+
+    // Helper (not an original function): without LCData.bin: copies the first licence server's address to
+    // licenceServerAddress and sets the low word of G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
+    private continueWithoutLicence(): void {
+      const addrItem = this.licenceServerList.moveFirst();
+      if (addrItem !== 0) {
+        // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
+        // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
+        // Divergence: in the original those heap bytes are whatever operator new left there.
+        memmove(this.licenceServerAddress, fieldPtrOf(addrItem, "sinFamily"), 8);
+        this.licenceServerAddress.sinZero.fill(0);              // sin_zero
+      }
+      G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
+    }
+
+    // Helper (not an original function): reads the licence id and the six licence words from LCData.bin, and closes it.
+    private readLicenceFile(licenceFile: TextFile, licenceWords: Int32Array): void {
+      const [licenceId, ...words] = licenceFile.scanValues("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu").values;
+      if (licenceId !== undefined) {
+        this.licenceId = licenceId;
+      }
+      words.forEach((word, i) => {
+        if (word !== undefined) {
+          licenceWords[i] = word;
+        }
+      });
+      licenceFile.close();
+    }
+
+    // Helper (not an original function): queues a CONNECT_STATUS message for the screens, when the mutex can be taken.
+    private postConnectStatus(connectStatus: number): void {
+      const msg = new CDatagram().initDatagram();
+      msg.buildConnectStatus(connectStatus);
+      this.postIfLocked(msg);
     }
 
     // The handshake's end with a message for the screens: waits for the mutex as long as it takes, then queues msg on
@@ -520,13 +519,40 @@ export class CCListCommunication {
     // (The original returns the last value computed; the caller does not read it.)
     /** Network-thread body: discovery, licence check, then send/receive loop. */
     runNetworkThread(): void {
+      this.runDiscoveryPhase();
+      // ---------------------------------------------------------------- phase 2: no licence servers
+      if (int16(this.licenceServerList.getCount()) < 1) {
+        if (this.lockQueues() === 0) {
+          return;
+        }
+        const msg = new CDatagram().initDatagram();
+        msg.buildLicenceUnverified();
+        this.enqueueIncoming(msg);
+        this.unlockQueues();
+        return;
+      }
+      // ---------------------------------------------------------------- phase 2: the licence check
+      this.runLicenceHandshake();
+      const msg = new CDatagram().initDatagram();
+      let locked;
+      do {
+        locked = this.lockQueues();
+      } while (locked === 0);
+      msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
+      this.enqueueIncoming(msg);
+      this.unlockQueues();
+      this.runMainLoop();
+    }
+
+    // Helper (not an original function): phase 1 of the network thread: the discovery of the list and licence servers
+    // (step 1 of the session order in CGameCommunication.ts). Sets isRunning.
+    private runDiscoveryPhase(): void {
       let discoveryDone = 0;
       let pollCount = 0;
       let phase1Ticks = 0;
       let expectedAddrs = 0;
       let resendCounter = 0x33;                                // above 0x28: the first poll sends the request
       let hostRetry = 0;
-      let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
       let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
       const tick = readTickCount();
       let serverCount = G.app.getConfig().getServerAddressCount();
@@ -546,17 +572,7 @@ export class CCListCommunication {
                 serverCount = G.app.getConfig().getServerAddressCount();
                 hostIdx = irem32(nextIdx, serverCount, 0x44183b);
               }
-              // Original bug: the original can overflow discoveryServerHostName (char[0x100]) here.
-              this.discoveryServerHostName = G.app.getConfig().getServerAddress(serverIdx);
-              if (!isDottedQuad(this.discoveryServerHostName)) {
-                const hostEnt = gethostbyname(this.discoveryServerHostName);
-                if (hostEnt !== 0) {
-                  // h_addr_list[0] into sin_addr, as in start()
-                  memmove(fieldPtrOf(this.discoveryServerAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
-                }
-              } else {
-                this.discoveryServerAddress.sinAddr = inet_addr(this.discoveryServerHostName) >>> 0;
-              }
+              this.resolveDiscoveryServer(serverIdx);
             }
             msg = new CDatagram().initDatagram();
             resendCounter = 0;
@@ -613,99 +629,50 @@ export class CCListCommunication {
         if (discoveryDone !== 0) break;
         if (!ult(phase1Ticks, DISCOVERY_POLLS)) break;
       }
-      // ---------------------------------------------------------------- phase 2: no licence servers
-      if (int16(this.licenceServerList.getCount()) < 1) {
-        if (this.lockQueues() === 0) {
-          return;
+    }
+
+    // Helper (not an original function): points discoveryServerAddress at the config's server serverIdx, by name or
+    // dotted quad.
+    private resolveDiscoveryServer(serverIdx: number): void {
+      // Original bug: the original can overflow discoveryServerHostName (char[0x100]) here.
+      this.discoveryServerHostName = G.app.getConfig().getServerAddress(serverIdx);
+      if (!isDottedQuad(this.discoveryServerHostName)) {
+        const hostEnt = gethostbyname(this.discoveryServerHostName);
+        if (hostEnt !== 0) {
+          // h_addr_list[0] into sin_addr, as in start()
+          memmove(fieldPtrOf(this.discoveryServerAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         }
-        msg = new CDatagram().initDatagram();
-        msg.buildLicenceUnverified();
-        this.enqueueIncoming(msg);
-        this.unlockQueues();
-        return;
+      } else {
+        this.discoveryServerAddress.sinAddr = inet_addr(this.discoveryServerHostName) >>> 0;
       }
-      // ---------------------------------------------------------------- phase 2: the licence check
-      this.runLicenceHandshake();
-      msg = new CDatagram().initDatagram();
-      let locked;
-      do {
-        locked = this.lockQueues();
-      } while (locked === 0);
-      msg.buildConnectStatus(CONNECT_STATUS.REGISTERING);
-      this.enqueueIncoming(msg);
-      this.unlockQueues();
-      // ---------------------------------------------------------------- phase 2: the main loop
-      pollCount = 0;
+    }
+
+    // Helper (not an original function): the main loop of the network thread, while isRunning: the queues under the
+    // mutex, then the keep-alive and the repeated licence check reply.
+    private runMainLoop(): void {
+      let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
+      let pollCount = 0;
       if (this.isRunning === 0) {
         return;
       }
       for (;;) {
         if (this.lockQueues() !== 0) {
-          // send the outgoing queue (to the local list server when it has a port, else to the list servers); a message that
-          // cannot be sent is logged and dropped, and ends the sending for this round
-          msg = this.outgoingQueue.moveFirst();
-          while (msg !== 0) {
-            let sent;
-            if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) === 0) {
-              sent = this.sendToListServers(msg, 0) !== 0;
-            } else {
-              sent = this.sendToLocalListServer(msg, 0) !== 0;
-            }
-            if (sent) {
-              this.outgoingQueue.removeCurrent();
-              msg.destroy(1);
-              msg = this.outgoingQueue.moveFirst();
-            } else {
-              appendErrorLog("Send Failed", msg.getMessageType());
-              this.outgoingQueue.removeCurrent();
-              msg.destroy(1);
-              msg = 0;
-            }
-          }
-          // handle every message received
-          while ((msg = this.receiveDatagram()) !== 0) {
-            if (msg.getMessageType() === DATAGRAM_TYPE.LICENCE_CHECK) {
-              const challengeWord = msg.readLicenceCheck();
-              if (challengeWord !== null) {
-                this.challengeWord = challengeWord;
-              }
-              msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
-              msg.setPeerAddress(this.licenceServerAddress);
-              this.sendToDiscoveryOrLicenceServer(msg);
-              msg.destroy(1);
-            } else if (msg.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
-              this.enqueueIncoming(msg);
-            } else {
-              this.challengeWord = -1;
-              msg.destroy(1);
-            }
-          }
+          this.sendOutgoingQueue();
+          this.handleReceivedMessages();
           this.unlockQueues();
         }
         Sleep(POLL_SLEEP_MS);
         const now = readTickCount();
         if ((now | 0) > ((lastKeepAlive + KEEPALIVE_PERIOD_MS) | 0)) {
-          // the keep-alive: every list server is marked inactive until its next LIST_SERVER_STATUS
-          let listServer = this.listServerList.moveFirst();
-          while (listServer !== 0) {
-            listServer.isActive = 0;
-            listServer = this.listServerList.moveNext();
-          }
+          this.markListServersInactive();
           lastKeepAlive = readTickCount() | 0;
-          msg = new CDatagram().initDatagram();
-          msg.buildKeepalive();
-          if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) !== 0) {
-            this.sendToLocalListServer(msg, 0);
-          } else {
-            this.sendToListServers(msg, 0);
-          }
-          msg.destroy(1);
+          this.sendKeepAliveToListServers();
         }
         if (pollCount > 5) {
           // every sixth round: answer the last licence check again
           pollCount = 0;
           if (int16(this.challengeWord) > -1) {
-            msg = new CDatagram().initDatagram();
+            const msg = new CDatagram().initDatagram();
             // challengeWord is int16; the callee uses 16 bits
             msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
             msg.setPeerAddress(this.licenceServerAddress);
@@ -719,6 +686,75 @@ export class CCListCommunication {
           return;
         }
       }
+    }
+
+    // Helper (not an original function): sends the outgoing queue (to the local list server when it has a port, else to
+    // the list servers); a message that cannot be sent is logged and dropped, and ends the sending for this round.
+    private sendOutgoingQueue(): void {
+      let msg: CDatagram | 0 = this.outgoingQueue.moveFirst();
+      while (msg !== 0) {
+        let sent;
+        if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) === 0) {
+          sent = this.sendToListServers(msg, 0) !== 0;
+        } else {
+          sent = this.sendToLocalListServer(msg, 0) !== 0;
+        }
+        if (sent) {
+          this.outgoingQueue.removeCurrent();
+          msg.destroy(1);
+          msg = this.outgoingQueue.moveFirst();
+        } else {
+          appendErrorLog("Send Failed", msg.getMessageType());
+          this.outgoingQueue.removeCurrent();
+          msg.destroy(1);
+          msg = 0;
+        }
+      }
+    }
+
+    // Helper (not an original function): handles every message received: a LICENCE_CHECK is answered, a LICENCE_REPLY
+    // clears challengeWord, and the others go to the incoming queue.
+    private handleReceivedMessages(): void {
+      let msg: CDatagram | 0;
+      while ((msg = this.receiveDatagram()) !== 0) {
+        if (msg.getMessageType() === DATAGRAM_TYPE.LICENCE_CHECK) {
+          const challengeWord = msg.readLicenceCheck();
+          if (challengeWord !== null) {
+            this.challengeWord = challengeWord;
+          }
+          msg.buildLicenceCheckReply(this.challengeWord, this.licenceId);
+          msg.setPeerAddress(this.licenceServerAddress);
+          this.sendToDiscoveryOrLicenceServer(msg);
+          msg.destroy(1);
+        } else if (msg.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
+          this.enqueueIncoming(msg);
+        } else {
+          this.challengeWord = -1;
+          msg.destroy(1);
+        }
+      }
+    }
+
+    // Helper (not an original function): every list server is marked inactive until its next LIST_SERVER_STATUS.
+    private markListServersInactive(): void {
+      let listServer = this.listServerList.moveFirst();
+      while (listServer !== 0) {
+        listServer.isActive = 0;
+        listServer = this.listServerList.moveNext();
+      }
+    }
+
+    // Helper (not an original function): the KEEPALIVE, to the local list server when it has a port, else to the list
+    // servers.
+    private sendKeepAliveToListServers(): void {
+      const msg = new CDatagram().initDatagram();
+      msg.buildKeepalive();
+      if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) !== 0) {
+        this.sendToLocalListServer(msg, 0);
+      } else {
+        this.sendToListServers(msg, 0);
+      }
+      msg.destroy(1);
     }
 
     // Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0. (Not
@@ -995,6 +1031,23 @@ export class CCListCommunication {
       this.listServerList.insertItem(LIST_INSERT.BEFORE, sender);
       return datagram;
     }
+}
+
+// Helper (not an original function): the checksum of the licence file: the first five licence words, modulo
+// LICENCE_CHECKSUM_MODULUS.
+function licenceChecksum(licenceWords: Int32Array): number {
+  let checksum = 0;
+  // checksum of the first five licence words: odd indices count once, even indices ten times
+  let i = 0;
+  do {
+    if ((i & 1) === 1) {
+      checksum = (checksum + licenceWords[i]) | 0;
+    } else {
+      checksum = (checksum + Math.imul(licenceWords[i], 10)) | 0;
+    }
+    i = (i + 1) | 0;
+  } while (ult(i, 5));
+  return (checksum >>> 0) % LICENCE_CHECKSUM_MODULUS;
 }
 
 // The body of addLicenceServerFromMessage and addListServerFromMessage (the original has two identical copies):
