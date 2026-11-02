@@ -507,10 +507,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       return activeCount;
     }
 
-    // Helper (not an original function): the drop rule. A connected slot silent for DROP_SILENCE_MS is disconnected here (dropPlayer broadcasts a
-    // PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected slot is removed, and a
-    // DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop notices
-    // (activeCount: the connected in-game slots counted above) and its drop turn is the current turn.
+    // Helper (not an original function): the drop rule. A connected slot silent for DROP_SILENCE_MS is disconnected here
+    // (dropPlayer broadcasts a PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected slot is
+    // removed, and a DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop notices
+    // (activeCount: the connected in-game slots) and its drop turn is the current turn.
     private applyDropRule(activeCount: number): void {
       let slot = this.playerSlots.moveFirst();
       if (slot !== 0) {
@@ -748,63 +748,15 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     //   PLAYER_DROPPED: a drop notice; RELAY: a relayed turn packet of a dropped player.
     // (The original switches through a jump table on type - JOIN_REQUEST; parseControlType returns an int32, so a
     // switch on the type takes the same case.)
-    // A PLAYER_DROPPED notice is ignored when this player sent it, when the dropped slot is unknown, or when this
-    // player's own slot is not in the game. Otherwise it counts in the dropped slot's dropNoticeCount (see the drop
-    // rule, applyDropRule) and disconnects the slot if it was still connected.
     /** Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet. */
     dispatchControlPacket(packet: CPacketAck): void {
       switch (packet.parseControlType()) {
-        case LINK_CONTROL_MSG.JOIN_REQUEST: {
-          const senderAddr = new SockAddrIn();
-          const sender = packet.copyAddressTo(senderAddr);
-          if (this.findSlotByAddress(sender) !== 0) break;         // a known player: nothing to do
-          const slots = this.playerSlots;
-          if (int16(slots.getCount()) >= int16(this.maxPlayers)) {
-            // ---- game full
-            const fullReply = new CPacketAck().initPacketAck();
-            fullReply.buildGameFullReply();
-            this.sendUnsequencedReply(fullReply, packet);
-            fullReply.destroy(1);
-            packet.destroy(1);
-            return;
-          }
-          const slotMemory = new CNetPlayerSlot();
-          const localId = this.localPlayerId;
-          const peerAddr = new SockAddrIn();
-          const addr = packet.copyAddressTo(peerAddr);
-          // the SOCKADDR_IN by value (4 dwords)
-          const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.sinFamily, addr.sinPort),
-            addr.sinAddr | 0, rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), localId);
-          slots.insertItem(LIST_INSERT.BACK, newSlot);
-          let acceptPkt = new CPacketAck().initPacketAck();
-          acceptPkt.buildJoinAccepted(this.nextPlayerId);
-          newSlot.sendPacket(acceptPkt);
-          let idPkt = new CPacketAck().initPacketAck();
-          idPkt.writePlayerIdMessage(this.nextPlayerId);
-          newSlot.sendPacket(idPkt);
-          this.nextPlayerId = (this.nextPlayerId + 1) | 0;
-          let tablePkt = new CPacketAck().initPacketAck();
-          // Original bug: playerTableParam is never written in the original (uninitialised heap); it is 0 here.
-          tablePkt.buildPlayerTable(this.playerTableParam, slots);
-          this.broadcastPacket(tablePkt);
-          newSlot.setAckSequence(packet.getSequence());
+        case LINK_CONTROL_MSG.JOIN_REQUEST:
+          this.admitJoiningPlayer(packet);
           break;
-        }
-        case LINK_CONTROL_MSG.JOIN_ACCEPTED: {
-          const playerId = packet.readControlPlayerId();
-          const slots = this.playerSlots;
-          // Called on the first list item even when the list is empty (NULL), as in the original.
-          (slots.moveFirst() as CNetPlayerSlot).setSenderId(playerId);
-          const slotMemory = new CNetPlayerSlot();
-          const localAddr = new SockAddrIn();
-          const addr = this.copyLocalAddress(localAddr);
-          // the id byte, then the SOCKADDR_IN by value
-          const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.sinFamily, addr.sinPort), addr.sinAddr | 0,
-            rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), playerId);
-          slots.insertItem(LIST_INSERT.BACK, ownSlot);
-          this.localPlayerId = int8(playerId);
+        case LINK_CONTROL_MSG.JOIN_ACCEPTED:
+          this.addOwnSlotOnJoinAccepted(packet);
           break;
-        }
         case LINK_CONTROL_MSG.PLAYER_TABLE:
           packet.applyPlayerTable(this, this.localPlayerId);
           break;
@@ -815,60 +767,129 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           message.destroy(1);
           break;
         }
-        case LINK_CONTROL_MSG.PLAYER_DROPPED: {
-          // Original bug: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
-          const drop = packet.readPlayerDroppedNotice();
-          const droppedSlot = this.findSlotById(drop.slotId);
-          // The original calls through localSlot and senderSlot below without a NULL test.
-          const localSlot = this.findSlotById(this.localPlayerId) as CNetPlayerSlot;
-          const senderSlot = this.findSlotById(packet.getPlayerId() & 0xff) as CNetPlayerSlot;
-          if ((packet.getPlayerId() & 0xff) === (this.localPlayerId & 0xff)) break;
-          if (droppedSlot === 0) break;
-          if ((localSlot.isInGame() & 0xffff) === 0) break;
-          droppedSlot.incrementDropNoticeCount();
-          if ((droppedSlot.isConnected() & 0xffff) !== 0) {
-            this.dropPlayer(droppedSlot, drop.reason);
-            droppedSlot.setDropTurn(this.turnSequence);
-          }
-          const curTurn = int8(this.turnSequence);
-          const dropTurn = int8(drop.dropTurn);            // signed compares below
-          if (curTurn === dropTurn) break;
-          if (isPastDropTurn(curTurn, dropTurn)) {
-            let archived = droppedSlot.nextArchivedPacket(1);
-            if (archived === 0) break;
-            for (;;) {
-              const relay = new CPacketAck().initPacketAck();
-              relay.buildRelayedPacket(this.localPlayerId, drop.slotId, archived as CPacketAck);
-              senderSlot.sendPacket(relay);
-              archived = droppedSlot.nextArchivedPacket(0);
-              if (archived === 0) break;
-            }
-          } else {
-            droppedSlot.setDropTurn(drop.dropTurn);
-          }
+        case LINK_CONTROL_MSG.PLAYER_DROPPED:
+          this.handlePlayerDroppedNotice(packet);
           break;
-        }
-        case LINK_CONTROL_MSG.RELAY: {
-          const relayed = packet.unwrapRelayedPacket();
-          const turnPacket = relayed.packet;
-          const srcSlot = this.findSlotById(relayed.recoveryPeerId);
-          const droppedSlot = this.findSlotById(relayed.slotId);
-          if (droppedSlot === 0) break;
-          if (srcSlot === 0) break;
-          if ((droppedSlot.getDropTurn() | 0) === int8(this.turnSequence)) break;
-          if ((droppedSlot.getRecoveryPeerId() & 0xff) === 0) {
-            droppedSlot.setRecoveryPeerId(relayed.recoveryPeerId);
-          }
-          if ((droppedSlot.getRecoveryPeerId() & 0xff) === (relayed.recoveryPeerId & 0xff)) {
-            droppedSlot.queueTurnPacket(turnPacket as CPacketAck);   // no NULL test in the original
-            break;
-          }
-          if (turnPacket === 0) break;
-          turnPacket.destroy(1);
+        case LINK_CONTROL_MSG.RELAY:
+          this.queueRelayedTurnPacket(packet);
           break;
-        }
       }
       packet.destroy(1);
+    }
+
+    // Helper (not an original function): the host's answer to a link JOIN_REQUEST (step 5 of the session order in
+    // CGameCommunication.ts). An unknown sender gets a new player slot with the next player id, JOIN_ACCEPTED and
+    // PLAYER_ID, and every slot the new PLAYER_TABLE; with maxPlayers slots, the sender gets a GAME_FULL reply instead.
+    private admitJoiningPlayer(packet: CPacketAck): void {
+      const senderAddr = new SockAddrIn();
+      const sender = packet.copyAddressTo(senderAddr);
+      if (this.findSlotByAddress(sender) !== 0) return;         // a known player: nothing to do
+      const slots = this.playerSlots;
+      if (int16(slots.getCount()) >= int16(this.maxPlayers)) {
+        // ---- game full
+        const fullReply = new CPacketAck().initPacketAck();
+        fullReply.buildGameFullReply();
+        this.sendUnsequencedReply(fullReply, packet);
+        fullReply.destroy(1);
+        return;
+      }
+      const slotMemory = new CNetPlayerSlot();
+      const localId = this.localPlayerId;
+      const peerAddr = new SockAddrIn();
+      const addr = packet.copyAddressTo(peerAddr);
+      // the SOCKADDR_IN by value (4 dwords)
+      const newSlot = slotMemory.initNetPlayerSlot(this.nextPlayerId, pack16(addr.sinFamily, addr.sinPort),
+        addr.sinAddr | 0, rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), localId);
+      slots.insertItem(LIST_INSERT.BACK, newSlot);
+      let acceptPkt = new CPacketAck().initPacketAck();
+      acceptPkt.buildJoinAccepted(this.nextPlayerId);
+      newSlot.sendPacket(acceptPkt);
+      let idPkt = new CPacketAck().initPacketAck();
+      idPkt.writePlayerIdMessage(this.nextPlayerId);
+      newSlot.sendPacket(idPkt);
+      this.nextPlayerId = (this.nextPlayerId + 1) | 0;
+      let tablePkt = new CPacketAck().initPacketAck();
+      // Original bug: playerTableParam is never written in the original (uninitialised heap); it is 0 here.
+      tablePkt.buildPlayerTable(this.playerTableParam, slots);
+      this.broadcastPacket(tablePkt);
+      newSlot.setAckSequence(packet.getSequence());
+    }
+
+    // Helper (not an original function): the joiner's side of JOIN_ACCEPTED: the new id goes to the first slot (the link to
+    // the host, as its sender id), to a new slot for this player itself and to localPlayerId.
+    private addOwnSlotOnJoinAccepted(packet: CPacketAck): void {
+      const playerId = packet.readControlPlayerId();
+      const slots = this.playerSlots;
+      // Called on the first list item even when the list is empty (NULL), as in the original.
+      (slots.moveFirst() as CNetPlayerSlot).setSenderId(playerId);
+      const slotMemory = new CNetPlayerSlot();
+      const localAddr = new SockAddrIn();
+      const addr = this.copyLocalAddress(localAddr);
+      // the id byte, then the SOCKADDR_IN by value
+      const ownSlot = slotMemory.initNetPlayerSlot(playerId, pack16(addr.sinFamily, addr.sinPort), addr.sinAddr | 0,
+        rd32(addr.sinZero, 0), rd32(addr.sinZero, 4), playerId);
+      slots.insertItem(LIST_INSERT.BACK, ownSlot);
+      this.localPlayerId = int8(playerId);
+    }
+
+    // Helper (not an original function): a PLAYER_DROPPED notice is ignored when this player sent it, when the dropped slot
+    // is unknown, or when this player's own slot is not in the game. Otherwise it counts in the dropped slot's
+    // dropNoticeCount (see applyDropRule) and disconnects the slot if it was still connected. Unless the notice's drop turn
+    // is the current turn, a player past it relays the dropped player's archived packets to the notice's sender, and any
+    // other takes it as the slot's drop turn.
+    private handlePlayerDroppedNotice(packet: CPacketAck): void {
+      // Original bug: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
+      const drop = packet.readPlayerDroppedNotice();
+      const droppedSlot = this.findSlotById(drop.slotId);
+      // The original calls through localSlot and senderSlot below without a NULL test.
+      const localSlot = this.findSlotById(this.localPlayerId) as CNetPlayerSlot;
+      const senderSlot = this.findSlotById(packet.getPlayerId() & 0xff) as CNetPlayerSlot;
+      if ((packet.getPlayerId() & 0xff) === (this.localPlayerId & 0xff)) return;
+      if (droppedSlot === 0) return;
+      if ((localSlot.isInGame() & 0xffff) === 0) return;
+      droppedSlot.incrementDropNoticeCount();
+      if ((droppedSlot.isConnected() & 0xffff) !== 0) {
+        this.dropPlayer(droppedSlot, drop.reason);
+        droppedSlot.setDropTurn(this.turnSequence);
+      }
+      const curTurn = int8(this.turnSequence);
+      const dropTurn = int8(drop.dropTurn);            // signed compares below
+      if (curTurn === dropTurn) return;
+      if (isPastDropTurn(curTurn, dropTurn)) {
+        let archived = droppedSlot.nextArchivedPacket(1);
+        if (archived === 0) return;
+        for (;;) {
+          const relay = new CPacketAck().initPacketAck();
+          relay.buildRelayedPacket(this.localPlayerId, drop.slotId, archived as CPacketAck);
+          senderSlot.sendPacket(relay);
+          archived = droppedSlot.nextArchivedPacket(0);
+          if (archived === 0) break;
+        }
+      } else {
+        droppedSlot.setDropTurn(drop.dropTurn);
+      }
+    }
+
+    // Helper (not an original function): a turn packet of a dropped player, relayed by another player. Ignored when either
+    // slot is unknown or the dropped slot's drop turn is the current turn. The first relayer becomes the slot's recovery
+    // peer: only its packets are queued in the slot, the others are deleted.
+    private queueRelayedTurnPacket(packet: CPacketAck): void {
+      const relayed = packet.unwrapRelayedPacket();
+      const turnPacket = relayed.packet;
+      const srcSlot = this.findSlotById(relayed.recoveryPeerId);
+      const droppedSlot = this.findSlotById(relayed.slotId);
+      if (droppedSlot === 0) return;
+      if (srcSlot === 0) return;
+      if ((droppedSlot.getDropTurn() | 0) === int8(this.turnSequence)) return;
+      if ((droppedSlot.getRecoveryPeerId() & 0xff) === 0) {
+        droppedSlot.setRecoveryPeerId(relayed.recoveryPeerId);
+      }
+      if ((droppedSlot.getRecoveryPeerId() & 0xff) === (relayed.recoveryPeerId & 0xff)) {
+        droppedSlot.queueTurnPacket(turnPacket as CPacketAck);   // no NULL test in the original
+        return;
+      }
+      if (turnPacket === 0) return;
+      turnPacket.destroy(1);
     }
 
     // Original: sub_459154 at 0x459154
