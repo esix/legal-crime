@@ -292,7 +292,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439550 at 0x439550
-    // The counter is incremented as a 16-bit value.
+    // The original increments the counter as a 16-bit value.
     /** Counts occupants in the child list that are alive. */
     countLiveOccupants() {
       let count = 0;

@@ -13,8 +13,9 @@
 //
 // Hotkeys skip the needsTargetCell test, and the `hotkey` argument above is stored and never read: the keys are
 // positional (KEY_ACTIONS, gameScreen/keyboard.ts). G, A, E and O always arm large buttons 0, 1, 2 and 5 of a selected
-// own unit, with a cursor fixed per button, so A on a car with passengers arms UNLOAD and the map click then does
-// nothing. D issues button 4 to the first selected object only; R issues button 5 to a lone selected business.
+// own unit, with a cursor fixed per button, so A on a car with passengers arms UNLOAD and a click on the map view then
+// does nothing (a big-map minimap click issues hudButtons[9]'s code, see clickLowerHud). D issues button 4 to the first
+// selected object only; R issues button 5 to a lone selected business.
 // T, P, M, B, S, L, K, C and I order recruit slots 0..8. (Ctrl on G, A, M or I opens a window instead.)
 //
 // Adding a command:
@@ -55,8 +56,8 @@ export const UNIT_COMMAND = {
      */
     STAND_GROUND: 3,
     /**
-     * "Frency" (frenzy): on the way, attack the nearest enemy unit, or else the nearest enemy building. Never issued:
-     * no button carries it.
+     * "Frency" (frenzy): on the way, attack the nearest enemy unit, or else the nearest enemy building. No button is
+     * filled with it; only a code left behind on a cleared button can issue it, from a big-map minimap click.
      */
     FRENZY: 4,
     /** "Force Go To": move without engaging. */

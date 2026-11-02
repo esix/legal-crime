@@ -35,10 +35,11 @@ const BRIBE_HOVER_TEXTS = [
 ];
 
 // The hover text of the armed command over a map object (TEXT_GROUP.GAME_SCREEN indices; every text is "<verb> %s"
-// with the object's type name), by target and relation. byCommand is indexed by the armed button's command code
-// GO_TO, ATTACK, EXTORT, STAND_GROUND, FRENZY, FORCE_GO_TO, FORCE_ATTACK (UNIT_COMMAND 0..6); 0 = no text. hq replaces
-// the GO_TO / FORCE_GO_TO text over an HQ (buildings only; 0 = no HQ case). No button carries STAND_GROUND or FRENZY,
-// so their entries are never read. (The original has one switch per copy.)
+// with the object's type name), by target and relation. byCommand is indexed by the code of hudButtons[armedCommand]
+// (see below): GO_TO, ATTACK, EXTORT, STAND_GROUND, FRENZY, FORCE_GO_TO, FORCE_ATTACK (UNIT_COMMAND 0..6); 0 = no text.
+// hq replaces the GO_TO / FORCE_GO_TO text over an HQ (buildings only; 0 = no HQ case). No button is filled with
+// STAND_GROUND or FRENZY; those entries are read only through a code that another button left behind. (The original
+// has one switch per copy.)
 interface ArmedCommandTexts { hq: number; byCommand: number[] }
 const ARMED_COMMAND_TEXTS: Record<string, ArmedCommandTexts> = {
     // "Attack" over an HQ, else "Extort"; "Attack", "Extort", -, "Destroy", as GO_TO, as ATTACK

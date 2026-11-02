@@ -1,5 +1,6 @@
 // Game screen keyboard handler: command and recruit hotkeys, unit groups, scrolling and chat.
-// KEY_ACTIONS maps each key to its action (KEY_ACTION). These are the only keys: a button's hotkey is never read.
+// KEY_ACTIONS maps each key to its action (KEY_ACTION); a button's hotkey is never read. Tab and the F keys are handled
+// in application/windowMessages.ts.
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";

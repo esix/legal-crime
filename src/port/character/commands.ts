@@ -251,7 +251,7 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
       const command = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.ATTACK_TARGET);
       return character.world.issueCommand(command);
     }
-    case UNIT_COMMAND.FRENZY: {                  // never reached: no button carries FRENZY
+    case UNIT_COMMAND.FRENZY: {                  // no button is filled with it; see UNIT_COMMAND.FRENZY
       const command = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.FRENZY);
       return character.world.issueCommand(command);
     }
@@ -387,8 +387,8 @@ export function issueOrderOnTarget(character: CCharacter, target: CStaticObject,
 }
 
 // The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a
-// command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police
-// car).
+// command at all: not a collector, alive, and it has a host that is neither a KIND.CHARACTER (a car) nor a KIND.COP
+// (a police car).
 function isCommandableUnit(character: CCharacter) {
   if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
   if (character.isAlive() === 0) return 0;
