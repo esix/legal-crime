@@ -25,7 +25,7 @@
 //  - discovery server: discoveryServerAddress, one of the config's four addresses on NET_PORT.DISCOVERY_SERVER. It
 //    answers DISCOVERY_REQUEST with the next two lists.
 //  - list servers: listServerList (DISCOVERY_LIST_SERVER). The first active one becomes the CListServerLink's address.
-//  - licence servers: licenceServerList (DISCOVERY_LICENCE_SERVER). Only runLicenceHandshake walks it;
+//  - licence servers: licenceServerList (DISCOVERY_LICENCE_SERVER). Only runLicenceHandshake contacts them;
 //    licenceServerAddress is the one in use.
 //  - local list server: localListServerAddress, the config's LOCAL address on NET_PORT.LOCAL_LIST_SERVER, also put in
 //    listServerList. When set, the outgoing queue and the keep-alive go to it instead of the list servers.

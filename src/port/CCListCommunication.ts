@@ -546,7 +546,7 @@ export class CCListCommunication {
                 serverCount = G.app.getConfig().getServerAddressCount();
                 hostIdx = irem32(nextIdx, serverCount, 0x44183b);
               }
-              // Original bug: the original can overflow serverHostName (char[0x100]) here.
+              // Original bug: the original can overflow discoveryServerHostName (char[0x100]) here.
               this.discoveryServerHostName = G.app.getConfig().getServerAddress(serverIdx);
               if (!isDottedQuad(this.discoveryServerHostName)) {
                 const hostEnt = gethostbyname(this.discoveryServerHostName);

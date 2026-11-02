@@ -24,11 +24,11 @@ import { MAX_VOLUME_LEVEL, SOUND_SLOT_COUNT, playSound, shutdownAudio, startAudi
 import type { Hwnd } from "../../host/state.ts";
 import type { CApp, CTextWidget } from "../classes.ts";
 
-// retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
-// uses (1011, not 1000) to turn a period into ticks per second and back.
 // sendPacket only queues the "I left game!" NOTICE: this wait is all the time the comm's thread has to send it before
 // teardownGameSession stops the comm.
 const LEFT_GAME_NOTICE_FLUSH_MS = 1000;
+// retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
+// uses (1011, not 1000) to turn a period into ticks per second and back.
 const MIN_SYNC_SAMPLES = 0xf;
 const MIN_FRAME_SAMPLES = 0xa;
 const MIN_FRAME_MS = 0x32;

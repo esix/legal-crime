@@ -2,7 +2,8 @@
 // bytes), the payload length and a 16-byte peer address. A CRefItem with tag 0.
 // The first payload word is the message type; build* methods fill in a message, read* methods check the length and
 // type and copy the fields out through refs and byte buffers.
-// Offsets in the comments ([0x2], ...) are payload offsets, as in the code (the original's object offsets are 8 higher).
+// Offsets in the comments ([0x2], ...) are payload offsets, as in the code (the original's object offsets are 8 higher);
+// where a comment indexes a string's characters, the index counts from the start of that string.
 // htons/ntohs read only the low 16 bits of their argument, so a dword argument is passed as its 16-bit read.
 // The version word is the high half of the int32 global G.versionAndUnlicensedFlag.
 // Byte order: the original calls the WSOCK32 swaps everywhere. Here most methods call the working ones

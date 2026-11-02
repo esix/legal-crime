@@ -116,8 +116,8 @@ export function queryCommError(): number {
     if ((G.app as CApp | 0) !== 0) {
         if (G.app.getCommObject() !== 0) {
             const comm = G.app.getCommObject() as GameCommunication;
-            // a CCUDPGameServerComm returns undefined here (a stale value in the original); the callers take uint16() of
-            // it, which is 0
+            // a CCUDPGameServerComm returns undefined here (see the Original bug note at its getCommError); the callers
+            // take uint16() of it, which is 0
             result = comm.getCommError() as number;
         }
     }

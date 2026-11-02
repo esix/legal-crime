@@ -146,7 +146,7 @@ export class CJoinGameScreen {
     // Updates the scroll range from the list count, blits the background, the hovered button and the blinking
     // button, draws both widgets, then the game info texts and the visible list rows, then blits a ready marker per
     // visible row, and finally walks the player list, deleting an entry for each other player whose ping is 0
-    // (Original bug: it deletes the list's first entry, not the silent one; see prunePlayersWithoutPing).
+    // (Original bug: it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
     // Always returns 0.
     /** Draws background, buttons, game info and player rows; deletes player entries the comm has no slot for. */
     drawScreen() {
@@ -376,7 +376,8 @@ export class CJoinGameScreen {
         return;
       }
       // a comm object: every HANDSHAKE_POLL_MS, the player info once the host gave a slot. Before that, one
-      // CONTROL_MSG.JOIN_REQUEST, which nobody reads (comm.start already queued the real join), until the 25 tries run out
+      // CONTROL_MSG.JOIN_REQUEST, which nothing reads on peer-to-peer (comm.start already queued the real join), until the
+      // 25 tries run out
       if (G.app.hasInfoWindow() !== 0) {
         return;
       }

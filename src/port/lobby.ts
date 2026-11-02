@@ -40,7 +40,7 @@ export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): v
 }
 
 // Original: sub_45f460 at 0x45f460
-// Returns 1 if the item could not be built, 0 if inserted, 2 if the insert failed (item deleted).
+// Returns 0 if inserted, 2 if the insert failed (item deleted).
 /** Appends a packet awaiting acknowledgement to the pending-packet list. */
 export function addPendingPacket(pendingList: CList<CPendingLobbyMessage>, packet: CDatagram, sequenceId: number): number {
     let item: CPendingLobbyMessage | 0 = new CPendingLobbyMessage().initPendingLobbyMessage(packet, sequenceId);
@@ -99,7 +99,7 @@ export function destroyChatLineList(chatList: CList<CLobbyChatLine>): void {
 
 // Original: sub_45f790 at 0x45f790
 // Trims head nodes while both line totals (with and without the head) exceed 10.
-// Returns 1 if the item could not be built, 2 if the insert failed, else 0.
+// Returns 2 if the insert failed, else 0.
 /** Appends a word-wrapped chat line and trims old lines to keep at most 10 total. */
 export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messageId: number): number {
     if (!text) {
