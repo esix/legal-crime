@@ -124,19 +124,12 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
 function computeVisibilityByRings(world: CWorld, visBuffer: Uint8Array, packedCenter: number, radius: number): void {
     const r = int16(radius);
     const side = int16(2 * r + 1);
-    let ring = 0;
-    const cellCount = side * side;
-    if (cellCount > ring) {
-        do {
-            visBuffer[ring] = 1;
-            ring = int16(ring + 1);
-        } while (ring < cellCount);
-    }
-    ring = 2;
+    visBuffer.fill(1, 0, side * side);
+    let ring = 2;
     if (r < ring) {
         return;
     }
-    let minOff = int16(0xfffe);
+    let minOff = -2;
     do {
         let dy = minOff;
         if (dy <= ring) {

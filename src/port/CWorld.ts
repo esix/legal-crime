@@ -305,8 +305,8 @@ export class CWorld {
         const w = int16(width);
         this.mapWidth = w;
         this.mapHeight = h;
-        this.halfMapWidth = (w - (w >> 31)) >> 1;
-        this.halfMapHeight = (h - (h >> 31)) >> 1;
+        this.halfMapWidth = (w / 2) | 0;
+        this.halfMapHeight = (h / 2) | 0;
         // Original bug: a negative height makes the original call operator new with a huge unsigned size; not
         // modelled: here new Array throws.
         this.cellGridRows = new Array(h).fill(0);
