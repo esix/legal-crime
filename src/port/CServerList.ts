@@ -41,7 +41,7 @@ export class CServerList {
     }
 
     // Original: sub_45efb3 at 0x45efb3
-    /** Inserts a record at its sorted position per the sort mode; deletes it if the insert fails. */
+    /** Inserts a record at its sorted position per the sort mode. */
     insertSorted(item: CGameServerEntry) {
       let atHead = 1;
       // where the item goes: BACK (no record sorts after it), else before the first record it sorts before (FRONT
@@ -80,12 +80,7 @@ export class CServerList {
           }
         }
       }
-      if ((this.records.insertItem(insertMode, item) & 0xffff) === 1) {
-        return;
-      }
-      if ((item as CGameServerEntry | 0) !== 0) {
-        item.destroy(1);
-      }
+      this.records.insertItem(insertMode, item);
     }
 
     // Original: sub_45f0f8 at 0x45f0f8
@@ -143,10 +138,7 @@ export class CServerList {
         if (record !== 0) {
           do {
             this.records.removeCurrent();
-            const status = tmpList.insertItem(LIST_INSERT.BACK, record);
-            if ((status & 0xffff) !== 1) {
-              record.destroy(1);
-            }
+            tmpList.insertItem(LIST_INSERT.BACK, record);
             record = this.records.moveFirst();
           } while (record !== 0);
         }

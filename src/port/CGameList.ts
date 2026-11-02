@@ -64,7 +64,7 @@ export class CGameList {
     }
 
     // Original: sub_43e113 at 0x43e113
-    /** Inserts a game record at its position for the current sort mode; deletes it if insert fails. */
+    /** Inserts a game record at its position for the current sort mode. */
     insertSorted(item: CGameSessionInfo) {
       let atHead = 1;
       // where the item goes: BACK (no record sorts after it), else before the first record it sorts before (FRONT
@@ -143,12 +143,7 @@ export class CGameList {
           }
         }
       }
-      if ((this.gameRecords.insertItem(insertMode, item) & 0xffff) === 1) {
-        return;
-      }
-      if ((item as CGameSessionInfo | 0) !== 0) {
-        item.destroy(1);
-      }
+      this.gameRecords.insertItem(insertMode, item);
     }
 
     // Original: sub_43e2f2 at 0x43e2f2
@@ -250,10 +245,7 @@ export class CGameList {
         if (record !== 0) {
           do {
             this.gameRecords.removeCurrent();
-            const status = tmpList.insertItem(LIST_INSERT.BACK, record);
-            if ((status & 0xffff) !== 1) {
-              record.destroy(1);
-            }
+            tmpList.insertItem(LIST_INSERT.BACK, record);
             record = this.gameRecords.moveFirst();
           } while (record !== 0);
         }
