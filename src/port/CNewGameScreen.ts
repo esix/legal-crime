@@ -606,48 +606,36 @@ function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLi
   if ((screen.isAnnounceDirty !== 0 && (readTickCount() | 0) > ((screen.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0)) ||
       (readTickCount() | 0) > ((screen.lastAnnounceTick + ANNOUNCE_PERIOD_MS) | 0)) {
     const announce = new CDatagram().initDatagram(); // new memory is zero-filled
-    // each argument list is evaluated last argument first, as the original pushes it
-    if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-      const description = screen.gameDescriptionInput.getText();
-      const mapName = screen.getSelectedMapName(0);
-      const locationName = announceConfig.getLocationName();
-      const maxPlayers = screen.getMaxPlayersValue();
-      const playerCount = screen.getPlayerEntryCount();
-      const playerName = announceConfig.getPlayerName();
-      const gameKey = screen.registeredGameKey;
-      const sessionId = screen.registeredSessionId;
-      const clientId = (listComm as CCListCommunication).getClientId();
-      announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, DEMO_GAME_TYPE, mapName, description as string);
-    } else if (G.app.shouldUseServerComm() !== 0) {
-      const serverPort = announceConfig.getServerPort();
-      const hostAddress = announceConfig.getHostAddress();
-      const description = screen.gameDescriptionInput.getText();
-      const mapName = screen.getSelectedMapName(0);
-      const gameType = announceConfig.getGameType();
-      const locationName = announceConfig.getLocationName();
-      const maxPlayers = screen.getMaxPlayersValue();
-      const playerCount = screen.getPlayerEntryCount();
-      const playerName = announceConfig.getPlayerName();
-      const gameKey = screen.registeredGameKey;
-      const sessionId = screen.registeredSessionId;
-      const clientId = (listComm as CCListCommunication).getClientId();
-      announce.buildGameAnnounceWithHost(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string, hostAddress, serverPort);
-    } else {
-      const description = screen.gameDescriptionInput.getText();
-      const mapName = screen.getSelectedMapName(0);
-      const gameType = announceConfig.getGameType();
-      const locationName = announceConfig.getLocationName();
-      const maxPlayers = screen.getMaxPlayersValue();
-      const playerCount = screen.getPlayerEntryCount();
-      const playerName = announceConfig.getPlayerName();
-      const gameKey = screen.registeredGameKey;
-      const sessionId = screen.registeredSessionId;
-      const clientId = (listComm as CCListCommunication).getClientId();
-      announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string);
-    }
+    writeGameAnnounce(screen, announce, announceConfig, listComm);
     listServerLink.enqueuePacket(announce);
     screen.lastAnnounceTick = readTickCount() | 0;
     screen.isAnnounceDirty = 0;
+  }
+}
+
+// Helper (not an original function): fills the GAME_ANNOUNCE message. The original writes this three times, by case: an
+// unlicensed game announces DEMO_GAME_TYPE; a server comm's message also carries the game server's address; any other takes
+// the config's game type. Each case makes its calls in this order: each argument list is evaluated last argument first,
+// as the original pushes it.
+function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announceConfig: CAppConfig, listComm: CCListCommunication | 0) {
+  const isUnlicensed = uint16(G.versionAndUnlicensedFlag) !== 0;
+  const withHost = !isUnlicensed && G.app.shouldUseServerComm() !== 0;
+  const serverPort = withHost ? announceConfig.getServerPort() : 0;
+  const hostAddress = withHost ? announceConfig.getHostAddress() : "";
+  const description = screen.gameDescriptionInput.getText();
+  const mapName = screen.getSelectedMapName(0);
+  const gameType = isUnlicensed ? DEMO_GAME_TYPE : announceConfig.getGameType();
+  const locationName = announceConfig.getLocationName();
+  const maxPlayers = screen.getMaxPlayersValue();
+  const playerCount = screen.getPlayerEntryCount();
+  const playerName = announceConfig.getPlayerName();
+  const gameKey = screen.registeredGameKey;
+  const sessionId = screen.registeredSessionId;
+  const clientId = (listComm as CCListCommunication).getClientId();
+  if (withHost) {
+    announce.buildGameAnnounceWithHost(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string, hostAddress, serverPort);
+  } else {
+    announce.buildGameAnnounce(clientId, sessionId, gameKey, playerName, playerCount, maxPlayers, locationName, gameType, mapName, description as string);
   }
 }
 
