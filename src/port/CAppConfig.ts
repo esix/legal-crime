@@ -45,7 +45,7 @@ export class CAppConfig {
     declare localAddress: string;
     declare currentEpisode: number;
     declare highestEpisode: number;
-    declare hostAddress: string;
+    declare hostAddress: string;   // only ever "" (see CApp.shouldUseServerComm)
     declare serverPort: number;
     declare usageCounters: Int16Array;
     declare usageFlags: Int16Array;

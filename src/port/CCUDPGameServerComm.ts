@@ -4,6 +4,8 @@
 // and message inboxes. All queues are guarded by a mutex.
 // Its datagram header is the peer-to-peer comm's with the sequence and ack dwords in network byte order
 // (htonl / ntohl); CCUDPGameCommunication sends them in host order, so the two are not wire-compatible.
+// Only one path creates it: joining a game of the next, even version (CApp.shouldUseServerComm). Hosting never does, and
+// no game server is part of this code.
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
 import { fieldPtrOf, initLayout } from "../runtime/layouts.ts";

@@ -821,7 +821,10 @@ export class CApp {
 
     // Original: sub_41c916 at 0x41c916
     // Returns 0 when the low word of G.versionAndUnlicensedFlag is set; otherwise joinViaServer if a join is pending, else 1
-    // when the configured host address is non-empty.
+    // when the configured host address is non-empty. CAppConfig.hostAddress is only ever "" (in the original too: only
+    // its constructor writes it), so the answer is 1 only for a join through joinViaServer (a game of the next, even
+    // version: startNetSession); the hosting branches behind this test (startNetSession, CNewGameScreen's
+    // buildGameAnnounceWithHost) cannot run.
     /** Returns nonzero when a server comm should be used (joined flag or configured host string). */
     shouldUseServerComm() {
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
