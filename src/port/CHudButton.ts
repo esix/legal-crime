@@ -5,7 +5,7 @@
 import { drawText, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { initLayout } from "../runtime/layouts.ts";
-import { int16, ugt } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
 import { FONT } from "./textStyle.ts";
 import { emptyHudButtonBaseDtor } from "./trivial.ts";
@@ -13,6 +13,12 @@ import type { Surface } from "../host/display.ts";
 import type { CText } from "../runtime/mem.ts";
 // </imports>
 import type { CTileSet } from "./classes.ts";
+
+// The tooltip text's limits: characters kept (setCommand), and the first line's width in pixels and shortest length
+// (drawTooltipText).
+const TOOLTIP_MAX_LENGTH = 0x50;
+const TOOLTIP_MAX_LINE_WIDTH = 0xf8;
+const TOOLTIP_MIN_LINE_LENGTH = 0xf;
 
 export class CHudButton {
     // Fields in layout order (runtime/layouts.ts "CHudButton").
@@ -78,68 +84,35 @@ export class CHudButton {
     }
 
     // Original: sub_4020b2 at 0x4020b2
-    /** Word-wraps the tooltip text into up to two lines and draws it shadowed on the HUD. */
+    /** Wraps the tooltip text into two lines and draws it shadowed on the HUD. */
     drawTooltipText() {
-      let line2Len = 0;
-      let firstPass = 1;
       const backSurf = G.app.getBackBuffer() as Surface;
       const font = G.app.getFont(FONT.ARIAL16);
       const text = this.tooltipText;
+      // The first line is cut back to a space until it fits; it stops being cut at TOOLTIP_MIN_LINE_LENGTH characters,
+      // fitting or not and even inside a word. The character at the cut is not drawn.
       let line1Len = text.length;
-      let lineWidth = 0x122;
-      let textPtr;
-      if (lineWidth > 0xf8 && line1Len > 0xf) {
-        textPtr = text;
+      while (line1Len > TOOLTIP_MIN_LINE_LENGTH && textWidth(font, text, line1Len) > TOOLTIP_MAX_LINE_WIDTH) {
         do {
-          if (firstPass === 0) {
-            let p = line1Len;
-            do {
-              p = (p - 1) | 0;
-              line1Len = (line1Len - 1) | 0;
-              if (line1Len <= 0xf) break;
-            } while (textPtr[p] !== " ");
-          }
-          lineWidth = textWidth(font, textPtr, line1Len);
-          firstPass = 0;
-          if (lineWidth <= 0xf8) break;
-        } while (line1Len > 0xf);
+          line1Len = (line1Len - 1) | 0;
+        } while (line1Len > TOOLTIP_MIN_LINE_LENGTH && text[line1Len] !== " ");
       }
-      const lineText = this.tooltipText;
-      let res = lineText.length;
-      if (ugt(res, line1Len)) {
-        // second line starts after the break char
-        line2Len = this.tooltipText.slice(line1Len + 1).length;
-        // This second wrap loop always ends after one pass: it measures the first line again, which the loop above
-        // left fitting (or at most 0xf characters long), so line2Len is never shortened. (The `lineWidth > 0xf8`
-        // tests here and above are always true: lineWidth was just set to 0x122.)
-        lineWidth = 0x122;
-        firstPass = 1;
-        if (lineWidth > 0xf8 && line1Len > 0xf) {
-          textPtr = lineText;
-          do {
-            if (firstPass === 0) {
-              line2Len = (line2Len - 1) | 0;
-            }
-            // The original measures the first line here, not the second line; ported literally.
-            lineWidth = textWidth(font, textPtr, line1Len);
-            firstPass = 0;
-            if (lineWidth <= 0xf8) break;
-          } while (line1Len > 0xf);
-        }
-      }
+      // Original bug: the second line is the whole rest, however long. The original's wrap loop for it measures the
+      // first line again, which by now fits or is too short to cut, so it never shortens the second line.
+      const line2 = text.slice(line1Len + 1);
       const shadowColor = 0x101010;
       const textColor = 0x00ffff;
       // shadow, line 1
-      drawText(backSurf, this.tooltipText, line1Len, 0xea, 0x22d, font, shadowColor);
-      if (line2Len > 0) {
+      drawText(backSurf, text, line1Len, 0xea, 0x22d, font, shadowColor);
+      if (line2.length > 0) {
         // shadow, line 2
-        drawText(backSurf, this.tooltipText.slice(line1Len + 1), line2Len, 0xea, 0x23c, font, shadowColor);
+        drawText(backSurf, line2, line2.length, 0xea, 0x23c, font, shadowColor);
       }
       // line 1
-      drawText(backSurf, this.tooltipText, line1Len, 0xe8, 0x22b, font, textColor);
-      if (line2Len > 0) {
+      drawText(backSurf, text, line1Len, 0xe8, 0x22b, font, textColor);
+      if (line2.length > 0) {
         // line 2
-        drawText(backSurf, this.tooltipText.slice(line1Len + 1), line2Len, 0xe8, 0x23a, font, textColor);
+        drawText(backSurf, line2, line2.length, 0xe8, 0x23a, font, textColor);
       }
       return 0;
     }
@@ -182,7 +155,7 @@ export class CHudButton {
       this.spriteIndex = spriteIndex | 0;
       this.commandCode = int16(commandCode);
       if (text !== 0) {
-        this.tooltipText = cString(text).slice(0, 0x50);     // strncpy into char[0x50]
+        this.tooltipText = cString(text).slice(0, TOOLTIP_MAX_LENGTH);     // strncpy into char[0x50]
       } else {
         this.tooltipText = "";
       }
