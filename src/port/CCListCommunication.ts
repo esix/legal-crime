@@ -164,16 +164,7 @@ export class CCListCommunication {
       let challenge = 0;                                    // the challenge of the last LICENCE_CHALLENGE
       let response = 0;
       const licenceWords = new Int32Array(6);                   // six dwords written by fscanf
-      let msg: any = 0;                         // the current CDatagram, or 0 (any: receive() below assigns it, out of TS's narrowing)
-      // Receives the next datagram into msg (left as it was when nothing arrives); returns 1 if one arrived.
-      const receive = () => {
-        const datagram = this.receiveDatagram();
-        if (datagram === 0) {
-          return 0;
-        }
-        msg = datagram;
-        return 1;
-      };
+      let msg: any = 0;                         // the current CDatagram, or 0 (any: its NULL tests of new datagrams)
       let addrItem: CNetAddress | 0 = 0;                    // current server address item
       let retryCount = 0;
       let waitCount = 0;
@@ -256,9 +247,9 @@ export class CCListCommunication {
             // ---- wait for the replies
             for (;;) {
               // handle every message received (until a challenge was answered)
-              // Original bug: receive() runs before the hasResponse test, so after an answered challenge the next
+              // Original bug: the receive runs before the hasResponse test, so after an answered challenge the next
               // datagram is received and then dropped (never handled nor deleted).
-              while (receive() !== 0 && hasResponse === 0) {
+              while ((msg = this.receiveDatagram()) !== 0 && hasResponse === 0) {
                 const type = msg.getMessageType();
                 if (type === DATAGRAM_TYPE.LICENCE_CHALLENGE) {
                   const challengeReply = msg.readLicenceChallenge();
@@ -552,16 +543,7 @@ export class CCListCommunication {
       let resendCounter = 0x33;                                // above 0x28: the first poll sends the request
       let hostRetry = 0;
       let lastKeepAlive = -KEEPALIVE_PERIOD_MS;                // so the first keep-alive is due at once
-      let msg: any = 0;                         // the current CDatagram, or 0 (any: receive() below assigns it, out of TS's narrowing)
-      // Receives the next datagram into msg (left as it was when nothing arrives); returns 1 if one arrived.
-      const receive = () => {
-        const datagram = this.receiveDatagram();
-        if (datagram === 0) {
-          return 0;
-        }
-        msg = datagram;
-        return 1;
-      };
+      let msg: any = 0;                         // the current CDatagram, or 0 (any: its NULL tests of new datagrams)
       const tick = readTickCount();
       let serverCount = G.app.getConfig().getServerAddressCount();
       let hostIdx = irem32(tick, serverCount, 0x441329);
@@ -612,7 +594,7 @@ export class CCListCommunication {
             resendCounter = (resendCounter + 1) | 0;
           }
           // handle every message received
-          while (receive() !== 0) {
+          while ((msg = this.receiveDatagram()) !== 0) {
             const msgType = msg.getMessageType();
             if (msgType === DATAGRAM_TYPE.DISCOVERY_COUNTS) {
               const counts = msg.readDiscoveryCounts();
@@ -715,7 +697,7 @@ export class CCListCommunication {
             }
           }
           // handle every message received
-          while (receive() !== 0) {
+          while ((msg = this.receiveDatagram()) !== 0) {
             if (msg.getMessageType() === DATAGRAM_TYPE.LICENCE_CHECK) {
               const challengeWord = msg.readLicenceCheck();
               if (challengeWord !== null) {
@@ -899,16 +881,7 @@ export class CCListCommunication {
     stop(): void {
       let attempt = 0;
       let done = 0;
-      let msg: any = 0;                         // the current CDatagram, or 0 (any: receive() below assigns it, out of TS's narrowing)
-      // Receives the next datagram into msg (left as it was when nothing arrives); returns 1 if one arrived.
-      const receive = () => {
-        const datagram = this.receiveDatagram();
-        if (datagram === 0) {
-          return 0;
-        }
-        msg = datagram;
-        return 1;
-      };
+      let msg: any = 0;                         // the current CDatagram, or 0 (any: its NULL tests of new datagrams)
       let waiting = 0;
       const listServerLink = G.app.getListServerLink();
       if (this.isRunning === 0) {
@@ -972,7 +945,7 @@ export class CCListCommunication {
           for (;;) {
             waiting = (done === 0) ? 1 : 0;
             if (waiting !== 0) {
-              if (receive() !== 0) {
+              if ((msg = this.receiveDatagram()) !== 0) {
                 if (msg.getMessageType() === DATAGRAM_TYPE.LOGOUT_ACK) {
                   done = 1;
                   if (msg !== 0) {
