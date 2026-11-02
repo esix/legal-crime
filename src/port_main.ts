@@ -25,7 +25,8 @@
 // ---- Boot, frame and tick ----
 // Boot (host/winmain.ts boot): initGlobals, asset preload, the game's static constructors, then WinMain up to its
 // message loop: G.app = new CApp().initApp(), and CApp.initWindowAndDisplay creates the window, fonts and display,
-// starts the intro video (or a network game given on the command line) and sets window timer 1.
+// starts the intro video (or a network game given on the command line, which cannot happen here: boot passes an empty
+// one) and sets window timer 1.
 // Message pump: GetMessageA cannot block on the browser main thread, so the loop is inverted: runPump dispatches the
 // queued messages (input, posted messages, WM_TIMER of a due timer) to mainWindowProc → CApp.windowProc, and yields
 // to the browser after each WM_TIMER and whenever the queue is empty.

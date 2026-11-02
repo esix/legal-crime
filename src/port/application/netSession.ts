@@ -279,6 +279,10 @@ export function tryJoinByAddress(app: CApp): void {
 }
 
 // Original: sub_41cd36 at 0x41cd36
+// The direct path, the original's "-host" / "-client <address>" options (its texts call this mode "KALI"). Unreachable in
+// the browser: boot passes an empty command line, so G.networkFromCommandLine stays 0. That flag is also what lets the
+// new-game screen run and start without a list-server connection or registration (updateNetworkAnnouncements,
+// updateButtonFlags).
 // Called from initWindowAndDisplay. Creates the CCListCommunication if missing. hostAddress == 0 (host):
 // peer-to-peer comm object configured from CAppConfig, started, then the new-game screen. Otherwise (join): join
 // screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, NET_PORT.GAME).
