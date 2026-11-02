@@ -18,7 +18,7 @@ import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, 
 import { NET_PORT } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawAnimation, drawButtonHighlights, drawChatLines, drawConnectStatusPanel, drawLeavePanelOrFocusChat, drawLinkedServerComment, drawLobbyPlayers, drawOnlinePlayerCount, drawSelectedServerStatus, drawServerListPanel, drawSessionRows, drawTicker, redrawTickerStripEdges, updateHasChosenSession, updateListScrollRanges, updateServerStatusBlink } from "./startNetScreen/frame.ts";
-import { AREAS, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_COMMENT_HEADER, SORT_HOST_HEADER, SORT_OPTION_HEADER, SORT_PLAYERS_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
+import { AREAS, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_COMMENT_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_PRESS_MS } from "./uiStyle.ts";
@@ -505,7 +505,8 @@ export class CStartNetScreen {
         }
         return 0;
       }
-      if (headerX >= SORT_PLAYERS_HEADER.left && headerX <= SORT_PLAYERS_HEADER.right && mouseY >= SORT_PLAYERS_HEADER.top && mouseY <= SORT_PLAYERS_HEADER.bottom) {
+      // The rows of this column show "(players/max) map": the sort key is the map, never the player count.
+      if (headerX >= SORT_MAP_HEADER.left && headerX <= SORT_MAP_HEADER.right && mouseY >= SORT_MAP_HEADER.top && mouseY <= SORT_MAP_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         gameList.setSortMode(GAME_SORT.DESCRIPTION);
         return 0;

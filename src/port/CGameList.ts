@@ -20,8 +20,8 @@ export const GAME_SORT = {
     HOST_LOCATION: 0,             // host location, then host player name
     VERSION: 1,                   // session version text
     HOST_NAME: 2,                 // host player name, then host location
-    DESCRIPTION: 3,
-    COMMENT: 4,
+    DESCRIPTION: 3,               // session description: the hosted game's map name (see CGameSessionInfo)
+    COMMENT: 4,                   // session comment: the hosted game's description text (see CGameSessionInfo)
     GAME_TYPE: 5,                 // game type name
 } as const;
 

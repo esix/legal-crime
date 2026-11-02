@@ -4,7 +4,9 @@
 // Screen areas and button sprite rectangles { left, top, right, bottom } (table at 0x488a48, 16-byte rows).
 // Rows 0..2 are the three bottom buttons (the hover/click code indexes them by button number); the other rows used by
 // index are source rectangles in buttonsSurface (4/5: button 0 hovered/pressed, 6/7: button 1, 8/9: button 2,
-// 10: button 0 enabled, 17: button 1 enabled). Rows 12 and 18 are not read.
+// 10: button 0 enabled, 17: button 1 enabled). Rows 12 and 18 are not read. The column titles are part of the
+// background picture (Pics\StartNet.bmp): "Кто начал" (who started) over row 11, "Карта" (map) over row 13, "Описание"
+// (description) over row 15, none over row 14.
 export const AREAS = [
   { left: 35, top: 539, right: 234, bottom: 581 },    // 0: button 0
   { left: 301, top: 539, right: 500, bottom: 581 },   // 1: button 1
@@ -19,7 +21,7 @@ export const AREAS = [
   { left: 402, top: 246, right: 600, bottom: 288 },   // 10: sprite, button 0 enabled
   { left: 35, top: 340, right: 141, bottom: 364 },    // 11: sort header, host/location column
   { left: 705, top: 340, right: 753, bottom: 364 },   // 12: (not read)
-  { left: 190, top: 340, right: 243, bottom: 364 },   // 13: sort header, players column
+  { left: 190, top: 340, right: 243, bottom: 364 },   // 13: sort header, map column
   { left: 322, top: 340, right: 381, bottom: 364 },   // 14: sort header, game option column
   { left: 409, top: 340, right: 753, bottom: 364 },   // 15: sort header, comment column
   { left: 25, top: 585, right: 775, bottom: 600 },    // 16: ticker strip
@@ -33,7 +35,7 @@ export const AREAS = [
 ];
 export const SESSION_LIST = AREAS[3];
 export const SORT_HOST_HEADER = AREAS[11];
-export const SORT_PLAYERS_HEADER = AREAS[13];
+export const SORT_MAP_HEADER = AREAS[13];
 export const SORT_OPTION_HEADER = AREAS[14];
 export const SORT_COMMENT_HEADER = AREAS[15];
 export const TICKER_STRIP = AREAS[16];
