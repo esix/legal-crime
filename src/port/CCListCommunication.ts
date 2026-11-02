@@ -669,7 +669,7 @@ export class CCListCommunication {
           this.sendKeepAliveToListServers();
         }
         if (pollCount > 5) {
-          // every sixth round: answer the last licence check again
+          // every seventh round: answer the last licence check again
           pollCount = 0;
           if (int16(this.challengeWord) > -1) {
             const msg = new CDatagram().initDatagram();

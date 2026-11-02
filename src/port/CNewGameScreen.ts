@@ -596,8 +596,8 @@ function showListServerLostWindow() {
 }
 
 // Helper (not an original function): re-announces the hosted game through the list server link (GAME_ANNOUNCE, answered
-// by GAME_REGISTERED): ANNOUNCE_RETRY_MS after a change of the description or the options, else every
-// ANNOUNCE_PERIOD_MS.
+// by GAME_REGISTERED): ANNOUNCE_RETRY_MS after the last announce when marked dirty (the description, the
+// map or any mouse-up), else every ANNOUNCE_PERIOD_MS.
 function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLink, listComm: CCListCommunication | 0, announceConfig: CAppConfig) {
   const descInput = screen.gameDescriptionInput;
   if (strlen(descInput.getText()) !== screen.lastDescriptionLength) {
@@ -615,9 +615,9 @@ function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLi
 }
 
 // Helper (not an original function): fills the GAME_ANNOUNCE message. The original writes this three times, by case: an
-// unlicensed game announces DEMO_GAME_TYPE; a server comm's message also carries the game server's address; any other
-// takes the config's game type. Each case makes its calls in this order: each argument list is evaluated last argument
-// first, as the original pushes it.
+// unlicensed game announces DEMO_GAME_TYPE; the others take the config's game type, and a server comm's message also
+// carries the game server's address. Each case makes its calls in this order: each argument list is evaluated last
+// argument first, as the original pushes it.
 function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announceConfig: CAppConfig, listComm: CCListCommunication | 0) {
   const isUnlicensed = uint16(G.versionAndUnlicensedFlag) !== 0;
   const withHost = !isUnlicensed && G.app.shouldUseServerComm() !== 0;

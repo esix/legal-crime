@@ -492,13 +492,13 @@ function createJoinerWorld(app: CApp): number {
 }
 
 // Helper (not an original function): the host's world (step 6 of the session order in CGameCommunication.ts): tells the
-// list servers, sends START_GAME to the players, then issues the map's setup control and a CAddPlayerControl per
+// servers, sends START_GAME to the players, then issues the map's setup control and a CAddPlayerControl per
 // player, and deletes the new-game screen. Returns 0, 3 when the map did not load or 6 when START_GAME could not be
 // sent.
 function createHostWorld(app: CApp): number {
     const map = (app.newGameScreen as CNewGameScreen).getSelectedMapName(0);
     const mapPath = format("Maps\\%s.map", map);
-    tellListServersGameStarted(app);
+    tellServersGameStarted(app);
     const str = G.stringTable.getString(TEXT_GROUP.APP, 0x41);   // "Starting game! Building city! Please, wait!"
     app.clearScreen(1, str, 1);
     const startPacket = new CPacket().initPacket();
@@ -532,8 +532,8 @@ function createHostWorld(app: CApp): number {
 }
 
 // Helper (not an original function): LIST_REMOVE through the link when the game is registered and the list server
-// connected, and GAME_STARTED through the list comm.
-function tellListServersGameStarted(app: CApp) {
+// connected, and GAME_STARTED through the list comm, to the licence server.
+function tellServersGameStarted(app: CApp) {
     const sessionId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
     const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
     if ((gameKey | 0) !== -1 && (sessionId | 0) !== -1 && app.isListServerConnected() !== 0) {

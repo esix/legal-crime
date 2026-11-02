@@ -401,7 +401,7 @@ export class CStartNetScreen {
           const button = AREAS[i];
           if (!(button.left > mouseX) && !(uint16(x) > button.right) && !(mouseY < button.top) &&
               !(mouseY > button.bottom)) {
-            return pressStartNetButton(this, i, primary);
+            return pressButtonAndLeaveLobby(this, i, primary);
           }
           i = (i + 1) | 0;
         } while (i < 3);
@@ -699,9 +699,9 @@ function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: 
 }
 
 // Helper (not an original function): a click on one of the three buttons (START_NET_BUTTON): hosting needs the list
-// server connection. Draws the pressed sprite straight to the screen; chosenButton (button + 1) is what the screen's
-// caller acts on.
-function pressStartNetButton(screen: CStartNetScreen, i: number, primary: Surface): number {
+// server connection. Draws the pressed sprite straight to the screen and starts the lobby leave (leaveState = 0); the
+// screen's caller acts on chosenButton (button + 1) once the leave has ended.
+function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: Surface): number {
   let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
   if (i === START_NET_BUTTON.JOIN) {
     spriteRow = BUTTON_SPRITE.JOIN_PRESSED;
