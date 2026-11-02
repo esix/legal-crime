@@ -474,11 +474,11 @@ export class CGameScreen {
     // Per-frame update and draw of the game screen: clears/blits the back buffer, prunes the selection and group
     // lists, draws the panels, ticks the dialogs, scrolls the map, advances the animation of every character
     // (WORLD_LIST.CHARACTERS), draws the sync/banner windows and handles the sync-timeout banner. Called once per
-    // frame.
+    // frame. phaseChanged: the sync phase (the turn) changed since the last frame; the minimap terrain is then redrawn.
     /** Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner. */
-    runFrame(clearFlag: number) {
+    runFrame(phaseChanged: number) {
       const backBuffer = G.app.getBackBuffer() as Surface;
-      if (clearFlag !== 0) {
+      if (phaseChanged !== 0) {
         this.isMinimapTerrainReady = 0;
       }
       const blitRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
@@ -735,7 +735,7 @@ function advanceCharacterAnimations(screen: CGameScreen) {
   }
 }
 
-// The sync window's panel (Sync.bmp, loaded on first use). (The original's copies for the sync window and the FBI
+// The sync window's panel (SyncWin.bmp, loaded on first use). (The original's copies for the sync window and the FBI
 // raid banner.)
 function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
   if (screen.syncSurface === 0) {

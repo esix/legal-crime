@@ -140,15 +140,15 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_438c20 at 0x438c20
     // Draws the cell: the block's ground sprite, fog-of-war sprites for road cells, then the mobiles of this
-    // cell and of the four neighbouring cells that overlap it. blockSpriteArg is the packed cell position.
-    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number): void {
+    // cell and of the four neighbouring cells that overlap it. cellPos is the packed cell position.
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number): void {
       // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
       const list = this.occupants;
       let occupant = list.seek(LIST_OP.LAST, 0);
       // The parent is always a CCityBlock here. A missing parent crashes the original; here it throws a TypeError
       // at the same point.
       const parent = this.parentBlock as CCityBlock;
-      const groundSprite = parent.getCellSpriteIndex(blockSpriteArg);
+      const groundSprite = parent.getCellSpriteIndex(cellPos);
       tileDrawer.drawSprite(int16(groundSprite), x, y, -1);
       if (this.getKind() === KIND.ROAD) {
         if (this.isVisible() === 0) {
@@ -156,7 +156,7 @@ export abstract class CStaticObject extends CMapObject {
         } else {
           // the fog edge towards each neighbour cell that is not visible
           for (const edge of FOG_EDGES) {
-            const edgePos = pack16(int16(blockSpriteArg) + edge.dx, highInt16(blockSpriteArg) + edge.dy);
+            const edgePos = pack16(int16(cellPos) + edge.dx, highInt16(cellPos) + edge.dy);
             if (this.world.isCellInMapBounds(edgePos)) {
               const edgeCell = this.world.getObjectById(this.world.getCellObjectId(edgePos)) as CStaticObject;
               if (edgeCell.isVisible() === 0) {

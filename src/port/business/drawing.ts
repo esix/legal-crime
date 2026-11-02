@@ -51,9 +51,9 @@ const UNOWNED_Y_OFFSET = -15;
 // Original: sub_422276 at 0x422276
 // Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
 // when animate is set. Returns the result of the last drawSprite call.
-export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
+export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
   const parent = building.parentBlock as CCityBlock;
-  let baseResult = parent.getCellSpriteIndex(blockSpriteArg);
+  let baseResult = parent.getCellSpriteIndex(cellPos);
   baseResult = tileDrawer.drawSprite(int16(baseResult), x, y, -1);
 
   if (building.localRelation === RELATION.NO_OWNER) {

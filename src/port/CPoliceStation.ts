@@ -152,10 +152,10 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429dd2 at 0x429dd2
     // animate is unused.
-    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
       // The parent block of a live police station is always a CCityBlock.
       const parent = this.parentBlock as CCityBlock;
-      const spriteId = parent.getCellSpriteIndex(blockSpriteArg);
+      const spriteId = parent.getCellSpriteIndex(cellPos);
       return tileDrawer.drawSprite(int16(spriteId), x, y, -1);
     }
 

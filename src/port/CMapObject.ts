@@ -214,7 +214,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_4240e0 at 0x4240e0
     /** Draws the object on the map view at screen x, y. */
-    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
       return;
     }
 

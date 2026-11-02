@@ -304,9 +304,9 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415e07 at 0x415e07
     // Draws the ground sprite, then the HQ overlay for relations 0..2 (MAP_SPRITE.HQ_BROWNOUT while the block's
     // brownout runs). animate is not read.
-    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
       const parent = this.parentBlock as CCityBlock;
-      const cellSprite = parent.getCellSpriteIndex(blockSpriteArg);
+      const cellSprite = parent.getCellSpriteIndex(cellPos);
       const result = tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
       if (this.localRelation === RELATION.SELF) {
         if ((this.parentBlock as CCityBlock).isBrownoutOver()) {

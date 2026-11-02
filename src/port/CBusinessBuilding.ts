@@ -446,7 +446,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /** Draws the ground sprite, then the building sprite for its relation and category (business/drawing.ts). */
-    draw(tileDrawer: CTileSet, x: number, y: number, blockSpriteArg: number, animate: number) { return drawBusiness(this, tileDrawer, x, y, blockSpriteArg, animate); }
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) { return drawBusiness(this, tileDrawer, x, y, cellPos, animate); }
 
     // Original: sub_422af4 at 0x422af4
     // Income of businessType scaled by incomePercent / 100, the condition factor, the district factor (legal

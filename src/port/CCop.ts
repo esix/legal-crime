@@ -247,7 +247,7 @@ export class CCop extends CMobileObject {
       this.policeStation = station;
       this.mobileCellPos = this.hostObject.getPosition() | 0;
       this.hostObject.addOccupant(this);
-      this.hitPoints = 0xa;
+      this.hitPoints = COP_MAX_HIT_POINTS;
       this.pursuitState = COP_PURSUIT.IDLE;
       return this;
     }
