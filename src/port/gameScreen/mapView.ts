@@ -326,18 +326,24 @@ export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
   }
 }
 
-// Original: sub_40b914 at 0x40b914
-// Returns 0.
-// Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
-// MAP_SPRITE.ORDER_TARGET_MARKER animation, the group number above selected units and the rubber-band rectangle.
-/** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
-export function drawMapView(screen: CGameScreen) {
-  const backBuf = G.app.getBackBuffer() as Surface;
-  const clipTop = screen.mapViewTop;
-  const clipBottom = (clipTop + screen.mapViewHeight) | 0;
-  const clipLeft = screen.mapViewLeft;
-  const clipRight = (clipLeft + screen.mapViewWidth) | 0;
-  (screen.sprites as CTileSet).setClipRect(clipLeft, clipTop, clipRight, clipBottom);
+// Where to draw on a map object: its cell's point in the map view, moved by the object's offset inside the cell and by
+// mobileDy (a mobile object) or staticDy (any other object).
+function objectDrawPoint(screen: CGameScreen, object: CMapObject, mobileDy: number, staticDy: number) {
+  const { x, y } = cellToScreen(screen, object.getPosition());
+  const drawY = viewY(screen, y);
+  const drawX = viewX(screen, x);
+  let dx = 0;
+  let dy = staticDy;
+  if (object.isMobileObject() !== 0) {
+    const offset = (object as CMobileObject).getDrawOffset(1);
+    dx = offset.dx;
+    dy = (offset.dy + mobileDy) | 0;
+  }
+  return { x: (drawX + dx) | 0, y: (drawY + dy) | 0 };
+}
+
+// drawMapView, part 1: the visible map blocks, walking the cells diagonally from the top right.
+function drawMapCells(screen: CGameScreen) {
   let stepX = 0;
   const viewTopY = screen.scrollY;
   const viewBottomY = (viewTopY + screen.mapViewHeight) | 0;
@@ -384,71 +390,50 @@ export function drawMapView(screen: CGameScreen) {
       posY = (posY + TILE.halfHeight) | 0;
     } while (posY <= endY);
   }
+}
+
+// drawMapView, part 2: the markers of the selected objects.
+function drawSelectionMarkers(screen: CGameScreen) {
   const selList = screen.selectionList;
   let selected = selList.seek(LIST_OP.FIRST, 0);
   if (selected !== 0) {
     do {
-      ({ x: posX, y: posY } = cellToScreen(screen, selected.getPosition()));
-      const drawY = viewY(screen, posY);
-      const drawX = viewX(screen, posX);
-      posX = 0;
-      posY = 0;
-      if (selected.isMobileObject() !== 0) {
-        ({ dx: posX, dy: posY } = selected.getDrawOffset(1));
-        posY = (posY - 1) | 0;
-      } else {
-        posY = (posY + 2) | 0;
-      }
-      selected.drawSelectionMarker(screen.sprites, (drawX + posX) | 0, (drawY + posY) | 0,
-        screen.isAnimFrameDue);
+      const point = objectDrawPoint(screen, selected, -1, 2);
+      selected.drawSelectionMarker(screen.sprites, point.x, point.y, screen.isAnimFrameDue);
       selected = selList.seek(LIST_OP.NEXT, 0);
     } while (selected !== 0);
   }
+}
+
+// drawMapView, part 3: one frame of the animation on the order's target, until it has played once.
+function drawOrderTargetMarker(screen: CGameScreen) {
   const marked = screen.markedObject;
   if (marked !== 0) {
-    ({ x: posX, y: posY } = cellToScreen(screen, marked.getPosition()));
-    const drawY = viewY(screen, posY);
-    const drawX = viewX(screen, posX);
-    posX = 0;
-    posY = 0;
-    if ((screen.markedObject as CMapObject).isMobileObject() !== 0) {
-      ({ dx: posX, dy: posY } = (screen.markedObject as CMobileObject).getDrawOffset(1));
-      posY = (posY + -2) | 0;
-    } else {
-      posY = (posY + 1) | 0;
-    }
-    (screen.sprites as CTileSet).drawSprite(MAP_SPRITE.ORDER_TARGET_MARKER, (drawX + posX) | 0, (drawY + posY) | 0, screen.markerAnimFrame);
+    const point = objectDrawPoint(screen, marked, -2, 1);
+    (screen.sprites as CTileSet).drawSprite(MAP_SPRITE.ORDER_TARGET_MARKER, point.x, point.y, screen.markerAnimFrame);
     screen.markerAnimFrame = (screen.markerAnimFrame + 1) | 0;
     if (!((screen.sprites as CTileSet).getTileFrameCount(MAP_SPRITE.ORDER_TARGET_MARKER) > screen.markerAnimFrame)) {
       screen.markerAnimFrame = 0;
       screen.markedObject = 0;
     }
   }
-  // char buffer for "%ld"
-  let numText = "";
+}
+
+// drawMapView, part 4: the selected group's number above each of its objects that is well inside the view.
+function drawGroupNumbers(screen: CGameScreen, backBuf: Surface) {
   const groupNum = screen.selectedGroupNumber;
   if (!(groupNum < 0)) {
-    numText = format("%ld", groupNum);
+    const numText = format("%ld", groupNum);
     const groupList = screen.selectionList;
-    selected = groupList.seek(LIST_OP.FIRST, 0);
+    let selected = groupList.seek(LIST_OP.FIRST, 0);
     if (selected !== 0) {
       do {
-        ({ x: posX, y: posY } = cellToScreen(screen, selected.getPosition()));
-        const drawY = viewY(screen, posY);
-        const drawX = viewX(screen, posX);
-        posX = 0;
-        posY = 0;
-        if (selected.isMobileObject() !== 0) {
-          ({ dx: posX, dy: posY } = selected.getDrawOffset(1));
-          posY = (posY + -8) | 0;
-        }
-        const labelX = (drawX + posX) | 0;
-        if (((labelX + -0xf) | 0) > screen.mapViewLeft &&
-            ((labelX + 0xf) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
-          const labelY = (drawY + posY) | 0;
+        const label = objectDrawPoint(screen, selected, -8, 0);
+        if (((label.x + -0xf) | 0) > screen.mapViewLeft &&
+            ((label.x + 0xf) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
           const viewTop = screen.mapViewTop;
-          if (((labelY + -0x1e) | 0) > viewTop && labelY < ((viewTop + screen.mapViewHeight) | 0)) {
-            drawShadowedText(backBuf, numText, labelX, (((drawY + posY) | 0) + -0x14) | 0, 0x19,
+          if (((label.y + -0x1e) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
+            drawShadowedText(backBuf, numText, label.x, (label.y + -0x14) | 0, 0x19,
                 FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
           }
         }
@@ -456,6 +441,10 @@ export function drawMapView(screen: CGameScreen) {
       } while (selected !== 0);
     }
   }
+}
+
+// drawMapView, part 5: the rubber-band rectangle while it is dragged.
+function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
   if (screen.rubberBandState === 2) {
     let left, top, right, bottom;
     if (screen.rubberBandStartX > screen.rubberBandEndX) {
@@ -476,5 +465,24 @@ export function drawMapView(screen: CGameScreen) {
     frameRect(backBuf, left, top, right, bottom, 0xffffff);
     frameRect(backBuf, (left + 1) | 0, (top + 1) | 0, (right - 1) | 0, (bottom - 1) | 0, 0x000000);
   }
+}
+
+// Original: sub_40b914 at 0x40b914
+// Returns 0.
+// Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
+// MAP_SPRITE.ORDER_TARGET_MARKER animation, the group number above selected units and the rubber-band rectangle.
+/** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
+export function drawMapView(screen: CGameScreen) {
+  const backBuf = G.app.getBackBuffer() as Surface;
+  const clipTop = screen.mapViewTop;
+  const clipBottom = (clipTop + screen.mapViewHeight) | 0;
+  const clipLeft = screen.mapViewLeft;
+  const clipRight = (clipLeft + screen.mapViewWidth) | 0;
+  (screen.sprites as CTileSet).setClipRect(clipLeft, clipTop, clipRight, clipBottom);
+  drawMapCells(screen);
+  drawSelectionMarkers(screen);
+  drawOrderTargetMarker(screen);
+  drawGroupNumbers(screen, backBuf);
+  drawRubberBand(screen, backBuf);
   return 0;
 }
