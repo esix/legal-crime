@@ -74,7 +74,6 @@ export class CListServerLink {
     }
 
     // Original: sub_4611f3 at 0x4611f3
-    // Returns 0 (queued) or 2 (insert failed; record deleted).
     /** Stamps a packet with the next sequence number and server address and queues it for resend. */
     enqueuePacket(packet: CDatagram) {
       packet.stampServerSequence(this.sequenceNumber);
@@ -82,14 +81,9 @@ export class CListServerLink {
       if (this.sequenceNumber < 0) {
         this.sequenceNumber = 1;
       }
-      let entry = new CPendingServerPacket().initPendingServerPacket(packet);
+      const entry = new CPendingServerPacket().initPendingServerPacket(packet);
       packet.setPeerAddress(this.serverAddressBlock);
-      const status = this.pendingPackets.insertItem(LIST_INSERT.BACK, entry);
-      if ((status & 0xffff) === 1) {
-        return 0;
-      }
-      entry.destroy(1);
-      return 2;
+      this.pendingPackets.insertItem(LIST_INSERT.BACK, entry);
     }
 
     // Original: sub_461288 at 0x461288
@@ -136,9 +130,8 @@ export class CListServerLink {
         if ((readTickCount() | 0) > ((this.lastKeepaliveTick + KEEPALIVE_PERIOD_MS) | 0)) {
           const keepalive = new CDatagram().initDatagram();
           keepalive.buildServerPresence(1);
-          if (this.enqueuePacket(keepalive) === 0) {
-            this.lastKeepaliveTick = readTickCount() | 0;
-          }
+          this.enqueuePacket(keepalive);
+          this.lastKeepaliveTick = readTickCount() | 0;
         }
       }
       let entry = this.pendingPackets.moveFirst();
