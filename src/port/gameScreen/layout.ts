@@ -73,7 +73,7 @@ export const MENU_ITEMS = {
   rank: { left: 5, top: 48, right: 96, bottom: 62 },        // hover 3: rank window
   money: { left: 5, top: 63, right: 96, bottom: 77 },       // hover 4: money window
   help: { left: 5, top: 78, right: 96, bottom: 92 },        // hover 5: episode tip window
-  quit: { left: 5, top: 108, right: 96, bottom: 122 },      // hover 7: quit to the game end screen
+  quit: { left: 5, top: 108, right: 96, bottom: 122 },      // hover 7: quit to the main menu (after a confirmation)
 };
 
 // The slider hit test runs over six table entries: the original's loop goes one entry past the slider table into

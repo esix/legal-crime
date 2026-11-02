@@ -97,8 +97,8 @@
 //     usually stops at the buffer end, uses 0 or throws) and whether the difference can be observed; mostly no
 //     shipped data or caller reaches it.
 //   `Divergence:` the port deliberately behaves differently because the original's value has no JS equivalent (a
-//     heap address, the stale upper bits of a register, a pointer returned to a caller that ignores it) or the host
-//     works differently. The note says when, if ever, the difference shows.
+//     heap address, the stale upper bits of a register) or the host works differently. The note says when, if ever,
+//     the difference shows.
 //   `Assumption:` a value or behaviour chosen without evidence from Capone.EXE: host details (font metrics, the
 //     exact result of a Windows call) or a case the game never exercises.
 // Unread results: where the original leaves a value in EAX that no caller reads (a stale register, the last

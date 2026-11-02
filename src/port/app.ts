@@ -255,7 +255,7 @@ export function clearLargeHudButtons(): void {
 }
 
 // Original: sub_4383b0 at 0x4383b0
-/** Configures a HUD command button on the game screen. */
+/** Configures a HUD command button on the game screen. hotkey is stored and never read (hudIds.ts header). */
 export function setGameHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number): void {
     const screen = G.app.getGameScreen() as CGameScreen;
     screen.setHudButton(commandCode, buttonIndex, spriteIndex, text, hotkey);

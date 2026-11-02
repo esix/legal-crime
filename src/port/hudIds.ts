@@ -4,12 +4,37 @@
 //
 // How a HUD command flows: the selected object's drawInfoPanel / drawGroupPanel fills the large buttons with
 // setGameHudButton(command id, button index, sprite, label, hotkey); CPlayer.fillRecruitMenu fills the small recruit
-// buttons the same way. A click or hotkey on a large button arms it when needsTargetCell(command) is nonzero (unit
-// commands that need a target: the next map click calls issueCommandAtCell(command, cell)); otherwise every selected
-// object gets issueCommand(command). Both build a command object for CWorld.issueCommand. For many ids that is a
+// buttons the same way. A click on a large button arms it when needsTargetCell(command) is nonzero (unit commands that
+// need a target: the next map click calls issueCommandAtCell(command, cell)); otherwise every selected object gets
+// issueCommand(command). Both build a command object for CWorld.issueCommand. For many ids that is a
 // CObjectActionCommand carrying the id, whose execution calls the target's handleNotification(id, issuing player);
 // so one id appears in drawInfoPanel, issueCommand and handleNotification. A recruit button calls
 // CPlayer.orderRecruit(RECRUIT_SLOT).
+//
+// Hotkeys skip the needsTargetCell test, and the `hotkey` argument above is stored and never read: the keys are
+// positional (KEY_ACTIONS, gameScreen/keyboard.ts). G, A, E and O always arm large buttons 0, 1, 2 and 5 of a selected
+// own unit, with a cursor fixed per button, so A on a car with passengers arms UNLOAD and the map click then does
+// nothing. D issues button 4 to the first selected object only; R issues button 5 to a lone selected business.
+// T, P, M, B, S, L, K, C and I order recruit slots 0..8. (Ctrl on G, A, M or I opens a window instead.)
+//
+// Adding a command:
+// - The buttons are rebuilt every frame (CGameScreen.runFrame, drawSelectionInfo). canExecuteCommand and
+//   hasCommandButton are UI checks on the issuing machine: they branch on getLocalPlayer and do not run at execution.
+// - handleNotification runs at the next game hour and, in a network game, on every machine. So it must re-validate
+//   (cash, alive; validateCommand only checks commands received from the network) and decide only from shared state.
+// - CCadillac has its own overrides: a CCharacter change does not reach cars.
+// - The large slots are positional (setOwnUnitButtons): 0 go, 1 attack, 2 extort, 3 stand ground (always empty, see
+//   UNIT_COMMAND.STAND_GROUND), 4 disguise, 5 patrol. There is no seventh: hudButtons is 6 large and 12 small buttons.
+// - COMMAND_BUTTON_SPRITES has rows 0..10 only, so row 0xd throws. needsTargetCell stops at PATROL. A targeted id is
+//   also read as a button index (the `Original bug:` notes at armedCommand in gameScreen/mouse.ts and messages.ts).
+// - A new class needs an INIT entry in runtime/layouts.ts, or initLayout throws the nameless "class is not registered"
+//   (its "never add" is about the fields of an existing layout; LAYOUT_FIELDS is optional), and a base-first
+//   `export *` in classes.ts. A new FACTORY_ID and objectFactory case are needed only if the command crosses the
+//   network.
+// - A new CUnitOrderCommand subclass with its own FACTORY_ID is not steered: steerByCurrentCommand
+//   (character/perception.ts) and world/pathfinding.ts list the ids.
+// - A new G.commandLabel* field changes the state digest (test/replay.mjs stateDigest); calling
+//   G.stringTable.getString at draw time does not.
 
 // ---- Unit commands ----
 // Source of truth: CCharacter (issueCommand, issueCommandAtCell, canExecuteCommand, hasCommandButton,
@@ -24,9 +49,15 @@ export const UNIT_COMMAND = {
     ATTACK: 1,
     /** "Extort Business". */
     EXTORT: 2,
-    /** "Stand Ground": handleNotification cancels the current command. */
+    /**
+     * "Stand Ground": handleNotification cancels the current command. Never issued: hasCommandButton returns 0 for it,
+     * so large button 3 is always empty on a unit.
+     */
     STAND_GROUND: 3,
-    /** "Frency" (frenzy): on the way, attack the nearest enemy unit, or else the nearest enemy building. */
+    /**
+     * "Frency" (frenzy): on the way, attack the nearest enemy unit, or else the nearest enemy building. Never issued:
+     * no button carries it.
+     */
     FRENZY: 4,
     /** "Force Go To": move without engaging. */
     FORCE_GO_TO: 5,
@@ -251,6 +282,6 @@ export const CURSOR = {
     GOTO: 1,
     /** An attack command is armed. */
     ATTACK: 2,
-    /** A protect (patrol / guard) command is armed. */
+    /** EXTORT is armed (key E, CURSOR_BY_COMMAND in gameScreen/mouse.ts). PATROL shows GOTO. */
     PROTECT: 3,
 };

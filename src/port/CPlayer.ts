@@ -49,16 +49,16 @@ const RECRUIT_SLOT_UNIT_TYPES = [
 ];
 // The recruit buttons after the thug's, in the order fillRecruitMenu adds them: the slot (shown on the small HUD button
 // FIRST_SMALL_BUTTON + slot), the favour that unlocks it, the label (TEXT_GROUP.PLAYER message), the sprite and the
-// hotkey.
+// hotkey argument (never read; the keys are KEY_ACTIONS in gameScreen/keyboard.ts).
 const RECRUIT_MENU_BUTTONS = [
-    { slot: RECRUIT_SLOT.PISTOL_MAN, favour: FAVOUR.RECRUIT_PISTOL_MAN, text: 0x12, sprite: HUD_SPRITE.RECRUIT_PISTOL_MAN, hotkey: 0x67 },          // "Recruit gun man ...", 'g'
-    { slot: RECRUIT_SLOT.THOMPSON_MAN, favour: FAVOUR.RECRUIT_THOMPSON_MAN, text: 0x13, sprite: HUD_SPRITE.RECRUIT_THOMPSON_MAN, hotkey: 0x74 },  // "Recruit thompson man ...", 't'
-    { slot: RECRUIT_SLOT.TERRORIST, favour: FAVOUR.RECRUIT_TERRORIST, text: 0x14, sprite: HUD_SPRITE.RECRUIT_TERRORIST, hotkey: 0x72 },           // "Recruit terrorist ...", 'r'
-    { slot: RECRUIT_SLOT.SNIPER, favour: FAVOUR.RECRUIT_SNIPER, text: 0x15, sprite: HUD_SPRITE.RECRUIT_SNIPER, hotkey: 0x73 },                  // "Recruit sniper ...", 's'
-    { slot: RECRUIT_SLOT.SHOTGUN_MAN, favour: FAVOUR.RECRUIT_SHOTGUN_MAN, text: 0x16, sprite: HUD_SPRITE.RECRUIT_SHOTGUN_MAN, hotkey: 0x6c },   // "Recruit shotgun man ...", 'l'
-    { slot: RECRUIT_SLOT.HITMAN, favour: FAVOUR.RECRUIT_HITMAN, text: 0x17, sprite: HUD_SPRITE.RECRUIT_HITMAN, hotkey: 0x6b },                  // "Recruit hitman ...", 'k'
-    { slot: RECRUIT_SLOT.CADILLAC, favour: FAVOUR.RECRUIT_CADILLAC, text: 0x18, sprite: HUD_SPRITE.RECRUIT_CADILLAC, hotkey: 0x63 },            // "Recruit cadillac ...", 'c'
-    { slot: RECRUIT_SLOT.THIEF, favour: FAVOUR.RECRUIT_THIEF, text: 0x19, sprite: HUD_SPRITE.RECRUIT_THIEF, hotkey: 0x69 },                     // "Recruit thief ...", 'i'
+    { slot: RECRUIT_SLOT.PISTOL_MAN, favour: FAVOUR.RECRUIT_PISTOL_MAN, text: 0x12, sprite: HUD_SPRITE.RECRUIT_PISTOL_MAN, hotkey: 0x67 },          // "Recruit gun man ..."
+    { slot: RECRUIT_SLOT.THOMPSON_MAN, favour: FAVOUR.RECRUIT_THOMPSON_MAN, text: 0x13, sprite: HUD_SPRITE.RECRUIT_THOMPSON_MAN, hotkey: 0x74 },  // "Recruit thompson man ..."
+    { slot: RECRUIT_SLOT.TERRORIST, favour: FAVOUR.RECRUIT_TERRORIST, text: 0x14, sprite: HUD_SPRITE.RECRUIT_TERRORIST, hotkey: 0x72 },           // "Recruit terrorist ..."
+    { slot: RECRUIT_SLOT.SNIPER, favour: FAVOUR.RECRUIT_SNIPER, text: 0x15, sprite: HUD_SPRITE.RECRUIT_SNIPER, hotkey: 0x73 },                  // "Recruit sniper ..."
+    { slot: RECRUIT_SLOT.SHOTGUN_MAN, favour: FAVOUR.RECRUIT_SHOTGUN_MAN, text: 0x16, sprite: HUD_SPRITE.RECRUIT_SHOTGUN_MAN, hotkey: 0x6c },   // "Recruit shotgun man ..."
+    { slot: RECRUIT_SLOT.HITMAN, favour: FAVOUR.RECRUIT_HITMAN, text: 0x17, sprite: HUD_SPRITE.RECRUIT_HITMAN, hotkey: 0x6b },                  // "Recruit hitman ..."
+    { slot: RECRUIT_SLOT.CADILLAC, favour: FAVOUR.RECRUIT_CADILLAC, text: 0x18, sprite: HUD_SPRITE.RECRUIT_CADILLAC, hotkey: 0x63 },            // "Recruit cadillac ..."
+    { slot: RECRUIT_SLOT.THIEF, favour: FAVOUR.RECRUIT_THIEF, text: 0x19, sprite: HUD_SPRITE.RECRUIT_THIEF, hotkey: 0x69 },                     // "Recruit thief ..."
 ];
 
 // One past the last small recruit button (hudButtons FIRST_SMALL_BUTTON..17, gameScreen/layout.ts).
@@ -171,8 +171,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430860 at 0x430860
-    // Returns old cash - new cash.
-    /** Deduct money from cash; triggers bankruptcy elimination when unaffordable; returns amount spent. */
+    // Returns old cash - new cash. addIncome is not the inverse: it takes the bribe shares.
+    /**
+     * Deducts amount if canAfford allows it. Otherwise a live player is still charged, past CREDIT_LIMIT, if netIncome
+     * >= 0 or it has gangsters, and else is eliminated and not charged; a dead player is not charged. So test canAfford
+     * first (see CBuyBusinessCommand).
+     */
     spendMoney(amount: number) {
       const oldCash = this.cash;
       let doSub;
@@ -512,7 +516,7 @@ export class CPlayer extends CGameObject {
       const thugFmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
       const thugMessage = format(thugFmt, thugPrice);
       setGameHudButton(RECRUIT_SLOT.THUG, FIRST_SMALL_BUTTON + RECRUIT_SLOT.THUG, HUD_SPRITE.RECRUIT_THUG, thugMessage,
-        0x62);   // 'b'
+        0x62);
       // (The original has a copy of this code for each button.)
       for (const entry of RECRUIT_MENU_BUTTONS) {
         if (this.hasFavoursFor(entry.favour) !== 0) {

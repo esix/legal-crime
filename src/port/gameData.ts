@@ -58,6 +58,8 @@ export const UNIT_TYPES: UnitType[] = [
 ];
 
 // Command button hotkey characters, indexed by HUD command id (bytes at 0x4842d4): 'G' 'A' 'E' 'S' 'F' 'T' 'C' 0 'P' 'U' 'N' 'N' 'N'
+// Stored by CHudButton.setCommand and never read; the keys are KEY_ACTIONS (gameScreen/keyboard.ts), where S and P
+// recruit and O is patrol.
 export const COMMAND_HOTKEYS: number[] = [71, 65, 69, 83, 70, 84, 67, 0, 80, 85, 78, 78, 78];
 
 // Command button sprites: COMMAND_BUTTON_SPRITES[commandId][unitType] for command ids 0..10 and unit types 0..12

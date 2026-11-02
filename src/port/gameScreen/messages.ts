@@ -37,7 +37,8 @@ const BRIBE_HOVER_TEXTS = [
 // The hover text of the armed command over a map object (TEXT_GROUP.GAME_SCREEN indices; every text is "<verb> %s"
 // with the object's type name), by target and relation. byCommand is indexed by the armed button's command code
 // GO_TO, ATTACK, EXTORT, STAND_GROUND, FRENZY, FORCE_GO_TO, FORCE_ATTACK (UNIT_COMMAND 0..6); 0 = no text. hq replaces
-// the GO_TO / FORCE_GO_TO text over an HQ (buildings only; 0 = no HQ case). (The original has one switch per copy.)
+// the GO_TO / FORCE_GO_TO text over an HQ (buildings only; 0 = no HQ case). No button carries STAND_GROUND or FRENZY,
+// so their entries are never read. (The original has one switch per copy.)
 interface ArmedCommandTexts { hq: number; byCommand: number[] }
 const ARMED_COMMAND_TEXTS: Record<string, ArmedCommandTexts> = {
     // "Attack" over an HQ, else "Extort"; "Attack", "Extort", -, "Destroy", as GO_TO, as ATTACK
@@ -64,16 +65,20 @@ function isInsideMapView(screen: CGameScreen, x: number, y: number): boolean {
 }
 
 // The text of the command armed for the selection over `hovered`, or null when there is none: nothing is selected,
-// the first selected object is not a unit, no command is armed, the armed button's code is past FORCE_ATTACK, or
-// `texts` has no text for it. (The original's five copies, each a switch on the code; the caller keeps textBuf on
-// null.)
+// the first selected object is not a unit, no command is armed, the code of hudButtons[armedCommand] (not the armed
+// button's, see below) is past FORCE_ATTACK, or `texts` has no text for it. (The original's five copies, each a switch
+// on the code; the caller keeps textBuf on null.)
 function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts: ArmedCommandTexts): string | null {
   const lst = screen.selectionList;
   const b = lst.seek(LIST_OP.FIRST, 0);
   if (b === 0) return null;
   if (b.isMobileObject() === 0) return null;
   if (screen.armedCommand <= -1) return null;
-  // Original bug: an index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
+  // Original bug: armedCommand, a command id, is used as a HUD button index, on every map. Ids 0..2 sit on their own
+  // buttons. FORCE_ATTACK (6) reads recruit slot 0 and shows GO_TO's text, FORCE_GO_TO (5) reads large button 5
+  // (PATROL) and shows none, PATROL (8) reads recruit slot 2 and shows EXTORT's text, or GO_TO's before that button is
+  // filled.
+  // An index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
   if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
   const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
   if (ugt(t, 6)) return null;

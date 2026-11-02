@@ -81,12 +81,12 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
         const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xb);   // "Upgrade to %s ($%s and %ld Police favour points)"
         message = format(fmt, bizEntry.name, numStr, favourCost);
       }
-      setGameHudButton(bizType + BUILDING_COMMAND.UPGRADE_FIRST, row, HUD_SPRITE.UPGRADE, message, 0x75);   // 'u'
+      setGameHudButton(bizType + BUILDING_COMMAND.UPGRADE_FIRST, row, HUD_SPRITE.UPGRADE, message, 0x75);
     }
     row++;
   }
   const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0xc);   // "Back"
-  setGameHudButton(BUILDING_COMMAND.MENU_BACK, 5, HUD_SPRITE.BACK, label, 0x72);   // 'r'
+  setGameHudButton(BUILDING_COMMAND.MENU_BACK, 5, HUD_SPRITE.BACK, label, 0x72);
 }
 
 // Part of drawBusinessInfoPanel (sub_421370): the buttons of the local player's idle building. A legal business offers
@@ -94,11 +94,11 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
 // centre that is not yet the recruit base offers "Set as primary training center" while idle or recruiting.
 function fillOwnBuildingButtons(building: CBusinessBuilding) {
   if (building.getIllegalKind() === ILLEGAL_KIND.LEGAL) {
-    setGameHudButton(BUILDING_COMMAND.MENU_BOOTLEGGING, 0, HUD_SPRITE.BOOTLEGGING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 1), 0x72);   // 'r': "Upgrade to Bootlegging biz"
-    setGameHudButton(BUILDING_COMMAND.MENU_ENTERTAINMENT, 1, HUD_SPRITE.ENTERTAINMENT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 2), 0x72);   // 'r': "Upgrade to Entertainment biz"
-    setGameHudButton(BUILDING_COMMAND.MENU_GAMBLING, 2, HUD_SPRITE.GAMBLING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 3), 0x72);   // 'r': "Upgrade to Gambling biz"
-    setGameHudButton(BUILDING_COMMAND.MENU_TROUBLESHOOTING, 3, HUD_SPRITE.TROUBLESHOOTING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 4), 0x72);   // 'r': "Upgrade to Troubleshooting biz"
-    setGameHudButton(BUILDING_COMMAND.MENU_SUPPORT, 4, HUD_SPRITE.SUPPORT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 5), 0x72);   // 'r': "Upgrade to Supporting biz"
+    setGameHudButton(BUILDING_COMMAND.MENU_BOOTLEGGING, 0, HUD_SPRITE.BOOTLEGGING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 1), 0x72);   // "Upgrade to Bootlegging biz"
+    setGameHudButton(BUILDING_COMMAND.MENU_ENTERTAINMENT, 1, HUD_SPRITE.ENTERTAINMENT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 2), 0x72);   // "Upgrade to Entertainment biz"
+    setGameHudButton(BUILDING_COMMAND.MENU_GAMBLING, 2, HUD_SPRITE.GAMBLING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 3), 0x72);   // "Upgrade to Gambling biz"
+    setGameHudButton(BUILDING_COMMAND.MENU_TROUBLESHOOTING, 3, HUD_SPRITE.TROUBLESHOOTING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 4), 0x72);   // "Upgrade to Troubleshooting biz"
+    setGameHudButton(BUILDING_COMMAND.MENU_SUPPORT, 4, HUD_SPRITE.SUPPORT, G.stringTable.getString(TEXT_GROUP.BUSINESS, 5), 0x72);   // "Upgrade to Supporting biz"
   }
   const hp = building.getHitPoints();
   const maxHp = building.getMaxHitPoints();
@@ -109,7 +109,7 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
       const repairTotal = Math.imul(repairCostPerHp, missingHp);  // low 32 bits used
       const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 6);   // "Repair ($%ld)"
       const message = format(fmt, repairTotal);
-      setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);   // 'r'
+      setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);
     }
   }
   if (building.getHitPoints() === building.getMaxHitPoints()) {   // both asked again
@@ -117,7 +117,7 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
       const salePrice = building.getSalePrice();
       const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
       const message = format(fmt, salePrice);
-      setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);   // 's'
+      setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);
     }
   }
   if (building.getBusinessCategory() !== BUSINESS_CATEGORY.TRAINING_CENTER) {
@@ -131,7 +131,7 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
     return;
   }
   const label = G.stringTable.getString(TEXT_GROUP.BUSINESS, 8);   // "Set as primary training center"
-  setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);   // 'p'
+  setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);
 }
 
 // Part of drawBusinessInfoPanel (sub_421370): the favour buttons of a building that is not the local player's idle one.
@@ -162,7 +162,7 @@ function fillRivalBuildingButtons(building: CBusinessBuilding) {
         favour = FAVOUR.RAID_SLUM_TIER2;
       }
       const raidLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xd, 0xe);   // "Ask Cops to raid the business"
-      setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, raidLabel, 0x75);   // 'u'
+      setGameHudButton(BUILDING_COMMAND.POLICE_RAID, 5, HUD_SPRITE.POLICE, raidLabel, 0x75);
     }
     if (findFavourLadderStep(DEMOLISH_FAVOURS, () => building.getDistrictClass(), building.businessType, localHasFavours) !== null) {
       let favour;
@@ -175,7 +175,7 @@ function fillRivalBuildingButtons(building: CBusinessBuilding) {
         favour = FAVOUR.DEMOLISH_SLUM_TIER2;
       }
       const demolishLabel = favourButtonText(favour, TEXT_GROUP.BUSINESS, 0xf, 0x10);   // "Ask Mayor to demolish the building"
-      setGameHudButton(BUILDING_COMMAND.DEMOLISH, 4, HUD_SPRITE.DEMOLISH, demolishLabel, 0x75);   // 'u'
+      setGameHudButton(BUILDING_COMMAND.DEMOLISH, 4, HUD_SPRITE.DEMOLISH, demolishLabel, 0x75);
     }
   }
   const localPlayer = building.world.getLocalPlayer() as CLocalPlayer;
@@ -187,5 +187,5 @@ function fillRivalBuildingButtons(building: CBusinessBuilding) {
     return;
   }
   const brownoutLabel = favourButtonText(FAVOUR.BROWNOUT_HALF_WEEK, TEXT_GROUP.BUSINESS, 0x11, 0x12);   // "Ask Mayor to arrange brownout"
-  setGameHudButton(BUILDING_COMMAND.BROWNOUT, 3, HUD_SPRITE.BROWNOUT, brownoutLabel, 0x75);   // 'u'
+  setGameHudButton(BUILDING_COMMAND.BROWNOUT, 3, HUD_SPRITE.BROWNOUT, brownoutLabel, 0x75);
 }

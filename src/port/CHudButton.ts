@@ -21,6 +21,8 @@ export class CHudButton {
     declare spriteIndex: number;
     declare isPressed: number;
     declare tooltipText: string;
+    // Stored, never read (the original's only reader, sub_402346, has no caller); the keys are KEY_ACTIONS in
+    // gameScreen/keyboard.ts.
     declare hotkeyLower: number;
     declare hotkeyUpper: number;
     declare x: number;

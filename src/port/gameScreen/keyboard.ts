@@ -1,5 +1,5 @@
 // Game screen keyboard handler: command and recruit hotkeys, unit groups, scrolling and chat.
-// KEY_ACTIONS maps each key to its action (KEY_ACTION).
+// KEY_ACTIONS maps each key to its action (KEY_ACTION). These are the only keys: a button's hotkey is never read.
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
@@ -120,7 +120,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     screen.hudButtons[FIRST_SMALL_BUTTON + slot].setPressed(1);
   };
   // Large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit and
-  // sets cursor cursorIndex.
+  // sets cursor cursorIndex. Unlike a click it does not ask needsTargetCell.
   const armLargeButton = (buttonIndex: number, cursorIndex: number) => {
     const unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (unit === 0) {

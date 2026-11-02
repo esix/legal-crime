@@ -492,8 +492,12 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     return markTargetCell(screen, clickCell);
   }
   do {
-    // the original uses armedCommand as a HUD button index here and issues that button's command (see the
-    // declaration in CGameScreen)
+    // Original bug: armedCommand, a command id, is used as a HUD button index, and that button's code is issued (a
+    // cleared button keeps its last code). Ids 0..2 sit on their own buttons. FORCE_GO_TO (5) reads large button 5 and
+    // issues PATROL; FORCE_ATTACK (6) reads recruit slot 0 and issues GO_TO; PATROL (8) reads recruit slot 2 and issues
+    // EXTORT once the Thompson button has been filled (on the cell object, with no kind test, see issueCommandAtCell),
+    // GO_TO before that. A new targeted id 13..17 issues what that recruit button holds: GO_TO while unfilled, and 14
+    // becomes PATROL once the thief button has been filled.
     const bi = int16(screen.armedCommand);
     // Original bug: an index outside 0..17 addresses memory outside the 18 hudButtons elements; the port throws.
     if (bi < 0 || bi >= 18) throw new Error('clickLowerHud: hudButtons index ' + bi + ' is outside its 18 elements');

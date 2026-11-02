@@ -83,6 +83,7 @@ function setOwnUnitButtons(character: CCharacter, shiftHeld: number) {
     } else {
       clearGameHudButton(2);
     }
+    // hasCommandButton returns 0 for STAND_GROUND, so this always clears button 3.
     if (character.hasCommandButton(UNIT_COMMAND.STAND_GROUND) !== 0) {
       setGameHudButton(UNIT_COMMAND.STAND_GROUND, 3, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.STAND_GROUND][character.unitType], G.commandLabelStandGround, COMMAND_HOTKEYS[UNIT_COMMAND.STAND_GROUND]);
     } else {
@@ -250,7 +251,7 @@ export function issueCommandAtCell(character: CCharacter, commandId: number, cel
       const command = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.ATTACK_TARGET);
       return character.world.issueCommand(command);
     }
-    case UNIT_COMMAND.FRENZY: {
+    case UNIT_COMMAND.FRENZY: {                  // never reached: no button carries FRENZY
       const command = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.FRENZY);
       return character.world.issueCommand(command);
     }

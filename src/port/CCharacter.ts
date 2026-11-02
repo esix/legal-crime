@@ -876,7 +876,7 @@ export class CCharacter extends CMobileObject {
       G.commandLabelAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 1);
       G.commandLabelExtort = G.stringTable.getString(TEXT_GROUP.CHARACTER, 3);
       G.commandLabelStandGround = G.stringTable.getString(TEXT_GROUP.CHARACTER, 4);
-      G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);
+      G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);   // never read: no button carries FRENZY
       G.commandLabelForceGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 6);
       G.commandLabelForceAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 7);
       G.commandLabelEmpty = "";

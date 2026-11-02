@@ -218,7 +218,7 @@ export class CHotelHQ extends CStaticObject {
         // ---- the local player owns this HQ and no command is pending ----
         if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.BRIBING_INVESTIGATION)) {
           const line = favourButtonText(FAVOUR.BRIBING_INVESTIGATION, TEXT_GROUP.HQ, 3, 4);   // "Ask Mayor to start bribing investigations"
-          setGameHudButton(BUILDING_COMMAND.BRIBING_INVESTIGATION, 0, HUD_SPRITE.MAYOR, line, 0x72);   // 'r'
+          setGameHudButton(BUILDING_COMMAND.BRIBING_INVESTIGATION, 0, HUD_SPRITE.MAYOR, line, 0x72);
         }
         // The legalize buttons: a category shows the one for its next level. Later buttons of a category reuse its
         // slot, but at most one level matches.
@@ -229,7 +229,7 @@ export class CHotelHQ extends CStaticObject {
               if (uint16(this.world.getLegalizationLevel(category.kind)) === level) {
                 const [pluralMsg, singularMsg] = category.buttonTexts[level];
                 const line = favourButtonText(favour, TEXT_GROUP.HQ, pluralMsg, singularMsg);
-                setGameHudButton(category.command, category.slot, category.sprite, line, 0x72);   // 'r'
+                setGameHudButton(category.command, category.slot, category.sprite, line, 0x72);
               }
             }
           }
@@ -239,13 +239,13 @@ export class CHotelHQ extends CStaticObject {
           const maxHp = this.getMaxHitPoints();
           if (ult(hp, maxHp)) {
             const repairText = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x17));   // "Repair"
-            setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, repairText, 0x72);   // 'r'
+            setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, repairText, 0x72);
           }
         }
         if (this.owner.findRecruitBase() !== this) {
           if (isIdleOrRecruiting(this)) {
             const label = G.stringTable.getString(TEXT_GROUP.HQ, 0x18);   // "Set as primary training center"
-            setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);   // 'p'
+            setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);
           }
         }
       } else {
@@ -256,7 +256,7 @@ export class CHotelHQ extends CStaticObject {
             if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(action.favour)) {
               if (action.isActive === undefined || !action.isActive(this.owner)) {
                 const line = favourButtonText(action.favour, TEXT_GROUP.HQ, action.buttonText[0], action.buttonText[1]);
-                setGameHudButton(action.command, action.slot, action.sprite, line, 0x72);   // 'r'
+                setGameHudButton(action.command, action.slot, action.sprite, line, 0x72);
               }
             }
           }

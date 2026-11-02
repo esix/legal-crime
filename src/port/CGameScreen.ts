@@ -93,7 +93,8 @@ export class CGameScreen {
     declare rubberBandEndX: number;
     declare rubberBandEndY: number;
     // The command id of the armed large HUD button (getCommandCode() of the button clicked or hotkeyed), -1 = none.
-    // Some readers index hudButtons with it, as the original does (gameScreen/messages.ts, mouse.ts).
+    // Some readers index hudButtons with it, as the original does, and so read the wrong button for most ids: see the
+    // `Original bug:` notes in gameScreen/mouse.ts (clickMinimap) and gameScreen/messages.ts (formatArmedCommandText).
     declare armedCommand: number;
     declare lastAnimTick: number;
     declare colorTable: Uint16Array;
