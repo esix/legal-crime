@@ -23,7 +23,7 @@ import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObj
 
 // Mouse click on a large button: the cursor of the armed command, by unit command id - 1 (ids 1..6; the original's
 // jump table at 0x4771e8 holds the address of each setCursor call). Any other id shows CURSOR.GOTO.
-const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.PROTECT, CURSOR.GOTO, CURSOR.ATTACK, CURSOR.GOTO, CURSOR.ATTACK];
+const CURSOR_BY_COMMAND = [CURSOR.ATTACK, CURSOR.EXTORT, CURSOR.GOTO, CURSOR.ATTACK, CURSOR.GOTO, CURSOR.ATTACK];
 
 // The shared tails of the original (0x412421, 0x412884, 0x412ee7), called by the click handlers below.
 

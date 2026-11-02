@@ -730,10 +730,10 @@ export class CApp {
         SetCursor(this.cursorHandle(cursorIndex));
     }
 
-    // The cursor handle of a CURSOR index; an index past PROTECT gives the arrow. (Inlined in setCursor and in
+    // The cursor handle of a CURSOR index; an index past EXTORT gives the arrow. (Inlined in setCursor and in
     // windowProc's WM_SETCURSOR in the original; every index passed is an integer.)
     cursorHandle(cursorIndex: number) {
-        if (ugt(cursorIndex, CURSOR.PROTECT)) {
+        if (ugt(cursorIndex, CURSOR.EXTORT)) {
             return this.arrowCursor;
         }
         switch (cursorIndex) {
@@ -743,7 +743,7 @@ export class CApp {
                 return this.gotoCursor;
             case CURSOR.ATTACK:
                 return this.attackCursor;
-            default:                                // CURSOR.PROTECT
+            default:                                // CURSOR.EXTORT
                 return this.protectCursor;
         }
     }

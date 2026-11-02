@@ -276,13 +276,13 @@ export const BUSINESS_PORTRAIT = {
     CENTER_TIER3: 0xc17,
 } as const;
 
-/** CApp.cursorIndex and the argument of setCursor: the mouse cursor shown. An index past PROTECT shows ARROW. */
+/** CApp.cursorIndex and the argument of setCursor: the mouse cursor shown. An index past EXTORT shows ARROW. */
 export const CURSOR = {
     ARROW: 0,
     /** A move command is armed. */
     GOTO: 1,
     /** An attack command is armed. */
     ATTACK: 2,
-    /** EXTORT is armed (key E, CURSOR_BY_COMMAND in gameScreen/mouse.ts). PATROL shows GOTO. */
-    PROTECT: 3,
+    /** UNIT_COMMAND.EXTORT is armed (key E, CURSOR_BY_COMMAND in gameScreen/mouse.ts). The exe's resource is "ProtectCu". PATROL shows GOTO. */
+    EXTORT: 3,
 };

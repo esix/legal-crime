@@ -230,7 +230,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
       return;
     }
     case KEY_ACTION.BUTTON_2: {                                    // 'E' / 'e': large button 2
-      armLargeButton(2, CURSOR.PROTECT);
+      armLargeButton(2, CURSOR.EXTORT);
       return;
     }
     case KEY_ACTION.BUTTON_5: {                                    // 'O' / 'o': large button 5
