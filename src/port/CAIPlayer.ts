@@ -143,10 +143,10 @@ export class CAIPlayer extends CPlayer {
     declare businessPreference: number;  // 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
     declare aiParams: Int32Array;
     // Original: sub_461690 at 0x461690
-    // cell is packed (x | y<<16). If the cell holds a business (KIND.BUSINESS) owned by another player who is not
-    // an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not CENTER: posts a
-    // CExtortCommand and returns 1.
-    /** If cell holds a non-allied rival business, 50% chance to send unit against it. */
+    // cell is packed (x | y<<16). If the cell holds a business (KIND.BUSINESS) that is unowned or owned by another player
+    // who is not an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not CENTER: posts a
+    // CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
+    /** If cell holds an unowned or non-allied business, 50% chance to send unit against it. */
     tryTargetBusinessAt(cell: number, unit: CCharacter) {
       if (this.world.isCellInMapBounds(cell) === 0) {
         return 0;
@@ -180,7 +180,7 @@ export class CAIPlayer extends CPlayer {
     // Searches square rings of growing radius around the unit's cell and calls tryTargetBusinessAt on each
     // cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings. (The original returns
     // the last tryTargetBusinessAt result; no caller reads it.)
-    /** Scan growing square rings around the unit for a rival business to target. */
+    /** Scan growing square rings around the unit for an unowned or rival business to target. */
     searchBusinessTargetNear(unit: CCharacter) {
       const pos = unit.getPosition();
       const posX = int16(pos);               // low half; only 16-bit sums are used
@@ -370,6 +370,16 @@ export class CAIPlayer extends CPlayer {
     // building (districtClass == ANY or == the building's district class; tier equal to the building's current
     // type's tier), this AI's businessPreference (illegalKind), passes canOpenBusiness and is affordable
     // (cash + BUSINESS_BUDGET_SLACK > price, unsigned); else 0.
+    // There is no weight to tune: businessPreference is fixed at creation and price decides. Permits narrow it further:
+    // canOpenBusiness needs police favours (a politician's for PERMIT_CENTER_TIER2), bribe totals grow only in
+    // CPlayer.addIncome or from a BRIBEADVANCE line (no shipped episode gives an AI one), and the 0.2% share of the first
+    // hours (initAIPlayer) would need a 5000000 pool to reach the 10000 minTotal. So, by level and shipped AI count:
+    //   2 (6 AIs): OPEN_BUSINESSES 0, opens nothing;
+    //   3 and 6 (26): POLICE_SHARE 0, so only slum rows priced below 100000, which need no permit: rows 43, 44 and 45,
+    //     on a slum tier 1 building;
+    //   4 (9): also rows with a police permit, once the favours are there. POLITICIAN_SHARE is 0 at every level, so no AI
+    //     opens a center row priced 2000000 or more.
+    // A new row priced 100000 or more can only be opened by the 9 level 4 AIs.
     /** Pick the most expensive affordable business type fitting building and AI personality. */
     chooseBusinessType(building: CBusinessBuilding) {
       const curType = building.getBusinessType();

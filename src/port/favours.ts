@@ -55,7 +55,8 @@ export interface FavourLadderStep {
 
 // The permit favours of opening or converting to a business type (CPlayer.canOpenBusiness and getPermitFavourCost,
 // CUpgradeBusinessCommand), in the order the original tests them. Slum tier 0 needs no favour and is not a rung: the
-// callers that allow it test it first. PERMIT_CENTER_TIER2 is a politician favour, the others are police favours.
+// callers that allow it test it first. DISTRICT_CLASS.ANY has no rung either; those callers then let only
+// ILLEGAL_KIND.SUPPORT through. PERMIT_CENTER_TIER2 is a politician favour, the others are police favours.
 export const PERMIT_FAVOURS: FavourLadderStep[] = [
     { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.PERMIT_SLUM_TIER1 },
     { districtClass: DISTRICT_CLASS.SLUM, tier: 2, favour: FAVOUR.PERMIT_SLUM_TIER2 },

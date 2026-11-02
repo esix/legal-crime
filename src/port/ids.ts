@@ -123,7 +123,7 @@ export const DISTRICT_CLASS = {
     MIDDLE_CLASS: 1,
     /** "Center". */
     CENTER: 2,
-    /** A business type that fits any district (BUSINESS_TYPES only). */
+    /** A business type that fits any district (BUSINESS_TYPES only); no permit rung, so only legal and SUPPORT rows use it. */
     ANY: 3,
 } as const;
 

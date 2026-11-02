@@ -396,6 +396,8 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431244 at 0x431244
+    // Slum value tier 0 and ILLEGAL_KIND.SUPPORT need no favour. Any other type needs its PERMIT_FAVOURS rung, and
+    // DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
     /** True if the player's favours allow opening this business type at its wealth level. */
     canOpenBusiness(businessType: number) {
       const districtClass = BUSINESS_TYPES[businessType].districtClass;
@@ -412,8 +414,8 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4313c6 at 0x4313c6
-    // Only slum tier 0 needs no favour (0). The favours are the PERMIT_* actions: police favours, except
-    // PERMIT_CENTER_TIER2, a politician favour.
+    // 0 for a type without a PERMIT_FAVOURS rung: slum value tier 0 and every DISTRICT_CLASS.ANY type (the support rows
+    // among them). The favours are the PERMIT_* actions: police favours, except PERMIT_CENTER_TIER2, a politician favour.
     /** Return the favour points that the permit for a business type costs (its district and value tier). */
     getPermitFavourCost(businessType: number) {
       const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
