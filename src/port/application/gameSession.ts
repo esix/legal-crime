@@ -51,7 +51,6 @@ export function createGameScreen(app: CApp) {
 }
 
 // Original: sub_419d00 at 0x419d00
-// Returns 0.
 /** Deletes game/net screens and the world (and the comm object unless keepComm). */
 export function teardownGameSession(app: CApp, keepComm: number) {
     let gameKey = -1;
@@ -115,5 +114,4 @@ export function teardownGameSession(app: CApp, keepComm: number) {
     }
     app.hasGameStarted = 0;
     app.isInGame = 0;
-    return 0;
 }

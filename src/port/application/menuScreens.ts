@@ -326,10 +326,7 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     if (res !== NEW_GAME_RESULT.CANCEL) {
         return;
     }
-    // As in the original, a failed teardown posts WM_CLOSE and still opens the start-net screen (no return).
-    if (teardownGameSession(app, 0) !== 0) {
-        postCloseToHwnd(hwnd);
-    }
+    teardownGameSession(app, 0);
     const screen = new CStartNetScreen().initStartNetScreen();
     app.startNetScreen = screen;
     if (prepareStartNetScreen(screen) !== 0) {
@@ -345,12 +342,11 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
     if ((app.joinGameScreen as CJoinGameScreen).handleMouseDown(x, y) !== EXIT_PRESSED) {
         return;
     }
-    if (teardownGameSession(app, 0) === 0) {
-        const screen = new CStartNetScreen().initStartNetScreen();
-        app.startNetScreen = screen;
-        if (prepareStartNetScreen(screen) !== 0) {
-            return;
-        }
+    teardownGameSession(app, 0);
+    const screen = new CStartNetScreen().initStartNetScreen();
+    app.startNetScreen = screen;
+    if (prepareStartNetScreen(screen) !== 0) {
+        return;
     }
     postCloseToHwnd(hwnd);
 }

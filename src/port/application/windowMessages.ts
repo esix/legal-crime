@@ -497,18 +497,12 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             return;
         }
         case INFO_WINDOW_MODE.BACK_TO_GAME_LIST:
-            if (teardownGameSession(app, 0) !== 0) {
-                postCloseToHwnd(hwnd);
-                return;
-            }
+            teardownGameSession(app, 0);
             setCdMusicMode(MUSIC_MODE.MENU, 1);
             openStartNetScreen(app);
             return;
         case INFO_WINDOW_MODE.JOIN_FAILED:
-            if (teardownGameSession(app, 0) !== 0) {
-                postCloseToMainWindow();
-                return;
-            }
+            teardownGameSession(app, 0);
             app.isJoinPending = 0;
             app.joinViaServer = 0;
             openStartNetScreen(app);
@@ -547,10 +541,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             return;
         }
         case INFO_WINDOW_MODE.BACK_TO_MAIN_MENU: {
-            if (teardownGameSession(app, 0) !== 0) {
-                postCloseToHwnd(hwnd);
-                return;
-            }
+            teardownGameSession(app, 0);
             const netScreen = app.startNetScreen;
             if (netScreen) {
                 netScreen.destroyStartNetScreen();
@@ -565,10 +556,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             if (clickResult !== 1) {
                 return;
             }
-            if (teardownGameSession(app, 0) !== 0) {
-                postCloseToHwnd(hwnd);
-                return;
-            }
+            teardownGameSession(app, 0);
             startSinglePlayerEpisode(app, hwnd, 2224);
             return;
         }
