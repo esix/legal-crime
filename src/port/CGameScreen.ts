@@ -1,7 +1,7 @@
 // The in-game screen: its state (the fields below), creation and destruction, screen resources and the per-frame
 // update (runFrame). Its parts are functions over the screen in gameScreen/: layout (HUD geometry), mapView,
-// minimap, hudPanels, selectionInfo, budget, messages, chatEntry, selection, keyboard and mouse. The methods that
-// other classes call delegate to those functions.
+// minimap, hudPanels, selectionInfo, budget, messages, chatEntry, selection, subWindows, keyboard and mouse. The
+// methods that other classes call delegate to those functions.
 // hudButtons is one array of 18 CHudButton: [0..5] are the large buttons, [6..17] the small ones (the
 // original constructs and destroys the two ranges separately; elemPtr(this.hudButtons, 6, 0x78) is element 6).
 // unitGroups is an array of 10 CObList; selectionList is an embedded CObList iterated with seek(LIST_OP.FIRST, 0)
