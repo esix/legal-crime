@@ -378,7 +378,7 @@ export class CAIPlayer extends CPlayer {
     //   3 and 6 (26): POLICE_SHARE 0, so only slum rows priced below 100000, which need no permit: rows 43, 44 and 45,
     //     on a slum tier 1 building;
     //   4 (9): also rows with a police permit, once the favours are there. POLITICIAN_SHARE is 0 at every level, so no AI
-    //     opens a center row priced 2000000 or more.
+    //     opens a center row priced 2000000 or more; tryTargetBusinessAt, how an AI gets a building, also refuses CENTER.
     // So a new row, unless it is a slum row priced below 100000, can only be opened by the 9 level 4 AIs.
     /** Pick the most expensive affordable business type fitting building and AI personality. */
     chooseBusinessType(building: CBusinessBuilding) {

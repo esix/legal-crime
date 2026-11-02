@@ -121,8 +121,8 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 //     those are the 5 cheapest, and an appended row stays hidden once 5 earlier rows fit (6 rows fit kind 1 / slum /
 //     tier 2).
 //   - The AI has no weight to tune: it takes the most expensive type whose illegalKind is its fixed businessPreference,
-//     1..3, and most AIs never get the favours for a permit, so most would never open a new row (the table in
-//     CAIPlayer.chooseBusinessType's comment).
+//     1..3, and most AIs never get the favours for a permit, so most would never open a new row that needs one (the
+//     table in CAIPlayer.chooseBusinessType's comment).
 //   - For a legal row the income also sets the capture chance (CAPTURE_CHANCE_CURVE in business/capture.ts); an illegal
 //     business falls only below 15% hit points. Collectors skip types with income 0 (CCollectorCommand).
 //   - A row of kind 5 must have a negative income: a positive one reaches getKindMultiplier(5), past the 5-element

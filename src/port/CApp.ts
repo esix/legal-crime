@@ -21,8 +21,8 @@
 // Screens: one field per screen, 0 = not open. The handle*Click and poll functions open the next screen and delete
 // the old one; teardownGameSession deletes the game, new-game and join-game screens, the world and (unless kept)
 // the comm object.
-// Game start: CApp creates the CWorld (initSinglePlayerWorld for a single-player episode, initHostWorld / initJoiningWorld for a network
-// game) and registers onWorldLoadNotify. When the world signals NOTIFY.WORLD_LOADED, createGameScreen switches the
+// Game start: CApp creates the CWorld (initSinglePlayerWorld for a single-player episode, initHostWorld /
+// initJoiningWorld for a network game) and registers onWorldLoadNotify. When the world signals NOTIFY.WORLD_LOADED, createGameScreen switches the
 // callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a CStartGameControl. The
 // WM_TIMER handler polls for the game's end (started, isGameRunning() 0, no info window open); it then tears the
 // session down and opens the CGameEndScreen.
