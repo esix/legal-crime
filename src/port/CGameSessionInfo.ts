@@ -20,13 +20,13 @@ export class CGameSessionInfo extends CRefItem {
     declare versionText: string;
     declare hostLocation: string;
     declare gameType: number;               // an index into G.gameTypeNames
-    // Assumption: description is the announced mapName and comment the announced description, if the list server (not
-    // part of Capone.EXE) copies the fields. The record (CDatagram.readGameRecord) has the layout of a
-    // GAME_ANNOUNCE_WITH_HOST (buildGameAnnounceWithHost) 8 bytes earlier for every field from the version word on, and
-    // that of a GAME_ANNOUNCE 0xa bytes later from the title on. The start-net screen shows them under "Карта" (map) and
-    // "Описание" (description). An empty comment falls back to the title (readGameRecord).
-    declare comment: string;
+    // Assumption: mapName and description are the announced game's, if the list server (not part of Capone.EXE) copies
+    // the fields. The record (CDatagram.readGameRecord) has the layout of a GAME_ANNOUNCE_WITH_HOST
+    // (buildGameAnnounceWithHost) 8 bytes earlier for every field from the version word on, and that of a GAME_ANNOUNCE
+    // 0xa bytes later from the title on. The start-net screen shows them under "Карта" (map) and "Описание"
+    // (description). An empty description falls back to the title (readGameRecord).
     declare description: string;
+    declare mapName: string;
     declare chosenFlag: number;
     declare isValid: number;
     declare address: SockAddrIn;
@@ -68,7 +68,7 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_4191a0 at 0x4191a0
-    /** Returns the game id of a network game record. */
+    /** Returns the session id of a network game record. */
     getSessionId() {
         return this.sessionId;
     }
@@ -165,9 +165,9 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_426a70 at 0x426a70
-    /** Returns the game-session record's comment string buffer. */
-    getSessionComment() {
-      return this.comment;                            // pointer to the embedded char[0x28]
+    /** Returns the game-session record's description string buffer (see the field). */
+    getSessionDescription() {
+      return this.description;                            // pointer to the embedded char[0x28]
     }
 
     // Original: sub_436e40 at 0x436e40
@@ -183,9 +183,9 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_436e80 at 0x436e80
-    /** Returns the game-session record's description string buffer. */
-    getSessionDescription() {
-      return this.description;                            // pointer to the embedded char[0x36]
+    /** Returns the game-session record's map name string buffer (see the field). */
+    getSessionMapName() {
+      return this.mapName;                            // pointer to the embedded char[0x36]
     }
 
     // Original: sub_436ee0 at 0x436ee0

@@ -109,8 +109,8 @@ export interface GameRecord {
     hostLocation: string;
     gameType: number;
     versionText: string;
+    mapName: string;
     description: string;
-    comment: string;
 }
 
 // The version string (char* at 0x47696c): the tail of the game title. Also shown by the list server's
@@ -828,13 +828,13 @@ export class CDatagram extends CRefItem {
       const hostLocation = this.payloadText(0x60, 9);
       const gameType = int16(ntohs(rd16u(buf, 0x6a)));
       const versionText = this.payloadText(0x6c, 9);
-      const description = this.payloadText(0x76, 0x35);
-      let comment = this.payloadText(0xad, 0x27);
-      if (comment === "") {
-        comment = gameTitle;
+      const mapName = this.payloadText(0x76, 0x35);
+      let description = this.payloadText(0xad, 0x27);
+      if (description === "") {
+        description = gameTitle;
       }
       return { sessionId, versionCode, hostName, port, gameTitle, hostPlayerName, playerCount, maxPlayers, hostLocation, gameType,
-        versionText, description, comment };
+        versionText, mapName, description };
     }
 
     // Original: sub_43fd95 at 0x43fd95

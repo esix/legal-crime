@@ -18,7 +18,7 @@ import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, 
 import { NET_PORT } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawAnimation, drawButtonHighlights, drawChatLines, drawConnectStatusPanel, drawLeavePanelOrFocusChat, drawLinkedServerComment, drawLobbyPlayers, drawOnlinePlayerCount, drawSelectedServerStatus, drawServerListPanel, drawSessionRows, drawTicker, redrawTickerStripEdges, updateHasChosenSession, updateListScrollRanges, updateServerStatusBlink } from "./startNetScreen/frame.ts";
-import { AREAS, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_COMMENT_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
+import { AREAS, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_DESCRIPTION_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, TICKER_STRIP } from "./startNetScreen/layout.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_PRESS_MS } from "./uiStyle.ts";
@@ -491,10 +491,11 @@ export class CStartNetScreen {
         }
         return 0;
       }
-      // The rows of this column show "(players/max) map": the sort key is the map, never the player count.
+      // The rows of this column show "(players/max) mapName": the sort key is CGameSessionInfo.mapName, never the player
+      // count.
       if (headerX >= SORT_MAP_HEADER.left && headerX <= SORT_MAP_HEADER.right && mouseY >= SORT_MAP_HEADER.top && mouseY <= SORT_MAP_HEADER.bottom) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        gameList.setSortMode(GAME_SORT.DESCRIPTION);
+        gameList.setSortMode(GAME_SORT.MAP_NAME);
         return 0;
       }
       if (headerX >= SORT_OPTION_HEADER.left && headerX <= SORT_OPTION_HEADER.right && mouseY >= SORT_OPTION_HEADER.top && mouseY <= SORT_OPTION_HEADER.bottom) {
@@ -502,11 +503,11 @@ export class CStartNetScreen {
         gameList.setSortMode(GAME_SORT.GAME_TYPE);
         return 0;
       }
-      if (headerX < SORT_COMMENT_HEADER.left || headerX > SORT_COMMENT_HEADER.right || mouseY < SORT_COMMENT_HEADER.top || mouseY > SORT_COMMENT_HEADER.bottom) {
+      if (headerX < SORT_DESCRIPTION_HEADER.left || headerX > SORT_DESCRIPTION_HEADER.right || mouseY < SORT_DESCRIPTION_HEADER.top || mouseY > SORT_DESCRIPTION_HEADER.bottom) {
         return 0;
       }
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-      gameList.setSortMode(GAME_SORT.COMMENT);
+      gameList.setSortMode(GAME_SORT.DESCRIPTION);
       return 0;
     }
 

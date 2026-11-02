@@ -24,7 +24,7 @@ export const AREAS = [
   { left: 705, top: 340, right: 753, bottom: 364 },   // 12: (not read)
   { left: 190, top: 340, right: 243, bottom: 364 },   // 13: sort header, map column
   { left: 322, top: 340, right: 381, bottom: 364 },   // 14: sort header, game option column
-  { left: 409, top: 340, right: 753, bottom: 364 },   // 15: sort header, comment column
+  { left: 409, top: 340, right: 753, bottom: 364 },   // 15: sort header, description column
   { left: 25, top: 585, right: 775, bottom: 600 },    // 16: ticker strip
   { left: 402, top: 372, right: 600, bottom: 414 },   // 17: sprite, button 1 enabled
   { left: 36, top: 155, right: 747, bottom: 275 },    // 18: (not read)
@@ -38,7 +38,7 @@ export const SESSION_LIST = AREAS[3];
 export const SORT_HOST_HEADER = AREAS[11];
 export const SORT_MAP_HEADER = AREAS[13];
 export const SORT_OPTION_HEADER = AREAS[14];
-export const SORT_COMMENT_HEADER = AREAS[15];
+export const SORT_DESCRIPTION_HEADER = AREAS[15];
 export const TICKER_STRIP = AREAS[16];
 export const SERVER_PANEL_SPRITE = AREAS[19];
 export const SERVER_BUTTON = AREAS[20];

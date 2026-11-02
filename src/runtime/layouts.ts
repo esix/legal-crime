@@ -1163,8 +1163,8 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.versionText = "";
         o.hostLocation = "";
         o.gameType = 0;
-        o.comment = "";
         o.description = "";
+        o.mapName = "";
         o.chosenFlag = 0;
         o.isValid = 0;
         o.address = zeroInit({}, "SOCKADDR_IN");
@@ -4068,7 +4068,7 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CObjectRef": { field_0x8: "target" },
     "CCollectorRecord": { field_0x8: "ownerId", field_0xa: "collectorId", field_0xc: "collectorActive", field_0x10: "timeStamp", field_0x14: "unused14" },
     "CMessageLogEntry": { field_0x8: "text", field_0x108: "creationTick", field_0x10c: "location", field_0x110: "messageKind" },
-    "CGameSessionInfo": { field_0x8: "sessionId", field_0xc: "versionCode", field_0xe: "hostPlayerName", field_0x22: "playerCount", field_0x24: "maxPlayers", field_0x26: "gameTitle", field_0x4e: "versionText", field_0x58: "hostLocation", field_0x62: "gameType", field_0x64: "comment", field_0x8c: "description", field_0xf0: "chosenFlag", field_0xf4: "isValid", field_0xf8: "address", field_0x108: "hostName", field_0x118: "port" },
+    "CGameSessionInfo": { field_0x8: "sessionId", field_0xc: "versionCode", field_0xe: "hostPlayerName", field_0x22: "playerCount", field_0x24: "maxPlayers", field_0x26: "gameTitle", field_0x4e: "versionText", field_0x58: "hostLocation", field_0x62: "gameType", field_0x64: "description", field_0x8c: "mapName", field_0xf0: "chosenFlag", field_0xf4: "isValid", field_0xf8: "address", field_0x108: "hostName", field_0x118: "port" },
     "CNetAddress": { field_0x8: "sinFamily", field_0xa: "sinPort", field_0xc: "sinAddr", field_0x18: "isActive" },
     "CGameSetupPlayer": { field_0x8: "playerId", field_0xa: "readyFlag", field_0xc: "playerName", field_0x20: "unusedValue20", field_0x24: "infoText", field_0x58: "presentFlag", field_0x5c: "selectedFlag", field_0x60: "clientId" },
     "CTcpClientConnection": { field_0x8: "errorCode", field_0xc: "socket", field_0x10: "playerNode", field_0x14: "server", field_0x18: "state" },

@@ -340,7 +340,7 @@ export function drawChatLines(screen: CStartNetScreen, backBuffer: Surface) {
 /**
  * Draws the visible game list rows from the session scroll position: a black bar behind the chosen session, the
  * colour by version (green: this version, yellow: a server game, red: other) and the host, players, game type and
- * comment columns.
+ * description columns.
  */
 export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, gameList: CGameList) {
   let textBuf: string;
@@ -386,10 +386,10 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
         textBuf = format("%s/%s", hostName, hostLocation);
       }
       drawShadowedTextAligned(backBuffer, textBuf, 0x26, rowY, 0x96, FONT.ARIAL16, textStyle);
-      const description = session.getSessionDescription();
+      const mapName = session.getSessionMapName();
       const maxPlayers = int16(session.getSessionMaxPlayers());
       const playerCount = int16(session.getSessionPlayerCount());
-      textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, description);
+      textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, mapName);
       drawShadowedTextAligned(backBuffer, textBuf, 0xbd, rowY, 0x82, FONT.ARIAL16, textStyle);
       if (uint16(session.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
         if (int16(session.getSessionGameOption()) >= 0 && int16(session.getSessionGameOption()) < 5) {
@@ -413,7 +413,7 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
         }
       }
       drawShadowedTextAligned(backBuffer, textBuf, 0x144, rowY, 0x50, FONT.ARIAL16, textStyle);
-      textBuf = format("%s", session.getSessionComment());
+      textBuf = format("%s", session.getSessionDescription());
       drawShadowedTextAligned(backBuffer, textBuf, 0x199, rowY, 0x14f, FONT.ARIAL16, textStyle);
       rowY = (rowY + 0xf) | 0;
       session = gameList.getFirstOrNextItem(0);

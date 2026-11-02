@@ -20,8 +20,8 @@ export const GAME_SORT = {
     HOST_LOCATION: 0,             // host location, then host player name
     VERSION: 1,                   // session version text
     HOST_NAME: 2,                 // host player name, then host location
-    DESCRIPTION: 3,               // session description: the hosted game's map name (see CGameSessionInfo)
-    COMMENT: 4,                   // session comment: the hosted game's description text (see CGameSessionInfo)
+    MAP_NAME: 3,                  // CGameSessionInfo.mapName (see the Assumption there)
+    DESCRIPTION: 4,               // CGameSessionInfo.description (see the Assumption there)
     GAME_TYPE: 5,                 // game type name
 } as const;
 
@@ -112,16 +112,16 @@ export class CGameList {
                 greater = order > 0;
                 break;
               }
-              case GAME_SORT.DESCRIPTION: {
-                const itemKey = item.getSessionDescription();
-                const curKey = cur.getSessionDescription();
+              case GAME_SORT.MAP_NAME: {
+                const itemKey = item.getSessionMapName();
+                const curKey = cur.getSessionMapName();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;
               }
-              case GAME_SORT.COMMENT: {
-                const itemKey = item.getSessionComment();
-                const curKey = cur.getSessionComment();
+              case GAME_SORT.DESCRIPTION: {
+                const itemKey = item.getSessionDescription();
+                const curKey = cur.getSessionDescription();
                 result = strcmp(curKey, itemKey);
                 greater = result > 0;
                 break;

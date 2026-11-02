@@ -631,7 +631,7 @@ export class CNewGameScreen {
     // Periodic update. Without a server reply and G.networkFromCommandLine == 0: unless an info window is already open, opens a
     // CInfoWindow (TEXT_GROUP.NEW_GAME strings 7, 8 and 9) and returns. Otherwise: re-sends the game announcement packet
     // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
-    // (status / join request, pruning the player list after 16 sends); then copies the session comment of the game
+    // (status / join request, pruning the player list after 16 sends); then copies the session description of the game
     // list entry whose session id equals registeredSessionId into titleText.
     // (The original returns the last value it computed; the only caller ignores it.)
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
@@ -765,7 +765,7 @@ export class CNewGameScreen {
       }
       do {
         if (session.getSessionId() === this.registeredSessionId) {
-          this.titleText = cString(session.getSessionComment());
+          this.titleText = cString(session.getSessionDescription());
         }
         session = gameList.getFirstOrNextItem(0);
       } while (session !== 0);
