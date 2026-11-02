@@ -386,19 +386,38 @@ export function issueOrderOnTarget(character: CCharacter, target: CStaticObject,
   return character.issueCommandAtCell(UNIT_COMMAND.EXTORT, target.getPosition());
 }
 
-// Original: sub_42caf0 at 0x42caf0
-/** Returns 1 if the given command id may be executed by this unit now. */
-export function canExecuteCommand(character: CCharacter, commandId: number) {
-  const cmd = int16(commandId);
+// The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a
+// command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police
+// car).
+function isCommandableUnit(character: CCharacter) {
   if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
   if (character.isAlive() === 0) return 0;
   if ((character.getHostObject() as CMapObject | 0) === 0) return 0;
   if (character.getHostObject().getKind() === KIND.CHARACTER) return 0;
   if (character.getHostObject().getKind() === KIND.COP) return 0;
+  return 1;
+}
+
+// The other shared test (also two copies): getMaxDamage against the unit itself is its damage against a person, so 0
+// means a unit that cannot fight, which refuses ATTACK, EXTORT and PATROL.
+function refusedAsNonFighter(character: CCharacter, cmd: number) {
+  if ((character.getMaxDamage(character) & 0xffff) === 0) {
+    if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return true;
+  }
+  return false;
+}
+
+// Original: sub_42caf0 at 0x42caf0
+/**
+ * Returns 1 if the given command id may be executed by this unit now: the UI check for issuing it (hudIds.ts header).
+ * Beyond hasCommandButton it allows STAND_GROUND, FRENZY, FORCE_GO_TO and FORCE_ATTACK and skips the extort gate. A
+ * new id goes in both functions.
+ */
+export function canExecuteCommand(character: CCharacter, commandId: number) {
+  const cmd = int16(commandId);
+  if (isCommandableUnit(character) === 0) return 0;
   if (character.world.getLocalPlayer() === character.owner) {
-    if ((character.getMaxDamage(character) & 0xffff) === 0) {
-      if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return 0;
-    }
+    if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.FORCE_GO_TO ||
         cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND.FORCE_ATTACK || cmd === UNIT_COMMAND.FRENZY ||
         cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) {
@@ -416,18 +435,16 @@ export function canExecuteCommand(character: CCharacter, commandId: number) {
 }
 
 // Original: sub_42cce5 at 0x42cce5
-/** Returns 1 if the command panel shows the button for this command id. */
+/**
+ * Returns 1 if the command panel shows the button for this command id. Beyond canExecuteCommand it adds the extort
+ * gate (isBribePanelEnabled) and refuses STAND_GROUND, FRENZY, FORCE_GO_TO and FORCE_ATTACK. A new id goes in both
+ * functions.
+ */
 export function hasCommandButton(character: CCharacter, commandId: number) {
   const cmd = int16(commandId);
-  if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
-  if (character.isAlive() === 0) return 0;
-  if ((character.getHostObject() as CMapObject | 0) === 0) return 0;
-  if (character.getHostObject().getKind() === KIND.CHARACTER) return 0;
-  if (character.getHostObject().getKind() === KIND.COP) return 0;
+  if (isCommandableUnit(character) === 0) return 0;
   if (character.world.getLocalPlayer() === character.owner) {
-    if ((character.getMaxDamage(character) & 0xffff) === 0) {
-      if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return 0;
-    }
+    if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.EXTORT) {
       if (((character.owner as CPlayer).isBribePanelEnabled() & 0xffff) === 0) return 0;
     }
