@@ -51,7 +51,7 @@ export class CPendingServerPacket extends CRefItem {
     }
 
     // Original: sub_461085 at 0x461085
-    // Reads a dword from the stored packet (+0xc) and from the given packet (record types
+    // Reads a dword from the stored packet and from the given packet (record types
     // SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST); returns 1 if the second read succeeded and both dwords are equal, else 0.
     /** Returns 1 if the packet carries the same sequence dword as this pending packet. */
     matchesPendingPacketSequence(packet: CDatagram) {
@@ -68,7 +68,7 @@ export class CPendingServerPacket extends CRefItem {
     }
 
     // Original: sub_4610c8 at 0x4610c8
-    // CPendingServerPacket method (+0x8 last send tick, +0xc packet, +0x10 send count). Resends the packet when
+    // CPendingServerPacket method. Resends the packet when
     // more than RESEND_AFTER_MS have passed: builds a CDatagram copy and queues it on the app's list communication.
     // (The original returns the result of its last call; the only caller ignores it.)
     // Near-twin of CPendingLobbyMessage.resendIfDue.
@@ -105,7 +105,7 @@ export class CPendingServerPacket extends CRefItem {
 
     // Original: sub_4614f0 at 0x4614f0
     // CPendingServerPacket accessor; the caller (CListServerLink.updateQueue) compares the count with its MAX_RESENDS.
-    /** Returns how many times this pending packet has been resent (+0x10). */
+    /** Returns how many times this pending packet has been resent. */
     getPendingResendCount() {
         return this.sendCount;
     }

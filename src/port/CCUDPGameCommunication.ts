@@ -324,7 +324,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458cc8 at 0x458cc8
-    /** Return the embedded player-slot CList (+0x188). */
+    /** Return the embedded player-slot CList. */
     getSlotList() {
       return this.playerSlots;
     }
@@ -621,7 +621,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459f60 at 0x459f60
-    /** Return max unacknowledged packets in flight (+0x124). */
+    /** Return max unacknowledged packets in flight. */
     getSendWindow() {
       return this.sendWindow;
     }
@@ -687,14 +687,14 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458b36 at 0x458b36
-    /** Releases the comm mutex (+0x10c); returns ReleaseMutex's result. */
+    /** Releases the comm mutex; returns ReleaseMutex's result. */
     unlock() {
       const result = ReleaseMutex(this.mutex);
       return result;
     }
 
     // Original: sub_458b50 at 0x458b50
-    /** Waits up to 2500 ms for the comm mutex (+0x10c); returns 1 if acquired, else 0. */
+    /** Waits up to 2500 ms for the comm mutex; returns 1 if acquired, else 0. */
     lock() {
       let result = this.mutex;
       if (result !== 0) {
@@ -937,7 +937,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4593c1 at 0x4593c1
-    /** Copies the stored SOCKADDR_IN (+0x2ac) into outAddress and returns it. */
+    /** Copies the stored SOCKADDR_IN into outAddress and returns it. */
     copyLocalAddress(outAddress: SockAddrIn) {
       const addr = this.localAddress;
       outAddress.sinFamily = addr.sinFamily;                      // family

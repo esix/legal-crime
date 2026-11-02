@@ -72,20 +72,20 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_436d50 at 0x436d50
-    /** Returns the int16 value from the LIST_RECORD record stored at +0xac (shown as %ld). */
+    /** Returns the int16 value from the LIST_RECORD record (shown as %ld). */
     getEntryNumber() {
         return this.entryNumber;
     }
 
     // Original: sub_436d70 at 0x436d70
     // Returns the char[0x50] array itself.
-    /** Returns the entry's comment text buffer at +0x59 (default "Have fun!"). */
+    /** Returns the entry's comment text buffer (default "Have fun!"). */
     getEntryComment() {
         return this.commentText;
     }
 
     // Original: sub_436d10 at 0x436d10
-    /** Returns the selected flag (+0xb4) of a server address-book entry. */
+    /** Returns the selected flag of a server address-book entry. */
     isSelected() {
         return this.selectedFlag;
     }
@@ -98,7 +98,7 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_436f40 at 0x436f40
-    /** Sets the selected flag (+0xb4) of a server address-book entry. */
+    /** Sets the selected flag of a server address-book entry. */
     setSelected(selected: number) {
         this.selectedFlag = selected | 0;
         return selected;

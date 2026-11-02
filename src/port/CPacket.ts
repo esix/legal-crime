@@ -148,13 +148,13 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_405230 at 0x405230
-    /** Returns the packet payload length (+0x108). */
+    /** Returns the packet payload length. */
     getPayloadLength() {
         return this.payloadLength;
     }
 
     // Original: sub_405250 at 0x405250
-    /** Returns the packet payload byte buffer (+0x8). */
+    /** Returns the packet payload byte buffer. */
     getPayloadBuffer() {
         return this.payload;
     }

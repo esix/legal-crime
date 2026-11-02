@@ -53,7 +53,7 @@ export class CNetPlayerSlot extends CRefItem {
     declare pingRingIndex: number;
     // Original: sub_45ac41 at 0x45ac41
     // Returns seq.
-    /** Set last in-order received sequence (+0x5c). */
+    /** Set last in-order received sequence. */
     setAckSequence(seq: number) {
       this.lastInOrderSeq = seq | 0;
       return seq;
@@ -81,7 +81,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45acc6 at 0x45acc6
-    /** Return first packet of the outgoing queue (+0x8). */
+    /** Return first packet of the outgoing queue. */
     peekOutgoingPacket() {
       return this.outgoingQueue.moveFirst();
     }
@@ -241,7 +241,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b0b0 at 0x45b0b0
-    /** Store a copy of the packet in the archived turn list (+0x48). */
+    /** Store a copy of the packet in the archived turn list. */
     archiveTurnPacket(packet: CPacketAck) {
       let copy = new CPacketAck().initPacketAck();
       copy.assignFromPacketAck(packet);
@@ -313,7 +313,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b1c7 at 0x45b1c7
     // Returns the tick.
-    /** Store current tick as last send time (+0x64). */
+    /** Store current tick as last send time. */
     touchSendTime() {
       const tick = readTickCount();
       this.lastSendTick = tick | 0;
@@ -335,7 +335,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b218 at 0x45b218
     // Returns the embedded SOCKADDR_IN object itself.
-    /** Return pointer to the slot's SOCKADDR_IN (+0x78). */
+    /** Return pointer to the slot's SOCKADDR_IN. */
     getAddress() {
       return this.peerAddress;
     }
@@ -351,13 +351,13 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b250 at 0x45b250
     // A narrow getter (8 bits; see the header's Divergence note).
-    /** Return the remote player's id byte (+0x88). */
+    /** Return the remote player's id byte. */
     getPlayerId() {
       return this.playerId & 0xff;
     }
 
     // Original: sub_45b264 at 0x45b264
-    /** Return tick of the last received packet (+0x60). */
+    /** Return tick of the last received packet. */
     getLastReceiveTime() {
       return this.lastReceiveTick;
     }
@@ -421,7 +421,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b350 at 0x45b350
     // Returns 0 (the final list-call result).
-    /** Delete every packet in the archived turn list (+0x48). */
+    /** Delete every packet in the archived turn list. */
     clearTurnHistory() {
       return this.archivedTurnList.deleteAllItems();    // the original's inline loop makes the same calls
     }
@@ -450,7 +450,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b4c0 at 0x45b4c0
-    /** Return last in-order received sequence (+0x5c), sent as ack. */
+    /** Return last in-order received sequence, sent as ack. */
     getAckSequence() {
       return this.lastInOrderSeq;
     }
@@ -467,7 +467,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b500 at 0x45b500
     // The original sets only the low 16 bits of the return value.
-    /** Set the in-game flag word (+0x6a). */
+    /** Set the in-game flag word. */
     setInGame(value: number) {
       const flag = int16(value);
       this.inGameFlag = flag;
@@ -476,14 +476,14 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b520 at 0x45b520
     // A narrow getter (16 bits; see the header's Divergence note).
-    /** Return the in-game flag word (+0x6a). */
+    /** Return the in-game flag word. */
     isInGame() {
       return this.inGameFlag;
     }
 
     // Original: sub_45b540 at 0x45b540
     // The original sets only the low 16 bits of the return value.
-    /** Set the connected flag word (+0x6c); cleared on drop. */
+    /** Set the connected flag word; cleared on drop. */
     setConnected(value: number) {
       const flag = int16(value);
       this.connectedFlag = flag;
@@ -492,21 +492,21 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b560 at 0x45b560
     // A narrow getter (16 bits; see the header's Divergence note).
-    /** Return the connected flag word (+0x6c). */
+    /** Return the connected flag word. */
     isConnected() {
       return this.connectedFlag;
     }
 
     // Original: sub_45b580 at 0x45b580
     // Zero-extended.
-    /** Return turn sequence byte recorded when the player dropped (+0x70). */
+    /** Return turn sequence byte recorded when the player dropped. */
     getDropTurn() {
       return this.dropTurn & 0xff;
     }
 
     // Original: sub_45b5a0 at 0x45b5a0
     // The original sets only the low byte of the return value.
-    /** Record turn sequence byte at which the player dropped (+0x70). */
+    /** Record turn sequence byte at which the player dropped. */
     setDropTurn(turn: number) {
       const turnByte = turn & 0xff;
       this.dropTurn = int8(turnByte);
@@ -514,7 +514,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b5c0 at 0x45b5c0
-    /** Return number of drop notices received for this player (+0x6e). */
+    /** Return number of drop notices received for this player. */
     getDropNoticeCount() {
       // a narrow (16-bit) getter; see the header's Divergence note
       return this.dropNoticeCount;
@@ -522,7 +522,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b5e0 at 0x45b5e0
     // Returns this.
-    /** Increment drop notice counter word (+0x6e). */
+    /** Increment drop notice counter word. */
     incrementDropNoticeCount() {
       this.dropNoticeCount = int16(this.dropNoticeCount + 1);
       return this;
@@ -530,7 +530,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b600 at 0x45b600
     // Stores the low byte of id. The original sets only the low byte of the return value (the stored byte).
-    /** Set id of peer chosen to resupply this dropped player's turns (+0x71). */
+    /** Set id of peer chosen to resupply this dropped player's turns. */
     setRecoveryPeerId(id: number) {
       const idByte = int8(id);
       this.recoveryPeerId = idByte;
@@ -538,14 +538,14 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b620 at 0x45b620
-    /** Return id of peer resupplying this dropped player's turns (+0x71). */
+    /** Return id of peer resupplying this dropped player's turns. */
     getRecoveryPeerId() {
       // a narrow (8-bit) getter; see the header's Divergence note
       return this.recoveryPeerId;
     }
 
     // Original: sub_45b640 at 0x45b640
-    /** Return drop reason word (+0x72). */
+    /** Return drop reason word. */
     getDropReason() {
       // a narrow (16-bit) getter; see the header's Divergence note
       return this.dropReason;
@@ -553,7 +553,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b660 at 0x45b660
     // Stores the low word of reason. The original sets only the low 16 bits of the return value (the stored word).
-    /** Store drop reason word (+0x72). */
+    /** Store drop reason word. */
     setDropReason(reason: number) {
       const reasonWord = int16(reason);
       this.dropReason = reasonWord;
@@ -561,13 +561,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b680 at 0x45b680
-    /** Return tick of the last send (+0x64). */
+    /** Return tick of the last send. */
     getLastSendTime() {
       return this.lastSendTick | 0;
     }
 
     // Original: sub_45b6a0 at 0x45b6a0
-    /** Return mark word set while rebuilding from the player table (+0x74). */
+    /** Return mark word set while rebuilding from the player table. */
     isListed() {
       // a narrow (16-bit) getter; see the header's Divergence note
       return this.listedMark;
@@ -575,7 +575,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b6c0 at 0x45b6c0
     // Stores the low word of value. The original sets only the low 16 bits of the return value (the stored word).
-    /** Set player-table mark word (+0x74); unmarked slots get deleted. */
+    /** Set player-table mark word; unmarked slots get deleted. */
     setListed(value: number) {
       const flag = int16(value);
       this.listedMark = flag;
