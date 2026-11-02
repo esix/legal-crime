@@ -310,17 +310,16 @@ export class CGameScreen {
     // Original: sub_409c23 at 0x409c23
     /** Every 250 ms sets the redraw flag and advances the sprite set's animation counter. */
     tickSpriteAnimation() {
-      let retVal = readTickCount();
-      const now = retVal;
+      const now = readTickCount();
       if (((this.lastAnimTick + 0xfa) | 0) < (now | 0)) {
         this.isAnimFrameDue = 1;
-        retVal = (this.sprites as CTileSet).advanceGlobalFrame();
+        (this.sprites as CTileSet).advanceGlobalFrame();
         this.lastAnimTick = now >>> 0;
       }
     }
 
     // Original: sub_40a118 at 0x40a118
-    // Clears the HUD button's command. No return value.
+    // Clears the HUD button's command.
     /** Clears HUD button buttonIndex (0..17) of the 18-button array. */
     clearHudButton(buttonIndex: number) {
       const idx = buttonIndex | 0;
@@ -341,9 +340,7 @@ export class CGameScreen {
     /** Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0. */
     startScreen(display: Display) {
       this.minimapSurface = display.createSurface(0xc8, 0xc8);
-      let retVal;
-      retVal = this.loadScreenResources();
-      if (retVal === 0) {
+      if (this.loadScreenResources() === 0) {
         return 0;
       }
       let list: CObList<CMapObject> = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
@@ -353,11 +350,9 @@ export class CGameScreen {
         first = list.seek(LIST_OP.FIRST, 0);
       }
       selectOnly(this, first);
-      retVal = (first as CMapObject).getPosition();     // the original assumes one of the lists is not empty
-      centerViewOnCell(this, retVal);
+      centerViewOnCell(this, (first as CMapObject).getPosition());     // the original assumes one of the lists is not empty
       setCdMusicMode(MUSIC_MODE.GAME, 1);
-      retVal = G.app.getCommObject();
-      if (retVal === 0) {
+      if (G.app.getCommObject() === 0) {
         this.openInfoWindow(1);
       }
       return 1;

@@ -37,9 +37,8 @@ export class CTileSet {
       // signed quotient and remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only
       // raises it)
       const wrapped = irem32(next, this.maxFrameCount, 0x414ca8);
-      const wraps = idiv32(next, this.maxFrameCount, 0x414ca8);
+      idiv32(next, this.maxFrameCount, 0x414ca8);
       this.globalFrame = wrapped;
-      return wraps;
     }
 
     // Original: sub_414d10 at 0x414d10
