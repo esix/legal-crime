@@ -1,7 +1,7 @@
 // CBusinessBuilding's map drawing: the building sprite tables by relation, category and illegal kind, and
 // drawBusiness (CBusinessBuilding.draw), which picks and animates them.
 // <imports>
-import { int16, irem32, ugt } from "../../runtime/mem.ts";
+import { int16, irem32 } from "../../runtime/mem.ts";
 import { BUSINESS_TYPES } from "../gameData.ts";
 import { BUSINESS_CATEGORY, ILLEGAL_KIND, RELATION } from "../ids.ts";
 // </imports>
@@ -163,14 +163,11 @@ function drawIllegalBuilding(building: CBusinessBuilding, surface: CTileSet, x: 
   if (category === BUSINESS_CATEGORY.FORTIFICATION) {
     return surface.drawSprite(sprites.fortification, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
-  const idx = (BUSINESS_TYPES[building.displayedBusinessType].illegalKind - 1) | 0;
-  if (ugt(idx, 3)) {
-    return surface.drawSprite(sprites.other, x, (y + BUILDING_Y_OFFSET) | 0, frame);
-  }
-  switch (idx) {
-    case 0: return surface.drawSprite(sprites.bootlegging, x, (y + BUILDING_Y_OFFSET) | 0, frame);
-    case 1: return surface.drawSprite(sprites.entertainment, x, (y + BUILDING_Y_OFFSET) | 0, frame);
-    case 2: return surface.drawSprite(sprites.gambling, x, (y + BUILDING_Y_OFFSET) | 0, frame);
-    default: return surface.drawSprite(sprites.troubleshooting, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+  switch (BUSINESS_TYPES[building.displayedBusinessType].illegalKind) {
+    case ILLEGAL_KIND.BOOTLEGGING: return surface.drawSprite(sprites.bootlegging, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    case ILLEGAL_KIND.ENTERTAINMENT: return surface.drawSprite(sprites.entertainment, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    case ILLEGAL_KIND.GAMBLING: return surface.drawSprite(sprites.gambling, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    case ILLEGAL_KIND.TROUBLESHOOTING: return surface.drawSprite(sprites.troubleshooting, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    default: return surface.drawSprite(sprites.other, x, (y + BUILDING_Y_OFFSET) | 0, frame);
   }
 }

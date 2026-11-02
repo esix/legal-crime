@@ -1,7 +1,7 @@
 // CWorld's random names: the name tables of gangsters, businesses and bosses, and the picker that avoids
 // names already in use.
 // <imports>
-import { int16, ugt } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { rand } from "../crt.ts";
 import { WORLD_LIST } from "../ids.ts";
 // </imports>
@@ -77,9 +77,9 @@ const OWNED_NAME_KINDS = [
 export function pickUniqueRandomName(world: CWorld, nameKind: number, owner: CPlayer | 0) {
     let name: string | 0 = 0;
     let tries = 5;
-    const kindIdx = int16(nameKind) - 1;
-    if (!ugt(kindIdx, 5)) {
-        if (kindIdx === NAME_KIND.BOSS - 1) {
+    const kind = int16(nameKind);
+    if (kind >= 1 && kind <= 6) {
+        if (kind === NAME_KIND.BOSS) {
             for (;;) {
                 name = NAME_TABLES.bosses[(rand() % NAME_TABLES.bosses.length) | 0];
                 tries = (tries - 1) & 0xffff;
@@ -88,7 +88,7 @@ export function pickUniqueRandomName(world: CWorld, nameKind: number, owner: CPl
                 if (taken === 0) break;
             }
         } else {
-            const { names, list } = OWNED_NAME_KINDS[kindIdx];
+            const { names, list } = OWNED_NAME_KINDS[kind - 1];
             for (;;) {
                 name = names[(rand() % names.length) | 0];
                 tries = (tries - 1) & 0xffff;

@@ -500,16 +500,12 @@ export class CBusinessBuilding extends CStaticObject {
           } else if (category === BUSINESS_CATEGORY.COLLECTION_CENTER) {
             playGameSound(SOUND.COLLECTION_CENTER, 0);
           } else {
-            const idx = (BUSINESS_TYPES[this.displayedBusinessType].illegalKind - 1) | 0;
-            if (ugt(idx, 3)) {
-              playGameSound(SOUND.BUSINESS, 0);
-            } else {
-              switch (idx) {
-                case 0: playGameSound(SOUND.BOOTLEGGING, 0); break;
-                case 1: playGameSound(SOUND.ENTERTAINMENT, 0); break;
-                case 2: playGameSound(SOUND.GAMBLING, 0); break;
-                default: playGameSound(SOUND.TROUBLE_SHOOTING, 0); break;
-              }
+            switch (BUSINESS_TYPES[this.displayedBusinessType].illegalKind) {
+              case ILLEGAL_KIND.BOOTLEGGING: playGameSound(SOUND.BOOTLEGGING, 0); break;
+              case ILLEGAL_KIND.ENTERTAINMENT: playGameSound(SOUND.ENTERTAINMENT, 0); break;
+              case ILLEGAL_KIND.GAMBLING: playGameSound(SOUND.GAMBLING, 0); break;
+              case ILLEGAL_KIND.TROUBLESHOOTING: playGameSound(SOUND.TROUBLE_SHOOTING, 0); break;
+              default: playGameSound(SOUND.BUSINESS, 0); break;
             }
           }
         }

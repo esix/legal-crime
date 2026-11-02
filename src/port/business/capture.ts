@@ -2,7 +2,7 @@
 // curve, nearby units, hit points) and the alarm that unowned businesses raise.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, idiv32, int16, pack16, ugt } from "../../runtime/mem.ts";
+import { highInt16, idiv32, int16, pack16 } from "../../runtime/mem.ts";
 import { div, fromDouble, fromInt32, toFloat32, x87Lt } from "../../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
 import { CPoliceArrestCommand, FACTORY_EVENT } from "../classes.ts";
@@ -49,14 +49,12 @@ function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
   } else {
     attempts = 0;
   }
-  if (!ugt(unitType, 9)) {
-    switch (unitType) {
-      case UNIT_TYPE.PISTOL_MAN: case UNIT_TYPE.SHOTGUN_MAN: attempts = attempts + 1; break;
-      case UNIT_TYPE.THOMPSON_MAN: attempts = attempts + 3; break;
-      case UNIT_TYPE.TERRORIST: case UNIT_TYPE.HITMAN: attempts = attempts + 5; break;
-      case UNIT_TYPE.SNIPER: attempts = attempts + -2; break;
-      default: break;                                        // unit types 0, 5, 6, 7
-    }
+  switch (unitType) {
+    case UNIT_TYPE.PISTOL_MAN: case UNIT_TYPE.SHOTGUN_MAN: attempts = attempts + 1; break;
+    case UNIT_TYPE.THOMPSON_MAN: attempts = attempts + 3; break;
+    case UNIT_TYPE.TERRORIST: case UNIT_TYPE.HITMAN: attempts = attempts + 5; break;
+    case UNIT_TYPE.SNIPER: attempts = attempts + -2; break;
+    default: break;
   }
   let result = 0;
   if (int16(attempts) >= 0) {
@@ -125,9 +123,7 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
   if (goSuccess) {
     const attackerOwner = attacker.getOwner();
     if (attackerOwner === building.world.getLocalPlayer()) {
-      const soundIndex = (readTickCount() % 6) | 0;
-      // (The original switches on the index, with every index above 4, unsigned, playing the last sound.)
-      playGameSound(ugt(soundIndex, 4) ? PAY_SOUNDS[5] : PAY_SOUNDS[soundIndex], 0);
+      playGameSound(PAY_SOUNDS[readTickCount() % 6], 0);
     }
     building.setOwner(attacker.getOwner());
     return 1;
@@ -136,9 +132,7 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
   if (attempts === 0) {
     const attackerOwner = attacker.getOwner();
     if (attackerOwner === building.world.getLocalPlayer()) {
-      const soundIndex = (readTickCount() % 5) | 0;
-      // (as above: every index above 3, unsigned, plays the last sound)
-      playGameSound(ugt(soundIndex, 3) ? REFUSE_SOUNDS[4] : REFUSE_SOUNDS[soundIndex], 0);
+      playGameSound(REFUSE_SOUNDS[readTickCount() % 5], 0);
     }
   }
   return 0;

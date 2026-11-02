@@ -2,7 +2,7 @@
 // passed may fire (a rival business, gangster or HQ revealed; rival funds, incomes, gang sizes, market shares).
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { int16, ugt, uint16 } from "../../runtime/mem.ts";
+import { int16, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../../runtime/x87.ts";
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from "../app.ts";
 import { clock, format } from "../crt.ts";
@@ -54,10 +54,6 @@ export function runTimedFavourEffects(player: CPlayer) {
         const nowVal = player.world.getGameTimeValue();
         player.timedEffectTimes[slotIdx].setValue(nowVal);
         const action = TIMED_EFFECT_ACTIONS[slotIdx];
-        const caseIdx = (action - FAVOUR.REVEAL_BUSINESS) | 0;
-        if (ugt(caseIdx, 8)) {
-          return;
-        }
         // The original returns a stale value after each effect.
         switch (action) {
           case FAVOUR.REVEAL_BUSINESS:
