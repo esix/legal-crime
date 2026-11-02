@@ -43,9 +43,9 @@ const INCOME_WEEK_DIVISOR = 0x1b9;
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;
-// Income multiplier of legal businesses by district class 1 / 2 (float32; class 0 uses 1).
-const DISTRICT1_INCOME_FACTOR = 1.25;
-const DISTRICT2_INCOME_FACTOR = 1.875;
+// Income multiplier of legal businesses by district class (float32; a slum uses 1).
+const MIDDLE_CLASS_INCOME_FACTOR = 1.25;
+const CENTER_INCOME_FACTOR = 1.875;
 // A business sells for this fraction of its price (double).
 const SALE_PRICE_FACTOR = 0.5;
 // Condition income factor: 0 at or below CONDITION_ZERO_FRACTION of max HP, rising over CONDITION_RAMP_FRACTION
@@ -108,11 +108,9 @@ export class CBusinessBuilding extends CStaticObject {
         return toFloat32(fromInt32(1));
       }
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
-        // float32 1.25
-        return toFloat32(fromDouble(DISTRICT1_INCOME_FACTOR));
+        return toFloat32(fromDouble(MIDDLE_CLASS_INCOME_FACTOR));
       }
-      // float32 1.875
-      return toFloat32(fromDouble(DISTRICT2_INCOME_FACTOR));
+      return toFloat32(fromDouble(CENTER_INCOME_FACTOR));
     }
 
     // Original: sub_420ed5 at 0x420ed5
@@ -914,19 +912,15 @@ export class CBusinessBuilding extends CStaticObject {
     // after their negative-income test: income * incomePercent / 100, times the condition factor, times the district
     // factor for legal businesses, each product truncated to an int.
     private computeIncomeBeforeOwnerBonus(businessType: number) {
-      let product = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
-      product = mul(product, fromInt32(BUSINESS_TYPES[businessType].income));
-      let acc = product;
-      let factor = this.getConditionIncomeFactor();
-      product = mul(fromDouble(factor), acc);
-      let income = crtFtol(product);
-      if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.LEGAL) {
-        acc = fromInt32(income);
-        factor = this.getDistrictIncomeFactor();
-        product = mul(fromDouble(factor), acc);
-        income = crtFtol(product);
+      const percentShare = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
+      const percentIncome = mul(percentShare, fromInt32(BUSINESS_TYPES[businessType].income));
+      const conditionFactor = this.getConditionIncomeFactor();
+      const income = crtFtol(mul(fromDouble(conditionFactor), percentIncome));
+      if (BUSINESS_TYPES[businessType].illegalKind !== ILLEGAL_KIND.LEGAL) {
+        return income;
       }
-      return income;
+      const districtFactor = this.getDistrictIncomeFactor();
+      return crtFtol(mul(fromDouble(districtFactor), fromInt32(income)));
     }
 
     // BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
