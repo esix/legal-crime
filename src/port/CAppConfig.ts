@@ -377,7 +377,6 @@ export class CAppConfig {
         return;
       }
       this.soundVolume = volume | 0;
-      return this;
     }
 
     // Original: sub_405f64 at 0x405f64

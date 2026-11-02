@@ -43,39 +43,29 @@ export class CSchedulerBucket {
     }
 
     // Original: sub_416940 at 0x416940
-    // Walks the list with seek() and removes every event of the target with removeCurrent(). The count is a
-    // 16-bit counter.
-    /** Remove every event whose target is item; return removed count */
+    // Walks the list with seek() and removes every event of the target with removeCurrent().
+    /** Remove every event whose target is item */
     removeAll(item: CGameObject) {
-        let count = 0;
         let target = this.seek(LIST_OP.FIRST, 0);
         if (target) {
             do {
                 if (target === item) {
                     this.removeCurrent();
-                    count = (count + 1) & 0xffff;   // 16-bit counter
                 }
                 target = this.seek(LIST_OP.NEXT, 0);
             } while (target);
         }
-        return count;
     }
 
     // Original: sub_416984 at 0x416984
-    // Removes the cursor node and deletes its event record. Returns the result of the last call made (no caller reads it).
+    // Removes the cursor node and deletes its event record.
     /** Unlink the cursor event and delete its record */
     removeCurrent() {
         const record = this.seekRecord(LIST_OP.CURRENT, 0);
-        // If the list is empty, CList.removeCurrent returns without setting a result (undefined here), so the original
-        // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
-        // and CObList do the same.
-        const listEmpty = this.items.itemCount === 0;
-        let result: any = this.items.removeCurrent();   // any: removeCurrent's result, the cursor item or the destructor's result
-        if (listEmpty) result = record;
+        this.items.removeCurrent();
         if (record) {
-            result = record.destroy(1);
+            record.destroy(1);
         }
-        return result;                      // result of the last call
     }
 
     // Original: sub_417790 at 0x417790

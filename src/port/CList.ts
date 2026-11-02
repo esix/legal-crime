@@ -263,7 +263,7 @@ export class CList<T extends CRefItem = CRefItem> {
                 (this.tail as CListNode).setNext(0);
                 const newCursor = this.tail;
                 this.cursor = newCursor;
-                return newCursor;
+                return;
             }
         } else if (this.cursor !== this.head) {
             // middle case
@@ -276,9 +276,10 @@ export class CList<T extends CRefItem = CRefItem> {
             const newCursor = (oldNode as CListNode).getPrev();
             this.cursor = newCursor;
             if (oldNode === 0) {
-                return newCursor;
+                return;
             }
-            return oldNode.destroy(1);
+            oldNode.destroy(1);
+            return;
         } else {
             // head case
             this.head = (this.cursor as CListNode).getNext();
@@ -291,14 +292,13 @@ export class CList<T extends CRefItem = CRefItem> {
                 (this.head as CListNode).setPrev(0);
                 const newCursor = this.head;
                 this.cursor = newCursor;
-                return newCursor;
+                return;
             }
         }
         // zero head, tail, cursor
         this.head = 0;
         this.tail = 0;
         this.cursor = 0;
-        return 0;
     }
 
     // Original: sub_436cd0 at 0x436cd0
@@ -314,13 +314,11 @@ export class CList<T extends CRefItem = CRefItem> {
     // Called on the CList at the start of a CTickerTextList.
     /** Appends item at the tail (LIST_INSERT.BACK); deletes the item if insertion fails. */
     appendOrDeleteItem(item: T) {
-        let result: any = this.insertItem(LIST_INSERT.BACK, item);   // any: the insert's status, then the destructor's result
-        if ((result & 0xffff) !== 1) {
+        if ((this.insertItem(LIST_INSERT.BACK, item) & 0xffff) !== 1) {
             if ((item as T | 0) !== 0) {
-                result = item.destroy(1);
+                item.destroy(1);
             }
         }
-        return result;
     }
 
     // Original: sub_45c5e0 at 0x45c5e0

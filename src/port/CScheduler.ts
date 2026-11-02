@@ -94,21 +94,16 @@ export class CScheduler {
             }
         }
         this.cursorMinute = 0;
-        return result;
     }
 
     // Original: sub_416c16 at 0x416c16
     /** Advance day/hour/minute to the next non-empty bucket, freeing finished days */
     advanceToNextEvent() {
-        let count: number;
         const dayBuckets = this.pages[0][this.currentDay];
         if (dayBuckets) {
             const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
-            count = dayBuckets[idx].items.getCount();
-            // Divergence: the original returns only a 16-bit count; its upper 16 bits are leftover garbage, not
-            // modelled here. No caller uses the return value.
-            if (int16(count) !== 0) {
-                return count;
+            if (int16(dayBuckets[idx].items.getCount()) !== 0) {
+                return;
             }
         }
         for (;;) {
@@ -134,13 +129,11 @@ export class CScheduler {
             }
             if (this.pages[0][this.currentDay]) {
                 const idx = (Math.imul(this.currentHour, SCHED_MINUTES_PER_HOUR) + this.currentMinute) | 0;
-                count = (this.pages[0][this.currentDay] as CSchedulerBucket[])[idx].items.getCount();
-                if (int16(count) !== 0) {
+                if (int16((this.pages[0][this.currentDay] as CSchedulerBucket[])[idx].items.getCount()) !== 0) {
                     break;
                 }
             }
         }
-        return count;
     }
 
     // Original: sub_416d62 at 0x416d62
@@ -151,7 +144,7 @@ export class CScheduler {
         if (bucket.seek(LIST_OP.FIRST, 0)) {
             bucket.removeCurrent();
         }
-        return this.advanceToNextEvent();
+        this.advanceToNextEvent();
     }
 
     // Original: sub_416da0 at 0x416da0
@@ -173,7 +166,7 @@ export class CScheduler {
             } while (uint16(j) < SCHED_DAYS_PER_PAGE);
             i = int16(i + 1);
         } while (uint16(i) < SCHED_PAGE_COUNT);
-        return this.advanceToNextEvent();
+        this.advanceToNextEvent();
     }
 
     // Original: sub_416e35 at 0x416e35
@@ -203,7 +196,7 @@ export class CScheduler {
     // Original: sub_416ef8 at 0x416ef8
     /** Wrapper calling advanceToNextEvent; used at world init and reset */
     seekFirstEvent() {
-        return this.advanceToNextEvent();
+        this.advanceToNextEvent();
     }
 
     // Original: sub_416a97 at 0x416a97

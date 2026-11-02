@@ -66,24 +66,14 @@ export class CTickerTextList {
     // A duplicate record is not deleted here.
     /** Appends a CTickerText made from the record (it takes the record and deletes it) unless the same message is already listed. */
     addItemIfAbsent(item: CDatagram) {
-      let record: CDatagram | 0 = item;
-      let value: any = this.messages.moveFirst();   // any: an entry (moveFirst / moveNext) or matchesRecord's flag, alternately
-      let messageItem: CTickerText | 0 = value;
+      let messageItem = this.messages.moveFirst();
       while (messageItem !== 0) {
-        value = messageItem.matchesRecord(record as CDatagram);   // record is still set inside the loop
-        if (value === 0) {
-          value = this.messages.moveNext();
-          messageItem = value;
-        } else {
-          record = 0;
-          messageItem = 0;
+        if (messageItem.matchesRecord(item) !== 0) {
+          return;
         }
+        messageItem = this.messages.moveNext();
       }
-      if (record === 0) {
-        return value;                                   // already listed (matchesRecord's 1)
-      }
-      messageItem = new CTickerText().initTickerText(record);
-      return this.messages.appendOrDeleteItem(messageItem as CTickerText);
+      this.messages.appendOrDeleteItem(new CTickerText().initTickerText(item));
     }
 
     // Original: sub_45c563 at 0x45c563

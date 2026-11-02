@@ -59,9 +59,9 @@ import type { ElemPtr } from "../runtime/mem.ts";
 
 /**
  * The world's notification callback fn(context, value, code): code is a NOTIFY code, value the object it concerns (or
- * 0). Its result is returned by invokeNotifyCallback; no caller uses it.
+ * 0).
  */
-export type WorldNotifyCallback = (context: CApp, value: CGameObject | 0, code: number) => number | void;
+export type WorldNotifyCallback = (context: CApp, value: CGameObject | 0, code: number) => void;
 
 /**
  * The element type of each category list, by WORLD_LIST index (from the addToCategoryList calls: the buildings lists
@@ -623,26 +623,24 @@ export class CWorld {
             command.onBeforeIssue();
             (this.commandOutput as CGameOutput_Text).writeCommand(command);
             command.onAfterIssue();
-            // no caller reads the result
-            return crtOperatorDelete(command);
+            crtOperatorDelete(command);
+            return;
         }
         command.setWorld(this);
         command.onBeforeIssue();
         if (command.executesImmediately() !== 0) {
             const eventResult = command.onTimerEvent(FACTORY_EVENT.EXECUTE);
-            // onAfterIssue returns nothing, so the result is onTimerEvent's
             command.onAfterIssue();
             if (eventResult !== 0) {
-                return crtOperatorDelete(command);
+                crtOperatorDelete(command);
             }
-            return eventResult;
+            return;
         }
         const gameTime = this.getGameTimeValue();
         // next whole hour
         const nextPeriod = roundUpToNextPeriod(gameTime);
-        const result = this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, nextPeriod);
+        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, nextPeriod);
         command.onAfterIssue();
-        return result;
     }
 
     // Original: sub_43b340 at 0x43b340
@@ -880,9 +878,6 @@ export class CWorld {
         memmove(this.startPositions, packedPositions, byteCount);
         const count16 = int16(count);
         this.startPositionCount = count16;
-        // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. No
-        // caller reads the result.
-        return count16;
     }
 
     // Original: sub_43bdb7 at 0x43bdb7
@@ -1175,8 +1170,6 @@ export class CWorld {
     setBribeSharePercent(body: number, percent: number) {
         // The Float32Array store rounds like the original's x87 store to a float32 (percent already holds a float32).
         this.bribeSharePercents[int16(body)] = percent;
-        // no caller uses the result
-        return int16(body);
     }
 
     // Original: sub_41f140 at 0x41f140

@@ -149,19 +149,17 @@ export function shutdownAudio(app: CApp) {
 /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
 export function playSound(app: CApp, slotIndex: number, loop: number) {
     let slotIdx = slotIndex;
-    let res: any = app;   // any: the app, then call results
     if (app.audio === 0) {
-        return res;
+        return;
     }
-    res = app.config.getSoundVolume();
-    if (res === 0) {
-        return res;
+    if (app.config.getSoundVolume() === 0) {
+        return;
     }
     if (!(slotIdx < SOUND_SLOT_COUNT)) {
         slotIdx = 0;
     }
     // slotIdx is never negative: every caller passes a non-negative index.
-    return app.soundSlots[slotIdx].playSound(loop);
+    app.soundSlots[slotIdx].playSound(loop);
 }
 
 // Original: sub_41eaa0 at 0x41eaa0

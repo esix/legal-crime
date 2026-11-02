@@ -39,40 +39,28 @@ export class CObList<T extends CGameObject | CVictoryCondition = any> {
     }
 
     // Original: sub_416a20 at 0x416a20
-    // The count is a 16-bit value.
-    /** Remove every element equal to item; return removed count */
+    /** Remove every element equal to item */
     removeAll(item: T) {
-        let removedCount = 0;
         let entry = this.seek(LIST_OP.FIRST, 0);
         if (entry) {
             do {
                 if (entry === item) {
                     this.removeCurrent();
-                    removedCount = (removedCount + 1) & 0xffff;   // 16-bit counter
                 }
                 entry = this.seek(LIST_OP.NEXT, 0);
             } while (entry);
         }
-        return removedCount;
     }
 
     // Original: sub_416a62 at 0x416a62
-    // Returns the result of the last call made (CList removeCurrent, or the wrapper's deleting destructor); no caller
-    // reads it.
     /** Unlink the cursor element and delete its wrapper */
     removeCurrent() {
         const list = this.items;
         const current = list.getCurrentItem();
-        // If the list is empty, CList.removeCurrent returns without setting a result (undefined here), so the original
-        // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
-        // and CObList do the same.
-        const listEmpty = list.itemCount === 0;
-        let result: any = list.removeCurrent();   // any: removeCurrent's result, the cursor item or the destructor's result
-        if (listEmpty) result = current;
+        list.removeCurrent();
         if (current) {
-            result = current.destroy(1);
+            current.destroy(1);
         }
-        return result;                         // result of the last call
     }
 
     // Original: sub_414c40 at 0x414c40

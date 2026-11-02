@@ -28,7 +28,7 @@ export class CMsgLog {
     /** Removes and deletes every message, then resets the list. */
     clearMessages() {
       this.messages.deleteAllItems();                // (inlined in the original)
-      return this.messages.destroyList();
+      this.messages.destroyList();
     }
 
     // Original: sub_43c563 at 0x43c563

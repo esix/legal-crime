@@ -38,10 +38,9 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_4449b0 at 0x4449b0
-    // Returns the last list-call result (0).
     /** Pops and deletes every item, keeping the list itself alive. */
     clearItems() {
-      return this.items.deleteAllItems();               // the original's inline loop makes the same calls
+      this.items.deleteAllItems();               // the original's inline loop makes the same calls
     }
 
     // Original: sub_444a21 at 0x444a21

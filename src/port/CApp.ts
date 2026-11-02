@@ -257,17 +257,12 @@ export class CApp {
     // CWorld notification callback used once the game screen exists. Unless the low word of code is
     // NOTIFY.SELECTION_REMOVED, posts WM_WORLD_NOTIFY to the main window with wParam = (int16)code sign-extended and
     // lParam = value.
-    // Returns a 16-bit value.
     /** World callback: posts WM_WORLD_NOTIFY (code, value) to the main window unless code is SELECTION_REMOVED. */
     forwardWorldNotify(value: CGameObject | 0, code: number) {
         const code16 = code & 0xffff;
         if (code16 !== NOTIFY.SELECTION_REMOVED) {
-            const postResult = PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, int16(code16), value);
-            // Divergence: on this path the original sets only the low word of the result, PostMessageA's low word; its
-            // upper half is stale. No caller uses the result.
-            return postResult & 0xffff;
+            PostMessageA(G.mainWindow, WM_WORLD_NOTIFY, int16(code16), value);
         }
-        return code16;
     }
 
     // Original: sub_419337 at 0x419337
@@ -728,7 +723,7 @@ export class CApp {
     }
 
     /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
-    playSound(slotIndex: number, loop: number) { return playSound(this, slotIndex, loop); }
+    playSound(slotIndex: number, loop: number) { playSound(this, slotIndex, loop); }
 
     // Original: sub_41e970 at 0x41e970
     /** Records the cursor index (CURSOR) and shows that cursor. */
@@ -756,7 +751,7 @@ export class CApp {
     }
 
     /** Applies a volume level to every sound slot. */
-    setSoundVolume(level: number) { return setSoundVolume(this, level); }
+    setSoundVolume(level: number) { setSoundVolume(this, level); }
 
     // Original: sub_41ea00 at 0x41ea00
     /** Deletes the current info window and stores the new one and its mode (INFO_WINDOW_MODE). */
@@ -783,7 +778,7 @@ export class CApp {
     }
 
     /** Stops a sound slot and rewinds it to position 0. */
-    stopSound(slotIndex: number) { return stopSound(this, slotIndex); }
+    stopSound(slotIndex: number) { stopSound(this, slotIndex); }
 
     // Original: sub_43dd70 at 0x43dd70
     /** Returns the game-won flag. */

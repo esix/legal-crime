@@ -42,38 +42,27 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_4174c0 at 0x4174c0
-    // Returns the 16-bit count of removed events.
-    /** Remove every event whose target is item; return removed count */
+    /** Remove every event whose target is item */
     removeAll(item: CGameObject) {
-        let removedCount = 0;
         let entry = this.seek(LIST_OP.FIRST, 0);
         if (entry) {
             do {
                 if (entry === item) {
                     this.removeCurrent();
-                    removedCount = (removedCount + 1) & 0xffff;   // 16-bit counter
                 }
                 entry = this.seek(LIST_OP.NEXT, 0);
             } while (entry);
         }
-        return removedCount;
     }
 
     // Original: sub_417504 at 0x417504
-    // Returns the result of the last call made (CList removeCurrent, or the record's deleting destructor).
     /** Unlink the cursor event and delete its record */
     removeCurrent() {
         const current = this.seekRecord(LIST_OP.CURRENT, 0);
-        // If the list is empty, CList.removeCurrent returns without setting a result (undefined here), so the original
-        // still holds the cursor lookup's result (0): modelled by listEmpty. CCoarseSchedulerBucket, CSchedulerBucket
-        // and CObList do the same.
-        const listEmpty = this.items.itemCount === 0;
-        let result: any = this.items.removeCurrent();   // any: removeCurrent's result, the cursor item or the destructor's result
-        if (listEmpty) result = current;
+        this.items.removeCurrent();
         if (current) {
-            result = current.destroy(1);
+            current.destroy(1);
         }
-        return result;                         // result of the last call
     }
 
     // Original: sub_417810 at 0x417810

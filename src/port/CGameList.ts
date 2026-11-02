@@ -64,11 +64,9 @@ export class CGameList {
     }
 
     // Original: sub_43e113 at 0x43e113
-    // Returns the result of the last call made (the list insert or the item's deleting destructor).
     /** Inserts a game record at its position for the current sort mode; deletes it if insert fails. */
     insertSorted(item: CGameSessionInfo) {
       let atHead = 1;
-      let result;
       // where the item goes: BACK (no record sorts after it), else before the first record it sorts before (FRONT
       // when that is the head, BEFORE the cursor otherwise)
       let insertMode;
@@ -96,8 +94,7 @@ export class CGameList {
               case GAME_SORT.VERSION: {
                 const itemKey = item.getSessionVersionText();
                 const curKey = cur.getSessionVersionText();
-                result = strcmp(curKey, itemKey);
-                greater = result > 0;
+                greater = strcmp(curKey, itemKey) > 0;
                 break;
               }
               case GAME_SORT.HOST_NAME: {
@@ -115,22 +112,19 @@ export class CGameList {
               case GAME_SORT.MAP_NAME: {
                 const itemKey = item.getSessionMapName();
                 const curKey = cur.getSessionMapName();
-                result = strcmp(curKey, itemKey);
-                greater = result > 0;
+                greater = strcmp(curKey, itemKey) > 0;
                 break;
               }
               case GAME_SORT.DESCRIPTION: {
                 const itemKey = item.getSessionDescription();
                 const curKey = cur.getSessionDescription();
-                result = strcmp(curKey, itemKey);
-                greater = result > 0;
+                greater = strcmp(curKey, itemKey) > 0;
                 break;
               }
               case GAME_SORT.GAME_TYPE: {
                 const itemKey = G.gameTypeNames[int16(item.getSessionGameOption())];
                 const curKey = G.gameTypeNames[int16(cur.getSessionGameOption())];
-                result = strcmp(curKey, itemKey);
-                greater = result > 0;
+                greater = strcmp(curKey, itemKey) > 0;
                 break;
               }
               default:                      // not an int32 (never stored: setSortMode stores mode | 0)
@@ -149,20 +143,18 @@ export class CGameList {
           }
         }
       }
-      result = this.gameRecords.insertItem(insertMode, item);
-      if ((result & 0xffff) === 1) {
-        return result;
+      if ((this.gameRecords.insertItem(insertMode, item) & 0xffff) === 1) {
+        return;
       }
       if ((item as CGameSessionInfo | 0) !== 0) {
-        result = item.destroy(1);
+        item.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_43e2f2 at 0x43e2f2
     /** Removes the record at the list cursor. */
     removeCurrentItem() {
-      return this.gameRecords.removeCurrent();
+      this.gameRecords.removeCurrent();
     }
 
     // Original: sub_43e305 at 0x43e305

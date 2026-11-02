@@ -41,11 +41,9 @@ export class CServerList {
     }
 
     // Original: sub_45efb3 at 0x45efb3
-    // Returns the result of the last call made (the insert result, or the item's destroy result).
     /** Inserts a record at its sorted position per the sort mode; deletes it if the insert fails. */
     insertSorted(item: CGameServerEntry) {
       let atHead = 1;
-      let result;
       // where the item goes: BACK (no record sorts after it), else before the first record it sorts before (FRONT
       // when that is the head, BEFORE the cursor otherwise)
       let insertMode;
@@ -59,17 +57,14 @@ export class CServerList {
           if (sortKind === SERVER_SORT.NAME) {
             const itemKey = item.getEntryName();
             const curKey = cur.getEntryName();
-            result = strcmp(curKey, itemKey);
-            greater = result > 0;
+            greater = strcmp(curKey, itemKey) > 0;
           } else if (sortKind === SERVER_SORT.COMMENT) {
             const itemKey = item.getEntryComment();
             const curKey = cur.getEntryComment();
-            result = strcmp(curKey, itemKey);
-            greater = result > 0;
+            greater = strcmp(curKey, itemKey) > 0;
           } else if (sortKind === SERVER_SORT.NUMBER) {
             const itemNumber = item.getEntryNumber();
             const curNumber = cur.getEntryNumber();
-            result = itemNumber;
             greater = (itemNumber | 0) > (curNumber | 0);
           }
           // any other mode: never greater
@@ -85,14 +80,12 @@ export class CServerList {
           }
         }
       }
-      result = this.records.insertItem(insertMode, item);
-      if ((result & 0xffff) === 1) {
-        return result;
+      if ((this.records.insertItem(insertMode, item) & 0xffff) === 1) {
+        return;
       }
       if ((item as CGameServerEntry | 0) !== 0) {
-        result = item.destroy(1);
+        item.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_45f0f8 at 0x45f0f8

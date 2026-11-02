@@ -256,9 +256,9 @@ export class CMoneyWindow {
       if (mx > 0x1c2 && mx < 0x226 && my > 0x1a2 && my < 0x1bb) {
         this.hoveredButton = 2;
       }
-      let res = this.hoveredButton;
-      if (res > 0 && res !== prevHovered) {
-        res = G.app.playSound(SOUND.SELECT, 0);
+      const hovered = this.hoveredButton;
+      if (hovered > 0 && hovered !== prevHovered) {
+        G.app.playSound(SOUND.SELECT, 0);
       }
     }
 

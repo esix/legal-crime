@@ -67,18 +67,17 @@ export class CSoundSlot {
     }
 
     // Original: sub_408780 at 0x408780
-    /** Plays the sound from the start (restarting it if it is playing), looping optionally; returns 1. */
+    /** Plays the sound from the start (restarting it if it is playing), looping optionally. */
     playSound(loop: number) {
         const sound: Sound | 0 = this.soundBuffer;
         if (sound === 0) {
-            return 1;
+            return;
         }
         if (sound.isPlaying()) {
             this.stopSound();
             this.rewind();
         }
         sound.play(loop !== 0);
-        return 1;
     }
 
     // Original: sub_408980 at 0x408980
@@ -106,7 +105,6 @@ export class CSoundSlot {
         if (this.soundBuffer) {
             this.soundBuffer.stop();
         }
-        return 0;
     }
 
     // Original: sub_41ee40 at 0x41ee40

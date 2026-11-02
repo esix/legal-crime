@@ -360,9 +360,9 @@ export class CAllyWindow {
           this.hoveredButton = 1;
         }
       }
-      let retVal = this.hoveredButton;
-      if ((retVal | 0) > -1 && retVal !== oldHover) {
-        retVal = G.app.playSound(SOUND.SELECT, 0);
+      const hovered = this.hoveredButton;
+      if ((hovered | 0) > -1 && hovered !== oldHover) {
+        G.app.playSound(SOUND.SELECT, 0);
       }
     }
 
