@@ -376,8 +376,8 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
         if (packet) {
             const playerName = app.config.getPlayerName();
             packet.writeNoticeMessage(playerName, app.gameEndMessage, 0);
-            const comm = app.gameComm;
-            if (comm.sendPacket(packet) === 0 && packet) {
+            const noticeComm = app.gameComm;
+            if (noticeComm.sendPacket(packet) === 0 && packet) {
                 packet.destroy(1);
             }
             Sleep(LEAVE_NOTICE_FLUSH_MS);
