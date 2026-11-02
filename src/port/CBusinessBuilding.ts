@@ -417,7 +417,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (districtClass === DISTRICT_CLASS.CENTER) {
         if (this.localRelation !== RELATION.UNSEEN) {
           const tier = BUSINESS_TYPES[this.businessType].tier;
-          if (tier === 4) return BUILDING_PORTRAIT.CENTER;
+          if (tier === 4) return BUILDING_PORTRAIT.CENTER;   // (no building reaches tier 4; see tier in gameData.ts)
           if (tier === 3) return BUSINESS_PORTRAIT.CENTER_TIER3;
           if (tier === 2) return BUSINESS_PORTRAIT.CENTER_TIER2;
           return BUSINESS_PORTRAIT.MIDDLE_TIER2;   // the same portrait
