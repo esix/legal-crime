@@ -26,6 +26,9 @@ import type { CApp, CTextWidget } from "../classes.ts";
 
 // retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
 // uses (1011, not 1000) to turn a period into ticks per second and back.
+// sendPacket only queues the "I left game!" NOTICE: this wait is all the time the comm's thread has to send it before
+// teardownGameSession stops the comm.
+const LEFT_GAME_NOTICE_FLUSH_MS = 1000;
 const MIN_SYNC_SAMPLES = 0xf;
 const MIN_FRAME_SAMPLES = 0xa;
 const MIN_FRAME_MS = 0x32;
@@ -527,7 +530,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
                     if (sent === 0 && packet) {
                         packet.destroy(1);
                     }
-                    Sleep(0x3e8);
+                    Sleep(LEFT_GAME_NOTICE_FLUSH_MS);
                 }
             }
             teardownGameSession(app, 0);

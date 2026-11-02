@@ -541,7 +541,7 @@ export function createNetworkGameWorld(app: CApp) {
         return 3;
     }
     (app.world as CWorld).issueCommand(setupControl);
-    crtSleep(1);
+    crtSleep(1);                                        // a second's pause (the original's; its reason is not known)
     const entryList = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
     app.playerList.clearItems();
     let entry = entryList.popFirstItem();

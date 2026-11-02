@@ -1149,7 +1149,7 @@ export class CWorld {
         this.localPlayerNumber = 0;
         this.initTurnState();
         this.createCommandStreams(comm);
-        // sleep one second
+        // A second's pause (the original's; its reason is not known).
         crtSleep(1);
         return this;
     }
