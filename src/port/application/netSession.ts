@@ -62,9 +62,9 @@ export function startNetSession(app: CApp, isHost: number) {
     return joinNetSession(app);
 }
 
-// Helper (not an original function): the host's side of a session (step 4 of the session order in CGameCommunication.ts):
-// creates the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), starts it, then the new-game screen.
-// Returns 0, 4 (no socket), 5 (the comm did not start) or 6 (no new-game screen).
+// Helper (not an original function): the host's side of a session (step 4 of the session order in
+// CGameCommunication.ts): creates the comm object (server comm or peer-to-peer comm, per shouldUseServerComm), starts
+// it, then the new-game screen. Returns 0, 4 (no socket), 5 (the comm did not start) or 6 (no new-game screen).
 function hostNetSession(app: CApp): number {
     app.isJoinPending = 0;
     app.clearScreen(1, 0, 0);
@@ -112,10 +112,11 @@ function hostNetSession(app: CApp): number {
     return 0;
 }
 
-// Helper (not an original function): the joiner's side of a session (step 5 of the session order in CGameCommunication.ts):
-// takes the chosen game from the game list and checks it against G.versionAndUnlicensedFlag (low word a flag, high word the
-// version), then sends the JOIN_REQUEST datagram and opens the join screen, or shows a CInfoWindow error. Returns 0 (also
-// after the error window), 1 (no chosen game, or the error window did not open) or 7 (no join screen).
+// Helper (not an original function): the joiner's side of a session (step 5 of the session order in
+// CGameCommunication.ts): takes the chosen game from the game list and checks it against G.versionAndUnlicensedFlag
+// (low word a flag, high word the version), then sends the JOIN_REQUEST datagram and opens the join screen, or shows a
+// CInfoWindow error. Returns 0 (also after the error window), 1 (no chosen game, or the error window did not open) or 7
+// (no join screen).
 function joinNetSession(app: CApp): number {
     const session = app.gameList.findChosenSession();
     if (!session) {

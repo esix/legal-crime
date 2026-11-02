@@ -35,8 +35,8 @@ const DEFAULT_KEEPALIVE_MS = 1500;
 const DEFAULT_RETRY0_MS = 99;
 const DEFAULT_RETRY_MS = 2000;
 
-// Whether this player's turn is past the drop turn, modulo 0x80 (the case handlePlayerDroppedNotice relays a dropped player's
-// archived turn packets in): 0 follows 0x7f, and 0x7f does not follow 0.
+// Whether this player's turn is past the drop turn, modulo 0x80 (the case handlePlayerDroppedNotice relays a dropped
+// player's archived turn packets in): 0 follows 0x7f, and 0x7f does not follow 0.
 function isPastDropTurn(curTurn: number, dropTurn: number): boolean {
   if (dropTurn === 0x7f && curTurn === 0) {
     return true;
@@ -366,8 +366,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): every PING_INTERVAL_MS, when enabled and there is more than one slot, records the
-    // ping time in every slot and broadcasts a ping.
+    // Helper (not an original function): every PING_INTERVAL_MS, when enabled and there is more than one slot, records
+    // the ping time in every slot and broadcasts a ping.
     private sendPingIfDue(): void {
       if (this.isPingEnabled !== 0 && int16(this.playerSlots.getCount()) > 1 &&
           (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
@@ -386,8 +386,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): drains the socket. A datagram from a connected slot goes to that slot's received
-    // packets; one from an unknown address is dispatched if it is a link JOIN_REQUEST; every other one is deleted.
+    // Helper (not an original function): drains the socket. A datagram from a connected slot goes to that slot's
+    // received packets; one from an unknown address is dispatched if it is a link JOIN_REQUEST; every other one is
+    // deleted.
     private receivePendingDatagrams(srcAddr: SockAddrIn, addrOut: SockAddrIn): void {
       let packet: CPacketAck | 0;
       while ((packet = this.receiveDatagram()) !== 0) {
@@ -412,8 +413,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): takes one received packet per slot per pass, until a pass finds none: link control
-    // (dispatchControlPacket), text control (routeMessagePacket) or a game packet (routeGamePacket).
+    // Helper (not an original function): takes one received packet per slot per pass, until a pass finds none: link
+    // control (dispatchControlPacket), text control (routeMessagePacket) or a game packet (routeGamePacket).
     private dispatchReceivedPackets(): void {
       const slots = this.playerSlots;
       let anyReceived = 0;                                   // int16 flag
@@ -462,8 +463,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       } while ((anySent & 0xffff) !== 0);
     }
 
-    // Helper (not an original function): for each slot, resends its overdue packets, and sends a keep-alive when nothing was
-    // sent to it for keepAliveInterval. Returns the number of connected in-game slots (the drop rule's activeCount).
+    // Helper (not an original function): for each slot, resends its overdue packets, and sends a keep-alive when
+    // nothing was sent to it for keepAliveInterval. Returns the number of connected in-game slots (the drop rule's
+    // activeCount).
     private resendAndKeepAlive(): number {
       let activeCount = 0;                                     // int16 count
       let slot = this.playerSlots.moveFirst();
@@ -507,10 +509,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       return activeCount;
     }
 
-    // Helper (not an original function): the drop rule. A connected slot silent for DROP_SILENCE_MS is disconnected here
-    // (dropPlayer broadcasts a PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected slot is
-    // removed, and a DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop notices
-    // (activeCount: the connected in-game slots) and its drop turn is the current turn.
+    // Helper (not an original function): the drop rule. A connected slot silent for DROP_SILENCE_MS is disconnected
+    // here (dropPlayer broadcasts a PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected
+    // slot is removed, and a DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop
+    // notices (activeCount: the connected in-game slots) and its drop turn is the current turn.
     private applyDropRule(activeCount: number): void {
       let slot = this.playerSlots.moveFirst();
       if (slot !== 0) {
@@ -815,8 +817,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       newSlot.setAckSequence(packet.getSequence());
     }
 
-    // Helper (not an original function): the joiner's side of JOIN_ACCEPTED: the new id goes to the first slot (the link to
-    // the host, as its sender id), to a new slot for this player itself and to localPlayerId.
+    // Helper (not an original function): the joiner's side of JOIN_ACCEPTED: the new id goes to the first slot (the
+    // link to the host, as its sender id), to a new slot for this player itself and to localPlayerId.
     private addOwnSlotOnJoinAccepted(packet: CPacketAck): void {
       const playerId = packet.readControlPlayerId();
       const slots = this.playerSlots;
@@ -832,11 +834,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.localPlayerId = int8(playerId);
     }
 
-    // Helper (not an original function): a PLAYER_DROPPED notice is ignored when this player sent it, when the dropped slot
-    // is unknown, or when this player's own slot is not in the game. Otherwise it counts in the dropped slot's
-    // dropNoticeCount (see applyDropRule) and disconnects the slot if it was still connected. Unless the notice's drop turn
-    // is the current turn, a player past it relays the dropped player's archived packets to the notice's sender, and any
-    // other takes it as the slot's drop turn.
+    // Helper (not an original function): a PLAYER_DROPPED notice is ignored when this player sent it, when the dropped
+    // slot is unknown, or when this player's own slot is not in the game. Otherwise it counts in the dropped slot's
+    // dropNoticeCount (see applyDropRule) and disconnects the slot if it was still connected. Unless the notice's drop
+    // turn is the current turn, a player past it relays the dropped player's archived packets to the notice's sender,
+    // and any other takes it as the slot's drop turn.
     private handlePlayerDroppedNotice(packet: CPacketAck): void {
       // Original bug: if the sscanf assigns fewer fields the original keeps stack garbage; 0 here.
       const drop = packet.readPlayerDroppedNotice();
@@ -870,9 +872,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
     }
 
-    // Helper (not an original function): a turn packet of a dropped player, relayed by another player. Ignored when either
-    // slot is unknown or the dropped slot's drop turn is the current turn. The first relayer becomes the slot's recovery
-    // peer: only its packets are queued in the slot, the others are deleted.
+    // Helper (not an original function): a turn packet of a dropped player, relayed by another player. Ignored when
+    // either slot is unknown or the dropped slot's drop turn is the current turn. The first relayer becomes the slot's
+    // recovery peer: only its packets are queued in the slot, the others are deleted.
     private queueRelayedTurnPacket(packet: CPacketAck): void {
       const relayed = packet.unwrapRelayedPacket();
       const turnPacket = relayed.packet;

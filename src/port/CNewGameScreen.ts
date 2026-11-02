@@ -536,7 +536,7 @@ export class CNewGameScreen {
 
     // Original: sub_4262e0 at 0x4262e0
     // Network message handler (list server). A GAME_REGISTERED message → reads registeredSessionId and registeredGameKey
-    // from it (the game list knows the hosted game by this session id, see updateNetworkAnnouncements). The message is
+    // from it (the game list knows the hosted game by this session id, see refreshTitleFromGameList). The message is
     // always deleted.
     // (The original returns the message type or the destructor's result; both callers ignore it.)
     /** Reads a GAME_REGISTERED message into the screen's fields, then deletes the message. */
@@ -565,7 +565,7 @@ function focusTextInput(input: CTextWidget) {
 }
 
 // Helper (not an original function): sends a KICK_PLAYER packet for the player entry; a packet the comm does not take
-// is deleted (handleMouseDown's kick and back buttons).
+// is deleted (kickSelectedPlayers, kickOthersAndCancelGame).
 function sendKick(comm: GameCommunication | 0, item: CGameSetupPlayer) {
   const packet = new CPacket().initPacket();
   const playerId = item.getPlayerId();
@@ -596,7 +596,8 @@ function showListServerLostWindow() {
 }
 
 // Helper (not an original function): re-announces the hosted game through the list server link (GAME_ANNOUNCE, answered
-// by GAME_REGISTERED): ANNOUNCE_RETRY_MS after a change of the description or the options, else every ANNOUNCE_PERIOD_MS.
+// by GAME_REGISTERED): ANNOUNCE_RETRY_MS after a change of the description or the options, else every
+// ANNOUNCE_PERIOD_MS.
 function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLink, listComm: CCListCommunication | 0, announceConfig: CAppConfig) {
   const descInput = screen.gameDescriptionInput;
   if (strlen(descInput.getText()) !== screen.lastDescriptionLength) {
@@ -614,9 +615,9 @@ function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLi
 }
 
 // Helper (not an original function): fills the GAME_ANNOUNCE message. The original writes this three times, by case: an
-// unlicensed game announces DEMO_GAME_TYPE; a server comm's message also carries the game server's address; any other takes
-// the config's game type. Each case makes its calls in this order: each argument list is evaluated last argument first,
-// as the original pushes it.
+// unlicensed game announces DEMO_GAME_TYPE; a server comm's message also carries the game server's address; any other
+// takes the config's game type. Each case makes its calls in this order: each argument list is evaluated last argument
+// first, as the original pushes it.
 function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announceConfig: CAppConfig, listComm: CCListCommunication | 0) {
   const isUnlicensed = uint16(G.versionAndUnlicensedFlag) !== 0;
   const withHost = !isUnlicensed && G.app.shouldUseServerComm() !== 0;
@@ -640,7 +641,8 @@ function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announce
 }
 
 // Helper (not an original function): the once-a-second packets to the players: before the host has its slot, the
-// CONTROL_MSG.JOIN_REQUEST; then its PLAYER_INFO and the GAME_SETTINGS, and every 17th time a prune of the player entries.
+// CONTROL_MSG.JOIN_REQUEST; then its PLAYER_INFO and the GAME_SETTINGS, and every 17th time a prune of the player
+// entries.
 function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication | 0, config: CAppConfig, listComm: CCListCommunication | 0) {
   const statusPacket = new CPacket().initPacket();  // new memory is zero-filled
   if (screen.localPlayerId < 1) {
@@ -687,7 +689,8 @@ function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication 
   }
 }
 
-// Helper (not an original function): the screen's title follows the description the game list holds for the registered session.
+// Helper (not an original function): the screen's title follows the description the game list holds for the registered
+// session.
 function refreshTitleFromGameList(screen: CNewGameScreen) {
   const gameList = G.app.getGameList();   // (the original tests it for NULL: never, it is a CApp member)
   let session = gameList.getFirstOrNextItem(1);
@@ -748,8 +751,8 @@ function kickSelectedPlayers(screen: CNewGameScreen, comm: GameCommunication | 0
   }
 }
 
-// Helper (not an original function): the back button: every other player gets a KICK_PLAYER, and everyone the NOTICE that
-// this game will not start.
+// Helper (not an original function): the back button: every other player gets a KICK_PLAYER, and everyone the NOTICE
+// that this game will not start.
 function kickOthersAndCancelGame(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const entryList = screen.playerEntries;
   let item = entryList.getFirstOrNextItem(1);

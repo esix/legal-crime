@@ -21,7 +21,7 @@ import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // parseControlType). They manage the connections of the UDP game communication (CCUDPGameCommunication
 // .dispatchControlPacket on the host and the joining side, CCUDPGameServerComm.applyControlPacket).
 export const LINK_CONTROL_MSG = {
-    JOIN_REQUEST: 0xa,            // the real join: comm.start sends it; the host's dispatchControlPacket makes the slot
+    JOIN_REQUEST: 0xa,            // the real join: comm.start sends it; the host's admitJoiningPlayer makes the slot
     JOIN_ACCEPTED: 0xb,           // the player id the host assigned
     PLAYER_TABLE: 0xc,            // the slot count, then each slot's id and address
     GAME_FULL: 0xd,
