@@ -255,53 +255,46 @@ export class CStartNetScreen {
     // State machine on leaveState (-1/0/1) while joinedSlot >= 0: state 0 queues a LOBBY_LEAVE message in
     // pendingMessages and goes to state 1 (also when the datagram could not be allocated; it stays in state 0 when
     // the queue insert fails); state 1 resets chatLines,
-    // joinedSlot, hostSockAddr and the state. Returns the result of the last call on each path, as the original.
+    // joinedSlot, hostSockAddr and the state. (The original returns the result of its last call; the only caller ignores it.)
     // Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
     // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
     /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and host sockaddr. */
-    stepLeaveGameHandshake() {
-      let result: any = readTickCount();   // any: reused for a tick, the leave state, a count, a port, datagrams and statuses
+    stepLeaveGameHandshake(): void {
+      readTickCount();                                    // kept: the original calls it and ignores the result
       // sign of the 16-bit value
       if (int16(this.joinedSlot) < 0) {
         this.leaveState = -1;
-        return result;
+        return;
       }
-      result = this.leaveState;
-      if (result !== 0) {
-        if (result !== 1) {
-          return result;
+      const state = this.leaveState;
+      if (state !== 0) {
+        if (state !== 1) {
+          return;
         }
-        result = countPendingPackets(this.pendingMessages);
-        if ((result | 0) <= 0) {                          // (sic) waits while nothing is pending; see above
-          return result;
+        if ((countPendingPackets(this.pendingMessages) | 0) <= 0) {   // (sic) waits while nothing is pending; see above
+          return;
         }
         this.chatLines.deleteAllItems();
         this.joinedSlot = -1;
         memset(this.hostSockAddr, 0, 0x10);
-        result = unportedHtons(NET_PORT.LOBBY);
-        this.hostSockAddr.sinPort = result & 0xffff;
+        this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
         this.leaveState = -1;
-        return result;
+        return;
       }
-      let msg: CDatagram | 0 = new CDatagram();
-      result = msg;
-      result = msg.initDatagram();
-      msg = result;
+      const msg = new CDatagram().initDatagram();
       if (msg !== 0) {
         const seq = this.nextMessageSequence();
         const slot = this.getJoinedSlot();
         msg.buildLobbyLeave(seq, slot);
         msg.setPeerAddress(this.hostSockAddr);
-        result = addPendingPacket(this.pendingMessages, msg, seq);
-        if (result !== 0) {
+        if (addPendingPacket(this.pendingMessages, msg, seq) !== 0) {
           if ((msg as CDatagram | 0) !== 0) {
-            result = msg.destroy(1);
+            msg.destroy(1);
           }
-          return result;
+          return;
         }
       }
       this.leaveState = 1;
-      return result;
     }
 
     // Original: sub_434700 at 0x434700
@@ -574,9 +567,9 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4366a5 at 0x4366a5
-    // packet is a CDatagram. Returns the result of the last call on the path taken.
+    // packet is a CDatagram. (The original returns the result of its last call; the only caller ignores it.)
     /** Handles a lobby packet: acks lobby messages, chat lines, player list, ticker messages, acks; frees it. */
-    handleNetworkPacket(packet: CDatagram) {
+    handleNetworkPacket(packet: CDatagram): void {
       const listComm = G.app.getListCommunication();
       // Original bug: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
       // then sends its stack garbage; 0 is sent here.
@@ -595,8 +588,8 @@ export class CStartNetScreen {
           }
         }
       }
-      let result: any = packet.getMessageType();   // any: the message type, then 0 or the destructor's result
-      if (result === DATAGRAM_TYPE.CONNECT_STATUS) {
+      const messageType = packet.getMessageType();
+      if (messageType === DATAGRAM_TYPE.CONNECT_STATUS) {
         if (this.isListServerConnected === 0) {
           this.silentTickCount = 0;
         }
@@ -604,13 +597,15 @@ export class CStartNetScreen {
         if (status !== null) {
           this.serverStatus = status;
         }
-      } else if (result === DATAGRAM_TYPE.TICKER_MESSAGE) {
-        return this.tickerMessages.addItemIfAbsent(packet);
-      } else if (result === DATAGRAM_TYPE.LIST_RECORD || result === DATAGRAM_TYPE.LIST_REMOVE) {
-        return result;
-      } else if (result === DATAGRAM_TYPE.LOBBY_PLAYER) {
-        return addOrUpdatePlayer(this.lobbyPlayers, packet);
-      } else if (result === DATAGRAM_TYPE.LOBBY_CHAT) {
+      } else if (messageType === DATAGRAM_TYPE.TICKER_MESSAGE) {
+        this.tickerMessages.addItemIfAbsent(packet);
+        return;
+      } else if (messageType === DATAGRAM_TYPE.LIST_RECORD || messageType === DATAGRAM_TYPE.LIST_REMOVE) {
+        return;
+      } else if (messageType === DATAGRAM_TYPE.LOBBY_PLAYER) {
+        addOrUpdatePlayer(this.lobbyPlayers, packet);
+        return;
+      } else if (messageType === DATAGRAM_TYPE.LOBBY_CHAT) {
         const info = packet.readLobbyChat();
         if (info !== null) {
           const chatList = this.chatLines;
@@ -619,56 +614,52 @@ export class CStartNetScreen {
             addChatLine(chatList, format("%s: %s", info.name, info.text), info.sequence);
           }
         }
-        result = 0;                                       // the original returns ReleaseDC's DD_OK here
-      } else if (result === DATAGRAM_TYPE.LOBBY_ACK) {
-        return removeAckedPacket(this.pendingMessages, packet);
+      } else if (messageType === DATAGRAM_TYPE.LOBBY_ACK) {
+        removeAckedPacket(this.pendingMessages, packet);
+        return;
       }
       if ((packet as CDatagram | 0) !== 0) {
-        result = packet.destroy(1);
+        packet.destroy(1);
       }
-      return result;
     }
 
     // Original: sub_4368a0 at 0x4368a0
-    // Periodic connect/retry step. Returns the result of the last call on the path taken.
+    // Periodic connect/retry step. (The original returns the result of its last call; the only caller ignores it.)
     /** Joins the selected server's lobby (LOBBY_JOIN), or every 5 s sends a LOBBY_PLAYER keep-alive and prunes players. */
-    updateGameConnection() {
+    updateGameConnection(): void {
       const config = G.app.getConfig();
       G.app.getListCommunication();                       // kept: the original calls it and ignores the result
       if ((this.leaveState | 0) >= 0) {
-        return pruneAbsentPlayers(this.lobbyPlayers);
+        pruneAbsentPlayers(this.lobbyPlayers);
+        return;
       }
-      let result;
       // sign of the 16-bit value
       if (int16(this.joinedSlot) >= 0) {
-        result = readTickCount();
-        if ((result | 0) <= ((this.lastKeepaliveTick + LOBBY_KEEPALIVE_MS) | 0)) {
-          return result;
+        if ((readTickCount() | 0) <= ((this.lastKeepaliveTick + LOBBY_KEEPALIVE_MS) | 0)) {
+          return;
         }
-        result = readTickCount();
-        this.lastKeepaliveTick = result | 0;
+        this.lastKeepaliveTick = readTickCount() | 0;
         if ((this.keepaliveCounter | 0) > 2) {
           this.keepaliveCounter = 0;
           const keepalive = new CDatagram().initDatagram();
-          result = keepalive;
           if (keepalive !== 0) {
             const seq = this.nextMessageSequence();
             const locationName = config.getLocationName();
             const playerName = config.getPlayerName();
             keepalive.buildLobbyPlayer(seq, int16(this.joinedSlot), playerName, locationName);
             keepalive.setPeerAddress(this.hostSockAddr);
-            result = addPendingPacket(this.pendingMessages, keepalive, seq);
+            addPendingPacket(this.pendingMessages, keepalive, seq);
           }
         } else {
           this.keepaliveCounter = (this.keepaliveCounter + 1) | 0;
         }
         if ((this.pruneCounter | 0) > 3) {
           this.pruneCounter = 0;
-          result = pruneAbsentPlayers(this.lobbyPlayers);
-          return result;
+          pruneAbsentPlayers(this.lobbyPlayers);
+          return;
         }
         this.pruneCounter = (this.pruneCounter + 1) | 0;
-        return result;
+        return;
       }
       let entry = this.serverList.iterateEntries(1);
       if (entry !== 0 && entry.isSelected() === 0) {
@@ -680,37 +671,33 @@ export class CStartNetScreen {
       }
       if (entry === 0) {
         const lastEntry = this.serverList.getLastEntry();
-        result = lastEntry;
         if (lastEntry !== 0) {
-          result = lastEntry.setSelected(1);
+          lastEntry.setSelected(1);
         }
-        return result;
+        return;
       }
       const entryAddr = entry.getSockAddr();
       const hostAddr = this.hostSockAddr;
       memmove(hostAddr, entryAddr, 0x10);
-      result = unportedHtons(NET_PORT.LOBBY);
-      this.hostSockAddr.sinPort = result & 0xffff;
+      this.hostSockAddr.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
       this.joinedSlot = 0;
       const msg = new CDatagram().initDatagram();
-      result = msg;
       if (msg !== 0) {
         const seq = this.nextMessageSequence();
         const locationName = config.getLocationName();
         const playerName = config.getPlayerName();
         msg.buildLobbyJoin(seq, playerName, locationName);
         msg.setPeerAddress(hostAddr);
-        result = addPendingPacket(this.pendingMessages, msg, seq);
+        addPendingPacket(this.pendingMessages, msg, seq);
       }
       this.keepaliveCounter = 3;
       this.pruneCounter = 0;
-      return result;
     }
 
     // Original: sub_436ae2 at 0x436ae2
-    // Periodic state check. Returns the result of the last call on the path taken.
+    // Periodic state check. (The original returns the result of its last call; the only caller ignores it.)
     /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
-    checkServerReachable() {
+    checkServerReachable(): void {
       G.app.getListCommunication();                       // kept: the original calls these two getters and
       G.app.getGameList();                                // ignores the results
       if (G.app.isListServerConnected() !== 0) {
@@ -720,32 +707,27 @@ export class CStartNetScreen {
         this.isListServerConnected = 0;
       }
       this.silentTickCount = (this.silentTickCount + 1) | 0;
-      let result: any = this.silentTickCount;   // any: a count, then flags, the new info window and call results
-      if (!((result | 0) > 5 && this.isListServerConnected === 0 && this.isUnreachableWindowShown === 0)) {
-        result = G.app.hasInfoWindow();
-        if (result !== 0 && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {
-          result = G.app.replaceInfoWindow(0, INFO_WINDOW_MODE.NONE);
+      if (!((this.silentTickCount | 0) > 5 && this.isListServerConnected === 0 && this.isUnreachableWindowShown === 0)) {
+        if (G.app.hasInfoWindow() !== 0 && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {
+          G.app.replaceInfoWindow(0, INFO_WINDOW_MODE.NONE);
           this.isUnreachableWindowShown = 0;
         }
-        return result;
+        return;
       }
       this.isUnreachableWindowShown = 1;
       const newWindow = new CInfoWindow();
-      result = newWindow;
       const titleText = G.stringTable.getString(TEXT_GROUP.START_NET, 0xf);   // "Error!"
       const infoWindow = newWindow.initInfoWindow(titleText, 1);
-      result = infoWindow;
       if ((infoWindow as CInfoWindow | 0) === 0) {
-        return result;
+        return;
       }
-      result = infoWindow.openWindow();
-      if (result === 0) {
+      if (infoWindow.openWindow() === 0) {
         if ((infoWindow as CInfoWindow | 0) === 0) {
-          return result;
+          return;
         }
         infoWindow.destroyInfoWindow();
-        result = crtOperatorDelete(infoWindow);
-        return result;
+        crtOperatorDelete(infoWindow);
+        return;
       }
       const firstLineFormat = G.stringTable.getString(TEXT_GROUP.START_NET, 0x10);   // "Game list server doesn't answer!"
       const message = format(firstLineFormat);
@@ -753,8 +735,7 @@ export class CStartNetScreen {
       infoWindow.setBodyLine(0, message);
       const thirdLine = G.stringTable.getString(TEXT_GROUP.START_NET, 0x11);   // "Press OK to return to main menu!"
       infoWindow.setBodyLine(2, thirdLine);
-      result = G.app.replaceInfoWindow(infoWindow, INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU);
-      return result;
+      G.app.replaceInfoWindow(infoWindow, INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU);
     }
 
     // Original: sub_436c70 at 0x436c70

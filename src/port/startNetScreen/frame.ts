@@ -110,8 +110,6 @@ export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surfac
   let srcRow = 0;
   let dstRow = 0;
   if (screen.hasChosenSession !== 0 && screen.hoveredButton !== 0) {
-    srcRow = 0xa;
-    dstRow = 0;
     rect.left = AREAS[10].left;
     rect.top = AREAS[10].top;
     rect.right = AREAS[10].right;
@@ -119,8 +117,6 @@ export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surfac
     backBuffer.drawSurface(screen.buttonsSurface, rect, AREAS[0].left, AREAS[0].top);
   }
   if (screen.isListServerConnected !== 0) {
-    srcRow = 0x11;
-    dstRow = 1;
     rect.left = AREAS[17].left;
     rect.top = AREAS[17].top;
     rect.right = AREAS[17].right;
