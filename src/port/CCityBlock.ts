@@ -32,12 +32,12 @@ export class CCityBlock extends CBlockBase {
     // bits come from stale register halves, and its "- 1" is an add of 0xffff to the low word.
     getCellSpriteIndex(packedCell: number) {
         let index = packedCell & 0xffff;
-        index = (index - this.cellRangeX) | 0;   // whole dword
+        index = (index - int16(this.cellRangeX)) | 0;
         const height = BLOCK_TYPES[int16(this.blockType)].height;
         index = Math.imul(index, height);
         index = (index + BLOCK_TYPES[int16(this.blockType)].spriteBase) | 0;
         index = (index + height) | 0;
-        const rowOffset = (highUint16(packedCell) - this.cellRangeY) | 0;   // whole dword
+        const rowOffset = (highUint16(packedCell) - int16(this.cellRangeY)) | 0;
         index = (index - rowOffset) | 0;
         index = (index - 1) | 0;
         return index;

@@ -667,7 +667,7 @@ export class CBusinessBuilding extends CStaticObject {
           if ((cellY + radius) >= y) {
             do {
               // truncated to 16 bits
-              const gridX = int16(x - this.cellPos + radius);
+              const gridX = int16(x - int16(this.cellPos) + radius);
               const gridY = int16(y - highInt16(this.cellPos) + radius);
               if (this.world.isCellInMapBounds(pack16(x, y)) !== 0) {
                 // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.

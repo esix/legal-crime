@@ -157,19 +157,18 @@ export class CCollectorCommand extends CUnitOrderCommand {
     findNextIncomeBusinessInBlock(): CBusinessBuilding | 0 {
       // rectX packs x0 (low 16 bits) and x1 (high 16 bits); rectY likewise packs y0 and y1.
       const [rectX, rectY] = this.collectionBlock.getBlockRect();
-      // Only the low 16 bits of the cell count are used below.
-      const widthRaw = (((highInt16(rectX) - rectX) | 0) + 1) | 0;
-      const width = int16(widthRaw);
-      const height = int16((((highInt16(rectY) - rectY) | 0) + 1) | 0);
+      const x0 = int16(rectX);
+      const y0 = int16(rectY);
+      const width = int16(highInt16(rectX) - x0 + 1);
+      const height = int16(highInt16(rectY) - y0 + 1);
       const cellCount = width * height;
-      const rowLen = int16(widthRaw);
       for (;;) {
         if (!(this.blockScanIndex < cellCount)) {
           return 0;
         }
         const index = this.blockScanIndex;
-        const cellX = (irem32(index, rowLen, 0x4291ab) + rectX) | 0;
-        const cellY = (idiv32(index, rowLen, 0x4291b9) + rectY) | 0;
+        const cellX = irem32(index, width, 0x4291ab) + x0;
+        const cellY = idiv32(index, width, 0x4291b9) + y0;
         const cellPos = pack16(cellX, cellY);        // x in the low 16 bits, y in the high 16 bits
         const objId = this.world.getCellObjectId(cellPos);
         const obj = this.world.getObjectById(objId) as CStaticObject;
