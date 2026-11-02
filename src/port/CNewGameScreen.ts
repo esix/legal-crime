@@ -800,15 +800,15 @@ export class CNewGameScreen {
 
     // Original: sub_4262e0 at 0x4262e0
     // Network message handler (list server). A GAME_REGISTERED message → reads registeredSessionId and registeredGameKey
-    // from it (readGameRegistered calls the id peerId; the game list knows the hosted game by it as its session id,
-    // see updateNetworkAnnouncements). The message is always deleted.
+    // from it (the game list knows the hosted game by this session id, see updateNetworkAnnouncements). The message is
+    // always deleted.
     // (The original returns the message type or the destructor's result; both callers ignore it.)
     /** Reads a GAME_REGISTERED message into the screen's fields, then deletes the message. */
     handleRegistrationMessage(message: CDatagram): void {
       if (message.getMessageType() === DATAGRAM_TYPE.GAME_REGISTERED) {
         const registration = message.readGameRegistered();
         if (registration !== null) {
-          this.registeredSessionId = registration.peerId;
+          this.registeredSessionId = registration.sessionId;
           this.registeredGameKey = registration.gameKey;
         }
       }

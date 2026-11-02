@@ -20,7 +20,7 @@ export const CONTROL_MSG = {
     START_GAME: 0,                // the host starts the game; the joined players then build their world
     JOIN_REQUEST: 1,
     PLAYER_ID: 2,                 // the slot id the host gives a player
-    GAME_SETTINGS: 3,             // game mode, max players, map, description, starting cash, option flag
+    GAME_SETTINGS: 3,             // game type, max players, map, description, starting cash, option flag
     PLAYER_INFO: 4,               // a setup roster player's slot, name, ready flag and client id
     CHAT: 5,                      // sender and text
     KICK_PLAYER: 6,               // the kicked player's slot id
@@ -230,9 +230,9 @@ export class CPacket extends CRefItem {
 
     // Original: sub_442f34 at 0x442f34
     /** Fills the payload with a GAME_SETTINGS control message; returns the new length. */
-    writeGameSettingsMessage(gameMode: number, maxPlayers: number, mapName: string, description: string, startingCash: number,
+    writeGameSettingsMessage(gameType: number, maxPlayers: number, mapName: string, description: string, startingCash: number,
         alliedVictory: number) {
-        return this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", CONTROL_MSG.GAME_SETTINGS, gameMode, maxPlayers, lengthPrefixed(mapName),
+        return this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", CONTROL_MSG.GAME_SETTINGS, gameType, maxPlayers, lengthPrefixed(mapName),
             lengthPrefixed(description), startingCash, alliedVictory));
     }
 
@@ -526,23 +526,23 @@ export class CPacket extends CRefItem {
     // on success, 0 on a parse failure; the fields parsed before a failure are still set.
     // Original bug: indices are never bounded; the original can read past the payload into payloadLength here.
     // Original bug: the name/text copies are unbounded (the original can overflow the caller's buffers).
-    /** Parses a GAME_SETTINGS control packet: mode, max players, map name, description, starting cash, allied victory. */
-    readGameSettingsMessage(): { ok: number; gameMode?: number; maxPlayers?: number; mapName?: string; description?: string;
+    /** Parses a GAME_SETTINGS control packet: game type, max players, map name, description, starting cash, allied victory. */
+    readGameSettingsMessage(): { ok: number; gameType?: number; maxPlayers?: number; mapName?: string; description?: string;
         startingCash?: number; alliedVictory?: number } {
-      let gameMode: number | undefined;
+      let gameType: number | undefined;
       let maxPlayers: number | undefined;
       let mapName: string | undefined;
       let description: string | undefined;
       let startingCash: number | undefined;
       let alliedVictory: number | undefined;
-      const result = (ok: number) => ({ ok, gameMode, maxPlayers, mapName, description, startingCash, alliedVictory });
+      const result = (ok: number) => ({ ok, gameType, maxPlayers, mapName, description, startingCash, alliedVictory });
       if (this.getControlMessageType() !== CONTROL_MSG.GAME_SETTINGS) {
         return result(0);
       }
       const buf = this.payload;
       let pos = nextFieldUnchecked(buf, 1, 2);
       if (pos < 0) return result(0);
-      gameMode = atoi(buf.subarray(pos));
+      gameType = atoi(buf.subarray(pos));
       pos = nextFieldUnchecked(buf, pos, 1);
       if (pos < 0) return result(0);
       maxPlayers = atoi(buf.subarray(pos));

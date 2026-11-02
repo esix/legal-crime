@@ -272,7 +272,7 @@ export class CJoinGameScreen {
           // Original bug: the allied-victory flag is an uninitialised local in the original when it is not reached; 0
           // here.
           const settings = packet.readGameSettingsMessage();
-          this.gameType = settings.gameMode ?? this.gameType;
+          this.gameType = settings.gameType ?? this.gameType;
           this.maxPlayers = settings.maxPlayers ?? this.maxPlayers;
           this.mapName = settings.mapName ?? this.mapName;
           this.gameDescription = settings.description ?? this.gameDescription;

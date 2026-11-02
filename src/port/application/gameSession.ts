@@ -55,7 +55,7 @@ export function createGameScreen(app: CApp) {
 /** Deletes game/net screens and the world (and the comm object unless keepComm). */
 export function teardownGameSession(app: CApp, keepComm: number) {
     let gameKey = -1;
-    let peerId = -1;
+    let sessionId = -1;
     if (app.isHost !== 0) {
         app.clearScreen(1, 0, 0);
         if (app.gameComm && keepComm === 0) {
@@ -69,14 +69,14 @@ export function teardownGameSession(app: CApp, keepComm: number) {
         }
         if (app.newGameScreen) {
             gameKey = app.newGameScreen.getRegisteredGameKey();
-            peerId = app.newGameScreen.getRegisteredSessionId();
+            sessionId = app.newGameScreen.getRegisteredSessionId();
         }
-        if (gameKey !== -1 && peerId !== -1 && app.isListServerConnected() !== 0) {
+        if (gameKey !== -1 && sessionId !== -1 && app.isListServerConnected() !== 0) {
             const packet = new CDatagram().initDatagram();
             if (!packet) {
                 return 1;
             }
-            packet.buildListRemove(peerId, gameKey);
+            packet.buildListRemove(sessionId, gameKey);
             app.listServerLink.enqueuePacket(packet);
         }
         if (app.gameScreen) {

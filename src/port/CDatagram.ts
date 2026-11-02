@@ -59,7 +59,7 @@ export const DATAGRAM_TYPE = {
     SERVER_PRESENCE: 0x79,        // status word (1 online, 0 leaving); the server's reply adds the online count
     LIST_RECORD: 0x7a,            // a game list record (its sub-word: 0 a game session, 1 a server entry)
     LIST_REMOVE: 0x7b,            // removes a game list record
-    GAME_REGISTERED: 0x7c,        // the peer id and game key the server gave the game being hosted
+    GAME_REGISTERED: 0x7c,        // the session id and game key the server gave the game being hosted
     GAME_ANNOUNCE: 0x7d,          // the game being hosted, for the game list
     SERVER_ACK: 0x7e,             // acknowledges a message typed 0x78..0x7f by its sequence number
     GAME_ANNOUNCE_WITH_HOST: 0x7f, // GAME_ANNOUNCE plus the host address and port
@@ -418,19 +418,19 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ee63 at 0x43ee63
-    // Layout: htonl 0, htons 0, htonl clientId/peerId/gameKey, htons version word, the string-table title
+    // Layout: htonl 0, htons 0, htonl clientId/sessionId/gameKey, htons version word, the string-table title
     // (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers, locationName, htons gameType, the version
     // string, mapName (max 0x36 chars) and description (max 0x26 chars). Length = strlen(copied description) + 0xa5.
-    // peerId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
+    // sessionId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
     /** Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts); returns length. */
-    buildGameAnnounce(clientId: number, peerId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
+    buildGameAnnounce(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
       wr32(this.payload, 8, unportedHtonl(clientId));
-      wr32(this.payload, 0xc, unportedHtonl(peerId));
+      wr32(this.payload, 0xc, unportedHtonl(sessionId));
       wr32(this.payload, 0x10, unportedHtonl(gameKey));
       // version word
       wr16(this.payload, 0x14, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
@@ -480,19 +480,19 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f020 at 0x43f020
-    // Layout: htonl 0, htons 0, htonl clientId/peerId/gameKey, htons (version word + 1), hostAddress, htons
+    // Layout: htonl 0, htons 0, htonl clientId/sessionId/gameKey, htons (version word + 1), hostAddress, htons
     // serverPort, the string-table title (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers,
     // locationName, htons gameType, the version string, mapName (max 0x36 chars) and description (max 0x26 chars).
     // Length = strlen(copied description) + 0xb7.
     /** Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port; returns length. */
-    buildGameAnnounceWithHost(clientId: number, peerId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
+    buildGameAnnounceWithHost(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string, hostAddress: string, serverPort: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
       wr32(this.payload, 8, unportedHtonl(clientId));
-      wr32(this.payload, 0xc, unportedHtonl(peerId));
+      wr32(this.payload, 0xc, unportedHtonl(sessionId));
       wr32(this.payload, 0x10, unportedHtonl(gameKey));
       // The original computes only the low 16 bits of this argument; the upper bits are whatever the htonl import
       // left in the register. htons reads only the low 16 bits, so the 16-bit value is passed.
@@ -546,14 +546,14 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f328 at 0x43f328
-    // Layout: htonl 0, htons 0, htonl peerId/gameKey.
-    /** Builds a LIST_REMOVE (0x7b): the peer id and game key of the hosted game; length 0x22. */
-    buildListRemove(peerId: number, gameKey: number) {
+    // Layout: htonl 0, htons 0, htonl sessionId/gameKey.
+    /** Builds a LIST_REMOVE (0x7b): the session id and game key of the hosted game; length 0x22. */
+    buildListRemove(sessionId: number, gameKey: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LIST_REMOVE));
       wr32(this.payload, 2, unportedHtonl(0));
       wr16(this.payload, 6, unportedHtons(0));
-      wr32(this.payload, 8, unportedHtonl(peerId));
+      wr32(this.payload, 8, unportedHtonl(sessionId));
       wr32(this.payload, 0xc, unportedHtonl(gameKey));
       this.payloadLength = 0x22;
       return; // the original returns no value
@@ -872,14 +872,14 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fe85 at 0x43fe85
-    /** Reads a GAME_REGISTERED (0x7c): peer id and game key, or null. */
-    readGameRegistered(): { peerId: number; gameKey: number } | null {
+    /** Reads a GAME_REGISTERED (0x7c): session id and game key, or null. */
+    readGameRegistered(): { sessionId: number; gameKey: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x10) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.GAME_REGISTERED) return null;
-      const peerId = ntohl(rd32(buf, 0x8)) | 0;   // +0x10
+      const sessionId = ntohl(rd32(buf, 0x8)) | 0;   // +0x10
       const gameKey = ntohl(rd32(buf, 0xc)) | 0;   // +0x14
-      return { peerId, gameKey };
+      return { sessionId, gameKey };
     }
 
     // Original: sub_43fed0 at 0x43fed0

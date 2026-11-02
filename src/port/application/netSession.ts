@@ -488,14 +488,14 @@ export function createNetworkGameWorld(app: CApp) {
     }
     const map = (app.newGameScreen as CNewGameScreen).getSelectedMapName(0);
     const mapPath = format("Maps\\%s.map", map);
-    const peerId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
+    const sessionId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
     const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
-    if ((gameKey | 0) !== -1 && (peerId | 0) !== -1 && app.isListServerConnected() !== 0) {
+    if ((gameKey | 0) !== -1 && (sessionId | 0) !== -1 && app.isListServerConnected() !== 0) {
         const serverMsg = new CDatagram().initDatagram();
         if (!serverMsg) {
             return 1;
         }
-        serverMsg.buildListRemove(peerId, gameKey);
+        serverMsg.buildListRemove(sessionId, gameKey);
         app.listServerLink.enqueuePacket(serverMsg);
     }
     const listMsg = new CDatagram().initDatagram();
