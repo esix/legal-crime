@@ -63,9 +63,7 @@ export class CCoarseScheduler extends CScheduler {
     // Advances the cursor hour, wrapping into day and page; resets cursorMinute.
     advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
-        let result = this.cursorHour;
-        if (ugt(result, SCHED_LAST_HOUR)) {
-            result = 0;
+        if (ugt(this.cursorHour, SCHED_LAST_HOUR)) {
             this.cursorHour = 0;
             this.cursorDay = (this.cursorDay + 1) >>> 0;
             if (ugt(this.cursorDay, SCHED_LAST_DAY)) {

@@ -111,7 +111,6 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_417ae6 at 0x417ae6
-    // (The original returns the focused widget or setText's result; the only caller ignores it.)
     /** Clears the player info input if it currently has keyboard focus. */
     clearFocusedChatInput(): void {
       if (G.app.getFocusedWidget() === this.playerInfoTextInput) {
@@ -247,7 +246,6 @@ export class CJoinGameScreen {
     // Dispatches on the control message type. Except for PLAYER_INFO and NOTICE (handed to the player list), the
     // packet is deleted at the end. (The original switches through a jump table on type - PLAYER_ID;
     // getControlMessageType returns an int32, so a switch on the type takes the same case.)
-    // (The original returns the last value it computed; the only caller ignores it.)
     /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
     handleNetworkPacket(packet: CPacket): void {
       const comm = G.app.getCommObject();
@@ -328,7 +326,6 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_418b30 at 0x418b30
-    // (The original returns the last value it computed; the only caller ignores it.)
     /** Polls joining: resends connect/join requests on timers, shows timeout info windows. */
     updateJoinHandshake(): void {
       const comm = G.app.getCommObject();
@@ -384,8 +381,6 @@ function discardPacketInfoWindow(infoWin: CInfoWindow) {
 
 // Helper (not an original function): the shared tail of updateJoinHandshake (at 0x418eec) when opening an info
 // window failed.
-// Divergence: the original returns operator delete's leftover value (p - 4), which cannot be represented; the port
-// returns nothing. The only caller ignores updateJoinHandshake's result.
 function discardHandshakeInfoWindow(infoWin: CInfoWindow) {
   infoWin.destroyInfoWindow();
   crtOperatorDelete(infoWin);

@@ -116,7 +116,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
         this.destination = this.suspect;
         this.phaseStartTime = this.world.getGameTimeValue() | 0;
         this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, this.world.getGameTimeValue() >>> 0);
-        return;   // read again
+        return;
       }
       if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
         stopGameSound(SOUND.POLICE_S);

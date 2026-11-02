@@ -109,8 +109,7 @@ function openStartNetWithListServer(app: CApp, hwnd: Hwnd, closeOldScreen: () =>
     app.startNetScreen = new CStartNetScreen().initStartNetScreen();
     app.clearScreen(1, 0, 0);
     closeOldScreen();
-    const screen = app.startNetScreen;
-    if (screen && prepareStartNetScreen(screen) !== 0) {
+    if (prepareStartNetScreen(app.startNetScreen as CStartNetScreen) !== 0) {
         return;
     }
     postCloseToHwnd(hwnd);

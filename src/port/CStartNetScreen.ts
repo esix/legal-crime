@@ -193,7 +193,7 @@ export class CStartNetScreen {
 
     // Original: sub_434366 at 0x434366
     // If the chat input holds a non-empty string, builds a CDatagram message from it and queues it in
-    // pendingMessages; then clears the input. Returns setText's result.
+    // pendingMessages; then clears the input.
     /** Queues the typed chat text as a reliable LOBBY_CHAT to the lobby chat server, then clears the input. */
     sendChatInput() {
       const text = this.chatInput.getText();
@@ -208,13 +208,13 @@ export class CStartNetScreen {
         msg.setPeerAddress(this.lobbyServerAddress);
         addPendingPacket(this.pendingMessages, msg, seq);
       }
-      return this.chatInput.setText("");
+      this.chatInput.setText("");
     }
 
     // Original: sub_434420 at 0x434420
     /** Clears the chat text input widget. */
     clearChatInput() {
-      return this.chatInput.setText("");
+      this.chatInput.setText("");
     }
 
     // Original: sub_434440 at 0x434440
@@ -252,7 +252,7 @@ export class CStartNetScreen {
     // Original: sub_4345f1 at 0x4345f1
     // State machine on leaveState (-1/0/1) while lobbySlot >= 0: state 0 queues a LOBBY_LEAVE message in
     // pendingMessages and goes to state 1 (it stays in state 0 when the queue insert fails); state 1 resets chatLines,
-    // lobbySlot, lobbyServerAddress and the state. (The original returns the result of its last call; the only caller ignores it.)
+    // lobbySlot, lobbyServerAddress and the state.
     // Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
     // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
     /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and the server's address. */
@@ -460,7 +460,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4366a5 at 0x4366a5
-    // packet is a CDatagram. (The original returns the result of its last call; the only caller ignores it.)
+    // packet is a CDatagram.
     /** Handles a lobby packet: acks lobby messages, chat lines, player list, ticker messages, acks; frees it. */
     handleNetworkPacket(packet: CDatagram): void {
       const listComm = G.app.getListCommunication();
@@ -511,7 +511,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4368a0 at 0x4368a0
-    // Periodic connect/retry step. (The original returns the result of its last call; the only caller ignores it.)
+    // Periodic connect/retry step.
     /** Joins the selected server's lobby (LOBBY_JOIN), or every 5 s sends a LOBBY_PLAYER keep-alive and prunes players. */
     updateLobbyConnection(): void {
       const config = G.app.getConfig();
@@ -578,7 +578,7 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436ae2 at 0x436ae2
-    // Periodic state check. (The original returns the result of its last call; the only caller ignores it.)
+    // Periodic state check.
     /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
     checkServerReachable(): void {
       G.app.getListCommunication();                       // kept: the original calls these two getters and

@@ -71,7 +71,6 @@ export class CRelayGame {
     }
 
     // Original: sub_442593 at 0x442593
-    // Returns the last callee's result (printf or advanceTurn); no caller uses it.
     /** Removes or marks a session player gone; closes the session when none remain. */
     dropPlayer(player: CRelayPlayer, markDisconnected: number) {
       if (markDisconnected !== 1) {

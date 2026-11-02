@@ -24,8 +24,7 @@ const CHAT_TARGET_GROUPS: Record<number, number> = {
 // Original: sub_40f2b7 at 0x40f2b7
 // With no textEntryWidget and cancel == 0 it creates and shows the text-entry CTextWidget; otherwise it closes
 // the widget and, when cancel == 0 and the text is not empty, sends the text as CPacket(s) through the comm
-// object. textEntryMode selects the recipients. The callers ignore the original's result, so the port returns
-// nothing.
+// object. textEntryMode selects the recipients.
 /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
 export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
     const comm = G.app.getCommObject();

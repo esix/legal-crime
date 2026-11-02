@@ -45,7 +45,6 @@ const licenceWindows = () => [
 
 
 // Original: sub_419a92 at 0x419a92
-// (The original returns the start-net screen's resend result, or 0; no caller reads it.)
 /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
 export function tickMenusAndNetwork(app: CApp): void {
     const now = readTickCount() | 0;

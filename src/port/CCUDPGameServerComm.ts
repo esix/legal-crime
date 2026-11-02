@@ -238,7 +238,6 @@ export class CCUDPGameServerComm implements GameCommunication {
     // CPacketAck every 1000 ms when isPingEnabled is set (recorded with recordPingSent), receives all pending
     // datagrams, dispatches the in-order packets (control / message / game), sends the outgoing packets (moving
     // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(LOOP_SLEEP_MS).
-    // (The original returns whatever Sleep left; the only caller ignores it.)
     /** Network thread loop: pings, receive, dispatch, send and resend packets. */
     runThreadLoop(): void {
       this.isThreadRunning = 1;

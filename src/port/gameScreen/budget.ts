@@ -34,8 +34,7 @@ const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
 // Original: sub_409c60 at 0x409c60
 // changedIndex is the slider that was changed. Converts the five slider values to percentages (piecewise-linear,
 // SLIDER_CURVE), rescales the other four so the total is 100, converts them back, and (if
-// pushToWorld) stores the percentages in the world. The callers ignore the original's result (the last
-// setBribeSharePercent or crtFtol result), so the port returns nothing.
+// pushToWorld) stores the percentages in the world.
 // Original bug: changedIndex outside 0..4 makes the original read and write other stack locals; that cannot be
 // represented here. Callers pass activeSlider.
 /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */

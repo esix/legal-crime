@@ -239,7 +239,6 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4249a0 at 0x4249a0
-    // (The original returns the last getFocusedWidget() or setText() result; the only caller ignores it.)
     /** Clears the text of whichever of the two text inputs currently has focus. */
     clearFocusedTextInput(): void {
       if (G.app.getFocusedWidget() === this.playerInfoTextInput) {
@@ -488,8 +487,6 @@ export class CNewGameScreen {
     // Network message handler. PLAYER_ID → reads localPlayerId from the message, then the message is deleted.
     // NOTICE / PLAYER_INFO → the message is handed to the player list (not deleted). Other types → the message is
     // deleted.
-    // (The original returns the message type, applyPlayerPacket's or the destructor's result; the only caller ignores
-    // it.)
     /** Handles a control packet: PLAYER_ID sets localPlayerId, NOTICE / PLAYER_INFO go to the player list. */
     handleControlMessage(message: CPacket): void {
       const messageType = message.getControlMessageType();
@@ -511,7 +508,6 @@ export class CNewGameScreen {
     // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
     // (status / join request, pruning the player list after 16 sends); then copies the session description of the game
     // list entry whose session id equals registeredSessionId into titleText.
-    // (The original returns the last value it computed; the only caller ignores it.)
     /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
     updateNetworkAnnouncements(): void {
       const comm = G.app.getCommObject();
@@ -537,7 +533,6 @@ export class CNewGameScreen {
     // Network message handler (list server). A GAME_REGISTERED message → reads registeredSessionId and registeredGameKey
     // from it (the game list knows the hosted game by this session id, see refreshTitleFromGameList). The message is
     // always deleted.
-    // (The original returns the message type or the destructor's result; both callers ignore it.)
     /** Reads a GAME_REGISTERED message into the screen's fields, then deletes the message. */
     handleRegistrationMessage(message: CDatagram): void {
       if (message.getMessageType() === DATAGRAM_TYPE.GAME_REGISTERED) {

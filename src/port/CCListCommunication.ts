@@ -126,7 +126,7 @@ export class CCListCommunication {
       this.listServerList.destroyList();
       this.incomingQueue.destroyList();
       this.outgoingQueue.destroyList();
-      return; // the original returns a stale, unset value
+      return;
     }
 
     // Original: sub_4401e1 at 0x4401e1
@@ -863,8 +863,6 @@ export class CCListCommunication {
     // there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
     // on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
     // LOGOUT (licenceId, sessionId) with sendToDiscoveryOrLicenceServer, and poll up to 5 times (Sleep POLL_SLEEP_MS) for a LOGOUT_ACK.
-    // Divergence: the original returns the result of its last call (after a final Sleep, whatever the API left); the
-    // port returns nothing. The 3 callers ignore it.
     // The wait polls recvfrom between busy-waiting Sleeps on the calling thread, so a transport that delivers by event
     // cannot show it the LOGOUT_ACK.
     /** Stops the network thread and sends LOGOUT messages until a LOGOUT_ACK. */

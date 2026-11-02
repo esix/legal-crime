@@ -2104,7 +2104,7 @@ export function crtChkstk(): void {}
 // Sleep(seconds * 1000); the host Sleep busy-waits.
 /** CRT sleep: blocks for the given number of seconds via Sleep. */
 export function crtSleep(seconds: number): void {
-    return Sleep(Math.imul(seconds, 0x3e8));
+    Sleep(Math.imul(seconds, 0x3e8));
 }
 
 // Original: sub_46c1c0 at 0x46c1c0

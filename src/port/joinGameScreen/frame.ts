@@ -1,5 +1,5 @@
 // The per-frame steps of CJoinGameScreen.drawScreen (sub_417c90), in call order: the player list scroll range, then the
-// screen drawn back to front, and last the removal of players whose ping is 0 (its result is drawScreen's). The text
+// screen drawn back to front, and last the removal of players whose ping is 0. The text
 // helpers format into a local text (a 0x54-byte stack buffer in the original).
 // <imports>
 import { G } from "../../runtime/globals.ts";

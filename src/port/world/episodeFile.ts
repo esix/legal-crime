@@ -80,13 +80,11 @@ function failParse(reader: EpisodeReader, message: string, lineNumber: number) {
 
 // Original: sub_4670a5 at 0x4670a5
 // Sections: EPI_VER10, FUNDS, MAP, RANDOM, PLAYER*, VCOND*, UNIT*, ALLIANCE*, BRIBEADVANCE*, each read by its own
-// parser below, in this order; a parser returns false after an error. Errors are written to the error log; "Add
-// player failed!" leaves the file open, as the original does.
+// parser below, in this order; a parser returns false after an error. Errors are written to the error log.
 // The original reads each "%d" field into a 16-bit stack variable, so its high half spills into the next
 // variable; the values its callees see are the low words, and point arguments are two of them packed.
 // Original bug: a field a scan leaves unassigned is stack garbage in the original; it reads as 0 here. Every scan of
 // every shipped episode file assigns all its fields.
-// The tests of a new control against 0 port the original's tests of operator new's result; in JS they never fail.
 /** Parses an .epi episode file (funds, map, players, vconds, units, alliances); 1 on success. */
 function parseEpisodeFile(world: CWorld, fileName: string) {
     const epFile = TextFile.open(fileName);
