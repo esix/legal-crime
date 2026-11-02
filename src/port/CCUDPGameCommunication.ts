@@ -35,6 +35,18 @@ const DEFAULT_KEEPALIVE_MS = 1500;
 const DEFAULT_RETRY0_MS = 99;
 const DEFAULT_RETRY_MS = 2000;
 
+// Whether this player's turn is past the drop turn, modulo 0x80 (the case dispatchControlPacket relays a dropped player's
+// archived turn packets in): 0 follows 0x7f, and 0x7f does not follow 0.
+function isPastDropTurn(curTurn: number, dropTurn: number): boolean {
+  if (dropTurn === 0x7f && curTurn === 0) {
+    return true;
+  }
+  if (curTurn <= dropTurn) {
+    return false;
+  }
+  return dropTurn !== 0 || curTurn !== 0x7f;
+}
+
 // Original: sub_4584a0 at 0x4584a0
 /** Network thread entry: runs the communication object's loop, then ends the thread. */
 export function runUdpCommNetworkThread(comm: CCUDPGameCommunication) {
@@ -784,20 +796,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           const curTurn = int8(this.turnSequence);
           const dropTurn = int8(drop.dropTurn);            // signed compares below
           if (curTurn === dropTurn) break;
-          // Relay the archived turn packets when this player is past the drop turn (modulo 0x80).
-          let relayArchived;
-          if (dropTurn === 0x7f && curTurn === 0) {
-            relayArchived = true;
-          } else if (curTurn <= dropTurn) {
-            relayArchived = false;
-          } else if (dropTurn !== 0) {
-            relayArchived = true;
-          } else if (curTurn === 0x7f) {
-            relayArchived = false;
-          } else {
-            relayArchived = true;
-          }
-          if (relayArchived) {
+          if (isPastDropTurn(curTurn, dropTurn)) {
             let archived = droppedSlot.nextArchivedPacket(1);
             if (archived === 0) break;
             for (;;) {
