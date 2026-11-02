@@ -378,7 +378,7 @@ export class CBusinessBuilding extends CStaticObject {
       if (localPlayer === owner) {
         this.updateRelation();
       } else {
-        if (BUSINESS_TYPES[this.businessType].visibility === 2 && owner !== 0) {
+        if (BUSINESS_TYPES[this.businessType].announcedOnConversion === 2 && owner !== 0) {
           this.updateRelation();
           const name = this.getTypeName();
           const ownerPlayer = this.owner as CPlayer;
