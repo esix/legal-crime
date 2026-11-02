@@ -522,8 +522,8 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465a60 at 0x465a60
     // Link control message: JOIN_ACCEPTED stores the parsed id byte in localPlayerId; GAME_FULL queues a new
-    // CONTROL_MSG.GAME_FULL ("-1 10") CPacket on messagePacketInbox (deleted if the insert fails); PLAYER_DROPPED and
-    // the others do nothing. The packet is always deleted.
+    // CONTROL_MSG.GAME_FULL ("-1 10") CPacket on messagePacketInbox; PLAYER_DROPPED and the others do nothing. The
+    // packet is always deleted.
     /** Applies a link control packet: JOIN_ACCEPTED sets own id, GAME_FULL queues a message; deletes it. */
     applyControlPacket(packet: CPacketAck): void {
       const type = packet.parseControlType();
@@ -532,9 +532,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       } else if (type === LINK_CONTROL_MSG.GAME_FULL) {
         const newPacket = new CPacket().initPacket();
         newPacket.writeGameFullMessage();
-        if ((this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket) & 0xffff) !== 1) {
-          newPacket.destroy(1);
-        }
+        this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket);
       }
       if ((packet as CPacketAck | 0) !== 0) {
         packet.destroy(1);
@@ -542,23 +540,19 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465b00 at 0x465b00
-    /** Appends a message packet to the message inbox; deletes it if insert fails. */
+    /** Appends a message packet to the message inbox. */
     enqueueMessagePacket(packet: CPacketAck): void {
-      if ((this.messagePacketInbox.insertItem(LIST_INSERT.BACK, packet) & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      this.messagePacketInbox.insertItem(LIST_INSERT.BACK, packet);
     }
 
     // Original: sub_465b35 at 0x465b35
     // Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount.
-    /** Counts TURN_BEGIN packets, appends to the game inbox; deletes it if insert fails. */
+    /** Counts TURN_BEGIN packets, appends to the game inbox. */
     enqueueGamePacket(packet: CPacketAck): void {
       if ((packet.isTurnBegin() & 0xffff) !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }
-      if ((this.gamePacketInbox.insertItem(LIST_INSERT.BACK, packet) & 0xffff) !== 1 && (packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      this.gamePacketInbox.insertItem(LIST_INSERT.BACK, packet);
     }
 
     // Original: sub_465d46 at 0x465d46

@@ -762,8 +762,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         case LINK_CONTROL_MSG.GAME_FULL: {
           const message = new CPacket().initPacket();
           message.writeGameFullMessage();
-          if ((this.messagePacketQueue.insertItem(LIST_INSERT.BACK, message) & 0xffff) === 1) break;
-          message.destroy(1);
+          this.messagePacketQueue.insertItem(LIST_INSERT.BACK, message);
           break;
         }
         case LINK_CONTROL_MSG.PLAYER_DROPPED:
@@ -895,7 +894,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // PING and PING_REPLY messages are dropped. START_GAME clears isPingEnabled; on the host (player 1) START_GAME
     // instead sends every player slot its ASSIGN_PLAYER_NUMBER and JOIN_CONFIRMED control packets (with the slot's
     // id) and drops the packet. A NOTICE (a player leaving) first drops the player whose address sent it. Otherwise
-    // the packet is queued in messagePacketQueue (deleted if the insert fails).
+    // the packet is queued in messagePacketQueue.
     /** Drops pings; the host answers START_GAME with each slot's player-number controls; else queues the message. */
     routeMessagePacket(packet: CPacketAck): void {
       let drop = false;
@@ -946,9 +945,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             }
           }
         }
-        if ((this.messagePacketQueue.insertItem(LIST_INSERT.BACK, packet) & 0xffff) === 1) {
-          return;
-        }
+        this.messagePacketQueue.insertItem(LIST_INSERT.BACK, packet);
+        return;
       }
       packet.destroy(1);
     }
