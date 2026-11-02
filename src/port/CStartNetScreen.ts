@@ -298,7 +298,7 @@ export class CStartNetScreen {
 
     // Original: sub_434720 at 0x434720
     // Per-frame draw/update of the screen. Returns 3 when the back buffer or a surface is missing, else chosenButton
-    // when leaveState < 0 after stepLeaveGameHandshake, else 0.
+    // when leaveState < 0 after stepLobbyLeave, else 0.
     /** Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3. */
     updateAndDraw() {
       const backBuffer = G.app.getBackBuffer();

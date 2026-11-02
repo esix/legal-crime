@@ -190,7 +190,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if ((result | 0) === -1) {
         return 5;
       }
-      // thread procedure: runUdpCommReceiveThread
+      // thread procedure: runUdpCommNetworkThread
       result = crtBeginThread(runUdpCommNetworkThread, 0, this);
       this.threadHandle = result;
       if ((result | 0) === -1) {

@@ -74,7 +74,7 @@
 //  - byte swaps: the stand-ins of winsock.ts (initStartNetScreen calls one);
 //  - synchronisation: CreateMutexA, ReleaseMutex, WaitForSingleObject and CloseHandle in host/kernel32.ts;
 //  - threads: crtBeginThread and crtEndThread in crt.ts.
-// The three thread bodies (CCListCommunication.runReceiveThread, the two comms' runThreadLoop) cannot simply be started:
+// The three thread bodies (CCListCommunication.runNetworkThread, the two comms' runThreadLoop) cannot simply be started:
 // Sleep busy-waits (host/kernel32.ts), so a thread loop on the main thread hangs the page and no WebSocket event can
 // arrive during it.
 // Original: vtable 0x48d86c, size 0x4.
