@@ -28,7 +28,6 @@
 //   fieldPtrOf(obj, name)  fieldPtr (runtime/mem.ts) to the field stored as property `name`, by its layout offset.
 // Every laid-out object records its layout name in the non-enumerable property __cls.
 /* eslint-disable */
-import { FieldPtr, fieldPtr } from './mem.ts';
 
 // cls -> sizeof(cls) in bytes, used by the CRT block functions to bound a struct range and to tell an embedded
 // struct element of an ElemPtr from a pointer element. 0 = size not known. It also says which names are layouts.
@@ -2590,28 +2589,6 @@ const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CRelayPlayer": { field_0x64: "session", field_0x68: "sentOffset", field_0x6c: "prevNode", field_0x70: "nextNode", field_0x74: "nodeState", field_0x78: "ackedTurn", field_0x7a: "playerId", field_0x7c: "startOffset" },
     "CRelayGame": { field_0x64: "logFile", field_0x68: "firstPlayer", field_0x6c: "lastPlayer", field_0x70: "playerNodeCount", field_0x72: "connectedPlayerCount", field_0x74: "turnDoneCount", field_0x76: "currentTurn", field_0x78: "lastPlayerId", field_0x7c: "logLength", field_0x80: "unused80", field_0x84: "unused84", field_0x88: "useState" },
 };
-// Per layout: field_0xNN -> property name, for the layout and its bases (built on first use).
-const STORAGE = new Map<string, Record<string, string>>();
-function storageOf(cls: string): Record<string, string> {
-    let m = STORAGE.get(cls);
-    if (!m) {
-        m = {};
-        Object.assign(m, FIELD_NAMES[cls]);
-        for (let C = CLASSES.get(cls), base; C && (base = LAYOUT_OF.get(Object.getPrototypeOf(C))); C = CLASSES.get(base)) Object.assign(m, FIELD_NAMES[base]);
-        STORAGE.set(cls, m);
-    }
-    return m;
-}
-/**
- * The property of obj that stores layout field `key` (field_0xNN): its name in FIELD_NAMES, else the key itself.
- * Works from obj.__cls, so also for objects without a class prototype. A non-object holder (a JS Array of elements)
- * and a numeric key (an element index) give the key unchanged.
- */
-export function slotKey(obj: unknown, key: string | number): string | number {
-    const cls = obj && typeof obj === 'object' ? (obj as { __cls?: string }).__cls : undefined;
-    return (cls && storageOf(cls)[key]) || key;
-}
-
 /**
  * Registers the game classes (port/classes.ts calls it once with its namespace): each class whose name is a layout
  * becomes that layout's class. Then checks the classes' fields against LAYOUT_FIELDS + FIELD_NAMES.
@@ -2664,18 +2641,6 @@ function checkFieldNames(): void {
         const base = LAYOUT_OF.get(Object.getPrototypeOf(C));
         checkOwnKeys(cls, base, keysOf(cls).slice(base ? keysOf(base).length : 0));
     }
-}
-
-/**
- * &obj->name used as a block: fieldPtr(obj, offset) with the offset of the field that obj's layout (obj.__cls, with
- * its bases) stores as property `name`, looked up in LAYOUT_FIELDS through FIELD_NAMES. The result is the same
- * FieldPtr (or obj itself, for offset 0) as fieldPtr with the literal offset. Throws for a name the layout lacks.
- */
-export function fieldPtrOf<T extends object>(obj: T, name: keyof T & string): T | FieldPtr {
-    const cls = (obj as { __cls?: string }).__cls;
-    const field = cls ? (LAYOUT_FIELDS[cls] || []).find((f) => slotKey(obj, f.key) === name) : undefined;
-    if (!field) throw new Error(`fieldPtrOf: layout ${cls} has no field ${name}`);
-    return fieldPtr(obj, field.off);
 }
 
 // Sets the non-enumerable property that records obj's layout name.

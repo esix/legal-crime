@@ -2,16 +2,16 @@
 //
 // The original is 32-bit x86 code operating on flat memory. The port keeps game state in JS objects instead, so
 // memory accesses are emulated by convention:
-//   - A struct is a JS object whose fields are the layout's fields (runtime/layouts.ts). A field that the original
-//     reads at several widths is stored at its widest width, and the narrower accesses go through the sub-word
-//     helpers below (byteN, setLo16, ...).
+//   - A struct is a JS object with one property per field (the class's fields, whose comments give the original's
+//     byte offsets). A field that the original reads at several widths is stored at its widest width, and the narrower
+//     accesses go through the sub-word helpers below (byteN, setLo16, ...).
 //   - A char[] or raw byte buffer is a typed array (usually a Uint8Array); a constant C string is a JS string.
 //     cbyte / csbyte read one byte of either form and cadd advances a char* through either.
 //   - A raw buffer that holds mixed-width data (network packets, file images) is read and written little-endian
 //     with rd16u / rd16s / rd32 / wr16 / wr32.
 //   - A pointer to a scalar (an out-param of an emulated API) is a Ref, made by localRef.
-//   - A pointer into the middle of a struct or an array of structs, used as a block (memmove / memset operand), is
-//     a FieldPtr or an ElemPtr. The CRT block functions in port/crt.ts resolve them against the layouts.
+//   - A C block copy or fill of a struct or an array of structs is written out field by field where it happens. The
+//     CRT block functions in port/crt.ts (memmove, memset) work on byte buffers only.
 // Integer division goes through idiv32 / udiv32 / ..., which fault where the x86 instruction would.
 import { cp1251Byte } from './cp1251.ts';
 
@@ -78,39 +78,6 @@ export function deadCode(name: string): never {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Interior pointers: a pointer into a struct or array that is used as a block
-// ---------------------------------------------------------------------------------------------------------------
-// A pointer into a JS Array (an array of structs, or a scalar array stored as an Array) at element i. Element k of
-// the pointed-to block is arr[i + k]; `size` is the C element stride in bytes, which the CRT block functions use to
-// turn a byte count into an element count. Create it with elemPtr; never slice() the array, as that copies.
-export class ElemPtr {
-    declare arr: unknown[];
-    declare i: number;
-    declare size: number;
-    constructor(arr: unknown[], i: number, size: number) { this.arr = arr; this.i = i; this.size = size; }
-}
-/** &arr[i] of a C array stored as a JS Array, with element stride elemSize bytes. */
-export function elemPtr(arr: unknown[], i: number, elemSize: number): ElemPtr {
-    if (!Array.isArray(arr)) throw new Error('elemPtr: not a JS Array (use subarray() for typed arrays)');
-    return new ElemPtr(arr, i | 0, elemSize | 0);
-}
-
-// A pointer to byte offset `off` inside a struct object: &obj->field_0xNN used as a block (a memmove / memset
-// operand or a char*), not as a scalar out-param. The CRT functions find the field(s) it covers from the object's
-// layout (obj.__cls, set by LayoutObject / plainStruct, looked up in LAYOUT_FIELDS).
-export class FieldPtr {
-    declare obj: object;
-    declare off: number;
-    constructor(obj: object, off: number) { this.obj = obj; this.off = off; }
-}
-/** (char*)obj + off. A pointer to offset 0 of a struct is the struct itself, so fieldPtr(obj, 0) returns obj. */
-export function fieldPtr<T extends object>(obj: T, off: number): T | FieldPtr {
-    off = off | 0;
-    if (off === 0) return obj;
-    return new FieldPtr(obj, off);
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // C string and pointer operand types
 // ---------------------------------------------------------------------------------------------------------------
 /**
@@ -120,14 +87,8 @@ export function fieldPtr<T extends object>(obj: T, off: number): T | FieldPtr {
 export const NULL = 0 as never;
 /** A C string: a JS string or a cp1251 byte view (read with cbyte). host/draw.ts re-exports it. */
 export type CText = string | Uint8Array | Int8Array;
-/**
- * A char* operand of the CRT string functions (port/crt.ts): a JS string, any typed array (read as its bytes), a
- * struct object or a FieldPtr into one (the char[] member it points into). `object` stands for a laid-out struct
- * (one with a layout, runtime/layouts.ts): TS cannot express that, so any object type-checks here.
- */
-export type CharPtr = string | ArrayBufferView | FieldPtr | object;
-/** A block operand of memmove / memset: a CharPtr or an ElemPtr (a run of elements of a JS Array). */
-export type BlockOperand = CharPtr | ElemPtr;
+/** A char* operand of the CRT string functions (port/crt.ts): a JS string or any typed array (read as its bytes). */
+export type CharPtr = string | ArrayBufferView;
 
 // ---------------------------------------------------------------------------------------------------------------
 // char* reads: a JS string or a byte view
