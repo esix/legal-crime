@@ -31,7 +31,7 @@ import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.ts";
 import { cbyte, csbyte, int16, int8 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { FPU_C0, FPU_C2, FPU_C3, SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
+import { SQRT2, add, exp2m1, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble } from "../runtime/x87.ts";
 import type { CharPtr, CText, Ref } from "../runtime/mem.ts";
 import type { X87 } from "../runtime/x87.ts";
 // </imports>
@@ -392,7 +392,7 @@ function crtBitsDbl(lo: number, hi: number): number {
 function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: number[], decpt: number, sign: number } {
     let sign = 0;
     // fld qword x; jae / jp skip (only CF set and PF clear -> x < 0)
-    if (x87Lt(fromDouble(x), fromInt32(0))) { x = -x; sign = 1; }
+    if (x < 0) { x = -x; sign = 1; }
     let nd = (ndigits < 0) ? 0 : ((ndigits >= 0x1e) ? 0x1e : ndigits);
     const buf: number[] = [];
     const [lo, hi] = crtDblBits(x);
@@ -402,33 +402,33 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
     }
     let decExp = 1, step = 0x100;
     // fld qword x
-    if (x87Gt(fromInt32(1), fromDouble(x))) {
+    if (1 > x) {
         let cmpTab = 1, mulTab = 10;                               // 1e-128.. compare, 1e256.. multiply
         do {
             // fcomp qword x
-            if (x87Gt(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x))) {
+            if (POWERS_OF_TEN[cmpTab] > x) {
                 do {
                     x = crtMulD(POWERS_OF_TEN[mulTab], x);
                     decExp = (decExp - step) | 0;
-                } while (x87Gt(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x)));
+                } while (POWERS_OF_TEN[cmpTab] > x);
             }
             step >>= 1; cmpTab++; mulTab++;
-        } while (x87Gt(fromInt32(1), fromDouble(x)));
+        } while (1 > x);
     }
     step = 0x100;
     // fld qword x
-    if (x87Ge(fromDouble(x), fromDouble(10))) {
+    if (x >= 10) {
         let cmpTab = 10, mulTab = 0;                               // 1e256.. compare, 1e-256.. multiply
         do {
             // fcomp qword x; ja / jp 0x470eb2
-            if (x87Le(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x))) {
+            if (POWERS_OF_TEN[cmpTab] <= x) {
                 do {
                     x = crtMulD(POWERS_OF_TEN[mulTab], x);
                     decExp = (decExp + step) | 0;
-                } while (x87Le(fromDouble(POWERS_OF_TEN[cmpTab]), fromDouble(x))); // jp out; 0x470eb0: jbe loop
+                } while (POWERS_OF_TEN[cmpTab] <= x); // jp out; 0x470eb0: jbe loop
             }
             step >>= 1; cmpTab++; mulTab++;
-        } while (x87Ge(fromDouble(x), fromDouble(10)));
+        } while (x >= 10);
     }
     if (mode === 1) {                                         // f-format
         nd = (nd + decExp) | 0;
@@ -438,7 +438,7 @@ function crtFloatDigits(x: number, ndigits: number, mode: number): { digits: num
     for (let i = 0; i <= nd; i++) {
         if (i >= 0x11) last = 0x30;                           // 17+ significant digits: '0'
         else {
-            const d = crtFtol(fromDouble(x));              // fld qword x
+            const d = crtFtolOf(x);              // fld qword x
             last = (d + 0x30) & 0xff;
             x = toDouble(sub(fromDouble(x), fromInt32(d)));   // fild dword d; fsubr qword x
             x = crtMulD(10, x);                 // fmul by 10; fstp qword
@@ -787,7 +787,7 @@ function crtStrtod(s: number[]): X87 {
             compute = seen ? 'now' : false;
         }
         if (compute === 'now') {
-            value = toDouble(crtLoadDouble(crtUint32ToDouble(mant)));    // (double)(uint32)mant
+            value = crtUint32ToDouble(mant);    // (double)(uint32)mant
             if (extraScale !== 1) {
                 // (double)extraScale * value + (double)extraMant
                 // (the product and the sum are exact in the 64-bit significand; the fstp rounds once)
@@ -884,8 +884,8 @@ function crtScanFloat(st: CrtScanState): number {
     if (!(st.flags & SF_SUPPRESS)) {
         st.nassigned++;
         // sub_470d6c: strtod(buf, 0) (0x470d85); fstp qword [tmp] (0x470d8a); fld qword [tmp] (0x470d9f)
-        const v = fromDouble(toDouble(crtStrtod(buf)));
-        (st.dst as Ref).set((st.flags & 0x18) ? toDouble(v) : toFloat32(v)); // 0x46d552 fstp qword (l/L) / 0x46d566 fstp dword
+        const v = toDouble(crtStrtod(buf));
+        (st.dst as Ref).set((st.flags & 0x18) ? v : Math.fround(v)); // 0x46d552 fstp qword (l/L) / 0x46d566 fstp dword
     }
     return 1;
 }
@@ -1243,6 +1243,16 @@ export function crtFtol(x87Value: X87): number {
 export function crtFtoUint16(x87Value: X87): number {
     return x87Value.toUint16Trunc();
 }
+/** crtFtol of a double in memory (fld qword / fld dword, then _ftol): nothing rounds, so no X87 value is needed. */
+export function crtFtolOf(x: number): number {
+    const truncated = Math.trunc(x);
+    return (truncated >= -0x80000000 && truncated <= 0x7fffffff) ? truncated | 0 : (0x80000000 | 0);
+}
+/** crtFtoUint16 of a double in memory (fld qword / fld dword, then the helper): nothing rounds either. */
+export function crtFtoUint16Of(x: number): number {
+    const truncated = Math.trunc(x);
+    return (truncated >= -0x8000 && truncated <= 0x7fff) ? truncated & 0xffff : 0x8000;
+}
 
 // Original: sub_46ba5c at 0x46ba5c
 // Returns ST0 as an X87.
@@ -1268,15 +1278,13 @@ function crtFpClass(x: number): number {
 
 // sub_469f58: y is an odd integer — y == truncf((float)y) and |fmod(t, 2)| == 1.
 function crtIsOddInt(y: number): number {
-    const f = toFloat32(fromDouble(y));                       // fld qword y
+    const f = Math.fround(y);                                 // fld qword y
     // sub_46babc(f): rint with RC = chop (0x46bac4 push 0xc00), fstp dword, fld dword (0x46bad7..0x46bae4).
     // The chopped value of a binary32 is itself a binary32, so both roundings are exact.
-    const T = fromDouble(Math.trunc(f));
-    const t = toDouble(T);
-    if (!x87Eq(fromDouble(y), T)) return 0;                   // fld qword y; jne / jp -> 0
+    const t = Math.trunc(f);
+    if (y !== t) return 0;                                    // fld qword y; jne / jp -> 0
     // sub_46baec(t, 2.0) = fmod (0x46bd60), ported as the exact JS %.
-    const r = fromDouble(t % 2);
-    return x87Eq(fromInt32(1), abs(r)) ? 1 : 0;               // jp -> 0; 0x469fac: je -> 1
+    return 1 === Math.abs(t % 2) ? 1 : 0;                     // jp -> 0; 0x469fac: je -> 1
 }
 
 function crtPowError(addr: number): never {
@@ -1291,59 +1299,55 @@ function crtPowError(addr: number): never {
 /** CRT pow: base raised to exponent with x87 special-case dispatch; returns X87. */
 export function pow(x: number, exponent: number): X87 {
     const classX = crtFpClass(x), cy = crtFpClass(exponent);
-    // ftst of a qword operand + fnstsw/sahf: ja = (sw & 0x4100) === 0, jbe = !ja, jp = (sw & 0x400) !== 0.
-    const tst = (v: number) => fcomSW(fromDouble(v), fromInt32(0));
-    const ja = (sw: number) => (sw & (FPU_C3 | FPU_C0)) === 0;
     if (cy === 1) return fromInt32(1);                        // every row, y = +-0
     switch (classX) {
         case 0:
             if (cy === 0) {
                 // fld qword y; jne / jp 0x46a023
-                if (x87Eq(fromInt32(1), fromDouble(exponent))) return fromDouble(x);
-                let sw = tst(x);                              // fld qword x
-                if (ja(sw) || (sw & FPU_C2)) return crtPowCore(x, exponent, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
+                if (1 === exponent) return fromDouble(x);
+                // fld qword x; x and y are not NaN in these classes, so the jp branches never fire
+                if (x > 0) return crtPowCore(x, exponent, 0); // 0x46a030 / 0x46a032 -> 0x46a0aa (ebx = 0)
                 // 0x46a034..0x46a055 (x == +-0) cannot be reached in class 0 (normal / denormal x).
                 // fld qword y
-                if (x87LtOrUnordered(fromDouble(exponent), fromDouble(-2147483648))) return crtPowError(0x46a0c8);
+                if (exponent < -2147483648) return crtPowError(0x46a0c8);
                 // fld qword y; ja / jp 0x46a0c8
-                sw = fcomSW(fromDouble(exponent), fromDouble(2147483647));
-                if (ja(sw) || (sw & FPU_C2)) return crtPowError(0x46a0c8);
-                const iy = crtFtol(fromDouble(exponent));         // fld qword y
+                if (exponent > 2147483647) return crtPowError(0x46a0c8);
+                const iy = crtFtolOf(exponent);                   // fld qword y
                 // fild dword iy; fld qword y; jne / jp 0x46a0c8
-                if (!x87Eq(fromDouble(exponent), fromInt32(iy))) return crtPowError(0x46a0c8); // non-integral y with x < 0
+                if (exponent !== iy) return crtPowError(0x46a0c8); // non-integral y with x < 0
                 // 0x46a099..0x46a0a4: fld qword y
-                const oddExp = crtFtol(fromDouble(exponent)) & 1;
+                const oddExp = crtFtolOf(exponent) & 1;
                 return crtPowCore(-x, exponent, oddExp);
             }
             if (cy === 2) {
                 // fld qword x; jne / jp 0x46a140
-                if (x87Eq(fromInt32(1), abs(fromDouble(x)))) return crtPowError(0x46a133);
-                if (ja(tst(exponent))) {                             // ftst y
+                if (1 === Math.abs(x)) return crtPowError(0x46a133);
+                if (exponent > 0) {                                  // ftst y
                     // fld qword x; jae / jp -> fldz
-                    return x87Lt(fromInt32(1), abs(fromDouble(x))) ? fromDouble(Infinity) : fromInt32(0);
+                    return 1 < Math.abs(x) ? fromDouble(Infinity) : fromInt32(0);
                 }
                 // fld qword x; jbe -> fldz
-                return x87Gt(fromInt32(1), abs(fromDouble(x))) ? fromDouble(Infinity) : fromInt32(0);
+                return 1 > Math.abs(x) ? fromDouble(Infinity) : fromInt32(0);
             }
             if (cy === 3) return crtPowError(0x46a2f9);
             return fromDouble(exponent);
         case 1:
             if (cy === 0) {
                 const odd = crtIsOddInt(exponent);
-                if (ja(tst(exponent))) return odd ? fromDouble(x) : fromInt32(0); // ftst y
+                if (exponent > 0) return odd ? fromDouble(x) : fromInt32(0); // ftst y
                 return crtPowError(0x46a1b8);
             }
-            if (cy === 2) return ja(tst(exponent)) ? fromInt32(0) : crtPowError(0x46a217);
+            if (cy === 2) return exponent > 0 ? fromInt32(0) : crtPowError(0x46a217);
             if (cy === 3) return crtPowError(0x46a2f9);
             return fromDouble(exponent);
         case 2:
             if (cy === 0) {
                 const odd = crtIsOddInt(exponent);
-                if (ja(tst(x))) return ja(tst(exponent)) ? fromDouble(Infinity) : fromInt32(0); // ftst x
-                if (ja(tst(exponent))) return odd ? fromDouble(-Infinity) : fromDouble(Infinity);
+                if (x > 0) return exponent > 0 ? fromDouble(Infinity) : fromInt32(0); // ftst x
+                if (exponent > 0) return odd ? fromDouble(-Infinity) : fromDouble(Infinity);
                 return fromInt32(0);
             }
-            if (cy === 2) return ja(tst(exponent)) ? fromDouble(Infinity) : fromInt32(0);
+            if (cy === 2) return exponent > 0 ? fromDouble(Infinity) : fromInt32(0);
             if (cy === 3) return crtPowError(0x46a2f9);
             return fromDouble(exponent);
         case 3:
