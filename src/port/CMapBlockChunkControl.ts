@@ -3,24 +3,16 @@
 // Original: vtable 0x475ff8, size 0x8c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtrOf, plainStruct } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
-import { CControl, setClass } from "./classes.ts";
-import { memmove } from "./crt.ts";
+import { CControl, MapBlockRecord, copyBlockRecords, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
-import type { CGameInput, CGameOutput, CMapSetupControl, MapBlockRecord } from "./classes.ts";
+import type { CGameInput, CGameOutput, CMapSetupControl } from "./classes.ts";
 // </imports>
-import type { ElemPtr } from "../runtime/mem.ts";
 
 // vtable 0x475ff8
-// An element of blockRecords (no vtable, size 0x6).
-function newBlockRecord(): MapBlockRecord {
-    return plainStruct("CMapBlockChunkControl@0x10[]", { x: 0, y: 0, blockType: 0 });
-}
-
 export class CMapBlockChunkControl extends CControl {
-    blockRecords = Array.from({ length: 20 }, () => newBlockRecord());   // +0x10 MapBlockRecord[20], 20 entries
-    blockRecordCount = 0;                                                // +0x88 int16
+    blockRecords = Array.from({ length: 20 }, () => new MapBlockRecord());   // +0x10 MapBlockRecord[20], 20 entries
+    blockRecordCount = 0;                                                    // +0x88 int16
 
     // Original: sub_403e10 at 0x403e10
     readFromStream(stream: CGameInput) {
@@ -57,7 +49,7 @@ export class CMapBlockChunkControl extends CControl {
     // Appends the records to the map setup control. Returns 1.
     onTimerEvent(eventCode: number) {
         const mapSetup = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
-        (mapSetup as CMapSetupControl).appendBlockRecords(fieldPtrOf(this, "blockRecords"), this.blockRecordCount);
+        (mapSetup as CMapSetupControl).appendBlockRecords(this.blockRecords, this.blockRecordCount);
         return 1;
     }
 
@@ -68,18 +60,17 @@ export class CMapBlockChunkControl extends CControl {
     }
 
     // Original: sub_403da1 at 0x403da1
-    // Copies count records. Returns this.
+    // Copies count records, from records[first]. Returns this.
     /** Constructor (CMapBlockChunkControl). */
-    initMapBlockChunkControl(records: ElemPtr, count: number): this {
+    initMapBlockChunkControl(records: MapBlockRecord[], first: number, count: number): this {
         this.initFactoryObject();
         setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapBlockChunkControl);
-        const byteCount = int16(count) * 6;
-        // records points into the CMapSetupControl's record array.
+        // records is the CMapSetupControl's record array.
         // Original bug: the original can overflow blockRecords here (no clamp: a count over 20 overwrites
-        // blockRecordCount and memory past the object); the port's memmove has no memory past the object, so the
-        // overwrite is not reproduced.
-        memmove(fieldPtrOf(this, "blockRecords"), records, byteCount);
+        // blockRecordCount and memory past the object); the port has no memory past the object, so the overwrite is
+        // not reproduced: the copy throws there.
+        copyBlockRecords(this.blockRecords, 0, records, first, int16(count));
         this.blockRecordCount = int16(count);
         return this;
     }

@@ -5,7 +5,6 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { plainStruct } from "../runtime/layouts.ts";
 import { int16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32, x87Ge, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
@@ -83,14 +82,10 @@ export function isIdleOrRecruiting(building: CHotelHQ | CBusinessBuilding): bool
   return isRecruitCommand(building.getCurrentCommand() as CCommand);
 }
 
-/** One entry of a player's relation table: another player's id and the relation to them. */
-export interface PlayerRelation {
-    playerId: number;
-    relation: number;
-}
-// An element of relationTable (no vtable, size 0x8).
-function newPlayerRelation(): PlayerRelation {
-    return plainStruct("CPlayer@0x130[]", { playerId: 0, relation: 0 });
+/** One entry of a player's relation table: another player's id and the relation to them. No vtable, size 0x8. */
+export class PlayerRelation {
+    playerId = 0;   // +0x00 int16
+    relation = 0;   // +0x04
 }
 
 
@@ -107,30 +102,30 @@ const PLAYER_EVENT = {
 // vtable 0x488858
 export class CPlayer extends CGameObject {
     declare world: CWorld;               // set by the constructor, never cleared
-    cash = 0;                                                                // +0x10
-    netIncome = 0;                                                           // +0x14
-    grossIncome = 0;                                                         // +0x18
-    salaryExpenses = 0;                                                      // +0x1c
-    playerName = "";                                                         // +0x20 int8[100]
-    alive = 0;                                                               // +0x88
-    totalPropertyValue = 0;                                                  // +0x8c
-    bribeShares = new Float32Array(5);                                       // +0x90 float[5], per body, percent
-    bribeTotals = new Int32Array(5);                                         // +0xa4 int32[5]
-    favourPoints = new Float32Array(5);                                      // +0xb8 float[5]
-    playerIndex = 0;                                                         // +0xcc int16
-    recruitBaseId = 0;                                                       // +0xce uint16
-    kindIncome = new Int32Array(5);                                          // +0xd0 int32[5]
-    kindBuildingCount = new Int32Array(5);                                   // +0xe4 int32[5]
-    kindMarketShare = new Float32Array(5);                                   // +0xf8 float[5]
-    kindIncomeMultiplier = new Float32Array(5);                              // +0x10c float[5]
-    fbiRaidStartTime = 0;                                                    // +0x120
-    investigationStartTime = 0;                                              // +0x124
-    rumourStartTime = 0;                                                     // +0x128
-    episodePlayerId = 0;                                                     // +0x12c int16
-    relationTable = Array.from({ length: 16 }, () => newPlayerRelation());   // +0x130 PlayerRelation[16]
-    timedEffectTimes = Array.from({ length: 8 }, () => new CPtr());          // +0x1b0 CPtr[8]
-    messageGroup = 0;                                                        // +0x1d0 int16
-    racketEconomyEnabled = 0;                                                // +0x1d2 int16
+    cash = 0;                                                                 // +0x10
+    netIncome = 0;                                                            // +0x14
+    grossIncome = 0;                                                          // +0x18
+    salaryExpenses = 0;                                                       // +0x1c
+    playerName = "";                                                          // +0x20 int8[100]
+    alive = 0;                                                                // +0x88
+    totalPropertyValue = 0;                                                   // +0x8c
+    bribeShares = new Float32Array(5);                                        // +0x90 float[5], per body, percent
+    bribeTotals = new Int32Array(5);                                          // +0xa4 int32[5]
+    favourPoints = new Float32Array(5);                                       // +0xb8 float[5]
+    playerIndex = 0;                                                          // +0xcc int16
+    recruitBaseId = 0;                                                        // +0xce uint16
+    kindIncome = new Int32Array(5);                                           // +0xd0 int32[5]
+    kindBuildingCount = new Int32Array(5);                                    // +0xe4 int32[5]
+    kindMarketShare = new Float32Array(5);                                    // +0xf8 float[5]
+    kindIncomeMultiplier = new Float32Array(5);                               // +0x10c float[5]
+    fbiRaidStartTime = 0;                                                     // +0x120
+    investigationStartTime = 0;                                               // +0x124
+    rumourStartTime = 0;                                                      // +0x128
+    episodePlayerId = 0;                                                      // +0x12c int16
+    relationTable = Array.from({ length: 16 }, () => new PlayerRelation());   // +0x130 PlayerRelation[16]
+    timedEffectTimes = Array.from({ length: 8 }, () => new CPtr());           // +0x1b0 CPtr[8]
+    messageGroup = 0;                                                         // +0x1d0 int16
+    racketEconomyEnabled = 0;                                                 // +0x1d2 int16
     // The original compares the world's local player with this inline.
     /** True if this is the world's local player. */
     private isLocalPlayer(): boolean {

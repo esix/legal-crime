@@ -41,7 +41,7 @@ import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CObList, CPtr, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
-import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
+import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
 import { getAppTicksPerSecond, getMinutesPerHour, readTickCount, roundUpToNextPeriod } from "./gameTime.ts";
@@ -54,8 +54,7 @@ import { pickUniqueRandomName } from "./world/names.ts";
 import { chooseStepDirectionTowardGoal, findDetourWaypoint } from "./world/pathfinding.ts";
 import { computeVisibilityArea } from "./world/vision.ts";
 // </imports>
-import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CPlayer, CPoliceStation, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
-import type { ElemPtr } from "../runtime/mem.ts";
+import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CPlayer, CPoliceStation, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication, MapStartPoint } from "./classes.ts";
 
 /**
  * The world's notification callback fn(context, value, code): code is a NOTIFY code, value the object it concerns (or
@@ -865,14 +864,14 @@ export class CWorld extends LayoutObject {
     // Original: sub_43bd80 at 0x43bd80
     // There is no bound check against the 200 entries.
     /** Copies count packed start positions and stores the count. */
-    setStartPositions(packedPositions: ElemPtr, count: number) {
-        const byteCount = int16(count) << 2;
-        // Original bug: the original can overflow startPositions here when count > 200; the port's memmove has no
-        // memory past the array, so the overwrite is not reproduced.
-        // The only caller passes the CMapSetupControl's array of {int16, int16} records; memmove serializes them into
-        // the Uint32Array.
-        memmove(this.startPositions, packedPositions, byteCount);
+    setStartPositions(points: MapStartPoint[], count: number) {
         const count16 = int16(count);
+        // Original bug: the original can overflow startPositions here when count > 200; the port has no memory past the
+        // array, so the overwrite is not reproduced: it throws, before storing anything.
+        if (count16 < 0 || count16 > points.length) throw new Error('setStartPositions: count ' + count16);
+        // The only caller passes the CMapSetupControl's array of {int16, int16} records: each one's 4 bytes are one
+        // packed position.
+        for (let i = 0; i < count16; i++) this.startPositions[i] = pack16(points[i].x, points[i].y);
         this.startPositionCount = count16;
     }
 

@@ -1,27 +1,18 @@
 // Control carrying one chunk of up to 30 map start points ({x, y}, int16 each) from the map setup
 // control; executing it appends them back to that control. Extends CControl.
-// The startPoints array is copied as a raw block through fieldPtrOf(this, "startPoints").
 // Original: vtable 0x476064, size 0x8c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtrOf, plainStruct } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
-import { CControl, setClass } from "./classes.ts";
-import { memmove } from "./crt.ts";
+import { CControl, MapStartPoint, copyStartPoints, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
-import type { CGameInput, CGameOutput, CMapSetupControl, MapStartPoint } from "./classes.ts";
+import type { CGameInput, CGameOutput, CMapSetupControl } from "./classes.ts";
 // </imports>
-import type { ElemPtr } from "../runtime/mem.ts";
 
 // vtable 0x476064
-// An element of startPoints (no vtable, size 0x4).
-function newStartPoint(): MapStartPoint {
-    return plainStruct("CMapStartPointChunkControl@0x10[]", { x: 0, y: 0 });
-}
-
 export class CMapStartPointChunkControl extends CControl {
-    startPoints = Array.from({ length: 30 }, () => newStartPoint());   // +0x10 MapStartPoint[30], 30 entries
-    startPointCount = 0;                                               // +0x88 int16
+    startPoints = Array.from({ length: 30 }, () => new MapStartPoint());   // +0x10 MapStartPoint[30], 30 entries
+    startPointCount = 0;                                                   // +0x88 int16
 
     // Original: sub_403fa0 at 0x403fa0
     // Reads the control from a stream.
@@ -58,7 +49,7 @@ export class CMapStartPointChunkControl extends CControl {
     // Execute: appends this chunk's start points to the map setup control. The event code is never read.
     onTimerEvent(eventCode: number) {
         const mapSetup = G.currentMapSetupControl;                      // stored by CMapSetupControl.onTimerEvent
-        (mapSetup as CMapSetupControl).appendStartPoints(fieldPtrOf(this, "startPoints"), this.startPointCount);
+        (mapSetup as CMapSetupControl).appendStartPoints(this.startPoints, this.startPointCount);
         return 1;
     }
 
@@ -68,18 +59,17 @@ export class CMapStartPointChunkControl extends CControl {
     }
 
     // Original: sub_403f30 at 0x403f30
-    // Copies `count` start points from srcPoints.
+    // Copies `count` start points, from srcPoints[first].
     /** Constructor (CMapStartPointChunkControl). */
-    initMapStartPointChunkControl(srcPoints: ElemPtr, count: number): this {
+    initMapStartPointChunkControl(srcPoints: MapStartPoint[], first: number, count: number): this {
         this.initFactoryObject();
         setClass(this, CControl);                // the CControl constructor, inlined
         setClass(this, CMapStartPointChunkControl);
-        const byteCount = int16(count) << 2;
-        // srcPoints points into the map setup control's start-point array.
+        // srcPoints is the map setup control's start-point array.
         // Original bug: the original can overflow startPoints here (no clamp: count > 30 overwrites startPointCount
-        // and memory past the object); the port's memmove has no memory past the object, so the overwrite is not
-        // reproduced.
-        memmove(fieldPtrOf(this, "startPoints"), srcPoints, byteCount);
+        // and memory past the object); the port has no memory past the object, so the overwrite is not reproduced:
+        // the copy throws there.
+        copyStartPoints(this.startPoints, 0, srcPoints, first, int16(count));
         this.startPointCount = int16(count);
         return this;
     }

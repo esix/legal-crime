@@ -3,7 +3,6 @@
 // root of the game state, so initGlobals must assign them in a fixed order. Unlike a field name, a global's name
 // matters to the replay harness: test/replay.mjs names globals in its SKIP_GLOBALS, UNUSED_GLOBALS, TEXT_GLOBALS and
 // STRING_POINTER_GLOBALS sets, so renaming one listed there means renaming it in those sets too.
-import { plainStruct } from './layouts.ts';
 import type { HostModule, MainWindow } from '../host/state.ts';
 import type * as Classes from '../port/classes.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObject, CMapSetupControl, CRelayGame,
@@ -13,12 +12,12 @@ import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObj
  *  these globals hold JS strings, never byte views. */
 type TextPtr = string | 0;
 
-/** One episode's texts for the scenario screen (from the episode files). */
-export interface ScenarioText {
-    name: TextPtr;
-    storyLines: TextPtr[];
-    objectiveLines: TextPtr[];
-    mapName: TextPtr;
+/** One episode's texts for the scenario screen (from the episode files). An element of scenarioTexts (no vtable, size 0x4c). */
+export class ScenarioText {
+    name: TextPtr = 0;                                  // +0x00
+    storyLines: TextPtr[] = new Array(14).fill(0);      // +0x04 ptr[14]
+    objectiveLines: TextPtr[] = new Array(3).fill(0);   // +0x3c ptr[3]
+    mapName: TextPtr = 0;                               // +0x48
 }
 
 /** The globals; initGlobals gives each its initial value. */
@@ -89,11 +88,6 @@ export interface Globals {
     commandLinePlayerName: string;
 }
 
-// An element of scenarioTexts (no vtable, size 0x4c).
-function newScenarioText(): ScenarioText {
-    return plainStruct("ScenarioText", { name: 0, storyLines: new Array(14).fill(0), objectiveLines: new Array(3).fill(0), mapName: 0 });
-}
-
 /** The original's global variables; empty until initGlobals runs. */
 export const G = {} as Globals;
 
@@ -160,7 +154,7 @@ export function initGlobals({ CStringTable, CCDAudio, CRelayGame, CRelayPlayer }
     G.infoTipLines = Array.from({ length: 21 }, () => new Array(18).fill(0)); // TIPTEXT of the 21 episodes for the info window (char*[21][18]) (0x4e341c)
     G.udpGameComm = 0; // the UDP game communication object (CCUDPGameCommunication), or 0 (0x4e3a04)
     G.tickerMessages = Array.from({ length: 8 }, () => 0); // the eight default messages of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
-    G.scenarioTexts = Array.from({ length: 21 }, () => newScenarioText()); // array struct ScenarioText[21] (0x4c each) (0x4e3a2c)
+    G.scenarioTexts = Array.from({ length: 21 }, () => new ScenarioText()); // array struct ScenarioText[21] (0x4c each) (0x4e3a2c)
     G.helpTipLines = Array.from({ length: 22 }, () => new Array(18).fill(0)); // TIPTEXT of the 22 episodes for the in-game help window, which is not ported: no code reads it (char*[22][18]) (0x4e4068)
     G.crtClockBase = 0; // tick count at startup, the base of clock() (uint32) (0x4e469c)
     G.hInstance = 0; // HINSTANCE (0x4e49d0)

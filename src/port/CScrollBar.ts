@@ -4,20 +4,20 @@
 // Original: vtable 0x476658, size 0xa0 (embedded size).
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { plainStruct } from "../runtime/layouts.ts";
 import { idiv32 } from "../runtime/mem.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
-import type { Rect } from "./classes.ts";
 
-// One of the five source rectangles: layout "RECT" (no vtable, size 0x10). The same fields as W32_RECT (the Rect class
-// of structs.ts), kept separate: only these rectangles use it, so they are plain objects, not Rect instances (nothing
-// tests instanceof Rect). Merging the two would also drop these rectangles from the replay digest, which skips W32_*
-// layouts (test/replay.mjs stateDigest).
-function newSourceRect(): Rect {
-    return plainStruct("RECT", { left: 0, top: 0, right: 0, bottom: 0 });
+// One of the five source rectangles (a RECT: no vtable, size 0x10). The same fields as the Rect class of structs.ts,
+// kept separate: only these rectangles use it (nothing tests instanceof Rect), and merging the two would drop these
+// rectangles from the replay digest, which skips Rect (test/replay.mjs stateDigest).
+export class SourceRect {
+    left = 0;     // +0x00
+    top = 0;      // +0x04
+    right = 0;    // +0x08
+    bottom = 0;   // +0x0c
 }
 
 // The value at offset pixels along the track: min + (max - min) * offset / trackLength (stepMode 1). divSite is the
@@ -42,26 +42,26 @@ function steppedValueAtOffset(bar: CScrollBar, offset: number, rawDivSite: numbe
 
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
-    minValue = 0;                                // +0x14
-    maxValue = 0;                                // +0x18
-    currentValue = 0;                            // +0x1c
-    stepSize = 0;                                // +0x20
-    isVertical = 0;                              // +0x24
-    trackOrigin = 0;                             // +0x28
-    trackLength = 0;                             // +0x2c
-    barLeft = 0;                                 // +0x30
-    barTop = 0;                                  // +0x34
-    barRight = 0;                                // +0x38
-    barBottom = 0;                               // +0x3c
-    decButtonSrcRect = newSourceRect();          // +0x40 RECT
-    incButtonSrcRect = newSourceRect();          // +0x50 RECT
-    thumbSrcRect = newSourceRect();              // +0x60 RECT
-    decButtonPressedSrcRect = newSourceRect();   // +0x70 RECT
-    incButtonPressedSrcRect = newSourceRect();   // +0x80 RECT
-    sourceSurface: Surface | 0 = 0;              // +0x90
-    lastRepeatTick = 0;                          // +0x94
-    pressedPart = 0;                             // +0x98
-    stepMode = 0;                                // +0x9c
+    minValue = 0;                                 // +0x14
+    maxValue = 0;                                 // +0x18
+    currentValue = 0;                             // +0x1c
+    stepSize = 0;                                 // +0x20
+    isVertical = 0;                               // +0x24
+    trackOrigin = 0;                              // +0x28
+    trackLength = 0;                              // +0x2c
+    barLeft = 0;                                  // +0x30
+    barTop = 0;                                   // +0x34
+    barRight = 0;                                 // +0x38
+    barBottom = 0;                                // +0x3c
+    decButtonSrcRect = new SourceRect();          // +0x40 RECT
+    incButtonSrcRect = new SourceRect();          // +0x50 RECT
+    thumbSrcRect = new SourceRect();              // +0x60 RECT
+    decButtonPressedSrcRect = new SourceRect();   // +0x70 RECT
+    incButtonPressedSrcRect = new SourceRect();   // +0x80 RECT
+    sourceSurface: Surface | 0 = 0;               // +0x90
+    lastRepeatTick = 0;                           // +0x94
+    pressedPart = 0;                              // +0x98
+    stepMode = 0;                                 // +0x9c
     // Original: sub_406a95 at 0x406a95
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
     draw() {

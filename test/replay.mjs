@@ -101,13 +101,14 @@ async function runChild(name, { shots, every, dist }) {
         await import(pathToFileURL(entry).href);
         const G = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'runtime', 'globals.ts')).href)).G;
         const H = dist ? null : (await import(pathToFileURL(join(ROOT, 'src', 'host', 'state.ts')).href)).H;
+        const gamePrototypes = dist ? null : gameClassPrototypes(await import(pathToFileURL(join(ROOT, 'src', 'port', 'classes.ts')).href));
         const stops = [...shotAt, { t: sc.duration, label: null }];
         if (G) for (let t = 1000; t < sc.duration; t += 1000) stops.push({ t, label: null, state: true });
         stops.sort((a, b) => a.t - b.t);
         for (const s of stops) {
             await env.runUntil(s.t, inputs, watchCursor);
             watchCursor();
-            if (s.state) out.state.push([s.t, stateDigest(G), filesDigest(H.files)]);
+            if (s.state) out.state.push([s.t, stateDigest(G, gamePrototypes), filesDigest(H.files)]);
             if (s.label !== null && shots !== null) {
                 mkdirSync(shots, { recursive: true });
                 const png = env.snapshotPng();
@@ -130,9 +131,10 @@ async function runChild(name, { shots, every, dist }) {
     process.exit(0);
 }
 
-// Digest of the game state: a walk from the globals over game objects (those with a layout, __cls) and arrays, in
-// property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio) and Windows SDK
-// structs (W32_*) are skipped, so the digest does not depend on how the game is drawn.
+// Digest of the game state: a walk from the globals over game objects (instances of a class that src/port/classes.ts
+// exports) and arrays, in property order, collecting numbers, strings and booleans. Host objects (surfaces, DCs, audio,
+// plain objects) and the Windows SDK structs (Rect, Point, WinMsg, WndClass) are skipped, so the digest does not depend
+// on how the game is drawn.
 // Globals that only held Windows plumbing (the DirectSound format, buffer description and primary buffer), the
 // constant string table and the globals no game code uses are left out, so the port can drop them. The name sets
 // list both the reference's address names (data_XXXXXX) and the port's names.
@@ -140,7 +142,7 @@ async function runChild(name, { shots, every, dist }) {
 // Text is compared as text, so C strings can become JS strings: a char array (Int8Array, or a Uint8Array in one of
 // the text globals) hashes as its C string (cp1251, up to the NUL), the same as the equal JS string; in the
 // string-pointer globals a number is an address of a string in the exe image and hashes as that string.
-function stateDigest(G) {
+function stateDigest(G, gamePrototypes) {
     const SKIP_GLOBALS = new Set(['data_4a0f78', 'data_4a0f8c', 'data_4a0f90', 'data_4a0cc0', 'stringTable']);
     // Globals the port dropped because no game code uses them (the reference still has them).
     const UNUSED_GLOBALS = new Set(['data_47ca94', 'data_48d6f8', 'data_48d8cc', 'data_491738', 'data_4919f0', 'data_49f11c', 'data_49f560',
@@ -176,7 +178,7 @@ function stateDigest(G) {
             if (v.length > 0x10000) { mix('big'); return; }
             mix(Array.prototype.join.call(v, ',')); return;
         }
-        const isGame = Array.isArray(v) || (typeof v.__cls === 'string' && !v.__cls.startsWith('W32_'));
+        const isGame = Array.isArray(v) || gamePrototypes.has(Object.getPrototypeOf(v));
         if (!isGame) { mix('host'); return; }
         if (seen.has(v)) { mix('#' + seen.get(v)); return; }
         seen.set(v, seen.size);
@@ -188,6 +190,13 @@ function stateDigest(G) {
 }
 
 // (Function declarations only: the child run starts before the module's top-level bindings are initialized.)
+// The prototypes of the classes the digest walks: everything port/classes.ts exports, without the Windows SDK structs.
+function gameClassPrototypes(classes) {
+    const prototypes = new Set(Object.values(classes).filter((v) => typeof v === 'function').map((c) => c.prototype));
+    for (const c of [classes.Rect, classes.Point, classes.WinMsg, classes.WndClass]) prototypes.delete(c.prototype);
+    return prototypes;
+}
+
 function cString(bytes) {
     const b = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const end = b.indexOf(0);

@@ -4,46 +4,62 @@
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { plainStruct } from "../runtime/layouts.ts";
-import { elemPtr, int16, pack16, uint16 } from "../runtime/mem.ts";
+import { int16, pack16, uint16 } from "../runtime/mem.ts";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.ts";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, setClass } from "./classes.ts";
-import { clock, memmove, srand } from "./crt.ts";
+import { clock, srand } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { FACTORY_ID, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameObject, CGameOutput, CWorld } from "./classes.ts";
-import type { BlockOperand } from "../runtime/mem.ts";
 
-/** One block of the map: the block type placed with its top-left corner at cell (x, y). */
-export interface MapBlockRecord {
-    x: number;
-    y: number;
-    blockType: number;
+/**
+ * One block of the map: the block type placed with its top-left corner at cell (x, y). An element of the record arrays
+ * of CMapSetupControl and CMapBlockChunkControl (no vtable, size 0x6).
+ */
+export class MapBlockRecord {
+    x = 0;           // +0x00 int16
+    y = 0;           // +0x02 int16
+    blockType = 0;   // +0x04 int16
 }
 
-/** One start point of the map (cell x, y). */
-export interface MapStartPoint {
-    x: number;
-    y: number;
+/**
+ * One start point of the map (cell x, y). An element of the arrays of CMapSetupControl and CMapStartPointChunkControl
+ * (no vtable, size 0x4).
+ */
+export class MapStartPoint {
+    x = 0;   // +0x00 int16
+    y = 0;   // +0x02 int16
+}
+
+/**
+ * The original's memmove of count records, dst[dstIndex...] = src[srcIndex...]. The two arrays are never the same one.
+ * A negative count is a huge unsigned size in the original, and running off either array has no memory to reach: both
+ * throw (the latter as a TypeError at the first missing element).
+ */
+export function copyBlockRecords(dst: MapBlockRecord[], dstIndex: number, src: MapBlockRecord[], srcIndex: number, count: number) {
+    if (count < 0) throw new Error('copyBlockRecords: negative count ' + count);
+    for (let k = 0; k < count; k++) {
+        const to = dst[dstIndex + k], from = src[srcIndex + k];
+        to.x = from.x;
+        to.y = from.y;
+        to.blockType = from.blockType;
+    }
+}
+
+/** copyBlockRecords for start points. */
+export function copyStartPoints(dst: MapStartPoint[], dstIndex: number, src: MapStartPoint[], srcIndex: number, count: number) {
+    if (count < 0) throw new Error('copyStartPoints: negative count ' + count);
+    for (let k = 0; k < count; k++) {
+        const to = dst[dstIndex + k], from = src[srcIndex + k];
+        to.x = from.x;
+        to.y = from.y;
+    }
 }
 
 // Block records per CMapBlockChunkControl, and start points per CMapStartPointChunkControl.
 const BLOCK_CHUNK_SIZE = 0x14;
 const START_POINT_CHUNK_SIZE = 0x1e;
-// The record sizes in the original (elemPtr strides): a block record is three int16, a start point two.
-const BLOCK_RECORD_SIZE = 6;
-const START_POINT_SIZE = 4;
-// An element of blockRecords (no vtable, size 0x6).
-function newBlockRecord(): MapBlockRecord {
-    return plainStruct("CMapSetupControl@0x1e[]", { x: 0, y: 0, blockType: 0 });
-}
-
-// An element of startPoints (no vtable, size 0x4).
-function newStartPoint(): MapStartPoint {
-    return plainStruct("CMapSetupControl@0x754e[]", { x: 0, y: 0 });
-}
-
 // Capacities of blockRecords and startPoints: loadMapFile fails when a map reaches them.
 const MAX_BLOCK_RECORDS = 0x1388;
 const MAX_START_POINTS = 0xc8;
@@ -78,17 +94,17 @@ export class CMapSetupControl extends CControl {
     // packet reader (CGameInput_Packet.readCommand) right after the factory's default constructor, which stores 0.
     // (CMapListEntry uses a default-constructed one only to read a map file's header.)
     declare world: CWorld;
-    mapHeight = 0;                                                         // +0x10 int16
-    mapWidth = 0;                                                          // +0x12 int16
-    randomSeed = 0;                                                        // +0x14 int16
-    blockRecordCount = 0;                                                  // +0x16 int16
-    blockRecordCursor = 0;                                                 // +0x18 int16, next free blockRecords slot while chunks are appended
-    startPointCount = 0;                                                   // +0x1a int16
-    startPointCursor = 0;                                                  // +0x1c int16, next free startPoints slot while chunks are appended
-    blockRecords = Array.from({ length: 5000 }, () => newBlockRecord());   // +0x1e MapBlockRecord[5000], MAX_BLOCK_RECORDS (5000) entries
-    startPoints = Array.from({ length: 200 }, () => newStartPoint());      // +0x754e MapStartPoint[200], MAX_START_POINTS (200) entries
-    alliedVictoryMode = 0;                                                 // +0x7870
-    startingMoney = 0;                                                     // +0x7874
+    mapHeight = 0;                                                             // +0x10 int16
+    mapWidth = 0;                                                              // +0x12 int16
+    randomSeed = 0;                                                            // +0x14 int16
+    blockRecordCount = 0;                                                      // +0x16 int16
+    blockRecordCursor = 0;                                                     // +0x18 int16, next free blockRecords slot while chunks are appended
+    startPointCount = 0;                                                       // +0x1a int16
+    startPointCursor = 0;                                                      // +0x1c int16, next free startPoints slot while chunks are appended
+    blockRecords = Array.from({ length: 5000 }, () => new MapBlockRecord());   // +0x1e MapBlockRecord[5000], MAX_BLOCK_RECORDS (5000) entries
+    startPoints = Array.from({ length: 200 }, () => new MapStartPoint());      // +0x754e MapStartPoint[200], MAX_START_POINTS (200) entries
+    alliedVictoryMode = 0;                                                     // +0x7870
+    startingMoney = 0;                                                         // +0x7874
 
     // Original: sub_403450 at 0x403450
     getFactoryId() {
@@ -109,11 +125,11 @@ export class CMapSetupControl extends CControl {
     // CMapStartPointChunkControl chunks of <= START_POINT_CHUNK_SIZE, and issues each chunk to the world.
     onAfterIssue() {
       issueInChunks(() => this.blockRecordCount, BLOCK_CHUNK_SIZE, (first, count) => {
-        let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(elemPtr(this.blockRecords, first, BLOCK_RECORD_SIZE), count);
+        let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(this.blockRecords, first, count);
         this.world.issueCommand(cmd);
       });
       issueInChunks(() => this.startPointCount, START_POINT_CHUNK_SIZE, (first, count) => {
-        let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(elemPtr(this.startPoints, first, START_POINT_SIZE), count);
+        let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(this.startPoints, first, count);
         this.world.issueCommand(cmd);
       });
       return;
@@ -122,20 +138,20 @@ export class CMapSetupControl extends CControl {
     // Original: sub_403607 at 0x403607
     // count is read as int16.
     /** Appends 6-byte block records to the block array and advances the cursor. */
-    appendBlockRecords(records: BlockOperand, count: number) {
+    appendBlockRecords(records: MapBlockRecord[], count: number) {
       // Original bug: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS); the
-      // port's memmove has no memory past the array, so the overwrite is not reproduced.
-      memmove(elemPtr(this.blockRecords, this.blockRecordCursor, BLOCK_RECORD_SIZE), records, int16(count) * BLOCK_RECORD_SIZE);
+      // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
+      copyBlockRecords(this.blockRecords, this.blockRecordCursor, records, 0, int16(count));
       this.blockRecordCursor = int16(this.blockRecordCursor + int16(count));
     }
 
     // Original: sub_403640 at 0x403640
     // count is read as int16.
     /** Appends start points; when all received, builds city and queues itself for deletion. */
-    appendStartPoints(points: BlockOperand, count: number) {
+    appendStartPoints(points: MapStartPoint[], count: number) {
       // Original bug: the original can overflow startPoints here (no bound check against MAX_START_POINTS); the
-      // port's memmove has no memory past the array, so the overwrite is not reproduced.
-      memmove(elemPtr(this.startPoints, this.startPointCursor, START_POINT_SIZE), points, int16(count) << 2);   // count * START_POINT_SIZE
+      // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
+      copyStartPoints(this.startPoints, this.startPointCursor, points, 0, int16(count));
       this.startPointCursor = int16(this.startPointCursor + int16(count));
       if (this.startPointCursor === this.startPointCount) {
         this.buildCity();
@@ -148,7 +164,7 @@ export class CMapSetupControl extends CControl {
     /** Allocates the map grid, places start points and creates all city blocks. */
     buildCity() {
       this.world.initMapGrid(this.mapWidth, this.mapHeight);
-      this.world.setStartPositions(elemPtr(this.startPoints, 0, START_POINT_SIZE), this.startPointCount);
+      this.world.setStartPositions(this.startPoints, this.startPointCount);
       let i = 0;
       if (this.blockRecordCount > i) {
         do {

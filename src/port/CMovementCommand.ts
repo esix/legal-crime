@@ -9,7 +9,6 @@
 // a collector acts. CExtortCommand and CPatrolCommand override cancelCommand to skip their own finishCommand.
 // Original: vtable 0x480bac, size 0x5c (inferred: fields end at +0x5b; CCopMoveCommand is 0x5c).
 // <imports>
-import { plainStruct } from "../runtime/layouts.ts";
 import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
 import { CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
 import { KIND, WORLD_LIST } from "./ids.ts";
@@ -17,15 +16,10 @@ import { scheduleAfter } from "./schedule.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CWorld } from "./classes.ts";
 
-/** One entry of a movement command's position history (-1, -1 when empty). */
-export interface PositionHistoryEntry {
-    x: number;
-    y: number;
-}
-
-// An element of positionHistory (no vtable, size 0x4).
-function newPositionHistoryEntry(): PositionHistoryEntry {
-    return plainStruct("CMovementCommand@0x3c[]", { x: 0, y: 0 });
+/** One entry of a movement command's position history (-1, -1 when empty). No vtable, size 0x4. */
+export class PositionHistoryEntry {
+    x = 0;   // +0x00 int16
+    y = 0;   // +0x02 int16
 }
 
 // Source of truth: CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) and onTimerEvent below.
@@ -48,14 +42,14 @@ const POSITION_HISTORY_LENGTH = 6;
 
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
-    actor: CMobileObject | 0 = 0;                                                   // +0x28
-    destination: CMapObject | 0 = 0;                                                // +0x2c
-    actorStartPos = 0;                                                              // +0x30 packed x | y << 16
-    isDetouring = 0;                                                                // +0x34
-    detourWaypoint = 0;                                                             // +0x38 packed x | y << 16
-    positionHistory = Array.from({ length: 6 }, () => newPositionHistoryEntry());   // +0x3c PositionHistoryEntry[6], the last 6 positions, newest first
-    moveStartTime = new CPtr();                                                     // +0x54 CPtr
-    resumeStepPending = 0;                                                          // +0x58
+    actor: CMobileObject | 0 = 0;                                                    // +0x28
+    destination: CMapObject | 0 = 0;                                                 // +0x2c
+    actorStartPos = 0;                                                               // +0x30 packed x | y << 16
+    isDetouring = 0;                                                                 // +0x34
+    detourWaypoint = 0;                                                              // +0x38 packed x | y << 16
+    positionHistory = Array.from({ length: 6 }, () => new PositionHistoryEntry());   // +0x3c PositionHistoryEntry[6], the last 6 positions, newest first
+    moveStartTime = new CPtr();                                                      // +0x54 CPtr
+    resumeStepPending = 0;                                                           // +0x58
     // Original: sub_424310 at 0x424310
     /** Returns the destination/target object. */
     getTargetObject() {

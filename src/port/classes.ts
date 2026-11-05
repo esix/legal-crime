@@ -304,5 +304,6 @@ export * from './CJoinGameScreen.ts';
 export * from './CTickerTextList.ts';
 export * from './CNewGameScreen.ts';
 export * from './CStartNetScreen.ts';
+export { ScenarioText } from '../runtime/globals.ts';
 
 registerClasses({ ...classes, ...classes.STRUCT_CLASSES });
