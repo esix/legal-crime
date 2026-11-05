@@ -146,7 +146,7 @@ function advanceTileFrame(character: CCharacter, tileSet: CTileSet, spriteId: nu
  * one of its five idle voices.
  */
 function startIdleFidget(character: CCharacter) {
-  if ((tickRandomCountdown() & 0xffff) === 0) {
+  if (tickRandomCountdown() === 0) {
     return;
   }
   character.idleFidgetCount = int16(character.idleFidgetCount + 1);
@@ -169,7 +169,7 @@ function startIdleFidget(character: CCharacter) {
 // per-type attack tables or the shot effect counter. animate is never read.
 export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: number, drawY: number, animate: number) {
   let baseY = drawY;
-  if ((character.getAnimationKind() & 0xffff) === ANIMATION_KIND.DYING) {
+  if (character.getAnimationKind() === ANIMATION_KIND.DYING) {
     baseY = (baseY + -4) | 0;
   } else {
     baseY = (baseY + -8) | 0;

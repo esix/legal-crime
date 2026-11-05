@@ -431,7 +431,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             slot = slots.moveNext();
           } while (slot !== 0);
         }
-      } while ((anyReceived & 0xffff) !== 0);
+      } while (anyReceived !== 0);
     }
 
     // Helper (not an original function): sends one outgoing packet per slot per pass, until a pass finds none or a send
@@ -454,7 +454,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           }
           slot = slots.moveNext();
         }
-      } while ((anySent & 0xffff) !== 0);
+      } while (anySent !== 0);
     }
 
     // Helper (not an original function): for each slot, resends its overdue packets, and sends a keep-alive when
@@ -989,7 +989,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           item = slots.moveNext();
         } while (item !== 0);
       }
-      if ((allReady & 0xffff) === 0) {
+      if (allReady === 0) {
         return 0;
       }
       item = slots.moveFirst();

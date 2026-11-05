@@ -29,7 +29,7 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       const newPlayer = player as CPlayer;   // never 0, see above
       // the id is read as a 16-bit value down the call chain
       const isDemo = isNetPlayerDemo(this.createdPlayerId);
-      if ((isDemo & 0xffff) !== 0) {
+      if (isDemo !== 0) {
         this.world.scheduleDemoTimeout(newPlayer);
       }
       newPlayer.setName(this.createdPlayerName);

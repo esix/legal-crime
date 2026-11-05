@@ -361,7 +361,7 @@ export class CWorld {
         newId = newId & 0xffff;
         (this.objectTable as (CGameObject | 0)[])[newId] = object;
         object.onAddedToWorld();
-        if (uint16(object.getPlacementKind()) === PLACEMENT_KIND.STATIC) {
+        if (object.getPlacementKind() === PLACEMENT_KIND.STATIC) {
             this.stampFootprint(object as CStaticObject);     // PLACEMENT_KIND.STATIC: a static object
         }
     }
@@ -749,7 +749,7 @@ export class CWorld {
             if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
                 const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
                 let print = 1;
-                if (uint16(isNetPlayerDemo(playerNum)) !== 0) {
+                if (isNetPlayerDemo(playerNum) !== 0) {
                     const gameTime = this.getGameTimeValue();
                     const endTime = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
                     if ((gameTime | 0) === endTime) {

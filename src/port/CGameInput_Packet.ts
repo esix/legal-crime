@@ -101,7 +101,7 @@ export class CGameInput_Packet extends CGameInput {
     // validation. (The original stores the command through a pointer and returns this.)
     /** Reads a command from the next packet: the command, or 0 when there is none or it is rejected. */
     readCommand(): CFactoryObject | 0 {
-        if ((this.beginRead() & 0xffff) === 0) {
+        if (this.beginRead() === 0) {
             return 0;
         }
         // The original does not test the factory result for NULL.

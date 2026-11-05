@@ -22,7 +22,7 @@ import type { CAppConfig, CNewGameScreen, CScrollBar, GameCommunication, Rect } 
 export function updateButtonFlags(screen: CNewGameScreen) {
   const entries = screen.playerEntries;
   let canStart = false;
-  if (uint16(entries.areAllItemsReady()) !== 0) {
+  if (entries.areAllItemsReady() !== 0) {
     if ((screen.registeredSessionId | 0) !== -1 || G.networkFromCommandLine !== 0) {
       const count = entries.items.getSignedCount();
       const playersSpin = screen.maxPlayersSpinner;

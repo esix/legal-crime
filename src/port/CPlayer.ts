@@ -67,9 +67,9 @@ const SMALL_BUTTON_END = 0x12;
 const RELATION_TABLE_SIZE = 16;
 
 // Helper (not an original function): the test the original writes out at each place.
-/** True if the command is a recruit command (CRecruitCommand: its factory id's low byte is FACTORY_ID.RECRUIT). */
+/** True if the command is a recruit command (CRecruitCommand: its factory id is FACTORY_ID.RECRUIT). */
 export function isRecruitCommand(command: CCommand): boolean {
-  return (command.getFactoryId() & 0xff) === FACTORY_ID.RECRUIT;
+  return command.getFactoryId() === FACTORY_ID.RECRUIT;
 }
 
 // Helper (not an original function): the test the original writes out at each place. Asks for the building's current

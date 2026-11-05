@@ -1,7 +1,7 @@
 // CCharacter's periodic scan: the vision mask and map reveal, the search for the nearest target, and what the
 // unit does about it (attack, order an attack, or step off a crowded cell).
 // <imports>
-import { highInt16, int16, pack16, ugt, uint16 } from "../../runtime/mem.ts";
+import { highInt16, int16, pack16, ugt } from "../../runtime/mem.ts";
 import { ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
 import { FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { randomBelow } from "../random.ts";
@@ -257,15 +257,15 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
   }
   // Only unit order, extort, patrol and steal commands (factory ids compared as bytes) steer the attack.
   // (The original reads currentCommand again for each test; nothing changes it before the cancel.)
-  let match = (command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER;
+  let match = command.getFactoryId() === FACTORY_ID.UNIT_ORDER;
   if (!match) {
-    match = (command.getFactoryId() & 0xff) === FACTORY_ID.EXTORT;
+    match = command.getFactoryId() === FACTORY_ID.EXTORT;
   }
   if (!match) {
-    match = (command.getFactoryId() & 0xff) === FACTORY_ID.PATROL;
+    match = command.getFactoryId() === FACTORY_ID.PATROL;
   }
   if (!match) {
-    match = (command.getFactoryId() & 0xff) === FACTORY_ID.STEAL;
+    match = command.getFactoryId() === FACTORY_ID.STEAL;
   }
   if (!match) {
     return false;
@@ -439,7 +439,7 @@ function issueAttackOrder(character: CCharacter, target: CMapObject) {
   if (character.getHostObject().getKind() === KIND.COP) {
     return;
   }
-  if (uint16(character.getMaxDamage(target)) === 0) {
+  if (character.getMaxDamage(target) === 0) {
     return;
   }
   let command;

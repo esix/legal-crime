@@ -127,7 +127,7 @@ export class CNetPlayerSlot extends CRefItem {
         return packet;
       }
       let value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
-      if ((value & 0xffff) === 0) {
+      if (value === 0) {
         return value;
       }
       for (;;) {
@@ -144,7 +144,7 @@ export class CNetPlayerSlot extends CRefItem {
           return packet;
         }
         value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
-        if ((value & 0xffff) === 0) {
+        if (value === 0) {
           return value;
         }
       }
@@ -160,12 +160,12 @@ export class CNetPlayerSlot extends CRefItem {
       this.lastReceiveTick = readTickCount() | 0;
       const { sequence, ackSequence } = packet.readHeader();
       this.acknowledgeUpTo(ackSequence);
-      let isDuplicate = (this.isSeqAtOrBefore(sequence, this.lastInOrderSeq) & 0xffff) !== 0;   // already delivered
+      let isDuplicate = this.isSeqAtOrBefore(sequence, this.lastInOrderSeq) !== 0;   // already delivered
       if (!isDuplicate) {
         // insert it before the first queued packet that does not come before it
         const scanList = this.receivedList;
         let item = scanList.moveFirst();
-        while (item !== 0 && (this.isSeqBefore(item.getSequence(), sequence) & 0xffff) !== 0) {
+        while (item !== 0 && this.isSeqBefore(item.getSequence(), sequence) !== 0) {
           item = scanList.moveNext();
         }
         if (item === 0) {
@@ -184,7 +184,7 @@ export class CNetPlayerSlot extends CRefItem {
         if (item !== 0) {
           do {
             const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
-            if ((seqCmp & 0xffff) !== 0) {
+            if (seqCmp !== 0) {
               const t = (this.lastInOrderSeq + 1) >>> 0;
               this.lastInOrderSeq = (t % 0xffffffff) | 0;
             }
@@ -219,7 +219,7 @@ export class CNetPlayerSlot extends CRefItem {
         return 0;
       }
       const inSeq = this.isSeqAtOrBefore(packet.getSequence(), this.lastInOrderSeq);
-      if ((inSeq & 0xffff) === 0) {
+      if (inSeq === 0) {
         return 0;
       }
       list.removeCurrent();
@@ -263,11 +263,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b130 at 0x45b130
-    // Only the low word of restart is tested. Returns 0 if there is no item.
+    // Returns 0 if there is no item.
     /** Iterate archived turn list: first if restart nonzero, else next. */
     nextArchivedPacket(restart: number) {
       let packet;
-      if ((restart & 0xffff) !== 0) {
+      if (restart !== 0) {
         packet = this.archivedTurnList.moveFirst();
       } else {
         packet = this.archivedTurnList.moveNext();

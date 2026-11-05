@@ -4,7 +4,7 @@
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, pack16, uint16 } from "../runtime/mem.ts";
+import { int16, pack16 } from "../runtime/mem.ts";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.ts";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, setClass } from "./classes.ts";
 import { clock, srand } from "./crt.ts";
@@ -232,7 +232,7 @@ export class CMapSetupControl extends CControl {
         if (x + int16(getBlockTypeWidth(blockType)) > this.mapWidth || y + int16(getBlockTypeHeight(blockType)) > this.mapHeight) {
           return 0;
         }
-        if (uint16(stampBlockTypeGrid(blockType, cells, this.mapWidth, this.mapHeight, x, y)) === 0) {
+        if (stampBlockTypeGrid(blockType, cells, this.mapWidth, this.mapHeight, x, y) === 0) {
           return 0;
         }
         const record = this.blockRecords[this.blockRecordCount];

@@ -243,7 +243,7 @@ function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: Se
   if (selected.getCurrentCommand() === 0) {
     return;
   }
-  if ((selected.getCurrentCommand().getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
+  if (selected.getCurrentCommand().getFactoryId() === FACTORY_ID.RECRUIT) {
     return;
   }
   let progress = selected.getCurrentCommand().getProgress();

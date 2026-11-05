@@ -124,13 +124,13 @@ export class CCityBlock extends CBlockBase {
                         } else if (cellChar === "F") {
                             cellObj = new CEmptyLot().initEmptyLot(this.world, cellPos);
                         } else if (cellChar === "B") {
-                            if ((randomBelow(4) & 0xffff) !== 0) {
+                            if (randomBelow(4) !== 0) {
                                 cellObj = createBusinessCell(this, cellPos, 1);
                             } else {
                                 cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                             }
                         } else if (cellChar === "C") {
-                            if ((randomBelow(4) & 0xffff) !== 0) {
+                            if (randomBelow(4) !== 0) {
                                 cellObj = createBusinessCell(this, cellPos, 2);
                             } else {
                                 cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);

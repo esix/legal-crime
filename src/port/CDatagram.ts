@@ -726,7 +726,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      if ((ntohs(rd16u(buf, 0x6)) & 0xffff) !== 1) return null;
+      if (ntohs(rd16u(buf, 0x6)) !== 1) return null;
       const name = this.payloadText(0x20, 0x25);
       const number = int16(ntohs(rd16u(buf, 0x48)));
       const comment = this.payloadText(0x4a, 0x4f);
@@ -739,7 +739,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      if ((ntohs(rd16u(buf, 0x6)) & 0xffff) !== 1) return null;
+      if (ntohs(rd16u(buf, 0x6)) !== 1) return null;
       const hostName = this.payloadText(0xe, 0xf);
       const port = int16(ntohs(rd16u(buf, 0x1e)));
       return { port, hostName };

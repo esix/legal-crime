@@ -69,7 +69,7 @@ export class CCop extends CMobileObject {
             if (!current) {
               break defaultOrder;
             }
-            if ((current.getFactoryId() & 0xff) !== FACTORY_ID.COP_MOVE) {
+            if (current.getFactoryId() !== FACTORY_ID.COP_MOVE) {
               break defaultOrder;
             }
             const target = (this.assignedCommand as CCopMoveCommand).getTargetObject() as CMapObject;

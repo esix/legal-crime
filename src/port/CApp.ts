@@ -243,7 +243,7 @@ export class CApp {
     // CWorld notification callback, registered while a world loads. On NOTIFY.WORLD_LOADED it creates the game screen.
     /** World callback: on NOTIFY.WORLD_LOADED creates the game screen. */
     onWorldLoadNotify(unused1: CGameObject | 0, code: number) {
-        if ((code & 0xffff) === NOTIFY.WORLD_LOADED) {
+        if (code === NOTIFY.WORLD_LOADED) {
             createGameScreen(this);
         }
         return;

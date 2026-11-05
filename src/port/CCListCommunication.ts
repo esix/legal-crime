@@ -412,7 +412,7 @@ export class CCListCommunication {
           isBound = 1;
         }
         port = setLo16(port, port + 1);
-        if ((isBound & 0xffff) !== 0) break;
+        if (isBound !== 0) break;
       } while ((port & 0xffff) < NET_PORT.LIST_CLIENT + 1);
       // The failure exits after the socket exists: close it, clean up Winsock and return the failure code.
       const closeAndFail = (code: number) => {
@@ -421,7 +421,7 @@ export class CCListCommunication {
         this.socket = -1;
         return code;
       };
-      if ((isBound & 0xffff) === 0) {
+      if (isBound === 0) {
         return closeAndFail(6);
       }
       if (resolveHostInto(this.discoveryServerAddress, this.discoveryServerHostName) === 0) {
@@ -676,7 +676,7 @@ export class CCListCommunication {
       let msg: CDatagram | 0 = this.outgoingQueue.moveFirst();
       while (msg !== 0) {
         let sent;
-        if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) === 0) {
+        if (ntohs(this.localListServerAddress.sinPort) === 0) {
           sent = this.sendToListServers(msg, 0) !== 0;
         } else {
           sent = this.sendToLocalListServer(msg, 0) !== 0;
@@ -731,7 +731,7 @@ export class CCListCommunication {
     private sendKeepAliveToListServers(): void {
       const msg = new CDatagram().initDatagram();
       msg.buildKeepalive();
-      if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) !== 0) {
+      if (ntohs(this.localListServerAddress.sinPort) !== 0) {
         this.sendToLocalListServer(msg, 0);
       } else {
         this.sendToListServers(msg, 0);
@@ -769,7 +769,7 @@ export class CCListCommunication {
           type === DATAGRAM_TYPE.SERVER_ACK) {
         // the address stored in the message (the original has this branch twice, for the two groups of types)
         message.copyPeerAddressTo(storedAddr);
-        if ((ntohs(storedAddr.sinPort) & 0xffff) === 0) {
+        if (ntohs(storedAddr.sinPort) === 0) {
           return 1;
         }
         return this.sendWhole(message, storedAddr);
@@ -810,7 +810,7 @@ export class CCListCommunication {
         return this.sendWhole(message, this.licenceServerAddress);
       }
       // any other type (UNUSED_3 too, which the original tests first, to the same effect)
-      if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) === 0) {
+      if (ntohs(this.localListServerAddress.sinPort) === 0) {
         return 1;
       }
       return this.sendWhole(message, this.localListServerAddress);
@@ -877,7 +877,7 @@ export class CCListCommunication {
         msg = outQueue.moveFirst();
         if (msg !== 0) {
           let sent;
-          if ((ntohs(this.localListServerAddress.sinPort) & 0xffff) !== 0) {
+          if (ntohs(this.localListServerAddress.sinPort) !== 0) {
             sent = this.sendToLocalListServer(msg, 0);
           } else {
             const type = msg.getMessageType();

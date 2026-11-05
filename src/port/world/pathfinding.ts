@@ -87,7 +87,7 @@ function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCel
     if (!command) {
         return PATH_CELL_CLASS.OCCUPANT_IDLE;
     }
-    if ((command.getFactoryId() & 0xff) === FACTORY_ID.UNIT_ORDER) {
+    if (command.getFactoryId() === FACTORY_ID.UNIT_ORDER) {
         const nextPeriod = roundUpToNextPeriod(world.getGameTimeValue());
         const interval = getMinutesPerHour() >>> 0;
         const deadline = addGameTime((command as CUnitOrderCommand).getTimestamp(), interval) >>> 0;
@@ -241,7 +241,7 @@ export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos
     if (int16(startPos) > int16(goalPos)) {
         towardGoal[DIRECTION.X_MINUS] = 1;
     }
-    const notVisited = (cell: number) => historyOwner === 0 || (historyOwner.countPositionInHistory(cell) & 0xffff) === 0;
+    const notVisited = (cell: number) => historyOwner === 0 || historyOwner.countPositionInHistory(cell) === 0;
     for (let radius = 0; radius < int16(world.getMapWidth()); radius++) {
         for (let dir = 0; dir < 4; dir++) {
             if (stopped[dir] !== 0) {

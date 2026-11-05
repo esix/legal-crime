@@ -391,7 +391,7 @@ function isCommandableUnit(character: CCharacter) {
 // The other shared test (also two copies): getMaxDamage against the unit itself is its damage against a person, so 0
 // means a unit that cannot fight, which refuses ATTACK, EXTORT and PATROL.
 function refusedAsNonFighter(character: CCharacter, cmd: number) {
-  if ((character.getMaxDamage(character) & 0xffff) === 0) {
+  if (character.getMaxDamage(character) === 0) {
     if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return true;
   }
   return false;

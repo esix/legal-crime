@@ -204,7 +204,7 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
 export function attack(character: CCharacter, target: CMapObject): void {
   let host = character.getHostObject();
   if (host.getKind() === KIND.CHARACTER) {
-    if (uint16(character.canFireFromCar()) === 0) {
+    if (character.canFireFromCar() === 0) {
       return;
     }
   }
@@ -212,7 +212,7 @@ export function attack(character: CCharacter, target: CMapObject): void {
   if (myHost.getKind() === KIND.COP) {
     return;
   }
-  if (uint16(character.getMaxDamage(target)) === 0) {
+  if (character.getMaxDamage(target) === 0) {
     return;
   }
   if (character.getUnitType() === UNIT_TYPE.SNIPER) {

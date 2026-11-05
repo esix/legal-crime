@@ -191,7 +191,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         return 0;
       }
       result = inPacket.isTurnBegin();
-      if ((result & 0xffff) !== 0 && this.queuedGamePacketCount !== 0) {
+      if (result !== 0 && this.queuedGamePacketCount !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount - 1) | 0;
       }
       const packet = new CPacket().initPacket();
@@ -544,7 +544,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount.
     /** Counts TURN_BEGIN packets, appends to the game inbox. */
     enqueueGamePacket(packet: CPacketAck): void {
-      if ((packet.isTurnBegin() & 0xffff) !== 0) {
+      if (packet.isTurnBegin() !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
       }
       this.gamePacketInbox.insertItem(LIST_INSERT.BACK, packet);
@@ -595,16 +595,16 @@ export class CCUDPGameServerComm implements GameCommunication {
       }
       const { sequence, ackSequence } = packet.readHeader();
       this.releaseAckedPackets(ackSequence);
-      if ((isSequenceAtOrBefore(sequence, this.receiveSequence) & 0xffff) === 0) {
+      if (isSequenceAtOrBefore(sequence, this.receiveSequence) === 0) {
         let queued: CPacketAck | 0;
         const queue = this.receiveQueue;
         queued = queue.moveFirst();
         if (queued !== 0) {
-          if ((isSequenceBefore(queued.getSequence(), sequence) & 0xffff) !== 0) {
+          if (isSequenceBefore(queued.getSequence(), sequence) !== 0) {
             for (;;) {
               queued = queue.moveNext();
               if (queued === 0) break;
-              if ((isSequenceBefore(queued.getSequence(), sequence) & 0xffff) === 0) break;
+              if (isSequenceBefore(queued.getSequence(), sequence) === 0) break;
             }
           }
         }
@@ -622,7 +622,7 @@ export class CCUDPGameServerComm implements GameCommunication {
           queued = queue.moveFirst();
           if (queued !== 0) {
             do {
-              if ((isSequenceSuccessor(queued.getSequence(), this.receiveSequence) & 0xffff) !== 0) {
+              if (isSequenceSuccessor(queued.getSequence(), this.receiveSequence) !== 0) {
                 this.receiveSequence = (this.receiveSequence + 1) | 0;
                 this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
               }
@@ -642,7 +642,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       const packet = queue.moveFirst();
       if (packet !== 0) {
         const inOrder = isSequenceAtOrBefore(packet.getSequence(), this.receiveSequence);
-        if ((inOrder & 0xffff) !== 0) {
+        if (inOrder !== 0) {
           queue.removeCurrent();
           return packet;
         }
@@ -699,12 +699,12 @@ export class CCUDPGameServerComm implements GameCommunication {
       const list = this.awaitingAckList;
       let packet = list.moveFirst();
       if (packet !== 0) {
-        if ((isSequenceAtOrBefore(packet.getSequence(), ackSequence) & 0xffff) !== 0) {
+        if (isSequenceAtOrBefore(packet.getSequence(), ackSequence) !== 0) {
           for (;;) {
             list.removeCurrent();
             packet = list.moveFirst();
             if (packet === 0) break;
-            if ((isSequenceAtOrBefore(packet.getSequence(), ackSequence) & 0xffff) === 0) break;
+            if (isSequenceAtOrBefore(packet.getSequence(), ackSequence) === 0) break;
           }
         }
       }

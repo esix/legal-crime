@@ -122,7 +122,7 @@ export function startUdpSocket(owner: { socket: number }, wsaData: Uint8Array): 
         return 1;
     }
     // wVersion: 1.1
-    if (wsaData[0] !== 1 || ((rd16u(wsaData, 0) >> 8) & 0xff) !== 1) {
+    if (wsaData[0] !== 1 || (rd16u(wsaData, 0) >> 8) !== 1) {
         WSACleanup();
         return 2;
     }

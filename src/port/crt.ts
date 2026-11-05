@@ -1373,7 +1373,7 @@ function crtPowCore(baseMagnitude: number, exponent: number, negateResult: numbe
     let s = add(exp2m1(pr.r), fromInt32(1));                  // f2xm1
     if (pr.q) s = mul(s, SQRT2);                              // tbyte 0x49fafe
     let res = scale2(s, n.toInt32Trunc());
-    if (negateResult & 0xff) res = neg(res);
+    if (negateResult) res = neg(res);
     return res;
 }
 

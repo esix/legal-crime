@@ -3,7 +3,7 @@
 // Original: vtable 0x477644, size 0x50; no class derives from it.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, uint16, ult } from "../runtime/mem.ts";
+import { int16, ult } from "../runtime/mem.ts";
 import { NO_MESSAGE_POS, clearLargeHudButtons, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET } from "./business/drawing.ts";
 import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, isIdleOrRecruiting, isRecruitCommand, setClass } from "./classes.ts";
@@ -225,7 +225,7 @@ export class CHotelHQ extends CStaticObject {
           for (let level = 0; level < 3; level++) {
             const favour = LEGALIZE_FAVOURS[level];
             if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour)) {
-              if (uint16(this.world.getLegalizationLevel(entry.kind)) === level) {
+              if (this.world.getLegalizationLevel(entry.kind) === level) {
                 const [pluralMsg, singularMsg] = entry.buttonTexts[level];
                 const line = favourButtonText(favour, TEXT_GROUP.HQ, pluralMsg, singularMsg);
                 setGameHudButton(entry.command, entry.slot, entry.sprite, line, 0x72);
@@ -456,7 +456,7 @@ export class CHotelHQ extends CStaticObject {
     // before each test.
     legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
       for (let level = 0; level < 3; level++) {
-        if ((this.world.getLegalizationLevel(entry.kind) & 0xffff) === level &&
+        if (this.world.getLegalizationLevel(entry.kind) === level &&
             player.spendFavoursFor(LEGALIZE_FAVOURS[level]) !== 0) {
           this.world.setLegalizationLevel(entry.kind, level + 1);
           const message = G.stringTable.getString(TEXT_GROUP.HQ, entry.announcements[level]);
