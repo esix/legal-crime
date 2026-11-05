@@ -31,7 +31,7 @@ import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
 import { HostExit } from "../runtime/hostexit.ts";
 import { hostTickMs } from "../runtime/hosttime.ts";
-import { LAYOUT_FIELDS, LAYOUT_SIZE, slotKey, zeroInit } from "../runtime/layouts.ts";
+import { LAYOUT_FIELDS, LAYOUT_SIZE, plainStruct, slotKey } from "../runtime/layouts.ts";
 import { ElemPtr, FieldPtr, cbyte, csbyte, int16, int8 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { FPU_C0, FPU_C2, FPU_C3, SQRT2, abs, add, exp2m1, fcomSW, floorDown, fpremHalf, fromDouble, fromInt32, fyl2x, mul, neg, scale2, sub, toDouble, toFloat32, x87Eq, x87Ge, x87Gt, x87Le, x87Lt, x87LtOrUnordered } from "../runtime/x87.ts";
@@ -150,7 +150,7 @@ function crtIsStruct(p: unknown): boolean {
 }
 function crtLayout(obj: any): readonly LayoutField[] {
     const f = LAYOUT_FIELDS[obj.__cls];
-    if (!f) throw new Error('crt: struct operand has no zeroInit layout (__cls ' + obj.__cls + ')');
+    if (!f) throw new Error('crt: struct operand has no layout (__cls ' + obj.__cls + ')');
     return f;
 }
 // View of the typed array `arr` starting at byte offset `rel` (keeps the element type when aligned).
@@ -1978,7 +1978,8 @@ export function gmtime(timePtr: Ref<number>): CrtTm | 0 {
     tm.tm_isdst = 0;
     return tm;
 }
-const CRT_TM: CrtTm = zeroInit({}, 'CRT_tm');                       // the main thread's struct tm record
+// The main thread's struct tm record (no vtable, size 0x24: 9 ints, field order per the C standard).
+const CRT_TM = plainStruct<CrtTm>('CRT_tm', { tm_sec: 0, tm_min: 0, tm_hour: 0, tm_mday: 0, tm_mon: 0, tm_year: 0, tm_wday: 0, tm_yday: 0, tm_isdst: 0 });
 
 // ===================================================================================
 // rand / srand — global LCG state G.crtRandomState (initial 1).

@@ -3,8 +3,9 @@
 // root of the game state, so initGlobals must assign them in a fixed order. Unlike a field name, a global's name
 // matters to the replay harness: test/replay.mjs names globals in its SKIP_GLOBALS, UNUSED_GLOBALS, TEXT_GLOBALS and
 // STRING_POINTER_GLOBALS sets, so renaming one listed there means renaming it in those sets too.
-import { zeroInit } from './layouts.ts';
+import { plainStruct } from './layouts.ts';
 import type { HostModule, MainWindow } from '../host/state.ts';
+import type * as Classes from '../port/classes.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObject, CMapSetupControl, CRelayGame,
     CRelayPlayer, CStringTable } from '../port/classes.ts';
 
@@ -88,11 +89,19 @@ export interface Globals {
     commandLinePlayerName: string;
 }
 
+// An element of scenarioTexts (no vtable, size 0x4c).
+function newScenarioText(): ScenarioText {
+    return plainStruct("ScenarioText", { name: 0, storyLines: new Array(14).fill(0), objectiveLines: new Array(3).fill(0), mapName: 0 });
+}
+
 /** The original's global variables; empty until initGlobals runs. */
 export const G = {} as Globals;
 
-/** Gives every global its initial value (the original's static data). */
-export function initGlobals(): void {
+/**
+ * Gives every global its initial value (the original's static data). It gets the classes from its caller because a
+ * value import of port/classes.ts here would run the class modules before this one, whatever imports it first.
+ */
+export function initGlobals({ CStringTable, CCDAudio, CRelayGame, CRelayPlayer }: typeof Classes): void {
     // Credits lines (char*[32], 0 separates the sections); the section titles are replaced from the string table.
     G.creditLines = ["Music", 0, "Miikka Soini", 0, 0, "Voices", 0, "David Doerr", "Mike Nolan", "Keith Pillow", 0, 0,
         "Sound Effects", 0, "Olli Huhtanen", 0, 0, "Graphics Assistant", 0, "Ari Lindblad", 0, 0, "Quality Assurance", 0,
@@ -119,10 +128,10 @@ export function initGlobals(): void {
     G.scenarioTextsLoaded = 0; // 1 once scenarioTexts has been filled from the episode files (int16) (0x49169c)
     G.crtRandomState = 1; // LCG state of the C library rand() (uint32) (0x49f424)
     G.currentMapSetupControl = 0; // ptr -> the current CMapSetupControl (receives the appended block records / start points) (0x4a0cbc)
-    G.stringTable = zeroInit({}, 'CStringTable'); // embedded object CStringTable (0x12c) (0x4a0cc0)
+    G.stringTable = new CStringTable(); // embedded object CStringTable (0x12c) (0x4a0cc0)
     G.lastFormattedNumber = ""; // the last formatNumberWithSpaces result (0x4a0dec)
     G.randomCountdown = 0; // calls left until the random countdown re-seeds from the tick count (0x4a0e4c)
-    G.cdAudio = zeroInit({}, 'CCDAudio'); // embedded object CCDAudio (vtable 0x48e7c8) (0x4a0e54)
+    G.cdAudio = new CCDAudio(); // embedded object CCDAudio (vtable 0x48e7c8) (0x4a0e54)
     G.selectedScenario = 0; // the scenario chosen on the scenario screen (0xa: a single map, see selectedMapPath) (0x4a0e74)
     G.selectedMapPath = ""; // map path "Maps\<name>.map" of the chosen scenario (0x4a0e78)
     G.businessVisionGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) vision scratch grid of the business buildings (0x4a0fa4)
@@ -144,13 +153,13 @@ export function initGlobals(): void {
     G.netTickerText = ""; // the scrolling ticker text of the net screen (0x4a13b4)
     G.staticObjectVisionGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) vision scratch grid of the static objects (0x4a14b4)
     G.bigNumberOpBuffer = new Uint8Array(256); // uint8[0x100] ("OPBUF") (0x4a1878)
-    G.relayGamePool = Array.from({ length: 1000 }, () => zeroInit({}, 'CRelayGame')); // array struct CRelayGame[1000] (0x8c each, no vtable) (0x4a1978)
-    G.relayPlayerPool = Array.from({ length: 1000 }, () => zeroInit({}, 'CRelayPlayer')); // array struct CRelayPlayer[1000] (0x80 each, no vtable) (0x4c3c58)
+    G.relayGamePool = Array.from({ length: 1000 }, () => new CRelayGame()); // array struct CRelayGame[1000] (0x8c each, no vtable) (0x4a1978)
+    G.relayPlayerPool = Array.from({ length: 1000 }, () => new CRelayPlayer()); // array struct CRelayPlayer[1000] (0x80 each, no vtable) (0x4c3c58)
     G.visibilityShapeGrid = new Uint8Array(964); // uint8[0x3c4]: the 31*31 (961 of its 964 bytes) scratch grid of computeVisibilityShape (0x4e3058)
     G.infoTipLines = Array.from({ length: 21 }, () => new Array(18).fill(0)); // TIPTEXT of the 21 episodes for the info window (char*[21][18]) (0x4e341c)
     G.udpGameComm = 0; // the UDP game communication object (CCUDPGameCommunication), or 0 (0x4e3a04)
     G.tickerMessages = Array.from({ length: 8 }, () => 0); // the eight default messages of the net-screen ticker (char*[8], from the string table) (0x4e3a08)
-    G.scenarioTexts = Array.from({ length: 21 }, () => zeroInit({}, 'ScenarioText')); // array struct ScenarioText[21] (0x4c each) (0x4e3a2c)
+    G.scenarioTexts = Array.from({ length: 21 }, () => newScenarioText()); // array struct ScenarioText[21] (0x4c each) (0x4e3a2c)
     G.helpTipLines = Array.from({ length: 22 }, () => new Array(18).fill(0)); // TIPTEXT of the 22 episodes for the in-game help window, which is not ported: no code reads it (char*[22][18]) (0x4e4068)
     G.crtClockBase = 0; // tick count at startup, the base of clock() (uint32) (0x4e469c)
     G.hInstance = 0; // HINSTANCE (0x4e49d0)

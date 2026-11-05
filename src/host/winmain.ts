@@ -13,6 +13,7 @@
 // <imports>
 import { CMDLINE_OPTION, destroyGlobalApp, GAME_TITLE, parseCommandLineOption } from '../port/app.ts';
 import { initMapObjectTagTable } from '../port/cityMap.ts';
+import * as classes from '../port/classes.ts';
 import { CApp, constructCDAudioGlobal, WinMsg } from '../port/classes.ts';
 import { clock, crtExit } from '../port/crt.ts';
 import { initStringTableAndCountdown } from '../port/random.ts';
@@ -209,7 +210,7 @@ function topLevelCatch(e: unknown): void {
 export async function boot(canvas: HTMLCanvasElement): Promise<void> {
     H.canvas = canvas;
     // Step 1: globals.
-    initGlobals();
+    initGlobals(classes);
     // Step 2: virtual file store — every listed asset is preloaded before the static ctors.
     await preloadAssets();
     await Promise.all([preloadPictures(), preloadSounds()]);

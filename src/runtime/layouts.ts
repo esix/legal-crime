@@ -31,71 +31,6 @@
 /* eslint-disable */
 import { FieldPtr, fieldPtr } from './mem.ts';
 
-// Layout name -> [base layout name or null, initializer that sets the layout's own fields].
-const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]> = {
-    // CMovementCommand@0x3c[] — no vtable, size 0x4 (inline struct of CMovementCommand)
-    "CMovementCommand@0x3c[]": [null, (o) => {
-        o.x = 0;
-        o.y = 0;
-    }],
-    // CMapSetupControl@0x1e[] — no vtable, size 0x6 (inline struct of CMapSetupControl)
-    "CMapSetupControl@0x1e[]": [null, (o) => {
-        o.x = 0;
-        o.y = 0;
-        o.blockType = 0;
-    }],
-    // CMapSetupControl@0x754e[] — no vtable, size 0x4 (inline struct of CMapSetupControl)
-    "CMapSetupControl@0x754e[]": [null, (o) => {
-        o.x = 0;
-        o.y = 0;
-    }],
-    // CMapBlockChunkControl@0x10[] — no vtable, size 0x6 (inline struct of CMapBlockChunkControl)
-    "CMapBlockChunkControl@0x10[]": [null, (o) => {
-        o.x = 0;
-        o.y = 0;
-        o.blockType = 0;
-    }],
-    // CMapStartPointChunkControl@0x10[] — no vtable, size 0x4 (inline struct of CMapStartPointChunkControl)
-    "CMapStartPointChunkControl@0x10[]": [null, (o) => {
-        o.x = 0;
-        o.y = 0;
-    }],
-    // CPlayer@0x130[] — no vtable, size 0x8 (inline struct of CPlayer)
-    "CPlayer@0x130[]": [null, (o) => {
-        o.playerId = 0;
-        o.relation = 0;
-    }],
-    // CRT_tm — no vtable, size 0x24 (C runtime struct tm, 9 ints, returned by the gmtime/localtime shim; field order per the C standard)
-    "CRT_tm": [null, (o) => {
-        o.tm_sec = 0;
-        o.tm_min = 0;
-        o.tm_hour = 0;
-        o.tm_mday = 0;
-        o.tm_mon = 0;
-        o.tm_year = 0;
-        o.tm_wday = 0;
-        o.tm_yday = 0;
-        o.tm_isdst = 0;
-    }],
-    // RECT — no vtable, size 0x10. The same fields as W32_RECT (the Rect class of structs.ts), kept separate: only
-    // CScrollBar's five embedded source rectangles use it, so they are plain objects, not Rect instances (nothing
-    // tests instanceof Rect). Merging the two would also drop these rectangles from the replay digest, which skips
-    // W32_* layouts (test/replay.mjs stateDigest).
-    "RECT": [null, (o) => {
-        o.left = 0;
-        o.top = 0;
-        o.right = 0;
-        o.bottom = 0;
-    }],
-    // ScenarioText — no vtable, size 0x4c
-    "ScenarioText": [null, (o) => {
-        o.name = 0;
-        o.storyLines = new Array(14).fill(0);
-        o.objectiveLines = new Array(3).fill(0);
-        o.mapName = 0;
-    }],
-};
-
 // cls -> sizeof(cls) in bytes, used by the CRT block functions to bound a struct range and to tell an embedded
 // struct element of an ElemPtr from a pointer element. 0 = size not known.
 export const LAYOUT_SIZE: Record<string, number> = {
@@ -177,9 +112,9 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CFootprintObject": 0x78,   // minimum from highest access; dead code
     "CGameCommunication": 0x4,   // abstract; vtable only
     "CGameInput": 0x8,   // abstract; fields end at +0x7
-    "CGameInput_File": 0,   // size unknown, base CGameInput (never instantiated; >= 0x30)
+    "CGameInput_File": 0,   // size unknown (never instantiated; >= 0x30)
     "CGameInput_Packet": 0x114,
-    "CGameInput_Text": 0,   // size unknown, base CGameInput_File (never instantiated; >= 0x36)
+    "CGameInput_Text": 0,   // size unknown (never instantiated; >= 0x36)
     "CGameObject": 0x10,   // inferred
     "CTurnSyncTimer": 0x20,
     "CGameOutput": 0x4,   // abstract
@@ -201,16 +136,16 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CTickerTextList": 0x14,
     "CVictoryCondition": 0x4,   // abstract; vtable only
     "CNetIncomeCondition": 0xc,
-    "CAnyMarketShareCondition": 0,   // size unknown, base CVictoryCondition (never constructed)
+    "CAnyMarketShareCondition": 0,   // size unknown (never constructed)
     "CRecruitUnitTypeCondition": 0xc,
-    "COwnInDistrictCondition": 0,   // size unknown, base CVictoryCondition (never constructed)
+    "COwnInDistrictCondition": 0,   // size unknown (never constructed)
     "CCaptureInDistrictCondition": 0xc,
     "CMarketShareCondition": 0x10,
     "CBusinessCountCondition": 0x10,
     "CUnitTypeEliminatedCondition": 0xc,
     "CReachLocationCondition": 0x14,
     "CBusinessesInAreaCondition": 0x18,
-    "CExactUnitReachLocationCondition": 0,   // size unknown, base CVictoryCondition (never constructed)
+    "CExactUnitReachLocationCondition": 0,   // size unknown (never constructed)
     "CPlayerEliminatedCondition": 0x8,
     "CLastPlayerStandingCondition": 0x4,
     "CUnitTypeBelowCountCondition": 0x10,
@@ -229,7 +164,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CPoliceStation": 0x48,
     "CPreferencesScreen": 0x288,
     "CPtr": 0x4,
-    "CRT_tm": 0x24,
+    "CRT_tm": 0x24,   // C runtime struct tm
     "CRefItem": 0x8,   // root; fields end at +0x7
     "CScheduledEvent": 0x14,
     "CObjectRef": 0xc,
@@ -2730,12 +2665,6 @@ function checkFieldNames(): void {
         const base = LAYOUT_OF.get(Object.getPrototypeOf(C));
         checkOwnKeys(cls, base, keysOf(cls).slice(base ? keysOf(base).length : 0));
     }
-    for (const [cls, [, init]] of Object.entries(INIT)) {
-        if (CLASSES.has(cls)) continue;
-        const scratch: Record<string, unknown> = {};
-        init(scratch);
-        checkOwnKeys(cls, undefined, Object.keys(scratch));
-    }
 }
 
 /**
@@ -2781,37 +2710,4 @@ export function plainStruct<T extends object>(cls: string, fields: T): T {
     }
     recordLayout(fields, cls);
     return fields;
-}
-
-/**
- * Layout initializer for `new C()` (called by the root class constructors with new.target): sets the fields of C's
- * layout chain, base first, and __cls, as zeroInit does. The prototype is already C's.
- */
-export function initLayout(obj: object, cls: Function): void {
-    const name = LAYOUT_OF.get(cls);
-    if (!name) throw new Error('initLayout: class is not registered');
-    const chain: string[] = [];
-    for (let c: string | null = name; c; c = INIT[c] ? INIT[c][0] : null) chain.unshift(c);
-    for (const c of chain) INIT[c][1](obj as Record<string, unknown>);
-    recordLayout(obj, name);
-}
-
-/**
- * Turns obj into a zero-initialized instance of layout cls (the port's operator new for structs, embedded objects
- * and globals): sets the fields of cls's layout chain, base first, gives obj the class prototype when there is
- * one, records __cls and returns obj (typed any: it is now an instance of the
- * layout named by cls, which the caller's target type states). A class whose fields have moved into it is built with new.
- */
-export function zeroInit(obj: object, cls: string): any {
-    const C = CLASSES.get(cls);
-    if (C && !INIT[cls]) return new (C as new () => object)();
-    const chain: string[] = [];
-    for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) {
-        if (!INIT[c]) throw new Error('zeroInit: unknown class ' + c);
-        chain.unshift(c);
-    }
-    for (const c of chain) INIT[c][1](obj as Record<string, unknown>);
-    if (C) Object.setPrototypeOf(obj, C.prototype);
-    recordLayout(obj, cls);
-    return obj;
 }
