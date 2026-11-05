@@ -69,7 +69,7 @@ const ONE_P = B1 << PREC;             // 1.0 in PREC-bit fixed point
 const LN2_P = 0xb17217f7d1cf79abc9e3b39803f2f6af40f343267298b62dn;
 
 /** The kind of an X87 value: 0 normal, 1 zero, 2 infinity, 3 NaN. */
-export type X87Kind = 0 | 1 | 2 | 3;
+type X87Kind = 0 | 1 | 2 | 3;
 
 /** One x87 register value (80-bit extended precision); see the header for the representation. */
 export class X87 {
