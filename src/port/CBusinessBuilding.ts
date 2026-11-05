@@ -13,7 +13,7 @@ import { attemptBusinessCapture } from "./business/capture.ts";
 import { drawBusiness } from "./business/drawing.ts";
 import { drawBusinessInfoPanel } from "./business/infoPanel.ts";
 import { CObjectActionCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, isRecruitCommand, setClass } from "./classes.ts";
-import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
+import { crtFtoUint16Of, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
@@ -104,12 +104,12 @@ export class CBusinessBuilding extends CStaticObject {
       const blk = this.parentBlock as CCityBlock;
       const districtClass = blk.getDistrictClass();
       if (districtClass === DISTRICT_CLASS.SLUM) {
-        return toFloat32(fromInt32(1));
+        return 1;
       }
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
-        return toFloat32(fromDouble(MIDDLE_CLASS_INCOME_FACTOR));
+        return MIDDLE_CLASS_INCOME_FACTOR;
       }
-      return toFloat32(fromDouble(CENTER_INCOME_FACTOR));
+      return CENTER_INCOME_FACTOR;
     }
 
     // Original: sub_420ed5 at 0x420ed5
@@ -148,7 +148,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
           this.incomePercent = 0x64;
           // float32 100.0
-          this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
+          this.incomePercentF = FULL_INCOME_PERCENT;
           if (this.owner === 0) {
             this.collectIncome();
           }
@@ -574,14 +574,14 @@ export class CBusinessBuilding extends CStaticObject {
       let maxHp = this.getMaxHitPoints();
       let hp = uint16(this.hitPoints);
       if (maxHp === hp) {
-        return toFloat32(fromInt32(1));
+        return 1;
       }
       maxHp = this.getMaxHitPoints();
       const zeroLevel = mul(fromInt32(maxHp | 0), fromDouble(CONDITION_ZERO_FRACTION));
       hp = uint16(this.hitPoints);
       // 0.75 * maxHp >= hp, or unordered
       if (!x87Lt(zeroLevel, fromInt32(hp))) {
-        return toFloat32(fromInt32(0));
+        return 0;
       }
       const hpX87 = fromInt32(hp);
       maxHp = this.getMaxHitPoints();
@@ -751,7 +751,7 @@ export class CBusinessBuilding extends CStaticObject {
         return 0;
       }
       // truncated to uint16
-      return crtFtoUint16(fromDouble(UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].fireRate));
+      return crtFtoUint16Of(UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].fireRate);
     }
 
     // Original: sub_4238b0 at 0x4238b0
@@ -873,7 +873,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.unusedB0 = 0;
       this.incomePercent = 0x64;
       // float32 100.0
-      this.incomePercentF = toFloat32(fromDouble(FULL_INCOME_PERCENT));
+      this.incomePercentF = FULL_INCOME_PERCENT;
       this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
       this.currentCommand = 0;
       this.unusedTimeB8.setValue(0);

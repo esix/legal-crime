@@ -3,8 +3,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { ult } from "../runtime/mem.ts";
-import { fromDouble } from "../runtime/x87.ts";
-import { crtFtol, format } from "./crt.ts";
+import { crtFtolOf, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS } from "./gameData.ts";
 import { DISTRICT_CLASS, FAVOUR } from "./ids.ts";
 // </imports>
@@ -39,7 +38,7 @@ export function getBusinessValueTier(businessIndex: number): number {
 // CHotelHQ build it. A point cost (truncated to an int) above 1 picks pluralMsg, formatted with the cost, else
 // singularMsg.
 export function favourButtonText(favour: number, group: number, pluralMsg: number, singularMsg: number): string {
-  const favourCost = crtFtol(fromDouble(FAVOUR_ACTIONS[favour].points));
+  const favourCost = crtFtolOf(FAVOUR_ACTIONS[favour].points);
   if (favourCost > 1) {
     return format(G.stringTable.getString(group, pluralMsg), favourCost);
   }

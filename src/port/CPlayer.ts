@@ -9,7 +9,7 @@ import { int16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
-import { cString, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
+import { cString, crtFtol, crtFtolOf, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { PERMIT_FAVOURS, findFavourLadderStep, getBusinessValueTier } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, UNIT_TYPES } from "./gameData.ts";
 import { getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, readTickCount } from "./gameTime.ts";
@@ -146,7 +146,7 @@ export class CPlayer extends CGameObject {
         let remaining = bribePool;
         // the bribed bodies ARMY..POLICE (not KEPT); a 16-bit counter in the original, which 1..5 fit
         let body: number = BRIBE_BODY.ARMY;
-        const poolF32 = toFloat32(fromInt32(bribePool));
+        const poolF32 = Math.fround(bribePool);
         let leftover;
         do {
           this.bribeTotals[body] = crtFtol(add(this.bribeShareOfPool(body, poolF32),
@@ -401,7 +401,7 @@ export class CPlayer extends CGameObject {
     getPermitFavourCost(businessType: number) {
       const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
       if (step !== null) {
-        return crtFtol(fromDouble(FAVOUR_ACTIONS[step.favour].points));
+        return crtFtolOf(FAVOUR_ACTIONS[step.favour].points);
       }
       return 0;
     }
@@ -502,7 +502,7 @@ export class CPlayer extends CGameObject {
       // (The original has a copy of this code for each button.)
       for (const entry of RECRUIT_MENU_BUTTONS) {
         if (this.hasFavoursFor(entry.favour) !== 0) {
-          const dbl = toDouble(fromDouble(FAVOUR_ACTIONS[entry.favour].points));
+          const dbl = FAVOUR_ACTIONS[entry.favour].points;
           const priceText = formatNumberWithSpaces(UNIT_TYPES[RECRUIT_SLOT_UNIT_TYPES[entry.slot]].cost);
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, entry.text);
           const message = format(fmt, priceText, dbl);
@@ -520,12 +520,11 @@ export class CPlayer extends CGameObject {
         const command = base.getCurrentCommand();
         if (command !== 0) {
           if (isRecruitCommand(command)) {
-            const p = command.getProgress();
-            return toFloat32(fromDouble(p));
+            return command.getProgress();
           }
         }
       }
-      return toFloat32(fromDouble(NO_RECRUIT_PROGRESS));
+      return NO_RECRUIT_PROGRESS;
     }
 
     // Original: sub_4323f0 at 0x4323f0
@@ -797,6 +796,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ca0 at 0x432ca0
     /** Returns the player's market share for an illegal kind. */
     getMarketShare(kind: number): number {
+      // Not Math.fround: a kind outside the array reads undefined, which fromDouble and toFloat32 turn into Infinity.
       const value = fromDouble(this.kindMarketShare[kind]);
       return toFloat32(value);
     }
@@ -810,6 +810,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ce0 at 0x432ce0
     /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
     getKindMultiplier(kind: number): number {
+      // Not Math.fround: a kind outside the array reads undefined, which fromDouble and toFloat32 turn into Infinity.
       const value = fromDouble(this.kindIncomeMultiplier[kind]);
       return toFloat32(value);
     }
@@ -817,23 +818,20 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d00 at 0x432d00
     /** Set the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
     setBribeShare(body: number, percent: number) {
-      const value = fromDouble(percent);         // a float32 value; exact
       const bodyIdx = int16(body);
-      this.bribeShares[bodyIdx] = toFloat32(value);
+      this.bribeShares[bodyIdx] = percent;
     }
 
     // Original: sub_432d20 at 0x432d20
     /** Returns the favour points accumulated with a body. */
     getFavourPoints(body: number): number {
-      const value = fromDouble(this.favourPoints[body]);
-      return toFloat32(value);
+      return this.favourPoints[body];
     }
 
     // Original: sub_432d40 at 0x432d40
     /** Set the favour points accumulated with a body. */
     setFavourPoints(body: number, points: number) {
-      const value = fromDouble(points);         // a float32 value; exact
-      this.favourPoints[body] = toFloat32(value);
+      this.favourPoints[body] = points;
       return body;
     }
 
@@ -885,11 +883,11 @@ export class CPlayer extends CGameObject {
       this.alive = 1;
       this.playerIndex = int16(index);
       for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
-        this.bribeShares[body] = toFloat32(fromInt32(0));
+        this.bribeShares[body] = 0;
         this.bribeTotals[body] = 0;
-        this.favourPoints[body] = toFloat32(fromInt32(0));
+        this.favourPoints[body] = 0;
       }
-      this.bribeShares[BRIBE_BODY.KEPT] = toFloat32(fromDouble(PERCENT));
+      this.bribeShares[BRIBE_BODY.KEPT] = PERCENT;
       for (let i = 0; i < RELATION_TABLE_SIZE; i++) {
         this.relationTable[i].playerId = 0;
       }
@@ -908,10 +906,10 @@ export class CPlayer extends CGameObject {
       this.grossIncome = 0;                                 // second store (the original sets it twice)
       this.recruitBaseId = NO_RECRUIT_BASE_ID;
       for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
-        this.kindMarketShare[kind] = toFloat32(fromInt32(0));
+        this.kindMarketShare[kind] = 0;
         this.kindBuildingCount[kind] = 0;
         this.kindIncome[kind] = 0;
-        this.kindIncomeMultiplier[kind] = toFloat32(fromInt32(0));
+        this.kindIncomeMultiplier[kind] = 0;
       }
       this.racketEconomyEnabled = 1;
       return this;

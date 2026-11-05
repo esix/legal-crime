@@ -11,7 +11,7 @@ import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
 import { CMsgLog, CONFIG_FILE_PATH, CPacket, CTextWidget, MUSIC_MODE, Rect, STATS_COUNTER } from "./classes.ts";
-import { crtFtol, format } from "./crt.ts";
+import { crtFtol, crtFtolOf, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
@@ -379,11 +379,9 @@ export class CGameEndScreen {
     private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0) {
       const { graphMin, graphMax } = this.graphValueRange(stats);
       this.drawGraphAxis(backBuffer, graphMin, graphMax);
-      const max80 = fromInt32(graphMax);
-      const maxD = toDouble(max80);                     // double max
-      const min80 = fromInt32(graphMin);
-      const minD = toDouble(min80);                     // double min
-      const rangeD = toDouble(sub(max80, min80));       // double range (max - min)
+      const maxD = graphMax;                            // double max
+      const minD = graphMin;                            // double min
+      const rangeD = graphMax - graphMin;               // double range (max - min)
       this.drawGraphZeroLine(backBuffer, graphMin, graphMax, minD, maxD);
       let playerListY = 0;
       let cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
@@ -492,7 +490,7 @@ export class CGameEndScreen {
         const zeroLineD = toDouble(zeroLineY80);
         const zeroLineY = crtFtol(zeroLineY80);
         // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
-        const zeroLineY2 = crtFtol(fromDouble(zeroLineD));
+        const zeroLineY2 = crtFtolOf(zeroLineD);
         drawLine(backBuffer, 0xf1, zeroLineY, 0x1ea, zeroLineY2, AXIS_COLOR);
       } else {
         if (graphMin === 0) {
@@ -524,7 +522,7 @@ export class CGameEndScreen {
       if (lineY > GRAPH.bottom) {
         lineY = GRAPH.bottom;
       }
-      return crtFtol(fromDouble(lineY));
+      return crtFtolOf(lineY);
     }
 
     // drawHistoryGraph: one player's legend entry and polyline.
@@ -570,7 +568,7 @@ export class CGameEndScreen {
             if (lineY > GRAPH.bottom) {
               lineY = GRAPH.bottom;
             }
-            const sampleY = crtFtol(fromDouble(lineY));
+            const sampleY = crtFtolOf(lineY);
             drawLine(backBuffer, penX, penY, sampleX, sampleY, lineColor, lineStyle, gapColor);
             penX = sampleX;
             penY = sampleY;

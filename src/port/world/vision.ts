@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { cbyte, highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
-import { add, fromInt32, sqrt, toDouble, x87Le } from "../../runtime/x87.ts";
+import { add, fromInt32, sqrt, x87Le } from "../../runtime/x87.ts";
 import { pow } from "../crt.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
@@ -33,8 +33,8 @@ function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter:
     if (cell.isSeeThrough() === 0) {
         return 0;
     }
-    const dxSquared = pow(toDouble(fromInt32(int16(cellX) - int16(packedCenter))), 2.0);
-    const dySquared = pow(toDouble(fromInt32(int16(cellY) - highInt16(packedCenter))), 2.0);
+    const dxSquared = pow(int16(cellX) - int16(packedCenter), 2.0);
+    const dySquared = pow(int16(cellY) - highInt16(packedCenter), 2.0);
     const distance = sqrt(add(dySquared, dxSquared));
     if (!x87Le(distance, fromInt32(rad))) {       // farther than the radius, or unordered
         return 0;

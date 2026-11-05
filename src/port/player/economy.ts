@@ -4,8 +4,8 @@
 // salaries.
 // <imports>
 import { int16 } from "../../runtime/mem.ts";
-import { add, div, fromDouble, fromInt32, mul, sub, toFloat32 } from "../../runtime/x87.ts";
-import { crtFtol } from "../crt.ts";
+import { add, div, fromDouble, fromInt32, mul, toFloat32 } from "../../runtime/x87.ts";
+import { crtFtol, crtFtolOf } from "../crt.ts";
 import { INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE } from "../gameData.ts";
 import { BRIBE_BODY, ILLEGAL_KIND, KIND, LIST_OP, MARKET_KIND_COUNT, PERCENT, WORLD_LIST } from "../ids.ts";
 import { lookupStepTable } from "../math.ts";
@@ -101,8 +101,8 @@ export function recomputeEconomy(player: CPlayer) {
   const curCash = player.cash;
   if (curCash < 0) {
     // a negative cash balance counts once against netIncome and salaryExpenses in each recompute (both start from 0)
-    net = (net + crtFtol(fromInt32(curCash))) | 0;
-    player.salaryExpenses = crtFtol(sub(fromInt32(player.salaryExpenses), fromInt32(curCash)));
+    net = (net + curCash) | 0;
+    player.salaryExpenses = crtFtolOf(player.salaryExpenses - curCash);
   }
   player.netIncome = net;
   const totals = new Int32Array(MARKET_KIND_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
@@ -124,7 +124,7 @@ export function recomputeEconomy(player: CPlayer) {
     if (total !== 0) {                 // always true after the clamp above
       player.kindMarketShare[i] = toFloat32(div(fromInt32(player.kindIncome[i]), fromInt32(total)));
     } else {
-      player.kindMarketShare[i] = toFloat32(fromInt32(0));
+      player.kindMarketShare[i] = 0;
     }
     const countFactor = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, player.kindBuildingCount[i]);
     const sharePct = crtFtol(mul(fromDouble(player.kindMarketShare[i]), fromDouble(PERCENT)));
@@ -132,8 +132,8 @@ export function recomputeEconomy(player: CPlayer) {
     const shareFactor = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
     player.kindIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
   }
-  player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = toFloat32(fromInt32(1));
-  player.kindIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = toFloat32(fromInt32(1));
+  player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = 1;
+  player.kindIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = 1;
   for (let kind = 1; kind < MARKET_KIND_COUNT; kind++) {
     if (player.isRumourActive() !== 0) {
       player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(player.kindIncomeMultiplier[kind])));

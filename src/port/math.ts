@@ -105,14 +105,14 @@ export function isUnsignedGreater(lhs: number, rhs: number): number {
 export function lookupStepTable(table: readonly { key: number, value: number }[], value: number): X87 {
     const limit = value | 0;                                  // int32, compared signed below
     let i = 1;                                          // 16-bit counter
-    let result = toFloat32(fromDouble(table[0].value));
+    let result = Math.fround(table[0].value);
     if (table[1].key !== -1) {
         for (;;) {
             const key = table[i].key;
             if (key > limit) {
                 break;
             }
-            result = toFloat32(fromDouble(table[i].value));
+            result = Math.fround(table[i].value);
             i = int16(i + 1);
             if (table[i].key === -1) {
                 break;

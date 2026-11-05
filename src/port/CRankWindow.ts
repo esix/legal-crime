@@ -5,7 +5,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { idiv32, uint16 } from "../runtime/mem.ts";
-import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.ts";
 import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -251,7 +251,6 @@ function setBarLengths(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   const localPlayer = world.getLocalPlayer();
   // Full bar length: the height of the first bar.
   const barMax = (RANK_BARS[0].bottom - RANK_BARS[0].top) | 0;
-  const barMaxD = toDouble(fromInt32(barMax));
   // (The original keeps three parallel counters here: the stat, the bar and the mm pair, and tests the stat
   // against 4 again before the switch.)
   for (let stat = 0; stat < RANK_STAT_COUNT; stat++) {
@@ -261,14 +260,14 @@ function setBarLengths(rank: CRankWindow, world: CWorld, mm: Int32Array) {
         case RANK_STAT.CASH: {
           const cash = (localPlayer as CLocalPlayer).getCash() | 0;
           // float result truncated to int32
-          const offset = crtFtol(div(mul(sub(fromInt32(cash), fromInt32(mm[RANK_MM.CASH_MIN])), fromDouble(barMaxD)), fromInt32(range)));
+          const offset = crtFtol(div(mul(sub(fromInt32(cash), fromInt32(mm[RANK_MM.CASH_MIN])), fromDouble(barMax)), fromInt32(range)));
           rank.rankBarLengths[RANK_STAT.CASH] = (barMax - offset) | 0;
           break;
         }
         case RANK_STAT.NET_INCOME: {
           const netIncome = (localPlayer as CLocalPlayer).getNetIncome() | 0;
           // float result truncated to int32
-          const offset = crtFtol(div(mul(sub(fromInt32(netIncome), fromInt32(mm[RANK_MM.NET_INCOME_MIN])), fromDouble(barMaxD)), fromInt32(range)));
+          const offset = crtFtol(div(mul(sub(fromInt32(netIncome), fromInt32(mm[RANK_MM.NET_INCOME_MIN])), fromDouble(barMax)), fromInt32(range)));
           rank.rankBarLengths[RANK_STAT.NET_INCOME] = (barMax - offset) | 0;
           break;
         }

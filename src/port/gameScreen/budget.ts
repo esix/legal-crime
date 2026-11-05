@@ -5,7 +5,7 @@ import { G } from "../../runtime/globals.ts";
 import { ult } from "../../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32, x87Gt } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
-import { crtFtol, format } from "../crt.ts";
+import { crtFtol, crtFtolOf, format } from "../crt.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { HUD, SLIDERS } from "./layout.ts";
 import { FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
@@ -40,7 +40,7 @@ const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
 /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
 export function rebalanceSliders(screen: CGameScreen, changedIndex: number, pushToWorld: number): void {
   let st;
-  let total = toFloat32(fromInt32(0));
+  let total = 0;
   const percents = [0, 0, 0, 0, 0];                     // every entry is written by the first loop
   let remaining = 0;
   let shareBefore = 0;
@@ -96,7 +96,7 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
       } while (i < 5);
     }
   }
-  total = toFloat32(fromInt32(0));
+  total = 0;
   for (let k = 0; k < 5; k++) {
     total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
   }
@@ -221,12 +221,12 @@ export function drawBudgetPanel(screen: CGameScreen) {
       const excessPoints = sub(fromDouble(favourPoints), mul(fromDouble(scale), fromDouble(scale)));
       excess = toDouble(excessPoints);
       if (x87Gt(fromInt32(1), excessPoints)) {
-        excess = toDouble(fromInt32(0));
+        excess = 0;
       } else {
         excess = toDouble(sqrt(sqrt(fromDouble(excess))));
       }
       const cap = (maxWidth + 0x14) | 0;
-      barWidth = (crtFtol(fromDouble(excess)) + maxWidth) | 0;
+      barWidth = (crtFtolOf(excess) + maxWidth) | 0;
       // the original also stores a value here that is never read
       if (cap < barWidth) {
         barWidth = cap;

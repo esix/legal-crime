@@ -3,7 +3,6 @@
 // episode.ts.
 // <imports>
 import { int16, pack16, uint16 } from "../../runtime/mem.ts";
-import { fromInt32, toFloat32 } from "../../runtime/x87.ts";
 import { CAddEpisodePlayerControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CReachLocationCondition, CRecruitUnitTypeCondition, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, PLAYER_KIND } from "../classes.ts";
 import { format } from "../crt.ts";
 import { EPISODE_FILE_NAMES } from "../gameData.ts";
@@ -245,7 +244,7 @@ function parseVictoryConditionLines(world: CWorld, reader: EpisodeReader): boole
                 const [playerId, x, y, maxDistance, unitType] = vcond.values;
                 const condition = new CReachLocationCondition();
                 world.addVictoryCondition(condition.initReachLocationCondition(findPlayerByEpisodeId(world, playerId), pack16(x, y),
-                    toFloat32(fromInt32(int16(maxDistance))), int16(unitType)));
+                    int16(maxDistance), int16(unitType)));
                 break;
             }
             case VCOND_TYPE.BUSINESSES_IN_AREA: {

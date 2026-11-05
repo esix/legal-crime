@@ -32,7 +32,7 @@ import { canExecuteCommand, drawGroupPanel, drawInfoPanel, onObjectAction, hasCo
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
 import { ANIMATION_KIND, CGameObject, CMobileObject, CPtr, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, ORDER_ACTION, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
-import { cString, crtFtoUint16 } from "./crt.ts";
+import { cString, crtFtoUint16, crtFtoUint16Of } from "./crt.ts";
 import { UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect } from "./gameTime.ts";
 import { KIND, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -481,7 +481,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42c868 at 0x42c868
     // Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16.
     getShotsPerAttack() {
-      return crtFtoUint16(fromDouble(UNIT_TYPES[this.unitType].fireRate));
+      return crtFtoUint16Of(UNIT_TYPES[this.unitType].fireRate);
     }
 
     /** Minimum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */

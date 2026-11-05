@@ -3,7 +3,6 @@
 // is packed (x | y << 16); the distance is a float32.
 // Original: vtable 0x4913dc, size 0x14.
 // <imports>
-import { fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
@@ -65,7 +64,7 @@ export class CReachLocationCondition extends CVictoryCondition {
       setClass(this, CReachLocationCondition);
       this.player = ownerPlayer;
       this.targetPosition = targetPos | 0;
-      this.maxDistance = toFloat32(fromDouble(maxDist));
+      this.maxDistance = Math.fround(maxDist);
       this.unitType = unitTypeId | 0;
       return this;
     }

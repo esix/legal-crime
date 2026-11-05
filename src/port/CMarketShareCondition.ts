@@ -2,7 +2,6 @@
 // a market exceeds a threshold (a float32). Extends CVictoryCondition.
 // Original: vtable 0x4913b8, size 0x10.
 // <imports>
-import { fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
@@ -42,7 +41,7 @@ export class CMarketShareCondition extends CVictoryCondition {
       setClass(this, CMarketShareCondition);
       this.player = ownerPlayer;
       // The threshold is stored as float32
-      this.marketShareThreshold = toFloat32(fromDouble(threshold));
+      this.marketShareThreshold = Math.fround(threshold);
       this.marketIndex = market | 0;
       return this;
     }

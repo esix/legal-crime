@@ -11,7 +11,7 @@
 // Original: vtable 0x483830, size 0x28 (inferred: fields end at +0x27; direct leaves are 0x28).
 // <imports>
 import { int16 } from "../runtime/mem.ts";
-import { div, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
+import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
 import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { WORLD_LIST } from "./ids.ts";
@@ -77,8 +77,7 @@ export class CCommand extends CFactoryObject {
     // Original: sub_4242d0 at 0x4242d0
     /** Returns the elapsed fraction (now-start)/(end-start) of the command; the base returns -1.0. */
     getProgress(): number {
-      const value = fromDouble(NO_PROGRESS);
-      return toFloat32(value);
+      return NO_PROGRESS;
     }
 
     // Original: sub_4242f0 at 0x4242f0

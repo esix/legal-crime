@@ -10,7 +10,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
-import { div, fromDouble, fromInt32, mul, toFloat32, x87Lt } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, x87Lt } from "../runtime/x87.ts";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
 import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, UNIT_TYPES } from "./gameData.ts";
@@ -613,11 +613,11 @@ export class CAIPlayer extends CPlayer {
     /** Post a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE. */
     applyBribeAllocation() {
       const shares = new Float32Array(BRIBE_BODY_COUNT);  // float[5] stack local
-      shares[BRIBE_BODY.KEPT] = toFloat32(fromInt32(this.aiParams[AI_PARAM.SAVINGS_SHARE]));
-      shares[BRIBE_BODY.ARMY] = toFloat32(fromInt32(this.aiParams[AI_PARAM.ARMY_SHARE]));
-      shares[BRIBE_BODY.FBI] = toFloat32(fromInt32(this.aiParams[AI_PARAM.FBI_SHARE]));
-      shares[BRIBE_BODY.POLITICIAN] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLITICIAN_SHARE]));
-      shares[BRIBE_BODY.POLICE] = toFloat32(fromInt32(this.aiParams[AI_PARAM.POLICE_SHARE]));
+      shares[BRIBE_BODY.KEPT] = this.aiParams[AI_PARAM.SAVINGS_SHARE];
+      shares[BRIBE_BODY.ARMY] = this.aiParams[AI_PARAM.ARMY_SHARE];
+      shares[BRIBE_BODY.FBI] = this.aiParams[AI_PARAM.FBI_SHARE];
+      shares[BRIBE_BODY.POLITICIAN] = this.aiParams[AI_PARAM.POLITICIAN_SHARE];
+      shares[BRIBE_BODY.POLICE] = this.aiParams[AI_PARAM.POLICE_SHARE];
       const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
       this.issueAsSelf(cmd);
     }

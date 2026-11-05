@@ -310,12 +310,11 @@ function drawBudgetSliderTexts(screen: CGameScreen, backBuf: Surface, cursor: Po
         slider.bottom > cursor.y) {
       const texts = BRIBE_HOVER_TEXTS[body];
       const p = screen.world.getBribeSharePercent(body);
-      const d = toDouble(fromDouble(p));
-      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.share), d);
+      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.share), p);
       drawShadowedText(backBuf, textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
       if (body !== BRIBE_BODY.KEPT) {
         const q = (localPlayer as CLocalPlayer).getFavourPoints(body);
-        const favourFloor = crtFloorOf(toDouble(fromDouble(q)));
+        const favourFloor = crtFloorOf(q);
         const favour = toDouble(favourFloor);
         if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
           textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.points), favour);
