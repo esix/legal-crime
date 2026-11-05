@@ -24,7 +24,7 @@
 //   Construct (loads, all exact):
 //     fromDouble(x)  fld qword [m]; also fld dword [m] (pass the f32 value, exactly representable)
 //     fromInt32(n)   fild word/dword [m] (sign-extended value), fld1 = fromInt32(1), fldz = fromInt32(0)
-//     x87Inf(sign), x87NaN()   the special values (NaN is the default indefinite; NaN payloads are not modelled)
+//     A NaN loads as the default indefinite; NaN payloads are not modelled.
 //   Arithmetic (each ONE x87 step, correctly rounded to a 64-bit significand, round-to-nearest-
 //   even, i.e. the main-thread control word 0x13BF; all exceptions masked):
 //     add(a,b) (fadd), sub(a,b) (fsub; fsubr = sub(b,a)), mul(a,b) (fmul),
@@ -38,15 +38,8 @@
 //                   binary32 value. Never write Math.fround(toDouble(a)) (double rounding).
 //     a.toInt32Trunc() (crtFtol), a.toUint16Trunc() (crtFtoUint16).
 //   Compare:
-//     fcomSW(a,b)   fcom/fcomp/fcompp/fucompp/ficomp(ftst = fcomSW(a, fromInt32(0))) + fnstsw ax:
-//                   the condition bits of the status word: a > b -> 0, a < b -> 0x100 (C0),
-//                   a == b -> 0x4000 (C3), unordered (NaN) -> 0x4500 (C3|C2|C0). C1 = 0.
-//                   Other status-word bits (TOP, exception flags) are not modelled; callers test
-//                   exactly the mask the original tests (e.g. test ah,0x41 -> (sw & 0x4100) === 0).
-//     x87Lt / x87Gt / x87Ge / x87Le / x87Eq / x87LtOrUnordered / x87Unordered(a,b): the
-//                   common fcomSW tests (see "FCOM tests" below); prefer them to a hand-written mask. The one
-//                   deliberate raw status-word user is crt.ts pow, which ports the library's ftst / sahf flag
-//                   tests (ja, jp) one by one.
+//     x87Lt / x87Gt / x87Le / x87Eq(a,b): the fcom tests, for an operand that is still an X87 (not yet rounded to
+//                   memory). Compares of values in memory are plain JS (see "Floats" in port/classes.ts).
 //   Exponent range: the 15-bit x87 exponent is not clamped (no x87-format overflow/underflow);
 //   no game value comes near 2^±16383.
 //   pow primitives (used only by pow / crtPowCore in crt.ts):
@@ -117,8 +110,8 @@ export class X87 {
 // Loads and stores
 // ---------------------------------------------------------------------------------------------------------------
 
-export function x87Inf(sign: number): X87 { return new X87(2, sign & 1, B0, 0); }
-export function x87NaN(): X87 { return new X87(3, 0, B0, 0); }
+function x87Inf(sign: number): X87 { return new X87(2, sign & 1, B0, 0); }
+function x87NaN(): X87 { return new X87(3, 0, B0, 0); }
 
 // value = man * 2^exp, man >= 0 BigInt; `sticky` = there are known nonzero bits below bit 0.
 // Rounds the significand to 64 bits (round-to-nearest-even) and returns a normal/zero X87.
@@ -335,12 +328,12 @@ export function abs(a: X87): X87 {
 }
 
 // The condition bits of the FPU status word that the fcom family sets (read with fnstsw ax).
-export const FPU_C0 = 0x100;    // a < b (also set when unordered)
-export const FPU_C2 = 0x400;    // unordered: a NaN operand
-export const FPU_C3 = 0x4000;   // a == b (also set when unordered)
+const FPU_C0 = 0x100;    // a < b (also set when unordered)
+const FPU_C2 = 0x400;    // unordered: a NaN operand
+const FPU_C3 = 0x4000;   // a == b (also set when unordered)
 
 // fcom family + fnstsw ax: condition bits C3/C2/C0. +0 and -0 compare equal.
-export function fcomSW(a: X87, b: X87): number {
+function fcomSW(a: X87, b: X87): number {
     if (a.k === 3 || b.k === 3) return FPU_C3 | FPU_C2 | FPU_C0;   // unordered
     const c = cmpX87(a, b);
     return c < 0 ? FPU_C0 : (c === 0 ? FPU_C3 : 0);
@@ -363,11 +356,6 @@ export function x87Gt(a: X87, b: X87): boolean {
     return fcomSW(a, b) === 0;
 }
 
-/** a >= b, ordered: `(sw & 0x100) === 0`. */
-export function x87Ge(a: X87, b: X87): boolean {
-    return (fcomSW(a, b) & FPU_C0) === 0;
-}
-
 /** a <= b, ordered: `(sw & 0x4100) !== 0 && (sw & 0x400) === 0`. */
 export function x87Le(a: X87, b: X87): boolean {
     const sw = fcomSW(a, b);
@@ -377,16 +365,6 @@ export function x87Le(a: X87, b: X87): boolean {
 /** a == b, ordered: `(sw & 0x4000) !== 0 && (sw & 0x400) === 0`. */
 export function x87Eq(a: X87, b: X87): boolean {
     return fcomSW(a, b) === FPU_C3;
-}
-
-/** a < b or unordered: `(sw & 0x100) !== 0` alone. */
-export function x87LtOrUnordered(a: X87, b: X87): boolean {
-    return (fcomSW(a, b) & FPU_C0) !== 0;
-}
-
-/** Unordered (a NaN operand): `(sw & 0x400) !== 0`. */
-export function x87Unordered(a: X87, b: X87): boolean {
-    return (fcomSW(a, b) & FPU_C2) !== 0;
 }
 
 // signed ordering of two non-NaN X87 values: -1 / 0 / +1.
