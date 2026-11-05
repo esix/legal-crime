@@ -456,7 +456,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b4e0 at 0x45b4e0
     /** If in game, return count of queued TURN_ACK packets; else 1. */
     isTurnReady() {
-      if ((this.inGameFlag & 0xffff) !== 0) {
+      if (this.inGameFlag !== 0) {
         // a narrow (16-bit) value on this path; see the header's Divergence note
         return this.turnAckCount;
       }

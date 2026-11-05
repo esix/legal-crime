@@ -748,7 +748,7 @@ function kickOthersAndCancelGame(screen: CNewGameScreen, comm: GameCommunication
   let item = entryList.getFirstOrNextItem(1);
   if (item !== 0) {
     do {
-      if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
+      if (item.getPlayerId() !== screen.localPlayerId) {
         sendKick(comm, item);
       }
       item = entryList.getFirstOrNextItem(0);
@@ -825,7 +825,7 @@ function selectPlayerRow(screen: CNewGameScreen, clickY: number): number {
     return 0;
   }
   for (;;) {
-    if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
+    if (item.getPlayerId() !== screen.localPlayerId) {
       if (index === rowIndex) {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         if (item.isSelected() !== 0) {

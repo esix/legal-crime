@@ -3,7 +3,7 @@
 // voices. CCharacter forwards its methods here; the HUD command flow is described in the hudIds.ts header.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { int16, uint16 } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { clearGameHudButton, playGameSound, postGameMessage, setGameHudButton } from "../app.ts";
 import { ACTION_STATE, CBoardCarCommand, CExtortCommand, CMobileObject, CObjectActionCommand, CPatrolCommand, CPoliceArrestCommand, CStealCommand, CUnitOrderCommand, FACTORY_EVENT, ORDER_ACTION, SOUND_EVENT, disguiseEndTime, forType } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -203,7 +203,7 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
         const cellOwner = cellObj.getOwner();
         const myOwner = character.owner;
         if (cellOwner !== myOwner && myOwner !== 0) {
-          if (uint16(myOwner.isRacketEconomyEnabled()) !== 0) {
+          if (myOwner.isRacketEconomyEnabled() !== 0) {
             const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
             character.world.issueCommand(command);
             return;
@@ -353,7 +353,7 @@ export function issueOrderOnTarget(character: CCharacter, target: CStaticObject,
     const player = character.owner;
     if (!player) {
       order = 0;
-    } else if ((player.isRacketEconomyEnabled() & 0xffff) !== 0) {
+    } else if (player.isRacketEconomyEnabled() !== 0) {
       order = 0;
     }
   }
@@ -436,7 +436,7 @@ export function hasCommandButton(character: CCharacter, commandId: number) {
   if (character.world.getLocalPlayer() === character.owner) {
     if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.EXTORT) {
-      if (((character.owner as CPlayer).isRacketEconomyEnabled() & 0xffff) === 0) return 0;
+      if ((character.owner as CPlayer).isRacketEconomyEnabled() === 0) return 0;
     }
     if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT ||
         cmd === UNIT_COMMAND.PATROL) return 1;

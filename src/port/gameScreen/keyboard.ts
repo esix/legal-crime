@@ -3,7 +3,7 @@
 // in application/windowMessages.ts.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { int16, ugt, uint16, ult } from "../../runtime/mem.ts";
+import { int16, ugt, ult } from "../../runtime/mem.ts";
 import { VK_CONTROL, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
@@ -309,7 +309,7 @@ function issueUnitButton4(screen: CGameScreen) {
 // onKeyDown, 'R': issues large button 5's command to the one selected business, if it is the local player's and idle.
 function issueBusinessButton5(screen: CGameScreen) {
   // selection count
-  if (uint16(screen.selectionList.items.getCount()) !== 1) {
+  if (screen.selectionList.items.getCount() !== 1) {
     return;
   }
   const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);

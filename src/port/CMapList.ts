@@ -2,7 +2,7 @@
 // Original: size 0x10, no vtable.
 // <imports>
 import { listFiles } from "../host/files.ts";
-import { int16, uint16 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { CList, CMapListEntry } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -44,7 +44,7 @@ export class CMapList {
     // Original: sub_448393 at 0x448393
     /** Returns the first (fromFirst != 0) or next map item, or 0 when the list is empty. */
     iterateMaps(fromFirst: number) {
-      if (uint16(this.maps.getCount()) === 0) {
+      if (this.maps.getCount() === 0) {
         return 0;
       }
       let mapItem;

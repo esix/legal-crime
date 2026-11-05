@@ -2,7 +2,6 @@
 // marks the local player as joined. Extends CAssignPlayerNumberControl, no fields of its own. Factory id 0x13.
 // Original: vtable 0x485964, size 0x18.
 // <imports>
-import { uint16 } from "../runtime/mem.ts";
 import { CAssignPlayerNumberControl, setClass } from "./classes.ts";
 import { FACTORY_ID } from "./ids.ts";
 // </imports>
@@ -18,7 +17,7 @@ export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
     // Execute. The event code is not used.
     onTimerEvent(eventCode: number) {
       const localPlayer = this.world.getLocalPlayerNumber();
-      if (uint16(localPlayer) === uint16(this.playerNumber)) {
+      if (localPlayer === this.playerNumber) {
         const localSession = this.world.getLocalSessionId();
         if ((localSession | 0) === (this.sessionId | 0)) {
           this.world.markLocalPlayerJoined();

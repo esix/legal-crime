@@ -399,7 +399,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           } else {
             packet.destroy(1);
           }
-        } else if ((slot.isConnected() & 0xffff) !== 0) {
+        } else if (slot.isConnected() !== 0) {
           slot.receivePacket(packet);
         } else {
           packet.destroy(1);
@@ -465,7 +465,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       let slot = this.playerSlots.moveFirst();
       if (slot !== 0) {
         do {
-          if ((slot.isConnected() & 0xffff) !== 0 && (slot.isInGame() & 0xffff) !== 0) {
+          if (slot.isConnected() !== 0 && slot.isInGame() !== 0) {
             activeCount = int16(activeCount + 1);
           }
           let packet = slot.findPacketToResend(this);
@@ -513,7 +513,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         const dropQuorum = activeCount - 1;
         const slots = this.playerSlots;
         do {
-          if ((slot.isConnected() & 0xffff) !== 0) {
+          if (slot.isConnected() !== 0) {
             const now = readTickCount();
             const silenceLimit = (slot.getLastReceiveTime() + DROP_SILENCE_MS) | 0;
             if ((now | 0) > silenceLimit) {
@@ -523,7 +523,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
               continue;
             }
           }
-          if ((slot.isConnected() & 0xffff) !== 0 || int16(slot.getDropNoticeCount()) < dropQuorum ||
+          if (slot.isConnected() !== 0 || int16(slot.getDropNoticeCount()) < dropQuorum ||
               (slot.getDropTurn() | 0) !== int8(this.turnSequence)) {
             slot = slots.moveNext();
           } else {
@@ -550,7 +550,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       slot.setConnected(0);
       slot.setDropReason(reason);
       const localSlot = this.findSlotById(this.localPlayerId);
-      if (localSlot !== 0 && (localSlot.isInGame() & 0xffff) !== 0) {
+      if (localSlot !== 0 && localSlot.isInGame() !== 0) {
         const notice = new CPacketAck().initPacketAck();
         const playerId = slot.getPlayerId();
         notice.buildPlayerDroppedNotice(playerId, this.turnSequence, reason);
@@ -839,9 +839,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const senderSlot = this.findSlotById(packet.getPlayerId() & 0xff) as CNetPlayerSlot;
       if ((packet.getPlayerId() & 0xff) === (this.localPlayerId & 0xff)) return;
       if (droppedSlot === 0) return;
-      if ((localSlot.isInGame() & 0xffff) === 0) return;
+      if (localSlot.isInGame() === 0) return;
       droppedSlot.incrementDropNoticeCount();
-      if ((droppedSlot.isConnected() & 0xffff) !== 0) {
+      if (droppedSlot.isConnected() !== 0) {
         this.dropPlayer(droppedSlot, drop.reason);
         droppedSlot.setDropTurn(this.turnSequence);
       }
@@ -934,7 +934,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           addrCopy.sinZero.set(fromAddr.sinZero);
           slot = this.findSlotByAddress(addrCopy);
           if (slot !== 0) {
-            if ((slot.isConnected() & 0xffff) !== 0) {
+            if (slot.isConnected() !== 0) {
               this.dropPlayer(slot, 1);
               slot.setDropTurn(this.turnSequence);
             }
@@ -983,7 +983,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       let item = slots.moveFirst();
       if (item !== 0) {
         do {
-          if ((item.isTurnReady() & 0xffff) === 0) {
+          if (item.isTurnReady() === 0) {
             allReady = 0;
           }
           item = slots.moveNext();
@@ -1003,7 +1003,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (item !== 0) {
         const queue = this.gamePacketQueue;
         do {
-          if ((item.isInGame() & 0xffff) !== 0) {
+          if (item.isInGame() !== 0) {
             // A ready slot holds a TURN_ACK packet; the original pops without NULL tests.
             let turnPacket = item.popTurnPacket() as CPacketAck;
             while (turnPacket.isTurnAck() === 0) {

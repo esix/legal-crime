@@ -244,7 +244,7 @@ export class CAIPlayer extends CPlayer {
     /** Order a unit to attack targets, hunt businesses, or return to the recruit base. */
     assignUnitOrder(unit: CCharacter) {
       const disabled = unit.isAiControlDisabled();
-      if (uint16(disabled) !== 0) {
+      if (disabled !== 0) {
         return;
       }
       let unitType = unit.getUnitType();

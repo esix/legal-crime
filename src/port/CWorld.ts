@@ -265,7 +265,7 @@ export class CWorld {
     destroy() {
         setClass(this, CWorld);
         let i = 0;
-        if (uint16(this.objectCount) !== 0) {
+        if (this.objectCount !== 0) {
             do {
                 // raw operator delete, no virtual destructor call
                 crtOperatorDelete((this.objectTable as (CGameObject | 0)[])[uint16(i)]);
@@ -389,7 +389,7 @@ export class CWorld {
                     const minY = originY - footSize;
                     do {
                         const cellId = this.getCellObjectId(pack16(cellX, cellY));
-                        if (uint16(cellId) !== EMPTY_CELL_ID) {
+                        if (cellId !== EMPTY_CELL_ID) {
                             const occupant = this.getObjectById(cellId) as CStaticObject;
                             block = occupant.getParentBlock();
                             if (block) {
@@ -422,7 +422,7 @@ export class CWorld {
     unregisterObject(object: CGameObject) {
         // Original bug: id 0 counts as "not registered", so the first registered object keeps its table slot after it
         // is removed (getObjectById(0) still returns it).
-        if (uint16(object.getObjectId()) !== 0) {
+        if (object.getObjectId() !== 0) {
             const id = object.getObjectId() & 0xffff;
             (this.objectTable as (CGameObject | 0)[])[id] = 0;
         }
@@ -453,8 +453,8 @@ export class CWorld {
     runSchedulerTick(timeBudget: number) {
         let keepGoing = 1;
         const lastPhase = this.lastAppliedSyncPhase;
-        if ((lastPhase & 0xff) !== (this.syncPhase & 0xff)) {
-            if ((lastPhase & 0xff) !== 0xff) {
+        if (lastPhase !== this.syncPhase) {
+            if (lastPhase !== -1) {
                 this.scheduler.advanceCursorHour();
             }
             this.lastAppliedSyncPhase = int8(this.syncPhase);
@@ -674,9 +674,9 @@ export class CWorld {
      */
     acknowledgeSyncPhase(unused1: number, phase: number) {
         if (this.startsOwnTurns !== 0) {
-            if ((this.syncPhase & 0xff) === (phase & 0xff)) {
+            if (this.syncPhase === phase) {
                 this.phaseAckCount = int16(this.phaseAckCount + 1);
-                if (uint16(this.phaseAckCount) === uint16(this.playerCount)) {
+                if (this.phaseAckCount === this.playerCount) {
                     if (this.isLocalTurnDone !== 0) {
                         const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
                         const cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);
@@ -692,7 +692,7 @@ export class CWorld {
     /** If turnIndex differs from the current sync phase, adopts it and resets phaseAckCount and isLocalTurnDone. */
     beginLockstepTurn(turnIndex: number) {
         let phase = this.syncPhase;
-        if ((phase & 0xff) !== (turnIndex & 0xff)) {
+        if (phase !== turnIndex) {
             phase = int8(turnIndex);
             this.syncPhase = phase;
             this.phaseAckCount = 0;
@@ -708,7 +708,7 @@ export class CWorld {
     markLocalTurnDoneAndBroadcastNext() {
         if (this.startsOwnTurns !== 0) {
             this.isLocalTurnDone = 1;
-            if (uint16(this.phaseAckCount) === uint16(this.playerCount)) {
+            if (this.phaseAckCount === this.playerCount) {
                 const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
                 const control = new CTurnBeginControl().initTurnBeginControl(nextPhase);
                 this.issueCommand(control);

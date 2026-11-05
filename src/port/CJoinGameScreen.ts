@@ -283,7 +283,7 @@ export class CJoinGameScreen {
         case CONTROL_MSG.KICK_PLAYER: {
           const kickedId = packet.readKickPlayerMessage();
           if (kickedId === null) break;
-          if (uint16(this.playerSlotId) !== uint16(kickedId)) break;
+          if (this.playerSlotId !== kickedId) break;
           const kickWindow = new CInfoWindow();
           const str = G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 8);   // "Info"
           infoWin = kickWindow.initInfoWindow(str, 1);

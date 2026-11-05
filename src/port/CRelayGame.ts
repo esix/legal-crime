@@ -123,7 +123,7 @@ export class CRelayGame {
       if (node) {
         do {
           const turn = node.getAckedTurn();
-          if ((turn & 0xff) === (this.currentTurn & 0xff)) {
+          if (turn === this.currentTurn) {
             this.turnDoneCount = int16(this.turnDoneCount + 1);
           }
           node = node.getNext();

@@ -41,7 +41,7 @@ export class CAddPlayerControl extends CControl {
         return 1;
       }
       const localNum = this.world.getLocalPlayerNumber();
-      const isLocal = (localNum & 0xffff) === (this.createdPlayerId & 0xffff);
+      const isLocal = localNum === this.createdPlayerId;
       // Original bug: for the local player with a kind other than 0 or 1, the original uses an uninitialised
       // player pointer below; the port uses 0.
       const player = this.createPlayerObject(isLocal);

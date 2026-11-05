@@ -129,7 +129,7 @@ export class CGameSetupPlayerList {
               item = 0;
               continue;
             }
-          } else if ((item.getPlayerId() & 0xffff) === (noticeId & 0xffff)) {
+          } else if (item.getPlayerId() === noticeId) {
             this.items.removeCurrent();
             item.destroy(1);
             if (msg !== 0) {
@@ -146,7 +146,7 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444c20 at 0x444c20
-    // Returns 0 if the list count (low word, signed) is < 1; otherwise 1 if every item's ready flag (low word) is
+    // Returns 0 if the list count (low word, signed) is < 1; otherwise 1 if every item's ready flag is
     // nonzero, else 0.
     /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
     areAllItemsReady() {
@@ -156,7 +156,7 @@ export class CGameSetupPlayerList {
       }
       let item: CGameSetupPlayer | 0 = this.items.moveFirst();
       while (item !== 0) {
-        if ((item.getReadyFlag() & 0xffff) === 0) {
+        if (item.getReadyFlag() === 0) {
           allReady = 0;
         }
         item = this.items.moveNext();

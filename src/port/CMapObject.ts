@@ -312,7 +312,7 @@ export abstract class CMapObject extends CGameObject {
     /** Adds a signed HP delta clamped to [0, max]; calls onDestroyed at 0. */
     adjustHitPoints(delta: number, source: CMapObject | 0) {
       const delta16 = int16(delta);
-      if ((this.hitPoints & 0xffff) === 0) {
+      if (this.hitPoints === 0) {
         return;
       }
       const newHp = int16(this.hitPoints) + delta16;
@@ -327,7 +327,7 @@ export abstract class CMapObject extends CGameObject {
           this.hitPoints = (this.hitPoints + delta16) & 0xffff;
         }
       }
-      if ((this.hitPoints & 0xffff) === 0) {
+      if (this.hitPoints === 0) {
         this.onDestroyed(source);
       }
       return;

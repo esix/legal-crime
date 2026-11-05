@@ -338,7 +338,7 @@ export class CPlayer extends CGameObject {
       const slot = this.findRelationSlot(otherId);
       if (slot < RELATION_TABLE_SIZE) {
         const entry = this.relationTable[slot];
-        if (uint16(entry.playerId) === 0) {
+        if (entry.playerId === 0) {
           entry.playerId = int16(otherId);
         }
         entry.relation = relation | 0;
@@ -356,7 +356,7 @@ export class CPlayer extends CGameObject {
         return RELATION.SELF;
       }
       const slot = this.findRelationSlot(otherPlayer.getObjectId());
-      if (slot === RELATION_TABLE_SIZE || uint16(this.relationTable[slot].playerId) === 0) {
+      if (slot === RELATION_TABLE_SIZE || this.relationTable[slot].playerId === 0) {
         return RELATION.ENEMY;
       }
       return this.relationTable[slot].relation;
@@ -368,8 +368,8 @@ export class CPlayer extends CGameObject {
     // timedEffectTimes[0]. Either outcome of that compare ends the search the same way, so the port does not read it.
     private findRelationSlot(otherId: number) {
       for (let idx = 0; idx < RELATION_TABLE_SIZE; idx++) {
-        const entryId = uint16(this.relationTable[idx].playerId);
-        if (entryId === 0 || entryId === uint16(otherId)) {
+        const entryId = this.relationTable[idx].playerId;
+        if (entryId === 0 || entryId === otherId) {
           return idx;
         }
       }

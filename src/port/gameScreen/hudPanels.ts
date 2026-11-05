@@ -2,7 +2,7 @@
 // selection, the large command buttons) and the menu button strip with its hover highlight.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { ugt, uint16 } from "../../runtime/mem.ts";
+import { ugt } from "../../runtime/mem.ts";
 import { VK_SHIFT } from "../../runtime/winsdk.ts";
 import { fromDouble, mul } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
@@ -95,7 +95,7 @@ export function drawCommandPanel(screen: CGameScreen): void {
     k = k + 1;
   } while (k < 12);
   // selection count
-  if (uint16(screen.selectionList.items.getCount()) === 0) {
+  if (screen.selectionList.items.getCount() === 0) {
     return;
   }
   (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);

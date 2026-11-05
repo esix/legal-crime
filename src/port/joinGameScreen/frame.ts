@@ -3,7 +3,7 @@
 // helpers format into a local text (a 0x54-byte stack buffer in the original).
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { cbyte, uint16 } from "../../runtime/mem.ts";
+import { cbyte } from "../../runtime/mem.ts";
 import { PING_FAIR_MS, PING_GOOD_MS } from "../classes.ts";
 import { format } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
@@ -48,7 +48,7 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
     srcRect.bottom = BUTTON_HEIGHT;
     backBuffer.drawSurface(screen.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
   }
-  if (uint16(screen.isReady) === 1 || screen.blinkState !== 0) {
+  if (screen.isReady === 1 || screen.blinkState !== 0) {
     srcRect.left = JOIN_LAYOUT.ownReadyMarkSrc.left;
     srcRect.top = JOIN_LAYOUT.ownReadyMarkSrc.top;
     srcRect.right = JOIN_LAYOUT.ownReadyMarkSrc.right;
@@ -100,7 +100,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
   const playerList = screen.playerList;
   if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     for (;;) {
-      if (uint16(entry.getPlayerId()) === uint16(screen.playerSlotId)) {
+      if (entry.getPlayerId() === screen.playerSlotId) {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
         drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       } else {
@@ -161,8 +161,8 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
   const playerList = screen.playerList;
   if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     do {
-      if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
-        if (uint16(entry.getReadyFlag()) !== 0) {
+      if (entry.getPlayerId() !== screen.playerSlotId) {
+        if (entry.getReadyFlag() !== 0) {
           srcRect.left = JOIN_LAYOUT.peerReadyMarkSrc.left;
           srcRect.top = JOIN_LAYOUT.peerReadyMarkSrc.top;
           srcRect.right = JOIN_LAYOUT.peerReadyMarkSrc.right;
@@ -189,7 +189,7 @@ export function prunePlayersWithoutPing(screen: CJoinGameScreen, comm: GameCommu
     return;
   }
   for (;;) {
-    if (uint16(entry.getPlayerId()) !== uint16(screen.playerSlotId)) {
+    if (entry.getPlayerId() !== screen.playerSlotId) {
       const playerId = entry.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {
         // Original bug: this deletes the list's first entry, not the one without a slot (sub_4449f0 goes to the first item).

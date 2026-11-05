@@ -2,7 +2,7 @@
 // embedded in CGameEndScreen and the game screen. Messages expire after 15 seconds.
 // Original: size 0x10, no vtable.
 // <imports>
-import { cbyte, int16, uint16 } from "../runtime/mem.ts";
+import { cbyte, int16 } from "../runtime/mem.ts";
 import { CList, CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -55,7 +55,7 @@ export class CMsgLog {
     // (The original returns the text, or 0 when there is none, and stores the kind through a pointer.)
     /** Returns the first or next message (its text and kind), or null when there is none. */
     iterateMessages(fromFirst: number): { text: string; kind: number } | null {
-      if (uint16(this.messages.getCount()) === 0) {
+      if (this.messages.getCount() === 0) {
         return null;
       }
       let msgItem;

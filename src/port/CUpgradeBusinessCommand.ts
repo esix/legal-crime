@@ -27,9 +27,9 @@ export class CUpgradeBusinessCommand extends CCommand {
     // Original: sub_427050 at 0x427050
     // Execute. FACTORY_EVENT.EXECUTE checks the price, spends the favour needed for the new type's district and value
     // tier, pays and schedules UPGRADE_EVENT.DONE after the type's upgrade time; UPGRADE_EVENT.DONE converts the
-    // building (and can spend favour PERMIT_CENTER_TIER2). Only the low 16 bits of eventCode are read.
+    // building (and can spend favour PERMIT_CENTER_TIER2).
     onTimerEvent(eventCode: number) {
-      if ((eventCode & 0xffff) === FACTORY_EVENT.EXECUTE) {
+      if (eventCode === FACTORY_EVENT.EXECUTE) {
         const player = this.getIssuingPlayer();
         this.targetBuilding = this.world.getObjectById(this.actorId(0)) as CBusinessBuilding | 0;
         if (player === 0) {
@@ -80,7 +80,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         this.world.scheduleEvent(this, UPGRADE_EVENT.DONE, (wakeTime >>> 0));
         return 1;
       }
-      if ((eventCode & 0xffff) !== UPGRADE_EVENT.DONE) {
+      if (eventCode !== UPGRADE_EVENT.DONE) {
         return 1;
       }
       if (this.targetBuilding === 0) {

@@ -3,7 +3,7 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { NULL, highInt16, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { NULL, highInt16, int16, irem32, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CMapObject, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
@@ -237,7 +237,7 @@ export abstract class CMobileObject extends CMapObject {
     // Original: sub_439620 at 0x439620
     // MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getMinutesPerHour()).
     onTimerEvent(eventCode: number) {
-      if (uint16(eventCode) === MOBILE_EVENT.SCAN) {
+      if (eventCode === MOBILE_EVENT.SCAN) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
           scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour() >>> 0);

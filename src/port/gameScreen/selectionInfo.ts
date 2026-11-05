@@ -2,7 +2,7 @@
 // <imports>
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { int16, udiv32, ugt, uint16 } from "../../runtime/mem.ts";
+import { int16, udiv32, ugt } from "../../runtime/mem.ts";
 import { VK_SHIFT } from "../../runtime/winsdk.ts";
 import { fromDouble, mul, toDouble } from "../../runtime/x87.ts";
 import { CTileSet, NO_PROGRESS, Rect } from "../classes.ts";
@@ -273,7 +273,7 @@ function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: Se
 export function drawSelectionInfo(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   const localPlayer = screen.world.getLocalPlayer();
-  if (uint16(screen.selectionList.items.getCount()) === 0) {
+  if (screen.selectionList.items.getCount() === 0) {
     return;
   }
   const shiftHeld = isKeyDown(VK_SHIFT) ? 1 : 0;

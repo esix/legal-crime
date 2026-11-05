@@ -69,7 +69,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
                     let isRecipient = 0;
                     // a player of the target's message group; for a group target only a live one
                     const group = CHAT_TARGET_GROUPS[int16(screen.textEntryMode)];
-                    if (group !== undefined && (player.getMessageGroup() & 0xffff) === group &&
+                    if (group !== undefined && player.getMessageGroup() === group &&
                         (group === 0 || player.isAlive() !== 0)) {
                         isRecipient = 1;
                     }
@@ -151,14 +151,14 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void
   let player = players.seek(LIST_OP.FIRST, 0);
   if (player !== 0) {
     let found = false;
-    if ((player.getMessageGroup() & 0xffff) === messageGroup) {
+    if (player.getMessageGroup() === messageGroup) {
       if (player.isAlive() !== 0) found = true;
     }
     if (!found) {
       for (;;) {
         player = players.seek(LIST_OP.NEXT, 0);
         if (player === 0) break;
-        if ((player.getMessageGroup() & 0xffff) !== messageGroup) continue;
+        if (player.getMessageGroup() !== messageGroup) continue;
         if (player.isAlive() !== 0) break;
       }
     }
@@ -172,7 +172,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void
     for (;;) {
       player = players.seek(LIST_OP.NEXT, 0);
       if (player === 0) break;
-      if ((player.getMessageGroup() & 0xffff) !== messageGroup) continue;
+      if (player.getMessageGroup() !== messageGroup) continue;
       if (player.isAlive() !== 0) break;
     }
   }

@@ -25,7 +25,7 @@ export class CAddEpisodePlayerControl extends CAddPlayerControl {
       // this class is only constructed by the episode loader, which passes kind 0 or 1, and each instance is
       // executed right away, so createdPlayerKind still holds the ctor value here. The 0 it would return is never
       // observed.
-      const player = this.createPlayerObject((localNum & 0xffff) === (this.createdPlayerId & 0xffff));
+      const player = this.createPlayerObject(localNum === this.createdPlayerId);
       const newPlayer = player as CPlayer;   // never 0, see above
       // the id is read as a 16-bit value down the call chain
       const isDemo = isNetPlayerDemo(this.createdPlayerId);

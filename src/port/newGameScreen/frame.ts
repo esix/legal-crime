@@ -180,7 +180,7 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
   const entries = screen.playerEntries;
   if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     for (;;) {
-      if (uint16(item.getPlayerId()) === uint16(screen.localPlayerId)) {
+      if (item.getPlayerId() === screen.localPlayerId) {
         text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 5));   // "None"
         drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       } else {
@@ -272,8 +272,8 @@ export function drawReadyMarks(screen: CNewGameScreen, backBuf: Surface, srcRect
   let rowY = NG_LAYOUT.playerList.top;
   if (item !== 0 && ((NG_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
     do {
-      if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
-        if (uint16(item.getReadyFlag()) !== 0) {
+      if (item.getPlayerId() !== screen.localPlayerId) {
+        if (item.getReadyFlag() !== 0) {
           srcRect.left = NG_LAYOUT.readyMarkSrc.left;
           srcRect.top = NG_LAYOUT.readyMarkSrc.top;
           srcRect.right = NG_LAYOUT.readyMarkSrc.right;
@@ -311,7 +311,7 @@ export function prunePlayersWithoutPing(screen: CNewGameScreen, comm: GameCommun
     return;
   }
   for (;;) {
-    if (uint16(item.getPlayerId()) !== uint16(screen.localPlayerId)) {
+    if (item.getPlayerId() !== screen.localPlayerId) {
       // (comm is not NULL-checked here in the original)
       const playerId = item.getPlayerId();
       if ((comm as GameCommunication).getPlayerPing(playerId) === 0) {

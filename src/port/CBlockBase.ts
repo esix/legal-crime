@@ -115,7 +115,7 @@ export class CBlockBase extends CStaticObject {
       }
       for (;;) {
         const collectorId = collector.getObjectId();
-        if ((collectorId & 0xffff) === (record.collectorId & 0xffff)) {
+        if (collectorId === record.collectorId) {
           return record;
         }
         record = records.seek(LIST_OP.NEXT, 0);
@@ -153,7 +153,7 @@ export class CBlockBase extends CStaticObject {
       }
       for (;;) {
         const ownerId = owner.getObjectId();
-        if ((ownerId & 0xffff) === (record.ownerId & 0xffff)) {
+        if (ownerId === record.ownerId) {
           return record.collectorActive;
         }
         record = records.seek(LIST_OP.NEXT, 0);

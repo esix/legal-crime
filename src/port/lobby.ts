@@ -136,7 +136,7 @@ export function sumChatLineCounts(chatList: CList<CLobbyChatLine>, skipFirst: nu
 // Original: sub_45f8f4 at 0x45f8f4
 /** Returns the head chat item when first is set, else the next one (0 if empty). */
 export function iterateChatLines(chatList: CList<CLobbyChatLine>, first: number): CLobbyChatLine | 0 {
-    if ((chatList.getCount() & 0xffff) === 0) {
+    if (chatList.getCount() === 0) {
         return 0;
     }
     let item: CLobbyChatLine | 0;

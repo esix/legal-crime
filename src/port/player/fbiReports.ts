@@ -2,7 +2,7 @@
 // passed may fire (a rival business, gangster or HQ revealed; rival funds, incomes, gang sizes, market shares).
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { int16, uint16 } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../../runtime/x87.ts";
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from "../app.ts";
 import { clock, format } from "../crt.ts";
@@ -117,7 +117,7 @@ function pickRandomRival(player: CPlayer, players: CObList<CPlayer>): CPlayer | 
 /** Reveals an illegal business of a random hostile rival (updates its relation) and reports it. */
 function revealRivalBusiness(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
-  if (uint16(players.items.getCount()) === 1) {
+  if (players.items.getCount() === 1) {
     return;
   }
   const rival = pickRandomRival(player, players);
@@ -252,7 +252,7 @@ function reportRivalMarketShares(player: CPlayer) {
 /** Exposes a gangster of a random hostile rival for GANGSTER_REVEAL_HOURS and reports it. */
 function revealRivalGangster(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
-  if (uint16(players.items.getCount()) === 1) {
+  if (players.items.getCount() === 1) {
     return;
   }
   const rival = pickRandomRival(player, players);
