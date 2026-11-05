@@ -702,10 +702,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458b36 at 0x458b36
-    /** Releases the comm mutex; returns ReleaseMutex's result. */
+    /** Releases the comm mutex. */
     unlock() {
-      const result = ReleaseMutex(this.mutex);
-      return result;
+      ReleaseMutex(this.mutex);
     }
 
     // Original: sub_458b50 at 0x458b50

@@ -483,10 +483,9 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465a13 at 0x465a13
-    /** Releases the comm mutex; returns ReleaseMutex's result. */
+    /** Releases the comm mutex. */
     unlock() {
-      const result = ReleaseMutex(this.mutex);
-      return result;
+      ReleaseMutex(this.mutex);
     }
 
     // Original: sub_465a30 at 0x465a30
