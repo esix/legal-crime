@@ -4,10 +4,10 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { CDatagram, CGameSetupPlayerList, CInfoWindow, CMapList, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { clampMaxPlayersToMap, drawAlliedVictoryTick, drawButtons, drawGameSettings, drawMapRows, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updateButtonFlags, updateListScrollRanges } from "./newGameScreen/frame.ts";
@@ -16,7 +16,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CAppConfig, CCListCommunication, CGameSetupPlayer, CGameSetupPlayerList, CListServerLink, CMapList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CCListCommunication, CGameSetupPlayer, CListServerLink, GameCommunication } from "./classes.ts";
 // </imports>
 
 // Timings, in ms. The game is re-announced to the list server ANNOUNCE_RETRY_MS after a change (of the options or
@@ -28,36 +28,33 @@ const KICK_PRESS_SLEEP_MS = 250;          // the pressed kick button stays on sc
 const BUTTON_PRESS_SLEEP_MS = 500;        // the same for the start and back buttons
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
-export class CNewGameScreen {
-    // Fields in layout order (runtime/layouts.ts "CNewGameScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;
-    declare maxPlayersSpinner: CScrollBar;
-    declare gameTypeSpinner: CScrollBar;
-    declare playerListScrollBar: CScrollBar;
-    declare mapListScrollBar: CScrollBar;
-    declare playerInfoTextInput: CTextWidget;
-    declare startingMoneySpinner: CScrollBar;
-    declare alliedVictory: number;
-    declare titleText: string;
-    declare localPlayerId: number;
-    declare playerEntries: CGameSetupPlayerList;
-    declare pruneCounter: number;
-    declare registeredSessionId: number;
-    declare registeredGameKey: number;
-    declare mapList: CMapList;
-    declare isAnnounceDirty: number;
-    declare canStartGame: number;
-    declare hasSelectedPlayer: number;
-    declare lastAnnounceTick: number;
-    declare lastStatusTick: number;
-    declare gameDescriptionInput: CTextWidget;
-    declare lastDescriptionLength: number;
-    declare isJoinRequestSent: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CNewGameScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    palette = 0;   // only zeroed by the constructor
+    hoveredButton = 0;
+    maxPlayersSpinner = new CScrollBar();
+    gameTypeSpinner = new CScrollBar();
+    playerListScrollBar = new CScrollBar();
+    mapListScrollBar = new CScrollBar();
+    playerInfoTextInput = new CTextWidget();
+    startingMoneySpinner = new CScrollBar();
+    alliedVictory = 0;
+    titleText = "";
+    localPlayerId = 0;
+    playerEntries = new CGameSetupPlayerList();
+    pruneCounter = 0;
+    registeredSessionId = 0;
+    registeredGameKey = 0;
+    mapList = new CMapList();
+    isAnnounceDirty = 0;
+    canStartGame = 0;
+    hasSelectedPlayer = 0;
+    lastAnnounceTick = 0;
+    lastStatusTick = 0;
+    gameDescriptionInput = new CTextWidget();
+    lastDescriptionLength = 0;
+    isJoinRequestSent = 0;
 
     // Original: sub_41eef0 at 0x41eef0
     /** Returns the game key, the second value of the server's GAME_REGISTERED reply (-1 until received). */

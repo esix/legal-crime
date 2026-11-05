@@ -5,16 +5,16 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { uint16 } from "../runtime/mem.ts";
-import { CAllyWindowIcon, CSetAllianceCommand, Rect } from "./classes.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, uint16 } from "../runtime/mem.ts";
+import { CAllyWindowIcon, CList, CSetAllianceCommand, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, RELATION, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CList, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
+import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
 // The four drop zones { left, top, right, bottom } (at 0x48e1e8, 16-byte rows), as AllyWin.bmp labels them: top row = the player
 // does not cooperate with us (its relation to us is ENEMY), bottom row = it does; left column = we do not cooperate
@@ -56,15 +56,12 @@ const ICON_SLOTS = [
 ];
 
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
-export class CAllyWindow {
-    // Fields in layout order (runtime/layouts.ts "CAllyWindow").
-    declare surface: Surface | 0;
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare world: CWorld;                         // set by the constructor
-    declare draggedItem: CAllyWindowIcon | 0;
-    declare playerItems: CList<CAllyWindowIcon>;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CAllyWindow extends LayoutObject {
+    surface: Surface | 0 = 0;
+    hoveredButton = 0;      // -1 none, else the button index
+    world: CWorld = NULL;   // set by the constructor
+    draggedItem: CAllyWindowIcon | 0 = 0;
+    playerItems: CList<CAllyWindowIcon> = new CList();
 
     // Original: sub_45b796 at 0x45b796
     // Builds one list item per WORLD_LIST.PLAYERS entry that is not the local player and is alive; each item gets a

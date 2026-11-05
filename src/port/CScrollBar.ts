@@ -4,12 +4,21 @@
 // Original: vtable 0x476658, size 0xa0.
 // <imports>
 import { G } from "../runtime/globals.ts";
+import { plainStruct } from "../runtime/layouts.ts";
 import { idiv32 } from "../runtime/mem.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 import type { Rect } from "./classes.ts";
+
+// One of the five source rectangles: layout "RECT" (no vtable, size 0x10). The same fields as W32_RECT (the Rect class
+// of structs.ts), kept separate: only these rectangles use it, so they are plain objects, not Rect instances (nothing
+// tests instanceof Rect). Merging the two would also drop these rectangles from the replay digest, which skips W32_*
+// layouts (test/replay.mjs stateDigest).
+function newSourceRect(): Rect {
+    return plainStruct("RECT", { left: 0, top: 0, right: 0, bottom: 0 });
+}
 
 // The value at offset pixels along the track: min + (max - min) * offset / trackLength (stepMode 1). divSite is the
 // original's address of the division (idiv32 reports it on a fault).
@@ -33,27 +42,26 @@ function steppedValueAtOffset(bar: CScrollBar, offset: number, rawDivSite: numbe
 
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
-    // Fields in layout order (runtime/layouts.ts "CScrollBar").
-    declare minValue: number;
-    declare maxValue: number;
-    declare currentValue: number;
-    declare stepSize: number;
-    declare isVertical: number;
-    declare trackOrigin: number;
-    declare trackLength: number;
-    declare barLeft: number;
-    declare barTop: number;
-    declare barRight: number;
-    declare barBottom: number;
-    declare decButtonSrcRect: Rect;
-    declare incButtonSrcRect: Rect;
-    declare thumbSrcRect: Rect;
-    declare decButtonPressedSrcRect: Rect;
-    declare incButtonPressedSrcRect: Rect;
-    declare sourceSurface: Surface | 0;
-    declare lastRepeatTick: number;
-    declare pressedPart: number;
-    declare stepMode: number;
+    minValue = 0;
+    maxValue = 0;
+    currentValue = 0;
+    stepSize = 0;
+    isVertical = 0;
+    trackOrigin = 0;
+    trackLength = 0;
+    barLeft = 0;
+    barTop = 0;
+    barRight = 0;
+    barBottom = 0;
+    decButtonSrcRect = newSourceRect();
+    incButtonSrcRect = newSourceRect();
+    thumbSrcRect = newSourceRect();
+    decButtonPressedSrcRect = newSourceRect();
+    incButtonPressedSrcRect = newSourceRect();
+    sourceSurface: Surface | 0 = 0;
+    lastRepeatTick = 0;
+    pressedPart = 0;
+    stepMode = 0;
     // Original: sub_406a95 at 0x406a95
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
     draw() {

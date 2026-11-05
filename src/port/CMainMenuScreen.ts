@@ -2,7 +2,7 @@
 // drawScreen advances every 200 ms but nothing draws (dead in the original). The button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -28,18 +28,15 @@ const MENU_BUTTONS = {
     ],
 };
 
-export class CMainMenuScreen {
-    // Fields in layout order (runtime/layouts.ts "CMainMenuScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare lastAnimTick: number;
-    declare slotAnimFrames: Int32Array;
-    declare slotAnimIds: Int32Array;
-    declare unused3c: number;                     // only zeroed by the constructor
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CMainMenuScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    palette = 0;         // only zeroed by the constructor
+    hoveredButton = 0;   // -1 none, else the button index
+    lastAnimTick = 0;
+    slotAnimFrames = new Int32Array(5);
+    slotAnimIds = new Int32Array(5);
+    unused3c = 0;        // only zeroed by the constructor
 
     // Original: sub_408ea0 at 0x408ea0
     // Returns this.

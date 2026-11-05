@@ -4,7 +4,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, setLo16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -15,9 +15,8 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
-import { LICENCE_CHECKSUM_MODULUS, LICENCE_ID_FIRST_CHECKED, Rect } from "./classes.ts";
+import { CTextWidget, LICENCE_CHECKSUM_MODULUS, LICENCE_ID_FIRST_CHECKED, Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
-import type { CTextWidget } from "./classes.ts";
 // </imports>
 
 // Original: sub_45d060 at 0x45d060
@@ -29,17 +28,14 @@ function destroyLicenceTextWidgets(widgets: CTextWidget[]): void {
 }
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
-export class CLicenceScreen {
-    // Fields in layout order (runtime/layouts.ts "CLicenceScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare isLicenceValid: number;
-    declare licenceNumbers: Int32Array;
-    declare numberInputs: CTextWidget[];
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CLicenceScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    palette = 0;         // only zeroed by the constructor
+    hoveredButton = 0;   // -1 none, else the button index
+    isLicenceValid = 0;
+    licenceNumbers = new Int32Array(7);
+    numberInputs = Array.from({ length: 7 }, () => new CTextWidget());
 
     // Original: sub_45c600 at 0x45c600
     // Builds the 7 CTextWidget input fields (vector ctor), clears the surfaces/hover/valid flag and the 7 licence

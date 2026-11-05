@@ -4,9 +4,9 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { int16, uint16 } from "../runtime/mem.ts";
-import { CGiveMoneyCommand, CMoneyRecipient, Rect } from "./classes.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, int16, uint16 } from "../runtime/mem.ts";
+import { CGiveMoneyCommand, CList, CMoneyRecipient, CScrollBar, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
@@ -17,7 +17,7 @@ import type { Surface } from "../host/display.ts";
 
 // The amount step of the slider: slider value v sends (v + 1) * MONEY_STEP.
 const MONEY_STEP = 0xc350;
-import type { CList, CScrollBar, CWorld } from "./classes.ts";
+import type { CWorld } from "./classes.ts";
 
 // The recipients' check boxes: RECIPIENT_COLUMN_ROWS to a column, filled column by column; further recipients have
 // none. hitLeft and hitRight are exclusive (handleMouseDown); the first column's hit area is wider, as in the original.
@@ -41,15 +41,12 @@ function toggleRecipient(recipients: CList<CMoneyRecipient>, row: number) {
     }
 }
 
-export class CMoneyWindow {
-    // Fields in layout order (runtime/layouts.ts "CMoneyWindow").
-    declare surface: Surface | 0;
-    declare hoveredButton: number;                 // 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
-    declare world: CWorld;                         // set by the constructor
-    declare amountSlider: CScrollBar;
-    declare recipientItems: CList<CMoneyRecipient>;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CMoneyWindow extends LayoutObject {
+    surface: Surface | 0 = 0;
+    hoveredButton = 0;      // 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
+    world: CWorld = NULL;   // set by the constructor
+    amountSlider = new CScrollBar();
+    recipientItems: CList<CMoneyRecipient> = new CList();
 
     // Original: sub_4629a6 at 0x4629a6
     /** Constructor: sets up the amount slider and the recipient list from other players; returns this. */

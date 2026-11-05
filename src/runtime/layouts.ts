@@ -33,82 +33,6 @@ import { FieldPtr, fieldPtr } from './mem.ts';
 
 // Layout name -> [base layout name or null, initializer that sets the layout's own fields].
 const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]> = {
-    // CCreditsScreen — no vtable, size 0x18
-    "CCreditsScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.unused10 = 0;
-        o.unused14 = 0;
-    }],
-    // CMainMenuScreen — no vtable, size 0x40
-    "CMainMenuScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.lastAnimTick = 0;
-        o.slotAnimFrames = new Int32Array(5);
-        o.slotAnimIds = new Int32Array(5);
-        o.unused3c = 0;
-    }],
-    // CGameEndScreen — no vtable, size 0x80
-    "CGameEndScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.animSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.animFrame = 0;
-        o.animId = 0;
-        o.lastAnimTick = 0;
-        o.chatInput = zeroInit({}, "CTextWidget");
-        o.chatLog = zeroInit({}, "CMsgLog");
-        o.graphMode = 0;
-        o.graphMaxValue = 0;
-    }],
-    // CAllyWindow — no vtable, size 0x20
-    "CAllyWindow": [null, (o) => {
-        o.surface = 0;
-        o.hoveredButton = 0;
-        o.world = 0;
-        o.draggedItem = 0;
-        o.playerItems = zeroInit({}, "CList");
-    }],
-    // CMessageSendWindow — no vtable, size 0x20
-    "CMessageSendWindow": [null, (o) => {
-        o.surface = 0;
-        o.hoveredButton = 0;
-        o.world = 0;
-        o.draggedItem = 0;
-        o.playerItems = zeroInit({}, "CList");
-    }],
-    // CRankWindow — no vtable, size 0x1c
-    "CRankWindow": [null, (o) => {
-        o.surface = 0;
-        o.hoveredButton = 0;
-        o.rankBarLengths = new Int32Array(5);
-    }],
-    // CMoneyWindow — no vtable, size 0xbc
-    "CMoneyWindow": [null, (o) => {
-        o.surface = 0;
-        o.hoveredButton = 0;
-        o.world = 0;
-        o.amountSlider = zeroInit({}, "CScrollBar");
-        o.recipientItems = zeroInit({}, "CList");
-    }],
-    // CScenarioScreen — no vtable, size 0xc8
-    "CScenarioScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.selectedScenario = 0;
-        o.mapList = zeroInit({}, "CMapList");
-        o.unused24 = 0;
-        o.scrollBar = zeroInit({}, "CScrollBar");
-    }],
     // CAIPlayer — vtable 0x4911bc, size 0x244, base CPlayer
     "CAIPlayer": ["CPlayer", (o) => {
         o.wantsRecruitBest = 0;
@@ -696,49 +620,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.currentCommand = 0;
         o.hotelNameIndex = 0;
     }],
-    // CInfoWindow — no vtable, size 0x6c4
-    "CInfoWindow": [null, (o) => {
-        o.surface = 0;
-        o.buttonMode = 0;
-        o.title = "";
-        o.bodyLines = new Array(10).fill("");
-        o.hoveredButton = 0;
-        o.tipIndex = 0;
-    }],
-    // CJoinGameScreen — no vtable, size 0x29c
-    "CJoinGameScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.playerListScrollBar = zeroInit({}, "CScrollBar");
-        o.playerInfoTextInput = zeroInit({}, "CTextWidget");
-        o.playerSlotId = 0;
-        o.playerList = zeroInit({}, "CGameSetupPlayerList");
-        o.pruneCounter = 0;
-        o.mapName = "";
-        o.gameDescription = "";
-        o.maxPlayers = 0;
-        o.gameType = 0;
-        o.isReady = 0;
-        o.lastPollTick = 0;
-        o.pollAttempts = 0;
-        o.blinkState = 0;
-        o.blinkTick = 0;
-        o.startingCash = 0;
-        o.hostAlliedVictory = 0;
-        o.joinRequestSent = 0;
-    }],
-    // CLicenceScreen — no vtable, size 0x228
-    "CLicenceScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.isLicenceValid = 0;
-        o.licenceNumbers = new Int32Array(7);
-        o.numberInputs = Array.from({ length: 7 }, () => zeroInit({}, "CTextWidget"));
-    }],
     // CLocalPlayer — vtable 0x488f5c, size 0x1d4, base CPlayer
     "CLocalPlayer": ["CPlayer", (o) => {
     }],
@@ -758,10 +639,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.unused30 = 0;
         o.stepCountdown = 0;
         o.animFrame = 0;
-    }],
-    // CMsgLog — no vtable, size 0x10
-    "CMsgLog": [null, (o) => {
-        o.messages = zeroInit({}, "CList");
     }],
     // CVictoryCondition — vtable 0x491370, size 0x4 (abstract; vtable only)
     "CVictoryCondition": [null, (o) => {
@@ -846,35 +723,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
     // CLocalPlayerDeadCondition — vtable 0x491424, size 0x4, base CVictoryCondition
     "CLocalPlayerDeadCondition": ["CVictoryCondition", (o) => {
     }],
-    // CNewGameScreen — no vtable, size 0x510
-    "CNewGameScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.maxPlayersSpinner = zeroInit({}, "CScrollBar");
-        o.gameTypeSpinner = zeroInit({}, "CScrollBar");
-        o.playerListScrollBar = zeroInit({}, "CScrollBar");
-        o.mapListScrollBar = zeroInit({}, "CScrollBar");
-        o.playerInfoTextInput = zeroInit({}, "CTextWidget");
-        o.startingMoneySpinner = zeroInit({}, "CScrollBar");
-        o.alliedVictory = 0;
-        o.titleText = "";
-        o.localPlayerId = 0;
-        o.playerEntries = zeroInit({}, "CGameSetupPlayerList");
-        o.pruneCounter = 0;
-        o.registeredSessionId = 0;
-        o.registeredGameKey = 0;
-        o.mapList = zeroInit({}, "CMapList");
-        o.isAnnounceDirty = 0;
-        o.canStartGame = 0;
-        o.hasSelectedPlayer = 0;
-        o.lastAnnounceTick = 0;
-        o.lastStatusTick = 0;
-        o.gameDescriptionInput = zeroInit({}, "CTextWidget");
-        o.lastDescriptionLength = 0;
-        o.isJoinRequestSent = 0;
-    }],
     // CPlayer — vtable 0x488858, size 0x1d4, base CGameObject
     "CPlayer": ["CGameObject", (o) => {
         o.cash = 0;
@@ -911,20 +759,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
     "CPoliceStation": ["CStaticObject", (o) => {
         o.isCancellingOrder = 0;
     }],
-    // CPreferencesScreen — no vtable, size 0x288
-    "CPreferencesScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.playerNameInput = zeroInit({}, "CTextWidget");
-        o.locationNameInput = zeroInit({}, "CTextWidget");
-        o.viewInsetSlider = zeroInit({}, "CScrollBar");
-        o.soundVolumeSlider = zeroInit({}, "CScrollBar");
-        o.musicVolumeSlider = zeroInit({}, "CScrollBar");
-        o.lastSoundVolume = 0;
-        o.lastMusicVolume = 0;
-    }],
     // CRT_tm — no vtable, size 0x24 (C runtime struct tm, 9 ints, returned by the gmtime/localtime shim; field order per the C standard)
     "CRT_tm": [null, (o) => {
         o.tm_sec = 0;
@@ -950,93 +784,11 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
     // CRoad_S — vtable 0x47d230, size 0x44, base CRoad
     "CRoad_S": ["CRoad", (o) => {
     }],
-    // CStartNetScreen — no vtable, size 0x2dc
-    "CStartNetScreen": [null, (o) => {
-        o.backgroundSurface = 0;
-        o.buttonsSurface = 0;
-        o.palette = 0;
-        o.hoveredButton = 0;
-        o.hasChosenSession = 0;
-        o.isListServerConnected = 0;
-        o.silentTickCount = 0;
-        o.isUnreachableWindowShown = 0;
-        o.sessionScrollBar = zeroInit({}, "CScrollBar");
-        o.tickerX = 0;
-        o.tickerCharIndex = 0;
-        o.tickerMessages = zeroInit({}, "CTickerTextList");
-        o.animFrame = 0;
-        o.lastAnimTick = 0;
-        o.serverList = 0;
-        o.serverScrollBar = zeroInit({}, "CScrollBar");
-        o.isServerListOpen = 0;
-        o.onlinePlayerCount = 0;
-        o.serverStatus = 0;
-        o.lobbyScrollBar = zeroInit({}, "CScrollBar");
-        o.chatInput = zeroInit({}, "CTextWidget");
-        o.lobbySlot = 0;
-        o.keepaliveCounter = 0;
-        o.pruneCounter = 0;
-        o.chatLines = zeroInit({}, "CList");
-        o.lobbyServerAddress = zeroInit({}, "SOCKADDR_IN");
-        o.lobbyPlayers = zeroInit({}, "CList");
-        o.messageSequence = 0;
-        o.pendingMessages = zeroInit({}, "CList");
-        o.lastKeepaliveTick = 0;
-        o.leaveState = 0;
-        o.chosenButton = 0;
-        o.serverSelectTick = 0;
-    }],
     // CStaticObject — vtable 0x475920, size 0x44, base CMapObject (inferred)
     "CStaticObject": ["CMapObject", (o) => {
         o.cellPos = 0;
         o.occupants = zeroInit({}, "CObList");
         o.parentBlock = 0;
-    }],
-    // CTextWidget — vtable 0x476650, size 0x48, base CTextWidgetBase
-    "CTextWidget": ["CTextWidgetBase", (o) => {
-        o.text = 0;
-        o.capacity = 0;
-        o.x = 0;
-        o.y = 0;
-        o.width = 0;
-        o.height = 0;
-        o.fontIndex = 0;
-        o.caretPos = 0;
-        o.scrollOffset = 0;
-        o.isAltColor = 0;
-        o.isScrollWhenFull = 0;
-        o.lastBlinkTick = 0;
-        o.isCaretVisible = 0;
-    }],
-    // CScrollBar — vtable 0x476658, size 0xa0, base CTextWidgetBase (embedded size)
-    "CScrollBar": ["CTextWidgetBase", (o) => {
-        o.minValue = 0;
-        o.maxValue = 0;
-        o.currentValue = 0;
-        o.stepSize = 0;
-        o.isVertical = 0;
-        o.trackOrigin = 0;
-        o.trackLength = 0;
-        o.barLeft = 0;
-        o.barTop = 0;
-        o.barRight = 0;
-        o.barBottom = 0;
-        o.decButtonSrcRect = zeroInit({}, "RECT");
-        o.incButtonSrcRect = zeroInit({}, "RECT");
-        o.thumbSrcRect = zeroInit({}, "RECT");
-        o.decButtonPressedSrcRect = zeroInit({}, "RECT");
-        o.incButtonPressedSrcRect = zeroInit({}, "RECT");
-        o.sourceSurface = 0;
-        o.lastRepeatTick = 0;
-        o.pressedPart = 0;
-        o.stepMode = 0;
-    }],
-    // CTextWidgetBase — vtable 0x476648, size 0x14 (minimum; abstract)
-    "CTextWidgetBase": [null, (o) => {
-        o.widgetKind = 0;
-        o.nextWidget = 0;
-        o.prevWidget = 0;
-        o.isFocused = 0;
     }],
     // CWorld — vtable 0x48d2f0, size 0x50c
     "CWorld": [null, (o) => {
@@ -1292,8 +1044,8 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CStaticObject": 0x44,
     "CStringTable": 0x12c,   // static instance
     "CTextWidget": 0x48,
-    "CScrollBar": 0xa0,
-    "CTextWidgetBase": 0x14,
+    "CScrollBar": 0xa0,   // embedded size
+    "CTextWidgetBase": 0x14,   // minimum; abstract
     "CTile": 0x18,
     "CWorld": 0x50c,
     "CRelayPlayer": 0x80,

@@ -5,16 +5,16 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { int16, uint16 } from "../runtime/mem.ts";
-import { CMessageSendIcon, Rect } from "./classes.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, int16, uint16 } from "../runtime/mem.ts";
+import { CList, CMessageSendIcon, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
-import type { CList, CPlayer, CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // OK / Cancel button boxes { left, top, right, bottom } (compared exclusively).
 const OK_BUTTON = { left: 250, top: 468, right: 350, bottom: 493 };
@@ -54,15 +54,12 @@ function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
 }
 
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
-export class CMessageSendWindow {
-    // Fields in layout order (runtime/layouts.ts "CMessageSendWindow").
-    declare surface: Surface | 0;
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare world: CWorld;                         // set by the constructor
-    declare draggedItem: CMessageSendIcon | 0;
-    declare playerItems: CList<CMessageSendIcon>;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CMessageSendWindow extends LayoutObject {
+    surface: Surface | 0 = 0;
+    hoveredButton = 0;      // -1 none, else the button index
+    world: CWorld = NULL;   // set by the constructor
+    draggedItem: CMessageSendIcon | 0 = 0;
+    playerItems: CList<CMessageSendIcon> = new CList();
 
     // Original: sub_45d146 at 0x45d146
     // For every living player except the local one, creates a CMessageSendIcon, appends it to playerItems and

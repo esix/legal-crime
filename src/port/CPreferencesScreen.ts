@@ -5,7 +5,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -13,11 +13,10 @@ import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { CONFIG_FILE_PATH, MAX_VIEW_INSET, Rect } from "./classes.ts";
+import { CONFIG_FILE_PATH, CScrollBar, CTextWidget, MAX_VIEW_INSET, Rect } from "./classes.ts";
 import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import type { Surface } from "../host/display.ts";
-import type { CScrollBar, CTextWidget } from "./classes.ts";
 // </imports>
 
 // OK / Cancel button rectangles (inclusive bounds; RECT[2] table at 0x4889a4). The button picture is blitted at
@@ -37,21 +36,18 @@ function placeSlider(slider: CScrollBar, barTop: number) {
 }
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
-export class CPreferencesScreen {
-    // Fields in layout order (runtime/layouts.ts "CPreferencesScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare playerNameInput: CTextWidget;
-    declare locationNameInput: CTextWidget;
-    declare viewInsetSlider: CScrollBar;
-    declare soundVolumeSlider: CScrollBar;
-    declare musicVolumeSlider: CScrollBar;
-    declare lastSoundVolume: number;
-    declare lastMusicVolume: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CPreferencesScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    palette = 0;         // only zeroed by the constructor
+    hoveredButton = 0;   // -1 none, else the button index
+    playerNameInput = new CTextWidget();
+    locationNameInput = new CTextWidget();
+    viewInsetSlider = new CScrollBar();
+    soundVolumeSlider = new CScrollBar();
+    musicVolumeSlider = new CScrollBar();
+    lastSoundVolume = 0;
+    lastMusicVolume = 0;
 
     // Original: sub_432ee0 at 0x432ee0
     // Returns this.

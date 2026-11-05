@@ -5,13 +5,13 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { drawLine } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Gt, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
-import { CONFIG_FILE_PATH, CPacket, MUSIC_MODE, Rect, STATS_COUNTER } from "./classes.ts";
+import { CMsgLog, CONFIG_FILE_PATH, CPacket, CTextWidget, MUSIC_MODE, Rect, STATS_COUNTER } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { MESSAGE_KIND } from "./ids.ts";
@@ -22,7 +22,7 @@ import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, ALIGN_RIGHT, FONT, drawShadowedTextAl
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
-import type { CAppStats, CMsgLog, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppStats, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The heap address used where the original reads an object's address as a number.
@@ -82,22 +82,19 @@ const PLAYER_LINE_COLORS = [
 ];
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
-export class CGameEndScreen {
-    // Fields in layout order (runtime/layouts.ts "CGameEndScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare animSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare animFrame: number;
-    declare animId: number;
-    declare lastAnimTick: number;
-    declare chatInput: CTextWidget;
-    declare chatLog: CMsgLog;
-    declare graphMode: number;
-    declare graphMaxValue: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CGameEndScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    animSurface: Surface | 0 = 0;
+    palette = 0;         // only zeroed by the constructor
+    hoveredButton = 0;   // -1 none, else the button index
+    animFrame = 0;
+    animId = 0;
+    lastAnimTick = 0;
+    chatInput = new CTextWidget();
+    chatLog = new CMsgLog();
+    graphMode = 0;
+    graphMaxValue = 0;
 
     // Original: sub_43c7f0 at 0x43c7f0
     // Returns this.

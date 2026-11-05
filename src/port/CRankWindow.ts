@@ -4,7 +4,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { idiv32, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.ts";
@@ -39,13 +39,10 @@ const RANK_BARS = [
   { left: 602, top: 135, right: 652, bottom: 375 },
 ];
 
-export class CRankWindow {
-    // Fields in layout order (runtime/layouts.ts "CRankWindow").
-    declare surface: Surface | 0;
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare rankBarLengths: Int32Array;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CRankWindow extends LayoutObject {
+    surface: Surface | 0 = 0;
+    hoveredButton = 0;   // -1 none, else the button index
+    rankBarLengths = new Int32Array(5);
 
     // Original: sub_45fd50 at 0x45fd50
     // Constructor. The world is only used here (not stored). Returns this.

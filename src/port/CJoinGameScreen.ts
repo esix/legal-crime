@@ -6,10 +6,10 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, CONTROL_MSG, CPacket, INFO_WINDOW_MODE, Rect } from "./classes.ts";
+import { CDatagram, CGameSetupPlayerList, CInfoWindow, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { drawGameInfo, drawLeaveButtonAndReadyMark, drawPlayerRows, drawReadyMarks, prunePlayersWithoutPing, updatePlayerScrollRange } from "./joinGameScreen/frame.ts";
@@ -19,38 +19,35 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { Surface } from "../host/display.ts";
-import type { CAppConfig, CCListCommunication, CGameList, CGameSetupPlayerList, CScrollBar, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CAppConfig, CCListCommunication, CGameList, GameCommunication } from "./classes.ts";
 // </imports>
 
 // The starting cash shown until the host's game settings arrive (the new-game screen's default: 4 x 50000).
 const DEFAULT_STARTING_CASH = 200000;
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
-export class CJoinGameScreen {
-    // Fields in layout order (runtime/layouts.ts "CJoinGameScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;
-    declare playerListScrollBar: CScrollBar;
-    declare playerInfoTextInput: CTextWidget;
-    declare playerSlotId: number;
-    declare playerList: CGameSetupPlayerList;
-    declare pruneCounter: number;
-    declare mapName: string;
-    declare gameDescription: string;
-    declare maxPlayers: number;
-    declare gameType: number;
-    declare isReady: number;
-    declare lastPollTick: number;
-    declare pollAttempts: number;
-    declare blinkState: number;
-    declare blinkTick: number;
-    declare startingCash: number;
-    declare hostAlliedVictory: number;
-    declare joinRequestSent: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CJoinGameScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    palette = 0;   // only zeroed by the constructor
+    hoveredButton = 0;
+    playerListScrollBar = new CScrollBar();
+    playerInfoTextInput = new CTextWidget();
+    playerSlotId = 0;
+    playerList = new CGameSetupPlayerList();
+    pruneCounter = 0;
+    mapName = "";
+    gameDescription = "";
+    maxPlayers = 0;
+    gameType = 0;
+    isReady = 0;
+    lastPollTick = 0;
+    pollAttempts = 0;
+    blinkState = 0;
+    blinkTick = 0;
+    startingCash = 0;
+    hostAlliedVictory = 0;
+    joinRequestSent = 0;
 
     // Original: sub_417860 at 0x417860
     /** Ctor: builds scroll bar, player info input and player list; resets game info and timers. */

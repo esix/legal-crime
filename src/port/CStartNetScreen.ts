@@ -8,10 +8,10 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { cbyte, int16, uint16 } from "../runtime/mem.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
-import { CDatagram, CInfoWindow, DATAGRAM_TYPE, GAME_SORT, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
+import { CDatagram, CInfoWindow, CList, CScrollBar, CTextWidget, CTickerTextList, DATAGRAM_TYPE, GAME_SORT, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets } from "./lobby.ts";
@@ -24,7 +24,7 @@ import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { unportedHtons } from "./winsock.ts";
 import type { Surface } from "../host/display.ts";
-import type { CCListCommunication, CGameList, CList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CScrollBar, CServerList, CTextWidget, CTickerTextList } from "./classes.ts";
+import type { CCListCommunication, CGameList, CLobbyChatLine, CLobbyPlayer, CPendingLobbyMessage, CServerList } from "./classes.ts";
 // </imports>
 
 // The setup the constructor gives each of the three list scroll bars (written out three times in the original): empty
@@ -41,43 +41,40 @@ function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: nu
 }
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
-export class CStartNetScreen {
-    // Fields in layout order (runtime/layouts.ts "CStartNetScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonsSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;
-    declare hasChosenSession: number;
-    declare isListServerConnected: number;         // the app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and checkServerReachable
-    declare silentTickCount: number;
-    declare isUnreachableWindowShown: number;
-    declare sessionScrollBar: CScrollBar;
-    declare tickerX: number;
-    declare tickerCharIndex: number;
-    declare tickerMessages: CTickerTextList;
-    declare animFrame: number;
-    declare lastAnimTick: number;
-    declare serverList: CServerList;               // set by the constructor (the app's embedded server list)
-    declare serverScrollBar: CScrollBar;
-    declare isServerListOpen: number;
-    declare onlinePlayerCount: number;
-    declare serverStatus: number;
-    declare lobbyScrollBar: CScrollBar;
-    declare chatInput: CTextWidget;
-    declare lobbySlot: number;                     // 0 once this client joined the lobby chat, else -1
-    declare keepaliveCounter: number;
-    declare pruneCounter: number;
-    declare chatLines: CList<CLobbyChatLine>;
-    declare lobbyServerAddress: SockAddrIn;
-    declare lobbyPlayers: CList<CLobbyPlayer>;
-    declare messageSequence: number;
-    declare pendingMessages: CList<CPendingLobbyMessage>;
-    declare lastKeepaliveTick: number;
-    declare leaveState: number;
-    declare chosenButton: number;
-    declare serverSelectTick: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CStartNetScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonsSurface: Surface | 0 = 0;
+    palette = 0;                      // only zeroed by the constructor
+    hoveredButton = 0;
+    hasChosenSession = 0;
+    isListServerConnected = 0;        // the app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and checkServerReachable
+    silentTickCount = 0;
+    isUnreachableWindowShown = 0;
+    sessionScrollBar = new CScrollBar();
+    tickerX = 0;
+    tickerCharIndex = 0;
+    tickerMessages = new CTickerTextList();
+    animFrame = 0;
+    lastAnimTick = 0;
+    serverList: CServerList = NULL;   // set by the constructor (the app's embedded server list)
+    serverScrollBar = new CScrollBar();
+    isServerListOpen = 0;
+    onlinePlayerCount = 0;
+    serverStatus = 0;
+    lobbyScrollBar = new CScrollBar();
+    chatInput = new CTextWidget();
+    lobbySlot = 0;                    // 0 once this client joined the lobby chat, else -1
+    keepaliveCounter = 0;
+    pruneCounter = 0;
+    chatLines: CList<CLobbyChatLine> = new CList();
+    lobbyServerAddress = new SockAddrIn();
+    lobbyPlayers: CList<CLobbyPlayer> = new CList();
+    messageSequence = 0;
+    pendingMessages: CList<CPendingLobbyMessage> = new CList();
+    lastKeepaliveTick = 0;
+    leaveState = 0;
+    chosenButton = 0;
+    serverSelectTick = 0;
 
     // Original: sub_41f070 at 0x41f070
     /** Stores the server-reported player count shown on the screen; returns it. */

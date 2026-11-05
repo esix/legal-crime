@@ -2,20 +2,17 @@
 // embedded in CGameEndScreen and the game screen. Messages expire after 15 seconds.
 // Original: size 0x10, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, int16, uint16 } from "../runtime/mem.ts";
-import { CMessageLogEntry } from "./classes.ts";
+import { CList, CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 // </imports>
-import type { CList } from "./classes.ts";
 import type { CText } from "../runtime/mem.ts";
 
 // CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
-export class CMsgLog {
-    declare messages: CList<CMessageLogEntry>;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CMsgLog extends LayoutObject {
+    messages: CList<CMessageLogEntry> = new CList();
 
     // Original: sub_43c505 at 0x43c505
     /** Constructs the embedded empty message list; returns this. */

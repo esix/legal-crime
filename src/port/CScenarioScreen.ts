@@ -10,7 +10,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -20,10 +20,9 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
-import { CONFIG_FILE_PATH, Rect, SCENARIO } from "./classes.ts";
+import { CMapList, CONFIG_FILE_PATH, CScrollBar, Rect, SCENARIO } from "./classes.ts";
 import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, drawShadowedTextAligned, FONT } from "./textStyle.ts";
 import type { Surface } from "../host/display.ts";
-import type { CMapList, CScrollBar } from "./classes.ts";
 // </imports>
 
 // The 21 episode files of the scenario screen (pointer table at 0x491638; the same names as the first 21 entries of
@@ -43,18 +42,15 @@ const SCEN_INDEX_UP = { left: 729, top: 99, right: 776, bottom: 124 };
 const SCEN_INDEX_DOWN = { left: 729, top: 426, right: 776, bottom: 451 };
 
 // CScenarioScreen has no vtable; its member functions are methods of this class (create one with new CScenarioScreen()).
-export class CScenarioScreen {
-    // Fields in layout order (runtime/layouts.ts "CScenarioScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare selectedScenario: number;
-    declare mapList: CMapList;
-    declare unused24: number;                     // only zeroed by the constructor
-    declare scrollBar: CScrollBar;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CScenarioScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    palette = 0;         // only zeroed by the constructor
+    hoveredButton = 0;   // -1 none, else the button index
+    selectedScenario = 0;
+    mapList = new CMapList();
+    unused24 = 0;        // only zeroed by the constructor
+    scrollBar = new CScrollBar();
 
     // Original: sub_41f180 at 0x41f180
     /** Returns the selected scenario index. */

@@ -6,7 +6,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { cString, crtChkstk } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
@@ -27,16 +27,13 @@ const EPISODE_FILE_NAME_PTRS = [
 ];
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
-export class CInfoWindow {
-    // Fields in layout order (runtime/layouts.ts "CInfoWindow").
-    declare surface: Surface | 0;
-    declare buttonMode: number;
-    declare title: string;
-    declare bodyLines: string[];
-    declare hoveredButton: number;                 // 0 none, 1..3 a button (unlike the other screens, which use -1 for none)
-    declare tipIndex: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CInfoWindow extends LayoutObject {
+    surface: Surface | 0 = 0;
+    buttonMode = 0;
+    title = "";
+    bodyLines: string[] = new Array(10).fill("");
+    hoveredButton = 0;   // 0 none, 1..3 a button (unlike the other screens, which use -1 for none)
+    tipIndex = 0;
 
     // Original: sub_447a41 at 0x447a41
     /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */

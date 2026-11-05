@@ -2,7 +2,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -14,16 +14,13 @@ import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 
-export class CCreditsScreen {
-    // Fields in layout order (runtime/layouts.ts "CCreditsScreen").
-    declare backgroundSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare palette: number;                       // only zeroed by the constructor
-    declare hoveredButton: number;                 // -1 none, else the button index
-    declare unused10: number;                     // only set by the constructor (-10)
-    declare unused14: number;                     // only zeroed by the constructor
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CCreditsScreen extends LayoutObject {
+    backgroundSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    palette = 0;         // only zeroed by the constructor
+    hoveredButton = 0;   // -1 none, else the button index
+    unused10 = 0;        // only set by the constructor (-10)
+    unused14 = 0;        // only zeroed by the constructor
 
     // Original: sub_407300 at 0x407300
     // Returns this. Also fills six entries of the string-pointer list G.creditLines with the credits role titles, which

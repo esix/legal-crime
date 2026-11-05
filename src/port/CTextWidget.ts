@@ -22,20 +22,19 @@ import type { CText } from "../runtime/mem.ts";
 const KEY_PREV_FIELD = 0x0b;
 
 export class CTextWidget extends CTextWidgetBase {
-    // Fields in layout order (runtime/layouts.ts "CTextWidget").
-    declare text: string | 0;
-    declare capacity: number;
-    declare x: number;
-    declare y: number;
-    declare width: number;
-    declare height: number;
-    declare fontIndex: number;
-    declare caretPos: number;
-    declare scrollOffset: number;
-    declare isAltColor: number;
-    declare isScrollWhenFull: number;
-    declare lastBlinkTick: number;
-    declare isCaretVisible: number;
+    text: string | 0 = 0;
+    capacity = 0;
+    x = 0;
+    y = 0;
+    width = 0;
+    height = 0;
+    fontIndex = 0;
+    caretPos = 0;
+    scrollOffset = 0;
+    isAltColor = 0;
+    isScrollWhenFull = 0;
+    lastBlinkTick = 0;
+    isCaretVisible = 0;
     // The focus chain of a text box links text boxes only (or the box itself).
     declare nextWidget: CTextWidget;
     declare prevWidget: CTextWidget;
