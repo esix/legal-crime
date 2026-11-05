@@ -796,7 +796,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ca0 at 0x432ca0
     /** Returns the player's market share for an illegal kind. */
     getMarketShare(kind: number): number {
-      // Not Math.fround: a kind outside the array reads undefined, which fromDouble and toFloat32 turn into Infinity.
+      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not Math.fround);
+      // the original reads the memory after the array. No shipped episode names such a kind.
       const value = fromDouble(this.kindMarketShare[kind]);
       return toFloat32(value);
     }
@@ -810,7 +811,8 @@ export class CPlayer extends CGameObject {
     // Original: sub_432ce0 at 0x432ce0
     /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
     getKindMultiplier(kind: number): number {
-      // Not Math.fround: a kind outside the array reads undefined, which fromDouble and toFloat32 turn into Infinity.
+      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not Math.fround);
+      // the original reads the memory after the array. No shipped episode names such a kind.
       const value = fromDouble(this.kindIncomeMultiplier[kind]);
       return toFloat32(value);
     }

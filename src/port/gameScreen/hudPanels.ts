@@ -32,7 +32,7 @@ export function drawCommandPanel(screen: CGameScreen): void {
   if (localPlayer !== 0) {
     localPlayer.fillRecruitMenu((screen.sprites as CTileSet), shiftHeld);
     const progress = localPlayer.getRecruitProgress();
-    // skipped when progress < 0
+    // skipped when progress is negative or NaN
     if (progress >= 0) {
       const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
       srcRect.left = Math.imul(screen.bloodAnimFrame, 0x3c);

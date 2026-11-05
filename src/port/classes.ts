@@ -111,11 +111,12 @@
 //   uint8 truncate as a store and reload does, highInt16 / setLo16 / pack16 handle packed x | y << 16 positions,
 //   ult / ugt / ... compare unsigned, idiv32 / irem32 divide (and fault) like x86. Do not drop a truncation unless a
 //   typed-array store repeats it.
-// Floats: a step of the original's x87 code that can round goes through runtime/x87.ts (fromInt32, add, mul, sqrt,
+// Floats: an arithmetic step of the original's x87 code goes through runtime/x87.ts (fromInt32, add, mul, sqrt,
 //   toFloat32, ...), which models each x87 step at 64-bit-significand precision; JS doubles give different results.
-//   Compares and exact conversions of values already in memory are plain JS: `a < b`, Math.fround(x), crtFtolOf(x),
-//   and a NaN makes `a < b` false as the original's test does (`!(a < b)` is not `a >= b` when a NaN can arrive). A
-//   table read past its end is undefined, which plain JS and fromDouble treat differently: undefined is not a NaN.
+//   Compares and conversions of values already in memory are plain JS, which gives the same result: `a < b`,
+//   crtFtolOf(x), and Math.fround(x), the one rounding of an x87 store. A NaN needs care, since `!(a < b)` is not
+//   `a >= b`: a test either gets the result the original gets on a NaN, or its operands cannot be NaN. A table read
+//   past its end is undefined, which plain JS and fromDouble treat differently: undefined is not a NaN.
 // Named constants: ids.ts (KIND, UNIT_TYPE, FACTORY_ID, WORLD_LIST, ...), soundIds.ts (SOUND in the game,
 //   MENU_SOUND in the menus) and textGroups.ts (TEXT_GROUP for CStringTable.getString). A timer event code is
 //   named in the file of the class that handles it, in an object `X_EVENT = { NAME: N, ... }`: module-local
