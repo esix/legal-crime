@@ -241,7 +241,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b0b0 at 0x45b0b0
     /** Store a copy of the packet in the archived turn list. */
     archiveTurnPacket(packet: CPacketAck) {
-      let copy = new CPacketAck().initPacketAck();
+      const copy = new CPacketAck().initPacketAck();
       copy.assignFromPacketAck(packet);
       this.archivedTurnList.insertItem(LIST_INSERT.BACK, copy);
     }

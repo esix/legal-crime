@@ -141,8 +141,9 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f3e0 at 0x41f3e0
-    // Only the low 16 bits of mode are used. The original returns 1, or 10 if allocating the node fails, which some
-    // callers test; the port's new cannot fail, so it returns nothing.
+    // Only the low 16 bits of mode are used.
+    // Divergence: the original returns 1, or 10 if allocating the node fails, which some callers test; the port's new
+    // cannot fail, so it returns nothing.
     /** Wraps item in a new node and links it (LIST_INSERT: 4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
     insertItem(mode: number, item: T) {
         const newNode = new CListNode();

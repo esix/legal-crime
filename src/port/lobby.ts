@@ -196,7 +196,7 @@ export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLob
         item = playerList.moveNext();
     }
     const insertMode = !found ? LIST_INSERT.BACK : (atHead !== 0 ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE);
-    playerList.insertItem(insertMode, player as CLobbyPlayer);
+    playerList.insertItem(insertMode, player);
 }
 
 // Original: sub_45fbb5 at 0x45fbb5

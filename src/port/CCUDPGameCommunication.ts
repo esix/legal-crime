@@ -920,7 +920,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             const assignPkt = new CPacketAck().initPacketAck();
             assignPkt.buildAssignPlayerNumberControl(slot.getPlayerId() & 0xff);
             slot.sendPacket(assignPkt);
-            let confirmPkt = new CPacketAck().initPacketAck();
+            const confirmPkt = new CPacketAck().initPacketAck();
             confirmPkt.buildJoinConfirmedControl(slot.getPlayerId() & 0xff);
             slot.sendPacket(confirmPkt);
             slot = slots.moveNext();
