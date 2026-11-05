@@ -115,8 +115,8 @@ export function lastRetrievedMessage(): QueuedMessage | null {
     return lastRetrieved;
 }
 
-// Fill a W32_MSG struct (+0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
-// +0x14 W32_POINT pt).
+// Fill a MSG struct (+0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
+// +0x14 POINT pt).
 function fillMsg(msg: WinMsg, hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam, time: number, x: number, y: number): void {
     msg.hwnd = hwnd;
     msg.message = message;

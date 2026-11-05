@@ -5,7 +5,6 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { drawLine } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -82,7 +81,7 @@ const PLAYER_LINE_COLORS = [
 ];
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
-export class CGameEndScreen extends LayoutObject {
+export class CGameEndScreen {
     backgroundSurface: Surface | 0 = 0;   // +0x00
     buttonSurface: Surface | 0 = 0;       // +0x04
     animSurface: Surface | 0 = 0;         // +0x08

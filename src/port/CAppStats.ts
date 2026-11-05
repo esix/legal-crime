@@ -3,7 +3,6 @@
 // Original: size 0x1f18, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { idiv32, int8 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -20,7 +19,7 @@ export const STATS_COUNTER = {
     SAMPLE_COLUMN: 1,
 };
 
-export class CAppStats extends LayoutObject {
+export class CAppStats {
     playerNames: string[] = new Array(20).fill("");                            // +0x00 int8[20][21]
     players: (CPlayer | 0 | -1)[] = new Array(20).fill(0);                     // +0x1a4 ptr[20], -1 marks a cleared slot
     cashHistory = Array.from({ length: 20 }, () => new Int32Array(31));        // +0x1f4 int32[20][31]

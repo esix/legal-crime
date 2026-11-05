@@ -4,7 +4,6 @@
 // Original: size 0x10, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
@@ -16,7 +15,7 @@ import type { CPacket } from "./classes.ts";
 
 // CGameSetupPlayerList has no vtable; its member functions are methods of this class (create one with
 // new CGameSetupPlayerList()).
-export class CGameSetupPlayerList extends LayoutObject {
+export class CGameSetupPlayerList {
     items: CList<CGameSetupPlayer> = new CList();   // +0x00 CList
 
     // Original: sub_444920 at 0x444920

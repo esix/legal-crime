@@ -3,7 +3,6 @@
 // it lands on.
 // Original: vtable 0x477828, size 0x14 (embedded only).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { CList, CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { LIST_INSERT, LIST_OP } from "./ids.ts";
@@ -11,7 +10,7 @@ import { LIST_INSERT, LIST_OP } from "./ids.ts";
 import type { CGameObject } from "./classes.ts";
 
 // vtable 0x477828
-export class CSchedulerBucket extends LayoutObject {
+export class CSchedulerBucket {
     items: CList<CScheduledEvent> = new CList();   // +0x04 CList
 
     // Original: sub_416825 at 0x416825

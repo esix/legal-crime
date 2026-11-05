@@ -5,7 +5,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -36,7 +35,7 @@ function placeSlider(slider: CScrollBar, barTop: number) {
 }
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
-export class CPreferencesScreen extends LayoutObject {
+export class CPreferencesScreen {
     backgroundSurface: Surface | 0 = 0;      // +0x00
     buttonSurface: Surface | 0 = 0;          // +0x04
     palette = 0;                             // +0x08 only zeroed by the constructor

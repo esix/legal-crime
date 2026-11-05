@@ -1,13 +1,12 @@
 // Abstract base of the text widgets (text box, scroll bar). Widgets are linked in a circular list.
 // Original: vtable 0x476648, size 0x14 (minimum; abstract).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x476648
-export class CTextWidgetBase extends LayoutObject {
+export class CTextWidgetBase {
     widgetKind = 0;                       // +0x07
     nextWidget: CTextWidgetBase = NULL;   // +0x0b set by the constructor (a lone widget links to itself)
     prevWidget: CTextWidgetBase = NULL;   // +0x0f

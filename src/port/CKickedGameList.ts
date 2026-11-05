@@ -2,7 +2,6 @@
 // entries expire after ten minutes. Embedded in CApp.
 // Original: size 0x10, no vtable.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { CKickedGameEntry, CList } from "./classes.ts";
 import type { CGameSessionInfo } from "./classes.ts";
 import { strcmp } from "./crt.ts";
@@ -14,7 +13,7 @@ import { LIST_INSERT } from "./ids.ts";
 const KICK_MEMORY_MS = 600000;
 
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
-export class CKickedGameList extends LayoutObject {
+export class CKickedGameList {
     entries: CList<CKickedGameEntry> = new CList();   // +0x00 CList
 
     // Original: sub_4641b4 at 0x4641b4

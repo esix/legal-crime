@@ -6,7 +6,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CGameSetupPlayerList, CInfoWindow, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, INFO_WINDOW_MODE, Rect } from "./classes.ts";
@@ -26,7 +25,7 @@ import type { CAppConfig, CCListCommunication, CGameList, GameCommunication } fr
 const DEFAULT_STARTING_CASH = 200000;
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
-export class CJoinGameScreen extends LayoutObject {
+export class CJoinGameScreen {
     backgroundSurface: Surface | 0 = 0;        // +0x00
     buttonSurface: Surface | 0 = 0;            // +0x04
     palette = 0;                               // +0x08 only zeroed by the constructor

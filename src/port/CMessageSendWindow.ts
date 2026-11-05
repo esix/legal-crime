@@ -5,7 +5,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, int16, uint16 } from "../runtime/mem.ts";
 import { CList, CMessageSendIcon, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -54,7 +53,7 @@ function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
 }
 
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
-export class CMessageSendWindow extends LayoutObject {
+export class CMessageSendWindow {
     surface: Surface | 0 = 0;                             // +0x00
     hoveredButton = 0;                                    // +0x04 -1 none, else the button index
     world: CWorld = NULL;                                 // +0x08 set by the constructor

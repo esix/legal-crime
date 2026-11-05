@@ -3,14 +3,13 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { CList, CTickerText } from "./classes.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 import type { CDatagram } from "./classes.ts";
 
 // CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
-export class CTickerTextList extends LayoutObject {
+export class CTickerTextList {
     messages: CList<CTickerText> = new CList();   // +0x00 CList
     selectedIndex = 0;                            // +0x10
 

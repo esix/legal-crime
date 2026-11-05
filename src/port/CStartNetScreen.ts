@@ -8,7 +8,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CList, CScrollBar, CTextWidget, CTickerTextList, DATAGRAM_TYPE, GAME_SORT, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
@@ -41,7 +40,7 @@ function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: nu
 }
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
-export class CStartNetScreen extends LayoutObject {
+export class CStartNetScreen {
     backgroundSurface: Surface | 0 = 0;                           // +0x00
     buttonsSurface: Surface | 0 = 0;                              // +0x04
     palette = 0;                                                  // +0x08 only zeroed by the constructor

@@ -4,7 +4,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, setLo16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -28,7 +27,7 @@ function destroyLicenceTextWidgets(widgets: CTextWidget[]): void {
 }
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
-export class CLicenceScreen extends LayoutObject {
+export class CLicenceScreen {
     backgroundSurface: Surface | 0 = 0;                                  // +0x00
     buttonSurface: Surface | 0 = 0;                                      // +0x04
     palette = 0;                                                         // +0x08 only zeroed by the constructor

@@ -1,15 +1,10 @@
-// The Win32 and WinSock structs the game fills in: classes for the W32_RECT, W32_POINT, W32_MSG, W32_WNDCLASSA and
-// SOCKADDR_IN layouts (runtime/layouts.ts). new Rect() is the zero-filled struct; its layout name is in __cls, so the
-// CRT byte copies (memmove, memset) still see the struct's fields.
-// <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
-// </imports>
+// The Win32 and WinSock structs the game fills in. new Rect() is the zero-filled struct.
 import type { GdiBrush, GdiFont, GdiPen } from "../host/dc.ts";
 import type { CursorHandle, HostModule, Hwnd, IconHandle, LParam, WParam } from "../host/state.ts";
 import type { CText } from "../runtime/mem.ts";
 
 /** RECT (Win32 SDK, size 0x10). */
-export class Rect extends LayoutObject {
+export class Rect {
     left = 0;     // +0x00
     top = 0;      // +0x04
     right = 0;    // +0x08
@@ -17,13 +12,13 @@ export class Rect extends LayoutObject {
 }
 
 /** POINT (Win32 SDK, size 0x8). */
-export class Point extends LayoutObject {
+export class Point {
     x = 0;   // +0x00
     y = 0;   // +0x04
 }
 
 /** MSG (Win32 SDK, size 0x1c). */
-export class WinMsg extends LayoutObject {
+export class WinMsg {
     hwnd: Hwnd = 0;       // +0x00
     message = 0;          // +0x04
     wParam: WParam = 0;   // +0x08
@@ -33,7 +28,7 @@ export class WinMsg extends LayoutObject {
 }
 
 /** WNDCLASSA (Win32 SDK, size 0x28). */
-export class WndClass extends LayoutObject {
+export class WndClass {
     style = 0;                                            // +0x00
     lpfnWndProc: any = 0;                                 // +0x04 mainWindowProc, whose parameters are typed narrower than WndProc's
     cbClsExtra = 0;                                       // +0x08
@@ -47,12 +42,9 @@ export class WndClass extends LayoutObject {
 }
 
 /** SOCKADDR_IN (size 0x10): sinPort and sinAddr in network byte order. */
-export class SockAddrIn extends LayoutObject {
+export class SockAddrIn {
     sinFamily = 0;                 // +0x00 uint16
     sinPort = 0;                   // +0x02 uint16
     sinAddr = 0;                   // +0x04
     sinZero = new Uint8Array(8);   // +0x08 uint8[8]
 }
-
-/** Each struct class by its layout name (classes.ts registers them under these names). */
-export const STRUCT_CLASSES = { W32_RECT: Rect, W32_POINT: Point, W32_MSG: WinMsg, W32_WNDCLASSA: WndClass, SOCKADDR_IN: SockAddrIn };

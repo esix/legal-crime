@@ -5,7 +5,6 @@
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.ts";
 import { mciSendCommandA } from "../runtime/win32.ts";
 import { MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT, MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO } from "../runtime/winsdk.ts";
@@ -29,7 +28,7 @@ export const MUSIC_MODE = {
     DEFEAT: 4,
 };
 
-export class CCDAudio extends LayoutObject {
+export class CCDAudio {
     musicMode = 0;      // +0x04
     musicLevel = 0;     // +0x08
     deviceId = 0;       // +0x10 MCI device id

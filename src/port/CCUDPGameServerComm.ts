@@ -8,7 +8,6 @@
 // no game server is part of this code.
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { CList, LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
@@ -43,7 +42,7 @@ export function runUdpServerCommThread(comm: CCUDPGameServerComm) {
 }
 
 // vtable 0x491780
-export class CCUDPGameServerComm extends LayoutObject implements GameCommunication {
+export class CCUDPGameServerComm implements GameCommunication {
     socket = 0;                                         // +0x04 SOCKET, -1 when closed
     serverPort = 0;                                     // +0x08
     mutex = 0;                                          // +0x0c mutex HANDLE, 0 when none

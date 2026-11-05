@@ -2,14 +2,13 @@
 // Original: size 0x10, no vtable.
 // <imports>
 import { listFiles } from "../host/files.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { CList, CMapListEntry } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { LIST_INSERT } from "./ids.ts";
 // </imports>
 
-export class CMapList extends LayoutObject {
+export class CMapList {
     maps: CList<CMapListEntry> = new CList();   // +0x00 CList
 
     // Original: sub_4269b0 at 0x4269b0

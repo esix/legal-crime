@@ -6,7 +6,6 @@
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, highInt16, int16, irem32, localRef, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
@@ -43,7 +42,7 @@ const LICENCE_HANDSHAKE_TYPES_FIRST = DATAGRAM_TYPE.LICENCE_RESPONSE;
 const LICENCE_HANDSHAKE_TYPES_LAST = DATAGRAM_TYPE.LICENCE_CHALLENGE;
 
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
-export class CCListCommunication extends LayoutObject {
+export class CCListCommunication {
     socket = 0;                                            // +0x00 SOCKET, -1 when closed
     discoveryServerHostName = "";                          // +0x04 int8[256]
     discoveryServerPort = 0;                               // +0x104

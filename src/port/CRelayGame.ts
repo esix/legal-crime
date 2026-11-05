@@ -4,7 +4,6 @@
 // relayServer.ts initGameSessionPool); the other methods are called only by each other.
 // Original: size 0x8c, no vtable.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, int16, int8 } from "../runtime/mem.ts";
 import { printf } from "./crt.ts";
 import { formatTurnMessage } from "./packets.ts";
@@ -13,7 +12,7 @@ import type { BinaryFile } from "./gameFiles.ts";
 // </imports>
 
 // CRelayGame has no vtable; its member functions are methods of this class.
-export class CRelayGame extends LayoutObject {
+export class CRelayGame {
     logFile: BinaryFile | 0 = 0;         // +0x64
     firstPlayer: CRelayPlayer | 0 = 0;   // +0x68
     lastPlayer: CRelayPlayer | 0 = 0;    // +0x6c

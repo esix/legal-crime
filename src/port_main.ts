@@ -11,7 +11,7 @@
 //                 and the boot sequence with the message loop (winmain.ts). Host state is the object H (state.ts);
 //                 it is not game state.
 //   src/runtime/  the machine model the game code is written against: integer widths and memory aliasing (mem.ts),
-//                 x87 80-bit float emulation (x87.ts), the byte layout of every class and struct (layouts.ts), the
+//                 x87 80-bit float emulation (x87.ts), the
 //                 original's global variables in the one object G (globals.ts), the Win32 import table (win32.ts:
 //                 it re-exports the host functions the game calls, from USER32, KERNEL32, the registry, MCI,
 //                 GetStockObject, Beep and the WinSock byte swaps; the sockets are placeholders that throw), the
@@ -100,7 +100,7 @@
 //   episode files                               port/world/episodeFile.ts (PLAYER, VCOND, ...), episode.ts (the
 //                                               text sections)
 //   class map and conventions                   port/classes.ts
-//   fields of a class, in order                 the class; byte offsets in runtime/layouts.ts
+//   fields of a class, in order                 the class; each field's comment gives its byte offset
 //   static tables, texts, ids                   port/gameData.ts, gameText.ts, ids.ts, hudIds.ts, soundIds.ts,
 //                                               textGroups.ts; fonts, alignment and text colours in textStyle.ts;
 //                                               the menu buttons' row height and press time in uiStyle.ts; Win32

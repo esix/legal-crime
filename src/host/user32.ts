@@ -39,7 +39,7 @@ export function hostRegisterChildWindow(parent: MainWindow | 0, child: Partial<C
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// RegisterClassA — called once at startup with a W32_WNDCLASSA: +0 style 3, +4 lpfnWndProc (mainWindowProc),
+// RegisterClassA — called once at startup with a WNDCLASSA: +0 style 3, +4 lpfnWndProc (mainWindowProc),
 // +0x10 hInstance, +0x14 hIcon, +0x18 hCursor, +0x1c hbrBackground, +0x20 lpszMenuName 0,
 // +0x24 lpszClassName "Legal Crime". The game ignores the result.
 export function RegisterClassA(wc: WndClass): number {
@@ -72,7 +72,7 @@ export function CreateWindowExA(dwExStyle: number, lpClassName: CText, lpWindowN
         visible: false, destroyed: false, children: [],
     };
     H.hwnd = hwnd;
-    // Divergence: lParam of WM_CREATE is an LPCREATESTRUCT; no W32_CREATESTRUCT layout exists and the handler
+    // Divergence: lParam of WM_CREATE is an LPCREATESTRUCT; the port has no CREATESTRUCT and the handler
     // forwards WM_CREATE to DefWindowProcA without reading it, so 0 is passed.
     const r = hostSend(hwnd, WM_CREATE, 0, 0);
     if ((r | 0) === -1) {                                  // Win32: -1 from WM_CREATE aborts creation

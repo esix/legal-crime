@@ -24,7 +24,6 @@
 import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
@@ -70,7 +69,7 @@ const EDGE_SCROLL_STEP_PER_SECOND = 200;
 const EDGE_SCROLL_MAX_PER_SECOND = 1000;
 const EDGE_SCROLL_PAUSE_MS = 350;
 
-export class CGameScreen extends LayoutObject {
+export class CGameScreen {
     backSurface: Surface | 0 = 0;                                      // +0x00
     buttonSurface: Surface | 0 = 0;                                    // +0x04
     minimapSurface: Surface | 0 = 0;                                   // +0x08

@@ -2,7 +2,6 @@
 // drawScreen advances every 200 ms but nothing draws (dead in the original). The button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -28,7 +27,7 @@ const MENU_BUTTONS = {
     ],
 };
 
-export class CMainMenuScreen extends LayoutObject {
+export class CMainMenuScreen {
     backgroundSurface: Surface | 0 = 0;   // +0x00
     buttonSurface: Surface | 0 = 0;       // +0x04
     palette = 0;                          // +0x08 only zeroed by the constructor

@@ -4,11 +4,10 @@
 // relayServer.ts initPlayerNodePool); the other methods are called only by CRelayGame's, which are dead too.
 // Original: size 0x80, no vtable (static array of 1000 entries).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import type { CRelayGame } from "./classes.ts";
 // </imports>
 
-export class CRelayPlayer extends LayoutObject {
+export class CRelayPlayer {
     session: CRelayGame | 0 = 0;      // +0x64
     sentOffset = 0;                   // +0x68
     prevNode: CRelayPlayer | 0 = 0;   // +0x6c

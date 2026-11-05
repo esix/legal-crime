@@ -5,7 +5,6 @@
 // typed yet.
 // Original: vtable 0x475910, size 0x14.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { CList, CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete, strcmp } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
@@ -14,7 +13,7 @@ import type { CGameObject, CMapObject, CPlayer, CVictoryCondition } from "./clas
 
 // T is the item class. It defaults to any for the lists declared without one (the game screen's selection and unit
 // group lists): their ~100 uses in gameScreen/* read members of the subclasses without a cast.
-export class CObList<T extends CGameObject | CVictoryCondition = any> extends LayoutObject {
+export class CObList<T extends CGameObject | CVictoryCondition = any> {
     items: CList<CObjectRef> = new CList();   // +0x04 CList
 
     // Original: sub_4169b0 at 0x4169b0

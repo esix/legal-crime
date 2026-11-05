@@ -4,7 +4,6 @@
 // Original: size 0x108, no vtable.
 // <imports>
 import { loadSound } from "../host/audio.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { SOUND_SLOT_COUNT } from "./application/sound.ts";
 import { crtOperatorDelete, crtVecDtor, format } from "./crt.ts";
 // </imports>
@@ -14,7 +13,7 @@ import type { Sound } from "../host/audio.ts";
 // (MAX_VOLUME_LEVEL), which is past the table: setVolumeLevel plays it at full volume (0 dB), as the original does.
 const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, -4000, -3000, -2000, -1500, -1000, -500, -250];
 
-export class CSoundSlot extends LayoutObject {
+export class CSoundSlot {
     wavePath = "";                    // +0x00 int8[256]
     waveFormat: Uint8Array | 0 = 0;   // +0x100 WAVEFORMATEX bytes
     soundBuffer: Sound | 0 = 0;       // +0x104

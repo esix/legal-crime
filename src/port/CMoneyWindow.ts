@@ -4,7 +4,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, int16, uint16 } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CList, CMoneyRecipient, CScrollBar, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -41,7 +40,7 @@ function toggleRecipient(recipients: CList<CMoneyRecipient>, row: number) {
     }
 }
 
-export class CMoneyWindow extends LayoutObject {
+export class CMoneyWindow {
     surface: Surface | 0 = 0;                               // +0x00
     hoveredButton = 0;                                      // +0x04 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
     world: CWorld = NULL;                                   // +0x08 set by the constructor

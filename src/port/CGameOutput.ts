@@ -2,12 +2,11 @@
 // subclasses override.
 // Original: vtable 0x47654c, size 0x4 (abstract).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x47654c
-export class CGameOutput extends LayoutObject {
+export class CGameOutput {
     // Original: sub_405270 at 0x405270
     /** Terminates the message, wraps it in a packet and sends it. */
     endWrite() {

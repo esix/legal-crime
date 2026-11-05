@@ -4,7 +4,6 @@
 // cursor (page/day/hour/minute) is used to count pending events.
 // Original: vtable 0x477808, size 0x28.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
@@ -35,7 +34,7 @@ const MINUTE_BUCKETS_PER_DAY = 0x5a0;
 const LAST_MINUTE = 0x3b;
 
 // vtable 0x477808
-export class CScheduler extends LayoutObject {
+export class CScheduler {
     pages: (CSchedulerBucket[] | 0)[][] = NULL;   // +0x04 set by the constructor and never cleared
     yearOverflowCount = 0;                        // +0x08
     currentDay = 0;                               // +0x0c

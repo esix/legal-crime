@@ -3,14 +3,13 @@
 // subclasses override.
 // Original: vtable 0x475f9c, size 0x10 (inferred).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 import { PLACEMENT_KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CTileSet, CWorld } from "./classes.ts";
 
-export class CGameObject extends LayoutObject {
+export class CGameObject {
     objectId = 0;            // +0x04 int16
     world: CWorld | 0 = 0;   // +0x08 0 until set (the default constructor leaves it as allocated)
     auxFlag = 0;             // +0x0c

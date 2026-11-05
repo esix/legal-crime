@@ -2,13 +2,12 @@
 // constructor of its own; the block constructor builds it inline.
 // Original: vtable 0x47ca98, size 0x14.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { CList } from "./classes.ts";
 import { LIST_OP } from "./ids.ts";
 // </imports>
 import type { CCollectorRecord } from "./classes.ts";
 
-export class CCollectorList extends LayoutObject {
+export class CCollectorList {
     items: CList<CCollectorRecord> = new CList();   // +0x04 CList
 
     // Original: sub_41f8b0 at 0x41f8b0

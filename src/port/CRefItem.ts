@@ -1,14 +1,13 @@
 // Reference-counted list item with a 16-bit tag; base of many list-held records.
 // Original: vtable 0x477800, size 0x8 (root; fields end at +0x7).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 
 // vtable 0x477800
-export class CRefItem extends LayoutObject {
+export class CRefItem {
     tag = 0;        // +0x04 int16
     refCount = 0;   // +0x06 int16
 

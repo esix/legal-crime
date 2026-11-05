@@ -1,14 +1,13 @@
 // One Chicago.tile sprite definition: size, source image index and per-frame source X / Y (Int32Array each).
 // Original: size 0x18, no vtable.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { irem32 } from "../runtime/mem.ts";
 import { atoi, crtOperatorDelete } from "./crt.ts";
 import { nextToken } from "./text.ts";
 // </imports>
 
 // CTile has no vtable; its member functions are methods of this class (create one with new CTile()).
-export class CTile extends LayoutObject {
+export class CTile {
     width = 0;                    // +0x00
     height = 0;                   // +0x04
     frameCount = 0;               // +0x08

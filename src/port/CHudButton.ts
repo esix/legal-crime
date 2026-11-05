@@ -4,7 +4,6 @@
 // <imports>
 import { drawText, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
 import { FONT } from "./textStyle.ts";
@@ -20,7 +19,7 @@ const TOOLTIP_MAX_LENGTH = 0x50;
 const TOOLTIP_MAX_LINE_WIDTH = 0xf8;
 const TOOLTIP_MIN_LINE_LENGTH = 0xf;
 
-export class CHudButton extends LayoutObject {
+export class CHudButton {
     buttonId = 0;       // +0x00
     commandCode = 0;    // +0x04 int16
     spriteIndex = 0;    // +0x08

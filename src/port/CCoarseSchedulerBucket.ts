@@ -2,14 +2,13 @@
 // records, each inserted directly as the list item.
 // Original: vtable 0x477864, size 0x14 (embedded only).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { CList, CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { LIST_INSERT, LIST_OP } from "./ids.ts";
 // </imports>
 import type { CGameObject } from "./classes.ts";
 
-export class CCoarseSchedulerBucket extends LayoutObject {
+export class CCoarseSchedulerBucket {
     items: CList<CScheduledEvent> = new CList();   // +0x04 CList
 
     // Original: sub_4173b8 at 0x4173b8

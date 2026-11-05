@@ -6,7 +6,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { cString, crtChkstk } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
@@ -27,7 +26,7 @@ const EPISODE_FILE_NAME_PTRS = [
 ];
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
-export class CInfoWindow extends LayoutObject {
+export class CInfoWindow {
     surface: Surface | 0 = 0;                       // +0x00
     buttonMode = 0;                                 // +0x04
     title = "";                                     // +0x08 int8[256]

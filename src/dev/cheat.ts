@@ -23,7 +23,7 @@
 //   * Arguments are validated; on bad input or a wrong game state a console error is printed and nothing changes.
 //   * Single-player testing only: the cheats act locally and bypass the world's command stream, so a
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
-//   * Fields are addressed by their property names (runtime/layouts.ts FIELD_NAMES maps the original offsets).
+//   * Fields are addressed by their property names (each class field's comment gives its original offset).
 // <imports>
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from '../port/app.ts';
 import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';

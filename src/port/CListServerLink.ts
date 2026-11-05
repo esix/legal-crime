@@ -6,7 +6,6 @@
 // Original: size 0x30, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { CDatagram, CList, CPendingServerPacket, DATAGRAM_TYPE } from "./classes.ts";
 import { memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -19,7 +18,7 @@ const KEEPALIVE_PERIOD_MS = 30000;
 const MAX_RESENDS = 5;
 
 // CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
-export class CListServerLink extends LayoutObject {
+export class CListServerLink {
     pendingPackets: CList<CPendingServerPacket> = new CList();   // +0x00 CList
     sequenceNumber = 0;                                          // +0x10
     lastKeepaliveTick = 0;                                       // +0x14

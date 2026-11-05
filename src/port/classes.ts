@@ -67,12 +67,14 @@
 //   several constructors (CWorld.initHostWorld / initJoiningWorld / initSinglePlayerWorld). crtOperatorDelete stays
 //   where the original deletes; it frees nothing. `new` cannot fail here, so the original's NULL tests of a new object
 //   are not ported.
-// Fields: a class lists its own fields with their zero values (`foo = 0;`, `items = new CList();`). Field order is
-//   state: it is the objects' property order, which the replay digest walks, so never reorder, add or remove a field.
+// Fields: a class lists its own fields with their zero values (`foo = 0;`, `items = new CList();`). A field's comment
+//   starts with its byte offset in the original's object, then its C type unless that is a 32-bit int or a pointer:
+//   `palette = 0;   // +0x08 int16, only zeroed by the constructor`. Field order is state: it is the objects' property
+//   order, which the replay digest walks, so never reorder, add or remove a field; only the replays check this.
+//   Renaming a field is safe if every use changes with it: the digest hashes the values in key order, not the names
+//   (only a key named "vtable" is skipped).
 //   A subclass may re-`declare` a base field to narrow its type (CPlayer's `world: CWorld`, CHotelHQ's
 //   `owner: CPlayer`); it must stay `declare`, because a plain field would overwrite the base's value.
-//   A root class extends LayoutObject, which records the layout name in __cls (runtime/layouts.ts). Renaming a field is
-//   safe if FIELD_NAMES in layouts.ts changes with it; see its header.
 // NULL is 0: a pointer that can be NULL is typed `X | 0`; the target style tests it with `!== 0`, but truthiness
 //   tests (`if (screen)`) also occur, mirroring the original's code. A field set by every constructor and never
 //   cleared has a non-zero type and the initial value NULL (runtime/mem.ts). Where the original uses a pointer without
@@ -137,9 +139,6 @@
 //   drawn: check that the failures are the expected ones, then re-record the goldens with
 //   `node test/replay.mjs --record`. The network code is not covered (see comm above). Before committing run
 //   `npx tsc -p .`, `node test/replay.mjs`, and `npm run build && node test/replay.mjs --dist`.
-import * as classes from './classes.ts';
-import { registerClasses } from '../runtime/layouts.ts';
-
 export function setClass(obj: object, cls: abstract new (...args: unknown[]) => unknown): void { Object.setPrototypeOf(obj, cls.prototype); }
 
 export * from './structs.ts';
@@ -305,5 +304,3 @@ export * from './CTickerTextList.ts';
 export * from './CNewGameScreen.ts';
 export * from './CStartNetScreen.ts';
 export { ScenarioText } from '../runtime/globals.ts';
-
-registerClasses({ ...classes, ...classes.STRUCT_CLASSES });

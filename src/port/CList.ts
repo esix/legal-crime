@@ -9,7 +9,6 @@
 //   skips the node that follows a removed head.
 // Original: size 0x10, no vtable.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.ts";
@@ -19,7 +18,7 @@ import type { CRefItem } from "./classes.ts";
 
 // CList has no vtable; its member functions are methods of this class (create one with new CList()).
 // T is the item class (a CRefItem subclass).
-export class CList<T extends CRefItem = CRefItem> extends LayoutObject {
+export class CList<T extends CRefItem = CRefItem> {
     head: CListNode | 0 = 0;     // +0x00
     tail: CListNode | 0 = 0;     // +0x04
     cursor: CListNode | 0 = 0;   // +0x08

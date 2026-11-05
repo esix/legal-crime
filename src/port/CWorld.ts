@@ -37,7 +37,6 @@
 // a server comm; "Turns" in CGameCommunication.ts) and arrives through receiveNetworkCommand.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CObList, CPtr, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
@@ -96,7 +95,7 @@ const DEMO_TIME_LIMIT_HOURS = 0x384;
 const EVENT_TIMING_WINDOW_MS = 0x44c;
 
 // vtable 0x48d2f0
-export class CWorld extends LayoutObject {
+export class CWorld {
     mapWidth = 0;                                                                                                  // +0x06 int16
     mapHeight = 0;                                                                                                 // +0x08 int16
     halfMapWidth = 0;                                                                                              // +0x0a int16

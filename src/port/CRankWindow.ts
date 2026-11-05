@@ -4,7 +4,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { idiv32, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toDouble } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.ts";
@@ -39,7 +38,7 @@ const RANK_BARS = [
   { left: 602, top: 135, right: 652, bottom: 375 },
 ];
 
-export class CRankWindow extends LayoutObject {
+export class CRankWindow {
     surface: Surface | 0 = 0;             // +0x00
     hoveredButton = 0;                    // +0x04 -1 none, else the button index
     rankBarLengths = new Int32Array(5);   // +0x08 int32[5]

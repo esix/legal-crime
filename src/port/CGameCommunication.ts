@@ -79,7 +79,6 @@
 // arrive during it.
 // Original: vtable 0x48d86c, size 0x4 (abstract; vtable only).
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import type { CPacket } from "./classes.ts";
@@ -120,7 +119,7 @@ export interface GameCommunication {
 }
 
 // vtable 0x48d86c
-export class CGameCommunication extends LayoutObject {
+export class CGameCommunication {
     // Original: sub_4447d0 at 0x4447d0
     /** Return average round-trip time of the given player's slot, or 0. */
     getPlayerPing(playerId: number) {

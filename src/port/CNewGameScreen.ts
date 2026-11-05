@@ -4,7 +4,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16, ult } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CGameSetupPlayerList, CInfoWindow, CMapList, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
@@ -28,7 +27,7 @@ const KICK_PRESS_SLEEP_MS = 250;          // the pressed kick button stays on sc
 const BUTTON_PRESS_SLEEP_MS = 500;        // the same for the start and back buttons
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
-export class CNewGameScreen extends LayoutObject {
+export class CNewGameScreen {
     backgroundSurface: Surface | 0 = 0;           // +0x00
     buttonSurface: Surface | 0 = 0;               // +0x04
     palette = 0;                                  // +0x08 only zeroed by the constructor

@@ -30,7 +30,7 @@ const DD_OK = 0;
 const DDERR_INVALIDRECT = 0x88760096 | 0;      // MAKE_DDHRESULT(150); Blt/BltFast
 const DDERR_INVALIDPARAMS = 0x80070057 | 0;    // E_INVALIDARG; CreateSurface with width or height 0
 
-// ---- rectangles (RECT / W32_RECT: left, top, right, bottom) ----
+// ---- rectangles (RECT: left, top, right, bottom) ----
 // SDK semantics, no clipping: a rect that is not fully inside the surface is invalid.
 // Assumption: an empty rect (right <= left or bottom <= top) is also treated as invalid (DirectDraw rejects
 // inverted rects; whether it rejects zero-size ones was not verified).
@@ -63,7 +63,7 @@ export class Surface {
         this.back = 0;                     // the primary's back buffer
     }
 
-    // Fills rect (a W32_RECT, 0 = whole surface) with an RGB565 colour. A rect not inside the surface →
+    // Fills rect (a RECT, 0 = whole surface) with an RGB565 colour. A rect not inside the surface →
     // DDERR_INVALIDRECT, no change.
     fill(rect: RectLike | 0, color: number): number {
         let l = 0, t = 0, r = this.w, b = this.h;

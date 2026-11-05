@@ -2,7 +2,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
@@ -14,7 +13,7 @@ import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 
-export class CCreditsScreen extends LayoutObject {
+export class CCreditsScreen {
     backgroundSurface: Surface | 0 = 0;   // +0x00
     buttonSurface: Surface | 0 = 0;       // +0x04
     palette = 0;                          // +0x08 only zeroed by the constructor

@@ -1,12 +1,9 @@
 // A 32-bit unsigned value member (mostly game times in minutes), held as a nested object (CWorld,
 // CCollectorRecord, CScheduledEvent, ...). Time arithmetic on plain values is in gameTime.ts.
 // Original: size 0x4, no vtable.
-// <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
-// </imports>
 
 // CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).
-export class CPtr extends LayoutObject {
+export class CPtr {
     value = 0;   // +0x00 uint32
 
     // Original: sub_402cb0 at 0x402cb0

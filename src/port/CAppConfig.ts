@@ -4,7 +4,6 @@
 // Original: size 0x424, no vtable.
 // <imports>
 import { encodeCp1251 } from "../runtime/cp1251.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
 import { atol, cString, format, scanText } from "./crt.ts";
@@ -32,7 +31,7 @@ export const COMM_SETTING = {
 } as const;
 
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
-export class CAppConfig extends LayoutObject {
+export class CAppConfig {
     playerName = "";                                      // +0x00 int8[20]
     gameType = 0;                                         // +0x14
     viewInset = 0;                                        // +0x18

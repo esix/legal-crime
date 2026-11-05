@@ -4,7 +4,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { irem32 } from "../runtime/mem.ts";
 import { CTile, Rect } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, format } from "./crt.ts";
@@ -15,7 +14,7 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 
 // CTileSet has no vtable; its member functions are methods of this class (create one with new CTileSet()).
-export class CTileSet extends LayoutObject {
+export class CTileSet {
     imageSurfaces: (Surface | 0)[] | 0 = 0;   // +0x00
     imageCount = 0;                           // +0x04
     tiles: (CTile | 0)[] | 0 = 0;             // +0x08

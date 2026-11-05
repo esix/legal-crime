@@ -165,8 +165,8 @@ export function resolveHostInto(addr: SockAddrIn, host: string): number {
     addr.sinFamily = AF_INET;
     if (!isDottedQuad(host)) {
         // h_addr_list[0]: h_length bytes into sin_addr.
-        // Assumption: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is taken to be a struct with
-        // h_length (int16) and h_addr_list (JS Array of byte buffers).
+        // Assumption: the gethostbyname host shim's HOSTENT is taken to be a struct with h_length (int16) and
+        // h_addr_list (JS Array of byte buffers).
         setSinAddr(addr, (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
     } else {
         addr.sinAddr = inet_addr(host) >>> 0;

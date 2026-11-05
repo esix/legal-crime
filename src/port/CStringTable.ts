@@ -2,13 +2,12 @@
 // Original: size 0x12c, no vtable; the static instance is at 0x4a0cc0. The original holds the 37 group table
 // pointers and their message counts; here GAME_TEXT has them.
 // <imports>
-import { LayoutObject } from "../runtime/layouts.ts";
 import { GAME_TEXT } from "./gameText.ts";
 // </imports>
 
 const NO_TEXT = "** Error: No text defined! **";
 
-export class CStringTable extends LayoutObject {
+export class CStringTable {
     language = 0;   // +0x128 0 English, 1 Spanish, 2 Russian
 
     // Original: sub_466db0 at 0x466db0

@@ -95,7 +95,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // the first free local port in [NET_PORT.GAME, NET_PORT.GAME + 1) and stores that port in localAddress.
     // Returns 0 on success (or when the socket already exists), 1/2/3 at the failure points.
     openSocket() {
-      // WSADATA (0x190 bytes); no W32_WSADATA layout exists, so it is a raw buffer.
+      // WSADATA (0x190 bytes), a raw buffer.
       const wsaData = new Uint8Array(0x190);
       const addrBytes = new Uint8Array(4);                   // written once, never read
       const bindAddr = new SockAddrIn();

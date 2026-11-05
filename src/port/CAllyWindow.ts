@@ -5,7 +5,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, uint16 } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CList, CSetAllianceCommand, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, RELATION, WORLD_LIST } from "./ids.ts";
@@ -56,7 +55,7 @@ const ICON_SLOTS = [
 ];
 
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
-export class CAllyWindow extends LayoutObject {
+export class CAllyWindow {
     surface: Surface | 0 = 0;                            // +0x00
     hoveredButton = 0;                                   // +0x04 -1 none, else the button index
     world: CWorld = NULL;                                // +0x08 set by the constructor
