@@ -25,7 +25,7 @@ export class CGameObject {
     /** Returns the int16 world object-table index. */
     getObjectId() {
         // Divergence: the original returns only a 16-bit value (the upper 16 bits are garbage); the port returns the
-        // int16. Every caller extends it itself, so nothing differs.
+        // int16. The original's callers extend it themselves, so nothing differs.
         return this.objectId;
     }
 

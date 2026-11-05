@@ -282,10 +282,9 @@ export const FAVOUR = {
 } as const;
 
 // ---- Factory ids ----
-// Source of truth: the getFactoryId() overrides and createObjectByTypeId (objectFactory.ts). The code compares
-// the low byte only: (getFactoryId() & 0xff). Two pairs of classes share an id: CUnitOrderCommand and
-// CCollectorCommand (0x17), CPoliceRaidCommand and CPoliceArrestCommand (0x21); the factory builds the first of
-// each pair. COP_MOVE has no factory case.
+// Source of truth: the getFactoryId() overrides and createObjectByTypeId (objectFactory.ts). Two pairs of classes share
+// an id: CUnitOrderCommand and CCollectorCommand (0x17), CPoliceRaidCommand and CPoliceArrestCommand (0x21); the
+// factory builds the first of each pair. COP_MOVE has no factory case.
 /** Command and control type ids: getFactoryId(), createObjectByTypeId(). */
 export const FACTORY_ID = {
     /** CMapSetupControl. */

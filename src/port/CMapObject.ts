@@ -8,7 +8,7 @@ import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
 import { clearLargeHudButtons, playGameSound } from "./app.ts";
 import { CGameObject, setClass } from "./classes.ts";
 import { pow } from "./crt.ts";
-import { HUD_PORTRAIT, MAP_SPRITE } from "./hudIds.ts";
+import { HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";

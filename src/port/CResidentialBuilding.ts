@@ -8,7 +8,7 @@
 import { G } from "../runtime/globals.ts";
 import { int16, rd32, wr32 } from "../runtime/mem.ts";
 import { clearLargeHudButtons } from "./app.ts";
-import { CPtr, CStaticObject, setClass } from "./classes.ts";
+import { CStaticObject, setClass } from "./classes.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";

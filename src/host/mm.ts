@@ -11,7 +11,6 @@
 // GetWindowRect, MoveWindow.
 // Helpers: isMciWnd, mciWndGetWindowRect, mciWndMoveWindow, mciWndSendMessage (the window's hostWndProc, reached
 // through user32.ts SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.ts DestroyWindow).
-import { H } from './state.ts';
 import { PostMessageA, hostRegisterChildWindow } from './user32.ts';
 import { cstrToJs } from './text.ts';
 import { MCI_MODE_NOT_READY, MCI_MODE_STOP, MCI_OPEN, MCI_OPEN_TYPE, MCI_OPEN_TYPE_ID, MCI_PLAY, MCIWNDM_NOTIFYMODE } from '../runtime/winsdk.ts';

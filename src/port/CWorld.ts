@@ -963,8 +963,8 @@ export class CWorld {
     }
 
     // Original: sub_43c113 at 0x43c113
-    // Divergence: the original keeps the upper half of the index in the upper half of the result; every caller
-    // truncates the result to 16 bits.
+    // Divergence: the original keeps the upper half of the index in the upper half of the result; its callers
+    // truncate the result to 16 bits, so the port returns the 16-bit value.
     /** Returns the legalization level of an illegal kind (legalizationLevels). */
     getLegalizationLevel(illegalKind: number) {
         return uint16(this.legalizationLevels[illegalKind]);

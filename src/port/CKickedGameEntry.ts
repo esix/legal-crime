@@ -44,7 +44,7 @@ export class CKickedGameEntry extends CRefItem {
     }
 
     // Original: sub_464400 at 0x464400
-    // The original leaves garbage in the upper 16 bits; the only caller compares the low 16 bits.
+    // The original leaves garbage in the upper 16 bits; its only caller compares the low 16 bits.
     /** Returns the 16-bit port (+0x1c) of this kicked-game record. */
     getKickedPort() {
         return this.port;

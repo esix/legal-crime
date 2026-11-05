@@ -85,7 +85,7 @@ export class CGameSessionInfo extends CRefItem {
 
     // Original: sub_41eff0 at 0x41eff0
     // The original loads only the low 16 bits of the return register; the upper half holds pointer bits.
-    // All callers use the low 16 bits only.
+    // The original's callers use the low 16 bits only.
     /** Returns the 16-bit game version word of a network game record. */
     getVersionCode() {
         // Divergence: returns the 16-bit value only; the upper half (pointer bits) cannot be represented.
@@ -188,7 +188,7 @@ export class CGameSessionInfo extends CRefItem {
     // Original: sub_436ee0 at 0x436ee0
     /** Returns the game-session record's int16 game option index. */
     getSessionGameOption() {
-      // Divergence: the original leaves garbage in the upper 16 bits; every caller uses the low 16 bits only.
+      // Divergence: the original leaves garbage in the upper 16 bits; its callers use the low 16 bits only.
       return this.gameType;
     }
 

@@ -27,7 +27,7 @@ export class CList<T extends CRefItem = CRefItem> {
     // Original: sub_414d80 at 0x414d80
     /** Returns the 16-bit node count. */
     getCount() {
-        // Divergence: the original leaves garbage in the upper 16 bits of the result; the observed callers use only
+        // Divergence: the original leaves garbage in the upper 16 bits of the result; the original's callers use only
         // the low 16 bits, so the int16 count is returned.
         return this.itemCount;
     }

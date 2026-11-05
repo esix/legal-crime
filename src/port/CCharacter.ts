@@ -31,7 +31,7 @@ import { adjustHitPoints, arrest, attack, getMaxDamage, getMinDamage, isTargetIn
 import { canExecuteCommand, drawGroupPanel, drawInfoPanel, onObjectAction, hasCommandButton, isEnemyAt, issueHudCommand, issueHudCommandAtCell, issueOrderOnTarget, needsTargetCell, playEventSound } from "./character/commands.ts";
 import { scanSurroundings } from "./character/perception.ts";
 import { getSpriteId } from "./character/sprites.ts";
-import { ANIMATION_KIND, CGameObject, CMobileObject, CPtr, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, ORDER_ACTION, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
+import { ANIMATION_KIND, CGameObject, CMobileObject, CPtr, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, crtFtoUint16Of } from "./crt.ts";
 import { UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect } from "./gameTime.ts";

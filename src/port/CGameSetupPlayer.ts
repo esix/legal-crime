@@ -58,7 +58,7 @@ export class CGameSetupPlayer extends CRefItem {
     /** Returns the player id word at +0x8. */
     getPlayerId() {
       // The original loads only the low 16 bits of the return register; the upper half is left over from the
-      // object pointer. Divergence: that stale half is not modelled (the call sites seen use only the low word).
+      // object pointer. Divergence: that stale half is not modelled; the original's callers use the low word only.
       return this.playerId;
     }
 
@@ -67,7 +67,7 @@ export class CGameSetupPlayer extends CRefItem {
     /** Returns the ready flag word at +0xa. */
     getReadyFlag() {
       // The original loads only the low 16 bits of the return register; the upper half is left over from the
-      // object pointer. Divergence: that stale half is not modelled; every caller uses the low word only.
+      // object pointer. Divergence: that stale half is not modelled; the original's callers use the low word only.
       return this.readyFlag;
     }
 

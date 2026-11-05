@@ -27,7 +27,7 @@ export interface Globals {
     blinkPhase: number;
     /**
      * The app object: 0 until WinMain creates it (before any game code runs) and again after destroyGlobalApp
-     * (port/app.ts) at shutdown. Typed as always present; the few functions the original guards test it with
+     * (port/app.ts) at shutdown. Typed as always present; a function that can run while it is 0 tests it with
      * `(G.app as CApp | 0) !== 0`.
      */
     app: CApp;

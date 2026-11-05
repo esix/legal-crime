@@ -1,7 +1,7 @@
 // CWorld's path search for moving units: whether a cell can be entered, the next step toward the goal (with
 // sidesteps), and the detour waypoint around an obstacle.
 // <imports>
-import { highInt16, int16, int8, pack16, uint16 } from "../../runtime/mem.ts";
+import { highInt16, int16, int8, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
 import { DIRECTION, STEP_RESULT } from "../classes.ts";
 import { addGameTime, getMinutesPerHour, roundUpToNextPeriod } from "../gameTime.ts";

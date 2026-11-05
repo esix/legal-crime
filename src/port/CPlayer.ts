@@ -752,7 +752,7 @@ export class CPlayer extends CGameObject {
     /** Return the player's setup index (AI returns index + 1). */
     getPlayerNumber() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. Each caller extends it itself, so nothing differs.
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
       return this.playerIndex;
     }
 
@@ -767,7 +767,7 @@ export class CPlayer extends CGameObject {
     /** Return the episode-file player id. */
     getEpisodeId() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. Each caller extends it itself, so nothing differs.
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
       return this.episodePlayerId;
     }
 
@@ -787,7 +787,7 @@ export class CPlayer extends CGameObject {
      */
     isRacketEconomyEnabled() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. Each caller extends it itself, so nothing differs.
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
       return this.racketEconomyEnabled;
     }
 
@@ -844,7 +844,7 @@ export class CPlayer extends CGameObject {
     /** Return the MessSend dialog drop-zone index (0..3) assigned to this player. */
     getMessageGroup() {
       // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. Each caller extends it itself, so nothing differs.
+      // 16-bit value. The original's callers extend it themselves, so nothing differs.
       return this.messageGroup;
     }
 

@@ -4,7 +4,7 @@
 // <imports>
 import { NULL, int16, int8 } from "../runtime/mem.ts";
 import { CGameInput, setClass } from "./classes.ts";
-import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.ts";
+import { cString, crtOperatorDelete, memmove, scanText } from "./crt.ts";
 import { createObjectByTypeId } from "./objectFactory.ts";
 import { measureNextToken } from "./text.ts";
 // </imports>
