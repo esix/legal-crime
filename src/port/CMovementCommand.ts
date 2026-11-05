@@ -158,7 +158,6 @@ export class CMovementCommand extends CCommand {
         this.positionHistory[i].x = -1;
         this.positionHistory[i].y = -1;
       }
-      return this;
     }
 
     // Original: sub_427940 at 0x427940

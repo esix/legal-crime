@@ -31,19 +31,15 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f810 at 0x41f810
-    // Returns the value stored.
     /** Sets the previous-node link (+0xc). */
     setPrev(prevNode: CListNode | 0) {
         this.prev = prevNode;
-        return prevNode;
     }
 
     // Original: sub_41f830 at 0x41f830
-    // Returns the value stored.
     /** Sets the next-node link (+0x8). */
     setNext(nextNode: CListNode | 0) {
         this.next = nextNode;
-        return nextNode;
     }
 
     // Original: sub_41f850 at 0x41f850

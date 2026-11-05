@@ -74,7 +74,6 @@ export class CInfoWindow {
     /** Destructor: clears the window's bitmap surface field (callers then free the window). */
     destroyInfoWindow() {
       this.surface = 0;
-      return 0;
     }
 
     // Original: sub_447c10 at 0x447c10

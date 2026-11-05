@@ -249,7 +249,6 @@ export class CPlayer extends CGameObject {
     // Original: sub_430a40 at 0x430a40
     onRemovedFromWorld() {
       this.alive = 0;
-      return this;
     }
 
     // Original: sub_430a58 at 0x430a58
@@ -738,10 +737,9 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432bc0 at 0x432bc0
-    /** Sets the player's name (up to 100 chars); returns it. */
+    /** Sets the player's name (up to 100 chars). */
     setName(name: string) {
       this.playerName = cString(name).slice(0, 0x64);       // strncpy into char[0x64]
-      return this.playerName;
     }
 
     // Original: sub_432bf0 at 0x432bf0
@@ -834,14 +832,12 @@ export class CPlayer extends CGameObject {
     /** Set the favour points accumulated with a body. */
     setFavourPoints(body: number, points: number) {
       this.favourPoints[body] = points;
-      return body;
     }
 
     // Original: sub_432d60 at 0x432d60
     /** Set the cumulative money bribed to a body. */
     setBribeTotal(body: number, amount: number) {
       this.bribeTotals[body] = amount | 0;
-      return amount;
     }
 
     // Original: sub_432d80 at 0x432d80

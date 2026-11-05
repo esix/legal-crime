@@ -109,7 +109,6 @@ export class CPoliceCar extends CMobileObject {
     /** Sets the minimap flag; when nonzero the minimap draws this vehicle blinking. */
     setMinimapFlash(flag: number) {
       this.isMinimapFlashing = flag | 0;
-      return flag;
     }
 
     // Original: sub_4459d0 at 0x4459d0

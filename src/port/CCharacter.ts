@@ -720,11 +720,9 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ecc2 at 0x42ecc2
-    // Returns time.
     /** Sets the exposure timestamp; INFORMANT_EXPOSED_TIME marks a permanent informant. */
     setExposedTime(time: number) {
       this.exposedTime = time | 0;
-      return time;
     }
 
     // Original: sub_42ece0 at 0x42ece0
@@ -738,10 +736,9 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42f9c0 at 0x42f9c0
-    /** Sets the unit's name (up to 100 chars); returns it. */
+    /** Sets the unit's name (up to 100 chars). */
     setUnitName(name: string | 0) {
       this.unitName = cString(name).slice(0, 0x64);         // strncpy into char[0x64]
-      return this.unitName;
     }
 
     // Original: sub_42f9f0 at 0x42f9f0
@@ -775,7 +772,6 @@ export class CCharacter extends CMobileObject {
     /** Sets the unit's salary. */
     setSalary(salary: number) {
       this.salary = salary | 0;
-      return salary;
     }
 
     // Original: sub_42fac0 at 0x42fac0
@@ -788,14 +784,12 @@ export class CCharacter extends CMobileObject {
     /** Sets the behaviour/order mode used by the vision/target scan. */
     setOrderMode(mode: number) {
       this.orderMode = mode | 0;
-      return mode;
     }
 
     // Original: sub_42fb00 at 0x42fb00
     /** Sets the order/attack target object. */
     setOrderTarget(target: CMapObject | 0) {
       this.orderTarget = target;
-      return target;
     }
 
     // Original: sub_42fb20 at 0x42fb20
@@ -815,21 +809,18 @@ export class CCharacter extends CMobileObject {
     /** Adds amount to the carried money. */
     addCarriedMoney(amount: number) {
       this.carriedMoney = (this.carriedMoney + amount) | 0;
-      return amount;
     }
 
     // Original: sub_42fba0 at 0x42fba0
     /** Resets carried money to zero. */
     clearCarriedMoney() {
       this.carriedMoney = 0;
-      return this;
     }
 
     // Original: sub_42fbc0 at 0x42fbc0
     /** Clears the alive/valid flag so the unit gets removed. */
     markForRemoval() {
       this.isActive = 0;
-      return this;
     }
 
     // Original: sub_42fbe0 at 0x42fbe0

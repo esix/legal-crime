@@ -67,7 +67,6 @@ export class CExtortCommand extends CUnitOrderCommand {
     /** Sets the failed-attempt counter. */
     setAttemptCount(count: number) {
       this.attemptCount = int16(count);
-      return this.attemptCount;
     }
 
     // Original: sub_428bc8 at 0x428bc8

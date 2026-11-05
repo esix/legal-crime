@@ -82,7 +82,6 @@ export abstract class CStaticObject extends CMapObject {
     /** Stores the containing city block. */
     setParentBlock(block: CCityBlock | 0) {
       this.parentBlock = block;
-      return block;
     }
 
     // Original: sub_402c00 at 0x402c00

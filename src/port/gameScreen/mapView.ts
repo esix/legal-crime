@@ -161,9 +161,8 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
 // Original: sub_409fe7 at 0x409fe7
 // cell is packed (low 16 bits x, high 16 bits y).
 // Centres the view on the cell: computes the cell's screen position, subtracts half the viewport and clamps the
-// scroll to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight]. Returns the
-// new scroll Y.
-/** Scrolls the view so the packed map cell is centred, clamped to the map; returns new scroll Y. */
+// scroll to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
+/** Scrolls the view so the packed map cell is centred, clamped to the map. */
 export function centerViewOnCell(screen: CGameScreen, cell: number) {
   let { x: screenX, y: screenY } = cellToScreen(screen, cell);
   screenX = (screenX - ((screen.mapViewWidth / 2) | 0)) | 0;
@@ -201,7 +200,6 @@ export function centerViewOnCell(screen: CGameScreen, cell: number) {
   screen.scrollX = screenX | 0;
   limit = screenY | 0;
   screen.scrollY = limit;
-  return limit;
 }
 
 // Original: sub_413725 at 0x413725

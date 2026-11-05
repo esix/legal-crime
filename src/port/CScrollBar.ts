@@ -118,14 +118,14 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406a48 at 0x406a48
-    // Auto-repeat step up (pressed part 3). Returns the tick count.
+    // Auto-repeat step up (pressed part 3).
     /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
     repeatStepUp() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
       value = (value + 0xfa) | 0;
       if (value >= (now | 0)) {
-        return now;
+        return;
       }
       value = this.stepMode;
       if (value === 1) {
@@ -140,7 +140,6 @@ export class CScrollBar extends CTextWidgetBase {
         this.currentValue = limit;
       }
       this.lastRepeatTick = now >>> 0;
-      return now;
     }
 
     // Original: sub_406c00 at 0x406c00
@@ -266,11 +265,9 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406f74 at 0x406f74
-    // Returns the surface.
     /** Sets the surface the slider parts are blitted from. */
     setSourceSurface(surface: Surface | 0) {
       this.sourceSurface = surface;
-      return surface;
     }
 
     // Original: sub_406f90 at 0x406f90
@@ -395,14 +392,14 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_407253 at 0x407253
-    // Auto-repeat step down (pressed part 2). Returns the tick count.
+    // Auto-repeat step down (pressed part 2).
     /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
     repeatStepDown() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
       value = (value + 0xfa) | 0;
       if (value >= (now | 0)) {
-        return now;
+        return;
       }
       value = this.stepMode;
       if (value === 1) {
@@ -417,39 +414,30 @@ export class CScrollBar extends CTextWidgetBase {
         this.currentValue = limit;
       }
       this.lastRepeatTick = now >>> 0;
-      return now;
     }
 
     // Original: sub_418f40 at 0x418f40
-    // Returns the new value.
     /** Sets the slider maximum. */
     setMaxValue(maxValue: number) {
       this.maxValue = maxValue;
-      return maxValue;
     }
 
     // Original: sub_418f60 at 0x418f60
-    // Returns the new value.
     /** Sets the current slider value. */
     setValue(value: number) {
       this.currentValue = value;
-      return value;
     }
 
     // Original: sub_418f80 at 0x418f80
-    // Returns the new value.
     /** Sets the slider step size. */
     setStep(step: number) {
       this.stepSize = step;
-      return step;
     }
 
     // Original: sub_418fa0 at 0x418fa0
-    // Returns the new value.
     /** Sets the orientation flag (nonzero = vertical). */
     setVertical(vertical: number) {
       this.isVertical = vertical;
-      return vertical;
     }
 
     // Original: sub_419060 at 0x419060
@@ -491,11 +479,9 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_4268f0 at 0x4268f0
-    // Returns the new value.
     /** Sets the slider minimum value. */
     setMinValue(minValue: number) {
       this.minValue = minValue;
-      return minValue;
     }
 
     // Original: sub_426970 at 0x426970

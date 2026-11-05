@@ -52,10 +52,9 @@ export class CMoneyRecipient extends CRefItem {
     }
 
     // Original: sub_463590 at 0x463590
-    /** Sets the recipient's checked flag in the money-transfer window; returns it. */
+    /** Sets the recipient's checked flag in the money-transfer window. */
     setRecipientChecked(checked: number) {
         this.checked = checked | 0;
-        return checked | 0;
     }
 }
 

@@ -193,9 +193,8 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_4068a6 at 0x4068a6
-    // fontIndex is a FONT; + TEXT_BOX_ALT_COLOR (100) selects the alternate colour. The original returns 1 when
-    // the buffer allocation fails.
-    /** Sets position/size/font and the capacity, and empties the text; returns 0. */
+    // fontIndex is a FONT; + TEXT_BOX_ALT_COLOR (100) selects the alternate colour.
+    /** Sets position/size/font and the capacity, and empties the text. */
     configureTextBox(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number) {
         const font = fontIndex | 0;
         this.x = x | 0;
@@ -211,7 +210,6 @@ export class CTextWidget extends CTextWidgetBase {
         this.capacity = capacity | 0;
         // Divergence: an allocation failure (for a negative or huge capacity) is not reproduced.
         this.text = "";
-        return 0;
     }
 
     // Original: sub_406928 at 0x406928
@@ -259,19 +257,15 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_418fe0 at 0x418fe0
-    // Returns nextWidget.
     /** Sets the next widget in the focus chain. */
     setNextWidget(nextWidget: CTextWidget) {
         this.nextWidget = nextWidget;
-        return nextWidget;
     }
 
     // Original: sub_419000 at 0x419000
-    // Returns prevWidget.
     /** Sets the previous widget in the focus chain. */
     setPrevWidget(prevWidget: CTextWidget) {
         this.prevWidget = prevWidget;
-        return prevWidget;
     }
 
     // Original: sub_41ef90 at 0x41ef90
@@ -303,12 +297,10 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_418fc0 at 0x418fc0
-    // Returns the flag.
     /** Sets isScrollWhenFull: when 1, typing into a full buffer drops the first character. */
     setScrollWhenFull(enabled: number) {
         const flag = enabled | 0;
         this.isScrollWhenFull = flag;
-        return flag;
     }
 
     // Original: sub_45d080 at 0x45d080

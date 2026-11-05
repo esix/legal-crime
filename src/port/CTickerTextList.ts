@@ -81,7 +81,6 @@ export class CTickerTextList {
       if (itemCount < this.selectedIndex) {
         this.selectedIndex = 0;
       }
-      return itemCount;
     }
 }
 

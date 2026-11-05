@@ -192,7 +192,6 @@ export abstract class CMobileObject extends CMapObject {
     /** Sets the map object the mobile stands in or rides in. */
     setHostObject(host: CMapObject) {
       this.hostObject = host;
-      return host;
     }
 
     // Original: sub_4241f0 at 0x4241f0

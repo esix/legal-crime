@@ -40,7 +40,6 @@ export class CRefItem {
     /** Increments the reference count. */
     addRef() {
         this.refCount = int16(this.refCount + 1);
-        return this;
     }
 
     // Original: sub_41f7f0 at 0x41f7f0
@@ -48,7 +47,6 @@ export class CRefItem {
     /** Decrements the reference count without freeing. */
     release() {
         this.refCount = int16(this.refCount - 1);
-        return this;
     }
 
     // Original: sub_4176c0 at 0x4176c0

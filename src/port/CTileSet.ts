@@ -36,14 +36,12 @@ export class CTileSet {
     }
 
     // Original: sub_414d10 at 0x414d10
-    // Returns bottom.
     /** Sets the sprite clipping rectangle (left, top, right, bottom). */
     setClipRect(left: number, top: number, right: number, bottom: number) {
       this.clipLeft = left | 0;
       this.clipTop = top | 0;
       this.clipRight = right | 0;
       this.clipBottom = bottom | 0;
-      return bottom;
     }
 
     // Original: sub_414e30 at 0x414e30
@@ -51,7 +49,6 @@ export class CTileSet {
     setColorKey(colorKey: number) {
       const keyByte = colorKey & 0xff;
       this.colorKey = keyByte;
-      return keyByte;
     }
 
     // Original: sub_437693 at 0x437693

@@ -127,7 +127,7 @@ export class CCDAudio {
     }
 
     // Original: sub_460950 at 0x460950
-    // Called from setMusicMode. Returns 0.
+    // Called from setMusicMode.
     /** Chooses the track: 2 in MUSIC_MODE.VICTORY, else 1 or a random track in 1..trackCount-1. */
     pickNextTrack() {
       const mode = this.musicMode;
@@ -141,7 +141,6 @@ export class CCDAudio {
         const roll = irem32(ticks, range, 0x460981);
         this.currentTrack = (roll + 1) | 0;
       }
-      return 0;
     }
 
     // Original: sub_460a10 at 0x460a10

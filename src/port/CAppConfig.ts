@@ -286,35 +286,32 @@ export class CAppConfig {
     }
 
     // Original: sub_405f12 at 0x405f12
-    /** Sets a non-empty location name (default "Earth"), cut to 9 chars; returns it. */
+    /** Sets a non-empty location name (default "Earth"), cut to 9 chars. */
     setLocationName(name: string | 0) {
       const text = name ? cString(name) : "";
       if (text === "") {
         return;
       }
       this.locationName = text.slice(0, 9);
-      return this.locationName;
     }
 
     // Original: sub_405fc7 at 0x405fc7
-    /** Sets a non-empty player name, cut to 19 chars; returns it. */
+    /** Sets a non-empty player name, cut to 19 chars. */
     setPlayerName(name: string | 0) {
       const text = name ? cString(name) : "";
       if (text === "") {
         return;
       }
       this.playerName = text.slice(0, 0x13);
-      return this.playerName;
     }
 
     // Original: sub_406010 at 0x406010
     // Signed compare, no lower bound.
-    /** Stores the current episode index if it is below 0x15; returns the argument. */
+    /** Stores the current episode index if it is below 0x15. */
     setCurrentEpisode(episode: number) {
       if (episode < 0x15) {
         this.currentEpisode = episode | 0;
       }
-      return episode;
     }
 
     // Original: sub_414b60 at 0x414b60
@@ -361,10 +358,9 @@ export class CAppConfig {
     }
 
     // Original: sub_43ddb0 at 0x43ddb0
-    /** Stores the highest unlocked episode index (no range check); returns it. */
+    /** Stores the highest unlocked episode index (no range check). */
     setHighestEpisode(episode: number) {
       this.highestEpisode = episode | 0;
-      return episode;
     }
 
     // Original: sub_405ef0 at 0x405ef0
@@ -383,7 +379,6 @@ export class CAppConfig {
         return;
       }
       this.viewInset = inset | 0;
-      return this;
     }
 
     // Original: sub_405f86 at 0x405f86
@@ -393,7 +388,6 @@ export class CAppConfig {
         return;
       }
       this.musicVolume = volume | 0;
-      return this;
     }
 
     // Original: sub_405fa8 at 0x405fa8
@@ -407,7 +401,6 @@ export class CAppConfig {
         return;
       }
       this.gameType = value | 0;
-      return this;
     }
 
     // Original: sub_41efb0 at 0x41efb0

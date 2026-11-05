@@ -7,10 +7,9 @@ export class CPtr {
     value = 0;   // +0x00 uint32
 
     // Original: sub_402cb0 at 0x402cb0
-    /** Stores value as an unsigned 32-bit value; returns this. */
+    /** Stores value as an unsigned 32-bit value. */
     setValue(value: number) {
         this.value = value >>> 0;
-        return this;
     }
 
     // Original: sub_403430 at 0x403430

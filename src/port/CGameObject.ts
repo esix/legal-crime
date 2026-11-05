@@ -39,7 +39,6 @@ export class CGameObject {
     /** Stores the CWorld context pointer. */
     setWorld(world: CWorld) {
         this.world = world;
-        return world;
     }
 
     // Original: sub_4028e0 at 0x4028e0
@@ -128,7 +127,6 @@ export class CGameObject {
     /** Sets the int32 auxiliary flag. Nothing calls it: players, HQs and player-owned characters set auxFlag = 1 directly. */
     setAuxFlag(value: number) {
         this.auxFlag = value | 0;
-        return value;
     }
 
     // Original: sub_414fb6 at 0x414fb6

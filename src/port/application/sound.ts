@@ -132,7 +132,6 @@ export function startAudio(app: CApp) {
     app.audio = new AudioSystem();
     loadSoundSlots(app, SOUND_SET.MENU);
     app.audio.setMasterVolume(0);
-    return 0;
 }
 
 // Original: sub_41a4d0 at 0x41a4d0
@@ -141,7 +140,6 @@ export function startAudio(app: CApp) {
 export function shutdownAudio(app: CApp) {
     (app.audio as AudioSystem).shutdown();
     app.audio = 0;
-    return 0;
 }
 
 // Original: sub_41d670 at 0x41d670

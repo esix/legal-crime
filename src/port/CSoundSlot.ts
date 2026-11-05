@@ -82,7 +82,6 @@ export class CSoundSlot {
         if (this.soundBuffer) {
             this.soundBuffer.rewind();
         }
-        return 0;
     }
 
     // Original: sub_4089a0 at 0x4089a0

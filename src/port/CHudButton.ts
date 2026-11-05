@@ -52,13 +52,12 @@ export class CHudButton {
     }
 
     // Original: sub_402050 at 0x402050
-    /** Clears the button: sprite -1, empty tooltip text, no hotkeys; returns 0. */
+    /** Clears the button: sprite -1, empty tooltip text, no hotkeys. */
     clearCommand() {
       this.spriteIndex = -1;
       this.tooltipText = "";
       this.hotkeyLower = 0;
       this.hotkeyUpper = 0;
-      return 0;
     }
 
     // Original: sub_402070 at 0x402070
@@ -113,14 +112,13 @@ export class CHudButton {
     }
 
     // Original: sub_4022e0 at 0x4022e0
-    /** Sets the button id and its screen rectangle; returns height. */
+    /** Sets the button id and its screen rectangle. */
     setIdAndRect(id: number, x: number, y: number, width: number, height: number) {
       this.buttonId = id | 0;
       this.x = x | 0;
       this.y = y | 0;
       this.width = width | 0;
       this.height = height | 0;
-      return height;
     }
 
     // Original: sub_402306 at 0x402306
@@ -159,7 +157,6 @@ export class CHudButton {
       this.hotkeyLower = int16(keyCase);
       keyCase = toupper(key);
       this.hotkeyUpper = int16(keyCase);
-      return keyCase;
     }
 
     // Original: sub_414c70 at 0x414c70
@@ -181,10 +178,9 @@ export class CHudButton {
     }
 
     // Original: sub_414d60 at 0x414d60
-    /** Sets the pressed-state flag; returns it. */
+    /** Sets the pressed-state flag. */
     setPressed(pressed: number) {
       this.isPressed = pressed | 0;
-      return pressed;
     }
 
     // Original: sub_414dc0 at 0x414dc0

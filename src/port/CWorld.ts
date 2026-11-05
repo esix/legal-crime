@@ -169,14 +169,12 @@ export class CWorld {
     /** Stores the allied-victory flag checked by the end-of-game test */
     setAlliedVictoryMode(enabled: number) {
         this.isAlliedVictory = enabled | 0;
-        return enabled;
     }
 
     // Original: sub_404b70 at 0x404b70
     /** Stores the starting money amount given to newly created players */
     setStartingMoney(amount: number) {
         this.startingMoney = amount | 0;
-        return amount;
     }
 
     // Original: sub_404c00 at 0x404c00
@@ -196,7 +194,6 @@ export class CWorld {
     /** Stores the local player object */
     setLocalPlayer(player: CLocalPlayer) {
         this.localPlayer = player;
-        return player;
     }
 
     // Original: sub_414ba0 at 0x414ba0
@@ -562,7 +559,6 @@ export class CWorld {
     setNotifyCallback(callback: WorldNotifyCallback, context: CApp) {
         this.notifyCallback = callback;
         this.notifyContext = context;
-        return context;
     }
 
     /**
