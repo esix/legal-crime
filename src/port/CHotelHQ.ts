@@ -270,10 +270,7 @@ export class CHotelHQ extends CStaticObject {
     // commands are wrapped in a CObjectActionCommand, so that they run in step in network games, and come back
     // unchanged as onObjectAction(commandId, issuing player).
     issueHudCommand(commandId: number) {
-      const owner = this.owner as CPlayer | 0;
-      if (!owner) {
-        return;
-      }
+      const owner = this.owner;
       if (!owner.isAlive()) {
         return;
       }
@@ -389,9 +386,7 @@ export class CHotelHQ extends CStaticObject {
         // not a running recruit command: falls through the remaining tests (none matches)
       }
       if (code === BUILDING_COMMAND.SET_TRAINING_CENTER) {
-        if ((this.owner as CPlayer | 0) !== 0) {   // never 0 (tested anyway)
-          this.owner.setRecruitBase(this);
-        }
+        this.owner.setRecruitBase(this);
         return;
       }
       // FBI_TALK_TO_BOSS, INVESTIGATION, EVIL_RUMOUR, SNITCH_RUMOUR, ANNOUNCE_DEATH

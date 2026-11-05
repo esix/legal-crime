@@ -166,9 +166,7 @@ export class CMoneyWindow {
       for (let row = 0; item !== 0 && row < RECIPIENT_MAX_SHOWN; row++) {
         const column = RECIPIENT_COLUMNS[(row / RECIPIENT_COLUMN_ROWS) | 0];
         const playerName = item.getPlayerName();
-        if ((playerName as string | 0) !== 0) {
-          drawShadowedTextAligned(backBuffer, playerName, column.nameX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 0xc1, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-        }
+        drawShadowedTextAligned(backBuffer, playerName, column.nameX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 0xc1, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
         item = recipients.moveNext();
       }
       const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0);

@@ -82,9 +82,7 @@ export class CMsgLog {
           const expiryTick = (msgItem.getCreationTick() + 0x3a98) | 0;
           if (expiryTick >= (now | 0)) break;
           this.messages.removeCurrent();
-          if ((msgItem as CMessageLogEntry | 0) !== 0) {
-            msgItem.destroy(1);
-          }
+          msgItem.destroy(1);
           msgItem = this.messages.moveFirst();
         } while (msgItem !== 0);
       }

@@ -53,9 +53,7 @@ export class CList<T extends CRefItem = CRefItem> {
                 if (next !== 0) {
                     next.setPrev(0);
                 }
-                if ((node as CListNode | 0) !== 0) {
-                    node.destroy(1);
-                }
+                node.destroy(1);
                 node = this.head;
             } while (node !== 0);
         }
@@ -328,9 +326,7 @@ export class CList<T extends CRefItem = CRefItem> {
         if (first !== 0) {
             do {
                 this.removeCurrent();
-                if ((first as T | 0) !== 0) {
-                    first.destroy(1);
-                }
+                first.destroy(1);
                 first = this.moveFirst();
             } while (first !== 0);
         }

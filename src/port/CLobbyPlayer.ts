@@ -93,9 +93,7 @@ export class CLobbyPlayer extends CRefItem {
         // Original bug: a name longer than 19 chars overflows nameText (char[0x14]) in the original.
         this.nameText = info.name;
         this.infoText = info.text;
-        if ((packet as CDatagram | 0) !== 0) {
-            packet.destroy(1);
-        }
+        packet.destroy(1);
         return 1;
     }
 }

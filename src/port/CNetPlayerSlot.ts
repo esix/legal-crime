@@ -136,9 +136,7 @@ export class CNetPlayerSlot extends CRefItem {
         // a debug line the original formats into a local buffer and never shows
         format("Msg %ld (player %d) acknowledged.", packet.getSequence(), playerByte);
         unacked.removeCurrent();
-        if ((packet as CPacketAck | 0) !== 0) {
-          packet.destroy(1);
-        }
+        packet.destroy(1);
         packet = unacked.moveFirst();
         if (packet === 0) {
           return packet;

@@ -1051,7 +1051,5 @@ function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: 
       addrItem.destroy(1);
     }
   }
-  if ((message as CDatagram | 0) !== 0) {
-    message.destroy(1);
-  }
+  message.destroy(1);
 }

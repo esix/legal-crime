@@ -167,9 +167,7 @@ export class CMessageSendWindow {
             item = pruneList.moveNext();
           } else {
             pruneList.removeCurrent();
-            if ((item as CMessageSendIcon | 0) !== 0) {
-              item.destroy(1);
-            }
+            item.destroy(1);
             item = pruneList.moveFirst();
           }
         } while (item !== 0);

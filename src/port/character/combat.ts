@@ -16,7 +16,7 @@ import { SOUND } from "../soundIds.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
-import type { CCharacter, CMapObject, CPlayer, CStaticObject, CWorld, TypeTable } from "../classes.ts";
+import type { CCharacter, CMapObject, CPlayer, CStaticObject, TypeTable } from "../classes.ts";
 
 // The fixed damage of a UNIT_TYPE.HITMAN that fired within RECENT_SHOT_HOURS, against units on foot.
 const HITMAN_FIXED_MIN_DAMAGE = 0x14;
@@ -243,13 +243,11 @@ export function attack(character: CCharacter, target: CMapObject): void {
     const fireInterval = int16(character.getFireInterval());
     const half = (fireInterval / 2) | 0;
     if (half < character.attackTickCount) {
-      if ((character.world as CWorld | 0) !== 0) {
-        const targetOwner = target.getOwner();
-        if (targetOwner === character.world.getLocalPlayer()) {
-          host = character.getHostObject();
-          host.markSeen();
-          character.markSeen();
-        }
+      const targetOwner = target.getOwner();
+      if (targetOwner === character.world.getLocalPlayer()) {
+        host = character.getHostObject();
+        host.markSeen();
+        character.markSeen();
       }
     }
   }

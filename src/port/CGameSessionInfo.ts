@@ -129,9 +129,7 @@ export class CGameSessionInfo extends CRefItem {
       if (record !== null) {
         Object.assign(this, record);
       }
-      if ((packet as CDatagram | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
       return 1;
     }
 

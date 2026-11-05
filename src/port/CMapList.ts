@@ -32,9 +32,7 @@ export class CMapList {
       if (mapItem !== 0) {
         do {
           this.maps.removeCurrent();
-          if ((mapItem as CMapListEntry | 0) !== 0) {
-            mapItem.destroy(1);
-          }
+          mapItem.destroy(1);
           mapItem = this.maps.moveFirst();
         } while (mapItem !== 0);
       }

@@ -533,9 +533,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             dropNotice.writeDropPlayerMessage(playerId, dropReason);
             this.messagePacketQueue.insertItem(LIST_INSERT.BACK, dropNotice);
             slots.removeCurrent();
-            if ((slot as CNetPlayerSlot | 0) !== 0) {
-              slot.destroy(1);
-            }
+            slot.destroy(1);
             slot = slots.moveFirst();
           }
         } while (slot !== 0);
@@ -1013,9 +1011,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             }
             item.archiveTurnPacket(turnPacket);
             turnSequence = turnPacket.readTurnAckPhase();
-            if ((turnPacket as CPacketAck | 0) !== 0) {
-              turnPacket.destroy(1);
-            }
+            turnPacket.destroy(1);
           }
           item = slots.moveNext();
         } while (item !== 0);

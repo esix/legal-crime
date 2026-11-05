@@ -168,9 +168,7 @@ export class CAllyWindow {
         do {
           if (item.getPlayerNameIfPresent() === 0) {
             pruneList.removeCurrent();
-            if ((item as CAllyWindowIcon | 0) !== 0) {
-              item.destroy(1);
-            }
+            item.destroy(1);
             item = pruneList.moveFirst();
           } else {
             item = pruneList.moveNext();

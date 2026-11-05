@@ -453,9 +453,7 @@ export class CPacketAck extends CPacket {
         do {
           if (slotItem.isListed() === 0) {
             slotList.removeCurrent();
-            if ((slotItem as CNetPlayerSlot | 0) !== 0) {
-              slotItem.destroy(1);
-            }
+            slotItem.destroy(1);
             slotList.moveFirst();
           }
           slotItem = slotList.moveNext();

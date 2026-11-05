@@ -76,9 +76,7 @@ export class CKickedGameList {
         const expiry = (entry.getKickTick() + KICK_MEMORY_MS) | 0;
         if ((t | 0) > expiry) {
           this.entries.removeCurrent();
-          if ((entry as CKickedGameEntry | 0) !== 0) {
-            entry.destroy(1);
-          }
+          entry.destroy(1);
           entry = this.entries.moveFirst();
         } else {
           entry = this.entries.moveNext();

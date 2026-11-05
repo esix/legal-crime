@@ -529,9 +529,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         newPacket.writeGameFullMessage();
         this.messagePacketInbox.insertItem(LIST_INSERT.BACK, newPacket);
       }
-      if ((packet as CPacketAck | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
     }
 
     // Original: sub_465b00 at 0x465b00

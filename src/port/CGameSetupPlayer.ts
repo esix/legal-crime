@@ -83,9 +83,7 @@ export class CGameSetupPlayer extends CRefItem {
       }
       this.presentFlag = 1;
       this.applyPlayerInfo(packet.readPlayerInfoMessage());
-      if ((packet as CPacket | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
       return 1;
     }
 

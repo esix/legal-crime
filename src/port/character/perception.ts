@@ -461,10 +461,7 @@ function moveOffCrowdedCell(character: CCharacter) {
   if (character.currentCommand !== 0) {
     return;
   }
-  const host = character.hostObject as CMapObject | 0;
-  if (host === 0) {
-    return;
-  }
+  const host = character.hostObject;
   if (host.getKind() === KIND.CHARACTER) {
     return;
   }

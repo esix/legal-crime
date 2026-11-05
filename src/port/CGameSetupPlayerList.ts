@@ -140,9 +140,7 @@ export class CGameSetupPlayerList {
           item = this.items.moveNext();
         }
       }
-      if ((msg as CPacket | 0) !== 0) {
-        msg.destroy(1);
-      }
+      msg.destroy(1);
     }
 
     // Original: sub_444c20 at 0x444c20

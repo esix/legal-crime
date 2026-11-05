@@ -11,7 +11,6 @@ import { CTextWidgetBase, setClass } from "./classes.ts";
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { TEXT_BOX_ALT_COLOR } from "./textStyle.ts";
-import type { CApp } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 import type { Font } from "../host/draw.ts";
 import type { CText } from "../runtime/mem.ts";
@@ -45,9 +44,6 @@ export class CTextWidget extends CTextWidgetBase {
             if (this.isFocused === 0) {
                 return;
             }
-        }
-        if ((G.app as CApp | 0) === 0) {   // (always set: the app exists before any widget)
-            return;
         }
         const backBuffer = G.app.getBackBuffer() as Surface;
         const font = G.app.getFont(this.fontIndex);
@@ -117,9 +113,6 @@ export class CTextWidget extends CTextWidgetBase {
     // Key input. keyFlags bit KEY_EXTENDED_FLAG marks an extended key (left/right arrow). Tab moves the focus to
     // nextWidget, KEY_PREV_FIELD to prevWidget. Returns 1 after an extended key, else 0.
     handleKey(keyCode: number, keyFlags: number) {
-        if ((G.app as CApp | 0) === 0) {   // (always set: the app exists before any widget)
-            return 0;
-        }
         const font = G.app.getFont(this.fontIndex);
         let text = this.text || "";
         if ((keyFlags & KEY_EXTENDED_FLAG) !== 0) {

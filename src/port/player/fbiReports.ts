@@ -13,7 +13,7 @@ import { SOUND } from "../soundIds.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CMapObject, CObList, CPlayer } from "../classes.ts";
+import type { CBusinessBuilding, CObList, CPlayer } from "../classes.ts";
 
 // A timedEffectTimes value meaning "never fired" (CPlayer.initPlayer sets every slot to it).
 export const NEVER_FIRED = 0xffffffff;
@@ -263,7 +263,7 @@ function revealRivalGangster(player: CPlayer) {
   }
   for (;;) {
     if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() !== 0 &&
-        (item.getHostObject() as CMapObject | 0) !== 0 && item.getOwner() === rival) {
+        item.getOwner() === rival) {
       const o = item.getOwner() as CPlayer;     // the rival, never 0 here
       if (o.isAlive() !== 0 && item.getLocalRelation() !== RELATION.ENEMY) {
         if (player.getRelation(item.getOwner()) === RELATION.ENEMY) {

@@ -225,9 +225,7 @@ export class CGameList {
         }
       }
       // any other packet type falls through to here
-      if ((pkt as CDatagram | 0) !== 0) {
-        pkt.destroy(1);
-      }
+      pkt.destroy(1);
     }
 
     // Original: sub_43e465 at 0x43e465

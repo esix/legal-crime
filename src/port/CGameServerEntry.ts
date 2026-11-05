@@ -152,9 +152,7 @@ export class CGameServerEntry extends CRefItem {
         this.commentText = texts.comment;
         this.entryNumber = int16(texts.number);
       }
-      if ((packet as CDatagram | 0) !== 0) {
-        packet.destroy(1);
-      }
+      packet.destroy(1);
       return this.lastParseOk;
     }
 }

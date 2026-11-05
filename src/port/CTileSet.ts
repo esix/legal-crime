@@ -80,10 +80,8 @@ export class CTileSet {
         for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {
           const tile = tiles[i];
           if (tile !== 0) {
-            if ((tile as CTile | 0) !== 0) {            // redundant second test
-              tile.destroyTile();
-              crtOperatorDelete(tiles[i]);
-            }
+            tile.destroyTile();
+            crtOperatorDelete(tiles[i]);
           }
         }
         crtOperatorDelete(this.tiles);

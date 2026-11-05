@@ -14,7 +14,7 @@ import { BUSINESS_CATEGORY, FAVOUR, KIND, MESSAGE_KIND, STRUCTURE_KIND, UNIT_TYP
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
+import type { CBusinessBuilding, CCharacter, CLocalPlayer, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
 import type { CText } from "../../runtime/mem.ts";
 
 // What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).
@@ -377,12 +377,10 @@ export function issueOrderOnTarget(character: CCharacter, target: CStaticObject,
 }
 
 // The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a
-// command at all: not a collector, alive, and it has a host that is neither a KIND.CHARACTER (a car) nor a KIND.COP
-// (a police car).
+// command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police car).
 function isCommandableUnit(character: CCharacter) {
   if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
   if (character.isAlive() === 0) return 0;
-  if ((character.getHostObject() as CMapObject | 0) === 0) return 0;
   if (character.getHostObject().getKind() === KIND.CHARACTER) return 0;
   if (character.getHostObject().getKind() === KIND.COP) return 0;
   return 1;
