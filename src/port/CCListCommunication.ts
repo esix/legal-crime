@@ -6,16 +6,16 @@
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { LayoutObject, fieldPtrOf } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, highInt16, int16, irem32, localRef, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CList, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
-import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
+import { cString, crtBeginThread } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { AF_INET, isDottedQuad, listCommNetworkThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import { AF_INET, clearSockAddr, copySockAddr, isDottedQuad, listCommNetworkThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
 
@@ -97,8 +97,8 @@ export class CCListCommunication extends LayoutObject {
       this.clientId = -1;
       this.sessionId = -1;
       this.licenceId = -1;
-      memset(this.licenceServerAddress, 0, 0x10);
-      memset(this.localListServerAddress, 0, 0x10);
+      clearSockAddr(this.licenceServerAddress);
+      clearSockAddr(this.localListServerAddress);
       this.challengeWord = -1;
       return this;
     }
@@ -190,7 +190,7 @@ export class CCListCommunication extends LayoutObject {
       for (;;) {
         // Same 16-byte copy as above: address fields field-wise, the trailing 8 bytes zeroed into sin_zero.
         // Divergence: in the original those heap bytes are whatever operator new left there.
-        memmove(this.licenceServerAddress, fieldPtrOf(addrItem, "sinFamily"), 8);
+        addrItem.copyAddressTo(this.licenceServerAddress);
         this.licenceServerAddress.sinZero.fill(0);            // sin_zero
         retryCount = 0;
         // ---- each try at this address
@@ -302,7 +302,7 @@ export class CCListCommunication extends LayoutObject {
         // The original copies 16 bytes of the CNetAddress item: its family/port/address fields go into
         // sin_family/sin_port/sin_addr, and its 8 never-written trailing bytes land in sin_zero (zeroed here).
         // Divergence: in the original those heap bytes are whatever operator new left there.
-        memmove(this.licenceServerAddress, fieldPtrOf(addrItem, "sinFamily"), 8);
+        addrItem.copyAddressTo(this.licenceServerAddress);
         this.licenceServerAddress.sinZero.fill(0);              // sin_zero
       }
       G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
@@ -623,7 +623,7 @@ export class CCListCommunication extends LayoutObject {
         const hostEnt = gethostbyname(this.discoveryServerHostName);
         if (hostEnt !== 0) {
           // h_addr_list[0] into sin_addr, as in start()
-          memmove(fieldPtrOf(this.discoveryServerAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+          setSinAddr(this.discoveryServerAddress, hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         }
       } else {
         this.discoveryServerAddress.sinAddr = inet_addr(this.discoveryServerHostName) >>> 0;
@@ -803,7 +803,7 @@ export class CCListCommunication extends LayoutObject {
       if (type === DATAGRAM_TYPE.LOBBY_JOIN || type === DATAGRAM_TYPE.LOBBY_LEAVE ||
           type === DATAGRAM_TYPE.LOBBY_PLAYER || type === DATAGRAM_TYPE.LOBBY_CHAT ||
           type === DATAGRAM_TYPE.LOBBY_ACK) {
-        memmove(addr, this.localListServerAddress, 0x10);
+        copySockAddr(addr, this.localListServerAddress);
         addr.sinPort = htons(NET_PORT.LOBBY) & 0xffff;
         return this.sendWhole(message, addr);
       }

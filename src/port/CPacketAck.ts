@@ -14,6 +14,7 @@ import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { FACTORY_ID, LIST_INSERT } from "./ids.ts";
 import { storeText } from "./packets.ts";
+import { writeSockAddr } from "./sockets.ts";
 import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // </imports>
 
@@ -234,13 +235,11 @@ export class CPacketAck extends CPacket {
             // Original bug: the original can overflow payload here (this byte store and the 0x10-byte copy): the offset
             // grows by 1 + 0x10 per item with no bound against 0x100, so writes past the payload would hit payloadLength
             // and the rest of the object. Ported literally, no bounds check: here a byte store past the payload is
-            // dropped and the memmove throws there.
+            // dropped and writeSockAddr throws there.
             this.payload[int16(offset)] = playerId & 0xff;
             offset = (offset + 1) & 0xffff;
-            // src is the item's nested SOCKADDR_IN struct object and dst a byte view: memmove serializes its 16 bytes
-            // little-endian.
             const address = slot.getAddress();
-            memmove(this.payload.subarray(int16(offset)), address, 0x10);
+            writeSockAddr(this.payload.subarray(int16(offset)), address);
             offset = (offset + 0x10) & 0xffff;
             slot = slotList.moveNext();
         }

@@ -1,7 +1,7 @@
 // Socket helpers shared by the network objects: the ports, opening the UDP socket, resolving a host name and the
 // list communication's thread entry.
 //
-// A socket address has five representations; memmove's struct<->bytes rule (crt.ts) converts between the first three.
+// A socket address has five representations; writeSockAddr and readSockAddr below convert between the first three.
 //   SockAddrIn (structs.ts)      most fields and locals; sinAddr kept unsigned (>>> 0)
 //   Int8Array(16)                CDatagram.peerAddress
 //   Uint8Array(16)               CListServerLink.serverAddressBlock
@@ -12,8 +12,7 @@
 // So address compares use >>> 0 or | 0 to suit the sides. Do not unify them: CApp embeds the Uint8Array, so its shape is
 // in the state digest.
 // <imports>
-import { fieldPtrOf } from "../runtime/layouts.ts";
-import { csbyte, int16, localRef, rd16u } from "../runtime/mem.ts";
+import { csbyte, int16, localRef, rd16u, rd32, wr16, wr32 } from "../runtime/mem.ts";
 import { WSACleanup, WSAStartup, gethostbyname, gethostname, inet_addr, ioctlsocket, socket } from "../runtime/win32.ts";
 import { crtEndThread, memmove } from "./crt.ts";
 // </imports>
@@ -38,6 +37,56 @@ export const NET_PORT = {
     DISCOVERY_SERVER: 0x31de,          // the discovery server (the list servers' ports come in DISCOVERY_LIST_SERVER)
     LOBBY: 0x31df,                // the lobby chat server
 } as const;
+
+// The byte image of a SOCKADDR_IN, little-endian as the fields are stored: sinFamily, sinPort, sinAddr at +0, +2, +4,
+// sinZero at +8. These are the original's memset and memcpy calls on a sockaddr.
+
+/** memset(addr, 0, 0x10). */
+export function clearSockAddr(addr: SockAddrIn): void {
+    addr.sinFamily = 0;
+    addr.sinPort = 0;
+    addr.sinAddr = 0;
+    addr.sinZero.fill(0);
+}
+
+/** memcpy(dst, src, 0x10). */
+export function copySockAddr(dst: SockAddrIn, src: SockAddrIn): void {
+    dst.sinFamily = src.sinFamily;
+    dst.sinPort = src.sinPort;
+    dst.sinAddr = src.sinAddr;
+    dst.sinZero.set(src.sinZero);
+}
+
+/** memcpy(bytes, addr, 0x10). A buffer with fewer than 16 bytes takes what fits, then memmove throws. */
+export function writeSockAddr(bytes: Uint8Array | Int8Array, addr: SockAddrIn): void {
+    const image = new Uint8Array(0x10);
+    wr16(image, 0, addr.sinFamily);
+    wr16(image, 2, addr.sinPort);
+    wr32(image, 4, addr.sinAddr);
+    image.set(addr.sinZero, 8);
+    memmove(bytes, image, 0x10);
+}
+
+/** memcpy(addr, bytes, 0x10). A buffer with fewer than 16 bytes throws before addr changes. */
+export function readSockAddr(addr: SockAddrIn, bytes: Uint8Array | Int8Array): void {
+    const image = memmove(new Uint8Array(0x10), bytes, 0x10);
+    addr.sinFamily = rd16u(image, 0);
+    addr.sinPort = rd16u(image, 2);
+    addr.sinAddr = rd32(image, 4) >>> 0;
+    addr.sinZero.set(image.subarray(8));
+}
+
+/**
+ * memcpy(&addr->sin_addr, bytes, length), with a hostent's h_addr_list[0] and h_length. The length is 4 for an AF_INET
+ * address; 12 would also fill sinZero. Any other non-zero length ends inside a field, which throws.
+ */
+export function setSinAddr(addr: SockAddrIn, bytes: Uint8Array, length: number): void {
+    if (length === 0) return;
+    if (length !== 4 && length !== 12) throw new Error('setSinAddr: length ' + length);
+    const image = memmove(new Uint8Array(length), bytes, length);
+    addr.sinAddr = rd32(image, 0) >>> 0;
+    if (length === 12) addr.sinZero.set(image.subarray(4));
+}
 
 // Original: sub_433af0 at 0x433af0
 // ioctlsocket(socket, FIONBIO, &1). Returns the socket, or -1 if the call's result is negative.
@@ -115,11 +164,10 @@ export function resolveHostInto(addr: SockAddrIn, host: string): number {
     }
     addr.sinFamily = AF_INET;
     if (!isDottedQuad(host)) {
-        // h_addr_list[0]: h_length bytes into sin_addr (and on into sin_zero when h_length > 4), by memmove's
-        // struct<->bytes rule.
+        // h_addr_list[0]: h_length bytes into sin_addr.
         // Assumption: no HOSTENT layout exists; the gethostbyname host shim's HOSTENT is taken to be a struct with
         // h_length (int16) and h_addr_list (JS Array of byte buffers).
-        memmove(fieldPtrOf(addr, "sinAddr"), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
+        setSinAddr(addr, (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
     } else {
         addr.sinAddr = inet_addr(host) >>> 0;
     }

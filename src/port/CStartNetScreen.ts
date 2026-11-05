@@ -12,10 +12,10 @@ import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL, cbyte, int16, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CInfoWindow, CList, CScrollBar, CTextWidget, CTickerTextList, DATAGRAM_TYPE, GAME_SORT, INFO_WINDOW_MODE, Rect, SockAddrIn } from "./classes.ts";
-import { cString, crtOperatorDelete, format, memmove, memset } from "./crt.ts";
+import { cString, crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { addChatLine, addOrUpdatePlayer, addPendingPacket, countPendingPackets, destroyChatLineList, destroyPlayerList, destroyReliableMessageList, hasChatMessageId, initChatLineList, initPlayerList, initReliableMessageList, pruneAbsentPlayers, removeAckedPacket, resendDuePackets } from "./lobby.ts";
-import { NET_PORT } from "./sockets.ts";
+import { NET_PORT, clearSockAddr, copySockAddr } from "./sockets.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { drawAnimation, drawButtonHighlights, drawChatLines, drawConnectStatusPanel, drawLeavePanelOrFocusChat, drawLinkedServerComment, drawLobbyPlayers, drawOnlinePlayerCount, drawSelectedServerStatus, drawServerListPanel, drawSessionRows, drawTicker, redrawTickerStripEdges, updateHasChosenSession, updateListScrollRanges, updateServerStatusBlink } from "./startNetScreen/frame.ts";
 import { AREAS, BUTTON_SPRITE, LOBBY_KEEPALIVE_MS, SERVER_BUTTON, SERVER_LIST, SERVER_SELECT_LOCK_MS, SESSION_LIST, SORT_DESCRIPTION_HEADER, SORT_HOST_HEADER, SORT_MAP_HEADER, SORT_OPTION_HEADER, START_NET_BUTTON, TICKER_STRIP } from "./startNetScreen/layout.ts";
@@ -145,7 +145,7 @@ export class CStartNetScreen extends LayoutObject {
       setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.right + 3) | 0, SERVER_LIST.top, (SERVER_LIST.right + 0x17) | 0,
         SERVER_LIST.bottom);
       this.onlinePlayerCount = 0;
-      memset(this.lobbyServerAddress, 0, 0x10);
+      clearSockAddr(this.lobbyServerAddress);
       this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
       setUpListScrollBar(this.lobbyScrollBar, 6, 0xd9, 0x6d, 0xed, 0x138);
       const chatBox = this.chatInput;
@@ -269,7 +269,7 @@ export class CStartNetScreen extends LayoutObject {
         }
         this.chatLines.deleteAllItems();
         this.lobbySlot = -1;
-        memset(this.lobbyServerAddress, 0, 0x10);
+        clearSockAddr(this.lobbyServerAddress);
         this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
         this.leaveState = -1;
         return;
@@ -556,7 +556,7 @@ export class CStartNetScreen extends LayoutObject {
       }
       const entryAddr = entry.getSockAddr();
       const lobbyAddr = this.lobbyServerAddress;
-      memmove(lobbyAddr, entryAddr, 0x10);
+      copySockAddr(lobbyAddr, entryAddr);
       this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
       this.lobbySlot = 0;
       const msg = new CDatagram().initDatagram();

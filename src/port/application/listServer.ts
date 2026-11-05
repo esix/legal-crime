@@ -6,8 +6,9 @@
 import { G } from "../../runtime/globals.ts";
 import { int16 } from "../../runtime/mem.ts";
 import { CCListCommunication, CDatagram, CInfoWindow, DATAGRAM_TYPE, INFO_WINDOW_MODE, LIST_RECORD_KIND, VERSION_STRING } from "../classes.ts";
-import { crtOperatorDelete, format, memmove } from "../crt.ts";
+import { crtOperatorDelete, format } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
+import { writeSockAddr } from "../sockets.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
 import type { CApp } from "../classes.ts";
@@ -62,7 +63,7 @@ export function tickMenusAndNetwork(app: CApp): void {
             if (tick > nextAnnounce) {
                 const listServerAddr = app.listCommunication.findFirstActiveListServerAddress();
                 if (listServerAddr) {
-                    memmove(app.listServerLink.getServerAddress(), listServerAddr, 0x10);
+                    writeSockAddr(app.listServerLink.getServerAddress(), listServerAddr);
                     let packet = new CDatagram().initDatagram();
                     const locationName = app.config.getLocationName();
                     const playerName = app.config.getPlayerName();

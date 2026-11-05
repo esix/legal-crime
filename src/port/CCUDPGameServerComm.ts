@@ -8,15 +8,15 @@
 // no game server is part of this code.
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
-import { LayoutObject, fieldPtrOf } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { CList, LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
-import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
+import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./packets.ts";
-import { AF_INET, lookupLocalHost, NET_PORT, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import { AF_INET, clearSockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { doNothing } from "./trivial.ts";
 import type { GameCommunication } from "./classes.ts";
@@ -93,9 +93,8 @@ export class CCUDPGameServerComm extends LayoutObject implements GameCommunicati
         let rc: number;
         this.localAddress.sinFamily = AF_INET;
         // Copies h_addr_list[0] into the address field.
-        // Assumption: HOSTENT is the host stub's object (it has no layout). The destination is a struct field and the
-        // source a host byte buffer, so memmove deserializes the bytes into the struct.
-        memmove(fieldPtrOf(this.localAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        // Assumption: HOSTENT is the host stub's object.
+        setSinAddr(this.localAddress, hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         memmove(hostAddr, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNum: number = NET_PORT.GAME;
@@ -136,7 +135,7 @@ export class CCUDPGameServerComm extends LayoutObject implements GameCommunicati
         this.serverHostName = cString(hostName);
       }
       this.serverPort = port | 0;
-      memset(this.serverAddress, 0, 0x10);
+      clearSockAddr(this.serverAddress);
       this.serverAddress.sinFamily = AF_INET;
       this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
       let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then a status and the thread handle
@@ -152,9 +151,8 @@ export class CCUDPGameServerComm extends LayoutObject implements GameCommunicati
           return 2;
         }
         // Copies h_addr_list[0] into the address field.
-        // Assumption: HOSTENT is the host stub's object (it has no layout). The destination is a struct field and the
-        // source a host byte buffer, so memmove deserializes the bytes into the struct.
-        memmove(fieldPtrOf(this.serverAddress, "sinAddr"), result.h_addr_list[0], int16(result.h_length));
+        // Assumption: HOSTENT is the host stub's object.
+        setSinAddr(this.serverAddress, result.h_addr_list[0], int16(result.h_length));
       }
       if ((this.serverAddress.sinAddr | 0) === -1) {
         return 3;

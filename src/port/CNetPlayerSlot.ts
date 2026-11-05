@@ -12,10 +12,10 @@ import { G } from "../runtime/globals.ts";
 import { highUint16, int16, int8, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { htons, inet_addr } from "../runtime/win32.ts";
 import { CList, CONTROL_MSG, CPacketAck, CRefItem, SockAddrIn, setClass } from "./classes.ts";
-import { crtOperatorDelete, format, memset } from "./crt.ts";
+import { crtOperatorDelete, format } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { AF_INET } from "./sockets.ts";
+import { AF_INET, clearSockAddr } from "./sockets.ts";
 import type { CCUDPGameCommunication } from "./classes.ts";
 // </imports>
 
@@ -586,7 +586,7 @@ export class CNetPlayerSlot extends CRefItem {
     /** Constructor (CNetPlayerSlot). */
     initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
       this.initSlotBegin(id, senderId);
-      memset(this.peerAddress, 0, 0x10);
+      clearSockAddr(this.peerAddress);
       this.peerAddress.sinFamily = AF_INET;
       this.peerAddress.sinPort = htons(port) & 0xffff;
       this.peerAddress.sinAddr = inet_addr(host) >>> 0;

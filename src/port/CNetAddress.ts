@@ -1,14 +1,24 @@
 // A list or licence server's address (the fields of a sockaddr_in: family, port, IPv4 address); extends CRefItem.
 // Original: vtable 0x48d6b0, size 0x1c.
 // <imports>
-import { fieldPtrOf } from "../runtime/layouts.ts";
-import { int16 } from "../runtime/mem.ts";
+import { int16, rd32 } from "../runtime/mem.ts";
 import { gethostbyname, htons, inet_addr } from "../runtime/win32.ts";
 import { CRefItem, setClass, SockAddrIn } from "./classes.ts";
 import { crtOperatorDelete, memmove } from "./crt.ts";
 import { AF_INET, isDottedQuad } from "./sockets.ts";
 import type { HostEnt } from "./sockets.ts";
 // </imports>
+
+// memcpy(&item->sin_addr, bytes, length), with a hostent's h_addr_list[0] and h_length. The length is 4 for an AF_INET
+// address. The original's 16-byte sockaddr goes on with 8 bytes that no field here holds, then isActive; a length that
+// ends inside sinAddr or isActive throws.
+function setItemSinAddr(item: CNetAddress, bytes: Uint8Array, length: number): void {
+    if (length === 0) return;
+    if (length < 4 || (length > 12 && length !== 16)) throw new Error('setItemSinAddr: length ' + length);
+    const image = memmove(new Uint8Array(length), bytes, length);
+    item.sinAddr = rd32(image, 0);
+    if (length === 16) item.isActive = rd32(image, 12);
+}
 
 // vtable 0x48d6b0
 export class CNetAddress extends CRefItem {
@@ -51,12 +61,20 @@ export class CNetAddress extends CRefItem {
       this.sinFamily = AF_INET;
       if (!isDottedQuad(host)) {
         // Copies h_addr_list[0] into sinAddr. Assumption: the hostent shape comes from the WSOCK32 host stub.
-        memmove(fieldPtrOf(this, "sinAddr"), (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
+        setItemSinAddr(this, (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
       } else {
         this.sinAddr = inet_addr(host) | 0;
       }
       this.sinPort = int16(htons(port));
       return 1;
+    }
+
+    // Not an original function: the first 8 bytes of a memcpy of the item's fields to a SOCKADDR_IN, field by field.
+    /** Copies the family, port and address into addr; its sinZero stays as it is. */
+    copyAddressTo(addr: SockAddrIn): void {
+      addr.sinFamily = this.sinFamily & 0xffff;
+      addr.sinPort = this.sinPort & 0xffff;
+      addr.sinAddr = this.sinAddr >>> 0;
     }
 
     // Not an original function: where the original uses the item's fields as a SOCKADDR_IN in place. Its trailing 8

@@ -11,14 +11,13 @@
 // Original: vtable 0x48dee4, size 0x2c8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtrOf } from "../runtime/layouts.ts";
 import { int16, int8, localRef, pack16, rd32, setLo16, uint8, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { CList, LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
-import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
+import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { AF_INET, lookupLocalHost, NET_PORT, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import { AF_INET, clearSockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { GameCommunication } from "./classes.ts";
 // </imports>
@@ -112,9 +111,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         let rc: number;
         this.localAddress.sinFamily = AF_INET;
         // copy h_addr_list[0] into sin_addr
-        // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
-        // memmove's struct<->bytes rule.
-        memmove(fieldPtrOf(this.localAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
+        setSinAddr(this.localAddress, hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         bindAddr.sinFamily = AF_INET;
         bindAddr.sinAddr = 0;
         // Divergence: sin_zero is never written in the original (stack garbage); it stays at its initial 0.
@@ -159,7 +156,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         this.hostName = cString(hostName);
       }
       this.port = port | 0;
-      memset(hostAddr, 0, 0x10);
+      clearSockAddr(hostAddr);
       hostAddr.sinFamily = AF_INET;
       hostAddr.sinPort = htons(this.port) & 0xffff;
       let result: any;   // any: gethostname's status and gethostbyname's HOSTENT, or inet_addr's address, then a status and the thread handle
@@ -173,9 +170,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           return 2;
         }
         // copy h_addr_list[0] into sin_addr
-        // The h_length host bytes are deserialized into sin_addr (and on into sin_zero when h_length > 4) by
-        // memmove's struct<->bytes rule.
-        memmove(fieldPtrOf(hostAddr, "sinAddr"), result.h_addr_list[0], int16(result.h_length));
+        setSinAddr(hostAddr, result.h_addr_list[0], int16(result.h_length));
       } else {
         result = inet_addr(this.hostName);
         hostAddr.sinAddr = result >>> 0;

@@ -22,7 +22,7 @@ import { htonl, htons, ntohl, ntohs } from "../runtime/win32.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import type { SockAddrIn } from "./classes.ts";
 import { cString, crtOperatorDelete, memmove, memset, strcpy, strlen, strncpy } from "./crt.ts";
-import { NET_PORT } from "./sockets.ts";
+import { NET_PORT, readSockAddr, writeSockAddr } from "./sockets.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./winsock.ts";
 // </imports>
@@ -156,8 +156,9 @@ export class CDatagram extends CRefItem {
     // Returns the memmove result (the destination).
     /** Copies a 16-byte peer address (SOCKADDR_IN) into peerAddress. */
     setPeerAddress(sockAddr: SockAddrIn | Uint8Array | Int8Array) {
-      const result = memmove(this.peerAddress, sockAddr, 0x10);
-      return result;
+      if (ArrayBuffer.isView(sockAddr)) memmove(this.peerAddress, sockAddr, 0x10);
+      else writeSockAddr(this.peerAddress, sockAddr);
+      return this.peerAddress;
     }
 
     // Original: sub_41f040 at 0x41f040
@@ -951,7 +952,9 @@ export class CDatagram extends CRefItem {
     // Returns the memmove result (the destination).
     /** Copies the packet's 16-byte peer socket address into the given buffer. */
     copyPeerAddressTo(outAddress: SockAddrIn | Uint8Array | Int8Array) {
-        return memmove(outAddress, this.peerAddress, 0x10);
+        if (ArrayBuffer.isView(outAddress)) return memmove(outAddress, this.peerAddress, 0x10);
+        readSockAddr(outAddress, this.peerAddress);
+        return outAddress;
     }
 
 }
