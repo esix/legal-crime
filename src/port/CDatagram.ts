@@ -153,12 +153,10 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_4191e0 at 0x4191e0
-    // Returns the memmove result (the destination).
     /** Copies a 16-byte peer address (SOCKADDR_IN) into peerAddress. */
     setPeerAddress(sockAddr: SockAddrIn | Uint8Array | Int8Array) {
       if (ArrayBuffer.isView(sockAddr)) memmove(this.peerAddress, sockAddr, 0x10);
       else writeSockAddr(this.peerAddress, sockAddr);
-      return this.peerAddress;
     }
 
     // Original: sub_41f040 at 0x41f040
@@ -246,8 +244,8 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43e9e6 at 0x43e9e6
     // sequence → [0x2], slot → [0xa], playerName → [0xe] (terminator forced at [0x21]), locationName → [0x22]
-    // (terminator forced at [0x2b]). Length = strlen([0x22]) + 0x22, also returned.
-    /** Builds a LOBBY_PLAYER (0x3e): sequence number, lobby slot, player name and location; returns length. */
+    // (terminator forced at [0x2b]). Length = strlen([0x22]) + 0x22.
+    /** Builds a LOBBY_PLAYER (0x3e): sequence number, lobby slot, player name and location. */
     buildLobbyPlayer(sequence: number, slot: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_PLAYER));
@@ -263,7 +261,6 @@ export class CDatagram extends CRefItem {
       this.payload[0x2b] = 0;
       const msgLength = (strlen(locationDst) + 0x22) | 0;
       this.payloadLength = msgLength;
-      return msgLength;
     }
 
     // Original: sub_43ea68 at 0x43ea68
@@ -287,8 +284,8 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43eae0 at 0x43eae0
     // sequence → [0x2], slot → [0xa], playerName → [0xe] (terminator forced at [0x21]), locationName → [0x22]
-    // (terminator at [0x2b]), text → [0x2c] (terminator at [0x7b]). Length = strlen([0x2c]) + 0x2c, also returned.
-    /** Builds a LOBBY_CHAT (0x3f): sequence number, lobby slot, player name, location and text; returns length. */
+    // (terminator at [0x2b]), text → [0x2c] (terminator at [0x7b]). Length = strlen([0x2c]) + 0x2c.
+    /** Builds a LOBBY_CHAT (0x3f): sequence number, lobby slot, player name, location and text. */
     buildLobbyChat(sequence: number, slot: number, playerName: string, locationName: string, text: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_CHAT));
@@ -307,7 +304,6 @@ export class CDatagram extends CRefItem {
       this.payload[0x7b] = 0;
       const msgLength = (strlen(textDst) + 0x2c) | 0;
       this.payloadLength = msgLength;
-      return msgLength;
     }
 
     // Original: sub_43eb75 at 0x43eb75
@@ -368,8 +364,8 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ed50 at 0x43ed50
     // sequence → [0x2], playerName → [0xa] (terminator forced at [0x1d]), locationName → [0x1e] (terminator forced at
-    // [0x27]). Length = strlen([0x1e]) + 0x1e, also returned.
-    /** Builds a LOBBY_JOIN (0x3c): sequence number, player name and location; returns length. */
+    // [0x27]). Length = strlen([0x1e]) + 0x1e.
+    /** Builds a LOBBY_JOIN (0x3c): sequence number, player name and location. */
     buildLobbyJoin(sequence: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_JOIN));
@@ -384,7 +380,6 @@ export class CDatagram extends CRefItem {
       this.payload[0x27] = 0;
       const msgLength = (strlen(locationDst) + 0x1e) | 0;
       this.payloadLength = msgLength;
-      return msgLength;
     }
 
     // Original: sub_43edc7 at 0x43edc7
@@ -415,7 +410,7 @@ export class CDatagram extends CRefItem {
     // (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers, locationName, htons gameType, the version
     // string, mapName (max 0x36 chars) and description (max 0x26 chars). Length = strlen(copied description) + 0xa5.
     // sessionId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
-    /** Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts); returns length. */
+    /** Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts). */
     buildGameAnnounce(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string) {
       memset(this.payload, 0, 0x100);
@@ -458,7 +453,6 @@ export class CDatagram extends CRefItem {
       }
       len = (strlen(this.payload.subarray(0xa3)) + 0xa5) | 0;
       this.payloadLength = len;
-      return len;
     }
 
     // Original: sub_43efd4 at 0x43efd4
@@ -477,7 +471,7 @@ export class CDatagram extends CRefItem {
     // serverPort, the string-table title (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers,
     // locationName, htons gameType, the version string, mapName (max 0x36 chars) and description (max 0x26 chars).
     // Length = strlen(copied description) + 0xb7.
-    /** Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port; returns length. */
+    /** Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port. */
     buildGameAnnounceWithHost(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string, hostAddress: string, serverPort: number) {
       memset(this.payload, 0, 0x100);
@@ -526,7 +520,6 @@ export class CDatagram extends CRefItem {
       }
       len = (strlen(this.payload.subarray(0xb5)) + 0xb7) | 0;
       this.payloadLength = len;
-      return len;
     }
 
     // Original: sub_43f2f4 at 0x43f2f4
@@ -617,7 +610,6 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43f5a5 at 0x43f5a5
     // Copies min(length, 0x100) bytes (signed compare) and stores length unclamped as the payload length.
-    // Returns the memmove result (the destination).
     /** Clears the payload, copies up to 0x100 source bytes and stores the length. */
     loadRawPayload(srcBytes: Uint8Array, length: number) {
       const dst = this.payload;
@@ -626,9 +618,8 @@ export class CDatagram extends CRefItem {
       if ((length | 0) <= copyLen) {
         copyLen = length;
       }
-      const result = memmove(dst, srcBytes, copyLen);
+      memmove(dst, srcBytes, copyLen);
       this.payloadLength = length | 0;
-      return result;
     }
 
     // The text of the payload field that starts at byte `start` and holds at most `maxLength` characters (up to its
@@ -949,7 +940,6 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_41f0b0 at 0x41f0b0
-    // Returns the memmove result (the destination).
     /** Copies the packet's 16-byte peer socket address into the given buffer. */
     copyPeerAddressTo(outAddress: SockAddrIn | Uint8Array | Int8Array) {
         if (ArrayBuffer.isView(outAddress)) return memmove(outAddress, this.peerAddress, 0x10);

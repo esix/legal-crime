@@ -52,11 +52,9 @@ export class CNetPlayerSlot extends CRefItem {
     pingSentTicks = new Int32Array(10);                  // +0xb4 int32[10]
     pingRingIndex = 0;                                   // +0xdc
     // Original: sub_45ac41 at 0x45ac41
-    // Returns seq.
     /** Set last in-order received sequence. */
     setAckSequence(seq: number) {
       this.lastInOrderSeq = seq | 0;
-      return seq;
     }
 
     // Original: sub_45ac57 at 0x45ac57
@@ -124,11 +122,11 @@ export class CNetPlayerSlot extends CRefItem {
       const unacked = this.unackedList;
       let packet = unacked.moveFirst();
       if (packet === 0) {
-        return packet;
+        return;
       }
       let value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
       if (value === 0) {
-        return value;
+        return;
       }
       for (;;) {
         // the id byte is zero-extended
@@ -139,11 +137,11 @@ export class CNetPlayerSlot extends CRefItem {
         packet.destroy(1);
         packet = unacked.moveFirst();
         if (packet === 0) {
-          return packet;
+          return;
         }
         value = this.isSeqAtOrBefore(packet.getSequence(), ackSeq);
         if (value === 0) {
-          return value;
+          return;
         }
       }
     }
@@ -230,10 +228,9 @@ export class CNetPlayerSlot extends CRefItem {
       this.turnPacketList.insertItem(LIST_INSERT.BACK, packet);
       const turnAck = packet.isTurnAck();
       if (turnAck === 0) {
-        return turnAck;
+        return;
       }
       this.turnAckCount = int16(this.turnAckCount + 1);
-      return this;
     }
 
     // Original: sub_45b0b0 at 0x45b0b0
@@ -308,16 +305,14 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b1c7 at 0x45b1c7
-    // Returns the tick.
     /** Store current tick as last send time. */
     touchSendTime() {
       const tick = readTickCount();
       this.lastSendTick = tick | 0;
-      return tick;
     }
 
     // Original: sub_45b1e0 at 0x45b1e0
-    // No NULL check on the popped item, as in the original. Returns the tick.
+    // No NULL check on the popped item, as in the original.
     /** Move head of outgoing queue to awaiting-ack list and stamp send time. */
     markHeadSent() {
       const queue = this.outgoingQueue;
@@ -326,7 +321,6 @@ export class CNetPlayerSlot extends CRefItem {
       this.unackedList.insertItem(LIST_INSERT.BACK, (packet as CPacketAck));
       const tick = readTickCount();
       this.lastSendTick = tick | 0;
-      return tick;
     }
 
     // Original: sub_45b218 at 0x45b218
@@ -337,12 +331,10 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b230 at 0x45b230
-    // The original sets only the low byte of the return value.
     /** Set own player id byte stamped into packets sent to this slot. */
     setSenderId(id: number) {
       const idByte = id & 0xff;
       this.senderId = int8(idByte);
-      return idByte;
     }
 
     // Original: sub_45b250 at 0x45b250
@@ -375,7 +367,6 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b2b0 at 0x45b2b0
     // Stores timestamp into pingSentTicks at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % PING_RING_SIZE.
-    // Returns the division quotient ((pingRingIndex + 1) / PING_RING_SIZE).
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: number) {
       const idx = this.pingRingIndex;
@@ -384,16 +375,13 @@ export class CNetPlayerSlot extends CRefItem {
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
       const ringSize = PING_RING_SIZE;
       const next = this.pingRingIndex;
-      const quot = (next / ringSize) | 0;
       const rem = (next % ringSize) | 0;
       this.pingRingIndex = rem;
-      return quot;
     }
 
     // Original: sub_45b2e0 at 0x45b2e0
     // Finds the first pingSentTicks entry equal to timestamp; stores (now - entry) into the same index of
-    // roundTripSamples and resets the entry to NO_PING_STAMP. Returns that difference; if nothing matches, returns the last
-    // entry read (pingSentTicks[9]).
+    // roundTripSamples and resets the entry to NO_PING_STAMP.
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: number) {
       const stamp = timestamp | 0;                               // 32-bit equality
@@ -408,11 +396,10 @@ export class CNetPlayerSlot extends CRefItem {
           value = (t - this.pingSentTicks[idx]) | 0;
           this.roundTripSamples[idx] = value;
           this.pingSentTicks[idx] = NO_PING_STAMP;
-          return value;
+          return;
         }
         i = i + 1;
       } while (end > i);
-      return value;
     }
 
     // Original: sub_45b350 at 0x45b350
@@ -462,12 +449,10 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b500 at 0x45b500
-    // The original sets only the low 16 bits of the return value.
     /** Set the in-game flag word. */
     setInGame(value: number) {
       const flag = int16(value);
       this.inGameFlag = flag;
-      return flag;
     }
 
     // Original: sub_45b520 at 0x45b520
@@ -478,12 +463,10 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b540 at 0x45b540
-    // The original sets only the low 16 bits of the return value.
     /** Set the connected flag word; cleared on drop. */
     setConnected(value: number) {
       const flag = int16(value);
       this.connectedFlag = flag;
-      return flag;
     }
 
     // Original: sub_45b560 at 0x45b560
@@ -501,12 +484,10 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b5a0 at 0x45b5a0
-    // The original sets only the low byte of the return value.
     /** Record turn sequence byte at which the player dropped. */
     setDropTurn(turn: number) {
       const turnByte = turn & 0xff;
       this.dropTurn = int8(turnByte);
-      return turnByte;
     }
 
     // Original: sub_45b5c0 at 0x45b5c0
@@ -517,20 +498,17 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b5e0 at 0x45b5e0
-    // Returns this.
     /** Increment drop notice counter word. */
     incrementDropNoticeCount() {
       this.dropNoticeCount = int16(this.dropNoticeCount + 1);
-      return this;
     }
 
     // Original: sub_45b600 at 0x45b600
-    // Stores the low byte of id. The original sets only the low byte of the return value (the stored byte).
+    // Stores the low byte of id.
     /** Set id of peer chosen to resupply this dropped player's turns. */
     setRecoveryPeerId(id: number) {
       const idByte = int8(id);
       this.recoveryPeerId = idByte;
-      return idByte;
     }
 
     // Original: sub_45b620 at 0x45b620
@@ -548,12 +526,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b660 at 0x45b660
-    // Stores the low word of reason. The original sets only the low 16 bits of the return value (the stored word).
+    // Stores the low word of reason.
     /** Store drop reason word. */
     setDropReason(reason: number) {
       const reasonWord = int16(reason);
       this.dropReason = reasonWord;
-      return reasonWord;
     }
 
     // Original: sub_45b680 at 0x45b680
@@ -570,12 +547,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b6c0 at 0x45b6c0
-    // Stores the low word of value. The original sets only the low 16 bits of the return value (the stored word).
+    // Stores the low word of value.
     /** Set player-table mark word; unmarked slots get deleted. */
     setListed(value: number) {
       const flag = int16(value);
       this.listedMark = flag;
-      return flag;
     }
 
     // Original: sub_45aa34 at 0x45aa34

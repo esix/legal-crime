@@ -110,10 +110,9 @@ export class CGameSessionInfo extends CRefItem {
 
     // Original: sub_436f60 at 0x436f60
     // CGameSessionInfo accessor.
-    /** Sets the chosen-session flag of this game-session record; returns it. */
+    /** Sets the chosen-session flag of this game-session record. */
     setSessionChosen(chosen: number) {
         this.chosenFlag = chosen | 0;
-        return chosen;
     }
 
     // Original: sub_43dff1 at 0x43dff1

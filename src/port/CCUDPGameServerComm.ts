@@ -335,34 +335,27 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_465ed7 at 0x465ed7
     // index is read as int16. Stores ms into retryTimeouts[index] when index < 3 (signed 16-bit compare).
-    // Only the low 16 bits of the result are meaningful in the original.
     /** Store resend timeout for retry index (0..2). */
     setRetryTimeout(index: number, ms: number) {
       const idx = int16(index);
       if (idx >= 3) {
-        // 16-bit result: the index; the upper half is stale in the original.
-        return idx;
+        return;
       }
       // Original bug: a negative index makes the original write before retryTimeouts (into keepAliveInterval and
       // lower fields); ported literally as an out-of-range Int32Array index, whose store is dropped.
       this.retryTimeouts[idx] = ms;
-      // Divergence: the original returns the low 16 bits of the object pointer, which cannot be represented; the
-      // object itself is returned instead.
-      return this;
     }
 
     // Original: sub_465f33 at 0x465f33
     /** Set keep-alive interval field (default 1500 ms). */
     setKeepAliveInterval(ms: number) {
       this.keepAliveInterval = ms | 0;
-      return ms;
     }
 
     // Original: sub_465f50 at 0x465f50
     /** Set in-flight packet window (default 2). */
     setSendWindow(count: number) {
       this.sendWindow = count | 0;
-      return count;
     }
 
     // Original: sub_465f70 at 0x465f70
@@ -377,12 +370,12 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     /** Slot 0x34: sets the keep-alive interval, not the player count. */
     setMaxPlayers(count: number) {
-      return this.setKeepAliveInterval(count);
+      this.setKeepAliveInterval(count);
     }
 
     /** Slot 0x3c: sets the send window to the player id. */
     deactivatePlayer(playerId: number) {
-      return this.setSendWindow(playerId);
+      this.setSendWindow(playerId);
     }
 
     /** Slot 0x40: the send window. */
@@ -422,20 +415,16 @@ export class CCUDPGameServerComm implements GameCommunication {
     // Original: sub_466368 at 0x466368
     // Stores timestamp into pingSentTicks[pingRingIndex] and advances pingRingIndex = (pingRingIndex + 1) %
     // PING_RING_SIZE.
-    // Returns the division quotient.
     /** Store ping timestamp into the 10-entry ring and advance index. */
     recordPingSent(timestamp: number) {
       this.pingSentTicks[this.pingRingIndex] = timestamp;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
-      const quotient = (this.pingRingIndex / PING_RING_SIZE) | 0;
       this.pingRingIndex = this.pingRingIndex % PING_RING_SIZE;
-      return quotient;
     }
 
     // Original: sub_466395 at 0x466395
     // Finds the pingSentTicks slot equal to the echoed timestamp; stores now - stamp into the matching
-    // roundTripSamples slot and resets the pingSentTicks slot to NO_PING_STAMP. Returns the stored difference, or the last
-    // pingSentTicks value read when no slot matches.
+    // roundTripSamples slot and resets the pingSentTicks slot to NO_PING_STAMP.
     /** Match echoed ping timestamp, store round-trip time sample. */
     recordPingReply(timestamp: number) {
       let i = 0;
@@ -448,11 +437,10 @@ export class CCUDPGameServerComm implements GameCommunication {
           value = (now - this.pingSentTicks[i]) | 0;
           this.roundTripSamples[i] = value;
           this.pingSentTicks[i] = NO_PING_STAMP;
-          return value;
+          return;
         }
         i = i + 1;
       } while (count > i);
-      return value;
     }
 
     // Original: sub_466400 at 0x466400

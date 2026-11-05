@@ -110,7 +110,7 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a0d0 at 0x45a0d0
-    // Refreshes lastSendTick; sets firstSendTick only while it is <= 0 (signed). Returns the last tick read.
+    // Refreshes lastSendTick; sets firstSendTick only while it is <= 0 (signed).
     /** Records the current tick as last-send time and as first-send time if not yet set. */
     stampSendTimes() {
         let tick = readTickCount() | 0;
@@ -119,7 +119,6 @@ export class CPacketAck extends CPacket {
             tick = readTickCount() | 0;
             this.firstSendTick = tick;
         }
-        return tick;
     }
 
     // Original: sub_45a0f8 at 0x45a0f8
@@ -181,7 +180,6 @@ export class CPacketAck extends CPacket {
         const lengthByte = (innerLength + headerLength + 2) & 0xff;
         this.payload[0] = lengthByte;
         this.payloadLength = int8(lengthByte) + 1;
-        return this.payloadLength;
     }
 
     // Original: sub_45a3a4 at 0x45a3a4
@@ -276,13 +274,12 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a8e4 at 0x45a8e4
-    // Only the low byte of playerId is read. Returns ackNumber.
+    // Only the low byte of playerId is read.
     /** Sets the sequence number, player id byte and ack number fields. */
     setHeader(sequence: number, playerId: number, ackNumber: number) {
         this.sequence = sequence | 0;
         this.playerId = int8(playerId);
         this.ackNumber = ackNumber | 0;
-        return ackNumber;
     }
 
     // Original: sub_45a932 at 0x45a932
@@ -297,7 +294,6 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a956 at 0x45a956
-    // Returns the temporary SOCKADDR_IN filled by copyAddressTo (a stack local in the original).
     /** Copies payload, length, header fields and peer address from another CPacketAck. */
     assignFromPacketAck(source: CPacketAck) {
         const len = source.getPayloadLength();
@@ -318,11 +314,9 @@ export class CPacketAck extends CPacket {
         dstAddr.sinPort = srcAddr.sinPort;                            // port
         dstAddr.sinAddr = srcAddr.sinAddr;                            // address
         dstAddr.sinZero.set(srcAddr.sinZero);                         // zero bytes
-        return srcAddr;
     }
 
     // Original: sub_45a9d0 at 0x45a9d0
-    // Returns the length.
     /** Copies only the payload bytes and length from another packet. */
     assignPayloadFrom(source: CPacket) {
         const len = source.getPayloadLength();
@@ -330,23 +324,18 @@ export class CPacketAck extends CPacket {
         this.setPayloadBytes(data, len);
         const newLen = source.getPayloadLength();
         this.payloadLength = newLen | 0;
-        return newLen;
     }
 
     // Original: sub_45b3d0 at 0x45b3d0
-    // Returns ackNumber.
     /** Stores the acknowledgement number. */
     setAckNumber(ackNumber: number) {
         this.ackNumber = ackNumber | 0;
-        return ackNumber;
     }
 
     // Original: sub_45b3f0 at 0x45b3f0
-    // Returns this.
     /** Increments the resend counter byte. */
     incrementResendCount() {
         this.resendCount = int8(this.resendCount + 1);
-        return this;
     }
 
     // Original: sub_45b6e0 at 0x45b6e0

@@ -267,7 +267,6 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_443150 at 0x443150
-    // Returns memmove's result (the payload).
     /** Clears the payload, copies up to 256 bytes into it and sets the length. */
     setPayloadBytes(sourceBytes: Uint8Array | Int8Array, byteCount: number) {
         const count = byteCount | 0;
@@ -280,9 +279,8 @@ export class CPacket extends CRefItem {
 
         // Original bug: a negative byteCount passes the signed clamp and memmove gets a huge size_t (the original
         // overruns the payload; the memmove shim throws on the first out-of-bounds write).
-        const result = memmove(dest, sourceBytes, copyLen);
+        memmove(dest, sourceBytes, copyLen);
         this.payloadLength = count;
-        return result;
     }
 
     // Original: sub_443197 at 0x443197

@@ -76,10 +76,9 @@ export class CStartNetScreen {
     serverSelectTick = 0;                                         // +0x2d8
 
     // Original: sub_41f070 at 0x41f070
-    /** Stores the server-reported player count shown on the screen; returns it. */
+    /** Stores the server-reported player count shown on the screen. */
     setOnlinePlayerCount(playerCount: number) {
       this.onlinePlayerCount = playerCount | 0;
-      return playerCount;
     }
 
     // Original: sub_433db0 at 0x433db0
@@ -181,10 +180,9 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434322 at 0x434322
-    /** Resets the chosen menu button to -1; returns this. */
+    /** Resets the chosen menu button to -1. */
     clearChosenButton() {
       this.chosenButton = -1;
-      return this;
     }
 
     // Original: sub_434366 at 0x434366

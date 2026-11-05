@@ -108,10 +108,10 @@ export interface GameCommunication {
     receiveMessagePacket(): CPacket | 0;
     /** Average round-trip time of the player (the server comm: of the server); on the peer-to-peer comm, 0 when it has no slot for the id. */
     getPlayerPing(playerId: number): number;
-    /** Peer-to-peer comm: store the player count (the mutex result, 0 when not taken). Server comm: set the keep-alive interval. */
-    setMaxPlayers(count: number): number;
-    /** Peer-to-peer comm: take the player's slots out of the game (the unlock result). Server comm: set the send window. */
-    deactivatePlayer(playerId: number): number;
+    /** Peer-to-peer comm: store the player count. Server comm: set the keep-alive interval. */
+    setMaxPlayers(count: number): void;
+    /** Peer-to-peer comm: take the player's slots out of the game. Server comm: set the send window. */
+    deactivatePlayer(playerId: number): void;
     /** Peer-to-peer comm: always 0. Server comm: the send window. */
     getCommStatus(): number;
     /** Peer-to-peer comm: always 0. Server comm: an empty function, whose stale return value is undefined here. */

@@ -257,8 +257,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458b83 at 0x458b83
-    // Spins until the mutex is taken, then takes every player slot with this id out of the game. Returns the
-    // unlock result.
+    // Spins until the mutex is taken, then takes every player slot with this id out of the game.
     deactivatePlayer(playerId: number) {
       let result;
       do {
@@ -277,8 +276,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           slot = slots.moveNext();
         } while (slot !== 0);
       }
-      result = this.unlock();
-      return result;
+      this.unlock();
     }
 
     // Original: sub_458bf2 at 0x458bf2
@@ -596,11 +594,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (idx < 3) {
         // Original bug: a negative index writes before the array in the original; the typed array ignores it.
         this.retryTimeouts[idx] = ms | 0;
-        // Divergence: the original returns the low 16 bits of the object address here; the port returns the object.
-        // No caller reads it.
-        return this;
       }
-      return idx & 0xffff;
     }
 
     // Original: sub_459e87 at 0x459e87
@@ -634,17 +628,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459f20 at 0x459f20
-    // Returns ms.
     setKeepAliveInterval(ms: number) {
       this.keepAliveInterval = ms | 0;
-      return ms;
     }
 
     // Original: sub_459f40 at 0x459f40
-    // Returns count.
     setSendWindow(count: number) {
       this.sendWindow = count | 0;
-      return count;
     }
 
     // Original: sub_459f60 at 0x459f60
@@ -654,14 +644,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459fa0 at 0x459fa0
-    // Stored under the mutex. Returns 0 if the lock failed, else the unlock result.
+    // Stored under the mutex; not stored if the lock failed.
     setMaxPlayers(count: number) {
-      let result = this.lock();
-      if (result !== 0) {
+      if (this.lock() !== 0) {
         this.maxPlayers = int16(count);
-        result = this.unlock();
+        this.unlock();
       }
-      return result;
     }
 
     // Original: sub_459fc8 at 0x459fc8
@@ -971,7 +959,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_4593e5 at 0x4593e5
     // Drains each in-game slot's turn packets into gamePacketQueue up to its TURN_ACK packet, whose sync phase gives
     // the new turn sequence and which is deleted. Then queues this player's TURN_BEGIN packet for (seq + 1) % 0x80
-    // and updates the statistics. Returns 0 on the early exit, else this.
+    // and updates the statistics.
     /** When all slots are ready, drains their packets, bumps the turn sequence and updates stats. */
     advanceTurnIfAllReady() {
       let allReady = 1;                                        // int16 flag
@@ -988,7 +976,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         } while (item !== 0);
       }
       if (allReady === 0) {
-        return 0;
+        return;
       }
       item = slots.moveFirst();
       if (item !== 0) {
@@ -1028,13 +1016,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (this.statsState === 0) {
         this.statsState = 1;
       }
-      return this;
     }
 
     // Original: sub_459d30 at 0x459d30
-    // Sends [dword 1][byte 2][dword 0][payload] with sendto to the address stored in addressSource. Returns 1 if
-    // sendto returned a positive count, else 0.
-    /** Sends packet's payload with a fixed header to addressSource's address; returns 1 on success. */
+    // Sends [dword 1][byte 2][dword 0][payload] with sendto to the address stored in addressSource.
+    /** Sends packet's payload with a fixed header to addressSource's address. */
     sendUnsequencedReply(packet: CPacketAck, addressSource: CPacketAck) {
       // written at mixed widths as raw bytes
       const sendBuf = new Uint8Array(0x10c);
@@ -1048,9 +1034,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       const addrOut = new SockAddrIn();
       const to = addressSource.copyAddressTo(addrOut);
       const sendLength = (packet.getPayloadLength() + 9) | 0;
-      const sent = sendto(this.socket, sendBuf, sendLength, 0, to, 0x10);
-      // (the original computes this branch-free: (-sent - (sent != 0)) >>> 31)
-      return (sent | 0) > 0 ? 1 : 0;
+      sendto(this.socket, sendBuf, sendLength, 0, to, 0x10);
     }
 
     // Original: sub_458200 at 0x458200

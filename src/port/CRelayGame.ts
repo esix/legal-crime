@@ -44,7 +44,6 @@ export class CRelayGame {
         } while (this.firstPlayer);
       }
       (this.logFile as BinaryFile).close();
-      return 0;
     }
 
     // Original: sub_442538 at 0x442538

@@ -61,12 +61,10 @@ export class CListServerLink {
     }
 
     // Original: sub_41f090 at 0x41f090
-    // Returns this.
     /** Sets the connected flag and zeroes the keepalive timestamp so a ping is sent at once. */
     markConnected() {
       this.connected = 1;
       this.lastKeepaliveTick = 0;
-      return this;
     }
 
     // Original: sub_4611f3 at 0x4611f3

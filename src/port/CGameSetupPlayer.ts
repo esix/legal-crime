@@ -97,7 +97,6 @@ export class CGameSetupPlayer extends CRefItem {
     /** Clears the presence flag at +0x58. */
     clearPresent() {
       this.presentFlag = 0;
-      return this;
     }
 
     // Original: sub_408e40 at 0x408e40

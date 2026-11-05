@@ -52,7 +52,6 @@ export class CGameOutput_Text extends CGameOutput {
     // Original: sub_405536 at 0x405536
     // Appends "\n", sets the length byte, copies packetText into a new CPacket and sends it through comm;
     // deletes the packet if the send returns 0.
-    // Returns the send result; if that was 0, the destructor's result.
     endWrite() {
         const text = this.packetText.subarray(1);
         const textLen = strlen(text);
@@ -68,18 +67,15 @@ export class CGameOutput_Text extends CGameOutput {
         // zero-extended length byte + 1
         const payloadLen = (buf[0] & 0xff) + 1;
         packet.setPayloadBytes(buf, payloadLen);
-        let result: number | CPacket = gameComm.sendPacket(packet);
-        if (result === 0) {
-            result = packet.destroy(1);
+        if (gameComm.sendPacket(packet) === 0) {
+            packet.destroy(1);
         }
-        return result;
     }
 
     // Original: sub_4055c6 at 0x4055c6
-    // Resets the cursor. Returns this.
+    // Resets the cursor.
     beginWrite() {
         this.writeCursor = 1;
-        return this;
     }
 
     // Original: sub_4053d4 at 0x4053d4
@@ -93,7 +89,7 @@ export class CGameOutput_Text extends CGameOutput {
     }
 
     // Original: sub_415044 at 0x415044
-    // Called on the world's output stream. Returns this.
+    // Called on the world's output stream.
     /** Writes the command type byte and command body to the stream if its type is nonzero. */
     writeCommand(command: CFactoryObject) {
         if (command.getFactoryId() !== 0) {
@@ -103,6 +99,5 @@ export class CGameOutput_Text extends CGameOutput {
             command.writeToStream(this);
             this.endWrite();
         }
-        return this;
     }
 }

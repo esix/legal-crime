@@ -38,19 +38,15 @@ export class CRelayPlayer {
     }
 
     // Original: sub_4428b0 at 0x4428b0
-    // Returns next.
     /** Sets the next-node link of a player node. */
     setNext(next: CRelayPlayer | 0) {
       this.nextNode = next;
-      return next;
     }
 
     // Original: sub_4428d0 at 0x4428d0
-    // Returns prev.
     /** Sets the previous-node link of a player node. */
     setPrev(prev: CRelayPlayer | 0) {
       this.prevNode = prev;
-      return prev;
     }
 
     // Original: sub_442945 at 0x442945
@@ -69,11 +65,9 @@ export class CRelayPlayer {
     }
 
     // Original: sub_442ab2 at 0x442ab2
-    // Returns state.
     /** Sets a player node's state (0 free, 1 joining, 2 active, 3 disconnected). */
     setState(state: number) {
       this.nodeState = state | 0;
-      return state;
     }
 
     // Original: sub_442ac8 at 0x442ac8

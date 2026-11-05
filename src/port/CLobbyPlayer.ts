@@ -65,10 +65,9 @@ export class CLobbyPlayer extends CRefItem {
     }
 
     // Original: sub_45fd30 at 0x45fd30
-    /** Clears the presence flag; returns this. */
+    /** Clears the presence flag. */
     clearPresentMark() {
         this.presentMark = 0;
-        return this;
     }
 
     // Original: sub_436d90 at 0x436d90

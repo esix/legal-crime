@@ -444,7 +444,6 @@ export function processCommPackets(app: CApp) {
         }
         packet = (app.gameComm as GameCommunication).receiveMessagePacket();
     }
-    return 0;
 }
 
 // Original: sub_41e140 at 0x41e140
