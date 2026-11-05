@@ -78,7 +78,8 @@ export function readSockAddr(addr: SockAddrIn, bytes: Uint8Array | Int8Array): v
 
 /**
  * memcpy(&addr->sin_addr, bytes, length), with a hostent's h_addr_list[0] and h_length. The length is 4 for an AF_INET
- * address; 12 would also fill sinZero. Any other non-zero length ends inside a field, which throws.
+ * address; 12 would also fill sinZero. Any other non-zero length would cut a field short or run past the struct, so it
+ * throws.
  */
 export function setSinAddr(addr: SockAddrIn, bytes: Uint8Array, length: number): void {
     if (length === 0) return;

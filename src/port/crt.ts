@@ -18,9 +18,9 @@
 //   - a typed array: a char[] or raw buffer. Any typed array is accessed through a Uint8Array view of its bytes, so
 //     memset / memmove of an Int16Array or Int32Array move bytes, exactly as the original does;
 //   - a JS string: a constant C string, read-only (its cp1251 bytes and a NUL).
-// memmove / memset take typed arrays only. Anything else throws an error. A C block operation on a struct or an array
-// of structs is written out at its call site in the port, usually with a helper next to the struct (port/sockets.ts,
-// CMapSetupControl.ts).
+// memmove / memset take typed arrays only; anything else throws an error (with a length of 0 they look at nothing). A C
+// block operation on a struct or an array of structs is written out at its call site in the port, usually with a helper
+// next to the struct (port/sockets.ts, CMapSetupControl.ts).
 //
 // Sections: byte operands; byte writes; the ctype table; char / string;
 // printf; scanf; floating point and pow; heap; time; rand; 64-bit integers; process.

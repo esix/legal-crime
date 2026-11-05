@@ -1,6 +1,6 @@
 // Abstract source of game input (saved-game file or network packet): typed reads of ints and strings within a
 // read pass. The base methods are empty.
-// Original: vtable 0x4764a0, size 0x8 (abstract; fields end at +0x7)., no base class.
+// Original: vtable 0x4764a0, size 0x8 (abstract; fields end at +0x7), no base class.
 // <imports>
 import { NULL } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";

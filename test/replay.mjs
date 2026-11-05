@@ -165,6 +165,7 @@ function stateDigest(G, gamePrototypes) {
         'gameTypeNames', 'tickerMessages']);
     let h = 0x811c9dc5;
     const mix = (v) => { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); h = Math.imul(h ^ 0x7c, 0x01000193); };
+    const HOST_CLASSES = new Set(['Object', 'Display', 'Surface', 'AudioSystem', 'Sound', 'Rect', 'Point', 'WinMsg', 'WndClass']);
     const seen = new Map();
     const visit = (v, text, pointers) => {
         const t = typeof v;
@@ -179,7 +180,12 @@ function stateDigest(G, gamePrototypes) {
             mix(Array.prototype.join.call(v, ',')); return;
         }
         const isGame = Array.isArray(v) || gamePrototypes.has(Object.getPrototypeOf(v));
-        if (!isGame) { mix('host'); return; }
+        if (!isGame) {
+            const className = Object.getPrototypeOf(v)?.constructor?.name;
+            if (!HOST_CLASSES.has(className)) throw new Error('state digest: ' + className + ' is neither a port/classes.ts export nor a known host class');
+            mix('host');
+            return;
+        }
         if (seen.has(v)) { mix('#' + seen.get(v)); return; }
         seen.set(v, seen.size);
         if (Array.isArray(v)) { mix('[' + v.length); for (const x of v) visit(x, text, pointers); return; }
@@ -191,6 +197,8 @@ function stateDigest(G, gamePrototypes) {
 
 // (Function declarations only: the child run starts before the module's top-level bindings are initialized.)
 // The prototypes of the classes the digest walks: everything port/classes.ts exports, without the Windows SDK structs.
+// Any other object is hashed only as "host", and must be of a class stateDigest lists in HOST_CLASSES: otherwise a game
+// class missing from classes.ts would silently drop out of the digest.
 function gameClassPrototypes(classes) {
     const prototypes = new Set(Object.values(classes).filter((v) => typeof v === 'function').map((c) => c.prototype));
     for (const c of [classes.Rect, classes.Point, classes.WinMsg, classes.WndClass]) prototypes.delete(c.prototype);

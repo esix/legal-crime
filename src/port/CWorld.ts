@@ -861,7 +861,6 @@ export class CWorld {
     }
 
     // Original: sub_43bd80 at 0x43bd80
-    // There is no bound check against the 200 entries.
     /** Copies count packed start positions and stores the count. */
     setStartPositions(points: MapStartPoint[], count: number) {
         const count16 = int16(count);
