@@ -4,7 +4,7 @@
 // relayServer.ts initGameSessionPool); the other methods are called only by each other.
 // Original: size 0x8c, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { cbyte, int16, int8 } from "../runtime/mem.ts";
 import { printf } from "./crt.ts";
 import { formatTurnMessage } from "./packets.ts";
@@ -13,21 +13,19 @@ import type { BinaryFile } from "./gameFiles.ts";
 // </imports>
 
 // CRelayGame has no vtable; its member functions are methods of this class. zeroInit(obj, 'CRelayGame') gives an object its prototype.
-export class CRelayGame {
-    declare logFile: BinaryFile | 0;
-    declare firstPlayer: CRelayPlayer | 0;
-    declare lastPlayer: CRelayPlayer | 0;
-    declare playerNodeCount: number;
-    declare connectedPlayerCount: number;
-    declare turnDoneCount: number;
-    declare currentTurn: number;
-    declare lastPlayerId: number;
-    declare logLength: number;
-    declare unused80: number;   // only zeroed by the layout initializer
-    declare unused84: number;   // only zeroed by the layout initializer
-    declare useState: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CRelayGame extends LayoutObject {
+    logFile: BinaryFile | 0 = 0;
+    firstPlayer: CRelayPlayer | 0 = 0;
+    lastPlayer: CRelayPlayer | 0 = 0;
+    playerNodeCount = 0;
+    connectedPlayerCount = 0;
+    turnDoneCount = 0;
+    currentTurn = 0;
+    lastPlayerId = 0;
+    logLength = 0;
+    unused80 = 0;   // only zeroed by the layout initializer
+    unused84 = 0;   // only zeroed by the layout initializer
+    useState = 0;
 
     // Original: sub_442432 at 0x442432
     // Array element constructor, run for all 1000 sessions.

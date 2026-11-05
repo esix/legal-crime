@@ -8,10 +8,10 @@
 // no game server is part of this code.
 // Original: vtable 0x491780, size 0x208, root class.
 // <imports>
-import { fieldPtrOf, initLayout } from "../runtime/layouts.ts";
+import { LayoutObject, fieldPtrOf } from "../runtime/layouts.ts";
 import { int16, int8, localRef, pack16, rd32, setLo16, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htonl, htons, inet_addr, ntohl, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
-import { LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
+import { CList, LINK_CONTROL_MSG, CONTROL_MSG, CPacket, CPacketAck, INITIAL_ROUND_TRIP_MS, NO_PING_STAMP, PING_RING_SIZE, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -19,7 +19,7 @@ import { isSequenceAtOrBefore, isSequenceBefore, isSequenceSuccessor } from "./p
 import { AF_INET, lookupLocalHost, NET_PORT, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { doNothing } from "./trivial.ts";
-import type { CList, GameCommunication } from "./classes.ts";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 
 // Timings, in ms.
@@ -43,35 +43,33 @@ export function runUdpServerCommThread(comm: CCUDPGameServerComm) {
 }
 
 // vtable 0x491780
-export class CCUDPGameServerComm implements GameCommunication {
-    declare socket: number;   // SOCKET, -1 when closed
-    declare serverPort: number;
-    declare mutex: number;   // mutex HANDLE, 0 when none
-    declare threadHandle: number;   // thread handle from _beginthread, -1 on failure
-    declare localAddress: SockAddrIn;
-    declare serverAddress: SockAddrIn;
-    declare serverHostName: string;
-    declare nextSendSequence: number;
-    declare receiveSequence: number;
-    declare queuedGamePacketCount: number;
-    declare keepAliveInterval: number;     // written (constructor, setKeepAliveInterval), never read: no keep-alives are sent
-    declare retryTimeouts: Int32Array;
-    declare sendWindow: number;
-    declare receiveQueue: CList<CPacketAck>;
-    declare sendQueue: CList<CPacketAck>;
-    declare gamePacketInbox: CList<CPacketAck>;
-    declare messagePacketInbox: CList<CPacket>;   // of CPacketAck and CPacket
-    declare awaitingAckList: CList<CPacketAck>;
-    declare localPlayerId: number;
-    declare maxPlayers: number;
-    declare isThreadRunning: number;
-    declare isPingEnabled: number;
-    declare lastPingTick: number;
-    declare roundTripSamples: Int32Array;
-    declare pingSentTicks: Int32Array;
-    declare pingRingIndex: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CCUDPGameServerComm extends LayoutObject implements GameCommunication {
+    socket = 0;   // SOCKET, -1 when closed
+    serverPort = 0;
+    mutex = 0;    // mutex HANDLE, 0 when none
+    threadHandle = 0;   // thread handle from _beginthread, -1 on failure
+    localAddress = new SockAddrIn();
+    serverAddress = new SockAddrIn();
+    serverHostName = "";
+    nextSendSequence = 0;
+    receiveSequence = 0;
+    queuedGamePacketCount = 0;
+    keepAliveInterval = 0;   // written (constructor, setKeepAliveInterval), never read: no keep-alives are sent
+    retryTimeouts = new Int32Array(3);
+    sendWindow = 0;
+    receiveQueue: CList<CPacketAck> = new CList();
+    sendQueue: CList<CPacketAck> = new CList();
+    gamePacketInbox: CList<CPacketAck> = new CList();
+    messagePacketInbox: CList<CPacket> = new CList();   // of CPacketAck and CPacket
+    awaitingAckList: CList<CPacketAck> = new CList();
+    localPlayerId = 0;
+    maxPlayers = 0;
+    isThreadRunning = 0;
+    isPingEnabled = 0;
+    lastPingTick = 0;
+    roundTripSamples = new Int32Array(10);
+    pingSentTicks = new Int32Array(10);
+    pingRingIndex = 0;
 
     // Original: sub_4654b3 at 0x4654b3
     // WSAStartup(1.1), creates the UDP socket, resolves the local host address into localAddress

@@ -6,12 +6,11 @@
 // Original: size 0x30, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { CDatagram, CPendingServerPacket, DATAGRAM_TYPE } from "./classes.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { CDatagram, CList, CPendingServerPacket, DATAGRAM_TYPE } from "./classes.ts";
 import { memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import type { CList } from "./classes.ts";
 // </imports>
 
 // While connected, a SERVER_PRESENCE keep-alive is queued every KEEPALIVE_PERIOD_MS; a pending packet sent more
@@ -20,15 +19,13 @@ const KEEPALIVE_PERIOD_MS = 30000;
 const MAX_RESENDS = 5;
 
 // CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
-export class CListServerLink {
-    declare pendingPackets: CList<CPendingServerPacket>;
-    declare sequenceNumber: number;
-    declare lastKeepaliveTick: number;
-    declare connected: number;
-    declare replyTick: number;
-    declare serverAddressBlock: Uint8Array;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CListServerLink extends LayoutObject {
+    pendingPackets: CList<CPendingServerPacket> = new CList();
+    sequenceNumber = 0;
+    lastKeepaliveTick = 0;
+    connected = 0;
+    replyTick = 0;
+    serverAddressBlock = new Uint8Array(16);
 
     // Original: sub_461180 at 0x461180
     // replyTick is not written.

@@ -14,13 +14,13 @@ import { G } from "../runtime/globals.ts";
 import { fieldPtrOf } from "../runtime/layouts.ts";
 import { int16, int8, localRef, pack16, rd32, setLo16, uint8, wr32 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, gethostname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
-import { LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
+import { CList, LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MSG, CPacket, CPacketAck, setClass, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { AF_INET, lookupLocalHost, NET_PORT, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
-import type { CList, GameCommunication } from "./classes.ts";
+import type { GameCommunication } from "./classes.ts";
 // </imports>
 
 // Timings, in ms.
@@ -58,39 +58,39 @@ export function runUdpCommNetworkThread(comm: CCUDPGameCommunication) {
 
 // vtable 0x48dee4
 export class CCUDPGameCommunication extends CGameCommunication implements GameCommunication {
-    declare socket: number;   // SOCKET, -1 when closed
-    declare hostName: string;
-    declare port: number;
-    declare mutex: number;   // mutex HANDLE, 0 when none
-    declare threadHandle: number;   // thread handle from _beginthread, -1 on failure
-    declare keepAliveInterval: number;
-    declare retryTimeouts: Int32Array;
-    declare sendWindow: number;
-    declare statsStartTick: number;
-    declare bytesReceived: number;
-    declare bytesSent: number;
-    declare packetsSent: number;
-    declare packetsReceived: number;
-    declare resendCount: number;
-    declare turnCount: number;
-    declare maxTurnElapsed: number;
-    declare creationTick: number;
-    declare unusedStat14c: number;
-    declare statsState: number;
-    declare keepAlivesSent: number;
-    declare unusedPacketList: CList<CPacket>;   // only constructed and drained
-    declare gamePacketQueue: CList<CPacketAck>;
-    declare messagePacketQueue: CList<CPacket>;   // of CPacketAck and CPacket
-    declare playerSlots: CList<CNetPlayerSlot>;
-    declare nextPlayerId: number;
-    declare playerTableParam: number;
-    declare isThreadRunning: number;
-    declare localPlayerId: number;
-    declare turnSequence: number;
-    declare localAddress: SockAddrIn;
-    declare maxPlayers: number;
-    declare isPingEnabled: number;
-    declare lastPingTick: number;
+    socket = 0;   // SOCKET, -1 when closed
+    hostName = "";
+    port = 0;
+    mutex = 0;    // mutex HANDLE, 0 when none
+    threadHandle = 0;   // thread handle from _beginthread, -1 on failure
+    keepAliveInterval = 0;
+    retryTimeouts = new Int32Array(3);
+    sendWindow = 0;
+    statsStartTick = 0;
+    bytesReceived = 0;
+    bytesSent = 0;
+    packetsSent = 0;
+    packetsReceived = 0;
+    resendCount = 0;
+    turnCount = 0;
+    maxTurnElapsed = 0;
+    creationTick = 0;
+    unusedStat14c = 0;
+    statsState = 0;
+    keepAlivesSent = 0;
+    unusedPacketList: CList<CPacket> = new CList();   // only constructed and drained
+    gamePacketQueue: CList<CPacketAck> = new CList();
+    messagePacketQueue: CList<CPacket> = new CList();   // of CPacketAck and CPacket
+    playerSlots: CList<CNetPlayerSlot> = new CList();
+    nextPlayerId = 0;
+    playerTableParam = 0;
+    isThreadRunning = 0;
+    localPlayerId = 0;
+    turnSequence = 0;
+    localAddress = new SockAddrIn();
+    maxPlayers = 0;
+    isPingEnabled = 0;
+    lastPingTick = 0;
     // Original: sub_4584b2 at 0x4584b2
     // WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
     // the first free local port in [NET_PORT.GAME, NET_PORT.GAME + 1) and stores that port in localAddress.

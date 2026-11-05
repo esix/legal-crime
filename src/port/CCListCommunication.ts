@@ -6,18 +6,17 @@
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtrOf, initLayout } from "../runtime/layouts.ts";
+import { LayoutObject, fieldPtrOf } from "../runtime/layouts.ts";
 import { cbyte, highInt16, int16, irem32, localRef, setLo16, uge, ult } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
-import { CDatagram, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
+import { CDatagram, CList, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
 import { cString, crtBeginThread, memmove, memset } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { AF_INET, isDottedQuad, listCommNetworkThreadMain, lookupLocalHost, NET_PORT, resolveHostInto, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
-import type { CList } from "./classes.ts";
 // </imports>
 
 // Timings, in ms (Sleep, the mutex wait, the keep-alive period).
@@ -44,26 +43,24 @@ const LICENCE_HANDSHAKE_TYPES_FIRST = DATAGRAM_TYPE.LICENCE_RESPONSE;
 const LICENCE_HANDSHAKE_TYPES_LAST = DATAGRAM_TYPE.LICENCE_CHALLENGE;
 
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
-export class CCListCommunication {
-    declare socket: number;   // SOCKET, -1 when closed
-    declare discoveryServerHostName: string;
-    declare discoveryServerPort: number;
-    declare discoveryServerAddress: SockAddrIn;
-    declare queueMutex: number;   // mutex HANDLE, 0 when none
-    declare outgoingQueue: CList<CDatagram>;
-    declare incomingQueue: CList<CDatagram>;
-    declare isRunning: number;
-    declare listServerList: CList<CNetAddress>;
-    declare licenceServerList: CList<CNetAddress>;
-    declare networkThread: number;   // thread handle from _beginthread, -1 on failure
-    declare clientId: number;
-    declare sessionId: number;
-    declare licenceId: number;
-    declare licenceServerAddress: SockAddrIn;
-    declare localListServerAddress: SockAddrIn;
-    declare challengeWord: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CCListCommunication extends LayoutObject {
+    socket = 0;   // SOCKET, -1 when closed
+    discoveryServerHostName = "";
+    discoveryServerPort = 0;
+    discoveryServerAddress = new SockAddrIn();
+    queueMutex = 0;   // mutex HANDLE, 0 when none
+    outgoingQueue: CList<CDatagram> = new CList();
+    incomingQueue: CList<CDatagram> = new CList();
+    isRunning = 0;
+    listServerList: CList<CNetAddress> = new CList();
+    licenceServerList: CList<CNetAddress> = new CList();
+    networkThread = 0;   // thread handle from _beginthread, -1 on failure
+    clientId = 0;
+    sessionId = 0;
+    licenceId = 0;
+    licenceServerAddress = new SockAddrIn();
+    localListServerAddress = new SockAddrIn();
+    challengeWord = 0;
 
     // Original: sub_419180 at 0x419180
     /** Returns the client id assigned by the server in message 0x15. */

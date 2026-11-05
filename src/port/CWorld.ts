@@ -37,10 +37,10 @@
 // a server comm; "Turns" in CGameCommunication.ts) and arrives through receiveNetworkCommand.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
-import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
+import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CObList, CPtr, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format, memmove } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
@@ -54,7 +54,7 @@ import { pickUniqueRandomName } from "./world/names.ts";
 import { chooseStepDirectionTowardGoal, findDetourWaypoint } from "./world/pathfinding.ts";
 import { computeVisibilityArea } from "./world/vision.ts";
 // </imports>
-import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CObList, CPlayer, CPoliceStation, CPtr, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
+import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CPlayer, CPoliceStation, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication } from "./classes.ts";
 import type { ElemPtr } from "../runtime/mem.ts";
 
 /**
@@ -97,61 +97,58 @@ const DEMO_TIME_LIMIT_HOURS = 0x384;
 const EVENT_TIMING_WINDOW_MS = 0x44c;
 
 // vtable 0x48d2f0
-export class CWorld {
-    // Fields in layout order (runtime/layouts.ts "CWorld").
-    declare mapWidth: number;
-    declare mapHeight: number;
-    declare halfMapWidth: number;
-    declare halfMapHeight: number;
-    declare cellGridRows: (Uint16Array | 0)[] | 0;  // per map row: the object id in each cell
-    declare objectTable: (CGameObject | 0)[] | 0;   // by object id
-    declare objectCount: number;
-    declare categoryLists: CObList<CGameObject | CVictoryCondition>[];   // by WORLD_LIST index, see WorldListItems
+export class CWorld extends LayoutObject {
+    mapWidth = 0;
+    mapHeight = 0;
+    halfMapWidth = 0;
+    halfMapHeight = 0;
+    cellGridRows: (Uint16Array | 0)[] | 0 = 0;   // per map row: the object id in each cell
+    objectTable: (CGameObject | 0)[] | 0 = 0;    // by object id
+    objectCount = 0;
+    categoryLists: CObList<CGameObject | CVictoryCondition>[] = Array.from({ length: 16 }, () => new CObList());   // by WORLD_LIST index, see WorldListItems
     // scheduler, timerObject: set by every constructor, never cleared
-    declare scheduler: CScheduler;
-    declare unused15e: number;          // never read or written (only zeroed by the layout)
-    declare localPlayer: CLocalPlayer | 0;
-    declare gameTime: CPtr;
-    declare syncIntervalMs: number;     // real milliseconds after which CTurnSyncTimer ends the local turn (1000)
-    declare gameRunning: number;        // set by showWelcomeMessageAtLocalHq, cleared when the game ends
-    declare timerObject: CTurnSyncTimer;
-    declare notifyCallback: WorldNotifyCallback | 0;
-    declare notifyContext: CApp | 0;
+    scheduler: CScheduler = NULL;
+    unused15e = 0;        // never read or written (only zeroed by the layout)
+    localPlayer: CLocalPlayer | 0 = 0;
+    gameTime = new CPtr();
+    syncIntervalMs = 0;   // real milliseconds after which CTurnSyncTimer ends the local turn (1000)
+    gameRunning = 0;      // set by showWelcomeMessageAtLocalHq, cleared when the game ends
+    timerObject: CTurnSyncTimer = NULL;
+    notifyCallback: WorldNotifyCallback | 0 = 0;
+    notifyContext: CApp | 0 = 0;
     // Set only by initSinglePlayerWorld (single player, from the 1 the caller passes); 0 in both network constructors. While set,
     // the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds network
     // players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
-    declare startsOwnTurns: number;
-    declare isNetworkGame: number;      // issued commands go to commandOutput, see issueCommand
-    declare localPlayerNumber: number;
-    declare playerCount: number;        // players taking part in the turns: the acks a turn waits for
-    declare phaseAckCount: number;      // CTurnAckControls counted for the current sync phase
-    declare isLocalTurnDone: number;    // the local turn of the current sync phase has ended (CTurnSyncTimer)
-    declare localSessionId: number;     // compared with a CAssignPlayerNumberControl's session id; never set to anything but 0
-    declare isEpisodeLoaded: number;
-    declare isLocalPlayerJoined: number;
-    declare isMapLoaded: number;
-    declare syncPhase: number;          // the current turn number (int8, wraps at 0x80), see "The game clock" above
-    declare startPositions: Uint32Array;    // packed cells of the map's start positions (setStartPositions)
-    declare startPositionCount: number;
-    declare isRandomStart: number;
+    startsOwnTurns = 0;
+    isNetworkGame = 0;     // issued commands go to commandOutput, see issueCommand
+    localPlayerNumber = 0;
+    playerCount = 0;       // players taking part in the turns: the acks a turn waits for
+    phaseAckCount = 0;     // CTurnAckControls counted for the current sync phase
+    isLocalTurnDone = 0;   // the local turn of the current sync phase has ended (CTurnSyncTimer)
+    localSessionId = 0;    // compared with a CAssignPlayerNumberControl's session id; never set to anything but 0
+    isEpisodeLoaded = 0;
+    isLocalPlayerJoined = 0;
+    isMapLoaded = 0;
+    syncPhase = 0;         // the current turn number (int8, wraps at 0x80), see "The game clock" above
+    startPositions = new Uint32Array(200);   // packed cells of the map's start positions (setStartPositions)
+    startPositionCount = 0;
+    isRandomStart = 0;
     // commandOutput, commandInput: set by initHostWorld and initJoiningWorld (the only classes they create); initSinglePlayerWorld
     // leaves them 0
-    declare commandOutput: CGameOutput_Text | 0;
-    declare commandInput: CGameInput_Packet | 0;
+    commandOutput: CGameOutput_Text | 0 = 0;
+    commandInput: CGameInput_Packet | 0 = 0;
     // The local player's income split in percent (float32), indexed by bribe body: 0 kept (savings), 1 army, 2 FBI,
     // 3 politicians, 4 police. Set from the budget sliders (gameScreen/budget.ts), sent with CBribeAllocationCommand.
-    declare bribeSharePercents: Float32Array;
-    declare isAlliedVictory: number;
-    declare initError: number;
+    bribeSharePercents = new Float32Array(5);
+    isAlliedVictory = 0;
+    initError = 0;
     // The world-wide legalization level (0..3) of each illegal kind, by ILLEGAL_KIND: raised by the HQ's LEGALIZE
     // commands (CHotelHQ.legalizeNextLevel), read by the income multipliers (player/economy.ts).
-    declare legalizationLevels: Int16Array;
-    declare startingMoney: number;
-    declare lastAppliedSyncPhase: number;   // the sync phase runSchedulerTick last advanced to (-1 before the first)
-    declare eventsPerTickBudget: number;    // runSchedulerTick's per-tick event quota
-    declare episodeIndex: number;           // index into EPISODE_FILE_NAMES of the loaded episode
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+    legalizationLevels = new Int16Array(6);
+    startingMoney = 0;
+    lastAppliedSyncPhase = 0;   // the sync phase runSchedulerTick last advanced to (-1 before the first)
+    eventsPerTickBudget = 0;    // runSchedulerTick's per-tick event quota
+    episodeIndex = 0;           // index into EPISODE_FILE_NAMES of the loaded episode
 
     // Original: sub_43ab22 at 0x43ab22
     // The id is read as an unsigned 16-bit value.

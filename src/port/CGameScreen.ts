@@ -24,12 +24,12 @@
 import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
 import { SOUND_SET, SOUND_SLOT_COUNT } from "./application/sound.ts";
-import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
+import { CAllyWindow, CHudButton, CInfoWindow, CMessageSendWindow, CMoneyWindow, CMsgLog, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
 import { openPrivateChatEntry, toggleChatEntry } from "./gameScreen/chatEntry.ts";
@@ -50,7 +50,7 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "./textStyle.ts";
 // </imports>
-import type { CGameObject, CHudButton, CLocalPlayer, CMapObject, CMsgLog, CWorld } from "./classes.ts";
+import type { CGameObject, CLocalPlayer, CMapObject, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CText, ElemPtr } from "../runtime/mem.ts";
 
@@ -70,73 +70,70 @@ const EDGE_SCROLL_STEP_PER_SECOND = 200;
 const EDGE_SCROLL_MAX_PER_SECOND = 1000;
 const EDGE_SCROLL_PAUSE_MS = 350;
 
-export class CGameScreen {
-    // Fields in layout order (runtime/layouts.ts "CGameScreen").
-    declare backSurface: Surface | 0;
-    declare buttonSurface: Surface | 0;
-    declare minimapSurface: Surface | 0;
-    declare palette: number;                       // never set
-    declare syncSurface: Surface | 0;
-    declare bloodSurface: Surface | 0;
-    declare menuSurface: Surface | 0;
-    declare sprites: CTileSet | 0;
-    declare hudButtons: CHudButton[];
-    declare tooltipButtonIndex: number;
-    declare sliderValues: Int32Array;
-    declare activeSlider: number;
-    declare scrollX: number;
-    declare scrollY: number;
-    declare world: CWorld;                         // set by the constructor (the world exists before the game screen)
-    declare selectionList: CObList;
-    declare rubberBandState: number;
-    declare rubberBandStartX: number;
-    declare rubberBandStartY: number;
-    declare rubberBandEndX: number;
-    declare rubberBandEndY: number;
+export class CGameScreen extends LayoutObject {
+    backSurface: Surface | 0 = 0;
+    buttonSurface: Surface | 0 = 0;
+    minimapSurface: Surface | 0 = 0;
+    palette = 0;            // never set
+    syncSurface: Surface | 0 = 0;
+    bloodSurface: Surface | 0 = 0;
+    menuSurface: Surface | 0 = 0;
+    sprites: CTileSet | 0 = 0;
+    hudButtons = Array.from({ length: 18 }, () => new CHudButton());
+    tooltipButtonIndex = 0;
+    sliderValues = new Int32Array(5);
+    activeSlider = 0;
+    scrollX = 0;
+    scrollY = 0;
+    world: CWorld = NULL;   // set by the constructor (the world exists before the game screen)
+    selectionList = new CObList();
+    rubberBandState = 0;
+    rubberBandStartX = 0;
+    rubberBandStartY = 0;
+    rubberBandEndX = 0;
+    rubberBandEndY = 0;
     // The command id of the armed large HUD button (getCommandCode() of the button clicked or hotkeyed), -1 = none.
     // Some readers index hudButtons with it, as the original does, and so read the wrong button for most ids: see the
     // `Original bug:` notes in gameScreen/mouse.ts (clickMinimap) and gameScreen/messages.ts (formatArmedCommandText).
-    declare armedCommand: number;
-    declare lastAnimTick: number;
-    declare colorTable: Uint16Array;
-    declare isMinimapTerrainReady: number;
-    declare mapViewLeft: number;
-    declare mapViewTop: number;
-    declare mapViewWidth: number;
-    declare mapViewHeight: number;
-    declare unused910: number;                     // set to 1 by handleObjectNotification on NOTIFY.PLAYER_ELIMINATED; never read
-    declare messageLog: CMsgLog;
-    declare edgeScrollDirX: number;
-    declare edgeScrollDirY: number;
-    declare isAnimFrameDue: number;
-    declare recruitButtonSlot: number;
-    declare recruitIconSprite: number;
-    declare isRecruitInProgress: number;
-    declare textEntryWidget: CTextWidget | 0;
-    declare hoveredMenuButton: number;
-    declare allyWindow: CAllyWindow | 0;
-    declare unitGroups: CObList[];
-    declare selectedGroupNumber: number;
-    declare messageSendWindow: CMessageSendWindow | 0;
-    declare textEntryMode: number;
-    declare createTick: number;
-    declare rankWindow: CRankWindow | 0;
-    declare markerAnimFrame: number;
-    declare markedObject: CMapObject | 0;
-    declare recruitOrderTick: number;
-    declare bloodAnimFrame: number;
-    declare syncPhaseSnapshot: number;
-    declare syncWaitStartTick: number;
-    declare isSyncWindowShown: number;
-    declare isBannerShown: number;
-    declare bannerText: string;
-    declare syncWindowText: string;
-    declare moneyWindow: CMoneyWindow | 0;
-    declare lastEdgeScrollTick: number;
-    declare edgeScrollSpeed: number;
-    declare infoWindow: CInfoWindow | 0;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+    armedCommand = 0;
+    lastAnimTick = 0;
+    colorTable = new Uint16Array(10);
+    isMinimapTerrainReady = 0;
+    mapViewLeft = 0;
+    mapViewTop = 0;
+    mapViewWidth = 0;
+    mapViewHeight = 0;
+    unused910 = 0;   // set to 1 by handleObjectNotification on NOTIFY.PLAYER_ELIMINATED; never read
+    messageLog = new CMsgLog();
+    edgeScrollDirX = 0;
+    edgeScrollDirY = 0;
+    isAnimFrameDue = 0;
+    recruitButtonSlot = 0;
+    recruitIconSprite = 0;
+    isRecruitInProgress = 0;
+    textEntryWidget: CTextWidget | 0 = 0;
+    hoveredMenuButton = 0;
+    allyWindow: CAllyWindow | 0 = 0;
+    unitGroups = Array.from({ length: 10 }, () => new CObList());
+    selectedGroupNumber = 0;
+    messageSendWindow: CMessageSendWindow | 0 = 0;
+    textEntryMode = 0;
+    createTick = 0;
+    rankWindow: CRankWindow | 0 = 0;
+    markerAnimFrame = 0;
+    markedObject: CMapObject | 0 = 0;
+    recruitOrderTick = 0;
+    bloodAnimFrame = 0;
+    syncPhaseSnapshot = 0;
+    syncWaitStartTick = 0;
+    isSyncWindowShown = 0;
+    isBannerShown = 0;
+    bannerText = "";
+    syncWindowText = "";
+    moneyWindow: CMoneyWindow | 0 = 0;
+    lastEdgeScrollTick = 0;
+    edgeScrollSpeed = 0;
+    infoWindow: CInfoWindow | 0 = 0;
 
     // Original: sub_408e20 at 0x408e20
     /** Clears the banner-visible flag. */

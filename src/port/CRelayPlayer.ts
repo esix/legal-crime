@@ -4,21 +4,19 @@
 // relayServer.ts initPlayerNodePool); the other methods are called only by CRelayGame's, which are dead too.
 // Original: size 0x80, no vtable (static array of 1000 entries).
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import type { CRelayGame } from "./classes.ts";
 // </imports>
 
-export class CRelayPlayer {
-    declare session: CRelayGame | 0;
-    declare sentOffset: number;
-    declare prevNode: CRelayPlayer | 0;
-    declare nextNode: CRelayPlayer | 0;
-    declare nodeState: number;   // 0 free, 1 joining, 2 active, 3 disconnected
-    declare ackedTurn: number;
-    declare playerId: number;
-    declare startOffset: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CRelayPlayer extends LayoutObject {
+    session: CRelayGame | 0 = 0;
+    sentOffset = 0;
+    prevNode: CRelayPlayer | 0 = 0;
+    nextNode: CRelayPlayer | 0 = 0;
+    nodeState = 0;   // 0 free, 1 joining, 2 active, 3 disconnected
+    ackedTurn = 0;
+    playerId = 0;
+    startOffset = 0;
 
     // Original: sub_442930 at 0x442930
     // Called for every pool entry at startup.

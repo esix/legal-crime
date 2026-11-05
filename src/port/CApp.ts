@@ -35,7 +35,7 @@ import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { cadd, cbyte, highUint16, idiv32, int16, ugt, uint16 } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
@@ -45,7 +45,7 @@ import { deleteListCommunication } from "./application/menuScreens.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import { SOUND_SET, SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
-import { CCListCommunication, CCreditsScreen, CGameEndScreen, CGameScreen, CInfoWindow, CJoinGameScreen, CLicenceScreen, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
+import { CAppConfig, CAppStats, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameList, CGameScreen, CGameSetupPlayerList, CInfoWindow, CJoinGameScreen, CKickedGameList, CLicenceScreen, CListServerLink, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CServerList, CSoundSlot, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
@@ -61,7 +61,7 @@ import type { CText } from "../runtime/mem.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CursorHandle, HostModule, Hwnd } from "../host/state.ts";
 // </imports>
-import type { CAppConfig, CAppStats, CGameList, CGameObject, CGameSetupPlayerList, CKickedGameList, CListServerLink, CServerList, CSoundSlot, CTextWidget, GameCommunication } from "./classes.ts";
+import type { CGameObject, CTextWidget, GameCommunication } from "./classes.ts";
 
 // Window message carrying a CWorld notification (NOTIFY code, object) to windowProc; posted by forwardWorldNotify.
 const WM_WORLD_NOTIFY = 0x3e9;
@@ -99,73 +99,70 @@ export const INFO_WINDOW_MODE = {
 } as const;
 
 // CApp has no vtable; its member functions are methods of this class (create one with new CApp()).
-export class CApp {
-    // Fields in layout order (runtime/layouts.ts "CApp", 0x10844 bytes in the original).
-    declare display: Display | 0;
-    declare primarySurface: Surface | 0;
-    declare backBuffer: Surface | 0;
-    declare isActive: number;
-    declare arrowCursor: CursorHandle | 0;         // cursor handles (LoadCursorA)
-    declare gotoCursor: CursorHandle | 0;
-    declare attackCursor: CursorHandle | 0;
-    declare protectCursor: CursorHandle | 0;
-    declare cursorIndex: number;
-    declare mainMenu: CMainMenuScreen | 0;
-    declare creditsScreen: CCreditsScreen | 0;
-    declare preferencesScreen: CPreferencesScreen | 0;
-    declare newGameScreen: CNewGameScreen | 0;
-    declare joinGameScreen: CJoinGameScreen | 0;
-    declare startNetScreen: CStartNetScreen | 0;
-    declare gameEndScreen: CGameEndScreen | 0;
-    declare scenarioScreen: CScenarioScreen | 0;
-    declare videoPlayer: CVideoPlayer | 0;
-    declare isInGame: number;
-    declare gameScreen: CGameScreen | 0;
-    declare font14: Font | 0;
-    declare font16: Font | 0;
-    declare font24Bold: Font | 0;
-    declare font16Bold: Font | 0;
-    declare font28Bold: Font | 0;
-    declare listCommunication: CCListCommunication | 0;
-    declare gameList: CGameList;
-    declare lastHousekeepingTick: number;
-    declare hostAddress: string;
-    declare hostPort: number;
-    declare isJoinPending: number;
-    declare joinViaServer: number;
-    declare joinRetryCount: number;
-    declare gameComm: GameCommunication | 0;
-    declare audio: AudioSystem | 0;
-    declare soundSlots: CSoundSlot[];
-    declare config: CAppConfig;
-    declare focusedWidget: CTextWidget | 0;
-    declare world: CWorld | 0;
-    declare isHost: number;
-    declare hasGameStarted: number;
-    declare infoWindow: CInfoWindow | 0;
-    declare infoWindowMode: number;                 // INFO_WINDOW_MODE
-    declare gameEndMessage: string;
-    declare hasWon: number;
-    declare schedulerStepMs: number;
-    declare avgFrameMs: number;
-    declare timerPeriodMs: number;
-    declare schedulerTimeSum: number;
-    declare frameTimeSum: number;
-    declare lastSyncPhase: number;
-    declare syncPhaseSamples: number;
-    declare frameSamples: number;
-    declare licenceScreen: CLicenceScreen | 0;
-    declare stats: CAppStats;
-    declare soundVolume: number;
-    declare musicVolume: number;
-    declare listServerLink: CListServerLink;
-    declare lastAnnounceTick: number;
-    declare isCharTranslationOn: number;
-    declare serverList: CServerList;
-    declare playerList: CGameSetupPlayerList;
-    declare kickedGames: CKickedGameList;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CApp extends LayoutObject {
+    display: Display | 0 = 0;
+    primarySurface: Surface | 0 = 0;
+    backBuffer: Surface | 0 = 0;
+    isActive = 0;
+    arrowCursor: CursorHandle | 0 = 0;   // cursor handles (LoadCursorA)
+    gotoCursor: CursorHandle | 0 = 0;
+    attackCursor: CursorHandle | 0 = 0;
+    protectCursor: CursorHandle | 0 = 0;
+    cursorIndex = 0;
+    mainMenu: CMainMenuScreen | 0 = 0;
+    creditsScreen: CCreditsScreen | 0 = 0;
+    preferencesScreen: CPreferencesScreen | 0 = 0;
+    newGameScreen: CNewGameScreen | 0 = 0;
+    joinGameScreen: CJoinGameScreen | 0 = 0;
+    startNetScreen: CStartNetScreen | 0 = 0;
+    gameEndScreen: CGameEndScreen | 0 = 0;
+    scenarioScreen: CScenarioScreen | 0 = 0;
+    videoPlayer: CVideoPlayer | 0 = 0;
+    isInGame = 0;
+    gameScreen: CGameScreen | 0 = 0;
+    font14: Font | 0 = 0;
+    font16: Font | 0 = 0;
+    font24Bold: Font | 0 = 0;
+    font16Bold: Font | 0 = 0;
+    font28Bold: Font | 0 = 0;
+    listCommunication: CCListCommunication | 0 = 0;
+    gameList = new CGameList();
+    lastHousekeepingTick = 0;
+    hostAddress = "";
+    hostPort = 0;
+    isJoinPending = 0;
+    joinViaServer = 0;
+    joinRetryCount = 0;
+    gameComm: GameCommunication | 0 = 0;
+    audio: AudioSystem | 0 = 0;
+    soundSlots = Array.from({ length: 205 }, () => new CSoundSlot());
+    config = new CAppConfig();
+    focusedWidget: CTextWidget | 0 = 0;
+    world: CWorld | 0 = 0;
+    isHost = 0;
+    hasGameStarted = 0;
+    infoWindow: CInfoWindow | 0 = 0;
+    infoWindowMode = 0;                  // INFO_WINDOW_MODE
+    gameEndMessage = "";
+    hasWon = 0;
+    schedulerStepMs = 0;
+    avgFrameMs = 0;
+    timerPeriodMs = 0;
+    schedulerTimeSum = 0;
+    frameTimeSum = 0;
+    lastSyncPhase = 0;
+    syncPhaseSamples = 0;
+    frameSamples = 0;
+    licenceScreen: CLicenceScreen | 0 = 0;
+    stats = new CAppStats();
+    soundVolume = 0;
+    musicVolume = 0;
+    listServerLink = new CListServerLink();
+    lastAnnounceTick = 0;
+    isCharTranslationOn = 0;
+    serverList = new CServerList();
+    playerList = new CGameSetupPlayerList();
+    kickedGames = new CKickedGameList();
 
     // Original: sub_4072c0 at 0x4072c0
     /** Stores the focused text widget pointer. */
