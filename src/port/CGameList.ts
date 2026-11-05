@@ -4,7 +4,7 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16, ugt } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
@@ -26,11 +26,9 @@ export const GAME_SORT = {
 } as const;
 
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
-export class CGameList {
-    declare gameRecords: CList<CGameSessionInfo>;
-    declare sortMode: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CGameList extends LayoutObject {
+    gameRecords: CList<CGameSessionInfo> = new CList();
+    sortMode = 0;
 
     // Original: sub_43e0b0 at 0x43e0b0
     // Returns this.

@@ -11,12 +11,12 @@ import type { CDatagram } from "./classes.ts";
 
 // vtable 0x48e4c4
 export class CLobbyPlayer extends CRefItem {
-    declare nameText: string;
-    declare infoText: string;
-    declare playerKey: number;   // the lobby's key for the player: matches later LOBBY_PLAYER records to this entry
-    declare sequence: number;    // the sequence number of the record that created the entry (never read)
-    declare presentMark: number;
-    declare isValid: number;
+    nameText = "";
+    infoText = "";
+    playerKey = 0;   // the lobby's key for the player: matches later LOBBY_PLAYER records to this entry
+    sequence = 0;    // the sequence number of the record that created the entry (never read)
+    presentMark = 0;
+    isValid = 0;
     // Original: sub_45fce0 at 0x45fce0
     // Deleting destructor.
     destroy(flags: number) {

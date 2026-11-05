@@ -31,13 +31,13 @@ export const LINK_CONTROL_MSG = {
 
 // vtable 0x48df48
 export class CPacketAck extends CPacket {
-    declare sequence: number;
-    declare playerId: number;
-    declare ackNumber: number;
-    declare resendCount: number;
-    declare peerAddress: SockAddrIn;
-    declare lastSendTick: number;
-    declare firstSendTick: number;
+    sequence = 0;
+    playerId = 0;
+    ackNumber = 0;
+    resendCount = 0;
+    peerAddress = new SockAddrIn();
+    lastSendTick = 0;
+    firstSendTick = 0;
     // Original: sub_45b410 at 0x45b410
     // Deleting destructor.
     destroy(flags: number) {

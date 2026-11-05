@@ -21,14 +21,14 @@ export const PING_FAIR_MS = 1500;
 
 // vtable 0x48d8c4
 export class CGameSetupPlayer extends CRefItem {
-    declare playerId: number;
-    declare readyFlag: number;
-    declare playerName: string;
-    declare unusedValue20: number;   // written from every player-info message (always 0), never read
-    declare infoText: string;
-    declare presentFlag: number;
-    declare selectedFlag: number;
-    declare clientId: number;
+    playerId = 0;
+    readyFlag = 0;
+    playerName = "";
+    unusedValue20 = 0;   // written from every player-info message (always 0), never read
+    infoText = "";
+    presentFlag = 0;
+    selectedFlag = 0;
+    clientId = 0;
     // Original: sub_444d20 at 0x444d20
     // Deleting destructor (vtable slot +0).
     destroy(flags: number) {

@@ -2,7 +2,7 @@
 // CGameServerEntry items kept sorted by sortMode (SERVER_SORT).
 // Original: size 0x14, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { CGameServerEntry, CList, DATAGRAM_TYPE } from "./classes.ts";
 import { strcmp } from "./crt.ts";
 import { LIST_INSERT } from "./ids.ts";
@@ -17,11 +17,9 @@ export const SERVER_SORT = {
 } as const;
 
 // CServerList has no vtable; its member functions are methods of this class (create one with new CServerList()).
-export class CServerList {
-    declare records: CList<CGameServerEntry>;
-    declare sortMode: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CServerList extends LayoutObject {
+    records: CList<CGameServerEntry> = new CList();
+    sortMode = 0;
 
     // Original: sub_45ef50 at 0x45ef50
     /** Constructor: initializes the record list and sets sort mode to 0. */

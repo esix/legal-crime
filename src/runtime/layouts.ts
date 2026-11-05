@@ -198,32 +198,12 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.replyTick = 0;
         o.serverAddressBlock = new Uint8Array(16);
     }],
-    // CServerList — no vtable, size 0x14
-    "CServerList": [null, (o) => {
-        o.records = zeroInit({}, "CList");
-        o.sortMode = 0;
-    }],
-    // CKickedGameList — no vtable, size 0x10
-    "CKickedGameList": [null, (o) => {
-        o.entries = zeroInit({}, "CList");
-    }],
-    // CGameList — no vtable, size 0x14
-    "CGameList": [null, (o) => {
-        o.gameRecords = zeroInit({}, "CList");
-        o.sortMode = 0;
-    }],
     // CBlockBase — vtable 0x47caa8, size 0x64, base CStaticObject (inferred: derived CCityBlock is 0x68 and owns +0x64)
     "CBlockBase": ["CStaticObject", (o) => {
         o.cellRangeX = 0;
         o.cellRangeY = 0;
         o.collectorRecords = zeroInit({}, "CCollectorList");
         o.brownoutUntil = zeroInit({}, "CPtr");
-    }],
-    // CDatagram — vtable 0x48d6b8, size 0x11c, base CRefItem
-    "CDatagram": ["CRefItem", (o) => {
-        o.payload = new Uint8Array(256);
-        o.payloadLength = 0;
-        o.peerAddress = new Int8Array(16);
     }],
     // CBusinessBuilding — vtable 0x4803cc, size 0xd8, base CStaticObject
     "CBusinessBuilding": ["CStaticObject", (o) => {
@@ -759,30 +739,8 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.licenceNumbers = new Int32Array(7);
         o.numberInputs = Array.from({ length: 7 }, () => zeroInit({}, "CTextWidget"));
     }],
-    // CList — no vtable, size 0x10
-    "CList": [null, (o) => {
-        o.head = 0;
-        o.tail = 0;
-        o.cursor = 0;
-        o.itemCount = 0;
-    }],
-    // CListNode — vtable 0x478f70, size 0x18, base CRefItem
-    "CListNode": ["CRefItem", (o) => {
-        o.next = 0;
-        o.prev = 0;
-        o.item = 0;
-        o.sortKey = 0;
-    }],
-    // CStringKeyListNode — vtable 0x4777e4, size 0x1c, base CListNode
-    "CStringKeyListNode": ["CListNode", (o) => {
-        o.unknown18 = 0;
-    }],
     // CLocalPlayer — vtable 0x488f5c, size 0x1d4, base CPlayer
     "CLocalPlayer": ["CPlayer", (o) => {
-    }],
-    // CMapList — no vtable, size 0x10
-    "CMapList": [null, (o) => {
-        o.maps = zeroInit({}, "CList");
     }],
     // CMapObject — vtable 0x48b768, size 0x28, base CGameObject (inferred)
     "CMapObject": ["CGameObject", (o) => {
@@ -804,11 +762,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
     // CMsgLog — no vtable, size 0x10
     "CMsgLog": [null, (o) => {
         o.messages = zeroInit({}, "CList");
-    }],
-    // CTickerTextList — no vtable, size 0x14
-    "CTickerTextList": [null, (o) => {
-        o.messages = zeroInit({}, "CList");
-        o.selectedIndex = 0;
     }],
     // CVictoryCondition — vtable 0x491370, size 0x4 (abstract; vtable only)
     "CVictoryCondition": [null, (o) => {
@@ -893,32 +846,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
     // CLocalPlayerDeadCondition — vtable 0x491424, size 0x4, base CVictoryCondition
     "CLocalPlayerDeadCondition": ["CVictoryCondition", (o) => {
     }],
-    // CNetPlayerSlot — vtable 0x48df50, size 0xe0, base CRefItem
-    "CNetPlayerSlot": ["CRefItem", (o) => {
-        o.outgoingQueue = zeroInit({}, "CList");
-        o.unackedList = zeroInit({}, "CList");
-        o.receivedList = zeroInit({}, "CList");
-        o.turnPacketList = zeroInit({}, "CList");
-        o.archivedTurnList = zeroInit({}, "CList");
-        o.nextSendSeq = 0;
-        o.lastInOrderSeq = 0;
-        o.lastReceiveTick = 0;
-        o.lastSendTick = 0;
-        o.turnAckCount = 0;
-        o.inGameFlag = 0;
-        o.connectedFlag = 0;
-        o.dropNoticeCount = 0;
-        o.dropTurn = 0;
-        o.recoveryPeerId = 0;
-        o.dropReason = 0;
-        o.listedMark = 0;
-        o.peerAddress = zeroInit({}, "SOCKADDR_IN");
-        o.playerId = 0;
-        o.senderId = 0;
-        o.roundTripSamples = new Int32Array(10);
-        o.pingSentTicks = new Int32Array(10);
-        o.pingRingIndex = 0;
-    }],
     // CNewGameScreen — no vtable, size 0x510
     "CNewGameScreen": [null, (o) => {
         o.backgroundSurface = 0;
@@ -947,41 +874,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.gameDescriptionInput = zeroInit({}, "CTextWidget");
         o.lastDescriptionLength = 0;
         o.isJoinRequestSent = 0;
-    }],
-    // CObList — vtable 0x475910, size 0x14
-    "CObList": [null, (o) => {
-        o.items = zeroInit({}, "CList");
-    }],
-    // CCollectorList — vtable 0x47ca98, size 0x14
-    "CCollectorList": [null, (o) => {
-        o.items = zeroInit({}, "CList");
-    }],
-    // CSchedulerBucket — vtable 0x477828, size 0x14 (embedded only)
-    "CSchedulerBucket": [null, (o) => {
-        o.items = zeroInit({}, "CList");
-    }],
-    // CCoarseSchedulerBucket — vtable 0x477864, size 0x14 (embedded only)
-    "CCoarseSchedulerBucket": [null, (o) => {
-        o.items = zeroInit({}, "CList");
-    }],
-    // CGameSetupPlayerList — no vtable, size 0x10
-    "CGameSetupPlayerList": [null, (o) => {
-        o.items = zeroInit({}, "CList");
-    }],
-    // CPacket — vtable 0x48d81c, size 0x10c, base CRefItem
-    "CPacket": ["CRefItem", (o) => {
-        o.payload = new Uint8Array(256);
-        o.payloadLength = 0;
-    }],
-    // CPacketAck — vtable 0x48df48, size 0x134, base CPacket
-    "CPacketAck": ["CPacket", (o) => {
-        o.sequence = 0;
-        o.playerId = 0;
-        o.ackNumber = 0;
-        o.resendCount = 0;
-        o.peerAddress = zeroInit({}, "SOCKADDR_IN");
-        o.lastSendTick = 0;
-        o.firstSendTick = 0;
     }],
     // CPlayer — vtable 0x488858, size 0x1d4, base CGameObject
     "CPlayer": ["CGameObject", (o) => {
@@ -1045,156 +937,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.tm_yday = 0;
         o.tm_isdst = 0;
     }],
-    // CRefItem — vtable 0x477800, size 0x8 (root; fields end at +0x7)
-    "CRefItem": [null, (o) => {
-        o.tag = 0;
-        o.refCount = 0;
-    }],
-    // CScheduledEvent — vtable 0x4777f0, size 0x14, base CObjectRef
-    "CScheduledEvent": ["CObjectRef", (o) => {
-        o.scheduledTime = zeroInit({}, "CPtr");
-        o.eventCode = 0;
-    }],
-    // CObjectRef — vtable 0x4777f8, size 0xc, base CRefItem
-    "CObjectRef": ["CRefItem", (o) => {
-        o.target = 0;
-    }],
-    // CCollectorRecord — vtable 0x47cf20, size 0x18, base CRefItem
-    "CCollectorRecord": ["CRefItem", (o) => {
-        o.ownerId = 0;
-        o.collectorId = 0;
-        o.collectorActive = 0;
-        o.timeStamp = zeroInit({}, "CPtr");
-        o.unused14 = 0;
-    }],
-    // CMessageLogEntry — vtable 0x48d48c, size 0x114, base CRefItem
-    "CMessageLogEntry": ["CRefItem", (o) => {
-        o.text = "";
-        o.creationTick = 0;
-        o.location = 0;
-        o.messageKind = 0;
-    }],
-    // CGameSessionInfo — vtable 0x48d620, size 0x11c, base CRefItem
-    "CGameSessionInfo": ["CRefItem", (o) => {
-        o.sessionId = 0;
-        o.versionCode = 0;
-        o.hostPlayerName = "";
-        o.playerCount = 0;
-        o.maxPlayers = 0;
-        o.gameTitle = "";
-        o.versionText = "";
-        o.hostLocation = "";
-        o.gameType = 0;
-        o.description = "";
-        o.mapName = "";
-        o.chosenFlag = 0;
-        o.isValid = 0;
-        o.address = zeroInit({}, "SOCKADDR_IN");
-        o.hostName = "";
-        o.port = 0;
-    }],
-    // CNetAddress — vtable 0x48d6b0, size 0x1c, base CRefItem
-    "CNetAddress": ["CRefItem", (o) => {
-        o.sinFamily = 0;
-        o.sinPort = 0;
-        o.sinAddr = 0;
-        o.isActive = 0;
-    }],
-    // CGameSetupPlayer — vtable 0x48d8c4, size 0x64, base CRefItem
-    "CGameSetupPlayer": ["CRefItem", (o) => {
-        o.playerId = 0;
-        o.readyFlag = 0;
-        o.playerName = "";
-        o.unusedValue20 = 0;
-        o.infoText = "";
-        o.presentFlag = 0;
-        o.selectedFlag = 0;
-        o.clientId = 0;
-    }],
-    // CTcpClientConnection — vtable 0x48d8d0, size 0x1c, base CRefItem
-    "CTcpClientConnection": ["CRefItem", (o) => {
-        o.errorCode = 0;
-        o.socket = 0;
-        o.playerNode = 0;
-        o.server = 0;
-        o.state = 0;
-    }],
-    // CMapListEntry — vtable 0x48dda8, size 0x210, base CRefItem
-    "CMapListEntry": ["CRefItem", (o) => {
-        o.mapName = "";
-        o.displayText = "";
-        o.selected = 0;
-        o.playerCount = 0;
-    }],
-    // CAllyWindowIcon — vtable 0x48e228, size 0x18, base CRefItem
-    "CAllyWindowIcon": ["CRefItem", (o) => {
-        o.player = 0;
-        o.world = 0;
-        o.iconX = 0;
-        o.iconY = 0;
-    }],
-    // CTickerText — vtable 0x48e234, size 0x108, base CRefItem
-    "CTickerText": ["CRefItem", (o) => {
-        o.messageText = "";
-    }],
-    // CMessageSendIcon — vtable 0x48e390, size 0x18, base CRefItem
-    "CMessageSendIcon": ["CRefItem", (o) => {
-        o.player = 0;
-        o.world = 0;
-        o.iconX = 0;
-        o.iconY = 0;
-    }],
-    // CGameServerEntry — vtable 0x48e48c, size 0xcc, base CRefItem
-    "CGameServerEntry": ["CRefItem", (o) => {
-        o.nameText = "";
-        o.commentText = "";
-        o.entryNumber = 0;
-        o.lastParseOk = 0;
-        o.selectedFlag = 0;
-        o.isValid = 0;
-        o.address = zeroInit({}, "SOCKADDR_IN");
-    }],
-    // CPendingLobbyMessage — vtable 0x48e4a4, size 0x14, base CRefItem
-    "CPendingLobbyMessage": ["CRefItem", (o) => {
-        o.lastSendTick = 0;
-        o.packet = 0;
-        o.ackId = 0;
-    }],
-    // CLobbyChatLine — vtable 0x48e4bc, size 0x138, base CRefItem
-    "CLobbyChatLine": ["CRefItem", (o) => {
-        o.text = "";
-        o.lineOffsets = new Int32Array(10);
-        o.lineCount = 0;
-        o.messageId = 0;
-        o.lines = [];
-    }],
-    // CLobbyPlayer — vtable 0x48e4c4, size 0x88, base CRefItem
-    "CLobbyPlayer": ["CRefItem", (o) => {
-        o.nameText = "";
-        o.infoText = "";
-        o.playerKey = 0;
-        o.sequence = 0;
-        o.presentMark = 0;
-        o.isValid = 0;
-    }],
-    // CPendingServerPacket — vtable 0x48e7f4, size 0x14, base CRefItem
-    "CPendingServerPacket": ["CRefItem", (o) => {
-        o.lastSendTick = 0;
-        o.packet = 0;
-        o.sendCount = 0;
-    }],
-    // CMoneyRecipient — vtable 0x491358, size 0x10, base CRefItem
-    "CMoneyRecipient": ["CRefItem", (o) => {
-        o.player = 0;
-        o.checked = 0;
-    }],
-    // CKickedGameEntry — vtable 0x491440, size 0x24, base CRefItem
-    "CKickedGameEntry": ["CRefItem", (o) => {
-        o.sessionId = 0;
-        o.hostName = "";
-        o.port = 0;
-        o.timestamp = 0;
-    }],
     // CResidentialBuilding — vtable 0x475790, size 0x48, base CStaticObject
     "CResidentialBuilding": ["CStaticObject", (o) => {
         o.inhabitants = 0;
@@ -1207,23 +949,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
     }],
     // CRoad_S — vtable 0x47d230, size 0x44, base CRoad
     "CRoad_S": ["CRoad", (o) => {
-    }],
-    // CScheduler — vtable 0x477808, size 0x28
-    "CScheduler": [null, (o) => {
-        o.pages = 0;
-        o.yearOverflowCount = 0;
-        o.currentDay = 0;
-        o.currentHour = 0;
-        o.currentMinute = 0;
-        o.cursorPage = 0;
-        o.cursorDay = 0;
-        o.cursorHour = 0;
-        o.cursorMinute = 0;
-    }],
-    // CCoarseScheduler — vtable 0x477844, size 0x30, base CScheduler
-    "CCoarseScheduler": ["CScheduler", (o) => {
-        o.slotPages = 0;
-        o.currentSlot = 0;
     }],
     // CStartNetScreen — no vtable, size 0x2dc
     "CStartNetScreen": [null, (o) => {
@@ -1525,8 +1250,8 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CNewGameScreen": 0x510,
     "CObList": 0x14,
     "CCollectorList": 0x14,
-    "CSchedulerBucket": 0x14,
-    "CCoarseSchedulerBucket": 0x14,
+    "CSchedulerBucket": 0x14,   // embedded only
+    "CCoarseSchedulerBucket": 0x14,   // embedded only
     "CGameSetupPlayerList": 0x10,
     "CPacket": 0x10c,
     "CPacketAck": 0x134,
@@ -1536,7 +1261,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CPreferencesScreen": 0x288,
     "CPtr": 0x4,
     "CRT_tm": 0x24,
-    "CRefItem": 0x8,
+    "CRefItem": 0x8,   // root; fields end at +0x7
     "CScheduledEvent": 0x14,
     "CObjectRef": 0xc,
     "CCollectorRecord": 0x18,

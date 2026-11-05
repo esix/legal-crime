@@ -1,6 +1,7 @@
 // One row of the money-transfer window: a player from WORLD_LIST.PLAYERS plus its checked flag. Base CRefItem.
 // Original: vtable 0x491358, size 0x10.
 // <imports>
+import { NULL } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
@@ -8,8 +9,8 @@ import type { CPlayer } from "./classes.ts";
 
 // vtable 0x491358
 export class CMoneyRecipient extends CRefItem {
-    declare player: CPlayer;   // set by the constructor, never cleared
-    declare checked: number;
+    player: CPlayer = NULL;   // set by the constructor, never cleared
+    checked = 0;
     // Original: sub_463520 at 0x463520
     // Deleting destructor.
     destroy(flags: number) {

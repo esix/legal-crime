@@ -3,15 +3,15 @@
 // Original: vtable 0x4777f0, size 0x14.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
-import { CObjectRef, setClass } from "./classes.ts";
+import { CObjectRef, CPtr, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
-import type { CGameObject, CPtr } from "./classes.ts";
+import type { CGameObject } from "./classes.ts";
 
 export class CScheduledEvent extends CObjectRef {
     declare target: CGameObject;   // scheduler targets are always game objects
-    declare scheduledTime: CPtr;
-    declare eventCode: number;   // int16
+    scheduledTime = new CPtr();
+    eventCode = 0;   // int16
     // Original: sub_417680 at 0x417680
     // Deleting destructor. The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
     destroy(flags: number) {

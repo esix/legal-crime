@@ -116,8 +116,8 @@ function copyCountedUnchecked(buf: Uint8Array, pos: number, len: number): string
 
 // vtable 0x48d81c
 export class CPacket extends CRefItem {
-    declare payload: Uint8Array;
-    declare payloadLength: number;
+    payload = new Uint8Array(256);
+    payloadLength = 0;
     // Original: sub_444740 at 0x444740
     // Deleting destructor.
     destroy(flags: number) {

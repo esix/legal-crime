@@ -2,18 +2,17 @@
 // Base CRefItem; timeStamp is an embedded CPtr.
 // Original: vtable 0x47cf20, size 0x18.
 // <imports>
-import { CRefItem, setClass } from "./classes.ts";
+import { CPtr, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
-import type { CPtr } from "./classes.ts";
 // </imports>
 
 // vtable 0x47cf20
 export class CCollectorRecord extends CRefItem {
-    declare ownerId: number;
-    declare collectorId: number;
-    declare collectorActive: number;
-    declare timeStamp: CPtr;
-    declare unused14: number;   // written (0) when a collector is assigned, never read
+    ownerId = 0;
+    collectorId = 0;
+    collectorActive = 0;
+    timeStamp = new CPtr();
+    unused14 = 0;   // written (0) when a collector is assigned, never read
     // Original: sub_420ae0 at 0x420ae0
     // Deleting destructor (vtable slot +0).
     destroy(flags: number) {

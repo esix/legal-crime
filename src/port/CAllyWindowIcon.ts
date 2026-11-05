@@ -2,6 +2,7 @@
 // Twin of CMessageSendIcon (the send-message window's icon).
 // Original: vtable 0x48e228, size 0x18.
 // <imports>
+import { NULL } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -10,10 +11,10 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48e228
 export class CAllyWindowIcon extends CRefItem {
-    declare player: CPlayer | 0;
-    declare world: CWorld;   // set by the constructor, never cleared
-    declare iconX: number;
-    declare iconY: number;
+    player: CPlayer | 0 = 0;
+    world: CWorld = NULL;   // set by the constructor, never cleared
+    iconX = 0;
+    iconY = 0;
     // Original: sub_45c210 at 0x45c210
     // Deleting destructor.
     destroy(flags: number) {

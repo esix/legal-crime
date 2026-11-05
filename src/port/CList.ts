@@ -9,7 +9,7 @@
 //   skips the node that follows a removed head.
 // Original: size 0x10, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { CListNode } from "./classes.ts";
 import { strcmp } from "./crt.ts";
@@ -19,13 +19,11 @@ import type { CRefItem } from "./classes.ts";
 
 // CList has no vtable; its member functions are methods of this class (create one with new CList()).
 // T is the item class (a CRefItem subclass).
-export class CList<T extends CRefItem = CRefItem> {
-    declare head: CListNode | 0;
-    declare tail: CListNode | 0;
-    declare cursor: CListNode | 0;
-    declare itemCount: number;   // int16
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CList<T extends CRefItem = CRefItem> extends LayoutObject {
+    head: CListNode | 0 = 0;
+    tail: CListNode | 0 = 0;
+    cursor: CListNode | 0 = 0;
+    itemCount = 0;   // int16
 
     // Original: sub_414d80 at 0x414d80
     /** Returns the 16-bit node count. */

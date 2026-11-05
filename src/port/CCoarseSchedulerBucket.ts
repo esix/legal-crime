@@ -2,17 +2,15 @@
 // records, each inserted directly as the list item.
 // Original: vtable 0x477864, size 0x14.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
-import { CScheduledEvent, setClass } from "./classes.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { CList, CScheduledEvent, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { LIST_INSERT, LIST_OP } from "./ids.ts";
 // </imports>
-import type { CGameObject, CList } from "./classes.ts";
+import type { CGameObject } from "./classes.ts";
 
-export class CCoarseSchedulerBucket {
-    declare items: CList<CScheduledEvent>;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CCoarseSchedulerBucket extends LayoutObject {
+    items: CList<CScheduledEvent> = new CList();
 
     // Original: sub_4173b8 at 0x4173b8
     // unused is never read. Returns the event's target or 0.

@@ -3,18 +3,16 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
-import { CTickerText } from "./classes.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { CList, CTickerText } from "./classes.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CDatagram, CList } from "./classes.ts";
+import type { CDatagram } from "./classes.ts";
 
 // CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
-export class CTickerTextList {
-    declare messages: CList<CTickerText>;
-    declare selectedIndex: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CTickerTextList extends LayoutObject {
+    messages: CList<CTickerText> = new CList();
+    selectedIndex = 0;
 
     // Original: sub_45c350 at 0x45c350
     /** Constructs the list and loads the 8 default ticker messages into the global table. */

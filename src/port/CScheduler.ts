@@ -4,8 +4,8 @@
 // cursor (page/day/hour/minute) is used to count pending events.
 // Original: vtable 0x477808, size 0x28.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
-import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
@@ -35,18 +35,16 @@ const MINUTE_BUCKETS_PER_DAY = 0x5a0;
 const LAST_MINUTE = 0x3b;
 
 // vtable 0x477808
-export class CScheduler {
-    declare pages: (CSchedulerBucket[] | 0)[][];   // set by the constructor and never cleared
-    declare yearOverflowCount: number;
-    declare currentDay: number;
-    declare currentHour: number;
-    declare currentMinute: number;
-    declare cursorPage: number;
-    declare cursorDay: number;
-    declare cursorHour: number;
-    declare cursorMinute: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CScheduler extends LayoutObject {
+    pages: (CSchedulerBucket[] | 0)[][] = NULL;   // set by the constructor and never cleared
+    yearOverflowCount = 0;
+    currentDay = 0;
+    currentHour = 0;
+    currentMinute = 0;
+    cursorPage = 0;
+    cursorDay = 0;
+    cursorHour = 0;
+    cursorMinute = 0;
 
     // Original: sub_416b30 at 0x416b30
     /** Return the first event record of the current bucket */

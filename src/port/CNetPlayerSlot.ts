@@ -11,12 +11,12 @@
 import { G } from "../runtime/globals.ts";
 import { highUint16, int16, int8, uint16, ule, ult, wr32 } from "../runtime/mem.ts";
 import { htons, inet_addr } from "../runtime/win32.ts";
-import { CONTROL_MSG, CPacketAck, CRefItem, setClass } from "./classes.ts";
+import { CList, CONTROL_MSG, CPacketAck, CRefItem, SockAddrIn, setClass } from "./classes.ts";
 import { crtOperatorDelete, format, memset } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { AF_INET } from "./sockets.ts";
-import type { CCUDPGameCommunication, CList, SockAddrIn } from "./classes.ts";
+import type { CCUDPGameCommunication } from "./classes.ts";
 // </imports>
 
 // The ping ring of a slot (and of CCUDPGameServerComm, which keeps the same ring for its server): the send ticks of
@@ -28,29 +28,29 @@ export const NO_PING_STAMP = -1000;
 
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
-    declare outgoingQueue: CList<CPacketAck>;
-    declare unackedList: CList<CPacketAck>;
-    declare receivedList: CList<CPacketAck>;
-    declare turnPacketList: CList<CPacketAck>;
-    declare archivedTurnList: CList<CPacketAck>;
-    declare nextSendSeq: number;
-    declare lastInOrderSeq: number;
-    declare lastReceiveTick: number;
-    declare lastSendTick: number;
-    declare turnAckCount: number;
-    declare inGameFlag: number;
-    declare connectedFlag: number;
-    declare dropNoticeCount: number;
-    declare dropTurn: number;
-    declare recoveryPeerId: number;
-    declare dropReason: number;
-    declare listedMark: number;
-    declare peerAddress: SockAddrIn;
-    declare playerId: number;
-    declare senderId: number;   // this player's own id, stamped into the packets sent to the slot
-    declare roundTripSamples: Int32Array;
-    declare pingSentTicks: Int32Array;
-    declare pingRingIndex: number;
+    outgoingQueue: CList<CPacketAck> = new CList();
+    unackedList: CList<CPacketAck> = new CList();
+    receivedList: CList<CPacketAck> = new CList();
+    turnPacketList: CList<CPacketAck> = new CList();
+    archivedTurnList: CList<CPacketAck> = new CList();
+    nextSendSeq = 0;
+    lastInOrderSeq = 0;
+    lastReceiveTick = 0;
+    lastSendTick = 0;
+    turnAckCount = 0;
+    inGameFlag = 0;
+    connectedFlag = 0;
+    dropNoticeCount = 0;
+    dropTurn = 0;
+    recoveryPeerId = 0;
+    dropReason = 0;
+    listedMark = 0;
+    peerAddress = new SockAddrIn();
+    playerId = 0;
+    senderId = 0;   // this player's own id, stamped into the packets sent to the slot
+    roundTripSamples = new Int32Array(10);
+    pingSentTicks = new Int32Array(10);
+    pingRingIndex = 0;
     // Original: sub_45ac41 at 0x45ac41
     // Returns seq.
     /** Set last in-order received sequence. */

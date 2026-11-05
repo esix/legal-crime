@@ -11,10 +11,10 @@ import type { CText } from "../runtime/mem.ts";
 
 // vtable 0x48d48c
 export class CMessageLogEntry extends CRefItem {
-    declare text: string;
-    declare creationTick: number;
-    declare location: number;      // two 16-bit words
-    declare messageKind: number;
+    text = "";
+    creationTick = 0;
+    location = 0;   // two 16-bit words
+    messageKind = 0;
     // Original: sub_43c740 at 0x43c740
     // Deleting destructor.
     destroy(flags: number) {

@@ -2,15 +2,14 @@
 // constructor of its own; the block constructor builds it inline.
 // Original: vtable 0x47ca98, size 0x14.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { CList } from "./classes.ts";
 import { LIST_OP } from "./ids.ts";
 // </imports>
-import type { CCollectorRecord, CList } from "./classes.ts";
+import type { CCollectorRecord } from "./classes.ts";
 
-export class CCollectorList {
-    declare items: CList<CCollectorRecord>;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CCollectorList extends LayoutObject {
+    items: CList<CCollectorRecord> = new CList();
 
     // Original: sub_41f8b0 at 0x41f8b0
     // The second argument is never read.

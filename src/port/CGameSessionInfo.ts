@@ -3,35 +3,35 @@
 // Original: vtable 0x48d620, size 0x11c.
 // <imports>
 import { htons } from "../runtime/win32.ts";
-import { CRefItem, setClass } from "./classes.ts";
+import { CRefItem, SockAddrIn, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { resolveHostInto } from "./sockets.ts";
-import type { CDatagram, SockAddrIn } from "./classes.ts";
+import type { CDatagram } from "./classes.ts";
 // </imports>
 
 // vtable 0x48d620
 export class CGameSessionInfo extends CRefItem {
-    declare sessionId: number;
-    declare versionCode: number;
-    declare hostPlayerName: string;
-    declare playerCount: number;
-    declare maxPlayers: number;
-    declare gameTitle: string;
-    declare versionText: string;
-    declare hostLocation: string;
-    declare gameType: number;               // an index into G.gameTypeNames
+    sessionId = 0;
+    versionCode = 0;
+    hostPlayerName = "";
+    playerCount = 0;
+    maxPlayers = 0;
+    gameTitle = "";
+    versionText = "";
+    hostLocation = "";
+    gameType = 0;   // an index into G.gameTypeNames
     // Assumption: mapName and description are the announced game's, if the list server (not part of Capone.EXE) copies
     // the fields. The record (CDatagram.readGameRecord) has the layout of a GAME_ANNOUNCE_WITH_HOST
     // (buildGameAnnounceWithHost) 8 bytes earlier for every field from the version word on, and that of a GAME_ANNOUNCE
     // 0xa bytes later from the title on. The start-net screen shows them under "Карта" (map) and "Описание"
     // (description). An empty description falls back to the title (readGameRecord).
-    declare description: string;
-    declare mapName: string;
-    declare chosenFlag: number;
-    declare isValid: number;
-    declare address: SockAddrIn;
-    declare hostName: string;
-    declare port: number;
+    description = "";
+    mapName = "";
+    chosenFlag = 0;
+    isValid = 0;
+    address = new SockAddrIn();
+    hostName = "";
+    port = 0;
     // Original: sub_43e510 at 0x43e510
     // Deleting destructor.
     destroy(flags: number) {

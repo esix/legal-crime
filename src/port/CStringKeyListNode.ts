@@ -6,6 +6,8 @@ import { CListNode } from "./classes.ts";
 // </imports>
 
 export class CStringKeyListNode extends CListNode {
+    unknown18 = 0;   // nothing uses it
+
     destroy(..._args: unknown[]) { return deadCode('CStringKeyListNode.destroy'); }   // Original: sub_417560 (dead code, not ported)
 
 }

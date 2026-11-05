@@ -12,13 +12,13 @@ import type { CDatagram } from "./classes.ts";
 
 // vtable 0x48e48c
 export class CGameServerEntry extends CRefItem {
-    declare nameText: string;
-    declare commentText: string;
-    declare entryNumber: number;
-    declare lastParseOk: number;   // 1 when the last LIST_RECORD read into the entry parsed
-    declare selectedFlag: number;
-    declare isValid: number;
-    declare address: SockAddrIn;
+    nameText = "";
+    commentText = "";
+    entryNumber = 0;
+    lastParseOk = 0;   // 1 when the last LIST_RECORD read into the entry parsed
+    selectedFlag = 0;
+    isValid = 0;
+    address = new SockAddrIn();
     // Original: sub_45f290 at 0x45f290
     // Deleting destructor.
     destroy(flags: number) {

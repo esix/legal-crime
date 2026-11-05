@@ -1,18 +1,16 @@
 // Reference-counted list item with a 16-bit tag; base of many list-held records.
 // Original: vtable 0x477800, size 8.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 
 // vtable 0x477800
-export class CRefItem {
-    declare tag: number;        // int16
-    declare refCount: number;   // int16
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CRefItem extends LayoutObject {
+    tag = 0;        // int16
+    refCount = 0;   // int16
 
     // Original: sub_417590 at 0x417590
     // Shared by 26 vtables.

@@ -14,9 +14,9 @@ const RESEND_AFTER_MS = 5000;
 
 // vtable 0x48e4a4
 export class CPendingLobbyMessage extends CRefItem {
-    declare lastSendTick: number;
-    declare packet: CDatagram | 0;
-    declare ackId: number;
+    lastSendTick = 0;
+    packet: CDatagram | 0 = 0;
+    ackId = 0;
     // Original: sub_45f570 at 0x45f570
     // Deleting destructor.
     destroy(flags: number) {

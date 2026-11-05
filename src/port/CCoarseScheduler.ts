@@ -3,7 +3,7 @@
 // each day is an array of 0x90 CCoarseSchedulerBucket event lists, indexed by hour * 6 + slot.
 // Original: vtable 0x477844, size 0x30.
 // <imports>
-import { int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
+import { NULL, int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
 import { CCoarseSchedulerBucket, CScheduler, SCHED_BUCKET_SIZE, SCHED_DAYS_PER_PAGE, SCHED_LAST_DAY, SCHED_LAST_HOUR, SCHED_MINUTES_PER_HOUR, SCHED_PAGE_COUNT, SCHED_SECONDS_PER_MINUTE, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
@@ -22,8 +22,8 @@ const SLOT_BUCKETS_PER_DAY = 0x90;
 const MINUTES_PER_SLOT = 10;
 
 export class CCoarseScheduler extends CScheduler {
-    declare slotPages: (CCoarseSchedulerBucket[] | 0)[][];   // set by the constructor and never cleared
-    declare currentSlot: number;
+    slotPages: (CCoarseSchedulerBucket[] | 0)[][] = NULL;   // set by the constructor and never cleared
+    currentSlot = 0;
     // Original: sub_416fc8 at 0x416fc8
     // Returns the first event of the current bucket.
     getCurrentEvent() {

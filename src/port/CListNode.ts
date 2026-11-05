@@ -1,16 +1,17 @@
 // Node of a doubly linked, sorted list (base CRefItem); holds a reference-counted item and a sort key.
 // Original: vtable 0x478f70, size 0x18.
 // <imports>
+import { NULL } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 
 // vtable 0x478f70
 export class CListNode extends CRefItem {
-    declare next: CListNode | 0;
-    declare prev: CListNode | 0;
-    declare item: CRefItem;   // set by the constructor and never cleared
-    declare sortKey: number;
+    next: CListNode | 0 = 0;
+    prev: CListNode | 0 = 0;
+    item: CRefItem = NULL;   // set by the constructor and never cleared
+    sortKey = 0;
     // Original: sub_41f7c0 at 0x41f7c0
     // Deleting destructor.
     destroy(flags: number) {

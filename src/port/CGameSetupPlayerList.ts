@@ -4,22 +4,20 @@
 // Original: size 0x10, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
-import { CGameSetupPlayer, CONTROL_MSG } from "./classes.ts";
+import { CGameSetupPlayer, CList, CONTROL_MSG } from "./classes.ts";
 import { LIST_INSERT } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
-import type { CList, CPacket } from "./classes.ts";
+import type { CPacket } from "./classes.ts";
 // </imports>
 
 // CGameSetupPlayerList has no vtable; its member functions are methods of this class (create one with
 // new CGameSetupPlayerList()).
-export class CGameSetupPlayerList {
-    declare items: CList<CGameSetupPlayer>;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CGameSetupPlayerList extends LayoutObject {
+    items: CList<CGameSetupPlayer> = new CList();
 
     // Original: sub_444920 at 0x444920
     /** Constructor: initializes the embedded CList; returns this. */

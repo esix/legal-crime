@@ -10,10 +10,10 @@ import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
 
 export class CMapListEntry extends CRefItem {
-    declare mapName: string;
-    declare displayText: string;
-    declare selected: number;
-    declare playerCount: number;
+    mapName = "";
+    displayText = "";
+    selected = 0;
+    playerCount = 0;
     // Original: sub_448610 at 0x448610
     // Deleting destructor.
     destroy(flags: number) {

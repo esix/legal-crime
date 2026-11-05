@@ -2,6 +2,7 @@
 // icon's screen position. Twin of CAllyWindowIcon (the alliance window's icon).
 // Original: vtable 0x48e390, size 0x18.
 // <imports>
+import { NULL } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -9,10 +10,10 @@ import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CMessageSendIcon extends CRefItem {
-    declare player: CPlayer | 0;
-    declare world: CWorld;   // set by the constructor, never cleared
-    declare iconX: number;
-    declare iconY: number;
+    player: CPlayer | 0 = 0;
+    world: CWorld = NULL;   // set by the constructor, never cleared
+    iconX = 0;
+    iconY = 0;
     // Original: sub_45dca0 at 0x45dca0
     // Deleting destructor.
     destroy(flags: number) {
