@@ -6,11 +6,9 @@
 // Original: vtable 0x475790, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtrOf } from "../runtime/layouts.ts";
-import { int16 } from "../runtime/mem.ts";
+import { int16, rd32, wr32 } from "../runtime/mem.ts";
 import { clearLargeHudButtons } from "./app.ts";
 import { CPtr, CStaticObject, setClass } from "./classes.ts";
-import { memmove } from "./crt.ts";
 import { MAP_OBJECT_TAG_BUILDING } from "./gameData.ts";
 import { addGameTime, getWeekLengthMinutes, roundDownToWeek, roundUpToNextWeek } from "./gameTime.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
@@ -141,7 +139,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Appends inhabitants (4 bytes) after the base class data; returns the new offset.
     saveToBuffer(buffer: Uint8Array) {
       const offset = super.saveToBuffer(buffer);
-      memmove(buffer.subarray(int16(offset)), fieldPtrOf(this, "inhabitants"), 4);
+      wr32(buffer, int16(offset), this.inhabitants);
       return (offset + 4) | 0;
     }
 
@@ -149,7 +147,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Reads inhabitants (4 bytes) after the base class data; returns the new offset.
     loadFromBuffer(buffer: Uint8Array) {
       const offset = super.loadFromBuffer(buffer);
-      memmove(fieldPtrOf(this, "inhabitants"), buffer.subarray(int16(offset)), 4);
+      this.inhabitants = rd32(buffer, int16(offset)) >>> 0;
       return (offset + 4) | 0;
     }
 

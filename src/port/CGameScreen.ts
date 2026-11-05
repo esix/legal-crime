@@ -3,7 +3,7 @@
 // minimap, hudPanels, selectionInfo, budget, messages, chatEntry, selection, subWindows, keyboard and mouse. The
 // methods that other classes call delegate to those functions.
 // hudButtons is one array of 18 CHudButton: [0..5] are the large buttons, [6..17] the small ones (the
-// original constructs and destroys the two ranges separately; elemPtr(this.hudButtons, 6, 0x78) is element 6).
+// original constructs and destroys the two ranges separately; this.hudButtons.slice(6) is the small ones).
 // unitGroups is an array of 10 CObList; selectionList is an embedded CObList iterated with seek(LIST_OP.FIRST, 0)
 // and seek(LIST_OP.NEXT, 0). colorTable is the u16[10] colour table.
 // Window-message coordinates are dwords whose low 16 bits are the coordinate; callees read only the low word.
@@ -25,7 +25,7 @@ import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { LayoutObject } from "../runtime/layouts.ts";
-import { NULL, elemPtr, idiv32, int16, ult } from "../runtime/mem.ts";
+import { NULL, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
 import { SOUND_SET, SOUND_SLOT_COUNT } from "./application/sound.ts";
@@ -52,7 +52,7 @@ import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "./textStyle.ts
 // </imports>
 import type { CGameObject, CLocalPlayer, CMapObject, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
-import type { CText, ElemPtr } from "../runtime/mem.ts";
+import type { CText } from "../runtime/mem.ts";
 
 // ---- Constants (read-only data of the original executable; the HUD layout is in gameScreen/layout.ts) ----
 
@@ -147,7 +147,7 @@ export class CGameScreen extends LayoutObject {
       // Construct the 6 large buttons (elements 0..5).
       crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
       // Construct the 12 small buttons (elements 6..17).
-      crtVecCtor(elemPtr(this.hudButtons, 6, 0x78), 0x78, 0xc, (button: CHudButton) => button.initHudButton(), 0);
+      crtVecCtor(this.hudButtons.slice(6), 0x78, 0xc, (button: CHudButton) => button.initHudButton(), 0);
       // Construct the embedded selection list.
       const selList = this.selectionList;
       selList.items.initList();
@@ -300,7 +300,7 @@ export class CGameScreen extends LayoutObject {
       const selList = this.selectionList;
       setClass(selList, CObList);
       selList.items.destroyList();
-      destroySmallHudButtons(elemPtr(this.hudButtons, 6, 0x78));
+      destroySmallHudButtons(this.hudButtons.slice(6));
       destroyLargeHudButtons(this.hudButtons);
     }
 
@@ -789,7 +789,7 @@ export function destroyUnitGroupLists(groupLists: CObList[]) {
 // Original: sub_414c00 at 0x414c00
 // Array destructor of the 12 small buttons (elements 6..17 of the button array).
 /** Destroys the 12 small HUD buttons (elements 6..17 of the button array). */
-export function destroySmallHudButtons(buttons: ElemPtr) {
+export function destroySmallHudButtons(buttons: CHudButton[]) {
   crtVecDtor(buttons, 0x78, 0xc, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
 }
 
