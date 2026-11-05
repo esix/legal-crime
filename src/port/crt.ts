@@ -1243,12 +1243,12 @@ export function crtFtol(x87Value: X87): number {
 export function crtFtoUint16(x87Value: X87): number {
     return x87Value.toUint16Trunc();
 }
-/** crtFtol of a double in memory (fld qword / fld dword, then _ftol): nothing rounds, so no X87 value is needed. */
+/** crtFtol of a double in memory (fld qword / fld dword, then _ftol): truncation only, with the same invalid result. */
 export function crtFtolOf(x: number): number {
     const truncated = Math.trunc(x);
     return (truncated >= -0x80000000 && truncated <= 0x7fffffff) ? truncated | 0 : (0x80000000 | 0);
 }
-/** crtFtoUint16 of a double in memory (fld qword / fld dword, then the helper): nothing rounds either. */
+/** crtFtoUint16 of a double in memory (fld qword / fld dword, then the helper): the same, with the same invalid result. */
 export function crtFtoUint16Of(x: number): number {
     const truncated = Math.trunc(x);
     return (truncated >= -0x8000 && truncated <= 0x7fff) ? truncated & 0xffff : 0x8000;
