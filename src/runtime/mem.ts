@@ -113,6 +113,11 @@ export function fieldPtr<T extends object>(obj: T, off: number): T | FieldPtr {
 // ---------------------------------------------------------------------------------------------------------------
 // C string and pointer operand types
 // ---------------------------------------------------------------------------------------------------------------
+/**
+ * The port represents a null pointer as 0. This is that 0 for a field typed as a non-null object, whose initial value
+ * is the constructor's to replace (`list: CList = NULL;`). A field typed `T | 0` is simply `= 0`.
+ */
+export const NULL = 0 as never;
 /** A C string: a JS string or a cp1251 byte view (read with cbyte). host/draw.ts re-exports it. */
 export type CText = string | Uint8Array | Int8Array;
 /**

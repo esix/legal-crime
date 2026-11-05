@@ -3946,8 +3946,9 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
     ]),
 };
 
-// Game classes by layout name, registered by port/classes.ts: zeroInit gives a new object its class prototype.
+// Game classes by layout name, registered by port/classes.ts.
 const CLASSES = new Map<string, Function>();
+const LAYOUT_OF = new Map<Function, string>();   // the reverse of CLASSES
 // Named fields: layout -> { field_0xNN: property name }. INIT writes the property names; slotKey maps a layout key
 // to its property (the CRT block functions address fields by layout key).
 const FIELD_NAMES: Record<string, Record<string, string>> = {
@@ -4105,7 +4106,8 @@ function storageOf(cls: string): Record<string, string> {
     let m = STORAGE.get(cls);
     if (!m) {
         m = {};
-        for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) Object.assign(m, FIELD_NAMES[c]);
+        Object.assign(m, FIELD_NAMES[cls]);
+        for (let C = CLASSES.get(cls), base; C && (base = LAYOUT_OF.get(Object.getPrototypeOf(C))); C = CLASSES.get(base)) Object.assign(m, FIELD_NAMES[base]);
         STORAGE.set(cls, m);
     }
     return m;
@@ -4122,45 +4124,61 @@ export function slotKey(obj: unknown, key: string | number): string | number {
 
 /**
  * Registers the game classes (port/classes.ts calls it once with its namespace): each class whose name is a layout
- * becomes that layout's prototype. Then checks FIELD_NAMES against INIT.
+ * becomes that layout's class. Then checks the classes' fields against LAYOUT_FIELDS + FIELD_NAMES.
  */
 export function registerClasses(namespace: Record<string, unknown>): void {
-    for (const [name, value] of Object.entries(namespace)) if (typeof value === 'function' && INIT[name]) CLASSES.set(name, value);
+    for (const [name, value] of Object.entries(namespace)) {
+        if (typeof value === 'function' && LAYOUT_SIZE[name] !== undefined) {
+            CLASSES.set(name, value);
+            LAYOUT_OF.set(value, name);
+        }
+    }
     checkFieldNames();
 }
 
-/**
- * Load-time consistency check of FIELD_NAMES against INIT (run by registerClasses): for every layout, the
- * properties its INIT initializer writes must be its own LAYOUT_FIELDS keys, in offset order, each mapped through
- * FIELD_NAMES (a key without an entry keeps its field_0xNN name), followed by its PORT_ONLY_FIELDS; and every
- * FIELD_NAMES key must be one of those own fields. A field renamed in INIT but not in FIELD_NAMES (or the reverse) would otherwise make slotKey fall
- * back to the stale name, and a CRT block copy into the object would add a stray property. The initializers run
- * on scratch objects, so no game state is touched. Throws on the first mismatch.
- */
-// Properties that INIT gives a layout beyond the original's fields (they have no offset): the port's own state.
+// Properties that a layout has beyond the original's fields (they have no offset): the port's own state.
 const PORT_ONLY_FIELDS: Record<string, readonly string[]> = {
     "CLobbyChatLine": ["lines"],   // the wrapped lines as strings, next to the original's lineOffsets
 };
+/**
+ * Consistency check of one layout: the properties it adds to its base (`actual`) must be its own LAYOUT_FIELDS keys, in
+ * offset order, each mapped through FIELD_NAMES (a key without an entry keeps its field_0xNN name), followed by its
+ * PORT_ONLY_FIELDS; and every FIELD_NAMES key must be one of those own fields. A field renamed in a class but not in
+ * FIELD_NAMES (or the reverse) would otherwise make slotKey fall back to the stale name, and a CRT block copy into the
+ * object would add a stray property. A layout without LAYOUT_FIELDS is not checked. Throws on a mismatch.
+ */
+function checkOwnKeys(cls: string, base: string | undefined, actual: string[]): void {
+    const fields = LAYOUT_FIELDS[cls];
+    if (!fields) return;
+    const baseKeys = new Set((base && LAYOUT_FIELDS[base] || []).map((f) => f.key));
+    const ownKeys = fields.filter((f) => f.key !== 'vtable' && !baseKeys.has(f.key)).map((f) => f.key);
+    const names = FIELD_NAMES[cls] || {};
+    for (const key of Object.keys(names)) {
+        if (!ownKeys.includes(key)) throw new Error(`layouts: FIELD_NAMES["${cls}"].${key} is not an own field of the layout`);
+    }
+    const expected = ownKeys.map((key) => names[key] || key).concat(PORT_ONLY_FIELDS[cls] || []);
+    if (expected.join() !== actual.join()) {
+        throw new Error(`layouts: ${cls} has the fields [${actual.join(', ')}], but LAYOUT_FIELDS + FIELD_NAMES give [${expected.join(', ')}]`);
+    }
+}
+/**
+ * Load-time check of every registered class (run by registerClasses): compares the keys of a new instance, past those
+ * of its base class, with the tables (checkOwnKeys). The instances are scratch objects, so no game state is touched.
+ */
 function checkFieldNames(): void {
     for (const cls of Object.keys(FIELD_NAMES)) {
-        if (!INIT[cls]) throw new Error(`layouts: FIELD_NAMES names unknown layout ${cls}`);
+        if (LAYOUT_SIZE[cls] === undefined) throw new Error(`layouts: FIELD_NAMES names unknown layout ${cls}`);
     }
-    for (const [cls, [base, init]] of Object.entries(INIT)) {
-        const fields = LAYOUT_FIELDS[cls];
-        if (!fields) continue;
-        const baseKeys = new Set((base && LAYOUT_FIELDS[base] || []).map((f) => f.key));
-        const ownKeys = fields.filter((f) => f.key !== 'vtable' && !baseKeys.has(f.key)).map((f) => f.key);
-        const names = FIELD_NAMES[cls] || {};
-        for (const key of Object.keys(names)) {
-            if (!ownKeys.includes(key)) throw new Error(`layouts: FIELD_NAMES["${cls}"].${key} is not an own field of the layout`);
-        }
-        const expected = ownKeys.map((key) => names[key] || key).concat(PORT_ONLY_FIELDS[cls] || []);
+    const keysOf = (cls: string) => Object.keys(new (CLASSES.get(cls) as new () => object)());
+    for (const [cls, C] of CLASSES) {
+        const base = LAYOUT_OF.get(Object.getPrototypeOf(C));
+        checkOwnKeys(cls, base, keysOf(cls).slice(base ? keysOf(base).length : 0));
+    }
+    for (const [cls, [, init]] of Object.entries(INIT)) {
+        if (CLASSES.has(cls)) continue;
         const scratch: Record<string, unknown> = {};
         init(scratch);
-        const actual = Object.keys(scratch);
-        if (expected.join() !== actual.join()) {
-            throw new Error(`layouts: INIT["${cls}"] writes [${actual.join(', ')}], but LAYOUT_FIELDS + FIELD_NAMES give [${expected.join(', ')}]`);
-        }
+        checkOwnKeys(cls, undefined, Object.keys(scratch));
     }
 }
 
@@ -4176,37 +4194,68 @@ export function fieldPtrOf<T extends object>(obj: T, name: keyof T & string): T 
     return fieldPtr(obj, field.off);
 }
 
-// Class -> layout name, filled from CLASSES on the first initLayout call.
-const LAYOUT_OF = new Map<Function, string>();
+// Sets the non-enumerable property that records obj's layout name.
+function recordLayout(obj: object, cls: string): void {
+    Object.defineProperty(obj, '__cls', { value: cls, writable: true, configurable: true, enumerable: false });
+}
+
+/**
+ * The root of every class with a layout: its constructor records the layout name in __cls. A class that does not
+ * have a name in LAYOUT_SIZE, or an object built before port/classes.ts has registered the classes, throws here.
+ */
+export class LayoutObject {
+    constructor() {
+        const cls = LAYOUT_OF.get(new.target);
+        if (!cls) throw new Error(`LayoutObject: class ${new.target.name} is not registered`);
+        recordLayout(this, cls);
+    }
+}
+
+// The layouts without a class that plainStruct has built and checked.
+const CHECKED_STRUCTS = new Set<string>();
+/**
+ * A struct without a class: the plain object `fields`, with its layout name cls in __cls. The first one of a layout is
+ * checked against the tables (checkOwnKeys) when it is built, which for an element of an embedded array is at load
+ * (the check of its owner class builds one).
+ */
+export function plainStruct<T extends object>(cls: string, fields: T): T {
+    if (!CHECKED_STRUCTS.has(cls)) {
+        CHECKED_STRUCTS.add(cls);
+        checkOwnKeys(cls, undefined, Object.keys(fields));
+    }
+    recordLayout(fields, cls);
+    return fields;
+}
+
 /**
  * Layout initializer for `new C()` (called by the root class constructors with new.target): sets the fields of C's
  * layout chain, base first, and __cls, as zeroInit does. The prototype is already C's.
  */
 export function initLayout(obj: object, cls: Function): void {
-    if (!LAYOUT_OF.size) for (const [name, C] of CLASSES) LAYOUT_OF.set(C, name);
     const name = LAYOUT_OF.get(cls);
     if (!name) throw new Error('initLayout: class is not registered');
     const chain: string[] = [];
     for (let c: string | null = name; c; c = INIT[c] ? INIT[c][0] : null) chain.unshift(c);
     for (const c of chain) INIT[c][1](obj as Record<string, unknown>);
-    Object.defineProperty(obj, '__cls', { value: name, writable: true, configurable: true, enumerable: false });
+    recordLayout(obj, name);
 }
 
 /**
  * Turns obj into a zero-initialized instance of layout cls (the port's operator new for structs, embedded objects
  * and globals): sets the fields of cls's layout chain, base first, gives obj the class prototype when there is
  * one, records __cls and returns obj (typed any: it is now an instance of the
- * layout named by cls, which the caller's target type states).
+ * layout named by cls, which the caller's target type states). A class whose fields have moved into it is built with new.
  */
 export function zeroInit(obj: object, cls: string): any {
+    const C = CLASSES.get(cls);
+    if (C && !INIT[cls]) return new (C as new () => object)();
     const chain: string[] = [];
     for (let c: string | null = cls; c; c = INIT[c] ? INIT[c][0] : null) {
         if (!INIT[c]) throw new Error('zeroInit: unknown class ' + c);
         chain.unshift(c);
     }
     for (const c of chain) INIT[c][1](obj as Record<string, unknown>);
-    const C = CLASSES.get(cls);
     if (C) Object.setPrototypeOf(obj, C.prototype);
-    Object.defineProperty(obj, '__cls', { value: cls, writable: true, configurable: true, enumerable: false });
+    recordLayout(obj, cls);
     return obj;
 }
