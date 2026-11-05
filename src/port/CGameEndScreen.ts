@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
-import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Gt, x87Lt } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, setCdMusicMode } from "./app.ts";
 import { CMsgLog, CONFIG_FILE_PATH, CPacket, CTextWidget, MUSIC_MODE, Rect, STATS_COUNTER } from "./classes.ts";
 import { crtFtol, format } from "./crt.ts";
@@ -518,10 +518,10 @@ export class CGameEndScreen {
         lineY = toDouble(sub(fromDouble(GRAPH.bottom),
           div(mul(sub(fromDouble(GRAPH.unitStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
       }
-      if (x87Lt(fromDouble(lineY), fromDouble(GRAPH.top))) {
+      if (lineY < GRAPH.top) {
         lineY = GRAPH.top;
       }
-      if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
+      if (lineY > GRAPH.bottom) {
         lineY = GRAPH.bottom;
       }
       return crtFtol(fromDouble(lineY));
@@ -567,7 +567,7 @@ export class CGameEndScreen {
             if (x87Lt(sampleY80, fromDouble(GRAPH.top))) {
               lineY = GRAPH.top;
             }
-            if (x87Gt(fromDouble(lineY), fromDouble(GRAPH.bottom))) {
+            if (lineY > GRAPH.bottom) {
               lineY = GRAPH.bottom;
             }
             const sampleY = crtFtol(fromDouble(lineY));

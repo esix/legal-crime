@@ -2,7 +2,6 @@
 // unit does about it (attack, order an attack, or step off a crowded cell).
 // <imports>
 import { highInt16, int16, pack16, ugt, uint16 } from "../../runtime/mem.ts";
-import { fromDouble, toFloat32, x87Le, x87Lt } from "../../runtime/x87.ts";
 import { ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
 import { FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { randomBelow } from "../random.ts";
@@ -41,7 +40,7 @@ export function scanSurroundings(character: CCharacter): void {
   updateVisionMask(character);
   const targets = findTargets(character);
   let nearestUnit: CCharacter | 0;
-  if (x87Lt(fromDouble(targets.enemyDist), fromDouble(targets.fighterDist))) {
+  if (targets.enemyDist < targets.fighterDist) {
     nearestUnit = targets.nearestEnemy;
   } else {
     nearestUnit = targets.nearestFighter;
@@ -146,11 +145,9 @@ function findTargets(character: CCharacter): ScanTargets {
             const objOwner = cellObj.getOwner();
             if (character.owner.getRelation(objOwner) === RELATION.ENEMY) {
               const distance = character.getDistanceTo(cellObj);
-              const distanceX87 = fromDouble(distance);
-              const dist = toFloat32(distanceX87);
-              if (x87Lt(distanceX87, fromDouble(cellObjDist))) {
+              if (distance < cellObjDist) {
                 found.nearestCellObj = cellObj;
-                cellObjDist = dist;
+                cellObjDist = distance;
               }
             }
           }
@@ -183,12 +180,12 @@ function findTargets(character: CCharacter): ScanTargets {
           }
           const unitDist = character.getDistanceTo(unit);
           if (unit.isInCombat()) {
-            if (x87Lt(fromDouble(unitDist), fromDouble(found.fighterDist))) {
+            if (unitDist < found.fighterDist) {
               found.nearestFighter = unit as CCharacter;
               found.fighterDist = unitDist;
             }
           } else {
-            if (x87Lt(fromDouble(unitDist), fromDouble(found.enemyDist))) {
+            if (unitDist < found.enemyDist) {
               found.nearestEnemy = unit as CCharacter;
               found.enemyDist = unitDist;
             }
@@ -403,7 +400,7 @@ function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, 
     }
     if (!shouldAttack && mode === ORDER_MODE.DEFAULT) {
       const distance = character.getDistanceTo(nearestUnit);
-      if (x87Le(fromDouble(distance), fromDouble(CLOSE_ATTACK_DISTANCE))) {
+      if (distance <= CLOSE_ATTACK_DISTANCE) {
         shouldAttack = true;
       }
     }
@@ -418,7 +415,7 @@ function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, 
         break orderAttackOnNearest;
       }
       const distance = character.getDistanceTo(nearestUnit);
-      if (!x87Le(fromDouble(distance), fromDouble(CLOSE_ATTACK_DISTANCE))) {
+      if (distance > CLOSE_ATTACK_DISTANCE) {
         break orderAttackOnNearest;
       }
     }

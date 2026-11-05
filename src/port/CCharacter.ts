@@ -24,7 +24,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { NULL, idiv32, int16, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
-import { div, fromDouble, fromInt32, mul, sub, x87Le } from "../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
 import { adjustHitPoints, arrest, attack, getMaxDamage, getMinDamage, isTargetInRange, onDestroyed } from "./character/combat.ts";
@@ -442,11 +442,10 @@ export class CCharacter extends CMobileObject {
     onDestroyed(killer: CMapObject | 0): void { onDestroyed(this, killer); }
 
     // Original: sub_42bbb0 at 0x42bbb0
-    // f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f (ordered), else 1.0 / f truncated to uint16.
+    // f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f, else 1.0 / f truncated to uint16.
     /** Ticks between shots: 1 if fire rate >= 1, else 1/fireRate. */
     getFireInterval() {
-      const fireRate = fromDouble(UNIT_TYPES[this.unitType].fireRate);
-      if (x87Le(fromInt32(1), fireRate)) {
+      if (1 <= UNIT_TYPES[this.unitType].fireRate) {
         return 1;
       }
       return crtFtoUint16(div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate)));

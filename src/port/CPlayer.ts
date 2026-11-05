@@ -6,7 +6,7 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { int16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
-import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32, x87Ge, x87Lt } from "../runtime/x87.ts";
+import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, crtFtol, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
@@ -305,7 +305,7 @@ export class CPlayer extends CGameObject {
       let result;
       if (minTotal > this.bribeTotals[body]) {
         result = 0;
-      } else if (x87Ge(fromDouble(this.favourPoints[body]), fromDouble(FAVOUR_ACTIONS[actionId].points))) {
+      } else if (this.favourPoints[body] >= FAVOUR_ACTIONS[actionId].points) {
         result = 1;
       } else {
         result = 0;
@@ -491,7 +491,7 @@ export class CPlayer extends CGameObject {
       }
       // Only while no recruit command runs (progress -1).
       const p = this.getRecruitProgress();
-      if (!x87Lt(fromDouble(p), fromInt32(0))) {
+      if (!(p < 0)) {
         return;
       }
       const thugPrice = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
@@ -588,19 +588,18 @@ export class CPlayer extends CGameObject {
       let elapsed = gameTime;
       elapsed = (elapsed - this.fbiRaidStartTime) | 0;
       // (double)(uint32)elapsed
-      const elapsedFp = crtLoadDouble(crtUint32ToDouble(elapsed));
-      let ratio = toDouble(elapsedFp);
-      if (x87Lt(elapsedFp, fromInt32(0))) {        // never true: the value is unsigned
-        return toDouble(fromInt32(0));
+      let ratio = crtUint32ToDouble(elapsed);
+      if (ratio < 0) {        // never true: the value is unsigned
+        return 0;
       }
       const raidDuration = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
       const durationFp = crtLoadDouble(crtUint32ToDouble(raidDuration));
       const quotient = div(fromDouble(ratio), durationFp);
       ratio = toDouble(quotient);
-      if (x87Lt(fromInt32(1), fromDouble(ratio))) {
-        return toDouble(fromInt32(1));
+      if (1 < ratio) {
+        return 1;
       }
-      return toDouble(fromDouble(ratio));
+      return ratio;
     }
 
     // Original: sub_432723 at 0x432723

@@ -5,7 +5,6 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, ule } from "../runtime/mem.ts";
-import { fromDouble, fromInt32, x87Ge, x87Le } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
 import { getMinutesPerHour, readTickCount } from "./gameTime.ts";
@@ -76,10 +75,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
       }
       if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
         const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-        const distanceFp = fromDouble(distance);
-        const one = fromInt32(1);
         let doStop = false;
-        if (x87Ge(one, distanceFp)) {                // 1.0 >= distance
+        if (1 >= distance) {
           doStop = true;
         } else {
           const now = this.world.getGameTimeValue();
@@ -103,9 +100,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       this.resetPositionHistory();
       if (this.arrestPhase === ARREST_PHASE.DRIVE_TO_SUSPECT) {
         const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-        const distanceFp = fromDouble(distance);
-        // distance > 5.0, or unordered
-        if (!x87Le(distanceFp, fromDouble(ARREST_DISTANCE))) {
+        if (distance > ARREST_DISTANCE) {
           stopGameSound(SOUND.POLICE_S);
           this.arrestPhase = ARREST_PHASE.RETURN;
           this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
@@ -121,9 +116,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       if (this.arrestPhase === ARREST_PHASE.CLOSE_IN) {
         stopGameSound(SOUND.POLICE_S);
         const distance = (this.policeCar as CPoliceCar).getDistanceTo(this.suspect);
-        const distanceFp = fromDouble(distance);
-        const one = fromInt32(1);
-        if (x87Ge(one, distanceFp)) {               // 1.0 >= distance
+        if (1 >= distance) {
           const suspectOwner = this.suspect.getOwner();
           const localPlayer = this.world.getLocalPlayer();
           if (suspectOwner === localPlayer) {

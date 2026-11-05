@@ -47,7 +47,7 @@ const AI_PARAM = {
     UNORDERED_UNIT_TYPE: 12,
 } as const;
 
-// An idle unit at least this far from the recruit base (or at an unordered distance) is sent back to it (float32).
+// An idle unit at least this far from the recruit base is sent back to it (float32).
 const BASE_RETURN_DISTANCE = 10;
 // Initial "nearest so far" distance of openBusinessNearBase (float32).
 const BUSINESS_SEARCH_START_DISTANCE = 10000000;
@@ -300,9 +300,8 @@ export class CAIPlayer extends CPlayer {
         return;
       }
       const distance = base.getDistanceTo(unit);
-      const distanceFp = fromDouble(distance);
-      // distance < 10.0: already near the base (an unordered compare sends the unit home)
-      if (x87Lt(distanceFp, fromDouble(BASE_RETURN_DISTANCE))) {
+      // already near the base
+      if (distance < BASE_RETURN_DISTANCE) {
         return;
       }
       const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, base, unit, ORDER_ACTION.MOVE_ENGAGE);
@@ -420,7 +419,7 @@ export class CAIPlayer extends CPlayer {
     /** Open the best affordable business in the idle owned legal business nearest the recruit base. */
     openBusinessNearBase() {
       let bestBuilding: CBusinessBuilding | 0 = 0;
-      let bestDist = toFloat32(fromDouble(BUSINESS_SEARCH_START_DISTANCE));
+      let bestDist = BUSINESS_SEARCH_START_DISTANCE;
       let bestType = 0;
       const base = this.findRecruitBase();
       if (base === 0) {
@@ -428,18 +427,15 @@ export class CAIPlayer extends CPlayer {
       }
       const objList = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let building = objList.seek(LIST_OP.FIRST, 0);
-      let dist = 0;                            // float32, always written before it is read
       while (building !== 0) {
         if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).getIllegalKind() === ILLEGAL_KIND.LEGAL &&
             building.getCurrentCommand() === 0) {
           const distance = building.getDistanceTo(base);
-          const distanceFp = fromDouble(distance);
-          dist = toFloat32(distanceFp);
-          if (x87Lt(distanceFp, fromDouble(bestDist))) {
+          if (distance < bestDist) {
             const bizType = this.chooseBusinessType(building as CBusinessBuilding);
             if (bizType !== 0) {
               bestType = bizType;
-              bestDist = toFloat32(fromDouble(dist));
+              bestDist = distance;
               bestBuilding = building as CBusinessBuilding;
             }
           }
@@ -510,8 +506,7 @@ export class CAIPlayer extends CPlayer {
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
           const distance = base.getDistanceTo(unit);
-          const distanceFp = fromDouble(distance);
-          if (x87Lt(distanceFp, fromDouble(INTRUDER_DISTANCE))) {
+          if (distance < INTRUDER_DISTANCE) {
             intruder = unit;
           }
         }

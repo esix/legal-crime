@@ -3,7 +3,7 @@
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
 import { ult } from "../../runtime/mem.ts";
-import { add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32, x87Gt, x87Lt } from "../../runtime/x87.ts";
+import { add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32, x87Gt } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol, format } from "../crt.ts";
 import { formatNumberWithSpaces } from "../text.ts";
@@ -59,7 +59,7 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
     i = i + 1;
   } while (ult(i, 5));
   remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[changedIndex | 0])));
-  if (x87Gt(fromDouble(total), fromInt32(0))) {
+  if (total > 0) {
     i = 0;
     if ((changedIndex | 0) > i) {
       do {
@@ -100,7 +100,7 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
   for (let k = 0; k < 5; k++) {
     total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
   }
-  if (x87Lt(fromDouble(total), fromDouble(SLIDER_CURVE.totalPercent))) {
+  if (total < SLIDER_CURVE.totalPercent) {
     // the rounding remainder goes to the next slider (the first one after the last)
     const changed = changedIndex | 0;
     if (changed < 4) {
@@ -118,7 +118,7 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
   do {
     if (i !== (changedIndex | 0)) {
       let segment = 0;
-      while (segment < 4 && !x87Lt(fromDouble(percents[i]), fromDouble(SLIDER_CURVE.percentBreaks[segment]))) {
+      while (segment < 4 && percents[i] >= SLIDER_CURVE.percentBreaks[segment]) {
         segment++;
       }
       values[i] = sliderPercentToPixels(percents[i], segment) | 0;

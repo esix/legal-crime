@@ -4,7 +4,7 @@
 import { G } from "../../runtime/globals.ts";
 import { ugt, uint16 } from "../../runtime/mem.ts";
 import { VK_SHIFT } from "../../runtime/winsdk.ts";
-import { fromDouble, fromInt32, mul, toFloat32, x87Ge } from "../../runtime/x87.ts";
+import { fromDouble, mul } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
@@ -31,10 +31,9 @@ export function drawCommandPanel(screen: CGameScreen): void {
   (screen.sprites as CTileSet).setClipRect(HUD.recruitPanel.left, HUD.recruitPanel.top, HUD.recruitPanel.right, HUD.recruitPanel.bottom);
   if (localPlayer !== 0) {
     localPlayer.fillRecruitMenu((screen.sprites as CTileSet), shiftHeld);
-    const recruitProgress = fromDouble(localPlayer.getRecruitProgress());
-    const progress = toFloat32(recruitProgress);
+    const progress = localPlayer.getRecruitProgress();
     // skipped when progress < 0
-    if (x87Ge(recruitProgress, fromInt32(0))) {
+    if (progress >= 0) {
       const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
       srcRect.left = Math.imul(screen.bloodAnimFrame, 0x3c);
       srcRect.right = (srcRect.left + 0x3c) | 0;

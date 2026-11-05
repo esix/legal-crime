@@ -4,7 +4,6 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { int16, uint16, ult } from "../runtime/mem.ts";
-import { fromDouble, x87Lt } from "../runtime/x87.ts";
 import { NO_MESSAGE_POS, clearLargeHudButtons, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET } from "./business/drawing.ts";
 import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, isIdleOrRecruiting, isRecruitCommand, setClass } from "./classes.ts";
@@ -334,13 +333,12 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415ed7 at 0x415ed7
-    // Returns 1 when the object at the cell is closer than 2.1, else 0 (also for NaN).
+    // Returns 1 when the object at the cell is closer than 2.1, else 0.
     isInRangeOfCell(cellPos: number) {
       const objectId = this.world.getCellObjectId(cellPos);
       const target = this.world.getObjectById(objectId) as CStaticObject;
       const distance = this.getDistanceTo(target);
-      // the float32 distance is loaded exactly
-      return x87Lt(fromDouble(distance), fromDouble(ACTION_RANGE)) ? 1 : 0;
+      return distance < ACTION_RANGE ? 1 : 0;
     }
 
     // Original: sub_415f20 at 0x415f20

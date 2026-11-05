@@ -4,7 +4,7 @@ import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
 import { int16, udiv32, ugt, uint16 } from "../../runtime/mem.ts";
 import { VK_SHIFT } from "../../runtime/winsdk.ts";
-import { fromDouble, mul, toDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
+import { fromDouble, mul, toDouble } from "../../runtime/x87.ts";
 import { CTileSet, NO_PROGRESS, Rect } from "../classes.ts";
 import { cString, crtFtol, format } from "../crt.ts";
 import { HUD_PORTRAIT, HUD_SPRITE } from "../hudIds.ts";
@@ -246,10 +246,9 @@ function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: Se
   if ((selected.getCurrentCommand().getFactoryId() & 0xff) === FACTORY_ID.RECRUIT) {
     return;
   }
-  const commandProgress = fromDouble(selected.getCurrentCommand().getProgress());
-  let progress = toFloat32(commandProgress);
-  if (x87Eq(fromDouble(NO_PROGRESS), commandProgress)) {
-    progress = toFloat32(fromDouble(DEFAULT_PROGRESS));
+  let progress = selected.getCurrentCommand().getProgress();
+  if (NO_PROGRESS === progress) {
+    progress = DEFAULT_PROGRESS;
   }
   const boxRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
   boxRect.left = 0;

@@ -3,7 +3,6 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { highInt16, int16, pack16, ugt } from "../runtime/mem.ts";
-import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { clearLargeHudButtons } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
@@ -40,7 +39,7 @@ export const COP_REPORT = {
 // WORLD_LIST.POLICE_STATIONS with the smallest float32 distance from `from`, strictly below FAR_DISTANCE, or 0.
 export function findNearestPoliceStation(world: CWorld, from: CMapObject): CPoliceStation | 0 {
   let nearest: CPoliceStation | 0 = 0;
-  let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
+  let bestDist = FAR_DISTANCE;
   const stations = world.getCategoryList(WORLD_LIST.POLICE_STATIONS);
   let station = stations.seek(LIST_OP.FIRST, 0);
   if (station === 0) {
@@ -48,10 +47,8 @@ export function findNearestPoliceStation(world: CWorld, from: CMapObject): CPoli
   }
   do {
     const distance = from.getDistanceTo(station);
-    const distanceFp = fromDouble(distance);  // float32 value, exact
-    const dist = toFloat32(distanceFp);
-    if (x87Lt(distanceFp, fromDouble(bestDist))) {
-      bestDist = toFloat32(fromDouble(dist));
+    if (distance < bestDist) {
+      bestDist = distance;
       nearest = station;
     }
     station = stations.seek(LIST_OP.NEXT, 0);

@@ -3,7 +3,7 @@
 // is packed (x | y << 16); the distance is a float32.
 // Original: vtable 0x4913dc, size 0x14.
 // <imports>
-import { fromDouble, toFloat32, x87Ge } from "../runtime/x87.ts";
+import { fromDouble, toFloat32 } from "../runtime/x87.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
@@ -20,8 +20,8 @@ export class CReachLocationCondition extends CVictoryCondition {
 
     // Original: sub_463bc3 at 0x463bc3
     // Looks up the world object at the target position, then walks the world's unit list: returns 1 for the
-    // first living unit of this player whose distance to the target is not above maxDistance (an unordered
-    // compare also fails) and whose type matches (ANY_UNIT_TYPE = any type); else 0.
+    // first living unit of this player whose distance to the target is not above maxDistance
+    // and whose type matches (ANY_UNIT_TYPE = any type); else 0.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
@@ -34,9 +34,7 @@ export class CReachLocationCondition extends CVictoryCondition {
         if (unit.getOwner() === this.player) {
           if (unit.isAlive() !== 0) {
             const distance = unit.getDistanceTo(target);
-            const distanceFp = fromDouble(distance);
-            const maxDistanceFp = fromDouble(this.maxDistance);
-            if (x87Ge(maxDistanceFp, distanceFp)) {                        // maxDistance >= distance
+            if (this.maxDistance >= distance) {
               const foundType = unit.getUnitType() | 0;
               const wantedType = this.unitType;
               if (foundType === wantedType || wantedType === ANY_UNIT_TYPE) {

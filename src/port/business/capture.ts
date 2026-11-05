@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { highInt16, idiv32, int16, pack16 } from "../../runtime/mem.ts";
-import { div, fromDouble, fromInt32, toFloat32, x87Lt } from "../../runtime/x87.ts";
+import { div, fromInt32, toFloat32 } from "../../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
 import { CPoliceArrestCommand, FACTORY_EVENT } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -116,8 +116,8 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
       int16(randomBelow(100)) <= chance) {
     goSuccess = true;
   } else {
-    // captured when hpRatio < 0.15 (and not unordered)
-    goSuccess = x87Lt(fromDouble(hpRatio), fromDouble(CAPTURE_HP_RATIO));
+    // captured when hpRatio < 0.15
+    goSuccess = hpRatio < CAPTURE_HP_RATIO;
   }
 
   if (goSuccess) {

@@ -4,7 +4,6 @@
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
 import { NULL, highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
-import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { CPtr, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
@@ -206,7 +205,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // filter.
     /** Returns the owner's HQ or collection centre nearest the actor (under 10000), or 0. */
     findNearestCashDepot() {
-      let bestDist = toFloat32(fromDouble(FAR_DISTANCE));
+      let bestDist = FAR_DISTANCE;
       let best: CBusinessBuilding | CHotelHQ | 0 = 0;
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let obj = list.seek(LIST_OP.FIRST, 0);
@@ -227,10 +226,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
           }
           if (match) {
             const distance = (this.actor as CCharacter).getDistanceTo(obj);
-            const distanceFp = fromDouble(distance);
-            const dist = toFloat32(distanceFp);
-            if (x87Lt(distanceFp, fromDouble(bestDist))) {
-              bestDist = toFloat32(fromDouble(dist));
+            if (distance < bestDist) {
+              bestDist = distance;
               best = obj;
             }
           }

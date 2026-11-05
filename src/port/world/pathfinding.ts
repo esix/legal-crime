@@ -2,7 +2,7 @@
 // sidesteps), and the detour waypoint around an obstacle.
 // <imports>
 import { highInt16, int16, int8, pack16, uint16 } from "../../runtime/mem.ts";
-import { fromDouble, toFloat32, x87Eq, x87Lt } from "../../runtime/x87.ts";
+import { fromDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
 import { DIRECTION, STEP_RESULT } from "../classes.ts";
 import { addGameTime, getMinutesPerHour, roundUpToNextPeriod } from "../gameTime.ts";
 import { FACTORY_ID, KIND } from "../ids.ts";
@@ -209,7 +209,7 @@ export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObjec
         const pick = randomBelow(2);                 // 0 or 1
         return dirs[pick];
     }
-    if (x87Lt(fromDouble(distA), fromDouble(distB))) {
+    if (distA < distB) {
         return dirs[0];
     }
     return dirs[1];

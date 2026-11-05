@@ -3,7 +3,7 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { cbyte, highInt16, highUint16, int16, pack16, uint16 } from "../../runtime/mem.ts";
-import { abs, add, fromInt32, sqrt, toDouble, x87Eq, x87Gt, x87Le } from "../../runtime/x87.ts";
+import { add, fromInt32, sqrt, toDouble, x87Le } from "../../runtime/x87.ts";
 import { pow } from "../crt.ts";
 import { spreadVisibility } from "./visibility.ts";
 // </imports>
@@ -64,7 +64,7 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
         } else if (litAt(int16(dx + 1), dy)) {
             return;
         }
-    } else if (x87Eq(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
+    } else if (Math.abs(dy) === Math.abs(dx)) {
         // ---- diagonal ----
         if (dx < 0 && dy < 0) {
             if (litAt(int16(dx + 1), int16(dy + 1))) return;
@@ -77,7 +77,7 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
             // cases, which cannot be reached.)
             if (litAt(int16(dx + 1), int16(dy - 1))) return;
         }
-    } else if (x87Gt(abs(fromInt32(dy)), abs(fromInt32(dx)))) {
+    } else if (Math.abs(dy) > Math.abs(dx)) {
         // ---- |dy| > |dx| ----
         if (dx > 0) {
             if (dy > 0) {

@@ -4,7 +4,6 @@
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, ugt, uint16 } from "../../runtime/mem.ts";
-import { fromDouble, x87LtOrUnordered } from "../../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
 import { ACTION_STATE, CHARACTER_EVENT, CMobileObject, SHOT_EFFECT, forType, recentShotWindowEnd } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -84,8 +83,7 @@ export function isTargetInRange(character: CCharacter, target: CMapObject | 0) {
     return 0;
   }
   const distance = character.getDistanceTo(target);
-  const range = fromDouble(UNIT_TYPES[character.unitType].range);
-  if (x87LtOrUnordered(range, fromDouble(distance))) {
+  if (UNIT_TYPES[character.unitType].range < distance) {
     return 0;
   }
   if (target.isAlive() === 0) {
