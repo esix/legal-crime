@@ -4,7 +4,7 @@
 // Original: vtable 0x48da88, size 0x78.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, ule } from "../runtime/mem.ts";
+import { NULL, int16, ule } from "../runtime/mem.ts";
 import { fromDouble, fromInt32, x87Ge, x87Le } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage, stopGameSound } from "./app.ts";
 import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNearestPoliceStation, setClass } from "./classes.ts";
@@ -41,13 +41,13 @@ const CLOSE_IN_HOURS = 0xc;
 const ARREST_DISTANCE = 5;
 
 export class CPoliceArrestCommand extends CMovementCommand {
-    declare suspect: CCharacter;            // set by the constructor, never cleared
-    declare policeCar: CPoliceCar | 0;      // created at the start
-    declare policeStation: CPoliceStation | 0;  // found at the start (0 when there is none)
-    declare bypassFavours: number;
-    declare hasSuspectAboard: number;
-    declare arrestPhase: number;            // ARREST_PHASE
-    declare phaseStartTime: number;
+    suspect: CCharacter = NULL;      // set by the constructor, never cleared
+    policeCar: CPoliceCar | 0 = 0;   // created at the start
+    policeStation: CPoliceStation | 0 = 0;   // found at the start (0 when there is none)
+    bypassFavours = 0;
+    hasSuspectAboard = 0;
+    arrestPhase = 0;   // ARREST_PHASE
+    phaseStartTime = 0;
     // Original: sub_446123 at 0x446123
     /** Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the target, within 10000. */
     findNearestPoliceStation() {

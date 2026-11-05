@@ -3,7 +3,7 @@
 // Original: vtable 0x475ff8, size 0x8c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtrOf } from "../runtime/layouts.ts";
+import { fieldPtrOf, plainStruct } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
@@ -13,9 +13,14 @@ import type { CGameInput, CGameOutput, CMapSetupControl, MapBlockRecord } from "
 import type { ElemPtr } from "../runtime/mem.ts";
 
 // vtable 0x475ff8
+// An element of blockRecords (no vtable, size 0x6).
+function newBlockRecord(): MapBlockRecord {
+    return plainStruct("CMapBlockChunkControl@0x10[]", { x: 0, y: 0, blockType: 0 });
+}
+
 export class CMapBlockChunkControl extends CControl {
-    declare blockRecords: MapBlockRecord[];     // 20 entries
-    declare blockRecordCount: number;
+    blockRecords = Array.from({ length: 20 }, () => newBlockRecord());   // 20 entries
+    blockRecordCount = 0;
 
     // Original: sub_403e10 at 0x403e10
     readFromStream(stream: CGameInput) {

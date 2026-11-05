@@ -2,7 +2,7 @@
 // Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`).
 // Original: vtable 0x476514, size 0x114.
 // <imports>
-import { int16, int8 } from "../runtime/mem.ts";
+import { NULL, int16, int8 } from "../runtime/mem.ts";
 import { CGameInput, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete, format, memmove, scanText } from "./crt.ts";
 import { createObjectByTypeId } from "./objectFactory.ts";
@@ -12,9 +12,9 @@ import type { CFactoryObject, CWorld, GameCommunication } from "./classes.ts";
 
 // vtable 0x476514
 export class CGameInput_Packet extends CGameInput {
-    declare comm: GameCommunication;   // set by the constructor and never cleared
-    declare packetData: Int8Array;
-    declare readCursor: number;
+    comm: GameCommunication = NULL;   // set by the constructor and never cleared
+    packetData = new Int8Array(260);
+    readCursor = 0;
     // Original: sub_404f58 at 0x404f58
     // Fetches the next packet into packetData.
     beginRead() {

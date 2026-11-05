@@ -5,6 +5,7 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
+import { plainStruct } from "../runtime/layouts.ts";
 import { int16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32, x87Ge, x87Lt } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
@@ -87,6 +88,10 @@ export interface PlayerRelation {
     playerId: number;
     relation: number;
 }
+// An element of relationTable (no vtable, size 0x8).
+function newPlayerRelation(): PlayerRelation {
+    return plainStruct("CPlayer@0x130[]", { playerId: 0, relation: 0 });
+}
 
 
 /** Timer event codes of CPlayer. */
@@ -101,31 +106,31 @@ const PLAYER_EVENT = {
 
 // vtable 0x488858
 export class CPlayer extends CGameObject {
-    declare world: CWorld;              // set by the constructor, never cleared
-    declare cash: number;
-    declare netIncome: number;
-    declare grossIncome: number;
-    declare salaryExpenses: number;
-    declare playerName: string;
-    declare alive: number;
-    declare totalPropertyValue: number;
-    declare bribeShares: Float32Array;  // per body, percent
-    declare bribeTotals: Int32Array;
-    declare favourPoints: Float32Array;
-    declare playerIndex: number;
-    declare recruitBaseId: number;
-    declare kindIncome: Int32Array;
-    declare kindBuildingCount: Int32Array;
-    declare kindMarketShare: Float32Array;
-    declare kindIncomeMultiplier: Float32Array;
-    declare fbiRaidStartTime: number;
-    declare investigationStartTime: number;
-    declare rumourStartTime: number;
-    declare episodePlayerId: number;
-    declare relationTable: PlayerRelation[];
-    declare timedEffectTimes: CPtr[];
-    declare messageGroup: number;
-    declare racketEconomyEnabled: number;
+    declare world: CWorld;               // set by the constructor, never cleared
+    cash = 0;
+    netIncome = 0;
+    grossIncome = 0;
+    salaryExpenses = 0;
+    playerName = "";
+    alive = 0;
+    totalPropertyValue = 0;
+    bribeShares = new Float32Array(5);   // per body, percent
+    bribeTotals = new Int32Array(5);
+    favourPoints = new Float32Array(5);
+    playerIndex = 0;
+    recruitBaseId = 0;
+    kindIncome = new Int32Array(5);
+    kindBuildingCount = new Int32Array(5);
+    kindMarketShare = new Float32Array(5);
+    kindIncomeMultiplier = new Float32Array(5);
+    fbiRaidStartTime = 0;
+    investigationStartTime = 0;
+    rumourStartTime = 0;
+    episodePlayerId = 0;
+    relationTable = Array.from({ length: 16 }, () => newPlayerRelation());
+    timedEffectTimes = Array.from({ length: 8 }, () => new CPtr());
+    messageGroup = 0;
+    racketEconomyEnabled = 0;
     // The original compares the world's local player with this inline.
     /** True if this is the world's local player. */
     private isLocalPlayer(): boolean {

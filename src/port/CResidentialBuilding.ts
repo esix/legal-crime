@@ -28,7 +28,7 @@ const RESIDENTIAL_EVENT = {
 
 // vtable 0x475790
 export class CResidentialBuilding extends CStaticObject {
-    declare inhabitants: number;
+    inhabitants = 0;
 
     // Original: sub_402430 at 0x402430
     // Schedules the first shopping event: start of this week plus a random delay.

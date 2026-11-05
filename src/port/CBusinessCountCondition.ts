@@ -10,9 +10,9 @@ import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x4913c4
 export class CBusinessCountCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;        // 0 when the episode file names no such player
-    declare requiredCount: number;
-    declare illegalKind: number;
+    player: CPlayer | 0 = 0;   // 0 when the episode file names no such player
+    requiredCount = 0;
+    illegalKind = 0;
 
     // Original: sub_463a40 at 0x463a40
     // Counts (16-bit) the businesses (KIND.BUSINESS) of WORLD_LIST.BUILDINGS owned by this player with this

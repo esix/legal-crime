@@ -3,16 +3,15 @@
 // Original: vtable 0x475c48.
 // <imports>
 import { deadCode } from "../runtime/mem.ts";
-import { CStaticObject } from "./classes.ts";
-import type { CObList } from "./classes.ts";
+import { CObList, CStaticObject } from "./classes.ts";
 // </imports>
 
 export class CFootprintObject extends CStaticObject {
-    declare footprintList: CObList;
+    footprintList = new CObList();
     // Only zeroed by the layout: the class is dead code, so nothing names these.
-    declare unused58: number;
-    declare unused70: number;
-    declare unused74: number;
+    unused58 = 0;
+    unused70 = 0;
+    unused74 = 0;
 
     getKind(..._args: unknown[]) { return deadCode('CFootprintObject.getKind'); }   // Original: sub_403340 (dead code, not ported)
 

@@ -3,7 +3,7 @@
 // Pointers into byte arrays are typed-array views starting at the pointed-to byte (`arr.subarray(off)`).
 // Original: vtable 0x476564, size 0x110.
 // <imports>
-import { int16, int8 } from "../runtime/mem.ts";
+import { NULL, int16, int8 } from "../runtime/mem.ts";
 import { CGameOutput, CPacket, setClass } from "./classes.ts";
 import { cString, format, strlen } from "./crt.ts";
 import { storeText } from "./packets.ts";
@@ -12,9 +12,9 @@ import type { CFactoryObject, GameCommunication } from "./classes.ts";
 
 // vtable 0x476564
 export class CGameOutput_Text extends CGameOutput {
-    declare comm: GameCommunication;   // set by the constructor and never cleared
-    declare packetText: Int8Array;     // [0] is the length byte
-    declare writeCursor: number;
+    comm: GameCommunication = NULL;    // set by the constructor and never cleared
+    packetText = new Int8Array(260);   // [0] is the length byte
+    writeCursor = 0;
     // Stores text at the cursor (see storeText) and moves the cursor past it; returns the new cursor.
     appendText(text: string) {
         this.writeCursor = (this.writeCursor + storeText(this.packetText, this.writeCursor, text)) | 0;

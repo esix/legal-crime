@@ -8,9 +8,9 @@ import { CGameInput } from "./classes.ts";
 
 // vtable 0x4764c4
 export class CGameInput_File extends CGameInput {
-    declare filePos: number;
-    declare file: number;   // FILE*: never opened, stays 0 (the class is dead code)
-    declare fileName: string;
+    filePos = 0;
+    file = 0;   // FILE*: never opened, stays 0 (the class is dead code)
+    fileName = "";
     endRead(..._args: unknown[]) { return deadCode('CGameInput_File.endRead'); }   // Original: sub_404da7 (dead code, not ported)
 
     beginRead(..._args: unknown[]) { return deadCode('CGameInput_File.beginRead'); }   // Original: sub_404d01 (dead code, not ported)

@@ -12,7 +12,7 @@ import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
 import { drawBusiness } from "./business/drawing.ts";
 import { drawBusinessInfoPanel } from "./business/infoPanel.ts";
-import { CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, isRecruitCommand, setClass } from "./classes.ts";
+import { CObjectActionCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, isRecruitCommand, setClass } from "./classes.ts";
 import { crtFtoUint16, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
@@ -24,7 +24,7 @@ import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CPtr, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
 /** Timer event codes of CBusinessBuilding. */
 const BUSINESS_EVENT = {
@@ -56,19 +56,19 @@ const CONDITION_RAMP_FRACTION = 0.25;
 const REPAIR_COST_FACTOR = 0.5;
 
 export class CBusinessBuilding extends CStaticObject {
-    declare businessName: string;
-    declare accumulatedIncome: number;
-    declare unusedAc: number;          // only zeroed by the constructor
-    declare unusedB0: number;          // only zeroed by the constructor
-    declare businessType: number;       // index into BUSINESS_TYPES
-    declare unusedTimeB8: CPtr;
-    declare incomePercent: number;     // always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
-    declare incomePercentF: number;    // float32 copy of incomePercent; never read
-    declare currentCommand: CCommand | 0;   // a running repair or upgrade
-    declare buildingAnimFrame: number;
-    declare collectorActive: number;
-    declare lastDamageTime: CPtr;
-    declare displayedBusinessType: number;
+    businessName = "";
+    accumulatedIncome = 0;
+    unusedAc = 0;         // only zeroed by the constructor
+    unusedB0 = 0;         // only zeroed by the constructor
+    businessType = 0;     // index into BUSINESS_TYPES
+    unusedTimeB8 = new CPtr();
+    incomePercent = 0;    // always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
+    incomePercentF = 0;   // float32 copy of incomePercent; never read
+    currentCommand: CCommand | 0 = 0;   // a running repair or upgrade
+    buildingAnimFrame = 0;
+    collectorActive = 0;
+    lastDamageTime = new CPtr();
+    displayedBusinessType = 0;
 
     // Original: sub_420d80 at 0x420d80
     // Schedules the timer events BUSINESS_EVENT.INCOME_SLOT, BUSINESS_EVENT.WEEKLY_RESET and BUSINESS_EVENT.SCAN.

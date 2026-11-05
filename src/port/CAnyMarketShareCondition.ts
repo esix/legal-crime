@@ -7,8 +7,8 @@ import { CVictoryCondition } from "./classes.ts";
 import type { CPlayer } from "./classes.ts";
 
 export class CAnyMarketShareCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;
-    declare marketShareThreshold: number;
+    player: CPlayer | 0 = 0;
+    marketShareThreshold = 0;
 
     isEpisodeEndMet(..._args: unknown[]) { return deadCode('CAnyMarketShareCondition.isEpisodeEndMet'); }   // Original: sub_463684 (dead code, not ported)
 

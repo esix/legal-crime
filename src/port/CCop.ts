@@ -3,7 +3,7 @@
 // Original: vtable 0x480858, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16 } from "../runtime/mem.ts";
+import { NULL, highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, CMobileObject, COP_REPORT, isWithinOneCell, setClass } from "./classes.ts";
 import { HUD_PORTRAIT, MAP_SPRITE } from "./hudIds.ts";
@@ -29,9 +29,9 @@ const COP_MAX_HIT_POINTS = 10;
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
-    declare assignedCommand: CCopMoveCommand | 0;
-    declare policeStation: CPoliceStation;  // set by the constructor, never cleared
-    declare pursuitState: number;           // COP_PURSUIT
+    assignedCommand: CCopMoveCommand | 0 = 0;
+    policeStation: CPoliceStation = NULL;   // set by the constructor, never cleared
+    pursuitState = 0;                       // COP_PURSUIT
 
     // Original: sub_423af1 at 0x423af1
     onAddedToWorld() {

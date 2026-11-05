@@ -13,10 +13,10 @@ import type { CPlayer, CStaticObject, CWorld } from "./classes.ts";
 const ANY_UNIT_TYPE = 0xd;
 
 export class CReachLocationCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;        // 0 when the episode file names no such player
-    declare targetPosition: number;     // packed x/y
-    declare maxDistance: number;        // float32
-    declare unitType: number;           // ANY_UNIT_TYPE = any type
+    player: CPlayer | 0 = 0;   // 0 when the episode file names no such player
+    targetPosition = 0;        // packed x/y
+    maxDistance = 0;           // float32
+    unitType = 0;              // ANY_UNIT_TYPE = any type
 
     // Original: sub_463bc3 at 0x463bc3
     // Looks up the world object at the target position, then walks the world's unit list: returns 1 for the

@@ -47,11 +47,11 @@ function drawNeighbourOccupants(cell: CStaticObject, neighbourPos: number, tileD
 }
 
 export abstract class CStaticObject extends CMapObject {
-    declare cellPos: number;            // packed x | y << 16
+    cellPos = 0;   // packed x | y << 16
     // The mobiles in the cell. A CCityBlock's list instead holds the static objects placed on the block
     // (CWorld.registerObject); blocks are not in the cell grid, so the code that walks cell occupants never meets it.
-    declare occupants: CObList<CMobileObject>;
-    declare parentBlock: CCityBlock | 0;
+    occupants: CObList<CMobileObject> = new CObList();
+    parentBlock: CCityBlock | 0 = 0;
 
     // Pure virtual in the original (null vtable slot 25).
     abstract getFootprintSize(): number;

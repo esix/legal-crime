@@ -116,9 +116,9 @@ export class CHotelHQ extends CStaticObject {
     // Set by the constructor and never changed: setOwner eliminates the owner instead of replacing it. (The original
     // still NULL-tests it in issueHudCommand and onObjectAction's SET_TRAINING_CENTER.)
     declare owner: CPlayer;
-    declare isNameRevealed: number;
-    declare currentCommand: CCommand | 0;   // a running recruit or repair
-    declare hotelNameIndex: number;
+    isNameRevealed = 0;
+    currentCommand: CCommand | 0 = 0;   // a running recruit or repair
+    hotelNameIndex = 0;
 
     // Original: sub_4150d2 at 0x4150d2
     // Starts at full HP, schedules the periodic event and joins WORLD_LIST.BUILDINGS (and LOCAL_BUILDINGS when the

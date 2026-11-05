@@ -12,8 +12,8 @@ export class CJoinRequestControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
-    declare unused10: number;               // part of the wire format (written and read); nothing else sets or reads it
-    declare sessionId: number;
+    unused10 = 0;   // part of the wire format (written and read); nothing else sets or reads it
+    sessionId = 0;
 
     // Original: sub_404808 at 0x404808
     getFactoryId() {

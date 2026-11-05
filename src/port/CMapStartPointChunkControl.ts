@@ -4,7 +4,7 @@
 // Original: vtable 0x476064, size 0x8c.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { fieldPtrOf } from "../runtime/layouts.ts";
+import { fieldPtrOf, plainStruct } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { CControl, setClass } from "./classes.ts";
 import { memmove } from "./crt.ts";
@@ -14,9 +14,14 @@ import type { CGameInput, CGameOutput, CMapSetupControl, MapStartPoint } from ".
 import type { ElemPtr } from "../runtime/mem.ts";
 
 // vtable 0x476064
+// An element of startPoints (no vtable, size 0x4).
+function newStartPoint(): MapStartPoint {
+    return plainStruct("CMapStartPointChunkControl@0x10[]", { x: 0, y: 0 });
+}
+
 export class CMapStartPointChunkControl extends CControl {
-    declare startPoints: MapStartPoint[];       // 30 entries
-    declare startPointCount: number;
+    startPoints = Array.from({ length: 30 }, () => newStartPoint());   // 30 entries
+    startPointCount = 0;
 
     // Original: sub_403fa0 at 0x403fa0
     // Reads the control from a stream.

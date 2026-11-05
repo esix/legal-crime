@@ -5,12 +5,12 @@
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { postGameMessage } from "./app.ts";
-import { CCommand, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
+import { CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { PERMIT_FAVOURS, findFavourLadderStep, getBusinessValueTier } from "./favours.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, MESSAGE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
-import type { CBusinessBuilding, CPlayer, CPtr, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 // </imports>
 
 /** Timer event codes of CUpgradeBusinessCommand. */
@@ -20,10 +20,10 @@ const UPGRADE_EVENT = {
 } as const;
 
 export class CUpgradeBusinessCommand extends CCommand {
-    declare targetBuilding: CBusinessBuilding | 0;  // resolved from actorIds[0] at the start
-    declare newBusinessType: number;        // index into BUSINESS_TYPES
-    declare startTime: CPtr;
-    declare endTime: CPtr;
+    targetBuilding: CBusinessBuilding | 0 = 0;   // resolved from actorIds[0] at the start
+    newBusinessType = 0;   // index into BUSINESS_TYPES
+    startTime = new CPtr();
+    endTime = new CPtr();
     // Original: sub_427050 at 0x427050
     // Execute. FACTORY_EVENT.EXECUTE checks the price, spends the favour needed for the new type's district and value
     // tier, pays and schedules UPGRADE_EVENT.DONE after the type's upgrade time; UPGRADE_EVENT.DONE converts the

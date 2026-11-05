@@ -41,12 +41,12 @@ export abstract class CMapObject extends CGameObject {
     // Set by the constructor. The default constructor leaves it as allocated, but only the map-object tag table's
     // factories use it, and nothing calls them.
     declare world: CWorld;
-    declare selected: number;
-    declare owner: CPlayer | 0;
-    declare localRelation: number;      // RELATION of the local player to the owner
-    declare lastSeenTime: number;
-    declare hitPoints: number;
-    declare selectionMarkerFrame: number;
+    selected = 0;
+    owner: CPlayer | 0 = 0;
+    localRelation = 0;   // RELATION of the local player to the owner
+    lastSeenTime = 0;
+    hitPoints = 0;
+    selectionMarkerFrame = 0;
 
     // Pure virtual in the original (null vtable slots 0 and 24).
     abstract getKind(): number;

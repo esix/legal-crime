@@ -23,7 +23,7 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { idiv32, int16, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
+import { NULL, idiv32, int16, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, x87Le } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
@@ -174,32 +174,32 @@ export function recentShotWindowEnd(character: CCharacter): number {
 }
 
 export class CCharacter extends CMobileObject {
-    declare unitName: string;
-    declare salary: number;
-    declare carriedMoney: number;
-    declare currentCommand: CUnitOrderCommand | 0;
-    declare monthsServed: number;
-    declare unitType: number;           // index into UNIT_TYPES
-    declare unusedB4: number;           // only ever set to 0, never read
-    declare orderTarget: CMapObject | 0;
-    declare actionState: number;
-    declare orderMode: number;
-    declare isAutoTargeting: number;
-    declare attackTickCount: number;
-    declare fireAnimCounter: number;
-    declare lastHitTime: CPtr;
-    declare lastShotTime: CPtr;
-    declare disguiseStartTime: number;
-    declare exposedTime: number;
-    declare idleFidgetCount: number;
-    declare lastVoiceTick: number;
-    declare visionMask: Uint8Array;     // allocated by the constructor: (2R+1)^2 bytes for the maximum vision radius R
-    declare visionCenterX: number;
-    declare visionCenterY: number;
-    declare visionMaskRadius: number;
-    declare isActive: number;
-    declare shotEffectFrame: number;
-    declare aiControlDisabled: number;
+    unitName = "";
+    salary = 0;
+    carriedMoney = 0;
+    currentCommand: CUnitOrderCommand | 0 = 0;
+    monthsServed = 0;
+    unitType = 0;                    // index into UNIT_TYPES
+    unusedB4 = 0;                    // only ever set to 0, never read
+    orderTarget: CMapObject | 0 = 0;
+    actionState = 0;
+    orderMode = 0;
+    isAutoTargeting = 0;
+    attackTickCount = 0;
+    fireAnimCounter = 0;
+    lastHitTime = new CPtr();
+    lastShotTime = new CPtr();
+    disguiseStartTime = 0;
+    exposedTime = 0;
+    idleFidgetCount = 0;
+    lastVoiceTick = 0;
+    visionMask: Uint8Array = NULL;   // allocated by the constructor: (2R+1)^2 bytes for the maximum vision radius R
+    visionCenterX = 0;
+    visionCenterY = 0;
+    visionMaskRadius = 0;
+    isActive = 0;
+    shotEffectFrame = 0;
+    aiControlDisabled = 0;
 
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: ORDER_MODE.PASSIVE for a UNIT_TYPE.TERRORIST, else ORDER_MODE.DEFAULT. */

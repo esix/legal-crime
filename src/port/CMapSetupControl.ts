@@ -4,6 +4,7 @@
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
 import { G } from "../runtime/globals.ts";
+import { plainStruct } from "../runtime/layouts.ts";
 import { elemPtr, int16, pack16, uint16 } from "../runtime/mem.ts";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.ts";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, setClass } from "./classes.ts";
@@ -33,6 +34,16 @@ const START_POINT_CHUNK_SIZE = 0x1e;
 // The record sizes in the original (elemPtr strides): a block record is three int16, a start point two.
 const BLOCK_RECORD_SIZE = 6;
 const START_POINT_SIZE = 4;
+// An element of blockRecords (no vtable, size 0x6).
+function newBlockRecord(): MapBlockRecord {
+    return plainStruct("CMapSetupControl@0x1e[]", { x: 0, y: 0, blockType: 0 });
+}
+
+// An element of startPoints (no vtable, size 0x4).
+function newStartPoint(): MapStartPoint {
+    return plainStruct("CMapSetupControl@0x754e[]", { x: 0, y: 0 });
+}
+
 // Capacities of blockRecords and startPoints: loadMapFile fails when a map reaches them.
 const MAX_BLOCK_RECORDS = 0x1388;
 const MAX_START_POINTS = 0xc8;
@@ -67,17 +78,17 @@ export class CMapSetupControl extends CControl {
     // packet reader (CGameInput_Packet.readCommand) right after the factory's default constructor, which stores 0.
     // (CMapListEntry uses a default-constructed one only to read a map file's header.)
     declare world: CWorld;
-    declare mapHeight: number;
-    declare mapWidth: number;
-    declare randomSeed: number;
-    declare blockRecordCount: number;
-    declare blockRecordCursor: number;      // next free blockRecords slot while chunks are appended
-    declare startPointCount: number;
-    declare startPointCursor: number;       // next free startPoints slot while chunks are appended
-    declare blockRecords: MapBlockRecord[]; // MAX_BLOCK_RECORDS (5000) entries
-    declare startPoints: MapStartPoint[];   // MAX_START_POINTS (200) entries
-    declare alliedVictoryMode: number;
-    declare startingMoney: number;
+    mapHeight = 0;
+    mapWidth = 0;
+    randomSeed = 0;
+    blockRecordCount = 0;
+    blockRecordCursor = 0;                                                 // next free blockRecords slot while chunks are appended
+    startPointCount = 0;
+    startPointCursor = 0;                                                  // next free startPoints slot while chunks are appended
+    blockRecords = Array.from({ length: 5000 }, () => newBlockRecord());   // MAX_BLOCK_RECORDS (5000) entries
+    startPoints = Array.from({ length: 200 }, () => newStartPoint());      // MAX_START_POINTS (200) entries
+    alliedVictoryMode = 0;
+    startingMoney = 0;
 
     // Original: sub_403450 at 0x403450
     getFactoryId() {

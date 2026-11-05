@@ -23,9 +23,9 @@ export class CAddPlayerControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
-    declare createdPlayerId: number;
-    declare createdPlayerKind: number;          // PLAYER_KIND
-    declare createdPlayerName: string;
+    createdPlayerId = 0;
+    createdPlayerKind = 0;   // PLAYER_KIND
+    createdPlayerName = "";
 
     // Original: sub_404091 at 0x404091
     getFactoryId() {

@@ -17,8 +17,8 @@ const OTHER_FACING_SPRITE = 0xacc;
 
 // vtable 0x48d928
 export class CPoliceCar extends CMobileObject {
-    declare isMinimapFlashing: number;
-    declare facing: number;             // a CAR_FACING
+    isMinimapFlashing = 0;
+    facing = 0;   // a CAR_FACING
 
     // Original: sub_445a10 at 0x445a10..0x445bb2
     // Draw offset for the facing direction.

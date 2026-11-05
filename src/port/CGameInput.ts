@@ -2,16 +2,15 @@
 // read pass. The base methods are empty.
 // Original: vtable 0x4764a0, no base class.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
 // vtable 0x4764a0
-export class CGameInput {
-    declare world: CWorld;   // set by the constructor and never cleared
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CGameInput extends LayoutObject {
+    world: CWorld = NULL;   // set by the constructor and never cleared
 
     // Original: sub_404cb7 at 0x404cb7
     // The base reads (and the original stores) nothing; only CGameInput_Packet is ever created.

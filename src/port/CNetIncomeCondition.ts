@@ -9,8 +9,8 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x49137c
 export class CNetIncomeCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;        // 0 when the episode file names no such player
-    declare netIncomeThreshold: number;
+    player: CPlayer | 0 = 0;   // 0 when the episode file names no such player
+    netIncomeThreshold = 0;
 
     // Original: sub_463610 at 0x463610
     // Returns 1 if the first player in WORLD_LIST.PLAYERS has net income above the threshold (signed), else 0.

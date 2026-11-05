@@ -33,20 +33,6 @@ import { FieldPtr, fieldPtr } from './mem.ts';
 
 // Layout name -> [base layout name or null, initializer that sets the layout's own fields].
 const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]> = {
-    // CAIPlayer — vtable 0x4911bc, size 0x244, base CPlayer
-    "CAIPlayer": ["CPlayer", (o) => {
-        o.wantsRecruitBest = 0;
-        o.wantsRecruitThug = 0;
-        o.wantsOpenBusiness = 0;
-        o.isOutgunned = 0;
-        o.isAttackingIntruder = 0;
-        o.isAttackingRival = 0;
-        o.isAttackingLocalPlayer = 0;
-        o.rivalTarget = 0;
-        o.intruderTarget = 0;
-        o.businessPreference = 0;
-        o.aiParams = new Int32Array(13);
-    }],
     // CApp — no vtable, size 0x10844
     "CApp": [null, (o) => {
         o.display = 0;
@@ -121,29 +107,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.connected = 0;
         o.replyTick = 0;
         o.serverAddressBlock = new Uint8Array(16);
-    }],
-    // CBlockBase — vtable 0x47caa8, size 0x64, base CStaticObject (inferred: derived CCityBlock is 0x68 and owns +0x64)
-    "CBlockBase": ["CStaticObject", (o) => {
-        o.cellRangeX = 0;
-        o.cellRangeY = 0;
-        o.collectorRecords = zeroInit({}, "CCollectorList");
-        o.brownoutUntil = zeroInit({}, "CPtr");
-    }],
-    // CBusinessBuilding — vtable 0x4803cc, size 0xd8, base CStaticObject
-    "CBusinessBuilding": ["CStaticObject", (o) => {
-        o.businessName = "";
-        o.accumulatedIncome = 0;
-        o.unusedAc = 0;
-        o.unusedB0 = 0;
-        o.businessType = 0;
-        o.unusedTimeB8 = zeroInit({}, "CPtr");
-        o.incomePercent = 0;
-        o.incomePercentF = 0;
-        o.currentCommand = 0;
-        o.buildingAnimFrame = 0;
-        o.collectorActive = 0;
-        o.lastDamageTime = zeroInit({}, "CPtr");
-        o.displayedBusinessType = 0;
     }],
     // CCListCommunication — no vtable, size 0x194
     "CCListCommunication": [null, (o) => {
@@ -230,175 +193,10 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.pingSentTicks = new Int32Array(10);
         o.pingRingIndex = 0;
     }],
-    // CCadillac — vtable 0x48563c, size 0x10c, base CCharacter
-    "CCadillac": ["CCharacter", (o) => {
-        o.passengers = new Array(4).fill(0);
-    }],
-    // CCharacter — vtable 0x485320, size 0xfc, base CMobileObject
-    "CCharacter": ["CMobileObject", (o) => {
-        o.unitName = "";
-        o.salary = 0;
-        o.carriedMoney = 0;
-        o.currentCommand = 0;
-        o.monthsServed = 0;
-        o.unitType = 0;
-        o.unusedB4 = 0;
-        o.orderTarget = 0;
-        o.actionState = 0;
-        o.orderMode = 0;
-        o.isAutoTargeting = 0;
-        o.attackTickCount = 0;
-        o.fireAnimCounter = 0;
-        o.lastHitTime = zeroInit({}, "CPtr");
-        o.lastShotTime = zeroInit({}, "CPtr");
-        o.disguiseStartTime = 0;
-        o.exposedTime = 0;
-        o.idleFidgetCount = 0;
-        o.lastVoiceTick = 0;
-        o.visionMask = 0;
-        o.visionCenterX = 0;
-        o.visionCenterY = 0;
-        o.visionMaskRadius = 0;
-        o.isActive = 0;
-        o.shotEffectFrame = 0;
-        o.aiControlDisabled = 0;
-    }],
-    // CCityBlock — vtable 0x47cf28, size 0x68, base CBlockBase
-    "CCityBlock": ["CBlockBase", (o) => {
-        o.blockType = 0;
-        o.unused66 = 0;
-    }],
-    // CCommand — vtable 0x483830, size 0x28, base CFactoryObject (inferred: fields end at +0x27; direct leaves are 0x28)
-    "CCommand": ["CFactoryObject", (o) => {
-        o.issuingPlayerId = 0;
-        o.actorIds = 0;
-        o.targetIds = 0;
-        o.params = 0;
-        o.actorCount = 0;
-        o.targetCount = 0;
-        o.paramCount = 0;
-    }],
-    // CMovementCommand — vtable 0x480bac, size 0x5c, base CCommand (inferred: fields end at +0x5b; CCopMoveCommand is 0x5c)
-    "CMovementCommand": ["CCommand", (o) => {
-        o.actor = 0;
-        o.destination = 0;
-        o.actorStartPos = 0;
-        o.isDetouring = 0;
-        o.detourWaypoint = 0;
-        o.positionHistory = Array.from({ length: 6 }, () => zeroInit({}, "CMovementCommand@0x3c[]"));
-        o.moveStartTime = zeroInit({}, "CPtr");
-        o.resumeStepPending = 0;
-    }],
     // CMovementCommand@0x3c[] — no vtable, size 0x4 (inline struct of CMovementCommand)
     "CMovementCommand@0x3c[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
-    }],
-    // CCopMoveCommand — vtable 0x480b1c, size 0x5c, base CMovementCommand
-    "CCopMoveCommand": ["CMovementCommand", (o) => {
-    }],
-    // CPoliceArrestCommand — vtable 0x48da88, size 0x78, base CMovementCommand
-    "CPoliceArrestCommand": ["CMovementCommand", (o) => {
-        o.suspect = 0;
-        o.policeCar = 0;
-        o.policeStation = 0;
-        o.bypassFavours = 0;
-        o.hasSuspectAboard = 0;
-        o.arrestPhase = 0;
-        o.phaseStartTime = 0;
-    }],
-    // CCollectorCommand — vtable 0x483dc0, size 0x70, base CUnitOrderCommand
-    "CCollectorCommand": ["CUnitOrderCommand", (o) => {
-        o.collectionBlock = 0;
-        o.blockScanIndex = 0;
-        o.collectionRoundTime = zeroInit({}, "CPtr");
-        o.isCollectorStarted = 0;
-    }],
-    // CBuyBusinessCommand — vtable 0x4838bc, size 0x28, base CCommand
-    "CBuyBusinessCommand": ["CCommand", (o) => {
-    }],
-    // CUpgradeBusinessCommand — vtable 0x483948, size 0x38, base CCommand
-    "CUpgradeBusinessCommand": ["CCommand", (o) => {
-        o.targetBuilding = 0;
-        o.newBusinessType = 0;
-        o.startTime = zeroInit({}, "CPtr");
-        o.endTime = zeroInit({}, "CPtr");
-    }],
-    // CRecruitCommand — vtable 0x4839d4, size 0x38, base CCommand
-    "CRecruitCommand": ["CCommand", (o) => {
-        o.recruitSite = 0;
-        o.recruitUnitType = 0;
-        o.startTime = zeroInit({}, "CPtr");
-        o.endTime = zeroInit({}, "CPtr");
-    }],
-    // CUnitOrderCommand — vtable 0x483a60, size 0x60, base CMovementCommand
-    "CUnitOrderCommand": ["CMovementCommand", (o) => {
-        o.actionMode = 0;
-    }],
-    // CObjectActionCommand — vtable 0x483af4, size 0x28, base CCommand
-    "CObjectActionCommand": ["CCommand", (o) => {
-    }],
-    // CBribeAllocationCommand — vtable 0x483b80, size 0x28, base CCommand
-    "CBribeAllocationCommand": ["CCommand", (o) => {
-    }],
-    // CBuildHQCommand — vtable 0x483c0c, size 0x28, base CCommand
-    "CBuildHQCommand": ["CCommand", (o) => {
-    }],
-    // CRepairCommand — vtable 0x483c98, size 0x30, base CCommand
-    "CRepairCommand": ["CCommand", (o) => {
-        o.repairStartTime = zeroInit({}, "CPtr");
-        o.repairEndTime = zeroInit({}, "CPtr");
-    }],
-    // CPoliceRaidCommand — vtable 0x4859d0, size 0x6c, base CMovementCommand
-    "CPoliceRaidCommand": ["CMovementCommand", (o) => {
-        o.policeCar = 0;
-        o.policeStation = 0;
-        o.raidTarget = 0;
-        o.raidPhase = 0;
-    }],
-    // CExtortCommand — vtable 0x483d24, size 0x64, base CUnitOrderCommand
-    "CExtortCommand": ["CUnitOrderCommand", (o) => {
-        o.attemptCount = 0;
-    }],
-    // CVoiceMessageCommand — vtable 0x485a64, size 0x28, base CCommand
-    "CVoiceMessageCommand": ["CCommand", (o) => {
-    }],
-    // CSetAllianceCommand — vtable 0x485af0, size 0x28, base CCommand
-    "CSetAllianceCommand": ["CCommand", (o) => {
-    }],
-    // CBoardCarCommand — vtable 0x485514, size 0x60, base CUnitOrderCommand
-    "CBoardCarCommand": ["CUnitOrderCommand", (o) => {
-    }],
-    // CPatrolCommand — vtable 0x483e54, size 0x68, base CUnitOrderCommand
-    "CPatrolCommand": ["CUnitOrderCommand", (o) => {
-        o.waypointA = 0;
-        o.waypointB = 0;
-    }],
-    // CStealCommand — vtable 0x4855a8, size 0x60, base CUnitOrderCommand
-    "CStealCommand": ["CUnitOrderCommand", (o) => {
-    }],
-    // CGiveMoneyCommand — vtable 0x483ee8, size 0x28, base CCommand
-    "CGiveMoneyCommand": ["CCommand", (o) => {
-    }],
-    // CDemoTimeoutCommand — vtable 0x483f74, size 0x28, base CCommand
-    "CDemoTimeoutCommand": ["CCommand", (o) => {
-    }],
-    // CControl — vtable 0x475ec4, size 0x10, base CFactoryObject (inferred: smallest descendants are 0x10)
-    "CControl": ["CFactoryObject", (o) => {
-    }],
-    // CMapSetupControl — vtable 0x475e3c, size 0x7878, base CControl
-    "CMapSetupControl": ["CControl", (o) => {
-        o.mapHeight = 0;
-        o.mapWidth = 0;
-        o.randomSeed = 0;
-        o.blockRecordCount = 0;
-        o.blockRecordCursor = 0;
-        o.startPointCount = 0;
-        o.startPointCursor = 0;
-        o.blockRecords = Array.from({ length: 5000 }, () => zeroInit({}, "CMapSetupControl@0x1e[]"));
-        o.startPoints = Array.from({ length: 200 }, () => zeroInit({}, "CMapSetupControl@0x754e[]"));
-        o.alliedVictoryMode = 0;
-        o.startingMoney = 0;
     }],
     // CMapSetupControl@0x1e[] — no vtable, size 0x6 (inline struct of CMapSetupControl)
     "CMapSetupControl@0x1e[]": [null, (o) => {
@@ -411,145 +209,19 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.x = 0;
         o.y = 0;
     }],
-    // CAddPlayerControl — vtable 0x4760d0, size 0x78, base CControl
-    "CAddPlayerControl": ["CControl", (o) => {
-        o.createdPlayerId = 0;
-        o.createdPlayerKind = 0;
-        o.createdPlayerName = "";
-    }],
-    // CAddEpisodePlayerControl — vtable 0x47613c, size 0x80, base CAddPlayerControl
-    "CAddEpisodePlayerControl": ["CAddPlayerControl", (o) => {
-        o.spawnsStartingHq = 0;
-        o.aiDifficulty = 0;
-        o.episodeFileId = 0;
-    }],
-    // CStartGameControl — vtable 0x4761ac, size 0x10, base CControl
-    "CStartGameControl": ["CControl", (o) => {
-    }],
-    // CTurnAckControl — vtable 0x476218, size 0x14, base CControl
-    "CTurnAckControl": ["CControl", (o) => {
-        o.senderPlayerNumber = 0;
-        o.syncPhase = 0;
-    }],
-    // CTurnBeginControl — vtable 0x476284, size 0x14, base CControl
-    "CTurnBeginControl": ["CControl", (o) => {
-        o.syncPhase = 0;
-    }],
-    // CJoinRequestControl — vtable 0x4762f0, size 0x18, base CControl
-    "CJoinRequestControl": ["CControl", (o) => {
-        o.unused10 = 0;
-        o.sessionId = 0;
-    }],
-    // CAssignPlayerNumberControl — vtable 0x47635c, size 0x18, base CControl
-    "CAssignPlayerNumberControl": ["CControl", (o) => {
-        o.sessionId = 0;
-        o.playerNumber = 0;
-    }],
-    // CJoinConfirmedControl — vtable 0x485964, size 0x18, base CAssignPlayerNumberControl
-    "CJoinConfirmedControl": ["CAssignPlayerNumberControl", (o) => {
-    }],
-    // CMapBlockChunkControl — vtable 0x475ff8, size 0x8c, base CControl
-    "CMapBlockChunkControl": ["CControl", (o) => {
-        o.blockRecords = Array.from({ length: 20 }, () => zeroInit({}, "CMapBlockChunkControl@0x10[]"));
-        o.blockRecordCount = 0;
-    }],
     // CMapBlockChunkControl@0x10[] — no vtable, size 0x6 (inline struct of CMapBlockChunkControl)
     "CMapBlockChunkControl@0x10[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
         o.blockType = 0;
     }],
-    // CMapStartPointChunkControl — vtable 0x476064, size 0x8c, base CControl
-    "CMapStartPointChunkControl": ["CControl", (o) => {
-        o.startPoints = Array.from({ length: 30 }, () => zeroInit({}, "CMapStartPointChunkControl@0x10[]"));
-        o.startPointCount = 0;
-    }],
     // CMapStartPointChunkControl@0x10[] — no vtable, size 0x4 (inline struct of CMapStartPointChunkControl)
     "CMapStartPointChunkControl@0x10[]": [null, (o) => {
         o.x = 0;
         o.y = 0;
     }],
-    // CNoOpControl — vtable 0x4763c8, size 0x10, base CControl
-    "CNoOpControl": ["CControl", (o) => {
-    }],
-    // CCop — vtable 0x480858, size 0x48, base CMobileObject
-    "CCop": ["CMobileObject", (o) => {
-        o.assignedCommand = 0;
-        o.policeStation = 0;
-        o.pursuitState = 0;
-    }],
-    // CPoliceCar — vtable 0x48d928, size 0x44, base CMobileObject
-    "CPoliceCar": ["CMobileObject", (o) => {
-        o.isMinimapFlashing = 0;
-        o.facing = 0;
-    }],
-    // CEmptyLot — vtable 0x47cdb0, size 0x44, base CStaticObject
-    "CEmptyLot": ["CStaticObject", (o) => {
-    }],
-    // CEmptyLotSprite — vtable 0x48d30c, size 0x48, base CEmptyLot
-    "CEmptyLotSprite": ["CEmptyLot", (o) => {
-        o.unused44 = 0;
-    }],
-    // CEmptyLot_G — vtable 0x47d3a4, size 0x44, base CEmptyLot
-    "CEmptyLot_G": ["CEmptyLot", (o) => {
-    }],
-    // CEmptyLot_I — vtable 0x47d514, size 0x44, base CEmptyLot
-    "CEmptyLot_I": ["CEmptyLot", (o) => {
-    }],
-    // CFactoryObject — vtable 0x475f30, size 0x10, base CGameObject (inferred upper bound)
-    "CFactoryObject": ["CGameObject", (o) => {
-    }],
-    // CFootprintObject — vtable 0x475c48, size 0x78, base CStaticObject (minimum from highest access; dead code)
-    "CFootprintObject": ["CStaticObject", (o) => {
-        o.footprintList = zeroInit({}, "CObList");
-        o.unused58 = 0;
-        o.unused70 = 0;
-        o.unused74 = 0;
-    }],
     // CGameCommunication — vtable 0x48d86c, size 0x4 (abstract; vtable only)
     "CGameCommunication": [null, (o) => {
-    }],
-    // CGameInput — vtable 0x4764a0, size 0x8 (abstract; fields end at +0x7)
-    "CGameInput": [null, (o) => {
-        o.world = 0;
-    }],
-    // CGameInput_File — vtable 0x4764c4, size unknown, base CGameInput (never instantiated; >= 0x30)
-    "CGameInput_File": ["CGameInput", (o) => {
-        o.filePos = 0;
-        o.file = 0;
-        o.fileName = "";
-    }],
-    // CGameInput_Packet — vtable 0x476514, size 0x114, base CGameInput
-    "CGameInput_Packet": ["CGameInput", (o) => {
-        o.comm = 0;
-        o.packetData = new Int8Array(260);
-        o.readCursor = 0;
-    }],
-    // CGameInput_Text — vtable 0x4764ec, size unknown, base CGameInput_File (never instantiated; >= 0x36)
-    "CGameInput_Text": ["CGameInput_File", (o) => {
-        o.maxStringLen = 0;
-    }],
-    // CGameObject — vtable 0x475f9c, size 0x10 (inferred)
-    "CGameObject": [null, (o) => {
-        o.objectId = 0;
-        o.world = 0;
-        o.auxFlag = 0;
-    }],
-    // CTurnSyncTimer — vtable 0x488cbc, size 0x20, base CGameObject
-    "CTurnSyncTimer": ["CGameObject", (o) => {
-        o.syncStartTick = 0;
-        o.isLocalTurnDone = 0;
-        o.hasSentTurnAck = 0;
-        o.lastSyncPhase = 0;
-    }],
-    // CGameOutput — vtable 0x47654c, size 0x4 (abstract)
-    "CGameOutput": [null, (o) => {
-    }],
-    // CGameOutput_Text — vtable 0x476564, size 0x110, base CGameOutput
-    "CGameOutput_Text": ["CGameOutput", (o) => {
-        o.comm = 0;
-        o.packetText = new Int8Array(260);
-        o.writeCursor = 0;
     }],
     // CGameScreen — no vtable, size 0xaf4
     "CGameScreen": [null, (o) => {
@@ -614,150 +286,10 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.edgeScrollSpeed = 0;
         o.infoWindow = 0;
     }],
-    // CHotelHQ — vtable 0x477644, size 0x50, base CStaticObject
-    "CHotelHQ": ["CStaticObject", (o) => {
-        o.isNameRevealed = 0;
-        o.currentCommand = 0;
-        o.hotelNameIndex = 0;
-    }],
-    // CLocalPlayer — vtable 0x488f5c, size 0x1d4, base CPlayer
-    "CLocalPlayer": ["CPlayer", (o) => {
-    }],
-    // CMapObject — vtable 0x48b768, size 0x28, base CGameObject (inferred)
-    "CMapObject": ["CGameObject", (o) => {
-        o.selected = 0;
-        o.owner = 0;
-        o.localRelation = 0;
-        o.lastSeenTime = 0;
-        o.hitPoints = 0;
-        o.selectionMarkerFrame = 0;
-    }],
-    // CMobileObject — vtable 0x4809c0, size 0x3c, base CMapObject (inferred)
-    "CMobileObject": ["CMapObject", (o) => {
-        o.hostObject = 0;
-        o.mobileCellPos = 0;
-        o.unused30 = 0;
-        o.stepCountdown = 0;
-        o.animFrame = 0;
-    }],
-    // CVictoryCondition — vtable 0x491370, size 0x4 (abstract; vtable only)
-    "CVictoryCondition": [null, (o) => {
-    }],
-    // CNetIncomeCondition — vtable 0x49137c, size 0xc, base CVictoryCondition
-    "CNetIncomeCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.netIncomeThreshold = 0;
-    }],
-    // CAnyMarketShareCondition — vtable 0x491388, size unknown, base CVictoryCondition (never constructed)
-    "CAnyMarketShareCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.marketShareThreshold = 0;
-    }],
-    // CRecruitUnitTypeCondition — vtable 0x491394, size 0xc, base CVictoryCondition
-    "CRecruitUnitTypeCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.unitType = 0;
-    }],
-    // COwnInDistrictCondition — vtable 0x4913a0, size unknown, base CVictoryCondition (never constructed)
-    "COwnInDistrictCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.districtClass = 0;
-    }],
-    // CCaptureInDistrictCondition — vtable 0x4913ac, size 0xc, base CVictoryCondition
-    "CCaptureInDistrictCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.districtClass = 0;
-    }],
-    // CMarketShareCondition — vtable 0x4913b8, size 0x10, base CVictoryCondition
-    "CMarketShareCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.marketShareThreshold = 0;
-        o.marketIndex = 0;
-    }],
-    // CBusinessCountCondition — vtable 0x4913c4, size 0x10, base CVictoryCondition
-    "CBusinessCountCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.requiredCount = 0;
-        o.illegalKind = 0;
-    }],
-    // CUnitTypeEliminatedCondition — vtable 0x4913d0, size 0xc, base CVictoryCondition
-    "CUnitTypeEliminatedCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.unitType = 0;
-    }],
-    // CReachLocationCondition — vtable 0x4913dc, size 0x14, base CVictoryCondition
-    "CReachLocationCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.targetPosition = 0;
-        o.maxDistance = 0;
-        o.unitType = 0;
-    }],
-    // CBusinessesInAreaCondition — vtable 0x4913e8, size 0x18, base CVictoryCondition
-    "CBusinessesInAreaCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.boxMin = 0;
-        o.boxMax = 0;
-        o.illegalKind = 0;
-        o.requiredCount = 0;
-    }],
-    // CExactUnitReachLocationCondition — vtable 0x4913f4, size unknown, base CVictoryCondition (never constructed)
-    "CExactUnitReachLocationCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.targetPosition = 0;
-        o.maxDistance = 0;
-        o.unitType = 0;
-    }],
-    // CPlayerEliminatedCondition — vtable 0x491400, size 0x8, base CVictoryCondition
-    "CPlayerEliminatedCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-    }],
-    // CLastPlayerStandingCondition — vtable 0x49140c, size 0x4, base CVictoryCondition
-    "CLastPlayerStandingCondition": ["CVictoryCondition", (o) => {
-    }],
-    // CUnitTypeBelowCountCondition — vtable 0x491418, size 0x10, base CVictoryCondition
-    "CUnitTypeBelowCountCondition": ["CVictoryCondition", (o) => {
-        o.player = 0;
-        o.unitType = 0;
-        o.countLimit = 0;
-    }],
-    // CLocalPlayerDeadCondition — vtable 0x491424, size 0x4, base CVictoryCondition
-    "CLocalPlayerDeadCondition": ["CVictoryCondition", (o) => {
-    }],
-    // CPlayer — vtable 0x488858, size 0x1d4, base CGameObject
-    "CPlayer": ["CGameObject", (o) => {
-        o.cash = 0;
-        o.netIncome = 0;
-        o.grossIncome = 0;
-        o.salaryExpenses = 0;
-        o.playerName = "";
-        o.alive = 0;
-        o.totalPropertyValue = 0;
-        o.bribeShares = new Float32Array(5);
-        o.bribeTotals = new Int32Array(5);
-        o.favourPoints = new Float32Array(5);
-        o.playerIndex = 0;
-        o.recruitBaseId = 0;
-        o.kindIncome = new Int32Array(5);
-        o.kindBuildingCount = new Int32Array(5);
-        o.kindMarketShare = new Float32Array(5);
-        o.kindIncomeMultiplier = new Float32Array(5);
-        o.fbiRaidStartTime = 0;
-        o.investigationStartTime = 0;
-        o.rumourStartTime = 0;
-        o.episodePlayerId = 0;
-        o.relationTable = Array.from({ length: 16 }, () => zeroInit({}, "CPlayer@0x130[]"));
-        o.timedEffectTimes = Array.from({ length: 8 }, () => zeroInit({}, "CPtr"));
-        o.messageGroup = 0;
-        o.racketEconomyEnabled = 0;
-    }],
     // CPlayer@0x130[] — no vtable, size 0x8 (inline struct of CPlayer)
     "CPlayer@0x130[]": [null, (o) => {
         o.playerId = 0;
         o.relation = 0;
-    }],
-    // CPoliceStation — vtable 0x47cc3c, size 0x48, base CStaticObject
-    "CPoliceStation": ["CStaticObject", (o) => {
-        o.isCancellingOrder = 0;
     }],
     // CRT_tm — no vtable, size 0x24 (C runtime struct tm, 9 ints, returned by the gmtime/localtime shim; field order per the C standard)
     "CRT_tm": [null, (o) => {
@@ -770,25 +302,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.tm_wday = 0;
         o.tm_yday = 0;
         o.tm_isdst = 0;
-    }],
-    // CResidentialBuilding — vtable 0x475790, size 0x48, base CStaticObject
-    "CResidentialBuilding": ["CStaticObject", (o) => {
-        o.inhabitants = 0;
-    }],
-    // CResidentialBuilding2 — vtable 0x475a90, size 0x48, base CResidentialBuilding
-    "CResidentialBuilding2": ["CResidentialBuilding", (o) => {
-    }],
-    // CRoad — vtable 0x47d0bc, size 0x44, base CStaticObject
-    "CRoad": ["CStaticObject", (o) => {
-    }],
-    // CRoad_S — vtable 0x47d230, size 0x44, base CRoad
-    "CRoad_S": ["CRoad", (o) => {
-    }],
-    // CStaticObject — vtable 0x475920, size 0x44, base CMapObject (inferred)
-    "CStaticObject": ["CMapObject", (o) => {
-        o.cellPos = 0;
-        o.occupants = zeroInit({}, "CObList");
-        o.parentBlock = 0;
     }],
     // CWorld — vtable 0x48d2f0, size 0x50c
     "CWorld": [null, (o) => {
@@ -900,7 +413,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CServerList": 0x14,
     "CKickedGameList": 0x10,
     "CGameList": 0x14,
-    "CBlockBase": 0x64,
+    "CBlockBase": 0x64,   // inferred: derived CCityBlock is 0x68 and owns +0x64
     "CDatagram": 0x11c,
     "CBusinessBuilding": 0xd8,
     "CCDAudio": 0x20,   // inferred; static instance
@@ -910,8 +423,8 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CCadillac": 0x10c,
     "CCharacter": 0xfc,
     "CCityBlock": 0x68,
-    "CCommand": 0x28,
-    "CMovementCommand": 0x5c,
+    "CCommand": 0x28,   // inferred: fields end at +0x27; direct leaves are 0x28
+    "CMovementCommand": 0x5c,   // inferred: fields end at +0x5b; CCopMoveCommand is 0x5c
     "CMovementCommand@0x3c[]": 0x4,
     "CCopMoveCommand": 0x5c,
     "CPoliceArrestCommand": 0x78,
@@ -933,7 +446,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CStealCommand": 0x60,
     "CGiveMoneyCommand": 0x28,
     "CDemoTimeoutCommand": 0x28,
-    "CControl": 0x10,
+    "CControl": 0x10,   // inferred: smallest descendants are 0x10
     "CMapSetupControl": 0x7878,
     "CMapSetupControl@0x1e[]": 0x6,
     "CMapSetupControl@0x754e[]": 0x4,
@@ -956,16 +469,16 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CEmptyLotSprite": 0x48,
     "CEmptyLot_G": 0x44,
     "CEmptyLot_I": 0x44,
-    "CFactoryObject": 0x10,
-    "CFootprintObject": 0x78,
+    "CFactoryObject": 0x10,   // inferred upper bound
+    "CFootprintObject": 0x78,   // minimum from highest access; dead code
     "CGameCommunication": 0x4,
-    "CGameInput": 0x8,
-    "CGameInput_File": 0,
+    "CGameInput": 0x8,   // abstract; fields end at +0x7
+    "CGameInput_File": 0,   // size unknown, base CGameInput (never instantiated; >= 0x30)
     "CGameInput_Packet": 0x114,
-    "CGameInput_Text": 0,
-    "CGameObject": 0x10,
+    "CGameInput_Text": 0,   // size unknown, base CGameInput_File (never instantiated; >= 0x36)
+    "CGameObject": 0x10,   // inferred
     "CTurnSyncTimer": 0x20,
-    "CGameOutput": 0x4,
+    "CGameOutput": 0x4,   // abstract
     "CGameOutput_Text": 0x110,
     "CGameScreen": 0xaf4,
     "CHotelHQ": 0x50,
@@ -978,22 +491,22 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CStringKeyListNode": 0x1c,
     "CLocalPlayer": 0x1d4,
     "CMapList": 0x10,
-    "CMapObject": 0x28,
-    "CMobileObject": 0x3c,
+    "CMapObject": 0x28,   // inferred
+    "CMobileObject": 0x3c,   // inferred
     "CMsgLog": 0x10,
     "CTickerTextList": 0x14,
-    "CVictoryCondition": 0x4,
+    "CVictoryCondition": 0x4,   // abstract; vtable only
     "CNetIncomeCondition": 0xc,
-    "CAnyMarketShareCondition": 0,
+    "CAnyMarketShareCondition": 0,   // size unknown, base CVictoryCondition (never constructed)
     "CRecruitUnitTypeCondition": 0xc,
-    "COwnInDistrictCondition": 0,
+    "COwnInDistrictCondition": 0,   // size unknown, base CVictoryCondition (never constructed)
     "CCaptureInDistrictCondition": 0xc,
     "CMarketShareCondition": 0x10,
     "CBusinessCountCondition": 0x10,
     "CUnitTypeEliminatedCondition": 0xc,
     "CReachLocationCondition": 0x14,
     "CBusinessesInAreaCondition": 0x18,
-    "CExactUnitReachLocationCondition": 0,
+    "CExactUnitReachLocationCondition": 0,   // size unknown, base CVictoryCondition (never constructed)
     "CPlayerEliminatedCondition": 0x8,
     "CLastPlayerStandingCondition": 0x4,
     "CUnitTypeBelowCountCondition": 0x10,
@@ -1041,7 +554,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CCoarseScheduler": 0x30,
     "CSoundSlot": 0x108,
     "CStartNetScreen": 0x2dc,
-    "CStaticObject": 0x44,
+    "CStaticObject": 0x44,   // inferred
     "CStringTable": 0x12c,   // static instance
     "CTextWidget": 0x48,
     "CScrollBar": 0xa0,   // embedded size

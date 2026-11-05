@@ -11,9 +11,9 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x491418
 export class CUnitTypeBelowCountCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;        // 0 when the episode file names no such player
-    declare unitType: number;
-    declare countLimit: number;
+    player: CPlayer | 0 = 0;   // 0 when the episode file names no such player
+    unitType = 0;
+    countLimit = 0;
 
     // Original: sub_464051 at 0x464051
     // Counts (as int16) the living objects of WORLD_LIST.CHARACTERS whose unit type matches; returns 1 if the limit is

@@ -9,10 +9,10 @@ import type { CPlayer } from "./classes.ts";
 
 // vtable 0x4913f4
 export class CExactUnitReachLocationCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;
-    declare targetPosition: number;     // packed x/y
-    declare maxDistance: number;        // float32
-    declare unitType: number;
+    player: CPlayer | 0 = 0;
+    targetPosition = 0;   // packed x/y
+    maxDistance = 0;      // float32
+    unitType = 0;
 
     isEpisodeEndMet(..._args: unknown[]) { return deadCode('CExactUnitReachLocationCondition.isEpisodeEndMet'); }   // Original: sub_463e07 (dead code, not ported)
 

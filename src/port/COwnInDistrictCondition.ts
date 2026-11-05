@@ -8,8 +8,8 @@ import { CVictoryCondition } from "./classes.ts";
 import type { CPlayer } from "./classes.ts";
 
 export class COwnInDistrictCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;
-    declare districtClass: number;
+    player: CPlayer | 0 = 0;
+    districtClass = 0;
 
     isEpisodeEndMet(..._args: unknown[]) { return deadCode('COwnInDistrictCondition.isEpisodeEndMet'); }   // Original: sub_463814 (dead code, not ported)
 

@@ -3,22 +3,22 @@
 // Extends CUnitOrderCommand. Not created by the command factory; getFactoryId reports 0x17 like its base.
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
-import { highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
+import { NULL, highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Lt } from "../runtime/x87.ts";
-import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
+import { CPtr, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater } from "./math.ts";
 // </imports>
-import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CPtr, CStaticObject, CWorld } from "./classes.ts";
+import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CStaticObject, CWorld } from "./classes.ts";
 
 // vtable 0x483dc0
 export class CCollectorCommand extends CUnitOrderCommand {
-    declare collectionBlock: CBlockBase;    // set by the constructor, never cleared
-    declare blockScanIndex: number;         // next cell of the block to look at
-    declare collectionRoundTime: CPtr;
-    declare isCollectorStarted: number;
+    collectionBlock: CBlockBase = NULL;   // set by the constructor, never cleared
+    blockScanIndex = 0;                   // next cell of the block to look at
+    collectionRoundTime = new CPtr();
+    isCollectorStarted = 0;
     // Original: sub_428d62 at 0x428d62
     // The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too. At an owned income business
     // the collector takes its income and moves on to the next one of the block, or to the nearest cash depot when

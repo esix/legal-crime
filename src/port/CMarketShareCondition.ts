@@ -10,9 +10,9 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x4913b8
 export class CMarketShareCondition extends CVictoryCondition {
-    declare player: CPlayer | 0;        // 0 when the episode file names no such player
-    declare marketShareThreshold: number; // float32
-    declare marketIndex: number;
+    player: CPlayer | 0 = 0;   // 0 when the episode file names no such player
+    marketShareThreshold = 0;   // float32
+    marketIndex = 0;
 
     // Original: sub_4639b0 at 0x4639b0
     // Takes the FIRST object of WORLD_LIST.PLAYERS (no NULL check), reads its share of marketIndex and returns 1 if

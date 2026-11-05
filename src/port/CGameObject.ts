@@ -3,19 +3,17 @@
 // subclasses override.
 // Original: vtable 0x475f9c, size 0x10.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { setClass } from "./classes.ts";
 import { PLACEMENT_KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CTileSet, CWorld } from "./classes.ts";
 
-export class CGameObject {
-    declare objectId: number;
-    declare world: CWorld | 0;          // 0 until set (the default constructor leaves it as allocated)
-    declare auxFlag: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CGameObject extends LayoutObject {
+    objectId = 0;
+    world: CWorld | 0 = 0;   // 0 until set (the default constructor leaves it as allocated)
+    auxFlag = 0;
 
     // Original: sub_402830 at 0x402830
     /** Stores the int16 world object-table index. */

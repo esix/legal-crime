@@ -9,17 +9,23 @@
 // a collector acts. CExtortCommand and CPatrolCommand override cancelCommand to skip their own finishCommand.
 // Original: vtable 0x480bac, size 0x5c.
 // <imports>
+import { plainStruct } from "../runtime/layouts.ts";
 import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
-import { CCommand, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
 import { KIND, WORLD_LIST } from "./ids.ts";
 import { scheduleAfter } from "./schedule.ts";
 // </imports>
-import type { CCharacter, CMapObject, CMobileObject, CPtr, CWorld } from "./classes.ts";
+import type { CCharacter, CMapObject, CMobileObject, CWorld } from "./classes.ts";
 
 /** One entry of a movement command's position history (-1, -1 when empty). */
 export interface PositionHistoryEntry {
     x: number;
     y: number;
+}
+
+// An element of positionHistory (no vtable, size 0x4).
+function newPositionHistoryEntry(): PositionHistoryEntry {
+    return plainStruct("CMovementCommand@0x3c[]", { x: 0, y: 0 });
 }
 
 // Source of truth: CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) and onTimerEvent below.
@@ -42,14 +48,14 @@ const POSITION_HISTORY_LENGTH = 6;
 
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
-    declare actor: CMobileObject | 0;
-    declare destination: CMapObject | 0;
-    declare actorStartPos: number;          // packed x | y << 16
-    declare isDetouring: number;
-    declare detourWaypoint: number;         // packed x | y << 16
-    declare positionHistory: PositionHistoryEntry[];   // the last 6 positions, newest first
-    declare moveStartTime: CPtr;
-    declare resumeStepPending: number;
+    actor: CMobileObject | 0 = 0;
+    destination: CMapObject | 0 = 0;
+    actorStartPos = 0;    // packed x | y << 16
+    isDetouring = 0;
+    detourWaypoint = 0;   // packed x | y << 16
+    positionHistory = Array.from({ length: 6 }, () => newPositionHistoryEntry());   // the last 6 positions, newest first
+    moveStartTime = new CPtr();
+    resumeStepPending = 0;
     // Original: sub_424310 at 0x424310
     /** Returns the destination/target object. */
     getTargetObject() {

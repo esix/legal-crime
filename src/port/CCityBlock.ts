@@ -23,8 +23,8 @@ function createBusinessCell(block: CCityBlock, cellPos: number, tier: number): C
 
 // vtable 0x47cf28
 export class CCityBlock extends CBlockBase {
-    declare blockType: number;          // index into BLOCK_TYPES
-    declare unused66: number;           // only zeroed by initCityBlock
+    blockType = 0;   // index into BLOCK_TYPES
+    unused66 = 0;    // only zeroed by initCityBlock
     // Original: sub_420790 at 0x420790
     // Returns the sprite index of a cell, packedCell = {int16 x (lo), int16 y (hi)}: spriteBase + (x - x0) * height +
     // (height - 1 - (y - y0)). The block's sprites are column-major, each column from the bottom row up.

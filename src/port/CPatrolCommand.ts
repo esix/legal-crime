@@ -13,8 +13,8 @@ import type { CCharacter, CMapObject, CWorld } from "./classes.ts";
 
 // vtable 0x483e54
 export class CPatrolCommand extends CUnitOrderCommand {
-    declare waypointA: CMapObject | 0;      // resolved from targetIds[1] at the start
-    declare waypointB: CMapObject | 0;      // resolved from targetIds[2] at the start
+    waypointA: CMapObject | 0 = 0;   // resolved from targetIds[1] at the start
+    waypointB: CMapObject | 0 = 0;   // resolved from targetIds[2] at the start
     // Original: sub_429375 at 0x429375
     // Execute.
     onTimerEvent(eventCode: number) {

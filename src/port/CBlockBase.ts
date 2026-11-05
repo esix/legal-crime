@@ -7,7 +7,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
-import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CPtr, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { crtDoubleToUint32Of, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND } from "./hudIds.ts";
@@ -16,7 +16,7 @@ import { isUnsignedLess } from "./math.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 // </imports>
-import type { CBusinessBuilding, CHotelHQ, CPlayer, CPtr, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CHotelHQ, CPlayer, CWorld } from "./classes.ts";
 
 /** Timer event codes of CBlockBase (onTimerEvent does not read the code). */
 const BLOCK_EVENT = {
@@ -29,10 +29,10 @@ const BROWNOUT_HALF_WEEK_DAYS = 3.5;
 
 // vtable 0x47caa8
 export class CBlockBase extends CStaticObject {
-    declare cellRangeX: number;
-    declare cellRangeY: number;
-    declare collectorRecords: CCollectorList;
-    declare brownoutUntil: CPtr;
+    cellRangeX = 0;
+    cellRangeY = 0;
+    collectorRecords = new CCollectorList();
+    brownoutUntil = new CPtr();
 
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.

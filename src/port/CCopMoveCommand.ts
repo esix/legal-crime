@@ -11,8 +11,8 @@ import type { CCop, CMapObject, CWorld } from "./classes.ts";
 
 // vtable 0x480b1c
 export class CCopMoveCommand extends CMovementCommand {
-    declare actor: CCop;                    // set by the constructor, never cleared
-    declare destination: CMapObject;        // set by the constructor, never changed
+    declare actor: CCop;               // set by the constructor, never cleared
+    declare destination: CMapObject;   // set by the constructor, never changed
     // Original: sub_423ee0 at 0x423ee0
     // Execute.
     onTimerEvent(eventCode: number) {

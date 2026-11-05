@@ -61,13 +61,13 @@ export class CCommand extends CFactoryObject {
     // The default constructors (used by the stream reader) pass 0, but the reader sets the world right after
     // creating the command, before any method runs.
     declare world: CWorld;
-    declare issuingPlayerId: number;
-    declare actorIds: Int16Array | 0;   // allocated by allocArgLists / readFromStream
-    declare targetIds: Int16Array | 0;
-    declare params: Int32Array | 0;
-    declare actorCount: number;
-    declare targetCount: number;
-    declare paramCount: number;
+    issuingPlayerId = 0;
+    actorIds: Int16Array | 0 = 0;   // allocated by allocArgLists / readFromStream
+    targetIds: Int16Array | 0 = 0;
+    params: Int32Array | 0 = 0;
+    actorCount = 0;
+    targetCount = 0;
+    paramCount = 0;
 
     // Original: sub_424280 at 0x424280
     executesImmediately() {

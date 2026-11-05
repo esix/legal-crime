@@ -17,8 +17,8 @@ const REPAIR_EVENT = {
 } as const;
 
 export class CRepairCommand extends CCommand {
-    declare repairStartTime: CPtr;
-    declare repairEndTime: CPtr;
+    repairStartTime = new CPtr();
+    repairEndTime = new CPtr();
     // Original: sub_4289e8 at 0x4289e8
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
     // (REPAIR_EVENT.STEP) until the building is at full health. FACTORY_EVENT.EXECUTE marks the start of the repair.

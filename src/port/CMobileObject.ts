@@ -3,7 +3,7 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { highInt16, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { NULL, highInt16, int16, irem32, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { CMapObject, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
@@ -150,11 +150,11 @@ export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number
 export abstract class CMobileObject extends CMapObject {
     // The building, road or vehicle it stands or rides in. Never 0 for a live object: the constructors and
     // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
-    declare hostObject: CMapObject;
-    declare mobileCellPos: number;      // packed x | y << 16
-    declare unused30: number;           // written (0; two 16-bit halves in the original) by the constructor, never read
-    declare stepCountdown: number;
-    declare animFrame: number;
+    hostObject: CMapObject = NULL;
+    mobileCellPos = 0;   // packed x | y << 16
+    unused30 = 0;        // written (0; two 16-bit halves in the original) by the constructor, never read
+    stepCountdown = 0;
+    animFrame = 0;
 
     // Original: sub_423fd0 at 0x423fd0
     getPlacementKind(): number {

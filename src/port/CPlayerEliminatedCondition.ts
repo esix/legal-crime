@@ -2,13 +2,14 @@
 // CAddEpisodePlayerControl adds it for an episode player who starts without an HQ.
 // Original: vtable 0x491400, size 0x8.
 // <imports>
+import { NULL } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CPlayerEliminatedCondition extends CVictoryCondition {
-    declare player: CPlayer;            // set by the constructor, never cleared
+    player: CPlayer = NULL;   // set by the constructor, never cleared
 
     // Original: sub_463f00 at 0x463f00
     // Returns 0 if some object of WORLD_LIST.CHARACTERS is owned by player, else 1.

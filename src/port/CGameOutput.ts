@@ -2,15 +2,12 @@
 // subclasses override.
 // Original: vtable 0x47654c, size 0x4.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";
 // </imports>
 
 // vtable 0x47654c
-export class CGameOutput {
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
-
+export class CGameOutput extends LayoutObject {
     // Original: sub_405270 at 0x405270
     /** Terminates the message, wraps it in a packet and sends it. */
     endWrite() {
