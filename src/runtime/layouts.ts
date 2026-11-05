@@ -12,8 +12,8 @@
 // The tables, all keyed by layout name (a class name, a Win32 / CRT struct name such as "W32_MSG" or "CRT_tm", or a
 // synthetic "<Owner>@0xNN" (an inline struct member) / "<Owner>@0xNN[]" (an element of an inline struct array)):
 //   LAYOUT_SIZE    sizeof in bytes. A comment says where that is not simply read from a constructor: "inferred" means
-//                  deduced (from the field accesses and the sizes of the subclasses), and "minimum" that the size is
-//                  only the end of the highest field accessed.
+//                  the size or the base class was deduced (from the field accesses and the sizes of the subclasses),
+//                  and "minimum" that the size is only the end of the highest field accessed.
 //   LAYOUT_FIELDS  every field of the layout and its bases by byte offset, with width and type: the byte map that
 //                  the CRT block functions (memmove / memset / char* into a struct, port/crt.ts) work from.
 //   FIELD_NAMES    for layouts whose fields have been named: layout key (field_0xNN) -> the name of the property.
@@ -2704,6 +2704,7 @@ const CHECKED_STRUCTS = new Set<string>();
  */
 export function plainStruct<T extends object>(cls: string, fields: T): T {
     if (!CHECKED_STRUCTS.has(cls)) {
+        if (!(cls in LAYOUT_SIZE)) throw new Error('plainStruct: unknown layout ' + cls);
         CHECKED_STRUCTS.add(cls);
         checkOwnKeys(cls, undefined, Object.keys(fields));
     }

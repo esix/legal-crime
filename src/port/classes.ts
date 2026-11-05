@@ -58,15 +58,15 @@
 // ---- Conventions for modifying the code ----
 // Faithfulness: the game logic must stay identical to the original; the replays below check it.
 // Construction: `new X()` only creates the object with every field of X set to its zero value, base class first. The
-//   ported C++ constructor is a method, `initX(...)`, so objects
-//   are made with `new X().initX(...)`. Like the original, it typically calls the base constructor (initBase) first,
+//   ported C++ constructor is a method, `initX(...)`, so objects are made with `new X().initX(...)`. Like the
+//   original, it typically calls the base constructor (initBase) first,
 //   then setClass(this, X), then sets fields, and returns this. Why not real constructors: the property order must be
 //   the fields' whatever order the constructor writes in (the replay digest hashes it); embedded objects and array
 //   elements already exist and are constructed in place (`this.config.initAppConfig()`, crtVecCtor); each level sets
 //   the class itself, so during a base constructor the object is of the base class, as in C++; and some classes have
 //   several constructors (CWorld.initHostWorld / initJoiningWorld / initSinglePlayerWorld). crtOperatorDelete stays
-//   where the original deletes; it frees nothing. `new` cannot fail here, so the original's NULL tests of a new object are
-//   not ported.
+//   where the original deletes; it frees nothing. `new` cannot fail here, so the original's NULL tests of a new object
+//   are not ported.
 // Fields: a class lists its own fields with their zero values (`foo = 0;`, `items = new CList();`). Field order is
 //   state: it is the objects' property order, which the replay digest walks, so never reorder, add or remove a field.
 //   A subclass may re-`declare` a base field to narrow its type (CPlayer's `world: CWorld`, CHotelHQ's
@@ -74,9 +74,9 @@
 //   A root class extends LayoutObject, which records the layout name in __cls (runtime/layouts.ts). Renaming a field is
 //   safe if FIELD_NAMES in layouts.ts changes with it; see its header.
 // NULL is 0: a pointer that can be NULL is typed `X | 0`; the target style tests it with `!== 0`, but truthiness
-//   tests (`if (screen)`) also occur, mirroring the original's code. A field set by every constructor
-//   and never cleared has a non-zero type, the initial value NULL (runtime/mem.ts) and a comment saying so. Where the original uses a pointer without a NULL
-//   test, the port casts at the point of use: `(this.foo as Foo).bar()`.
+//   tests (`if (screen)`) also occur, mirroring the original's code. A field set by every constructor and never
+//   cleared has a non-zero type and the initial value NULL (runtime/mem.ts). Where the original uses a pointer without
+//   a NULL test, the port casts at the point of use: `(this.foo as Foo).bar()`.
 // null is not a game value. Where the original returns 1 or 0 and stores its result through a pointer argument,
 //   the port returns the result, or null for "none" (CWorld.findDetourWaypoint, CWorld.pickFreeStartPosition, the
 //   CDatagram read* methods).

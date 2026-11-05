@@ -29,8 +29,8 @@
 // - COMMAND_BUTTON_SPRITES has rows 0..10 only, so row 0xd throws. needsTargetCell stops at PATROL. A targeted id is
 //   also read as a button index (the `Original bug:` notes at armedCommand in gameScreen/mouse.ts and messages.ts).
 // - A new class needs a LAYOUT_SIZE entry in runtime/layouts.ts, or `new` throws "class X is not registered"
-//   (LAYOUT_FIELDS is optional), and a base-first `export *` in classes.ts. A new FACTORY_ID and objectFactory case are needed only if the command crosses the
-//   network.
+//   (LAYOUT_FIELDS is optional), and a base-first `export *` in classes.ts. A new FACTORY_ID and objectFactory case
+//   are needed only if the command crosses the network.
 // - A new CUnitOrderCommand subclass with its own FACTORY_ID is not steered: steerByCurrentCommand
 //   (character/perception.ts) and world/pathfinding.ts list the ids.
 // - A new G.commandLabel* field changes the state digest (test/replay.mjs stateDigest); calling

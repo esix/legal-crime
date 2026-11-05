@@ -99,7 +99,8 @@ export const G = {} as Globals;
 
 /**
  * Gives every global its initial value (the original's static data). It gets the classes from its caller because a
- * value import of port/classes.ts here would run the class modules before this one, whatever imports it first.
+ * value import of port/classes.ts here would change the order in which the modules run: from port_main.ts, the class
+ * modules would run before this one.
  */
 export function initGlobals({ CStringTable, CCDAudio, CRelayGame, CRelayPlayer }: typeof Classes): void {
     // Credits lines (char*[32], 0 separates the sections); the section titles are replaced from the string table.
