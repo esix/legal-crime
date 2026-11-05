@@ -3,7 +3,7 @@
 // Original: size 0x1f18, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { idiv32, int8 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -20,19 +20,17 @@ export const STATS_COUNTER = {
     SAMPLE_COLUMN: 1,
 };
 
-export class CAppStats {
-    declare playerNames: string[];
-    declare players: (CPlayer | 0 | -1)[];   // -1 marks a cleared slot
-    declare cashHistory: Int32Array[];
-    declare incomeHistory: Int32Array[];
-    declare unitCountHistory: Int32Array[];
-    declare playerCount: number;
-    declare sampleColumn: number;
-    declare samplesPerColumn: number;
-    declare columnSamples: number;
-    declare lastSampleTick: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CAppStats extends LayoutObject {
+    playerNames: string[] = new Array(20).fill("");
+    players: (CPlayer | 0 | -1)[] = new Array(20).fill(0);   // -1 marks a cleared slot
+    cashHistory = Array.from({ length: 20 }, () => new Int32Array(31));
+    incomeHistory = Array.from({ length: 20 }, () => new Int32Array(31));
+    unitCountHistory = Array.from({ length: 20 }, () => new Int32Array(31));
+    playerCount = 0;
+    sampleColumn = 0;
+    samplesPerColumn = 0;
+    columnSamples = 0;
+    lastSampleTick = 0;
 
     // Original: sub_43ddf0 at 0x43ddf0
     // The original indexes the five consecutive counter dwords without a bound check. All callers pass 0 or 1.

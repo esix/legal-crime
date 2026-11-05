@@ -5,7 +5,7 @@
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { byteN, irem32, rd32, wr32 } from "../runtime/mem.ts";
 import { mciSendCommandA } from "../runtime/win32.ts";
 import { MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT, MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO } from "../runtime/winsdk.ts";
@@ -29,15 +29,13 @@ export const MUSIC_MODE = {
     DEFEAT: 4,
 };
 
-export class CCDAudio {
-    declare musicMode: number;
-    declare musicLevel: number;
-    declare deviceId: number;       // MCI device id
-    declare isDeviceOpen: number;
-    declare currentTrack: number;
-    declare trackCount: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CCDAudio extends LayoutObject {
+    musicMode = 0;
+    musicLevel = 0;
+    deviceId = 0;   // MCI device id
+    isDeviceOpen = 0;
+    currentTrack = 0;
+    trackCount = 0;
 
     // Original: sub_460990 at 0x460990
     // vtable slot +0x0. Plays currentTrack; the argument is never read.

@@ -4,7 +4,7 @@
 // Original: size 0x108, no vtable.
 // <imports>
 import { loadSound } from "../host/audio.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { SOUND_SLOT_COUNT } from "./application/sound.ts";
 import { crtOperatorDelete, crtVecDtor, format } from "./crt.ts";
 // </imports>
@@ -14,12 +14,10 @@ import type { Sound } from "../host/audio.ts";
 // (MAX_VOLUME_LEVEL), which is past the table: setVolumeLevel plays it at full volume (0 dB), as the original does.
 const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, -4000, -3000, -2000, -1500, -1000, -500, -250];
 
-export class CSoundSlot {
-    declare wavePath: string;
-    declare waveFormat: Uint8Array | 0;   // WAVEFORMATEX bytes
-    declare soundBuffer: Sound | 0;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CSoundSlot extends LayoutObject {
+    wavePath = "";
+    waveFormat: Uint8Array | 0 = 0;   // WAVEFORMATEX bytes
+    soundBuffer: Sound | 0 = 0;
 
     // Original: sub_408550 at 0x408550
     // Used as the vector-constructor callback for the application's slot array.

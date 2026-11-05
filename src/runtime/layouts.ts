@@ -53,20 +53,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.slotAnimIds = new Int32Array(5);
         o.unused3c = 0;
     }],
-    // CTileSet — no vtable, size 0x2c
-    "CTileSet": [null, (o) => {
-        o.imageSurfaces = 0;
-        o.imageCount = 0;
-        o.tiles = 0;
-        o.tileCount = 0;
-        o.globalFrame = 0;
-        o.maxFrameCount = 0;
-        o.clipLeft = 0;
-        o.clipTop = 0;
-        o.clipRight = 0;
-        o.clipBottom = 0;
-        o.colorKey = 0;
-    }],
     // CGameEndScreen — no vtable, size 0x80
     "CGameEndScreen": [null, (o) => {
         o.backgroundSurface = 0;
@@ -122,11 +108,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.mapList = zeroInit({}, "CMapList");
         o.unused24 = 0;
         o.scrollBar = zeroInit({}, "CScrollBar");
-    }],
-    // CVideoPlayer — no vtable, size 0x8
-    "CVideoPlayer": [null, (o) => {
-        o.hwnd = 0;
-        o.fileName = 0;
     }],
     // CAIPlayer — vtable 0x4911bc, size 0x244, base CPlayer
     "CAIPlayer": ["CPlayer", (o) => {
@@ -208,38 +189,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.playerList = zeroInit({}, "CGameSetupPlayerList");
         o.kickedGames = zeroInit({}, "CKickedGameList");
     }],
-    // CAppConfig — no vtable, size 0x424
-    "CAppConfig": [null, (o) => {
-        o.playerName = "";
-        o.gameType = 0;
-        o.viewInset = 0;
-        o.serverAddresses = new Array(10).fill("");
-        o.serverAddressCount = 0;
-        o.locationName = "";
-        o.soundVolume = 0;
-        o.musicVolume = 0;
-        o.commSettings = new Int32Array(5);
-        o.localAddress = "";
-        o.currentEpisode = 0;
-        o.highestEpisode = 0;
-        o.hostAddress = "";
-        o.serverPort = 0;
-        o.usageCounters = new Int16Array(4);
-        o.usageFlags = new Int16Array(4);
-    }],
-    // CAppStats — no vtable, size 0x1f18
-    "CAppStats": [null, (o) => {
-        o.playerNames = new Array(20).fill("");
-        o.players = new Array(20).fill(0);
-        o.cashHistory = Array.from({ length: 20 }, () => new Int32Array(31));
-        o.incomeHistory = Array.from({ length: 20 }, () => new Int32Array(31));
-        o.unitCountHistory = Array.from({ length: 20 }, () => new Int32Array(31));
-        o.playerCount = 0;
-        o.sampleColumn = 0;
-        o.samplesPerColumn = 0;
-        o.columnSamples = 0;
-        o.lastSampleTick = 0;
-    }],
     // CListServerLink — no vtable, size 0x30
     "CListServerLink": [null, (o) => {
         o.pendingPackets = zeroInit({}, "CList");
@@ -291,15 +240,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.collectorActive = 0;
         o.lastDamageTime = zeroInit({}, "CPtr");
         o.displayedBusinessType = 0;
-    }],
-    // CCDAudio — vtable 0x48e7c8, size 0x20 (inferred; static instance)
-    "CCDAudio": [null, (o) => {
-        o.musicMode = 0;
-        o.musicLevel = 0;
-        o.deviceId = 0;
-        o.isDeviceOpen = 0;
-        o.currentTrack = 0;
-        o.trackCount = 0;
     }],
     // CCListCommunication — no vtable, size 0x194
     "CCListCommunication": [null, (o) => {
@@ -776,20 +716,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.currentCommand = 0;
         o.hotelNameIndex = 0;
     }],
-    // CHudButton — no vtable, size 0x78
-    "CHudButton": [null, (o) => {
-        o.buttonId = 0;
-        o.commandCode = 0;
-        o.spriteIndex = 0;
-        o.isPressed = 0;
-        o.tooltipText = "";
-        o.hotkeyLower = 0;
-        o.hotkeyUpper = 0;
-        o.x = 0;
-        o.y = 0;
-        o.width = 0;
-        o.height = 0;
-    }],
     // CInfoWindow — no vtable, size 0x6c4
     "CInfoWindow": [null, (o) => {
         o.surface = 0;
@@ -1107,10 +1033,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.lastSoundVolume = 0;
         o.lastMusicVolume = 0;
     }],
-    // CPtr — no vtable, size 0x4
-    "CPtr": [null, (o) => {
-        o.value = 0;
-    }],
     // CRT_tm — no vtable, size 0x24 (C runtime struct tm, 9 ints, returned by the gmtime/localtime shim; field order per the C standard)
     "CRT_tm": [null, (o) => {
         o.tm_sec = 0;
@@ -1303,12 +1225,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.slotPages = 0;
         o.currentSlot = 0;
     }],
-    // CSoundSlot — no vtable, size 0x108
-    "CSoundSlot": [null, (o) => {
-        o.wavePath = "";
-        o.waveFormat = 0;
-        o.soundBuffer = 0;
-    }],
     // CStartNetScreen — no vtable, size 0x2dc
     "CStartNetScreen": [null, (o) => {
         o.backgroundSurface = 0;
@@ -1350,10 +1266,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.cellPos = 0;
         o.occupants = zeroInit({}, "CObList");
         o.parentBlock = 0;
-    }],
-    // CStringTable — no vtable, size 0x12c (static instance)
-    "CStringTable": [null, (o) => {
-        o.language = 0;
     }],
     // CTextWidget — vtable 0x476650, size 0x48, base CTextWidgetBase
     "CTextWidget": ["CTextWidgetBase", (o) => {
@@ -1400,15 +1312,6 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.nextWidget = 0;
         o.prevWidget = 0;
         o.isFocused = 0;
-    }],
-    // CTile — no vtable, size 0x18
-    "CTile": [null, (o) => {
-        o.width = 0;
-        o.height = 0;
-        o.frameCount = 0;
-        o.imageIndex = 0;
-        o.frameX = 0;
-        o.frameY = 0;
     }],
     // CWorld — vtable 0x48d2f0, size 0x50c
     "CWorld": [null, (o) => {
@@ -1490,53 +1393,12 @@ const INIT: Record<string, [string | null, (o: Record<string, unknown>) => void]
         o.right = 0;
         o.bottom = 0;
     }],
-    // SOCKADDR_IN — no vtable, size 0x10
-    "SOCKADDR_IN": [null, (o) => {
-        o.sinFamily = 0;
-        o.sinPort = 0;
-        o.sinAddr = 0;
-        o.sinZero = new Uint8Array(8);
-    }],
     // ScenarioText — no vtable, size 0x4c
     "ScenarioText": [null, (o) => {
         o.name = 0;
         o.storyLines = new Array(14).fill(0);
         o.objectiveLines = new Array(3).fill(0);
         o.mapName = 0;
-    }],
-    // W32_MSG — no vtable, size 0x1c (Win32 SDK MSG)
-    "W32_MSG": [null, (o) => {
-        o.hwnd = 0;
-        o.message = 0;
-        o.wParam = 0;
-        o.lParam = 0;
-        o.time = 0;
-        o.pt = zeroInit({}, "W32_POINT");
-    }],
-    // W32_POINT — no vtable, size 0x8 (Win32 SDK POINT)
-    "W32_POINT": [null, (o) => {
-        o.x = 0;
-        o.y = 0;
-    }],
-    // W32_RECT — no vtable, size 0x10 (Win32 SDK RECT)
-    "W32_RECT": [null, (o) => {
-        o.left = 0;
-        o.top = 0;
-        o.right = 0;
-        o.bottom = 0;
-    }],
-    // W32_WNDCLASSA — no vtable, size 0x28 (Win32 SDK WNDCLASSA)
-    "W32_WNDCLASSA": [null, (o) => {
-        o.style = 0;
-        o.lpfnWndProc = 0;
-        o.cbClsExtra = 0;
-        o.cbWndExtra = 0;
-        o.hInstance = 0;
-        o.hIcon = 0;
-        o.hCursor = 0;
-        o.hbrBackground = 0;
-        o.lpszMenuName = 0;
-        o.lpszClassName = 0;
     }],
 };
 
@@ -1564,7 +1426,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CBlockBase": 0x64,
     "CDatagram": 0x11c,
     "CBusinessBuilding": 0xd8,
-    "CCDAudio": 0x20,
+    "CCDAudio": 0x20,   // inferred; static instance
     "CCListCommunication": 0x194,
     "CCUDPGameCommunication": 0x2c8,
     "CCUDPGameServerComm": 0x208,
@@ -1703,7 +1565,7 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "CSoundSlot": 0x108,
     "CStartNetScreen": 0x2dc,
     "CStaticObject": 0x44,
-    "CStringTable": 0x12c,
+    "CStringTable": 0x12c,   // static instance
     "CTextWidget": 0x48,
     "CScrollBar": 0xa0,
     "CTextWidgetBase": 0x14,
@@ -1714,10 +1576,10 @@ export const LAYOUT_SIZE: Record<string, number> = {
     "RECT": 0x10,
     "SOCKADDR_IN": 0x10,
     "ScenarioText": 0x4c,
-    "W32_MSG": 0x1c,
-    "W32_POINT": 0x8,
-    "W32_RECT": 0x10,
-    "W32_WNDCLASSA": 0x28,
+    "W32_MSG": 0x1c,   // Win32 SDK MSG
+    "W32_POINT": 0x8,   // Win32 SDK POINT
+    "W32_RECT": 0x10,   // Win32 SDK RECT
+    "W32_WNDCLASSA": 0x28,   // Win32 SDK WNDCLASSA
 };
 
 /**

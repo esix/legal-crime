@@ -2,8 +2,8 @@
 // registry. Holds the MCI window handle and the file name.
 // Original: size 0x8, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
-import { int16, localRef } from "../runtime/mem.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
+import { NULL, int16, localRef } from "../runtime/mem.ts";
 import { DestroyWindow, GetWindowRect, MCIWndCreateA, MoveWindow, RegOpenKeyA, RegQueryValueExA, SendMessageA } from "../runtime/win32.ts";
 import { MCI_PLAY } from "../runtime/winsdk.ts";
 import { sprintf } from "./crt.ts";
@@ -14,12 +14,9 @@ import type { MciWindow } from "../host/mm.ts";
 import type { HostModule, MainWindow } from "../host/state.ts";
 
 // CVideoPlayer has no vtable; its member functions are methods of this class (create one with new CVideoPlayer()).
-export class CVideoPlayer {
-    // Fields in layout order (runtime/layouts.ts "CVideoPlayer").
-    declare hwnd: MciWindow | 0;                   // MCI window handle (MCIWndCreateA)
-    declare fileName: string;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CVideoPlayer extends LayoutObject {
+    hwnd: MciWindow | 0 = 0;   // MCI window handle (MCIWndCreateA)
+    fileName: string = NULL;
 
     // Original: sub_4681e0 at 0x4681e0
     /** Constructor: stores the video file name pointer; returns this. */

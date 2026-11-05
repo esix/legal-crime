@@ -4,7 +4,7 @@
 // Original: size 0x424, no vtable.
 // <imports>
 import { encodeCp1251 } from "../runtime/cp1251.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
 import { atol, cString, format, scanText } from "./crt.ts";
@@ -32,25 +32,23 @@ export const COMM_SETTING = {
 } as const;
 
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
-export class CAppConfig {
-    declare playerName: string;
-    declare gameType: number;
-    declare viewInset: number;
-    declare serverAddresses: string[];
-    declare serverAddressCount: number;   // of serverAddresses, the discovery servers
-    declare locationName: string;
-    declare soundVolume: number;
-    declare musicVolume: number;
-    declare commSettings: Int32Array;    // network tuning values
-    declare localAddress: string;
-    declare currentEpisode: number;
-    declare highestEpisode: number;
-    declare hostAddress: string;   // only ever "" (see CApp.shouldUseServerComm)
-    declare serverPort: number;
-    declare usageCounters: Int16Array;
-    declare usageFlags: Int16Array;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CAppConfig extends LayoutObject {
+    playerName = "";
+    gameType = 0;
+    viewInset = 0;
+    serverAddresses: string[] = new Array(10).fill("");
+    serverAddressCount = 0;             // of serverAddresses, the discovery servers
+    locationName = "";
+    soundVolume = 0;
+    musicVolume = 0;
+    commSettings = new Int32Array(5);   // network tuning values
+    localAddress = "";
+    currentEpisode = 0;
+    highestEpisode = 0;
+    hostAddress = "";   // only ever "" (see CApp.shouldUseServerComm)
+    serverPort = 0;
+    usageCounters = new Int16Array(4);
+    usageFlags = new Int16Array(4);
 
     // Original: sub_405610 at 0x405610
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */

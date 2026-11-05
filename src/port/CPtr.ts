@@ -2,14 +2,12 @@
 // CCollectorRecord, CScheduledEvent, ...). Time arithmetic on plain values is in gameTime.ts.
 // Original: size 0x4, no vtable.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 // </imports>
 
 // CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).
-export class CPtr {
-    declare value: number;   // uint32
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CPtr extends LayoutObject {
+    value = 0;   // uint32
 
     // Original: sub_402cb0 at 0x402cb0
     /** Stores value as an unsigned 32-bit value; returns this. */

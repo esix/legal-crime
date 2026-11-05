@@ -4,7 +4,7 @@
 // <imports>
 import { drawText, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
 import { FONT } from "./textStyle.ts";
@@ -20,23 +20,20 @@ const TOOLTIP_MAX_LENGTH = 0x50;
 const TOOLTIP_MAX_LINE_WIDTH = 0xf8;
 const TOOLTIP_MIN_LINE_LENGTH = 0xf;
 
-export class CHudButton {
-    // Fields in layout order (runtime/layouts.ts "CHudButton").
-    declare buttonId: number;
-    declare commandCode: number;
-    declare spriteIndex: number;
-    declare isPressed: number;
-    declare tooltipText: string;
+export class CHudButton extends LayoutObject {
+    buttonId = 0;
+    commandCode = 0;
+    spriteIndex = 0;
+    isPressed = 0;
+    tooltipText = "";
     // Stored, never read (the original's only reader, sub_402346, has no caller); the keys are KEY_ACTIONS in
     // gameScreen/keyboard.ts.
-    declare hotkeyLower: number;
-    declare hotkeyUpper: number;
-    declare x: number;
-    declare y: number;
-    declare width: number;
-    declare height: number;
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+    hotkeyLower = 0;
+    hotkeyUpper = 0;
+    x = 0;
+    y = 0;
+    width = 0;
+    height = 0;
 
     // Original: sub_402010 at 0x402010
     /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */

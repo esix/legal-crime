@@ -2,16 +2,14 @@
 // Original: size 0x12c, no vtable; the static instance is at 0x4a0cc0. The original holds the 37 group table
 // pointers and their message counts; here GAME_TEXT has them.
 // <imports>
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { GAME_TEXT } from "./gameText.ts";
 // </imports>
 
 const NO_TEXT = "** Error: No text defined! **";
 
-export class CStringTable {
-    declare language: number;   // 0 English, 1 Spanish, 2 Russian
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CStringTable extends LayoutObject {
+    language = 0;   // 0 English, 1 Spanish, 2 Russian
 
     // Original: sub_466db0 at 0x466db0
     /** Constructor: sets the language (0 English, 1 Spanish, 2 Russian); returns this. */

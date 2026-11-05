@@ -4,7 +4,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { initLayout } from "../runtime/layouts.ts";
+import { LayoutObject } from "../runtime/layouts.ts";
 import { irem32 } from "../runtime/mem.ts";
 import { CTile, Rect } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, format } from "./crt.ts";
@@ -15,20 +15,18 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 
 // CTileSet has no vtable; its member functions are methods of this class (create one with new CTileSet()).
-export class CTileSet {
-    declare imageSurfaces: (Surface | 0)[] | 0;
-    declare imageCount: number;
-    declare tiles: (CTile | 0)[] | 0;
-    declare tileCount: number;
-    declare globalFrame: number;
-    declare maxFrameCount: number;
-    declare clipLeft: number;
-    declare clipTop: number;
-    declare clipRight: number;
-    declare clipBottom: number;
-    declare colorKey: number;   // palette index byte
-    // new X() for any class of this hierarchy: zero-initialized fields of X's layout (as zeroInit)
-    constructor() { initLayout(this, new.target); }
+export class CTileSet extends LayoutObject {
+    imageSurfaces: (Surface | 0)[] | 0 = 0;
+    imageCount = 0;
+    tiles: (CTile | 0)[] | 0 = 0;
+    tileCount = 0;
+    globalFrame = 0;
+    maxFrameCount = 0;
+    clipLeft = 0;
+    clipTop = 0;
+    clipRight = 0;
+    clipBottom = 0;
+    colorKey = 0;   // palette index byte
 
     // Original: sub_414ca0 at 0x414ca0
     /** Advances the global animation frame modulo the max frame count. */
