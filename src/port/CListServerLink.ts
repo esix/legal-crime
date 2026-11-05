@@ -55,7 +55,7 @@ export class CListServerLink {
 
     // Original: sub_41ee90 at 0x41ee90
     /** Returns the 16-byte server address block. */
-    // The bytes are a SOCKADDR_IN, copied in by memmove.
+    // The bytes are a SOCKADDR_IN, copied in by writeSockAddr or CDatagram.copyPeerAddressTo.
     getServerAddress(): Uint8Array {
       return this.serverAddressBlock;
     }

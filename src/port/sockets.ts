@@ -153,7 +153,7 @@ export function isDottedQuad(host: string): boolean {
 
 // Resolves host into addr as CGameSessionInfo and CGameServerEntry do it (the original repeats it): a name is looked
 // up first (returns 0 when gethostbyname fails, addr untouched); then sinFamily = AF_INET and sinAddr is the name's
-// first address (h_length bytes, memmove'd) or inet_addr of the dotted address. Returns 1. The port is the caller's.
+// first address (h_length bytes, setSinAddr) or inet_addr of the dotted address. Returns 1. The port is the caller's.
 export function resolveHostInto(addr: SockAddrIn, host: string): number {
     let hostEnt: HostEnt | 0 = 0;                     // set only on the gethostbyname path, read only there
     if (!isDottedQuad(host)) {
