@@ -108,7 +108,7 @@ export class CWorld extends LayoutObject {
     categoryLists: CObList<CGameObject | CVictoryCondition>[] = Array.from({ length: 16 }, () => new CObList());   // by WORLD_LIST index, see WorldListItems
     // scheduler, timerObject: set by every constructor, never cleared
     scheduler: CScheduler = NULL;
-    unused15e = 0;        // never read or written (only zeroed by the layout)
+    unused15e = 0;        // never read or written (only has its initial 0)
     localPlayer: CLocalPlayer | 0 = 0;
     gameTime = new CPtr();
     syncIntervalMs = 0;   // real milliseconds after which CTurnSyncTimer ends the local turn (1000)

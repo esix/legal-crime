@@ -8,7 +8,7 @@ import { CObList, CStaticObject } from "./classes.ts";
 
 export class CFootprintObject extends CStaticObject {
     footprintList = new CObList();
-    // Only zeroed by the layout: the class is dead code, so nothing names these.
+    // Only have their initial 0: the class is dead code, so nothing names these.
     unused58 = 0;
     unused70 = 0;
     unused74 = 0;

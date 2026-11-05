@@ -1,6 +1,6 @@
 // The application object: owns the display, the sound system, the main window and its message handler, the fonts and
 // cursors, the menu/game screens, sound effects, settings (CAppConfig) and the network session startup.
-// Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by the layout initializer.
+// Embedded sub-objects (config, stats, lists, sound slots) are nested objects created by their field initializers.
 // Original: size 0x10844, no vtable.
 //
 // The one instance is G.app, created by WinMain (host/winmain.ts) with new CApp().initApp(); initWindowAndDisplay

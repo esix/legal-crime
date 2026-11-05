@@ -1,30 +1,29 @@
-// Object layouts of the original game's structures: which fields each class or struct has, in which order, and
-// where each one sits in the original's memory. Hand-maintained; originally generated (by a script that is not in
-// the repo) from the field accesses of the decompiled original. Edit it with care.
+// Object layouts of the original game's structures: where each field of a class or struct sits in the original's
+// memory. Hand-maintained; originally generated (by a script that is not in the repo) from the field accesses of the
+// decompiled original. Edit it with care.
 //
-// Each INIT entry starts with a comment "Name — vtable 0xADDR, size 0xNN, base Base" (the base is left out for a
-// root layout; "no vtable" for a struct or a class without virtual methods). "(inferred)" there means the size or base was deduced (from the field accesses and the sizes of the subclasses)
-// rather than read from a constructor, and "(minimum)" that the size is only the end of the highest field accessed.
+// The fields themselves live in the classes, as class fields with their initial values (port/classes.ts, Conventions).
+// A struct without a class is a plain object from a factory next to its user, built with plainStruct. Field order is
+// state: it is the objects' property order, which the replay digest walks, so never reorder, add or remove fields.
+// Renaming a field is safe: the digest (test/replay.mjs stateDigest) hashes the values in key order, not the names
+// (only a key named "vtable" is skipped). A rename must change the field, the layout's FIELD_NAMES entry if it has one
+// and every use together.
 //
 // The tables, all keyed by layout name (a class name, a Win32 / CRT struct name such as "W32_MSG" or "CRT_tm", or a
 // synthetic "<Owner>@0xNN" (an inline struct member) / "<Owner>@0xNN[]" (an element of an inline struct array)):
-//   INIT           base layout + an initializer that sets the layout's own fields to their zero values. The order
-//                  of the assignments is the objects' property order, which the replay digest walks, so never
-//                  reorder, add or remove them. Renaming a field is safe: the digest (test/replay.mjs stateDigest)
-//                  hashes the values in key order, not the names (only a key named "vtable" is skipped). A rename
-//                  must change the INIT assignment, the layout's FIELD_NAMES entry if it has one, the class's
-//                  `declare` and every use together.
-//   LAYOUT_SIZE    sizeof in bytes.
+//   LAYOUT_SIZE    sizeof in bytes. A comment says where that is not simply read from a constructor: "inferred" means
+//                  deduced (from the field accesses and the sizes of the subclasses), and "minimum" that the size is
+//                  only the end of the highest field accessed.
 //   LAYOUT_FIELDS  every field of the layout and its bases by byte offset, with width and type: the byte map that
 //                  the CRT block functions (memmove / memset / char* into a struct, port/crt.ts) work from.
-//   FIELD_NAMES    for layouts whose fields have been named: layout key (field_0xNN) -> the property name INIT uses.
+//   FIELD_NAMES    for layouts whose fields have been named: layout key (field_0xNN) -> the name of the property.
 //
 // The functions:
-//   zeroInit(obj, cls)     gives a plain object the fields of cls (base first), its class prototype and __cls.
-//   initLayout(obj, C)     the same for `new C()` of a registered class (called from the root class constructors).
-//   registerClasses(ns)    called once by port/classes.ts: maps layout names to classes and checks every INIT
-//                          against LAYOUT_FIELDS + FIELD_NAMES (checkFieldNames; it throws at load on a rename that
-//                          missed one of them).
+//   LayoutObject           the root of every class with a layout: records the layout name of `new C()` in __cls.
+//   plainStruct(cls, obj)  the same for a struct without a class: records cls in obj's __cls and returns obj.
+//   registerClasses(ns)    called once by port/classes.ts: maps layout names to classes and checks the keys of a new
+//                          instance of every class against LAYOUT_FIELDS + FIELD_NAMES (checkFieldNames; it throws at
+//                          load on a rename that missed one of them). plainStruct checks a struct the same way.
 //   slotKey(obj, key)      the property that holds layout field `key` of obj.
 //   fieldPtrOf(obj, name)  fieldPtr (runtime/mem.ts) to the field stored as property `name`, by its layout offset.
 // Every laid-out object records its layout name in the non-enumerable property __cls.
@@ -32,7 +31,7 @@
 import { FieldPtr, fieldPtr } from './mem.ts';
 
 // cls -> sizeof(cls) in bytes, used by the CRT block functions to bound a struct range and to tell an embedded
-// struct element of an ElemPtr from a pointer element. 0 = size not known.
+// struct element of an ElemPtr from a pointer element. 0 = size not known. It also says which names are layouts.
 export const LAYOUT_SIZE: Record<string, number> = {
     "CCreditsScreen": 0x18,
     "CMainMenuScreen": 0x40,
@@ -2440,7 +2439,7 @@ export const LAYOUT_FIELDS: Record<string, readonly LayoutField[]> = {
 // Game classes by layout name, registered by port/classes.ts.
 const CLASSES = new Map<string, Function>();
 const LAYOUT_OF = new Map<Function, string>();   // the reverse of CLASSES
-// Named fields: layout -> { field_0xNN: property name }. INIT writes the property names; slotKey maps a layout key
+// Named fields: layout -> { field_0xNN: property name }. The classes use the property names; slotKey maps a layout key
 // to its property (the CRT block functions address fields by layout key).
 const FIELD_NAMES: Record<string, Record<string, string>> = {
     "CMapStartPointChunkControl@0x10[]": { field_0x0: "x", field_0x2: "y" },

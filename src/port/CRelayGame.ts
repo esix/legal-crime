@@ -12,7 +12,7 @@ import type { CRelayPlayer } from "./classes.ts";
 import type { BinaryFile } from "./gameFiles.ts";
 // </imports>
 
-// CRelayGame has no vtable; its member functions are methods of this class. zeroInit(obj, 'CRelayGame') gives an object its prototype.
+// CRelayGame has no vtable; its member functions are methods of this class.
 export class CRelayGame extends LayoutObject {
     logFile: BinaryFile | 0 = 0;
     firstPlayer: CRelayPlayer | 0 = 0;
@@ -23,8 +23,8 @@ export class CRelayGame extends LayoutObject {
     currentTurn = 0;
     lastPlayerId = 0;
     logLength = 0;
-    unused80 = 0;   // only zeroed by the layout initializer
-    unused84 = 0;   // only zeroed by the layout initializer
+    unused80 = 0;   // only has its initial 0
+    unused84 = 0;   // only has its initial 0
     useState = 0;
 
     // Original: sub_442432 at 0x442432

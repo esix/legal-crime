@@ -117,7 +117,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         memmove(fieldPtrOf(this.localAddress, "sinAddr"), hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         bindAddr.sinFamily = AF_INET;
         bindAddr.sinAddr = 0;
-        // Divergence: sin_zero is never written in the original (stack garbage); it stays 0 from zeroInit.
+        // Divergence: sin_zero is never written in the original (stack garbage); it stays at its initial 0.
         memmove(addrBytes, hostEnt.h_addr_list[0], 4);
         let bound = 0;
         let portNo: number = NET_PORT.GAME;
@@ -1104,7 +1104,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.lastPingTick = -PING_INTERVAL_MS;              // so the first ping is due at once
       G.udpGameComm = this;
       // Original bug: playerTableParam is never written in the original (operator new does not zero memory, so the
-      // original reads heap garbage there); it stays 0 from zeroInit.
+      // original reads heap garbage there); it stays at its initial 0.
       return this;
     }
 

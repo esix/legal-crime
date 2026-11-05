@@ -97,7 +97,7 @@ export function elemPtr(arr: unknown[], i: number, elemSize: number): ElemPtr {
 
 // A pointer to byte offset `off` inside a struct object: &obj->field_0xNN used as a block (a memmove / memset
 // operand or a char*), not as a scalar out-param. The CRT functions find the field(s) it covers from the object's
-// layout (obj.__cls, set by zeroInit / initLayout, looked up in LAYOUT_FIELDS).
+// layout (obj.__cls, set by LayoutObject / plainStruct, looked up in LAYOUT_FIELDS).
 export class FieldPtr {
     declare obj: object;
     declare off: number;

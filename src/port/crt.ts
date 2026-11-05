@@ -124,7 +124,7 @@ function crtStringFromImage(bytes: Uint8Array): string {
 }
 
 // ===================================================================================
-// Struct / element blocks. A struct object carries its layout name in the non-enumerable __cls (zeroInit);
+// Struct / element blocks. A struct object carries its layout name in the non-enumerable __cls;
 // LAYOUT_FIELDS gives its fields by byte offset. A block range [off, off+n) is copied / zeroed field by field;
 // a field only partly inside the range has no byte image in JS and throws. An ElemPtr range must
 // hold whole elements. Struct / ElemPtr <-> byte buffer copies (de)serialise the fields (next section).
@@ -335,7 +335,7 @@ function crtElemKind(elems: CrtElemRange, j: number): string {
         throw new Error('crt: ElemPtr element ' + v.__cls + ' (size ' + sz + ', stride ' + elems.size + ') may be an embedded struct or a pointer');
     }
     if (typeof v === 'number') return 'value';
-    // An object without __cls cannot be an embedded struct (those come from zeroInit): a pointer.
+    // An object without __cls cannot be an embedded struct (all of those have a layout): a pointer.
     if (elems.size === 4 && typeof v === 'object' && !Array.isArray(v)) return 'value';
     throw new Error('crt: ElemPtr element of unknown kind at index ' + j);
 }
@@ -1872,7 +1872,7 @@ function crtPowCore(baseMagnitude: number, exponent: number, negateResult: numbe
 }
 
 // ===================================================================================
-// Heap. operator new is `new X()` (see runtime/layouts.ts initLayout); delete / free are no-ops.
+// Heap. operator new is `new X()`; delete / free are no-ops.
 // malloc is used by the game only for raw byte buffers.
 // ===================================================================================
 

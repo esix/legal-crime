@@ -403,7 +403,7 @@ export class CCListCommunication extends LayoutObject {
       }
       let result: number;
       localAddr.sinAddr = 0;                                 // INADDR_ANY
-      // Divergence: sin_zero is never written (stack garbage in the original); it stays 0 from zeroInit.
+      // Divergence: sin_zero is never written (stack garbage in the original); it stays at its initial 0.
       let port: number = NET_PORT.LIST_CLIENT;
       let isBound = 0;
       do {

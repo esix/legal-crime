@@ -1,6 +1,6 @@
 // The Win32 and WinSock structs the game fills in: classes for the W32_RECT, W32_POINT, W32_MSG, W32_WNDCLASSA and
-// SOCKADDR_IN layouts (runtime/layouts.ts). new Rect() is the zero-filled struct, as zeroInit({}, 'W32_RECT') was;
-// the layout name stays in __cls, so the CRT byte copies (memmove, memset) still see the struct's fields.
+// SOCKADDR_IN layouts (runtime/layouts.ts). new Rect() is the zero-filled struct; its layout name is in __cls, so the
+// CRT byte copies (memmove, memset) still see the struct's fields.
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 // </imports>
