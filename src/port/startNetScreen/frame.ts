@@ -4,7 +4,7 @@
 // <imports>
 import { fillRect, textWidth } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt, uint16 } from "../../runtime/mem.ts";
+import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt } from "../../runtime/mem.ts";
 import { CONNECT_STATUS } from "../classes.ts";
 import { cString, format, strlen } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
@@ -360,7 +360,7 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
       }
       // the row's colour: green for this version, yellow for a server game (version + 1, even), red otherwise
       let textStyle;
-      if (uint16(session.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
+      if (session.getVersionCode() === highUint16(G.versionAndUnlicensedFlag)) {
         textStyle = ALIGNED_TEXT_COLOR.GREEN;
       } else {
         const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
@@ -391,7 +391,7 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
       const playerCount = int16(session.getSessionPlayerCount());
       textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, mapName);
       drawShadowedTextAligned(backBuffer, textBuf, 0xbd, rowY, 0x82, FONT.ARIAL16, textStyle);
-      if (uint16(session.getVersionCode()) === highUint16(G.versionAndUnlicensedFlag)) {
+      if (session.getVersionCode() === highUint16(G.versionAndUnlicensedFlag)) {
         if (int16(session.getSessionGameOption()) >= 0 && int16(session.getSessionGameOption()) < 5) {
           textBuf = format("%s", G.gameTypeNames[int16(session.getSessionGameOption())]);
         } else {

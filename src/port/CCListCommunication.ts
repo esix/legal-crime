@@ -223,7 +223,7 @@ export class CCListCommunication {
                 }
                 status = challengeReply.status;
                 challenge = challengeReply.challenge;
-                if ((status & 0xffff) !== 0) {
+                if (status !== 0) {
                   msg.buildLicenceInvalid();
                   this.postAndFinish(msg);
                   return;
@@ -978,7 +978,8 @@ export class CCListCommunication {
       let sender = listServers.moveFirst();
       if (sender === 0) return datagram;
       for (;;) {
-        if ((sender.sinPort & 0xffff) === (fromAddr.sinPort & 0xffff) && (sender.sinAddr | 0) === (fromAddr.sinAddr | 0)) {
+        // (a CNetAddress holds the port as int16, a SOCKADDR_IN as uint16)
+        if ((sender.sinPort & 0xffff) === fromAddr.sinPort && (sender.sinAddr | 0) === (fromAddr.sinAddr | 0)) {
           break;
         }
         sender = listServers.moveNext();
@@ -1035,7 +1036,7 @@ function addAddressIfNew(list: CList<CNetAddress>, message: CDatagram, address: 
       let found = false;
       let item: CNetAddress | 0 = list.moveFirst();
       while (item !== 0) {
-        if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && (item.sinPort & 0xffff) === (addrItem.sinPort & 0xffff)) {
+        if ((item.sinAddr | 0) === (addrItem.sinAddr | 0) && item.sinPort === addrItem.sinPort) {
           found = true;
           break;
         }

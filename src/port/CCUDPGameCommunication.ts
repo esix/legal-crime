@@ -292,7 +292,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       do {
         const slotAddr = slot.getAddress();
         if ((address.sinAddr >>> 0) === (slotAddr.sinAddr >>> 0)) {
-          if ((address.sinPort & 0xffff) === (slotAddr.sinPort & 0xffff)) {
+          if (address.sinPort === slotAddr.sinPort) {
             return slot;
           }
         }
@@ -312,7 +312,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
       do {
         const id = slot.getPlayerId();
-        if ((id & 0xff) === (playerId & 0xff)) {
+        if (id === (playerId & 0xff)) {
           return slot;
         }
         slot = slots.moveNext();
@@ -473,7 +473,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             do {
               packet.setAckNumber(slot.getAckSequence());
               packet.incrementResendCount();
-              if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
+              if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
                 this.resendCount = (this.resendCount + 1) | 0;
               }
               if (this.transmitPacketToSlot(packet, slot) !== 0) {
@@ -489,7 +489,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             const ackSeq = slot.getAckSequence();
             // localPlayerId is used as a byte
             keepAlive.setHeader(0, this.localPlayerId, ackSeq);
-            if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
+            if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
               this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
             }
             if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
@@ -708,7 +708,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         packet.setPayloadBytes(recvBuf.subarray(9), (recvLen - 9) | 0);
       }
       const localId = this.localPlayerId;
-      if ((localId & 0xff) !== (senderId & 0xff)) {
+      if ((localId & 0xff) !== senderId) {
         this.bytesReceived = (this.bytesReceived + ((recvLen + 0x14) | 0)) | 0;
         this.packetsReceived = (this.packetsReceived + 1) | 0;
       }
@@ -837,7 +837,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       // The original calls through localSlot and senderSlot below without a NULL test.
       const localSlot = this.findSlotById(this.localPlayerId) as CNetPlayerSlot;
       const senderSlot = this.findSlotById(packet.getPlayerId() & 0xff) as CNetPlayerSlot;
-      if ((packet.getPlayerId() & 0xff) === (this.localPlayerId & 0xff)) return;
+      if (packet.getPlayerId() === this.localPlayerId) return;
       if (droppedSlot === 0) return;
       if (localSlot.isInGame() === 0) return;
       droppedSlot.incrementDropNoticeCount();
@@ -874,10 +874,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (droppedSlot === 0) return;
       if (srcSlot === 0) return;
       if ((droppedSlot.getDropTurn() | 0) === int8(this.turnSequence)) return;
-      if ((droppedSlot.getRecoveryPeerId() & 0xff) === 0) {
+      if (droppedSlot.getRecoveryPeerId() === 0) {
         droppedSlot.setRecoveryPeerId(relayed.recoveryPeerId);
       }
-      if ((droppedSlot.getRecoveryPeerId() & 0xff) === (relayed.recoveryPeerId & 0xff)) {
+      if ((droppedSlot.getRecoveryPeerId() & 0xff) === relayed.recoveryPeerId) {
         droppedSlot.queueTurnPacket(turnPacket as CPacketAck);   // no NULL test in the original
         return;
       }
@@ -906,7 +906,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         this.isPingEnabled = 0;
       }
       let slot: CNetPlayerSlot | 0;
-      if (packet.getControlMessageType() === CONTROL_MSG.START_GAME && (this.localPlayerId & 0xff) === 1) {
+      if (packet.getControlMessageType() === CONTROL_MSG.START_GAME && this.localPlayerId === 1) {
         // ---- host, message 0
         const slots = this.playerSlots;
         slot = slots.moveFirst();
@@ -1170,7 +1170,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if ((sent | 0) <= 0) {
         return 0;
       }
-      if ((slot.getPlayerId() & 0xff) !== uint8(this.localPlayerId)) {
+      if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
         this.bytesSent = (this.bytesSent + ((packet.getPayloadLength() + 0x1d) | 0)) | 0;
         this.packetsSent = (this.packetsSent + 1) | 0;
       }

@@ -53,7 +53,7 @@ export class CKickedGameList {
         if ((entryId | 0) === (msgId | 0)) {
           const entryPort = entry.getKickedPort();
           const msgPort = session.getSessionPort();
-          if ((entryPort & 0xffff) === (msgPort & 0xffff)) {
+          if (entryPort === msgPort) {
             const msgHost = session.getSessionHostName();
             const entryHost = entry.getKickedHostName();
             if (strcmp(entryHost, msgHost) === 0) {

@@ -125,7 +125,7 @@ function joinNetSession(app: CApp): number {
     if (app.kickedGames.isKickedFrom(session) !== 0) {
         return showKickedFromGameWindow(app);
     }
-    if (uint16(session.getVersionCode()) !== highUint16(G.versionAndUnlicensedFlag)) {
+    if (session.getVersionCode() !== highUint16(G.versionAndUnlicensedFlag)) {
         const nextVersion = highInt16(G.versionAndUnlicensedFlag) + 1;
         if (nextVersion !== int16(session.getVersionCode())) {
             return showVersionMismatchWindow(app);

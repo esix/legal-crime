@@ -125,7 +125,7 @@ export class CGameServerEntry extends CRefItem {
         if ((this.address.sinAddr >>> 0) !== (addr.sinAddr >>> 0)) {
             return 0;
         }
-        if ((this.address.sinPort & 0xffff) !== (netPort & 0xffff)) {
+        if (this.address.sinPort !== netPort) {
             return 0;
         }
         return 1;

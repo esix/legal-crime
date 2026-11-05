@@ -101,7 +101,7 @@ export class CListServerLink {
       } else if (type === DATAGRAM_TYPE.SERVER_PRESENCE) {
         const reply = packet.readServerPresence();
         if (reply !== null) {
-          if ((reply.status & 0xffff) === 1) {
+          if (reply.status === 1) {
             this.connected = 1;
             this.replyTick = readTickCount() | 0;
           } else {
