@@ -41,13 +41,13 @@ const CLOSE_IN_HOURS = 0xc;
 const ARREST_DISTANCE = 5;
 
 export class CPoliceArrestCommand extends CMovementCommand {
-    suspect: CCharacter = NULL;      // set by the constructor, never cleared
-    policeCar: CPoliceCar | 0 = 0;   // created at the start
-    policeStation: CPoliceStation | 0 = 0;   // found at the start (0 when there is none)
-    bypassFavours = 0;
-    hasSuspectAboard = 0;
-    arrestPhase = 0;   // ARREST_PHASE
-    phaseStartTime = 0;
+    suspect: CCharacter = NULL;              // +0x5c set by the constructor, never cleared
+    policeCar: CPoliceCar | 0 = 0;           // +0x60 created at the start
+    policeStation: CPoliceStation | 0 = 0;   // +0x64 found at the start (0 when there is none)
+    bypassFavours = 0;                       // +0x68
+    hasSuspectAboard = 0;                    // +0x6c
+    arrestPhase = 0;                         // +0x70 int16, ARREST_PHASE
+    phaseStartTime = 0;                      // +0x74
     // Original: sub_446123 at 0x446123
     /** Returns the police station (WORLD_LIST.POLICE_STATIONS) nearest the target, within 10000. */
     findNearestPoliceStation() {

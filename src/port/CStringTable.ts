@@ -9,7 +9,7 @@ import { GAME_TEXT } from "./gameText.ts";
 const NO_TEXT = "** Error: No text defined! **";
 
 export class CStringTable extends LayoutObject {
-    language = 0;   // 0 English, 1 Spanish, 2 Russian
+    language = 0;   // +0x128 0 English, 1 Spanish, 2 Russian
 
     // Original: sub_466db0 at 0x466db0
     /** Constructor: sets the language (0 English, 1 Spanish, 2 Russian); returns this. */

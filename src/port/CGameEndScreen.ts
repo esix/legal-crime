@@ -83,18 +83,18 @@ const PLAYER_LINE_COLORS = [
 
 // CGameEndScreen has no vtable; its member functions are methods of this class (create one with new CGameEndScreen()).
 export class CGameEndScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    animSurface: Surface | 0 = 0;
-    palette = 0;         // only zeroed by the constructor
-    hoveredButton = 0;   // -1 none, else the button index
-    animFrame = 0;
-    animId = 0;
-    lastAnimTick = 0;
-    chatInput = new CTextWidget();
-    chatLog = new CMsgLog();
-    graphMode = 0;
-    graphMaxValue = 0;
+    backgroundSurface: Surface | 0 = 0;   // +0x00
+    buttonSurface: Surface | 0 = 0;       // +0x04
+    animSurface: Surface | 0 = 0;         // +0x08
+    palette = 0;                          // +0x0c only zeroed by the constructor
+    hoveredButton = 0;                    // +0x10 -1 none, else the button index
+    animFrame = 0;                        // +0x14
+    animId = 0;                           // +0x18
+    lastAnimTick = 0;                     // +0x1c
+    chatInput = new CTextWidget();        // +0x20 CTextWidget
+    chatLog = new CMsgLog();              // +0x68 CMsgLog
+    graphMode = 0;                        // +0x78
+    graphMaxValue = 0;                    // +0x7c
 
     // Original: sub_43c7f0 at 0x43c7f0
     // Returns this.

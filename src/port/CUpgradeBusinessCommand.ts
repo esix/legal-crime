@@ -20,10 +20,10 @@ const UPGRADE_EVENT = {
 } as const;
 
 export class CUpgradeBusinessCommand extends CCommand {
-    targetBuilding: CBusinessBuilding | 0 = 0;   // resolved from actorIds[0] at the start
-    newBusinessType = 0;   // index into BUSINESS_TYPES
-    startTime = new CPtr();
-    endTime = new CPtr();
+    targetBuilding: CBusinessBuilding | 0 = 0;   // +0x28 resolved from actorIds[0] at the start
+    newBusinessType = 0;                         // +0x2c index into BUSINESS_TYPES
+    startTime = new CPtr();                      // +0x30 CPtr
+    endTime = new CPtr();                        // +0x34 CPtr
     // Original: sub_427050 at 0x427050
     // Execute. FACTORY_EVENT.EXECUTE checks the price, spends the favour needed for the new type's district and value
     // tier, pays and schedules UPGRADE_EVENT.DONE after the type's upgrade time; UPGRADE_EVENT.DONE converts the

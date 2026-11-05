@@ -12,9 +12,9 @@ import type { CFactoryObject, CWorld, GameCommunication } from "./classes.ts";
 
 // vtable 0x476514
 export class CGameInput_Packet extends CGameInput {
-    comm: GameCommunication = NULL;   // set by the constructor and never cleared
-    packetData = new Int8Array(260);
-    readCursor = 0;
+    comm: GameCommunication = NULL;    // +0x08 set by the constructor and never cleared
+    packetData = new Int8Array(260);   // +0x0c int8[260]
+    readCursor = 0;                    // +0x110
     // Original: sub_404f58 at 0x404f58
     // Fetches the next packet into packetData.
     beginRead() {

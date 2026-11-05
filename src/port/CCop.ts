@@ -29,9 +29,9 @@ const COP_MAX_HIT_POINTS = 10;
 
 // vtable 0x480858
 export class CCop extends CMobileObject {
-    assignedCommand: CCopMoveCommand | 0 = 0;
-    policeStation: CPoliceStation = NULL;   // set by the constructor, never cleared
-    pursuitState = 0;                       // COP_PURSUIT
+    assignedCommand: CCopMoveCommand | 0 = 0;   // +0x3c
+    policeStation: CPoliceStation = NULL;       // +0x40 set by the constructor, never cleared
+    pursuitState = 0;                           // +0x44 COP_PURSUIT
 
     // Original: sub_423af1 at 0x423af1
     onAddedToWorld() {

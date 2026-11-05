@@ -66,7 +66,7 @@ const PATROL_SPREAD = 0x32;
 
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {
-    isCancellingOrder = 0;
+    isCancellingOrder = 0;   // +0x44 int16
 
     // Original: sub_420a10 at 0x420a10
     getKind() {

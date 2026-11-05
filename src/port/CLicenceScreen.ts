@@ -29,13 +29,13 @@ function destroyLicenceTextWidgets(widgets: CTextWidget[]): void {
 
 // CLicenceScreen has no vtable; its member functions are methods of this class (create one with new CLicenceScreen()).
 export class CLicenceScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    palette = 0;         // only zeroed by the constructor
-    hoveredButton = 0;   // -1 none, else the button index
-    isLicenceValid = 0;
-    licenceNumbers = new Int32Array(7);
-    numberInputs = Array.from({ length: 7 }, () => new CTextWidget());
+    backgroundSurface: Surface | 0 = 0;                                  // +0x00
+    buttonSurface: Surface | 0 = 0;                                      // +0x04
+    palette = 0;                                                         // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                                                   // +0x0c -1 none, else the button index
+    isLicenceValid = 0;                                                  // +0x10
+    licenceNumbers = new Int32Array(7);                                  // +0x14 int32[7]
+    numberInputs = Array.from({ length: 7 }, () => new CTextWidget());   // +0x30 CTextWidget[7]
 
     // Original: sub_45c600 at 0x45c600
     // Builds the 7 CTextWidget input fields (vector ctor), clears the surfaces/hover/valid flag and the 7 licence

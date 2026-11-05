@@ -27,8 +27,8 @@ export const GAME_SORT = {
 
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).
 export class CGameList extends LayoutObject {
-    gameRecords: CList<CGameSessionInfo> = new CList();
-    sortMode = 0;
+    gameRecords: CList<CGameSessionInfo> = new CList();   // +0x00 CList
+    sortMode = 0;                                         // +0x10
 
     // Original: sub_43e0b0 at 0x43e0b0
     // Returns this.

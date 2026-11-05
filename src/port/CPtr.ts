@@ -7,7 +7,7 @@ import { LayoutObject } from "../runtime/layouts.ts";
 
 // CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).
 export class CPtr extends LayoutObject {
-    value = 0;   // uint32
+    value = 0;   // +0x00 uint32
 
     // Original: sub_402cb0 at 0x402cb0
     /** Stores value as an unsigned 32-bit value; returns this. */

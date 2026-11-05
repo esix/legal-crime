@@ -13,11 +13,11 @@ import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 const ANY_ILLEGAL_KIND = 6;
 
 export class CBusinessesInAreaCondition extends CVictoryCondition {
-    player: CPlayer | 0 = 0;   // 0 when the episode file names no such player
-    boxMin = 0;                // packed x/y
-    boxMax = 0;                // packed x/y
-    illegalKind = 0;
-    requiredCount = 0;
+    player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
+    boxMin = 0;                // +0x08 packed x/y
+    boxMax = 0;                // +0x0c packed x/y
+    illegalKind = 0;           // +0x10
+    requiredCount = 0;         // +0x14 int16
 
     // Original: sub_463cd8 at 0x463cd8
     // Walks WORLD_LIST.BUILDINGS; counts businesses owned by player whose illegal kind equals

@@ -9,12 +9,12 @@ import { nextToken } from "./text.ts";
 
 // CTile has no vtable; its member functions are methods of this class (create one with new CTile()).
 export class CTile extends LayoutObject {
-    width = 0;
-    height = 0;
-    frameCount = 0;
-    imageIndex = 0;
-    frameX: Int32Array | 0 = 0;   // per-frame source X
-    frameY: Int32Array | 0 = 0;   // per-frame source Y
+    width = 0;                    // +0x00
+    height = 0;                   // +0x04
+    frameCount = 0;               // +0x08
+    imageIndex = 0;               // +0x0c
+    frameX: Int32Array | 0 = 0;   // +0x10 per-frame source X
+    frameY: Int32Array | 0 = 0;   // +0x14 per-frame source Y
 
     // Original: sub_4372c0 at 0x4372c0
     /** Constructor: zeroes size, frame count, image index and frame arrays; returns this. */

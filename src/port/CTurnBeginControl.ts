@@ -14,7 +14,7 @@ export class CTurnBeginControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
-    syncPhase = 0;   // the sync phase to begin (int8)
+    syncPhase = 0;   // +0x10 int8, the sync phase to begin (int8)
 
     // Original: sub_404756 at 0x404756
     getFactoryId() {

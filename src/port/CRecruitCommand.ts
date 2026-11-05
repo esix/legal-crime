@@ -50,10 +50,10 @@ const RECRUIT_EVENT = {
 
 // vtable 0x4839d4
 export class CRecruitCommand extends CCommand {
-    recruitSite: CHotelHQ | CBusinessBuilding | 0 = 0;   // the HQ or a training centre, resolved from actorIds[0] at the start
-    recruitUnitType = 0;   // index into UNIT_TYPES
-    startTime = new CPtr();
-    endTime = new CPtr();
+    recruitSite: CHotelHQ | CBusinessBuilding | 0 = 0;   // +0x28 the HQ or a training centre, resolved from actorIds[0] at the start
+    recruitUnitType = 0;                                 // +0x2c index into UNIT_TYPES
+    startTime = new CPtr();                              // +0x30 CPtr
+    endTime = new CPtr();                                // +0x34 CPtr
     // Original: sub_427505 at 0x427505
     // Execute. The event code is read as a word. The recruit time and the price are the unit type's recruitTime and
     // cost (UNIT_TYPES).

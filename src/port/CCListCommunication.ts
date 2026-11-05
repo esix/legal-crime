@@ -44,23 +44,23 @@ const LICENCE_HANDSHAKE_TYPES_LAST = DATAGRAM_TYPE.LICENCE_CHALLENGE;
 
 // CCListCommunication has no vtable; its member functions are methods of this class (create one with new CCListCommunication()).
 export class CCListCommunication extends LayoutObject {
-    socket = 0;   // SOCKET, -1 when closed
-    discoveryServerHostName = "";
-    discoveryServerPort = 0;
-    discoveryServerAddress = new SockAddrIn();
-    queueMutex = 0;   // mutex HANDLE, 0 when none
-    outgoingQueue: CList<CDatagram> = new CList();
-    incomingQueue: CList<CDatagram> = new CList();
-    isRunning = 0;
-    listServerList: CList<CNetAddress> = new CList();
-    licenceServerList: CList<CNetAddress> = new CList();
-    networkThread = 0;   // thread handle from _beginthread, -1 on failure
-    clientId = 0;
-    sessionId = 0;
-    licenceId = 0;
-    licenceServerAddress = new SockAddrIn();
-    localListServerAddress = new SockAddrIn();
-    challengeWord = 0;
+    socket = 0;                                            // +0x00 SOCKET, -1 when closed
+    discoveryServerHostName = "";                          // +0x04 int8[256]
+    discoveryServerPort = 0;                               // +0x104
+    discoveryServerAddress = new SockAddrIn();             // +0x108 SOCKADDR_IN
+    queueMutex = 0;                                        // +0x118 mutex HANDLE, 0 when none
+    outgoingQueue: CList<CDatagram> = new CList();         // +0x11c CList
+    incomingQueue: CList<CDatagram> = new CList();         // +0x12c CList
+    isRunning = 0;                                         // +0x13c
+    listServerList: CList<CNetAddress> = new CList();      // +0x140 CList
+    licenceServerList: CList<CNetAddress> = new CList();   // +0x150 CList
+    networkThread = 0;                                     // +0x160 thread handle from _beginthread, -1 on failure
+    clientId = 0;                                          // +0x164
+    sessionId = 0;                                         // +0x168
+    licenceId = 0;                                         // +0x16c
+    licenceServerAddress = new SockAddrIn();               // +0x170 SOCKADDR_IN
+    localListServerAddress = new SockAddrIn();             // +0x180 SOCKADDR_IN
+    challengeWord = 0;                                     // +0x190 int16
 
     // Original: sub_419180 at 0x419180
     /** Returns the client id assigned by the server in message 0x15. */

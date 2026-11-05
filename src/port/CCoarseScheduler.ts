@@ -22,8 +22,8 @@ const SLOT_BUCKETS_PER_DAY = 0x90;
 const MINUTES_PER_SLOT = 10;
 
 export class CCoarseScheduler extends CScheduler {
-    slotPages: (CCoarseSchedulerBucket[] | 0)[][] = NULL;   // set by the constructor and never cleared
-    currentSlot = 0;
+    slotPages: (CCoarseSchedulerBucket[] | 0)[][] = NULL;   // +0x28 set by the constructor and never cleared
+    currentSlot = 0;                                        // +0x2c
     // Original: sub_416fc8 at 0x416fc8
     // Returns the first event of the current bucket.
     getCurrentEvent() {

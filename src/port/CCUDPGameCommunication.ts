@@ -58,39 +58,39 @@ export function runUdpCommNetworkThread(comm: CCUDPGameCommunication) {
 
 // vtable 0x48dee4
 export class CCUDPGameCommunication extends CGameCommunication implements GameCommunication {
-    socket = 0;   // SOCKET, -1 when closed
-    hostName = "";
-    port = 0;
-    mutex = 0;    // mutex HANDLE, 0 when none
-    threadHandle = 0;   // thread handle from _beginthread, -1 on failure
-    keepAliveInterval = 0;
-    retryTimeouts = new Int32Array(3);
-    sendWindow = 0;
-    statsStartTick = 0;
-    bytesReceived = 0;
-    bytesSent = 0;
-    packetsSent = 0;
-    packetsReceived = 0;
-    resendCount = 0;
-    turnCount = 0;
-    maxTurnElapsed = 0;
-    creationTick = 0;
-    unusedStat14c = 0;
-    statsState = 0;
-    keepAlivesSent = 0;
-    unusedPacketList: CList<CPacket> = new CList();   // only constructed and drained
-    gamePacketQueue: CList<CPacketAck> = new CList();
-    messagePacketQueue: CList<CPacket> = new CList();   // of CPacketAck and CPacket
-    playerSlots: CList<CNetPlayerSlot> = new CList();
-    nextPlayerId = 0;
-    playerTableParam = 0;
-    isThreadRunning = 0;
-    localPlayerId = 0;
-    turnSequence = 0;
-    localAddress = new SockAddrIn();
-    maxPlayers = 0;
-    isPingEnabled = 0;
-    lastPingTick = 0;
+    socket = 0;                                         // +0x04 SOCKET, -1 when closed
+    hostName = "";                                      // +0x08 int8[256]
+    port = 0;                                           // +0x108
+    mutex = 0;                                          // +0x10c mutex HANDLE, 0 when none
+    threadHandle = 0;                                   // +0x110 thread handle from _beginthread, -1 on failure
+    keepAliveInterval = 0;                              // +0x114
+    retryTimeouts = new Int32Array(3);                  // +0x118 int32[3]
+    sendWindow = 0;                                     // +0x124
+    statsStartTick = 0;                                 // +0x128
+    bytesReceived = 0;                                  // +0x12c
+    bytesSent = 0;                                      // +0x130
+    packetsSent = 0;                                    // +0x134
+    packetsReceived = 0;                                // +0x138
+    resendCount = 0;                                    // +0x13c
+    turnCount = 0;                                      // +0x140
+    maxTurnElapsed = 0;                                 // +0x144
+    creationTick = 0;                                   // +0x148
+    unusedStat14c = 0;                                  // +0x14c
+    statsState = 0;                                     // +0x150
+    keepAlivesSent = 0;                                 // +0x154
+    unusedPacketList: CList<CPacket> = new CList();     // +0x158 CList, only constructed and drained
+    gamePacketQueue: CList<CPacketAck> = new CList();   // +0x168 CList
+    messagePacketQueue: CList<CPacket> = new CList();   // +0x178 CList, of CPacketAck and CPacket
+    playerSlots: CList<CNetPlayerSlot> = new CList();   // +0x188 CList
+    nextPlayerId = 0;                                   // +0x198
+    playerTableParam = 0;                               // +0x19c
+    isThreadRunning = 0;                                // +0x1a0
+    localPlayerId = 0;                                  // +0x2a8 int8
+    turnSequence = 0;                                   // +0x2a9 int8
+    localAddress = new SockAddrIn();                    // +0x2ac SOCKADDR_IN
+    maxPlayers = 0;                                     // +0x2bc int16
+    isPingEnabled = 0;                                  // +0x2c0
+    lastPingTick = 0;                                   // +0x2c4
     // Original: sub_4584b2 at 0x4584b2
     // WSAStartup(1.1), creates the UDP socket, stores the local host address into localAddress, binds the socket to
     // the first free local port in [NET_PORT.GAME, NET_PORT.GAME + 1) and stores that port in localAddress.

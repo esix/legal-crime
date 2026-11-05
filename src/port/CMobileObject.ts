@@ -150,11 +150,11 @@ export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number
 export abstract class CMobileObject extends CMapObject {
     // The building, road or vehicle it stands or rides in. Never 0 for a live object: the constructors and
     // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
-    hostObject: CMapObject = NULL;
-    mobileCellPos = 0;   // packed x | y << 16
-    unused30 = 0;        // written (0; two 16-bit halves in the original) by the constructor, never read
-    stepCountdown = 0;
-    animFrame = 0;
+    hostObject: CMapObject = NULL;   // +0x28
+    mobileCellPos = 0;               // +0x2c packed x | y << 16
+    unused30 = 0;                    // +0x30 written (0; two 16-bit halves in the original) by the constructor, never read
+    stepCountdown = 0;               // +0x34 int16
+    animFrame = 0;                   // +0x38
 
     // Original: sub_423fd0 at 0x423fd0
     getPlacementKind(): number {

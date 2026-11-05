@@ -10,8 +10,8 @@ import type { CGameObject } from "./classes.ts";
 
 export class CScheduledEvent extends CObjectRef {
     declare target: CGameObject;   // scheduler targets are always game objects
-    scheduledTime = new CPtr();
-    eventCode = 0;   // int16
+    scheduledTime = new CPtr();   // +0x0c CPtr
+    eventCode = 0;                // +0x10 int16
     // Original: sub_417680 at 0x417680
     // Deleting destructor. The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
     destroy(flags: number) {

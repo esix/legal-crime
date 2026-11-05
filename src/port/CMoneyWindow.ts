@@ -42,11 +42,11 @@ function toggleRecipient(recipients: CList<CMoneyRecipient>, row: number) {
 }
 
 export class CMoneyWindow extends LayoutObject {
-    surface: Surface | 0 = 0;
-    hoveredButton = 0;      // 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
-    world: CWorld = NULL;   // set by the constructor
-    amountSlider = new CScrollBar();
-    recipientItems: CList<CMoneyRecipient> = new CList();
+    surface: Surface | 0 = 0;                               // +0x00
+    hoveredButton = 0;                                      // +0x04 0 none, 1 OK, 2 Cancel (unlike the other screens, which use -1 for none)
+    world: CWorld = NULL;                                   // +0x08 set by the constructor
+    amountSlider = new CScrollBar();                        // +0x0c CScrollBar
+    recipientItems: CList<CMoneyRecipient> = new CList();   // +0xac CList
 
     // Original: sub_4629a6 at 0x4629a6
     /** Constructor: sets up the amount slider and the recipient list from other players; returns this. */

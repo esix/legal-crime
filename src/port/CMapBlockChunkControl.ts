@@ -19,8 +19,8 @@ function newBlockRecord(): MapBlockRecord {
 }
 
 export class CMapBlockChunkControl extends CControl {
-    blockRecords = Array.from({ length: 20 }, () => newBlockRecord());   // 20 entries
-    blockRecordCount = 0;
+    blockRecords = Array.from({ length: 20 }, () => newBlockRecord());   // +0x10 MapBlockRecord[20], 20 entries
+    blockRecordCount = 0;                                                // +0x88 int16
 
     // Original: sub_403e10 at 0x403e10
     readFromStream(stream: CGameInput) {

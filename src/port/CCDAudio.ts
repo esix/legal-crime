@@ -30,12 +30,12 @@ export const MUSIC_MODE = {
 };
 
 export class CCDAudio extends LayoutObject {
-    musicMode = 0;
-    musicLevel = 0;
-    deviceId = 0;   // MCI device id
-    isDeviceOpen = 0;
-    currentTrack = 0;
-    trackCount = 0;
+    musicMode = 0;      // +0x04
+    musicLevel = 0;     // +0x08
+    deviceId = 0;       // +0x10 MCI device id
+    isDeviceOpen = 0;   // +0x14
+    currentTrack = 0;   // +0x18
+    trackCount = 0;     // +0x1c
 
     // Original: sub_460990 at 0x460990
     // vtable slot +0x0. Plays currentTrack; the argument is never read.

@@ -11,7 +11,7 @@ import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 
 // vtable 0x483d24
 export class CExtortCommand extends CUnitOrderCommand {
-    attemptCount = 0;   // failed capture attempts
+    attemptCount = 0;   // +0x60 int16, failed capture attempts
     // Original: sub_428c11 at 0x428c11
     // Called when the unit arrives: if within one cell of the building it attempts the capture, and on a failed
     // attempt attacks and reschedules itself.

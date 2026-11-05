@@ -20,10 +20,10 @@ import type { CRefItem } from "./classes.ts";
 // CList has no vtable; its member functions are methods of this class (create one with new CList()).
 // T is the item class (a CRefItem subclass).
 export class CList<T extends CRefItem = CRefItem> extends LayoutObject {
-    head: CListNode | 0 = 0;
-    tail: CListNode | 0 = 0;
-    cursor: CListNode | 0 = 0;
-    itemCount = 0;   // int16
+    head: CListNode | 0 = 0;     // +0x00
+    tail: CListNode | 0 = 0;     // +0x04
+    cursor: CListNode | 0 = 0;   // +0x08
+    itemCount = 0;               // +0x0c int16
 
     // Original: sub_414d80 at 0x414d80
     /** Returns the 16-bit node count. */

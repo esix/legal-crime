@@ -21,16 +21,16 @@ export const STATS_COUNTER = {
 };
 
 export class CAppStats extends LayoutObject {
-    playerNames: string[] = new Array(20).fill("");
-    players: (CPlayer | 0 | -1)[] = new Array(20).fill(0);   // -1 marks a cleared slot
-    cashHistory = Array.from({ length: 20 }, () => new Int32Array(31));
-    incomeHistory = Array.from({ length: 20 }, () => new Int32Array(31));
-    unitCountHistory = Array.from({ length: 20 }, () => new Int32Array(31));
-    playerCount = 0;
-    sampleColumn = 0;
-    samplesPerColumn = 0;
-    columnSamples = 0;
-    lastSampleTick = 0;
+    playerNames: string[] = new Array(20).fill("");                            // +0x00 int8[20][21]
+    players: (CPlayer | 0 | -1)[] = new Array(20).fill(0);                     // +0x1a4 ptr[20], -1 marks a cleared slot
+    cashHistory = Array.from({ length: 20 }, () => new Int32Array(31));        // +0x1f4 int32[20][31]
+    incomeHistory = Array.from({ length: 20 }, () => new Int32Array(31));      // +0xba4 int32[20][31]
+    unitCountHistory = Array.from({ length: 20 }, () => new Int32Array(31));   // +0x1554 int32[20][31]
+    playerCount = 0;                                                           // +0x1f04
+    sampleColumn = 0;                                                          // +0x1f08
+    samplesPerColumn = 0;                                                      // +0x1f0c
+    columnSamples = 0;                                                         // +0x1f10
+    lastSampleTick = 0;                                                        // +0x1f14
 
     // Original: sub_43ddf0 at 0x43ddf0
     // The original indexes the five consecutive counter dwords without a bound check. All callers pass 0 or 1.

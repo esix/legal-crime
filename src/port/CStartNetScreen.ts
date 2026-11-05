@@ -42,39 +42,39 @@ function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: nu
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
 export class CStartNetScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonsSurface: Surface | 0 = 0;
-    palette = 0;                      // only zeroed by the constructor
-    hoveredButton = 0;
-    hasChosenSession = 0;
-    isListServerConnected = 0;        // the app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and checkServerReachable
-    silentTickCount = 0;
-    isUnreachableWindowShown = 0;
-    sessionScrollBar = new CScrollBar();
-    tickerX = 0;
-    tickerCharIndex = 0;
-    tickerMessages = new CTickerTextList();
-    animFrame = 0;
-    lastAnimTick = 0;
-    serverList: CServerList = NULL;   // set by the constructor (the app's embedded server list)
-    serverScrollBar = new CScrollBar();
-    isServerListOpen = 0;
-    onlinePlayerCount = 0;
-    serverStatus = 0;
-    lobbyScrollBar = new CScrollBar();
-    chatInput = new CTextWidget();
-    lobbySlot = 0;                    // 0 once this client joined the lobby chat, else -1
-    keepaliveCounter = 0;
-    pruneCounter = 0;
-    chatLines: CList<CLobbyChatLine> = new CList();
-    lobbyServerAddress = new SockAddrIn();
-    lobbyPlayers: CList<CLobbyPlayer> = new CList();
-    messageSequence = 0;
-    pendingMessages: CList<CPendingLobbyMessage> = new CList();
-    lastKeepaliveTick = 0;
-    leaveState = 0;
-    chosenButton = 0;
-    serverSelectTick = 0;
+    backgroundSurface: Surface | 0 = 0;                           // +0x00
+    buttonsSurface: Surface | 0 = 0;                              // +0x04
+    palette = 0;                                                  // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                                            // +0x0c
+    hasChosenSession = 0;                                         // +0x10
+    isListServerConnected = 0;                                    // +0x14 the app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and checkServerReachable
+    silentTickCount = 0;                                          // +0x18
+    isUnreachableWindowShown = 0;                                 // +0x1c
+    sessionScrollBar = new CScrollBar();                          // +0x20 CScrollBar
+    tickerX = 0;                                                  // +0xc0
+    tickerCharIndex = 0;                                          // +0xc4
+    tickerMessages = new CTickerTextList();                       // +0xc8 CTickerTextList
+    animFrame = 0;                                                // +0xdc
+    lastAnimTick = 0;                                             // +0xe0
+    serverList: CServerList = NULL;                               // +0xe4 set by the constructor (the app's embedded server list)
+    serverScrollBar = new CScrollBar();                           // +0xe8 CScrollBar
+    isServerListOpen = 0;                                         // +0x188
+    onlinePlayerCount = 0;                                        // +0x18c
+    serverStatus = 0;                                             // +0x190 int16
+    lobbyScrollBar = new CScrollBar();                            // +0x194 CScrollBar
+    chatInput = new CTextWidget();                                // +0x234 CTextWidget
+    lobbySlot = 0;                                                // +0x27c int16, 0 once this client joined the lobby chat, else -1
+    keepaliveCounter = 0;                                         // +0x280
+    pruneCounter = 0;                                             // +0x284
+    chatLines: CList<CLobbyChatLine> = new CList();               // +0x288 CList
+    lobbyServerAddress = new SockAddrIn();                        // +0x298 SOCKADDR_IN
+    lobbyPlayers: CList<CLobbyPlayer> = new CList();              // +0x2a8 CList
+    messageSequence = 0;                                          // +0x2b8
+    pendingMessages: CList<CPendingLobbyMessage> = new CList();   // +0x2bc CList
+    lastKeepaliveTick = 0;                                        // +0x2cc
+    leaveState = 0;                                               // +0x2d0
+    chosenButton = 0;                                             // +0x2d4
+    serverSelectTick = 0;                                         // +0x2d8
 
     // Original: sub_41f070 at 0x41f070
     /** Stores the server-reported player count shown on the screen; returns it. */

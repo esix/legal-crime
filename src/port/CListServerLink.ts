@@ -20,12 +20,12 @@ const MAX_RESENDS = 5;
 
 // CListServerLink has no vtable; its member functions are methods of this class (create one with new CListServerLink()).
 export class CListServerLink extends LayoutObject {
-    pendingPackets: CList<CPendingServerPacket> = new CList();
-    sequenceNumber = 0;
-    lastKeepaliveTick = 0;
-    connected = 0;
-    replyTick = 0;
-    serverAddressBlock = new Uint8Array(16);
+    pendingPackets: CList<CPendingServerPacket> = new CList();   // +0x00 CList
+    sequenceNumber = 0;                                          // +0x10
+    lastKeepaliveTick = 0;                                       // +0x14
+    connected = 0;                                               // +0x18
+    replyTick = 0;                                               // +0x1c
+    serverAddressBlock = new Uint8Array(16);                     // +0x20 uint8[16]
 
     // Original: sub_461180 at 0x461180
     // replyTick is not written.

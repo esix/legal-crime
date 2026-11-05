@@ -40,9 +40,9 @@ const RANK_BARS = [
 ];
 
 export class CRankWindow extends LayoutObject {
-    surface: Surface | 0 = 0;
-    hoveredButton = 0;   // -1 none, else the button index
-    rankBarLengths = new Int32Array(5);
+    surface: Surface | 0 = 0;             // +0x00
+    hoveredButton = 0;                    // +0x04 -1 none, else the button index
+    rankBarLengths = new Int32Array(5);   // +0x08 int32[5]
 
     // Original: sub_45fd50 at 0x45fd50
     // Constructor. The world is only used here (not stored). Returns this.

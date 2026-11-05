@@ -15,10 +15,10 @@ import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CSta
 
 // vtable 0x483dc0
 export class CCollectorCommand extends CUnitOrderCommand {
-    collectionBlock: CBlockBase = NULL;   // set by the constructor, never cleared
-    blockScanIndex = 0;                   // next cell of the block to look at
-    collectionRoundTime = new CPtr();
-    isCollectorStarted = 0;
+    collectionBlock: CBlockBase = NULL;   // +0x60 set by the constructor, never cleared
+    blockScanIndex = 0;                   // +0x64 int16, next cell of the block to look at
+    collectionRoundTime = new CPtr();     // +0x68 CPtr
+    isCollectorStarted = 0;               // +0x6c int16
     // Original: sub_428d62 at 0x428d62
     // The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too. At an owned income business
     // the collector takes its income and moves on to the next one of the block, or to the nearest cash depot when

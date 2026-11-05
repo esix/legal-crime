@@ -11,27 +11,27 @@ import type { CDatagram } from "./classes.ts";
 
 // vtable 0x48d620
 export class CGameSessionInfo extends CRefItem {
-    sessionId = 0;
-    versionCode = 0;
-    hostPlayerName = "";
-    playerCount = 0;
-    maxPlayers = 0;
-    gameTitle = "";
-    versionText = "";
-    hostLocation = "";
-    gameType = 0;   // an index into G.gameTypeNames
+    sessionId = 0;                // +0x08
+    versionCode = 0;              // +0x0c int16
+    hostPlayerName = "";          // +0x0e int8[20]
+    playerCount = 0;              // +0x22 int16
+    maxPlayers = 0;               // +0x24 int16
+    gameTitle = "";               // +0x26 int8[40]
+    versionText = "";             // +0x4e int8[10]
+    hostLocation = "";            // +0x58 int8[10]
+    gameType = 0;                 // +0x62 int16, an index into G.gameTypeNames
     // Assumption: mapName and description are the announced game's, if the list server (not part of Capone.EXE) copies
     // the fields. The record (CDatagram.readGameRecord) has the layout of a GAME_ANNOUNCE_WITH_HOST
     // (buildGameAnnounceWithHost) 8 bytes earlier for every field from the version word on, and that of a GAME_ANNOUNCE
     // 0xa bytes later from the title on. The start-net screen shows them under "Карта" (map) and "Описание"
     // (description). An empty description falls back to the title (readGameRecord).
-    description = "";
-    mapName = "";
-    chosenFlag = 0;
-    isValid = 0;
-    address = new SockAddrIn();
-    hostName = "";
-    port = 0;
+    description = "";             // +0x64 int8[40]
+    mapName = "";                 // +0x8c int8[54]
+    chosenFlag = 0;               // +0xf0
+    isValid = 0;                  // +0xf4
+    address = new SockAddrIn();   // +0xf8 SOCKADDR_IN
+    hostName = "";                // +0x108 int8[16]
+    port = 0;                     // +0x118 int16
     // Original: sub_43e510 at 0x43e510
     // Deleting destructor.
     destroy(flags: number) {

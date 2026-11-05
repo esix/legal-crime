@@ -1,7 +1,7 @@
 // Abstract root of every object the world tracks (map objects, players, commands, controls): its world
 // object-table id, the world it belongs to and an auxiliary flag. Most methods here are defaults that
 // subclasses override.
-// Original: vtable 0x475f9c, size 0x10.
+// Original: vtable 0x475f9c, size 0x10 (inferred).
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 import { int16 } from "../runtime/mem.ts";
@@ -11,9 +11,9 @@ import { PLACEMENT_KIND, WORLD_LIST } from "./ids.ts";
 import type { CGameInput, CGameOutput, CTileSet, CWorld } from "./classes.ts";
 
 export class CGameObject extends LayoutObject {
-    objectId = 0;
-    world: CWorld | 0 = 0;   // 0 until set (the default constructor leaves it as allocated)
-    auxFlag = 0;
+    objectId = 0;            // +0x04 int16
+    world: CWorld | 0 = 0;   // +0x08 0 until set (the default constructor leaves it as allocated)
+    auxFlag = 0;             // +0x0c
 
     // Original: sub_402830 at 0x402830
     /** Stores the int16 world object-table index. */

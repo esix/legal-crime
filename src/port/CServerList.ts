@@ -18,8 +18,8 @@ export const SERVER_SORT = {
 
 // CServerList has no vtable; its member functions are methods of this class (create one with new CServerList()).
 export class CServerList extends LayoutObject {
-    records: CList<CGameServerEntry> = new CList();
-    sortMode = 0;
+    records: CList<CGameServerEntry> = new CList();   // +0x00 CList
+    sortMode = 0;                                     // +0x10
 
     // Original: sub_45ef50 at 0x45ef50
     /** Constructor: initializes the record list and sets sort mode to 0. */

@@ -8,7 +8,7 @@
 // own event codes (MOVEMENT_EVENT.STEP, ...). When it is done, finishCommand queues it on WORLD_LIST.DELETE_QUEUE
 // (see CMovementCommand for finishCommand as the arrival hook), and CTurnSyncTimer deletes one queued object per
 // period. cancelCommand unschedules a running command and finishes it.
-// Original: vtable 0x483830, size 0x28.
+// Original: vtable 0x483830, size 0x28 (inferred: fields end at +0x27; direct leaves are 0x28).
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, toFloat32 } from "../runtime/x87.ts";
@@ -61,13 +61,13 @@ export class CCommand extends CFactoryObject {
     // The default constructors (used by the stream reader) pass 0, but the reader sets the world right after
     // creating the command, before any method runs.
     declare world: CWorld;
-    issuingPlayerId = 0;
-    actorIds: Int16Array | 0 = 0;   // allocated by allocArgLists / readFromStream
-    targetIds: Int16Array | 0 = 0;
-    params: Int32Array | 0 = 0;
-    actorCount = 0;
-    targetCount = 0;
-    paramCount = 0;
+    issuingPlayerId = 0;             // +0x10 uint16
+    actorIds: Int16Array | 0 = 0;    // +0x14 allocated by allocArgLists / readFromStream
+    targetIds: Int16Array | 0 = 0;   // +0x18
+    params: Int32Array | 0 = 0;      // +0x1c
+    actorCount = 0;                  // +0x20 int16
+    targetCount = 0;                 // +0x22 int16
+    paramCount = 0;                  // +0x24 int16
 
     // Original: sub_424280 at 0x424280
     executesImmediately() {

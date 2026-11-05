@@ -9,14 +9,14 @@ import type { CRelayGame } from "./classes.ts";
 // </imports>
 
 export class CRelayPlayer extends LayoutObject {
-    session: CRelayGame | 0 = 0;
-    sentOffset = 0;
-    prevNode: CRelayPlayer | 0 = 0;
-    nextNode: CRelayPlayer | 0 = 0;
-    nodeState = 0;   // 0 free, 1 joining, 2 active, 3 disconnected
-    ackedTurn = 0;
-    playerId = 0;
-    startOffset = 0;
+    session: CRelayGame | 0 = 0;      // +0x64
+    sentOffset = 0;                   // +0x68
+    prevNode: CRelayPlayer | 0 = 0;   // +0x6c
+    nextNode: CRelayPlayer | 0 = 0;   // +0x70
+    nodeState = 0;                    // +0x74 0 free, 1 joining, 2 active, 3 disconnected
+    ackedTurn = 0;                    // +0x78 int8
+    playerId = 0;                     // +0x7a int16
+    startOffset = 0;                  // +0x7c
 
     // Original: sub_442930 at 0x442930
     // Called for every pool entry at startup.

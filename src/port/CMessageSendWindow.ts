@@ -55,11 +55,11 @@ function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
 
 // CMessageSendWindow has no vtable; its member functions are methods of this class (create one with new CMessageSendWindow()).
 export class CMessageSendWindow extends LayoutObject {
-    surface: Surface | 0 = 0;
-    hoveredButton = 0;      // -1 none, else the button index
-    world: CWorld = NULL;   // set by the constructor
-    draggedItem: CMessageSendIcon | 0 = 0;
-    playerItems: CList<CMessageSendIcon> = new CList();
+    surface: Surface | 0 = 0;                             // +0x00
+    hoveredButton = 0;                                    // +0x04 -1 none, else the button index
+    world: CWorld = NULL;                                 // +0x08 set by the constructor
+    draggedItem: CMessageSendIcon | 0 = 0;                // +0x0c
+    playerItems: CList<CMessageSendIcon> = new CList();   // +0x10 CList
 
     // Original: sub_45d146 at 0x45d146
     // For every living player except the local one, creates a CMessageSendIcon, appends it to playerItems and

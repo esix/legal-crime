@@ -78,17 +78,17 @@ export class CMapSetupControl extends CControl {
     // packet reader (CGameInput_Packet.readCommand) right after the factory's default constructor, which stores 0.
     // (CMapListEntry uses a default-constructed one only to read a map file's header.)
     declare world: CWorld;
-    mapHeight = 0;
-    mapWidth = 0;
-    randomSeed = 0;
-    blockRecordCount = 0;
-    blockRecordCursor = 0;                                                 // next free blockRecords slot while chunks are appended
-    startPointCount = 0;
-    startPointCursor = 0;                                                  // next free startPoints slot while chunks are appended
-    blockRecords = Array.from({ length: 5000 }, () => newBlockRecord());   // MAX_BLOCK_RECORDS (5000) entries
-    startPoints = Array.from({ length: 200 }, () => newStartPoint());      // MAX_START_POINTS (200) entries
-    alliedVictoryMode = 0;
-    startingMoney = 0;
+    mapHeight = 0;                                                         // +0x10 int16
+    mapWidth = 0;                                                          // +0x12 int16
+    randomSeed = 0;                                                        // +0x14 int16
+    blockRecordCount = 0;                                                  // +0x16 int16
+    blockRecordCursor = 0;                                                 // +0x18 int16, next free blockRecords slot while chunks are appended
+    startPointCount = 0;                                                   // +0x1a int16
+    startPointCursor = 0;                                                  // +0x1c int16, next free startPoints slot while chunks are appended
+    blockRecords = Array.from({ length: 5000 }, () => newBlockRecord());   // +0x1e MapBlockRecord[5000], MAX_BLOCK_RECORDS (5000) entries
+    startPoints = Array.from({ length: 200 }, () => newStartPoint());      // +0x754e MapStartPoint[200], MAX_START_POINTS (200) entries
+    alliedVictoryMode = 0;                                                 // +0x7870
+    startingMoney = 0;                                                     // +0x7874
 
     // Original: sub_403450 at 0x403450
     getFactoryId() {

@@ -12,8 +12,8 @@ export class CTurnAckControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
-    senderPlayerNumber = 0;
-    syncPhase = 0;
+    senderPlayerNumber = 0;   // +0x10 int16
+    syncPhase = 0;            // +0x12 int8
 
     // Original: sub_404680 at 0x404680
     // The original returns only a byte.

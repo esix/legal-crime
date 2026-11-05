@@ -11,11 +11,11 @@ import type { CRelayPlayer } from "./classes.ts";
 
 // vtable 0x48d8d0
 export class CTcpClientConnection extends CRefItem {
-    errorCode = 0;
-    socket = 0;
-    playerNode: CRelayPlayer | 0 = 0;   // the constructor (not ported) sets it to 0
-    server: 0 = 0;                      // the owning TCP server, which is not ported (only zeroed)
-    state = 0;
+    errorCode = 0;                      // +0x08
+    socket = 0;                         // +0x0c
+    playerNode: CRelayPlayer | 0 = 0;   // +0x10 the constructor (not ported) sets it to 0
+    server: 0 = 0;                      // +0x14 the owning TCP server, which is not ported (only zeroed)
+    state = 0;                          // +0x18
     // Original: sub_445900 at 0x445900
     // Deleting destructor.
     destroy(flags: number) {

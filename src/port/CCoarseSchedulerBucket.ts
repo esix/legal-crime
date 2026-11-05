@@ -1,6 +1,6 @@
 // One bucket of the coarse scheduler's day array: a list (items, an embedded CList) of CScheduledEvent
 // records, each inserted directly as the list item.
-// Original: vtable 0x477864, size 0x14.
+// Original: vtable 0x477864, size 0x14 (embedded only).
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 import { CList, CScheduledEvent, setClass } from "./classes.ts";
@@ -10,7 +10,7 @@ import { LIST_INSERT, LIST_OP } from "./ids.ts";
 import type { CGameObject } from "./classes.ts";
 
 export class CCoarseSchedulerBucket extends LayoutObject {
-    items: CList<CScheduledEvent> = new CList();
+    items: CList<CScheduledEvent> = new CList();   // +0x04 CList
 
     // Original: sub_4173b8 at 0x4173b8
     // unused is never read. Returns the event's target or 0.

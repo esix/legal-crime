@@ -29,14 +29,14 @@ const MENU_BUTTONS = {
 };
 
 export class CMainMenuScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    palette = 0;         // only zeroed by the constructor
-    hoveredButton = 0;   // -1 none, else the button index
-    lastAnimTick = 0;
-    slotAnimFrames = new Int32Array(5);
-    slotAnimIds = new Int32Array(5);
-    unused3c = 0;        // only zeroed by the constructor
+    backgroundSurface: Surface | 0 = 0;   // +0x00
+    buttonSurface: Surface | 0 = 0;       // +0x04
+    palette = 0;                          // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                    // +0x0c -1 none, else the button index
+    lastAnimTick = 0;                     // +0x10
+    slotAnimFrames = new Int32Array(5);   // +0x14 int32[5]
+    slotAnimIds = new Int32Array(5);      // +0x28 int32[5]
+    unused3c = 0;                         // +0x3c only zeroed by the constructor
 
     // Original: sub_408ea0 at 0x408ea0
     // Returns this.

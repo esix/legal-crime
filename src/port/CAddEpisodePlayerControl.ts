@@ -9,9 +9,9 @@ import { CAddPlayerControl, CPlayerEliminatedCondition, setClass } from "./class
 import type { CAIPlayer, CPlayer } from "./classes.ts";
 
 export class CAddEpisodePlayerControl extends CAddPlayerControl {
-    spawnsStartingHq = 0;
-    aiDifficulty = 0;
-    episodeFileId = 0;
+    spawnsStartingHq = 0;   // +0x78
+    aiDifficulty = 0;       // +0x7c int16
+    episodeFileId = 0;      // +0x7e int16
 
     // Original: sub_4043d0 at 0x4043d0
     // Execute. The event code is never read.

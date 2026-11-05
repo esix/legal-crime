@@ -1,6 +1,6 @@
 // Base class of the command and control objects that the world issues and schedules. Extends CGameObject and adds
 // no fields.
-// Original: vtable 0x475f30.
+// Original: vtable 0x475f30, size 0x10 (inferred upper bound).
 // <imports>
 import { CGameObject, setClass } from "./classes.ts";
 import { KIND } from "./ids.ts";

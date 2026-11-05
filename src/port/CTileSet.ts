@@ -16,17 +16,17 @@ import type { Surface } from "../host/display.ts";
 
 // CTileSet has no vtable; its member functions are methods of this class (create one with new CTileSet()).
 export class CTileSet extends LayoutObject {
-    imageSurfaces: (Surface | 0)[] | 0 = 0;
-    imageCount = 0;
-    tiles: (CTile | 0)[] | 0 = 0;
-    tileCount = 0;
-    globalFrame = 0;
-    maxFrameCount = 0;
-    clipLeft = 0;
-    clipTop = 0;
-    clipRight = 0;
-    clipBottom = 0;
-    colorKey = 0;   // palette index byte
+    imageSurfaces: (Surface | 0)[] | 0 = 0;   // +0x00
+    imageCount = 0;                           // +0x04
+    tiles: (CTile | 0)[] | 0 = 0;             // +0x08
+    tileCount = 0;                            // +0x0c
+    globalFrame = 0;                          // +0x10
+    maxFrameCount = 0;                        // +0x14
+    clipLeft = 0;                             // +0x18
+    clipTop = 0;                              // +0x1c
+    clipRight = 0;                            // +0x20
+    clipBottom = 0;                           // +0x24
+    colorKey = 0;                             // +0x28 uint8, palette index byte
 
     // Original: sub_414ca0 at 0x414ca0
     /** Advances the global animation frame modulo the max frame count. */

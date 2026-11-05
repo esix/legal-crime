@@ -43,14 +43,14 @@ const SCEN_INDEX_DOWN = { left: 729, top: 426, right: 776, bottom: 451 };
 
 // CScenarioScreen has no vtable; its member functions are methods of this class (create one with new CScenarioScreen()).
 export class CScenarioScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    palette = 0;         // only zeroed by the constructor
-    hoveredButton = 0;   // -1 none, else the button index
-    selectedScenario = 0;
-    mapList = new CMapList();
-    unused24 = 0;        // only zeroed by the constructor
-    scrollBar = new CScrollBar();
+    backgroundSurface: Surface | 0 = 0;   // +0x00
+    buttonSurface: Surface | 0 = 0;       // +0x04
+    palette = 0;                          // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                    // +0x0c -1 none, else the button index
+    selectedScenario = 0;                 // +0x10
+    mapList = new CMapList();             // +0x14 CMapList
+    unused24 = 0;                         // +0x24 only zeroed by the constructor
+    scrollBar = new CScrollBar();         // +0x28 CScrollBar
 
     // Original: sub_41f180 at 0x41f180
     /** Returns the selected scenario index. */

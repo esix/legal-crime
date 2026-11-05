@@ -37,17 +37,17 @@ function placeSlider(slider: CScrollBar, barTop: number) {
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
 export class CPreferencesScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    palette = 0;         // only zeroed by the constructor
-    hoveredButton = 0;   // -1 none, else the button index
-    playerNameInput = new CTextWidget();
-    locationNameInput = new CTextWidget();
-    viewInsetSlider = new CScrollBar();
-    soundVolumeSlider = new CScrollBar();
-    musicVolumeSlider = new CScrollBar();
-    lastSoundVolume = 0;
-    lastMusicVolume = 0;
+    backgroundSurface: Surface | 0 = 0;      // +0x00
+    buttonSurface: Surface | 0 = 0;          // +0x04
+    palette = 0;                             // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                       // +0x0c -1 none, else the button index
+    playerNameInput = new CTextWidget();     // +0x10 CTextWidget
+    locationNameInput = new CTextWidget();   // +0x58 CTextWidget
+    viewInsetSlider = new CScrollBar();      // +0xa0 CScrollBar
+    soundVolumeSlider = new CScrollBar();    // +0x140 CScrollBar
+    musicVolumeSlider = new CScrollBar();    // +0x1e0 CScrollBar
+    lastSoundVolume = 0;                     // +0x280
+    lastMusicVolume = 0;                     // +0x284
 
     // Original: sub_432ee0 at 0x432ee0
     // Returns this.

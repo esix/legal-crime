@@ -107,30 +107,30 @@ const PLAYER_EVENT = {
 // vtable 0x488858
 export class CPlayer extends CGameObject {
     declare world: CWorld;               // set by the constructor, never cleared
-    cash = 0;
-    netIncome = 0;
-    grossIncome = 0;
-    salaryExpenses = 0;
-    playerName = "";
-    alive = 0;
-    totalPropertyValue = 0;
-    bribeShares = new Float32Array(5);   // per body, percent
-    bribeTotals = new Int32Array(5);
-    favourPoints = new Float32Array(5);
-    playerIndex = 0;
-    recruitBaseId = 0;
-    kindIncome = new Int32Array(5);
-    kindBuildingCount = new Int32Array(5);
-    kindMarketShare = new Float32Array(5);
-    kindIncomeMultiplier = new Float32Array(5);
-    fbiRaidStartTime = 0;
-    investigationStartTime = 0;
-    rumourStartTime = 0;
-    episodePlayerId = 0;
-    relationTable = Array.from({ length: 16 }, () => newPlayerRelation());
-    timedEffectTimes = Array.from({ length: 8 }, () => new CPtr());
-    messageGroup = 0;
-    racketEconomyEnabled = 0;
+    cash = 0;                                                                // +0x10
+    netIncome = 0;                                                           // +0x14
+    grossIncome = 0;                                                         // +0x18
+    salaryExpenses = 0;                                                      // +0x1c
+    playerName = "";                                                         // +0x20 int8[100]
+    alive = 0;                                                               // +0x88
+    totalPropertyValue = 0;                                                  // +0x8c
+    bribeShares = new Float32Array(5);                                       // +0x90 float[5], per body, percent
+    bribeTotals = new Int32Array(5);                                         // +0xa4 int32[5]
+    favourPoints = new Float32Array(5);                                      // +0xb8 float[5]
+    playerIndex = 0;                                                         // +0xcc int16
+    recruitBaseId = 0;                                                       // +0xce uint16
+    kindIncome = new Int32Array(5);                                          // +0xd0 int32[5]
+    kindBuildingCount = new Int32Array(5);                                   // +0xe4 int32[5]
+    kindMarketShare = new Float32Array(5);                                   // +0xf8 float[5]
+    kindIncomeMultiplier = new Float32Array(5);                              // +0x10c float[5]
+    fbiRaidStartTime = 0;                                                    // +0x120
+    investigationStartTime = 0;                                              // +0x124
+    rumourStartTime = 0;                                                     // +0x128
+    episodePlayerId = 0;                                                     // +0x12c int16
+    relationTable = Array.from({ length: 16 }, () => newPlayerRelation());   // +0x130 PlayerRelation[16]
+    timedEffectTimes = Array.from({ length: 8 }, () => new CPtr());          // +0x1b0 CPtr[8]
+    messageGroup = 0;                                                        // +0x1d0 int16
+    racketEconomyEnabled = 0;                                                // +0x1d2 int16
     // The original compares the world's local player with this inline.
     /** True if this is the world's local player. */
     private isLocalPlayer(): boolean {

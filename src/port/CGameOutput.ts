@@ -1,6 +1,6 @@
 // Abstract output stream for game messages (no base class); every method is an empty stub that
 // subclasses override.
-// Original: vtable 0x47654c, size 0x4.
+// Original: vtable 0x47654c, size 0x4 (abstract).
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";

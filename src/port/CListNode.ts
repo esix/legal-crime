@@ -8,10 +8,10 @@ import { crtOperatorDelete } from "./crt.ts";
 
 // vtable 0x478f70
 export class CListNode extends CRefItem {
-    next: CListNode | 0 = 0;
-    prev: CListNode | 0 = 0;
-    item: CRefItem = NULL;   // set by the constructor and never cleared
-    sortKey = 0;
+    next: CListNode | 0 = 0;   // +0x08
+    prev: CListNode | 0 = 0;   // +0x0c
+    item: CRefItem = NULL;     // +0x10 set by the constructor and never cleared
+    sortKey = 0;               // +0x14
     // Original: sub_41f7c0 at 0x41f7c0
     // Deleting destructor.
     destroy(flags: number) {

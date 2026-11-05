@@ -1,7 +1,7 @@
 // Base class of every object placed on the map (units, vehicles, buildings, lots): owner, selection, hit points,
 // relation of the local player to the owner, last-seen time, and the generic attack routine. Extends CGameObject.
 // Most methods here are default implementations that subclasses override.
-// Original: vtable 0x48b768, size 0x28.
+// Original: vtable 0x48b768, size 0x28 (inferred).
 // <imports>
 import { highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { add, fromDouble, fromInt32, sqrt, toFloat32, x87LtOrUnordered } from "../runtime/x87.ts";
@@ -41,12 +41,12 @@ export abstract class CMapObject extends CGameObject {
     // Set by the constructor. The default constructor leaves it as allocated, but only the map-object tag table's
     // factories use it, and nothing calls them.
     declare world: CWorld;
-    selected = 0;
-    owner: CPlayer | 0 = 0;
-    localRelation = 0;   // RELATION of the local player to the owner
-    lastSeenTime = 0;
-    hitPoints = 0;
-    selectionMarkerFrame = 0;
+    selected = 0;               // +0x10
+    owner: CPlayer | 0 = 0;     // +0x14
+    localRelation = 0;          // +0x18 RELATION of the local player to the owner
+    lastSeenTime = 0;           // +0x1c
+    hitPoints = 0;              // +0x20 uint16
+    selectionMarkerFrame = 0;   // +0x24
 
     // Pure virtual in the original (null vtable slots 0 and 24).
     abstract getKind(): number;

@@ -11,8 +11,8 @@ import type { CDatagram } from "./classes.ts";
 
 // CTickerTextList has no vtable; its member functions are methods of this class (create one with new CTickerTextList()).
 export class CTickerTextList extends LayoutObject {
-    messages: CList<CTickerText> = new CList();
-    selectedIndex = 0;
+    messages: CList<CTickerText> = new CList();   // +0x00 CList
+    selectedIndex = 0;                            // +0x10
 
     // Original: sub_45c350 at 0x45c350
     /** Constructs the list and loads the 8 default ticker messages into the global table. */

@@ -21,19 +21,19 @@ const TOOLTIP_MAX_LINE_WIDTH = 0xf8;
 const TOOLTIP_MIN_LINE_LENGTH = 0xf;
 
 export class CHudButton extends LayoutObject {
-    buttonId = 0;
-    commandCode = 0;
-    spriteIndex = 0;
-    isPressed = 0;
-    tooltipText = "";
+    buttonId = 0;       // +0x00
+    commandCode = 0;    // +0x04 int16
+    spriteIndex = 0;    // +0x08
+    isPressed = 0;      // +0x0c
+    tooltipText = "";   // +0x10 int8[80]
     // Stored, never read (the original's only reader, sub_402346, has no caller); the keys are KEY_ACTIONS in
     // gameScreen/keyboard.ts.
-    hotkeyLower = 0;
-    hotkeyUpper = 0;
-    x = 0;
-    y = 0;
-    width = 0;
-    height = 0;
+    hotkeyLower = 0;    // +0x62 int16
+    hotkeyUpper = 0;    // +0x64 int16
+    x = 0;              // +0x68
+    y = 0;              // +0x6c
+    width = 0;          // +0x70
+    height = 0;         // +0x74
 
     // Original: sub_402010 at 0x402010
     /** Ctor: zeroes id/command, sets 30x30 rect, sprite -1, empty text and hotkeys; returns this. */

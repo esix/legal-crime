@@ -1,5 +1,5 @@
 // Base class of the network/episode controls (extends CFactoryObject); no fields of its own.
-// Original: vtable 0x475ec4.
+// Original: vtable 0x475ec4, size 0x10 (inferred: smallest descendants are 0x10).
 // <imports>
 import { CFactoryObject } from "./classes.ts";
 // </imports>

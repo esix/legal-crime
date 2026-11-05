@@ -11,10 +11,10 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x48e228
 export class CAllyWindowIcon extends CRefItem {
-    player: CPlayer | 0 = 0;
-    world: CWorld = NULL;   // set by the constructor, never cleared
-    iconX = 0;
-    iconY = 0;
+    player: CPlayer | 0 = 0;   // +0x08
+    world: CWorld = NULL;      // +0x0c set by the constructor, never cleared
+    iconX = 0;                 // +0x10
+    iconY = 0;                 // +0x14
     // Original: sub_45c210 at 0x45c210
     // Deleting destructor.
     destroy(flags: number) {

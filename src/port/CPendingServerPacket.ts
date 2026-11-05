@@ -13,9 +13,9 @@ const RESEND_AFTER_MS = 2000;
 
 // vtable 0x48e7f4
 export class CPendingServerPacket extends CRefItem {
-    lastSendTick = 0;
-    packet: CDatagram | 0 = 0;
-    sendCount = 0;
+    lastSendTick = 0;            // +0x08
+    packet: CDatagram | 0 = 0;   // +0x0c
+    sendCount = 0;               // +0x10
     // Original: sub_4614c0 at 0x4614c0
     // Deleting destructor.
     destroy(flags: number) {

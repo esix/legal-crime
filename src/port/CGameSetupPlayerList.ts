@@ -17,7 +17,7 @@ import type { CPacket } from "./classes.ts";
 // CGameSetupPlayerList has no vtable; its member functions are methods of this class (create one with
 // new CGameSetupPlayerList()).
 export class CGameSetupPlayerList extends LayoutObject {
-    items: CList<CGameSetupPlayer> = new CList();
+    items: CList<CGameSetupPlayer> = new CList();   // +0x00 CList
 
     // Original: sub_444920 at 0x444920
     /** Constructor: initializes the embedded CList; returns this. */

@@ -33,22 +33,22 @@ export const COMM_SETTING = {
 
 // CAppConfig has no vtable; its member functions are methods of this class (create one with new CAppConfig()).
 export class CAppConfig extends LayoutObject {
-    playerName = "";
-    gameType = 0;
-    viewInset = 0;
-    serverAddresses: string[] = new Array(10).fill("");
-    serverAddressCount = 0;             // of serverAddresses, the discovery servers
-    locationName = "";
-    soundVolume = 0;
-    musicVolume = 0;
-    commSettings = new Int32Array(5);   // network tuning values
-    localAddress = "";
-    currentEpisode = 0;
-    highestEpisode = 0;
-    hostAddress = "";   // only ever "" (see CApp.shouldUseServerComm)
-    serverPort = 0;
-    usageCounters = new Int16Array(4);
-    usageFlags = new Int16Array(4);
+    playerName = "";                                      // +0x00 int8[20]
+    gameType = 0;                                         // +0x14
+    viewInset = 0;                                        // +0x18
+    serverAddresses: string[] = new Array(10).fill("");   // +0x1c int8[10][80]
+    serverAddressCount = 0;                               // +0x33c of serverAddresses, the discovery servers
+    locationName = "";                                    // +0x340 int8[12]
+    soundVolume = 0;                                      // +0x34c
+    musicVolume = 0;                                      // +0x350
+    commSettings = new Int32Array(5);                     // +0x354 int32[5], network tuning values
+    localAddress = "";                                    // +0x368 int8[80]
+    currentEpisode = 0;                                   // +0x3b8
+    highestEpisode = 0;                                   // +0x3bc
+    hostAddress = "";                                     // +0x3c0 int8[80], only ever "" (see CApp.shouldUseServerComm)
+    serverPort = 0;                                       // +0x410 int16
+    usageCounters = new Int16Array(4);                    // +0x412 int16[4]
+    usageFlags = new Int16Array(4);                       // +0x41a int16[4]
 
     // Original: sub_405610 at 0x405610
     /** Ctor: sets config defaults (name, server IPs, location, volumes, net params). */

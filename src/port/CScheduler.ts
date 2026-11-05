@@ -36,15 +36,15 @@ const LAST_MINUTE = 0x3b;
 
 // vtable 0x477808
 export class CScheduler extends LayoutObject {
-    pages: (CSchedulerBucket[] | 0)[][] = NULL;   // set by the constructor and never cleared
-    yearOverflowCount = 0;
-    currentDay = 0;
-    currentHour = 0;
-    currentMinute = 0;
-    cursorPage = 0;
-    cursorDay = 0;
-    cursorHour = 0;
-    cursorMinute = 0;
+    pages: (CSchedulerBucket[] | 0)[][] = NULL;   // +0x04 set by the constructor and never cleared
+    yearOverflowCount = 0;                        // +0x08
+    currentDay = 0;                               // +0x0c
+    currentHour = 0;                              // +0x10
+    currentMinute = 0;                            // +0x14
+    cursorPage = 0;                               // +0x18
+    cursorDay = 0;                                // +0x1c
+    cursorHour = 0;                               // +0x20
+    cursorMinute = 0;                             // +0x24
 
     // Original: sub_416b30 at 0x416b30
     /** Return the first event record of the current bucket */

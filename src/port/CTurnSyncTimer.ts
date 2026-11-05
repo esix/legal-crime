@@ -24,11 +24,11 @@ export const TURN_SYNC_EVENT = {
 // vtable 0x488cbc
 export class CTurnSyncTimer extends CGameObject {
     declare world: CWorld;   // set by the constructor, never cleared
-    syncStartTick = 0;
-    isLocalTurnDone = 0;     // this period's turn was ended (sync interval timed out, or on a server comm)
+    syncStartTick = 0;     // +0x10
+    isLocalTurnDone = 0;   // +0x14 this period's turn was ended (sync interval timed out, or on a server comm)
                                         // (a separate flag from CWorld.isLocalTurnDone)
-    hasSentTurnAck = 0;   // this period's CTurnAckControl was issued
-    lastSyncPhase = 0;
+    hasSentTurnAck = 0;    // +0x18 this period's CTurnAckControl was issued
+    lastSyncPhase = 0;     // +0x1c int8
 
     // Original: sub_436fa7 at 0x436fa7
     // Starts the first sync period.

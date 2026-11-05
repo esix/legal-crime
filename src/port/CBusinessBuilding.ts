@@ -56,19 +56,19 @@ const CONDITION_RAMP_FRACTION = 0.25;
 const REPAIR_COST_FACTOR = 0.5;
 
 export class CBusinessBuilding extends CStaticObject {
-    businessName = "";
-    accumulatedIncome = 0;
-    unusedAc = 0;         // only zeroed by the constructor
-    unusedB0 = 0;         // only zeroed by the constructor
-    businessType = 0;     // index into BUSINESS_TYPES
-    unusedTimeB8 = new CPtr();
-    incomePercent = 0;    // always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
-    incomePercentF = 0;   // float32 copy of incomePercent; never read
-    currentCommand: CCommand | 0 = 0;   // a running repair or upgrade
-    buildingAnimFrame = 0;
-    collectorActive = 0;
-    lastDamageTime = new CPtr();
-    displayedBusinessType = 0;
+    businessName = "";                  // +0x44 int8[100]
+    accumulatedIncome = 0;              // +0xa8
+    unusedAc = 0;                       // +0xac int8, only zeroed by the constructor
+    unusedB0 = 0;                       // +0xb0 only zeroed by the constructor
+    businessType = 0;                   // +0xb4 index into BUSINESS_TYPES
+    unusedTimeB8 = new CPtr();          // +0xb8 CPtr
+    incomePercent = 0;                  // +0xbc int16, always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
+    incomePercentF = 0;                 // +0xc0 float, copy of incomePercent; never read
+    currentCommand: CCommand | 0 = 0;   // +0xc4 a running repair or upgrade
+    buildingAnimFrame = 0;              // +0xc8
+    collectorActive = 0;                // +0xcc
+    lastDamageTime = new CPtr();        // +0xd0 CPtr
+    displayedBusinessType = 0;          // +0xd4
 
     // Original: sub_420d80 at 0x420d80
     // Schedules the timer events BUSINESS_EVENT.INCOME_SLOT, BUSINESS_EVENT.WEEKLY_RESET and BUSINESS_EVENT.SCAN.

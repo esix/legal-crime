@@ -1,7 +1,7 @@
 // Base class for everything fixed to one map cell: roads, buildings, empty lots (extends CMapObject). Holds the
 // cell position, the list of mobiles in the cell (occupants, a CObList) and the city block it belongs to.
 // cellPos is packed: low 16 bits x, high 16 bits y.
-// Original: vtable 0x475920, size 0x44.
+// Original: vtable 0x475920, size 0x44 (inferred).
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { cbyte, highInt16, int16, pack16 } from "../runtime/mem.ts";
@@ -47,11 +47,11 @@ function drawNeighbourOccupants(cell: CStaticObject, neighbourPos: number, tileD
 }
 
 export abstract class CStaticObject extends CMapObject {
-    cellPos = 0;   // packed x | y << 16
+    cellPos = 0;                                         // +0x28 packed x | y << 16
     // The mobiles in the cell. A CCityBlock's list instead holds the static objects placed on the block
     // (CWorld.registerObject); blocks are not in the cell grid, so the code that walks cell occupants never meets it.
-    occupants: CObList<CMobileObject> = new CObList();
-    parentBlock: CCityBlock | 0 = 0;
+    occupants: CObList<CMobileObject> = new CObList();   // +0x2c CObList
+    parentBlock: CCityBlock | 0 = 0;                     // +0x40
 
     // Pure virtual in the original (null vtable slot 25).
     abstract getFootprintSize(): number;

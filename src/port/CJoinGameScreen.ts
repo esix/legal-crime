@@ -27,27 +27,27 @@ const DEFAULT_STARTING_CASH = 200000;
 
 // CJoinGameScreen has no vtable; its member functions are methods of this class (create one with new CJoinGameScreen()).
 export class CJoinGameScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    palette = 0;   // only zeroed by the constructor
-    hoveredButton = 0;
-    playerListScrollBar = new CScrollBar();
-    playerInfoTextInput = new CTextWidget();
-    playerSlotId = 0;
-    playerList = new CGameSetupPlayerList();
-    pruneCounter = 0;
-    mapName = "";
-    gameDescription = "";
-    maxPlayers = 0;
-    gameType = 0;
-    isReady = 0;
-    lastPollTick = 0;
-    pollAttempts = 0;
-    blinkState = 0;
-    blinkTick = 0;
-    startingCash = 0;
-    hostAlliedVictory = 0;
-    joinRequestSent = 0;
+    backgroundSurface: Surface | 0 = 0;        // +0x00
+    buttonSurface: Surface | 0 = 0;            // +0x04
+    palette = 0;                               // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                         // +0x0c
+    playerListScrollBar = new CScrollBar();    // +0x10 CScrollBar
+    playerInfoTextInput = new CTextWidget();   // +0xb0 CTextWidget
+    playerSlotId = 0;                          // +0xf8 int16
+    playerList = new CGameSetupPlayerList();   // +0xfc CGameSetupPlayerList
+    pruneCounter = 0;                          // +0x10c
+    mapName = "";                              // +0x110 int8[50]
+    gameDescription = "";                      // +0x174 int8[256]
+    maxPlayers = 0;                            // +0x274
+    gameType = 0;                              // +0x278
+    isReady = 0;                               // +0x27c int16
+    lastPollTick = 0;                          // +0x280
+    pollAttempts = 0;                          // +0x284
+    blinkState = 0;                            // +0x288
+    blinkTick = 0;                             // +0x28c
+    startingCash = 0;                          // +0x290
+    hostAlliedVictory = 0;                     // +0x294
+    joinRequestSent = 0;                       // +0x298
 
     // Original: sub_417860 at 0x417860
     /** Ctor: builds scroll bar, player info input and player list; resets game info and timers. */

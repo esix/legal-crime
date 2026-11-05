@@ -120,9 +120,9 @@ export const VERSION_STRING = ": Дон Капоне»";
 
 // vtable 0x48d6b8
 export class CDatagram extends CRefItem {
-    payload = new Uint8Array(256);
-    payloadLength = 0;
-    peerAddress = new Int8Array(16);   // the 16 bytes of a SOCKADDR_IN
+    payload = new Uint8Array(256);     // +0x08 uint8[256]
+    payloadLength = 0;                 // +0x108
+    peerAddress = new Int8Array(16);   // +0x10c int8[16], the 16 bytes of a SOCKADDR_IN
     // Original: sub_442140 at 0x442140
     // Deleting destructor.
     destroy(flags: number) {

@@ -3,7 +3,7 @@
 // block's businesses earn nothing (CBusinessBuilding's income slots, player/economy.ts) and are drawn dark.
 // Base CStaticObject.
 // cellRangeX / cellRangeY are packed ranges: low 16 bits min, high 16 bits max.
-// Original: vtable 0x47caa8, size 0x64.
+// Original: vtable 0x47caa8, size 0x64 (inferred: derived CCityBlock is 0x68 and owns +0x64).
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
@@ -29,10 +29,10 @@ const BROWNOUT_HALF_WEEK_DAYS = 3.5;
 
 // vtable 0x47caa8
 export class CBlockBase extends CStaticObject {
-    cellRangeX = 0;
-    cellRangeY = 0;
-    collectorRecords = new CCollectorList();
-    brownoutUntil = new CPtr();
+    cellRangeX = 0;                            // +0x44
+    cellRangeY = 0;                            // +0x48
+    collectorRecords = new CCollectorList();   // +0x4c CCollectorList
+    brownoutUntil = new CPtr();                // +0x60 CPtr
 
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.

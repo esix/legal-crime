@@ -28,29 +28,29 @@ export const NO_PING_STAMP = -1000;
 
 // vtable 0x48df50
 export class CNetPlayerSlot extends CRefItem {
-    outgoingQueue: CList<CPacketAck> = new CList();
-    unackedList: CList<CPacketAck> = new CList();
-    receivedList: CList<CPacketAck> = new CList();
-    turnPacketList: CList<CPacketAck> = new CList();
-    archivedTurnList: CList<CPacketAck> = new CList();
-    nextSendSeq = 0;
-    lastInOrderSeq = 0;
-    lastReceiveTick = 0;
-    lastSendTick = 0;
-    turnAckCount = 0;
-    inGameFlag = 0;
-    connectedFlag = 0;
-    dropNoticeCount = 0;
-    dropTurn = 0;
-    recoveryPeerId = 0;
-    dropReason = 0;
-    listedMark = 0;
-    peerAddress = new SockAddrIn();
-    playerId = 0;
-    senderId = 0;   // this player's own id, stamped into the packets sent to the slot
-    roundTripSamples = new Int32Array(10);
-    pingSentTicks = new Int32Array(10);
-    pingRingIndex = 0;
+    outgoingQueue: CList<CPacketAck> = new CList();      // +0x08 CList
+    unackedList: CList<CPacketAck> = new CList();        // +0x18 CList
+    receivedList: CList<CPacketAck> = new CList();       // +0x28 CList
+    turnPacketList: CList<CPacketAck> = new CList();     // +0x38 CList
+    archivedTurnList: CList<CPacketAck> = new CList();   // +0x48 CList
+    nextSendSeq = 0;                                     // +0x58
+    lastInOrderSeq = 0;                                  // +0x5c
+    lastReceiveTick = 0;                                 // +0x60
+    lastSendTick = 0;                                    // +0x64
+    turnAckCount = 0;                                    // +0x68 int16
+    inGameFlag = 0;                                      // +0x6a int16
+    connectedFlag = 0;                                   // +0x6c int16
+    dropNoticeCount = 0;                                 // +0x6e int16
+    dropTurn = 0;                                        // +0x70 int8
+    recoveryPeerId = 0;                                  // +0x71 int8
+    dropReason = 0;                                      // +0x72 int16
+    listedMark = 0;                                      // +0x74 int16
+    peerAddress = new SockAddrIn();                      // +0x78 SOCKADDR_IN
+    playerId = 0;                                        // +0x88 int8
+    senderId = 0;                                        // +0x89 int8, this player's own id, stamped into the packets sent to the slot
+    roundTripSamples = new Int32Array(10);               // +0x8c int32[10]
+    pingSentTicks = new Int32Array(10);                  // +0xb4 int32[10]
+    pingRingIndex = 0;                                   // +0xdc
     // Original: sub_45ac41 at 0x45ac41
     // Returns seq.
     /** Set last in-order received sequence. */

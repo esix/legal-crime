@@ -9,7 +9,7 @@ import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CPlayerEliminatedCondition extends CVictoryCondition {
-    player: CPlayer = NULL;   // set by the constructor, never cleared
+    player: CPlayer = NULL;   // +0x04 set by the constructor, never cleared
 
     // Original: sub_463f00 at 0x463f00
     // Returns 0 if some object of WORLD_LIST.CHARACTERS is owned by player, else 1.

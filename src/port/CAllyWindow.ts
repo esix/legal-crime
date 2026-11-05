@@ -57,11 +57,11 @@ const ICON_SLOTS = [
 
 // CAllyWindow has no vtable; its member functions are methods of this class (create one with new CAllyWindow()).
 export class CAllyWindow extends LayoutObject {
-    surface: Surface | 0 = 0;
-    hoveredButton = 0;      // -1 none, else the button index
-    world: CWorld = NULL;   // set by the constructor
-    draggedItem: CAllyWindowIcon | 0 = 0;
-    playerItems: CList<CAllyWindowIcon> = new CList();
+    surface: Surface | 0 = 0;                            // +0x00
+    hoveredButton = 0;                                   // +0x04 -1 none, else the button index
+    world: CWorld = NULL;                                // +0x08 set by the constructor
+    draggedItem: CAllyWindowIcon | 0 = 0;                // +0x0c
+    playerItems: CList<CAllyWindowIcon> = new CList();   // +0x10 CList
 
     // Original: sub_45b796 at 0x45b796
     // Builds one list item per WORLD_LIST.PLAYERS entry that is not the local player and is alive; each item gets a

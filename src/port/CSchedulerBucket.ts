@@ -1,7 +1,7 @@
 // One bucket of the scheduler's day array: an embedded CList (items) of CScheduledEvent records, each holding
 // a target object, an event code and a time. Methods take a CList cursor op (navigate) and act on the record
 // it lands on.
-// Original: vtable 0x477828, size 0x14.
+// Original: vtable 0x477828, size 0x14 (embedded only).
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 import { CList, CScheduledEvent, setClass } from "./classes.ts";
@@ -12,7 +12,7 @@ import type { CGameObject } from "./classes.ts";
 
 // vtable 0x477828
 export class CSchedulerBucket extends LayoutObject {
-    items: CList<CScheduledEvent> = new CList();
+    items: CList<CScheduledEvent> = new CList();   // +0x04 CList
 
     // Original: sub_416825 at 0x416825
     // The second argument is never read. Returns the event's target or 0.

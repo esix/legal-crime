@@ -15,9 +15,9 @@ import type { Sound } from "../host/audio.ts";
 const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, -4000, -3000, -2000, -1500, -1000, -500, -250];
 
 export class CSoundSlot extends LayoutObject {
-    wavePath = "";
-    waveFormat: Uint8Array | 0 = 0;   // WAVEFORMATEX bytes
-    soundBuffer: Sound | 0 = 0;
+    wavePath = "";                    // +0x00 int8[256]
+    waveFormat: Uint8Array | 0 = 0;   // +0x100 WAVEFORMATEX bytes
+    soundBuffer: Sound | 0 = 0;       // +0x104
 
     // Original: sub_408550 at 0x408550
     // Used as the vector-constructor callback for the application's slot array.

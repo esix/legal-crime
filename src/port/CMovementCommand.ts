@@ -7,7 +7,7 @@
 // virtually too, so cancelling a subclass runs its arrival action (original behaviour): a new order cancels the
 // unit's current one (CUnitOrderCommand), so a thief next to a business steals, a unit next to a car boards it and
 // a collector acts. CExtortCommand and CPatrolCommand override cancelCommand to skip their own finishCommand.
-// Original: vtable 0x480bac, size 0x5c.
+// Original: vtable 0x480bac, size 0x5c (inferred: fields end at +0x5b; CCopMoveCommand is 0x5c).
 // <imports>
 import { plainStruct } from "../runtime/layouts.ts";
 import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
@@ -48,14 +48,14 @@ const POSITION_HISTORY_LENGTH = 6;
 
 // vtable 0x480bac
 export class CMovementCommand extends CCommand {
-    actor: CMobileObject | 0 = 0;
-    destination: CMapObject | 0 = 0;
-    actorStartPos = 0;    // packed x | y << 16
-    isDetouring = 0;
-    detourWaypoint = 0;   // packed x | y << 16
-    positionHistory = Array.from({ length: 6 }, () => newPositionHistoryEntry());   // the last 6 positions, newest first
-    moveStartTime = new CPtr();
-    resumeStepPending = 0;
+    actor: CMobileObject | 0 = 0;                                                   // +0x28
+    destination: CMapObject | 0 = 0;                                                // +0x2c
+    actorStartPos = 0;                                                              // +0x30 packed x | y << 16
+    isDetouring = 0;                                                                // +0x34
+    detourWaypoint = 0;                                                             // +0x38 packed x | y << 16
+    positionHistory = Array.from({ length: 6 }, () => newPositionHistoryEntry());   // +0x3c PositionHistoryEntry[6], the last 6 positions, newest first
+    moveStartTime = new CPtr();                                                     // +0x54 CPtr
+    resumeStepPending = 0;                                                          // +0x58
     // Original: sub_424310 at 0x424310
     /** Returns the destination/target object. */
     getTargetObject() {

@@ -15,12 +15,12 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 
 export class CCreditsScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    palette = 0;         // only zeroed by the constructor
-    hoveredButton = 0;   // -1 none, else the button index
-    unused10 = 0;        // only set by the constructor (-10)
-    unused14 = 0;        // only zeroed by the constructor
+    backgroundSurface: Surface | 0 = 0;   // +0x00
+    buttonSurface: Surface | 0 = 0;       // +0x04
+    palette = 0;                          // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                    // +0x0c -1 none, else the button index
+    unused10 = 0;                         // +0x10 only set by the constructor (-10)
+    unused14 = 0;                         // +0x14 only zeroed by the constructor
 
     // Original: sub_407300 at 0x407300
     // Returns this. Also fills six entries of the string-pointer list G.creditLines with the credits role titles, which

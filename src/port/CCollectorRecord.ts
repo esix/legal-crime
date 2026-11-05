@@ -8,11 +8,11 @@ import { crtOperatorDelete } from "./crt.ts";
 
 // vtable 0x47cf20
 export class CCollectorRecord extends CRefItem {
-    ownerId = 0;
-    collectorId = 0;
-    collectorActive = 0;
-    timeStamp = new CPtr();
-    unused14 = 0;   // written (0) when a collector is assigned, never read
+    ownerId = 0;              // +0x08 int16
+    collectorId = 0;          // +0x0a int16
+    collectorActive = 0;      // +0x0c
+    timeStamp = new CPtr();   // +0x10 CPtr
+    unused14 = 0;             // +0x14 int16, written (0) when a collector is assigned, never read
     // Original: sub_420ae0 at 0x420ae0
     // Deleting destructor (vtable slot +0).
     destroy(flags: number) {

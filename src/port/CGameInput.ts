@@ -1,6 +1,6 @@
 // Abstract source of game input (saved-game file or network packet): typed reads of ints and strings within a
 // read pass. The base methods are empty.
-// Original: vtable 0x4764a0, no base class.
+// Original: vtable 0x4764a0, size 0x8 (abstract; fields end at +0x7)., no base class.
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 import { NULL } from "../runtime/mem.ts";
@@ -10,7 +10,7 @@ import type { CWorld } from "./classes.ts";
 
 // vtable 0x4764a0
 export class CGameInput extends LayoutObject {
-    world: CWorld = NULL;   // set by the constructor and never cleared
+    world: CWorld = NULL;   // +0x04 set by the constructor and never cleared
 
     // Original: sub_404cb7 at 0x404cb7
     // The base reads (and the original stores) nothing; only CGameInput_Packet is ever created.

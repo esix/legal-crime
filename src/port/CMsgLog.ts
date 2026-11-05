@@ -12,7 +12,7 @@ import type { CText } from "../runtime/mem.ts";
 
 // CMsgLog has no vtable; its member functions are methods of this class (create one with new CMsgLog()).
 export class CMsgLog extends LayoutObject {
-    messages: CList<CMessageLogEntry> = new CList();
+    messages: CList<CMessageLogEntry> = new CList();   // +0x00 CList
 
     // Original: sub_43c505 at 0x43c505
     /** Constructs the embedded empty message list; returns this. */

@@ -98,57 +98,57 @@ const EVENT_TIMING_WINDOW_MS = 0x44c;
 
 // vtable 0x48d2f0
 export class CWorld extends LayoutObject {
-    mapWidth = 0;
-    mapHeight = 0;
-    halfMapWidth = 0;
-    halfMapHeight = 0;
-    cellGridRows: (Uint16Array | 0)[] | 0 = 0;   // per map row: the object id in each cell
-    objectTable: (CGameObject | 0)[] | 0 = 0;    // by object id
-    objectCount = 0;
-    categoryLists: CObList<CGameObject | CVictoryCondition>[] = Array.from({ length: 16 }, () => new CObList());   // by WORLD_LIST index, see WorldListItems
+    mapWidth = 0;                                                                                                  // +0x06 int16
+    mapHeight = 0;                                                                                                 // +0x08 int16
+    halfMapWidth = 0;                                                                                              // +0x0a int16
+    halfMapHeight = 0;                                                                                             // +0x0c int16
+    cellGridRows: (Uint16Array | 0)[] | 0 = 0;                                                                     // +0x0e per map row: the object id in each cell
+    objectTable: (CGameObject | 0)[] | 0 = 0;                                                                      // +0x12 by object id
+    objectCount = 0;                                                                                               // +0x16 uint16
+    categoryLists: CObList<CGameObject | CVictoryCondition>[] = Array.from({ length: 16 }, () => new CObList());   // +0x1a CObList[16], by WORLD_LIST index, see WorldListItems
     // scheduler, timerObject: set by every constructor, never cleared
-    scheduler: CScheduler = NULL;
-    unused15e = 0;        // never read or written (only has its initial 0)
-    localPlayer: CLocalPlayer | 0 = 0;
-    gameTime = new CPtr();
-    syncIntervalMs = 0;   // real milliseconds after which CTurnSyncTimer ends the local turn (1000)
-    gameRunning = 0;      // set by showWelcomeMessageAtLocalHq, cleared when the game ends
-    timerObject: CTurnSyncTimer = NULL;
-    notifyCallback: WorldNotifyCallback | 0 = 0;
-    notifyContext: CApp | 0 = 0;
+    scheduler: CScheduler = NULL;                                                                                  // +0x15a
+    unused15e = 0;                                                                                                 // +0x15e int16, never read or written (only has its initial 0)
+    localPlayer: CLocalPlayer | 0 = 0;                                                                             // +0x162
+    gameTime = new CPtr();                                                                                         // +0x166 CPtr
+    syncIntervalMs = 0;                                                                                            // +0x16a real milliseconds after which CTurnSyncTimer ends the local turn (1000)
+    gameRunning = 0;                                                                                               // +0x16e set by showWelcomeMessageAtLocalHq, cleared when the game ends
+    timerObject: CTurnSyncTimer = NULL;                                                                            // +0x172
+    notifyCallback: WorldNotifyCallback | 0 = 0;                                                                   // +0x17a
+    notifyContext: CApp | 0 = 0;                                                                                   // +0x17e
     // Set only by initSinglePlayerWorld (single player, from the 1 the caller passes); 0 in both network constructors. While set,
     // the world starts its own turns (acknowledgeSyncPhase, markLocalTurnDoneAndBroadcastNext) and adds network
     // players (addNetworkPlayer); while clear, assignLocalPlayerNumber accepts a number. Not CApp.isHost.
-    startsOwnTurns = 0;
-    isNetworkGame = 0;     // issued commands go to commandOutput, see issueCommand
-    localPlayerNumber = 0;
-    playerCount = 0;       // players taking part in the turns: the acks a turn waits for
-    phaseAckCount = 0;     // CTurnAckControls counted for the current sync phase
-    isLocalTurnDone = 0;   // the local turn of the current sync phase has ended (CTurnSyncTimer)
-    localSessionId = 0;    // compared with a CAssignPlayerNumberControl's session id; never set to anything but 0
-    isEpisodeLoaded = 0;
-    isLocalPlayerJoined = 0;
-    isMapLoaded = 0;
-    syncPhase = 0;         // the current turn number (int8, wraps at 0x80), see "The game clock" above
-    startPositions = new Uint32Array(200);   // packed cells of the map's start positions (setStartPositions)
-    startPositionCount = 0;
-    isRandomStart = 0;
+    startsOwnTurns = 0;                                                                                            // +0x182
+    isNetworkGame = 0;                                                                                             // +0x186 issued commands go to commandOutput, see issueCommand
+    localPlayerNumber = 0;                                                                                         // +0x18a int16
+    playerCount = 0;                                                                                               // +0x18c int16, players taking part in the turns: the acks a turn waits for
+    phaseAckCount = 0;                                                                                             // +0x18e int16, CTurnAckControls counted for the current sync phase
+    isLocalTurnDone = 0;                                                                                           // +0x192 the local turn of the current sync phase has ended (CTurnSyncTimer)
+    localSessionId = 0;                                                                                            // +0x196 compared with a CAssignPlayerNumberControl's session id; never set to anything but 0
+    isEpisodeLoaded = 0;                                                                                           // +0x19a
+    isLocalPlayerJoined = 0;                                                                                       // +0x19e
+    isMapLoaded = 0;                                                                                               // +0x1a2
+    syncPhase = 0;                                                                                                 // +0x1a6 int8, the current turn number (int8, wraps at 0x80), see "The game clock" above
+    startPositions = new Uint32Array(200);                                                                         // +0x1a8 uint32[200], packed cells of the map's start positions (setStartPositions)
+    startPositionCount = 0;                                                                                        // +0x4c8 int16
+    isRandomStart = 0;                                                                                             // +0x4ca int16
     // commandOutput, commandInput: set by initHostWorld and initJoiningWorld (the only classes they create); initSinglePlayerWorld
     // leaves them 0
-    commandOutput: CGameOutput_Text | 0 = 0;
-    commandInput: CGameInput_Packet | 0 = 0;
+    commandOutput: CGameOutput_Text | 0 = 0;                                                                       // +0x4ce
+    commandInput: CGameInput_Packet | 0 = 0;                                                                       // +0x4d2
     // The local player's income split in percent (float32), indexed by bribe body: 0 kept (savings), 1 army, 2 FBI,
     // 3 politicians, 4 police. Set from the budget sliders (gameScreen/budget.ts), sent with CBribeAllocationCommand.
-    bribeSharePercents = new Float32Array(5);
-    isAlliedVictory = 0;
-    initError = 0;
+    bribeSharePercents = new Float32Array(5);                                                                      // +0x4d6 float[5]
+    isAlliedVictory = 0;                                                                                           // +0x4ea
+    initError = 0;                                                                                                 // +0x4ee
     // The world-wide legalization level (0..3) of each illegal kind, by ILLEGAL_KIND: raised by the HQ's LEGALIZE
     // commands (CHotelHQ.legalizeNextLevel), read by the income multipliers (player/economy.ts).
-    legalizationLevels = new Int16Array(6);
-    startingMoney = 0;
-    lastAppliedSyncPhase = 0;   // the sync phase runSchedulerTick last advanced to (-1 before the first)
-    eventsPerTickBudget = 0;    // runSchedulerTick's per-tick event quota
-    episodeIndex = 0;           // index into EPISODE_FILE_NAMES of the loaded episode
+    legalizationLevels = new Int16Array(6);                                                                        // +0x4f2 int16[6]
+    startingMoney = 0;                                                                                             // +0x4fe
+    lastAppliedSyncPhase = 0;                                                                                      // +0x502 int8, the sync phase runSchedulerTick last advanced to (-1 before the first)
+    eventsPerTickBudget = 0;                                                                                       // +0x506 runSchedulerTick's per-tick event quota
+    episodeIndex = 0;                                                                                              // +0x50a int16, index into EPISODE_FILE_NAMES of the loaded episode
 
     // Original: sub_43ab22 at 0x43ab22
     // The id is read as an unsigned 16-bit value.

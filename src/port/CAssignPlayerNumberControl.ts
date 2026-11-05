@@ -12,8 +12,8 @@ export class CAssignPlayerNumberControl extends CControl {
     // The world is set before any method that reads it runs: by CWorld.issueCommand, or by the packet reader
     // (CGameInput_Packet.readCommand) right after the factory's default constructor.
     declare world: CWorld;
-    sessionId = 0;
-    playerNumber = 0;
+    sessionId = 0;      // +0x10
+    playerNumber = 0;   // +0x14 int16
 
     // Original: sub_404927 at 0x404927
     getFactoryId(): number {

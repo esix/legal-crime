@@ -9,10 +9,10 @@ import { readTickCount } from "./gameTime.ts";
 // </imports>
 
 export class CKickedGameEntry extends CRefItem {
-    sessionId = 0;
-    hostName = "";
-    port = 0;
-    timestamp = 0;
+    sessionId = 0;   // +0x08
+    hostName = "";   // +0x0c int8[16]
+    port = 0;        // +0x1c int16
+    timestamp = 0;   // +0x20
     // Original: sub_464370 at 0x464370
     // Deleting destructor.
     destroy(flags: number) {

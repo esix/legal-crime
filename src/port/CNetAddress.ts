@@ -12,10 +12,10 @@ import type { HostEnt } from "./sockets.ts";
 
 // vtable 0x48d6b0
 export class CNetAddress extends CRefItem {
-    sinFamily = 0;
-    sinPort = 0;
-    sinAddr = 0;
-    isActive = 0;   // set by a LIST_SERVER_STATUS (flag 1, compatible version); cleared before each keep-alive
+    sinFamily = 0;   // +0x08 int16
+    sinPort = 0;     // +0x0a int16
+    sinAddr = 0;     // +0x0c
+    isActive = 0;    // +0x18 set by a LIST_SERVER_STATUS (flag 1, compatible version); cleared before each keep-alive
     // Original: sub_442110 at 0x442110
     // Deleting destructor.
     destroy(flags: number) {

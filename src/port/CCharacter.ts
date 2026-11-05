@@ -174,32 +174,32 @@ export function recentShotWindowEnd(character: CCharacter): number {
 }
 
 export class CCharacter extends CMobileObject {
-    unitName = "";
-    salary = 0;
-    carriedMoney = 0;
-    currentCommand: CUnitOrderCommand | 0 = 0;
-    monthsServed = 0;
-    unitType = 0;                    // index into UNIT_TYPES
-    unusedB4 = 0;                    // only ever set to 0, never read
-    orderTarget: CMapObject | 0 = 0;
-    actionState = 0;
-    orderMode = 0;
-    isAutoTargeting = 0;
-    attackTickCount = 0;
-    fireAnimCounter = 0;
-    lastHitTime = new CPtr();
-    lastShotTime = new CPtr();
-    disguiseStartTime = 0;
-    exposedTime = 0;
-    idleFidgetCount = 0;
-    lastVoiceTick = 0;
-    visionMask: Uint8Array = NULL;   // allocated by the constructor: (2R+1)^2 bytes for the maximum vision radius R
-    visionCenterX = 0;
-    visionCenterY = 0;
-    visionMaskRadius = 0;
-    isActive = 0;
-    shotEffectFrame = 0;
-    aiControlDisabled = 0;
+    unitName = "";                               // +0x3c int8[100]
+    salary = 0;                                  // +0xa0
+    carriedMoney = 0;                            // +0xa4
+    currentCommand: CUnitOrderCommand | 0 = 0;   // +0xa8
+    monthsServed = 0;                            // +0xac int16
+    unitType = 0;                                // +0xb0 index into UNIT_TYPES
+    unusedB4 = 0;                                // +0xb4 only ever set to 0, never read
+    orderTarget: CMapObject | 0 = 0;             // +0xb8
+    actionState = 0;                             // +0xbc
+    orderMode = 0;                               // +0xc0
+    isAutoTargeting = 0;                         // +0xc4
+    attackTickCount = 0;                         // +0xc8 int16
+    fireAnimCounter = 0;                         // +0xca int16
+    lastHitTime = new CPtr();                    // +0xcc CPtr
+    lastShotTime = new CPtr();                   // +0xd0 CPtr
+    disguiseStartTime = 0;                       // +0xd4
+    exposedTime = 0;                             // +0xd8
+    idleFidgetCount = 0;                         // +0xdc int16
+    lastVoiceTick = 0;                           // +0xe0
+    visionMask: Uint8Array = NULL;               // +0xe4 allocated by the constructor: (2R+1)^2 bytes for the maximum vision radius R
+    visionCenterX = 0;                           // +0xe8 int16
+    visionCenterY = 0;                           // +0xea int16
+    visionMaskRadius = 0;                        // +0xec int16
+    isActive = 0;                                // +0xf0
+    shotEffectFrame = 0;                         // +0xf4
+    aiControlDisabled = 0;                       // +0xf8 int16
 
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: ORDER_MODE.PASSIVE for a UNIT_TYPE.TERRORIST, else ORDER_MODE.DEFAULT. */

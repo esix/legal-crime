@@ -77,7 +77,7 @@
 // The three thread bodies (CCListCommunication.runNetworkThread, the two comms' runThreadLoop) cannot simply be started:
 // Sleep busy-waits (host/kernel32.ts), so a thread loop on the main thread hangs the page and no WebSocket event can
 // arrive during it.
-// Original: vtable 0x48d86c, size 0x4.
+// Original: vtable 0x48d86c, size 0x4 (abstract; vtable only).
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";

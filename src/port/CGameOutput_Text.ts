@@ -12,9 +12,9 @@ import type { CFactoryObject, GameCommunication } from "./classes.ts";
 
 // vtable 0x476564
 export class CGameOutput_Text extends CGameOutput {
-    comm: GameCommunication = NULL;    // set by the constructor and never cleared
-    packetText = new Int8Array(260);   // [0] is the length byte
-    writeCursor = 0;
+    comm: GameCommunication = NULL;    // +0x04 set by the constructor and never cleared
+    packetText = new Int8Array(260);   // +0x08 int8[260], [0] is the length byte
+    writeCursor = 0;                   // +0x10c
     // Stores text at the cursor (see storeText) and moves the cursor past it; returns the new cursor.
     appendText(text: string) {
         this.writeCursor = (this.writeCursor + storeText(this.packetText, this.writeCursor, text)) | 0;

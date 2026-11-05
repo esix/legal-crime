@@ -38,10 +38,10 @@ const POLICE_RAID_EVENT = {
 
 // vtable 0x4859d0
 export class CPoliceRaidCommand extends CMovementCommand {
-    policeCar: CPoliceCar | 0 = 0;   // created at the start
-    policeStation: CPoliceStation | 0 = 0;   // found at the start (0 when there is none)
-    raidTarget: CBusinessBuilding | 0 = 0;   // the target business, from the start
-    raidPhase = 0;   // RAID_PHASE
+    policeCar: CPoliceCar | 0 = 0;           // +0x5c created at the start
+    policeStation: CPoliceStation | 0 = 0;   // +0x60 found at the start (0 when there is none)
+    raidTarget: CBusinessBuilding | 0 = 0;   // +0x64 the target business, from the start
+    raidPhase = 0;                           // +0x68 int16, RAID_PHASE
     // Original: sub_4304d0 at 0x4304d0
     getFactoryId() {
       return FACTORY_ID.POLICE_RAID;

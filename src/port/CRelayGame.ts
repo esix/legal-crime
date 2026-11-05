@@ -14,18 +14,18 @@ import type { BinaryFile } from "./gameFiles.ts";
 
 // CRelayGame has no vtable; its member functions are methods of this class.
 export class CRelayGame extends LayoutObject {
-    logFile: BinaryFile | 0 = 0;
-    firstPlayer: CRelayPlayer | 0 = 0;
-    lastPlayer: CRelayPlayer | 0 = 0;
-    playerNodeCount = 0;
-    connectedPlayerCount = 0;
-    turnDoneCount = 0;
-    currentTurn = 0;
-    lastPlayerId = 0;
-    logLength = 0;
-    unused80 = 0;   // only has its initial 0
-    unused84 = 0;   // only has its initial 0
-    useState = 0;
+    logFile: BinaryFile | 0 = 0;         // +0x64
+    firstPlayer: CRelayPlayer | 0 = 0;   // +0x68
+    lastPlayer: CRelayPlayer | 0 = 0;    // +0x6c
+    playerNodeCount = 0;                 // +0x70 int16
+    connectedPlayerCount = 0;            // +0x72 int16
+    turnDoneCount = 0;                   // +0x74 int16
+    currentTurn = 0;                     // +0x76 int8
+    lastPlayerId = 0;                    // +0x78 int16
+    logLength = 0;                       // +0x7c
+    unused80 = 0;                        // +0x80 only has its initial 0
+    unused84 = 0;                        // +0x84 only has its initial 0
+    useState = 0;                        // +0x88
 
     // Original: sub_442432 at 0x442432
     // Array element constructor, run for all 1000 sessions.

@@ -29,32 +29,32 @@ const BUTTON_PRESS_SLEEP_MS = 500;        // the same for the start and back but
 
 // CNewGameScreen has no vtable; its member functions are methods of this class (create one with new CNewGameScreen()).
 export class CNewGameScreen extends LayoutObject {
-    backgroundSurface: Surface | 0 = 0;
-    buttonSurface: Surface | 0 = 0;
-    palette = 0;   // only zeroed by the constructor
-    hoveredButton = 0;
-    maxPlayersSpinner = new CScrollBar();
-    gameTypeSpinner = new CScrollBar();
-    playerListScrollBar = new CScrollBar();
-    mapListScrollBar = new CScrollBar();
-    playerInfoTextInput = new CTextWidget();
-    startingMoneySpinner = new CScrollBar();
-    alliedVictory = 0;
-    titleText = "";
-    localPlayerId = 0;
-    playerEntries = new CGameSetupPlayerList();
-    pruneCounter = 0;
-    registeredSessionId = 0;
-    registeredGameKey = 0;
-    mapList = new CMapList();
-    isAnnounceDirty = 0;
-    canStartGame = 0;
-    hasSelectedPlayer = 0;
-    lastAnnounceTick = 0;
-    lastStatusTick = 0;
-    gameDescriptionInput = new CTextWidget();
-    lastDescriptionLength = 0;
-    isJoinRequestSent = 0;
+    backgroundSurface: Surface | 0 = 0;           // +0x00
+    buttonSurface: Surface | 0 = 0;               // +0x04
+    palette = 0;                                  // +0x08 only zeroed by the constructor
+    hoveredButton = 0;                            // +0x0c
+    maxPlayersSpinner = new CScrollBar();         // +0x10 CScrollBar
+    gameTypeSpinner = new CScrollBar();           // +0xb0 CScrollBar
+    playerListScrollBar = new CScrollBar();       // +0x150 CScrollBar
+    mapListScrollBar = new CScrollBar();          // +0x1f0 CScrollBar
+    playerInfoTextInput = new CTextWidget();      // +0x290 CTextWidget
+    startingMoneySpinner = new CScrollBar();      // +0x2d8 CScrollBar
+    alliedVictory = 0;                            // +0x378
+    titleText = "";                               // +0x37c int8[256]
+    localPlayerId = 0;                            // +0x47c int16
+    playerEntries = new CGameSetupPlayerList();   // +0x480 CGameSetupPlayerList
+    pruneCounter = 0;                             // +0x490
+    registeredSessionId = 0;                      // +0x494
+    registeredGameKey = 0;                        // +0x498
+    mapList = new CMapList();                     // +0x49c CMapList
+    isAnnounceDirty = 0;                          // +0x4ac
+    canStartGame = 0;                             // +0x4b0
+    hasSelectedPlayer = 0;                        // +0x4b4
+    lastAnnounceTick = 0;                         // +0x4b8
+    lastStatusTick = 0;                           // +0x4bc
+    gameDescriptionInput = new CTextWidget();     // +0x4c0 CTextWidget
+    lastDescriptionLength = 0;                    // +0x508
+    isJoinRequestSent = 0;                        // +0x50c
 
     // Original: sub_41eef0 at 0x41eef0
     /** Returns the game key, the second value of the server's GAME_REGISTERED reply (-1 until received). */

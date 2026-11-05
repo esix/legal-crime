@@ -28,12 +28,12 @@ const EPISODE_FILE_NAME_PTRS = [
 
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow extends LayoutObject {
-    surface: Surface | 0 = 0;
-    buttonMode = 0;
-    title = "";
-    bodyLines: string[] = new Array(10).fill("");
-    hoveredButton = 0;   // 0 none, 1..3 a button (unlike the other screens, which use -1 for none)
-    tipIndex = 0;
+    surface: Surface | 0 = 0;                       // +0x00
+    buttonMode = 0;                                 // +0x04
+    title = "";                                     // +0x08 int8[256]
+    bodyLines: string[] = new Array(10).fill("");   // +0x108 int8[10][81]
+    hoveredButton = 0;                              // +0x6bc 0 none, 1..3 a button (unlike the other screens, which use -1 for none)
+    tipIndex = 0;                                   // +0x6c0
 
     // Original: sub_447a41 at 0x447a41
     /** Constructor: sets title and button layout, clears body lines, no tip; returns this. */

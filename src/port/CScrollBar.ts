@@ -1,7 +1,7 @@
 // Scroll bar / slider widget: two step buttons and a draggable thumb blitted from a source surface;
 // extends CTextWidgetBase. Embedded in screens and windows (scenario, preferences, money window, ...).
 // Pressed part: 0 none, 1 thumb, 2 decrement button, 3 increment button.
-// Original: vtable 0x476658, size 0xa0.
+// Original: vtable 0x476658, size 0xa0 (embedded size).
 // <imports>
 import { G } from "../runtime/globals.ts";
 import { plainStruct } from "../runtime/layouts.ts";
@@ -42,26 +42,26 @@ function steppedValueAtOffset(bar: CScrollBar, offset: number, rawDivSite: numbe
 
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
-    minValue = 0;
-    maxValue = 0;
-    currentValue = 0;
-    stepSize = 0;
-    isVertical = 0;
-    trackOrigin = 0;
-    trackLength = 0;
-    barLeft = 0;
-    barTop = 0;
-    barRight = 0;
-    barBottom = 0;
-    decButtonSrcRect = newSourceRect();
-    incButtonSrcRect = newSourceRect();
-    thumbSrcRect = newSourceRect();
-    decButtonPressedSrcRect = newSourceRect();
-    incButtonPressedSrcRect = newSourceRect();
-    sourceSurface: Surface | 0 = 0;
-    lastRepeatTick = 0;
-    pressedPart = 0;
-    stepMode = 0;
+    minValue = 0;                                // +0x14
+    maxValue = 0;                                // +0x18
+    currentValue = 0;                            // +0x1c
+    stepSize = 0;                                // +0x20
+    isVertical = 0;                              // +0x24
+    trackOrigin = 0;                             // +0x28
+    trackLength = 0;                             // +0x2c
+    barLeft = 0;                                 // +0x30
+    barTop = 0;                                  // +0x34
+    barRight = 0;                                // +0x38
+    barBottom = 0;                               // +0x3c
+    decButtonSrcRect = newSourceRect();          // +0x40 RECT
+    incButtonSrcRect = newSourceRect();          // +0x50 RECT
+    thumbSrcRect = newSourceRect();              // +0x60 RECT
+    decButtonPressedSrcRect = newSourceRect();   // +0x70 RECT
+    incButtonPressedSrcRect = newSourceRect();   // +0x80 RECT
+    sourceSurface: Surface | 0 = 0;              // +0x90
+    lastRepeatTick = 0;                          // +0x94
+    pressedPart = 0;                             // +0x98
+    stepMode = 0;                                // +0x9c
     // Original: sub_406a95 at 0x406a95
     // Draw. Blits the buttons, thumb and pressed-button rects from the source surface onto the back buffer.
     draw() {

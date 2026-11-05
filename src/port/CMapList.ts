@@ -10,7 +10,7 @@ import { LIST_INSERT } from "./ids.ts";
 // </imports>
 
 export class CMapList extends LayoutObject {
-    maps: CList<CMapListEntry> = new CList();
+    maps: CList<CMapListEntry> = new CList();   // +0x00 CList
 
     // Original: sub_4269b0 at 0x4269b0
     // The CList count is sign-extended from 16 bits.

@@ -15,11 +15,11 @@ export const CHAT_MAX_LINES = 10;
 
 // vtable 0x48e4bc
 export class CLobbyChatLine extends CRefItem {
-    text = "";
-    lineOffsets = new Int32Array(10);
-    lineCount = 0;
-    messageId = 0;
-    lines: string[] = [];
+    text = "";                          // +0x08 int8[256]
+    lineOffsets = new Int32Array(10);   // +0x108 int32[10]
+    lineCount = 0;                      // +0x130
+    messageId = 0;                      // +0x134
+    lines: string[] = [];               // not in the original: the wrapped lines as strings
     // Original: sub_45f980 at 0x45f980
     // Deleting destructor.
     destroy(flags: number) {

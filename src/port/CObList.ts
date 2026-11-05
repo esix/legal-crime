@@ -15,7 +15,7 @@ import type { CGameObject, CMapObject, CPlayer, CVictoryCondition } from "./clas
 // T is the item class. It defaults to any for the lists declared without one (the game screen's selection and unit
 // group lists): their ~100 uses in gameScreen/* read members of the subclasses without a cast.
 export class CObList<T extends CGameObject | CVictoryCondition = any> extends LayoutObject {
-    items: CList<CObjectRef> = new CList();
+    items: CList<CObjectRef> = new CList();   // +0x04 CList
 
     // Original: sub_4169b0 at 0x4169b0
     // unused is never read.

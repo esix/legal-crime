@@ -15,8 +15,8 @@ import type { HostModule, MainWindow } from "../host/state.ts";
 
 // CVideoPlayer has no vtable; its member functions are methods of this class (create one with new CVideoPlayer()).
 export class CVideoPlayer extends LayoutObject {
-    hwnd: MciWindow | 0 = 0;   // MCI window handle (MCIWndCreateA)
-    fileName: string = NULL;
+    hwnd: MciWindow | 0 = 0;   // +0x00 MCI window handle (MCIWndCreateA)
+    fileName: string = NULL;   // +0x04
 
     // Original: sub_4681e0 at 0x4681e0
     /** Constructor: stores the video file name pointer; returns this. */

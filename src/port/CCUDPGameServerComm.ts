@@ -44,32 +44,32 @@ export function runUdpServerCommThread(comm: CCUDPGameServerComm) {
 
 // vtable 0x491780
 export class CCUDPGameServerComm extends LayoutObject implements GameCommunication {
-    socket = 0;   // SOCKET, -1 when closed
-    serverPort = 0;
-    mutex = 0;    // mutex HANDLE, 0 when none
-    threadHandle = 0;   // thread handle from _beginthread, -1 on failure
-    localAddress = new SockAddrIn();
-    serverAddress = new SockAddrIn();
-    serverHostName = "";
-    nextSendSequence = 0;
-    receiveSequence = 0;
-    queuedGamePacketCount = 0;
-    keepAliveInterval = 0;   // written (constructor, setKeepAliveInterval), never read: no keep-alives are sent
-    retryTimeouts = new Int32Array(3);
-    sendWindow = 0;
-    receiveQueue: CList<CPacketAck> = new CList();
-    sendQueue: CList<CPacketAck> = new CList();
-    gamePacketInbox: CList<CPacketAck> = new CList();
-    messagePacketInbox: CList<CPacket> = new CList();   // of CPacketAck and CPacket
-    awaitingAckList: CList<CPacketAck> = new CList();
-    localPlayerId = 0;
-    maxPlayers = 0;
-    isThreadRunning = 0;
-    isPingEnabled = 0;
-    lastPingTick = 0;
-    roundTripSamples = new Int32Array(10);
-    pingSentTicks = new Int32Array(10);
-    pingRingIndex = 0;
+    socket = 0;                                         // +0x04 SOCKET, -1 when closed
+    serverPort = 0;                                     // +0x08
+    mutex = 0;                                          // +0x0c mutex HANDLE, 0 when none
+    threadHandle = 0;                                   // +0x10 thread handle from _beginthread, -1 on failure
+    localAddress = new SockAddrIn();                    // +0x14 SOCKADDR_IN
+    serverAddress = new SockAddrIn();                   // +0x24 SOCKADDR_IN
+    serverHostName = "";                                // +0x34 int8[256]
+    nextSendSequence = 0;                               // +0x134
+    receiveSequence = 0;                                // +0x138
+    queuedGamePacketCount = 0;                          // +0x13c
+    keepAliveInterval = 0;                              // +0x140 written (constructor, setKeepAliveInterval), never read: no keep-alives are sent
+    retryTimeouts = new Int32Array(3);                  // +0x144 int32[3]
+    sendWindow = 0;                                     // +0x150
+    receiveQueue: CList<CPacketAck> = new CList();      // +0x154 CList
+    sendQueue: CList<CPacketAck> = new CList();         // +0x164 CList
+    gamePacketInbox: CList<CPacketAck> = new CList();   // +0x174 CList
+    messagePacketInbox: CList<CPacket> = new CList();   // +0x184 CList, of CPacketAck and CPacket
+    awaitingAckList: CList<CPacketAck> = new CList();   // +0x194 CList
+    localPlayerId = 0;                                  // +0x1a4 int8
+    maxPlayers = 0;                                     // +0x1a6 int16
+    isThreadRunning = 0;                                // +0x1a8
+    isPingEnabled = 0;                                  // +0x1ac
+    lastPingTick = 0;                                   // +0x1b0
+    roundTripSamples = new Int32Array(10);              // +0x1b4 int32[10]
+    pingSentTicks = new Int32Array(10);                 // +0x1dc int32[10]
+    pingRingIndex = 0;                                  // +0x204
 
     // Original: sub_4654b3 at 0x4654b3
     // WSAStartup(1.1), creates the UDP socket, resolves the local host address into localAddress

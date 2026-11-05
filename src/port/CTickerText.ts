@@ -10,7 +10,7 @@ import type { CDatagram } from "./classes.ts";
 
 // vtable 0x48e234
 export class CTickerText extends CRefItem {
-    messageText = "";
+    messageText = "";   // +0x08 int8[256]
     // Original: sub_45c590 at 0x45c590
     // Deleting destructor.
     destroy(flags: number) {

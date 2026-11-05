@@ -20,8 +20,8 @@ function newStartPoint(): MapStartPoint {
 }
 
 export class CMapStartPointChunkControl extends CControl {
-    startPoints = Array.from({ length: 30 }, () => newStartPoint());   // 30 entries
-    startPointCount = 0;
+    startPoints = Array.from({ length: 30 }, () => newStartPoint());   // +0x10 MapStartPoint[30], 30 entries
+    startPointCount = 0;                                               // +0x88 int16
 
     // Original: sub_403fa0 at 0x403fa0
     // Reads the control from a stream.

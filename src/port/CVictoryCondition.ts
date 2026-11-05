@@ -1,5 +1,5 @@
 // Abstract base of the 15 episode goal/condition classes. No fields and no destructor.
-// Original: vtable 0x491370, size 0x4.
+// Original: vtable 0x491370, size 0x4 (abstract; vtable only).
 // <imports>
 import { LayoutObject } from "../runtime/layouts.ts";
 import { setClass } from "./classes.ts";

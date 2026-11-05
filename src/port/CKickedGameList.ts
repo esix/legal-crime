@@ -15,7 +15,7 @@ const KICK_MEMORY_MS = 600000;
 
 // CKickedGameList has no vtable; its member functions are methods of this class (create one with new CKickedGameList()).
 export class CKickedGameList extends LayoutObject {
-    entries: CList<CKickedGameEntry> = new CList();
+    entries: CList<CKickedGameEntry> = new CList();   // +0x00 CList
 
     // Original: sub_4641b4 at 0x4641b4
     /** Constructor: initializes the kicked-games list; returns this. */

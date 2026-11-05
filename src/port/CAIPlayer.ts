@@ -131,17 +131,17 @@ const DEFAULT_AI_PARAMS: [number, number][] = [
 // vtable 0x4911bc
 export class CAIPlayer extends CPlayer {
     // The plan flags recomputed by updatePlan (0/1).
-    wantsRecruitBest = 0;
-    wantsRecruitThug = 0;
-    wantsOpenBusiness = 0;
-    isOutgunned = 0;
-    isAttackingIntruder = 0;
-    isAttackingRival = 0;
-    isAttackingLocalPlayer = 0;
-    rivalTarget: CPlayer | 0 = 0;
-    intruderTarget: CCharacter | 0 = 0;
-    businessPreference = 0;   // 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
-    aiParams = new Int32Array(13);
+    wantsRecruitBest = 0;                 // +0x1d4
+    wantsRecruitThug = 0;                 // +0x1d8
+    wantsOpenBusiness = 0;                // +0x1dc
+    isOutgunned = 0;                      // +0x1e0
+    isAttackingIntruder = 0;              // +0x1e4
+    isAttackingRival = 0;                 // +0x1e8
+    isAttackingLocalPlayer = 0;           // +0x1ec
+    rivalTarget: CPlayer | 0 = 0;         // +0x1f0
+    intruderTarget: CCharacter | 0 = 0;   // +0x1f4
+    businessPreference = 0;               // +0x1f8 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
+    aiParams = new Int32Array(13);        // +0x210 int32[13]
     // Original: sub_461690 at 0x461690
     // cell is packed (x | y<<16). If the cell holds a business (KIND.BUSINESS) that is unowned or owned by another player
     // who is not an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not CENTER: posts a
