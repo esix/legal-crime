@@ -82,6 +82,7 @@ const RIVAL_HQ_ACTIONS: RivalHqAction[] = [
     {
         favour: FAVOUR.FBI_TALK_TO_BOSS, command: BUILDING_COMMAND.FBI_TALK_TO_BOSS, slot: 0, sprite: HUD_SPRITE.FBI,
         buttonText: [0x19, 0x1a],                            // "Ask FBI to "talk" to boss"
+        // locks a human owner's map and HUD input for FBI_RAID_HOURS (see CPlayer.startFbiRaid); no effect on an AI
         isActive: (owner) => owner.isFbiRaidActive(), apply: (owner) => { owner.startFbiRaid(); },
     },
     {

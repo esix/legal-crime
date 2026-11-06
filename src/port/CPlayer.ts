@@ -29,7 +29,7 @@ import type { CBusinessBuilding, CCommand, CHotelHQ, CObList, CTileSet, CWorld }
 
 // A negative cash balance is paid off at 1/DEBT_PAYMENT_DIVISOR per payment event (float32).
 const DEBT_PAYMENT_DIVISOR = 10;
-// Game hours an FBI "talk to boss" raid lasts (startFbiRaid).
+// Game hours an FBI "talk to boss" raid lasts (startFbiRaid). Not the police raid on a business (CPoliceRaidCommand).
 const FBI_RAID_HOURS = 0x1e;
 // A player may spend money down to a balance of -CREDIT_LIMIT (canAfford).
 const CREDIT_LIMIT = 0x30d40;
@@ -692,6 +692,9 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432a35 at 0x432a35
+    // The raid's only effect: while isFbiRaidActive, the hourly PLAYER_EVENT.ECONOMY of a local player shows the FBI
+    // banner, and the banner (CGameScreen.isBannerShown) blocks that human's map and HUD input until an ECONOMY event
+    // after the raid's end hides it; the game menu still works. An AI target is not affected.
     /** Timestamp the start of an FBI raid on this player. */
     startFbiRaid() {
       const now = this.world.getGameTimeValue();

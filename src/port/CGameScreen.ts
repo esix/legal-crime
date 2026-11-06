@@ -127,7 +127,7 @@ export class CGameScreen {
     syncPhaseSnapshot = 0;                                             // +0xa34 uint8
     syncWaitStartTick = 0;                                             // +0xa38
     isSyncWindowShown = 0;                                             // +0xa3c
-    isBannerShown = 0;                                                 // +0xa40
+    isBannerShown = 0;                                                 // +0xa40 the FBI raid lockout
     bannerText = "";                                                   // +0xa44 int8[80]
     syncWindowText = "";                                               // +0xa94 int8[80]
     moneyWindow: CMoneyWindow | 0 = 0;                                 // +0xae4
