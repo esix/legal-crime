@@ -9,8 +9,23 @@
 //
 // A picture drawn into the frame after an HTML part hides that part where it overlaps, as it would hide text drawn
 // into the frame (the sync panel drawn over a message box): the drawing code reports such a picture with
-// coverInFrame, and the part is clipped there. Each part sits in a full-screen wrapper (div.part), so its clip is in
-// screen coordinates.
+// coverInFrame (coverBlit for a blit), and the part is clipped there. Each part sits in a full-screen wrapper
+// (div.part), so its clip is in screen coordinates.
+//
+// Adding text to a window (CMoneyWindow and ui/moneyWindow.ts are a small example):
+// - the window's draw method blits its picture, calls coverBlit right after it, and passes the texts as plain strings
+//   and numbers to the show function of its ui/ module;
+// - the module builds its elements once (makeElement), keeps them in module variables, updates them with setText,
+//   setClass, setStyle and resizeList (ui/gameEndScreen.ts for lists of varying length), and passes its root
+//   element to addToFrame each time;
+// - positions, fonts and colours go in a ui.css block, relative to the picture;
+// - a loose line of text is a label: port/textStyle.ts showShadowedText.
+// The replays (test/env.mjs) fake the DOM: createElement makes only div and span elements (and canvases), which have
+// className, hidden, textContent, style, appendChild and removeChild, and no classList, innerHTML, setAttribute or
+// insertBefore. The tags, classes, inline styles and texts of the shown elements are hashed with the frame, so a
+// change of the visible text changes the frame hashes (re-record the goldens). Never store an element on a game
+// object: the state digest (test/replay.mjs) throws on an object that is neither of a classes.ts class nor a known
+// host class.
 //
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
 import type { RectLike } from './display.ts';
