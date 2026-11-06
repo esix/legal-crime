@@ -81,17 +81,16 @@ export class CTurnSyncTimer extends CGameObject {
           const timeRef = this.world.getGameTimeValue();
           const periodTime = roundUpToNextPeriod(timeRef);
           this.syncStartTick = readTickCount() | 0;
-          // result unused
           this.world.scheduleEvent(this, TURN_SYNC_EVENT.PERIOD, periodTime);
           this.sendTurnAckOnce();
-          this.world.checkVictoryConditionsAndEndEpisode();          // result unused
+          this.world.checkVictoryConditionsAndEndEpisode();
           result = 1;
         } else {
           // Otherwise delete the first entry of the world's delete queue.
           const list = this.world.getCategoryList(WORLD_LIST.DELETE_QUEUE);
           const entry = list.seek(LIST_OP.FIRST, 0);
           if (entry) {
-            list.removeCurrent();             // result unused
+            list.removeCurrent();
             if (entry.canBeDeleted() !== 0) {
               crtOperatorDelete(entry);
             }
