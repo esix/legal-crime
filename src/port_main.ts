@@ -22,8 +22,9 @@
 //                 textGroups.ts).
 //   src/ui/       dialog text as HTML in the layer over the canvas (host/overlay.ts; styles in ui/ui.css): the game
 //                 code hands a window's texts to its ui module each time it draws the window, instead of drawing them
-//                 into the frame. So far the message box (CInfoWindow → ui/infoWindow.ts) and the scenario screen
-//                 (CScenarioScreen → ui/scenarioScreen.ts); episode prose is re-wrapped by the browser (ui/prose.ts).
+//                 into the frame. So far the message box (CInfoWindow → ui/infoWindow.ts), the scenario screen
+//                 (CScenarioScreen → ui/scenarioScreen.ts) and the money window (CMoneyWindow → ui/moneyWindow.ts);
+//                 episode prose is re-wrapped by the browser (ui/prose.ts).
 //   src/dev/      the cheat console, not part of the port.
 //
 // ---- Boot, frame and tick ----

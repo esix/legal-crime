@@ -3,6 +3,7 @@
 // Original: size 0xbc, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
+import { coverInFrame } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, uint16 } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CList, CMoneyRecipient, CScrollBar, Rect } from "./classes.ts";
@@ -10,7 +11,7 @@ import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { showMoneyWindowText } from "../ui/moneyWindow.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 
@@ -20,6 +21,7 @@ import type { CWorld } from "./classes.ts";
 
 // The recipients' check boxes: RECIPIENT_COLUMN_ROWS to a column, filled column by column; further recipients have
 // none. hitLeft and hitRight are exclusive (handleMouseDown); the first column's hit area is wider, as in the original.
+// nameX is where the original draws the name; the HTML layer places the names (ui.css .money-window).
 const RECIPIENT_COLUMNS = [
     { boxX: 0xda, checkX: 0xe0, nameX: 0xf8, hitLeft: 0xdc, hitRight: 0xf6 },
     { boxX: 0x152, checkX: 0x158, nameX: 0x170, hitLeft: 0x154, hitRight: 0x164 },
@@ -111,7 +113,7 @@ export class CMoneyWindow {
     }
 
     // Original: sub_462c13 at 0x462c13
-    /** Draws the window, hovered button, slider, recipient check boxes, names and amount. */
+    /** Draws the window, hovered button, slider and recipient check boxes; shows the names and amount. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       const srcRect = new Rect();                          // stack-local SDK struct
@@ -126,6 +128,7 @@ export class CMoneyWindow {
         return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
+      coverInFrame(0xc8, 0x96, 0xc8 + 0x190, 0x96 + 0x12c);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 1) {
         srcRect.left = 0;
@@ -162,15 +165,17 @@ export class CMoneyWindow {
         }
         item = recipients.moveNext();
       }
+      // The names and the amount go into the HTML layer (ui/moneyWindow.ts) instead of the frame. The original draws
+      // them here with drawShadowedTextAligned in ARIAL16_BOLD yellow: each name at (column.nameX, row's y + 0xc1),
+      // at most 0x5a wide; the amount at (0x1f5, 0x182), at most 0x50 wide.
+      const names: string[] = [];
       item = recipients.moveFirst();
       for (let row = 0; item !== 0 && row < RECIPIENT_MAX_SHOWN; row++) {
-        const column = RECIPIENT_COLUMNS[(row / RECIPIENT_COLUMN_ROWS) | 0];
-        const playerName = item.getPlayerName();
-        drawShadowedTextAligned(backBuffer, playerName, column.nameX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 0xc1, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        names.push(item.getPlayerName());
         item = recipients.moveNext();
       }
       const amountText = formatNumberWithSpaces((Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0);
-      drawShadowedTextAligned(backBuffer, amountText, 0x1f5, 0x182, 0x50, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+      showMoneyWindowText({ names, amount: amountText });
     }
 
     // Original: sub_4630a8 at 0x4630a8

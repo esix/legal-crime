@@ -6,7 +6,7 @@
    matches a GDI text cell, top at the y the game draws at; lines set 15 pixels apart (line-height 15px) sit half a
    pixel higher.
    Text is clipped to its width only, as the game clips it (overflow-x: clip), so descenders and the shadow below the
-   last line stay whole. */
+   last line stay whole; a single line cut short ends in "…" (the original just stops). */
 #ui {
   --arial14: 400 12.531px/14px Arial, sans-serif;
   --arial16: 500 14.322px/16px Arial, sans-serif;
@@ -31,10 +31,10 @@
 .info-window { position: absolute; left: 200px; top: 150px; width: 400px; height: 300px; text-shadow: var(--shadow); }
 .info-window .title {
   position: absolute; left: 5px; top: 2px; width: 290px;
-  font: var(--arial24-bold); color: var(--yellow); white-space: pre; overflow-x: clip;
+  font: var(--arial24-bold); color: var(--yellow); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
 }
 .info-window .lines { position: absolute; left: 10px; top: 30px; width: 380px; font: var(--arial16-bold); color: var(--green); }
-.info-window .line { height: 15px; line-height: 15px; white-space: pre; overflow-x: clip; }
+.info-window .line { height: 15px; line-height: 15px; white-space: pre; overflow-x: clip; text-overflow: ellipsis; }
 /* A tip: its 17 lines (255 pixels) wrapped to the body's width. */
 .info-window .prose {
   position: absolute; left: 10px; top: 30px; width: 380px; height: 255px; overflow-x: clip;
@@ -56,7 +56,7 @@
 .scenario-screen { position: absolute; left: 0; top: 0; width: 800px; height: 600px; text-shadow: var(--shadow); }
 .scenario-screen .name {
   position: absolute; left: 60px; top: 70px; width: 700px;
-  font: var(--arial28-bold); color: var(--yellow); text-align: center; white-space: pre; overflow-x: clip;
+  font: var(--arial28-bold); color: var(--yellow); text-align: center; white-space: pre; overflow-x: clip; text-overflow: ellipsis;
 }
 /* The story (14 lines of 15 pixels; one more fits in the frame, and episode 11 needs it) and the objectives (3 lines),
    wrapped to the original's text width. */
@@ -69,5 +69,21 @@
 .scenario-screen .objectives { top: 357px; height: 45px; }
 .scenario-screen .map-name {
   position: absolute; left: 179px; top: 421px; width: 525px;
-  font: var(--arial24-bold); color: var(--green); white-space: pre; overflow-x: clip;
+  font: var(--arial24-bold); color: var(--green); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
+}
+
+/* The money window, CMoneyWindow: the picture (400x300 at 200,150) is drawn into the frame; the text is placed over
+   it. Coordinates are relative to the picture's top-left corner. */
+.money-window { position: absolute; left: 200px; top: 150px; width: 400px; height: 300px; text-shadow: var(--shadow); }
+/* The recipients' names, right of their check boxes: 6 rows 30 pixels apart, filled column by column, columns 120
+   pixels apart; each at most 90 pixels wide. */
+.money-window .names {
+  position: absolute; left: 48px; top: 43px;
+  display: grid; grid-template-rows: repeat(6, 30px); grid-auto-columns: 120px; grid-auto-flow: column;
+  font: var(--arial16-bold); color: var(--yellow);
+}
+.money-window .name { width: 90px; white-space: pre; overflow-x: clip; text-overflow: ellipsis; }
+.money-window .amount {
+  position: absolute; left: 301px; top: 236px; width: 80px;
+  font: var(--arial16-bold); color: var(--yellow); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
 }

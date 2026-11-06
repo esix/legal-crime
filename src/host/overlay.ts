@@ -39,6 +39,12 @@ export function addToFrame(el: HTMLElement): void {
     if (!inFrame.includes(part)) inFrame.push(part);
 }
 
+// Whether el is a part of the frame being drawn.
+export function isInFrame(el: HTMLElement): boolean {
+    const part = parts.get(el);
+    return part !== undefined && inFrame.includes(part);
+}
+
 // A picture covering [left, right) x [top, bottom) was drawn into the frame: the parts added so far are hidden there.
 export function coverInFrame(left: number, top: number, right: number, bottom: number): void {
     for (const part of inFrame) part.covers.push(`${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px`);
