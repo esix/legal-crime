@@ -139,6 +139,7 @@ export const PICTURES: string[] = [
     "PICS/Park.png",
     "PICS/Recruit.png",
     "PICS/STARTNBU.png",
+    "PICS/STARTNET.png",
     "PICS/ScenDiBu.png",
     "PICS/ScenDisp.png",
     "PICS/Signs.png",
