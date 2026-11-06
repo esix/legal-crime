@@ -470,17 +470,11 @@ export class CGameScreen {
       }
       drawMessagesAndTooltips(this);
       drawMenuStrip(this);
-      if (this.allyWindow !== 0) {
-        this.allyWindow.drawWindow();
-      }
-      if (this.messageSendWindow !== 0) {
-        this.messageSendWindow.drawWindow();
-      }
-      if (this.rankWindow !== 0) {
-        this.rankWindow.drawWindow();
-      }
-      if (this.moneyWindow !== 0) {
-        this.moneyWindow.drawWindow();
+      for (const field of SUB_WINDOW_FIELDS) {
+        const win = this[field];
+        if (win !== 0) {
+          win.drawWindow();
+        }
       }
       if (this.infoWindow !== 0) {
         this.infoWindow.drawWindow();

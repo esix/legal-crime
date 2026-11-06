@@ -692,21 +692,12 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
     infoWindow.handleMouseMove(mx, mouseY);
     return;
   }
-  if (screen.allyWindow !== 0) {
-    screen.allyWindow.handleMouseMove(mx, mouseY);
-    return;
-  }
-  if (screen.messageSendWindow !== 0) {
-    screen.messageSendWindow.handleMouseMove(mx, mouseY);
-    return;
-  }
-  if (screen.rankWindow !== 0) {
-    screen.rankWindow.handleMouseMove(mx, mouseY);
-    return;
-  }
-  if (screen.moneyWindow !== 0) {
-    screen.moneyWindow.handleMouseMove(mx, mouseY);
-    return;
+  for (const field of SUB_WINDOW_FIELDS) {
+    const win = screen[field];
+    if (win !== 0) {
+      win.handleMouseMove(mx, mouseY);
+      return;
+    }
   }
   if (screen.hoveredMenuButton > MENU_HOVER.CLOSED) {
     screen.hoveredMenuButton = MENU_HOVER.NONE;
