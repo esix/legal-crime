@@ -73,10 +73,15 @@ let lastFrame = null;           // RGBA bytes of the latest screen frame
 // modules use. Its visible content is hashed with each frame, so a change of the HTML text shows up like a change
 // of the picture.
 class Element {
-    constructor(tag) { this.tagName = tag.toUpperCase(); this.className = ''; this.hidden = false; this.children = []; this.text = ''; this.style = {}; }
+    constructor(tag) { this.tagName = tag.toUpperCase(); this.className = ''; this.hidden = false; this.children = []; this.text = ''; this.style = {}; this.parent = null; }
     get textContent() { return this.text + this.children.map((c) => c.textContent).join(''); }
-    set textContent(v) { this.text = String(v); this.children = []; }
-    appendChild(c) { this.children.push(c); return c; }
+    set textContent(v) { this.text = String(v); for (const c of this.children) c.parent = null; this.children = []; }
+    appendChild(c) {   // like the DOM, moves c from its current parent
+        if (c.parent) c.parent.children.splice(c.parent.children.indexOf(c), 1);
+        c.parent = this;
+        this.children.push(c);
+        return c;
+    }
 }
 const uiEl = new Element('div');
 // The visible part of the layer as text: tag.class, then [text] and the children, hidden elements left out.

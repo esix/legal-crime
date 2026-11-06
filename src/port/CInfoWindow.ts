@@ -173,6 +173,7 @@ export class CInfoWindow {
         title: this.title,
         buttonLabels: buttonLabels.map((label) => label || ""),
         lines: lines.map((line) => line || ""),
+        isTip: this.tipIndex !== -1,
       });
     }
 

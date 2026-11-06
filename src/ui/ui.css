@@ -12,6 +12,9 @@
   --arial28-bold: 700 25.063px/28px Arial, sans-serif;
   /* The game's text shadow: the text again in 0x101010, 2 pixels right and down (textStyle.ts). */
   --shadow: 2px 2px 0 #101010;
+  /* Episode prose (wrapped by the browser, ui/prose.ts) is set 0.2 pixels tighter: the browser's bold Arial is a
+     little wider than the original's GDI Arial, so the episode stories, written to fill 14 lines, would need up to 16. */
+  --prose-spacing: -0.2px;
   --yellow: #ffff00;
   --green: #00ff00;
 }
@@ -27,6 +30,12 @@
 }
 .info-window .lines { position: absolute; left: 10px; top: 30px; width: 380px; font: var(--arial16-bold); color: var(--green); }
 .info-window .line { height: 15px; line-height: 15px; white-space: pre; overflow: hidden; }
+/* A tip: its 17 lines (255 pixels) wrapped to the body's width. */
+.info-window .prose {
+  position: absolute; left: 10px; top: 30px; width: 380px; height: 255px; overflow: hidden;
+  font: var(--arial16-bold); line-height: 15px; letter-spacing: var(--prose-spacing); color: var(--green);
+  white-space: pre-line;
+}
 /* The buttons' labels, centred on the buttons the game hit-tests (CInfoWindow.handleMouseDown, 100x25 each). */
 .info-window .button {
   position: absolute; top: 268px; width: 100px; height: 25px;
@@ -35,3 +44,24 @@
 .info-window.buttons-1 .single { display: flex; left: 150px; font: var(--arial24-bold); }
 .info-window.buttons-2 .left { display: flex; left: 50px; font: var(--arial16); }
 .info-window.buttons-2 .right { display: flex; left: 250px; font: var(--arial16); }
+
+/* The scenario screen, CScenarioScreen: the background picture is drawn into the frame; the selected episode's texts
+   are placed over it. */
+.scenario-screen { position: absolute; left: 0; top: 0; width: 800px; height: 600px; text-shadow: var(--shadow); }
+.scenario-screen .name {
+  position: absolute; left: 60px; top: 70px; width: 700px;
+  font: var(--arial28-bold); color: var(--yellow); text-align: center; white-space: pre; overflow: hidden;
+}
+/* The story (14 lines of 15 pixels; one more fits in the frame, and episode 11 needs it) and the objectives (3 lines),
+   wrapped to the original's text width. */
+.scenario-screen .story, .scenario-screen .objectives {
+  position: absolute; left: 183px; width: 525px; overflow: hidden;
+  font: var(--arial16-bold); line-height: 15px; letter-spacing: var(--prose-spacing); color: var(--green);
+  white-space: pre-line;
+}
+.scenario-screen .story { top: 109px; height: 225px; }
+.scenario-screen .objectives { top: 357px; height: 45px; }
+.scenario-screen .map-name {
+  position: absolute; left: 179px; top: 421px; width: 525px;
+  font: var(--arial24-bold); color: var(--green); white-space: pre; overflow: hidden;
+}

@@ -20,7 +20,7 @@ import { textLines } from "./text.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { CMapList, CONFIG_FILE_PATH, CScrollBar, Rect, SCENARIO } from "./classes.ts";
-import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, drawShadowedTextAligned, FONT } from "./textStyle.ts";
+import { showScenarioText } from "../ui/scenarioScreen.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 
@@ -168,7 +168,7 @@ export class CScenarioScreen {
     // Original: sub_464ae0 at 0x464ae0
     // Sets the scroll bar's range from the map count (max = count - 13 when count > 13, clamping the value), runs the
     // scroll bar's auto-repeat, blits ScenDisp.bmp, the static button strip and the hovered button from ScenDiBu.bmp,
-    // a column of 7-pixel steps for the selected index, then draws the selected ScenarioText record's name, story
+    // a column of 7-pixel steps for the selected index, then shows the selected ScenarioText record's name, story
     // and objective lines, and finally its map name.
     /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
     drawScreen() {
@@ -232,26 +232,17 @@ export class CScenarioScreen {
           stepY = (stepY + 7) | 0;
         } while (Math.imul(this.selectedScenario, 7) > stepY);
       }
-      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].name, 0x19a, 0x46, 0x2bc,
-          FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
-      let textY = 0x6d;
-      for (let line = 0; line < 14; line++) {
-        const storyLine = G.scenarioTexts[this.selectedScenario].storyLines[line];
-        if (storyLine !== 0) {
-          drawShadowedTextAligned(backBuffer, storyLine, 0xb7, textY, 0x20d, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-        }
-        textY = (textY + 0xf) | 0;
-      }
-      textY = 0x165;
-      for (let line = 0; line < 3; line++) {
-        const objLine = G.scenarioTexts[this.selectedScenario].objectiveLines[line];
-        if (objLine !== 0) {
-          drawShadowedTextAligned(backBuffer, objLine, 0xb7, textY, 0x20d, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-        }
-        textY = (textY + 0xf) | 0;
-      }
-      drawShadowedTextAligned(backBuffer, G.scenarioTexts[this.selectedScenario].mapName, 0xb3, 0x1a5, 0x20d,
-          FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+      // The texts go into the HTML layer (ui/scenarioScreen.ts) instead of the frame. The original draws them here
+      // with drawShadowedTextAligned: the name in ARIAL28_BOLD yellow centred on x 0x19a at y 0x46, at most 0x2bc
+      // wide; the 14 story lines from (0xb7, 0x6d) and the 3 objective lines from (0xb7, 0x165) in ARIAL16_BOLD
+      // green, 0xf apart, at most 0x20d wide; the map name in ARIAL24_BOLD green at (0xb3, 0x1a5), at most 0x20d wide.
+      const texts = G.scenarioTexts[this.selectedScenario];
+      showScenarioText({
+        name: texts.name || "",
+        storyLines: texts.storyLines.map((line) => line || ""),       // an empty line is 0
+        objectiveLines: texts.objectiveLines.map((line) => line || ""),
+        mapName: texts.mapName || "",
+      });
     }
 
     // Original: sub_464e46 at 0x464e46

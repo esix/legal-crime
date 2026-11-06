@@ -3,13 +3,15 @@
 // with the canvas.
 //
 // It follows the frames: while the game draws a frame, each HTML part of it is passed to addToFrame; the flip that
-// shows the frame (display.ts Surface.flip) calls presentOverlay, which shows exactly those parts and hides the rest.
-// So the HTML changes together with the canvas, and a window the game stops drawing disappears with it.
+// shows the frame (display.ts Surface.flip) calls presentOverlay, which shows exactly those parts, stacked in the order
+// they were drawn (a message box drawn after a screen covers the screen's text), and hides the rest. So the HTML
+// changes together with the canvas, and a window the game stops drawing disappears with it.
 //
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
 
-const placed: HTMLElement[] = [];             // every part ever added to the layer, in the order added
-const inFrame = new Set<HTMLElement>();        // the parts of the frame being drawn
+const placed: HTMLElement[] = [];             // every part ever added to the layer
+let inFrame: HTMLElement[] = [];               // the parts of the frame being drawn, in drawing order
+let shown: HTMLElement[] = [];                 // the parts shown, in stacking order (bottom first)
 let root: HTMLElement | null = null;
 
 // Adds el to the frame being drawn (and to the layer the first time).
@@ -21,16 +23,26 @@ export function addToFrame(el: HTMLElement): void {
         root.appendChild(el);
         placed.push(el);
     }
-    inFrame.add(el);
+    if (!inFrame.includes(el)) inFrame.push(el);
 }
 
-// Shows the parts of the frame just drawn and hides the others; starts the next frame.
+// Shows the parts of the frame just drawn, in drawing order, and hides the others; starts the next frame.
 export function presentOverlay(): void {
-    for (const el of placed) {
-        const hidden = !inFrame.has(el);
-        if (el.hidden !== hidden) el.hidden = hidden;
+    if (inFrame.length !== shown.length || inFrame.some((el, i) => el !== shown[i])) {
+        for (const el of placed) {
+            const hidden = !inFrame.includes(el);
+            if (el.hidden !== hidden) el.hidden = hidden;
+        }
+        // later siblings are drawn on top; appendChild moves an element to the end
+        for (const el of inFrame) root!.appendChild(el);
+        shown = inFrame;
     }
-    inFrame.clear();
+    inFrame = [];
+}
+
+// Sets each element's text to the string at the same index ('' past the end of texts).
+export function setTexts(els: HTMLElement[], texts: string[]): void {
+    els.forEach((el, i) => setText(el, texts[i] ?? ''));
 }
 
 // Sets el's text if it differs (so an unchanged frame does not touch the page).
