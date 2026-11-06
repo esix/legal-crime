@@ -13,7 +13,7 @@ import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
 /** playEventSound events. */
 export const SOUND_EVENT = {

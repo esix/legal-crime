@@ -8,7 +8,7 @@ import { int16, ugt } from "../runtime/mem.ts";
 import { CMovementCommand, FACTORY_EVENT, ORDER_MODE, SOUND_EVENT, setClass } from "./classes.ts";
 import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CCharacter, CExtortCommand, CMapObject, CPtr, CWorld } from "./classes.ts";
+import type { CCharacter, CExtortCommand, CMapObject, CWorld } from "./classes.ts";
 
 // Source of truth: the switch in onTimerEvent (orderTarget and orderMode per action) and steerByCurrentCommand
 // (character/perception.ts), which steers the unit by getActionMode() while the order runs. The order itself only

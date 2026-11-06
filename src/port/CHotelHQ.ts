@@ -17,7 +17,7 @@ import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CPlayer, CRecruitCommand, CTileSet, CWorld } from "./classes.ts";
+import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
 // The 16 hotel names (char* table at 0x4775d0), indexed by hotelNameIndex 0..15.
 const HOTEL_NAMES = [
