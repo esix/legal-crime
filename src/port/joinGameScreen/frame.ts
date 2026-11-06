@@ -9,7 +9,7 @@ import { format } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
-import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "../textStyle.ts";
+import { ALIGNED_TEXT_COLOR, showShadowedTextAligned, FONT } from "../textStyle.ts";
 import { BUTTON_HEIGHT } from "../uiStyle.ts";
 import { LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS } from "../newGameScreen/layout.ts";
 import { JOIN_LAYOUT, READY_BLINK_MS } from "./layout.ts";
@@ -65,16 +65,16 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
  * Draws the host's game settings (game type, map, max players, starting cash, allied victory, description) and the
  * local player's name.
  */
-export function drawGameInfo(screen: CJoinGameScreen, backBuffer: Surface) {
+export function drawGameInfo(screen: CJoinGameScreen) {
   // 0x54-byte stack buffer in the original
   let text = "";
-  drawShadowedTextAligned(backBuffer, G.gameTypeNames[screen.gameType], 0x147, 0x155, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-  drawShadowedTextAligned(backBuffer, screen.mapName, 0x147, 0x133, 0x24a, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(G.gameTypeNames[screen.gameType], 0x147, 0x155, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(screen.mapName, 0x147, 0x133, 0x24a, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   // "%ld"
   text = format("%ld", screen.maxPlayers);
-  drawShadowedTextAligned(backBuffer, text, 0x147, 0x177, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(text, 0x147, 0x177, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   const cashText = formatNumberWithSpaces(screen.startingCash);
-  drawShadowedTextAligned(backBuffer, cashText, 0x147, 0x199, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(cashText, 0x147, 0x199, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   // the host's allied-victory switch, as "Yes" / "No"
   if (screen.hostAlliedVictory !== 0) {
     // sprintf with the table string as format, no further arguments
@@ -82,10 +82,10 @@ export function drawGameInfo(screen: CJoinGameScreen, backBuffer: Surface) {
   } else {
     text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 1));   // "No"
   }
-  drawShadowedTextAligned(backBuffer, text, 0x147, 0x1bb, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-  drawShadowedTextAligned(backBuffer, screen.gameDescription, 0x148, 0x1de, 0x1bd, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(text, 0x147, 0x1bb, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(screen.gameDescription, 0x148, 0x1de, 0x1bd, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   const playerName = G.app.getConfig().getPlayerName();
-  drawShadowedTextAligned(backBuffer, playerName, 0x4f, 0x73, 0xdc, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(playerName, 0x4f, 0x73, 0xdc, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
 }
 
 /**
@@ -93,7 +93,7 @@ export function drawGameInfo(screen: CJoinGameScreen, backBuffer: Surface) {
  * PING_GOOD_MS / PING_FAIR_MS) and the info text. The own entry takes no row; it draws "None" in the ping column of the
  * name line instead.
  */
-export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, comm: GameCommunication | 0) {
+export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication | 0) {
   let text: string;
   let rowY = JOIN_LAYOUT.playerList.top;
   let entry = firstVisibleEntry(screen);
@@ -102,7 +102,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
     for (;;) {
       if (entry.getPlayerId() === screen.playerSlotId) {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
-        drawShadowedTextAligned(backBuffer, text, 0x12b, 0x73, 0x5f, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        showShadowedTextAligned(text, 0x12b, 0x73, 0x5f, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       } else {
         let nameColor;
         if (entry.isDemoPlayer() !== 0) {
@@ -124,7 +124,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
         } else {
           text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 3));   // "Unknown"
         }
-        drawShadowedTextAligned(backBuffer, text, 0x4f, rowY, 0xdc, FONT.ARIAL16, nameColor);
+        showShadowedTextAligned(text, 0x4f, rowY, 0xdc, FONT.ARIAL16, nameColor);
         let ping = 0;
         if (comm === 0) {
           text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 4));   // "None"
@@ -134,16 +134,16 @@ export function drawPlayerRows(screen: CJoinGameScreen, backBuffer: Surface, com
           text = format("%ld", ping);
         }
         if ((ping | 0) <= PING_GOOD_MS) {
-          drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+          showShadowedTextAligned(text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         } else if ((ping | 0) <= PING_FAIR_MS) {
-          drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+          showShadowedTextAligned(text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         } else {
-          drawShadowedTextAligned(backBuffer, text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
+          showShadowedTextAligned(text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
         }
         if (cbyte(entry.getInfoText(), 0) !== 0) {
           // Original bug: the original can overflow the 0x54-byte stack buffer here
           text = format("%s", entry.getInfoText());
-          drawShadowedTextAligned(backBuffer, text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+          showShadowedTextAligned(text, JOIN_LAYOUT.textBox.left, rowY, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         }
         rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }

@@ -165,8 +165,8 @@ export class CJoinGameScreen {
       drawLeaveButtonAndReadyMark(this, backBuffer, srcRect);
       this.playerInfoTextInput.draw();
       this.playerListScrollBar.draw();
-      drawGameInfo(this, backBuffer);
-      drawPlayerRows(this, backBuffer, comm);
+      drawGameInfo(this);
+      drawPlayerRows(this, comm);
       drawReadyMarks(this, backBuffer, srcRect);
       prunePlayersWithoutPing(this, comm);
     }

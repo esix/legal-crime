@@ -29,7 +29,7 @@
 //                 (ui/screenMessages.ts); episode prose is re-wrapped by the browser (ui/prose.ts). Loose texts placed
 //                 one by one (the game screen's HUD, a few screen labels) are labels (ui/labels.ts), shown through
 //                 port/textStyle.ts showShadowedText / showShadowedTextAligned; text boxes (CTextWidget) are
-//                 ui/textBox.ts. Only the network setup screens still draw their text into the frame.
+//                 ui/textBox.ts. No game text is drawn into the frame any more.
 //   src/dev/      the cheat console, not part of the port.
 //
 // ---- Boot, frame and tick ----

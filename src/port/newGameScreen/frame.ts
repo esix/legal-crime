@@ -9,7 +9,7 @@ import { CONFIG_FILE_PATH, PING_FAIR_MS, PING_GOOD_MS } from "../classes.ts";
 import { format } from "../crt.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
-import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "../textStyle.ts";
+import { ALIGNED_TEXT_COLOR, showShadowedTextAligned, FONT } from "../textStyle.ts";
 import { DEMO_GAME_TYPE, LIST_ROW_HEIGHT, LIST_ROW_LAST_LINE, LIST_VISIBLE_ROWS, NG_BUTTON, NG_BUTTON_ENABLED_SRC, NG_BUTTONS, NG_LAYOUT, STARTING_MONEY_STEP } from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CAppConfig, CNewGameScreen, CScrollBar, GameCommunication, Rect } from "../classes.ts";
@@ -141,12 +141,12 @@ export function drawButtons(screen: CNewGameScreen, backBuf: Surface, srcRect: R
  * Draws the host's name, the game type (saving a changed option to the config file), the max players and the
  * starting money.
  */
-export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, config: CAppConfig, typeSpinner: CScrollBar) {
+export function drawGameSettings(screen: CNewGameScreen, config: CAppConfig, typeSpinner: CScrollBar) {
   // The original's stack text buffer is 0x54 bytes.
   let text = "";
   const nameColumnWidth = (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0;
   const playerName = config.getPlayerName();
-  drawShadowedTextAligned(backBuf, playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, nameColumnWidth, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(playerName, NG_LAYOUT.nameColumn.left, NG_LAYOUT.nameColumn.top, nameColumnWidth, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   const savedType = config.getGameType();
   const spinnerType = typeSpinner.getValue();
   if (savedType !== spinnerType) {
@@ -156,16 +156,16 @@ export function drawGameSettings(screen: CNewGameScreen, backBuf: Surface, confi
     config.saveConfigFile(CONFIG_FILE_PATH);
   }
   if (uint16(G.versionAndUnlicensedFlag) !== 0) {
-    drawShadowedTextAligned(backBuf, G.gameTypeNames[DEMO_GAME_TYPE], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+    showShadowedTextAligned(G.gameTypeNames[DEMO_GAME_TYPE], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   } else {
     const gameType = screen.gameTypeSpinner.getValue();
-    drawShadowedTextAligned(backBuf, G.gameTypeNames[gameType], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+    showShadowedTextAligned(G.gameTypeNames[gameType], 0xa9, 0x142, 0xd2, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   }
   text = format("%ld", screen.maxPlayersSpinner.getValue());
-  drawShadowedTextAligned(backBuf, text, 0x148, 0x17c, 0x3b, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(text, 0x148, 0x17c, 0x3b, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   const moneyText = formatNumberWithSpaces(Math.imul(screen.startingMoneySpinner.getValue(), STARTING_MONEY_STEP));
   text = moneyText;
-  drawShadowedTextAligned(backBuf, text, 0x125, 0x19c, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(text, 0x125, 0x19c, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
 }
 
 /**
@@ -182,7 +182,7 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
     for (;;) {
       if (item.getPlayerId() === screen.localPlayerId) {
         text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 5));   // "None"
-        drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 0x5e, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       } else {
         let textColor;
         if (item.isDemoPlayer() !== 0) {
@@ -206,7 +206,7 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
         } else {
           text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 3));   // "Unknown"
         }
-        drawShadowedTextAligned(backBuf, text, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, FONT.ARIAL16, textColor);
+        showShadowedTextAligned(text, NG_LAYOUT.nameColumn.left, rowY, (NG_LAYOUT.nameColumn.right - NG_LAYOUT.nameColumn.left) | 0, FONT.ARIAL16, textColor);
         let ping = 0;
         if (comm === 0) {
           text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 4));   // "None"
@@ -216,16 +216,16 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
           text = format("%ld", ping);
         }
         if ((ping | 0) <= PING_GOOD_MS) {
-          drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         } else if ((ping | 0) <= PING_FAIR_MS) {
-          drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         } else {
-          drawShadowedTextAligned(backBuf, text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
+          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 0x5e, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
         }
         if (cbyte(item.getInfoText(), 0) !== 0) {
           // Original bug: the original can overflow the 0x54-byte stack buffer here
           text = format("%s", item.getInfoText());
-          drawShadowedTextAligned(backBuf, text, NG_LAYOUT.infoInput.left, rowY, 0x154, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+          showShadowedTextAligned(text, NG_LAYOUT.infoInput.left, rowY, 0x154, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         }
         rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }
@@ -257,7 +257,7 @@ export function drawMapRows(screen: CNewGameScreen, backBuf: Surface) {
       }
       const w_r = (NG_LAYOUT.mapList.right - NG_LAYOUT.mapList.left) | 0;
       const mapText = mapRow.getDisplayText();
-      drawShadowedTextAligned(backBuf, mapText, NG_LAYOUT.mapList.left, rowY, w_r, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+      showShadowedTextAligned(mapText, NG_LAYOUT.mapList.left, rowY, w_r, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       mapRow = rowMaps.iterateMaps(0);
       if (mapRow === 0) break;

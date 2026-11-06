@@ -357,7 +357,7 @@ export class CNewGameScreen {
       this.mapListScrollBar.draw();
       this.playerListScrollBar.draw();
       this.startingMoneySpinner.draw();
-      drawGameSettings(this, backBuf, config, typeSpinner);
+      drawGameSettings(this, config, typeSpinner);
       drawPlayerRows(this, backBuf, comm);
       drawMapRows(this, backBuf);
       drawReadyMarks(this, backBuf, srcRect);

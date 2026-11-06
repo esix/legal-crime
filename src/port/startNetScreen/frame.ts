@@ -10,7 +10,7 @@ import { cString, format, strlen } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { countLobbyPlayers, iterateChatLines, iteratePlayerList, sumChatLineCounts } from "../lobby.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
-import { ALIGN_CENTER, ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "../textStyle.ts";
+import { ALIGN_CENTER, ALIGNED_TEXT_COLOR, FONT, showShadowedTextAligned } from "../textStyle.ts";
 import { ANIM_FRAME_MS, AREAS, BUTTON_SPRITE, CHAT_LIST, LOBBY_LIST, SERVER_BUTTON, SERVER_LIST, SERVER_PANEL_SPRITE, SERVER_SELECT_BLINK_MS, SERVER_SELECT_LOCK_MS, SESSION_LIST, START_NET_BUTTON, TICKER_STRIP } from "./layout.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect } from "../classes.ts";
@@ -233,7 +233,7 @@ export function drawAnimation(screen: CStartNetScreen, backBuffer: Surface, rect
  * Draws the selected server's name and number on the server selector line (hidden while the blink counter is 3..5)
  * and its comment next to it.
  */
-export function drawSelectedServerStatus(screen: CStartNetScreen, backBuffer: Surface) {
+export function drawSelectedServerStatus(screen: CStartNetScreen) {
   let textBuf: string;
   let selectedEntry = screen.serverList.iterateEntries(1);
   if (selectedEntry !== 0) {
@@ -241,14 +241,14 @@ export function drawSelectedServerStatus(screen: CStartNetScreen, backBuffer: Su
       if (selectedEntry.isSelected() !== 0) {
         if (G.serverStatusBlinkCounter < 3) {
           textBuf = format("%s", selectedEntry.getEntryName());
-          drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
+          showShadowedTextAligned(textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
             (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
           textBuf = format("%ld", selectedEntry.getEntryNumber());
-          drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.right + -0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
+          showShadowedTextAligned(textBuf, (SERVER_LIST.right + -0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
             ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
         }
         textBuf = format("%s", selectedEntry.getEntryComment());
-        drawShadowedTextAligned(backBuffer, textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+        showShadowedTextAligned(textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
         selectedEntry = 0;
       } else {
         selectedEntry = screen.serverList.iterateEntries(0);
@@ -258,7 +258,7 @@ export function drawSelectedServerStatus(screen: CStartNetScreen, backBuffer: Su
 }
 
 /** Draws the visible lobby players as "name/info", from the lobby scroll position. */
-export function drawLobbyPlayers(screen: CStartNetScreen, backBuffer: Surface) {
+export function drawLobbyPlayers(screen: CStartNetScreen) {
   let textBuf: string;
   let player = iteratePlayerList(screen.lobbyPlayers, 1);
   let skippedPlayers = 0;
@@ -276,7 +276,7 @@ export function drawLobbyPlayers(screen: CStartNetScreen, backBuffer: Surface) {
       const playerInfo = player.getInfoText();
       const playerName = player.getName();
       textBuf = format("%s/%s", playerName, playerInfo);
-      drawShadowedTextAligned(backBuffer, textBuf, LOBBY_LIST.left, textY, (LOBBY_LIST.right - LOBBY_LIST.left) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+      showShadowedTextAligned(textBuf, LOBBY_LIST.left, textY, (LOBBY_LIST.right - LOBBY_LIST.left) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
       textY = (textY + 0xf) | 0;
       player = iteratePlayerList(screen.lobbyPlayers, 0);
       if (player === 0) break;
@@ -289,7 +289,7 @@ export function drawLobbyPlayers(screen: CStartNetScreen, backBuffer: Surface) {
  * Draws the last 10 chat lines (chatLines holds one line group per message). The first line of a message starts at the
  * left edge with its sender prefix (up to the first ':') redrawn in yellow; continuation lines are indented.
  */
-export function drawChatLines(screen: CStartNetScreen, backBuffer: Surface) {
+export function drawChatLines(screen: CStartNetScreen) {
   const lineTotal = sumChatLineCounts(screen.chatLines, 0);
   let lineNo = 0;                                     // lines drawn or skipped so far
   let textY = CHAT_LIST.top;
@@ -302,7 +302,7 @@ export function drawChatLines(screen: CStartNetScreen, backBuffer: Surface) {
       do {
         const lineText = lineGroup.getLineText(lineNo);
         const textX = (CHAT_LIST.left + 0x14) | 0;
-        drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+        showShadowedTextAligned(lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         lineNo = (lineNo + 1) | 0;
         textY = (textY + 0xf) | 0;
       } while ((lineGroup.getLineCount() | 0) > lineNo);
@@ -318,14 +318,14 @@ export function drawChatLines(screen: CStartNetScreen, backBuffer: Surface) {
         const lineText = lineGroup.getLineText(lineIdx);
         if (lineIdx !== 0) {
           const textX = (CHAT_LIST.left + 0x14) | 0;
-          drawShadowedTextAligned(backBuffer, lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+          showShadowedTextAligned(lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         } else {
-          drawShadowedTextAligned(backBuffer, lineText, CHAT_LIST.left, textY, (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16,
+          showShadowedTextAligned(lineText, CHAT_LIST.left, textY, (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16,
             ALIGNED_TEXT_COLOR.GREEN);
           // the sender prefix up to and including the first ':' (the whole line without one), redrawn highlighted
           const colon = lineText.indexOf(":");
           const prefix = colon >= 0 ? lineText.slice(0, colon + 1) : lineText;
-          drawShadowedTextAligned(backBuffer, prefix, CHAT_LIST.left, textY,
+          showShadowedTextAligned(prefix, CHAT_LIST.left, textY,
             (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         }
         lineNo = (lineNo + 1) | 0;
@@ -385,12 +385,12 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
         const hostName = session.getHostPlayerName();
         textBuf = format("%s/%s", hostName, hostLocation);
       }
-      drawShadowedTextAligned(backBuffer, textBuf, 0x26, rowY, 0x96, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, 0x26, rowY, 0x96, FONT.ARIAL16, textStyle);
       const mapName = session.getSessionMapName();
       const maxPlayers = int16(session.getSessionMaxPlayers());
       const playerCount = int16(session.getSessionPlayerCount());
       textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, mapName);
-      drawShadowedTextAligned(backBuffer, textBuf, 0xbd, rowY, 0x82, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, 0xbd, rowY, 0x82, FONT.ARIAL16, textStyle);
       if (session.getVersionCode() === highUint16(G.versionAndUnlicensedFlag)) {
         if (int16(session.getSessionGameOption()) >= 0 && int16(session.getSessionGameOption()) < 5) {
           textBuf = format("%s", G.gameTypeNames[int16(session.getSessionGameOption())]);
@@ -412,9 +412,9 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
           textBuf = format("%s", session.getSessionVersionText());
         }
       }
-      drawShadowedTextAligned(backBuffer, textBuf, 0x144, rowY, 0x50, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, 0x144, rowY, 0x50, FONT.ARIAL16, textStyle);
       textBuf = format("%s", session.getSessionDescription());
-      drawShadowedTextAligned(backBuffer, textBuf, 0x199, rowY, 0x14f, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, 0x199, rowY, 0x14f, FONT.ARIAL16, textStyle);
       rowY = (rowY + 0xf) | 0;
       session = gameList.getFirstOrNextItem(0);
       if (session === 0) break;
@@ -428,9 +428,9 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
  * character has scrolled out it moves to the next one; at the end of the text it restarts at the right edge (with the
  * next ticker message when no local address is configured).
  */
-export function drawTicker(screen: CStartNetScreen, backBuffer: Surface) {
+export function drawTicker(screen: CStartNetScreen) {
   const startX = screen.tickerX;
-  drawShadowedTextAligned(backBuffer, cadd(G.netTickerText, screen.tickerCharIndex), startX, TICKER_STRIP.top, (0x320 - startX) | 0, FONT.ARIAL14,
+  showShadowedTextAligned(cadd(G.netTickerText, screen.tickerCharIndex), startX, TICKER_STRIP.top, (0x320 - startX) | 0, FONT.ARIAL14,
     ALIGNED_TEXT_COLOR.GREEN);
   screen.tickerX = (screen.tickerX + -3) | 0;
   if (screen.tickerX < 0) {
@@ -450,7 +450,7 @@ export function drawTicker(screen: CStartNetScreen, backBuffer: Surface) {
 }
 
 /** Draws the comment of the server list entry that the list-server link is connected to (matched by IP address). */
-export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Surface, listServerLink: CListServerLink) {
+export function drawLinkedServerComment(screen: CStartNetScreen, listServerLink: CListServerLink) {
   // The list-server link keeps the server's SOCKADDR_IN as 16 raw bytes; the original compares the dword at offset 4
   // (sin_addr) with the entry's sin_addr.
   // (the original tests listServerLink for NULL: never, it is a CApp member)
@@ -460,7 +460,7 @@ export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Sur
     do {
       const entryAddr = linkEntry.getSockAddr();
       if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
-        drawShadowedTextAligned(backBuffer, linkEntry.getEntryComment(), 0x1e, 0x202, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+        showShadowedTextAligned(linkEntry.getEntryComment(), 0x1e, 0x202, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
         linkEntry = 0;
       } else {
         linkEntry = screen.serverList.iterateEntries(0);
@@ -470,7 +470,7 @@ export function drawLinkedServerComment(screen: CStartNetScreen, backBuffer: Sur
 }
 
 /** Draws "N players online!" (or "1 player online!") when the server reported players. */
-export function drawOnlinePlayerCount(screen: CStartNetScreen, backBuffer: Surface) {
+export function drawOnlinePlayerCount(screen: CStartNetScreen) {
   let textBuf: string;
   const onlineCount = screen.onlinePlayerCount;
   if (onlineCount > 1) {
@@ -479,7 +479,7 @@ export function drawOnlinePlayerCount(screen: CStartNetScreen, backBuffer: Surfa
     textBuf = format(G.stringTable.getString(TEXT_GROUP.START_NET, 8), screen.onlinePlayerCount);   // "%ld player online!"
   }
   if (screen.onlinePlayerCount > 0) {
-    drawShadowedTextAligned(backBuffer, textBuf, 0x258, 0x142, 0x12c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+    showShadowedTextAligned(textBuf, 0x258, 0x142, 0x12c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   }
 }
 
@@ -520,10 +520,10 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
     if (listEntry !== 0 && ((SERVER_LIST.bottom + -0xe) | 0) > serverRowY) {
       for (;;) {
         textBuf = format("%s", listEntry.getEntryName());
-        drawShadowedTextAligned(backBuffer, textBuf, SERVER_LIST.left, serverRowY,
+        showShadowedTextAligned(textBuf, SERVER_LIST.left, serverRowY,
           (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         textBuf = format("%ld", listEntry.getEntryNumber());
-        drawShadowedTextAligned(backBuffer, textBuf, (SERVER_LIST.right + -0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+        showShadowedTextAligned(textBuf, (SERVER_LIST.right + -0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
         serverRowY = (serverRowY + 0xf) | 0;
         listEntry = screen.serverList.iterateEntries(0);
         if (listEntry === 0) break;
@@ -548,7 +548,7 @@ export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surf
     } else {
       idx = 0xc;                                      // "Searching servers!! Please wait!"
     }
-    drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+    showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
   }
 }
 
@@ -560,9 +560,9 @@ export function drawLeavePanelOrFocusChat(screen: CStartNetScreen, backBuffer: S
   if (screen.leaveState >= 0) {
     openMessagePanel(screen, backBuffer, rect);
     if (screen.chosenButton < 0) {
-      drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Changing chat channel! Please wait!"
+      showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Changing chat channel! Please wait!"
     } else {
-      drawShadowedTextAligned(backBuffer, G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Deregistering chat channel! Please wait!"
+      showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Deregistering chat channel! Please wait!"
     }
   } else {
     if ((countLobbyPlayers(screen.lobbyPlayers) | 0) > 0 && G.app.getFocusedWidget() === 0) {

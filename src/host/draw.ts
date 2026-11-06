@@ -1,8 +1,9 @@
-// Drawing text and shapes on surfaces (their canvas 2D context).
+// Measuring text, and drawing shapes on surfaces (their canvas 2D context). The game's text itself is HTML
+// (src/ui/), but the game still measures text where the measurement is part of its state or decides what is shown
+// (text box scrolling, tooltip and chat wrapping, the start-net ticker).
 // Colours are COLORREF numbers (0x00BBGGRR; the PALETTERGB flag byte 0x02 the game sets is ignored). Text is a C
 // string (a JS string or a cp1251 byte view) plus a character count; fonts are the game's font objects
-// (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them, so word wrapping and centring
-// match what is drawn.
+// (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them.
 import { CP1251_CHARS } from '../runtime/cp1251.ts';
 import { cbyte } from '../runtime/mem.ts';
 import { cssFromColorref } from './colors.ts';
@@ -18,13 +19,6 @@ export type Font = GdiFont;
 // An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).
 export function createFont(height: number, weight: number): Font {
     return makeFont(height, weight, 0, 'Arial');
-}
-
-// The first `count` bytes of a C string.
-export function textBytes(p: CText, count: number): number[] {
-    const out: number[] = new Array(count);
-    for (let i = 0; i < count; i++) out[i] = cbyte(p, i);
-    return out;
 }
 
 // Canvas used only for measuring glyphs.
@@ -50,31 +44,6 @@ export function textWidth(font: Font, text: CText, count: number): number {
     let w = 0;
     for (let i = 0; i < count; i++) w += advance(font, cbyte(text, i));
     return w;
-}
-
-// Draws `count` characters of `text` with the top of the character cell at y. align: 'left' (x is the left edge),
-// 'center' or 'right'.
-export function drawText(surface: Surface, text: CText, count: number, x: number, y: number, font: Font, color: number,
-    align: 'left' | 'center' | 'right' = 'left'): void {
-    if (count <= 0) return;
-    const bytes = textBytes(text, count);
-    let x0 = x | 0;
-    if (align !== 'left') {
-        let cx = 0;
-        for (const b of bytes) cx += advance(font, b);
-        x0 -= align === 'center' ? cx >> 1 : cx;
-    }
-    const ctx = surface.ctx;
-    ctx.font = font.css;
-    ctx.fillStyle = cssFromColorref(color);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    const baseline = (y | 0) + font.ascent;
-    let pen = 0;
-    for (const b of bytes) {
-        ctx.fillText(CP1251_CHARS[b], x0 + pen, baseline);
-        pen += advance(font, b);
-    }
 }
 
 // Fills [left, right) x [top, bottom).

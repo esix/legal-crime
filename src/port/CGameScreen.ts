@@ -726,8 +726,8 @@ function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
   const barTop = (0xd2 - barHeight) | 0;
   backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
   backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-  // The text goes into the HTML layer (ui/screenMessages.ts). The original draws it here with drawShadowedText in
-  // ARIAL24_BOLD green, centred on x 0x190 at y 0xd7, at most 0xfa wide.
+  // The text goes into the HTML layer (ui/screenMessages.ts). The original draws it here with sub_40f126
+  // (showShadowedText) in ARIAL24_BOLD green, centred on x 0x190 at y 0xd7, at most 0xfa wide.
   showSyncPanelText(cString(text));
 }
 

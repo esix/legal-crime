@@ -233,9 +233,10 @@ export class CScenarioScreen {
         } while (Math.imul(this.selectedScenario, 7) > stepY);
       }
       // The texts go into the HTML layer (ui/scenarioScreen.ts) instead of the frame. The original draws them here
-      // with drawShadowedTextAligned: the name in ARIAL28_BOLD yellow centred on x 0x19a at y 0x46, at most 0x2bc
-      // wide; the 14 story lines from (0xb7, 0x6d) and the 3 objective lines from (0xb7, 0x165) in ARIAL16_BOLD
-      // green, 0xf apart, at most 0x20d wide; the map name in ARIAL24_BOLD green at (0xb3, 0x1a5), at most 0x20d wide.
+      // with sub_41a648 (showShadowedTextAligned): the name in ARIAL28_BOLD yellow centred on x 0x19a at y 0x46, at
+      // most 0x2bc wide; the 14 story lines from (0xb7, 0x6d) and the 3 objective lines from (0xb7, 0x165) in
+      // ARIAL16_BOLD green, 0xf apart, at most 0x20d wide; the map name in ARIAL24_BOLD green at (0xb3, 0x1a5), at
+      // most 0x20d wide.
       const texts = G.scenarioTexts[this.selectedScenario];
       showScenarioText({
         name: texts.name || "",

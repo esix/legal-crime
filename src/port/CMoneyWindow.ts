@@ -166,8 +166,8 @@ export class CMoneyWindow {
         item = recipients.moveNext();
       }
       // The names and the amount go into the HTML layer (ui/moneyWindow.ts) instead of the frame. The original draws
-      // them here with drawShadowedTextAligned in ARIAL16_BOLD yellow: each name at (column.nameX, row's y + 0xc1),
-      // at most 0x5a wide; the amount at (0x1f5, 0x182), at most 0x50 wide.
+      // them here with sub_41a648 (showShadowedTextAligned) in ARIAL16_BOLD yellow: each name at (column.nameX, row's
+      // y + 0xc1), at most 0x5a wide; the amount at (0x1f5, 0x182), at most 0x50 wide.
       const names: string[] = [];
       item = recipients.moveFirst();
       for (let row = 0; item !== 0 && row < RECIPIENT_MAX_SHOWN; row++) {

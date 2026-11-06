@@ -152,7 +152,7 @@ export class CInfoWindow {
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
       // The text goes into the HTML layer (ui/infoWindow.ts) instead of the frame. The original draws it here with
-      // drawShadowedTextAligned: the title in ARIAL24_BOLD at (0xcd, 0x98), at most 0x122 wide; the button labels
+      // showShadowedTextAligned: the title in ARIAL24_BOLD at (0xcd, 0x98), at most 0x122 wide; the button labels
       // (string table section 7) in ARIAL24_BOLD at (0x17c, 0x1a2) for buttonMode 1, in ARIAL16 at (0x118, 0x1a6)
       // and (0x1d1, 0x1a6) for buttonMode 2; the lines in ARIAL16_BOLD green from (0xd2, 0xb4), 0xf apart, at most
       // 0x17c wide; everything else yellow.

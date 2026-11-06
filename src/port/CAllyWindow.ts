@@ -203,7 +203,7 @@ export class CAllyWindow {
         } while (item !== 0);
       }
       // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
-      // drawShadowedTextAligned in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y + ICON_SIZE, at most 0x96
+      // showShadowedTextAligned in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y + ICON_SIZE, at most 0x96
       // wide.
       const names: IconName[] = [];
       const nameList = this.playerItems;

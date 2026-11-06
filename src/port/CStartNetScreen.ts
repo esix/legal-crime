@@ -319,13 +319,13 @@ export class CStartNetScreen {
       this.chatInput.draw();
       this.lobbyScrollBar.draw();
 
-      drawSelectedServerStatus(this, backBuffer);
-      drawLobbyPlayers(this, backBuffer);
-      drawChatLines(this, backBuffer);
+      drawSelectedServerStatus(this);
+      drawLobbyPlayers(this);
+      drawChatLines(this);
       drawSessionRows(this, backBuffer, gameList);
-      drawTicker(this, backBuffer);
-      drawLinkedServerComment(this, backBuffer, listServerLink);
-      drawOnlinePlayerCount(this, backBuffer);
+      drawTicker(this);
+      drawLinkedServerComment(this, listServerLink);
+      drawOnlinePlayerCount(this);
       redrawTickerStripEdges(this, backBuffer, rect);
       drawServerListPanel(this, backBuffer, rect);
       drawConnectStatusPanel(this, backBuffer, rect);

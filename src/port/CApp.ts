@@ -54,7 +54,6 @@ import { NET_PORT } from "./sockets.ts";
 import { copyTextLine, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import { emptyAppConfigDtor } from "./trivial.ts";
 import type { Font } from "../host/draw.ts";
 import type { CText } from "../runtime/mem.ts";
@@ -442,7 +441,7 @@ export class CApp {
         }
         if (message) {
             // The message goes into the HTML layer (ui/screenMessages.ts). The original measures it and draws it with
-            // drawShadowedTextAligned in ARIAL24_BOLD yellow, centred on x 0x190 at y 0x122.
+            // showShadowedTextAligned in ARIAL24_BOLD yellow, centred on x 0x190 at y 0x122.
             showLoadingMessage(cString(message));
         }
         this.flipPrimarySurface();
