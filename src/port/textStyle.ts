@@ -140,7 +140,7 @@ export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x
 
 // The ui.css font class of a FONT index (CApp.getFont: an index above 4 gives ARIAL16).
 const FONT_CLASSES = ["arial14", "arial16", "arial24-bold", "arial16-bold", "arial28-bold"];
-function fontClass(fontIndex: number): string {
+export function fontClass(fontIndex: number): string {
     return FONT_CLASSES[fontIndex] ?? "arial16";
 }
 

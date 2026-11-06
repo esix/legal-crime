@@ -3,15 +3,16 @@
 // the original).
 // Original: vtable 0x476650, size 0x48.
 // <imports>
-import { drawText, fillRect, textWidth } from "../host/draw.ts";
+import { cssFromColorref } from "../host/colors.ts";
+import { textWidth } from "../host/draw.ts";
 import { decodeCp1251 } from "../runtime/cp1251.ts";
 import { G } from "../runtime/globals.ts";
 import { KEY_EXTENDED_FLAG, VK_BACK, VK_LEFT, VK_RIGHT, VK_TAB } from "../runtime/winsdk.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { CTYPE, cString, crtOperatorDelete, ctypeFlags } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
-import { TEXT_BOX_ALT_COLOR } from "./textStyle.ts";
-import type { Surface } from "../host/display.ts";
+import { TEXT_BOX_ALT_COLOR, fontClass } from "./textStyle.ts";
+import { showTextBox } from "../ui/textBox.ts";
 import type { Font } from "../host/draw.ts";
 import type { CText } from "../runtime/mem.ts";
 // </imports>
@@ -38,16 +39,17 @@ export class CTextWidget extends CTextWidgetBase {
     declare nextWidget: CTextWidget;
     declare prevWidget: CTextWidget;
     // Original: sub_406133 at 0x406133
-    // Draws the text (shadow + coloured) and the blinking caret rectangle on the back buffer.
+    // Shows the text and the blinking caret (an HTML text box, ui/textBox.ts), then advances the blink. The original
+    // draws them on the back buffer: the caret as a 0x808080 rectangle, as wide as the character under it (0xa at the
+    // end of the text, or for an empty text at the left edge), font.cellH high; then the visible characters with a
+    // 0x101010 shadow 2 pixels right and down, in 0x00ffff (0x0000ff with isAltColor) at x, text vertically centred.
     draw() {
         if (this.text === 0) {
             if (this.isFocused === 0) {
                 return;
             }
         }
-        const backBuffer = G.app.getBackBuffer() as Surface;
         const font = G.app.getFont(this.fontIndex);
-        const caretColor = 0x808080;
         // text vertically centred in the box
         let offsetY = (this.height - font.cellH) | 0;
         offsetY = (offsetY / 2) | 0;                    // signed, truncating
@@ -55,27 +57,13 @@ export class CTextWidget extends CTextWidgetBase {
             offsetY = 0;
         }
         const text = this.text || "";
+        let shown = "";
+        let caret: number | null = null;
         if (text !== "") {
-            if (this.isFocused === 1) {
-                let caretX = 0;
-                if (this.caretPos !== 0) {
-                    const start = this.scrollOffset;
-                    caretX = textWidth(font, text.slice(start), (this.caretPos - start) | 0);
-                }
-                // caret: the width of the character under it, or 0xa at the end of the text
-                const left = (this.x + caretX) | 0;
-                const top = (this.y + offsetY) | 0;
-                const bottom = (top + font.cellH) | 0;
-                let right;
-                if (text.length === this.caretPos) {
-                    right = (left + 0xa) | 0;
-                } else {
-                    right = (left + textWidth(font, text.slice(this.caretPos), 1)) | 0;
-                }
-                if (this.isCaretVisible !== 0) {
-                    fillRect(backBuffer, left, top, right, bottom, caretColor);
-                }
+            if (this.isFocused === 1 && this.isCaretVisible !== 0) {
+                caret = (this.caretPos - this.scrollOffset) | 0;
             }
+            // the characters from scrollOffset on that fit the width (at least one)
             const visibleText = text.slice(this.scrollOffset);
             let charCount = visibleText.length;
             let visibleWidth = textWidth(font, visibleText, charCount);
@@ -88,20 +76,12 @@ export class CTextWidget extends CTextWidgetBase {
                     }
                 } while (charCount > 1);
             }
-            // shadow
-            drawText(backBuffer, visibleText, charCount, (this.x + 2) | 0, (((this.y + offsetY) | 0) + 2) | 0, font, 0x101010);
-            const textColor = this.isAltColor !== 0 ? 0x0000ff : 0x00ffff;
-            drawText(backBuffer, visibleText, charCount, this.x, (this.y + offsetY) | 0, font, textColor);
-        } else {
-            if (this.isFocused === 1) {
-                // empty text: a 0xa-wide caret at the left edge
-                const left = this.x;
-                const top = (this.y + offsetY) | 0;
-                if (this.isCaretVisible !== 0) {
-                    fillRect(backBuffer, left, top, (left + 0xa) | 0, (top + font.cellH) | 0, caretColor);
-                }
-            }
+            shown = visibleText.slice(0, charCount);
+        } else if (this.isFocused === 1 && this.isCaretVisible !== 0) {
+            caret = 0;
         }
+        showTextBox({ text: shown, x: this.x, y: (this.y + offsetY) | 0, font: fontClass(this.fontIndex),
+            color: cssFromColorref(this.isAltColor !== 0 ? 0x0000ff : 0x00ffff), caret });
         if ((readTickCount() | 0) <= ((this.lastBlinkTick + 0x1f4) | 0)) {
             return;
         }

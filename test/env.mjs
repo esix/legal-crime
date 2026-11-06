@@ -127,12 +127,14 @@ export const win = new Target();
 Object.assign(win, { innerWidth: SCREEN_W, innerHeight: SCREEN_H, alert: (s) => { throw new Error('alert: ' + s); } });
 globalThis.window = win;
 globalThis.document = {
-    fullscreenElement: null,      // never fullscreen (Alt+Enter is a browser feature; no scenario presses it)
+    fullscreenElement: null,      // never fullscreen: Alt+Enter's request is refused (host/input.ts)
+    documentElement: { requestFullscreen: () => Promise.reject(new Error('env: no fullscreen')) },
+    exitFullscreen: () => Promise.resolve(),
     addEventListener() {},        // fullscreenchange
     getElementById: (id) => (id === 'screen' ? screen : id === 'err' ? errEl : id === 'ui' ? uiEl : null),
     createElement: (tag) => {
         if (tag === 'link') return { relList: { supports: () => true } };   // dist: Vite's modulepreload check
-        if (tag === 'div') return new Element(tag);
+        if (tag === 'div' || tag === 'span') return new Element(tag);
         if (tag !== 'canvas') throw new Error('env: createElement ' + tag);
         return createCanvas(1, 1);
     },

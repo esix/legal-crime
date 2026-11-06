@@ -104,7 +104,7 @@
   position: absolute; left: 5px; top: 105px; width: 790px; text-align: center;
   font: var(--arial24-bold); color: var(--yellow); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
 }
-/* The message log, from the top-left corner down, 16 pixels a line: chat green, victories and defeats red, the rest
+/* The message log, from the top-left corner down, 16 pixels a line: chat green, victories, defeats and eliminations red, the rest
    yellow. */
 .game-end-screen .log { position: absolute; left: 5px; top: 5px; width: 700px; font: var(--arial16-bold); }
 .game-end-screen .log .line { white-space: pre; overflow-x: clip; text-overflow: ellipsis; }
@@ -156,3 +156,14 @@
 .label.arial24-bold { font: var(--arial24-bold); }
 .label.arial16-bold { font: var(--arial16-bold); }
 .label.arial28-bold { font: var(--arial28-bold); }
+
+/* Text boxes (CTextWidget; ui/textBox.ts), placed by inline left and top. The caret is a grey box behind the
+   character under it, or a 10-pixel bar after the text. */
+.text-box { position: absolute; white-space: pre; text-shadow: var(--shadow); }
+.text-box.arial14 { font: var(--arial14); }
+.text-box.arial16 { font: var(--arial16); }
+.text-box.arial24-bold { font: var(--arial24-bold); }
+.text-box.arial16-bold { font: var(--arial16-bold); }
+.text-box.arial28-bold { font: var(--arial28-bold); }
+.text-box .caret { background: #808080; }
+.text-box .caret.end { display: inline-block; width: 10px; height: 1lh; vertical-align: top; }

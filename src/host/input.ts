@@ -4,7 +4,8 @@
 // y likewise, clamped to 0..799 / 0..599. mousedown 0 → WM_LBUTTONDOWN, mouseup 0 → WM_LBUTTONUP,
 // mousedown 2 → WM_RBUTTONDOWN, mousemove → WM_MOUSEMOVE (coalesced in msgqueue.enqueueInput); lParam = x | y << 16;
 // wParam = MK_ flags (unused by the game). Right button up / middle / wheel: not generated. contextmenu suppressed.
-// Keyboard: WM_KEYDOWN / WM_KEYUP (WM_SYSKEYDOWN / WM_SYSKEYUP for F10 and Alt combinations); wParam = VK from
+// Keyboard: WM_KEYDOWN / WM_KEYUP (WM_SYSKEYDOWN / WM_SYSKEYUP for F10 and Alt combinations, except Alt+Enter,
+// which toggles fullscreen and never reaches the game); wParam = VK from
 // KeyboardEvent.code (layout-independent US-101 table); lParam = repeat 1 | Set-1 scancode << 16 | KF_EXTENDED
 // (bit 24, read by the game's key handling) | bit 30 previous state | bit 31 transition (key up) | bit 29 Alt.
 // The KeyboardEvent.key and Ctrl/Alt state are stored with the record for TranslateMessage (WM_CHAR).
@@ -119,7 +120,9 @@ function mouseRecord(message: number, canvas: HTMLCanvasElement, e: MouseEvent):
 // Enters the page's fullscreen mode, or leaves it (port_main.ts fits the canvas to the new size).
 function toggleFullscreen(): void {
     if (document.fullscreenElement) void document.exitFullscreen();
-    else void document.documentElement.requestFullscreen().catch(() => {});   // refused: stays in the window
+    else if (document.documentElement.requestFullscreen) {   // missing in old Safari (prefixed only): no fullscreen
+        void document.documentElement.requestFullscreen().catch(() => {});   // refused: stays in the window
+    }
 }
 
 // Install the DOM listeners. Mouse down on the canvas; move/up on the window so that positions outside the
@@ -174,5 +177,6 @@ export function installInput(canvas: HTMLCanvasElement): void {
     // toggle bits kept), as Win32 resynchronises the key state of a thread that is no longer receiving input.
     window.addEventListener('blur', () => {
         for (let vk = 0; vk < 256; vk++) H.keyState[vk] &= ~0x80;
+        fullscreenKeyHeld = false;
     });
 }

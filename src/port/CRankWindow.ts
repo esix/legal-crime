@@ -3,6 +3,7 @@
 // Original: size 0x1c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
+import { coverInFrame } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { idiv32, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
@@ -108,6 +109,7 @@ export class CRankWindow {
         return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
+      coverInFrame(0x64, 0x64, 0x64 + 0x258, 0x64 + 0x190);   // the window hides HTML text drawn before it
       if (this.hoveredButton === 0) {
         srcRect.left = 0;
         srcRect.top = 0x190;
