@@ -1,6 +1,9 @@
 // A police raid on a business (base CMovementCommand): spawns a police car at the nearest police station,
-// drives it to the business, rerolls the business type, then drives back. When paid for with favours
-// (params[0] != 0) the cost depends on the district and the business value tier.
+// drives it to the business, rerolls the business type, then drives back. Only the raid button
+// (CBusinessBuilding.issueHudCommand) constructs it, with payWithFavours 1 (params[0]; a network copy carries the
+// same), so the raid spends the favour of the RAID_FAVOURS rung of the target's district and value tier. The
+// params[0] == 0 path never runs, and the raid is free only when no rung matches: the button rules that out unless
+// the business changes type before the command runs (issueCommand never runs a command at once).
 // Original: vtable 0x4859d0, size 0x6c, factory id 0x21.
 // <imports>
 import { G } from "../runtime/globals.ts";
