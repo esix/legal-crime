@@ -2,8 +2,8 @@
 // Each export has the exact import name used by src/runtime/win32.ts.
 //
 // The game runs on the browser main thread with no threads of its own, so time is the host tick
-// (runtime/hosttime.ts) and Sleep busy-waits. The thread / mutex imports, used only by the unported network code,
-// and the Global* memory imports, which nothing in the port calls, throw.
+// (runtime/hosttime.ts) and Sleep busy-waits. The thread / mutex imports, used only by the network code, and the
+// Global* memory imports, which nothing in the port calls, throw.
 import { H } from './state.ts';
 import { hostTickMs } from '../runtime/hosttime.ts';
 import { cstrToJs } from './text.ts';
@@ -30,22 +30,22 @@ export function Sleep(dwMilliseconds: number): void {
 
 // ---- last error ----
 
-// GetLastError — used by the network classes (after CreateMutexA) and sub_468ed0. No implemented import sets an
-// error, so it stays 0.
+// GetLastError — used by the three network comms' stop(), after a failed WaitForSingleObject (CCListCommunication,
+// CCUDPGameCommunication, CCUDPGameServerComm). No implemented import sets an error, so it stays 0.
 export function GetLastError(): number {
     return H.lastError;
 }
 
-// CloseHandle. Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication), and
-// network play is not ported.
+// CloseHandle. Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication). OS call not
+// implemented (see "What stops it running", CGameCommunication.ts).
 export function CloseHandle(hObject: unknown): never {
     throw new Error('CloseHandle: network handles are not implemented');
 }
 
 // ---- misc ----
 
-// OutputDebugStringA — called only on failure (sub_407932 "createcompatible dc failed\n").
-// Decodes cp1251 and writes to console.debug. No game-visible effect.
+// OutputDebugStringA — nothing in the port calls it (the original's callers, sub_4078d2, sub_407932 and sub_407a35,
+// are not ported). Decodes cp1251 and writes to console.debug. No game-visible effect.
 export function OutputDebugStringA(lpOutputString: CText): void {
     console.debug(cstrToJs(lpOutputString));
 }
@@ -59,14 +59,15 @@ export function GlobalLock(..._args: unknown[]): never { throw new Error('unport
 export function GlobalUnlock(..._args: unknown[]): never { throw new Error('unported GlobalUnlock'); }             // dead code
 export function GlobalHandle(..._args: unknown[]): never { throw new Error('unported GlobalHandle'); }             // dead code
 
-// ---- network synchronisation (network: not ported) ----
-// CreateMutexA, ReleaseMutex, WaitForSingleObject, GetCurrentThread, SetThreadPriority are called only
-// by network classes (CCListCommunication etc.).
-export function CreateMutexA(..._args: unknown[]): number { throw new Error('unported CreateMutexA'); }             // network: not ported
-export function ReleaseMutex(..._args: unknown[]): number { throw new Error('unported ReleaseMutex'); }             // network: not ported
-export function WaitForSingleObject(..._args: unknown[]): number { throw new Error('unported WaitForSingleObject'); } // network: not ported
-export function GetCurrentThread(..._args: unknown[]): never { throw new Error('unported GetCurrentThread'); }     // network: not ported
-export function SetThreadPriority(..._args: unknown[]): never { throw new Error('unported SetThreadPriority'); }   // network: not ported
+// ---- network synchronisation ----
+// CreateMutexA, ReleaseMutex and WaitForSingleObject are called only by the three network comms
+// (CCListCommunication etc.); GetCurrentThread and SetThreadPriority by nothing in the port (their caller in the
+// original, sub_4455f2, is not ported). OS calls not implemented (see "What stops it running", CGameCommunication.ts).
+export function CreateMutexA(..._args: unknown[]): number { throw new Error('unported CreateMutexA'); }
+export function ReleaseMutex(..._args: unknown[]): number { throw new Error('unported ReleaseMutex'); }
+export function WaitForSingleObject(..._args: unknown[]): number { throw new Error('unported WaitForSingleObject'); }
+export function GetCurrentThread(..._args: unknown[]): never { throw new Error('unported GetCurrentThread'); }
+export function SetThreadPriority(..._args: unknown[]): never { throw new Error('unported SetThreadPriority'); }
 
 // ---- WINMM multimedia timers (dead) ----
 // timeSetEvent / timeKillEvent / timeBeginPeriod / timeEndPeriod are called only by CDSoundStream (dead code,

@@ -67,17 +67,17 @@ export { ntohs } from '../host/wsock.ts';
 // implemented, so the network code that calls them cannot run ("What stops it running", CGameCommunication.ts). The
 // signatures are the contract for implementing them, as the callers use them: a socket is a number (-1 for none), an
 // address a SockAddrIn, a buffer a Uint8Array; `0` means failure where a result can be 0.
-export const bind: (s: number, addr: SockAddrIn, addrLen: number) => number = unported('Ordinal_WSOCK32_2'); // network: not ported; 0 when bound
-export const closesocket: (s: number) => number = unported('Ordinal_WSOCK32_3'); // network: not ported
-export const inet_addr: (dottedQuad: string) => number = unported('Ordinal_WSOCK32_10'); // network: not ported
-export const ioctlsocket: (s: number, command: number, arg: Ref<number>) => number = unported('Ordinal_WSOCK32_12'); // network: not ported; negative on failure
+export const bind: (s: number, addr: SockAddrIn, addrLen: number) => number = unported('Ordinal_WSOCK32_2'); // 0 when bound
+export const closesocket: (s: number) => number = unported('Ordinal_WSOCK32_3');
+export const inet_addr: (dottedQuad: string) => number = unported('Ordinal_WSOCK32_10');
+export const ioctlsocket: (s: number, command: number, arg: Ref<number>) => number = unported('Ordinal_WSOCK32_12'); // negative on failure
 // The sender goes to `from`. Non-blocking: a result <= 0 means "nothing has arrived".
-export const recvfrom: (s: number, buf: Uint8Array, len: number, flags: number, from: SockAddrIn, fromLen: Ref<number>) => number = unported('Ordinal_WSOCK32_17'); // network: not ported
+export const recvfrom: (s: number, buf: Uint8Array, len: number, flags: number, from: SockAddrIn, fromLen: Ref<number>) => number = unported('Ordinal_WSOCK32_17');
 // The count sent; the callers compare it with len or test it for > 0.
-export const sendto: (s: number, buf: Uint8Array, len: number, flags: number, to: SockAddrIn, toLen: number) => number = unported('Ordinal_WSOCK32_20'); // network: not ported
-export const socket: (family: number, type: number, protocol: number) => number = unported('Ordinal_WSOCK32_23'); // network: not ported; -1 on failure
+export const sendto: (s: number, buf: Uint8Array, len: number, flags: number, to: SockAddrIn, toLen: number) => number = unported('Ordinal_WSOCK32_20');
+export const socket: (family: number, type: number, protocol: number) => number = unported('Ordinal_WSOCK32_23'); // -1 on failure
 // The name comes as a string or as the buffer gethostname filled.
-export const gethostbyname: (name: string | Uint8Array) => HostEnt | 0 = unported('Ordinal_WSOCK32_52'); // network: not ported
-export const gethostname: (buf: Uint8Array, len: number) => number = unported('Ordinal_WSOCK32_57'); // network: not ported; -1 on failure
-export const WSAStartup: (version: number, data: Uint8Array) => number = unported('Ordinal_WSOCK32_115'); // network: not ported; 0 when started, data[0..1] the version
-export const WSACleanup: () => number = unported('Ordinal_WSOCK32_116'); // network: not ported
+export const gethostbyname: (name: string | Uint8Array) => HostEnt | 0 = unported('Ordinal_WSOCK32_52');
+export const gethostname: (buf: Uint8Array, len: number) => number = unported('Ordinal_WSOCK32_57'); // -1 on failure
+export const WSAStartup: (version: number, data: Uint8Array) => number = unported('Ordinal_WSOCK32_115'); // 0 when started, data[0..1] the version
+export const WSACleanup: () => number = unported('Ordinal_WSOCK32_116');

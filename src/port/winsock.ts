@@ -1,5 +1,6 @@
 // Stand-ins that throw for the WSOCK32 byte-order calls of some CDatagram builders and readers and of
-// CStartNetScreen: those paths belong to network play, which needs real sockets and is not ported. The rest of the
+// CStartNetScreen: those paths belong to network play, which needs real sockets (not implemented: see "What stops it
+// running", CGameCommunication.ts). The rest of the
 // code calls the working byte swaps (htonl, htons, ntohl, ntohs from runtime/win32.ts, implemented in
 // host/wsock.ts). Which callers got a stand-in is not a rule of the original, where all of them call the same
 // WSOCK32 functions: it follows the earlier address-named port, which routed these calls to throwing stubs (for

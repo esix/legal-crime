@@ -9,9 +9,10 @@
 // internal library routines they depend on (_doprnt, _doscan, the float hooks, strtod, ...) are module-local
 // helpers. Every x87 ST value is an X87 (runtime/x87.ts).
 //
-// Simplifications: callers zero-initialise objects after operator new, so delete / free are no-ops; unbounded string
-// copies are ported literally but cannot overwrite neighbouring memory (see crtStrSink); the network threads
-// (_beginthread / _endthread) are not ported. Library state (the atexit stack, the shared struct tm) lives in this
+// Simplifications: objects are JS objects, zeroed by their class field initialisers and freed by the garbage collector,
+// so delete / free are no-ops (classes.ts, "Construction"); unbounded string copies are ported literally but cannot
+// overwrite neighbouring memory (see crtStrSink); _beginthread / _endthread throw, as the host has no threads (see
+// "What stops it running", CGameCommunication.ts). Library state (the atexit stack, the shared struct tm) lives in this
 // module, not in G, except the rand seed G.crtRandomState, which the ctype table reads alias.
 //
 // Operands. The game state has no flat memory, so a C pointer argument takes one of these forms (runtime/mem.ts):
@@ -1648,15 +1649,16 @@ export function crtAssert(expr: CText | 0, file: CText | 0, line: number): never
 }
 
 // Original: sub_46cc10 at 0x46cc10
-// Not ported: all five game callers are network thread starters.
-/** CRT _beginthread: network play is not ported; always throws. */
+// Not ported. Its three callers in the port start the network threads (the start methods of CCListCommunication,
+// CCUDPGameCommunication and CCUDPGameServerComm); the original's other two, sub_444258 and sub_445820, are not ported.
+/** CRT _beginthread: the host has no threads; always throws. */
 export function crtBeginThread(_startAddress: unknown, _stackSize: unknown, _argList: unknown): never {
     throw new Error('crtBeginThread (_beginthread): network threads are not ported (single-threaded host)');
 }
 
 // Original: sub_46cd58 at 0x46cd58
 // Not ported: noreturn; only network threads call it.
-/** CRT _endthread: network play is not ported; always throws. */
+/** CRT _endthread: the host has no threads; always throws. */
 export function crtEndThread(): never {
     throw new Error('crtEndThread (_endthread): network threads are not ported (single-threaded host)');
 }
