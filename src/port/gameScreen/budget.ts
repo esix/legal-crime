@@ -1,4 +1,6 @@
-// Game screen budget panel: the five budget sliders, their percentage curve and the favour bars.
+// Game screen budget panel: the five budget sliders, their percentage curve and the favour bars, and the local
+// player's cash and net income above them (CASH_TEXT, INCOME_TEXT). CGameScreen.runFrame draws the panel only while
+// the local player's racket economy is enabled (isRacketEconomyEnabled).
 // <imports>
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
@@ -27,6 +29,10 @@ const SLIDER_CURVE = {
 
 // Cash from 20,000,000 on is shown in thousands ("%sK").
 const CASH_IN_THOUSANDS_FROM = 20000000;
+
+// The cash and net income texts: x of the left edge, y of the top, and the width each is cut to.
+const CASH_TEXT = { x: 0x258, y: 0x18a, width: 0x69 };
+const INCOME_TEXT = { x: 0x258, y: 0x1a9, width: 0x69 };
 
 // Divisors of the four favour (green) bars under sliders 1..4: the bar is full at sqrt(points) / scale = 1.
 const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
@@ -194,7 +200,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
   let textBuf = "";
   let formatted = formatNumberWithSpaces(netIncome);
   textBuf = formatted;
-  showShadowedText(textBuf, 0x258, 0x1a9, 0x69, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+  showShadowedText(textBuf, INCOME_TEXT.x, INCOME_TEXT.y, INCOME_TEXT.width, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
   if (cash >= CASH_IN_THOUSANDS_FROM) {
     // truncating signed division
     formatted = formatNumberWithSpaces((cash / 0x3e8) | 0);
@@ -203,7 +209,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
     formatted = formatNumberWithSpaces(cash);
     textBuf = formatted;
   }
-  showShadowedText(textBuf, 0x258, 0x18a, 0x69, FONT.ARIAL24_BOLD, TEXT_COLOR.PALE_YELLOW);
+  showShadowedText(textBuf, CASH_TEXT.x, CASH_TEXT.y, CASH_TEXT.width, FONT.ARIAL24_BOLD, TEXT_COLOR.PALE_YELLOW);
   let i = 1;                                            // slider index 1..4
   let excess = 0;
   let maxWidth;                                         // int32 bar width
