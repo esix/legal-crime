@@ -3,7 +3,7 @@
 // own textBuf (a char[0x100] stack buffer in the original).
 // <imports>
 import { fillRect, textWidth } from "../../host/draw.ts";
-import { coverInFrame } from "../../host/overlay.ts";
+import { coverBlit } from "../../host/overlay.ts";
 import { G } from "../../runtime/globals.ts";
 import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt } from "../../runtime/mem.ts";
 import { CONNECT_STATUS } from "../classes.ts";
@@ -484,12 +484,8 @@ export function drawOnlinePlayerCount(screen: CStartNetScreen) {
   }
 }
 
-// The pictures below are drawn after the screen's texts: each also hides the HTML text under it (coverInFrame), as
+// The pictures below are drawn after the screen's texts: each also hides the HTML text under it (coverBlit), as
 // it hides the text it is drawn over.
-// The rectangle a blit of rect's size covers at (x, y).
-function coverBlit(rect: Rect, x: number, y: number) {
-  coverInFrame(x, y, (x + rect.right - rect.left) | 0, (y + rect.bottom - rect.top) | 0);
-}
 
 /** Blits the background left and right of the ticker strip again, which hides the ticker text outside the strip. */
 export function redrawTickerStripEdges(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {

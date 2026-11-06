@@ -4,7 +4,7 @@
 // Original: size 0x20, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { coverInFrame } from "../host/overlay.ts";
+import { coverBlit } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, uint16 } from "../runtime/mem.ts";
 import { CList, CMessageSendIcon, Rect } from "./classes.ts";
@@ -147,7 +147,7 @@ export class CMessageSendWindow {
         return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
-      coverInFrame(0x64, 0x64, 0x64 + 0x258, 0x64 + 0x190);   // the window hides HTML text drawn before it
+      coverBlit(srcRect, 0x64, 0x64);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;

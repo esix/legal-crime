@@ -3,7 +3,7 @@
 // Original: size 0xbc, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { coverInFrame } from "../host/overlay.ts";
+import { coverBlit } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, uint16 } from "../runtime/mem.ts";
 import { CGiveMoneyCommand, CList, CMoneyRecipient, CScrollBar, Rect } from "./classes.ts";
@@ -128,7 +128,7 @@ export class CMoneyWindow {
         return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
-      coverInFrame(0xc8, 0x96, 0xc8 + 0x190, 0x96 + 0x12c);   // the window hides HTML text drawn before it
+      coverBlit(srcRect, 0xc8, 0x96);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 1) {
         srcRect.left = 0;

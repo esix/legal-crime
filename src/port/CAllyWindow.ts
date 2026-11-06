@@ -4,7 +4,7 @@
 // Original: size 0x20, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
-import { coverInFrame } from "../host/overlay.ts";
+import { coverBlit } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, uint16 } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CList, CSetAllianceCommand, Rect } from "./classes.ts";
@@ -150,7 +150,7 @@ export class CAllyWindow {
         return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
-      coverInFrame(0xc8, 0x96, 0xc8 + 0x190, 0x96 + 0x17c);   // the window hides HTML text drawn before it
+      coverBlit(srcRect, 0xc8, 0x96);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;

@@ -13,6 +13,7 @@
 // screen coordinates.
 //
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
+import type { RectLike } from './display.ts';
 
 type Rect = [left: number, top: number, right: number, bottom: number];
 
@@ -71,6 +72,12 @@ export function isInFrame(el: HTMLElement): boolean {
 export function coverInFrame(left: number, top: number, right: number, bottom: number): void {
     for (const part of inFrame) part.covers.push([left, top, right, bottom]);
     stamp++;
+}
+
+// A picture blitted from the source rectangle src to (x, y) was drawn into the frame: coverInFrame for the rectangle
+// it fills.
+export function coverBlit(src: RectLike, x: number, y: number): void {
+    coverInFrame(x, y, (x + src.right - src.left) | 0, (y + src.bottom - src.top) | 0);
 }
 
 // The CSS clip-path showing the screen minus the covers ('' for none). The screen is cut into a grid along every

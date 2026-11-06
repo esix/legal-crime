@@ -23,7 +23,7 @@
 // <imports>
 import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
-import { coverInFrame } from "../host/overlay.ts";
+import { coverBlit } from "../host/overlay.ts";
 import { showSyncPanelText } from "../ui/screenMessages.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, idiv32, int16, ult } from "../runtime/mem.ts";
@@ -711,7 +711,7 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
   blitRect.right = 0x190;
   blitRect.bottom = 0xf4;
   if (backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64) === 0) {
-    coverInFrame(0xc8, 0x64, 0xc8 + 0x190, 0x64 + 0xf4);   // it hides the text of a message box drawn before it
+    coverBlit(blitRect, 0xc8, 0x64);   // it hides the text of a message box drawn before it
   }
 }
 
