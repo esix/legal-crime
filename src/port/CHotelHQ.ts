@@ -410,13 +410,14 @@ export class CHotelHQ extends CStaticObject {
         }
         const message = G.stringTable.getString(TEXT_GROUP.HQ, 0x30);   // "Mayor declares that FBI will start bribing investigations..."
         postGameMessage(MESSAGE_KIND.WARNING, NO_MESSAGE_POS, message);
+        // Cuts the bribe totals of every living player, the buyer included.
         const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-        let rival: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
-        while (rival !== 0) {
-          if (rival.isAlive() !== 0) {
-            rival.cutBribeTotals();
+        let listed: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
+        while (listed !== 0) {
+          if (listed.isAlive() !== 0) {
+            listed.cutBribeTotals();
           }
-          rival = players.seek(LIST_OP.NEXT, 0);
+          listed = players.seek(LIST_OP.NEXT, 0);
         }
         return;
       }
