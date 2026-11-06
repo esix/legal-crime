@@ -208,31 +208,31 @@ export class CCListCommunication {
           hasResponse = 0;
           // ---- wait for the replies
           for (;;) {
-            let msg: CDatagram | 0;
+            let received: CDatagram | 0;
             // handle every message received (until a challenge was answered)
             // Original bug: the receive runs before the hasResponse test, so after an answered challenge the next
             // datagram is received and then dropped (never handled nor deleted).
-            while ((msg = this.receiveDatagram()) !== 0 && hasResponse === 0) {
-              const type = msg.getMessageType();
+            while ((received = this.receiveDatagram()) !== 0 && hasResponse === 0) {
+              const type = received.getMessageType();
               if (type === DATAGRAM_TYPE.LICENCE_CHALLENGE) {
-                const challengeReply = msg.readLicenceChallenge();
+                const challengeReply = received.readLicenceChallenge();
                 if (challengeReply === null) {
-                  msg.buildLicenceInvalid();
-                  this.postAndFinish(msg);
+                  received.buildLicenceInvalid();
+                  this.postAndFinish(received);
                   return;
                 }
                 status = challengeReply.status;
                 challenge = challengeReply.challenge;
                 if (status !== 0) {
-                  msg.buildLicenceInvalid();
-                  this.postAndFinish(msg);
+                  received.buildLicenceInvalid();
+                  this.postAndFinish(received);
                   return;
                 }
                 hasResponse = 1;
                 stage = 1;
                 response = modularExponentiate(challenge, licenceWords, LICENCE_MODULUS);
               } else if (type === DATAGRAM_TYPE.LICENCE_REPLY) {
-                const loginReply = msg.readLicenceReply();
+                const loginReply = received.readLicenceReply();
                 let statusWord = -1;                      // a reply that does not parse is invalid
                 if (loginReply !== null) {
                   status = loginReply.status;
@@ -240,26 +240,26 @@ export class CCListCommunication {
                   this.sessionId = loginReply.sessionId;
                   statusWord = int16(status);
                   if (statusWord === LICENCE_STATUS.OK) {
-                    msg.destroy(1);
+                    received.destroy(1);
                     return;
                   }
                   if (statusWord === LICENCE_STATUS.IN_USE) {
-                    msg.buildLicenceInUse();
-                    this.postAndFinish(msg);
+                    received.buildLicenceInUse();
+                    this.postAndFinish(received);
                     return;
                   }
                 }
                 if (statusWord !== LICENCE_STATUS.PENDING) {
-                  msg.buildLicenceInvalid();
-                  this.postAndFinish(msg);
+                  received.buildLicenceInvalid();
+                  this.postAndFinish(received);
                   return;
                 }
                 stage = 2;
                 waitCount = 0;
                 retryCount = 0;
-                msg.destroy(1);
+                received.destroy(1);
               } else {
-                this.postIfLocked(msg);
+                this.postIfLocked(received);
               }
             }
             Sleep(HANDSHAKE_SLEEP_MS);
