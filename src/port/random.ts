@@ -5,8 +5,9 @@
 // replays fail.
 // The clock is a game input too. clock() seeds rand() (CMapSetupControl.randomSeed, passed to srand when the control
 // runs) and, in CAIPlayer.initAIPlayer, the AI LCG and businessPreference; the clock also picks the timed-effects week
-// jitter (CPlayer.onAddedToWorld), the FBI reports' rival and kind (player/fbiReports.ts), the countdown below and some
-// sounds (business/capture.ts, character/combat.ts and animation.ts, CPoliceArrestCommand.ts). Replays are
+// jitter (CPlayer.onAddedToWorld), the FBI reports' rival and kind (player/fbiReports.ts), the countdown below, some
+// sounds (business/capture.ts, character/combat.ts and animation.ts, CPoliceArrestCommand.ts), the music track
+// (CCDAudio.pickNextTrack) and the main-menu and game-end animations (CMainMenuScreen, CGameEndScreen). Replays are
 // deterministic only because test/env.mjs's clock is virtual (see there for what moves it).
 // <imports>
 import { G } from "../runtime/globals.ts";
