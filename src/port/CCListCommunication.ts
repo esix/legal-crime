@@ -187,7 +187,8 @@ export class CCListCommunication {
       }
       // ---- each licence server
       for (;;) {
-        // Same 16-byte copy as above: address fields field-wise, the trailing 8 bytes zeroed into sin_zero.
+        // Same 16-byte copy as in continueWithoutLicence: address fields field-wise, the trailing 8 bytes zeroed into
+        // sin_zero.
         // Divergence: in the original those heap bytes are whatever operator new left there.
         addrItem.copyAddressTo(this.licenceServerAddress);
         this.licenceServerAddress.sinZero.fill(0);            // sin_zero
