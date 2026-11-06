@@ -14,9 +14,11 @@
 //
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
 
+type Rect = [left: number, top: number, right: number, bottom: number];
+
 interface Part {
     wrapper: HTMLElement;      // div.part, a child of #ui
-    covers: string[];          // the holes of its clip in the frame being drawn ("l t, r t, r b, l b, l t")
+    covers: Rect[];            // the pictures drawn over it in the frame being drawn
 }
 
 const parts = new Map<HTMLElement, Part>();   // every part ever added to the layer
@@ -47,7 +49,28 @@ export function isInFrame(el: HTMLElement): boolean {
 
 // A picture covering [left, right) x [top, bottom) was drawn into the frame: the parts added so far are hidden there.
 export function coverInFrame(left: number, top: number, right: number, bottom: number): void {
-    for (const part of inFrame) part.covers.push(`${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px`);
+    for (const part of inFrame) part.covers.push([left, top, right, bottom]);
+}
+
+// The CSS clip-path showing the screen minus the covers ('' for none). The screen is cut into a grid along every
+// cover edge; the cells no cover contains are the visible area, listed as one polygon whose loops are joined at the
+// corner 0 0 and filled by the even-odd rule (the cells do not overlap, so each is filled once).
+function clipPath(covers: Rect[]): string {
+    if (covers.length === 0) return '';
+    const edges = (i: number, j: number, size: number) => [...new Set([0, size, ...covers.flatMap((c) => [c[i], c[j]])])]
+        .map((v) => Math.min(Math.max(v, 0), size)).sort((p, q) => p - q);
+    const xs = edges(0, 2, 800), ys = edges(1, 3, 600);
+    const loops: string[] = [];
+    for (let j = 0; j + 1 < ys.length; j++) {
+        for (let i = 0; i + 1 < xs.length; i++) {
+            const [l, t, r, b] = [xs[i], ys[j], xs[i + 1], ys[j + 1]];
+            if (l === r || t === b) continue;
+            if (covers.some((c) => c[0] <= l && r <= c[2] && c[1] <= t && b <= c[3])) continue;
+            loops.push(`${l}px ${t}px, ${r}px ${t}px, ${r}px ${b}px, ${l}px ${b}px, ${l}px ${t}px`);
+        }
+    }
+    if (loops.length === 0) return 'inset(50%)';   // covered entirely
+    return `polygon(evenodd, 0px 0px, ${loops.join(', 0px 0px, ')}, 0px 0px)`;
 }
 
 // Shows the parts of the frame just drawn, in drawing order and clipped by what covers them, and hides the others;
@@ -63,10 +86,7 @@ export function presentOverlay(): void {
         shown = inFrame;
     }
     for (const part of inFrame) {
-        // the screen with a hole per cover: one polygon, each hole reached from and left back to the corner 0 0,
-        // filled by the even-odd rule
-        const clip = part.covers.length === 0 ? ''
-            : `polygon(evenodd, 0px 0px, 800px 0px, 800px 600px, 0px 600px, 0px 0px, ${part.covers.join(', 0px 0px, ')}, 0px 0px)`;
+        const clip = clipPath(part.covers);
         if (part.wrapper.style.clipPath !== clip) part.wrapper.style.clipPath = clip;
         part.covers = [];
     }
