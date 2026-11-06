@@ -61,8 +61,9 @@ export const SLIDERS = [
 ];
 
 // CGameScreen.hoveredMenuButton: the game menu is closed (CLOSED), open with no item hovered (NONE, also while the
-// menu button is pressed), or open with that item hovered. The item labels are artwork: each value from NONE to QUIT
-// has its own picture of the whole menu in Menu.bmp (MENU_PICTURE), so a new item needs new pictures for all of them.
+// menu button is pressed), or open with that item hovered. The item labels are artwork: Menu.bmp has a picture of
+// the whole menu for each value from NONE to QUIT (MENU_PICTURE), so a new item means redrawing them all and adding
+// one, and raising drawMenuStrip's limit of 7.
 export const MENU_HOVER = { CLOSED: -1, NONE: 0, ALLIES: 1, MESSAGE: 2, RANK: 3, MONEY: 4, HELP: 5, RESTART: 6, QUIT: 7 };
 
 // Pics\Menu.bmp holds the open menu as a grid of pictures, 4 to a row: the picture of hoveredMenuButton h is in
