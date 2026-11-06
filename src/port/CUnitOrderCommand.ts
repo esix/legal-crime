@@ -4,7 +4,7 @@
 // Execute the mode is copied into actionMode.
 // Original: vtable 0x483a60, size 0x60.
 // <imports>
-import { int16, ugt } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { CMovementCommand, FACTORY_EVENT, ORDER_MODE, SOUND_EVENT, setClass } from "./classes.ts";
 import { FACTORY_ID, KIND, WORLD_LIST } from "./ids.ts";
 // </imports>
@@ -72,26 +72,24 @@ export class CUnitOrderCommand extends CMovementCommand {
         }
         this.actor.setCurrentCommand(this);
         const mode = this.actionMode;
-        if (!ugt(mode, 4)) {
-          switch (mode) {
-            case ORDER_ACTION.ATTACK_TARGET:
-              this.actor.setOrderTarget(this.destination);
-              this.actor.setOrderMode(ORDER_MODE.DEFAULT);
-              break;
-            case ORDER_ACTION.MOVE:
-            case ORDER_ACTION.MOVE_ENGAGE:
-              this.actor.setOrderTarget(0);
-              this.actor.setOrderMode(ORDER_MODE.DEFAULT);
-              break;
-            case ORDER_ACTION.ATTACK:
-              this.actor.setOrderTarget(this.destination);
-              this.actor.setOrderMode(ORDER_MODE.PURSUE);
-              break;
-            case ORDER_ACTION.FRENZY:
-              this.actor.setOrderTarget(this.destination);
-              this.actor.setOrderMode(ORDER_MODE.FRENZY);
-              break;
-          }
+        switch (mode) {
+          case ORDER_ACTION.ATTACK_TARGET:
+            this.actor.setOrderTarget(this.destination);
+            this.actor.setOrderMode(ORDER_MODE.DEFAULT);
+            break;
+          case ORDER_ACTION.MOVE:
+          case ORDER_ACTION.MOVE_ENGAGE:
+            this.actor.setOrderTarget(0);
+            this.actor.setOrderMode(ORDER_MODE.DEFAULT);
+            break;
+          case ORDER_ACTION.ATTACK:
+            this.actor.setOrderTarget(this.destination);
+            this.actor.setOrderMode(ORDER_MODE.PURSUE);
+            break;
+          case ORDER_ACTION.FRENZY:
+            this.actor.setOrderTarget(this.destination);
+            this.actor.setOrderMode(ORDER_MODE.FRENZY);
+            break;
         }
       }
       const target = this.destination;

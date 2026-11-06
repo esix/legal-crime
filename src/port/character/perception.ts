@@ -1,7 +1,7 @@
 // CCharacter's periodic scan: the vision mask and map reveal, the search for the nearest target, and what the
 // unit does about it (attack, order an attack, or step off a crowded cell).
 // <imports>
-import { highInt16, int16, pack16, ugt } from "../../runtime/mem.ts";
+import { highInt16, int16, pack16 } from "../../runtime/mem.ts";
 import { ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
 import { FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { randomBelow } from "../random.ts";
@@ -272,9 +272,6 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
   }
   character.attackTickCount = 0;
   const actionMode = (command as CUnitOrderCommand).getActionMode();
-  if (ugt(actionMode, 4)) {
-    return false;
-  }
   switch (actionMode) {
     case ORDER_ACTION.MOVE: {
       const defaultMode = character.getDefaultOrderMode();
@@ -348,8 +345,9 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
       engage(character, 1, ORDER_MODE.FRENZY, nearestCellObj, true);
       return true;
     }
+    default:
+      return false;
   }
-  return false;                                // not reached: every mode 0..4 has a case
 }
 
 // Part of scanSurroundings in the original.

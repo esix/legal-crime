@@ -23,7 +23,7 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { NULL, idiv32, int16, uge, ugt, uint16, ule, ult } from "../runtime/mem.ts";
+import { NULL, idiv32, int16, uge, uint16, ule, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
@@ -354,7 +354,7 @@ export class CCharacter extends CMobileObject {
     // Starts one step in a DIRECTION (16-bit); returns the step duration.
     stepInDirection(direction: number, unused: number) {
       const dir = int16(direction);
-      switch (ugt(dir, 3) ? -1 : dir) {
+      switch (dir) {
         case DIRECTION.X_MINUS:
           this.actionState = ACTION_STATE.WALK_X_MINUS;
           this.stepCountdown = int16(getAppTicksPerSecond());
