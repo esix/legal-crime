@@ -1,11 +1,12 @@
-{ "duration": 157800, "steps": [
-  {"cheat": "unlockEpisodes", "args": [20], "t": 1000},
-  {"click": [400, 170], "t": 2000},
-  {"click": [750, 440], "t": 4200},
+{ "description": "Episodes one after another through the scenario and end screens: ep3 played to its end with cheated money and influence and one click at (745, 540); ep1, ep2, ep10 and ep13 won with the win cheat; ep6 left through the game menu.",
+  "duration": 157800, "steps": [
+  {"note": "every episode selectable (config.highestEpisode = 20)", "cheat": "unlockEpisodes", "args": [20], "t": 1000},
+  {"note": "main menu: Single player", "click": [400, 170], "t": 2000},
+  {"note": "scenario screen: episode index down (previous episode)", "click": [750, 440], "t": 4200},
   {"shot": "ep3-sel", "t": 4500},
-  {"click": [250, 543], "t": 4600},
+  {"note": "scenario screen: Start", "click": [250, 543], "t": 4600},
   {"shot": "ep3-tip", "t": 12100},
-  {"click": [400, 430], "t": 12200},
+  {"note": "OK of the Tip of the Lesson window", "click": [400, 430], "t": 12200},
   {"cheat": "addMoney", "args": [2000000], "t": 13700},
   {"cheat": "maxInfluence", "t": 14000},
   {"shot": "ep3-hq", "t": 15500},

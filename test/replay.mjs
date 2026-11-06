@@ -8,11 +8,16 @@
 //
 //   node test/replay.mjs                    run every scenario in test/scenarios, compare with test/golden
 //   node test/replay.mjs --record           (re)write the golden files
+//   node test/replay.mjs menu --record      (re)write one golden only (npm run test:record -- menu)
 //   node test/replay.mjs menu --shots out/  one scenario; also write PNGs for its "shot" steps to out/
 //   node test/replay.mjs menu --every 1000 --shots out/   PNG every 1000 virtual ms (exploring a scenario)
 //   node test/replay.mjs --dist             run the production bundle (dist/, after npm run build) instead of src/
 //   node test/replay.mjs --logic            compare everything except the frame pictures (state, audio, cursor and
 //                                           the number of frames), for rendering changes
+// Adding a scenario: write test/scenarios/<name>.json (the steps are described above buildInputs), look at it with
+// `node test/replay.mjs <name> --every 1000 --shots out/`, record that name alone, then run all scenarios: the others
+// must still pass. The new golden is whatever the current code does: the harness cannot assert a value (the state is a
+// hash, and steps have no expectations), so it only detects a later change. Check the shots before recording.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -296,6 +301,12 @@ function hashStr(s) {
 // (down at t just before it, up at t + 50 just after it), since the game reads Ctrl with GetKeyState and every event
 // reporting Ctrl released clears its key state (src/host/input.ts). down/up press or release one key on its own; a
 // modifier held that way (Shift/Control/Alt, Left or Right) is reported by every later mouse and key event until its up.
+// A scenario is { duration, steps }. Other keys, at the top or in a step with an action, are not read: the scenarios
+// use "description" and "note".
+// Most scenarios start a game with the same clicks: [400,170] main menu Single player (CMainMenuScreen, row 0);
+// [750,110] / [750,440] the scenario screen's episode index up / down (CScenarioScreen, SCEN_INDEX_UP / DOWN: next /
+// previous episode; the up arrow stops at config.highestEpisode, which the unlockEpisodes cheat raises); [250,543] its
+// Start (SCEN_BUTTONS[0]); [400,430] OK of the "Tip of the Lesson" window the game opens with (CInfoWindow).
 function buildInputs(sc, env) {
     const inputs = [], shotAt = [];
     let x = 0, y = 0;

@@ -1,4 +1,5 @@
-{ "duration": 24000, "steps": [
+{ "description": "No game: the preferences screen (a text box edited), back, the credits and the multiplayer button's licence screen (shots prefs, back, credits, after-credits, internet).",
+  "duration": 24000, "steps": [
   {"t": 1500, "move": [400, 255]},
   {"t": 2000, "click": [400, 340]},
   {"t": 3500, "click": [410, 298]},

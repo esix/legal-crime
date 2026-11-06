@@ -1,7 +1,8 @@
-{ "duration": 63000, "steps": [
-  {"t": 1000, "cheat": "unlockEpisodes", "args": [20]},
-  {"t": 2000, "click": [400, 170]},
-  {"t": 4200, "click": [750, 110]},
+{ "description": "ep15: ten hit men (addTroop 9) sent to attack with Shift+A until the game is lost, then the end screen, the scenario screen and the main menu.",
+  "duration": 63000, "steps": [
+  {"note": "every episode selectable (config.highestEpisode = 20)", "t": 1000, "cheat": "unlockEpisodes", "args": [20]},
+  {"note": "main menu: Single player", "t": 2000, "click": [400, 170]},
+  {"note": "scenario screen: episode index up (next episode), repeated", "t": 4200, "click": [750, 110]},
   {"t": 4500, "click": [750, 110]},
   {"t": 4800, "click": [750, 110]},
   {"t": 5100, "click": [750, 110]},
@@ -12,8 +13,8 @@
   {"t": 6600, "click": [750, 110]},
   {"t": 6900, "click": [750, 110]},
   {"t": 7200, "click": [750, 110]},
-  {"t": 8500, "click": [250, 543]},
-  {"t": 16000, "click": [400, 430]},
+  {"note": "scenario screen: Start", "t": 8500, "click": [250, 543]},
+  {"note": "OK of the Tip of the Lesson window", "t": 16000, "click": [400, 430]},
   {"t": 17000, "cheat": "addMoney", "args": [5000000]},
   {"t": 17200, "cheat": "addTroop", "args": [9, 10]},
   {"t": 18000, "drag": [300, 140, 520, 260]},

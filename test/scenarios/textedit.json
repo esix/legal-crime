@@ -1,4 +1,5 @@
-{ "duration": 16000, "steps": [
+{ "description": "No game: editing the preferences screen's text box (typing, arrows, Backspace, Shift, Tab), then leaving the screen and opening it again (shots edited, reopened).",
+  "duration": 16000, "steps": [
   {"t": 1500, "move": [400, 255]},
   {"t": 2000, "click": [400, 340]},
   {"t": 3500, "click": [410, 298]},

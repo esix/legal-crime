@@ -1,4 +1,5 @@
-{ "duration": 38400, "steps": [
+{ "description": "No game: the preferences screen (a text box and three rows of slider clicks and drags), the scenario screen's scroll bar, the credits and the licence screen's fields (shots prefs, campaign, credits, licence).",
+  "duration": 38400, "steps": [
   {"move": [400, 300], "t": 1500},
   {"click": [400, 340], "t": 1800},
   {"click": [530, 222], "t": 3300},

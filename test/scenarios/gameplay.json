@@ -1,7 +1,9 @@
 {
+"description": "ep4: cheated money and troops of nine types, clicks and orders, a win with the win cheat and the screens after it (shots tips, east, later, won, after-win, people, menu, carnival, after-quit, exited).",
 "duration": 195000,
 "steps": [
 {
+"note": "main menu: Single player",
 "t": 2000,
 "click": [
 400,
@@ -9,6 +11,7 @@
 ]
 },
 {
+"note": "scenario screen: Start",
 "t": 4000,
 "click": [
 250,
@@ -16,6 +19,7 @@
 ]
 },
 {
+"note": "OK of the Tip of the Lesson window",
 "t": 10000,
 "click": [
 400,
