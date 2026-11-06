@@ -127,7 +127,7 @@ export function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: 
 // finished (STOP posted at once).
 export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, lParam: LParam): number {
     if (Msg === MCI_PLAY) {
-        // Deliberate deviation: the absent .avi is treated as a video of zero length that has finished playing,
+        // Divergence: the absent .avi is treated as a video of zero length that has finished playing,
         // so the game takes the path it takes after Welcome.avi / Final.avi end: MCIWnd (style 0x10a has
         // MCIWNDF_NOTIFYMODE 0x100) posts MCIWNDM_NOTIFYMODE 0x4c8 to its parent with wParam = the MCIWnd HWND and
         // lParam = the new mode MCI_MODE_STOP 0x20d (the game's handler tests only lParam == 0x20d). On a real
