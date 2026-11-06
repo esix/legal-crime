@@ -11,7 +11,8 @@
 //     CStaticObject: fixed to a cell: CRoad (CRoad_S), CEmptyLot (_G, _I, Sprite), CBusinessBuilding, CHotelHQ (a
 //       player's HQ), CPoliceStation, CResidentialBuilding (2), CFootprintObject (dead code), CBlockBase →
 //       CCityBlock (a city block of cells).
-//     CMobileObject: moves between cells: CCharacter (gangster units; CCadillac, the car), CCop, CPoliceCar.
+//     CMobileObject: moves between cells: CCharacter (gangster units; CCadillac, the car), CCop (never
+//       spawned: dead code), CPoliceCar.
 //   CPlayer: cash, economy, bribes and favours, relations; CLocalPlayer (the human here), CAIPlayer.
 //   CFactoryObject: objects that CWorld.issueCommand runs or schedules and that travel in network / file streams,
 //     created from their factory id by objectFactory.ts.

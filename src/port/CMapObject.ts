@@ -514,6 +514,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_402970 at 0x402970
+    // Only CCop.scanSurroundings asks, and no cop is ever created (see CPoliceStation).
     /** Whether a cop at the cell is in range of this object (the HQ: closer than 2.1; mobile objects: never). */
     isInRangeOfCell(cellPos: number) {
       return 1;

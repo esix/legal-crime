@@ -905,7 +905,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Vtable slot +0x1a0, which CCharacter fills with arrest. CCop.arrestTarget calls it through the slot with a stray
-    // argument, which arrest never reads.
+    // argument, which arrest never reads. No cop is ever created (see CPoliceStation), so this never runs.
     arrestSlot(unusedArg: number) {
       this.arrest();
     }

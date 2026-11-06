@@ -556,7 +556,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422e50 at 0x422e50
     // Always 0. CCop.scanSurroundings asks it about each owned illegal business in range before reporting the business
-    // (COP_REPORT.SAW_RACKET), so cops never report a racket.
+    // (COP_REPORT.SAW_RACKET), so cops never report a racket. (No cop is ever created anyway: see CPoliceStation.)
     /** Whether a cop that sees this owned racket reports it to its station (never). */
     isReportableToCops() {
       return 0;
@@ -890,7 +890,8 @@ export class CBusinessBuilding extends CStaticObject {
     // The vtable slot +0x1a0 (arrestSlot) that CCharacter fills with arrest; CCop.arrestTarget calls it through it.
     // Here the slot holds getDistrictIncomeFactor (sub_420e70), which stores its result through a float* argument.
     // CCop.arrestTarget is its only caller and passes 0x1b (the sound id left on the stack), so the original writes to
-    // address 0x1b: an access violation. The port throws at the same point, as the reference port did.
+    // address 0x1b: an access violation. The port throws at the same point, as the reference port did. No cop is
+    // ever created (see CPoliceStation), so this never runs.
     arrestSlot(outFactor: number): never {
       this.getDistrictIncomeFactor();   // the district class lookup runs before the store, as in the original
       throw new Error('CBusinessBuilding.arrestSlot: getDistrictIncomeFactor stores through its float* argument 0x' + outFactor.toString(16) +

@@ -1,4 +1,6 @@
-// A police station building: spawns two cops and directs their patrol and pursuit orders. Base CStaticObject.
+// A police station building (base CStaticObject): the police cars of raids and arrests start at the nearest one
+// and drive back to it (findNearestPoliceStation). Its cop code (SPAWN_COPS, issueCopOrders, COP_REPORT) is dead:
+// no code schedules SPAWN_COPS (nor does the original), so no cop is ever created and none of it runs.
 // Original: vtable 0x47cc3c, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -14,7 +16,7 @@ import type { CCityBlock, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld }
 
 /** Timer event codes of CPoliceStation (other codes go to the base class). */
 const POLICE_STATION_EVENT = {
-    /** Spawn the station's two cops. */
+    /** Spawn the station's two cops (never scheduled). */
     SPAWN_COPS: 0x3ea,
 } as const;
 
@@ -155,9 +157,9 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429e02 at 0x429e02
-    // The event code (a COP_REPORT) is read as int16. PATROL / ARREST_DONE send the cop to a random cell about 25
-    // cells away, ORDER_DONE / RAID_DONE back to the station, SAW_RACKET / SAW_FIGHT cancel its order and send it
-    // after target (a building or a unit under attack).
+    // Dead code: no cop exists (see the header). The event code (a COP_REPORT) is read as int16. PATROL /
+    // ARREST_DONE send the cop to a random cell about 25 cells away, ORDER_DONE / RAID_DONE back to the station,
+    // SAW_RACKET / SAW_FIGHT cancel its order and send it after target (a building or a unit under attack).
     /** Handles a cop's report event and schedules a new patrol/pursuit order for it. */
     issueCopOrders(cop: CCop, eventCode: number, target: CMapObject | 0) {
       const code = int16(eventCode);

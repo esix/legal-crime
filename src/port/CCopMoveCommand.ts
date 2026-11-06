@@ -1,6 +1,7 @@
 // Order for a cop to walk to a destination (base CMovementCommand); adds no fields of its own. Its arrival action
 // (raid, arrest or report) is in CCop.setCurrentCommand(0), which finishCommand reaches, and so does cancelCommand
-// (see CMovementCommand).
+// (see CMovementCommand). Only CPoliceStation's cop code creates it and it has no factory case, so like CCop it never
+// runs.
 // Original: vtable 0x480b1c, size 0x5c.
 // <imports>
 import { int16 } from "../runtime/mem.ts";

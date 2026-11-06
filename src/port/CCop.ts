@@ -1,5 +1,6 @@
 // A police officer belonging to a police station: scans the cells around it for illegal businesses and fights,
-// raids businesses and arrests attackers. A CMobileObject.
+// raids businesses and arrests attackers. A CMobileObject. No code schedules CPoliceStation's SPAWN_COPS, so no cop is
+// ever created and none of this runs (the police cars of raids and arrests are CPoliceCar).
 // Original: vtable 0x480858, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
@@ -50,11 +51,11 @@ export class CCop extends CMobileObject {
     arrestTarget(target: CCharacter | CBusinessBuilding) {
       playGameSound(SOUND.POLICE_ARREST1, 0);
       // The original calls the slot with the sound id (0x1b) still on the stack as its argument.
-      // Original bug: the only caller (setCurrentCommand) gets here when the target is under attack, i.e. a
-      // CBusinessBuilding or a CCharacter/CCadillac. CCharacter/CCadillac ignore the argument. CBusinessBuilding
-      // takes it as a float* out-param and stores through it: an access violation at address 0x1b, which crashes the
-      // original (CBusinessBuilding.arrestSlot throws there). Which one occurs depends on the assigned command's
-      // target.
+      // Original bug (unreachable: no cop exists): the only caller (setCurrentCommand) gets here when the target is
+      // under attack, i.e. a CBusinessBuilding or a CCharacter/CCadillac. CCharacter/CCadillac ignore the argument.
+      // CBusinessBuilding takes it as a float* out-param and stores through it: an access violation at address 0x1b,
+      // which would crash the original (CBusinessBuilding.arrestSlot throws there). Which one occurs depends on the
+      // assigned command's target.
       target.arrestSlot(SOUND.POLICE_ARREST1);
     }
 
