@@ -97,9 +97,8 @@ export class CHudButton {
       const line2 = text.slice(line1Len + 1);
       // The lines go into the HTML layer (ui/labels.ts) instead of the frame. The original draws each with GDI text
       // output in ARIAL16, its shadow first (0x101010, 2 pixels right and down), then the text in 0x00ffff: line 1 at
-      // (0xe8, 0x22b), line 2 at (0xe8, 0x23a); neither is cut to a width.
-      // Divergence: a line too long for the screen runs on past its right edge onto the page around the canvas (the
-      // HTML layer does not clip its parts); the original's back buffer stops it at x 800.
+      // (0xe8, 0x22b), line 2 at (0xe8, 0x23a); neither is cut to a width, so a long line stops at the screen's right
+      // edge (#ui clips to 800x600, as the back buffer does).
       const textColor = 0x00ffff;
       showLabel({ text: text.slice(0, line1Len), x: 0xe8, y: 0x22b, width: null, font: "arial16",
         color: cssFromColorref(textColor), align: "left", shadow: true });

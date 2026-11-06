@@ -9,13 +9,13 @@
   <style>
     /* An 800x600 canvas scaled by a whole factor to fit the window (in fullscreen, Alt+Enter, to fill the screen),
        with nothing else on the page (no added start screen), and the HTML layer #ui over it (src/host/overlay.ts; styles in src/ui/ui.css),
-       laid out in the same 800x600 pixels and scaled by the same factor. src/port_main.ts sets the canvas size and the
-       layer's scale. */
+       laid out in the same 800x600 pixels, clipped to them as the back buffer clips text, and scaled by the same factor.
+       src/port_main.ts sets the canvas size and the layer's scale. */
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
     body { display: flex; align-items: center; justify-content: center; }
     #stage { position: relative; }
     canvas { display: block; width: 800px; height: 600px; image-rendering: pixelated; }
-    #ui { position: absolute; left: 0; top: 0; width: 800px; height: 600px; transform-origin: 0 0; pointer-events: none; }
+    #ui { position: absolute; left: 0; top: 0; width: 800px; height: 600px; transform-origin: 0 0; pointer-events: none; overflow: hidden; }
     /* Load errors only (boot failure); hidden otherwise. */
     #err { position: fixed; left: 8px; top: 8px; margin: 0; color: #f44; font: 12px monospace; white-space: pre-wrap; }
   </style>
