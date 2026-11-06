@@ -4,13 +4,15 @@
 // Original: size 0x20, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
+import { coverInFrame } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, uint16 } from "../runtime/mem.ts";
 import { CList, CMessageSendIcon, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { showIconNames } from "../ui/iconNames.ts";
+import type { IconName } from "../ui/iconNames.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
@@ -128,8 +130,8 @@ export class CMessageSendWindow {
 
     // Original: sub_45d3e0 at 0x45d3e0
     // Pass 1 drops icons of players who left; pass 2 blits each icon (the dragged one with the alternate source
-    // rect); pass 3 draws each player's name.
-    /** Draws the background, hovered button, player icons and their names; drops dead players. */
+    // rect); pass 3 shows each player's name.
+    /** Draws the background, hovered button and player icons, shows their names; drops dead players. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       // Win32 RECT {left, top, right, bottom}, passed to drawSurface.
@@ -145,6 +147,7 @@ export class CMessageSendWindow {
         return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
+      coverInFrame(0x64, 0x64, 0x64 + 0x258, 0x64 + 0x190);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
@@ -196,6 +199,10 @@ export class CMessageSendWindow {
           item = iconList.moveNext();
         } while (item !== 0);
       }
+      // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
+      // drawShadowedTextAligned in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y + 0x1e, at most 0x96
+      // wide.
+      const names: IconName[] = [];
       const nameList = this.playerItems;
       item = nameList.moveFirst();
       if (item !== 0) {
@@ -204,11 +211,12 @@ export class CMessageSendWindow {
           if (name !== 0) {
             const nameY = (item.getIconY() + 0x1e) | 0;
             const nameX = (item.getIconX() + 0xf) | 0;
-            drawShadowedTextAligned(backBuffer, name, nameX, nameY, 0x96, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+            names.push({ name, x: nameX, y: nameY });
           }
           item = nameList.moveNext();
         } while (item !== 0);
       }
+      showIconNames("message", names);
     }
 
     // Original: sub_45d686 at 0x45d686

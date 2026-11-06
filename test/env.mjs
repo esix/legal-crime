@@ -84,12 +84,12 @@ class Element {
     }
 }
 const uiEl = new Element('div');
-// The visible part of the layer as text: tag.class, a clip if any, then [text] and the children, hidden elements
-// left out.
+// The visible part of the layer as text: tag.class, the inline style if any (position, clip), then [text] and the
+// children, hidden elements left out.
 function describe(el) {
     if (el.hidden) return '';
-    const clip = el.style.clipPath ? `{${el.style.clipPath}}` : '';
-    return `${el.tagName}.${el.className}${clip}[${el.text}](${el.children.map(describe).join('')})`;
+    const style = Object.entries(el.style).filter(([, v]) => v !== '').sort().map(([k, v]) => `${k}:${v}`).join(';');
+    return `${el.tagName}.${el.className}${style ? `{${style}}` : ''}[${el.text}](${el.children.map(describe).join('')})`;
 }
 // The visible parts of the layer ('' when it shows nothing, so such frames hash as the picture alone).
 const describeLayer = () => uiEl.children.map(describe).join('');

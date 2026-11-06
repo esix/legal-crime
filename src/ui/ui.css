@@ -87,3 +87,12 @@
   position: absolute; left: 301px; top: 236px; width: 80px;
   font: var(--arial16-bold); color: var(--yellow); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
 }
+
+/* The names under the player icons of the alliance and message windows (CAllyWindow, CMessageSendWindow), placed in
+   screen coordinates by ui/iconNames.ts: 150 pixels wide, centred under the icon. */
+.icon-names { position: absolute; left: 0; top: 0; width: 800px; height: 600px; text-shadow: var(--shadow); }
+.icon-names .name {
+  position: absolute; width: 150px; text-align: center;
+  font: var(--arial16); color: var(--green); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
+}
+.icon-names .name[hidden] { display: none; }

@@ -4,13 +4,15 @@
 // Original: size 0x20, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
+import { coverInFrame } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, uint16 } from "../runtime/mem.ts";
 import { CAllyWindowIcon, CList, CSetAllianceCommand, Rect } from "./classes.ts";
 import { LIST_INSERT, LIST_OP, RELATION, WORLD_LIST } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { showIconNames } from "../ui/iconNames.ts";
+import type { IconName } from "../ui/iconNames.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
@@ -132,8 +134,8 @@ export class CAllyWindow {
 
     // Original: sub_45ba83 at 0x45ba83
     // Blits the background and the hovered button, removes and deletes every item whose player is gone, blits each
-    // item's icon (the dragged item with a different source rect), then draws each item's name.
-    /** Draws the background, hovered button, player icons and their names; drops dead players. */
+    // item's icon (the dragged item with a different source rect), then shows each item's name.
+    /** Draws the background, hovered button and player icons, shows their names; drops dead players. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       const srcRect = new Rect();                          // stack-local SDK struct
@@ -148,6 +150,7 @@ export class CAllyWindow {
         return;
       }
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
+      coverInFrame(0xc8, 0x96, 0xc8 + 0x190, 0x96 + 0x17c);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
@@ -199,6 +202,10 @@ export class CAllyWindow {
           item = iconList.moveNext();
         } while (item !== 0);
       }
+      // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
+      // drawShadowedTextAligned in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y + ICON_SIZE, at most 0x96
+      // wide.
+      const names: IconName[] = [];
       const nameList = this.playerItems;
       item = nameList.moveFirst();
       if (item !== 0) {
@@ -207,11 +214,12 @@ export class CAllyWindow {
           if (name !== 0) {
             const nameY = (item.getIconY() + ICON_SIZE) | 0;
             const nameX = (item.getIconX() + 0xf) | 0;
-            drawShadowedTextAligned(backBuffer, name, nameX, nameY, 0x96, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+            names.push({ name, x: nameX, y: nameY });
           }
           item = nameList.moveNext();
         } while (item !== 0);
       }
+      showIconNames("ally", names);
     }
 
     // Original: sub_45bd30 at 0x45bd30
