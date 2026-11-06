@@ -61,8 +61,13 @@ export const SLIDERS = [
 ];
 
 // CGameScreen.hoveredMenuButton: the game menu is closed (CLOSED), open with no item hovered (NONE, also while the
-// menu button is pressed), or open with that item hovered.
+// menu button is pressed), or open with that item hovered. The item labels are artwork: each value from NONE to QUIT
+// has its own picture of the whole menu in Menu.bmp (MENU_PICTURE), so a new item needs new pictures for all of them.
 export const MENU_HOVER = { CLOSED: -1, NONE: 0, ALLIES: 1, MESSAGE: 2, RANK: 3, MONEY: 4, HELP: 5, RESTART: 6, QUIT: 7 };
+
+// Pics\Menu.bmp holds the open menu as a grid of pictures, 4 to a row: the picture of hoveredMenuButton h is in
+// column h % 4 and row h / 4 (drawMenuStrip).
+export const MENU_PICTURE = { width: 0x5c, height: 0x6c, columns: 4 };
 
 // Items of the drop-down game menu {left, top, right, bottom}, with the hoveredMenuButton value of each.
 // Table at 0x476c48 (in this order: restart, allies, message, rank, money, help, quit).

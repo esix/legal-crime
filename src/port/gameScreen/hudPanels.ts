@@ -10,7 +10,7 @@ import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol } from "../crt.ts";
 import { readTickCount } from "../gameTime.ts";
 import { isKeyDown } from "../keyState.ts";
-import { FIRST_SMALL_BUTTON, HUD, SMALL_BUTTONS } from "./layout.ts";
+import { FIRST_SMALL_BUTTON, HUD, MENU_PICTURE, SMALL_BUTTONS } from "./layout.ts";
 // </imports>
 import type { CGameScreen } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -125,9 +125,9 @@ export function drawCommandPanel(screen: CGameScreen): void {
 }
 
 // Original: sub_40c103 at 0x40c103
-// Blits the menu button strip (GameButt.bmp) and, if a menu button is hovered (hoveredMenuButton >= 0),
-// its highlight cell from Menu.bmp.
-/** Blits the menu button strip and the highlight of the hovered menu button. */
+// Blits the menu button strip (GameButt.bmp) and, while the menu is open (hoveredMenuButton >= 0), the picture
+// of the open menu with the hovered item highlighted, from Menu.bmp.
+/** Blits the menu button strip and the open menu. */
 export function drawMenuStrip(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   const srcRect = new Rect();
@@ -146,56 +146,13 @@ export function drawMenuStrip(screen: CGameScreen) {
   backBuf.drawSurface(screen.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
   const buttonIdx = screen.hoveredMenuButton;
   if (!ugt(buttonIdx, 7)) {
-    switch (buttonIdx) {
-      case 0:
-        srcRect.left = 0;
-        srcRect.top = 0;
-        srcRect.right = 0x5c;
-        srcRect.bottom = 0x6c;
-        break;
-      case 1:
-        srcRect.left = 0x5c;
-        srcRect.top = 0;
-        srcRect.right = 0xb8;
-        srcRect.bottom = 0x6c;
-        break;
-      case 2:
-        srcRect.left = 0xb8;
-        srcRect.top = 0;
-        srcRect.right = 0x114;
-        srcRect.bottom = 0x6c;
-        break;
-      case 3:
-        srcRect.left = 0x114;
-        srcRect.top = 0;
-        srcRect.right = 0x170;
-        srcRect.bottom = 0x6c;
-        break;
-      case 4:
-        srcRect.left = 0;
-        srcRect.top = 0x6c;
-        srcRect.right = 0x5c;
-        srcRect.bottom = 0xd8;
-        break;
-      case 5:
-        srcRect.left = 0x5c;
-        srcRect.top = 0x6c;
-        srcRect.right = 0xb8;
-        srcRect.bottom = 0xd8;
-        break;
-      case 6:
-        srcRect.left = 0xb8;
-        srcRect.top = 0x6c;
-        srcRect.right = 0x114;
-        srcRect.bottom = 0xd8;
-        break;
-      case 7:
-        srcRect.left = 0x114;
-        srcRect.top = 0x6c;
-        srcRect.right = 0x170;
-        srcRect.bottom = 0xd8;
-        break;
-    }
+    // the picture of the menu with this item hovered (MENU_PICTURE)
+    const left = (buttonIdx % MENU_PICTURE.columns) * MENU_PICTURE.width;
+    const top = ((buttonIdx / MENU_PICTURE.columns) | 0) * MENU_PICTURE.height;
+    srcRect.left = left;
+    srcRect.top = top;
+    srcRect.right = left + MENU_PICTURE.width;
+    srcRect.bottom = top + MENU_PICTURE.height;
   }
   backBuf.drawSurface(screen.menuSurface, srcRect, HUD.menuButton.left, HUD.menuButton.bottom);
   // the open menu hides the HTML labels under it (the message log)
