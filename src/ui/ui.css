@@ -143,3 +143,16 @@
   position: absolute; left: 0; top: 290px; width: 800px; text-align: center; text-shadow: var(--shadow);
   font: var(--arial24-bold); color: var(--yellow); white-space: pre;
 }
+
+/* Loose labels (ui/labels.ts): each placed by its inline left, top and width (the width the game cuts the text to)
+   and coloured inline; the classes give the font and the alignment in that width. */
+.labels { position: absolute; left: 0; top: 0; width: 800px; height: 600px; }
+.label { position: absolute; white-space: pre; overflow-x: clip; text-overflow: ellipsis; text-shadow: var(--shadow); }
+.label.no-shadow { text-shadow: none; }
+.label.center { text-align: center; }
+.label.right { text-align: right; }
+.label.arial14 { font: var(--arial14); }
+.label.arial16 { font: var(--arial16); }
+.label.arial24-bold { font: var(--arial24-bold); }
+.label.arial16-bold { font: var(--arial16-bold); }
+.label.arial28-bold { font: var(--arial28-bold); }

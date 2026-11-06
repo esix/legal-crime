@@ -12,7 +12,7 @@ import { writeTextFile } from "./gameFiles.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, FONT, showShadowedTextAligned } from "./textStyle.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import { CTextWidget, LICENCE_CHECKSUM_MODULUS, LICENCE_ID_FIRST_CHECKED, Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
@@ -183,7 +183,7 @@ export class CLicenceScreen {
         backBuffer.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
-      drawShadowedTextAligned(backBuffer, str, 0x190, 0x244, 0x30c, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
+      showShadowedTextAligned(str, 0x190, 0x244, 0x30c, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
     }
 
     // Original: sub_45c8b1 at 0x45c8b1

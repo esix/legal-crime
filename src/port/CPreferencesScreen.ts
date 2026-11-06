@@ -13,7 +13,7 @@ import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { CONFIG_FILE_PATH, CScrollBar, CTextWidget, MAX_VIEW_INSET, Rect } from "./classes.ts";
-import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { ALIGNED_TEXT_COLOR, FONT, showShadowedTextAligned } from "./textStyle.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
@@ -220,7 +220,7 @@ export class CPreferencesScreen {
       }
       if (G.playerNameFromCommandLine !== 0) {
         const str = G.stringTable.getString(TEXT_GROUP.PREFERENCES, 0);   // "(locked)"
-        drawShadowedTextAligned(backBuffer, str, 0x2d0, 0x91, 0x32, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        showShadowedTextAligned(str, 0x2d0, 0x91, 0x32, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       }
     }
 

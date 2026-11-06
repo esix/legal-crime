@@ -2,13 +2,14 @@
 // The game screen embeds an array of 18 of them.
 // Original: size 0x78, no vtable.
 // <imports>
-import { drawText, textWidth } from "../host/draw.ts";
+import { cssFromColorref } from "../host/colors.ts";
+import { textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { int16 } from "../runtime/mem.ts";
 import { cString, crtOperatorDelete, tolower, toupper } from "./crt.ts";
 import { FONT } from "./textStyle.ts";
 import { emptyHudButtonBaseDtor } from "./trivial.ts";
-import type { Surface } from "../host/display.ts";
+import { showLabel } from "../ui/labels.ts";
 import type { CText } from "../runtime/mem.ts";
 // </imports>
 import type { CTileSet } from "./classes.ts";
@@ -79,9 +80,8 @@ export class CHudButton {
     }
 
     // Original: sub_4020b2 at 0x4020b2
-    /** Wraps the tooltip text into two lines and draws it shadowed on the HUD. */
+    /** Wraps the tooltip text into two lines and shows them shadowed on the HUD. */
     drawTooltipText() {
-      const backSurf = G.app.getBackBuffer() as Surface;
       const font = G.app.getFont(FONT.ARIAL16);
       const text = this.tooltipText;
       // The first line is cut back to a space until it fits; it stops being cut at TOOLTIP_MIN_LINE_LENGTH characters,
@@ -95,19 +95,15 @@ export class CHudButton {
       // Original bug: the second line is the whole rest, however long. The original's wrap loop for it measures the
       // first line again, which by now fits or is too short to cut, so it never shortens the second line.
       const line2 = text.slice(line1Len + 1);
-      const shadowColor = 0x101010;
+      // The lines go into the HTML layer (ui/labels.ts) instead of the frame. The original draws each with drawText
+      // in ARIAL16, its shadow first (0x101010, 2 pixels right and down), then the text in 0x00ffff: line 1 at
+      // (0xe8, 0x22b), line 2 at (0xe8, 0x23a); neither is cut to a width.
       const textColor = 0x00ffff;
-      // shadow, line 1
-      drawText(backSurf, text, line1Len, 0xea, 0x22d, font, shadowColor);
+      showLabel({ text: text.slice(0, line1Len), x: 0xe8, y: 0x22b, width: null, font: "arial16",
+        color: cssFromColorref(textColor), align: "left", shadow: true });
       if (line2.length > 0) {
-        // shadow, line 2
-        drawText(backSurf, line2, line2.length, 0xea, 0x23c, font, shadowColor);
-      }
-      // line 1
-      drawText(backSurf, text, line1Len, 0xe8, 0x22b, font, textColor);
-      if (line2.length > 0) {
-        // line 2
-        drawText(backSurf, line2, line2.length, 0xe8, 0x23a, font, textColor);
+        showLabel({ text: line2, x: 0xe8, y: 0x23a, width: null, font: "arial16",
+          color: cssFromColorref(textColor), align: "left", shadow: true });
       }
     }
 

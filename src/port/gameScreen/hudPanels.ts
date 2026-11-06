@@ -1,6 +1,7 @@
 // Game screen HUD panels: the command panel (recruit menu, blood meter, small recruit buttons and, with a
 // selection, the large command buttons) and the menu button strip with its hover highlight.
 // <imports>
+import { coverInFrame } from "../../host/overlay.ts";
 import { G } from "../../runtime/globals.ts";
 import { ugt } from "../../runtime/mem.ts";
 import { VK_SHIFT } from "../../runtime/winsdk.ts";
@@ -197,4 +198,7 @@ export function drawMenuStrip(screen: CGameScreen) {
     }
   }
   backBuf.drawSurface(screen.menuSurface, srcRect, HUD.menuButton.left, HUD.menuButton.bottom);
+  // the open menu hides the HTML labels under it (the message log)
+  coverInFrame(HUD.menuButton.left, HUD.menuButton.bottom, (HUD.menuButton.left + srcRect.right - srcRect.left) | 0,
+    (HUD.menuButton.bottom + srcRect.bottom - srcRect.top) | 0);
 }

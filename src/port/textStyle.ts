@@ -8,10 +8,15 @@
 // - they pick the colour from different tables: TEXT_COLOR for drawShadowedText, ALIGNED_TEXT_COLOR for
 //   drawShadowedTextAligned. Only GREEN and BROWN are the same colour in both.
 // The colours are written as RGB; the tables in the two functions hold the same values as COLORREFs (0xBBGGRR).
+//
+// showShadowedText / showShadowedTextAligned take the same arguments (without the surface) and show the text as an
+// HTML label (ui/labels.ts) instead of drawing it into the frame; the HUD uses them.
 // <imports>
+import { cssFromColorref } from "../host/colors.ts";
 import { drawText, textWidth } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { strlen } from "./crt.ts";
+import { cString, strlen } from "./crt.ts";
+import { showLabel } from "../ui/labels.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 import type { Font } from "../host/draw.ts";
@@ -131,4 +136,37 @@ export function drawShadowedTextAligned(surface: Surface | 0, text: CText | 0, x
     }
     const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];   // ALIGNED_TEXT_COLOR, as COLORREFs
     drawText(surface, text as CText, len, x, y, font, COLORS[colorIndex] ?? 0x00ffff, align);
+}
+
+// The ui.css font class of a FONT index (CApp.getFont: an index above 4 gives ARIAL16).
+const FONT_CLASSES = ["arial14", "arial16", "arial24-bold", "arial16-bold", "arial28-bold"];
+function fontClass(fontIndex: number): string {
+    return FONT_CLASSES[fontIndex] ?? "arial16";
+}
+
+/** drawShadowedText as an HTML label: the same arguments without the surface. */
+export function showShadowedText(text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
+    let align: 'left' | 'center' = 'left';
+    if (colorIndex >= ALIGN_CENTER) {
+        colorIndex -= ALIGN_CENTER;
+        align = 'center';
+    }
+    const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];   // TEXT_COLOR, as COLORREFs
+    showLabel({ text: cString(text as CText), x, y, width: maxWidth, font: fontClass(fontIndex),
+        color: cssFromColorref(COLORS[colorIndex] ?? 0x7bf7ff), align, shadow: true });
+}
+
+/** drawShadowedTextAligned as an HTML label: the same arguments without the surface. */
+export function showShadowedTextAligned(text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
+    let align: 'left' | 'center' | 'right' = 'left';
+    if (fontIndex >= ALIGN_RIGHT) {
+        fontIndex -= ALIGN_RIGHT;
+        align = 'right';
+    } else if (fontIndex >= ALIGN_CENTER) {
+        fontIndex -= ALIGN_CENTER;
+        align = 'center';
+    }
+    const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];   // ALIGNED_TEXT_COLOR, as COLORREFs
+    showLabel({ text: cString(text as CText), x, y, width: maxWidth, font: fontClass(fontIndex),
+        color: cssFromColorref(COLORS[colorIndex] ?? 0x00ffff), align, shadow: colorIndex !== 5 });
 }

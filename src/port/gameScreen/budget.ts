@@ -8,7 +8,7 @@ import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol, crtFtolOf, format } from "../crt.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { HUD, SLIDERS } from "./layout.ts";
-import { FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
+import { FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -194,7 +194,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
   let textBuf = "";
   let formatted = formatNumberWithSpaces(netIncome);
   textBuf = formatted;
-  drawShadowedText(backBuffer, textBuf, 0x258, 0x1a9, 0x69, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+  showShadowedText(textBuf, 0x258, 0x1a9, 0x69, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
   if (cash >= CASH_IN_THOUSANDS_FROM) {
     // truncating signed division
     formatted = formatNumberWithSpaces((cash / 0x3e8) | 0);
@@ -203,7 +203,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
     formatted = formatNumberWithSpaces(cash);
     textBuf = formatted;
   }
-  drawShadowedText(backBuffer, textBuf, 0x258, 0x18a, 0x69, FONT.ARIAL24_BOLD, TEXT_COLOR.PALE_YELLOW);
+  showShadowedText(textBuf, 0x258, 0x18a, 0x69, FONT.ARIAL24_BOLD, TEXT_COLOR.PALE_YELLOW);
   let i = 1;                                            // slider index 1..4
   let excess = 0;
   let maxWidth;                                         // int32 bar width

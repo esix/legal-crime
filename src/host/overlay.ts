@@ -25,6 +25,9 @@ const parts = new Map<HTMLElement, Part>();   // every part ever added to the la
 let inFrame: Part[] = [];                     // the parts of the frame being drawn, in drawing order
 let shown: Part[] = [];                       // the parts shown, in stacking order (bottom first)
 let root: HTMLElement | null = null;
+let frameCount = 0;                           // frames presented so far
+let stamp = 0;                                // counts addToFrame and coverInFrame calls
+const presentHooks: (() => void)[] = [];
 
 // Adds el to the frame being drawn (and to the layer the first time).
 export function addToFrame(el: HTMLElement): void {
@@ -39,6 +42,23 @@ export function addToFrame(el: HTMLElement): void {
         parts.set(el, part);
     }
     if (!inFrame.includes(part)) inFrame.push(part);
+    stamp++;
+}
+
+// The number of frames presented so far: it changes when a new frame starts.
+export function frameNumber(): number {
+    return frameCount;
+}
+
+// A number that changes with every addToFrame and coverInFrame: a caller that added the last part sees it unchanged
+// until something else is added or covered (ui/labels.ts keeps adding labels to that part until then).
+export function frameStamp(): number {
+    return stamp;
+}
+
+// Registers fn to run at each present, before the parts are shown (to finish what a frame left over).
+export function beforePresent(fn: () => void): void {
+    presentHooks.push(fn);
 }
 
 // Whether el is a part of the frame being drawn.
@@ -50,6 +70,7 @@ export function isInFrame(el: HTMLElement): boolean {
 // A picture covering [left, right) x [top, bottom) was drawn into the frame: the parts added so far are hidden there.
 export function coverInFrame(left: number, top: number, right: number, bottom: number): void {
     for (const part of inFrame) part.covers.push([left, top, right, bottom]);
+    stamp++;
 }
 
 // The CSS clip-path showing the screen minus the covers ('' for none). The screen is cut into a grid along every
@@ -76,6 +97,7 @@ function clipPath(covers: Rect[]): string {
 // Shows the parts of the frame just drawn, in drawing order and clipped by what covers them, and hides the others;
 // starts the next frame.
 export function presentOverlay(): void {
+    for (const fn of presentHooks) fn();
     if (inFrame.length !== shown.length || inFrame.some((part, i) => part !== shown[i])) {
         for (const part of parts.values()) {
             const hidden = !inFrame.includes(part);
@@ -91,6 +113,7 @@ export function presentOverlay(): void {
         part.covers = [];
     }
     inFrame = [];
+    frameCount++;
 }
 
 // Sets each element's text to the string at the same index ('' past the end of texts).
@@ -109,7 +132,7 @@ export function setClass(el: HTMLElement, className: string): void {
 }
 
 // Sets an inline style property of el (such as a position, '12px') if it differs.
-export function setStyle(el: HTMLElement, name: 'left' | 'top', value: string): void {
+export function setStyle(el: HTMLElement, name: 'left' | 'top' | 'width' | 'color', value: string): void {
     if (el.style[name] !== value) el.style[name] = value;
 }
 

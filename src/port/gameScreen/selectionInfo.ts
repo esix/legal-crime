@@ -13,7 +13,7 @@ import { isKeyDown } from "../keyState.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";
-import { FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
+import { FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -58,22 +58,22 @@ export const UNIT_NAME_TEXT = [1, 2, 3, 4, 5, 7, 0xb, 6, 8, 9, 0xb, 0xa, 0x57];
 // named by district); any other kind: 0x18 "Unknown".
 const ILLEGAL_KIND_NAME_TEXT = [0, 0x13, 0x14, 0x15, 0x16, 0x17];
 
-// Draws a line of the info panel's text column.
-function drawInfoText(backBuf: Surface, text: CText | 0, row: number, font: number, color: number) {
-  drawShadowedText(backBuf, text, INFO_TEXT_X, row, INFO_TEXT_WIDTH, font, color);
+// Shows a line of the info panel's text column (an HTML label).
+function drawInfoText(text: CText | 0, row: number, font: number, color: number) {
+  showShadowedText(text, INFO_TEXT_X, row, INFO_TEXT_WIDTH, font, color);
 }
 
 // Draws the status line (the unit or business type) at the colour of the relation; relations above maxRelation
 // draw in MINT.
-function drawStatusLine(backBuf: Surface, text: string, relation: number, maxRelation: number) {
+function drawStatusLine(text: string, relation: number, maxRelation: number) {
   const color = ugt(relation, maxRelation) ? TEXT_COLOR.MINT : STATUS_COLOR_BY_RELATION[relation];
   if (color !== NO_STATUS_LINE) {
-    drawInfoText(backBuf, text, INFO_ROW.STATUS, FONT.ARIAL16_BOLD, color);
+    drawInfoText(text, INFO_ROW.STATUS, FONT.ARIAL16_BOLD, color);
   }
 }
 
 // drawSelectionInfo: the status line of a unit or a business, or the HQ lines.
-function drawStatusLines(screen: CGameScreen, backBuf: Surface, localPlayer: CLocalPlayer | 0, selected: SelectedObject) {
+function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, selected: SelectedObject) {
   let textBuf: string;
   let sharePercent: number;
   if (selected.isMobileObject() !== 0) {
@@ -90,7 +90,7 @@ function drawStatusLines(screen: CGameScreen, backBuf: Surface, localPlayer: CLo
     } else {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xe));   // "Unkonwn"
     }
-    drawStatusLine(backBuf, textBuf, selected.getLocalRelation(), 4);
+    drawStatusLine(textBuf, selected.getLocalRelation(), 4);
   } else if (selected.getKind() === KIND.BUSINESS) {
     // the business type is shown for the local player's own, enemy and ownerless businesses (relation 4 is tested
     // by the original but never stored; RELATION.UNSEEN is 5)
@@ -117,30 +117,30 @@ function drawStatusLines(screen: CGameScreen, backBuf: Surface, localPlayer: CLo
     } else {
       textBuf = format("%s", selected.getTypeName());
     }
-    drawStatusLine(backBuf, textBuf, selected.getLocalRelation(), 5);
+    drawStatusLine(textBuf, selected.getLocalRelation(), 5);
   } else if (selected.getKind() === KIND.HQ) {
     if (selected.getOwner() !== screen.world.getLocalPlayer()) {
       const relation = selected.getLocalRelation();
       if (relation === RELATION.ENEMY) {
-        drawInfoText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1f), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);   // "Headquarters"
+        drawInfoText(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1f), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);   // "Headquarters"
       } else if (relation === RELATION.ALLY) {
-        drawInfoText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x20), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);   // "Headquarters"
+        drawInfoText(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x20), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);   // "Headquarters"
       }
     } else {
-      drawInfoText(backBuf, G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);   // "Headquarters"
+      drawInfoText(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);   // "Headquarters"
       sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT)));
       // sprintf(buf, fmt, double)
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1b), sharePercent);   // "Bootlegging: %3.0f%%"
-      drawInfoText(backBuf, textBuf, INFO_ROW.HQ_BOOTLEGGING, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.HQ_BOOTLEGGING, FONT.ARIAL16, TEXT_COLOR.GREEN);
       sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1c), sharePercent);   // "Entertainment: %3.0f%%"
-      drawInfoText(backBuf, textBuf, INFO_ROW.HQ_ENTERTAINMENT, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.HQ_ENTERTAINMENT, FONT.ARIAL16, TEXT_COLOR.GREEN);
       sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1d), sharePercent);   // "Gambling: %3.0f%%"
-      drawInfoText(backBuf, textBuf, INFO_ROW.HQ_GAMBLING, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.HQ_GAMBLING, FONT.ARIAL16, TEXT_COLOR.GREEN);
       sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1e), sharePercent);   // "Troubleshooting: %3.0f%%"
-      drawInfoText(backBuf, textBuf, INFO_ROW.HQ_TROUBLESHOOTING, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.HQ_TROUBLESHOOTING, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
 }
@@ -177,57 +177,57 @@ function drawHealthBar(backBuf: Surface, selected: SelectedObject) {
 }
 
 // drawSelectionInfo: the local player's own object: salary or income, uncollected income and market share, carried money.
-function drawOwnObjectDetails(backBuf: Surface, localPlayer: CLocalPlayer | 0, selected: SelectedObject) {
+function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: SelectedObject) {
   let textBuf: string;
   if (selected.isMobileObject() !== 0) {
     if (selected.getSalary() !== 0) {
       const salary = formatNumberWithSpaces(selected.getSalary());
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x21), salary);   // "Salary: $%s"
-      drawInfoText(backBuf, textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   } else if (selected.getKind() !== KIND.HQ) {
     const income = formatNumberWithSpaces(selected.computeIncome());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x22), income);   // "Income: $%s"
-    drawInfoText(backBuf, textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
+    drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
   }
   if (selected.getKind() === KIND.BUSINESS) {
     const accumulated = formatNumberWithSpaces(selected.getAccumulatedIncome());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x23), accumulated);   // "Uncollected: $%s"
     if (selected.getIllegalKind() !== ILLEGAL_KIND.SUPPORT) {
-      drawInfoText(backBuf, textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
     // the market share of the four illegal kinds with a market (illegal kind 1..4)
     if (!ugt((selected.getIllegalKind() - 1) | 0, 3)) {
       const sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(selected.getIllegalKind())), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x24), sharePercent);   // "Market share: %3.0f%%"
-      drawInfoText(backBuf, textBuf, INFO_ROW.MARKET_SHARE, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.MARKET_SHARE, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
   if (selected.getKind() === KIND.CHARACTER) {
     if (selected.getUnitType() === UNIT_TYPE.COLLECTOR) {
       const carried = formatNumberWithSpaces(selected.getCarriedMoney());
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x25), carried);   // "Money carried: $%s"
-      drawInfoText(backBuf, textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
+      drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
   if (selected.getKind() === KIND.CHARACTER && selected.getUnitType() === UNIT_TYPE.THIEF && !(selected.getCarriedMoney() <= 0)) {
     const carried = formatNumberWithSpaces(selected.getCarriedMoney());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x26), carried);   // "Money carried: $%s"
-    drawInfoText(backBuf, textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
+    drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
   }
 }
 
 // drawSelectionInfo: another player's object, once seen: its owner.
-function drawOwnerLine(screen: CGameScreen, backBuf: Surface, selected: SelectedObject) {
+function drawOwnerLine(screen: CGameScreen, selected: SelectedObject) {
   let textBuf: string;
   const owner = selected.getOwner();
   if (owner !== 0) {
     const ownerName = owner.getName();
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x27), ownerName);   // "Owner: %s"
     if ((screen.world.getLocalPlayer() as CLocalPlayer).getRelation(owner) === RELATION.ALLY) {
-      drawInfoText(backBuf, textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
+      drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
     } else {
-      drawInfoText(backBuf, textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.RED);
+      drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.RED);
     }
   }
 }
@@ -287,14 +287,14 @@ export function drawSelectionInfo(screen: CGameScreen) {
   selected.drawInfoPanel(screen.sprites, shiftHeld);
   const nameText = format("%s", selected.getTypeName());
   const nameRelation = selected.getLocalRelation();
-  drawInfoText(backBuf, nameText, INFO_ROW.NAME, FONT.ARIAL24_BOLD,
+  drawInfoText(nameText, INFO_ROW.NAME, FONT.ARIAL24_BOLD,
       ugt(nameRelation, 4) ? TEXT_COLOR.MINT : NAME_COLOR_BY_RELATION[nameRelation]);
-  drawStatusLines(screen, backBuf, localPlayer, selected);
+  drawStatusLines(screen, localPlayer, selected);
   drawHealthBar(backBuf, selected);
   if (selected.getOwner() === screen.world.getLocalPlayer()) {
-    drawOwnObjectDetails(backBuf, localPlayer, selected);
+    drawOwnObjectDetails(localPlayer, selected);
   } else if (selected.getLocalRelation() !== RELATION.UNSEEN) {
-    drawOwnerLine(screen, backBuf, selected);
+    drawOwnerLine(screen, selected);
   }
   drawCommandProgress(screen, backBuf, selected);
 }

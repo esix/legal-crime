@@ -10,7 +10,7 @@ import { format } from "../crt.ts";
 import { MAP_SPRITE } from "../hudIds.ts";
 import { KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
 import { MAP_VIEW, TILE } from "./layout.ts";
-import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "../textStyle.ts";
+import { ALIGN_CENTER, FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
 // </imports>
 import type { CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -418,7 +418,7 @@ function drawOrderTargetMarker(screen: CGameScreen) {
 }
 
 // drawMapView, part 4: the selected group's number above each of its objects that is well inside the view.
-function drawGroupNumbers(screen: CGameScreen, backBuf: Surface) {
+function drawGroupNumbers(screen: CGameScreen) {
   const groupNum = screen.selectedGroupNumber;
   if (!(groupNum < 0)) {
     const numText = format("%ld", groupNum);
@@ -431,7 +431,7 @@ function drawGroupNumbers(screen: CGameScreen, backBuf: Surface) {
             ((label.x + 0xf) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
           const viewTop = screen.mapViewTop;
           if (((label.y + -0x1e) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
-            drawShadowedText(backBuf, numText, label.x, (label.y + -0x14) | 0, 0x19,
+            showShadowedText(numText, label.x, (label.y + -0x14) | 0, 0x19,
                 FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
           }
         }
@@ -479,6 +479,6 @@ export function drawMapView(screen: CGameScreen) {
   drawMapCells(screen);
   drawSelectionMarkers(screen);
   drawOrderTargetMarker(screen);
-  drawGroupNumbers(screen, backBuf);
+  drawGroupNumbers(screen);
   drawRubberBand(screen, backBuf);
 }

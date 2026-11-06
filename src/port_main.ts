@@ -26,7 +26,10 @@
 //                 (CScenarioScreen → ui/scenarioScreen.ts), the money window (CMoneyWindow → ui/moneyWindow.ts), the
 //                 names in the alliance and message windows (ui/iconNames.ts), the game end screen
 //                 (CGameEndScreen → ui/gameEndScreen.ts), and the sync panel and loading messages
-//                 (ui/screenMessages.ts); episode prose is re-wrapped by the browser (ui/prose.ts).
+//                 (ui/screenMessages.ts); episode prose is re-wrapped by the browser (ui/prose.ts). Loose texts placed
+//                 one by one (the game screen's HUD, a few screen labels) are labels (ui/labels.ts), shown through
+//                 port/textStyle.ts showShadowedText / showShadowedTextAligned. Text boxes (CTextWidget) and the
+//                 network setup screens still draw into the frame.
 //   src/dev/      the cheat console, not part of the port.
 //
 // ---- Boot, frame and tick ----
