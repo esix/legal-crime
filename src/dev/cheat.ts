@@ -437,8 +437,9 @@ function addInfluence(faction: unknown, amount?: unknown) {
 }
 
 // The game has no maximum, so "max" = everything the game ever checks is satisfied: level >= the highest minimum of
-// that faction's actions in FAVOUR_ACTIONS (police: also >= 19 500 000, the last breakpoint of POLICE_RELIEF_CURVE), and
-// points >= the sum of all its action costs (every favour affordable once). Values already higher are kept.
+// that faction's actions in FAVOUR_ACTIONS, and points >= the sum of all its action costs (every favour affordable
+// once). Values already higher are kept. The police level is also raised to 19 500 000, the last breakpoint of
+// POLICE_RELIEF_CURVE; the game never reads that curve, so no check needs it.
 function maxInfluence() {
     const g = game(); if (!g) return false;
     const p = g.local;
