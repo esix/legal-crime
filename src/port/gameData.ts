@@ -573,20 +573,13 @@ export const FAVOUR_ACTIONS: FavourAction[] = [
     { body: 4, minTotal: 5000000, points: 160 },   // 0x35 RAID_MIDDLE_TIER1
 ];
 
-// Piecewise-linear curves of {int32 key, float32 value} points: police heat from gross income (table at 0x48814c)
-// and police relief from the police bribe total (table at 0x48817c). The last key is INT32_MAX.
+// Piecewise-linear curve of {int32 key, float32 value} points: police relief from the police bribe total (table at
+// 0x48817c; the last key is INT32_MAX). Its only reader in the original, sub_430fc6, is never called; only
+// src/dev/cheat.ts reads it.
 export interface CurvePoint {
     key: number;
     value: number;
 }
-export const INCOME_HEAT_CURVE: CurvePoint[] = [
-    { key: 0, value: 0 },
-    { key: 1000000, value: 0 },
-    { key: 3000000, value: 1 },
-    { key: 6500000, value: 2 },
-    { key: 19500000, value: 3 },
-    { key: 2147483647, value: 3 },
-];
 export const POLICE_RELIEF_CURVE: CurvePoint[] = [
     { key: 0, value: 0 },
     { key: 1000000, value: -10 },

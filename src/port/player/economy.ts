@@ -1,13 +1,12 @@
 // CPlayer's hourly economy statistics: net and gross income, salary expenses, the per-kind income, market share
-// and income multipliers, and the (uncalled) heat lookups. No money moves here: businesses accrue income in
-// CBusinessBuilding's income slots, collectors bring it to CPlayer.addIncome, and CCharacter.paySalaryAndHeal pays the
-// salaries.
+// and income multipliers. No money moves here: businesses accrue income in CBusinessBuilding's income slots,
+// collectors bring it to CPlayer.addIncome, and CCharacter.paySalaryAndHeal pays the salaries.
+// Not ported: the original's sub_430fc6 (police heat / relief lookups, CPlayer vtable slot 0xb0) is never called.
 // <imports>
 import { int16 } from "../../runtime/mem.ts";
-import { add, div, fromDouble, fromInt32, mul, toFloat32 } from "../../runtime/x87.ts";
+import { div, fromDouble, fromInt32, mul, toFloat32 } from "../../runtime/x87.ts";
 import { crtFtol, crtFtolOf } from "../crt.ts";
-import { INCOME_HEAT_CURVE, POLICE_RELIEF_CURVE } from "../gameData.ts";
-import { BRIBE_BODY, ILLEGAL_KIND, KIND, LIST_OP, MARKET_KIND_COUNT, PERCENT, WORLD_LIST } from "../ids.ts";
+import { ILLEGAL_KIND, KIND, LIST_OP, MARKET_KIND_COUNT, PERCENT, WORLD_LIST } from "../ids.ts";
 import { lookupStepTable } from "../math.ts";
 // </imports>
 import type { CBusinessBuilding, CCityBlock, CPlayer } from "../classes.ts";
@@ -144,43 +143,4 @@ export function recomputeEconomy(player: CPlayer) {
     const level = int16(player.world.getLegalizationLevel(kind));
     player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(LEGALIZATION_INCOME_FACTOR[level]), fromDouble(player.kindIncomeMultiplier[kind])));
   }
-}
-
-// Original: sub_430fc6 at 0x430fc6
-// Two piecewise-linear lookups: INCOME_HEAT_CURVE on grossIncome, POLICE_RELIEF_CURVE on the police bribe total. Both
-// results are float32; tierBase is the last table base value (which the original returns, storing the other two
-// through pointers). No caller, so it is not exported.
-/** Piecewise-linear lookups: heat from gross income and relief from police bribes total. */
-function getHeatFactors(player: CPlayer): { incomeHeat: number; policeRelief: number; tierBase: number } {
-  let tier = 0;
-  let key = player.grossIncome;
-  if (key > INCOME_HEAT_CURVE[1].key) {
-    do {
-      tier = int16(tier + 1);
-      key = INCOME_HEAT_CURVE[tier + 1].key;
-    } while (key < player.grossIncome);
-  }
-  let tierBase = INCOME_HEAT_CURVE[tier].key;
-  let diff = (player.grossIncome - tierBase) | 0;
-  let value = mul(fromDouble(INCOME_HEAT_CURVE[tier + 1].value), fromInt32(diff));
-  diff = (INCOME_HEAT_CURVE[tier + 1].key - tierBase) | 0;
-  value = div(value, fromInt32(diff));
-  value = add(value, fromDouble(INCOME_HEAT_CURVE[tier].value));
-  const incomeHeat = toFloat32(value);
-  tier = 0;
-  key = player.bribeTotals[BRIBE_BODY.POLICE];
-  if (key > POLICE_RELIEF_CURVE[1].key) {
-    do {
-      tier = int16(tier + 1);
-      key = POLICE_RELIEF_CURVE[tier + 1].key;
-    } while (key < player.bribeTotals[BRIBE_BODY.POLICE]);
-  }
-  tierBase = POLICE_RELIEF_CURVE[tier].key;
-  diff = (player.bribeTotals[BRIBE_BODY.POLICE] - tierBase) | 0;
-  value = mul(fromDouble(POLICE_RELIEF_CURVE[tier + 1].value), fromInt32(diff));
-  diff = (POLICE_RELIEF_CURVE[tier + 1].key - tierBase) | 0;
-  value = div(value, fromInt32(diff));
-  value = add(value, fromDouble(POLICE_RELIEF_CURVE[tier].value));
-  const policeRelief = toFloat32(value);
-  return { incomeHeat, policeRelief, tierBase };
 }
