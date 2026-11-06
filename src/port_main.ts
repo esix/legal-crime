@@ -106,7 +106,9 @@
 //   game clock and turns                        port/gameTime.ts (minutes per hour, day, week), CTurnSyncTimer.ts,
 //                                               CWorld.runSchedulerTick; network turns in CGameCommunication.ts
 //   HUD command flow                            port/hudIds.ts (its header)
-//   random numbers                              rand() in port/crt.ts (the game), aiRand in port/random.ts (the AI)
+//   random numbers                              rand() in port/crt.ts (the game), aiRand in port/random.ts (the AI);
+//                                               both are seeded from the clock, and some draws read the clock
+//                                               itself (the list in port/random.ts' header)
 //   episode files                               port/world/episodeFile.ts (PLAYER, VCOND, ...), episode.ts (the
 //                                               text sections)
 //   class map and conventions                   port/classes.ts

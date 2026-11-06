@@ -23,6 +23,9 @@ export const clock = {
 
 // A busy-wait (Sleep) polls the clock until it moves: after 1000 reads inside one task, each read advances
 // the clock by 1 ms. Ordinary code reads it a handful of times per task, so its time stays frozen.
+// Past 1000 reads the number of reads is observable: CWorld.runSchedulerTick reads the clock once per event it
+// dispatches and stops at its deadline, and the game draws from the clock (src/port/random.ts' header). So adding or
+// removing a GetTickCount / clock() call can fail the goldens for that reason alone.
 globalThis.performance = { now() { if (++spin > 1000) vnow += 1; return vnow; } };
 Date.now = () => Math.floor(vnow);
 

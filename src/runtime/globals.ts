@@ -3,6 +3,13 @@
 // root of the game state, so initGlobals must assign them in a fixed order. Unlike a field name, a global's name
 // matters to the replay harness: test/replay.mjs names globals in its SKIP_GLOBALS, UNUSED_GLOBALS, TEXT_GLOBALS and
 // STRING_POINTER_GLOBALS sets, so renaming one listed there means renaming it in those sets too.
+// New state has a price: the digest hashes values, not names, so one more member of G changes every state checkpoint
+// of every scenario, and one more field of a game class every checkpoint that reaches an object of that class, even
+// while nothing uses them. A setting that must leave the game unchanged while it is off (a speed or pause switch)
+// belongs in host state (H, host/state.ts) or a module variable, which the digest does not walk. Real new game state
+// means re-recording the goldens, and the failure seen before that does not show what else changed: compare()
+// (test/replay.mjs) checks the frames and the cursor first (with --logic only the frame count), then stops at the
+// first state difference, before it reaches the audio events.
 import type { HostModule, MainWindow } from '../host/state.ts';
 import type * as Classes from '../port/classes.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObject, CMapSetupControl, CRelayGame,
