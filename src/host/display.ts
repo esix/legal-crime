@@ -14,6 +14,7 @@
 // (primary surface, set by createDisplay). H.canvas is read only.
 import { H } from './state.ts';
 import { findPicture } from './pictures.ts';
+import { presentOverlay } from './overlay.ts';
 import { cstrToJs } from './text.ts';
 import { cssFromPixel } from './colors.ts';
 
@@ -100,7 +101,8 @@ export class Surface {
     }
 
     // Swaps the canvases of the primary and its back buffer (a true page flip: the back buffer then holds the
-    // previous front image) and shows the new front image right away; the browser paints when the task yields.
+    // previous front image) and shows the new front image right away, with the HTML parts of the same frame
+    // (overlay.ts); the browser paints when the task yields.
     // override is Flip's lpDDSurfaceTargetOverride (always NULL); flags are not read.
     flip(override: Surface | 0, flags: number): number {
         if (!this.isPrimary || this.back === 0 || override !== 0) {
@@ -110,6 +112,7 @@ export class Surface {
         const canvas = this.canvas, ctx = this.ctx;
         this.canvas = back.canvas; this.ctx = back.ctx;
         back.canvas = canvas; back.ctx = ctx;
+        presentOverlay();
         presentPrimary(this);
         return DD_OK;
     }

@@ -13,7 +13,7 @@ import { textLines } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 import { Rect } from "./classes.ts";
-import { ALIGNED_TEXT_COLOR, drawShadowedTextAligned, FONT } from "./textStyle.ts";
+import { showInfoWindowText } from "../ui/infoWindow.ts";
 // </imports>
 import type { Surface } from "../host/display.ts";
 import type { CText } from "../runtime/mem.ts";
@@ -97,7 +97,7 @@ export class CInfoWindow {
     }
 
     // Original: sub_447cb0 at 0x447cb0
-    // Blits the window, the button strip (by buttonMode) and the hovered button, then draws the title, the
+    // Blits the window, the button strip (by buttonMode) and the hovered button, then shows the title, the
     // button labels (string table section 7) and either the 10 body lines (tipIndex == -1) or the 17 tip lines
     // of TIPTEXT row tipIndex.
     /** Draws the window, buttons, title and either the body lines or the selected tip text. */
@@ -149,39 +149,31 @@ export class CInfoWindow {
         srcRect.bottom = 0x195;
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
       }
-      drawShadowedTextAligned(backBuffer, this.title, 0xcd, 0x98, 0x122, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+      // The text goes into the HTML layer (ui/infoWindow.ts) instead of the frame. The original draws it here with
+      // drawShadowedTextAligned: the title in ARIAL24_BOLD at (0xcd, 0x98), at most 0x122 wide; the button labels
+      // (string table section 7) in ARIAL24_BOLD at (0x17c, 0x1a2) for buttonMode 1, in ARIAL16 at (0x118, 0x1a6)
+      // and (0x1d1, 0x1a6) for buttonMode 2; the lines in ARIAL16_BOLD green from (0xd2, 0xb4), 0xf apart, at most
+      // 0x17c wide; everything else yellow.
+      let buttonLabels: (string | 0)[] = [];
       if (this.buttonMode === 1) {
-        const okLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 0);   // "OK"
-        drawShadowedTextAligned(backBuffer, okLabel, 0x17c, 0x1a2, 0x28, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        buttonLabels = [G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 0)];   // "OK"
+      } else if (this.buttonMode === 2) {
+        buttonLabels = [G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 1),    // "OK"
+          G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 2)];                 // "Cancel"
       }
-      if (this.buttonMode === 2) {
-        const leftLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 1);   // "OK"
-        drawShadowedTextAligned(backBuffer, leftLabel, 0x118, 0x1a6, 0x28, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
-        const rightLabel = G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 2);   // "Cancel"
-        drawShadowedTextAligned(backBuffer, rightLabel, 0x1d1, 0x1a6, 0x46, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
-      }
+      let lines: (string | 0)[];
       if (this.tipIndex === -1) {
-        // the 10 body lines (char[0x51] each in the original)
-        let lineY = 0xb4;
-        for (let lineIdx = 0; lineIdx < 10; lineIdx++) {
-          if (this.bodyLines[lineIdx] !== "") {
-            drawShadowedTextAligned(backBuffer, this.bodyLines[lineIdx], 0xd2, lineY, 0x17c,
-                FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-          }
-          lineY = (lineY + 0xf) | 0;
-        }
+        lines = this.bodyLines;   // 10 lines (char[0x51] each in the original)
       } else {
-        // the 17 lines of the tip
-        let tipY = 0xb4;
-        for (let tipLineIdx = 0; tipLineIdx < 17; tipLineIdx++) {
-          // Original bug: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
-          const tipLine = G.infoTipLines[this.tipIndex][tipLineIdx];
-          if (tipLine !== 0 && tipLine !== "") {
-            drawShadowedTextAligned(backBuffer, tipLine, 0xd2, tipY, 0x17c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-          }
-          tipY = (tipY + 0xf) | 0;
-        }
+        // Original bug: a tip index outside 0..20 reads outside the TIPTEXT table in the original (no range check).
+        lines = G.infoTipLines[this.tipIndex].slice(0, 17);   // the 17 lines of the tip (an empty one is 0)
       }
+      showInfoWindowText({
+        buttonMode: this.buttonMode,
+        title: this.title,
+        buttonLabels: buttonLabels.map((label) => label || ""),
+        lines: lines.map((line) => line || ""),
+      });
     }
 
     // Original: sub_448010 at 0x448010

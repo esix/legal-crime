@@ -20,6 +20,9 @@
 //                 the class hierarchy and the coding conventions), the C runtime (crt.ts), free functions, and the
 //                 read-only data of the exe (gameData.ts, gameText.ts) with named ids (ids.ts, soundIds.ts,
 //                 textGroups.ts).
+//   src/ui/       dialog text as HTML in the layer over the canvas (host/overlay.ts; styles in ui/ui.css): the game
+//                 code hands a window's texts to its ui module each time it draws the window, instead of drawing them
+//                 into the frame. So far only the message box (CInfoWindow → ui/infoWindow.ts).
 //   src/dev/      the cheat console, not part of the port.
 //
 // ---- Boot, frame and tick ----
@@ -110,6 +113,8 @@
 //                                               status, the window procedure, the command-line parser)
 //   a USER32 / KERNEL32 / registry / MCI /      runtime/win32.ts → the host module that implements it
 //     WinSock call
+//   dialog text as HTML                         ui/ (one module per window) and ui/ui.css; the frame sync in
+//                                               host/overlay.ts
 //   DirectDraw, GDI text, DirectSound, files    imported from host/ directly: display.ts, draw.ts, audio.ts,
 //                                               files.ts (through port/gameFiles.ts)
 //   the safety net                              test/replay.mjs (headless replays compared with golden runs; see
@@ -120,13 +125,16 @@ import { SCREEN_H, SCREEN_W } from './runtime/winsdk.ts';
 
 
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
+const ui = document.getElementById('ui') as HTMLElement;
 
 // Integer scale to fit the viewport (at least 1x), no fullscreen API. Mouse coordinates are mapped
-// back to 800x600 by src/host/input.ts from the canvas bounding rectangle.
+// back to 800x600 by src/host/input.ts from the canvas bounding rectangle. The HTML layer keeps its 800x600 layout
+// and is scaled by the same factor, so its text is drawn at the screen's resolution rather than enlarged.
 function fit(): void {
     const k = Math.max(1, Math.floor(Math.min(window.innerWidth / SCREEN_W, window.innerHeight / SCREEN_H)));
     canvas.style.width = (SCREEN_W * k) + 'px';
     canvas.style.height = (SCREEN_H * k) + 'px';
+    ui.style.transform = 'scale(' + k + ')';
 }
 window.addEventListener('resize', fit);
 fit();

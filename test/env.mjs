@@ -69,13 +69,31 @@ class Target {
 export const frames = [];       // { t, hash } per frame shown on the screen canvas
 let lastFrame = null;           // RGBA bytes of the latest screen frame
 
+// The HTML layer over the canvas (#ui, src/host/overlay.ts): plain elements with the few members the game's ui
+// modules use. Its visible content is hashed with each frame, so a change of the HTML text shows up like a change
+// of the picture.
+class Element {
+    constructor(tag) { this.tagName = tag.toUpperCase(); this.className = ''; this.hidden = false; this.children = []; this.text = ''; this.style = {}; }
+    get textContent() { return this.text + this.children.map((c) => c.textContent).join(''); }
+    set textContent(v) { this.text = String(v); this.children = []; }
+    appendChild(c) { this.children.push(c); return c; }
+}
+const uiEl = new Element('div');
+// The visible part of the layer as text: tag.class, then [text] and the children, hidden elements left out.
+function describe(el) {
+    if (el.hidden) return '';
+    return `${el.tagName}.${el.className}[${el.text}](${el.children.map(describe).join('')})`;
+}
+// The visible parts of the layer ('' when it shows nothing, so such frames hash as the picture alone).
+const describeLayer = () => uiEl.children.map(describe).join('');
+
 // The page canvas: a real canvas whose drawImage (the game's Flip) records a frame.
 const screenCanvas = createCanvas(SCREEN_W, SCREEN_H);
 const screenRealCtx = screenCanvas.getContext('2d');
 function recordFrame() {
     const data = screenRealCtx.getImageData(0, 0, SCREEN_W, SCREEN_H).data;
     lastFrame = data;
-    frames.push({ t: vnow, hash: createHash('sha1').update(data).digest('hex').slice(0, 16) });
+    frames.push({ t: vnow, hash: createHash('sha1').update(data).update(describeLayer()).digest('hex').slice(0, 16) });
 }
 const screenCtx = new Proxy(screenRealCtx, {
     get(t, k) {
@@ -97,9 +115,10 @@ export const win = new Target();
 Object.assign(win, { innerWidth: SCREEN_W, innerHeight: SCREEN_H, alert: (s) => { throw new Error('alert: ' + s); } });
 globalThis.window = win;
 globalThis.document = {
-    getElementById: (id) => (id === 'screen' ? screen : id === 'err' ? errEl : null),
+    getElementById: (id) => (id === 'screen' ? screen : id === 'err' ? errEl : id === 'ui' ? uiEl : null),
     createElement: (tag) => {
         if (tag === 'link') return { relList: { supports: () => true } };   // dist: Vite's modulepreload check
+        if (tag === 'div') return new Element(tag);
         if (tag !== 'canvas') throw new Error('env: createElement ' + tag);
         return createCanvas(1, 1);
     },
@@ -231,7 +250,7 @@ export async function runUntil(until, inputs, afterTask = () => {}) {
     }
 }
 
-// PNG of the latest screen frame.
+// PNG of the latest screen frame (the canvas only: text in the HTML layer is not in it).
 export function snapshotPng() {
     if (!lastFrame) return null;
     const c = createCanvas(SCREEN_W, SCREEN_H);

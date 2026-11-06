@@ -1,0 +1,37 @@
+/* Styles of the HTML layer over the canvas (#ui, 800x600 screen pixels; see src/host/overlay.ts). */
+
+/* The game's five fonts (CApp.initWindowAndDisplay), all Arial, given there by character cell height: 14, 16 (weight
+   500), 24 bold, 16 bold and 28 bold. Windows fits the whole cell (Arial's ascent + descent, 2288/2048 em) into that
+   height, so the CSS size is cell * 2048 / 2288 (host/dc.ts makeFont). With line-height equal to the cell, a line box
+   matches a GDI text cell, top at the y the game draws at. */
+#ui {
+  --arial14: 400 12.531px/14px Arial, sans-serif;
+  --arial16: 500 14.322px/16px Arial, sans-serif;
+  --arial24-bold: 700 21.483px/24px Arial, sans-serif;
+  --arial16-bold: 700 14.322px/16px Arial, sans-serif;
+  --arial28-bold: 700 25.063px/28px Arial, sans-serif;
+  /* The game's text shadow: the text again in 0x101010, 2 pixels right and down (textStyle.ts). */
+  --shadow: 2px 2px 0 #101010;
+  --yellow: #ffff00;
+  --green: #00ff00;
+}
+
+#ui > [hidden] { display: none; }
+
+/* The message box, CInfoWindow: the picture (400x300 at 200,150, with the button strip below it at y 410) is drawn
+   into the frame; the text is placed over it. Coordinates are relative to the picture's top-left corner. */
+.info-window { position: absolute; left: 200px; top: 150px; width: 400px; height: 300px; text-shadow: var(--shadow); }
+.info-window .title {
+  position: absolute; left: 5px; top: 2px; width: 290px;
+  font: var(--arial24-bold); color: var(--yellow); white-space: pre; overflow: hidden;
+}
+.info-window .lines { position: absolute; left: 10px; top: 30px; width: 380px; font: var(--arial16-bold); color: var(--green); }
+.info-window .line { height: 15px; line-height: 15px; white-space: pre; overflow: hidden; }
+/* The buttons' labels, centred on the buttons the game hit-tests (CInfoWindow.handleMouseDown, 100x25 each). */
+.info-window .button {
+  position: absolute; top: 268px; width: 100px; height: 25px;
+  display: none; align-items: center; justify-content: center; color: var(--yellow); white-space: pre;
+}
+.info-window.buttons-1 .single { display: flex; left: 150px; font: var(--arial24-bold); }
+.info-window.buttons-2 .left { display: flex; left: 50px; font: var(--arial16); }
+.info-window.buttons-2 .right { display: flex; left: 250px; font: var(--arial16); }
