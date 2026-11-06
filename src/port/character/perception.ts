@@ -32,8 +32,8 @@ export function scanSurroundings(character: CCharacter): void {
   }
   if (character.isExposed()) {
     character.markSeen();
-    if (character.getHostObject()) {
-      const host = character.getHostObject();
+    const host = character.getHostObject();
+    if (host) {
       host.markSeen();
     }
   }

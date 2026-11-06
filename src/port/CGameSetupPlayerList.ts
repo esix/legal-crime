@@ -132,9 +132,8 @@ export class CGameSetupPlayerList {
           } else if (item.getPlayerId() === noticeId) {
             this.items.removeCurrent();
             item.destroy(1);
-            if (msg !== 0) {
-              msg.destroy(1);
-            }
+            // msg is still the packet: it is cleared only just before the loop top returns
+            (msg as CPacket).destroy(1);
             return;
           }
           item = this.items.moveNext();
