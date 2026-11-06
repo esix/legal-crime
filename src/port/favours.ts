@@ -68,10 +68,11 @@ export const PERMIT_FAVOURS: FavourLadderStep[] = [
 ];
 
 // The raid favours, in the order the original tests them. The raid button (fillRivalBuildingButtons) is offered only
-// for a business whose district and value tier match a rung whose favour the local player has, and
-// CPoliceRaidCommand spends that rung's favour. Middle-class tier 2 and the center have no rung, so businesses there
-// are never raided. To make them raidable, add a rung here (the button's price text in fillRivalBuildingButtons knows
-// only the slum and middle-class favours).
+// for a business whose district and value tier match a rung whose favour the local player has, and CPoliceRaidCommand
+// spends that rung's favour. Middle-class tier 2 and the center have no rung, so the button is never offered there (a
+// raid already ordered still runs, for free, if the business changes type to such a tier before it starts:
+// CPoliceRaidCommand). To make them raidable, add a rung here (the button's price text in fillRivalBuildingButtons
+// knows only the slum and middle-class favours).
 export const RAID_FAVOURS: FavourLadderStep[] = [
     { districtClass: DISTRICT_CLASS.SLUM, tier: 0, favour: FAVOUR.RAID_SLUM_TIER0 },
     { districtClass: DISTRICT_CLASS.SLUM, tier: 1, favour: FAVOUR.RAID_SLUM_TIER1 },

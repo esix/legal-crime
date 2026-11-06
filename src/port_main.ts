@@ -101,9 +101,9 @@
 //   police                                      no heat model; the cops are dead code (port/CPoliceStation.ts). The
 //                                               police act when a player asks: a raid (the HUD button on another
 //                                               player's or an unowned illegal business, offered where a RAID_FAVOURS
-//                                               rung in port/favours.ts matches; CPoliceRaidCommand waits
-//                                               RAID_WAIT_HOURS, then rerolls the business to a legal type and
-//                                               releases it), an arrest bought with favours
+//                                               rung in port/favours.ts matches and its favour is held;
+//                                               CPoliceRaidCommand waits RAID_WAIT_HOURS, then rerolls the business to
+//                                               a legal type and releases it), an arrest bought with favours
 //                                               (UNIT_COMMAND.ASK_COPS_TO_ARREST, character/commands.ts), and the
 //                                               capture alarm (business/capture.ts: after getAttemptsBeforeAlarm
 //                                               attempts an unowned business sends a CPoliceArrestCommand after the
