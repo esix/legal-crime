@@ -441,7 +441,7 @@ export class CApp {
         }
         if (message) {
             // The message goes into the HTML layer (ui/screenMessages.ts). The original measures it and draws it with
-            // showShadowedTextAligned in ARIAL24_BOLD yellow, centred on x 0x190 at y 0x122.
+            // sub_41a648 (showShadowedTextAligned) in ARIAL24_BOLD yellow, centred on x 0x190 at y 0x122.
             showLoadingMessage(cString(message));
         }
         this.flipPrimarySurface();

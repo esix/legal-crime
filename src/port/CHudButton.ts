@@ -95,8 +95,8 @@ export class CHudButton {
       // Original bug: the second line is the whole rest, however long. The original's wrap loop for it measures the
       // first line again, which by now fits or is too short to cut, so it never shortens the second line.
       const line2 = text.slice(line1Len + 1);
-      // The lines go into the HTML layer (ui/labels.ts) instead of the frame. The original draws each with drawText
-      // in ARIAL16, its shadow first (0x101010, 2 pixels right and down), then the text in 0x00ffff: line 1 at
+      // The lines go into the HTML layer (ui/labels.ts) instead of the frame. The original draws each with GDI text
+      // output in ARIAL16, its shadow first (0x101010, 2 pixels right and down), then the text in 0x00ffff: line 1 at
       // (0xe8, 0x22b), line 2 at (0xe8, 0x23a); neither is cut to a width.
       const textColor = 0x00ffff;
       showLabel({ text: text.slice(0, line1Len), x: 0xe8, y: 0x22b, width: null, font: "arial16",

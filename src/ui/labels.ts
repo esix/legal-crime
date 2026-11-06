@@ -12,9 +12,11 @@ export interface Label {
     text: string;
     x: number;                                // the left edge, the centre or the right edge (by align)
     y: number;                                // the top of the text
-    width: number | null;                     // the text is cut to this width; null: never cut
+    width: number | null;                     // the text is cut to this width; null: never cut (align 'left' only)
     font: string;                             // a font class of ui.css: arial14, arial16, arial24-bold, ...
     color: string;                            // CSS colour
+    // A centred or right-aligned text too wide for its width starts at the box's left edge and is cut with "…";
+    // the original centres (or right-aligns) the shortened text instead.
     align: 'left' | 'center' | 'right';
     shadow: boolean;                          // the game's 2-pixel dark shadow
 }

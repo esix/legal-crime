@@ -3,6 +3,7 @@
 // own textBuf (a char[0x100] stack buffer in the original).
 // <imports>
 import { fillRect, textWidth } from "../../host/draw.ts";
+import { coverInFrame } from "../../host/overlay.ts";
 import { G } from "../../runtime/globals.ts";
 import { cadd, cbyte, highInt16, highUint16, int16, rd32, ugt } from "../../runtime/mem.ts";
 import { CONNECT_STATUS } from "../classes.ts";
@@ -483,6 +484,13 @@ export function drawOnlinePlayerCount(screen: CStartNetScreen) {
   }
 }
 
+// The pictures below are drawn after the screen's texts: each also hides the HTML text under it (coverInFrame), as
+// it hides the text it is drawn over.
+// The rectangle a blit of rect's size covers at (x, y).
+function coverBlit(rect: Rect, x: number, y: number) {
+  coverInFrame(x, y, (x + rect.right - rect.left) | 0, (y + rect.bottom - rect.top) | 0);
+}
+
 /** Blits the background left and right of the ticker strip again, which hides the ticker text outside the strip. */
 export function redrawTickerStripEdges(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   rect.left = 0;
@@ -490,11 +498,13 @@ export function redrawTickerStripEdges(screen: CStartNetScreen, backBuffer: Surf
   rect.right = TICKER_STRIP.left;
   rect.bottom = TICKER_STRIP.bottom;
   backBuffer.drawSurface(screen.backgroundSurface, rect, 0, TICKER_STRIP.top);
+  coverBlit(rect, 0, TICKER_STRIP.top);
   rect.left = TICKER_STRIP.right;
   rect.top = TICKER_STRIP.top;
   rect.right = 0x320;
   rect.bottom = TICKER_STRIP.bottom;
   backBuffer.drawSurface(screen.backgroundSurface, rect, TICKER_STRIP.right, TICKER_STRIP.top);
+  coverBlit(rect, TICKER_STRIP.right, TICKER_STRIP.top);
 }
 
 /** Draws the open server list: the panel sprite, its scroll bar and the visible entries (name and number). */
@@ -506,6 +516,7 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
     rect.right = SERVER_PANEL_SPRITE.right;
     rect.bottom = SERVER_PANEL_SPRITE.bottom;
     backBuffer.drawSurface(screen.buttonsSurface, rect, SERVER_BUTTON.left, SERVER_BUTTON.bottom);
+    coverBlit(rect, SERVER_BUTTON.left, SERVER_BUTTON.bottom);
     const listBar = screen.serverScrollBar;
     listBar.draw();
     let serverRowY = SERVER_LIST.top;
@@ -583,4 +594,5 @@ function openMessagePanel(screen: CStartNetScreen, backBuffer: Surface, rect: Re
   rect.right = 0x258;
   rect.bottom = 0x2b6;
   backBuffer.drawSurface(screen.buttonsSurface, rect, 0x64, 0xfa);
+  coverBlit(rect, 0x64, 0xfa);
 }
