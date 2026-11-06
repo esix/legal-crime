@@ -82,6 +82,11 @@ class Element {
         this.children.push(c);
         return c;
     }
+    removeChild(c) {
+        this.children.splice(this.children.indexOf(c), 1);
+        c.parent = null;
+        return c;
+    }
 }
 const uiEl = new Element('div');
 // The visible part of the layer as text: tag.class, the inline style if any (position, clip), then [text] and the

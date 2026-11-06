@@ -17,7 +17,9 @@ import { MESSAGE_KIND } from "./ids.ts";
 import { MENU_SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, ALIGN_CENTER, ALIGN_RIGHT, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { FONT } from "./textStyle.ts";
+import { emptyGameEndText, showGameEndText } from "../ui/gameEndScreen.ts";
+import type { GameEndText } from "../ui/gameEndScreen.ts";
 import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
@@ -210,7 +212,8 @@ export class CGameEndScreen {
     // Drains the comm object's pending items, blits the background, the hovered button, the animation, the
     // graph-mode tab and the text widget, then draws the message log, the labels, the y-axis min/max values and
     // the per-player history graph lines on the back buffer. (One function in the original; the parts are the
-    // draw* methods below, called in the original order.)
+    // draw* methods below, called in the original order.) The texts go into the HTML layer (ui/gameEndScreen.ts)
+    // instead of the frame; each place the original draws one says where and how.
     /** Drains network messages and draws background, button, animation, chat log and history graphs. */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
@@ -247,10 +250,12 @@ export class CGameEndScreen {
       this.drawEndAnimation(backBuffer, srcRect);
       this.drawGraphTabs(backBuffer, srcRect);
       this.chatInput.draw();
-      this.drawMessageLog(backBuffer, commObj);
-      const endText = G.app.getGameEndText();
-      drawShadowedTextAligned(backBuffer, endText, 0x190, 0x69, 0x316, FONT.ARIAL24_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
-      this.drawHistoryGraph(backBuffer, stats, commObj);
+      const text = emptyGameEndText();
+      this.drawMessageLog(text, commObj);
+      // the original: ARIAL24_BOLD yellow, centred on x 0x190 at y 0x69, at most 0x316 wide
+      text.title = G.app.getGameEndText();
+      this.drawHistoryGraph(backBuffer, stats, commObj, text);
+      showGameEndText(text);
     }
 
     // drawScreen, part 1: the win animation (one of three, every 250 ms, restarted at random) or the loss animation.
@@ -340,9 +345,9 @@ export class CGameEndScreen {
     }
 
     // drawScreen, part 3: the chat message log (expiring old messages first) and, in a network game, the "Message:"
-    // label of the chat box.
-    private drawMessageLog(backBuffer: Surface, commObj: GameCommunication | 0) {
-      let logY = 5;
+    // label of the chat box. The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 0x10 apart, at most
+    // 0x2bc wide, and the label in ARIAL16_BOLD yellow at (5, 0x23f), at most 0x5b wide.
+    private drawMessageLog(text: GameEndText, commObj: GameCommunication | 0) {
       const msgLog = this.chatLog;
       msgLog.expireOldMessages();
       let msg = msgLog.iterateMessages(1);
@@ -352,38 +357,35 @@ export class CGameEndScreen {
           // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
           switch (msg.kind) {
             case MESSAGE_KIND.CHAT:
-              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+              text.log.push({ text: cur, tone: "chat" });   // green
               break;
             case MESSAGE_KIND.DEFEAT:
             case MESSAGE_KIND.VICTORY:
             case MESSAGE_KIND.ELIMINATED:
-              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.RED);
+              text.log.push({ text: cur, tone: "alert" });  // red
               break;
             default:                                      // INFO, WARNING and unknown kinds
-              drawShadowedTextAligned(backBuffer, cur, 5, logY, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+              text.log.push({ text: cur, tone: "info" });   // yellow
               break;
           }
-          logY = (logY + 0x10) | 0;
           msg = msgLog.iterateMessages(0);
         } while (msg !== null);
       }
       if (commObj !== 0) {
-        const commLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0);   // "Message:"
-        drawShadowedTextAligned(backBuffer, commLabel, 5, 0x23f, 0x5b, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        text.chatLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0) || "";   // "Message:"
       }
     }
 
     // drawScreen, part 4: the history graph of graphMode: the value range over every player's samples, the y-axis
     // labels and lines, then per player (last first) the legend entry, the polyline and, in a network game, the
     // name in the list of players whose ping is positive.
-    private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0) {
+    private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0, text: GameEndText) {
       const { graphMin, graphMax } = this.graphValueRange(stats);
-      this.drawGraphAxis(backBuffer, graphMin, graphMax);
+      this.drawGraphAxis(backBuffer, graphMin, graphMax, text);
       const maxD = graphMax;                            // double max
       const minD = graphMin;                            // double min
       const rangeD = graphMax - graphMin;               // double range (max - min)
-      this.drawGraphZeroLine(backBuffer, graphMin, graphMax, minD, maxD);
-      let playerListY = 0;
+      this.drawGraphZeroLine(backBuffer, graphMin, graphMax, minD, maxD, text);
       let cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
       if (cur >= 0) {
         const startY = this.graphStartY(minD, rangeD);
@@ -391,7 +393,7 @@ export class CGameEndScreen {
         // legend row y
         let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
         do {
-          this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD);
+          this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD, text);
           if (hasComm !== 0) {
             const pingPlayer = stats.getPlayer(cur);
             // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
@@ -400,9 +402,8 @@ export class CGameEndScreen {
             // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
             const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
             if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
-              const pingName = stats.getPlayerName(cur);
-              drawShadowedTextAligned(backBuffer, pingName, 0x2bc, playerListY, 0x5a, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-              playerListY = (playerListY + 0xf) | 0;
+              // the original: ARIAL16_BOLD yellow at x 0x2bc from y 0, 0xf apart, at most 0x5a wide
+              text.connected.push(stats.getPlayerName(cur));
             }
           }
           legendY = (legendY + -0xf) | 0;
@@ -465,25 +466,23 @@ export class CGameEndScreen {
       return { graphMin, graphMax };
     }
 
-    // drawHistoryGraph: the labels of the y axis' two ends and the axis.
-    private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number) {
-      // char[0x14]; fully written by sprintf before each use
-      let numText = "";
-      numText = format("%ld", graphMin);
-      drawShadowedTextAligned(backBuffer, numText, 0xee, 0x1c2, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
-      numText = format("%ld", graphMax);
-      drawShadowedTextAligned(backBuffer, numText, 0xee, 0xb4, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
+    // drawHistoryGraph: the labels of the y axis' two ends and the axis. The original draws the labels in ARIAL14
+    // yellow, right-aligned on x 0xee, at most 0x50 wide: min at y 0x1c2, max at y 0xb4.
+    private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
+      text.axisMin = format("%ld", graphMin);
+      text.axisMax = format("%ld", graphMax);
       drawLine(backBuffer, 0xf1, GRAPH.top, 0xf1, GRAPH.bottom, AXIS_COLOR);
     }
 
     // drawHistoryGraph: the line and label of value 0, when 0 is on the graph.
-    private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number) {
+    private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number,
+        text: GameEndText) {
       if (graphMin < 0 && graphMax > 0) {
         // 457.0 - (-min * 280.0) / (max - min)
         const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
         const zeroLabelY = crtFtol(zeroLabelY80);
-        drawShadowedTextAligned(backBuffer, "0", 0xee, zeroLabelY, 0x50, FONT.ARIAL14 + ALIGN_RIGHT, ALIGNED_TEXT_COLOR.YELLOW);
+        text.zeroLabelY = zeroLabelY;   // the original: "0" like the axis labels, at y zeroLabelY
         // 465.0 - (-min * 280.0) / (max - min)
         const zeroLineY80 = sub(fromDouble(GRAPH.bottom),
           div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
@@ -526,7 +525,8 @@ export class CGameEndScreen {
     }
 
     // drawHistoryGraph: one player's legend entry and polyline.
-    private drawPlayerLine(backBuffer: Surface, stats: CAppStats, player: number, legendY: number, startY: number, minD: number, rangeD: number) {
+    private drawPlayerLine(backBuffer: Surface, stats: CAppStats, player: number, legendY: number, startY: number, minD: number, rangeD: number,
+        text: GameEndText) {
       // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
       // DC's default opaque white background, so the gaps of dotted and dashed lines are filled with white.
       let lineStyle: LineStyle;
@@ -543,8 +543,8 @@ export class CGameEndScreen {
       if (!ugt(colorIndex, 0xa)) {                    // always true: player is 0 or more here
         lineColor = PLAYER_LINE_COLORS[colorIndex];
       }
-      const legendName = stats.getPlayerName(player);
-      drawShadowedTextAligned(backBuffer, legendName, 0x36, (legendY + -7) | 0, 0x5a, FONT.ARIAL14, ALIGNED_TEXT_COLOR.YELLOW);
+      // the original: the name in ARIAL14 yellow at (0x36, legendY - 7), at most 0x5a wide
+      text.legend.push({ name: stats.getPlayerName(player), y: (legendY + -7) | 0 });
       drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
       // The graph is a polyline starting at (0xf2, startY).
       let penX = 0xf2;

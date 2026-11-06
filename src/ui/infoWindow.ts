@@ -1,7 +1,7 @@
 // The text of the message box (CInfoWindow) as HTML: its title, button labels and body. The window picture and the
 // hovered button are still drawn into the frame (CInfoWindow.drawWindow), which calls showInfoWindowText each time it
 // draws the window. Positions, fonts and colours are in ui.css (.info-window).
-import { addToFrame, isInFrame, makeElement, setText, setTexts } from '../host/overlay.ts';
+import { addToFrame, isInFrame, makeElement, setClass, setText, setTexts } from '../host/overlay.ts';
 import { joinLines } from './prose.ts';
 
 export interface InfoWindowText {
@@ -42,8 +42,7 @@ export function showInfoWindowText(text: InfoWindowText): void {
         box = build();
         boxes.push(box);
     }
-    const className = 'info-window buttons-' + text.buttonMode;
-    if (box.el.className !== className) box.el.className = className;
+    setClass(box.el, 'info-window buttons-' + text.buttonMode);
     setText(box.title, text.title);
     const [first = '', second = ''] = text.buttonLabels;
     setText(box.buttons[0], text.buttonMode === 1 ? first : '');

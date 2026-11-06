@@ -83,6 +83,28 @@ export function setText(el: HTMLElement, text: string): void {
     if (el.textContent !== text) el.textContent = text;
 }
 
+// Sets el's class attribute if it differs.
+export function setClass(el: HTMLElement, className: string): void {
+    if (el.className !== className) el.className = className;
+}
+
+// Sets an inline style property of el (such as a position, '12px') if it differs.
+export function setStyle(el: HTMLElement, name: 'left' | 'top', value: string): void {
+    if (el.style[name] !== value) el.style[name] = value;
+}
+
+// Shows or hides el.
+export function setHidden(el: HTMLElement, hidden: boolean): void {
+    if (el.hidden !== hidden) el.hidden = hidden;
+}
+
+// Makes list, the children of parent that the caller keeps, n <div class="className"> elements: adds or removes them
+// at the end.
+export function resizeList(parent: HTMLElement, list: HTMLElement[], n: number, className: string): void {
+    while (list.length < n) list.push(makeElement('div', className, parent));
+    while (list.length > n) parent.removeChild(list.pop()!);
+}
+
 // A new element <tag class="className">, appended to parent when one is given.
 export function makeElement(tag: string, className: string, parent?: HTMLElement): HTMLElement {
     const el = document.createElement(tag);

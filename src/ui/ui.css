@@ -20,11 +20,12 @@
   --prose-spacing: -0.2px;
   --yellow: #ffff00;
   --green: #00ff00;
+  --red: #ff0000;
 }
 
 /* Each part of the layer is a full-screen wrapper (host/overlay.ts) holding one window's text. */
 #ui > .part { position: absolute; left: 0; top: 0; width: 800px; height: 600px; }
-#ui > [hidden] { display: none; }
+#ui [hidden] { display: none; }
 
 /* The message box, CInfoWindow: the picture (400x300 at 200,150, with the button strip drawn over its bottom 40
    pixels, from y 410) is drawn into the frame; the text is placed over it. Coordinates are relative to the picture's top-left corner. */
@@ -95,4 +96,38 @@
   position: absolute; width: 150px; text-align: center;
   font: var(--arial16); color: var(--green); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
 }
-.icon-names .name[hidden] { display: none; }
+
+/* The game end screen, CGameEndScreen: the pictures, the chat box and the graph lines are drawn into the frame; the
+   texts are placed over them. */
+.game-end-screen { position: absolute; left: 0; top: 0; width: 800px; height: 600px; text-shadow: var(--shadow); }
+.game-end-screen .title {
+  position: absolute; left: 5px; top: 105px; width: 790px; text-align: center;
+  font: var(--arial24-bold); color: var(--yellow); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
+}
+/* The message log, from the top-left corner down, 16 pixels a line: chat green, victories and defeats red, the rest
+   yellow. */
+.game-end-screen .log { position: absolute; left: 5px; top: 5px; width: 700px; font: var(--arial16-bold); }
+.game-end-screen .log .line { white-space: pre; overflow-x: clip; text-overflow: ellipsis; }
+.game-end-screen .log .chat { color: var(--green); }
+.game-end-screen .log .alert { color: var(--red); }
+.game-end-screen .log .info { color: var(--yellow); }
+.game-end-screen .chat-label {
+  position: absolute; left: 5px; top: 575px; width: 91px;
+  font: var(--arial16-bold); color: var(--yellow); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
+}
+/* The graph's y axis labels, right-aligned left of the axis (x 241): max at the top of the graph, min at the bottom,
+   "0" where the zero line is (its top set by ui/gameEndScreen.ts). */
+.game-end-screen .axis {
+  position: absolute; left: 158px; width: 80px; text-align: right;
+  font: var(--arial14); color: var(--yellow); white-space: pre; overflow-x: clip;
+}
+.game-end-screen .axis.max { top: 180px; }
+.game-end-screen .axis.min { top: 450px; }
+/* The legend: each player's name left of the sample of their line (tops set by ui/gameEndScreen.ts). */
+.game-end-screen .legend .name {
+  position: absolute; left: 54px; width: 90px;
+  font: var(--arial14); color: var(--yellow); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
+}
+/* A network game's connected players, top right, 15 pixels a line. */
+.game-end-screen .connected { position: absolute; left: 700px; top: 0; width: 90px; font: var(--arial16-bold); color: var(--yellow); }
+.game-end-screen .connected .name { height: 15px; line-height: 15px; white-space: pre; overflow-x: clip; text-overflow: ellipsis; }
