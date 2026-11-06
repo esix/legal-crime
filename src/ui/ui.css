@@ -28,7 +28,8 @@
 #ui [hidden] { display: none; }
 
 /* The message box, CInfoWindow: the picture (400x300 at 200,150, with the button strip drawn over its bottom 40
-   pixels, from y 410) is drawn into the frame; the text is placed over it. Coordinates are relative to the picture's top-left corner. */
+   pixels, from y 410) is drawn into the frame; the text is placed over it. Coordinates are relative to the picture's top-left corner.
+   CInfoWindow.drawWindow blits the picture at 0xc8, 0x96: move both together. */
 .info-window { position: absolute; left: 200px; top: 150px; width: 400px; height: 300px; text-shadow: var(--shadow); }
 .info-window .title {
   position: absolute; left: 5px; top: 2px; width: 290px;
@@ -74,7 +75,8 @@
 }
 
 /* The money window, CMoneyWindow: the picture (400x300 at 200,150) is drawn into the frame; the text is placed over
-   it. Coordinates are relative to the picture's top-left corner. */
+   it. Coordinates are relative to the picture's top-left corner. CMoneyWindow.drawWindow blits the picture at 0xc8,
+   0x96: move both together. */
 .money-window { position: absolute; left: 200px; top: 150px; width: 400px; height: 300px; text-shadow: var(--shadow); }
 /* The recipients' names, right of their check boxes: 6 rows 30 pixels apart, filled column by column, columns 120
    pixels apart; each at most 90 pixels wide. */
@@ -133,7 +135,7 @@
 .game-end-screen .connected .name { height: 15px; line-height: 15px; white-space: pre; overflow-x: clip; text-overflow: ellipsis; }
 
 /* The sync panel's text (CGameScreen; the panel is 400x244 at 200,100), centred under its two blood meters, at most
-   250 pixels wide. */
+   250 pixels wide. Screen coordinates: drawSyncPanel blits the panel at 0xc8, 0x64; move both together. */
 .sync-panel {
   position: absolute; left: 275px; top: 215px; width: 250px; text-align: center; text-shadow: var(--shadow);
   font: var(--arial24-bold); color: var(--green); white-space: pre; overflow-x: clip; text-overflow: ellipsis;

@@ -704,6 +704,7 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
   blitRect.top = 0;
   blitRect.right = 0x190;
   blitRect.bottom = 0xf4;
+  // ui.css .sync-panel places the text over the panel at this position: move both together
   if (backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64) === 0) {
     coverBlit(blitRect, 0xc8, 0x64);   // it hides the text of a message box drawn before it
   }

@@ -127,6 +127,7 @@ export class CMoneyWindow {
       if (this.surface === 0) {
         return;
       }
+      // ui.css .money-window places the text over the picture at this position: move both together
       backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
       coverBlit(srcRect, 0xc8, 0x96);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
