@@ -12,7 +12,10 @@ import { appendErrorLog } from "../textLog.ts";
 // </imports>
 import type { CPlayer, CWorld } from "../classes.ts";
 
-// The victory condition types of the episode file's VCOND lines (parseEpisodeFile).
+// The victory condition types of the episode file's VCOND lines (parseEpisodeFile). A new type needs a case in
+// parseVictoryConditionLines: an unknown type reads no fields, so the line's next field is read as the next label.
+// No section matches it, so the rest of the file is skipped without an error and the episode loads without its later
+// VCOND, UNIT, ALLIANCE and BRIBEADVANCE lines. A line with an extra field does the same.
 const VCOND_TYPE = {
     NET_INCOME: 1,                  // CNetIncomeCondition
     BUSINESS_COUNT: 2,              // CBusinessCountCondition
@@ -188,6 +191,7 @@ function parseVictoryConditionLines(world: CWorld, reader: EpisodeReader): boole
     const epFile = reader.file;
     while (reader.word === "VCOND" && !epFile.eof) {
         const condType = int16(epFile.scanValues(" %d ").values[0] ?? 0);
+        // No default, as in the original: an unknown type skips the rest of the file (see VCOND_TYPE).
         switch (condType) {
             case VCOND_TYPE.NET_INCOME: {
                 const [playerId = 0, income = 0] = epFile.scanValues(" %d %ld ").values;
