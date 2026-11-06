@@ -4,7 +4,7 @@
 import { G } from "../../runtime/globals.ts";
 import { highInt16, int16, pack16, setHi16, setLo16, ugt } from "../../runtime/mem.ts";
 import { GetCursorPos } from "../../runtime/win32.ts";
-import { fromDouble, toDouble, x87Gt } from "../../runtime/x87.ts";
+import { toDouble } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
 import { CPacket, Point, Rect } from "../classes.ts";
 import { crtFloorOf, format } from "../crt.ts";
@@ -315,9 +315,8 @@ function drawBudgetSliderTexts(screen: CGameScreen, cursor: Point) {
       showShadowedText(textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
       if (body !== BRIBE_BODY.KEPT) {
         const q = (localPlayer as CLocalPlayer).getFavourPoints(body);
-        const favourFloor = crtFloorOf(q);
-        const favour = toDouble(favourFloor);
-        if (x87Gt(favourFloor, fromDouble(FAVOUR_TEXT_THRESHOLD))) {
+        const favour = toDouble(crtFloorOf(q));
+        if (favour > FAVOUR_TEXT_THRESHOLD) {
           textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.points), favour);
         } else {
           textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.point), favour);
