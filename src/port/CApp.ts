@@ -426,7 +426,7 @@ export class CApp {
         // CAppConfig's destructor is empty
         emptyAppConfigDtor();
         destroySoundSlotArray(this.soundSlots);
-        return this.gameList.destroySortedList();
+        this.gameList.destroySortedList();
     }
 
     // Original: sub_419c00 at 0x419c00

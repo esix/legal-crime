@@ -202,7 +202,6 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424880 at 0x424880
-    // Returns the result of the last scroll bar's destructor.
     /** Destructor: clears focus and the surface fields, destroys widgets and lists. */
     destroyNewGameScreen() {
       G.app.setFocusedWidget(0);
@@ -216,7 +215,7 @@ export class CNewGameScreen {
       this.mapListScrollBar.destructSlider();
       this.playerListScrollBar.destructSlider();
       this.gameTypeSpinner.destructSlider();
-      return this.maxPlayersSpinner.destructSlider();
+      this.maxPlayersSpinner.destructSlider();
     }
 
     // Original: sub_424950 at 0x424950

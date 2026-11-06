@@ -163,7 +163,6 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434260 at 0x434260
-    // Returns the last scroll bar destructor's result.
     /** Dtor: clears the surface fields, destroys embedded lists, widgets and the name list. */
     destroyStartNetScreen() {
       G.app.setFocusedWidget(0);
@@ -176,7 +175,7 @@ export class CStartNetScreen {
       this.lobbyScrollBar.destructSlider();
       this.serverScrollBar.destructSlider();
       this.tickerMessages.destroyTickerTextList();
-      return this.sessionScrollBar.destructSlider();
+      this.sessionScrollBar.destructSlider();
     }
 
     // Original: sub_434322 at 0x434322
@@ -283,7 +282,7 @@ export class CStartNetScreen {
     // Original: sub_434700 at 0x434700
     /** Runs the resend check on every queued reliable outgoing message. */
     resendPendingMessages() {
-      return resendDuePackets(this.pendingMessages);
+      resendDuePackets(this.pendingMessages);
     }
 
     // Original: sub_434720 at 0x434720

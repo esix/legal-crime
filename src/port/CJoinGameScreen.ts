@@ -95,7 +95,6 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_417a32 at 0x417a32
-    // Returns the scroll bar destructor's result.
     /** Dtor: clears the surface fields, destroys the player list and both widgets. */
     destroyJoinGameScreen() {
       G.app.setFocusedWidget(0);
@@ -103,7 +102,7 @@ export class CJoinGameScreen {
       this.buttonSurface = 0;
       this.playerList.destroySetupPlayerList();
       this.playerInfoTextInput.destructTextBox();
-      return this.playerListScrollBar.destructSlider();
+      this.playerListScrollBar.destructSlider();
     }
 
     // Original: sub_417ae6 at 0x417ae6

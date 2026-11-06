@@ -34,7 +34,7 @@ export class CTickerTextList {
     /** Destructor: deletes every item in the list, then destroys the list. */
     destroyTickerTextList() {
       this.messages.deleteAllItems();                // (inlined in the original)
-      return this.messages.destroyList();
+      this.messages.destroyList();
     }
 
     // Original: sub_45c472 at 0x45c472

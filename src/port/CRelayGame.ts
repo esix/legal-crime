@@ -63,7 +63,7 @@ export class CRelayGame {
       if (!next) {
         this.lastPlayer = prev;
       }
-      return player.markFree();
+      player.markFree();
     }
 
     // Original: sub_442593 at 0x442593
@@ -79,10 +79,11 @@ export class CRelayGame {
       const connectedCount = this.connectedPlayerCount;
       if (this.playerNodeCount === 0 || connectedCount === 0) {
         this.closeSession();
-        return printf("Game finished.\n");
+        printf("Game finished.\n");
+        return;
       }
       this.recountTurnDone();
-      return this.advanceTurn();
+      this.advanceTurn();
     }
 
     // Original: sub_4426d0 at 0x4426d0
@@ -97,21 +98,20 @@ export class CRelayGame {
 
     // Original: sub_442750 at 0x442750
     // When turnDoneCount has reached connectedPlayerCount, resets it, advances currentTurn modulo 0x80, formats it
-    // into a turn message and appends that to the log file. Returns turnDoneCount on the early exit (only its low
-    // 16 bits are meaningful in the original), else appendRecord's result.
+    // into a turn message and appends that to the log file.
     /** When all players are ready, bumps the session turn and logs a turn message. */
     advanceTurn() {
       const msgBuffer = new Uint8Array(0x100);            // char[0x100] local
       const doneCount = this.turnDoneCount;
       if (doneCount < this.connectedPlayerCount) {
-        return doneCount;                                      // 16-bit result
+        return;
       }
       this.turnDoneCount = 0;
       const nextTurn = (this.currentTurn + 1) | 0;
       const turn = (nextTurn % 0x80) | 0;
       this.currentTurn = int8(turn);
       formatTurnMessage(msgBuffer, turn);
-      return this.appendRecord(msgBuffer);
+      this.appendRecord(msgBuffer);
     }
 
     // Original: sub_442800 at 0x442800

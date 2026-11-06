@@ -145,11 +145,10 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e650 at 0x43e650
-    // Returns the CRefItem destructor's result.
     /** Destructor (CDatagram); does not free the object. */
-    destructDatagram(): this {
+    destructDatagram(): void {
       setClass(this, CDatagram);
-      return this.destructRefItem();
+      this.destructRefItem();
     }
 
     // Original: sub_4191e0 at 0x4191e0

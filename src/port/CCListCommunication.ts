@@ -471,10 +471,9 @@ export class CCListCommunication {
     }
 
     // Original: sub_441290 at 0x441290
-    // Returns ReleaseMutex's result.
     /** Releases the queue mutex. */
     unlockQueues() {
-      return ReleaseMutex(this.queueMutex);
+      ReleaseMutex(this.queueMutex);
     }
 
     // Original: sub_4412b0 at 0x4412b0
@@ -818,8 +817,7 @@ export class CCListCommunication {
 
     // Original: sub_441d74 at 0x441d74
     // Message types LICENCE_REPLY_TYPES_FIRST..LAST and LICENCE_HANDSHAKE_TYPES_FIRST..LAST (signed compares) are
-    // sent to the address stored in the message; every other type goes to discoveryServerAddress. Returns 1 when sendto sent
-    // the whole message, else 0.
+    // sent to the address stored in the message; every other type goes to discoveryServerAddress.
     /** Sends a message to the discovery server or the message's stored address by type. */
     sendToDiscoveryOrLicenceServer(message: CDatagram) {
       const addr = new SockAddrIn();
@@ -835,9 +833,10 @@ export class CCListCommunication {
       }
       if (toStoredAddress) {
         message.copyPeerAddressTo(addr);
-        return this.sendWhole(message, addr);
+        this.sendWhole(message, addr);
+        return;
       }
-      return this.sendWhole(message, this.discoveryServerAddress);
+      this.sendWhole(message, this.discoveryServerAddress);
     }
 
     // Original: sub_441e32 at 0x441e32

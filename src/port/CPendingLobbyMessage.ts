@@ -40,15 +40,15 @@ export class CPendingLobbyMessage extends CRefItem {
     }
 
     // Original: sub_45f2f0 at 0x45f2f0
-    // Non-deleting destructor. Deletes the packet, then runs the CRefItem destructor and returns its result.
+    // Non-deleting destructor. Deletes the packet, then runs the CRefItem destructor.
     /** Destructor (CPendingLobbyMessage); does not free the object. */
-    destructPendingLobbyMessage(): this {
+    destructPendingLobbyMessage(): void {
         setClass(this, CPendingLobbyMessage);
         const pkt = this.packet;
         if (pkt !== 0) {
             pkt.destroy(1);
         }
-        return this.destructRefItem();
+        this.destructRefItem();
     }
 
     // Original: sub_45f315 at 0x45f315

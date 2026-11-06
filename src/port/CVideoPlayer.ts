@@ -25,9 +25,9 @@ export class CVideoPlayer {
     }
 
     // Original: sub_4681f8 at 0x4681f8
-    /** Destroys the MCI video window; returns the DestroyWindow result. */
+    /** Destroys the MCI video window. */
     destroyVideoWindow() {
-      return DestroyWindow(this.hwnd);
+      DestroyWindow(this.hwnd);
     }
 
     // Original: sub_468215 at 0x468215

@@ -1084,9 +1084,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_458364 at 0x458364
     // Stops the thread, deletes the items of the three packet lists, closes the socket and the mutex, destroys the
-    // four CLists and returns the base destructor's result.
+    // four CLists and runs the base destructor.
     /** Destructor (CCUDPGameCommunication); does not free the object. */
-    destructCUDPGameCommunication(): this {
+    destructCUDPGameCommunication(): void {
       setClass(this, CCUDPGameCommunication);
       CCUDPGameCommunication.prototype.stop.call(this);
       // ---- unusedPacketList
@@ -1110,7 +1110,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       this.messagePacketQueue.destroyList();
       this.gamePacketQueue.destroyList();
       this.unusedPacketList.destroyList();
-      return this.destructGameCommunication();
+      this.destructGameCommunication();
     }
 
     // Original: sub_459340 at 0x459340

@@ -36,7 +36,7 @@ export class CMapList {
           mapItem = this.maps.moveFirst();
         } while (mapItem !== 0);
       }
-      return this.maps.destroyList();
+      this.maps.destroyList();
     }
 
     // Original: sub_448393 at 0x448393

@@ -88,25 +88,24 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a0b0 at 0x45a0b0
-    // Returns the CPacket destructor's result.
     /** Destructor (CPacketAck); does not free the object. */
-    destructPacketAck(): this {
+    destructPacketAck(): void {
         setClass(this, CPacketAck);
-        return this.destructPacket();
+        this.destructPacket();
     }
 
     // Original: sub_442dd3 at 0x442dd3
     // Builds "-1 %ld %d %ld\n" with CONTROL_MSG.PING, (short)playerId, sendTick. A CPacket builder.
     /** Formats a PING control message with player id and send tick into the payload. */
     buildPingRequest(playerId: number, sendTick: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING, int16(playerId), sendTick));
+        this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING, int16(playerId), sendTick));
     }
 
     // Original: sub_442e25 at 0x442e25
     // Builds "-1 %ld %d %ld\n" with CONTROL_MSG.PING_REPLY, (short)playerId, echoedTick. A CPacket builder.
     /** Formats a PING_REPLY control message echoing the received tick into the payload. */
     buildPingReply(playerId: number, echoedTick: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING_REPLY, int16(playerId), echoedTick));
+        this.setPayloadMessage(format("-1 %ld %d %ld\n", CONTROL_MSG.PING_REPLY, int16(playerId), echoedTick));
     }
 
     // Original: sub_45a0d0 at 0x45a0d0
@@ -145,14 +144,14 @@ export class CPacketAck extends CPacket {
     // Builds "-2 %ld\n" with LINK_CONTROL_MSG.JOIN_REQUEST.
     /** Formats a JOIN_REQUEST link control message into the payload. */
     buildJoinRequest() {
-        return this.setPayloadMessage(format("-2 %ld\n", LINK_CONTROL_MSG.JOIN_REQUEST));
+        this.setPayloadMessage(format("-2 %ld\n", LINK_CONTROL_MSG.JOIN_REQUEST));
     }
 
     // Original: sub_45a180 at 0x45a180
     // Builds "-2 %ld %u\n" with LINK_CONTROL_MSG.JOIN_ACCEPTED, (unsigned char)assignedPlayerId.
     /** Formats a JOIN_ACCEPTED link control message carrying the assigned player id. */
     buildJoinAccepted(assignedPlayerId: number) {
-        return this.setPayloadMessage(format("-2 %ld %u\n", LINK_CONTROL_MSG.JOIN_ACCEPTED, assignedPlayerId & 0xff));
+        this.setPayloadMessage(format("-2 %ld %u\n", LINK_CONTROL_MSG.JOIN_ACCEPTED, assignedPlayerId & 0xff));
     }
 
     // Original: sub_45a1d0 at 0x45a1d0
@@ -160,7 +159,7 @@ export class CPacketAck extends CPacket {
     // (short)reason.
     /** Formats a PLAYER_DROPPED link control message announcing a dropped player and the reason. */
     buildPlayerDroppedNotice(droppedPlayerId: number, turnSequence: number, reason: number) {
-        return this.setPayloadMessage(format("-2 %ld %u %u %d\n", LINK_CONTROL_MSG.PLAYER_DROPPED, droppedPlayerId & 0xff, int8(turnSequence), int16(reason)));
+        this.setPayloadMessage(format("-2 %ld %u %u %d\n", LINK_CONTROL_MSG.PLAYER_DROPPED, droppedPlayerId & 0xff, int8(turnSequence), int16(reason)));
     }
 
     // Original: sub_45a280 at 0x45a280
@@ -186,7 +185,7 @@ export class CPacketAck extends CPacket {
     // Builds "-2 %ld\n" with LINK_CONTROL_MSG.GAME_FULL.
     /** Formats a GAME_FULL link control reply telling a joining client the game is full. */
     buildGameFullReply() {
-        return this.setPayloadMessage(format("-2 %ld\n", LINK_CONTROL_MSG.GAME_FULL));
+        this.setPayloadMessage(format("-2 %ld\n", LINK_CONTROL_MSG.GAME_FULL));
     }
 
     // Original: sub_45a3f0 at 0x45a3f0
@@ -195,7 +194,7 @@ export class CPacketAck extends CPacket {
     // control's writeToStream.
     /** Formats the ASSIGN_PLAYER_NUMBER control packet that gives a player its number. */
     buildAssignPlayerNumberControl(playerNumber: number) {
-        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.ASSIGN_PLAYER_NUMBER, int16(playerNumber)));
+        this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.ASSIGN_PLAYER_NUMBER, int16(playerNumber)));
     }
 
     // Original: sub_45a490 at 0x45a490
@@ -203,7 +202,7 @@ export class CPacketAck extends CPacket {
     // CJoinConfirmedControl (session id 0, the player number), written by hand.
     /** Formats the JOIN_CONFIRMED control packet for a player number. */
     buildJoinConfirmedControl(playerNumber: number) {
-        return this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.JOIN_CONFIRMED, int16(playerNumber)));
+        this.setPayloadMessage(format("%d 0 %d\n", FACTORY_ID.JOIN_CONFIRMED, int16(playerNumber)));
     }
 
     // Original: sub_45a4e0 at 0x45a4e0
@@ -211,7 +210,7 @@ export class CPacketAck extends CPacket {
     // the game packet of a CTurnBeginControl for the next turn.
     /** Formats the TURN_BEGIN control packet carrying the next turn sequence byte. */
     buildTurnBeginControl(unused1: number, nextSequence: number) {
-        return this.setPayloadMessage(format("%d %d\n", FACTORY_ID.TURN_BEGIN, int8(nextSequence)));
+        this.setPayloadMessage(format("%d %d\n", FACTORY_ID.TURN_BEGIN, int8(nextSequence)));
     }
 
     // Original: sub_45a600 at 0x45a600

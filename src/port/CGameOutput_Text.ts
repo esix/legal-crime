@@ -22,31 +22,31 @@ export class CGameOutput_Text extends CGameOutput {
     }
 
     // Original: sub_405400 at 0x405400
-    // Writes a signed byte as text. Returns the new cursor.
+    // Writes a signed byte as text.
     writeInt8(value: number) {
-        return this.appendText(format("%d ", int8(value)));
+        this.appendText(format("%d ", int8(value)));
     }
 
     // Original: sub_405450 at 0x405450
-    // Writes an int16 as text. Returns the new cursor.
+    // Writes an int16 as text.
     writeInt16(value: number) {
-        return this.appendText(format("%d ", int16(value)));
+        this.appendText(format("%d ", int16(value)));
     }
 
     // Original: sub_405498 at 0x405498
-    // Writes an int32 as text. Returns the new cursor.
+    // Writes an int32 as text.
     writeInt32(value: number) {
-        return this.appendText(format("%ld ", value | 0));
+        this.appendText(format("%ld ", value | 0));
     }
 
     // Original: sub_4054e0 at 0x4054e0
-    // Writes a length-prefixed string: the length byte at the cursor, then the text. Returns the new cursor.
+    // Writes a length-prefixed string: the length byte at the cursor, then the text.
     writeString(text: string) {
         // Original bug: no bounds check (cursor index into the 0x104-byte buffer); a typed-array store past the end
         // is dropped here.
         this.packetText[this.writeCursor] = int8(strlen(text));
         this.writeCursor = (this.writeCursor + 1) | 0;
-        return this.appendText(cString(text));
+        this.appendText(cString(text));
     }
 
     // Original: sub_405536 at 0x405536

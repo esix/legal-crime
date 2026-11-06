@@ -37,11 +37,10 @@ export function storeMessage(buffer: Uint8Array | Int8Array, text: string): numb
 }
 
 // Original: sub_442310 at 0x442310
-// The text of a CTurnBeginControl game packet (see CPacket). Returns the text length (also stored in the length
-// byte).
+// The text of a CTurnBeginControl game packet (see CPacket), with its length in the length byte.
 /** Formats a TURN_BEGIN control "5 <turn>" into a Pascal-style buffer. */
-export function formatTurnMessage(buffer: Uint8Array | Int8Array, turn: number): number {
-  return storeMessage(buffer, format("%d %d\n", FACTORY_ID.TURN_BEGIN, int8(turn)));
+export function formatTurnMessage(buffer: Uint8Array | Int8Array, turn: number): void {
+  storeMessage(buffer, format("%d %d\n", FACTORY_ID.TURN_BEGIN, int8(turn)));
 }
 
 // Original: sub_465160 at 0x465160

@@ -140,9 +140,9 @@ export class CPacket extends CRefItem {
 
     // Original: sub_442ba4 at 0x442ba4
     /** Destructor (CPacket); does not free the object. */
-    destructPacket(): this {
+    destructPacket(): void {
         setClass(this, CPacket);
-        return this.destructRefItem();
+        this.destructRefItem();
     }
 
     // Original: sub_405230 at 0x405230
@@ -194,9 +194,9 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442c91 at 0x442c91
-    /** Fills the payload with control message "-1 2 <id> \n"; returns the new length. */
+    /** Fills the payload with control message "-1 2 <id> \n". */
     writePlayerIdMessage(playerId: number) {
-        return this.setPayloadMessage(format("-1 %ld %d \n", CONTROL_MSG.PLAYER_ID, int16(playerId)));
+        this.setPayloadMessage(format("-1 %ld %d \n", CONTROL_MSG.PLAYER_ID, int16(playerId)));
     }
 
     // Original: sub_442ce0 at 0x442ce0
@@ -210,21 +210,21 @@ export class CPacket extends CRefItem {
 
     // Original: sub_442d60 at 0x442d60
     // value is used as int16.
-    /** Fills the payload with a NOTICE control message (name, text, value); returns new length. */
+    /** Fills the payload with a NOTICE control message (name, text, value). */
     writeNoticeMessage(senderName: string, text: string, value: number) {
-        return this.setPayloadMessage(format("-1 %ld %s %s %d\n", CONTROL_MSG.NOTICE, lengthPrefixed(senderName), lengthPrefixed(text), int16(value)));
+        this.setPayloadMessage(format("-1 %ld %s %s %d\n", CONTROL_MSG.NOTICE, lengthPrefixed(senderName), lengthPrefixed(text), int16(value)));
     }
 
     // Original: sub_442e77 at 0x442e77
-    /** Fills the payload with control message "-1 6 <id> \n"; returns the new length. */
+    /** Fills the payload with control message "-1 6 <id> \n". */
     writeKickPlayerMessage(playerId: number) {
-        return this.setPayloadMessage(format("-1 %ld %d \n", CONTROL_MSG.KICK_PLAYER, int16(playerId)));
+        this.setPayloadMessage(format("-1 %ld %d \n", CONTROL_MSG.KICK_PLAYER, int16(playerId)));
     }
 
     // Original: sub_442ec6 at 0x442ec6
-    /** Fills the payload with a CHAT control message (sender, text); returns new length. */
+    /** Fills the payload with a CHAT control message (sender, text). */
     writeChatMessage(senderName: string, text: string) {
-        return this.setPayloadMessage(format("-1 %ld %s %s \n", CONTROL_MSG.CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
+        this.setPayloadMessage(format("-1 %ld %s %s \n", CONTROL_MSG.CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
 
     // Original: sub_442f34 at 0x442f34
@@ -238,32 +238,32 @@ export class CPacket extends CRefItem {
     // Original: sub_442fb0 at 0x442fb0
     /** Fills the payload with a TARGETED_CHAT header (sender, text) awaiting recipient ids. */
     writeTargetedChatMessage(senderName: string, text: string) {
-        return this.setPayloadMessage(format("-1 %ld %s %s ", CONTROL_MSG.TARGETED_CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
+        this.setPayloadMessage(format("-1 %ld %s %s ", CONTROL_MSG.TARGETED_CHAT, lengthPrefixed(senderName), lengthPrefixed(text)));
     }
 
     // Original: sub_443020 at 0x443020
-    /** Fills the payload with control message "-1 10 \n" (the game is full); returns new length. */
+    /** Fills the payload with control message "-1 10 \n" (the game is full). */
     writeGameFullMessage() {
-        return this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.GAME_FULL));
+        this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.GAME_FULL));
     }
 
     // Original: sub_443068 at 0x443068
-    /** Fills the payload with control message "-1 1 \n" (join request); returns new length. */
+    /** Fills the payload with control message "-1 1 \n" (join request). */
     writeJoinRequestMessage() {
-        return this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.JOIN_REQUEST));
+        this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.JOIN_REQUEST));
     }
 
     // Original: sub_4430b0 at 0x4430b0
-    /** Fills the payload with control message "-1 0 \n" (the host starts the game); returns new length. */
+    /** Fills the payload with control message "-1 0 \n" (the host starts the game). */
     writeStartGameMessage() {
-        return this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.START_GAME));
+        this.setPayloadMessage(format("-1 %ld \n", CONTROL_MSG.START_GAME));
     }
 
     // Original: sub_4430f8 at 0x4430f8
     // Both values are used as int16.
-    /** Fills the payload with a DROP_PLAYER message "-1 8 <player id> <reason>\n"; returns the new length. */
+    /** Fills the payload with a DROP_PLAYER message "-1 8 <player id> <reason>\n". */
     writeDropPlayerMessage(playerId: number, reason: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %d\n", CONTROL_MSG.DROP_PLAYER, int16(playerId), int16(reason)));
+        this.setPayloadMessage(format("-1 %ld %d %d\n", CONTROL_MSG.DROP_PLAYER, int16(playerId), int16(reason)));
     }
 
     // Original: sub_443150 at 0x443150

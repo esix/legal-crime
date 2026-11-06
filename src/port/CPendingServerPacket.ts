@@ -39,15 +39,15 @@ export class CPendingServerPacket extends CRefItem {
     }
 
     // Original: sub_461060 at 0x461060
-    // Deletes the packet, then runs the CRefItem destructor and returns its result.
+    // Deletes the packet, then runs the CRefItem destructor.
     /** Destructor (CPendingServerPacket); does not free the object. */
-    destructPendingServerPacket(): this {
+    destructPendingServerPacket(): void {
         setClass(this, CPendingServerPacket);
         const pkt = this.packet;
         if (pkt !== 0) {
             pkt.destroy(1);
         }
-        return this.destructRefItem();
+        this.destructRefItem();
     }
 
     // Original: sub_461085 at 0x461085

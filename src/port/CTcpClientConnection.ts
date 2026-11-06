@@ -29,13 +29,13 @@ export class CTcpClientConnection extends CRefItem {
     // Original: sub_444dc3 at 0x444dc3
     // Closes the socket unless it is -1.
     /** Destructor (CTcpClientConnection); does not free the object. */
-    destructTcpClientConnection(): this {
+    destructTcpClientConnection(): void {
       setClass(this, CTcpClientConnection);
       const sock = this.socket;
       if (sock !== -1) {
         closesocket(sock);
       }
-      return this.destructRefItem();
+      this.destructRefItem();
     }
 
 }
