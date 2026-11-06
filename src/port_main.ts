@@ -12,7 +12,7 @@
 //                 it is not game state.
 //   src/runtime/  the machine model the game code is written against: integer widths and memory aliasing (mem.ts),
 //                 x87 80-bit float emulation (x87.ts), the original's global variables in the one object G
-//                 (globals.ts), the Win32 import table (win32.ts:
+//                 (globals.ts), the Win32 imports (win32.ts:
 //                 it re-exports the host functions the game calls, from USER32, KERNEL32, the registry, MCI,
 //                 GetStockObject, Beep and the WinSock byte swaps; the sockets are placeholders that throw), the
 //                 Win32 constants (winsdk.ts: WM_, VK_, MCI_, ...), cp1251 text, code pointers and process exit.
