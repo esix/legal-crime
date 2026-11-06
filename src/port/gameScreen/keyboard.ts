@@ -90,6 +90,9 @@ for (const letter of Object.keys(LETTER_ACTIONS)) {
 /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
 export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number) {
   const localPlayer = screen.world.getLocalPlayer();
+  // Original bug: the rank window is not among these guards. With it open the hotkeys still act, and Ctrl+M, G or A
+  // opens a second window: clicks go to the first open one in SUB_WINDOW_FIELDS order, while runFrame draws the last
+  // on top (the rank window hides the message window entirely, which still takes the clicks).
   if (screen.infoWindow !== 0) {
     return;
   }
