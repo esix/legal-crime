@@ -12,7 +12,7 @@ import type { CText } from '../runtime/mem.ts';
 import type { GdiFont } from './dc.ts';
 import type { Surface } from './display.ts';
 
-/** A font object (dc.ts makeFont): CSS font, ascent and lazily measured advance widths. */
+/** A font object (dc.ts makeFont): CSS font and lazily measured advance widths. */
 export type Font = GdiFont;
 
 

@@ -4,8 +4,8 @@
 // A port of Legal Crime (Capone.exe, a Win32 / DirectX game) in which the game code is ported function by function
 // from the original binary and the browser stands in for Windows. Three layers:
 //   src/host/     the browser emulation of what the exe imports from Windows: the window, message queue and timers
-//                 (user32.ts, msgqueue.ts), DirectDraw surfaces as canvases (display.ts), GDI text and shapes
-//                 (draw.ts; fonts and stock objects in dc.ts), DirectSound on WebAudio (audio.ts), DOM events as
+//                 (user32.ts, msgqueue.ts), DirectDraw surfaces as canvases (display.ts), text measuring and
+//                 shapes (draw.ts; fonts and stock objects in dc.ts), DirectSound on WebAudio (audio.ts), DOM events as
 //                 window messages (input.ts), the game directory as an in-memory file store (files.ts; the game
 //                 pictures are decoded separately, pictures.ts), CD audio / video / registry (mm.ts, registry.ts),
 //                 and the boot sequence with the message loop (winmain.ts). Host state is the object H (state.ts);
@@ -22,14 +22,14 @@
 //                 textGroups.ts).
 //   src/ui/       dialog text as HTML in the layer over the canvas (host/overlay.ts; styles in ui/ui.css): the game
 //                 code hands a window's texts to its ui module each time it draws the window, instead of drawing them
-//                 into the frame. So far the message box (CInfoWindow → ui/infoWindow.ts), the scenario screen
-//                 (CScenarioScreen → ui/scenarioScreen.ts), the money window (CMoneyWindow → ui/moneyWindow.ts), the
-//                 names in the alliance and message windows (ui/iconNames.ts), the game end screen
-//                 (CGameEndScreen → ui/gameEndScreen.ts), and the sync panel and loading messages
-//                 (ui/screenMessages.ts); episode prose is re-wrapped by the browser (ui/prose.ts). Loose texts placed
-//                 one by one (the game screen's HUD, a few screen labels) are labels (ui/labels.ts), shown through
-//                 port/textStyle.ts showShadowedText / showShadowedTextAligned; text boxes (CTextWidget) are
-//                 ui/textBox.ts. No game text is drawn into the frame any more.
+//                 into the frame. The windows with a module of their own: the message box (CInfoWindow →
+//                 ui/infoWindow.ts), the scenario screen (CScenarioScreen → ui/scenarioScreen.ts), the money window
+//                 (CMoneyWindow → ui/moneyWindow.ts), the names in the alliance and message windows
+//                 (ui/iconNames.ts), the game end screen (CGameEndScreen → ui/gameEndScreen.ts), and the sync panel
+//                 and loading messages (ui/screenMessages.ts); episode prose is re-wrapped by the browser
+//                 (ui/prose.ts). Loose texts placed one by one (the game screen's HUD, a few screen labels) are labels
+//                 (ui/labels.ts), shown through port/textStyle.ts showShadowedText / showShadowedTextAligned; text
+//                 boxes (CTextWidget) are ui/textBox.ts. No game text is drawn into the frame any more.
 //   src/dev/      the cheat console, not part of the port.
 //
 // ---- Boot, frame and tick ----
@@ -122,8 +122,8 @@
 //     WinSock call
 //   dialog text as HTML                         ui/ (one module per window) and ui/ui.css; the frame sync in
 //                                               host/overlay.ts
-//   DirectDraw, GDI text, DirectSound, files    imported from host/ directly: display.ts, draw.ts, audio.ts,
-//                                               files.ts (through port/gameFiles.ts)
+//   DirectDraw, text measuring, DirectSound,    imported from host/ directly: display.ts, draw.ts, audio.ts,
+//     files                                     files.ts (through port/gameFiles.ts)
 //   the safety net                              test/replay.mjs (headless replays compared with golden runs; see
 //                                               "Safety net" in port/classes.ts)
 import { boot } from './host/winmain.ts';
