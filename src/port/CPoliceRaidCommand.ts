@@ -53,7 +53,6 @@ export class CPoliceRaidCommand extends CMovementCommand {
     // Original: sub_445cf1 at 0x445cf1
     // Returns the object of WORLD_LIST.POLICE_STATIONS with the smallest distance to the raid target (strictly
     // below 10000.0f), or 0.
-    /** Returns the police station nearest the raid target, within 10000. */
     findNearestPoliceStation() {
       return findNearestPoliceStation(this.world, this.raidTarget as CBusinessBuilding);
     }
@@ -72,41 +71,13 @@ export class CPoliceRaidCommand extends CMovementCommand {
         if (!target.isAlive()) {
           return 1;
         }
-        if (this.param(0) !== 0) {
-          const district = (this.destination as CBusinessBuilding).getDistrictClass();
-          const bizType = (this.destination as CBusinessBuilding).getBusinessType();
-          const tier = getBusinessValueTier(bizType);
-          const player = this.getIssuingPlayer();
-          if (!player) {
-            return 1;
-          }
-          // The rung of the district class and tier read above, if any (the original tests each district and tier in
-          // turn, the slums as district < MIDDLE_CLASS unsigned; at most one test matches). Unlike the button's
-          // findFavourLadderStep walk, the district and tier are read once, before the issuing player.
-          const step = RAID_FAVOURS.find((rung) => rung.districtClass === district && rung.tier === tier);
-          if (step !== undefined) {
-            if (!player.spendFavoursFor(step.favour)) {
-              return 1;
-            }
-          }
+        if (!this.payRaidFavours()) {
+          return 1;
         }
         if (this.param(0) !== 0) {
           playGameSound(0x1d, 0);                    // slot 0x1d has no wave file, so this is silent
         }
-        const business = this.destination as CBusinessBuilding;
-        this.raidTarget = business;
-        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);
-        this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
-        // The original assumes a station exists; with none, the next call throws.
-        const station = this.findNearestPoliceStation() as CPoliceStation;
-        this.policeStation = station;
-        const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
-        const car = new CPoliceCar().initPoliceCar(this.world, spawnCell);
-        this.policeCar = car;
-        this.world.registerObject(car);
-        (this.policeCar as CPoliceCar).setMinimapFlash(1);
-        playGameSound(SOUND.POLICE_S, 1);
-        this.actor = this.policeCar;
+        this.startRaid();
         return super.onTimerEvent(eventCode);
       }
       if (code === MOVEMENT_EVENT.STEP) {
@@ -138,6 +109,49 @@ export class CPoliceRaidCommand extends CMovementCommand {
       this.raidPhase = RAID_PHASE.RETURN;
       (this.policeCar as CPoliceCar).setMinimapFlash(0);
       return super.onTimerEvent(eventCode);
+    }
+
+    // Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
+    /** With params[0] set, spends the favour of the target's RAID_FAVOURS rung; false when the raid is refused. */
+    private payRaidFavours(): boolean {
+      if (this.param(0) !== 0) {
+        const district = (this.destination as CBusinessBuilding).getDistrictClass();
+        const bizType = (this.destination as CBusinessBuilding).getBusinessType();
+        const tier = getBusinessValueTier(bizType);
+        const player = this.getIssuingPlayer();
+        if (!player) {
+          return false;
+        }
+        // The rung of the district class and tier read above, if any (the original tests each district and tier in
+        // turn, the slums as district < MIDDLE_CLASS unsigned; at most one test matches). Unlike the button's
+        // findFavourLadderStep walk, the district and tier are read once, before the issuing player.
+        const step = RAID_FAVOURS.find((rung) => rung.districtClass === district && rung.tier === tier);
+        if (step !== undefined) {
+          if (!player.spendFavoursFor(step.favour)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    // Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
+    /** Sends the raid to the target business and spawns its police car at the nearest station, siren on. */
+    private startRaid() {
+      const business = this.destination as CBusinessBuilding;
+      this.raidTarget = business;
+      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);
+      this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
+      // The original assumes a station exists; with none, the next call throws.
+      const station = this.findNearestPoliceStation() as CPoliceStation;
+      this.policeStation = station;
+      const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
+      const car = new CPoliceCar().initPoliceCar(this.world, spawnCell);
+      this.policeCar = car;
+      this.world.registerObject(car);
+      (this.policeCar as CPoliceCar).setMinimapFlash(1);
+      playGameSound(SOUND.POLICE_S, 1);
+      this.actor = this.policeCar;
     }
 
     // Original: sub_446060 at 0x446060
