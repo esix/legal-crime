@@ -24,8 +24,9 @@
 //                 code hands a window's texts to its ui module each time it draws the window, instead of drawing them
 //                 into the frame. So far the message box (CInfoWindow → ui/infoWindow.ts), the scenario screen
 //                 (CScenarioScreen → ui/scenarioScreen.ts), the money window (CMoneyWindow → ui/moneyWindow.ts), the
-//                 names in the alliance and message windows (ui/iconNames.ts) and the game end screen
-//                 (CGameEndScreen → ui/gameEndScreen.ts); episode prose is re-wrapped by the browser (ui/prose.ts).
+//                 names in the alliance and message windows (ui/iconNames.ts), the game end screen
+//                 (CGameEndScreen → ui/gameEndScreen.ts), and the sync panel and loading messages
+//                 (ui/screenMessages.ts); episode prose is re-wrapped by the browser (ui/prose.ts).
 //   src/dev/      the cheat console, not part of the port.
 //
 // ---- Boot, frame and tick ----

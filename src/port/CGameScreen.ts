@@ -24,6 +24,7 @@
 import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
 import { coverInFrame } from "../host/overlay.ts";
+import { showSyncPanelText } from "../ui/screenMessages.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
@@ -48,7 +49,6 @@ import { CURSOR } from "./hudIds.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGN_CENTER, FONT, TEXT_COLOR, drawShadowedText } from "./textStyle.ts";
 // </imports>
 import type { CGameObject, CLocalPlayer, CMapObject, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
@@ -716,7 +716,7 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
 }
 
 // The sync panel's two blood meters, barHeight (0..0xd2) pixels high, in the current blood animation frame, and its
-// text. (The original's copies for the sync window and the FBI raid banner.)
+// text (as HTML). (The original's copies for the sync window and the FBI raid banner.)
 function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect, barHeight: number, text: CText) {
   const frameLeft = Math.imul(screen.bloodAnimFrame, 0x3c);
   blitRect.left = frameLeft;
@@ -726,7 +726,9 @@ function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
   const barTop = (0xd2 - barHeight) | 0;
   backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
   backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
-  drawShadowedText(backBuffer, text, 0x190, 0xd7, 0xfa, FONT.ARIAL24_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+  // The text goes into the HTML layer (ui/screenMessages.ts). The original draws it here with drawShadowedText in
+  // ARIAL24_BOLD green, centred on x 0x190 at y 0xd7, at most 0xfa wide.
+  showSyncPanelText(cString(text));
 }
 
 // runFrame, the tail: the network sync window ("Waiting player!", after 5 s without a new sync phase) or the FBI

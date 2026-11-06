@@ -131,3 +131,15 @@
 /* A network game's connected players, top right, 15 pixels a line. */
 .game-end-screen .connected { position: absolute; left: 700px; top: 0; width: 90px; font: var(--arial16-bold); color: var(--yellow); }
 .game-end-screen .connected .name { height: 15px; line-height: 15px; white-space: pre; overflow-x: clip; text-overflow: ellipsis; }
+
+/* The sync panel's text (CGameScreen; the panel is 400x244 at 200,100), centred under its two blood meters, at most
+   250 pixels wide. */
+.sync-panel {
+  position: absolute; left: 275px; top: 215px; width: 250px; text-align: center; text-shadow: var(--shadow);
+  font: var(--arial24-bold); color: var(--green); white-space: pre; overflow-x: clip; text-overflow: ellipsis;
+}
+/* The message on the cleared screen while a game loads (CApp.clearScreen), centred. */
+.loading-message {
+  position: absolute; left: 0; top: 290px; width: 800px; text-align: center; text-shadow: var(--shadow);
+  font: var(--arial24-bold); color: var(--yellow); white-space: pre;
+}

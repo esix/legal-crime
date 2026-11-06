@@ -33,7 +33,7 @@
 // <imports>
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
-import { createFont, textWidth } from "../host/draw.ts";
+import { createFont } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
 import { cadd, cbyte, highUint16, idiv32, int16, ugt, uint16 } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
@@ -45,7 +45,8 @@ import { startNetworkFromCommandLine } from "./application/netSession.ts";
 import { SOUND_SET, SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
 import { CAppConfig, CAppStats, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameList, CGameScreen, CGameSetupPlayerList, CInfoWindow, CJoinGameScreen, CKickedGameList, CLicenceScreen, CListServerLink, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CServerList, CSoundSlot, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
-import { crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
+import { cString, crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
+import { showLoadingMessage } from "../ui/screenMessages.ts";
 import { readTickCount } from "./gameTime.ts";
 import { CURSOR } from "./hudIds.ts";
 import { MESSAGE_KIND, NOTIFY } from "./ids.ts";
@@ -53,7 +54,7 @@ import { NET_PORT } from "./sockets.ts";
 import { copyTextLine, translateCharCode } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { ALIGNED_TEXT_COLOR, FONT, drawShadowedTextAligned } from "./textStyle.ts";
+import { FONT, drawShadowedTextAligned } from "./textStyle.ts";
 import { emptyAppConfigDtor } from "./trivial.ts";
 import type { Font } from "../host/draw.ts";
 import type { CText } from "../runtime/mem.ts";
@@ -430,9 +431,9 @@ export class CApp {
     }
 
     // Original: sub_419c00 at 0x419c00
-    // Clears the back buffer to black; if present, optionally draws message centred, flips, clears
+    // Clears the back buffer to black; if present, optionally shows message centred, flips, clears
     // again and optionally sleeps 1 s.
-    /** Clears the back buffer; optionally draws a centred message, flips and sleeps 1 s. */
+    /** Clears the back buffer; optionally shows a centred message, flips and sleeps 1 s. */
     clearScreen(present: number, message: CText | 0, pause: number) {
         let surface = this.backBuffer;
         (surface as Surface).fill(0, 0);
@@ -440,12 +441,9 @@ export class CApp {
             return;
         }
         if (message) {
-            const font = G.app.getFont(FONT.ARIAL24_BOLD);
-            const textW = textWidth(font, message, strlen(message));
-            const boxW = (textW + 0xa) | 0;
-            const half = (textW / 2) | 0;                    // textW: a sum of integer advances
-            const textX = 0x190 - half;
-            drawShadowedTextAligned(surface, message, textX, 0x122, boxW, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+            // The message goes into the HTML layer (ui/screenMessages.ts). The original measures it and draws it with
+            // drawShadowedTextAligned in ARIAL24_BOLD yellow, centred on x 0x190 at y 0x122.
+            showLoadingMessage(cString(message));
         }
         this.flipPrimarySurface();
         (this.backBuffer as Surface).fill(0, 0);
