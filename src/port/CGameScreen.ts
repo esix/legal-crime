@@ -23,6 +23,7 @@
 // <imports>
 import { rgb565 } from "../host/colors.ts";
 import { loadPictureSurface } from "../host/display.ts";
+import { coverInFrame } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
 import { NULL, idiv32, int16, ult } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
@@ -709,7 +710,9 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
   blitRect.top = 0;
   blitRect.right = 0x190;
   blitRect.bottom = 0xf4;
-  backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64);
+  if (backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64) === 0) {
+    coverInFrame(0xc8, 0x64, 0xc8 + 0x190, 0x64 + 0xf4);   // it hides the text of a message box drawn before it
+  }
 }
 
 // The sync panel's two blood meters, barHeight (0..0xd2) pixels high, in the current blood animation frame, and its

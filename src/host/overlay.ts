@@ -7,35 +7,62 @@
 // they were drawn (a message box drawn after a screen covers the screen's text), and hides the rest. So the HTML
 // changes together with the canvas, and a window the game stops drawing disappears with it.
 //
+// A picture drawn into the frame after an HTML part hides that part where it overlaps, as it would hide text drawn
+// into the frame (the sync panel drawn over a message box): the drawing code reports such a picture with
+// coverInFrame, and the part is clipped there. Each part sits in a full-screen wrapper (div.part), so its clip is in
+// screen coordinates.
+//
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
 
-const placed: HTMLElement[] = [];             // every part ever added to the layer
-let inFrame: HTMLElement[] = [];               // the parts of the frame being drawn, in drawing order
-let shown: HTMLElement[] = [];                 // the parts shown, in stacking order (bottom first)
+interface Part {
+    wrapper: HTMLElement;      // div.part, a child of #ui
+    covers: string[];          // the holes of its clip in the frame being drawn ("l t, r t, r b, l b, l t")
+}
+
+const parts = new Map<HTMLElement, Part>();   // every part ever added to the layer
+let inFrame: Part[] = [];                     // the parts of the frame being drawn, in drawing order
+let shown: Part[] = [];                       // the parts shown, in stacking order (bottom first)
 let root: HTMLElement | null = null;
 
 // Adds el to the frame being drawn (and to the layer the first time).
 export function addToFrame(el: HTMLElement): void {
-    if (!placed.includes(el)) {
+    let part = parts.get(el);
+    if (part === undefined) {
         root ??= document.getElementById('ui');
         if (root === null) throw new Error('overlay: the page has no #ui element');
-        el.hidden = true;
-        root.appendChild(el);
-        placed.push(el);
+        part = { wrapper: makeElement('div', 'part'), covers: [] };
+        part.wrapper.hidden = true;
+        part.wrapper.appendChild(el);
+        root.appendChild(part.wrapper);
+        parts.set(el, part);
     }
-    if (!inFrame.includes(el)) inFrame.push(el);
+    if (!inFrame.includes(part)) inFrame.push(part);
 }
 
-// Shows the parts of the frame just drawn, in drawing order, and hides the others; starts the next frame.
+// A picture covering [left, right) x [top, bottom) was drawn into the frame: the parts added so far are hidden there.
+export function coverInFrame(left: number, top: number, right: number, bottom: number): void {
+    for (const part of inFrame) part.covers.push(`${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px`);
+}
+
+// Shows the parts of the frame just drawn, in drawing order and clipped by what covers them, and hides the others;
+// starts the next frame.
 export function presentOverlay(): void {
-    if (inFrame.length !== shown.length || inFrame.some((el, i) => el !== shown[i])) {
-        for (const el of placed) {
-            const hidden = !inFrame.includes(el);
-            if (el.hidden !== hidden) el.hidden = hidden;
+    if (inFrame.length !== shown.length || inFrame.some((part, i) => part !== shown[i])) {
+        for (const part of parts.values()) {
+            const hidden = !inFrame.includes(part);
+            if (part.wrapper.hidden !== hidden) part.wrapper.hidden = hidden;
         }
         // later siblings are drawn on top; appendChild moves an element to the end
-        for (const el of inFrame) root!.appendChild(el);
+        for (const part of inFrame) root!.appendChild(part.wrapper);
         shown = inFrame;
+    }
+    for (const part of inFrame) {
+        // the screen with a hole per cover: one polygon, each hole reached from and left back to the corner 0 0,
+        // filled by the even-odd rule
+        const clip = part.covers.length === 0 ? ''
+            : `polygon(evenodd, 0px 0px, 800px 0px, 800px 600px, 0px 600px, 0px 0px, ${part.covers.join(', 0px 0px, ')}, 0px 0px)`;
+        if (part.wrapper.style.clipPath !== clip) part.wrapper.style.clipPath = clip;
+        part.covers = [];
     }
     inFrame = [];
 }

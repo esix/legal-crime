@@ -9,7 +9,8 @@
   <style>
     /* An 800x600 canvas scaled by a whole factor to fit the window, with no fullscreen API and nothing else on the
        page (no added start screen), and the HTML layer #ui over it (src/host/overlay.ts; styles in src/ui/ui.css),
-       laid out in the same 800x600 pixels and scaled by the same factor. The sizes are set by src/port_main.ts. */
+       laid out in the same 800x600 pixels and scaled by the same factor. src/port_main.ts sets the canvas size and the
+       layer's scale. */
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
     body { display: flex; align-items: center; justify-content: center; }
     #stage { position: relative; }

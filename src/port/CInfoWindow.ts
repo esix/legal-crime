@@ -154,6 +154,7 @@ export class CInfoWindow {
       // (string table section 7) in ARIAL24_BOLD at (0x17c, 0x1a2) for buttonMode 1, in ARIAL16 at (0x118, 0x1a6)
       // and (0x1d1, 0x1a6) for buttonMode 2; the lines in ARIAL16_BOLD green from (0xd2, 0xb4), 0xf apart, at most
       // 0x17c wide; everything else yellow.
+      // Divergence: the button labels are centred on their buttons (ui.css), not drawn left-aligned at these x.
       let buttonLabels: (string | 0)[] = [];
       if (this.buttonMode === 1) {
         buttonLabels = [G.stringTable.getString(TEXT_GROUP.INFO_WINDOW, 0)];   // "OK"
