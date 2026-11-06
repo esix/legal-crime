@@ -17,7 +17,7 @@ import { CList, LINK_CONTROL_MSG, CGameCommunication, CNetPlayerSlot, CONTROL_MS
 import { cString, crtBeginThread, crtEndThread, crtOperatorDelete, memmove } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
-import { AF_INET, clearSockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
+import { AF_INET, clearSockAddr, copySockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { GameCommunication } from "./classes.ts";
 // </imports>
@@ -385,11 +385,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       let packet: CPacketAck | 0;
       while ((packet = this.receiveDatagram()) !== 0) {
         const fromAddr = packet.copyAddressTo(addrOut);
-        // copy the 16-byte SOCKADDR_IN
-        srcAddr.sinFamily = fromAddr.sinFamily;
-        srcAddr.sinPort = fromAddr.sinPort;
-        srcAddr.sinAddr = fromAddr.sinAddr;
-        srcAddr.sinZero.set(fromAddr.sinZero);
+        copySockAddr(srcAddr, fromAddr);
         const slot = this.findSlotByAddress(srcAddr);
         if (slot === 0) {
           if (packet.isLinkControlMessage() !== 0 && packet.parseControlType() === LINK_CONTROL_MSG.JOIN_REQUEST) {
@@ -912,11 +908,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           const senderAddr = new SockAddrIn();
           const addrCopy = new SockAddrIn();
           const fromAddr = packet.copyAddressTo(senderAddr);
-          // 16-byte copy
-          addrCopy.sinFamily = fromAddr.sinFamily;
-          addrCopy.sinPort = fromAddr.sinPort;
-          addrCopy.sinAddr = fromAddr.sinAddr;
-          addrCopy.sinZero.set(fromAddr.sinZero);
+          copySockAddr(addrCopy, fromAddr);
           slot = this.findSlotByAddress(addrCopy);
           if (slot !== 0) {
             if (slot.isConnected() !== 0) {
@@ -947,11 +939,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // Original: sub_4593c1 at 0x4593c1
     /** Copies the stored SOCKADDR_IN into outAddress and returns it. */
     copyLocalAddress(outAddress: SockAddrIn) {
-      const addr = this.localAddress;
-      outAddress.sinFamily = addr.sinFamily;                      // family
-      outAddress.sinPort = addr.sinPort;                      // port
-      outAddress.sinAddr = addr.sinAddr;                      // address
-      outAddress.sinZero.set(addr.sinZero);                   // sin_zero
+      copySockAddr(outAddress, this.localAddress);
       return outAddress;
     }
 

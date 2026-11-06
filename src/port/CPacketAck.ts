@@ -14,7 +14,7 @@ import { crtOperatorDelete, format, memmove, scanText, strlen } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { FACTORY_ID, LIST_INSERT } from "./ids.ts";
 import { storeText } from "./packets.ts";
-import { writeSockAddr } from "./sockets.ts";
+import { copySockAddr, writeSockAddr } from "./sockets.ts";
 import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // </imports>
 
@@ -284,11 +284,7 @@ export class CPacketAck extends CPacket {
     // Original: sub_45a932 at 0x45a932
     /** Copies the embedded peer SOCKADDR_IN into outAddr and returns outAddr. */
     copyAddressTo(outAddr: SockAddrIn) {
-        const srcAddr = this.peerAddress;
-        outAddr.sinFamily = srcAddr.sinFamily;                            // family
-        outAddr.sinPort = srcAddr.sinPort;                            // port
-        outAddr.sinAddr = srcAddr.sinAddr;                            // address
-        outAddr.sinZero.set(srcAddr.sinZero);                         // zero bytes
+        copySockAddr(outAddr, this.peerAddress);
         return outAddr;
     }
 
@@ -308,11 +304,7 @@ export class CPacketAck extends CPacket {
         this.ackNumber = value | 0;
         const addrBuf = new SockAddrIn();                          // local SOCKADDR_IN, filled by copyAddressTo
         const srcAddr = source.copyAddressTo(addrBuf);
-        const dstAddr = this.peerAddress;
-        dstAddr.sinFamily = srcAddr.sinFamily;                            // family
-        dstAddr.sinPort = srcAddr.sinPort;                            // port
-        dstAddr.sinAddr = srcAddr.sinAddr;                            // address
-        dstAddr.sinZero.set(srcAddr.sinZero);                         // zero bytes
+        copySockAddr(this.peerAddress, srcAddr);
     }
 
     // Original: sub_45a9d0 at 0x45a9d0
