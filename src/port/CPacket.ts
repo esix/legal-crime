@@ -157,14 +157,12 @@ export class CPacket extends CRefItem {
         return this.payload;
     }
 
-    // Clears the payload and stores a message in it: its length byte, then the text (see storeMessage). Returns the
-    // new payloadLength, the text length + 1. (Some of the original writers read the length back from the signed
-    // length byte, which differs only for texts of 128 bytes or more; their messages are all shorter.)
-    /** Sets the payload to a text message; returns the new payload length. */
+    // Clears the payload and stores a message in it: its length byte, then the text (see storeMessage). payloadLength
+    // becomes the text length + 1.
+    /** Sets the payload to a text message. */
     setPayloadMessage(text: string) {
         this.payload.fill(0);
         this.payloadLength = storeMessage(this.payload, text) + 1;
-        return this.payloadLength;
     }
 
     // Original: sub_442bc0 at 0x442bc0
@@ -202,9 +200,9 @@ export class CPacket extends CRefItem {
     // Original: sub_442ce0 at 0x442ce0
     // playerSlot and readyFlag are used as int16. Both callers pass 0 for unusedValue (readPlayerInfoMessage reads it
     // back, and CGameSetupPlayer stores it in a field nothing reads).
-    /** Fills the payload with a PLAYER_INFO control message; returns the new length. */
+    /** Fills the payload with a PLAYER_INFO control message. */
     writePlayerInfoMessage(playerSlot: number, playerName: string, unusedValue: number, infoText: string, readyFlag: number, clientId: number) {
-        return this.setPayloadMessage(format("-1 %ld %d %d %s %ld %s %ld \n", CONTROL_MSG.PLAYER_INFO, int16(playerSlot), int16(readyFlag),
+        this.setPayloadMessage(format("-1 %ld %d %d %s %ld %s %ld \n", CONTROL_MSG.PLAYER_INFO, int16(playerSlot), int16(readyFlag),
             lengthPrefixed(playerName), unusedValue, lengthPrefixed(infoText), clientId));
     }
 
@@ -228,10 +226,10 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442f34 at 0x442f34
-    /** Fills the payload with a GAME_SETTINGS control message; returns the new length. */
+    /** Fills the payload with a GAME_SETTINGS control message. */
     writeGameSettingsMessage(gameType: number, maxPlayers: number, mapName: string, description: string, startingCash: number,
         alliedVictory: number) {
-        return this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", CONTROL_MSG.GAME_SETTINGS, gameType, maxPlayers, lengthPrefixed(mapName),
+        this.setPayloadMessage(format("-1 %ld %ld %ld %s %s %ld %ld\n", CONTROL_MSG.GAME_SETTINGS, gameType, maxPlayers, lengthPrefixed(mapName),
             lengthPrefixed(description), startingCash, alliedVictory));
     }
 
