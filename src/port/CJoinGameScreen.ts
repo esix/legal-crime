@@ -2,6 +2,8 @@
 // pings, the player info text box (sent in PLAYER_INFO; the name comes from the config), and the join/leave handshake
 // with the host.
 // The screen geometry is JOIN_LAYOUT (joinGameScreen/layout.ts).
+// Never opens in the port: only application/netSession.ts creates it, behind the start-net screen or the list comm
+// ("What stops it running", CGameCommunication.ts).
 // Original: size 0x29c, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";

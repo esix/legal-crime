@@ -1,6 +1,6 @@
 // The per-frame steps of CStartNetScreen.updateAndDraw (sub_434720), in call order: the list scroll ranges, the
 // status blink and the chosen-session flag, then the screen drawn back to front. Each text helper formats into its
-// own textBuf (a char[0x100] stack buffer in the original).
+// own textBuf (a char[0x100] stack buffer in the original). None of this runs in the port (CStartNetScreen.ts header).
 // <imports>
 import { fillRect, textWidth } from "../../host/draw.ts";
 import { coverBlit } from "../../host/overlay.ts";

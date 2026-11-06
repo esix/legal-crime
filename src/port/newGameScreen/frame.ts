@@ -1,6 +1,7 @@
 // The per-frame steps of CNewGameScreen.drawScreen (sub_424c51), in call order: the button flags, the list scroll
 // ranges and the max-players clamp, then the screen drawn back to front, and last the removal of players whose ping is
-// 0. The text helpers format into a local text (a 0x54-byte stack buffer in the original).
+// 0. The text helpers format into a local text (a 0x54-byte stack buffer in the original). None of this runs in the
+// port (CNewGameScreen.ts header).
 // <imports>
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";

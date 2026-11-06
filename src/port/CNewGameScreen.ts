@@ -1,5 +1,7 @@
 // The new-game screen, the host's side of the game setup: option spinners, the joined-player and map lists, the player
 // info and game description inputs; announces the hosted game on the network and keeps the player list current.
+// Never opens in the port: only application/netSession.ts creates it, behind the start-net screen or the list comm
+// ("What stops it running", CGameCommunication.ts).
 // Original: size 0x510, no vtable.
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
