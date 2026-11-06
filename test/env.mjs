@@ -127,6 +127,8 @@ export const win = new Target();
 Object.assign(win, { innerWidth: SCREEN_W, innerHeight: SCREEN_H, alert: (s) => { throw new Error('alert: ' + s); } });
 globalThis.window = win;
 globalThis.document = {
+    fullscreenElement: null,      // never fullscreen (Alt+Enter is a browser feature; no scenario presses it)
+    addEventListener() {},        // fullscreenchange
     getElementById: (id) => (id === 'screen' ? screen : id === 'err' ? errEl : id === 'ui' ? uiEl : null),
     createElement: (tag) => {
         if (tag === 'link') return { relList: { supports: () => true } };   // dist: Vite's modulepreload check

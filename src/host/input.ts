@@ -116,6 +116,12 @@ function mouseRecord(message: number, canvas: HTMLCanvasElement, e: MouseEvent):
                    key: '', ctrl: false, alt: false });
 }
 
+// Enters the page's fullscreen mode, or leaves it (port_main.ts fits the canvas to the new size).
+function toggleFullscreen(): void {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen().catch(() => {});   // refused: stays in the window
+}
+
 // Install the DOM listeners. Mouse down on the canvas; move/up on the window so that positions outside the
 // canvas clamp to the screen edge (the original popup covers the whole 800x600 screen).
 // Keyboard on the window (the fullscreen popup always has the focus and is never deactivated).
@@ -133,7 +139,22 @@ export function installInput(canvas: HTMLCanvasElement): void {
     window.addEventListener('mousemove', (e) => {
         mouseRecord(WM_MOUSEMOVE, canvas, e);
     });
+    let fullscreenKeyHeld = false;                     // Alt+Enter went down: its Enter key-up is not the game's
     const onKey = (e: KeyboardEvent, up: boolean) => {
+        // Alt+Enter toggles the page's fullscreen mode, a browser feature: the game never sees the Enter (the
+        // original ignores WM_SYSKEYDOWN; Windows handles it), only the Alt.
+        if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+            if (!up && e.altKey && !e.ctrlKey) {
+                e.preventDefault();
+                if (!e.repeat) toggleFullscreen();
+                fullscreenKeyHeld = true;
+                return;
+            }
+            if (up && fullscreenKeyHeld) {
+                fullscreenKeyHeld = false;
+                return;
+            }
+        }
         const k = mapKey(e.code, e.key);
         if (!k) return;
         e.preventDefault();                            // the game receives F1..F12, Tab, Backspace, ...
