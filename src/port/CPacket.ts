@@ -6,7 +6,7 @@
 // that first number.
 // Original: vtable 0x48d81c, size 0x10c.
 // <imports>
-import { cadd, cbyte, int16, uge } from "../runtime/mem.ts";
+import { cadd, cbyte, int16 } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { atoi, atol, cString, crtOperatorDelete, format, memmove, memset, scanText, strlen } from "./crt.ts";
 import { FACTORY_ID } from "./ids.ts";
@@ -49,7 +49,7 @@ function skipSpaces(buf: Uint8Array, pos: number, n: number): { pos: number; spa
       }
       p = p + 1;
       pos = pos + 1;
-      if (uge(spaces, n)) break;
+      if (spaces >= n) break;
       if (cbyte(buf, p) === 0) break;
     }
   }
@@ -87,7 +87,7 @@ function skipSpacesUnchecked(buf: Uint8Array, pos: number, n: number): { pos: nu
       }
       p = (p + 1) | 0;
       pos = (pos + 1) | 0;
-      if (uge(spaces, n)) break;
+      if (spaces >= n) break;
     } while (buf[p] !== 0);
   }
   return { pos, spaces };
