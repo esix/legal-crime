@@ -391,75 +391,64 @@ export abstract class CMapObject extends CGameObject {
       }
       for (let shot = 0; shot < shotCount; shot++) {
         const radiusMin = int16(1 - this.getAttackRadius());
-        let offsetX = radiusMin;
         const radiusMax = int16(this.getAttackRadius() - 1);
-        if (radiusMax >= radiusMin) {
-          for (;;) {
-            let offsetY = radiusMin;
-            if (radiusMin <= radiusMax) {
-              do {
-                let cellPos = target.getPosition();
-                // x += outer offset
-                cellPos = setLo16(cellPos, int16(cellPos) + offsetX);
-                // y += inner offset
-                cellPos = setHi16(cellPos, highInt16(cellPos) + offsetY);
-                if (this.world.isCellInMapBounds(cellPos)) {
-                  const cellObjectId = this.world.getCellObjectId(cellPos);
-                  // The cell's static object, then the mobile in it. The cell grid only ever holds static objects
-                  // (buildings, roads, lots, HQ, police, businesses), which all share the same getFirstOccupant.
-                  let victim: CMapObject = this.world.getObjectById(cellObjectId) as CStaticObject;
-                  if ((victim as CStaticObject).getFirstOccupant()) {
-                    victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
-                  }
-                  const scatterRoll = randomBelow(0x64);
-                  const scatterChance = this.getScatterChance();
-                  if (int16(scatterRoll) < int16(scatterChance)) {
-                    const aimPos = cellPos;
-                    let found = 0;
-                    let scatterX = 0;                   // x of the candidate cell
-                    let scatterY = 0;                   // y of the candidate cell
-                    do {
-                      scatterX = int16(randomBelow(3) + aimPos - 1);
-                      scatterY = int16(randomBelow(3) + highInt16(aimPos) - 1);
-                      if (this.world.isCellInMapBounds(pack16(scatterX, scatterY))) {
-                        const ownPos = this.getPosition();
-                        if (int16(ownPos) !== scatterX) {
-                          found = 1;
-                        } else {
-                          // (the original reads the position again for y)
-                          const ownPosForY = this.getPosition();
-                          if (highInt16(ownPosForY) !== scatterY) {
-                            found = 1;
-                          }
-                        }
+        for (let offsetX = radiusMin; offsetX <= radiusMax; offsetX++) {
+          for (let offsetY = radiusMin; offsetY <= radiusMax; offsetY++) {
+            let cellPos = target.getPosition();
+            // x += outer offset
+            cellPos = setLo16(cellPos, int16(cellPos) + offsetX);
+            // y += inner offset
+            cellPos = setHi16(cellPos, highInt16(cellPos) + offsetY);
+            if (this.world.isCellInMapBounds(cellPos)) {
+              const cellObjectId = this.world.getCellObjectId(cellPos);
+              // The cell's static object, then the mobile in it. The cell grid only ever holds static objects
+              // (buildings, roads, lots, HQ, police, businesses), which all share the same getFirstOccupant.
+              let victim: CMapObject = this.world.getObjectById(cellObjectId) as CStaticObject;
+              if ((victim as CStaticObject).getFirstOccupant()) {
+                victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
+              }
+              const scatterRoll = randomBelow(0x64);
+              const scatterChance = this.getScatterChance();
+              if (int16(scatterRoll) < int16(scatterChance)) {
+                const aimPos = cellPos;
+                let found = 0;
+                let scatterX = 0;                   // x of the candidate cell
+                let scatterY = 0;                   // y of the candidate cell
+                do {
+                  scatterX = int16(randomBelow(3) + aimPos - 1);
+                  scatterY = int16(randomBelow(3) + highInt16(aimPos) - 1);
+                  if (this.world.isCellInMapBounds(pack16(scatterX, scatterY))) {
+                    const ownPos = this.getPosition();
+                    if (int16(ownPos) !== scatterX) {
+                      found = 1;
+                    } else {
+                      // (the original reads the position again for y)
+                      const ownPosForY = this.getPosition();
+                      if (highInt16(ownPosForY) !== scatterY) {
+                        found = 1;
                       }
-                    } while (found === 0);
-                    const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
-                    victim = this.world.getObjectById(scatterObjectId) as CStaticObject;
-                    if ((victim as CStaticObject).getFirstOccupant()) {
-                      victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
                     }
                   }
-                  const dist = this.getDistanceTo(victim);
-                  if (victim !== this) {
-                    const hitRoll = randomBelow(0x64);
-                    const hitChance = this.getHitChance(dist);
-                    if (!(int16(hitRoll) > int16(hitChance))) {
-                      // damage = min + rand(max - min)
-                      const negMinDamage = (-this.getMinDamage(victim)) | 0;
-                      const damageRange = (this.getMaxDamage(victim) - this.getMinDamage(victim)) | 0;
-                      const delta = (negMinDamage - randomBelow(damageRange)) | 0;
-                      // The attacker is a unit or a business.
-                      victim.adjustHitPoints(delta, this);
-                    }
-                  }
+                } while (found === 0);
+                const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
+                victim = this.world.getObjectById(scatterObjectId) as CStaticObject;
+                if ((victim as CStaticObject).getFirstOccupant()) {
+                  victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
                 }
-                offsetY = int16(offsetY + 1);
-              } while (offsetY <= radiusMax);
-            }
-            offsetX = int16(offsetX + 1);
-            if (offsetX > radiusMax) {
-              break;
+              }
+              const dist = this.getDistanceTo(victim);
+              if (victim !== this) {
+                const hitRoll = randomBelow(0x64);
+                const hitChance = this.getHitChance(dist);
+                if (!(int16(hitRoll) > int16(hitChance))) {
+                  // damage = min + rand(max - min)
+                  const negMinDamage = (-this.getMinDamage(victim)) | 0;
+                  const damageRange = (this.getMaxDamage(victim) - this.getMinDamage(victim)) | 0;
+                  const delta = (negMinDamage - randomBelow(damageRange)) | 0;
+                  // The attacker is a unit or a business.
+                  victim.adjustHitPoints(delta, this);
+                }
+              }
             }
           }
         }

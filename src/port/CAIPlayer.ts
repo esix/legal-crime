@@ -226,12 +226,12 @@ export class CAIPlayer extends CPlayer {
             coord = int16(coord + 1);
           } while (yEnd >= coord);
         }
-        ringCount = int16(ringCount + 1);
+        ringCount++;
         if (ringCount > BUSINESS_SEARCH_RINGS) {
           return;
         }
-        ringMin = int16(ringMin - 1);
-        ringMax = int16(ringMax + 1);
+        ringMin--;
+        ringMax++;
       }
     }
 

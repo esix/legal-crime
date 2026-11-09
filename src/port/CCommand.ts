@@ -44,15 +44,8 @@ function writeArgList(stream: CGameOutput, list: Int16Array | Int32Array | 0, co
       return;
     }
     stream.writeInt16(count);
-    let i = 0;
-    if (count > i) {
-      for (;;) {
-        stream.writeInt32(element(list[i]));
-        i = int16(i + 1);
-        if (i >= count) {
-          break;
-        }
-      }
+    for (let i = 0; i < count; i++) {
+      stream.writeInt32(element(list[i]));
     }
 }
 
@@ -157,33 +150,25 @@ export class CCommand extends CFactoryObject {
         return 0;
       }
       if (this.actorIds !== 0) {
-        let i = 0;
         const count = this.actorCount;
-        if (count > i) {
-          do {
-            const actor = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
-            if (!actor) {
-              return 0;
-            }
-            if (!actor.isAlive()) {
-              return 0;
-            }
-            if (actor.getOwner() !== player) {
-              return 0;
-            }
-            i = int16(i + 1);
-          } while (i < count);
+        for (let i = 0; i < count; i++) {
+          const actor = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
+          if (!actor) {
+            return 0;
+          }
+          if (!actor.isAlive()) {
+            return 0;
+          }
+          if (actor.getOwner() !== player) {
+            return 0;
+          }
         }
       }
       if (this.targetIds === 0) {
         return 1;
       }
-      let i = 0;
       const count = this.targetCount;
-      if (count <= i) {
-        return 1;
-      }
-      do {
+      for (let i = 0; i < count; i++) {
         const target = this.world.getObjectById(this.targetIds[i]);
         if (!target) {
           return 0;
@@ -191,8 +176,7 @@ export class CCommand extends CFactoryObject {
         if (!target.isAlive()) {
           return 0;
         }
-        i = int16(i + 1);
-      } while (i < count);
+      }
       return 1;
     }
 
