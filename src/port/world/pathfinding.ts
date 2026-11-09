@@ -242,7 +242,7 @@ export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos
         towardGoal[DIRECTION.X_MINUS] = 1;
     }
     const notVisited = (cell: number) => historyOwner === 0 || historyOwner.countPositionInHistory(cell) === 0;
-    for (let radius = 0; radius < int16(world.getMapWidth()); radius++) {
+    for (let radius = 0; radius < world.getMapWidth(); radius++) {
         for (let dir = 0; dir < 4; dir++) {
             if (stopped[dir] !== 0) {
                 continue;

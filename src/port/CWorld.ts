@@ -261,13 +261,9 @@ export class CWorld {
     /** Destructor: frees all objects, object table, map grid, scheduler and category lists */
     destroy() {
         setClass(this, CWorld);
-        let i = 0;
-        if (this.objectCount !== 0) {
-            do {
-                // raw operator delete, no virtual destructor call
-                crtOperatorDelete((this.objectTable as (CGameObject | 0)[])[uint16(i)]);
-                i = int16(i + 1);
-            } while (uint16(this.objectCount) > uint16(i));
+        for (let i = 0; i < this.objectCount; i++) {
+            // raw operator delete, no virtual destructor call
+            crtOperatorDelete((this.objectTable as (CGameObject | 0)[])[i]);
         }
         this.objectCount = 0;
         const table = this.objectTable;
@@ -275,13 +271,9 @@ export class CWorld {
             crtOperatorDelete(table);
         }
         if (this.cellGridRows !== 0) {
-            i = 0;
-            if (int16(this.mapHeight) > 0) {
-                do {
-                    // free one grid row
-                    crtOperatorDelete(this.cellGridRows[uint16(i)]);
-                    i = int16(i + 1);
-                } while (uint16(i) < int16(this.mapHeight));
+            for (let i = 0; i < this.mapHeight; i++) {
+                // free one grid row
+                crtOperatorDelete(this.cellGridRows[i]);
             }
             crtOperatorDelete(this.cellGridRows);
         }
@@ -303,28 +295,16 @@ export class CWorld {
         // Original bug: a negative height makes the original call operator new with a huge unsigned size; not
         // modelled: here new Array throws.
         this.cellGridRows = new Array(h).fill(0);
-        let rowIdx = 0;
-        if (h > rowIdx) {
-            const rowBytes = int16(width) + int16(width);
-            do {
-                // Original bug: a negative width makes the original call operator new with a huge unsigned size; not
-                // modelled: here new Uint16Array throws.
-                this.cellGridRows[rowIdx] = new Uint16Array(rowBytes >> 1);
-                rowIdx = int16(rowIdx + 1);
-            } while (rowIdx < h);
+        const rowBytes = int16(width) + int16(width);
+        for (let rowIdx = 0; rowIdx < h; rowIdx++) {
+            // Original bug: a negative width makes the original call operator new with a huge unsigned size; not
+            // modelled: here new Uint16Array throws.
+            this.cellGridRows[rowIdx] = new Uint16Array(rowBytes >> 1);
         }
-        let cellX = 0;
-        if (int16(this.mapWidth) > 0) {
-            do {
-                let cellY = 0;
-                if (int16(this.mapHeight) > 0) {
-                    do {
-                        this.setCellObjectId(pack16(cellX, cellY), EMPTY_CELL_ID);
-                        cellY = int16(cellY + 1);
-                    } while (int16(this.mapHeight) > cellY);
-                }
-                cellX = int16(cellX + 1);
-            } while (int16(this.mapWidth) > cellX);
+        for (let cellX = 0; cellX < this.mapWidth; cellX++) {
+            for (let cellY = 0; cellY < this.mapHeight; cellY++) {
+                this.setCellObjectId(pack16(cellX, cellY), EMPTY_CELL_ID);
+            }
         }
     }
 
@@ -836,22 +816,14 @@ export class CWorld {
     // The footprint is anchored at the object's position and extends to lower x/y.
     /** Fills the building's square footprint with new CEmptyLot objects, then removes the building. */
     replaceBuildingWithEmptyLots(building: CStaticObject) {
-        let offX = 0;
-        if (int16(building.getFootprintSize()) > 0) {
-            do {
-                let offY = 0;
-                if (int16(building.getFootprintSize()) > offY) {
-                    do {
-                        let lotPos = building.getPosition();
-                        lotPos = setLo16(lotPos, int16(lotPos) - offX);
-                        lotPos = setHi16(lotPos, highInt16(lotPos) - offY);
-                        const lot = new CEmptyLot().initEmptyLot(this, lotPos);
-                        this.registerObject(lot);
-                        offY = int16(offY + 1);
-                    } while (int16(building.getFootprintSize()) > offY);
-                }
-                offX = int16(offX + 1);
-            } while (int16(building.getFootprintSize()) > offX);
+        for (let offX = 0; offX < building.getFootprintSize(); offX++) {
+            for (let offY = 0; offY < building.getFootprintSize(); offY++) {
+                let lotPos = building.getPosition();
+                lotPos = setLo16(lotPos, int16(lotPos) - offX);
+                lotPos = setHi16(lotPos, highInt16(lotPos) - offY);
+                const lot = new CEmptyLot().initEmptyLot(this, lotPos);
+                this.registerObject(lot);
+            }
         }
         this.unregisterObject(building);
     }
@@ -875,42 +847,39 @@ export class CWorld {
     /** Picks an unowned start position (random or first): its packed cell, or null if none is free. */
     pickFreeStartPosition(): number | null {
         let freeCount = 0;
-        let idx = 0;
-        if (int16(this.startPositionCount) > 0) {
-            do {
-                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0)) as CStaticObject;
-                if (cellObj.getOwner() === 0) {
-                    freeCount = int16(freeCount + 1);
-                }
-                idx = int16(idx + 1);
-            } while (int16(this.startPositionCount) > idx);
+        for (let i = 0; i < this.startPositionCount; i++) {
+            const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[i] | 0)) as CStaticObject;
+            if (cellObj.getOwner() === 0) {
+                freeCount++;
+            }
         }
         if (freeCount === 0) {
             return null;
         }
+        let idx;
         if (int16(this.isRandomStart) !== 0) {
             let cellObj;
             do {
                 idx = randomBelow(this.startPositionCount);
-                cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0)) as CStaticObject;
+                cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[idx] | 0)) as CStaticObject;
             } while (cellObj.getOwner() !== 0);
         } else {
             idx = 0;
-            if (!(int16(this.startPositionCount) > 0)) {
+            if (!(this.startPositionCount > 0)) {
                 return null;
             }
             for (;;) {
-                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[int16(idx)] | 0)) as CStaticObject;
+                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[idx] | 0)) as CStaticObject;
                 if (cellObj.getOwner() === 0) {
                     break;
                 }
-                idx = int16(idx + 1);
-                if (!(int16(this.startPositionCount) > idx)) {
+                idx++;
+                if (!(this.startPositionCount > idx)) {
                     return null;
                 }
             }
         }
-        return this.startPositions[int16(idx)];
+        return this.startPositions[idx];
     }
 
     // Original: sub_43bee0 at 0x43bee0
