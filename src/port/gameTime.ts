@@ -4,7 +4,6 @@
 // getMinutesPerHourIndirect both give 60); each caller keeps the one the original calls.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { udiv32 } from "../runtime/mem.ts";
 import { GetTickCount } from "../runtime/win32.ts";
 // </imports>
 import type { CApp } from "./classes.ts";
@@ -85,7 +84,7 @@ export function isGameTimeEqual(firstTime: number, secondTime: number): number {
 export function roundUpToNextPeriod(time: number): number {
     const periodA = getMinutesPerHourIndirect();
     const periodB = getMinutesPerHourIndirect();
-    const q = udiv32(time, periodB, 0x42988d);
+    const q = ((time >>> 0) / periodB) >>> 0;
     return Math.imul(periodA, (q + 1) | 0) >>> 0;
 }
 
@@ -95,7 +94,7 @@ export function roundUpToNextPeriod(time: number): number {
 export function roundDownToWeek(time: number): number {
     const weekLength = getWeekLengthMinutes();
     const divisor = getWeekLengthMinutes();
-    return Math.imul(weekLength, udiv32(time, divisor, 0x402cfd)) >>> 0;
+    return Math.imul(weekLength, ((time >>> 0) / divisor) >>> 0) >>> 0;
 }
 
 // Original: sub_402d30 at 0x402d30 (a CPtr method)
@@ -104,5 +103,5 @@ export function roundDownToWeek(time: number): number {
 export function roundUpToNextWeek(time: number): number {
     const weekLength = getWeekLengthMinutes();
     const divisor = getWeekLengthMinutes();
-    return Math.imul(weekLength, (udiv32(time, divisor, 0x402d4d) + 1) | 0) >>> 0;
+    return Math.imul(weekLength, ((((time >>> 0) / divisor) >>> 0) + 1) | 0) >>> 0;
 }

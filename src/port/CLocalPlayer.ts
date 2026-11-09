@@ -1,7 +1,7 @@
 // The human player on this machine (extends CPlayer): periodically issues a bribe allocation command.
 // Original: vtable 0x488f5c, size 0x1d4.
 // <imports>
-import { int16, urem32 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { CBribeAllocationCommand, CPlayer, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { scheduleAfter } from "./schedule.ts";
@@ -27,7 +27,7 @@ export class CLocalPlayer extends CPlayer {
       const thisAddr = 0;
       const baseInterval = getMinutesPerHour();           // returns 0x3c
       const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);
-      const phase = urem32(thisAddr, period, 0x438462);
+      const phase = thisAddr % period;
       const wakeTime = (now + phase) | 0;
       const wakeTimeRef = wakeTime >>> 0;
       this.world.scheduleEvent(this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, wakeTimeRef);

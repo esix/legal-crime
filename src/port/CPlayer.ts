@@ -5,7 +5,7 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, uint16, urem32 } from "../runtime/mem.ts";
+import { int16, uint16 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
@@ -242,7 +242,7 @@ export class CPlayer extends CGameObject {
       this.world.scheduleEvent(this, PLAYER_EVENT.DEBT_PAYMENT, ((this.world.getGameTimeValue() + 1) | 0) >>> 0);
       // the timed effects start at a random minute of the coming week
       const now = this.world.getGameTimeValue();
-      const jitter = urem32(readTickCount(), getMinutesPerWeek(), 0x430a1b);
+      const jitter = readTickCount() % getMinutesPerWeek();
       this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, ((now + jitter) | 0) >>> 0);
     }
 

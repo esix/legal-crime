@@ -6,7 +6,7 @@
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, pack16, udiv32, uge, uint16, urem32 } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, pack16, udiv32, uge, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
@@ -920,8 +920,8 @@ export class CBusinessBuilding extends CStaticObject {
     private onIncomeSlotEvent() {
       const nowValue = this.world.getGameTimeValue() >>> 0;
       const minutesPerWeek = getMinutesPerWeek();
-      const minuteOfWeek = urem32(nowValue, minutesPerWeek, 0x42105c);
-      const slot = udiv32(minuteOfWeek, incomeSlotLength(), 0x421074);
+      const minuteOfWeek = nowValue % minutesPerWeek;
+      const slot = (minuteOfWeek / incomeSlotLength()) | 0;
       if (BUSINESS_TYPES[this.businessType].income > 0) {
         const blk = this.parentBlock as CCityBlock;
         if (blk.isBrownoutOver() !== 0) {
@@ -932,7 +932,7 @@ export class CBusinessBuilding extends CStaticObject {
             }
           }
         }
-        this.scheduleNextIncomeSlot(nowValue, slot, 0x4210e6);
+        this.scheduleNextIncomeSlot(nowValue, slot);
         return 1;
       }
       const netIncome = this.computeIncome();
@@ -942,16 +942,16 @@ export class CBusinessBuilding extends CStaticObject {
       if (owner) {
         owner.spendMoney(upkeep);
       }
-      this.scheduleNextIncomeSlot(nowValue, slot, 0x421187);
+      this.scheduleNextIncomeSlot(nowValue, slot);
       return 1;
     }
 
     // Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths. Schedules
     // the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
-    // slot. faultAddress is the original's div site of the week count, for the divide fault.
-    private scheduleNextIncomeSlot(nowValue: number, slot: number, faultAddress: number) {
+    // slot.
+    private scheduleNextIncomeSlot(nowValue: number, slot: number) {
       const weekLen = getMinutesPerWeek();
-      const weeks = udiv32(nowValue, getMinutesPerWeek(), faultAddress);   // the week length read again
+      const weeks = (nowValue / getMinutesPerWeek()) >>> 0;   // the week length read again
       // low 32 bits kept
       const weekStart = Math.imul(weekLen, weeks) >>> 0;
       const slotLen = incomeSlotLength();
