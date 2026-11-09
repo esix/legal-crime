@@ -701,7 +701,7 @@ export class CCharacter extends CMobileObject {
     isDisguised() {
       const now = this.world.getGameTimeValue();
       const disguiseEnd = disguiseEndTime(this);
-      if (now >= disguiseEnd) {
+      if ((now | 0) >= disguiseEnd) {          // a signed compare in the original
         return 0;
       }
       const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS) >>> 0);

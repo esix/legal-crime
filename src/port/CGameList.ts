@@ -124,7 +124,7 @@ export class CGameList {
                 greater = strcmp(curKey, itemKey) > 0;
                 break;
               }
-              default:                      // not an int32 (never stored: setSortMode stores mode | 0)
+              default:                      // not a GAME_SORT value (never stored: every setSortMode caller passes one)
                 throw new Error('CGameList.insertSorted: bad sort mode ' + sortKind);
             }
           }
