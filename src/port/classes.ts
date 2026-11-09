@@ -123,8 +123,8 @@
 //   named in the file of the class that handles it, in an object `X_EVENT = { NAME: N, ... }`: module-local
 //   (BUSINESS_EVENT, HQ_EVENT, ...), or exported (FACTORY_EVENT, CHARACTER_EVENT, ...) when other files schedule
 //   it. A constant only names the original number.
-// Divisions: the last argument of idiv32 / irem32 / udiv32 / urem32 is the address of the original's div
-//   instruction; it is used only in the DivideError message (runtime/mem.ts).
+// Divisions: the last argument of idiv32 / irem32 is the address of the original's div instruction; it is used
+//   only in the DivideError message (runtime/mem.ts).
 // Imports: in port/ and dev/ files, the imports sit between `// <imports>` and `// </imports>` lines (the markers come
 //   from the tool that once rewrote these blocks; keep them and add new imports inside, roughly in path order, which
 //   nothing enforces). `import type` lines may sit inside the block or follow the closing marker. Most files

@@ -12,7 +12,8 @@
 //   - A pointer to a scalar (an out-param of an emulated API) is a Ref, made by localRef.
 //   - A C block copy or fill of a struct or an array of structs is written out field by field where it happens. The
 //     CRT block functions in port/crt.ts (memmove, memset) work on byte buffers only.
-// Integer division goes through idiv32 / udiv32 / ..., which fault where the x86 instruction would.
+// Integer division is plain JS ((a / b) | 0, a % b) where the divisor is never 0; elsewhere it goes through idiv32 /
+// irem32, which fault where the x86 instruction would.
 import { cp1251Byte } from './cp1251.ts';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -193,16 +194,4 @@ export function irem32(a: number, b: number, addr: number): number {
     a |= 0; b |= 0;
     if (b === 0 || (a === -0x80000000 && b === -1)) throw new DivideError(addr);
     return (a % b) | 0;
-}
-/** Unsigned 32-bit div quotient (the `xor edx, edx; div r32` form). */
-export function udiv32(a: number, b: number, addr: number): number {
-    a >>>= 0; b >>>= 0;
-    if (b === 0) throw new DivideError(addr);
-    return Math.floor(a / b) >>> 0;
-}
-/** Unsigned 32-bit div remainder. */
-export function urem32(a: number, b: number, addr: number): number {
-    a >>>= 0; b >>>= 0;
-    if (b === 0) throw new DivideError(addr);
-    return (a % b) >>> 0;
 }
