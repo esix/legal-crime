@@ -4,7 +4,6 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { irem32 } from "../runtime/mem.ts";
 import { CTile, Rect } from "./classes.ts";
 import { atoi, atol, crtOperatorDelete, format } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
@@ -32,7 +31,7 @@ export class CTileSet {
     advanceGlobalFrame() {
       const next = (this.globalFrame + 1) | 0;
       // signed remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only raises it)
-      this.globalFrame = irem32(next, this.maxFrameCount, 0x414ca8);
+      this.globalFrame = next % this.maxFrameCount;
     }
 
     // Original: sub_414d10 at 0x414d10

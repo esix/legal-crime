@@ -3,7 +3,7 @@
 // Extends CUnitOrderCommand. Not created by the command factory; getFactoryId reports 0x17 like its base.
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
-import { NULL, highInt16, idiv32, int16, irem32, pack16 } from "../runtime/mem.ts";
+import { NULL, highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { CPtr, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
@@ -175,8 +175,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
           return 0;
         }
         const index = this.blockScanIndex;
-        const cellX = irem32(index, width, 0x4291ab) + x0;
-        const cellY = idiv32(index, width, 0x4291b9) + y0;
+        const cellX = (index % width) + x0;
+        const cellY = ((index / width) | 0) + y0;
         const cellPos = pack16(cellX, cellY);        // x in the low 16 bits, y in the high 16 bits
         const objId = this.world.getCellObjectId(cellPos);
         const obj = this.world.getObjectById(objId) as CStaticObject;

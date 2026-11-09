@@ -6,7 +6,7 @@
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, pack16, udiv32, uge, uint16 } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, pack16, uge, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
@@ -596,8 +596,9 @@ export class CBusinessBuilding extends CStaticObject {
     getRepairCost() {
       const propertyValue = this.getPropertyValue();
       const maxHp = this.getMaxHitPoints();
-      // unsigned 32-bit quotient; max HP is nonzero for every valid business type
-      const q = udiv32(propertyValue, maxHp, 0x422f33);
+      // an unsigned divide in the original; price (0..7500000) and max HP (500..1500) fit in 31 bits for every business
+      // type, so the signed quotient is the same
+      const q = (propertyValue / maxHp) | 0;
       const d = crtUint32ToDouble(q);
       const quotient = crtLoadDouble(d);
       return crtFtol(mul(quotient, fromDouble(REPAIR_COST_FACTOR)));

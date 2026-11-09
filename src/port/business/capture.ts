@@ -2,7 +2,7 @@
 // curve, nearby units, hit points) and the alarm that unowned businesses raise.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, idiv32, int16, pack16 } from "../../runtime/mem.ts";
+import { highInt16, int16, pack16 } from "../../runtime/mem.ts";
 import { div, fromInt32, toFloat32 } from "../../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
 import { CPoliceArrestCommand, FACTORY_EVENT } from "../classes.ts";
@@ -208,5 +208,5 @@ function captureChanceFromIncome(income: number) {
   // above stops at the last one.
   const width = (upper.income - lower.income) | 0;
   // (The original reads the int16 upper chance as a dword here.)
-  return int16((idiv32(scaled, width, 0x4233a4) + upper.chance) | 0);
+  return int16((((scaled / width) | 0) + upper.chance) | 0);
 }

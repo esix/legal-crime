@@ -5,7 +5,7 @@
 // Original: vtable 0x48e7c8, size 0x20 (inferred), one static instance (G.cdAudio).
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { byteN, irem32, rd32, wr32 } from "../runtime/mem.ts";
+import { byteN, rd32, wr32 } from "../runtime/mem.ts";
 import { mciSendCommandA } from "../runtime/win32.ts";
 import { MCI_CLOSE, MCI_FORMAT_TMSF, MCI_FROM, MCI_NOTIFY, MCI_OPEN, MCI_OPEN_TYPE, MCI_PLAY, MCI_SET, MCI_SET_TIME_FORMAT, MCI_STATUS, MCI_STATUS_ITEM, MCI_STATUS_NUMBER_OF_TRACKS, MCI_STOP, MCI_TO } from "../runtime/winsdk.ts";
 import { setClass } from "./classes.ts";
@@ -138,7 +138,7 @@ export class CCDAudio {
       } else {
         const ticks = clock();       // CRT clock
         const range = (this.trackCount - 1) | 0;
-        const roll = irem32(ticks, range, 0x460981);
+        const roll = ticks % range;
         this.currentTrack = (roll + 1) | 0;
       }
     }

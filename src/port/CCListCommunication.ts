@@ -6,7 +6,7 @@
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, irem32, localRef, setLo16 } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, localRef, setLo16 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CList, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
@@ -84,7 +84,7 @@ export class CCListCommunication {
       const tick = readTickCount();
       const serverCount = G.app.getConfig().getServerAddressCount();
       // signed remainder of the tick count
-      const addrIdx = irem32(tick, serverCount, 0x440050);
+      const addrIdx = (tick | 0) % serverCount;
       this.socket = -1;
       const hostName = G.app.getConfig().getServerAddress(addrIdx);
       this.discoveryServerHostName = cString(hostName);
@@ -538,7 +538,7 @@ export class CCListCommunication {
       let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
       const tick = readTickCount();
       let serverCount = G.app.getConfig().getServerAddressCount();
-      let hostIdx = irem32(tick, serverCount, 0x441329);
+      let hostIdx = (tick | 0) % serverCount;
       this.isRunning = 1;
       // ---------------------------------------------------------------- phase 1: discovery
       for (;;) {
@@ -552,7 +552,7 @@ export class CCListCommunication {
               {
                 const nextIdx = (hostIdx + 1) | 0;
                 serverCount = G.app.getConfig().getServerAddressCount();
-                hostIdx = irem32(nextIdx, serverCount, 0x44183b);
+                hostIdx = nextIdx % serverCount;
               }
               this.resolveDiscoveryServer(serverIdx);
             }

@@ -3,7 +3,7 @@
 // (an index into UNIT_TYPES).
 // Original: vtable 0x4839d4, size 0x38.
 // <imports>
-import { idiv32, int16 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { playGameSound } from "./app.ts";
 import { CCadillac, CCharacter, CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { UNIT_TYPES } from "./gameData.ts";
@@ -85,7 +85,7 @@ export class CRecruitCommand extends CCommand {
         // (The original asks for the issuing player again.)
         const bases = int16((this.getIssuingPlayer() as CPlayer).countRecruitSlots());
         // signed 32-bit division, truncates toward zero
-        const scaledDuration = idiv32(duration, bases, 0x42776b);
+        const scaledDuration = (duration / bases) | 0;
         const endValue = (now + scaledDuration) | 0;
         this.endTime.setValue(endValue >>> 0);
         this.recruitSite.setCurrentCommand(this);
