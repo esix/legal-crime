@@ -914,7 +914,7 @@ function crtScanset(st: CrtScanState): number {
         const top = (sl > sh) ? sl : sh;
         // Original bug: a range ending at 0x7f never terminates in the original (signed byte wrap); here it throws.
         if (top === 0x7f) throw new Error('crt _doscan: %[ range ending at 0x7f never terminates');
-        while (top >= i) { tbl[i & 0xff] = member; i = int8(i + 1); } // also table[0] on pass 1
+        while (top >= i) { tbl[i & 0xff] = member; i++; } // also table[0] on pass 1
         c = cbyte(st.F, st.fi++);
         lo = c; hi = c; first = 0;
         if (c === 0x5d) break;

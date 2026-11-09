@@ -35,9 +35,7 @@ const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
 // the run, so at most one effect fires per call.
 /** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
 export function runTimedFavourEffects(player: CPlayer) {
-  // int16 loop counter
-  let slot = 7;
-  do {
+  for (let slot = 7; slot >= 0; slot--) {
     const slotIdx = slot;
     if (player.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx]) !== 0) {
       let fire;
@@ -84,8 +82,7 @@ export function runTimedFavourEffects(player: CPlayer) {
         }
       }
     }
-    slot = int16(slot - 1);
-  } while (slot >= 0);
+  }
   return;
 }
 
@@ -106,7 +103,7 @@ function pickRandomRival(player: CPlayer, players: CObList<CPlayer>): CPlayer | 
         rival = players.seek(LIST_OP.NEXT, 0);
       }
       if (rival !== 0 && rival !== player) {
-        count = int16(count + 1);
+        count++;
       }
     } while (count < skipCount);
   }

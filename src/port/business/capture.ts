@@ -196,12 +196,8 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
 // Part of computeCaptureChance: the income's segment of CAPTURE_CHANCE_CURVE, interpolated from its upper end.
 function captureChanceFromIncome(income: number) {
   let segment = 0;
-  if (CAPTURE_CHANCE_CURVE[1].income < income) {
-    let threshold;
-    do {
-      segment = int16(segment + 1);
-      threshold = CAPTURE_CHANCE_CURVE[segment + 1].income;
-    } while (threshold < income);
+  while (CAPTURE_CHANCE_CURVE[segment + 1].income < income) {
+    segment++;
   }
   const lower = CAPTURE_CHANCE_CURVE[segment];
   const upper = CAPTURE_CHANCE_CURVE[segment + 1];

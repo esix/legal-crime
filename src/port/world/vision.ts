@@ -125,31 +125,16 @@ function computeVisibilityByRings(world: CWorld, visBuffer: Uint8Array, packedCe
     const r = int16(radius);
     const side = int16(2 * r + 1);
     visBuffer.fill(1, 0, side * side);
-    let ring = 2;
-    if (r < ring) {
-        return;
+    for (let ring = 2, minOff = -2; ring <= r; minOff--, ring++) {
+        for (let dy = minOff; dy <= ring; dy++) {
+            occludeVisibilityCell(world, visBuffer, packedCenter, minOff, dy, r);
+            occludeVisibilityCell(world, visBuffer, packedCenter, ring, dy, r);
+        }
+        for (let dx = minOff; dx <= ring; dx++) {
+            occludeVisibilityCell(world, visBuffer, packedCenter, dx, minOff, r);
+            occludeVisibilityCell(world, visBuffer, packedCenter, dx, ring, r);
+        }
     }
-    let minOff = -2;
-    do {
-        let dy = minOff;
-        if (dy <= ring) {
-            do {
-                occludeVisibilityCell(world, visBuffer, packedCenter, minOff, dy, r);
-                occludeVisibilityCell(world, visBuffer, packedCenter, ring, dy, r);
-                dy = int16(dy + 1);
-            } while (dy <= ring);
-        }
-        let dx = minOff;
-        if (dx <= ring) {
-            do {
-                occludeVisibilityCell(world, visBuffer, packedCenter, dx, minOff, r);
-                occludeVisibilityCell(world, visBuffer, packedCenter, dx, ring, r);
-                dx = int16(dx + 1);
-            } while (dx <= ring);
-        }
-        minOff = int16(minOff - 1);
-        ring = int16(ring + 1);
-    } while (ring <= r);
 }
 
 // Original: sub_447870 at 0x447870

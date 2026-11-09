@@ -104,7 +104,7 @@ export function isUnsignedGreater(lhs: number, rhs: number): number {
 /** Returns the float of the last {key, value} step-table entry whose key is <= value. */
 export function lookupStepTable(table: readonly { key: number, value: number }[], value: number): X87 {
     const limit = value | 0;                                  // int32, compared signed below
-    let i = 1;                                          // 16-bit counter
+    let i = 1;
     let result = Math.fround(table[0].value);
     if (table[1].key !== -1) {
         for (;;) {
@@ -113,7 +113,7 @@ export function lookupStepTable(table: readonly { key: number, value: number }[]
                 break;
             }
             result = Math.fround(table[i].value);
-            i = int16(i + 1);
+            i++;
             if (table[i].key === -1) {
                 break;
             }
