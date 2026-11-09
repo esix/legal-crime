@@ -40,8 +40,8 @@ function steppedValueAtOffset(bar: CScrollBar, offset: number, rawDivSite: numbe
   return (Math.imul(steps, step) + minValue) | 0;
 }
 
-// What a click on a scroll bar's track does (handleMouseDown): grab the thumb, step the value up or down by stepSize, or
-// clamp the value moved to the click ('clampLow' when it is below the minimum).
+// What a click on a scroll bar's track does (handleMouseDown): grab the thumb, step the value up or down by stepSize,
+// or clamp the value moved to the click ('clampLow' when it is below the minimum).
 type TrackClickOutcome = 'grab' | 'stepUp' | 'stepDown' | 'clampLow' | 'clamp';
 
 // vtable 0x476658

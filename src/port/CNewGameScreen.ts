@@ -93,7 +93,7 @@ export class CNewGameScreen {
 
     // Original: sub_424360 at 0x424360
     // Constructs the members, then sets up the spinners and scroll bars, the player info input, the title and the
-    // state fields, and last the game description input. Returns this.
+    // state fields, the game description input, and two last state fields. Returns this.
     /** Constructor: builds the widgets and lists and initializes all screen fields. */
     initNewGameScreen(): this {
       this.maxPlayersSpinner.initScrollBar();
@@ -193,8 +193,8 @@ export class CNewGameScreen {
       moneySpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
     }
 
-    // initNewGameScreen: the player info input (empty, focused, linked both ways to the game description input; it becomes
-    // the app's focused widget).
+    // initNewGameScreen: the player info input (empty, focused, linked both ways to the game description input; it
+    // becomes the app's focused widget).
     private initPlayerInfoInput() {
       const infoInput = this.playerInfoTextInput;
       infoInput.configureTextBox(0x28, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 0x66,

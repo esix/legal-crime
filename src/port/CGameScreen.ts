@@ -142,8 +142,8 @@ export class CGameScreen {
     }
 
     // Original: sub_4094b0 at 0x4094b0
-    // Constructs the members, then sets the fields, mostly in field order: the HUD button layout, the colour table and
-    // the map view rectangle come at their fields' places.
+    // Constructs the members, then sets the fields, mostly in field order; the HUD button layout comes after the
+    // tooltip index, the colour table and the map view rectangle at their fields' places.
     /** Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this. */
     initGameScreen(): this {
       this.constructMembers();

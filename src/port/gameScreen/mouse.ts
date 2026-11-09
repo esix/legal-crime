@@ -610,7 +610,8 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
 }
 
 // onMouseButtonUp, rubberBandState 1 (a click): selects only the object under the cursor, if any (a road or empty lot
-// clears the selection); with Shift it toggles it instead when it and the selection are the local player's units.
+// clears the selection); with Shift it toggles it instead when it is the local player's unit and the selection is empty
+// or starts with one.
 function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, keyFlags: number) {
   let clicked = findObjectAtScreen(screen, mx, uint16(mouseY), 0);
   if (clicked !== 0) {
