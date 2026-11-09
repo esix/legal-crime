@@ -4,7 +4,7 @@
 // cursor (page/day/hour/minute) is used to count pending events.
 // Original: vtable 0x477808, size 0x28.
 // <imports>
-import { NULL, int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
+import { NULL, int16, localRef, ugt } from "../runtime/mem.ts";
 import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
@@ -61,16 +61,12 @@ export class CScheduler {
         if (ugt(minute, this.cursorMinute)) {
             this.cursorMinute = minute >>> 0;
         }
-        let minuteIdx = int16(this.cursorMinute);
-        if (minuteIdx < SCHED_MINUTES_PER_HOUR) {
-            do {
-                const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
-                if (dayBuckets) {
-                    const idx = (Math.imul(this.cursorHour, SCHED_MINUTES_PER_HOUR) + minuteIdx) | 0;
-                    result = (result + int16(dayBuckets[idx].items.getCount())) | 0;
-                }
-                minuteIdx = int16(minuteIdx + 1);
-            } while (minuteIdx < SCHED_MINUTES_PER_HOUR);
+        for (let minuteIdx = int16(this.cursorMinute); minuteIdx < SCHED_MINUTES_PER_HOUR; minuteIdx++) {
+            const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
+            if (dayBuckets) {
+                const idx = (Math.imul(this.cursorHour, SCHED_MINUTES_PER_HOUR) + minuteIdx) | 0;
+                result = (result + int16(dayBuckets[idx].items.getCount())) | 0;
+            }
         }
         return result;
     }
@@ -145,22 +141,16 @@ export class CScheduler {
     // Original: sub_416da0 at 0x416da0
     /** Remove all events of target from every bucket, then advance to next event */
     removeEventsFor(target: CGameObject) {
-        let i = 0;
-        do {
-            let j = 0;
-            do {
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
+            for (let j = 0; j < SCHED_DAYS_PER_PAGE; j++) {
                 if (this.pages[i][j]) {
-                    let k = 0;
-                    do {
+                    for (let k = 0; k < MINUTE_BUCKETS_PER_DAY; k++) {
                         const bucket = (this.pages[i][j] as CSchedulerBucket[])[k];
                         bucket.removeAll(target);
-                        k = int16(k + 1);
-                    } while (uint16(k) < MINUTE_BUCKETS_PER_DAY);
+                    }
                 }
-                j = int16(j + 1);
-            } while (uint16(j) < SCHED_DAYS_PER_PAGE);
-            i = int16(i + 1);
-        } while (uint16(i) < SCHED_PAGE_COUNT);
+            }
+        }
         this.advanceToNextEvent();
     }
 
@@ -208,13 +198,11 @@ export class CScheduler {
         this.cursorMinute = 0;
         // 5 page slots, each filled by the loop below.
         this.pages = new Array(SCHED_PAGE_COUNT).fill(0);
-        let i = 0;
-        do {
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
             // The day slots start empty (0); the original zeroes them in a loop.
             const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
             this.pages[i] = dayArray;
-            i = int16(i + 1);
-        } while (uint16(i) < SCHED_PAGE_COUNT);
+        }
         return this;
     }
 

@@ -3,7 +3,7 @@
 // each day is an array of 0x90 CCoarseSchedulerBucket event lists, indexed by hour * 6 + slot.
 // Original: vtable 0x477844, size 0x30.
 // <imports>
-import { NULL, int16, localRef, ugt, uint16 } from "../runtime/mem.ts";
+import { NULL, int16, localRef, ugt } from "../runtime/mem.ts";
 import { CCoarseSchedulerBucket, CScheduler, SCHED_BUCKET_SIZE, SCHED_DAYS_PER_PAGE, SCHED_LAST_DAY, SCHED_LAST_HOUR, SCHED_MINUTES_PER_HOUR, SCHED_PAGE_COUNT, SCHED_SECONDS_PER_MINUTE, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
@@ -41,20 +41,16 @@ export class CCoarseScheduler extends CScheduler {
         if (ugt(slot, this.cursorMinute)) {
             this.cursorMinute = slot >>> 0;
         }
-        let slotIdx = int16(this.cursorMinute);
-        if (slotIdx < SLOTS_PER_HOUR) {
-            do {
-                // Original bug: this reads the base class's page array (pages), whose pages the constructor freed
-                // (a use-after-free). Here they keep the zeros written by the base constructor, so
-                // the count is 0; in the original the heap may hand the same blocks back to the constructor's
-                // slotPages allocations, in which case this would read live day arrays.
-                const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
-                if (dayBuckets) {
-                    const idx = (Math.imul(this.cursorHour, SLOTS_PER_HOUR) + slotIdx) | 0;
-                    result = (result + int16(dayBuckets[idx].items.getCount())) | 0;
-                }
-                slotIdx = int16(slotIdx + 1);
-            } while (slotIdx < SLOTS_PER_HOUR);
+        for (let slotIdx = int16(this.cursorMinute); slotIdx < SLOTS_PER_HOUR; slotIdx++) {
+            // Original bug: this reads the base class's page array (pages), whose pages the constructor freed
+            // (a use-after-free). Here they keep the zeros written by the base constructor, so
+            // the count is 0; in the original the heap may hand the same blocks back to the constructor's
+            // slotPages allocations, in which case this would read live day arrays.
+            const dayBuckets = this.pages[this.cursorPage][this.cursorDay];
+            if (dayBuckets) {
+                const idx = (Math.imul(this.cursorHour, SLOTS_PER_HOUR) + slotIdx) | 0;
+                result = (result + int16(dayBuckets[idx].items.getCount())) | 0;
+            }
         }
         return result;
     }
@@ -129,22 +125,16 @@ export class CCoarseScheduler extends CScheduler {
     // Original: sub_417242 at 0x417242
     // Removes every event of target from every bucket of every page, then advances to the next event.
     removeEventsFor(target: CGameObject) {
-        let i = 0;
-        do {
-            let j = 0;
-            do {
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
+            for (let j = 0; j < SCHED_DAYS_PER_PAGE; j++) {
                 if (this.slotPages[i][j]) {
-                    let k = 0;
-                    do {
+                    for (let k = 0; k < SLOT_BUCKETS_PER_DAY; k++) {
                         const bucket = (this.slotPages[i][j] as CCoarseSchedulerBucket[])[k];
                         bucket.removeAll(target);
-                        k = int16(k + 1);
-                    } while (uint16(k) < SLOT_BUCKETS_PER_DAY);
+                    }
                 }
-                j = int16(j + 1);
-            } while (uint16(j) < SCHED_DAYS_PER_PAGE);
-            i = int16(i + 1);
-        } while (uint16(i) < SCHED_PAGE_COUNT);
+            }
+        }
         this.advanceToNextEvent();
     }
 
@@ -186,23 +176,19 @@ export class CCoarseScheduler extends CScheduler {
     initCoarseScheduler(): this {
         this.initScheduler();
         setClass(this, CCoarseScheduler);
-        let i = 0;
-        do {
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
             // Original bug: pages is left pointing at the freed pages, and countPendingEventsInHour still reads them
             // (see the note there).
             crtOperatorDelete(this.pages[i]);
-            i = int16(i + 1);
-        } while (uint16(i) < SCHED_PAGE_COUNT);
+        }
         this.currentSlot = 0;
         // 5 page pointers, all written by the loop below before any read.
         this.slotPages = new Array(SCHED_PAGE_COUNT).fill(0);
-        i = 0;
-        do {
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
             // The day slots start empty (0); the original zeroes them in a loop.
             const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
             this.slotPages[i] = dayArray;
-            i = int16(i + 1);
-        } while (uint16(i) < SCHED_PAGE_COUNT);
+        }
         return this;
     }
 }
