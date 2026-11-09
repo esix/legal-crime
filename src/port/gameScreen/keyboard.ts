@@ -16,7 +16,7 @@ import { centerViewOnCell } from "./mapView.ts";
 import { UNIT_GROUP_COUNT, toggleObjectSelection } from "./selection.ts";
 import { openSubWindow } from "./subWindows.ts";
 // </imports>
-import type { CGameScreen } from "../classes.ts";
+import type { CGameScreen, CLocalPlayer } from "../classes.ts";
 
 // The action of each hotkey (the original's jump table holds the address of each action's code block).
 const KEY_ACTION = {
@@ -118,58 +118,17 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
   if (ugt(keyIndex, 0x44)) {
     return;
   }
-  // The recruit and large-button hotkeys below each ran their own copy of one of these two blocks in the
-  // original.
-  // Recruit hotkey: orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending.
-  const orderRecruitSlot = (slot: number) => {
-    if (!(screen.recruitButtonSlot < 0)) {
-      return;
-    }
-    if (screen.hudButtons[FIRST_SMALL_BUTTON + slot].hasCommand() === 0) {
-      return;
-    }
-    const button = screen.hudButtons[FIRST_SMALL_BUTTON + slot];
-    if (localPlayer !== 0) {
-      screen.recruitButtonSlot = slot;
-      screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + slot].getSpriteIndex() + 1) | 0;
-      localPlayer.orderRecruit(button.getCommandCode());
-    }
-    playGameSound(SOUND.CLICK, 0);
-    screen.hudButtons[FIRST_SMALL_BUTTON + slot].setPressed(1);
-  };
-  // Large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit and
-  // sets cursor cursorIndex. Unlike a click it does not ask needsTargetCell.
-  const armLargeButton = (buttonIndex: number, cursorIndex: number) => {
-    const unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
-    if (unit === 0) {
-      return;
-    }
-    if (unit.isMobileObject() === 0) {
-      return;
-    }
-    if (unit.getOwner() !== screen.world.getLocalPlayer()) {
-      return;
-    }
-    if (screen.hudButtons[buttonIndex].hasCommand() === 0) {
-      return;
-    }
-    const button = screen.hudButtons[buttonIndex];
-    playGameSound(SOUND.CLICK, 0);
-    button.setPressed(1);
-    screen.armedCommand = int16(button.getCommandCode());
-    G.app.setCursor(cursorIndex);
-  };
   switch (KEY_ACTIONS[keyIndex]) {
     case KEY_ACTION.CENTER_ON_HQ: {                                    // 'H' / 'h'
       centerViewOnFirstHq(screen);
       return;
     }
     case KEY_ACTION.RECRUIT_0: {                                    // 'T' / 't': recruit slot 0
-      orderRecruitSlot(0);
+      orderRecruitSlot(screen, localPlayer, 0);
       return;
     }
     case KEY_ACTION.RECRUIT_1: {                                    // 'P' / 'p': recruit slot 1
-      orderRecruitSlot(1);
+      orderRecruitSlot(screen, localPlayer, 1);
       return;
     }
     case KEY_ACTION.MESSAGE_OR_RECRUIT_2: {                                    // 'M' / 'm': Ctrl → message window, else recruit slot 2
@@ -179,27 +138,27 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         }
         return;
       }
-      orderRecruitSlot(2);
+      orderRecruitSlot(screen, localPlayer, 2);
       return;
     }
     case KEY_ACTION.RECRUIT_4: {                                    // 'S' / 's': recruit slot 4
-      orderRecruitSlot(4);
+      orderRecruitSlot(screen, localPlayer, 4);
       return;
     }
     case KEY_ACTION.RECRUIT_3: {                                    // 'B' / 'b': recruit slot 3
-      orderRecruitSlot(3);
+      orderRecruitSlot(screen, localPlayer, 3);
       return;
     }
     case KEY_ACTION.RECRUIT_6: {                                    // 'K' / 'k': recruit slot 6
-      orderRecruitSlot(6);
+      orderRecruitSlot(screen, localPlayer, 6);
       return;
     }
     case KEY_ACTION.RECRUIT_5: {                                    // 'L' / 'l': recruit slot 5
-      orderRecruitSlot(5);
+      orderRecruitSlot(screen, localPlayer, 5);
       return;
     }
     case KEY_ACTION.RECRUIT_7: {                                    // 'C' / 'c': recruit slot 7
-      orderRecruitSlot(7);
+      orderRecruitSlot(screen, localPlayer, 7);
       return;
     }
     case KEY_ACTION.RANK_OR_RECRUIT_8: {                                    // 'I' / 'i': Ctrl → rank window, else recruit slot 8
@@ -209,7 +168,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         }
         return;
       }
-      orderRecruitSlot(8);
+      orderRecruitSlot(screen, localPlayer, 8);
       return;
     }
     case KEY_ACTION.MONEY_OR_BUTTON_0: {                                    // 'G' / 'g': Ctrl → money window, else large button 0
@@ -219,7 +178,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         }
         return;
       }
-      armLargeButton(0, CURSOR.GOTO);
+      armLargeButton(screen, 0, CURSOR.GOTO);
       return;
     }
     case KEY_ACTION.ALLY_OR_BUTTON_1: {                                    // 'A' / 'a': Ctrl → ally window, else large button 1
@@ -229,15 +188,15 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
         }
         return;
       }
-      armLargeButton(1, CURSOR.ATTACK);
+      armLargeButton(screen, 1, CURSOR.ATTACK);
       return;
     }
     case KEY_ACTION.BUTTON_2: {                                    // 'E' / 'e': large button 2
-      armLargeButton(2, CURSOR.EXTORT);
+      armLargeButton(screen, 2, CURSOR.EXTORT);
       return;
     }
     case KEY_ACTION.BUTTON_5: {                                    // 'O' / 'o': large button 5
-      armLargeButton(5, CURSOR.GOTO);
+      armLargeButton(screen, 5, CURSOR.GOTO);
       return;
     }
     case KEY_ACTION.ISSUE_BUTTON_4: {                                    // 'D' / 'd': large button 4, issued to the unit directly
@@ -262,6 +221,50 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
     case KEY_ACTION.NONE:                                      // keys 0x3a..0x40, 'F', 'J', 'N', 'Q', 0x55..0x60, 'f', 'j', 'n', 'q'
       return;
   }
+}
+
+// The recruit and large-button hotkeys of onKeyDown each ran their own copy of one of these two blocks in the
+// original.
+// onKeyDown, recruit hotkey: orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending
+// (localPlayer is the local player when the key came).
+function orderRecruitSlot(screen: CGameScreen, localPlayer: CLocalPlayer | 0, slot: number) {
+  if (!(screen.recruitButtonSlot < 0)) {
+    return;
+  }
+  if (screen.hudButtons[FIRST_SMALL_BUTTON + slot].hasCommand() === 0) {
+    return;
+  }
+  const button = screen.hudButtons[FIRST_SMALL_BUTTON + slot];
+  if (localPlayer !== 0) {
+    screen.recruitButtonSlot = slot;
+    screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + slot].getSpriteIndex() + 1) | 0;
+    localPlayer.orderRecruit(button.getCommandCode());
+  }
+  playGameSound(SOUND.CLICK, 0);
+  screen.hudButtons[FIRST_SMALL_BUTTON + slot].setPressed(1);
+}
+
+// onKeyDown, large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit
+// and sets cursor cursorIndex. Unlike a click it does not ask needsTargetCell.
+function armLargeButton(screen: CGameScreen, buttonIndex: number, cursorIndex: number) {
+  const unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
+  if (unit === 0) {
+    return;
+  }
+  if (unit.isMobileObject() === 0) {
+    return;
+  }
+  if (unit.getOwner() !== screen.world.getLocalPlayer()) {
+    return;
+  }
+  if (screen.hudButtons[buttonIndex].hasCommand() === 0) {
+    return;
+  }
+  const button = screen.hudButtons[buttonIndex];
+  playGameSound(SOUND.CLICK, 0);
+  button.setPressed(1);
+  screen.armedCommand = int16(button.getCommandCode());
+  G.app.setCursor(cursorIndex);
 }
 
 // onKeyDown, 'H': centres the view on the local player's first HQ.
