@@ -2,7 +2,7 @@
 // buttons, favour buttons against a rival building) and its portrait.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { int16, ult } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { clearLargeHudButtons, setGameHudButton } from "../app.ts";
 import { isIdleOrRecruiting } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -102,7 +102,7 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
   }
   const hp = building.getHitPoints();
   const maxHp = building.getMaxHitPoints();
-  if (ult(hp, maxHp)) {
+  if (hp < maxHp) {
     if (building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
       const repairCostPerHp = building.getRepairCost();
       const missingHp = (building.getMaxHitPoints() - building.getHitPoints()) | 0;   // both asked again

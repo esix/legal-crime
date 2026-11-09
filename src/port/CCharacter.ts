@@ -23,7 +23,7 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { NULL, idiv32, int16, uge, uint16, ule, ult } from "../runtime/mem.ts";
+import { NULL, idiv32, int16, uge, uint16, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
@@ -308,7 +308,7 @@ export class CCharacter extends CMobileObject {
         this.scheduleNextSalary();
       }
       const maxHp = this.getMaxHitPoints();
-      if (ule(maxHp, uint16(this.hitPoints))) {
+      if (maxHp <= uint16(this.hitPoints)) {
         return;
       }
       // Heal 10% of max HP once a day has passed since the last hit.

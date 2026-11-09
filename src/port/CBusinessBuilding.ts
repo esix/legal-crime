@@ -6,7 +6,7 @@
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, pack16, udiv32, uge, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, pack16, udiv32, uge, uint16, urem32 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
@@ -130,7 +130,7 @@ export class CBusinessBuilding extends CStaticObject {
         }
         if (!skip) {
           const maxHp = this.getMaxHitPoints();
-          if (ugt(maxHp, uint16(this.hitPoints))) {
+          if (maxHp > uint16(this.hitPoints)) {
             this.adjustHitPoints(5, 0);
           }
         }
@@ -371,7 +371,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.businessType = businessType | 0;
       const newMaxHp = this.getMaxHitPoints();
       const hp = uint16(this.hitPoints);
-      if (ult(newMaxHp, hp) || wasFull !== 0) {
+      if (newMaxHp < hp || wasFull !== 0) {
         this.hitPoints = this.getMaxHitPoints() & 0xffff;
       }
       const localPlayer = this.world.getLocalPlayer();

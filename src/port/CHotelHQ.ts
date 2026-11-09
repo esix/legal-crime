@@ -3,7 +3,7 @@
 // Original: vtable 0x477644, size 0x50; no class derives from it.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, ult } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { NO_MESSAGE_POS, clearLargeHudButtons, playGameSound, postGameMessage, setGameHudButton } from "./app.ts";
 import { BUILDING_Y_OFFSET } from "./business/drawing.ts";
 import { CObjectActionCommand, CRepairCommand, CStaticObject, INFORMANT_EXPOSED_TIME, isIdleOrRecruiting, isRecruitCommand, setClass } from "./classes.ts";
@@ -237,7 +237,7 @@ export class CHotelHQ extends CStaticObject {
         if (this.world.getLocalPlayer() === this.owner) {
           const hp = this.getHitPoints();
           const maxHp = this.getMaxHitPoints();
-          if (ult(hp, maxHp)) {
+          if (hp < maxHp) {
             const repairText = format(G.stringTable.getString(TEXT_GROUP.HQ, 0x17));   // "Repair"
             setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, repairText, 0x72);
           }
