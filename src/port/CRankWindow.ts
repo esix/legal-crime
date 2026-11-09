@@ -5,7 +5,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { coverBlit } from "../host/overlay.ts";
 import { G } from "../runtime/globals.ts";
-import { idiv32, uint16 } from "../runtime/mem.ts";
+import { uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
 import { crtFtol } from "./crt.ts";
 import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -276,19 +276,19 @@ function setBarLengths(rank: CRankWindow, world: CWorld, mm: Int32Array) {
         case RANK_STAT.UNITS: {
           const tally = countUnits(world, localPlayer);
           // signed, truncating; range > 0 here
-          const offset = idiv32(Math.imul((tally - mm[RANK_MM.UNITS_MIN]) | 0, barMax), range, 0x45feae);
+          const offset = (Math.imul((tally - mm[RANK_MM.UNITS_MIN]) | 0, barMax) / range) | 0;
           rank.rankBarLengths[RANK_STAT.UNITS] = (barMax - offset) | 0;
           break;
         }
         case RANK_STAT.LEGAL_BUSINESSES: {
           const tally = countBusinesses(world, localPlayer).legalCount;
-          const offset = idiv32(Math.imul((tally - mm[RANK_MM.LEGAL_MIN]) | 0, barMax), range, 0x45feeb);
+          const offset = (Math.imul((tally - mm[RANK_MM.LEGAL_MIN]) | 0, barMax) / range) | 0;
           rank.rankBarLengths[RANK_STAT.LEGAL_BUSINESSES] = (barMax - offset) | 0;
           break;
         }
         case RANK_STAT.ILLEGAL_BUSINESSES: {
           const tally = countBusinesses(world, localPlayer).illegalCount;
-          const offset = idiv32(Math.imul((tally - mm[RANK_MM.ILLEGAL_MIN]) | 0, barMax), range, 0x45ff28);
+          const offset = (Math.imul((tally - mm[RANK_MM.ILLEGAL_MIN]) | 0, barMax) / range) | 0;
           rank.rankBarLengths[RANK_STAT.ILLEGAL_BUSINESSES] = (barMax - offset) | 0;
           break;
         }

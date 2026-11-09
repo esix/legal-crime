@@ -3,7 +3,7 @@
 // Original: size 0x1f18, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { idiv32, int8 } from "../runtime/mem.ts";
+import { int8 } from "../runtime/mem.ts";
 import { cString } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_OP, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
@@ -240,16 +240,16 @@ function sampleTrackedPlayers(stats: CAppStats, world: CWorld, playerList: CObLi
       let samples = stats.columnSamples;
       let col = stats.sampleColumn;
       value = (value + Math.imul(samples, stats.cashHistory[row][col])) | 0;
-      stats.cashHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f66);
+      stats.cashHistory[row][col] = (value / ((samples + 1) | 0)) | 0;
       value = player.getNetIncome();
       samples = stats.columnSamples;
       col = stats.sampleColumn;
       value = (value + Math.imul(samples, stats.incomeHistory[row][col])) | 0;
-      stats.incomeHistory[row][col] = idiv32(value, (samples + 1) | 0, 0x460f8c);
+      stats.incomeHistory[row][col] = (value / ((samples + 1) | 0)) | 0;
       const prevSamples = stats.columnSamples;
       col = stats.sampleColumn;
       value = (Math.imul(prevSamples, stats.unitCountHistory[row][col]) + unitCount) | 0;
-      stats.unitCountHistory[row][col] = idiv32(value, (prevSamples + 1) | 0, 0x460fab);
+      stats.unitCountHistory[row][col] = (value / ((prevSamples + 1) | 0)) | 0;
     }
     row = (row + 1) | 0;
   } while (stats.playerCount > row);

@@ -4,7 +4,6 @@
 // Original: vtable 0x476658, size 0xa0 (embedded size).
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { idiv32 } from "../runtime/mem.ts";
 import { CTextWidgetBase, setClass } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 // </imports>
@@ -20,23 +19,22 @@ export class SourceRect {
     bottom = 0;   // +0x0c
 }
 
-// The value at offset pixels along the track: min + (max - min) * offset / trackLength (stepMode 1). divSite is the
-// original's address of the division (idiv32 reports it on a fault).
-function linearValueAtOffset(bar: CScrollBar, offset: number, divSite: number): number {
+// The value at offset pixels along the track: min + (max - min) * offset / trackLength (stepMode 1).
+function linearValueAtOffset(bar: CScrollBar, offset: number): number {
   const maxValue = bar.maxValue;
   const minValue = bar.minValue;
-  return (idiv32(Math.imul((maxValue - minValue) | 0, offset), bar.trackLength, divSite) + minValue) | 0;
+  return (((Math.imul((maxValue - minValue) | 0, offset) / bar.trackLength) | 0) + minValue) | 0;
 }
 
 // The same, rounded to the nearest multiple of stepSize above the minimum (any other stepMode). Math.imul keeps the
 // low 32 bits, as the original's imul. (The original's copies in dragThumb and handleMouseDown.)
-function steppedValueAtOffset(bar: CScrollBar, offset: number, rawDivSite: number, stepDivSite: number): number {
+function steppedValueAtOffset(bar: CScrollBar, offset: number): number {
   const maxValue = bar.maxValue;
   const minValue = bar.minValue;
-  const raw = idiv32(Math.imul((maxValue - minValue) | 0, offset), bar.trackLength, rawDivSite);
+  const raw = (Math.imul((maxValue - minValue) | 0, offset) / bar.trackLength) | 0;
   const step = bar.stepSize;
   const halfStep = (step / 2) | 0;
-  const steps = idiv32((raw + halfStep) | 0, step, stepDivSite);
+  const steps = (((raw + halfStep) | 0) / step) | 0;
   return (Math.imul(steps, step) + minValue) | 0;
 }
 
@@ -85,13 +83,13 @@ export class CScrollBar extends CTextWidgetBase {
       if (this.isVertical !== 0) {
         const minValue = this.minValue;
         const scaled = Math.imul((this.currentValue - minValue) | 0, this.trackLength);
-        const thumbY = (idiv32(scaled, (this.maxValue - minValue) | 0, 0x406b37) + this.trackOrigin) | 0;
+        const thumbY = (((scaled / ((this.maxValue - minValue) | 0)) | 0) + this.trackOrigin) | 0;
         backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, this.barLeft, thumbY);
       } else {
         // same thumb position formula
         const minValue = this.minValue;
         const scaled = Math.imul((this.currentValue - minValue) | 0, this.trackLength);
-        const thumbX = (idiv32(scaled, (this.maxValue - minValue) | 0, 0x406b69) + this.trackOrigin) | 0;
+        const thumbX = (((scaled / ((this.maxValue - minValue) | 0)) | 0) + this.trackOrigin) | 0;
         backBuffer.drawSurface(this.sourceSurface, this.thumbSrcRect, thumbX, this.barTop);
       }
       const incLeft = this.incButtonSrcRect.left;
@@ -167,12 +165,10 @@ export class CScrollBar extends CTextWidgetBase {
       // the value at the mouse position along the track (the original has one copy per orientation)
       if (this.isVertical !== 0) {
         const offset = (mouseY - this.trackOrigin) | 0;
-        this.currentValue = this.stepMode === 1 ? linearValueAtOffset(this, offset, 0x406c57)
-          : steppedValueAtOffset(this, offset, 0x406c70, 0x406c88);
+        this.currentValue = this.stepMode === 1 ? linearValueAtOffset(this, offset) : steppedValueAtOffset(this, offset);
       } else {
         const offset = (mouseX - this.trackOrigin) | 0;
-        this.currentValue = this.stepMode === 1 ? linearValueAtOffset(this, offset, 0x406cb2)
-          : steppedValueAtOffset(this, offset, 0x406cc8, 0x406ce0);
+        this.currentValue = this.stepMode === 1 ? linearValueAtOffset(this, offset) : steppedValueAtOffset(this, offset);
       }
       value = this.currentValue;
       const minValue = this.minValue;
@@ -345,7 +341,7 @@ export class CScrollBar extends CTextWidgetBase {
       if (this.isVertical !== 0) {
         if (this.stepMode === 1) {
           const scaled = Math.imul(this.currentValue, this.trackLength);
-          const thumbY = (idiv32(scaled, (this.maxValue - this.minValue) | 0, 0x407070) + this.trackOrigin) | 0;
+          const thumbY = (((scaled / ((this.maxValue - this.minValue) | 0)) | 0) + this.trackOrigin) | 0;
           if (thumbY < mouseY && ((((this.thumbSrcRect.bottom - this.thumbSrcRect.top) | 0) + thumbY) | 0) > mouseY) {
             outcome = 'grab';
           } else if (mouseY < thumbY) {
@@ -354,14 +350,14 @@ export class CScrollBar extends CTextWidgetBase {
             outcome = 'stepUp';
           }
         } else {
-          const value = steppedValueAtOffset(this, (mouseY - this.trackOrigin) | 0, 0x407188, 0x4071a0);
+          const value = steppedValueAtOffset(this, (mouseY - this.trackOrigin) | 0);
           this.currentValue = value;
           outcome = (value >= this.minValue) ? 'clamp' : 'clampLow';
         }
       } else {
         if (this.stepMode === 1) {
           const scaled = Math.imul(this.currentValue, this.trackLength);
-          const thumbX = (idiv32(scaled, (this.maxValue - this.minValue) | 0, 0x4071e8) + this.trackOrigin) | 0;
+          const thumbX = (((scaled / ((this.maxValue - this.minValue) | 0)) | 0) + this.trackOrigin) | 0;
           if (thumbX < mouseX && ((((this.thumbSrcRect.right - this.thumbSrcRect.left) | 0) + thumbX) | 0) > mouseX) {
             outcome = 'grab';
           } else if (mouseX >= thumbX) {
@@ -370,7 +366,7 @@ export class CScrollBar extends CTextWidgetBase {
             outcome = 'stepDown';
           }
         } else {
-          const value = steppedValueAtOffset(this, (mouseX - this.trackOrigin) | 0, 0x4070b7, 0x4070cf);
+          const value = steppedValueAtOffset(this, (mouseX - this.trackOrigin) | 0);
           this.currentValue = value;
           outcome = (value >= this.minValue) ? 'clamp' : 'clampLow';
         }

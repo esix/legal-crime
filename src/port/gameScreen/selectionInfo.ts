@@ -2,7 +2,7 @@
 // <imports>
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { int16, udiv32, ugt } from "../../runtime/mem.ts";
+import { int16, ugt } from "../../runtime/mem.ts";
 import { VK_SHIFT } from "../../runtime/winsdk.ts";
 import { fromDouble, mul, toDouble } from "../../runtime/x87.ts";
 import { CTileSet, NO_PROGRESS, Rect } from "../classes.ts";
@@ -154,7 +154,7 @@ function drawHealthBar(backBuf: Surface, selected: SelectedObject) {
     healthPercent = 0x64;
   } else {
     const scaledHitPoints = Math.imul(selected.getHitPoints(), 0x64);
-    healthPercent = udiv32(scaledHitPoints, selected.getMaxHitPoints(), 0x40ad70);
+    healthPercent = (scaledHitPoints / selected.getMaxHitPoints()) | 0;
   }
   // health bar: green above 50 %, yellow above 25 %, else red, on a black box
   if (healthPercent > 0x32) {
