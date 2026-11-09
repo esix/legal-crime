@@ -3,7 +3,7 @@
 // in application/windowMessages.ts.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { int16, ugt, ult } from "../../runtime/mem.ts";
+import { int16, ugt } from "../../runtime/mem.ts";
 import { VK_CONTROL, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CMessageSendWindow, CMoneyWindow, CRankWindow } from "../classes.ts";
@@ -382,7 +382,7 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
                 }
               }
               gi = (gi + 1) | 0;
-            } while (ult(gi, UNIT_GROUP_COUNT));
+            } while (gi < UNIT_GROUP_COUNT);
             entry = selList.seek(LIST_OP.NEXT, 0);
             if (entry === 0) {
               break;

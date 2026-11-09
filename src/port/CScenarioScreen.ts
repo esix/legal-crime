@@ -10,7 +10,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { uint16, ult } from "../runtime/mem.ts";
+import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { crtChkstk } from "./crt.ts";
@@ -330,7 +330,7 @@ export class CScenarioScreen {
           hovered = i;
         }
         i = (i + 1) | 0;
-      } while (ult(i, 2));
+      } while (i < 2);
       const newHover = hovered;
       if (newHover !== -1) {
         if (this.hoveredButton !== newHover) {

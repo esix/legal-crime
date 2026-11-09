@@ -2,7 +2,7 @@
 // starting / stopping the audio system.
 // <imports>
 import { AudioSystem } from "../../host/audio.ts";
-import { int16, uge, ult } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { format } from "../crt.ts";
 import { MENU_SOUND } from "../soundIds.ts";
 import { appendErrorLog } from "../textLog.ts";
@@ -87,7 +87,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
                 app.soundSlots[i].setVolumeLevel(vol);
             }
             i = i + 1;
-            if (uge(i, SOUND_SLOT_COUNT)) {
+            if (i >= SOUND_SLOT_COUNT) {
                 break;
             }
         }
@@ -98,7 +98,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
         for (;;) {
             app.soundSlots[i].unloadSound();
             i = i + 1;
-            if (uge(i, SOUND_SLOT_COUNT)) {
+            if (i >= SOUND_SLOT_COUNT) {
                 break;
             }
         }
@@ -118,7 +118,7 @@ export function loadSoundSlots(app: CApp, mode: number) {
             app.soundSlots[i].unloadSound();
         }
         i = i + 1;
-        if (!ult(i, SOUND_SLOT_COUNT)) {
+        if (i >= SOUND_SLOT_COUNT) {
             break;
         }
     }
@@ -184,6 +184,6 @@ export function setSoundVolume(app: CApp, level: number) {
     do {
         app.soundSlots[i].setVolumeLevel(level);
         i = i + 1;
-    } while (ult(i, SOUND_SLOT_COUNT));
+    } while (i < SOUND_SLOT_COUNT);
     return;
 }

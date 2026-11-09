@@ -2,7 +2,7 @@
 // drawScreen advances every 200 ms but nothing draws (dead in the original). The button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { uint16, ult } from "../runtime/mem.ts";
+import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -195,7 +195,7 @@ export class CMainMenuScreen {
             hovered = i;
           }
           i = (i + 1) | 0;
-        } while (ult(i, 5));
+        } while (i < 5);
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);

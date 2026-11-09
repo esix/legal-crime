@@ -6,7 +6,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { uint16, ult } from "../runtime/mem.ts";
+import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { CDatagram, CGameSetupPlayerList, CInfoWindow, CMapList, CONTROL_MSG, CPacket, CScrollBar, CTextWidget, DATAGRAM_TYPE, INFO_WINDOW_MODE, Rect } from "./classes.ts";
 import { cString, crtOperatorDelete, format, strlen } from "./crt.ts";
@@ -483,7 +483,7 @@ export class CNewGameScreen {
           }
         }
         i = i + 1;
-      } while (ult(i, 3));
+      } while (i < 3);
       if (hit !== -1) {
         if (this.hoveredButton !== hit) {
           G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);

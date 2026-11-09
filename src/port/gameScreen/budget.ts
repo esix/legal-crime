@@ -4,7 +4,6 @@
 // <imports>
 import { fillRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { ult } from "../../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32, x87Gt } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { crtFtol, crtFtolOf, format } from "../crt.ts";
@@ -63,7 +62,7 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
       total = toFloat32(add(fromDouble(percents[i]), fromDouble(total)));
     }
     i = i + 1;
-  } while (ult(i, 5));
+  } while (i < 5);
   remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[changedIndex | 0])));
   if (total > 0) {
     i = 0;
@@ -130,13 +129,13 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
       values[i] = sliderPercentToPixels(percents[i], segment) | 0;
     }
     i = i + 1;
-  } while (ult(i, 5));
+  } while (i < 5);
   if (pushToWorld !== 0) {
     i = 0;
     do {
       screen.world.setBribeSharePercent(i, percents[i]);
       i = i + 1;
-    } while (ult(i, 5));
+    } while (i < 5);
   }
 }
 
@@ -242,5 +241,5 @@ export function drawBudgetPanel(screen: CGameScreen) {
     barRect.bottom = (slider.bottom - 1) | 0;
     fillRect(backBuffer, barRect.left, barRect.top, barRect.right, barRect.bottom, 0x00ff00);
     i = (i + 1) | 0;
-  } while (ult(i, 5));
+  } while (i < 5);
 }

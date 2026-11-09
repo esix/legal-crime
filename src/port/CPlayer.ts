@@ -5,7 +5,7 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, ugt, uint16, ult, urem32 } from "../runtime/mem.ts";
+import { int16, ugt, uint16, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
@@ -484,7 +484,7 @@ export class CPlayer extends CGameObject {
       do {
         clearGameHudButton(button);
         button = (button + 1) | 0;
-      } while (ult(button, SMALL_BUTTON_END));
+      } while (button < SMALL_BUTTON_END);
       if (this.findRecruitBase() === 0) {
         return;
       }

@@ -26,7 +26,7 @@ import { loadPictureSurface } from "../host/display.ts";
 import { coverBlit } from "../host/overlay.ts";
 import { showSyncPanelText } from "../ui/screenMessages.ts";
 import { G } from "../runtime/globals.ts";
-import { NULL, idiv32, int16, ult } from "../runtime/mem.ts";
+import { NULL, idiv32, int16 } from "../runtime/mem.ts";
 import { fromDouble, mul } from "../runtime/x87.ts";
 import { setCdMusicMode } from "./app.ts";
 import { SOUND_SET, SOUND_SLOT_COUNT } from "./application/sound.ts";
@@ -230,13 +230,13 @@ export class CGameScreen {
       do {
         this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 0x2b, 0x2b);
         i = i + 1;
-      } while (ult(i, 6));
+      } while (i < 6);
       i = 6;
       // Small buttons.
       do {
         this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 0x1e, 0x1e);
         i = i + 1;
-      } while (ult(i, 0x12));
+      } while (i < 0x12);
     }
 
     // initGameScreen: the colour table's ten entries.
@@ -294,7 +294,7 @@ export class CGameScreen {
       do {
         G.app.stopSound(soundId);
         soundId = soundId + 1;
-      } while (ult(soundId, SOUND_SLOT_COUNT));
+      } while (soundId < SOUND_SLOT_COUNT);
       G.app.setFocusedWidget(0);
       if (this.infoWindow !== 0) {
         this.infoWindow.destroyInfoWindow();
@@ -649,7 +649,7 @@ function pruneUnitGroups(screen: CGameScreen) {
       } while (member !== 0);
     }
     gi = (gi + 1) | 0;
-  } while (ult(gi, UNIT_GROUP_COUNT));
+  } while (gi < UNIT_GROUP_COUNT);
 }
 
 // The map's width plus height in cells (its diamond's diagonal), from the two getters in this order.

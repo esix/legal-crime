@@ -5,7 +5,7 @@
 // <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
-import { uint16, ult } from "../runtime/mem.ts";
+import { uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { MAX_VOLUME_LEVEL } from "./application/sound.ts";
@@ -314,7 +314,7 @@ export class CPreferencesScreen {
           hovered = i;
         }
         i = (i + 1) | 0;
-      } while (ult(i, 2));
+      } while (i < 2);
       if (hovered !== -1 && this.hoveredButton !== hovered) {
         G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }

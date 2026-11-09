@@ -2,7 +2,7 @@
 // function) and the frame timer tuning. windowProc itself, the dispatcher, stays in CApp.ts.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { idiv32, int8, uge, ugt } from "../../runtime/mem.ts";
+import { idiv32, int8, ugt } from "../../runtime/mem.ts";
 import { KillTimer, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB } from "../../runtime/winsdk.ts";
 import { setCdMusicMode } from "../app.ts";
@@ -76,7 +76,7 @@ function applySoundVolume(app: CApp) {
     for (;;) {
         app.soundSlots[i].setVolumeLevel(app.soundVolume);
         i = i + 1;
-        if (uge(i, SOUND_SLOT_COUNT)) {
+        if (i >= SOUND_SLOT_COUNT) {
             break;
         }
     }

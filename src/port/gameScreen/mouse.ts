@@ -2,7 +2,7 @@
 // menu and sub-windows. CURSOR_BY_COMMAND holds the cursor of each armed command (a jump table in the original).
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, int16, pack16, setHi16, setLo16, uge, ugt, uint16, ult } from "../../runtime/mem.ts";
+import { highInt16, int16, pack16, setHi16, setLo16, ugt, uint16 } from "../../runtime/mem.ts";
 import { MK_SHIFT, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
@@ -269,7 +269,7 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
     }
     k = k + 1;
     slot = (slot + 1) | 0;
-  } while (!uge(slot, 0xc));
+  } while (slot < 0xc);
   return 0;
 }
 
@@ -734,7 +734,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
       screen.tooltipButtonIndex = buttonIndex;
     }
     buttonIndex = (buttonIndex + 1) | 0;
-  } while (ult(buttonIndex, 0x12));
+  } while (buttonIndex < 0x12);
   if (screen.activeSlider > -1) {
     dragActiveSlider(screen, mx);
   }

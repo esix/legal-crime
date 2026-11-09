@@ -6,7 +6,7 @@
 // Original: size 0x194, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, irem32, localRef, setLo16, uge, ult } from "../runtime/mem.ts";
+import { cbyte, highInt16, int16, irem32, localRef, setLo16 } from "../runtime/mem.ts";
 import { CloseHandle, CreateMutexA, GetLastError, ReleaseMutex, Sleep, WSACleanup, WaitForSingleObject, bind, closesocket, gethostbyname, htons, inet_addr, ntohs, recvfrom, sendto } from "../runtime/win32.ts";
 import { modularExponentiate } from "./bigNumber.ts";
 import { CDatagram, CList, CNetAddress, CONNECT_STATUS, DATAGRAM_TYPE, LICENCE_STATUS, SockAddrIn } from "./classes.ts";
@@ -561,7 +561,7 @@ export class CCListCommunication {
             msg.buildDiscoveryRequest();
             this.sendToDiscoveryOrLicenceServer(msg);
             msg.destroy(1);
-            if (ult(phase1Ticks, DISCOVERY_POLLS)) {             // always true: the loop ends when it fails
+            if (phase1Ticks < DISCOVERY_POLLS) {                 // always true: the loop ends when it fails
               msg = new CDatagram().initDatagram();
               msg.buildConnectStatus(CONNECT_STATUS.SEARCHING);
               this.incomingQueue.insertItem(LIST_INSERT.BACK, msg);
@@ -609,7 +609,7 @@ export class CCListCommunication {
         phase1Ticks = (phase1Ticks + 1) | 0;
         if (this.isRunning === 0) break;
         if (discoveryDone !== 0) break;
-        if (!ult(phase1Ticks, DISCOVERY_POLLS)) break;
+        if (phase1Ticks >= DISCOVERY_POLLS) break;
       }
     }
 
@@ -921,12 +921,12 @@ export class CCListCommunication {
             }
             Sleep(POLL_SLEEP_MS);
             sleepCount = (sleepCount + 1) | 0;
-            if (uge(sleepCount, 5)) break;
+            if (sleepCount >= 5) break;
             if (waiting === 0) break;
           }
         }
         attempt = (attempt + 1) | 0;
-      } while (ult(attempt, 6));
+      } while (attempt < 6);
     }
 
     // Original: sub_4420a5 at 0x4420a5
@@ -1022,7 +1022,7 @@ function licenceChecksum(licenceWords: Int32Array): number {
       checksum = (checksum + Math.imul(licenceWords[i], 10)) | 0;
     }
     i = (i + 1) | 0;
-  } while (ult(i, 5));
+  } while (i < 5);
   return (checksum >>> 0) % LICENCE_CHECKSUM_MODULUS;
 }
 
