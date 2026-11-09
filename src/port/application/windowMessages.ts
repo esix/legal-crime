@@ -111,6 +111,22 @@ function openStartNetScreen(app: CApp) {
 
 /** WM_TIMER, one frame: scheduler tick, network packets, then the game frame or the menu screens, the info window and the flip. */
 export function onTimerMessage(app: CApp, hwnd: Hwnd) {
+    const phaseChanged = sampleSchedulerTick(app);
+    pollNetwork(app);
+    if (app.isActive === 0) {
+        retuneFrameTimer(app);
+        return;
+    }
+    if (app.isInGame !== 0) {
+        runGameFrame(app, hwnd, phaseChanged);
+        return;
+    }
+    tickMenuScreens(app);
+}
+
+// onTimerMessage: runs the world's scheduler tick, if there is a world, and samples its time and sync phase for
+// retuneFrameTimer; returns 1 when the sync phase changed.
+function sampleSchedulerTick(app: CApp) {
     let phaseChanged = 0;
     let elapsed = 0;
     if (app.world !== 0) {
@@ -126,6 +142,12 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
         }
         app.schedulerTimeSum = (app.schedulerTimeSum + elapsed) | 0;
     }
+    return phaseChanged;
+}
+
+// onTimerMessage: the list comm's and the game comm's packets, a pending join and the start-net screen's resends and
+// lobby connection.
+function pollNetwork(app: CApp) {
     // Its tail runs the setup screens' network steps (tickMenusAndNetwork), so a network game needs a list comm even on
     // a direct connection: without one, PLAYER_INFO and GAME_SETTINGS stop silently.
     if (app.listCommunication !== 0) {
@@ -142,52 +164,53 @@ export function onTimerMessage(app: CApp, hwnd: Hwnd) {
         netScreen.resendPendingMessages();
         (app.startNetScreen as CStartNetScreen).updateLobbyConnection();
     }
-    if (app.isActive === 0) {
-        retuneFrameTimer(app);
-        return;
+}
+
+// onTimerMessage, in a game: notes the game start, ends a game that stopped running (the game end screen), else runs
+// and times the game screen's frame; then finishTimerTick (except when the end screen could not open).
+function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
+    if (app.hasGameStarted === 0) {
+        const world = app.world;
+        if (world) {
+            if (int8(world.getSyncPhase()) > 0) {
+                app.hasGameStarted = 1;
+            }
+        }
     }
-    if (app.isInGame !== 0) {
-        if (app.hasGameStarted === 0) {
-            const world = app.world;
-            if (world) {
-                if (int8(world.getSyncPhase()) > 0) {
-                    app.hasGameStarted = 1;
-                }
-            }
-        }
-        if (app.gameScreen === 0) {
-            finishTimerTick(app);
-            return;
-        }
-        if (app.hasGameStarted !== 0 && (app.world as CWorld).isGameRunning() === 0 && app.infoWindow === 0) {
-            const startingMoney = (app.world as CWorld).getStartingMoney();
-            const str = G.stringTable.getString(TEXT_GROUP.APP, 1);   // "Unsolved!!"
-            app.gameEndMessage = cString(str);
-            if (app.gameComm !== 0) {
-                teardownGameSession(app, 1);
-            } else {
-                teardownGameSession(app, 0);
-            }
-            const endScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
-            app.gameEndScreen = endScreen;
-            if (endScreen.openScreen() !== 0) {
-                finishTimerTick(app);
-                return;
-            }
-            postCloseToHwnd(hwnd);
-            return;
-        }
-        const frameStart = readTickCount();
-        app.gameScreen.runFrame(phaseChanged);
-        elapsed = (readTickCount() - frameStart) | 0;
-        if (elapsed > 0) {
-            app.frameTimeSum = (app.frameTimeSum + elapsed) | 0;
-            app.frameSamples = (app.frameSamples + 1) | 0;
-        }
+    if (app.gameScreen === 0) {
         finishTimerTick(app);
         return;
     }
-    // no game running; tick the menu screens
+    if (app.hasGameStarted !== 0 && (app.world as CWorld).isGameRunning() === 0 && app.infoWindow === 0) {
+        const startingMoney = (app.world as CWorld).getStartingMoney();
+        const str = G.stringTable.getString(TEXT_GROUP.APP, 1);   // "Unsolved!!"
+        app.gameEndMessage = cString(str);
+        if (app.gameComm !== 0) {
+            teardownGameSession(app, 1);
+        } else {
+            teardownGameSession(app, 0);
+        }
+        const endScreen = new CGameEndScreen().initGameEndScreen(startingMoney);
+        app.gameEndScreen = endScreen;
+        if (endScreen.openScreen() !== 0) {
+            finishTimerTick(app);
+            return;
+        }
+        postCloseToHwnd(hwnd);
+        return;
+    }
+    const frameStart = readTickCount();
+    app.gameScreen.runFrame(phaseChanged);
+    const elapsed = (readTickCount() - frameStart) | 0;
+    if (elapsed > 0) {
+        app.frameTimeSum = (app.frameTimeSum + elapsed) | 0;
+        app.frameSamples = (app.frameSamples + 1) | 0;
+    }
+    finishTimerTick(app);
+}
+
+// onTimerMessage, no game running: draws the open menu screens and polls the start-net screen, then finishTimerTick.
+function tickMenuScreens(app: CApp) {
     if (app.scenarioScreen) {
         app.scenarioScreen.drawScreen();
     }
