@@ -2,7 +2,6 @@
 // permit, raid and demolish checks) and the text of a favour button.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { ult } from "../runtime/mem.ts";
 import { crtFtolOf, format } from "./crt.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS } from "./gameData.ts";
 import { DISTRICT_CLASS, FAVOUR } from "./ids.ts";
@@ -29,8 +28,8 @@ export function getBusinessValueTier(businessIndex: number): number {
         return 2;
     }
     const limits = VALUE_TIER_PRICE_LIMITS[districtClass];
-    if (ult(price, limits[0])) return 0;
-    if (ult(price, limits[1])) return 1;
+    if (price < limits[0]) return 0;
+    if (price < limits[1]) return 1;
     return 2;
 }
 

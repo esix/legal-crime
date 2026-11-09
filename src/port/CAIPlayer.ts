@@ -402,7 +402,7 @@ export class CAIPlayer extends CPlayer {
               this.canOpenBusiness(bizType) !== 0) {
             const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
             const cost = bizEntry.price;
-            if (ugt(budget, cost) && ugt(cost, bestCost)) {
+            if (ugt(budget, cost) && cost > bestCost) {
               bestType = bizType;
               bestCost = bizEntry.price;
             }

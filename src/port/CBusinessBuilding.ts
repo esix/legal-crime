@@ -736,7 +736,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_423840 at 0x423840
     /** True when the business type's illegal kind is nonzero. */
     isIllegal() {
-      return uge(BUSINESS_TYPES[this.businessType].illegalKind, 1) ? 1 : 0;
+      return BUSINESS_TYPES[this.businessType].illegalKind >= 1 ? 1 : 0;
     }
 
     // Original: sub_423861 at 0x423861

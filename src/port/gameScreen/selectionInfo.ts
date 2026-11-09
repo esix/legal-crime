@@ -97,7 +97,7 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
     if (selected.getLocalRelation() === RELATION.SELF || selected.getLocalRelation() === 4 ||
         selected.getLocalRelation() === RELATION.ENEMY || selected.getLocalRelation() === RELATION.NO_OWNER) {
       const illegalKind = selected.getIllegalKind();
-      if (ugt(illegalKind, 5)) {
+      if (illegalKind > 5) {
         textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x18));   // "Unknown"
       } else if (illegalKind === ILLEGAL_KIND.LEGAL) {
         const districtClass = selected.getParentBlock().getDistrictClass();
