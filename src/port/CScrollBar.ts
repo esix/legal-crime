@@ -40,6 +40,10 @@ function steppedValueAtOffset(bar: CScrollBar, offset: number, rawDivSite: numbe
   return (Math.imul(steps, step) + minValue) | 0;
 }
 
+// What a click on a scroll bar's track does (handleMouseDown): grab the thumb, step the value up or down by stepSize, or
+// clamp the value moved to the click ('clampLow' when it is below the minimum).
+type TrackClickOutcome = 'grab' | 'stepUp' | 'stepDown' | 'clampLow' | 'clamp';
+
 // vtable 0x476658
 export class CScrollBar extends CTextWidgetBase {
     minValue = 0;                                 // +0x14
@@ -272,7 +276,8 @@ export class CScrollBar extends CTextWidgetBase {
 
     // Original: sub_406f90 at 0x406f90
     // Returns 0 when the point is outside the bar (or min == max), 2 = button 1, 3 = button 2,
-    // otherwise the pressed part (1 = thumb grabbed, 0 = track click that paged the value).
+    // otherwise the pressed part (1 = thumb grabbed, 0 = track click that paged the value). Tries the step buttons
+    // first (pressStepButton), then works out (trackClickOutcome) and applies (applyTrackClickOutcome) a track click.
     /** Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part. */
     handleMouseDown(mouseX: number, mouseY: number) {
       if (this.minValue === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
@@ -280,6 +285,18 @@ export class CScrollBar extends CTextWidgetBase {
         return 0;
       }
       this.lastRepeatTick = readTickCount() >>> 0;
+      const button = this.pressStepButton(mouseX, mouseY);
+      if (button !== 0) {
+        return button;
+      }
+      this.pressedPart = 0;
+      const outcome = this.trackClickOutcome(mouseX, mouseY);
+      return this.applyTrackClickOutcome(outcome);
+    }
+
+    // handleMouseDown: a press on step button 1 (up/left) or 2 (down/right) steps the value and returns the pressed
+    // part (2 or 3); 0 when the point is on neither button.
+    private pressStepButton(mouseX: number, mouseY: number) {
       const decWidth = (this.decButtonSrcRect.right - this.decButtonSrcRect.left) | 0;
       const decHeight = (this.decButtonSrcRect.bottom - this.decButtonSrcRect.top) | 0;
       const barLeft = this.barLeft;
@@ -315,11 +332,16 @@ export class CScrollBar extends CTextWidgetBase {
           return 3;
         }
       }
-      this.pressedPart = 0;
+      return 0;
+    }
+
+    // handleMouseDown: what a click on the track does (see TrackClickOutcome); moving the value to the click
+    // (stepMode != 1) already sets currentValue here.
+    private trackClickOutcome(mouseX: number, mouseY: number) {
       // The outcome of a click on the track: grab the thumb, step the value up or down by stepSize (beside the
       // thumb), or move the value to the click (stepMode != 1) and clamp it: 'clampLow' when below the minimum,
       // else 'clamp'. (The original jumps to shared tails at 0x4070e9, 0x407092, 0x407209, 0x4071ae and 0x4071b4.)
-      let outcome: 'grab' | 'stepUp' | 'stepDown' | 'clampLow' | 'clamp';
+      let outcome: TrackClickOutcome;
       if (this.isVertical !== 0) {
         if (this.stepMode === 1) {
           const scaled = Math.imul(this.currentValue, this.trackLength);
@@ -353,6 +375,11 @@ export class CScrollBar extends CTextWidgetBase {
           outcome = (value >= this.minValue) ? 'clamp' : 'clampLow';
         }
       }
+      return outcome;
+    }
+
+    // handleMouseDown: applies a track click's outcome and returns the pressed part (0 after a step, 1 otherwise).
+    private applyTrackClickOutcome(outcome: TrackClickOutcome) {
       if (outcome === 'stepUp') {
         this.currentValue = (this.currentValue + this.stepSize) | 0;
         if (this.currentValue > this.maxValue) {
