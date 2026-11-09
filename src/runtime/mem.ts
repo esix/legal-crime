@@ -12,8 +12,8 @@
 //   - A pointer to a scalar (an out-param of an emulated API) is a Ref, made by localRef.
 //   - A C block copy or fill of a struct or an array of structs is written out field by field where it happens. The
 //     CRT block functions in port/crt.ts (memmove, memset) work on byte buffers only.
-// Integer division is plain JS ((a / b) | 0, a % b) where the divisor is never 0; elsewhere it goes through idiv32 /
-// irem32, which fault where the x86 instruction would.
+// Integer division is plain JS where the divisor is never 0: (a / b) | 0 and a % b, or ((a >>> 0) / b) >>> 0 for an
+// unsigned dividend; elsewhere it goes through idiv32 / irem32, which fault where the x86 instruction would.
 import { cp1251Byte } from './cp1251.ts';
 
 // ---------------------------------------------------------------------------------------------------------------
