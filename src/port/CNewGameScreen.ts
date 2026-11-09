@@ -92,7 +92,8 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424360 at 0x424360
-    // Returns this.
+    // Constructs the members, then sets up the spinners and scroll bars, the player info input, the title and the
+    // state fields, and last the game description input. Returns this.
     /** Constructor: builds the widgets and lists and initializes all screen fields. */
     initNewGameScreen(): this {
       this.maxPlayersSpinner.initScrollBar();
@@ -107,6 +108,35 @@ export class CNewGameScreen {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
       this.palette = 0;
+      this.initSpinnersAndScrollBars();
+      this.initPlayerInfoInput();
+      if (G.networkFromCommandLine !== 0) {
+        const title0 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 0);   // "Welcome to KALI game heaven!"
+        this.titleText = format(title0);
+      } else {
+        const title1 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 1);   // "Welcome to Byte Enchanters game heaven!"
+        this.titleText = format(title1);
+      }
+      this.hoveredButton = -1;
+      this.pruneCounter = 0;
+      this.localPlayerId = 0;
+      this.registeredSessionId = -1;
+      this.registeredGameKey = -1;
+      this.isAnnounceDirty = 1;
+      this.canStartGame = 0;
+      this.hasSelectedPlayer = 0;
+      this.lastAnnounceTick = -5000;                      // long ago: the first announcement and status packet
+      this.lastStatusTick = -5000;                        // are due at once
+      this.alliedVictory = 1;
+      this.initDescriptionInput();
+      this.lastDescriptionLength = 0;
+      this.isJoinRequestSent = 0;
+      return this;
+    }
+
+    // initNewGameScreen: the game type, max players and starting money spinners and the player and map list scroll
+    // bars (ranges, values, rectangles and sprite source rectangles).
+    private initSpinnersAndScrollBars() {
       // an unlicensed game always uses DEMO_GAME_TYPE: its spinner is pinned at 0
       if (uint16(G.versionAndUnlicensedFlag) !== 0) {
         const spinner = this.gameTypeSpinner;
@@ -161,7 +191,11 @@ export class CNewGameScreen {
       moneySpin.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
       moneySpin.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
       moneySpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
+    }
 
+    // initNewGameScreen: the player info input (empty, focused, linked both ways to the game description input; it becomes
+    // the app's focused widget).
+    private initPlayerInfoInput() {
       const infoInput = this.playerInfoTextInput;
       infoInput.configureTextBox(0x28, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 0x66,
         (NG_LAYOUT.infoInput.bottom - NG_LAYOUT.infoInput.top) | 0);
@@ -172,24 +206,10 @@ export class CNewGameScreen {
       infoInput.setNextWidget(descInput);
       infoInput.setPrevWidget(descInput);
       G.app.setFocusedWidget(infoInput);
-      if (G.networkFromCommandLine !== 0) {
-        const title0 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 0);   // "Welcome to KALI game heaven!"
-        this.titleText = format(title0);
-      } else {
-        const title1 = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 1);   // "Welcome to Byte Enchanters game heaven!"
-        this.titleText = format(title1);
-      }
-      this.hoveredButton = -1;
-      this.pruneCounter = 0;
-      this.localPlayerId = 0;
-      this.registeredSessionId = -1;
-      this.registeredGameKey = -1;
-      this.isAnnounceDirty = 1;
-      this.canStartGame = 0;
-      this.hasSelectedPlayer = 0;
-      this.lastAnnounceTick = -5000;                      // long ago: the first announcement and status packet
-      this.lastStatusTick = -5000;                        // are due at once
-      this.alliedVictory = 1;
+    }
+
+    // initNewGameScreen: the game description input (empty, unfocused, linked both ways to the player info input).
+    private initDescriptionInput() {
       const descEdit = this.gameDescriptionInput;
       descEdit.configureTextBox(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
       descEdit.setScrollWhenFull(0);
@@ -198,9 +218,6 @@ export class CNewGameScreen {
       const infoEdit = this.playerInfoTextInput;
       descEdit.setNextWidget(infoEdit);
       descEdit.setPrevWidget(infoEdit);
-      this.lastDescriptionLength = 0;
-      this.isJoinRequestSent = 0;
-      return this;
     }
 
     // Original: sub_424880 at 0x424880
