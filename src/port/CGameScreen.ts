@@ -767,6 +767,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
       drawSyncPanel(screen, backBuffer, blitRect);
       const waited = (readTickCount() - screen.syncWaitStartTick) | 0;
       const minutes = (((waited / SYNC_METER_PERIOD_MS) | 0) + 1) | 0;
+      // Original bug: divides by 0 after about 49.7 days of waiting (waited wraps to -119999..-60000, so minutes is 0).
       let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, SYNC_METER_PERIOD_MS), 0x410737);
       if (percent > 0x64) {
         percent = 0x64;
