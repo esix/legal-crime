@@ -276,6 +276,7 @@ export class CNetPlayerSlot extends CRefItem {
     // Original: sub_45b170 at 0x45b170
     // This and the two below are the slot's own copies of packets.ts isSequenceAtOrBefore / isSequenceBefore /
     // isSequenceSuccessor (the server comm uses those).
+    // Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
     /** Returns 1 if seq <= ref (unsigned). */
     isSeqAtOrBefore(seq: number, ref: number) {
       if (ule(seq, ref)) {
@@ -285,6 +286,7 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b186 at 0x45b186
+    // Unsigned on purpose, as isSeqAtOrBefore.
     /** Returns 1 if seq < ref (unsigned). */
     isSeqBefore(seq: number, ref: number) {
       return ult(seq, ref) ? 1 : 0;

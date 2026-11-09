@@ -44,6 +44,7 @@ export function formatTurnMessage(buffer: Uint8Array | Int8Array, turn: number):
 }
 
 // Original: sub_465160 at 0x465160
+// Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
 /** Returns 1 when sequence <= reference (unsigned), else 0. */
 export function isSequenceAtOrBefore(sequence: number, reference: number): number {
   let result = 1;
@@ -54,6 +55,7 @@ export function isSequenceAtOrBefore(sequence: number, reference: number): numbe
 }
 
 // Original: sub_465174 at 0x465174
+// Unsigned on purpose, as isSequenceAtOrBefore.
 /** Returns 1 when sequence < reference (unsigned), else 0. */
 export function isSequenceBefore(sequence: number, reference: number): number {
   return ult(sequence, reference) ? 1 : 0;
