@@ -35,7 +35,7 @@ import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { cadd, cbyte, highUint16, idiv32, int16, uint16 } from "../runtime/mem.ts";
+import { cadd, cbyte, highUint16, int16, uint16 } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
 import { GAME_TITLE, mainWindowProc, shutdownAppWindow } from "./app.ts";
@@ -186,7 +186,7 @@ export class CApp {
     getTicksPerSecond() {
         const periodMs = this.timerPeriodMs;
         if (periodMs > 0) {
-            return idiv32(TIMER_MS_PER_SECOND, periodMs, 0x408da2);
+            return (TIMER_MS_PER_SECOND / periodMs) | 0;
         }
         return 0xa;
     }

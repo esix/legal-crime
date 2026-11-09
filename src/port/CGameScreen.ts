@@ -664,13 +664,13 @@ function updateEdgeScroll(screen: CGameScreen) {
   // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
   // always >= 3.
   if (!((now | 0) <= ((screen.lastEdgeScrollTick + EDGE_SCROLL_PAUSE_MS) | 0))) {
-    screen.edgeScrollSpeed = idiv32(EDGE_SCROLL_STEP_PER_SECOND, G.app.getTicksPerSecond(), 0x4103db);
+    screen.edgeScrollSpeed = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
   } else {
-    const speedStep = idiv32(EDGE_SCROLL_STEP_PER_SECOND, G.app.getTicksPerSecond(), 0x4103fa);
+    const speedStep = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
     screen.edgeScrollSpeed = (screen.edgeScrollSpeed + speedStep) | 0;
-    const maxSpeed = idiv32(EDGE_SCROLL_MAX_PER_SECOND, G.app.getTicksPerSecond(), 0x410422);
+    const maxSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
     if (!(maxSpeed >= screen.edgeScrollSpeed)) {
-      screen.edgeScrollSpeed = idiv32(EDGE_SCROLL_MAX_PER_SECOND, G.app.getTicksPerSecond(), 0x410440);
+      screen.edgeScrollSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
     }
   }
   if (screen.edgeScrollDirX >= 0 || screen.edgeScrollDirY >= 0) {

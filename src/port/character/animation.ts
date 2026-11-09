@@ -106,7 +106,7 @@ export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force
         character.fireAnimCounter = 0;
       }
       const nextFrame = (character.animFrame + 1) | 0;
-      character.animFrame = irem32(nextFrame, getAppTicksPerSecond(), 0x42e708);
+      character.animFrame = nextFrame % getAppTicksPerSecond();
       return;
     }
     case ANIMATION_KIND.STANDING: {       // idle (0x42e712)

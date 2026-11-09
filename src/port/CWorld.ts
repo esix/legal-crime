@@ -37,7 +37,7 @@
 // a server comm; "Turns" in CGameCommunication.ts) and arrives through receiveNetworkCommand.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { NULL, highInt16, idiv32, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { NULL, highInt16, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
 import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CObList, CPtr, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format } from "./crt.ts";
@@ -438,7 +438,7 @@ export class CWorld {
             const pending = this.scheduler.countPendingEventsInHour();
             const numer = (((getAppTicksPerSecond() + pending) | 0) - 1) | 0;
             const ticksPerSec = getAppTicksPerSecond();
-            this.eventsPerTickBudget = idiv32(numer, ticksPerSec, 0x43ac2a);
+            this.eventsPerTickBudget = (numer / ticksPerSec) | 0;
         }
         const pendingAtStart = this.scheduler.countPendingEventsInHour();
         let processed = 0;

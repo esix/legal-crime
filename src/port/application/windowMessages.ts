@@ -2,7 +2,7 @@
 // function) and the frame timer tuning. windowProc itself, the dispatcher, stays in CApp.ts.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { idiv32, int8, ugt } from "../../runtime/mem.ts";
+import { int8, ugt } from "../../runtime/mem.ts";
 import { KillTimer, SetTimer, Sleep } from "../../runtime/win32.ts";
 import { KEY_EXTENDED_FLAG, MCI_MODE_STOP, VK_CONTROL, VK_ESCAPE, VK_F1, VK_F11, VK_F12, VK_F8, VK_F9, VK_PRIOR, VK_RETURN, VK_SCROLL, VK_SHIFT, VK_TAB } from "../../runtime/winsdk.ts";
 import { setCdMusicMode } from "../app.ts";
@@ -689,7 +689,7 @@ export function retuneFrameTimer(app: CApp) {
     }
     const frameCount = app.frameSamples;
     if (frameCount > MIN_FRAME_SAMPLES) {
-        const avgMs = idiv32(app.frameTimeSum, frameCount, 0x4198d0);
+        const avgMs = (app.frameTimeSum / frameCount) | 0;
         if (avgMs > MIN_FRAME_MS) {
             app.avgFrameMs = avgMs;
         }
@@ -697,13 +697,13 @@ export function retuneFrameTimer(app: CApp) {
     const oldPeriod = app.timerPeriodMs;
     const schedulerTimeSum = app.schedulerTimeSum;
     if (schedulerTimeSum > MIN_SCHEDULER_TIME_SUM) {
-        let avgMs = idiv32(schedulerTimeSum, app.syncPhaseSamples, 0x4198f8);
+        let avgMs = (schedulerTimeSum / app.syncPhaseSamples) | 0;
         if (avgMs > SPREAD_SCHEDULER_MS) {
-            let divisor = idiv32((MS_PER_SECOND - ((avgMs + SCHEDULER_MARGIN_MS) | 0)) | 0, app.avgFrameMs, 0x419910);
+            let divisor = (((MS_PER_SECOND - ((avgMs + SCHEDULER_MARGIN_MS) | 0)) | 0) / app.avgFrameMs) | 0;
             if (divisor < 1) {
                 divisor = 1;
             }
-            avgMs = idiv32(avgMs, divisor, 0x419928);
+            avgMs = (avgMs / divisor) | 0;
         }
         if (avgMs < MIN_SCHEDULER_STEP_MS) {
             avgMs = MIN_SCHEDULER_STEP_MS;
@@ -714,11 +714,11 @@ export function retuneFrameTimer(app: CApp) {
         if (period < MIN_TIMER_PERIOD_MS) {
             app.timerPeriodMs = MIN_TIMER_PERIOD_MS;
         }
-        let ticksPerSec = idiv32(TIMER_MS_PER_SECOND, app.timerPeriodMs, 0x419963);
+        let ticksPerSec = (TIMER_MS_PER_SECOND / app.timerPeriodMs) | 0;
         if (ticksPerSec < MIN_TICKS_PER_SECOND) {
             ticksPerSec = MIN_TICKS_PER_SECOND;
         }
-        app.timerPeriodMs = idiv32(TIMER_MS_PER_SECOND, ticksPerSec, 0x41997c);
+        app.timerPeriodMs = (TIMER_MS_PER_SECOND / ticksPerSec) | 0;
     }
     if (app.schedulerTimeSum === 0) {
         app.timerPeriodMs = IDLE_TIMER_PERIOD_MS;

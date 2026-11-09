@@ -23,7 +23,7 @@
 // Original: vtable 0x485320, size 0xfc.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { NULL, idiv32, int16, uge, uint16, ult } from "../runtime/mem.ts";
+import { int16, NULL, uge, uint16, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
 import { advanceAnimation, drawMobile } from "./character/animation.ts";
@@ -612,8 +612,8 @@ export class CCharacter extends CMobileObject {
       let dx = 0;
       let dy = 0;
       // The step offset shrinks as stepCountdown runs down: 20 px in x and 10 px in y per step.
-      const offX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x42e537);
-      const offY = idiv32(Math.imul(this.stepCountdown, 0xa), getAppTicksPerSecond(), 0x42e552);
+      const offX = (Math.imul(this.stepCountdown, 0x14) / getAppTicksPerSecond()) | 0;
+      const offY = (Math.imul(this.stepCountdown, 0xa) / getAppTicksPerSecond()) | 0;
       // Walking states 1..4 (a jump table in the original); other states have no offset.
       switch (this.actionState) {
         case ACTION_STATE.WALK_X_MINUS:

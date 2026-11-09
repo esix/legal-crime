@@ -3,7 +3,7 @@
 // Original: vtable 0x48d928, size 0x44.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { idiv32, int16 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { CAR_FACING, CMobileObject, DIRECTION, carBlockSideOffset, carStepOffset, setClass } from "./classes.ts";
 import { getAppTicksPerSecond } from "./gameTime.ts";
 import { KIND } from "./ids.ts";
@@ -25,8 +25,8 @@ export class CPoliceCar extends CMobileObject {
     getDrawOffset(flag: number): { dx: number; dy: number } {
       this.animFrame = (1 - this.animFrame) | 0;
       // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
-      const stepX = idiv32(Math.imul(this.stepCountdown, 0x14), getAppTicksPerSecond(), 0x445a3a);
-      const stepY = idiv32(Math.imul(this.stepCountdown, 0xa), getAppTicksPerSecond(), 0x445a52);
+      const stepX = (Math.imul(this.stepCountdown, 0x14) / getAppTicksPerSecond()) | 0;
+      const stepY = (Math.imul(this.stepCountdown, 0xa) / getAppTicksPerSecond()) | 0;
       // (A jump table for facings 0..3 in the original.)
       const stepOffset = carStepOffset(this.facing, stepX, stepY, flag);
       if (stepOffset !== null) {
