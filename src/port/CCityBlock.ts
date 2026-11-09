@@ -92,7 +92,6 @@ export class CCityBlock extends CBlockBase {
         const posY = highInt16(packedPos);
         this.cellRangeY = setLo16(this.cellRangeY, posY);   // first y
         const blockDef = BLOCK_TYPES[int16(blockType)];
-        let rowIdx = 0;
         let colIdx = 0;
         // low 16 = w + x - 1
         const lastX = blockDef.width + posX - 1;
@@ -102,60 +101,52 @@ export class CCityBlock extends CBlockBase {
         this.cellRangeY = setHi16(this.cellRangeY, lastY);  // last y
         this.unused66 = 0;
         this.owner = 0;
-        let col = 0;                     // int16 column counter
         // The original leaves this uninitialised, but it is never read uninitialised: every cell of all 38 block
         // grids is one of R/S/F/B/C/P/M/H/D/G/I, so each pass stores it before use. 0 is only a placeholder.
         let cellObj: CStaticObject | 0 = 0;
         // signed: width <= 0 → no cells
-        if (blockDef.width > 0) {
-            do {
-                rowIdx = 0;
-                if (blockDef.height > int16(rowIdx)) {
-                    const cellX = int16(col + packedPos);
-                    colIdx = col;
-                    do {
-                        // {int16 x (lo), int16 y = row + pos.y (hi)}
-                        const cellPos = pack16(cellX, rowIdx + highInt16(packedPos));
-                        const cellChar = blockDef.rows[int16(rowIdx)][colIdx];
-                        if (cellChar === "R") {
-                            cellObj = new CRoad().initRoad(this.world, cellPos);
-                        } else if (cellChar === "S") {
-                            cellObj = new CRoad_S().initRoadS(this.world, cellPos);
-                        } else if (cellChar === "F") {
-                            cellObj = new CEmptyLot().initEmptyLot(this.world, cellPos);
-                        } else if (cellChar === "B") {
-                            if (randomBelow(4) !== 0) {
-                                cellObj = createBusinessCell(this, cellPos, 1);
-                            } else {
-                                cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
-                            }
-                        } else if (cellChar === "C") {
-                            if (randomBelow(4) !== 0) {
-                                cellObj = createBusinessCell(this, cellPos, 2);
-                            } else {
-                                cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
-                            }
-                        } else if (cellChar === "P") {
-                            cellObj = new CPoliceStation().initPoliceStation(this.world, cellPos);
-                        } else if (cellChar === "M") {
-                            cellObj = createBusinessCell(this, cellPos, 3);
-                        } else if (cellChar === "H") {   // the same as M
-                            cellObj = createBusinessCell(this, cellPos, 3);
-                        } else if (cellChar === "D") {
-                            cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
-                        } else if (cellChar === "G") {
-                            cellObj = new CEmptyLot_G().initEmptyLotG(this.world, cellPos);
-                        } else if (cellChar === "I") {
-                            cellObj = new CEmptyLot_I().initEmptyLotI(this.world, cellPos);
-                        }
-                        // (any other character: cellObj keeps its previous value)
-                        this.world.registerObject(cellObj as CStaticObject);
-                        (cellObj as CStaticObject).setParentBlock(this);
-                        rowIdx = int16(rowIdx + 1);
-                    } while (blockDef.height > rowIdx);
+        for (let col = 0; col < blockDef.width; col++) {
+            const cellX = int16(col + packedPos);
+            colIdx = col;
+            for (let rowIdx = 0; rowIdx < blockDef.height; rowIdx++) {
+                // {int16 x (lo), int16 y = row + pos.y (hi)}
+                const cellPos = pack16(cellX, rowIdx + highInt16(packedPos));
+                const cellChar = blockDef.rows[rowIdx][colIdx];
+                if (cellChar === "R") {
+                    cellObj = new CRoad().initRoad(this.world, cellPos);
+                } else if (cellChar === "S") {
+                    cellObj = new CRoad_S().initRoadS(this.world, cellPos);
+                } else if (cellChar === "F") {
+                    cellObj = new CEmptyLot().initEmptyLot(this.world, cellPos);
+                } else if (cellChar === "B") {
+                    if (randomBelow(4) !== 0) {
+                        cellObj = createBusinessCell(this, cellPos, 1);
+                    } else {
+                        cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
+                    }
+                } else if (cellChar === "C") {
+                    if (randomBelow(4) !== 0) {
+                        cellObj = createBusinessCell(this, cellPos, 2);
+                    } else {
+                        cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
+                    }
+                } else if (cellChar === "P") {
+                    cellObj = new CPoliceStation().initPoliceStation(this.world, cellPos);
+                } else if (cellChar === "M") {
+                    cellObj = createBusinessCell(this, cellPos, 3);
+                } else if (cellChar === "H") {   // the same as M
+                    cellObj = createBusinessCell(this, cellPos, 3);
+                } else if (cellChar === "D") {
+                    cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
+                } else if (cellChar === "G") {
+                    cellObj = new CEmptyLot_G().initEmptyLotG(this.world, cellPos);
+                } else if (cellChar === "I") {
+                    cellObj = new CEmptyLot_I().initEmptyLotI(this.world, cellPos);
                 }
-                col = int16(col + 1);
-            } while (blockDef.width > col);
+                // (any other character: cellObj keeps its previous value)
+                this.world.registerObject(cellObj as CStaticObject);
+                (cellObj as CStaticObject).setParentBlock(this);
+            }
         }
         return this;
     }

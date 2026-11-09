@@ -31,17 +31,13 @@ export class CMapBlockChunkControl extends CControl {
     // Original: sub_403e86 at 0x403e86
     writeToStream(stream: CGameOutput) {
         stream.writeInt16(this.blockRecordCount);
-        let idx = 0;
-        if (int16(this.blockRecordCount) > idx) {
-            do {
-                // Original bug: the original reads past the end of blockRecords when blockRecordCount is over 20;
-                // here the access throws.
-                const record = this.blockRecords[idx];
-                stream.writeInt16(record.x);
-                stream.writeInt16(record.y);
-                stream.writeInt16(record.blockType);
-                idx = int16(idx + 1);
-            } while (int16(this.blockRecordCount) > idx);
+        for (let idx = 0; idx < this.blockRecordCount; idx++) {
+            // Original bug: the original reads past the end of blockRecords when blockRecordCount is over 20;
+            // here the access throws.
+            const record = this.blockRecords[idx];
+            stream.writeInt16(record.x);
+            stream.writeInt16(record.y);
+            stream.writeInt16(record.blockType);
         }
     }
 

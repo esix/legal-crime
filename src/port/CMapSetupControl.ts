@@ -165,17 +165,13 @@ export class CMapSetupControl extends CControl {
     buildCity() {
       this.world.initMapGrid(this.mapWidth, this.mapHeight);
       this.world.setStartPositions(this.startPoints, this.startPointCount);
-      let i = 0;
-      if (this.blockRecordCount > i) {
-        do {
-          // (The original has two identical copies of this code, for i <= 0x7f and for larger i.)
-          const rec = this.blockRecords[i];
-          const packedPos = pack16(rec.x, rec.y);
-          let block = new CCityBlock();
-          block = block.initCityBlock(this.world, packedPos, rec.blockType);
-          this.world.registerObject(block);
-          i = int16(i + 1);
-        } while (this.blockRecordCount > i);
+      for (let i = 0; i < this.blockRecordCount; i++) {
+        // (The original has two identical copies of this code, for i <= 0x7f and for larger i.)
+        const rec = this.blockRecords[i];
+        const packedPos = pack16(rec.x, rec.y);
+        let block = new CCityBlock();
+        block = block.initCityBlock(this.world, packedPos, rec.blockType);
+        this.world.registerObject(block);
       }
       this.world.setAlliedVictoryMode(this.alliedVictoryMode);
       this.world.setStartingMoney(this.startingMoney);

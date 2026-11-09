@@ -38,28 +38,20 @@ export function getBlockTypeHeight(blockType: number): number {
 // returns 0 as soon as a destination byte is already non-zero, 1 when done. mapHeight is never read.
 /** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
 export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Array, rowStride: number, mapHeight: number, column: number, row: number): number {
-    let colIdx = 0;
-    if (int16(getBlockTypeWidth(blockType)) > 0) {
-        const baseRow = int16(row);
-        const stride = int16(rowStride);
-        const baseCol = int16(column);
-        const rows = BLOCK_TYPES[int16(blockType)].rows;
-        do {
-            let rowIdx = 0;
-            if (int16(getBlockTypeHeight(blockType)) > rowIdx) {
-                const col = colIdx;
-                do {
-                    const off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;
-                    if (cbyte(grid, (off + col) | 0) !== 0) {
-                        return 0;
-                    }
-                    const code = rows[rowIdx].charCodeAt(col);
-                    grid[(off + col) | 0] = code;
-                    rowIdx = int16(rowIdx + 1);
-                } while (int16(getBlockTypeHeight(blockType)) > rowIdx);
+    const baseRow = int16(row);
+    const stride = int16(rowStride);
+    const baseCol = int16(column);
+    const rows = BLOCK_TYPES[int16(blockType)].rows;
+    for (let colIdx = 0; colIdx < getBlockTypeWidth(blockType); colIdx++) {
+        const col = colIdx;
+        for (let rowIdx = 0; rowIdx < getBlockTypeHeight(blockType); rowIdx++) {
+            const off = (Math.imul(rowIdx + baseRow, stride) + baseCol) | 0;
+            if (cbyte(grid, (off + col) | 0) !== 0) {
+                return 0;
             }
-            colIdx = int16(colIdx + 1);
-        } while (int16(getBlockTypeWidth(blockType)) > colIdx);
+            const code = rows[rowIdx].charCodeAt(col);
+            grid[(off + col) | 0] = code;
+        }
     }
     return 1;
 }

@@ -32,16 +32,12 @@ export class CMapStartPointChunkControl extends CControl {
     // Writes the control to a stream.
     writeToStream(stream: CGameOutput) {
         stream.writeInt16(this.startPointCount);
-        let idx = 0;
-        if (int16(this.startPointCount) > idx) {
-            do {
-                // Original bug: the original reads past the end of startPoints here when startPointCount > 30; here
-                // the access throws.
-                const point = this.startPoints[idx];
-                stream.writeInt16(point.x);
-                stream.writeInt16(point.y);
-                idx = int16(idx + 1);
-            } while (int16(this.startPointCount) > idx);
+        for (let idx = 0; idx < this.startPointCount; idx++) {
+            // Original bug: the original reads past the end of startPoints here when startPointCount > 30; here
+            // the access throws.
+            const point = this.startPoints[idx];
+            stream.writeInt16(point.x);
+            stream.writeInt16(point.y);
         }
     }
 
