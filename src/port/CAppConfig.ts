@@ -204,16 +204,7 @@ export class CAppConfig {
       if (line === null) {
         return rewrite();
       }
-      if (line.length > 8) {
-        // The original's format has six "%ld" for five settings; a sixth number lands in the line buffer, which is
-        // not read again.
-        const values = scanText(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld").values;
-        for (let i = 0; i < 5; i++) {
-          if (values[i] !== undefined) {
-            this.commSettings[i] = values[i];
-          }
-        }
-      }
+      this.applyCommSettingsLine(line);
 
       // ---- line 9: currentEpisode (0..0x14) ----
       line = file.readLine(0xff);
@@ -231,6 +222,38 @@ export class CAppConfig {
         this.usageCounters[3] = 0x64;
         return rewrite();
       }
+      this.applyUsageCountersLine(line);
+
+      // ---- line 11: highestEpisode ----
+      line = file.readLine(0xff);
+      if (line === null) {
+        return rewrite();
+      }
+      if (line.length !== 0) {
+        const { count, values } = scanText(line.slice(0, -1), "%d");
+        this.highestEpisode = count === 1 ? values[0] : 0;
+      }
+      file.close();
+      return 0;
+    }
+
+    // loadConfigFile, line 8: the five commSettings, if the line is longer than 8 characters.
+    private applyCommSettingsLine(line: string) {
+      if (line.length > 8) {
+        // The original's format has six "%ld" for five settings; a sixth number lands in the line buffer, which is
+        // not read again.
+        const values = scanText(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld").values;
+        for (let i = 0; i < 5; i++) {
+          if (values[i] !== undefined) {
+            this.commSettings[i] = values[i];
+          }
+        }
+      }
+    }
+
+    // loadConfigFile, line 10: the four usageCounters; usageCounters[3] becomes 0x64 unless the line holds all four
+    // numbers.
+    private applyUsageCountersLine(line: string) {
       if (line.length !== 0) {
         // Each %d stores 32 bits into a 16-bit counter, so its high half lands in the next word: the next counter
         // (until that one is read too) or, after the last counter, usageFlags[0].
@@ -252,18 +275,6 @@ export class CAppConfig {
       } else {
         this.usageCounters[3] = 0x64;
       }
-
-      // ---- line 11: highestEpisode ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length !== 0) {
-        const { count, values } = scanText(line.slice(0, -1), "%d");
-        this.highestEpisode = count === 1 ? values[0] : 0;
-      }
-      file.close();
-      return 0;
     }
 
     // Original: sub_405d95 at 0x405d95
