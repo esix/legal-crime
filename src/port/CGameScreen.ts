@@ -142,19 +142,11 @@ export class CGameScreen {
     }
 
     // Original: sub_4094b0 at 0x4094b0
+    // Constructs the members, then sets the fields, mostly in field order: the HUD button layout, the colour table and
+    // the map view rectangle come at their fields' places.
     /** Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this. */
     initGameScreen(): this {
-      // Construct the 6 large buttons (elements 0..5).
-      crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
-      // Construct the 12 small buttons (elements 6..17).
-      crtVecCtor(this.hudButtons.slice(6), 0x78, 0xc, (button: CHudButton) => button.initHudButton(), 0);
-      // Construct the embedded selection list.
-      const selList = this.selectionList;
-      selList.items.initList();
-      setClass(selList, CObList);
-      this.messageLog.initMsgLog();
-      // Construct the 10 unit-group lists.
-      crtVecCtor(this.unitGroups, 0x14, UNIT_GROUP_COUNT, (list: CObList) => list.initObList(), 0);
+      this.constructMembers();
       this.backSurface = 0;
       this.buttonSurface = 0;
       this.minimapSurface = 0;
@@ -164,18 +156,7 @@ export class CGameScreen {
       this.menuSurface = 0;
       this.sprites = 0;
       this.tooltipButtonIndex = -1;
-      // Large buttons.
-      let i = 0;
-      do {
-        this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 0x2b, 0x2b);
-        i = i + 1;
-      } while (ult(i, 6));
-      i = 6;
-      // Small buttons.
-      do {
-        this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 0x1e, 0x1e);
-        i = i + 1;
-      } while (ult(i, 0x12));
+      this.layOutHudButtons();
       this.sliderValues[0] = (SLIDERS[0].right - SLIDERS[0].left) | 0;
       this.sliderValues[1] = 0;
       this.sliderValues[2] = 0;
@@ -188,31 +169,9 @@ export class CGameScreen {
       this.rubberBandState = 0;
       this.armedCommand = -1;
       this.lastAnimTick = readTickCount() >>> 0;
-      this.colorTable[0] = 0xf2;
-      this.colorTable[1] = 7;
-      this.colorTable[2] = 0xf9;
-      this.colorTable[3] = 0xfa;
-      this.colorTable[4] = 0xfc;
-      this.colorTable[5] = 0xf8;
-      this.colorTable[6] = 0xfe;
-      this.colorTable[7] = 0;
-      this.colorTable[8] = 0xfb;
-      this.colorTable[9] = 0xfd;
+      this.fillColorTable();
       this.isMinimapTerrainReady = 0;
-      const viewInset = G.app.getConfig().getViewInset();
-      this.mapViewLeft = viewInset | 0;
-      this.mapViewTop = ((viewInset | 0) / 2) | 0;
-      this.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
-      this.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((this.mapViewTop + this.mapViewTop) | 0)) | 0;
-      if (this.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
-        this.mapViewWidth = MAP_VIEW.MIN_WIDTH;
-      }
-      if (this.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
-        this.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
-      }
-      if (this.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
-        this.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
-      }
+      this.initMapViewRect();
       this.unused910 = 0;
       this.edgeScrollDirX = -1;
       this.edgeScrollDirY = -1;
@@ -245,6 +204,72 @@ export class CGameScreen {
       this.edgeScrollSpeed = 0x32;
       this.infoWindow = 0;
       return this;
+    }
+
+    // initGameScreen: constructs the embedded members (the HUD buttons, the selection list, the message log and the
+    // unit groups).
+    private constructMembers() {
+      // Construct the 6 large buttons (elements 0..5).
+      crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
+      // Construct the 12 small buttons (elements 6..17).
+      crtVecCtor(this.hudButtons.slice(6), 0x78, 0xc, (button: CHudButton) => button.initHudButton(), 0);
+      // Construct the embedded selection list.
+      const selList = this.selectionList;
+      selList.items.initList();
+      setClass(selList, CObList);
+      this.messageLog.initMsgLog();
+      // Construct the 10 unit-group lists.
+      crtVecCtor(this.unitGroups, 0x14, UNIT_GROUP_COUNT, (list: CObList) => list.initObList(), 0);
+    }
+
+    // initGameScreen: gives each HUD button its id (its index) and rectangle: 0x2b square for the large ones, 0x1e for
+    // the small ones.
+    private layOutHudButtons() {
+      // Large buttons.
+      let i = 0;
+      do {
+        this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 0x2b, 0x2b);
+        i = i + 1;
+      } while (ult(i, 6));
+      i = 6;
+      // Small buttons.
+      do {
+        this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 0x1e, 0x1e);
+        i = i + 1;
+      } while (ult(i, 0x12));
+    }
+
+    // initGameScreen: the colour table's ten entries.
+    private fillColorTable() {
+      this.colorTable[0] = 0xf2;
+      this.colorTable[1] = 7;
+      this.colorTable[2] = 0xf9;
+      this.colorTable[3] = 0xfa;
+      this.colorTable[4] = 0xfc;
+      this.colorTable[5] = 0xf8;
+      this.colorTable[6] = 0xfe;
+      this.colorTable[7] = 0;
+      this.colorTable[8] = 0xfb;
+      this.colorTable[9] = 0xfd;
+    }
+
+    // initGameScreen: the map view rectangle, inset by the config's viewInset at the left and right and by half of it
+    // at the top and bottom; the width is at least MAP_VIEW.MIN_WIDTH, the height MIN_HEIGHT..FULL_HEIGHT.
+    private initMapViewRect() {
+      const viewInset = G.app.getConfig().getViewInset();
+      this.mapViewLeft = viewInset | 0;
+      this.mapViewTop = ((viewInset | 0) / 2) | 0;
+      this.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
+      this.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((this.mapViewTop + this.mapViewTop) | 0)) | 0;
+      if (this.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
+        this.mapViewWidth = MAP_VIEW.MIN_WIDTH;
+      }
+      if (this.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
+        this.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
+      }
+      if (this.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
+        this.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
+      }
     }
 
     // Original: sub_409855 at 0x409855
