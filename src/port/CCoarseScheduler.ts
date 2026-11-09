@@ -3,7 +3,7 @@
 // each day is an array of 0x90 CCoarseSchedulerBucket event lists, indexed by hour * 6 + slot.
 // Original: vtable 0x477844, size 0x30.
 // <imports>
-import { NULL, int16, localRef, ugt } from "../runtime/mem.ts";
+import { NULL, int16, localRef } from "../runtime/mem.ts";
 import { CCoarseSchedulerBucket, CScheduler, SCHED_BUCKET_SIZE, SCHED_DAYS_PER_PAGE, SCHED_LAST_DAY, SCHED_LAST_HOUR, SCHED_MINUTES_PER_HOUR, SCHED_PAGE_COUNT, SCHED_SECONDS_PER_MINUTE, setClass } from "./classes.ts";
 import { crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
@@ -38,7 +38,7 @@ export class CCoarseScheduler extends CScheduler {
         let result = 0;
         const slot = this.currentSlot;
         // The base's cursorMinute serves as the slot cursor here.
-        if (ugt(slot, this.cursorMinute)) {
+        if (slot > this.cursorMinute) {
             this.cursorMinute = slot >>> 0;
         }
         for (let slotIdx = int16(this.cursorMinute); slotIdx < SLOTS_PER_HOUR; slotIdx++) {
@@ -59,10 +59,10 @@ export class CCoarseScheduler extends CScheduler {
     // Advances the cursor hour, wrapping into day and page; resets cursorMinute.
     advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
-        if (ugt(this.cursorHour, SCHED_LAST_HOUR)) {
+        if (this.cursorHour > SCHED_LAST_HOUR) {
             this.cursorHour = 0;
             this.cursorDay = (this.cursorDay + 1) >>> 0;
-            if (ugt(this.cursorDay, SCHED_LAST_DAY)) {
+            if (this.cursorDay > SCHED_LAST_DAY) {
                 this.cursorDay = 0;
                 // Original bug: the original never bounds-checks cursorPage against 5.
                 this.cursorPage = (this.cursorPage + 1) >>> 0;
@@ -83,10 +83,10 @@ export class CCoarseScheduler extends CScheduler {
         }
         for (;;) {
             this.currentSlot = (this.currentSlot + 1) >>> 0;
-            if (ugt(this.currentSlot, LAST_SLOT)) {
+            if (this.currentSlot > LAST_SLOT) {
                 this.currentSlot = 0;
                 this.currentHour = (this.currentHour + 1) >>> 0;
-                if (ugt(this.currentHour, SCHED_LAST_HOUR)) {
+                if (this.currentHour > SCHED_LAST_HOUR) {
                     // Original bug: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.slotPages[0][this.currentDay]) {
@@ -96,7 +96,7 @@ export class CCoarseScheduler extends CScheduler {
                     this.slotPages[0][this.currentDay] = 0;
                     this.currentHour = 0;
                     this.currentDay = (this.currentDay + 1) >>> 0;
-                    if (ugt(this.currentDay, SCHED_LAST_DAY)) {
+                    if (this.currentDay > SCHED_LAST_DAY) {
                         this.yearOverflowCount = (this.yearOverflowCount + 1) >>> 0;
                         appendErrorLog("Bang: Full year!", 427);
                     }

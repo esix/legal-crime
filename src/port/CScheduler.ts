@@ -4,7 +4,7 @@
 // cursor (page/day/hour/minute) is used to count pending events.
 // Original: vtable 0x477808, size 0x28.
 // <imports>
-import { NULL, int16, localRef, ugt } from "../runtime/mem.ts";
+import { NULL, int16, localRef } from "../runtime/mem.ts";
 import { CSchedulerBucket, setClass } from "./classes.ts";
 import { crtAssert, crtOperatorDelete, crtVecCtor, crtVecDtor, gmtime } from "./crt.ts";
 import { LIST_OP } from "./ids.ts";
@@ -58,7 +58,7 @@ export class CScheduler {
     countPendingEventsInHour() {
         let result = 0;
         const minute = this.currentMinute;
-        if (ugt(minute, this.cursorMinute)) {
+        if (minute > this.cursorMinute) {
             this.cursorMinute = minute >>> 0;
         }
         for (let minuteIdx = int16(this.cursorMinute); minuteIdx < SCHED_MINUTES_PER_HOUR; minuteIdx++) {
@@ -75,10 +75,10 @@ export class CScheduler {
     /** Step the counting cursor one hour forward, wrapping day/page; reset minute */
     advanceCursorHour() {
         this.cursorHour = (this.cursorHour + 1) >>> 0;
-        if (ugt(this.cursorHour, SCHED_LAST_HOUR)) {
+        if (this.cursorHour > SCHED_LAST_HOUR) {
             this.cursorHour = 0;
             this.cursorDay = (this.cursorDay + 1) >>> 0;
-            if (ugt(this.cursorDay, SCHED_LAST_DAY)) {
+            if (this.cursorDay > SCHED_LAST_DAY) {
                 this.cursorDay = 0;
                 // Original bug: cursorPage is not bounds-checked against 5.
                 this.cursorPage = (this.cursorPage + 1) >>> 0;
@@ -99,10 +99,10 @@ export class CScheduler {
         }
         for (;;) {
             this.currentMinute = (this.currentMinute + 1) >>> 0;
-            if (ugt(this.currentMinute, LAST_MINUTE)) {
+            if (this.currentMinute > LAST_MINUTE) {
                 this.currentMinute = 0;
                 this.currentHour = (this.currentHour + 1) >>> 0;
-                if (ugt(this.currentHour, SCHED_LAST_HOUR)) {
+                if (this.currentHour > SCHED_LAST_HOUR) {
                     // Original bug: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
                     // the 0x174-entry page; here that key is absent and tests as 0.
                     if (this.pages[0][this.currentDay]) {
@@ -112,7 +112,7 @@ export class CScheduler {
                     this.pages[0][this.currentDay] = 0;
                     this.currentHour = 0;
                     this.currentDay = (this.currentDay + 1) >>> 0;
-                    if (ugt(this.currentDay, SCHED_LAST_DAY)) {
+                    if (this.currentDay > SCHED_LAST_DAY) {
                         this.yearOverflowCount = (this.yearOverflowCount + 1) >>> 0;
                         appendErrorLog("Bang: Full year!", 273);
                     }
