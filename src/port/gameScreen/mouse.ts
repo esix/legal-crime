@@ -559,7 +559,6 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
 /** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click. */
 export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: number, keyFlags: number) {
   const mx = uint16(mouseX);
-  let selectedAny = 0;
   const allyWindow = screen.allyWindow;
   if (allyWindow !== 0) {
     // reads only the low 16 bits of both
@@ -598,38 +597,7 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
   }
   const state = screen.rubberBandState;
   if (state === 1) {
-    let clicked = findObjectAtScreen(screen, mx, uint16(mouseY), 0);
-    if (clicked !== 0) {
-      let canAddToSelection = 0;
-      const firstSel = screen.selectionList.seek(LIST_OP.FIRST, 0);
-      if (firstSel === 0) {
-        canAddToSelection = 1;
-      } else if (firstSel.isMobileObject() !== 0) {
-        const t = firstSel.getOwner();
-        if (t === screen.world.getLocalPlayer()) {
-          canAddToSelection = 1;
-        }
-      }
-      if (canAddToSelection !== 0 && clicked.isMobileObject() !== 0) {
-        const t = clicked.getOwner();
-        if (t === screen.world.getLocalPlayer()) {
-          canAddToSelection = 1;
-        } else {
-          canAddToSelection = 0;
-        }
-      } else {
-        canAddToSelection = 0;
-      }
-      if (clicked.getKind() === KIND.ROAD || clicked.getKind() === KIND.EMPTY_LOT) {
-        canAddToSelection = 0;
-        clicked = 0;
-      }
-      if ((keyFlags & MK_SHIFT) !== 0 && canAddToSelection !== 0) {
-        toggleObjectSelection(screen, clicked);
-      } else {
-        selectOnly(screen, clicked);
-      }
-    }
+    finishClickSelection(screen, mx, mouseY, keyFlags);
     screen.rubberBandState = 0;
     return;
   }
@@ -637,6 +605,51 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
     screen.rubberBandState = 0;
     return;
   }
+  finishRubberBandSelection(screen, mx, mouseY);
+  screen.rubberBandState = 0;
+}
+
+// onMouseButtonUp, rubberBandState 1 (a click): selects only the object under the cursor, if any (a road or empty lot
+// clears the selection); with Shift it toggles it instead when it and the selection are the local player's units.
+function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, keyFlags: number) {
+  let clicked = findObjectAtScreen(screen, mx, uint16(mouseY), 0);
+  if (clicked !== 0) {
+    let canAddToSelection = 0;
+    const firstSel = screen.selectionList.seek(LIST_OP.FIRST, 0);
+    if (firstSel === 0) {
+      canAddToSelection = 1;
+    } else if (firstSel.isMobileObject() !== 0) {
+      const t = firstSel.getOwner();
+      if (t === screen.world.getLocalPlayer()) {
+        canAddToSelection = 1;
+      }
+    }
+    if (canAddToSelection !== 0 && clicked.isMobileObject() !== 0) {
+      const t = clicked.getOwner();
+      if (t === screen.world.getLocalPlayer()) {
+        canAddToSelection = 1;
+      } else {
+        canAddToSelection = 0;
+      }
+    } else {
+      canAddToSelection = 0;
+    }
+    if (clicked.getKind() === KIND.ROAD || clicked.getKind() === KIND.EMPTY_LOT) {
+      canAddToSelection = 0;
+      clicked = 0;
+    }
+    if ((keyFlags & MK_SHIFT) !== 0 && canAddToSelection !== 0) {
+      toggleObjectSelection(screen, clicked);
+    } else {
+      selectOnly(screen, clicked);
+    }
+  }
+}
+
+// onMouseButtonUp, rubberBandState 2 (a drag): orders the band's corners and turns them into map coordinates, then
+// selects the local player's units inside it, collectors excepted (the selection stays as it is when there are none).
+function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: number) {
+  let selectedAny = 0;
   // rubber-band end point, clamped to the view rectangle
   setRubberBandEndInView(screen, mx, mouseY);
   // order the corners
@@ -677,7 +690,6 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
       unit = units.seek(LIST_OP.NEXT, 0);
     } while (unit !== 0);
   }
-  screen.rubberBandState = 0;
 }
 
 // Original: sub_413a04 at 0x413a04
