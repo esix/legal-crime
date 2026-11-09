@@ -81,7 +81,7 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
     if (kind === KIND.CHARACTER) {
       const unitType = selected.getUnitType();
       // sprintf with the string as format, no arguments
-      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, ugt(unitType, 0xc) ? 0xb : UNIT_NAME_TEXT[unitType]));
+      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, unitType > 0xc ? 0xb : UNIT_NAME_TEXT[unitType]));
       if (selected.isDisguised() !== 0) {
         textBuf += cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xc));   // "(Disguised)"
       }
@@ -157,9 +157,9 @@ function drawHealthBar(backBuf: Surface, selected: SelectedObject) {
     healthPercent = udiv32(scaledHitPoints, selected.getMaxHitPoints(), 0x40ad70);
   }
   // health bar: green above 50 %, yellow above 25 %, else red, on a black box
-  if (ugt(healthPercent, 0x32)) {
+  if (healthPercent > 0x32) {
     barColor = 0x00ff00;
-  } else if (ugt(healthPercent, 0x19)) {
+  } else if (healthPercent > 0x19) {
     barColor = 0x00ffff;
   } else {
     barColor = 0x0000ff;

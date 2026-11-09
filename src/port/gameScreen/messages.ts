@@ -82,7 +82,7 @@ function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts:
   // An index >= 18 addresses memory past the 18 hudButtons elements; the port throws.
   if (screen.armedCommand >= 18) throw new Error('drawMessagesAndTooltips: hudButtons index ' + screen.armedCommand + ' is past its 18 elements');
   const t = int16(screen.hudButtons[screen.armedCommand].getCommandCode());
-  if (ugt(t, 6)) return null;
+  if (t > 6) return null;
   let textIndex = texts.byCommand[t];
   if ((t === UNIT_COMMAND.GO_TO || t === UNIT_COMMAND.FORCE_GO_TO) && texts.hq !== 0 && hovered.getKind() === KIND.HQ) {
     textIndex = texts.hq;

@@ -439,7 +439,7 @@ export function drawTicker(screen: CStartNetScreen) {
     const charWidth = textWidth(G.app.getFont(0), cadd(G.netTickerText, screen.tickerCharIndex), 1);
     screen.tickerX = (screen.tickerX + charWidth) | 0;
     screen.tickerCharIndex = (screen.tickerCharIndex + 1) >>> 0;
-    if (!ugt(strlen(G.netTickerText), screen.tickerCharIndex)) {
+    if (strlen(G.netTickerText) <= screen.tickerCharIndex) {
       screen.tickerX = TICKER_STRIP.right;
       screen.tickerCharIndex = 0;
       if (cbyte(G.app.getConfig().getLocalAddress(), 0) === 0) {

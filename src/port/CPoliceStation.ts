@@ -4,7 +4,7 @@
 // Original: vtable 0x47cc3c, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16, ugt } from "../runtime/mem.ts";
+import { highInt16, int16, pack16 } from "../runtime/mem.ts";
 import { clearLargeHudButtons } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
@@ -171,7 +171,7 @@ export class CPoliceStation extends CStaticObject {
         let inBounds;
         do {
           const direction = int16(randomBelow(4));
-          if (!ugt(direction, 3)) {
+          if (direction <= 3) {
             // The original switches through a jump table indexed by the direction.
             switch (direction) {
               case 0:                          // x - 25

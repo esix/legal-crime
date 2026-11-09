@@ -35,7 +35,7 @@ import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";
 import { createFont } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { cadd, cbyte, highUint16, idiv32, int16, ugt, uint16 } from "../runtime/mem.ts";
+import { cadd, cbyte, highUint16, idiv32, int16, uint16 } from "../runtime/mem.ts";
 import { CreateWindowExA, DefWindowProcA, GetStockObject, GetSystemMetrics, LoadCursorA, LoadIconA, PostMessageA, PostQuitMessage, RegisterClassA, SetCursor, SetTimer, ShowWindow, Sleep, UpdateWindow } from "../runtime/win32.ts";
 import { BLACK_BRUSH, CS_HREDRAW, CS_VREDRAW, MCIWNDM_NOTIFYMODE, MCI_NOTIFY_SUCCESSFUL, MM_MCINOTIFY, SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CREATE, WM_DEADCHAR, WM_DESTROY, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_SETCURSOR, WM_TIMER, WS_POPUP } from "../runtime/winsdk.ts";
 import { GAME_TITLE, mainWindowProc, shutdownAppWindow } from "./app.ts";
@@ -538,9 +538,9 @@ export class CApp {
     }
 
     // Original: sub_41ab73 at 0x41ab73
-    /** Returns font 0..4 (they exist from initWindowAndDisplay on); out-of-range indices give font 1. */
+    /** Returns font 0..4 (they exist from initWindowAndDisplay on); an index above 4 gives font 1. */
     getFont(fontIndex: number): Font {
-        if (ugt(fontIndex, 4)) {
+        if (fontIndex > 4) {
             return this.font16 as Font;
         }
         return [this.font14, this.font16, this.font24Bold, this.font16Bold, this.font28Bold][fontIndex] as Font;
@@ -726,7 +726,7 @@ export class CApp {
     // The cursor handle of a CURSOR index; an index past EXTORT gives the arrow. (Inlined in setCursor and in
     // windowProc's WM_SETCURSOR in the original; every index passed is an integer.)
     cursorHandle(cursorIndex: number) {
-        if (ugt(cursorIndex, CURSOR.EXTORT)) {
+        if (cursorIndex > CURSOR.EXTORT) {
             return this.arrowCursor;
         }
         switch (cursorIndex) {

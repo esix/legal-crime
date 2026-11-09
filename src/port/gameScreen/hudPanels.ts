@@ -3,7 +3,6 @@
 // <imports>
 import { coverBlit } from "../../host/overlay.ts";
 import { G } from "../../runtime/globals.ts";
-import { ugt } from "../../runtime/mem.ts";
 import { VK_SHIFT } from "../../runtime/winsdk.ts";
 import { fromDouble, mul } from "../../runtime/x87.ts";
 import { CTileSet, Rect } from "../classes.ts";
@@ -145,7 +144,7 @@ export function drawMenuStrip(screen: CGameScreen) {
   srcRect.bottom = 0x38;
   backBuf.drawSurface(screen.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
   const buttonIdx = screen.hoveredMenuButton;
-  if (!ugt(buttonIdx, 7)) {
+  if (buttonIdx <= 7) {
     // the picture of the menu with this item hovered (MENU_PICTURE)
     const left = (buttonIdx % MENU_PICTURE.columns) * MENU_PICTURE.width;
     const top = ((buttonIdx / MENU_PICTURE.columns) | 0) * MENU_PICTURE.height;

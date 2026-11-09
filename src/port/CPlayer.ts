@@ -5,7 +5,7 @@
 // Original: vtable 0x488858, size 0x1d4.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, ugt, uint16, urem32 } from "../runtime/mem.ts";
+import { int16, uint16, urem32 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
 import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
@@ -540,7 +540,7 @@ export class CPlayer extends CGameObject {
       }
       const recruitBase = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
       const slotIdx = int16(slot);
-      if (ugt(slotIdx, RECRUIT_SLOT.THIEF)) {         // past the last slot
+      if (slotIdx > RECRUIT_SLOT.THIEF) {             // past the last slot
         return;
       }
       const cmd = new CRecruitCommand().initRecruitCommand(this.world, recruitBase, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);

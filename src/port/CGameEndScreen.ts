@@ -5,7 +5,7 @@
 import { loadPictureSurface } from "../host/display.ts";
 import { drawLine } from "../host/draw.ts";
 import { G } from "../runtime/globals.ts";
-import { cbyte, ugt, uint16 } from "../runtime/mem.ts";
+import { cbyte, uint16 } from "../runtime/mem.ts";
 import { Sleep } from "../runtime/win32.ts";
 import { SCREEN_H, SCREEN_W } from "../runtime/winsdk.ts";
 import { div, fromDouble, fromInt32, mul, neg, sub, toDouble, x87Lt } from "../runtime/x87.ts";
@@ -540,7 +540,7 @@ export class CGameEndScreen {
         lineStyle = 'dash';
       }
       const colorIndex = player % 0xb;
-      if (!ugt(colorIndex, 0xa)) {                    // always true: player is 0 or more here
+      if (colorIndex <= 0xa) {                        // always true: player is 0 or more here
         lineColor = PLAYER_LINE_COLORS[colorIndex];
       }
       // the original: the name in ARIAL14 yellow at (0x36, legendY - 7), at most 0x5a wide

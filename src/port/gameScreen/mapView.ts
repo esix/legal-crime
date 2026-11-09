@@ -3,7 +3,7 @@
 // <imports>
 import { frameRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { highInt16, highUint16, idiv32, int16, irem32, pack16, setHi16, setLo16, ugt, uint16 } from "../../runtime/mem.ts";
+import { highInt16, highUint16, idiv32, int16, irem32, pack16, setHi16, setLo16, uint16 } from "../../runtime/mem.ts";
 import { VK_PRIOR } from "../../runtime/winsdk.ts";
 import { CTileSet } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -206,7 +206,7 @@ export function centerViewOnCell(screen: CGameScreen, cell: number) {
 // Scrolls the view by half its size: 0 = up, 1 = right, 2 = down, 3 = left, clamped to the map.
 /** Scrolls the map view by half its size in direction 0..3 (up/right/down/left), clamped. */
 export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
-  if (ugt(direction, 3)) {
+  if (direction > 3) {
     return;
   }
   switch (direction) {
@@ -265,7 +265,7 @@ export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
 /** Resizes the map view rectangle for the view-size keys VK_PRIOR..VK_HOME. */
 export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
   const keyIndex = uint16(keyCode) - VK_PRIOR;
-  if (ugt(keyIndex, 3)) {
+  if (keyIndex > 3) {
     return;
   }
   switch (keyIndex) {

@@ -4,7 +4,7 @@
 // Original: size 0x14, no vtable.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, ugt } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { Beep } from "../runtime/win32.ts";
 import { playGameSound } from "./app.ts";
 import { CGameSessionInfo, CList, DATAGRAM_TYPE } from "./classes.ts";
@@ -74,7 +74,7 @@ export class CGameList {
         for (;;) {
           const sortKind = this.sortMode;
           let greater = false;              // true: item sorts before cur
-          if (!ugt(sortKind, GAME_SORT.GAME_TYPE)) {
+          if (sortKind <= GAME_SORT.GAME_TYPE) {
             switch (sortKind) {
               case GAME_SORT.HOST_LOCATION: {
                 const itemKey = item.getHostLocation();
