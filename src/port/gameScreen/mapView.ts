@@ -3,7 +3,7 @@
 // <imports>
 import { frameRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { highInt16, highUint16, idiv32, int16, irem32, pack16, setHi16, setLo16, uint16 } from "../../runtime/mem.ts";
+import { highInt16, highUint16, int16, pack16, setHi16, setLo16, uint16 } from "../../runtime/mem.ts";
 import { VK_PRIOR } from "../../runtime/winsdk.ts";
 import { CTileSet } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -48,10 +48,10 @@ export function viewY(screen: CGameScreen, y: number): number {
 export function screenToCell(screen: CGameScreen, screenX: number, screenY: number): number {
   const halfX = (screenX / 2) | 0;
   const rowOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.height);
-  const cellY = idiv32((rowOrigin + ((screenY - halfX) | 0)) | 0, TILE.height, 0x414ac7);
+  const cellY = (((rowOrigin + ((screenY - halfX) | 0)) | 0) / TILE.height) | 0;
   const rowStart = Math.imul(int16(cellY), TILE.height);
   const columnOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.stepX);
-  const cellX = idiv32((((rowStart + ((screenX - columnOrigin) | 0)) | 0) + TILE.halfHeight) | 0, TILE.height, 0x414b01);
+  const cellX = (((((rowStart + ((screenX - columnOrigin) | 0)) | 0) + TILE.halfHeight) | 0) / TILE.height) | 0;
   return pack16(cellX, cellY);
 }
 
@@ -345,14 +345,14 @@ function drawMapCells(screen: CGameScreen) {
   let stepX = 0;
   const viewTopY = screen.scrollY;
   const viewBottomY = (viewTopY + screen.mapViewHeight) | 0;
-  const bottomRowY = (viewBottomY + ((TILE.halfHeight - irem32(viewBottomY, TILE.halfHeight, 0x40b996)) | 0)) | 0;
+  const bottomRowY = (viewBottomY + ((TILE.halfHeight - (viewBottomY % TILE.halfHeight)) | 0)) | 0;
   const endY = (bottomRowY + TILE.overhang) | 0;
   const viewLeftX = screen.scrollX;
   const viewRightX = (viewLeftX + screen.mapViewWidth) | 0;
   const halfTileW = (TILE.width / 2) | 0;
-  const startX = (viewRightX + ((halfTileW - irem32(viewRightX, halfTileW, 0x40b9d1)) | 0)) | 0;
-  const endX = (((viewLeftX - irem32(viewLeftX, TILE.stepX, 0x40b9df)) | 0) - TILE.stepX) | 0;
-  const startY = (((viewTopY - irem32(viewTopY, TILE.halfHeight, 0x40b9fc)) | 0) - TILE.height) | 0;
+  const startX = (viewRightX + ((halfTileW - (viewRightX % halfTileW)) | 0)) | 0;
+  const endX = (((viewLeftX - (viewLeftX % TILE.stepX)) | 0) - TILE.stepX) | 0;
+  const startY = (((viewTopY - (viewTopY % TILE.halfHeight)) | 0) - TILE.height) | 0;
   let posY = startY;
   let posX = 0;
   // packed map cell (x | y<<16)

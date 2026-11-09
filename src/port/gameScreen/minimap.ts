@@ -4,7 +4,7 @@
 // <imports>
 import { rgbaFromRgb565 } from "../../host/colors.ts";
 import { G } from "../../runtime/globals.ts";
-import { highInt16, idiv32, int16, pack16 } from "../../runtime/mem.ts";
+import { highInt16, int16, pack16 } from "../../runtime/mem.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { HUD, TILE } from "./layout.ts";
@@ -221,10 +221,10 @@ export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRe
     }
   }
   // viewport rectangle: scroll position and view size divided by the tile step (signed division)
-  const left = (idiv32(screen.scrollX, TILE.stepX, 0x40e71a) + originX) | 0;
-  const top = (idiv32(screen.scrollY, TILE.height, 0x40e732) + originY) | 0;
-  const right = (idiv32(screen.mapViewWidth, TILE.stepX, 0x40e74a) + left) | 0;
-  const bottom = (idiv32(screen.mapViewHeight, TILE.height, 0x40e762) + top) | 0;
+  const left = (((screen.scrollX / TILE.stepX) | 0) + originX) | 0;
+  const top = (((screen.scrollY / TILE.height) | 0) + originY) | 0;
+  const right = (((screen.mapViewWidth / TILE.stepX) | 0) + left) | 0;
+  const bottom = (((screen.mapViewHeight / TILE.height) | 0) + top) | 0;
   drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
 }
 
@@ -257,10 +257,10 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
     }
   }
   // viewport rectangle: scroll position and view size divided by the tile steps (signed division)
-  const left = (originX + 2 * idiv32(screen.scrollX, TILE.stepX, 0x40ec80)) | 0;
-  const top = (idiv32(screen.scrollY, TILE.halfHeight, 0x40ec9b) + originY) | 0;
-  const right = (left + 2 * idiv32(screen.mapViewWidth, TILE.stepX, 0x40ecb3)) | 0;
-  const bottom = (idiv32(screen.mapViewHeight, TILE.halfHeight, 0x40ecce) + top) | 0;
+  const left = (originX + 2 * ((screen.scrollX / TILE.stepX) | 0)) | 0;
+  const top = (((screen.scrollY / TILE.halfHeight) | 0) + originY) | 0;
+  const right = (left + 2 * ((screen.mapViewWidth / TILE.stepX) | 0)) | 0;
+  const bottom = (((screen.mapViewHeight / TILE.halfHeight) | 0) + top) | 0;
   drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
 }
 
