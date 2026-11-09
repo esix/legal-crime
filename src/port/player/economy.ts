@@ -48,6 +48,22 @@ export function recomputeEconomy(player: CPlayer) {
   }
   player.salaryExpenses = 0;
   player.grossIncome = 0;
+  net = addSalaries(player, net);
+  net = addBusinessIncome(player, net);
+  const curCash = player.cash;
+  if (curCash < 0) {
+    // a negative cash balance counts once against netIncome and salaryExpenses in each recompute (both start from 0)
+    net = (net + curCash) | 0;
+    player.salaryExpenses = crtFtolOf(player.salaryExpenses - curCash);
+  }
+  player.netIncome = net;
+  computeMarketShares(player);
+  applyIncomeFactors(player);
+}
+
+// recomputeEconomy: subtracts the salaries of the player's characters from net and adds them to salaryExpenses;
+// returns net.
+function addSalaries(player: CPlayer, net: number) {
   const characters = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
   let character = characters.seek(LIST_OP.FIRST, 0);
   if (character !== 0) {
@@ -59,6 +75,13 @@ export function recomputeEconomy(player: CPlayer) {
       character = characters.seek(LIST_OP.NEXT, 0);
     } while (character !== 0);
   }
+  return net;
+}
+
+// recomputeEconomy: for each of the player's counted businesses, adds its income to net and grossIncome, and its income
+// without the owner bonus and 1 to kindIncome and kindBuildingCount of its illegal kind; totalPropertyValue becomes the
+// sum over all the player's businesses. Returns net.
+function addBusinessIncome(player: CPlayer, net: number) {
   player.totalPropertyValue = 0;
   const buildings = player.world.getCategoryList(WORLD_LIST.BUILDINGS);
   let building = buildings.seek(LIST_OP.FIRST, 0);
@@ -97,13 +120,12 @@ export function recomputeEconomy(player: CPlayer) {
       building = buildings.seek(LIST_OP.NEXT, 0);
     } while (building !== 0);
   }
-  const curCash = player.cash;
-  if (curCash < 0) {
-    // a negative cash balance counts once against netIncome and salaryExpenses in each recompute (both start from 0)
-    net = (net + curCash) | 0;
-    player.salaryExpenses = crtFtolOf(player.salaryExpenses - curCash);
-  }
-  player.netIncome = net;
+  return net;
+}
+
+// recomputeEconomy: each kind's market share (kindMarketShare, against all players' kindIncome) and its market share
+// and building count income multiplier (kindIncomeMultiplier).
+function computeMarketShares(player: CPlayer) {
   const totals = new Int32Array(MARKET_KIND_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   let listedPlayer = players.seek(LIST_OP.FIRST, 0);
@@ -131,6 +153,11 @@ export function recomputeEconomy(player: CPlayer) {
     const shareFactor = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
     player.kindIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
   }
+}
+
+// recomputeEconomy: multipliers 1 for LEGAL and TROUBLESHOOTING, then for every kind but LEGAL the rumour,
+// investigation and legalization factors.
+function applyIncomeFactors(player: CPlayer) {
   player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = 1;
   player.kindIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = 1;
   for (let kind = 1; kind < MARKET_KIND_COUNT; kind++) {
