@@ -3,8 +3,7 @@
 // The first payload word is the message type; build* methods fill in a message, read* methods check the length and
 // type and copy the fields out through refs and byte buffers.
 // The ..._LAYOUT constants below name the payload fields of each message type (DATAGRAM_HEADER the type word). Their
-// offsets, and those in the comments ([0x2], ...), are payload offsets (the original's object offsets are 8 higher);
-// where a comment indexes a string's characters, the index counts from the start of that string.
+// offsets are payload offsets (the original's object offsets are 8 higher).
 // htons/ntohs read only the low 16 bits of their argument, so a dword argument is passed as its 16-bit read.
 // The version word is the high half of the int32 global G.versionAndUnlicensedFlag.
 // Byte order: the original calls the WSOCK32 swaps everywhere. Here most methods call the working ones
@@ -101,7 +100,7 @@ export const LIST_RECORD_KIND = {
 // Payload layouts: the payload offset of each field, by message type. Numbers are in network byte order; a word is
 // 16 bits, a dword 32. A text field holds a NUL-terminated string: `...End` is where a builder forces the NUL,
 // `...Max` the most characters copied (a reader terminates its copy there, a builder cuts a longer string). A word the
-// game only writes, always as the same constant, and that no reader names is named for its value (zero, one). Where
+// game only writes, always as the same constant, and whose meaning is unknown is named for its value (zero, one). Where
 // the game only builds or only reads a type, or builds and reads it differently, the layout's comment says which.
 
 // Every message.
@@ -197,7 +196,9 @@ export const LOBBY_MEMBER_LAYOUT = Object.freeze({
 });
 
 // LOBBY_PLAYER, LOBBY_CHAT and LOBBY_LEAVE as built: a slot dword after LOBBY_LAYOUT.playerKey, which puts the
-// LOBBY_MEMBER_LAYOUT fields 4 bytes later.
+// LOBBY_MEMBER_LAYOUT fields 4 bytes later. The game reads LOBBY_PLAYER and LOBBY_CHAT without the slot, as the
+// original does (sub_43e9e6 / sub_43eae0 build, sub_43f643 / sub_43f7b0 read); what the lobby server relays is not
+// known.
 export const LOBBY_SLOT_LAYOUT = Object.freeze({
     slot: 0xa,              // dword, the lobby slot
     name: 0xe,              // text
@@ -914,7 +915,8 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f6c6 at 0x43f6c6
-    // Requires length >= 0xb.
+    // Requires length >= 0xb. Original bug: the session id ends at 0xc, one byte past the length checked; that byte of a
+    // short message reads 0 (loadRawPayload zero-fills the payload).
     /** Reads a LICENCE_REPLY (0x15): status word, client id and session id, or null. */
     readLicenceReply(): { status: number; clientId: number; sessionId: number } | null {
       if (this.payloadLength < 0xb || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
@@ -1019,6 +1021,8 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fb12 at 0x43fb12
+    // Original bug: the port word ends at 0x15, one byte past the length checked; that byte of a short message reads 0
+    // (loadRawPayload zero-fills the payload).
     /** Reads a DISCOVERY_LICENCE_SERVER (0x2b): 16-char host and port, or null. */
     readDiscoveryLicenceServer(): { host: string; port: number } | null {
       const buf = this.payload;
@@ -1030,6 +1034,8 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fb68 at 0x43fb68
+    // Original bug: the port word ends at 0x47, one byte past the length checked; that byte of a short message reads 0
+    // (loadRawPayload zero-fills the payload).
     /** Reads a DISCOVERY_LIST_SERVER (0x2a): name (49 chars), host (16 chars) and port, or null. */
     readDiscoveryListServer(): { name: string; host: string; port: number } | null {
       const buf = this.payload;
@@ -1145,7 +1151,8 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ff54 at 0x43ff54
-    // Requires length >= 4.
+    // Requires length >= 4. Original bug: the sequence dword ends at 6, two bytes past the length checked; those bytes
+    // of a short message read 0 (loadRawPayload zero-fills the payload).
     /** Reads the sequence number of a lobby message (0x3c..0x40), or null. */
     readLobbySequence(): number | null {
       if (this.payloadLength < 4) {
