@@ -7,33 +7,39 @@
 //                              BUSINESS_TYPES income * incomePercent / 100, * the condition factor (hit points), * the
 //                              district factor if legal, and for an owned business * the owner's
 //                              kindIncomeMultiplier for its illegal kind.
-//   computeIncomeForType(type) the same for a given business type; computeIncome is its only caller and passes the
-//                              current type.
+//   computeIncomeForType(type) the same for a given business type, except that the owner's multiplier is the one of
+//                              the current type's illegal kind (getIllegalKind); computeIncome is its only caller and
+//                              passes the current type.
 //   computeIncomeWithoutOwnerBonus()  computeIncome without the owner's multiplier.
 //   accumulatedIncome          CBusinessBuilding: money earned and not yet collected. Each income slot
 //                              (BUSINESS_EVENT.INCOME_SLOT, about 458 a week) of a type with a positive table income
 //                              adds computeIncome() / 441, if a collector is active, no brownout runs in the block and
-//                              no command runs; for a type with a negative table income the owner pays
+//                              the building runs no command (its own currentCommand slot: a repair, an upgrade or a
+//                              recruitment); for a type with a negative table income the owner pays
 //                              -computeIncome() / 441 per slot instead (spendMoney), with none of these tests.
 //                              setOwner clears it when an unowned business gets an owner.
 //   collectIncome()            returns accumulatedIncome and sets it to 0: the money collector picks it up
 //                              (CCollectorCommand), a thief steals it (CStealCommand), and the weekly reset of an
-//                              unowned business and a sale (rerollAndRelease) throw it away; so does
+//                              unowned business and rerollAndRelease (a sale, or the end of a police raid:
+//                              CPoliceRaidCommand calls rerollBusinessType) throw it away; so does
 //                              CResidentialBuilding.spendAtCheapestBusiness.
 //   addIncome(amount)          CPlayer: money arriving in cash: a collector's or a thief's delivery, the carried money
 //                              of a unit killed by one of the player's objects, a sale price, a CGiveMoneyCommand. With
-//                              netIncome > 0 it first diverts a bribe pool of amount * netIncome / grossIncome.
+//                              netIncome > 0 it computes a bribe pool of amount * netIncome / grossIncome; only the
+//                              four bodies' shares of it leave (to bribeTotals and favourPoints), and the cash gets
+//                              amount - pool + what is left of the pool.
 //   netIncome                  CPlayer, set below every game hour (PLAYER_EVENT.ECONOMY): a weekly-rate statistic, the
 //                              computeIncome() of the counted businesses minus the salaries of the player's units,
 //                              and minus the debt while cash is negative. No money moves by it. Readers: addIncome,
-//                              spendMoney, the AI, the rank window, the budget panel, the FBI reports and
-//                              CNetIncomeCondition.
+//                              spendMoney, the AI, the rank window, the budget panel, the FBI reports,
+//                              CAppStats.recordSamples (the game end screen's income graph) and CNetIncomeCondition.
 //   grossIncome                CPlayer, set below: the computeIncome() of the counted businesses alone (upkeep
 //                              included). Readers: addIncome and CAIPlayer.updatePlan.
 //   kindIncome[kind]           CPlayer, set below: computeIncomeWithoutOwnerBonus() of the counted businesses, per
 //                              illegal kind; a kind's market share is the player's kindIncome over all players' (a
 //                              total of at least MIN_MARKET_TOTAL).
-// A counted business is one of the player's that has an active collector, no brownout in its block and no command.
+// A counted business is one of the player's that has an active collector, no brownout in its block and no command in
+// its own currentCommand slot (a repair, an upgrade or a recruitment).
 // Not ported: the original's sub_430fc6 (police heat / relief lookups, CPlayer vtable slot 0xb0) is never called.
 // <imports>
 import { int16 } from "../../runtime/mem.ts";

@@ -39,7 +39,8 @@ const BUSINESS_EVENT = {
 
 // Original quirk: not the number of slots in a week. A slot is a week / 441, truncated to 22 game minutes
 // (incomeSlotLength), so a week holds about 458 slots, and each still adds or costs income / 441 (onIncomeSlotEvent).
-// A business really earns (or costs) about 3.9% more than its table income, and more than netIncome and grossIncome show.
+// A business really earns (or costs) about 3.9% more than computeIncome() (which equals its table income only at full
+// condition with every factor at 1), and more than netIncome and grossIncome show.
 const INCOME_WEEK_DIVISOR = 441;
 
 // Full income percent (float32 100).
@@ -65,7 +66,7 @@ export class CBusinessBuilding extends CStaticObject {
     unusedTimeB8 = new CPtr();          // +0xb8 CPtr
     incomePercent = 0;                  // +0xbc int16, always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
     incomePercentF = 0;                 // +0xc0 float, copy of incomePercent; never read
-    currentCommand: CCommand | 0 = 0;   // +0xc4 a running repair or upgrade
+    currentCommand: CCommand | 0 = 0;   // +0xc4 a running repair, upgrade or recruitment
     buildingAnimFrame = 0;              // +0xc8
     collectorActive = 0;                // +0xcc
     lastDamageTime = new CPtr();        // +0xd0 CPtr
