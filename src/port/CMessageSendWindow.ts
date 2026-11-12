@@ -204,24 +204,20 @@ export class CMessageSendWindow {
       srcRect.right = 0xe6;
       srcRect.bottom = 0x1ae;
       const iconList = this.playerItems;
-      let item = iconList.moveFirst();
-      if (item !== 0) {
-        do {
-          if (this.draggedItem === item) {
-            srcRect.left = 0xe6;
-            srcRect.right = 0x104;
-            const iconY = item.getIconY();
-            const iconX = item.getIconX();
-            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
-            srcRect.left = 0xc8;
-            srcRect.right = 0xe6;
-          } else {
-            const iconY = item.getIconY();
-            const iconX = item.getIconX();
-            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
-          }
-          item = iconList.moveNext();
-        } while (item !== 0);
+      for (let item = iconList.moveFirst(); item !== 0; item = iconList.moveNext()) {
+        if (this.draggedItem === item) {
+          srcRect.left = 0xe6;
+          srcRect.right = 0x104;
+          const iconY = item.getIconY();
+          const iconX = item.getIconX();
+          backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
+          srcRect.left = 0xc8;
+          srcRect.right = 0xe6;
+        } else {
+          const iconY = item.getIconY();
+          const iconX = item.getIconX();
+          backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
+        }
       }
     }
 
@@ -232,17 +228,13 @@ export class CMessageSendWindow {
       // 0x1e, at most 0x96 wide.
       const names: IconName[] = [];
       const nameList = this.playerItems;
-      let item = nameList.moveFirst();
-      if (item !== 0) {
-        do {
-          const name = item.getPlayerNameIfPresent();
-          if (name !== 0) {
-            const nameY = (item.getIconY() + 0x1e) | 0;
-            const nameX = (item.getIconX() + 0xf) | 0;
-            names.push({ name, x: nameX, y: nameY });
-          }
-          item = nameList.moveNext();
-        } while (item !== 0);
+      for (let item = nameList.moveFirst(); item !== 0; item = nameList.moveNext()) {
+        const name = item.getPlayerNameIfPresent();
+        if (name !== 0) {
+          const nameY = (item.getIconY() + 0x1e) | 0;
+          const nameX = (item.getIconX() + 0xf) | 0;
+          names.push({ name, x: nameX, y: nameY });
+        }
       }
       showIconNames("message", names);
     }
@@ -271,34 +263,27 @@ export class CMessageSendWindow {
       if (okClicked) {
         G.app.playSound(SOUND.CLICK, 0);
         const okList = this.playerItems;
-        let item = okList.moveFirst();
-        if (item !== 0) {
-          do {
-            // the zone of the icon's x (the original reads the x once per zone it tests)
-            let group = 0;
-            while (group < 3 && !((item.getIconX() | 0) < ZONES[group].right)) {
-              group++;
-            }
-            const recipient = item.getPlayer() as CPlayer;     // (every icon was made for a player)
-            recipient.setMessageGroup(group);
-            item = okList.moveNext();
-          } while (item !== 0);
+        for (let item = okList.moveFirst(); item !== 0; item = okList.moveNext()) {
+          // the zone of the icon's x (the original reads the x once per zone it tests)
+          let group = 0;
+          while (group < 3 && !((item.getIconX() | 0) < ZONES[group].right)) {
+            group++;
+          }
+          const recipient = item.getPlayer() as CPlayer;     // (every icon was made for a player)
+          recipient.setMessageGroup(group);
         }
         return 1;
       }
       const hitList = this.playerItems;
       let item = hitList.moveFirst();
-      if (item !== 0) {
-        do {
-          if ((item.getIconX() | 0) < clickX
-              && ((item.getIconX() + 0x1e) | 0) > clickX
-              && (item.getIconY() | 0) < clickY
-              && ((item.getIconY() + 0x1e) | 0) > clickY) {
-            this.draggedItem = item;
-            return 0;
-          }
-          item = hitList.moveNext();
-        } while (item !== 0);
+      for (; item !== 0; item = hitList.moveNext()) {
+        if ((item.getIconX() | 0) < clickX
+            && ((item.getIconX() + 0x1e) | 0) > clickX
+            && (item.getIconY() | 0) < clickY
+            && ((item.getIconY() + 0x1e) | 0) > clickY) {
+          this.draggedItem = item;
+          return 0;
+        }
       }
       return 0;
     }

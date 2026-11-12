@@ -206,15 +206,11 @@ function reportRivalGangSizes(player: CPlayer) {
     if (rivalPlayer !== player && rivalPlayer.isAlive() !== 0) {
       let gangSize = 0;
       const units = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let item = units.seek(LIST_OP.FIRST, 0);
-      if (item !== 0) {
-        do {
-          if (item.isAlive() !== 0 && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
-              item.getOwner() === rival) {
-            gangSize = int16(gangSize + 1);
-          }
-          item = units.seek(LIST_OP.NEXT, 0);
-        } while (item !== 0);
+      for (let item = units.seek(LIST_OP.FIRST, 0); item !== 0; item = units.seek(LIST_OP.NEXT, 0)) {
+        if (item.isAlive() !== 0 && item.getUnitType() !== UNIT_TYPE.COLLECTOR &&
+            item.getOwner() === rival) {
+          gangSize = int16(gangSize + 1);
+        }
       }
       const name = rival.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xc);   // "%s has %d gangsters."

@@ -188,16 +188,12 @@ export class CNetPlayerSlot extends CRefItem {
       if (!isDuplicate) {
         // advance the last in-order sequence over the run of queued packets
         const runList = this.receivedList;
-        let item = runList.moveFirst();
-        if (item !== 0) {
-          do {
-            const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
-            if (seqCmp !== 0) {
-              const t = (this.lastInOrderSeq + 1) >>> 0;
-              this.lastInOrderSeq = (t % 0xffffffff) | 0;
-            }
-            item = runList.moveNext();
-          } while (item !== 0);
+        for (let item = runList.moveFirst(); item !== 0; item = runList.moveNext()) {
+          const seqCmp = this.isNextSeq(item.getSequence(), this.lastInOrderSeq);
+          if (seqCmp !== 0) {
+            const t = (this.lastInOrderSeq + 1) >>> 0;
+            this.lastInOrderSeq = (t % 0xffffffff) | 0;
+          }
         }
         if (packet.getControlMessageType() === CONTROL_MSG.PING) {
           // Original bug: when readPingMessage fails to parse the stamp, the original uses stack garbage; 0 here.

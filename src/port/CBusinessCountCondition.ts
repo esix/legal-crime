@@ -20,18 +20,14 @@ export class CBusinessCountCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       let count = 0;
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let obj = objList.seek(LIST_OP.FIRST, 0);
-      if (obj !== 0) {
-        do {
-          if (obj.getKind() === KIND.BUSINESS) {
-            if (obj.getOwner() === this.player) {   // owner object identity compare
-              if (((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
-                count = int16(count + 1);
-              }
+      for (let obj = objList.seek(LIST_OP.FIRST, 0); obj !== 0; obj = objList.seek(LIST_OP.NEXT, 0)) {
+        if (obj.getKind() === KIND.BUSINESS) {
+          if (obj.getOwner() === this.player) {   // owner object identity compare
+            if (((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
+              count = int16(count + 1);
             }
           }
-          obj = objList.seek(LIST_OP.NEXT, 0);
-        } while (obj !== 0);
+        }
       }
       if (int16(this.requiredCount) <= count) {
         return 1;

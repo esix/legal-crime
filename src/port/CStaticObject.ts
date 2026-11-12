@@ -34,16 +34,12 @@ function drawNeighbourOccupants(drawnObject: CStaticObject, neighbourPos: number
                                 overlaps: (a: { dx: number; dy: number }, b: { dx: number; dy: number }) => boolean) {
     const cellObj = drawnObject.world.getStaticObjectAt(neighbourPos);
     const occupantList = cellObj.getOccupantList();
-    let occupant = occupantList.seek(LIST_OP.LAST, 0);
-    if (occupant !== 0) {
-      do {
-        const a = occupant.getDrawOffset(0);
-        const b = occupant.getDrawOffset(1);
-        if (overlaps(a, b)) {
-          occupant.drawMobile(tileDrawer, x, y, animate);
-        }
-        occupant = occupantList.seek(LIST_OP.PREV, 0);
-      } while (occupant !== 0);
+    for (let occupant = occupantList.seek(LIST_OP.LAST, 0); occupant !== 0; occupant = occupantList.seek(LIST_OP.PREV, 0)) {
+      const a = occupant.getDrawOffset(0);
+      const b = occupant.getDrawOffset(1);
+      if (overlaps(a, b)) {
+        occupant.drawMobile(tileDrawer, x, y, animate);
+      }
     }
 }
 

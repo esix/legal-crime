@@ -198,18 +198,14 @@ export class CMoneyWindow {
       // OK button
       if (x > 0xfa && x < 0x15e && my > 0x1a2 && my < 0x1bb) {
         const okList = this.recipientItems;
-        let recipItem = okList.moveFirst();
-        if (recipItem !== 0) {
-          do {
-            if (recipItem.isRecipientChecked() !== 0) {
-              let command = new CGiveMoneyCommand();
-              const amount = (Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0;
-              const recipient = recipItem.getRecipientPlayer();
-              command = command.initGiveMoneyCommand(this.world, recipient, amount);
-              this.world.issueCommand(command);
-            }
-            recipItem = okList.moveNext();
-          } while (recipItem !== 0);
+        for (let recipItem = okList.moveFirst(); recipItem !== 0; recipItem = okList.moveNext()) {
+          if (recipItem.isRecipientChecked() !== 0) {
+            let command = new CGiveMoneyCommand();
+            const amount = (Math.imul(this.amountSlider.getValue(), MONEY_STEP) + MONEY_STEP) | 0;
+            const recipient = recipItem.getRecipientPlayer();
+            command = command.initGiveMoneyCommand(this.world, recipient, amount);
+            this.world.issueCommand(command);
+          }
         }
         G.app.playSound(SOUND.CLICK, 0);
         return 1;

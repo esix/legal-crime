@@ -732,14 +732,10 @@ function updateEdgeScroll(screen: CGameScreen) {
 // runFrame: advances the animation of every character (WORLD_LIST.CHARACTERS).
 function advanceCharacterAnimations(screen: CGameScreen) {
   const chars = screen.world.getCategoryList(WORLD_LIST.CHARACTERS);
-  let character = chars.seek(LIST_OP.FIRST, 0);
-  if (character !== 0) {
-    do {
-      // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
-      // flag).
-      character.advanceAnimation(screen.sprites as CTileSet, screen.isAnimFrameDue);
-      character = chars.seek(LIST_OP.NEXT, 0);
-    } while (character !== 0);
+  for (let character = chars.seek(LIST_OP.FIRST, 0); character !== 0; character = chars.seek(LIST_OP.NEXT, 0)) {
+    // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
+    // flag).
+    character.advanceAnimation(screen.sprites as CTileSet, screen.isAnimFrameDue);
   }
 }
 

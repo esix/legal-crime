@@ -419,22 +419,18 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       let anyReceived = false;                               // an int16 flag in the original
       do {
         anyReceived = false;
-        let slot = this.playerSlots.moveFirst();
-        if (slot !== 0) {
-          do {
-            const packet = slot.popReceivedPacket();
-            if (packet !== 0) {
-              anyReceived = true;
-              if (packet.isLinkControlMessage() !== 0) {
-                this.dispatchControlPacket(packet);
-              } else if (packet.isTextControlMessage() !== 0) {
-                this.routeMessagePacket(packet);
-              } else {
-                this.routeGamePacket(slot, packet);
-              }
+        for (let slot = this.playerSlots.moveFirst(); slot !== 0; slot = slots.moveNext()) {
+          const packet = slot.popReceivedPacket();
+          if (packet !== 0) {
+            anyReceived = true;
+            if (packet.isLinkControlMessage() !== 0) {
+              this.dispatchControlPacket(packet);
+            } else if (packet.isTextControlMessage() !== 0) {
+              this.routeMessagePacket(packet);
+            } else {
+              this.routeGamePacket(slot, packet);
             }
-            slot = slots.moveNext();
-          } while (slot !== 0);
+          }
         }
       } while (anyReceived);
     }
@@ -467,43 +463,39 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // activeCount).
     private resendAndKeepAlive(): number {
       let activeCount = 0;                                     // int16 count
-      let slot = this.playerSlots.moveFirst();
-      if (slot !== 0) {
-        do {
-          if (slot.isConnected() !== 0 && slot.isInGame() !== 0) {
-            activeCount = int16(activeCount + 1);
-          }
-          let packet = slot.findPacketToResend(this);
-          if (packet !== 0) {
-            do {
-              packet.setAckNumber(slot.getAckSequence());
-              packet.incrementResendCount();
-              if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
-                this.resendCount = (this.resendCount + 1) | 0;
-              }
-              if (this.transmitPacketToSlot(packet, slot) !== 0) {
-                slot.touchSendTime();
-              }
-              packet = slot.findPacketToResend(this);
-            } while (packet !== 0);
-          }
-          const now = readTickCount();
-          const keepAliveDue = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
-          if ((now | 0) > keepAliveDue) {
-            const keepAlive = new CPacketAck().initPacketAck();
-            const ackSeq = slot.getAckSequence();
-            // localPlayerId is used as a byte
-            keepAlive.setHeader(0, this.localPlayerId, ackSeq);
+      for (let slot = this.playerSlots.moveFirst(); slot !== 0; slot = this.playerSlots.moveNext()) {
+        if (slot.isConnected() !== 0 && slot.isInGame() !== 0) {
+          activeCount = int16(activeCount + 1);
+        }
+        let packet = slot.findPacketToResend(this);
+        if (packet !== 0) {
+          do {
+            packet.setAckNumber(slot.getAckSequence());
+            packet.incrementResendCount();
             if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
-              this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
+              this.resendCount = (this.resendCount + 1) | 0;
             }
-            if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
+            if (this.transmitPacketToSlot(packet, slot) !== 0) {
               slot.touchSendTime();
             }
-            keepAlive.destroy(1);
+            packet = slot.findPacketToResend(this);
+          } while (packet !== 0);
+        }
+        const now = readTickCount();
+        const keepAliveDue = (slot.getLastSendTime() + this.keepAliveInterval) | 0;
+        if ((now | 0) > keepAliveDue) {
+          const keepAlive = new CPacketAck().initPacketAck();
+          const ackSeq = slot.getAckSequence();
+          // localPlayerId is used as a byte
+          keepAlive.setHeader(0, this.localPlayerId, ackSeq);
+          if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
+            this.keepAlivesSent = (this.keepAlivesSent + 1) | 0;
           }
-          slot = this.playerSlots.moveNext();
-        } while (slot !== 0);
+          if (this.transmitPacketToSlot(keepAlive, slot) !== 0) {
+            slot.touchSendTime();
+          }
+          keepAlive.destroy(1);
+        }
       }
       return activeCount;
     }
@@ -987,23 +979,16 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       let turnSequence = 0;                                    // the sync phase of the last TURN_ACK read
       const slots = this.playerSlots;
       let item = slots.moveFirst();
-      if (item !== 0) {
-        do {
-          if (item.isTurnReady() === 0) {
-            allReady = false;
-          }
-          item = slots.moveNext();
-        } while (item !== 0);
+      for (; item !== 0; item = slots.moveNext()) {
+        if (item.isTurnReady() === 0) {
+          allReady = false;
+        }
       }
       if (!allReady) {
         return;
       }
-      item = slots.moveFirst();
-      if (item !== 0) {
-        do {
-          item.clearTurnHistory();
-          item = slots.moveNext();
-        } while (item !== 0);
+      for (item = slots.moveFirst(); item !== 0; item = slots.moveNext()) {
+        item.clearTurnHistory();
       }
       item = slots.moveFirst();
       if (item !== 0) {
@@ -1144,14 +1129,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /** Queues a copy of the packet to every player slot, then deletes the original. */
     broadcastPacket(packet: CPacketAck): void {
       const slots = this.playerSlots;
-      let slot = slots.moveFirst();
-      if (slot !== 0) {
-        do {
-          let copy = new CPacketAck().initPacketAck();
-          copy.assignFromPacketAck(packet);
-          slot.sendPacket(copy);
-          slot = slots.moveNext();
-        } while (slot !== 0);
+      for (let slot = slots.moveFirst(); slot !== 0; slot = slots.moveNext()) {
+        let copy = new CPacketAck().initPacketAck();
+        copy.assignFromPacketAck(packet);
+        slot.sendPacket(copy);
       }
       packet.destroy(1);
     }

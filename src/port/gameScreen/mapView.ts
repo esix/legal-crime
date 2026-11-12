@@ -407,13 +407,9 @@ function drawMapCells(screen: CGameScreen) {
 // drawMapView, part 2: the markers of the selected objects.
 function drawSelectionMarkers(screen: CGameScreen) {
   const selList = screen.selectionList;
-  let selected = selList.seek(LIST_OP.FIRST, 0);
-  if (selected !== 0) {
-    do {
-      const point = objectDrawPoint(screen, selected, -1, 2);
-      selected.drawSelectionMarker(screen.sprites as CTileSet, point.x, point.y, screen.isAnimFrameDue);
-      selected = selList.seek(LIST_OP.NEXT, 0);
-    } while (selected !== 0);
+  for (let selected = selList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = selList.seek(LIST_OP.NEXT, 0)) {
+    const point = objectDrawPoint(screen, selected, -1, 2);
+    selected.drawSelectionMarker(screen.sprites as CTileSet, point.x, point.y, screen.isAnimFrameDue);
   }
 }
 
@@ -437,20 +433,16 @@ function drawGroupNumbers(screen: CGameScreen) {
   if (!(groupNum < 0)) {
     const numText = format("%ld", groupNum);
     const groupList = screen.selectionList;
-    let selected = groupList.seek(LIST_OP.FIRST, 0);
-    if (selected !== 0) {
-      do {
-        const label = objectDrawPoint(screen, selected, -8, 0);
-        if (((label.x + -0xf) | 0) > screen.mapViewLeft &&
-            ((label.x + 0xf) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
-          const viewTop = screen.mapViewTop;
-          if (((label.y + -0x1e) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
-            showShadowedText(numText, label.x, (label.y + -0x14) | 0, 0x19,
-                FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
-          }
+    for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {
+      const label = objectDrawPoint(screen, selected, -8, 0);
+      if (((label.x + -0xf) | 0) > screen.mapViewLeft &&
+          ((label.x + 0xf) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
+        const viewTop = screen.mapViewTop;
+        if (((label.y + -0x1e) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
+          showShadowedText(numText, label.x, (label.y + -0x14) | 0, 0x19,
+              FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
         }
-        selected = groupList.seek(LIST_OP.NEXT, 0);
-      } while (selected !== 0);
+      }
     }
   }
 }

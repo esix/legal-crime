@@ -679,24 +679,20 @@ function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: numb
   screen.rubberBandStartY = (screen.rubberBandStartY + ((screen.scrollY - screen.mapViewTop) | 0)) | 0;
   screen.rubberBandEndY = (screen.rubberBandEndY + ((screen.scrollY - screen.mapViewTop) | 0)) | 0;
   const units = screen.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
-  let unit = units.seek(LIST_OP.FIRST, 0);
-  if (unit !== 0) {
-    do {
-      const { x: screenX, y: screenY } = cellToScreen(screen, unit.getPosition());
-      if (screen.rubberBandStartX < screenX
-          && screen.rubberBandEndX > screenX
-          && screen.rubberBandStartY < screenY
-          && ((unit.getPickHeight() + screen.rubberBandEndY) | 0) > screenY
-          && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-        if (selectedAny) {
-          toggleObjectSelection(screen, unit);
-        } else {
-          selectedAny = true;
-          selectOnly(screen, unit);
-        }
+  for (let unit = units.seek(LIST_OP.FIRST, 0); unit !== 0; unit = units.seek(LIST_OP.NEXT, 0)) {
+    const { x: screenX, y: screenY } = cellToScreen(screen, unit.getPosition());
+    if (screen.rubberBandStartX < screenX
+        && screen.rubberBandEndX > screenX
+        && screen.rubberBandStartY < screenY
+        && ((unit.getPickHeight() + screen.rubberBandEndY) | 0) > screenY
+        && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+      if (selectedAny) {
+        toggleObjectSelection(screen, unit);
+      } else {
+        selectedAny = true;
+        selectOnly(screen, unit);
       }
-      unit = units.seek(LIST_OP.NEXT, 0);
-    } while (unit !== 0);
+    }
   }
 }
 

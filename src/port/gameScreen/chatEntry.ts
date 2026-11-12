@@ -66,36 +66,32 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
             packet = chatPacket;
             chatPacket.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
             const players = screen.world.getCategoryList(WORLD_LIST.PLAYERS);
-            let player: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
-            if (player !== 0) {
-                do {
-                    let isRecipient = false;
-                    // a player of the target's message group; for a group target only a live one
-                    const group = CHAT_TARGET_GROUPS[int16(screen.textEntryMode)];
-                    if (group !== undefined && player.getMessageGroup() === group &&
-                        (group === 0 || player.isAlive() !== 0)) {
-                        isRecipient = true;
-                    }
-                    if (screen.world.getLocalPlayer() === player) {
-                        isRecipient = true;
-                    }
-                    if (isRecipient && (packet as CPacket).appendChatRecipientId(player.getPlayerNumber()) === 0) {
-                        let continueWithNext = false;
-                        if (comm.sendPacket(packet as CPacket) !== 0) {
-                            packet = new CPacket().initPacket();
-                            packet.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
-                            if (packet.appendChatRecipientId(player.getPlayerNumber()) !== 0) {
-                                continueWithNext = true;
-                            }
-                        }
-                        if (!continueWithNext) {
-                            packet.destroy(1);
-                            closeChatEntry(screen);
-                            return;
+            for (let player: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0); player !== 0; player = players.seek(LIST_OP.NEXT, 0)) {
+                let isRecipient = false;
+                // a player of the target's message group; for a group target only a live one
+                const group = CHAT_TARGET_GROUPS[int16(screen.textEntryMode)];
+                if (group !== undefined && player.getMessageGroup() === group &&
+                    (group === 0 || player.isAlive() !== 0)) {
+                    isRecipient = true;
+                }
+                if (screen.world.getLocalPlayer() === player) {
+                    isRecipient = true;
+                }
+                if (isRecipient && (packet as CPacket).appendChatRecipientId(player.getPlayerNumber()) === 0) {
+                    let continueWithNext = false;
+                    if (comm.sendPacket(packet as CPacket) !== 0) {
+                        packet = new CPacket().initPacket();
+                        packet.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
+                        if (packet.appendChatRecipientId(player.getPlayerNumber()) !== 0) {
+                            continueWithNext = true;
                         }
                     }
-                    player = players.seek(LIST_OP.NEXT, 0);
-                } while (player !== 0);
+                    if (!continueWithNext) {
+                        packet.destroy(1);
+                        closeChatEntry(screen);
+                        return;
+                    }
+                }
             }
             if (comm.sendPacket(packet) === 0) {
                 packet.destroy(1);

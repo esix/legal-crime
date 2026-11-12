@@ -77,19 +77,15 @@ export class CResidentialBuilding extends CStaticObject {
       let price = 0;                            // uninitialised in the original
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       // any: the calls below use vtable slots whose names do not match what they do here (see above)
-      let business: any = list.seek(LIST_OP.FIRST, 0);
-      if (business !== 0) {
-        do {
-          if (this.canShopAt(business) && business.setBusinessName(this.cellPos)) {
-            price = business.getFirstLinkedObject();
-            if ((price | 0) < (bestPrice | 0) || ((price | 0) === (bestPrice | 0) && randomCoinFlip())) {
-              bestPrice = price;
-              bestBusiness = business;
-              found = true;
-            }
+      for (let business: any = list.seek(LIST_OP.FIRST, 0); business !== 0; business = list.seek(LIST_OP.NEXT, 0)) {
+        if (this.canShopAt(business) && business.setBusinessName(this.cellPos)) {
+          price = business.getFirstLinkedObject();
+          if ((price | 0) < (bestPrice | 0) || ((price | 0) === (bestPrice | 0) && randomCoinFlip())) {
+            bestPrice = price;
+            bestBusiness = business;
+            found = true;
           }
-          business = list.seek(LIST_OP.NEXT, 0);
-        } while (business !== 0);
+        }
       }
       if (!found) {
         return;

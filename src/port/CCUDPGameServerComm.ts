@@ -666,15 +666,11 @@ export class CCUDPGameServerComm implements GameCommunication {
           }
         }
         if (!isDuplicate) {
-          queued = queue.moveFirst();
-          if (queued !== 0) {
-            do {
-              if (isSequenceSuccessor(queued.getSequence(), this.receiveSequence) !== 0) {
-                this.receiveSequence = (this.receiveSequence + 1) | 0;
-                this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
-              }
-              queued = queue.moveNext();
-            } while (queued !== 0);
+          for (queued = queue.moveFirst(); queued !== 0; queued = queue.moveNext()) {
+            if (isSequenceSuccessor(queued.getSequence(), this.receiveSequence) !== 0) {
+              this.receiveSequence = (this.receiveSequence + 1) | 0;
+              this.receiveSequence = ((this.receiveSequence >>> 0) % 0xffffffff) | 0;
+            }
           }
           return;
         }

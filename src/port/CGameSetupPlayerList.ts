@@ -187,12 +187,8 @@ export class CGameSetupPlayerList {
           item = this.items.moveNext();
         }
       }
-      item = this.items.moveFirst();
-      if (item !== 0) {
-        do {
-          item.clearPresent();
-          item = this.items.moveNext();
-        } while (item !== 0);
+      for (item = this.items.moveFirst(); item !== 0; item = this.items.moveNext()) {
+        item.clearPresent();
       }
     }
 

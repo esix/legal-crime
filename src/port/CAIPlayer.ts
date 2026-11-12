@@ -382,16 +382,12 @@ export class CAIPlayer extends CPlayer {
      */
     orderIdleUnits() {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(LIST_OP.FIRST, 0);
-      if (unit !== 0) {
-        do {
-          if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
-              unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
-              unit.getCurrentCommand() === 0 && unit.isInCombat() === 0) {
-            this.assignUnitOrder(unit);
-          }
-          unit = objList.seek(LIST_OP.NEXT, 0);
-        } while (unit !== 0);
+      for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
+        if (unit.isAlive() !== 0 && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
+            unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
+            unit.getCurrentCommand() === 0 && unit.isInCombat() === 0) {
+          this.assignUnitOrder(unit);
+        }
       }
     }
 

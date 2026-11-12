@@ -68,12 +68,8 @@ export function removeAckedPacket(pendingList: CList<CPendingLobbyMessage>, ackP
 // Original: sub_45f540 at 0x45f540
 /** Resends every pending packet whose retry timeout has elapsed. */
 export function resendDuePackets(pendingList: CList<CPendingLobbyMessage>): void {
-    let item = pendingList.moveFirst();
-    if (item !== 0) {
-        do {
-            item.resendIfDue();
-            item = pendingList.moveNext();
-        } while (item !== 0);
+    for (let item = pendingList.moveFirst(); item !== 0; item = pendingList.moveNext()) {
+        item.resendIfDue();
     }
 }
 
@@ -255,11 +251,7 @@ export function pruneAbsentPlayers(playerList: CList<CLobbyPlayer>): void {
             item = playerList.moveNext();
         }
     }
-    item = playerList.moveFirst();
-    if (item !== 0) {
-        do {
-            item.clearPresentMark();
-            item = playerList.moveNext();
-        } while (item !== 0);
+    for (item = playerList.moveFirst(); item !== 0; item = playerList.moveNext()) {
+        item.clearPresentMark();
     }
 }

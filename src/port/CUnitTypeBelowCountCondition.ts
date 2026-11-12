@@ -21,16 +21,12 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       let aliveCount = 0;
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(LIST_OP.FIRST, 0);
-      if (unit !== 0) {
-        do {
-          if (unit.getUnitType() === this.unitType) {
-            if (unit.isAlive() !== 0) {
-              aliveCount = int16(aliveCount + 1);
-            }
+      for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
+        if (unit.getUnitType() === this.unitType) {
+          if (unit.isAlive() !== 0) {
+            aliveCount = int16(aliveCount + 1);
           }
-          unit = objList.seek(LIST_OP.NEXT, 0);
-        } while (unit !== 0);
+        }
       }
       if (this.countLimit > aliveCount) {
         return 1;

@@ -128,14 +128,11 @@ export class CRelayGame {
     recountTurnDone() {
       let node = this.firstPlayer;
       this.turnDoneCount = 0;
-      if (node) {
-        do {
-          const turn = node.getAckedTurn();
-          if (turn === this.currentTurn) {
-            this.turnDoneCount = int16(this.turnDoneCount + 1);
-          }
-          node = node.getNext();
-        } while (node);
+      for (; node; node = node.getNext()) {
+        const turn = node.getAckedTurn();
+        if (turn === this.currentTurn) {
+          this.turnDoneCount = int16(this.turnDoneCount + 1);
+        }
       }
       return;
     }

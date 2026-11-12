@@ -189,41 +189,33 @@ export class CAllyWindow {
       srcRect.right = 0xf0;
       srcRect.bottom = 0x19a;
       const iconList = this.playerItems;
-      item = iconList.moveFirst();
-      if (item !== 0) {
-        do {
-          if (this.draggedItem === item) {
-            srcRect.left = 0xf0;
-            srcRect.right = 0x10e;
-            const iconY = item.getIconY();
-            const iconX = item.getIconX();
-            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
-            srcRect.left = 0xd2;
-            srcRect.right = 0xf0;
-          } else {
-            const iconY = item.getIconY();
-            const iconX = item.getIconX();
-            backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
-          }
-          item = iconList.moveNext();
-        } while (item !== 0);
+      for (item = iconList.moveFirst(); item !== 0; item = iconList.moveNext()) {
+        if (this.draggedItem === item) {
+          srcRect.left = 0xf0;
+          srcRect.right = 0x10e;
+          const iconY = item.getIconY();
+          const iconX = item.getIconX();
+          backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
+          srcRect.left = 0xd2;
+          srcRect.right = 0xf0;
+        } else {
+          const iconY = item.getIconY();
+          const iconX = item.getIconX();
+          backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
+        }
       }
       // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
       // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y +
       // ICON_SIZE, at most 0x96 wide.
       const names: IconName[] = [];
       const nameList = this.playerItems;
-      item = nameList.moveFirst();
-      if (item !== 0) {
-        do {
-          const name = item.getPlayerNameIfPresent();
-          if (name !== 0) {
-            const nameY = (item.getIconY() + ICON_SIZE) | 0;
-            const nameX = (item.getIconX() + 0xf) | 0;
-            names.push({ name, x: nameX, y: nameY });
-          }
-          item = nameList.moveNext();
-        } while (item !== 0);
+      for (item = nameList.moveFirst(); item !== 0; item = nameList.moveNext()) {
+        const name = item.getPlayerNameIfPresent();
+        if (name !== 0) {
+          const nameY = (item.getIconY() + ICON_SIZE) | 0;
+          const nameX = (item.getIconX() + 0xf) | 0;
+          names.push({ name, x: nameX, y: nameY });
+        }
       }
       showIconNames("ally", names);
     }
