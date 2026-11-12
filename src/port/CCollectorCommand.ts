@@ -15,6 +15,9 @@ import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CSta
 
 // vtable 0x483dc0
 export class CCollectorCommand extends CUnitOrderCommand {
+    // Set by the constructor. FACTORY_EVENT.EXECUTE (CUnitOrderCommand.onTimerEvent) looks the unit up again by its id
+    // and returns at once if it is gone, before anything reads it, so every read sees the collector.
+    declare actor: CCharacter;
     collectionBlock: CBlockBase = NULL;   // +0x60 set by the constructor, never cleared
     blockScanIndex = 0;                   // +0x64 int16, next cell of the block to look at
     collectionRoundTime = new CPtr();     // +0x68 CPtr
@@ -27,7 +30,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // left to visit retires.
     finishCommand() {
       this.resetPositionHistory();
-      if (!(this.actor as CCharacter).isAlive()) {
+      if (!this.actor.isAlive()) {
         this.reportCollectorLost();
         return;
       }
@@ -35,7 +38,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
         this.scheduleNextBusinessOrRetire();
         return;
       }
-      if (!isWithinOneCell(this.actor as CCharacter, this.destination)) {
+      if (!isWithinOneCell(this.actor, this.destination)) {
         this.scheduleNextBusinessOrRetire();
         return;
       }
@@ -53,23 +56,23 @@ export class CCollectorCommand extends CUnitOrderCommand {
         return;
       }
       const targetOwner = this.destination.getOwner();
-      const actorOwner = (this.actor as CCharacter).getOwner();
+      const actorOwner = this.actor.getOwner();
       if (targetOwner !== actorOwner) {
         this.scheduleNextBusinessOrRetire();
         return;
       }
       const income = (this.destination as CBusinessBuilding).collectIncome();
-      (this.actor as CCharacter).addCarriedMoney(income);
+      this.actor.addCarriedMoney(income);
       if (this.isCollectorStarted === 0) {
         this.isCollectorStarted = 1;
-        this.collectionBlock.onCollectorStarted(this.actor as CCharacter);
+        this.collectionBlock.onCollectorStarted(this.actor);
       }
       this.destination = this.findNextIncomeBusinessInBlock();
       if (this.destination === 0) {
         this.destination = this.findNearestCashDepot();
       }
       // Detach the actor from the map object hosting it.
-      const actor = this.actor as CCharacter;
+      const actor = this.actor;
       actor.getHostObject().removeOccupant(actor);
       this.scheduleNextStep();
     }
@@ -101,18 +104,18 @@ export class CCollectorCommand extends CUnitOrderCommand {
     // Part of finishCommand in the original (0x428f42).
     /** Retires the collector: frees its record in the block, finishes the order and removes the unit. */
     retire() {
-      const owner = (this.actor as CCharacter).getOwner();
+      const owner = this.actor.getOwner();
       this.collectionBlock.removeCollectorEntry(owner);
       super.finishCommand();
-      (this.actor as CCharacter).markForRemoval();
-      this.world.addToCategoryList(this.actor as CCharacter, WORLD_LIST.DELETE_QUEUE);
-      this.world.unregisterObject(this.actor as CCharacter);
+      this.actor.markForRemoval();
+      this.world.addToCategoryList(this.actor, WORLD_LIST.DELETE_QUEUE);
+      this.world.unregisterObject(this.actor);
     }
 
     // Part of finishCommand in the original (0x428fcc).
     /** The collector died: tells the block, then finishes the order. */
     reportCollectorLost() {
-      this.collectionBlock.onCollectorLost(this.actor as CCharacter);
+      this.collectionBlock.onCollectorLost(this.actor);
       super.finishCommand();
     }
 
@@ -122,12 +125,12 @@ export class CCollectorCommand extends CUnitOrderCommand {
      * at the first income business of the block (or retires if there is none).
      */
     depositAndStartNextRound() {
-      const money = (this.actor as CCharacter).getCarriedMoney();
-      const player = (this.actor as CCharacter).getOwner() as CPlayer;
+      const money = this.actor.getCarriedMoney();
+      const player = this.actor.getOwner() as CPlayer;
       player.addIncome(money);
-      (this.actor as CCharacter).clearCarriedMoney();
-      const maxHp = (this.actor as CCharacter).getMaxHitPoints();
-      (this.actor as CCharacter).setCurrentHp(maxHp);
+      this.actor.clearCarriedMoney();
+      const maxHp = this.actor.getMaxHitPoints();
+      this.actor.setCurrentHp(maxHp);
       this.blockScanIndex = 0;
       this.destination = this.findNextIncomeBusinessInBlock();
       if (this.destination === 0) {
@@ -136,7 +139,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       }
       let nextRound = 0;
       // Detach the actor from the map object hosting it.
-      const actor = this.actor as CCharacter;
+      const actor = this.actor;
       actor.getHostObject().removeOccupant(actor);
       const now = this.world.getGameTimeValue();
       const quarterWeek = getMinutesPerWeek() >>> 2;
@@ -187,7 +190,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
         }
         const business = obj as CBusinessBuilding;
         const objOwner = business.getOwner();
-        const actorOwner = (this.actor as CCharacter).getOwner();
+        const actorOwner = this.actor.getOwner();
         if (objOwner !== actorOwner) {
           continue;
         }
@@ -215,7 +218,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       }
       do {
         const objOwner = obj.getOwner();
-        const actorOwner = (this.actor as CCharacter).getOwner();
+        const actorOwner = this.actor.getOwner();
         if (objOwner === actorOwner) {
           let match = false;
           if (obj.getKind() === KIND.HQ) {
@@ -226,7 +229,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
             }
           }
           if (match) {
-            const distance = (this.actor as CCharacter).getDistanceTo(obj);
+            const distance = this.actor.getDistanceTo(obj);
             if (distance < bestDist) {
               bestDist = distance;
               best = obj;
