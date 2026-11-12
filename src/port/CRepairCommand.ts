@@ -7,6 +7,7 @@ import { int16 } from "../runtime/mem.ts";
 import { CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
+import { scheduleFrom } from "./schedule.ts";
 import type { CStaticObject, CWorld } from "./classes.ts";
 // </imports>
 
@@ -49,8 +50,7 @@ export class CRepairCommand extends CCommand {
       this.repairEndTime.setValue(endTime >>> 0);
       building.adjustHitPoints(5, 0);
       player.spendMoney(building.getRepairCost());
-      const wakeTime = (this.world.getGameTimeValue() + getMinutesPerHour()) | 0;
-      this.world.scheduleEvent(this, REPAIR_EVENT.STEP, wakeTime >>> 0);
+      scheduleFrom(this.world, this, REPAIR_EVENT.STEP, this.world.getGameTimeValue(), getMinutesPerHour());
       return 1;
     }
 

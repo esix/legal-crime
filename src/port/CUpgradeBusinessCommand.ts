@@ -9,6 +9,7 @@ import { CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./clas
 import { PERMIT_FAVOURS, findFavourLadderStep, getBusinessValueTier } from "./favours.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { DISTRICT_CLASS, FACTORY_ID, FAVOUR, ILLEGAL_KIND, MESSAGE_KIND } from "./ids.ts";
+import { scheduleFrom } from "./schedule.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 // </imports>
@@ -76,8 +77,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         // (The original asks for the price again.)
         player.spendMoney(this.targetBuilding.getPriceOfType(this.newBusinessType));
         this.targetBuilding.setCurrentCommand(this);
-        const wakeTime = (this.world.getGameTimeValue() + BUSINESS_TYPES[this.newBusinessType].upgradeTime) | 0;
-        this.world.scheduleEvent(this, UPGRADE_EVENT.DONE, (wakeTime >>> 0));
+        scheduleFrom(this.world, this, UPGRADE_EVENT.DONE, this.world.getGameTimeValue(), BUSINESS_TYPES[this.newBusinessType].upgradeTime);
         return 1;
       }
       if (eventCode !== UPGRADE_EVENT.DONE) {

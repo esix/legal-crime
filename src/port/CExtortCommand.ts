@@ -6,6 +6,7 @@ import { int16 } from "../runtime/mem.ts";
 import { CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
+import { scheduleFrom } from "./schedule.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CWorld } from "./classes.ts";
 
@@ -40,9 +41,7 @@ export class CExtortCommand extends CUnitOrderCommand {
         return;
       }
       const now = this.world.getGameTimeValue();
-      const wakeTime = (now + getMinutesPerHour()) | 0;
-      const wake = wakeTime >>> 0;
-      this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, wake);
+      scheduleFrom(this.world, this, MOVEMENT_EVENT.STEP, now, getMinutesPerHour());
     }
 
     // Original: sub_428cd5 at 0x428cd5

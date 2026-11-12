@@ -13,6 +13,7 @@ import { CMovementCommand, CPoliceCar, FACTORY_EVENT, MOVEMENT_EVENT, findNeares
 import { RAID_FAVOURS, getBusinessValueTier } from "./favours.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
+import { scheduleFrom } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { CBusinessBuilding, CPoliceStation, CWorld } from "./classes.ts";
@@ -96,9 +97,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
         const now = this.world.getGameTimeValue();
         const interval = getMinutesPerHour();
         const delay = Math.imul(interval, RAID_WAIT_HOURS);
-        const wakeTime = (now + delay) | 0;
-        const wake = wakeTime >>> 0;
-        this.world.scheduleEvent(this, POLICE_RAID_EVENT.REROLL, wake);
+        scheduleFrom(this.world, this, POLICE_RAID_EVENT.REROLL, now, delay);
         return 1;
       }
       if (code !== POLICE_RAID_EVENT.REROLL) {

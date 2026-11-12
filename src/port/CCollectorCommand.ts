@@ -9,6 +9,7 @@ import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater } from "./math.ts";
+import { scheduleFrom } from "./schedule.ts";
 import { packPos } from "./world/pos.ts";
 // </imports>
 import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CWorld } from "./classes.ts";
@@ -103,8 +104,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     scheduleNextStep() {
       const now = this.world.getGameTimeValue();
       const interval = getMinutesPerHour();
-      const wakeTime = (now + interval) | 0;
-      this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime >>> 0));
+      scheduleFrom(this.world, this, MOVEMENT_EVENT.STEP, now, interval);
     }
 
     /**
