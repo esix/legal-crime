@@ -31,17 +31,27 @@
 //     ATTACK_SPRITES (character/sprites.ts); IDLE_VOICE_SOUNDS and drawMobile's attack frame switch, ATTACK_FRAMES_*
 //     (character/animation.ts); RECRUIT_FAVOURS and RECRUIT_SOUNDS (CRecruitCommand.ts); UNIT_STRENGTH (CAIPlayer.ts).
 //     They cover different ranges (0..9, 0..11, 0..12) and do different things past their end: see each table.
-//   - recruiting: RECRUIT_SLOT (hudIds.ts), RECRUIT_SLOT_UNIT_TYPES and RECRUIT_MENU_BUTTONS (CPlayer.ts), the recruit
-//     keys of KEY_ACTIONS (gameScreen/keyboard.ts); the AI recruits only the types CAIPlayer.chooseRecruitType returns.
-//   - tests of single types (grep UNIT_TYPE.): the capture alarm and capture weight (getAttemptsBeforeAlarm and
-//     getUnitCaptureInfluence, business/capture.ts); the arrest favours (canAskCopsToArrest and ASK_COPS_TO_ARREST,
-//     character/commands.ts); the hit man's fixed damage (getMinDamage / getMaxDamage, character/combat.ts) and
-//     visibility (CCharacter.isRevealed); the terrorist's self-destruction and its attack on its host when killed
-//     (character/combat.ts) and its order mode (getDefaultOrderMode); the sniper's targeting and the shotgun man's
-//     reload, and their muzzle flashes (character/combat.ts, animation.ts, perception.ts); the CADILLAC, which is the
-//     car (CCadillac, CBoardCarCommand, CRoad_S); the THIEF (character/commands.ts, selectionInfo.ts); the COLLECTOR,
-//     left out of the unit counts, the selection and the AI's targets, among others; the starting units
-//     (CAddPlayerControl) and the AI's THUG tests (CAIPlayer.ts).
+//   - recruiting: RECRUIT_SLOT (hudIds.ts), RECRUIT_SLOT_UNIT_TYPES and RECRUIT_MENU_BUTTONS (CPlayer.ts) and the
+//     thug's own button (fillRecruitMenu, priced from UNIT_TYPES[THUG]), the recruit keys of KEY_ACTIONS
+//     (gameScreen/keyboard.ts); the AI recruits only the types CAIPlayer.chooseRecruitType returns.
+//   - tests of single types (grep UNIT_TYPE.):
+//     the capture alarm and capture weight (getAttemptsBeforeAlarm and getUnitCaptureInfluence, business/capture.ts);
+//     the arrest favours (canAskCopsToArrest and ASK_COPS_TO_ARREST, character/commands.ts);
+//     the hit man's fixed damage against units on foot (getMinDamage / getMaxDamage, character/combat.ts) and its
+//     visibility (CCharacter.isRevealed);
+//     the TERRORIST: its self-destruction and its attack on its host when killed (character/combat.ts), its order mode
+//     (getDefaultOrderMode), its HUD orders ATTACK_TARGET / MOVE instead of ATTACK / MOVE_ENGAGE
+//     (character/commands.ts), its attack on a nearby car on its own initiative (actOnOwnInitiative,
+//     character/perception.ts), and a car it destroys dealing 1000 to every passenger (CCadillac.onDestroyed);
+//     the sniper's targeting and the shotgun man's reload, and their muzzle flashes (character/combat.ts,
+//     animation.ts, perception.ts);
+//     the CADILLAC, which is the car (CCadillac, CBoardCarCommand, CRoad_S; also tested in CRecruitCommand,
+//     CAIPlayer, character/commands.ts, combat.ts and perception.ts, world/episodeFile.ts and dev/cheat.ts);
+//     the THIEF (character/commands.ts, selectionInfo.ts);
+//     the COLLECTOR, spawned by CBlockBase and left out of the unit counts, the selection and the AI's targets, among
+//     others;
+//     the starting units (CAddPlayerControl), the AI's THUG tests and its default AI_PARAM.UNORDERED_UNIT_TYPE,
+//     GODFATHER (CAIPlayer.ts), and the four THOMPSON_MAN passengers of a car in an episode file (episodeFile.ts).
 //   - episode files name unit types by number (the VCOND unit type conditions and the units, world/episodeFile.ts).
 export interface UnitType {
     fireRate: number;
