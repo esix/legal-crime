@@ -66,7 +66,8 @@ const RICH_NET_INCOME = 0x1e8480;
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 // updatePlan: the AI is outgunned when the local player's strength + OUTGUNNED_MARGIN exceeds its own; otherwise it
 // targets the local player (weakerLocalPlayer) when half its strength, rounded down, exceeds the local player's: a
-// strength of at least twice the local player's plus 2 (11 against 5 does not, 12 does).
+// strength of at least twice the local player's plus 2 (11 against 5 does not, 12 does). Against a local strength
+// under 3 the outgunned test decides first (4 against 0 is outgunned).
 const OUTGUNNED_MARGIN = 5;
 // updatePlan with AI_PARAM.ATTACK_LOCAL_PLAYER: the attack on the local player starts when the strength without the
 // thugs reaches ATTACK_START_STRENGTH and stops when it falls below ATTACK_STOP_STRENGTH.
@@ -136,7 +137,7 @@ export class CAIPlayer extends CPlayer {
     // base, and differ by what turns them on:
     // - isAttackingWeakerLocalPlayer: weakerLocalPlayer is set (the strength comparison against the local player,
     //   OUTGUNNED_MARGIN) and foreignUnitTarget is not. Recomputed from 0 by every updatePlan.
-    // - isAttackingLocalPlayerByParam: only with AI_PARAM.ATTACK_LOCAL_PLAYER (level 6), a hysteresis on the AI's own
+    // - isInLocalPlayerAttackPhase: only with AI_PARAM.ATTACK_LOCAL_PLAYER (level 6), a hysteresis on the AI's own
     //   strength without thugs (on at ATTACK_START_STRENGTH, off below ATTACK_STOP_STRENGTH); kept between plans.
     // weakerLocalPlayer can only ever hold the local player, or 0 (updatePlan skips every other player).
     wantsRecruitBest = 0;                 // +0x1d4
@@ -145,7 +146,7 @@ export class CAIPlayer extends CPlayer {
     isOutgunned = 0;                      // +0x1e0
     isAttackingForeignUnit = 0;           // +0x1e4
     isAttackingWeakerLocalPlayer = 0;     // +0x1e8
-    isAttackingLocalPlayerByParam = 0;    // +0x1ec
+    isInLocalPlayerAttackPhase = 0;    // +0x1ec
     weakerLocalPlayer: CPlayer | 0 = 0;   // +0x1f0
     foreignUnitTarget: CCharacter | 0 = 0; // +0x1f4 set by findForeignUnitNearBase
     businessPreference = 0;               // +0x1f8 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
@@ -245,7 +246,7 @@ export class CAIPlayer extends CPlayer {
 
     // Original: sub_4618d0 at 0x4618d0
     // Gives an idle AI unit an order: attack foreignUnitTarget, attack the local player's recruit base (by
-    // isAttackingLocalPlayerByParam, then by isAttackingWeakerLocalPlayer; both skip an allied local player; all
+    // isInLocalPlayerAttackPhase, then by isAttackingWeakerLocalPlayer; both skip an allied local player; all
     // ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME,
     // either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
     // when the distance >= 10.0f. A thug always goes to the business search, so the AI only ever orders a thug to
@@ -266,7 +267,7 @@ export class CAIPlayer extends CPlayer {
           this.issueAsSelf(cmd);
           return;
         }
-        if (this.isAttackingLocalPlayerByParam !== 0) {
+        if (this.isInLocalPlayerAttackPhase !== 0) {
           const localPlayer = this.world.getLocalPlayer();
           if (this.getRelation(localPlayer) !== RELATION.ALLY) {
             // (The original reads the world's local player again here.)
@@ -281,11 +282,13 @@ export class CAIPlayer extends CPlayer {
         }
         if (this.isAttackingWeakerLocalPlayer !== 0) {
           if (this.getRelation(this.weakerLocalPlayer) !== RELATION.ALLY) {
-            const weakerBase = (this.weakerLocalPlayer as CPlayer).findRecruitBase();   // set whenever this flag is
-            if (weakerBase === 0) {
+            // weakerLocalPlayer is set whenever this flag is
+            const weakerPlayerBase = (this.weakerLocalPlayer as CPlayer).findRecruitBase();
+            if (weakerPlayerBase === 0) {
               return;
             }
-            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, weakerBase, unit, ORDER_ACTION.ATTACK);
+            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, weakerPlayerBase, unit,
+              ORDER_ACTION.ATTACK);
             this.issueAsSelf(cmd);
             return;
           }
@@ -526,13 +529,13 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4620d7 at 0x4620d7
-    // Recomputes the AI plan flags (wantsRecruitBest .. isAttackingLocalPlayerByParam) and the targets. The strength
+    // Recomputes the AI plan flags (wantsRecruitBest .. isInLocalPlayerAttackPhase) and the targets. The strength
     // and income comparisons skip every player but the local (human) one, so weakerLocalPlayer is never another AI.
     // Other AIs can still be hit: tryTargetBusinessAt extorts any non-allied business and foreignUnitTarget is any unit
     // not this AI's.
     /** Recompute AI plan flags and target unit/player from strength, cash and income. */
     updatePlan() {
-      // isAttackingLocalPlayerByParam is not cleared here
+      // isInLocalPlayerAttackPhase is not cleared here
       this.wantsRecruitBest = 0;
       this.wantsRecruitThug = 0;
       this.wantsOpenBusiness = 0;
@@ -611,9 +614,9 @@ export class CAIPlayer extends CPlayer {
       if (this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
         const strengthWithoutThugs = (strength - thugCount) | 0;
         if (strengthWithoutThugs >= ATTACK_START_STRENGTH) {
-          this.isAttackingLocalPlayerByParam = 1;
+          this.isInLocalPlayerAttackPhase = 1;
         } else if (strengthWithoutThugs < ATTACK_STOP_STRENGTH) {
-          this.isAttackingLocalPlayerByParam = 0;
+          this.isInLocalPlayerAttackPhase = 0;
         }
       }
     }
@@ -736,7 +739,7 @@ export class CAIPlayer extends CPlayer {
       this.weakerLocalPlayer = 0;
       this.isAttackingForeignUnit = 0;
       this.isAttackingWeakerLocalPlayer = 0;
-      this.isAttackingLocalPlayerByParam = 0;
+      this.isInLocalPlayerAttackPhase = 0;
       // Quirk of the original: these starting shares are fractions, while bribe shares are percents everywhere else
       // (initPlayer sets the kept share to 100; applyBribeAllocation later passes AI_PARAM.SAVINGS_SHARE..POLICE_SHARE,
       // 60/30/0/0/10 by default). So until the first AI_EVENT.APPLY_BRIBES, three game hours in, an AI bribes the army
