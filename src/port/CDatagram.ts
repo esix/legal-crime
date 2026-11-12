@@ -2,8 +2,9 @@
 // bytes), the payload length and a 16-byte peer address. A CRefItem with tag 0.
 // The first payload word is the message type; build* methods fill in a message, read* methods check the length and
 // type and copy the fields out through refs and byte buffers.
-// Offsets in the comments ([0x2], ...) are payload offsets, as in the code (the original's object offsets are 8 higher);
-// where a comment indexes a string's characters, the index counts from the start of that string.
+// The payload layout of each message type is a ..._LAYOUT constant below. Its offsets, and those in the comments
+// ([0x2], ...), are payload offsets (the original's object offsets are 8 higher); where a comment indexes a string's
+// characters, the index counts from the start of that string.
 // htons/ntohs read only the low 16 bits of their argument, so a dword argument is passed as its 16-bit read.
 // The version word is the high half of the int32 global G.versionAndUnlicensedFlag.
 // Byte order: the original calls the WSOCK32 swaps everywhere. Here most methods call the working ones
@@ -97,6 +98,147 @@ export const LIST_RECORD_KIND = {
     SERVER_ENTRY: 1,              // the lobby chat server list (CServerList)
 } as const;
 
+// Payload layouts: the payload offset of each field, by message type. Numbers are in network byte order; a word is
+// 16 bits, a dword 32. A text field holds a NUL-terminated string: `...End` is where a builder forces the NUL,
+// `...Max` how many characters a reader copies at most (it terminates the copy there). A field the game only writes,
+// always as the same constant, is named for that value (zero, one). Where the game only builds or only reads a type,
+// or builds and reads it differently, the layout's comment says which side it describes.
+
+// Every message.
+export const DATAGRAM_HEADER = Object.freeze({
+    type: 0,                // word, the message type (DATAGRAM_TYPE)
+});
+
+// The list server messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST (0x78..0x7f), SERVER_ACK included.
+export const SERVER_MESSAGE_LAYOUT = Object.freeze({
+    sequence: 2,            // dword, the sequence number: the builders write 0 and CListServerLink.enqueuePacket
+                            // stamps it; a SERVER_ACK carries the one it acknowledges
+});
+
+// SERVER_LOGIN (0x78), as built.
+export const SERVER_LOGIN_LAYOUT = Object.freeze({
+    version: 6,             // word, the version word
+    licenceId: 8,           // dword
+    clientId: 0xc,          // dword
+    zero: 0x10,             // word, 0
+    playerName: 0x12,       // text
+    playerNameEnd: 0x25,
+    location: 0x26,         // text
+    locationEnd: 0x2f,
+    one: 0x30,              // word, 1
+});
+
+// SERVER_PRESENCE (0x79): the game sends the status word; the server's reply adds the count.
+export const SERVER_PRESENCE_LAYOUT = Object.freeze({
+    status: 6,              // word, 1 online / 0 leaving
+    count: 8,               // dword, the online player count (reply only)
+});
+
+// LIST_RECORD (0x7a), as read; the fields after kind are those of a game record (kind GAME_SESSION). A server entry
+// (kind SERVER_ENTRY) shares kind, hostName and port; LIST_SERVER_ENTRY_LAYOUT has the rest.
+export const LIST_RECORD_LAYOUT = Object.freeze({
+    kind: 6,                // word, LIST_RECORD_KIND
+    sessionId: 8,           // dword
+    versionCode: 0xc,       // word
+    hostName: 0xe,          // text, 16 bytes
+    hostNameBytes: 0x10,    // matchesGameHostKey compares all 16
+    hostNameMax: 0xf,
+    port: 0x1e,             // word
+    gameTitle: 0x20,        // text
+    gameTitleMax: 0x27,
+    hostPlayerName: 0x48,   // text
+    hostPlayerNameMax: 0x13,
+    playerCount: 0x5c,      // word
+    maxPlayers: 0x5e,       // word
+    hostLocation: 0x60,     // text
+    hostLocationMax: 9,
+    gameType: 0x6a,         // word
+    versionText: 0x6c,      // text
+    versionTextMax: 9,
+    mapName: 0x76,          // text
+    mapNameMax: 0x35,
+    description: 0xad,      // text
+    descriptionMax: 0x27,
+});
+
+// A LIST_RECORD server entry (kind SERVER_ENTRY), as read: the fields after LIST_RECORD_LAYOUT.port.
+export const LIST_SERVER_ENTRY_LAYOUT = Object.freeze({
+    name: 0x20,             // text
+    nameMax: 0x25,
+    number: 0x48,           // word, shown right of the name (readServerEntryTexts)
+    comment: 0x4a,          // text
+    commentMax: 0x4f,
+});
+
+// LIST_REMOVE (0x7b). The game builds kind, sessionId and gameKey; it reads kind, sessionId, hostName and port.
+export const LIST_REMOVE_LAYOUT = Object.freeze({
+    kind: 6,                // word, LIST_RECORD_KIND; the game sends 0
+    sessionId: 8,           // dword
+    gameKey: 0xc,           // dword
+    hostName: 0x10,         // text, 16 bytes
+    hostNameBytes: 0x10,    // matchesGameHostKey compares all 16
+    hostNameMax: 0xf,
+    port: 0x20,             // word
+});
+
+// GAME_REGISTERED (0x7c), as read.
+export const GAME_REGISTERED_LAYOUT = Object.freeze({
+    sessionId: 8,           // dword
+    gameKey: 0xc,           // dword
+});
+
+// GAME_ANNOUNCE (0x7d), as built.
+export const GAME_ANNOUNCE_LAYOUT = Object.freeze({
+    kind: 6,                // word, 0 (where LIST_RECORD and LIST_REMOVE have their kind word)
+    clientId: 8,            // dword
+    sessionId: 0xc,         // dword
+    gameKey: 0x10,          // dword
+    version: 0x14,          // word, the version word
+    title: 0x16,            // text, the string-table title
+    playerName: 0x3e,       // text
+    playerNameEnd: 0x51,
+    playerCount: 0x52,      // word
+    maxPlayers: 0x54,       // word
+    location: 0x56,         // text
+    locationEnd: 0x5f,
+    gameType: 0x60,         // word
+    versionText: 0x62,      // text, VERSION_STRING
+    versionTextEnd: 0x6b,
+    mapName: 0x6c,          // text
+    mapNameMax: 0x36,       // a longer map name is cut to this many characters
+    mapNameEnd: 0xa2,
+    description: 0xa3,      // text
+    descriptionMax: 0x26,   // a longer description is cut to this many characters
+    descriptionEnd: 0xc9,
+});
+
+// GAME_ANNOUNCE_WITH_HOST (0x7f), as built: GAME_ANNOUNCE with a host string and port after the version word.
+export const GAME_ANNOUNCE_WITH_HOST_LAYOUT = Object.freeze({
+    kind: 6,                // word, 0 (where LIST_RECORD and LIST_REMOVE have their kind word)
+    clientId: 8,            // dword
+    sessionId: 0xc,         // dword
+    gameKey: 0x10,          // dword
+    version: 0x14,          // word, the version word + 1
+    hostAddress: 0x16,      // text
+    port: 0x26,             // word
+    title: 0x28,            // text, the string-table title
+    playerName: 0x50,       // text
+    playerNameEnd: 0x63,
+    playerCount: 0x64,      // word
+    maxPlayers: 0x66,       // word
+    location: 0x68,         // text
+    locationEnd: 0x71,
+    gameType: 0x72,         // word
+    versionText: 0x74,      // text, VERSION_STRING
+    versionTextEnd: 0x7d,
+    mapName: 0x7e,          // text
+    mapNameMax: 0x36,       // a longer map name is cut to this many characters
+    mapNameEnd: 0xb4,
+    description: 0xb5,      // text
+    descriptionMax: 0x26,   // a longer description is cut to this many characters
+    descriptionEnd: 0xdb,
+});
+
 // The fields of a LIST_RECORD game record, named after the CGameSessionInfo fields they are stored in.
 export interface GameRecord {
     sessionId: number;
@@ -164,15 +306,13 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength === 0) {
         return -1;
       }
-      // ntohs of the payload word [0x0]
-      const r = ntohs(rd16u(this.payload, 0));
+      const r = ntohs(rd16u(this.payload, DATAGRAM_HEADER.type));
       return r & 0xffff;
     }
 
     // Original: sub_43e670 at 0x43e670
-    // Returns 1 when the message is a LIST_RECORD / LIST_REMOVE, length >= 0x1e, ntohl([0x8]) == sessionId, the 16 name
-    // bytes (LIST_RECORD: [0xe], LIST_REMOVE: [0x10]) compare equal to hostName and ntohs(LIST_RECORD: [0x1e],
-    // LIST_REMOVE: [0x20]) == port (low word, signed); else 0.
+    // Returns 1 when the message is a LIST_RECORD / LIST_REMOVE of length >= 0x1e whose session id is sessionId, whose
+    // 16 host name bytes compare equal to hostName and whose port is port (low word, signed); else 0.
     /** Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given session id, 16-byte host name and port. */
     matchesGameHostKey(sessionId: number, hostName: string, port: number) {
       if (this.payloadLength < 0x1e) {
@@ -184,31 +324,29 @@ export class CDatagram extends CRefItem {
         }
       }
       if (this.getMessageType() === DATAGRAM_TYPE.LIST_RECORD) {
-        if ((ntohl(rd32(this.payload, 8)) | 0) !== (sessionId | 0)) {
+        if ((ntohl(rd32(this.payload, LIST_RECORD_LAYOUT.sessionId)) | 0) !== (sessionId | 0)) {
           return 0;
         }
 
         // Original bug: the 16-byte name may lack a NUL; the original's strcmp then reads past its copy.
-        if (this.payloadText(0xe, 0x10) !== cString(hostName)) {
+        if (this.payloadText(LIST_RECORD_LAYOUT.hostName, LIST_RECORD_LAYOUT.hostNameBytes) !== cString(hostName)) {
           return 0;
         }
         const expectedPort = int16(port);
-        // ntohs of the payload word [0x1e]
-        const msgPort = ntohs(rd16u(this.payload, 0x1e)) & 0xffff;
+        const msgPort = ntohs(rd16u(this.payload, LIST_RECORD_LAYOUT.port)) & 0xffff;
         if (expectedPort !== msgPort) {
           return 0;
         }
         return 1;
       }
-      if ((ntohl(rd32(this.payload, 8)) | 0) !== (sessionId | 0)) {
+      if ((ntohl(rd32(this.payload, LIST_REMOVE_LAYOUT.sessionId)) | 0) !== (sessionId | 0)) {
         return 0;
       }
-      if (this.payloadText(0x10, 0x10) !== cString(hostName)) {
+      if (this.payloadText(LIST_REMOVE_LAYOUT.hostName, LIST_REMOVE_LAYOUT.hostNameBytes) !== cString(hostName)) {
         return 0;
       }
       const expectedPort = int16(port);
-      // ntohs of the payload word [0x20]
-      const msgPort = ntohs(rd16u(this.payload, 0x20)) & 0xffff;
+      const msgPort = ntohs(rd16u(this.payload, LIST_REMOVE_LAYOUT.port)) & 0xffff;
       if (expectedPort === msgPort) {
         return 1;
       }
@@ -219,8 +357,8 @@ export class CDatagram extends CRefItem {
     /** Builds a SERVER_ACK (0x7e): the acknowledged sequence number; length 6. */
     buildServerAck(sequence: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.SERVER_ACK));
-      wr32(this.payload, 2, htonl(sequence));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.SERVER_ACK));
+      wr32(this.payload, SERVER_MESSAGE_LAYOUT.sequence, htonl(sequence));
       this.payloadLength = 6;
       return;
     }
@@ -230,7 +368,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LICENCE_RESPONSE (0x80): the version word, licence id, challenge and response; length 0x12. */
     buildLicenceResponse(licenceId: number, challenge: number, response: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_RESPONSE));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_RESPONSE));
       wr16(this.payload, 2, htons(0));
       // version word
       wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
@@ -247,7 +385,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LOBBY_PLAYER (0x3e): sequence number, lobby slot, player name and location. */
     buildLobbyPlayer(sequence: number, slot: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_PLAYER));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_PLAYER));
       wr32(this.payload, 2, htonl(sequence));
       wr32(this.payload, 6, htonl(0));
       wr32(this.payload, 0xa, htonl(slot));
@@ -266,7 +404,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty LICENCE_INVALID (0x102); length 2. */
     buildLicenceInvalid() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_INVALID));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_INVALID));
       this.payloadLength = 2;
       return;
     }
@@ -275,7 +413,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LOBBY_ACK (0x40): the acknowledged sequence number; length 6. */
     buildLobbyAck(sequence: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_ACK));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_ACK));
       wr32(this.payload, 2, htonl(sequence));
       this.payloadLength = 6;
       return;
@@ -287,7 +425,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LOBBY_CHAT (0x3f): sequence number, lobby slot, player name, location and text. */
     buildLobbyChat(sequence: number, slot: number, playerName: string, locationName: string, text: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_CHAT));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_CHAT));
       wr32(this.payload, 2, htonl(sequence));
       wr32(this.payload, 6, htonl(0));
       wr32(this.payload, 0xa, htonl(slot));
@@ -309,7 +447,7 @@ export class CDatagram extends CRefItem {
     /** Builds an empty LICENCE_IN_USE (0x104); length 2. */
     buildLicenceInUse() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_IN_USE));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_IN_USE));
       this.payloadLength = 2;
       return;
     }
@@ -318,7 +456,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LOGOUT (0x18): licence id and session id; length 0xa. */
     buildLogout(licenceId: number, sessionId: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOGOUT));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOGOUT));
       wr32(this.payload, 2, htonl(licenceId));
       wr32(this.payload, 6, htonl(sessionId));
       this.payloadLength = 0xa;
@@ -329,7 +467,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LICENCE_REQUEST (0x85): the version word and the licence id; length 0xa. */
     buildLicenceRequest(licenceId: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_REQUEST));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_REQUEST));
       wr16(this.payload, 2, htons(0));
       // version word
       wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
@@ -342,7 +480,7 @@ export class CDatagram extends CRefItem {
     /** Builds a GAME_STARTED (0x66) holding the player count word at [0x4]; length 6. */
     buildGameStarted(playerCount: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.GAME_STARTED));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.GAME_STARTED));
       wr16(this.payload, 2, htons(0));
       wr16(this.payload, 4, htons(playerCount));
       this.payloadLength = 6;
@@ -354,7 +492,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LICENCE_CHECK_REPLY (0x17): the check word and the licence id; length 8. */
     buildLicenceCheckReply(checkWord: number, licenceId: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LICENCE_CHECK_REPLY));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_CHECK_REPLY));
       wr16(this.payload, 2, htons(checkWord));
       wr32(this.payload, 4, htonl(licenceId));
       this.payloadLength = 8;
@@ -367,7 +505,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LOBBY_JOIN (0x3c): sequence number, player name and location. */
     buildLobbyJoin(sequence: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, htons(DATAGRAM_TYPE.LOBBY_JOIN));
+      wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_JOIN));
       wr32(this.payload, 2, htonl(sequence));
       wr32(this.payload, 6, htonl(0));
       // Original bug: unbounded strcpy; the original can overflow the payload here.
@@ -385,7 +523,7 @@ export class CDatagram extends CRefItem {
     /** Builds a JOIN_REQUEST (1): session id and client id; length 0xa. */
     buildListJoinRequest(sessionId: number, clientId: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.JOIN_REQUEST));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.JOIN_REQUEST));
       wr32(this.payload, 2, unportedHtonl(sessionId));
       wr32(this.payload, 6, unportedHtonl(clientId));
       this.payloadLength = 0xa;
@@ -396,7 +534,7 @@ export class CDatagram extends CRefItem {
     /** Builds a LOBBY_LEAVE (0x3d): dwords (sequence number, 0, lobby slot); length 0xe. */
     buildLobbyLeave(sequence: number, slot: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LOBBY_LEAVE));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.LOBBY_LEAVE));
       wr32(this.payload, 2, unportedHtonl(sequence));
       wr32(this.payload, 6, unportedHtonl(0));
       wr32(this.payload, 0xa, unportedHtonl(slot));
@@ -405,119 +543,113 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ee63 at 0x43ee63
-    // Layout: htonl 0, htons 0, htonl clientId/sessionId/gameKey, htons version word, the string-table title
-    // (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers, locationName, htons gameType, the version
-    // string, mapName (max 0x36 chars) and description (max 0x26 chars). Length = strlen(copied description) + 0xa5.
+    // Length = strlen(copied description) + 0xa5, which counts the description's NUL and one more byte.
     // sessionId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
     /** Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts). */
     buildGameAnnounce(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE));
-      wr32(this.payload, 2, unportedHtonl(0));
-      wr16(this.payload, 6, unportedHtons(0));
-      wr32(this.payload, 8, unportedHtonl(clientId));
-      wr32(this.payload, 0xc, unportedHtonl(sessionId));
-      wr32(this.payload, 0x10, unportedHtonl(gameKey));
-      // version word
-      wr16(this.payload, 0x14, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE));
+      wr32(this.payload, SERVER_MESSAGE_LAYOUT.sequence, unportedHtonl(0));
+      wr16(this.payload, GAME_ANNOUNCE_LAYOUT.kind, unportedHtons(0));
+      wr32(this.payload, GAME_ANNOUNCE_LAYOUT.clientId, unportedHtonl(clientId));
+      wr32(this.payload, GAME_ANNOUNCE_LAYOUT.sessionId, unportedHtonl(sessionId));
+      wr32(this.payload, GAME_ANNOUNCE_LAYOUT.gameKey, unportedHtonl(gameKey));
+      wr16(this.payload, GAME_ANNOUNCE_LAYOUT.version, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x16), title);
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.title), title);
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x3e), playerName);
-      this.payload[0x51] = 0;
-      wr16(this.payload, 0x52, unportedHtons(playerCount));
-      wr16(this.payload, 0x54, unportedHtons(maxPlayers));
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.playerName), playerName);
+      this.payload[GAME_ANNOUNCE_LAYOUT.playerNameEnd] = 0;
+      wr16(this.payload, GAME_ANNOUNCE_LAYOUT.playerCount, unportedHtons(playerCount));
+      wr16(this.payload, GAME_ANNOUNCE_LAYOUT.maxPlayers, unportedHtons(maxPlayers));
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x56), locationName);
-      this.payload[0x5f] = 0;
-      wr16(this.payload, 0x60, unportedHtons(gameType));
-      strcpy(this.payload.subarray(0x62), VERSION_STRING);
-      this.payload[0x6b] = 0;
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.location), locationName);
+      this.payload[GAME_ANNOUNCE_LAYOUT.locationEnd] = 0;
+      wr16(this.payload, GAME_ANNOUNCE_LAYOUT.gameType, unportedHtons(gameType));
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.versionText), VERSION_STRING);
+      this.payload[GAME_ANNOUNCE_LAYOUT.versionTextEnd] = 0;
       let len = strlen(mapName);
-      const maxMapNameLength = 0x36;
+      const maxMapNameLength = GAME_ANNOUNCE_LAYOUT.mapNameMax;
       if ((len >>> 0) > (maxMapNameLength)) {
-        strncpy(this.payload.subarray(0x6c), mapName, maxMapNameLength);
-        this.payload[0xa2] = 0;
+        strncpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.mapName), mapName, maxMapNameLength);
+        this.payload[GAME_ANNOUNCE_LAYOUT.mapNameEnd] = 0;
       } else {
-        strcpy(this.payload.subarray(0x6c), mapName);
+        strcpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.mapName), mapName);
       }
       len = strlen(description);
-      if ((len >>> 0) > 0x26) {
-        strncpy(this.payload.subarray(0xa3), description, 0x26);
-        this.payload[0xc9] = 0;
+      if ((len >>> 0) > GAME_ANNOUNCE_LAYOUT.descriptionMax) {
+        strncpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.description), description, GAME_ANNOUNCE_LAYOUT.descriptionMax);
+        this.payload[GAME_ANNOUNCE_LAYOUT.descriptionEnd] = 0;
       } else {
-        strcpy(this.payload.subarray(0xa3), description);
+        strcpy(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.description), description);
       }
-      len = (strlen(this.payload.subarray(0xa3)) + 0xa5) | 0;
+      len = (strlen(this.payload.subarray(GAME_ANNOUNCE_LAYOUT.description)) + 0xa5) | 0;
       this.payloadLength = len;
     }
 
     // Original: sub_43efd4 at 0x43efd4
-    /** Builds a SERVER_PRESENCE (0x79): a zero dword and the status word (1 online, 0 leaving); length 8. */
+    /** Builds a SERVER_PRESENCE (0x79): sequence number 0 and the status word (1 online, 0 leaving); length 8. */
     buildServerPresence(status: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.SERVER_PRESENCE));
-      wr32(this.payload, 2, unportedHtonl(0));
-      wr16(this.payload, 6, unportedHtons(status));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.SERVER_PRESENCE));
+      wr32(this.payload, SERVER_MESSAGE_LAYOUT.sequence, unportedHtonl(0));
+      wr16(this.payload, SERVER_PRESENCE_LAYOUT.status, unportedHtons(status));
       this.payloadLength = 8;
       return;
     }
 
     // Original: sub_43f020 at 0x43f020
-    // Layout: htonl 0, htons 0, htonl clientId/sessionId/gameKey, htons (version word + 1), hostAddress, htons
-    // serverPort, the string-table title (TEXT_GROUP.DATAGRAM, 0), playerName, htons playerCount/maxPlayers,
-    // locationName, htons gameType, the version string, mapName (max 0x36 chars) and description (max 0x26 chars).
-    // Length = strlen(copied description) + 0xb7.
+    // Length = strlen(copied description) + 0xb7, which counts the description's NUL and one more byte.
     /** Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port. */
     buildGameAnnounceWithHost(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string, hostAddress: string, serverPort: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST));
-      wr32(this.payload, 2, unportedHtonl(0));
-      wr16(this.payload, 6, unportedHtons(0));
-      wr32(this.payload, 8, unportedHtonl(clientId));
-      wr32(this.payload, 0xc, unportedHtonl(sessionId));
-      wr32(this.payload, 0x10, unportedHtonl(gameKey));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST));
+      wr32(this.payload, SERVER_MESSAGE_LAYOUT.sequence, unportedHtonl(0));
+      wr16(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.kind, unportedHtons(0));
+      wr32(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.clientId, unportedHtonl(clientId));
+      wr32(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.sessionId, unportedHtonl(sessionId));
+      wr32(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.gameKey, unportedHtonl(gameKey));
       // The original computes only the low 16 bits of this argument; the upper bits are whatever the htonl import
       // left in the register. htons reads only the low 16 bits, so the 16-bit value is passed.
       // Divergence: the stale upper bits are not reproduced.
       const versionWord = (highUint16(G.versionAndUnlicensedFlag) + 1) & 0xffff;
-      wr16(this.payload, 0x14, unportedHtons(versionWord));
+      wr16(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.version, unportedHtons(versionWord));
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x16), hostAddress);
-      wr16(this.payload, 0x26, unportedHtons(serverPort));
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.hostAddress), hostAddress);
+      wr16(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.port, unportedHtons(serverPort));
       const title = G.stringTable.getString(TEXT_GROUP.DATAGRAM, 0);   // "Welcome to Legal Crime!"
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x28), title);
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.title), title);
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x50), playerName);
-      this.payload[0x63] = 0;
-      wr16(this.payload, 0x64, unportedHtons(playerCount));
-      wr16(this.payload, 0x66, unportedHtons(maxPlayers));
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.playerName), playerName);
+      this.payload[GAME_ANNOUNCE_WITH_HOST_LAYOUT.playerNameEnd] = 0;
+      wr16(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.playerCount, unportedHtons(playerCount));
+      wr16(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.maxPlayers, unportedHtons(maxPlayers));
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x68), locationName);
-      this.payload[0x71] = 0;
-      wr16(this.payload, 0x72, unportedHtons(gameType));
-      strcpy(this.payload.subarray(0x74), VERSION_STRING);
-      this.payload[0x7d] = 0;
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.location), locationName);
+      this.payload[GAME_ANNOUNCE_WITH_HOST_LAYOUT.locationEnd] = 0;
+      wr16(this.payload, GAME_ANNOUNCE_WITH_HOST_LAYOUT.gameType, unportedHtons(gameType));
+      strcpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.versionText), VERSION_STRING);
+      this.payload[GAME_ANNOUNCE_WITH_HOST_LAYOUT.versionTextEnd] = 0;
       let len = strlen(mapName);
-      const maxMapNameLength = 0x36;
+      const maxMapNameLength = GAME_ANNOUNCE_WITH_HOST_LAYOUT.mapNameMax;
       if ((len >>> 0) > (maxMapNameLength)) {
-        strncpy(this.payload.subarray(0x7e), mapName, maxMapNameLength);
-        this.payload[0xb4] = 0;
+        strncpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.mapName), mapName, maxMapNameLength);
+        this.payload[GAME_ANNOUNCE_WITH_HOST_LAYOUT.mapNameEnd] = 0;
       } else {
-        strcpy(this.payload.subarray(0x7e), mapName);
+        strcpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.mapName), mapName);
       }
       len = strlen(description);
-      if ((len >>> 0) > 0x26) {
-        strncpy(this.payload.subarray(0xb5), description, 0x26);
-        this.payload[0xdb] = 0;
+      if ((len >>> 0) > GAME_ANNOUNCE_WITH_HOST_LAYOUT.descriptionMax) {
+        strncpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.description), description, GAME_ANNOUNCE_WITH_HOST_LAYOUT.descriptionMax);
+        this.payload[GAME_ANNOUNCE_WITH_HOST_LAYOUT.descriptionEnd] = 0;
       } else {
-        strcpy(this.payload.subarray(0xb5), description);
+        strcpy(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.description), description);
       }
-      len = (strlen(this.payload.subarray(0xb5)) + 0xb7) | 0;
+      len = (strlen(this.payload.subarray(GAME_ANNOUNCE_WITH_HOST_LAYOUT.description)) + 0xb7) | 0;
       this.payloadLength = len;
     }
 
@@ -525,44 +657,41 @@ export class CDatagram extends CRefItem {
     /** Builds an empty LICENCE_UNVERIFIED (0x101); length 2. */
     buildLicenceUnverified() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LICENCE_UNVERIFIED));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.LICENCE_UNVERIFIED));
       this.payloadLength = 2;
       return;
     }
 
     // Original: sub_43f328 at 0x43f328
-    // Layout: htonl 0, htons 0, htonl sessionId/gameKey.
     /** Builds a LIST_REMOVE (0x7b): the session id and game key of the hosted game; length 0x22. */
     buildListRemove(sessionId: number, gameKey: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.LIST_REMOVE));
-      wr32(this.payload, 2, unportedHtonl(0));
-      wr16(this.payload, 6, unportedHtons(0));
-      wr32(this.payload, 8, unportedHtonl(sessionId));
-      wr32(this.payload, 0xc, unportedHtonl(gameKey));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.LIST_REMOVE));
+      wr32(this.payload, SERVER_MESSAGE_LAYOUT.sequence, unportedHtonl(0));
+      wr16(this.payload, LIST_REMOVE_LAYOUT.kind, unportedHtons(0));
+      wr32(this.payload, LIST_REMOVE_LAYOUT.sessionId, unportedHtonl(sessionId));
+      wr32(this.payload, LIST_REMOVE_LAYOUT.gameKey, unportedHtonl(gameKey));
       this.payloadLength = 0x22;
       return;
     }
 
     // Original: sub_43f386 at 0x43f386
-    // Layout: htonl 0, htons version word, htonl licenceId/clientId, htons 0, playerName, locationName, htons 1.
     /** Builds a SERVER_LOGIN (0x78): version, licence id, client id, player name and location; length 0x32. */
     buildServerLogin(licenceId: number, clientId: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.SERVER_LOGIN));
-      wr32(this.payload, 2, unportedHtonl(0));
-      // version word
-      wr16(this.payload, 6, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
-      wr32(this.payload, 8, unportedHtonl(licenceId));
-      wr32(this.payload, 0xc, unportedHtonl(clientId));
-      wr16(this.payload, 0x10, unportedHtons(0));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.SERVER_LOGIN));
+      wr32(this.payload, SERVER_MESSAGE_LAYOUT.sequence, unportedHtonl(0));
+      wr16(this.payload, SERVER_LOGIN_LAYOUT.version, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
+      wr32(this.payload, SERVER_LOGIN_LAYOUT.licenceId, unportedHtonl(licenceId));
+      wr32(this.payload, SERVER_LOGIN_LAYOUT.clientId, unportedHtonl(clientId));
+      wr16(this.payload, SERVER_LOGIN_LAYOUT.zero, unportedHtons(0));
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x12), playerName);
-      this.payload[0x25] = 0;
+      strcpy(this.payload.subarray(SERVER_LOGIN_LAYOUT.playerName), playerName);
+      this.payload[SERVER_LOGIN_LAYOUT.playerNameEnd] = 0;
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x26), locationName);
-      this.payload[0x2f] = 0;
-      wr16(this.payload, 0x30, unportedHtons(1));
+      strcpy(this.payload.subarray(SERVER_LOGIN_LAYOUT.location), locationName);
+      this.payload[SERVER_LOGIN_LAYOUT.locationEnd] = 0;
+      wr16(this.payload, SERVER_LOGIN_LAYOUT.one, unportedHtons(1));
       this.payloadLength = 0x32;
       return;
     }
@@ -571,7 +700,7 @@ export class CDatagram extends CRefItem {
     /** Builds a KEEPALIVE (0x64) holding the word 1; length 4. */
     buildKeepalive() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.KEEPALIVE));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.KEEPALIVE));
       wr16(this.payload, 2, unportedHtons(1));
       this.payloadLength = 4;
       return;
@@ -581,7 +710,7 @@ export class CDatagram extends CRefItem {
     /** Builds a CONNECT_STATUS (0x100) holding the progress word; length 4. */
     buildConnectStatus(status: number) {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.CONNECT_STATUS));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.CONNECT_STATUS));
       wr16(this.payload, 2, unportedHtons(status));
       this.payloadLength = 4;
       return;
@@ -592,7 +721,7 @@ export class CDatagram extends CRefItem {
     /** Builds a DISCOVERY_REQUEST (0x28): the version word and the config's four usage counters; length 0x10. */
     buildDiscoveryRequest() {
       memset(this.payload, 0, 0x100);
-      wr16(this.payload, 0, unportedHtons(DATAGRAM_TYPE.DISCOVERY_REQUEST));
+      wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.DISCOVERY_REQUEST));
       wr16(this.payload, 2, unportedHtons(0));
       // version word
       wr16(this.payload, 4, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
@@ -709,17 +838,17 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f833 at 0x43f833
-    // The number at [0x48] is shown right of the name in the server list, which can sort on it (largest first); what
+    // The number is shown right of the name in the server list, which can sort on it (largest first); what
     // it counts is not known.
     /** Reads the name, number and comment of a LIST_RECORD (0x7a) server entry (sub-word 1), or null. */
     readServerEntryTexts(): { name: string; number: number; comment: string } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      if (ntohs(rd16u(buf, 0x6)) !== 1) return null;
-      const name = this.payloadText(0x20, 0x25);
-      const number = int16(ntohs(rd16u(buf, 0x48)));
-      const comment = this.payloadText(0x4a, 0x4f);
+      if (ntohs(rd16u(buf, LIST_RECORD_LAYOUT.kind)) !== 1) return null;
+      const name = this.payloadText(LIST_SERVER_ENTRY_LAYOUT.name, LIST_SERVER_ENTRY_LAYOUT.nameMax);
+      const number = int16(ntohs(rd16u(buf, LIST_SERVER_ENTRY_LAYOUT.number)));
+      const comment = this.payloadText(LIST_SERVER_ENTRY_LAYOUT.comment, LIST_SERVER_ENTRY_LAYOUT.commentMax);
       return { name, number, comment };
     }
 
@@ -729,9 +858,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      if (ntohs(rd16u(buf, 0x6)) !== 1) return null;
-      const hostName = this.payloadText(0xe, 0xf);
-      const port = int16(ntohs(rd16u(buf, 0x1e)));
+      if (ntohs(rd16u(buf, LIST_RECORD_LAYOUT.kind)) !== 1) return null;
+      const hostName = this.payloadText(LIST_RECORD_LAYOUT.hostName, LIST_RECORD_LAYOUT.hostNameMax);
+      const port = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.port)));
       return { port, hostName };
     }
 
@@ -789,8 +918,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0xc) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.SERVER_PRESENCE) return null;
-      const status = int16(ntohs(rd16u(buf, 0x6)));
-      const count = ntohl(rd32(buf, 0x8)) | 0;
+      const status = int16(ntohs(rd16u(buf, SERVER_PRESENCE_LAYOUT.status)));
+      const count = ntohl(rd32(buf, SERVER_PRESENCE_LAYOUT.count)) | 0;
       return { status, count };
     }
 
@@ -800,19 +929,19 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x79) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD) return null;
-      const sessionId = ntohl(rd32(buf, 0x8)) | 0;
-      const versionCode = int16(ntohs(rd16u(buf, 0xc)));
-      const hostName = this.payloadText(0xe, 0xf);
-      const port = int16(ntohs(rd16u(buf, 0x1e)));
-      const gameTitle = this.payloadText(0x20, 0x27);
-      const hostPlayerName = this.payloadText(0x48, 0x13);
-      const playerCount = int16(ntohs(rd16u(buf, 0x5c)));
-      const maxPlayers = int16(ntohs(rd16u(buf, 0x5e)));
-      const hostLocation = this.payloadText(0x60, 9);
-      const gameType = int16(ntohs(rd16u(buf, 0x6a)));
-      const versionText = this.payloadText(0x6c, 9);
-      const mapName = this.payloadText(0x76, 0x35);
-      let description = this.payloadText(0xad, 0x27);
+      const sessionId = ntohl(rd32(buf, LIST_RECORD_LAYOUT.sessionId)) | 0;
+      const versionCode = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.versionCode)));
+      const hostName = this.payloadText(LIST_RECORD_LAYOUT.hostName, LIST_RECORD_LAYOUT.hostNameMax);
+      const port = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.port)));
+      const gameTitle = this.payloadText(LIST_RECORD_LAYOUT.gameTitle, LIST_RECORD_LAYOUT.gameTitleMax);
+      const hostPlayerName = this.payloadText(LIST_RECORD_LAYOUT.hostPlayerName, LIST_RECORD_LAYOUT.hostPlayerNameMax);
+      const playerCount = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.playerCount)));
+      const maxPlayers = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.maxPlayers)));
+      const hostLocation = this.payloadText(LIST_RECORD_LAYOUT.hostLocation, LIST_RECORD_LAYOUT.hostLocationMax);
+      const gameType = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.gameType)));
+      const versionText = this.payloadText(LIST_RECORD_LAYOUT.versionText, LIST_RECORD_LAYOUT.versionTextMax);
+      const mapName = this.payloadText(LIST_RECORD_LAYOUT.mapName, LIST_RECORD_LAYOUT.mapNameMax);
+      let description = this.payloadText(LIST_RECORD_LAYOUT.description, LIST_RECORD_LAYOUT.descriptionMax);
       if (description === "") {
         description = gameTitle;
       }
@@ -827,7 +956,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 8) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_RECORD &&
           (this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
-      const word = int16(ntohs(rd16u(buf, 0x6)));
+      const word = int16(ntohs(rd16u(buf, LIST_RECORD_LAYOUT.kind)));
       return word;
     }
 
@@ -837,20 +966,20 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x22) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_REMOVE) return null;
-      const sessionId = ntohl(rd32(buf, 0x8)) | 0;
-      const hostName = this.payloadText(0x10, 0xf);
-      const port = int16(ntohs(rd16u(buf, 0x20)));
+      const sessionId = ntohl(rd32(buf, LIST_REMOVE_LAYOUT.sessionId)) | 0;
+      const hostName = this.payloadText(LIST_REMOVE_LAYOUT.hostName, LIST_REMOVE_LAYOUT.hostNameMax);
+      const port = int16(ntohs(rd16u(buf, LIST_REMOVE_LAYOUT.port)));
       return { sessionId, hostName, port };
     }
 
     // Original: sub_43fe40 at 0x43fe40
-    /** Reads the sequence number (dword at [0x2]) of a message typed 0x78..0x7f, or null. */
+    /** Reads the sequence number of a message typed 0x78..0x7f, or null. */
     readServerSequence(): number | null {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) < DATAGRAM_TYPE.SERVER_LOGIN) return null;
       if ((this.getMessageType() | 0) > DATAGRAM_TYPE.GAME_ANNOUNCE_WITH_HOST) return null;
-      const value = ntohl(rd32(buf, 0x2)) | 0;
+      const value = ntohl(rd32(buf, SERVER_MESSAGE_LAYOUT.sequence)) | 0;
       return value;
     }
 
@@ -860,8 +989,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x10) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.GAME_REGISTERED) return null;
-      const sessionId = ntohl(rd32(buf, 0x8)) | 0;
-      const gameKey = ntohl(rd32(buf, 0xc)) | 0;
+      const sessionId = ntohl(rd32(buf, GAME_REGISTERED_LAYOUT.sessionId)) | 0;
+      const gameKey = ntohl(rd32(buf, GAME_REGISTERED_LAYOUT.gameKey)) | 0;
       return { sessionId, gameKey };
     }
 
@@ -918,10 +1047,10 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ffe6 at 0x43ffe6
-    /** Overwrites the sequence number (payload dword at [0x2]) with htonl(sequence). */
+    /** Overwrites the sequence number of a message typed 0x78..0x7f with htonl(sequence). */
     stampServerSequence(sequence: number) {
       const netValue = htonl(sequence);
-      wr32(this.payload, 2, netValue);
+      wr32(this.payload, SERVER_MESSAGE_LAYOUT.sequence, netValue);
       return;
     }
 
