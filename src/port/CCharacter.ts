@@ -477,7 +477,7 @@ export class CCharacter extends CMobileObject {
     issueHudCommandAtCell(commandId: number, cellPos: PackedPos) { commands.issueHudCommandAtCell(this, commandId, cellPos); }
 
     /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
-    onObjectAction(eventCode: number, sender: CPlayer | 0) { commands.onObjectAction(this, eventCode, sender); }
+    onObjectAction(commandId: number, sender: CPlayer | 0) { commands.onObjectAction(this, commandId, sender); }
 
     /**
      * The default order on a clicked object; the modifier picks the forced one (character/commands.ts, which also
@@ -618,7 +618,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42e511 at 0x42e511
     // Draw offset for the walk direction. (The original stores the offsets through pointers.)
-    getDrawOffset(flag: number): { dx: number; dy: number } {
+    getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
       let dx = 0;
       let dy = 0;
       // The step offset shrinks as stepCountdown runs down: 20 px in x and 10 px in y per step.
@@ -629,7 +629,7 @@ export class CCharacter extends CMobileObject {
         case ACTION_STATE.WALK_X_MINUS:
           dx = offX;
           dy = offY;
-          if (flag !== 0) break;
+          if (fromOwnCell !== 0) break;
           if (offX <= 10) break;
           dx = (dx - 20) | 0;
           dy = (dy - 10) | 0;
@@ -637,7 +637,7 @@ export class CCharacter extends CMobileObject {
         case ACTION_STATE.WALK_Y_PLUS:
           dx = offX;
           dy = (-offY) | 0;
-          if (flag !== 0) break;
+          if (fromOwnCell !== 0) break;
           if (offX <= 10) break;
           dx = (dx - 20) | 0;
           dy = (dy + 10) | 0;
@@ -645,7 +645,7 @@ export class CCharacter extends CMobileObject {
         case ACTION_STATE.WALK_X_PLUS:
           dx = (-offX) | 0;
           dy = (-offY) | 0;
-          if (flag !== 0) break;
+          if (fromOwnCell !== 0) break;
           if (offX <= 10) break;
           dx = (dx + 20) | 0;
           dy = (dy + 10) | 0;
@@ -653,7 +653,7 @@ export class CCharacter extends CMobileObject {
         case ACTION_STATE.WALK_Y_MINUS:
           dx = (-offX) | 0;
           dy = offY;
-          if (flag !== 0) break;
+          if (fromOwnCell !== 0) break;
           if (offX <= 10) break;
           dx = (dx + 20) | 0;
           dy = (dy - 10) | 0;
@@ -836,8 +836,8 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42fbe0 at 0x42fbe0
     /** Sets aiControlDisabled (scenario flag; nonzero makes AI skip ordering this unit). */
-    setAiControlDisabled(flag: number) {
-      const value = flag & 0xffff;
+    setAiControlDisabled(disabled: number) {
+      const value = disabled & 0xffff;
       this.aiControlDisabled = int16(value);
     }
 

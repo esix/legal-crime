@@ -28,7 +28,7 @@ const FOG_EDGES = [
 
 /**
  * CStaticObject.draw's pass over a neighbouring cell: draws, last to first, the mobiles of the cell at neighbourPos
- * whose two draw offsets (flag 0 and flag 1) pass the overlap test, i.e. that reach into this cell.
+ * whose two draw offsets (fromOwnCell 0 and 1) pass the overlap test, i.e. that reach into this cell.
  */
 function drawNeighbourOccupants(drawnObject: CStaticObject, neighbourPos: PackedPos, tileDrawer: CTileSet, x: number, y: number, animate: number,
                                 overlaps: (a: { dx: number; dy: number }, b: { dx: number; dy: number }) => boolean) {
@@ -136,7 +136,7 @@ export abstract class CStaticObject extends CMapObject {
     // Draws the cell: the block's ground sprite, fog-of-war sprites for road cells, then the mobiles of this
     // cell and of the four neighbouring cells that overlap it. cellPos is the packed cell position.
     draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number): void {
-      // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
+      // Each occupant is compared by its draw offsets with fromOwnCell 0 (a) and 1 (b).
       const list = this.occupants;
       let occupant = list.seek(LIST_OP.LAST, 0);
       // The parent is always a CCityBlock here. A missing parent crashes the original; here it throws a TypeError

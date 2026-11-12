@@ -262,8 +262,8 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f475 at 0x42f475
     // On UNIT_COMMAND.UNLOAD it unloads the passengers. sender is never read.
-    onObjectAction(eventCode: number, sender: CPlayer | 0) {
-      if (int16(eventCode) === UNIT_COMMAND.UNLOAD) {
+    onObjectAction(commandId: number, sender: CPlayer | 0) {
+      if (int16(commandId) === UNIT_COMMAND.UNLOAD) {
         this.unloadPassengers();
       }
       return;
@@ -303,12 +303,12 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f540 at 0x42f540
     // (The original stores the offsets through pointers.)
-    getDrawOffset(flag: number): { dx: number; dy: number } {
+    getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
       // The divisors are never 0: getAppTicksPerSecond returns 3..10.
       const offX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
       const offY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
       // Walking states 1..4 (a jump table in the original): the car's facing is actionState - 1.
-      const stepOffset = carStepOffset((this.actionState - 1) | 0, offX, offY, flag);
+      const stepOffset = carStepOffset((this.actionState - 1) | 0, offX, offY, fromOwnCell);
       if (stepOffset !== null) {
         return stepOffset;
       }

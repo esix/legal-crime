@@ -69,17 +69,19 @@ export const MOBILE_EVENT = {
 
 /**
  * The draw offset of a car (CPoliceCar, CCadillac) stepping with a CAR_FACING (CPoliceCar.facing; CCadillac's walking
- * actionState - 1), from its step offsets stepX / stepY; null for any other facing. With flag 0 a car more than half
- * way through the step is drawn from the cell it is entering. The two classes have separate copies in the original.
+ * actionState - 1), from its step offsets stepX / stepY; null for any other facing. With fromOwnCell 0 a car in the
+ * first half of a step (stepX > 10) gets the offset from the cell it is leaving: stepInDirection has already moved it
+ * to the cell it is entering, and stepX runs down to 0 with stepCountdown. The two classes have separate copies in
+ * the original.
  */
-export function carStepOffset(facing: number, stepX: number, stepY: number, flag: number): { dx: number; dy: number } | null {
+export function carStepOffset(facing: number, stepX: number, stepY: number, fromOwnCell: number): { dx: number; dy: number } | null {
     let dx;
     let dy;
     switch (facing) {
       case CAR_FACING.X_MINUS:
         dx = (stepX - 12) | 0;
         dy = stepY;
-        if (flag === 0 && stepX > 10) {
+        if (fromOwnCell === 0 && stepX > 10) {
           dx = (dx - 20) | 0;
           dy = (dy - 10) | 0;
         }
@@ -87,7 +89,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
       case CAR_FACING.Y_PLUS:
         dx = (stepX + 11) | 0;
         dy = (-stepY) | 0;
-        if (flag === 0 && stepX > 10) {
+        if (fromOwnCell === 0 && stepX > 10) {
           dx = (dx - 20) | 0;
           dy = (dy + 10) | 0;
         }
@@ -95,7 +97,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
       case CAR_FACING.X_PLUS:
         dx = (-((stepX + 12) | 0)) | 0;
         dy = (-stepY) | 0;
-        if (flag === 0 && stepX > 10) {
+        if (fromOwnCell === 0 && stepX > 10) {
           dx = (dx + 20) | 0;
           dy = (dy + 10) | 0;
         }
@@ -103,7 +105,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
       case CAR_FACING.Y_MINUS:
         dx = (11 - stepX) | 0;
         dy = stepY;
-        if (flag === 0 && stepX > 10) {
+        if (fromOwnCell === 0 && stepX > 10) {
           dx = (dx + 20) | 0;
           dy = (dy - 10) | 0;
         }
@@ -198,11 +200,12 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_4241f0 at 0x4241f0
     /**
-     * Returns the pixel offset of the in-progress step.
+     * Returns the pixel offset of the in-progress step: with fromOwnCell nonzero from the mobile's own cell
+     * (getPosition), with 0 from the cell whose draw pass draws it (in a step's first half, the cell it is leaving).
      *
-     * The base class has no step offset; flag is not read. (The original stores the offsets through pointers.)
+     * The base class has no step offset; fromOwnCell is not read. (The original stores the offsets through pointers.)
      */
-    getDrawOffset(flag: number): { dx: number; dy: number } {
+    getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
       return { dx: 0, dy: 0 };
     }
 

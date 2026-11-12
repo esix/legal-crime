@@ -371,10 +371,10 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415ff0 at 0x415ff0
-    // Runs a HUD command that issueHudCommand sent through a CObjectActionCommand. eventCode (the BUILDING_COMMAND id)
+    // Runs a HUD command that issueHudCommand sent through a CObjectActionCommand. commandId (the BUILDING_COMMAND id)
     // is read as a 16-bit value; sender is the acting player.
-    onObjectAction(eventCode: number, sender: CPlayer | 0) {
-      const code = eventCode & 0xffff;
+    onObjectAction(commandId: number, sender: CPlayer | 0) {
+      const code = commandId & 0xffff;
       // The original uses the sender without a NULL test.
       const player = sender as CPlayer;
       if (code === BUILDING_COMMAND.CANCEL_RECRUIT) {

@@ -224,8 +224,8 @@ export class CBlockBase extends CStaticObject {
     // On BLOCK_COMMAND.BROWNOUT, unless a brownout already runs, the sender tries to spend the favours
     // BROWNOUT_TWO_WEEKS, BROWNOUT_ONE_WEEK, then BROWNOUT_HALF_WEEK; the first that succeeds starts a brownout of two
     // weeks, one week or 3.5 days.
-    onObjectAction(eventCode: number, sender: CPlayer | 0) {
-      if (int16(eventCode) !== BLOCK_COMMAND.BROWNOUT) {
+    onObjectAction(commandId: number, sender: CPlayer | 0) {
+      if (int16(commandId) !== BLOCK_COMMAND.BROWNOUT) {
         return;
       }
       if (sender === 0) {

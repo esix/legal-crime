@@ -624,12 +624,12 @@ export class CWorld {
 
     // Original: sub_43b271 at 0x43b271
     /** Calls the notification callback fn(context, param, code) if one is set */
-    invokeNotifyCallback(param: CGameObject | 0, eventCode: number) {
+    invokeNotifyCallback(param: CGameObject | 0, code: number) {
         const callback = this.notifyCallback;
         if (callback === 0) {
             return;
         }
-        callback(this.notifyContext as CApp, param, eventCode);   // the context is set with the callback
+        callback(this.notifyContext as CApp, param, code);   // the context is set with the callback
     }
 
     // Original: sub_43b297 at 0x43b297

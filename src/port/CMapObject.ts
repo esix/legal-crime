@@ -74,7 +74,7 @@ export abstract class CMapObject extends CGameObject {
      * Runs the code of a CObjectActionCommand that reached this object (a HUD id; unrelated to the world notifications:
      * notifyChange, NOTIFY, WM_WORLD_NOTIFY). sender is the issuing player. See the hudIds.ts header.
      */
-    onObjectAction(eventCode: number, sender: CPlayer | 0) {
+    onObjectAction(commandId: number, sender: CPlayer | 0) {
       return;
     }
 

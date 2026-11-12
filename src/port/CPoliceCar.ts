@@ -22,13 +22,13 @@ export class CPoliceCar extends CMobileObject {
 
     // Original: sub_445a10 at 0x445a10..0x445bb2
     // Draw offset for the facing direction.
-    getDrawOffset(flag: number): { dx: number; dy: number } {
+    getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
       this.animFrame = (1 - this.animFrame) | 0;
       // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
       const stepX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
       const stepY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
       // (A jump table for facings 0..3 in the original.)
-      const stepOffset = carStepOffset(this.facing, stepX, stepY, flag);
+      const stepOffset = carStepOffset(this.facing, stepX, stepY, fromOwnCell);
       if (stepOffset !== null) {
         return stepOffset;
       }
@@ -107,8 +107,8 @@ export class CPoliceCar extends CMobileObject {
 
     // Original: sub_4466b0 at 0x4466b0
     /** Sets the minimap flag; when nonzero the minimap draws this vehicle blinking. */
-    setMinimapFlash(flag: number) {
-      this.isMinimapFlashing = flag | 0;
+    setMinimapFlash(flashing: number) {
+      this.isMinimapFlashing = flashing | 0;
     }
 
     // Original: sub_4459d0 at 0x4459d0

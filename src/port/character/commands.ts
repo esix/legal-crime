@@ -283,8 +283,8 @@ function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMob
 // Original quirk: the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
 // spends it, so an arrest that falls through to it (any unit type whose own tier was not paid, e.g. a thug or
 // pistol man whose sender lacks ARREST_LOW) is free.
-export function onObjectAction(character: CCharacter, eventCode: number, sender: CPlayer | 0) {
-  const code = eventCode & 0xffff;
+export function onObjectAction(character: CCharacter, commandId: number, sender: CPlayer | 0) {
+  const code = commandId & 0xffff;
   if (code === UNIT_COMMAND.STAND_GROUND) {
     const command = character.currentCommand;
     if (command) {

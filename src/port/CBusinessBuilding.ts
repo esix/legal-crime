@@ -296,8 +296,8 @@ export class CBusinessBuilding extends CStaticObject {
     // business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the
     // owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the
     // sender's favours). (The original switches through a jump table on id - 0xb; other ids return at once.)
-    onObjectAction(eventCode: number, sender: CPlayer | 0) {
-      switch (int16(eventCode)) {
+    onObjectAction(commandId: number, sender: CPlayer | 0) {
+      switch (int16(commandId)) {
         case BUILDING_COMMAND.SELL: {
           const ownerPlayer = this.owner;
           if (ownerPlayer === 0) {
