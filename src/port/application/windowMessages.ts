@@ -445,50 +445,50 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
         handleGameScreenClick(app, hwnd, lParam, mouseY);
         return;
     }
-    let handled = 0;                            // set once a screen has taken the click
+    let handled = false;                            // set once a screen has taken the click
     const player = app.videoPlayer;
     if (player) {
         deleteVideoPlayer(app);
         startAudio(app);
-        handled = 1;
+        handled = true;
         app.clearScreen(1, 0, 0);
         openMainMenuWithWelcome(app, hwnd);
     }
     // offer the click to the open screen; handled is already 1 after the movie branch above
     if (app.licenceScreen !== 0) {               // no handled test
-        handled = 1;
+        handled = true;
         handleLicenceScreenClick(app, hwnd, lParam, mouseY);
     }
-    if (app.scenarioScreen !== 0 && handled === 0) {
-        handled = 1;
+    if (app.scenarioScreen !== 0 && !handled) {
+        handled = true;
         handleScenarioScreenClick(app, hwnd, lParam, mouseY);
     }
-    if (app.mainMenu !== 0 && handled === 0) {
-        handled = 1;
+    if (app.mainMenu !== 0 && !handled) {
+        handled = true;
         handleMainMenuClick(app, hwnd, lParam, mouseY);
     }
-    if (app.creditsScreen !== 0 && handled === 0) {
-        handled = 1;
+    if (app.creditsScreen !== 0 && !handled) {
+        handled = true;
         handleCreditsClick(app, hwnd, lParam, mouseY);
     }
-    if (app.preferencesScreen !== 0 && handled === 0) {
-        handled = 1;
+    if (app.preferencesScreen !== 0 && !handled) {
+        handled = true;
         handlePreferencesScreenClick(app, hwnd, lParam, mouseY);
     }
-    if (app.newGameScreen !== 0 && handled === 0) {
-        handled = 1;
+    if (app.newGameScreen !== 0 && !handled) {
+        handled = true;
         handleNewGameScreenClick(app, hwnd, lParam, mouseY);
     }
-    if (app.joinGameScreen !== 0 && handled === 0) {
-        handled = 1;
+    if (app.joinGameScreen !== 0 && !handled) {
+        handled = true;
         handleJoinScreenClick(app, hwnd, lParam, mouseY);
     }
     const netScreen = app.startNetScreen;
-    if (netScreen && handled === 0) {
-        handled = 1;
+    if (netScreen && !handled) {
+        handled = true;
         netScreen.handleMouseDown(lParam, mouseY);
     }
-    if (app.gameEndScreen !== 0 && handled === 0) {
+    if (app.gameEndScreen !== 0 && !handled) {
         handleGameEndScreenClick(app, hwnd, lParam, mouseY);
     }
 }

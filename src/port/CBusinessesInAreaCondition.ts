@@ -37,17 +37,17 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
         const pos = obj.getPosition();
         if (obj.getKind() === KIND.BUSINESS) {
           if (obj.getOwner() === this.player) {
-            let pass = 0;
+            let kindMatches = false;
             if ((obj as CBusinessBuilding).getIllegalKind() === this.illegalKind) {
-              pass = 1;
+              kindMatches = true;
             } else {
               if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
                 if (this.illegalKind === ANY_ILLEGAL_KIND) {
-                  pass = 1;
+                  kindMatches = true;
                 }
               }
             }
-            if (pass) {
+            if (kindMatches) {
               if (!(posX(this.boxMin) > posX(pos))) {
                 if (!(posX(this.boxMax) < posX(pos))) {
                   if (!(posY(this.boxMin) > posY(pos))) {

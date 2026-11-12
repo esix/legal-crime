@@ -142,7 +142,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
         return;
       }
       if (this.hasSuspectAboard !== 0) {
-        let doArrest = 1;
+        let doArrest = true;
         const owner = this.suspect.getOwner();
         if (owner && this.bypassFavours === 0) {
           // (The original has an if / else-if chain over the three tiers.)
@@ -150,13 +150,13 @@ export class CPoliceArrestCommand extends CMovementCommand {
             if (owner.hasFavoursFor(tier.favour)) {
               owner.spendFavoursFor(tier.favour);
               if (!(int16(randomBelow(100)) > tier.releaseMax)) {
-                doArrest = 0;
+                doArrest = false;
               }
               break;
             }
           }
         }
-        if (doArrest !== 0) {
+        if (doArrest) {
           this.suspect.arrest();
         } else {
           // the gangster gets out of the car onto the car's cell (the original asks for the car's host twice)

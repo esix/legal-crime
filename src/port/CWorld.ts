@@ -361,10 +361,10 @@ export class CWorld {
         const originX = cellX;
         const minX = originX - footSize;
         if (minX < originX) {
-            const hasRows = ((originY - footSize) < originY) ? 1 : 0;
+            const hasRows = (originY - footSize) < originY;
             do {
                 let cellY = originY;
-                if (hasRows !== 0) {
+                if (hasRows) {
                     const minY = originY - footSize;
                     do {
                         const objectId = this.getCellObjectId(packPos(cellX, cellY));
@@ -439,7 +439,7 @@ export class CWorld {
     // The time budget is in GetTickCount ticks.
     /** Dispatches due scheduler events until the tick time or per-tick event budget runs out */
     runSchedulerTick(timeBudget: number) {
-        let keepGoing = 1;
+        let keepGoing = true;
         const lastPhase = this.lastAppliedSyncPhase;
         if (lastPhase !== this.syncPhase) {
             if (lastPhase !== -1) {
@@ -494,14 +494,14 @@ export class CWorld {
                 G.eventTimingWindowStart = readTickCount() | 0;
             }
             if (((this.scheduler.countPendingEventsInHour() | 0) < 1) || handled === 0) {
-                keepGoing = 0;
+                keepGoing = false;
             }
             const pendingNow = this.scheduler.countPendingEventsInHour();
             processed = (pendingAtStart - pendingNow) | 0;
             if (!(processed < (this.eventsPerTickBudget | 0))) {
-                keepGoing = 0;
+                keepGoing = false;
             }
-        } while (keepGoing !== 0);
+        } while (keepGoing);
     }
 
     // Original: sub_43ae61 at 0x43ae61
@@ -735,15 +735,15 @@ export class CWorld {
         if (countLivingPlayers(players) < 2) {
             if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
                 const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
-                let print = 1;
+                let announceVictory = true;
                 if (isNetPlayerDemo(playerNum) !== 0) {
                     const gameTime = this.getGameTimeValue();
                     const endTime = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
                     if ((gameTime | 0) === endTime) {
-                        print = 0;
+                        announceVictory = false;
                     }
                 }
-                if (print) {
+                if (announceVictory) {
                     postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
                 }
             }

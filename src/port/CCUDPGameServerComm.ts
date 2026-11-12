@@ -95,18 +95,18 @@ export class CCUDPGameServerComm implements GameCommunication {
         // Assumption: HOSTENT is the host stub's object.
         setSinAddr(this.localAddress, hostEnt.h_addr_list[0], int16(hostEnt.h_length));
         memmove(hostAddr, hostEnt.h_addr_list[0], 4);
-        let bound = 0;
+        let bound = false;
         let portNum: number = NET_PORT.GAME;
         do {
           this.localAddress.sinPort = htons(portNum) & 0xffff;
           rc = bind(this.socket, this.localAddress, 0x10);
           if (rc === 0) {
-            bound = 1;
+            bound = true;
           }
           portNum = setLo16(portNum, portNum + 1);
-          if ((bound) !== 0) break;
+          if (bound) break;
         } while ((portNum & 0xffff) < NET_PORT.GAME + 1);
-        if ((bound) !== 0) {
+        if (bound) {
           // ntohs reads only the low 16 bits, so the port word is passed.
           rc = ntohs(this.localAddress.sinPort);
           if ((rc & 0xffff) > NET_PORT.GAME) {

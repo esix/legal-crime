@@ -182,7 +182,7 @@ export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
 // appends (BACK) if there is none.
 /** Inserts a lobby player into the list in name order. */
 export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer): void {
-    let atHead = 1;
+    let atHead = true;
     let item: CLobbyPlayer | 0 = playerList.moveFirst();
     let found = false;
     while (item !== 0) {
@@ -192,10 +192,10 @@ export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLob
             found = true;
             break;
         }
-        atHead = 0;
+        atHead = false;
         item = playerList.moveNext();
     }
-    const insertMode = !found ? LIST_INSERT.BACK : (atHead !== 0 ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE);
+    const insertMode = !found ? LIST_INSERT.BACK : (atHead ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE);
     playerList.insertItem(insertMode, player);
 }
 

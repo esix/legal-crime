@@ -12,13 +12,13 @@ export class CLocalPlayerDeadCondition extends CVictoryCondition {
     // Returns 1 unless the world has a local player who is still alive.
     isEpisodeEndMet(world: CWorld) {
       const localPlayer = world.getLocalPlayer();
-      let alive = 0;
+      let alive = false;
       if (localPlayer !== 0) {
         if (localPlayer.isAlive() !== 0) {
-          alive = 1;
+          alive = true;
         }
       }
-      return alive === 0 ? 1 : 0;
+      return !alive ? 1 : 0;
     }
 
     // Original: sub_464140 at 0x464140

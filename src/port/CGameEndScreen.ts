@@ -389,12 +389,12 @@ export class CGameEndScreen {
       let cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
       if (cur >= 0) {
         const startY = this.graphStartY(minD, rangeD);
-        const hasComm = (commObj === 0) ? 0 : 1;
+        const hasComm = commObj !== 0;
         // legend row y
         let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
         do {
           this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD, text);
-          if (hasComm !== 0) {
+          if (hasComm) {
             const pingPlayer = stats.getPlayer(cur);
             // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
             // slot lookup compares the slot ids' low byte with the low byte of the player's heap address.

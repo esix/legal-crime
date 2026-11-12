@@ -164,7 +164,7 @@ export class CCListCommunication {
       let retryCount = 0;
       let waitCount = 0;
       // Set when a LICENCE_CHALLENGE was answered: ends the current wait loop so the response is sent at once.
-      let hasResponse = 0;
+      let hasResponse = false;
       const licenceFile = TextFile.open("LCData.bin");
       if (licenceFile === null) {
         this.continueWithoutLicence();
@@ -206,14 +206,14 @@ export class CCListCommunication {
           }
           this.sendToDiscoveryOrLicenceServer(msg);
           msg.destroy(1);
-          hasResponse = 0;
+          hasResponse = false;
           // ---- wait for the replies
           for (;;) {
             let received: CDatagram | 0;
             // handle every message received (until a challenge was answered)
             // Original bug: the receive runs before the hasResponse test, so after an answered challenge the next
             // datagram is received and then dropped (never handled nor deleted).
-            while ((received = this.receiveDatagram()) !== 0 && hasResponse === 0) {
+            while ((received = this.receiveDatagram()) !== 0 && !hasResponse) {
               const type = received.getMessageType();
               if (type === DATAGRAM_TYPE.LICENCE_CHALLENGE) {
                 const challengeReply = received.readLicenceChallenge();
@@ -229,7 +229,7 @@ export class CCListCommunication {
                   this.postAndFinish(received);
                   return;
                 }
-                hasResponse = 1;
+                hasResponse = true;
                 stage = 1;
                 response = modularExponentiate(challenge, licenceWords, LICENCE_MODULUS);
               } else if (type === DATAGRAM_TYPE.LICENCE_REPLY) {
@@ -273,7 +273,7 @@ export class CCListCommunication {
               waitCount = (waitCount + 0xa) | 0;
             }
             if ((waitCount) >= 0x64) break;
-            if (hasResponse !== 0) break;
+            if (hasResponse) break;
           }
           // ---- the next try
           retryCount = (retryCount + 1) | 0;
@@ -405,15 +405,15 @@ export class CCListCommunication {
       localAddr.sinAddr = 0;                                 // INADDR_ANY
       // Divergence: sin_zero is never written (stack garbage in the original); it stays at its initial 0.
       let port: number = NET_PORT.LIST_CLIENT;
-      let isBound = 0;
+      let isBound = false;
       do {
         localAddr.sinPort = htons(port) & 0xffff;
         result = bind(this.socket, localAddr, 0x10);
         if (result === 0) {
-          isBound = 1;
+          isBound = true;
         }
         port = setLo16(port, port + 1);
-        if (isBound !== 0) break;
+        if (isBound) break;
       } while ((port & 0xffff) < NET_PORT.LIST_CLIENT + 1);
       // The failure exits after the socket exists: close it, clean up Winsock and return the failure code.
       const closeAndFail = (code: number) => {
@@ -422,7 +422,7 @@ export class CCListCommunication {
         this.socket = -1;
         return code;
       };
-      if (isBound === 0) {
+      if (!isBound) {
         return closeAndFail(6);
       }
       if (resolveHostInto(this.discoveryServerAddress, this.discoveryServerHostName) === 0) {
@@ -529,7 +529,7 @@ export class CCListCommunication {
     // Helper (not an original function): phase 1 of the network thread: the discovery of the list and licence servers
     // (step 1 of the session order in CGameCommunication.ts). Sets isRunning.
     private runDiscoveryPhase(): void {
-      let discoveryDone = 0;
+      let discoveryDone = false;
       let pollCount = 0;
       let phase1Ticks = 0;
       let expectedAddrs = 0;
@@ -599,16 +599,16 @@ export class CCListCommunication {
             const listServerCount = int16(this.listServerList.getCount());
             const licenceServerCount = int16(this.licenceServerList.getCount());
             if ((listServerCount + licenceServerCount) >= expectedAddrs) {
-              discoveryDone = 1;
+              discoveryDone = true;
             } else if (phase1Ticks > 0x96 && int16(this.listServerList.getCount()) > 0 && int16(this.licenceServerList.getCount()) > 0) {
-              discoveryDone = 1;
+              discoveryDone = true;
             }
           }
         }
         Sleep(POLL_SLEEP_MS);
         phase1Ticks = (phase1Ticks + 1) | 0;
         if (this.isRunning === 0) break;
-        if (discoveryDone !== 0) break;
+        if (discoveryDone) break;
         if (phase1Ticks >= DISCOVERY_POLLS) break;
       }
     }
@@ -850,9 +850,9 @@ export class CCListCommunication {
     /** Stops the network thread and sends LOGOUT messages until a LOGOUT_ACK. */
     stop(): void {
       let attempt = 0;
-      let done = 0;
+      let logoutAcked = false;
       let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
-      let waiting = 0;
+      let waiting = false;
       const listServerLink = G.app.getListServerLink();
       if (this.isRunning === 0) {
         return;
@@ -892,7 +892,7 @@ export class CCListCommunication {
             msg.destroy(1);
           }
         }
-        if (done === 0) {
+        if (!logoutAcked) {
           msg = new CDatagram().initDatagram();
           msg.buildLogout(this.licenceId, this.sessionId);
           msg.setPeerAddress(licenceAddr);
@@ -901,13 +901,13 @@ export class CCListCommunication {
         }
         listServerLink.updateQueue();
         let sleepCount = 0;
-        if (done === 0) {
+        if (!logoutAcked) {
           for (;;) {
-            waiting = (done === 0) ? 1 : 0;
-            if (waiting !== 0) {
+            waiting = !logoutAcked;
+            if (waiting) {
               if ((msg = this.receiveDatagram()) !== 0) {
                 if (msg.getMessageType() === DATAGRAM_TYPE.LOGOUT_ACK) {
-                  done = 1;
+                  logoutAcked = true;
                   msg.destroy(1);
                   continue;
                 }
@@ -922,7 +922,7 @@ export class CCListCommunication {
             Sleep(POLL_SLEEP_MS);
             sleepCount = (sleepCount + 1) | 0;
             if (sleepCount >= 5) break;
-            if (waiting === 0) break;
+            if (!waiting) break;
           }
         }
         attempt = (attempt + 1) | 0;

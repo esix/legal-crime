@@ -69,8 +69,8 @@ export class CResidentialBuilding extends CStaticObject {
       //    items its registers and locals are corrupted. That corruption is not reproduced; the JS passes
       //    exactly the arguments the compiler pushed for each call.
       let bestPrice = 10000;
-      let found = 0;
-      let bestBusiness: any = 0;                            // uninitialised in the original; only read when found != 0; any as business below
+      let found = false;
+      let bestBusiness: any = 0;                            // uninitialised in the original; only read when found; any as business below
       let price = 0;                            // uninitialised in the original
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       // any: the calls below use vtable slots whose names do not match what they do here (see above)
@@ -82,13 +82,13 @@ export class CResidentialBuilding extends CStaticObject {
             if ((price | 0) < (bestPrice | 0) || ((price | 0) === (bestPrice | 0) && randomCoinFlip())) {
               bestPrice = price;
               bestBusiness = business;
-              found = 1;
+              found = true;
             }
           }
           business = list.seek(LIST_OP.NEXT, 0);
         } while (business !== 0);
       }
-      if (found === 0) {
+      if (!found) {
         return;
       }
       const income = bestBusiness.collectIncome(bestPrice);

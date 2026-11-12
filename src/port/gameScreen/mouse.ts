@@ -157,7 +157,7 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
   }
 
   const noButton = MENU_HOVER.CLOSED;
-  const menuOpen = (menuHover > noButton) ? 1 : 0;
+  const menuOpen = menuHover > noButton;
   // menu item: allies
   if (menuHover > noButton && x >= MENU_ITEMS.allies.left && x <= MENU_ITEMS.allies.right && y >= MENU_ITEMS.allies.top && y <= MENU_ITEMS.allies.bottom) {
     screen.hoveredMenuButton = noButton;
@@ -166,34 +166,34 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
     return 0;
   }
   // menu item: rank
-  if (menuOpen !== 0 && x >= MENU_ITEMS.rank.left && x <= MENU_ITEMS.rank.right && y >= MENU_ITEMS.rank.top && y <= MENU_ITEMS.rank.bottom) {
+  if (menuOpen && x >= MENU_ITEMS.rank.left && x <= MENU_ITEMS.rank.right && y >= MENU_ITEMS.rank.top && y <= MENU_ITEMS.rank.bottom) {
     screen.hoveredMenuButton = noButton;
     // (the original first deletes an open rankWindow here; there is none: an open window takes the click above)
     openSubWindow(screen, "rankWindow", new CRankWindow().initGameRank(screen.world));
     return 0;
   }
   // menu item: message
-  if (menuOpen !== 0 && x >= MENU_ITEMS.message.left && x <= MENU_ITEMS.message.right && y >= MENU_ITEMS.message.top && y <= MENU_ITEMS.message.bottom) {
+  if (menuOpen && x >= MENU_ITEMS.message.left && x <= MENU_ITEMS.message.right && y >= MENU_ITEMS.message.top && y <= MENU_ITEMS.message.bottom) {
     screen.hoveredMenuButton = noButton;
     // (the original first deletes an open messageSendWindow here; there is none: an open window takes the click above)
     openSubWindow(screen, "messageSendWindow", new CMessageSendWindow().initMessSend(screen.world));
     return 0;
   }
   // menu item: money
-  if (menuOpen !== 0 && x >= MENU_ITEMS.money.left && x <= MENU_ITEMS.money.right && y >= MENU_ITEMS.money.top && y <= MENU_ITEMS.money.bottom) {
+  if (menuOpen && x >= MENU_ITEMS.money.left && x <= MENU_ITEMS.money.right && y >= MENU_ITEMS.money.top && y <= MENU_ITEMS.money.bottom) {
     screen.hoveredMenuButton = noButton;
     // (the original first deletes an open moneyWindow here; there is none: an open window takes the click above)
     openSubWindow(screen, "moneyWindow", new CMoneyWindow().initMoneyWin(screen.world));
     return 0;
   }
   // menu item: help
-  if (menuOpen !== 0 && x >= MENU_ITEMS.help.left && x <= MENU_ITEMS.help.right && y >= MENU_ITEMS.help.top && y <= MENU_ITEMS.help.bottom) {
+  if (menuOpen && x >= MENU_ITEMS.help.left && x <= MENU_ITEMS.help.right && y >= MENU_ITEMS.help.top && y <= MENU_ITEMS.help.bottom) {
     screen.hoveredMenuButton = noButton;
     screen.openInfoWindow(1);
     return 0;
   }
   // menu item: restart
-  if (menuOpen !== 0 && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
+  if (menuOpen && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
     if (screen.world.isInNetworkGame() === 0) {
       screen.hoveredMenuButton = noButton;
       return openExitConfirmWindow(INFO_WINDOW_MODE.RESTART_EPISODE);
@@ -249,12 +249,12 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
     }
   }
   let slot = 0;
-  const hasPlayer = (localPlayer !== 0) ? 1 : 0;
+  const hasPlayer = localPlayer !== 0;
   let k = 0;
   do {
     const slotBtn = screen.hudButtons[FIRST_SMALL_BUTTON + k];
     if (slotBtn.containsPoint((screen.sprites as CTileSet), x, y, 0) !== 0) {
-      if (hasPlayer !== 0) {
+      if (hasPlayer) {
         screen.recruitButtonSlot = slot;
         screen.recruitIconSprite = (screen.hudButtons[FIRST_SMALL_BUTTON + k].getSpriteIndex() + 1) | 0;
         const commandCode = screen.hudButtons[FIRST_SMALL_BUTTON + k].getCommandCode();
@@ -299,7 +299,7 @@ function clickBudgetSliders(screen: CGameScreen, x: number, y: number): number {
 // clickLowerHud, the selection panel: a click on a large button arms its command (it needs a target cell) or issues
 // it to every selected object at once.
 function clickCommandButtons(screen: CGameScreen, x: number, y: number): number {
-  let shouldDisarm = 1;
+  let shouldDisarm = true;
   const selection = screen.selectionList;
   let k = 0;
   do {
@@ -320,7 +320,7 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
         screen.armedCommand = int16(armedCode);
         const cursorIndex = int16(armedCode) - 1;
         G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
-        shouldDisarm = 0;
+        shouldDisarm = false;
       } else {
         if ((unit as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
           const issueBtn = screen.hudButtons[k];
@@ -340,7 +340,7 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
     }
     k = k + 1;
   } while (k < LARGE_BUTTONS.length);
-  if (shouldDisarm === 0) {
+  if (!shouldDisarm) {
     return 0;
   }
   screen.armedCommand = -1;
@@ -616,31 +616,31 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
 function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, keyFlags: number) {
   let clicked = findObjectAtScreen(screen, mx, uint16(mouseY), 0);
   if (clicked !== 0) {
-    let canAddToSelection = 0;
+    let canAddToSelection = false;
     const firstSel = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (firstSel === 0) {
-      canAddToSelection = 1;
+      canAddToSelection = true;
     } else if (firstSel.isMobileObject() !== 0) {
       const t = firstSel.getOwner();
       if (t === screen.world.getLocalPlayer()) {
-        canAddToSelection = 1;
+        canAddToSelection = true;
       }
     }
-    if (canAddToSelection !== 0 && clicked.isMobileObject() !== 0) {
+    if (canAddToSelection && clicked.isMobileObject() !== 0) {
       const t = clicked.getOwner();
       if (t === screen.world.getLocalPlayer()) {
-        canAddToSelection = 1;
+        canAddToSelection = true;
       } else {
-        canAddToSelection = 0;
+        canAddToSelection = false;
       }
     } else {
-      canAddToSelection = 0;
+      canAddToSelection = false;
     }
     if (clicked.getKind() === KIND.ROAD || clicked.getKind() === KIND.EMPTY_LOT) {
-      canAddToSelection = 0;
+      canAddToSelection = false;
       clicked = 0;
     }
-    if ((keyFlags & MK_SHIFT) !== 0 && canAddToSelection !== 0) {
+    if ((keyFlags & MK_SHIFT) !== 0 && canAddToSelection) {
       toggleObjectSelection(screen, clicked as CMapObject);   // canAddToSelection is 0 where clicked was cleared
     } else {
       selectOnly(screen, clicked);
@@ -651,7 +651,7 @@ function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, k
 // onMouseButtonUp, rubberBandState 2 (a drag): orders the band's corners and turns them into map coordinates, then
 // selects the local player's units inside it, collectors excepted (the selection stays as it is when there are none).
 function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: number) {
-  let selectedAny = 0;
+  let selectedAny = false;
   // rubber-band end point, clamped to the view rectangle
   setRubberBandEndInView(screen, mx, mouseY);
   // order the corners
@@ -682,10 +682,10 @@ function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: numb
           && screen.rubberBandStartY < screenY
           && ((unit.getPickHeight() + screen.rubberBandEndY) | 0) > screenY
           && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-        if (selectedAny !== 0) {
+        if (selectedAny) {
           toggleObjectSelection(screen, unit);
         } else {
-          selectedAny = 1;
+          selectedAny = true;
           selectOnly(screen, unit);
         }
       }

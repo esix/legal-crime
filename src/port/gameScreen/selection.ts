@@ -114,9 +114,9 @@ export function handleObjectNotification(screen: CGameScreen, flags: number, obj
 // once), and centres the view on it.
 /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
 export function selectNextObject(screen: CGameScreen) {
-  let passedCurrent = 0;
-  let wrapped = 0;
-  let found = 0;
+  let passedCurrent = false;
+  let wrapped = false;
+  let found = false;
   if (screen.isSyncWindowShown !== 0) {
     return;
   }
@@ -137,50 +137,50 @@ export function selectNextObject(screen: CGameScreen) {
     }
     if (!keep) {
       current = 0;
-      passedCurrent = 1;
+      passedCurrent = true;
     }
   } else {
-    passedCurrent = 1;
+    passedCurrent = true;
   }
   const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
   let candidate = list.seek(LIST_OP.FIRST, 0);
-  if (candidate !== 0 && passedCurrent === 0) {
+  if (candidate !== 0 && !passedCurrent) {
     for (;;) {
       if (current !== 0 && candidate === current) {
-        passedCurrent = 1;
+        passedCurrent = true;
       }
       candidate = list.seek(LIST_OP.NEXT, 0);
-      if (candidate === 0 && wrapped === 0) {
-        wrapped = 1;
+      if (candidate === 0 && !wrapped) {
+        wrapped = true;
         candidate = list.seek(LIST_OP.FIRST, 0);
       }
       if (candidate === 0) break;
-      if (passedCurrent !== 0) break;
+      if (passedCurrent) break;
     }
   }
-  wrapped = 0;
+  wrapped = false;
   if (candidate !== 0) {
     for (;;) {
       if (candidate.getUnitType() === UNIT_TYPE.COLLECTOR) {
         candidate = list.seek(LIST_OP.NEXT, 0);
-        if (candidate === 0 && wrapped === 0) {
+        if (candidate === 0 && !wrapped) {
           appendErrorLog("Next search Courier! Roll over", 5107);
-          wrapped = 1;
+          wrapped = true;
           candidate = list.seek(LIST_OP.FIRST, 0);
         }
       } else {
         if (candidate.isAlive() !== 0 && candidate.getOwner() !== 0) {
-          found = 1;
+          found = true;
         } else {
           candidate = list.seek(LIST_OP.NEXT, 0);
-          if (candidate === 0 && wrapped === 0) {
-            wrapped = 1;
+          if (candidate === 0 && !wrapped) {
+            wrapped = true;
             candidate = list.seek(LIST_OP.FIRST, 0);
           }
         }
       }
       if (candidate === 0) break;
-      if (found !== 0) break;
+      if (found) break;
     }
   }
   if (candidate === 0) {

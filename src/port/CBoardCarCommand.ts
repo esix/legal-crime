@@ -20,7 +20,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
           if (host.getKind() !== KIND.CHARACTER) {
             const occupants = (this.actor as CCharacter).getHostObject().getOccupantList();
             if (occupants) {
-              let boarded = 0;
+              let boarded = false;
               let occupant = occupants.seek(LIST_OP.FIRST, 0);
               if (occupant) {
                 do {
@@ -28,7 +28,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
                     if ((occupant as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {
                       // A UNIT_TYPE.CADILLAC character is always a CCadillac, the only class with boardPassenger.
                       if ((occupant as CCadillac).boardPassenger(this.actor as CCharacter)) {
-                        boarded = 1;
+                        boarded = true;
                       }
                     }
                   }
@@ -36,7 +36,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
                   if (!occupant) {
                     break;
                   }
-                } while (boarded === 0);
+                } while (!boarded);
               }
             }
           }

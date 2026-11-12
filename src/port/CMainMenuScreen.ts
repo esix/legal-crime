@@ -124,15 +124,15 @@ export class CMainMenuScreen {
           if ((animIds[slot] | 0) < 0) {
             animFrames[slot] = 0;
             const animId = ((readTickCount() | 0) % 0x1a) | 0;  // `| 0` folds a JS -0 remainder to 0
-            let inUse = 0;
+            let inUse = false;
             let j = 0;                                // index into slotAnimIds
             do {
               if (animIds[j] === animId) {
-                inUse = 1;
+                inUse = true;
               }
               j = j + 1;
             } while (j < 5);
-            if (inUse === 0) {
+            if (!inUse) {
               animIds[slot] = animId;
             }
           } else {

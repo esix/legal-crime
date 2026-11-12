@@ -63,7 +63,7 @@ export class CGameList {
     // Original: sub_43e113 at 0x43e113
     /** Inserts a game record at its position for the current sort mode. */
     insertSorted(item: CGameSessionInfo) {
-      let atHead = 1;
+      let atHead = true;
       // where the item goes: BACK (no record sorts after it), else before the first record it sorts before (FRONT
       // when that is the head, BEFORE the cursor otherwise)
       let insertMode;
@@ -129,10 +129,10 @@ export class CGameList {
             }
           }
           if (greater) {
-            insertMode = (atHead !== 0) ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE;
+            insertMode = atHead ? LIST_INSERT.FRONT : LIST_INSERT.BEFORE;
             break;
           }
-          atHead = 0;
+          atHead = false;
           cur = this.gameRecords.moveNext();
           if (cur === 0) {
             insertMode = LIST_INSERT.BACK;

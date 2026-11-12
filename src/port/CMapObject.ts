@@ -411,7 +411,7 @@ export abstract class CMapObject extends CGameObject {
               const scatterChance = this.getScatterChance();
               if (int16(scatterRoll) < int16(scatterChance)) {
                 const aimPos = cellPos;
-                let found = 0;
+                let found = false;
                 let scatterX = 0;                   // x of the candidate cell
                 let scatterY = 0;                   // y of the candidate cell
                 do {
@@ -420,16 +420,16 @@ export abstract class CMapObject extends CGameObject {
                   if (this.world.isCellInMapBounds(packPos(scatterX, scatterY))) {
                     const ownPos = this.getPosition();
                     if (posX(ownPos) !== scatterX) {
-                      found = 1;
+                      found = true;
                     } else {
                       // (the original reads the position again for y)
                       const ownPosForY = this.getPosition();
                       if (posY(ownPosForY) !== scatterY) {
-                        found = 1;
+                        found = true;
                       }
                     }
                   }
-                } while (found === 0);
+                } while (!found);
                 victim = this.world.getStaticObjectAt(packPos(scatterX, scatterY));
                 if ((victim as CStaticObject).getFirstOccupant()) {
                   victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;

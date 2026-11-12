@@ -66,26 +66,26 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
             let player: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
             if (player !== 0) {
                 do {
-                    let isRecipient = 0;
+                    let isRecipient = false;
                     // a player of the target's message group; for a group target only a live one
                     const group = CHAT_TARGET_GROUPS[int16(screen.textEntryMode)];
                     if (group !== undefined && player.getMessageGroup() === group &&
                         (group === 0 || player.isAlive() !== 0)) {
-                        isRecipient = 1;
+                        isRecipient = true;
                     }
                     if (screen.world.getLocalPlayer() === player) {
-                        isRecipient = 1;
+                        isRecipient = true;
                     }
-                    if (isRecipient !== 0 && (packet as CPacket).appendChatRecipientId(player.getPlayerNumber()) === 0) {
-                        let cont = 0;                   // 1 = continue with the next player
+                    if (isRecipient && (packet as CPacket).appendChatRecipientId(player.getPlayerNumber()) === 0) {
+                        let continueWithNext = false;
                         if (comm.sendPacket(packet as CPacket) !== 0) {
                             packet = new CPacket().initPacket();
                             packet.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
                             if (packet.appendChatRecipientId(player.getPlayerNumber()) !== 0) {
-                                cont = 1;
+                                continueWithNext = true;
                             }
                         }
-                        if (!cont) {
+                        if (!continueWithNext) {
                             packet.destroy(1);
                             closeChatEntry(screen);
                             return;

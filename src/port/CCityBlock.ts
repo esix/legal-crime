@@ -58,7 +58,7 @@ export class CCityBlock extends CBlockBase {
     // exit: without a legal row for the asked district and tier it never returns.
     /** Draws random business types until one matches the district/size keys and is legal. */
     pickRandomBusinessType(districtKey: number, sizeKey: number) {
-        let found = 0;
+        let found = false;
         let result = 0;                        // always written before the loop exits
         do {
             const pick = randomBelow(BUSINESS_TYPE_COUNT);
@@ -69,11 +69,11 @@ export class CCityBlock extends CBlockBase {
                 if (tier === 0 || tier === (sizeKey | 0)) {
                     if (bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
                         result = int16(pick);
-                        found = 1;
+                        found = true;
                     }
                 }
             }
-        } while ((found) === 0);
+        } while (!found);
         return result;
     }
 

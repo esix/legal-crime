@@ -297,18 +297,18 @@ export function onObjectAction(character: CCharacter, eventCode: number, sender:
     if (!sender) {
       return;
     }
-    let ok = 0;
+    let favoursSpent = false;
     let typeId = character.unitType;
     if (typeId === UNIT_TYPE.THUG || typeId === UNIT_TYPE.PISTOL_MAN) {
-      if (sender.spendFavoursFor(FAVOUR.ARREST_LOW) !== 0) ok = 1;
+      if (sender.spendFavoursFor(FAVOUR.ARREST_LOW) !== 0) favoursSpent = true;
     }
-    if (!ok) {
+    if (!favoursSpent) {
       typeId = character.unitType;
       if (typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) {
-        if (sender.spendFavoursFor(FAVOUR.ARREST_MID) !== 0) ok = 1;
+        if (sender.spendFavoursFor(FAVOUR.ARREST_MID) !== 0) favoursSpent = true;
       }
     }
-    if (!ok) {
+    if (!favoursSpent) {
       // only tested, never spent (see above)
       if (sender.hasFavoursFor(FAVOUR.ARREST_HIGH) === 0) return;
     }
@@ -325,15 +325,15 @@ export function onObjectAction(character: CCharacter, eventCode: number, sender:
   }
   if (sender.canAfford(SNITCH_PRICE) === 0) return;
   if (character.owner === sender) return;
-  let show = 0;
+  let showMessage = false;
   if (character.world.getLocalPlayer() === sender) {
-    show = 1;
+    showMessage = true;
   } else {
     const owner = character.getOwner();
     const localPlayer = character.world.getLocalPlayer();
-    if (owner === localPlayer) show = 1;
+    if (owner === localPlayer) showMessage = true;
   }
-  if (show) {
+  if (showMessage) {
     const name = character.getTypeName();
     const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x13);   // "%s switches sides."
     const message = format(fmt, name);
@@ -353,17 +353,17 @@ export function issueOrderOnTarget(character: CCharacter, target: CMapObject, mo
     character.issueHudCommandAtCell(UNIT_COMMAND.GO_TO, pos);
     return;
   }
-  let order = 1;                          // 1 = move/attack, 0 = extort (UNIT_COMMAND.EXTORT)
+  let isMoveOrAttack = true;              // false: extort (UNIT_COMMAND.EXTORT)
   if (target.getKind() === KIND.BUSINESS && target.getOwner() !== character.owner &&
       (target as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.FORTIFICATION) {   // KIND.BUSINESS is a CBusinessBuilding
     const player = character.owner;
     if (!player) {
-      order = 0;
+      isMoveOrAttack = false;
     } else if (player.isRacketEconomyEnabled() !== 0) {
-      order = 0;
+      isMoveOrAttack = false;
     }
   }
-  if (order) {
+  if (isMoveOrAttack) {
     if (character.isEnemyAt(target.getPosition()) !== 0) {
       if (modifier !== 0) {
         character.issueHudCommandAtCell(UNIT_COMMAND.FORCE_ATTACK, target.getPosition());

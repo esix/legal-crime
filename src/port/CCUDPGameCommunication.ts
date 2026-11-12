@@ -116,18 +116,18 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
         bindAddr.sinAddr = 0;
         // Divergence: sin_zero is never written in the original (stack garbage); it stays at its initial 0.
         memmove(addrBytes, hostEnt.h_addr_list[0], 4);
-        let bound = 0;
+        let bound = false;
         let portNo: number = NET_PORT.GAME;
         do {
           bindAddr.sinPort = htons(portNo) & 0xffff;
           rc = bind(this.socket, bindAddr, 0x10);
           if (rc === 0) {
-            bound = 1;
+            bound = true;
           }
           portNo = setLo16(portNo, portNo + 1);
-          if ((bound) !== 0) break;
+          if (bound) break;
         } while ((portNo & 0xffff) < NET_PORT.GAME + 1);
-        if ((bound) !== 0) {
+        if (bound) {
           // ntohs
           rc = ntohs(bindAddr.sinPort);
           if ((rc & 0xffff) > NET_PORT.GAME) {
@@ -405,15 +405,15 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // control (dispatchControlPacket), text control (routeMessagePacket) or a game packet (routeGamePacket).
     private dispatchReceivedPackets(): void {
       const slots = this.playerSlots;
-      let anyReceived = 0;                                   // int16 flag
+      let anyReceived = false;                               // an int16 flag in the original
       do {
-        anyReceived = 0;
+        anyReceived = false;
         let slot = this.playerSlots.moveFirst();
         if (slot !== 0) {
           do {
             const packet = slot.popReceivedPacket();
             if (packet !== 0) {
-              anyReceived = 1;
+              anyReceived = true;
               if (packet.isLinkControlMessage() !== 0) {
                 this.dispatchControlPacket(packet);
               } else if (packet.isTextControlMessage() !== 0) {
@@ -425,30 +425,30 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
             slot = slots.moveNext();
           } while (slot !== 0);
         }
-      } while (anyReceived !== 0);
+      } while (anyReceived);
     }
 
     // Helper (not an original function): sends one outgoing packet per slot per pass, until a pass finds none or a send
     // fails.
     private flushOutgoingPackets(): void {
       const slots = this.playerSlots;
-      let anySent = 0;                                       // int16 flag
+      let anySent = false;                                   // an int16 flag in the original
       do {
-        anySent = 0;
+        anySent = false;
         let slot = this.playerSlots.moveFirst();
         while (slot !== 0) {
           const packet = slot.peekOutgoingPacket();
           if (packet !== 0) {
-            anySent = 1;
+            anySent = true;
             if (this.transmitPacketToSlot(packet, slot) === 0) {
-              anySent = 0;
+              anySent = false;
               break;
             }
             slot.markHeadSent();
           }
           slot = slots.moveNext();
         }
-      } while (anySent !== 0);
+      } while (anySent);
     }
 
     // Helper (not an original function): for each slot, resends its overdue packets, and sends a keep-alive when
@@ -949,7 +949,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // and updates the statistics.
     /** When all slots are ready, drains their packets, bumps the turn sequence and updates stats. */
     advanceTurnIfAllReady() {
-      let allReady = 1;                                        // int16 flag
+      let allReady = true;                                     // an int16 flag in the original
       // Original bug: if no TURN_ACK packet was found, the original reads an uninitialised local here; 0 here.
       let turnSequence = 0;                                    // the sync phase of the last TURN_ACK read
       const slots = this.playerSlots;
@@ -957,12 +957,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       if (item !== 0) {
         do {
           if (item.isTurnReady() === 0) {
-            allReady = 0;
+            allReady = false;
           }
           item = slots.moveNext();
         } while (item !== 0);
       }
-      if (allReady === 0) {
+      if (!allReady) {
         return;
       }
       item = slots.moveFirst();

@@ -165,7 +165,7 @@ export class CBusinessBuilding extends CStaticObject {
     setOwner(owner: CPlayer | 0) {
       const oldOwner = this.owner;
       if (oldOwner !== owner) {
-        let changed = 0;
+        let changed = false;
         if (oldOwner !== 0) {
           const localPlayer = this.world.getLocalPlayer();
           const own = this.owner as CPlayer;
@@ -178,19 +178,19 @@ export class CBusinessBuilding extends CStaticObject {
               // JS string, so nothing is overwritten.
               const message = format(fmt, typeName);
               postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, message);
-              changed = 1;
+              changed = true;
             }
           }
         }
         if (this.world.getLocalPlayer() === owner) {
           this.world.addToCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
-          changed = 1;
+          changed = true;
         }
         if (this.owner === 0) {
           this.accumulatedIncome = 0;
         }
         this.owner = owner;
-        if (changed !== 0) {
+        if (changed) {
           this.updateRelation();
         }
       }
@@ -363,16 +363,16 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422070 at 0x422070
     /** Converts to a new business type, adjusts HP and notifies. */
     setBusinessType(businessType: number) {
-      let wasFull = 0;
+      let wasFull = false;
       const oldMaxHp = this.getMaxHitPoints();
       const oldHp = uint16(this.hitPoints);
       if (oldMaxHp === oldHp) {
-        wasFull = 1;
+        wasFull = true;
       }
       this.businessType = businessType | 0;
       const newMaxHp = this.getMaxHitPoints();
       const hp = uint16(this.hitPoints);
-      if (newMaxHp < hp || wasFull !== 0) {
+      if (newMaxHp < hp || wasFull) {
         this.hitPoints = this.getMaxHitPoints() & 0xffff;
       }
       const localPlayer = this.world.getLocalPlayer();
