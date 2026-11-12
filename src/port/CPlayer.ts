@@ -813,7 +813,9 @@ export class CPlayer extends CGameObject {
     /** Returns the income multiplier for an illegal kind (set by recomputeEconomy in player/economy.ts). */
     getKindMultiplier(kind: number): number {
       // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not Math.fround);
-      // the original reads the memory after the array. No shipped episode names such a kind.
+      // the original reads the memory after the array. The only caller, CBusinessBuilding.computeIncomeForType, passes
+      // the business's illegal kind and only for a type with income >= 0; the shipped rows of kind 5
+      // (ILLEGAL_KIND.SUPPORT, the one kind past the array) all have a negative income, so none gets here.
       const value = fromDouble(this.kindIncomeMultiplier[kind]);
       return toFloat32(value);
     }
