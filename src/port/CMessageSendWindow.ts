@@ -130,7 +130,8 @@ export class CMessageSendWindow {
 
     // Original: sub_45d3e0 at 0x45d3e0
     // Pass 1 drops icons of players who left; pass 2 blits each icon (the dragged one with the alternate source
-    // rect); pass 3 shows each player's name.
+    // rect); pass 3 shows each player's name. In order: the background, the hovered button (drawHoveredButton), then
+    // the passes (dropLeftPlayers, drawIcons, showPlayerNames).
     /** Draws the background, hovered button and player icons, shows their names; drops dead players. */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
@@ -148,6 +149,14 @@ export class CMessageSendWindow {
       }
       backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
       coverBlit(srcRect, 0x64, 0x64);   // the window hides HTML text drawn before it
+      this.drawHoveredButton(backBuffer, srcRect);
+      this.dropLeftPlayers();
+      this.drawIcons(backBuffer, srcRect);
+      this.showPlayerNames();
+    }
+
+    // drawWindow: blits the OK (hoveredButton 0) or Cancel (1) button in its hovered state.
+    private drawHoveredButton(backBuffer: Surface, srcRect: Rect) {
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
@@ -162,6 +171,11 @@ export class CMessageSendWindow {
         srcRect.bottom = 0x1a9;
         backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1d4);
       }
+    }
+
+    // drawWindow, pass 1: removes and destroys the icons whose player has left (getPlayerNameIfPresent gives 0),
+    // starting over from the first icon after each removal.
+    private dropLeftPlayers() {
       const pruneList = this.playerItems;
       let item = pruneList.moveFirst();
       if (item !== 0) {
@@ -175,12 +189,16 @@ export class CMessageSendWindow {
           }
         } while (item !== 0);
       }
+    }
+
+    // drawWindow, pass 2: blits each icon at its position, the dragged one from the alternate source rect.
+    private drawIcons(backBuffer: Surface, srcRect: Rect) {
       srcRect.left = 0xc8;
       srcRect.top = 0x190;
       srcRect.right = 0xe6;
       srcRect.bottom = 0x1ae;
       const iconList = this.playerItems;
-      item = iconList.moveFirst();
+      let item = iconList.moveFirst();
       if (item !== 0) {
         do {
           if (this.draggedItem === item) {
@@ -199,12 +217,16 @@ export class CMessageSendWindow {
           item = iconList.moveNext();
         } while (item !== 0);
       }
+    }
+
+    // drawWindow, pass 3: shows each player's name under its icon.
+    private showPlayerNames() {
       // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
       // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y +
       // 0x1e, at most 0x96 wide.
       const names: IconName[] = [];
       const nameList = this.playerItems;
-      item = nameList.moveFirst();
+      let item = nameList.moveFirst();
       if (item !== 0) {
         do {
           const name = item.getPlayerNameIfPresent();
