@@ -137,8 +137,11 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_4298b0 at 0x4298b0
-    // (The original copies the time into a CPtr it is given and returns that.)
-    /** Returns the command's timestamp (moveStartTime). */
+    /**
+     * Returns the command's timestamp (moveStartTime).
+     *
+     * (The original copies the time into a CPtr it is given and returns that.)
+     */
     getTimestamp(): number {
         return this.moveStartTime.value >>> 0;
     }
@@ -158,8 +161,11 @@ export class CUnitOrderCommand extends CMovementCommand {
     }
 
     // Original: sub_429ae0 at 0x429ae0
-    // Default constructor used by the command factory.
-    /** Default constructor (CUnitOrderCommand). */
+    /**
+     * Default constructor (CUnitOrderCommand).
+     *
+     * Default constructor used by the command factory.
+     */
     initUnitOrderCommandDefault(): this {
       this.initMovementCommandDefault();
       setClass(this, CUnitOrderCommand);

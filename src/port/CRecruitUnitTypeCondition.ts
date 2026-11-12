@@ -36,8 +36,11 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
     }
 
     // Original: sub_463750 at 0x463750
-    // Returns this.
-    /** Constructor (CRecruitUnitTypeCondition). */
+    /**
+     * Constructor (CRecruitUnitTypeCondition).
+     *
+     * Returns this.
+     */
     initRecruitUnitTypeCondition(ownerPlayer: CPlayer | 0, unitTypeId: number): this {
       this.initVictoryCondition();
       setClass(this, CRecruitUnitTypeCondition);

@@ -31,9 +31,12 @@ export class CVideoPlayer {
     }
 
     // Original: sub_468215 at 0x468215
-    // Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
-    // window for "<dir><file>", centres it on (0x190, 0x12c) and starts it (MCI_PLAY). Returns 1 / 0.
-    /** Creates and centres the MCI window for the video from the registry path; returns 1/0. */
+    /**
+     * Creates and centres the MCI window for the video from the registry path; returns 1/0.
+     *
+     * Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
+     * window for "<dir><file>", centres it on (0x190, 0x12c) and starts it (MCI_PLAY). Returns 1 / 0.
+     */
     openVideoWindow(parentHwnd: MainWindow | 0, hInstance: HostModule | 0) {
       // cbData (out-param of RegQueryValueExA)
       const dataSize = localRef(0xff);

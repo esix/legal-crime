@@ -173,8 +173,11 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_4068a6 at 0x4068a6
-    // fontIndex is a FONT; + TEXT_BOX_ALT_COLOR (100) selects the alternate colour.
-    /** Sets position/size/font and the capacity, and empties the text. */
+    /**
+     * Sets position/size/font and the capacity, and empties the text.
+     *
+     * fontIndex is a FONT; + TEXT_BOX_ALT_COLOR (100) selects the alternate colour.
+     */
     configureTextBox(capacity: number, x: number, y: number, width: number, fontIndex: number, height: number) {
         const font = fontIndex | 0;
         this.x = x | 0;
@@ -193,8 +196,11 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_406928 at 0x406928
-    // Signed compares.
-    /** Returns 1 if (x, y) lies within the widget rect, else 0. */
+    /**
+     * Returns 1 if (x, y) lies within the widget rect, else 0.
+     *
+     * Signed compares.
+     */
     containsPoint(x: number, y: number) {
         let inside;
         if (this.x > (x | 0)
@@ -209,8 +215,11 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_406960 at 0x406960
-    // Original bug: a text longer than the capacity overflows the buffer in the original (strcpy).
-    /** Sets the text, puts the caret at its end and scrolls to the start. */
+    /**
+     * Sets the text, puts the caret at its end and scrolls to the start.
+     *
+     * Original bug: a text longer than the capacity overflows the buffer in the original (strcpy).
+     */
     setText(text: CText | 0) {
         if (this.text === 0) {
             return;
@@ -249,8 +258,11 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_41ef90 at 0x41ef90
-    // Called on the app's focused widget.
-    /** Returns the widget kind tag. */
+    /**
+     * Returns the widget kind tag.
+     *
+     * Called on the app's focused widget.
+     */
     getWidgetKind() {
         return this.widgetKind;
     }
@@ -284,8 +296,11 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_45d080 at 0x45d080
-    // Element destructor of a CTextWidget array (called by the vector destructor with flags 2). Returns this.
-    /** Runs the CTextWidget dtor and frees the object when bit 0 of the flags is set. */
+    /**
+     * Runs the CTextWidget dtor and frees the object when bit 0 of the flags is set.
+     *
+     * Element destructor of a CTextWidget array (called by the vector destructor with flags 2). Returns this.
+     */
     destroyArrayElement(deleteFlags: number) {
       this.destructTextBox();
       if ((deleteFlags & 1) !== 0) {

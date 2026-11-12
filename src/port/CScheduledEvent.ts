@@ -25,22 +25,31 @@ export class CScheduledEvent extends CObjectRef {
     }
 
     // Original: sub_4175e0 at 0x4175e0
-    // (The original copies the time into a CPtr it is given and returns that.)
-    /** Returns the event's scheduled time. */
+    /**
+     * Returns the event's scheduled time.
+     *
+     * (The original copies the time into a CPtr it is given and returns that.)
+     */
     getEventTime(): number {
         return this.scheduledTime.value;
     }
 
     // Original: sub_417600 at 0x417600
-    // The original returns only a 16-bit value; callers never use the upper half.
-    /** Returns the event code. */
+    /**
+     * Returns the event code.
+     *
+     * The original returns only a 16-bit value; callers never use the upper half.
+     */
     getEventCode() {
         return this.eventCode;
     }
 
     // Original: sub_417620 at 0x417620
-    // Only the low 16 bits of code are kept.
-    /** Constructor (CScheduledEvent). */
+    /**
+     * Constructor (CScheduledEvent).
+     *
+     * Only the low 16 bits of code are kept.
+     */
     initScheduledEvent(targetObj: CGameObject, code: number, time: number): this {
         this.initObjectRef(targetObj);
         this.scheduledTime.value = time >>> 0;  // CPtr u32

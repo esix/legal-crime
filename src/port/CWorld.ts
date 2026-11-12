@@ -151,11 +151,12 @@ export class CWorld {
     episodeIndex = 0;                                                                                              // +0x50a int16, index into EPISODE_FILE_NAMES of the loaded episode
 
     // Original: sub_43ab22 at 0x43ab22
-    // The id is read as an unsigned 16-bit value.
     /**
      * Return world object for id from the object table, or 0 if out of range. The table holds objects of every
      * class; callers cast to the class they know the id refers to (the original casts too). A cell grid id other
      * than EMPTY_CELL_ID names a CStaticObject (a removed object's cells are overwritten before they are read).
+     *
+     * The id is read as an unsigned 16-bit value.
      */
     getObjectById(id: number): CGameObject | 0 {
         if (uint16(this.objectCount) > uint16(id)) {
@@ -180,8 +181,11 @@ export class CWorld {
     }
 
     // Original: sub_404c00 at 0x404c00
-    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
-    /** Returns the local player's number */
+    /**
+     * Returns the local player's number
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
+     */
     getLocalPlayerNumber() {
         return this.localPlayerNumber;
     }
@@ -199,22 +203,31 @@ export class CWorld {
     }
 
     // Original: sub_414ba0 at 0x414ba0
-    // Divergence: the original returns only the low byte; the upper bytes of its return register are stale.
-    /** Returns the current lockstep sync phase byte */
+    /**
+     * Returns the current lockstep sync phase byte
+     *
+     * Divergence: the original returns only the low byte; the upper bytes of its return register are stale.
+     */
     getSyncPhase() {
         return this.syncPhase;
     }
 
     // Original: sub_414cd0 at 0x414cd0
-    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
-    /** Returns the map width in cells */
+    /**
+     * Returns the map width in cells
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
+     */
     getMapWidth() {
         return this.mapWidth;
     }
 
     // Original: sub_414cf0 at 0x414cf0
-    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
-    /** Returns the map height in cells */
+    /**
+     * Returns the map height in cells
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
+     */
     getMapHeight() {
         return this.mapHeight;
     }
@@ -233,17 +246,24 @@ export class CWorld {
     }
 
     // Original: sub_414ed0 at 0x414ed0
-    // Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. Every
-    // caller sign-extends the low 16 bits.
-    /** Returns the int16 half map width (W/2). */
+    /**
+     * Returns the int16 half map width (W/2).
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. Every
+     * caller sign-extends the low 16 bits.
+     */
     getHalfMapWidth() {
         return this.halfMapWidth;
     }
 
-    /** The next step toward the goal: a DIRECTION, STEP_RESULT.AT_GOAL or STEP_RESULT.BLOCKED (world/pathfinding.ts). */
+    /**
+     * The next step toward the goal: a DIRECTION, STEP_RESULT.AT_GOAL or STEP_RESULT.BLOCKED (world/pathfinding.ts).
+     */
     chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) { return chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
 
-    /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts). */
+    /**
+     * Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts).
+     */
     findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null { return findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
 
     // Original: sub_437260 at 0x437260
@@ -259,8 +279,11 @@ export class CWorld {
     }
 
     // Original: sub_43a7c0 at 0x43a7c0
-    // Non-deleting destructor.
-    /** Destructor: frees all objects, object table, map grid, scheduler and category lists */
+    /**
+     * Destructor: frees all objects, object table, map grid, scheduler and category lists
+     *
+     * Non-deleting destructor.
+     */
     destroy() {
         setClass(this, CWorld);
         for (let i = 0; i < this.objectCount; i++) {
@@ -327,8 +350,11 @@ export class CWorld {
     }
 
     // Original: sub_43a990 at 0x43a990
-    // Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
-    /** Assigns the next object id, stores it in the table, stamps static footprints */
+    /**
+     * Assigns the next object id, stores it in the table, stamps static footprints
+     *
+     * Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
+     */
     registerObject(object: CGameObject) {
         if (!(uint16(this.objectCount) < MAX_OBJECTS)) {
             appendErrorLog("Maximum number of objects exceeded.", 1317);
@@ -345,12 +371,13 @@ export class CWorld {
         }
     }
 
-    // Part of registerObject in the original.
     /**
      * Stamps the new static object's id (objectCount - 1) over its footprint: the cells (x - size, x] x (y - size, y]
      * from its position, column by column from x down. The object found in each covered cell is removed from its
      * parent block, if it has one. The new object then gets the parent block of the last object found (or none,
      * setParentBlock) and joins it (addOccupant).
+     *
+     * Part of registerObject in the original.
      */
     private stampFootprint(placed: CStaticObject) {
         let block: CCityBlock | 0 = 0;
@@ -436,8 +463,11 @@ export class CWorld {
     }
 
     // Original: sub_43abd0 at 0x43abd0
-    // The time budget is in GetTickCount ticks.
-    /** Dispatches due scheduler events until the tick time or per-tick event budget runs out */
+    /**
+     * Dispatches due scheduler events until the tick time or per-tick event budget runs out
+     *
+     * The time budget is in GetTickCount ticks.
+     */
     runSchedulerTick(timeBudget: number) {
         let keepGoing = true;
         const lastPhase = this.lastAppliedSyncPhase;
@@ -559,7 +589,10 @@ export class CWorld {
     pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) { return pickUniqueRandomName(this, nameKind, owner); }
 
     // Original: sub_43b1d8 at 0x43b1d8
-    /** Sets isEpisodeLoaded; if isLocalPlayerJoined and isMapLoaded are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
+    /**
+     * Sets isEpisodeLoaded; if isLocalPlayerJoined and isMapLoaded are set too, notifies callback(0,
+     * NOTIFY.WORLD_LOADED).
+     */
     markEpisodeLoaded() {
         this.isEpisodeLoaded = 1;
         if (this.isLocalPlayerJoined !== 0 && this.isMapLoaded !== 0) {
@@ -569,7 +602,10 @@ export class CWorld {
     }
 
     // Original: sub_43b210 at 0x43b210
-    /** Sets isMapLoaded; if isEpisodeLoaded and isLocalPlayerJoined are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
+    /**
+     * Sets isMapLoaded; if isEpisodeLoaded and isLocalPlayerJoined are set too, notifies callback(0,
+     * NOTIFY.WORLD_LOADED).
+     */
     markMapLoaded(): void {
         this.isMapLoaded = 1;
         if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0) {
@@ -597,8 +633,11 @@ export class CWorld {
     }
 
     // Original: sub_43b297 at 0x43b297
-    // A scheduled command gets FACTORY_EVENT.EXECUTE.
-    /** Sends the command to the output channel (network game) or executes it now / schedules it next hour */
+    /**
+     * Sends the command to the output channel (network game) or executes it now / schedules it next hour
+     *
+     * A scheduled command gets FACTORY_EVENT.EXECUTE.
+     */
     issueCommand(command: CFactoryObject) {
         if (this.isNetworkGame !== 0) {
             command.onBeforeIssue();
@@ -631,8 +670,11 @@ export class CWorld {
     }
 
     // Original: sub_43b354 at 0x43b354
-    // Does nothing outside a network game.
-    /** Reads one command from the input channel and executes or schedules it; 1 if read */
+    /**
+     * Reads one command from the input channel and executes or schedules it; 1 if read
+     *
+     * Does nothing outside a network game.
+     */
     receiveNetworkCommand() {
         if (this.isNetworkGame === 0) {
             return 0;
@@ -654,10 +696,11 @@ export class CWorld {
     }
 
     // Original: sub_43b3e1 at 0x43b3e1
-    // The first argument is never read.
     /**
      * Single player only (startsOwnTurns): counts an ack of the current phase; when every player has acked and the
      * local turn is done, issues CTurnBeginControl for the next phase.
+     *
+     * The first argument is never read.
      */
     acknowledgeSyncPhase(unused1: number, phase: number) {
         if (this.startsOwnTurns !== 0) {
@@ -705,8 +748,11 @@ export class CWorld {
     }
 
     // Original: sub_43b677 at 0x43b677
-    // The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in a network game.
-    /** Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player. */
+    /**
+     * Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player.
+     *
+     * The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in a network game.
+     */
     eliminatePlayerWithMessage(player: CPlayer) {
         this.invokeNotifyCallback(player, NOTIFY.PLAYER_ELIMINATED);
         if (this.isNetworkGame !== 0) {
@@ -723,9 +769,12 @@ export class CWorld {
     }
 
     // Original: sub_43b711 at 0x43b711
-    // In a network game it then checks the remaining players (WORLD_LIST.PLAYERS) for the end of the game (messages
-    // TEXT_GROUP.WORLD 3 and 4).
-    /** Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks. */
+    /**
+     * Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks.
+     *
+     * In a network game it then checks the remaining players (WORLD_LIST.PLAYERS) for the end of the game (messages
+     * TEXT_GROUP.WORLD 3 and 4).
+     */
     removePlayerAndCheckVictory(player: CPlayer) {
         this.unregisterObject(player);
         if (this.isNetworkGame === 0) {
@@ -779,17 +828,23 @@ export class CWorld {
     }
 
     // Original: sub_43bc06 at 0x43bc06
-    // Only the low words of x and y are used.
-    /** Searches growing squares around (x, y) for an unoccupied road cell; returns that road object. */
+    /**
+     * Searches growing squares around (x, y) for an unoccupied road cell; returns that road object.
+     *
+     * Only the low words of x and y are used.
+     */
     findFreeRoadCellNearXY(x: number, y: number) {
         return this.findFreeRoadCellNear(int16(x), int16(y), false);
     }
 
-    // The search loop of findFreeRoadCellNearObject, findFreeUnrestrictedRoadCellNearObject and findFreeRoadCellNearXY
-    // (the original has a copy in each). Each pass scans the whole filled square from origin - radius to origin + radius,
-    // column by column, so inner cells are tested again and the found cell follows that order. It has no other exit (the
-    // counters are int16 and wrap; only after that wrap can negRadius > radius skip a pass).
-    /** Searches growing squares around (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly. */
+    /**
+     * Searches growing squares around (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly.
+     *
+     * The search loop of findFreeRoadCellNearObject, findFreeUnrestrictedRoadCellNearObject and findFreeRoadCellNearXY
+     * (the original has a copy in each). Each pass scans the whole filled square from origin - radius to origin +
+     * radius, column by column, so inner cells are tested again and the found cell follows that order. It has no other
+     * exit (the counters are int16 and wrap; only after that wrap can negRadius > radius skip a pass).
+     */
     private findFreeRoadCellNear(originX: number, originY: number, unrestrictedOnly: boolean): CRoad {
         let radius = 1;
         let negRadius = -1;
@@ -824,8 +879,11 @@ export class CWorld {
     }
 
     // Original: sub_43bce0 at 0x43bce0
-    // The footprint is anchored at the object's position and extends to lower x/y.
-    /** Fills the building's square footprint with new CEmptyLot objects, then removes the building. */
+    /**
+     * Fills the building's square footprint with new CEmptyLot objects, then removes the building.
+     *
+     * The footprint is anchored at the object's position and extends to lower x/y.
+     */
     replaceBuildingWithEmptyLots(building: CStaticObject) {
         for (let offX = 0; offX < building.getFootprintSize(); offX++) {
             for (let offY = 0; offY < building.getFootprintSize(); offY++) {
@@ -853,9 +911,12 @@ export class CWorld {
     }
 
     // Original: sub_43bdb7 at 0x43bdb7
-    // A position is free when its cell object has no owner. Picks randomly when isRandomStart is set.
-    // (The original stores the position through a pointer and returns 1, or 0 when there is none.)
-    /** Picks an unowned start position (random or first): its packed cell, or null if none is free. */
+    /**
+     * Picks an unowned start position (random or first): its packed cell, or null if none is free.
+     *
+     * A position is free when its cell object has no owner. Picks randomly when isRandomStart is set.
+     * (The original stores the position through a pointer and returns 1, or 0 when there is none.)
+     */
     pickFreeStartPosition(): number | null {
         let freeCount = 0;
         for (let i = 0; i < this.startPositionCount; i++) {
@@ -894,8 +955,11 @@ export class CWorld {
     }
 
     // Original: sub_43bee0 at 0x43bee0
-    // The message is string TEXT_GROUP.WORLD 5 with the local player's name, shown at the local player's HQ.
-    /** Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position. */
+    /**
+     * Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position.
+     *
+     * The message is string TEXT_GROUP.WORLD 5 with the local player's name, shown at the local player's HQ.
+     */
     showWelcomeMessageAtLocalHq() {
         this.gameRunning = 1;
         let hqPos = NO_HQ_POS;
@@ -943,9 +1007,12 @@ export class CWorld {
     }
 
     // Original: sub_43c113 at 0x43c113
-    // Divergence: the original keeps the upper half of the index in the upper half of the result; its callers
-    // truncate the result to 16 bits, so the port returns the 16-bit value.
-    /** Returns the legalization level of an illegal kind (legalizationLevels). */
+    /**
+     * Returns the legalization level of an illegal kind (legalizationLevels).
+     *
+     * Divergence: the original keeps the upper half of the index in the upper half of the result; its callers
+     * truncate the result to 16 bits, so the port returns the 16-bit value.
+     */
     getLegalizationLevel(illegalKind: number) {
         return uint16(this.legalizationLevels[illegalKind]);
     }
@@ -969,9 +1036,12 @@ export class CWorld {
     }
 
     // Original: sub_43c1b2 at 0x43c1b2
-    // Walks the victory conditions (WORLD_LIST.VICTORY_CONDITIONS) until one reports the episode end; whether it is
-    // a victory for the local player selects SUCCESSTEXT or FAILURETEXT from the current episode file.
-    /** On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks. */
+    /**
+     * On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks.
+     *
+     * Walks the victory conditions (WORLD_LIST.VICTORY_CONDITIONS) until one reports the episode end; whether it is
+     * a victory for the local player selects SUCCESSTEXT or FAILURETEXT from the current episode file.
+     */
     checkVictoryConditionsAndEndEpisode() {
         const list = this.getCategoryList(WORLD_LIST.VICTORY_CONDITIONS);
         let cond = list.seek(LIST_OP.FIRST, 0);
@@ -1004,8 +1074,12 @@ export class CWorld {
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
     computeVisibilityArea(visBuffer: Uint8Array, packedCenter: PackedPos, radius: number) { return computeVisibilityArea(this, visBuffer, packedCenter, radius); }
 
-    // The start of every constructor (initHostWorld, initJoiningWorld, initSinglePlayerWorld; the original repeats the code in each).
-    /** Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags. */
+    /**
+     * Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags.
+     *
+     * The start of every constructor (initHostWorld, initJoiningWorld, initSinglePlayerWorld; the original repeats the
+     * code in each).
+     */
     private initCoreState(startsOwnTurns: number) {
         // 16 CObLists, constructor at 0x414bc0
         crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList<CGameObject | CVictoryCondition>) => list.initObList(), 0);
@@ -1025,8 +1099,12 @@ export class CWorld {
         this.isMapLoaded = 0;
     }
 
-    // The middle part of every constructor, after initCoreState (and initHostWorld / initJoiningWorld's initError = 0).
-    /** Sets isNetworkGame and the defaults, creates the scheduler, the object table and the timer object, whose first event is at time 0. */
+    /**
+     * Sets isNetworkGame and the defaults, creates the scheduler, the object table and the timer object, whose first
+     * event is at time 0.
+     *
+     * The middle part of every constructor, after initCoreState (and initHostWorld / initJoiningWorld's initError = 0).
+     */
     private initTablesAndTimer() {
         this.isNetworkGame = 1;
         this.startingMoney = 0;
@@ -1058,8 +1136,11 @@ export class CWorld {
         this.scheduler.seekFirstEvent();
     }
 
-    // Part of every constructor (the original repeats the code in each), after localPlayerNumber.
-    /** Starts the turn bookkeeping: sync phase 0, one player, no acks, local turn not done, session id 0. */
+    /**
+     * Starts the turn bookkeeping: sync phase 0, one player, no acks, local turn not done, session id 0.
+     *
+     * Part of every constructor (the original repeats the code in each), after localPlayerNumber.
+     */
     private initTurnState() {
         this.syncPhase = 0;
         this.playerCount = 1;
@@ -1068,8 +1149,11 @@ export class CWorld {
         this.localSessionId = 0;
     }
 
-    // Part of initHostWorld and initJoiningWorld (the original repeats the code in each).
-    /** Creates the command streams of a network game on the comm: commandInput, then commandOutput. */
+    /**
+     * Creates the command streams of a network game on the comm: commandInput, then commandOutput.
+     *
+     * Part of initHostWorld and initJoiningWorld (the original repeats the code in each).
+     */
     private createCommandStreams(comm: GameCommunication | 0) {
         const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
         this.commandInput = input;
@@ -1078,8 +1162,11 @@ export class CWorld {
     }
 
     // Original: sub_43a100 at 0x43a100
-    /** Constructor (CWorld): a network game, on the hosting machine. */
-    // comm is the app's communication object (0 only outside network games, which never create this world).
+    /**
+     * Constructor (CWorld): a network game, on the hosting machine.
+     *
+     * comm is the app's communication object (0 only outside network games, which never create this world).
+     */
     initHostWorld(comm: GameCommunication | 0): this {
         this.initCoreState(0);
         this.initError = 0;
@@ -1093,9 +1180,12 @@ export class CWorld {
     }
 
     // Original: sub_43a365 at 0x43a365
-    // The second argument is never read (the only caller passes 0).
-    /** Constructor (CWorld): a network game, on a joining machine. */
-    // comm is the app's communication object (0 only outside network games, which never create this world).
+    /**
+     * Constructor (CWorld): a network game, on a joining machine.
+     *
+     * The second argument is never read (the only caller passes 0).
+     * comm is the app's communication object (0 only outside network games, which never create this world).
+     */
     initJoiningWorld(comm: GameCommunication | 0, unused: number): this {
         this.initCoreState(0);
         this.initError = 0;
@@ -1109,9 +1199,12 @@ export class CWorld {
     }
 
     // Original: sub_43a5a7 at 0x43a5a7
-    // The second argument is never read. The only caller passes (1, 0, 0), so the path with keepNetworkFlag set, which
-    // leaves isNetworkGame on, never runs.
-    /** Constructor (CWorld): a single-player episode. */
+    /**
+     * Constructor (CWorld): a single-player episode.
+     *
+     * The second argument is never read. The only caller passes (1, 0, 0), so the path with keepNetworkFlag set, which
+     * leaves isNetworkGame on, never runs.
+     */
     initSinglePlayerWorld(startsOwnTurns: number, unused: number, keepNetworkFlag: number): this {
         this.initCoreState(startsOwnTurns | 0);
         this.initTablesAndTimer();
@@ -1148,7 +1241,10 @@ export class CWorld {
     }
 
     // Original: sub_43b1a0 at 0x43b1a0
-    /** Sets isLocalPlayerJoined; if isEpisodeLoaded and isMapLoaded are set too, notifies callback(0, NOTIFY.WORLD_LOADED). */
+    /**
+     * Sets isLocalPlayerJoined; if isEpisodeLoaded and isMapLoaded are set too, notifies callback(0,
+     * NOTIFY.WORLD_LOADED).
+     */
     markLocalPlayerJoined(): void {
         this.isLocalPlayerJoined = 1;
         if (this.isEpisodeLoaded !== 0 && this.isMapLoaded !== 0) {
@@ -1157,11 +1253,12 @@ export class CWorld {
     }
 
     // Original: sub_43b500 at 0x43b500
-    // Issues CAssignPlayerNumberControl, CAddPlayerControl ("Player") and CJoinConfirmedControl with the
-    // incremented player counter.
     /**
      * Only while startsOwnTurns is set, that is never in a network game: issues player-creation commands with the next
      * player number for a session.
+     *
+     * Issues CAssignPlayerNumberControl, CAddPlayerControl ("Player") and CJoinConfirmedControl with the
+     * incremented player counter.
      */
     addNetworkPlayer(sessionId: number) {
         if (this.startsOwnTurns !== 0) {
@@ -1189,8 +1286,11 @@ export class CWorld {
     }
 
     // Original: sub_43b626 at 0x43b626
-    // The command is scheduled with FACTORY_EVENT.EXECUTE at DEMO_TIME_LIMIT_HOURS from time 0.
-    /** Schedules a CDemoTimeoutCommand for the player DEMO_TIME_LIMIT_HOURS (54000 game minutes) from time 0. */
+    /**
+     * Schedules a CDemoTimeoutCommand for the player DEMO_TIME_LIMIT_HOURS (54000 game minutes) from time 0.
+     *
+     * The command is scheduled with FACTORY_EVENT.EXECUTE at DEMO_TIME_LIMIT_HOURS from time 0.
+     */
     scheduleDemoTimeout(player: CPlayer) {
         const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
@@ -1215,8 +1315,11 @@ export class CWorld {
     }
 
     // Original: sub_43c052 at 0x43c052
-    // The message is TEXT_GROUP.WORLD 6 when reasonFlag is set, else 7.
-    /** Prints a left/dropped message for a live player with that id and removes it. */
+    /**
+     * Prints a left/dropped message for a live player with that id and removes it.
+     *
+     * The message is TEXT_GROUP.WORLD 6 when reasonFlag is set, else 7.
+     */
     dropPlayerById(playerId: number, reasonFlag: number) {
         const player = this.findPlayerById(playerId);
         if (player === 0) {
@@ -1253,8 +1356,11 @@ export class CWorld {
 }
 
 // Original: sub_43c300 at 0x43c300
-// Called only from the CWorld destructor. Uses the CObList deleting destructor at 0x414c40.
-/** Destroys the world's 16 embedded CObList elements. */
+/**
+ * Destroys the world's 16 embedded CObList elements.
+ *
+ * Called only from the CWorld destructor. Uses the CObList deleting destructor at 0x414c40.
+ */
 export function destroyWorldObListArray(obLists: CObList<CGameObject | CVictoryCondition>[]) {
     crtVecDtor(obLists, 0x14, 0x10, (list: CObList<CGameObject | CVictoryCondition>, flags: number) => list.destroyList(flags));
     return;

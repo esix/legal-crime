@@ -42,8 +42,11 @@ export class CTurnBeginControl extends CControl {
     }
 
     // Original: sub_4047c0 at 0x4047c0
-    // Default constructor used by the control factory.
-    /** Default constructor (CTurnBeginControl). */
+    /**
+     * Default constructor (CTurnBeginControl).
+     *
+     * Default constructor used by the control factory.
+     */
     initTurnBeginControlDefault(): this {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined

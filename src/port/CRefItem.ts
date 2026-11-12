@@ -12,8 +12,11 @@ export class CRefItem {
     refCount = 0;   // +0x06 int16
 
     // Original: sub_417590 at 0x417590
-    // Shared by 26 vtables.
-    /** Return the key used for ordered list insertion (always 0) */
+    /**
+     * Return the key used for ordered list insertion (always 0)
+     *
+     * Shared by 26 vtables.
+     */
     getSortKey() {
         return 0;
     }
@@ -43,15 +46,21 @@ export class CRefItem {
     }
 
     // Original: sub_41f7f0 at 0x41f7f0
-    // Nothing frees the object at 0.
-    /** Decrements the reference count without freeing. */
+    /**
+     * Decrements the reference count without freeing.
+     *
+     * Nothing frees the object at 0.
+     */
     release() {
         this.refCount = int16(this.refCount - 1);
     }
 
     // Original: sub_4176c0 at 0x4176c0
-    // Only the low 16 bits of the tag are used.
-    /** Constructor (CRefItem). */
+    /**
+     * Constructor (CRefItem).
+     *
+     * Only the low 16 bits of the tag are used.
+     */
     initRefItem(tagValue: number): this {
         setClass(this, CRefItem);
         this.tag = int16(tagValue);

@@ -103,8 +103,11 @@ export class CTurnSyncTimer extends CGameObject {
       return result;
     }
 
-    // Part of onTimerEvent in the original (two copies).
-    /** Issues this period's CTurnAckControl for the local player, unless it was sent already or there is none. */
+    /**
+     * Issues this period's CTurnAckControl for the local player, unless it was sent already or there is none.
+     *
+     * Part of onTimerEvent in the original (two copies).
+     */
     sendTurnAckOnce() {
       if (this.hasSentTurnAck === 0 && this.world.getLocalPlayer() !== 0) {
         const ack = new CTurnAckControl();

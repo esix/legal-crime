@@ -68,8 +68,11 @@ export class CTileSet {
     }
 
     // Original: sub_4376c3 at 0x4376c3
-    // operator delete is a no-op shim and the freed pointers stay in the object.
-    /** Destroys all tiles and frees the tile and image-surface pointer arrays. */
+    /**
+     * Destroys all tiles and frees the tile and image-surface pointer arrays.
+     *
+     * operator delete is a no-op shim and the freed pointers stay in the object.
+     */
     destroyTileSet(): void {
       const tiles = this.tiles;
       if (tiles !== 0) {
@@ -88,8 +91,11 @@ export class CTileSet {
     }
 
     // Original: sub_437780 at 0x437780
-    // Clips against the clip rectangle and draws onto the app's back buffer.
-    /** Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect. */
+    /**
+     * Blits a tile frame (-1 = global frame) centred at x, bottom at y, clipped to the clip rect.
+     *
+     * Clips against the clip rectangle and draws onto the app's back buffer.
+     */
     drawSprite(tileIndex: number, centerX: number, bottomY: number, frame: number) {
       let destX = centerX | 0;
       let destY = bottomY | 0;
@@ -171,10 +177,13 @@ export class CTileSet {
     }
 
     // Original: sub_437950 at 0x437950
-    // The file holds the image count, one line per image (its file name in Pics\), the tile count and one line per
-    // tile (see CTile.parseTileLine). Returns 0 on success or an error code (1..0xf); errors go to lc.err with the
-    // line number.
-    /** Loads the tile definition file and its images; returns 0 on success or an error code. */
+    /**
+     * Loads the tile definition file and its images; returns 0 on success or an error code.
+     *
+     * The file holds the image count, one line per image (its file name in Pics\), the tile count and one line per
+     * tile (see CTile.parseTileLine). Returns 0 on success or an error code (1..0xf); errors go to lc.err with the
+     * line number.
+     */
     loadTileFile(fileName: string) {
       const file = TextFile.open(fileName);
       if (!file) {
@@ -250,10 +259,13 @@ export class CTileSet {
     }
 
     // Original: sub_438085 at 0x438085
-    // Reloads the images of a tile set that is already loaded (the original redrew each bitmap into its existing
-    // surface; here each surface is replaced). The first line (image count) is read but not parsed. Returns 0 on
-    // success or an error code (1, 2, 5..8).
-    /** Re-reads the tile file's image list and reloads each picture. */
+    /**
+     * Re-reads the tile file's image list and reloads each picture.
+     *
+     * Reloads the images of a tile set that is already loaded (the original redrew each bitmap into its existing
+     * surface; here each surface is replaced). The first line (image count) is read but not parsed. Returns 0 on
+     * success or an error code (1, 2, 5..8).
+     */
     reloadTileImages(fileName: string) {
       const file = TextFile.open(fileName);
       if (!file) {

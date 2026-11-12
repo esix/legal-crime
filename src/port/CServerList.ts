@@ -124,8 +124,11 @@ export class CServerList {
     }
 
     // Original: sub_45f1e8 at 0x45f1e8
-    // Moves every item into a temporary CList, then re-inserts each with insertSorted.
-    /** Changes the sort mode and re-sorts all records by reinserting them. */
+    /**
+     * Changes the sort mode and re-sorts all records by reinserting them.
+     *
+     * Moves every item into a temporary CList, then re-inserts each with insertSorted.
+     */
     setSortMode(mode: number) {
       const tmpList = new CList<CGameServerEntry>();
       tmpList.initList();

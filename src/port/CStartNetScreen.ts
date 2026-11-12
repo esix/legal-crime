@@ -84,8 +84,11 @@ export class CStartNetScreen {
     }
 
     // Original: sub_433db0 at 0x433db0
-    // Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
-    /** Ctor: builds widgets/lists, loads the TEXT_GROUP.START_NET game type names, sets scroll bars and the chat port. */
+    /**
+     * Ctor: builds widgets/lists, loads the TEXT_GROUP.START_NET game type names, sets scroll bars and the chat port.
+     *
+     * Returns this. Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
+     */
     initStartNetScreen(): this {
       this.sessionScrollBar.initScrollBar();
       this.tickerMessages.initTickerTextList();
@@ -187,9 +190,12 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434366 at 0x434366
-    // If the chat input holds a non-empty string, builds a CDatagram message from it and queues it in
-    // pendingMessages; then clears the input.
-    /** Queues the typed chat text as a reliable LOBBY_CHAT to the lobby chat server, then clears the input. */
+    /**
+     * Queues the typed chat text as a reliable LOBBY_CHAT to the lobby chat server, then clears the input.
+     *
+     * If the chat input holds a non-empty string, builds a CDatagram message from it and queues it in
+     * pendingMessages; then clears the input.
+     */
     sendChatInput() {
       const text = this.chatInput.getText();
       const config = G.app.getConfig();
@@ -221,9 +227,12 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434460 at 0x434460
-    // Loads Pics\StartNet.bmp into backgroundSurface and Pics\StartNBu.bmp into buttonsSurface and hands them to the
-    // three scroll bars. Returns 1, or 0 on failure.
-    /** Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success. */
+    /**
+     * Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success.
+     *
+     * Loads Pics\StartNet.bmp into backgroundSurface and Pics\StartNBu.bmp into buttonsSurface and hands them to the
+     * three scroll bars. Returns 1, or 0 on failure.
+     */
     loadScreenSurfaces() {
       // "Pics\StartNet.bmp"
       let surface = loadPictureSurface("Pics\\StartNet.bmp");
@@ -245,11 +254,14 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4345f1 at 0x4345f1
-    // State machine on leaveState (-1/0/1) while lobbySlot >= 0: state 0 queues a LOBBY_LEAVE message in
-    // pendingMessages and goes to state 1; state 1 resets chatLines, lobbySlot, lobbyServerAddress and the state.
-    // Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
-    // is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
-    /** Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and the server's address. */
+    /**
+     * Leave state machine: queues a LOBBY_LEAVE, then resets chat, slot and the server's address.
+     *
+     * State machine on leaveState (-1/0/1) while lobbySlot >= 0: state 0 queues a LOBBY_LEAVE message in
+     * pendingMessages and goes to state 1; state 1 resets chatLines, lobbySlot, lobbyServerAddress and the state.
+     * Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
+     * is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
+     */
     stepLobbyLeave(): void {
       readTickCount();                                    // kept: the original calls it and ignores the result
       // sign of the 16-bit value
@@ -288,9 +300,12 @@ export class CStartNetScreen {
     }
 
     // Original: sub_434720 at 0x434720
-    // Per-frame draw/update of the screen. Returns 3 when the back buffer or a surface is missing, else chosenButton
-    // when leaveState < 0 after stepLobbyLeave, else 0.
-    /** Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3. */
+    /**
+     * Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3.
+     *
+     * Per-frame draw/update of the screen. Returns 3 when the back buffer or a surface is missing, else chosenButton
+     * when leaveState < 0 after stepLobbyLeave, else 0.
+     */
     updateAndDraw() {
       const backBuffer = G.app.getBackBuffer();
       const gameList = G.app.getGameList();
@@ -340,8 +355,11 @@ export class CStartNetScreen {
     }
 
     // Original: sub_435f75 at 0x435f75
-    // x and y are read as zero-extended words. Every exit returns 0.
-    /** Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode. */
+    /**
+     * Mouse click: selects session/player rows, toggles lists, presses buttons, sets sort mode.
+     *
+     * x and y are read as zero-extended words. Every exit returns 0.
+     */
     handleMouseDown(x: number, y: number) {
       const mouseY = uint16(y);
       const gameList = G.app.getGameList();
@@ -402,8 +420,11 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436502 at 0x436502
-    // x and y are read as words.
-    /** Mouse release: forwards (x, y, released) to the three scroll bar widgets. */
+    /**
+     * Mouse release: forwards (x, y, released) to the three scroll bar widgets.
+     *
+     * x and y are read as words.
+     */
     handleMouseUp(x: number, y: number) {
       const mouseX = uint16(x);
       const mouseY = uint16(y);
@@ -413,8 +434,11 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436560 at 0x436560
-    // x and y are read as words.
-    /** Mouse move: tracks hovered button (hover sound) and drags the three scroll bars. */
+    /**
+     * Mouse move: tracks hovered button (hover sound) and drags the three scroll bars.
+     *
+     * x and y are read as words.
+     */
     handleMouseMove(x: number, y: number) {
       const mouseX = uint16(x);
       const mouseY = uint16(y);
@@ -451,8 +475,11 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4366a5 at 0x4366a5
-    // packet is a CDatagram.
-    /** Handles a lobby packet: acks lobby messages, chat lines, player list, ticker messages, acks; frees it. */
+    /**
+     * Handles a lobby packet: acks lobby messages, chat lines, player list, ticker messages, acks; frees it.
+     *
+     * packet is a CDatagram.
+     */
     handleNetworkPacket(packet: CDatagram): void {
       const listComm = G.app.getListCommunication();
       // Original bug: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
@@ -502,8 +529,11 @@ export class CStartNetScreen {
     }
 
     // Original: sub_4368a0 at 0x4368a0
-    // Periodic connect/retry step.
-    /** Joins the selected server's lobby (LOBBY_JOIN), or every 5 s sends a LOBBY_PLAYER keep-alive and prunes players. */
+    /**
+     * Joins the selected server's lobby (LOBBY_JOIN), or every 5 s sends a LOBBY_PLAYER keep-alive and prunes players.
+     *
+     * Periodic connect/retry step.
+     */
     updateLobbyConnection(): void {
       const config = G.app.getConfig();
       G.app.getListCommunication();                       // kept: the original calls it and ignores the result
@@ -569,8 +599,11 @@ export class CStartNetScreen {
     }
 
     // Original: sub_436ae2 at 0x436ae2
-    // Periodic state check.
-    /** Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window. */
+    /**
+     * Tracks server replies; after 5 silent ticks shows a 'server unreachable' info window.
+     *
+     * Periodic state check.
+     */
     checkServerReachable(): void {
       G.app.getListCommunication();                       // kept: the original calls these two getters and
       G.app.getGameList();                                // ignores the results
@@ -614,9 +647,12 @@ export class CStartNetScreen {
 }
 
 // Original: sub_434340 at 0x434340
-// A member function of the screen in the original (like CJoinGameScreen.prepareSurfaces); a free function here,
-// called by application/menuScreens.ts and windowMessages.ts.
-/** Loads the start-net screen surfaces; returns 1 on success, else 0. */
+/**
+ * Loads the start-net screen surfaces; returns 1 on success, else 0.
+ *
+ * A member function of the screen in the original (like CJoinGameScreen.prepareSurfaces); a free function here,
+ * called by application/menuScreens.ts and windowMessages.ts.
+ */
 export function prepareStartNetScreen(screen: CStartNetScreen) {
   const loaded = screen.loadScreenSurfaces();
   // 0 if loaded == 0, else 1

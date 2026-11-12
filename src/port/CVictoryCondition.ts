@@ -33,8 +33,11 @@ export class CVictoryCondition {
     }
 
     // Original: sub_4635b0 at 0x4635b0
-    // Sets the class only.
-    /** Constructor (CVictoryCondition). */
+    /**
+     * Constructor (CVictoryCondition).
+     *
+     * Sets the class only.
+     */
     initVictoryCondition(): this {
       setClass(this, CVictoryCondition);
       return this;

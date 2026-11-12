@@ -223,8 +223,11 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439370 at 0x439370
-    // Shares its vtable slot with the mobiles' getDrawOffset, which draw() calls on occupants.
-    /** Income of a business-table entry, scaled by condition, district and owner bonuses (0 default). */
+    /**
+     * Income of a business-table entry, scaled by condition, district and owner bonuses (0 default).
+     *
+     * Shares its vtable slot with the mobiles' getDrawOffset, which draw() calls on occupants.
+     */
     computeIncomeForType(businessType: number) {
       return 0;
     }
@@ -287,8 +290,11 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439550 at 0x439550
-    // The original increments the counter as a 16-bit value.
-    /** Counts occupants in the child list that are alive. */
+    /**
+     * Counts occupants in the child list that are alive.
+     *
+     * The original increments the counter as a 16-bit value.
+     */
     countLiveOccupants() {
       let count = 0;
       const list = this.occupants;
@@ -337,8 +343,11 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_430220 at 0x430220
-    // Used for deserialisation. Does not set cellPos / parentBlock and leaves hitPoints at 0.
-    /** Default constructor (CStaticObject). */
+    /**
+     * Default constructor (CStaticObject).
+     *
+     * Used for deserialisation. Does not set cellPos / parentBlock and leaves hitPoints at 0.
+     */
     initStaticObjectDefault(): this {
       this.initMapObjectDefault();
       this.occupants.items.initList();

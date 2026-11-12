@@ -27,8 +27,11 @@ export class CRelayGame {
     useState = 0;                        // +0x88
 
     // Original: sub_442432 at 0x442432
-    // Array element constructor, run for all 1000 sessions.
-    /** Element constructor: clears the in-use flag at +0x88; returns this. */
+    /**
+     * Element constructor: clears the in-use flag at +0x88; returns this.
+     *
+     * Array element constructor, run for all 1000 sessions.
+     */
     initPoolEntry(): this {
         this.useState = 0;
         return this;
@@ -87,9 +90,12 @@ export class CRelayGame {
     }
 
     // Original: sub_4426d0 at 0x4426d0
-    // Writes the message[0] + 1 bytes of the Pascal-style message at file offset logLength and stores the new end
-    // offset in logLength (returned).
-    /** Writes a Pascal-style message at the session log's end offset and updates it. */
+    /**
+     * Writes a Pascal-style message at the session log's end offset and updates it.
+     *
+     * Writes the message[0] + 1 bytes of the Pascal-style message at file offset logLength and stores the new end
+     * offset in logLength (returned).
+     */
     appendRecord(message: Uint8Array) {
       const recordLen = (cbyte(message, 0) + 1) | 0;
       this.logLength = (this.logFile as BinaryFile).writeAt(this.logLength, message, recordLen);
@@ -97,9 +103,12 @@ export class CRelayGame {
     }
 
     // Original: sub_442750 at 0x442750
-    // When turnDoneCount has reached connectedPlayerCount, resets it, advances currentTurn modulo 0x80, formats it
-    // into a turn message and appends that to the log file.
-    /** When all players are ready, bumps the session turn and logs a turn message. */
+    /**
+     * When all players are ready, bumps the session turn and logs a turn message.
+     *
+     * When turnDoneCount has reached connectedPlayerCount, resets it, advances currentTurn modulo 0x80, formats it
+     * into a turn message and appends that to the log file.
+     */
     advanceTurn() {
       const msgBuffer = new Uint8Array(0x100);            // char[0x100] local
       const doneCount = this.turnDoneCount;

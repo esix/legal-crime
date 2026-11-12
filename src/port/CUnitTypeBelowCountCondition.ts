@@ -48,8 +48,11 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     }
 
     // Original: sub_464025 at 0x464025
-    // The limit is stored as a 16-bit value.
-    /** Constructor (CUnitTypeBelowCountCondition). */
+    /**
+     * Constructor (CUnitTypeBelowCountCondition).
+     *
+     * The limit is stored as a 16-bit value.
+     */
     initUnitTypeBelowCountCondition(ownerPlayer: CPlayer | 0, unitTypeId: number, limit: number): this {
       this.initVictoryCondition();
       setClass(this, CUnitTypeBelowCountCondition);

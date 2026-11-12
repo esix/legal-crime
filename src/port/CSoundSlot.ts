@@ -19,8 +19,11 @@ export class CSoundSlot {
     soundBuffer: Sound | 0 = 0;       // +0x104
 
     // Original: sub_408550 at 0x408550
-    // Used as the vector-constructor callback for the application's slot array.
-    /** Constructor: clears the wave path, the format and the sound; returns this. */
+    /**
+     * Constructor: clears the wave path, the format and the sound; returns this.
+     *
+     * Used as the vector-constructor callback for the application's slot array.
+     */
     initSoundSlot(): this {
         this.wavePath = "";
         this.waveFormat = 0;
@@ -85,8 +88,11 @@ export class CSoundSlot {
     }
 
     // Original: sub_4089a0 at 0x4089a0
-    // Any other level (unsigned > 14) gives full volume.
-    /** Applies volume level 0..14 to the sound. */
+    /**
+     * Applies volume level 0..14 to the sound.
+     *
+     * Any other level (unsigned > 14) gives full volume.
+     */
     setVolumeLevel(level: number) {
         if (this.soundBuffer === 0) {
             return;
@@ -103,8 +109,11 @@ export class CSoundSlot {
     }
 
     // Original: sub_41ee40 at 0x41ee40
-    // Used as the vector-destructor callback for the application's slot array.
-    /** Scalar-deleting destructor: releases the sound and frees memory when flag bit 0 is set. */
+    /**
+     * Scalar-deleting destructor: releases the sound and frees memory when flag bit 0 is set.
+     *
+     * Used as the vector-destructor callback for the application's slot array.
+     */
     destroySoundSlot(deleteFlags: number) {
         this.releaseSound();
         if ((deleteFlags & 1) !== 0) {
@@ -115,8 +124,11 @@ export class CSoundSlot {
 }
 
 // Original: sub_41ee10 at 0x41ee10
-// Destructor of the application's CSoundSlot[SOUND_SLOT_COUNT] array.
-/** Destroys the application's SOUND_SLOT_COUNT sound slots. */
+/**
+ * Destroys the application's SOUND_SLOT_COUNT sound slots.
+ *
+ * Destructor of the application's CSoundSlot[SOUND_SLOT_COUNT] array.
+ */
 export function destroySoundSlotArray(slots: CSoundSlot[]) {
     crtVecDtor(slots, 0x108, SOUND_SLOT_COUNT, (slot: CSoundSlot, flags: number) => slot.destroySoundSlot(flags));
 }

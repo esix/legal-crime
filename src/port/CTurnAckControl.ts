@@ -44,8 +44,11 @@ export class CTurnAckControl extends CControl {
     }
 
     // Original: sub_404700 at 0x404700
-    // Default constructor used by the control factory (id 4).
-    /** Default constructor (CTurnAckControl). */
+    /**
+     * Default constructor (CTurnAckControl).
+     *
+     * Default constructor used by the control factory (id 4).
+     */
     initTurnAckControlDefault(): this {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined

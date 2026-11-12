@@ -126,8 +126,11 @@ export class CUpgradeBusinessCommand extends CCommand {
     }
 
     // Original: sub_4302e0 at 0x4302e0
-    // Used by the command factory.
-    /** Default constructor (CUpgradeBusinessCommand). */
+    /**
+     * Default constructor (CUpgradeBusinessCommand).
+     *
+     * Used by the command factory.
+     */
     initUpgradeBusinessCommandDefault(): this {
       this.initCommand(0);
       this.startTime.clearValue();

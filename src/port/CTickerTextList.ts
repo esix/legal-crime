@@ -60,8 +60,12 @@ export class CTickerTextList {
     }
 
     // Original: sub_45c4e4 at 0x45c4e4
-    // A duplicate record is not deleted here.
-    /** Appends a CTickerText made from the record (it takes the record and deletes it) unless the same message is already listed. */
+    /**
+     * Appends a CTickerText made from the record (it takes the record and deletes it) unless the same message is
+     * already listed.
+     *
+     * A duplicate record is not deleted here.
+     */
     addItemIfAbsent(item: CDatagram) {
       let messageItem = this.messages.moveFirst();
       while (messageItem !== 0) {

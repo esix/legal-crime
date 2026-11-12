@@ -29,8 +29,11 @@ export class CSetAllianceCommand extends CCommand {
     }
 
     // Original: sub_430410 at 0x430410
-    // Default constructor used by the command factory.
-    /** Default constructor (CSetAllianceCommand). */
+    /**
+     * Default constructor (CSetAllianceCommand).
+     *
+     * Default constructor used by the command factory.
+     */
     initSetAllianceCommandDefault(): this {
       this.initCommand(0);
       setClass(this, CSetAllianceCommand);

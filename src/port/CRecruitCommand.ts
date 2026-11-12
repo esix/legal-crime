@@ -163,8 +163,11 @@ export class CRecruitCommand extends CCommand {
     }
 
     // Original: sub_430310 at 0x430310
-    // Used by the object factory.
-    /** Default constructor (CRecruitCommand). */
+    /**
+     * Default constructor (CRecruitCommand).
+     *
+     * Used by the object factory.
+     */
     initRecruitCommandDefault(): this {
       this.initCommand(0);
       this.startTime.clearValue();

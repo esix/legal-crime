@@ -58,10 +58,13 @@ export class CScenarioScreen {
     }
 
     // Original: sub_4644a1 at 0x4644a1
-    // Returns this.
-    // On the first construction (G.scenarioTextsLoaded == 0) it fills the 21 episode text records from the episode files
-    // (sections SCENARIONAME / STORYTEXT / OBJECTIVETEXT, and the map name).
-    /** Constructor: builds map list and scroll bar, and loads scenario texts from episode files once. */
+    /**
+     * Constructor: builds map list and scroll bar, and loads scenario texts from episode files once.
+     *
+     * Returns this.
+     * On the first construction (G.scenarioTextsLoaded == 0) it fills the 21 episode text records from the episode
+     * files (sections SCENARIONAME / STORYTEXT / OBJECTIVETEXT, and the map name).
+     */
     initScenarioScreen(): this {
       crtChkstk();
       this.mapList.initMapList();
@@ -97,8 +100,11 @@ export class CScenarioScreen {
     }
 
     // Original: sub_464848 at 0x464848
-    // Clears the app's focused widget and both surface fields, then destroys the embedded scroll bar and map list.
-    /** Clears the surface fields, then destroys the scroll bar and map list. */
+    /**
+     * Clears the surface fields, then destroys the scroll bar and map list.
+     *
+     * Clears the app's focused widget and both surface fields, then destroys the embedded scroll bar and map list.
+     */
     destroyScenarioScreen() {
       G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
@@ -108,9 +114,12 @@ export class CScenarioScreen {
     }
 
     // Original: sub_4648c5 at 0x4648c5
-    // Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
-    // Returns 1 on success, 0 on failure.
-    /** Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0. */
+    /**
+     * Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0.
+     *
+     * Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
+     * Returns 1 on success, 0 on failure.
+     */
     openScreen() {
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
@@ -123,9 +132,12 @@ export class CScenarioScreen {
     }
 
     // Original: sub_464918 at 0x464918
-    // Walks the map list from the first item to the first selected one. Returns "Panic" (0x4916e7) when there is
-    // none, else the item's display text when wantDisplayText != 0, or its name buffer when it is 0.
-    /** Returns the selected map's display text or name, or "Panic" if nothing is selected. */
+    /**
+     * Returns the selected map's display text or name, or "Panic" if nothing is selected.
+     *
+     * Walks the map list from the first item to the first selected one. Returns "Panic" (0x4916e7) when there is
+     * none, else the item's display text when wantDisplayText != 0, or its name buffer when it is 0.
+     */
     getSelectedMapText(wantDisplayText: number) {
       const maps = this.mapList;
       let item = maps.iterateMaps(1);
@@ -148,9 +160,12 @@ export class CScenarioScreen {
     }
 
     // Original: sub_464996 at 0x464996
-    // Loads Pics\ScenDisp.bmp into backgroundSurface and Pics\ScenDiBu.bmp into buttonSurface. Returns 1, or 0 on
-    // failure.
-    /** Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0. */
+    /**
+     * Applies the palette and loads ScenDisp/ScenDiBu bitmaps into surfaces; returns 1 or 0.
+     *
+     * Loads Pics\ScenDisp.bmp into backgroundSurface and Pics\ScenDiBu.bmp into buttonSurface. Returns 1, or 0 on
+     * failure.
+     */
     loadScenarioSurfaces() {
       let surf = loadPictureSurface("Pics\\ScenDisp.bmp");
       this.backgroundSurface = surf;
@@ -166,11 +181,14 @@ export class CScenarioScreen {
     }
 
     // Original: sub_464ae0 at 0x464ae0
-    // Sets the scroll bar's range from the map count (max = count - 13 when count > 13, clamping the value), runs the
-    // scroll bar's auto-repeat, blits ScenDisp.bmp, the static button strip and the hovered button from ScenDiBu.bmp,
-    // a column of 7-pixel steps for the selected index, then shows the selected ScenarioText record's name, story
-    // and objective lines, and finally its map name.
-    /** Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts. */
+    /**
+     * Draws the scenario screen: background, buttons, scroll bar and selected scenario's texts.
+     *
+     * Sets the scroll bar's range from the map count (max = count - 13 when count > 13, clamping the value), runs the
+     * scroll bar's auto-repeat, blits ScenDisp.bmp, the static button strip and the hovered button from ScenDiBu.bmp,
+     * a column of 7-pixel steps for the selected index, then shows the selected ScenarioText record's name, story
+     * and objective lines, and finally its map name.
+     */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const maps = this.mapList;
@@ -247,11 +265,15 @@ export class CScenarioScreen {
     }
 
     // Original: sub_464e46 at 0x464e46
-    // x and y are read as zero-extended words; the compares against the int32 tables are signed.
-    // Up area: increments selectedScenario while it is below SCENARIO.FINAL_EPISODE and below the highest unlocked episode. Down area:
-    // decrements it while > 0. Button areas: blits the pressed button; button 0 also stores selectedScenario into the
-    // config and writes "Capone.config". Then sleeps 250 ms and returns button index + 1. Otherwise returns 0.
-    /** Handles a click: steps scenario index up/down or presses a button; returns button index + 1. */
+    /**
+     * Handles a click: steps scenario index up/down or presses a button; returns button index + 1.
+     *
+     * x and y are read as zero-extended words; the compares against the int32 tables are signed.
+     * Up area: increments selectedScenario while it is below SCENARIO.FINAL_EPISODE and below the highest unlocked
+     * episode. Down area: decrements it while > 0. Button areas: blits the pressed button; button 0 also stores
+     * selectedScenario into the config and writes "Capone.config". Then sleeps 250 ms and returns button index + 1.
+     * Otherwise returns 0.
+     */
     handleMouseDown(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
@@ -306,17 +328,23 @@ export class CScenarioScreen {
     }
 
     // Original: sub_465018 at 0x465018
-    // x and y are read as zero-extended words.
-    /** Forwards a mouse button release to the scroll bar. */
+    /**
+     * Forwards a mouse button release to the scroll bar.
+     *
+     * x and y are read as zero-extended words.
+     */
     handleMouseUp(x: number, y: number) {
       this.scrollBar.dragThumb(uint16(x), uint16(y), 1);
     }
 
     // Original: sub_465040 at 0x465040
-    // x and y are read as zero-extended words; the compares against the int32 button table are signed.
-    // Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries, -1 none),
-    // plays OverButton.wav when it changes to a button, stores it in hoveredButton.
-    /** Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound. */
+    /**
+     * Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound.
+     *
+     * x and y are read as zero-extended words; the compares against the int32 button table are signed.
+     * Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries, -1 none),
+     * plays OverButton.wav when it changes to a button, stores it in hoveredButton.
+     */
     handleMouseMove(x: number, y: number) {
       const my = uint16(y);
       let hovered = -1;

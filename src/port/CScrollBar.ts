@@ -120,8 +120,11 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406a48 at 0x406a48
-    // Auto-repeat step up (pressed part 3).
-    /** Every 250 ms increments value by 1 or step, clamped to the maximum. */
+    /**
+     * Every 250 ms increments value by 1 or step, clamped to the maximum.
+     *
+     * Auto-repeat step up (pressed part 3).
+     */
     repeatStepUp() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
@@ -145,8 +148,11 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406c00 at 0x406c00
-    // Mouse move/drag on the thumb.
-    /** Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release. */
+    /**
+     * Drags the grabbed thumb to the mouse position, clamps value; clears pressed state on release.
+     *
+     * Mouse move/drag on the thumb.
+     */
     dragThumb(mouseX: number, mouseY: number, released: number) {
       let value = this.pressedPart;
       if (value === 0) {
@@ -204,8 +210,11 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406e32 at 0x406e32
-    // The pressed rect is the normal rect shifted right by the given x shift.
-    /** Sets button-1 normal/pressed source rects and recomputes track origin and length. */
+    /**
+     * Sets button-1 normal/pressed source rects and recomputes track origin and length.
+     *
+     * The pressed rect is the normal rect shifted right by the given x shift.
+     */
     setDecButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       this.decButtonSrcRect.left = left;
       this.decButtonSrcRect.top = top;
@@ -219,8 +228,11 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406ed0 at 0x406ed0
-    // The pressed rect is the normal rect shifted right by the given x shift.
-    /** Sets button-2 normal/pressed source rects and recomputes track origin and length. */
+    /**
+     * Sets button-2 normal/pressed source rects and recomputes track origin and length.
+     *
+     * The pressed rect is the normal rect shifted right by the given x shift.
+     */
     setIncButtonSrcRects(left: number, top: number, right: number, bottom: number, pressedShiftX: number) {
       this.incButtonSrcRect.left = left;
       this.incButtonSrcRect.top = top;
@@ -271,10 +283,13 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406f90 at 0x406f90
-    // Returns 0 when the point is outside the bar (or min == max), 2 = button 1, 3 = button 2,
-    // otherwise the pressed part (1 = thumb grabbed, 0 = track click that paged the value). Tries the step buttons
-    // first (pressStepButton), then works out (trackClickOutcome) and applies (applyTrackClickOutcome) a track click.
-    /** Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part. */
+    /**
+     * Mouse press: steps via buttons, grabs thumb or pages on track; returns pressed part.
+     *
+     * Returns 0 when the point is outside the bar (or min == max), 2 = button 1, 3 = button 2,
+     * otherwise the pressed part (1 = thumb grabbed, 0 = track click that paged the value). Tries the step buttons
+     * first (pressStepButton), then works out (trackClickOutcome) and applies (applyTrackClickOutcome) a track click.
+     */
     handleMouseDown(mouseX: number, mouseY: number) {
       if (this.minValue === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
           this.barTop >= mouseY || !(this.barBottom > mouseY)) {
@@ -415,8 +430,11 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_407253 at 0x407253
-    // Auto-repeat step down (pressed part 2).
-    /** Every 250 ms decrements value by 1 or step, clamped to the minimum. */
+    /**
+     * Every 250 ms decrements value by 1 or step, clamped to the minimum.
+     *
+     * Auto-repeat step down (pressed part 2).
+     */
     repeatStepDown() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
@@ -470,8 +488,11 @@ export class CScrollBar extends CTextWidgetBase {
     }
 
     // Original: sub_406996 at 0x406996
-    // Returns this.
-    /** Constructor (CScrollBar). */
+    /**
+     * Constructor (CScrollBar).
+     *
+     * Returns this.
+     */
     initScrollBar(): this {
       this.initTextWidgetBase(1);
       setClass(this, CScrollBar);

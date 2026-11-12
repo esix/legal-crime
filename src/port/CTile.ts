@@ -28,9 +28,12 @@ export class CTile {
     }
 
     // Original: sub_4372e0 at 0x4372e0
-    // Frees the two per-frame arrays (operator delete is a no-op shim here; the pointers stay dangling, as in
-    // the original).
-    /** Frees the per-frame X and Y offset arrays. */
+    /**
+     * Frees the per-frame X and Y offset arrays.
+     *
+     * Frees the two per-frame arrays (operator delete is a no-op shim here; the pointers stay dangling, as in
+     * the original).
+     */
     destroyTile(): void {
       const frameX = this.frameX;
       if (frameX !== 0) {
@@ -86,9 +89,12 @@ export class CTile {
     }
 
     // Original: sub_437450 at 0x437450
-    // Parses "imageIdx width height frames x0 y0 x1 y1 ..." (tokens as nextToken reads them, values by atoi).
-    // Returns 0 on success, or error code 1..8 (5 and 6 were allocation failures).
-    /** Parses "image w h frames x0 y0 ..." text into the tile; returns 0 or error 1..8. */
+    /**
+     * Parses "image w h frames x0 y0 ..." text into the tile; returns 0 or error 1..8.
+     *
+     * Parses "imageIdx width height frames x0 y0 x1 y1 ..." (tokens as nextToken reads them, values by atoi).
+     * Returns 0 on success, or error code 1..8 (5 and 6 were allocation failures).
+     */
     parseTileLine(line: string) {
       if (line.length < 0xc) {
         return 1;

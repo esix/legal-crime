@@ -155,8 +155,11 @@ export class CScheduler {
     }
 
     // Original: sub_416e35 at 0x416e35
-    // `code` is int16; `time` is an unsigned game time in minutes.
-    /** Queue an event (target, code) at the given minute time, creating day storage */
+    /**
+     * Queue an event (target, code) at the given minute time, creating day storage
+     *
+     * `code` is int16; `time` is an unsigned game time in minutes.
+     */
     scheduleEvent(target: CGameObject, code: number, time: number) {
         // minutes -> seconds (32-bit multiply)
         const secondsRef = localRef(Math.imul(time, SCHED_SECONDS_PER_MINUTE));

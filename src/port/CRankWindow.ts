@@ -45,11 +45,14 @@ export class CRankWindow {
     rankBarLengths = new Int32Array(5);   // +0x08 int32[5]
 
     // Original: sub_45fd50 at 0x45fd50
-    // Constructor. The world is only used here (not stored). Returns this.
-    // Phase 1 scans every live player (WORLD_LIST.PLAYERS) and records the min and max over players of: cash, net
-    // income, the count of their units (CHARACTERS) that are not collectors, and the counts of their legal and
-    // illegal businesses (BUILDINGS of KIND.BUSINESS). Phase 2 places the local player on each range as a bar length.
-    /** Computes the local player's rank bar lengths relative to all players' min/max stats. */
+    /**
+     * Computes the local player's rank bar lengths relative to all players' min/max stats.
+     *
+     * Constructor. The world is only used here (not stored). Returns this.
+     * Phase 1 scans every live player (WORLD_LIST.PLAYERS) and records the min and max over players of: cash, net
+     * income, the count of their units (CHARACTERS) that are not collectors, and the counts of their legal and
+     * illegal businesses (BUILDINGS of KIND.BUSINESS). Phase 2 places the local player on each range as a bar length.
+     */
     initGameRank(world: CWorld): this {
       this.surface = 0;
       this.hoveredButton = -1;
@@ -79,9 +82,12 @@ export class CRankWindow {
     }
 
     // Original: sub_460206 at 0x460206
-    // Loads Pics\GameRank.bmp into surface. Returns 1, or 0 if
-    // the surface could not be loaded.
-    /** Loads GameRank.bmp; returns 1 or 0. */
+    /**
+     * Loads GameRank.bmp; returns 1 or 0.
+     *
+     * Loads Pics\GameRank.bmp into surface. Returns 1, or 0 if
+     * the surface could not be loaded.
+     */
     loadSurface() {
       const surf = loadPictureSurface("Pics\\GameRank.bmp");
       this.surface = surf;
@@ -130,9 +136,12 @@ export class CRankWindow {
     }
 
     // Original: sub_4603a2 at 0x4603a2
-    // Only the low 16 bits of x and y are used; the window object itself is not read. If the point lies strictly
-    // inside CLOSE_BOX, plays Click.wav and returns 1; else returns 0.
-    /** If the point is inside the close box, plays a click and returns 1, else 0. */
+    /**
+     * If the point is inside the close box, plays a click and returns 1, else 0.
+     *
+     * Only the low 16 bits of x and y are used; the window object itself is not read. If the point lies strictly
+     * inside CLOSE_BOX, plays Click.wav and returns 1; else returns 0.
+     */
     handleMouseDown(x: number, y: number): number {
       let coord = y & 0xffff;
       if (coord <= CLOSE_BOX.top) return 0;
@@ -145,8 +154,11 @@ export class CRankWindow {
     }
 
     // Original: sub_4603f0 at 0x4603f0
-    // x and y are read as unsigned 16-bit values.
-    /** Updates the hover state over the close box, playing a sound when entering it. */
+    /**
+     * Updates the hover state over the close box, playing a sound when entering it.
+     *
+     * x and y are read as unsigned 16-bit values.
+     */
     handleMouseMove(x: number, y: number) {
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;

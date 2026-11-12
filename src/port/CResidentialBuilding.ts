@@ -55,8 +55,11 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_4024f4 at 0x4024f4
-    // Ties on price are broken by a random coin flip.
-    /** Finds the cheapest eligible business in WORLD_LIST.BUILDINGS and transfers resident spending. */
+    /**
+     * Finds the cheapest eligible business in WORLD_LIST.BUILDINGS and transfers resident spending.
+     *
+     * Ties on price are broken by a random coin flip.
+     */
     spendAtCheapestBusiness() {
       // Original bug: this routine calls vtable slots that do not mean what it expects. The only objects inserted
       // into WORLD_LIST.BUILDINGS are CHotelHQ and CBusinessBuilding:
@@ -178,8 +181,11 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_4023f6 at 0x4023f6
-    // (The original stores the delay in a CPtr it is given, after reading the game time, which it does not use.)
-    /** Returns a random delay below 0x2760 minutes (one week). */
+    /**
+     * Returns a random delay below 0x2760 minutes (one week).
+     *
+     * (The original stores the delay in a CPtr it is given, after reading the game time, which it does not use.)
+     */
     rollShoppingDelay(): number {
       const weekLen = getWeekLengthMinutes();
       return int16(randomBelow(weekLen)) >>> 0;
@@ -195,8 +201,11 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_430200 at 0x430200
-    // Used by the deserialise factory. Does not set inhabitants (loadFromBuffer loads it).
-    /** Default constructor (CResidentialBuilding). */
+    /**
+     * Default constructor (CResidentialBuilding).
+     *
+     * Used by the deserialise factory. Does not set inhabitants (loadFromBuffer loads it).
+     */
     initResidentialBuildingDefault(): this {
       this.initStaticObjectDefault();
       setClass(this, CResidentialBuilding);

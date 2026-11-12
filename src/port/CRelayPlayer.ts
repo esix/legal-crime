@@ -18,8 +18,11 @@ export class CRelayPlayer {
     startOffset = 0;                  // +0x7c
 
     // Original: sub_442930 at 0x442930
-    // Called for every pool entry at startup.
-    /** Element constructor: clears the in-use flag; returns this. */
+    /**
+     * Element constructor: clears the in-use flag; returns this.
+     *
+     * Called for every pool entry at startup.
+     */
     initPoolEntry(): this {
         this.nodeState = 0;
         return this;
@@ -50,8 +53,11 @@ export class CRelayPlayer {
     }
 
     // Original: sub_442945 at 0x442945
-    // Returns this.
-    /** Marks a player node free (state 0). */
+    /**
+     * Marks a player node free (state 0).
+     *
+     * Returns this.
+     */
     markFree() {
       this.nodeState = 0;
       return this;

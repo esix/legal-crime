@@ -37,8 +37,12 @@ export class CStealCommand extends CUnitOrderCommand {
       super.finishCommand();
     }
 
-    // Part of finishCommand in the original.
-    /** At its owner's HQ or collection centre: hands the carried money to the owner (with a message for the local player). */
+    /**
+     * At its owner's HQ or collection centre: hands the carried money to the owner (with a message for the local
+     * player).
+     *
+     * Part of finishCommand in the original.
+     */
     depositCarriedMoney() {
       const destination = this.destination as CMapObject;
       if (destination.getKind() !== KIND.HQ) {
@@ -67,10 +71,11 @@ export class CStealCommand extends CUnitOrderCommand {
       postGameMessage(MESSAGE_KIND.INFO, pos, message);
     }
 
-    // Part of finishCommand in the original.
     /**
      * At another player's business or HQ: takes the business's income or all the HQ owner's cash and carries it,
      * telling the local player when its thief stole or it was robbed.
+     *
+     * Part of finishCommand in the original.
      */
     stealFromDestination() {
       let amount = 0;
@@ -123,8 +128,11 @@ export class CStealCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_42fc60 at 0x42fc60
-    // The fourth argument is never read.
-    /** Constructor (CStealCommand). */
+    /**
+     * Constructor (CStealCommand).
+     *
+     * The fourth argument is never read.
+     */
     initStealCommand(world: CWorld, target: CMapObject, actor: CCharacter, unused: number): this {
       this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE);
       setClass(this, CStealCommand);
@@ -132,8 +140,11 @@ export class CStealCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_430470 at 0x430470
-    // Default constructor used by the command factory.
-    /** Default constructor (CStealCommand). */
+    /**
+     * Default constructor (CStealCommand).
+     *
+     * Default constructor used by the command factory.
+     */
     initStealCommandDefault(): this {
       this.initUnitOrderCommandDefault();
       setClass(this, CStealCommand);

@@ -23,8 +23,11 @@ export class CTickerText extends CRefItem {
     }
 
     // Original: sub_45c2c0 at 0x45c2c0
-    // Takes ownership of the CDatagram and deletes it.
-    /** Constructor (CTickerText). */
+    /**
+     * Constructor (CTickerText).
+     *
+     * Takes ownership of the CDatagram and deletes it.
+     */
     initTickerText(packet: CDatagram): this {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CTickerText);
