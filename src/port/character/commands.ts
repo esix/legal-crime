@@ -358,9 +358,11 @@ export function onObjectAction(character: CCharacter, eventCode: number, sender:
  *
  * A car (CCadillac) inherits this function, but its issueHudCommandAtCell takes only GO_TO (and its
  * canExecuteCommand only GO_TO and UNLOAD). So with a car selected, a right-click does nothing when it resolves to
- * ATTACK or EXTORT: on a cell whose HQ or business, or else whose first unit, is not the car owner's (allied and
- * ownerless ones included; isEnemyAt tests only the owner), and on another owner's or an unowned business. With
- * shift held (FORCE_GO_TO / FORCE_ATTACK) it never does anything.
+ * ATTACK or EXTORT: on another owner's or an unowned business, and on a cell for which isEnemyAt is 1, that is
+ * whose HQ or business is not the car owner's, or else whose first occupant is a KIND.CHARACTER (a unit or a car)
+ * of another owner or none (allied ones included: only the owner is compared). A first occupant of another kind,
+ * such as a police car, does not count, so that click resolves to GO_TO and the car drives there. With shift held
+ * the order is FORCE_GO_TO or FORCE_ATTACK, which the car refuses.
  */
 export function issueOrderOnTarget(character: CCharacter, target: CMapObject, modifier: number) {
   if (character.getUnitType() === UNIT_TYPE.THIEF) {
@@ -541,7 +543,7 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
     setOwnUnitButtons(character, shiftHeld);
   } else {
     if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
-      // Original quirk (not a port slip): it passes the FORCE_GO_TO sprite, label and hotkey here, while
+      // Original quirk: it passes the FORCE_GO_TO sprite, label and hotkey here (not a port slip), while
       // drawInfoPanel shows HUD_SPRITE.POLICE and the "Ask cops to arrest" label.
       setGameHudButton(UNIT_COMMAND.ASK_COPS_TO_ARREST, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][character.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
     } else {
