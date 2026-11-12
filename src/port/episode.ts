@@ -48,7 +48,7 @@ export function readEpisodeSection(sectionName: string, fileName: string, maxLen
 /**
  * Returns the token following MAP in an episode file (the map name).
  *
- * Finds the "MAP" token and returns the next token, or "" when the file or the token is missing.
+ * Returns "" when the file or the token is missing.
  */
 export function readEpisodeMapName(fileName: string): string {
     const file = TextFile.open(fileName);

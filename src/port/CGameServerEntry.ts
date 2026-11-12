@@ -34,8 +34,8 @@ export class CGameServerEntry extends CRefItem {
     /**
      * Constructor (CGameServerEntry).
      *
-     * Constructor from a CDatagram holding a LIST_RECORD record. The packet is deleted only when readServerEntryTexts
-     * succeeds (the early-out keeps it).
+     * From a CDatagram holding a LIST_RECORD record. The packet is deleted only when readServerEntryTexts succeeds (the
+     * early-out keeps it).
      */
     initGameServerEntry(packet: CDatagram): this {
         this.initRefItem(0);                 // CRefItem tag 0
@@ -98,7 +98,7 @@ export class CGameServerEntry extends CRefItem {
     /**
      * Returns the embedded SOCKADDR_IN of a server address-book entry.
      *
-     * Returns the embedded struct object itself (callers copy its 0x10 bytes or compare sin_addr).
+     * The object itself (callers copy its 0x10 bytes or compare sin_addr).
      */
     getSockAddr() {
         return this.address;

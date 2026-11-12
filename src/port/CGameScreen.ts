@@ -349,7 +349,7 @@ export class CGameScreen {
     /**
      * Clears HUD button buttonIndex (0..17) of the 18-button array.
      *
-     * Clears the HUD button's command.
+     * Only its command is cleared.
      */
     clearHudButton(buttonIndex: number) {
       const idx = buttonIndex | 0;
@@ -367,9 +367,8 @@ export class CGameScreen {
     /**
      * Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0.
      *
-     * Creates the 0xc8x0xc8 off-screen surface (minimapSurface), loads the screen resources, selects the first object
-     * of WORLD_LIST.LOCAL_BUILDINGS (or LOCAL_CHARACTERS), centres the view on it and starts the game. Returns 1, or 0
-     * on failure.
+     * The surface is 0xc8 x 0xc8 (minimapSurface); the first object is the first of WORLD_LIST.LOCAL_BUILDINGS (or of
+     * LOCAL_CHARACTERS); it also starts the game. 0 means failure.
      */
     startScreen(display: Display) {
       this.minimapSurface = display.createSurface(0xc8, 0xc8);
@@ -479,10 +478,9 @@ export class CGameScreen {
     /**
      * Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner.
      *
-     * Per-frame update and draw of the game screen: clears/blits the back buffer, prunes the selection and group
-     * lists, draws the panels, ticks the dialogs, scrolls the map, advances the animation of every character
-     * (WORLD_LIST.CHARACTERS), draws the sync/banner windows and handles the sync-timeout banner. Called once per
-     * frame. phaseChanged: the sync phase (the turn) changed since the last frame; the minimap terrain is then redrawn.
+     * It also clears/blits the back buffer first, advances the animation of every character (WORLD_LIST.CHARACTERS) and
+     * draws the sync/banner windows; the lists pruned are the selection and the groups. Called once per frame.
+     * phaseChanged: the sync phase (the turn) changed since the last frame; the minimap terrain is then redrawn.
      */
     runFrame(phaseChanged: number) {
       const backBuffer = G.app.getBackBuffer() as Surface;
@@ -824,7 +822,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
 /**
  * Destroys the game screen's 10 unit-group CObList elements.
  *
- * Array destructor of the game screen's 10 unit-group lists.
+ * The original's array destructor.
  */
 export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
   crtVecDtor(groupLists, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>, flags: number) => list.destroyList(flags));
@@ -834,7 +832,7 @@ export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
 /**
  * Destroys the 12 small HUD buttons (elements 6..17 of the button array).
  *
- * Array destructor of the 12 small buttons (elements 6..17 of the button array).
+ * The original's array destructor.
  */
 export function destroySmallHudButtons(buttons: CHudButton[]) {
   crtVecDtor(buttons, 0x78, 0xc, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
@@ -844,7 +842,7 @@ export function destroySmallHudButtons(buttons: CHudButton[]) {
 /**
  * Destroys the 6 large HUD buttons (elements 0..5 of the button array).
  *
- * Array destructor of the 6 large buttons (elements 0..5).
+ * The original's array destructor.
  */
 export function destroyLargeHudButtons(buttons: CHudButton[]) {
   crtVecDtor(buttons, 0x78, 6, (button: CHudButton, flags: number) => button.destroyHudButton(flags));

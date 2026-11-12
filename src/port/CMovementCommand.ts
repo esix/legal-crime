@@ -204,7 +204,7 @@ export class CMovementCommand extends CCommand {
     /**
      * Constructor (CMovementCommand).
      *
-     * Constructor with no world.
+     * It takes no world.
      */
     initMovementCommandDefault(): this {
       this.initCommand(0);

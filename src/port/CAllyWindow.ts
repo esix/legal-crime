@@ -139,8 +139,8 @@ export class CAllyWindow {
     /**
      * Draws the background, hovered button and player icons, shows their names; drops dead players.
      *
-     * Blits the background and the hovered button, removes and deletes every item whose player is gone, blits each
-     * item's icon (the dragged item with a different source rect), then shows each item's name.
+     * Order: the background and the hovered button; then every item whose player is gone is removed and deleted; then
+     * each item's icon (the dragged item with a different source rect); then the names.
      */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
@@ -276,9 +276,9 @@ export class CAllyWindow {
     /**
      * Drops the dragged icon clamped into its alliance zone and clears the drag.
      *
-     * x and y are read as 16-bit values. Drops the dragged item at (x-15, y-15) clamped into one of four zones
-     * (chosen by the item's current position against the zone split lines), then clears the drag.
-     * Clamp compares read the bounds as int32; clamp loads read them as 16-bit words.
+     * x and y are read as 16-bit values. The item goes to (x-15, y-15), clamped into one of four zones (chosen by the
+     * item's current position against the zone split lines). Clamp compares read the bounds as int32; clamp loads read
+     * them as 16-bit words.
      */
     handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);

@@ -220,9 +220,9 @@ function showVersionMismatchWindow(app: CApp) {
 /**
  * Creates the comm object and connects to the host address; shows errors on failure.
  *
- * If the host address is set, drops everything up to and including its first '/', creates the comm object
- * (server comm or peer-to-peer comm, per shouldUseServerComm) and connects to (hostAddress, hostPort); on connect
- * failure, or when the retry counter exceeds 3, shows a CInfoWindow.
+ * Only if the host address is set; everything up to and including its first '/' is dropped. The comm object is a server
+ * comm or a peer-to-peer comm (shouldUseServerComm), connected to (hostAddress, hostPort); a CInfoWindow shows a
+ * connect failure, or a retry counter above 3.
  */
 export function tryJoinByAddress(app: CApp): void {
     let textBuf = "";

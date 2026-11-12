@@ -103,7 +103,7 @@ export class CScenarioScreen {
     /**
      * Clears the surface fields, then destroys the scroll bar and map list.
      *
-     * Clears the app's focused widget and both surface fields, then destroys the embedded scroll bar and map list.
+     * Before that it clears the app's focused widget. The scroll bar and the map list are embedded objects.
      */
     destroyScenarioScreen() {
       G.app.setFocusedWidget(0);
@@ -117,8 +117,7 @@ export class CScenarioScreen {
     /**
      * Fills the map list, attaches the button surface to the scroll bar, loads bitmaps; returns 1/0.
      *
-     * Fills the map list from Maps\*.map, hands the buttons surface to the scroll bar and loads the surfaces.
-     * Returns 1 on success, 0 on failure.
+     * The maps are Maps\*.map.
      */
     openScreen() {
       let res = this.mapList.scanMapFiles();
@@ -135,8 +134,8 @@ export class CScenarioScreen {
     /**
      * Returns the selected map's display text or name, or "Panic" if nothing is selected.
      *
-     * Walks the map list from the first item to the first selected one. Returns "Panic" (0x4916e7) when there is
-     * none, else the item's display text when wantDisplayText != 0, or its name buffer when it is 0.
+     * The selected item is the first one found walking the map list from its first item; "Panic" is at 0x4916e7.
+     * wantDisplayText != 0 picks the display text, 0 the name buffer.
      */
     getSelectedMapText(wantDisplayText: number) {
       const maps = this.mapList;
@@ -341,9 +340,9 @@ export class CScenarioScreen {
     /**
      * Forwards mouse move to scroll bar, finds hovered button (-1 none), plays hover sound.
      *
-     * x and y are read as zero-extended words; the compares against the int32 button table are signed.
-     * Forwards the move to the scroll bar, finds the hovered button (last match of the 2 entries, -1 none),
-     * plays OverButton.wav when it changes to a button, stores it in hoveredButton.
+     * x and y are read as zero-extended words; the compares against the int32 button table are signed. The hovered
+     * button is the last match of the 2 entries; it is stored in hoveredButton, and the sound (OverButton.wav) plays
+     * when it changes to a button.
      */
     handleMouseMove(x: number, y: number) {
       const my = uint16(y);

@@ -66,7 +66,7 @@ export class CCreditsScreen {
     /**
      * Loads Credit.bmp and CreditBu.bmp; returns 1 or 0.
      *
-     * Loads Pics\Credit.bmp and Pics\CreditBu.bmp. Returns 1, or 0 on failure.
+     * Both are in Pics\; 0 means a load failed.
      */
     loadSurfaces() {
       let surf = loadPictureSurface("Pics\\Credit.bmp");

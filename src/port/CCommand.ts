@@ -93,9 +93,7 @@ export class CCommand extends CFactoryObject {
 
     // Original: sub_426b11 at 0x426b11
     /**
-     * Frees the actor-id, target-id and param heap buffers (pointers left dangling).
-     *
-     * The pointers are not cleared after the free (the original leaves them dangling).
+     * Frees the actor-id, target-id and param heap buffers; the pointers stay dangling, as in the original.
      */
     freeArgLists(): void {
       const actorIds = this.actorIds;

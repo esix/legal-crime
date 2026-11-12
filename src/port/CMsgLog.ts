@@ -81,7 +81,7 @@ export class CMsgLog {
     /**
      * Drops leading messages older than 15 seconds.
      *
-     * Drops leading items whose creation tick + 15000 ms is below the current tick.
+     * Older means creation tick + 15000 ms below the current tick.
      */
     expireOldMessages(): void {
       const now = readTickCount();

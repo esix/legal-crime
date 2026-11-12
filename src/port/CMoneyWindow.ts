@@ -186,8 +186,8 @@ export class CMoneyWindow {
     /**
      * OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0).
      *
-     * x and y are compared as unsigned 16-bit values. Returns 1 (OK button: sends a transfer command per checked
-     * recipient), 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
+     * x and y are compared as unsigned 16-bit values. OK sends one transfer command per checked recipient; a 0 result
+     * toggles a recipient check box when one was hit.
      */
     handleMouseDown(x_: number, y: number) {
       const my = uint16(y);

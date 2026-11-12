@@ -31,8 +31,7 @@ export class CTile {
     /**
      * Frees the per-frame X and Y offset arrays.
      *
-     * Frees the two per-frame arrays (operator delete is a no-op shim here; the pointers stay dangling, as in
-     * the original).
+     * operator delete is a no-op shim here; the pointers stay dangling, as in the original.
      */
     destroyTile(): void {
       const frameX = this.frameX;

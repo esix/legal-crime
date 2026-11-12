@@ -12,8 +12,8 @@ import type { CText } from "../runtime/mem.ts";
 /**
  * Returns leading-space count plus the length of the next space-delimited token.
  *
- * Returns the count of leading spaces plus the length of the following non-space, non-NUL token.
- * text is a byte view starting at the first byte to scan (callers pass a subarray of the input line).
+ * The token ends at a space or NUL. text is a byte view starting at the first byte to scan (callers pass a subarray of
+ * the input line).
  */
 export function measureNextToken(text: Uint8Array | Int8Array): number {
     let len = 0;
@@ -41,9 +41,9 @@ export function measureNextToken(text: Uint8Array | Int8Array): number {
 /**
  * Formats an integer with spaces between 3-digit groups.
  *
- * Formats value with "%ld" and, for 4+ characters, puts a space before every group of three digits counted from
- * the end (never before the first digit; a leading minus stays). The result is also kept in the global
- * G.lastFormattedNumber (the original's static buffer).
+ * Uses "%ld"; with 4+ characters a space goes before every group of three digits counted from the end (never before the
+ * first digit; a leading minus stays). The result is also kept in the global G.lastFormattedNumber (the original's
+ * static buffer).
  */
 export function formatNumberWithSpaces(value: number): string {
     const digits = format("%ld", value);
@@ -64,8 +64,7 @@ export function formatNumberWithSpaces(value: number): string {
 /**
  * Copies src up to the first NUL or newline into dest, NUL-terminates, returns length.
  *
- * Copies characters up to (not including) the first NUL or '\n', writes a terminating NUL and returns the
- * number of characters copied.
+ * The NUL or '\n' itself is not copied; the length returned is the number of characters copied.
  */
 export function copyTextLine(dest: Uint8Array | Int8Array, src: CText): number {
     let count = 0;

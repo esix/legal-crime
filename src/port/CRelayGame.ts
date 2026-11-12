@@ -91,8 +91,8 @@ export class CRelayGame {
     /**
      * Writes a Pascal-style message at the session log's end offset and updates it.
      *
-     * Writes the message[0] + 1 bytes of the Pascal-style message at file offset logLength and stores the new end
-     * offset in logLength (returned).
+     * The message is message[0] + 1 bytes long, written at file offset logLength; the new end offset is stored in
+     * logLength and returned.
      */
     appendRecord(message: Uint8Array) {
       const recordLen = (cbyte(message, 0) + 1) | 0;

@@ -66,8 +66,8 @@ export class CMessageSendWindow {
     /**
      * Constructor: builds a draggable icon per other living player, placed by its message zone.
      *
-     * For every living player except the local one, creates a CMessageSendIcon, appends it to playerItems and
-     * positions it from the zone-origin table of the player's message group and a per-group running counter.
+     * Each icon is a CMessageSendIcon appended to playerItems and placed from the zone-origin table of the player's
+     * message group and a per-group running counter.
      */
     initMessSend(world: CWorld): this {
       this.playerItems.initList();

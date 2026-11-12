@@ -32,7 +32,7 @@ export class CSetAllianceCommand extends CCommand {
     /**
      * Default constructor (CSetAllianceCommand).
      *
-     * Default constructor used by the command factory.
+     * Used by the command factory.
      */
     initSetAllianceCommandDefault(): this {
       this.initCommand(0);

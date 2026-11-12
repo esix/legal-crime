@@ -240,8 +240,7 @@ export class CCadillac extends CCharacter {
     /**
      * Drops every live passenger at the car's host cell and clears seats.
      *
-     * Every live passenger gets the car's host as host, is added to that host's occupants, takes the host's
-     * position, and its seat is cleared.
+     * A passenger's host becomes the car's host: it joins that host's occupants and takes its position.
      */
     unloadPassengers() {
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {

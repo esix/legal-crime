@@ -84,8 +84,7 @@ export class CGameSetupPlayer extends CRefItem {
     /**
      * If the packet is for this player, marks it present, re-parses its fields and deletes the packet.
      *
-     * If the packet's number field matches playerId, sets the presence flag, re-parses the packet into the fields,
-     * deletes it and returns 1; else 0.
+     * The match is the packet's number field against playerId. Returns 1 then, else 0.
      */
     updateFromPacket(packet: CPacket) {
       // isForPlayer reads only the low word of the id

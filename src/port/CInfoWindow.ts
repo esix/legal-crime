@@ -104,9 +104,8 @@ export class CInfoWindow {
     /**
      * Draws the window, buttons, title and either the body lines or the selected tip text.
      *
-     * Blits the window, the button strip (by buttonMode) and the hovered button, then shows the title, the
-     * button labels (string table section 7) and either the 10 body lines (tipIndex == -1) or the 17 tip lines
-     * of TIPTEXT row tipIndex.
+     * The button strip is chosen by buttonMode, with the hovered button blitted over it; the button labels are string
+     * table section 7; the body is 10 lines (tipIndex == -1), the tip text 17 lines of TIPTEXT row tipIndex.
      */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
@@ -191,9 +190,9 @@ export class CInfoWindow {
     /**
      * Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0.
      *
-     * x and y are compared as unsigned 16-bit values. Returns 1 (OK / first button), 2 (second button) or 0.
-     * Plays sound 0 on a hit. The window opens both in the menus and in the game, so the id stays a number: it plays
-     * ButtonClick.wav (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav (SOUND.CLICK) in the game.
+     * x and y are compared as unsigned 16-bit values. 1 is OK (the first button), 2 the second button. Plays sound 0 on
+     * a hit. The window opens both in the menus and in the game, so the id stays a number: it plays ButtonClick.wav
+     * (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav (SOUND.CLICK) in the game.
      */
     handleMouseDown(x: number, y: number) {
       const mx = uint16(x);

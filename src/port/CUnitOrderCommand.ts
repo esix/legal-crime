@@ -164,7 +164,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     /**
      * Default constructor (CUnitOrderCommand).
      *
-     * Default constructor used by the command factory.
+     * Used by the command factory.
      */
     initUnitOrderCommandDefault(): this {
       this.initMovementCommandDefault();

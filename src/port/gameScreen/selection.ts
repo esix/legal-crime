@@ -116,8 +116,7 @@ export function handleObjectNotification(screen: CGameScreen, flags: number, obj
 /**
  * Selects the next eligible object after the current selection (wrapping) and centres on it.
  *
- * Selects the next eligible object of WORLD_LIST.LOCAL_CHARACTERS after the current selection (wrapping around
- * once), and centres the view on it.
+ * The objects are those of WORLD_LIST.LOCAL_CHARACTERS; the search wraps around once.
  */
 export function selectNextObject(screen: CGameScreen) {
   let passedCurrent = false;

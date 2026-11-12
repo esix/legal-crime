@@ -153,9 +153,9 @@ export class CCListCommunication {
     /**
      * Reads LCData.bin and runs the licence handshake against the licence servers.
      *
-     * Called once, from the network thread. Reads "LCData.bin" ("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu")
-     * into licenceId and six local dwords, then runs the licence handshake against the licence servers, posting
-     * its progress and outcome to the incoming queue under the mutex:
+     * Called once, from the network thread. The file's format is "%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu"
+     * (licenceId and six local dwords). The handshake posts its progress and outcome to the incoming queue under the
+     * mutex:
      * - for each licence server (CONNECT_STATUS TRYING_ANOTHER_SERVER when moving on), up to 10 tries: send the
      *   LICENCE_REQUEST (stage 0) or LICENCE_RESPONSE (stages 1 and 2), then wait for replies in steps of
      *   HANDSHAKE_SLEEP_MS (CONNECT_STATUS AUTHENTICATING now and then);
@@ -373,8 +373,8 @@ export class CCListCommunication {
     /**
      * Returns the socket address of the first active list server, else 0.
      *
-     * Returns the address of the first list server whose isActive flag is nonzero, else 0. (The original returns a
-     * pointer to the item's SOCKADDR_IN part; the only caller copies it at once.)
+     * Active means a nonzero isActive flag. (The original returns a pointer to the item's SOCKADDR_IN part; the only
+     * caller copies it at once.)
      */
     findFirstActiveListServerAddress() {
       const list = this.listServerList;
@@ -395,11 +395,11 @@ export class CCListCommunication {
     /**
      * Starts Winsock, binds the UDP socket, resolves the addresses, starts network thread.
      *
-     * WSAStartup(1.1), creates the UDP socket, binds it to local port NET_PORT.LIST_CLIENT, resolves the discovery
-     * server's address (from discoveryServerHostName / discoveryServerPort) and the local list server's (the config's
-     * local address, port NET_PORT.LOCAL_LIST_SERVER, also added
-     * to listServerList), makes the socket non-blocking and starts the network thread.
-     * Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
+     * WSAStartup asks for version 1.1 and the socket is bound to local port NET_PORT.LIST_CLIENT. The addresses
+     * resolved are the discovery server's (from discoveryServerHostName / discoveryServerPort) and the local list
+     * server's (the config's local address, port NET_PORT.LOCAL_LIST_SERVER; also added to listServerList). The socket
+     * is made non-blocking before the thread starts. Returns 0 on success (or when the socket already exists), 1..6 for
+     * the failure points.
      */
     start() {
       // WSADATA as a raw buffer
@@ -880,12 +880,12 @@ export class CCListCommunication {
     /**
      * Stops the network thread and sends LOGOUT messages until a LOGOUT_ACK.
      *
-     * If the network thread is running: when the list-server link is connected, queues a SERVER_PRESENCE (leaving)
-     * there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
-     * on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
-     * LOGOUT (licenceId, sessionId) with sendToDiscoveryOrLicenceServer, and poll up to 5 times (Sleep POLL_SLEEP_MS)
-     * for a LOGOUT_ACK. The wait polls recvfrom between busy-waiting Sleeps on the calling thread, so a transport that
-     * delivers by event cannot show it the LOGOUT_ACK.
+     * Nothing happens unless the network thread is running. Then: when the list-server link is connected, it queues a
+     * SERVER_PRESENCE (leaving) there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs
+     * "CCListCommunication::Stop wait failed" on WAIT_FAILED; after that, if sessionId > -1, up to 6 rounds: flush one
+     * queued outgoing message, send a fresh LOGOUT (licenceId, sessionId) with sendToDiscoveryOrLicenceServer, and poll
+     * up to 5 times (Sleep POLL_SLEEP_MS) for the LOGOUT_ACK. The wait polls recvfrom between busy-waiting Sleeps on
+     * the calling thread, so a transport that delivers by event cannot show it the LOGOUT_ACK.
      */
     stop(): void {
       let attempt = 0;

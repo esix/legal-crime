@@ -31,7 +31,7 @@ export class CPendingLobbyMessage extends CRefItem {
     /**
      * Constructor (CPendingLobbyMessage).
      *
-     * Constructor. lastSendTick starts at -5000 so the first resend is due at once. Returns this.
+     * lastSendTick starts at -5000 so the first resend is due at once. Returns this.
      */
     initPendingLobbyMessage(pkt: CDatagram, id: number): this {
         this.initRefItem(1);                               // CRefItem tag 1
@@ -73,10 +73,9 @@ export class CPendingLobbyMessage extends CRefItem {
     /**
      * Resends a copy of the stored packet when RESEND_AFTER_MS have passed since the last send.
      *
-     * When more than RESEND_AFTER_MS have passed since lastSendTick, builds a CDatagram copy of the packet (payload and
-     * 16-byte address block) and queues it on the app's list communication; on success lastSendTick = now.
-     * Near-twin of CPendingServerPacket.resendPendingPacketIfDue (which also tests the list communication for NULL
-     * and counts the sends).
+     * The copy is a CDatagram of the payload and the 16-byte address block, queued on the app's list communication; on
+     * success lastSendTick = now. Near-twin of CPendingServerPacket.resendPendingPacketIfDue (which also tests the list
+     * communication for NULL and counts the sends).
      */
     resendIfDue(): void {
         // Held as bytes because both copies are byte copies of the CDatagram's 16-byte peer address field.

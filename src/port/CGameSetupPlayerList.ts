@@ -152,8 +152,7 @@ export class CGameSetupPlayerList {
     /**
      * Returns 1 if the list is non-empty and every item's ready flag is set, else 0.
      *
-     * Returns 0 if the list count (low word, signed) is < 1; otherwise 1 if every item's ready flag is
-     * nonzero, else 0.
+     * The count is read as a signed low word.
      */
     areAllItemsReady() {
       let allReady = 1;

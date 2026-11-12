@@ -249,9 +249,8 @@ export class CApp {
     /**
      * World callback: posts WM_WORLD_NOTIFY (code, value) to the main window unless code is SELECTION_REMOVED.
      *
-     * CWorld notification callback used once the game screen exists. Unless the low word of code is
-     * NOTIFY.SELECTION_REMOVED, posts WM_WORLD_NOTIFY to the main window with wParam = (int16)code sign-extended and
-     * lParam = value.
+     * Used once the game screen exists. The SELECTION_REMOVED test reads the low word of code; wParam is (int16)code
+     * sign-extended, lParam the value.
      */
     forwardWorldNotify(value: CGameObject | 0, code: number) {
         const code16 = code & 0xffff;
@@ -438,8 +437,8 @@ export class CApp {
     /**
      * Clears the back buffer; optionally shows a centred message, flips and sleeps 1 s.
      *
-     * Clears the back buffer to black; if present, optionally shows message centred, flips, clears
-     * again and optionally sleeps 1 s.
+     * The clear is to black. present gates the rest (the message, the flip and a second clear after it); pause gates
+     * the sleep.
      */
     clearScreen(present: number, message: CText | 0, pause: number) {
         let surface = this.backBuffer;
@@ -464,9 +463,9 @@ export class CApp {
     /**
      * Second-phase init: cursors, config, window, fonts, display, then intro or net start.
      *
-     * Second-phase init, after the constructor: cursors, config load, CD audio, window class + window, five fonts,
-     * the display (primary surface + back buffer), then either the network start
-     * or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
+     * Runs after the constructor. The config load is followed by the CD audio; the window comes with its window class;
+     * there are five fonts; the display is the primary surface and the back buffer; the intro is the "Welcome.avi"
+     * player (CVideoPlayer); the frame timer is set last.
      */
     initWindowAndDisplay(hInstance: HostModule | 0, nCmdShow: number, launchNetwork: number, hostAddress: string | 0): number {
         this.arrowCursor = LoadCursorA(hInstance, "ArrowCur");
@@ -670,7 +669,7 @@ export class CApp {
     /**
      * Opens an info window for kinds 2/3 and appends the message to the game screen log.
      *
-     * Kinds 2/3 (game lost / won) open the info window (if none is open) and fill up to 10 lines from text.
+     * Kinds 2/3 are game lost / won; the info window opens only if none is open, with up to 10 lines from text.
      */
     showGameMessage(kind: number, text: CText | 0, position: number) {
         const lineBuf = new Uint8Array(0x100);

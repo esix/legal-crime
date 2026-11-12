@@ -131,8 +131,8 @@ export class CGameEndScreen {
     /**
      * Clears surface fields, switches music, clears the message log and destroys the text box.
      *
-     * Clears the app's focused widget and the three surface fields, then switches to the menu music, empties the
-     * message log and destroys the text widget.
+     * Before that it clears the app's focused widget. There are three surface fields; the music becomes the menu music;
+     * the text box is a text widget.
      */
     destroyGameEndScreen() {
       G.app.setFocusedWidget(0);
@@ -148,8 +148,7 @@ export class CGameEndScreen {
     /**
      * Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0.
      *
-     * On a win plays the victory music and, in single player, advances the config's current episode (and the highest
-     * episode) and writes the config file; on a loss plays the defeat music.
+     * A single-player win advances the config's current episode (and the highest episode) and writes the config file.
      * Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned 0.
      */
     openScreen() {
@@ -185,7 +184,7 @@ export class CGameEndScreen {
     /**
      * Loads the win or loss background, button and animation bitmaps.
      *
-     * Loads the win or loss bitmaps into backgroundSurface / buttonSurface / animSurface.
+     * They go into backgroundSurface / buttonSurface / animSurface.
      */
     loadSurfaces() {
       if (G.app.isGameWon() !== 0) {
@@ -223,11 +222,11 @@ export class CGameEndScreen {
     /**
      * Drains network messages and draws background, button, animation, chat log and history graphs.
      *
-     * Drains the comm object's pending items, blits the background, the hovered button, the animation, the
-     * graph-mode tab and the text widget, then draws the message log, the labels, the y-axis min/max values and
-     * the per-player history graph lines on the back buffer. (One function in the original; the parts are the
-     * draw* methods below, called in the original order.) The texts go into the HTML layer (ui/gameEndScreen.ts)
-     * instead of the frame; each place the original draws one says where and how.
+     * The network part drains the comm object's pending items. Also blitted: the graph-mode tab and the text widget,
+     * before the message log; also drawn: the labels and the y-axis min/max values; the graphs are the per-player
+     * history lines on the back buffer. (One function in the original; the parts are the draw* methods below, called in
+     * the original order.) The texts go into the HTML layer (ui/gameEndScreen.ts) instead of the frame; each place the
+     * original draws one says where and how.
      */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
@@ -682,9 +681,8 @@ export class CGameEndScreen {
     /**
      * Unless cancelled, sends the non-empty chat box text as a packet; always clears the box.
      *
-     * When cancel == 0, the text box holds non-empty text and a comm object exists, builds a chat CPacket with the
-     * player name and the text and sends it; if the send returns 0 the packet is deleted. Always clears the text box
-     * to "".
+     * It also needs a comm object. The packet carries the player name and the text, and is deleted if the send returns
+     * 0. The box is cleared to "".
      */
     submitChatText(cancel: number) {
       const commObj = G.app.getCommObject();

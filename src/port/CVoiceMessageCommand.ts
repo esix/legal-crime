@@ -42,7 +42,7 @@ export class CVoiceMessageCommand extends CCommand {
     /**
      * Default constructor (CVoiceMessageCommand).
      *
-     * Factory default constructor.
+     * Used by the factory.
      */
     initVoiceMessageCommandDefault(): this {
       this.initCommand(0);

@@ -142,10 +142,10 @@ export class CJoinGameScreen {
     /**
      * Draws background, buttons, game info and player rows; deletes player entries the comm has no slot for.
      *
-     * Updates the scroll range from the list count, blits the background, the hovered button and the blinking
-     * button, draws both widgets, then the game info texts and the visible list rows, then blits a ready marker per
-     * visible row, and finally walks the player list, deleting an entry for each other player whose ping is 0
-     * (Original bug: it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
+     * It also updates the scroll range from the list count, blits the blinking button, draws both widgets and blits a
+     * ready marker per visible row. The deletion comes last: it walks the player list, deleting an entry for each other
+     * player whose ping is 0 (Original bug: it deletes the list's first entry, not the one without a slot; see
+     * prunePlayersWithoutPing).
      */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();

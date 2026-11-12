@@ -135,8 +135,8 @@ export class CPreferencesScreen {
     /**
      * Loads Preferen.bmp and PreferBu.bmp and sets the slider surfaces; returns 1 or 0.
      *
-     * Loads Pics\Preferen.bmp as the background and Pics\PreferBu.bmp as the button surface and hands the button
-     * surface to the three sliders. Returns 1, or 0 on failure.
+     * Both are in Pics\: Preferen.bmp is the background, PreferBu.bmp the button surface, which the three sliders get.
+     * 0 means a load failed.
      */
     loadSurfaces() {
       let bmpSurface = loadPictureSurface("Pics\\Preferen.bmp");
@@ -161,9 +161,8 @@ export class CPreferencesScreen {
     /**
      * Draws background, hovered button and widgets; applies changed slider values to app and CD audio.
      *
-     * Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
-     * sound / music values to the app (plus OverButton.wav) and the CD audio, and with the "-name" command-line flag
-     * (G.playerNameFromCommandLine) draws string-table text 0xd/0.
+     * The three sliders are updated first; there are five widgets; a changed sound value also plays OverButton.wav.
+     * With the "-name" command-line flag (G.playerNameFromCommandLine) it also draws string-table text 0xd/0.
      */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();

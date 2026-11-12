@@ -193,8 +193,8 @@ export class CPacketAck extends CPacket {
     /**
      * Formats a RELAY link control message and appends another packet's length and payload after it.
      *
-     * Builds "-2 %ld %u %u\n" with LINK_CONTROL_MSG.RELAY, (uchar)senderId, (uchar)targetId, then appends after the
-     * text's NUL a length byte and the payload of innerPacket.
+     * The text is "-2 %ld %u %u\n" with LINK_CONTROL_MSG.RELAY, (uchar)senderId, (uchar)targetId; innerPacket's length
+     * byte and payload follow the text's NUL.
      */
     buildRelayedPacket(senderId: number, targetId: number, innerPacket: CPacket) {
         this.payload.fill(0);
@@ -444,10 +444,9 @@ export class CPacketAck extends CPacket {
     /**
      * Rebuilds the comm's player-slot list from a PLAYER_TABLE packet.
      *
-     * A CPacket method; comm is the CCUDPGameCommunication. Rebuilds its player-slot list (CNetPlayerSlot items)
-     * from a player-table packet: clears every slot's listed flag, then for each of the records after the text
-     * (word count; each record = id byte + 16-byte SOCKADDR_IN) marks the slot found by id or creates one, then
-     * deletes the slots that stayed unmarked.
+     * A CPacket method; comm is the CCUDPGameCommunication, the slots its CNetPlayerSlot items. Clears every slot's
+     * listed flag, then for each of the records after the text (word count; each record = id byte + 16-byte
+     * SOCKADDR_IN) marks the slot found by id or creates one, then deletes the slots that stayed unmarked.
      */
     applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number): void {
       const slotList: CList<CNetPlayerSlot> = comm.getSlotList();

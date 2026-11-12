@@ -62,7 +62,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
     /**
      * Default constructor (CBoardCarCommand).
      *
-     * Default constructor used by the command factory.
+     * Used by the command factory.
      */
     initBoardCarCommandDefault(): this {
       this.initUnitOrderCommandDefault();

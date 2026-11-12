@@ -43,7 +43,7 @@ export class CJoinRequestControl extends CControl {
     /**
      * Default constructor (CJoinRequestControl).
      *
-     * Default constructor, used by the object factory (id 6).
+     * Used by the object factory (id 6).
      */
     initJoinRequestControlDefault(): this {
       this.initFactoryObject();

@@ -697,8 +697,8 @@ export function format(fmt: CharPtr | 0, ...args: unknown[]): string {
 /**
  * Text of a char* operand.
  *
- * The text of a C string in any char* form: a JS string or a byte view (up to its NUL or end). (The host layer's
- * host/text.ts cstrToJs does the same.)
+ * A char* is a JS string or a byte view (read up to its NUL or end). (The host layer's host/text.ts cstrToJs does the
+ * same.)
  */
 export function cString(p: CharPtr | 0): string {
     if (typeof p === 'string') return p;

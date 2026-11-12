@@ -43,9 +43,8 @@ export class CLicenceScreen {
     /**
      * Constructor: builds the 7 licence input fields in a focus ring and clears state.
      *
-     * Builds the 7 CTextWidget input fields (vector ctor), clears the surfaces/hover/valid flag and the 7 licence
-     * numbers, places each field at x 0x194 with y 0xb6 + 0x2c*i, links them into a ring 0→1→…→6→0, focuses element
-     * 0. Returns this.
+     * The fields are a CTextWidget array (vector ctor) at x 0x194 and y 0xb6 + 0x2c*i, linked 0→1→…→6→0, with element 0
+     * focused; the state cleared is the surfaces, the hover, the valid flag and the 7 licence numbers. Returns this.
      */
     initLicenceScreen(): this {
       // CTextWidget ctor on each of the 7 fields
@@ -87,8 +86,7 @@ export class CLicenceScreen {
     /**
      * Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0.
      *
-     * Loads Pics\Licence.bmp into backgroundSurface and Pics\LicencB.bmp into buttonSurface. Returns 1, or 0 on
-     * failure.
+     * Both are in Pics\: Licence.bmp becomes backgroundSurface, LicencB.bmp buttonSurface. 0 means a load failed.
      */
     loadSurfaces() {
       let surf = loadPictureSurface("Pics\\Licence.bmp");
@@ -200,9 +198,7 @@ export class CLicenceScreen {
 
     // Original: sub_45c8b1 at 0x45c8b1
     /**
-     * Clears both surface fields, then destroys the seven input widgets.
-     *
-     * Clears both surface fields, then destroys the 7 embedded widgets.
+     * Clears both surface fields, then destroys the seven embedded input widgets.
      */
     destroyLicenceScreen() {
       this.backgroundSurface = 0;

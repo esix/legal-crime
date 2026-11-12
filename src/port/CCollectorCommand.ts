@@ -179,8 +179,8 @@ export class CCollectorCommand extends CUnitOrderCommand {
     /**
      * Scans block cells from the scan index for the next owned business with income; returns it or 0.
      *
-     * Scans the block's cells starting at blockScanIndex for a business (KIND.BUSINESS) owned by the actor's owner
-     * whose business type has a non-zero income (BUSINESS_TYPES[type].income).
+     * The scan starts at blockScanIndex; a match is a KIND.BUSINESS owned by the actor's owner whose business type has
+     * a non-zero BUSINESS_TYPES income.
      */
     findNextIncomeBusinessInBlock(): CBusinessBuilding | 0 {
       // rectX packs x0 (low 16 bits) and x1 (high 16 bits); rectY likewise packs y0 and y1.
@@ -221,10 +221,9 @@ export class CCollectorCommand extends CUnitOrderCommand {
     /**
      * Returns the owner's HQ or collection centre nearest the actor (under 10000), or 0.
      *
-     * Iterates WORLD_LIST.BUILDINGS and returns the object nearest to the actor among those owned by the actor's owner
-     * whose kind is KIND.HQ, or KIND.BUSINESS with business category COLLECTION_CENTER. Returns 0 if none is nearer
-     * than 10000.0. The same nearest-object search as findNearestPoliceStation (CPoliceStation.ts), with its own
-     * filter.
+     * The candidates are the WORLD_LIST.BUILDINGS objects owned by the actor's owner whose kind is KIND.HQ, or
+     * KIND.BUSINESS with business category COLLECTION_CENTER; the distance must be below 10000.0. The same
+     * nearest-object search as findNearestPoliceStation (CPoliceStation.ts), with its own filter.
      */
     findNearestCashDepot() {
       let bestDist = FAR_DISTANCE;

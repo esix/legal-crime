@@ -53,9 +53,8 @@ export class CMapListEntry extends CRefItem {
     /**
      * Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map.
      *
-     * Loads "Maps\<name>.map" into a temporary CMapSetupControl. If it loads and has at least 2 start points,
-     * formats the string-table text (group 0x24, index 0) into displayText and stores the player count. The path
-     * is built in displayText, so it stays there when the map does not load. Returns 1 on success, else 0.
+     * The map is loaded into a temporary CMapSetupControl; the text is string-table group 0x24, index 0, formatted into
+     * displayText. The path is built in displayText, so it stays there when the map does not load.
      */
     loadMapInfo() {
       const mapCtl = new CMapSetupControl().initMapSetupControlDefault();

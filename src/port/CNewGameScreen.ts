@@ -73,7 +73,7 @@ export class CNewGameScreen {
     /**
      * Returns the embedded joined-player list object.
      *
-     * Returns the embedded CGameSetupPlayerList (the wrapper object; its CList is its items).
+     * It is the CGameSetupPlayerList wrapper; its CList is its items.
      */
     getPlayerEntryList() {
       return this.playerEntries;
@@ -279,8 +279,8 @@ export class CNewGameScreen {
     /**
      * Returns the selected map's display text or file name, or "Panic" if none is selected.
      *
-     * Walks the map list to the first selected entry. None → "Panic" (string address). Otherwise returns the entry's
-     * display text when wantDisplayText != 0, else its map name.
+     * The selected entry is the first one found walking the map list; "Panic" is a string address. wantDisplayText != 0
+     * picks the display text, else the map name.
      */
     getSelectedMapName(wantDisplayText: number) {
       const maps = this.mapList;
@@ -324,9 +324,8 @@ export class CNewGameScreen {
     /**
      * Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets.
      *
-     * Loads Pics\NewGame.bmp into backgroundSurface and Pics\NewGameB.bmp into buttonSurface and hands buttonSurface
-     * to the five CScrollBar widgets. Returns 1, or 0 on failure (both load failures report "Couldn't load
-     * Pics\NewGame.bmp").
+     * Both are in Pics\: NewGame.bmp becomes backgroundSurface, NewGameB.bmp buttonSurface, which the five CScrollBar
+     * widgets get. Returns 1, or 0 on failure (both load failures report "Couldn't load Pics\NewGame.bmp").
      */
     loadScreenBitmaps() {
       // "Pics\NewGame.bmp"
@@ -354,11 +353,10 @@ export class CNewGameScreen {
     /**
      * Draws background, buttons, widgets, texts and lists; deletes player entries the comm has no slot for.
      *
-     * Updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and the
-     * max-players spinner, blits the background, the enabled/hovered buttons, draws the widgets, then the texts and the
-     * visible rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick
-     * box, and finally walks the player list, deleting an entry for each other player whose ping is 0 (Original bug:
-     * it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
+     * It also updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and
+     * the max-players spinner, draws selected rows on a black bar and blits a marker per visible player row and the
+     * tick box. The deletion comes last: it walks the player list, deleting an entry for each other player whose ping
+     * is 0 (Original bug: it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
      */
     drawScreen() {
       const backBuf = G.app.getBackBuffer();

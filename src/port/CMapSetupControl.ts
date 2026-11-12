@@ -333,7 +333,7 @@ export class CMapSetupControl extends CControl {
     /**
      * Default constructor (CMapSetupControl).
      *
-     * Default constructor, used by the object factory.
+     * Used by the object factory.
      */
     initMapSetupControlDefault(): this {
       this.initFactoryObject();

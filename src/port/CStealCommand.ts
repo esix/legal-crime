@@ -143,7 +143,7 @@ export class CStealCommand extends CUnitOrderCommand {
     /**
      * Default constructor (CStealCommand).
      *
-     * Default constructor used by the command factory.
+     * Used by the command factory.
      */
     initStealCommandDefault(): this {
       this.initUnitOrderCommandDefault();

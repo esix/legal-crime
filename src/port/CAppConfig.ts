@@ -87,9 +87,8 @@ export class CAppConfig {
     /**
      * Splits a line on spaces, copies the token after "LOCAL" to the local address; 1 if LOCAL was last.
      *
-     * Splits the line on spaces (tokens longer than 79 characters are split too); the token that follows a "LOCAL"
-     * token (both longer than 4 chars) is copied to localAddress. Returns 1 if the last >4-char token was "LOCAL",
-     * else 0.
+     * Tokens longer than 79 characters are split too. Only tokens longer than 4 characters count: the one after a
+     * "LOCAL" token is copied to localAddress, and the result is 1 if the last of them was "LOCAL", else 0.
      */
     parseLocalAddressLine(line: string) {
       let sawLocal = 0;

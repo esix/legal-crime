@@ -230,8 +230,8 @@ export class CStartNetScreen {
     /**
      * Loads StartNet.bmp and StartNBu.bmp surfaces and hands buttons to scroll bars; 1 on success.
      *
-     * Loads Pics\StartNet.bmp into backgroundSurface and Pics\StartNBu.bmp into buttonsSurface and hands them to the
-     * three scroll bars. Returns 1, or 0 on failure.
+     * Both are in Pics\: StartNet.bmp becomes backgroundSurface, StartNBu.bmp buttonsSurface, which the three scroll
+     * bars get. 0 means a load failed.
      */
     loadScreenSurfaces() {
       // "Pics\StartNet.bmp"
@@ -303,8 +303,8 @@ export class CStartNetScreen {
     /**
      * Per-frame draw of session list, players, chat and buttons; returns chosen button or 0/3.
      *
-     * Per-frame draw/update of the screen. Returns 3 when the back buffer or a surface is missing, else chosenButton
-     * when leaveState < 0 after stepLobbyLeave, else 0.
+     * Returns 3 when the back buffer or a surface is missing, else chosenButton when leaveState < 0 after
+     * stepLobbyLeave, else 0.
      */
     updateAndDraw() {
       const backBuffer = G.app.getBackBuffer();

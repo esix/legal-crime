@@ -560,9 +560,8 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
 /**
  * Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click.
  *
- * Only the low 16 bits of mouseX/mouseY are used.
- * Mouse button up: forwards to an open sub-window, or ends a rubber-band selection (rubberBandState == 2)
- * or a click (rubberBandState == 1).
+ * Only the low 16 bits of mouseX/mouseY are used. A rubber-band selection is rubberBandState == 2, a click
+ * rubberBandState == 1.
  */
 export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: number, keyFlags: number) {
   const mx = uint16(mouseX);
@@ -700,9 +699,9 @@ function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: numb
 /**
  * Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags.
  *
- * Only the low 16 bits of mouseX/mouseY are used.
- * Mouse move: forwards to an open sub-window, else updates the menu hover zone (hoveredMenuButton), the hovered
- * HUD button (tooltipButtonIndex), the rubber band and the edge-scroll directions.
+ * Only the low 16 bits of mouseX/mouseY are used. An open sub-window gets the move instead; otherwise the fields
+ * updated are hoveredMenuButton (the menu hover zone) and tooltipButtonIndex (the hovered HUD button), besides the
+ * rubber band and the edge-scroll directions.
  */
 export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number) {
   const mx = uint16(mouseX);
@@ -784,9 +783,8 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
 /**
  * Right-click: orders the selected units to the clicked map object or minimap cell.
  *
- * Only the low 16 bits of mouseX/mouseY are used.
- * Right-button press: when no sub-window is open, orders the selected units to the clicked target (an object
- * hit in the map view, or a map cell clicked on the minimap rectangle).
+ * Only the low 16 bits of mouseX/mouseY are used. Only when no sub-window is open; the target is an object hit in the
+ * map view, or a map cell clicked on the minimap rectangle.
  */
 export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
   let shiftHeld = 0;

@@ -461,8 +461,8 @@ export class CDatagram extends CRefItem {
     /**
      * Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given session id, 16-byte host name and port.
      *
-     * Returns 1 when the message is a LIST_RECORD / LIST_REMOVE of length >= 0x1e whose session id is sessionId, whose
-     * 16 host name bytes compare equal to hostName and whose port is port (low word, signed); else 0.
+     * The message must also be at least 0x1e bytes long; the 16 host name bytes are compared with hostName, and the
+     * port is the signed low word.
      */
     matchesGameHostKey(sessionId: number, hostName: string, port: number) {
       if (this.payloadLength < 0x1e) {
@@ -884,7 +884,7 @@ export class CDatagram extends CRefItem {
     /**
      * Clears the payload, copies up to 0x100 source bytes and stores the length.
      *
-     * Copies min(length, 0x100) bytes (signed compare) and stores length unclamped as the payload length.
+     * The 0x100 limit is a signed compare; the stored length is not clamped.
      */
     loadRawPayload(srcBytes: Uint8Array, length: number) {
       const dst = this.payload;

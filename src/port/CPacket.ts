@@ -160,7 +160,7 @@ export class CPacket extends CRefItem {
     /**
      * Sets the payload to a text message.
      *
-     * Clears the payload and stores a message in it: its length byte, then the text (see storeMessage). payloadLength
+     * The payload is cleared first; the message is its length byte, then the text (see storeMessage), and payloadLength
      * becomes the text length + 1.
      */
     setPayloadMessage(text: string) {

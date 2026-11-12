@@ -30,7 +30,7 @@ export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
     /**
      * Default constructor (CJoinConfirmedControl).
      *
-     * Default constructor used by the control factory.
+     * Used by the control factory.
      */
     initJoinConfirmedControlDefault(): this {
       this.initAssignPlayerNumberControlDefault();

@@ -194,8 +194,8 @@ export class CAIPlayer extends CPlayer {
     /**
      * Scan growing square rings around the unit for an unowned or non-allied business to target.
      *
-     * Searches square rings of growing radius around the unit's cell and calls tryTargetBusinessAt on each
-     * cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings.
+     * Calls tryTargetBusinessAt on each cell of a ring's border until one returns nonzero, for at most
+     * BUSINESS_SEARCH_RINGS rings.
      */
     searchBusinessTargetNear(unit: CCharacter) {
       const pos = unit.getPosition();
@@ -446,9 +446,9 @@ export class CAIPlayer extends CPlayer {
     /**
      * Open the best affordable business in the idle owned legal business nearest the recruit base.
      *
-     * Among this player's idle legal businesses (WORLD_LIST.BUILDINGS, KIND.BUSINESS), picks the one nearest to the
-     * recruit base (start distance 10000000.0f) for which chooseBusinessType returns nonzero, and posts a
-     * CUpgradeBusinessCommand on it with that type.
+     * The candidates are this player's idle legal businesses (WORLD_LIST.BUILDINGS, KIND.BUSINESS) for which
+     * chooseBusinessType returns nonzero; the nearest to the recruit base (start distance 10000000.0f) gets a
+     * CUpgradeBusinessCommand with that type.
      */
     openBusinessNearBase() {
       let bestBuilding: CBusinessBuilding | 0 = 0;
@@ -562,10 +562,9 @@ export class CAIPlayer extends CPlayer {
     /**
      * Recompute AI plan flags and target unit/player from strength, cash and income.
      *
-     * Recomputes the AI plan flags (wantsRecruitBest .. isInLocalPlayerAttackPhase) and the targets. The strength
-     * and income comparisons skip every player but the local (human) one, so weakerLocalPlayer is never another AI.
-     * Other AIs can still be hit: tryTargetBusinessAt extorts any non-allied business and foreignUnitTarget is any unit
-     * not this AI's.
+     * The flags are wantsRecruitBest .. isInLocalPlayerAttackPhase. The strength and income comparisons skip every
+     * player but the local (human) one, so weakerLocalPlayer is never another AI. Other AIs can still be hit:
+     * tryTargetBusinessAt extorts any non-allied business and foreignUnitTarget is any unit not this AI's.
      */
     updatePlan() {
       // isInLocalPlayerAttackPhase is not cleared here
@@ -658,8 +657,7 @@ export class CAIPlayer extends CPlayer {
     /**
      * Post a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE.
      *
-     * Builds a CBribeAllocationCommand from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE (as float[5]) and posts it to the
-     * world.
+     * The command is a CBribeAllocationCommand with the shares as float[5].
      */
     applyBribeAllocation() {
       const shares = new Float32Array(BRIBE_BODY_COUNT);  // float[5] stack local

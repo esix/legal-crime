@@ -20,11 +20,10 @@ const BLOOD_METER_SCALE = 210;              // recruit progress (0..1) to blood 
 /**
  * Draws recruit menu, blood meter, small buttons, and with a selection the frame and large buttons.
  *
- * Draws the local player's recruit menu and the Blood.bmp meter (recruit progress × 210), the pending recruit
- * sprite, the 12 small buttons and their tooltip; with a non-empty selection also the selection frame, the 6
- * large buttons and their tooltip. In order: the recruit menu, then while recruiting the meter (drawRecruitProgress)
- * or else the pending icon or small buttons (drawRecruitButtons), the small buttons' release, and with a selection
- * the large buttons (drawLargeButtons).
+ * The meter is Blood.bmp (recruit progress × 210); there are 12 small and 6 large buttons, each kind with its tooltip,
+ * and the pending recruit sprite is drawn too. In order: the recruit menu, then while recruiting the meter
+ * (drawRecruitProgress) or else the pending icon or small buttons (drawRecruitButtons), the small buttons' release, and
+ * with a selection the large buttons (drawLargeButtons).
  */
 export function drawCommandPanel(screen: CGameScreen): void {
   const backBuffer = G.app.getBackBuffer() as Surface;
@@ -149,8 +148,8 @@ function drawLargeButtons(screen: CGameScreen) {
 /**
  * Blits the menu button strip and the open menu.
  *
- * Blits the menu button strip (GameButt.bmp) and, while the menu is open (hoveredMenuButton >= 0), the picture
- * of the open menu with the hovered item highlighted, from Menu.bmp.
+ * The strip is from GameButt.bmp. The menu is open while hoveredMenuButton >= 0; its picture, with the hovered item
+ * highlighted, comes from Menu.bmp.
  */
 export function drawMenuStrip(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;

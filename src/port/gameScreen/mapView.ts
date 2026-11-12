@@ -67,9 +67,7 @@ export function screenToCell(screen: CGameScreen, screenX: number, screenY: numb
 /**
  * Returns the map object under the screen point (contents too when skipContents is 0), or 0.
  *
- * Returns the map object under the screen point (skipContents == 0 also considers the objects contained in
- * the cells), or 0.
- * pos holds a packed cell coordinate (x low 16 bits, y high 16 bits).
+ * Its local pos holds a packed cell coordinate (x low 16 bits, y high 16 bits).
  */
 export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY: number, skipContents: number): CMapObject | 0 {
     let cellObj: CStaticObject | 0 = 0;
@@ -173,9 +171,8 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
 /**
  * Scrolls the view so the packed map cell is centred, clamped to the map.
  *
- * pos is packed (low 16 bits x, high 16 bits y).
- * Centres the view on the cell: computes the cell's screen position, subtracts half the viewport and clamps the
- * scroll to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
+ * pos is packed (low 16 bits x, high 16 bits y). The scroll is the cell's screen position minus half the viewport,
+ * clamped to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
  */
 export function centerViewOnCell(screen: CGameScreen, pos: number) {
   let { x: screenX, y: screenY } = cellToScreen(screen, pos);
@@ -275,9 +272,8 @@ export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
 /**
  * Resizes the map view rectangle for the view-size keys VK_PRIOR..VK_HOME.
  *
- * Only the low 16 bits of keyCode are used.
- * Sets the map view rectangle (mapViewLeft/Top/Width/Height) for the keys VK_PRIOR (smaller margins), VK_NEXT
- * (larger margins), VK_END (the smallest view) and VK_HOME (the full view).
+ * Only the low 16 bits of keyCode are used. The rectangle is mapViewLeft/Top/Width/Height: VK_PRIOR gives smaller
+ * margins, VK_NEXT larger margins, VK_END the smallest view and VK_HOME the full view.
  */
 export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
   const keyIndex = uint16(keyCode) - VK_PRIOR;
@@ -471,8 +467,8 @@ function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
 /**
  * Draws visible map blocks, selected objects, marker animation, group numbers and rubber band.
  *
- * Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
- * MAP_SPRITE.ORDER_TARGET_MARKER animation, the group number above selected units and the rubber-band rectangle.
+ * The blocks are drawn with their world objects, in a diagonal walk; the selected objects are those of the selection
+ * list; the marker is MAP_SPRITE.ORDER_TARGET_MARKER; a group number is drawn above a selected unit.
  */
 export function drawMapView(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;

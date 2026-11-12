@@ -543,8 +543,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /**
      * Disconnect slot, broadcast drop notice, discard its pending turn packets.
      *
-     * Marks the slot disconnected with the drop reason; if this player's own slot is in the game, broadcasts a
-     * drop notice (slot id, turn sequence, reason). Then deletes every turn packet the slot still holds. Returns 0.
+     * The slot is marked disconnected with the drop reason; the drop notice (slot id, turn sequence, reason) goes out
+     * only if this player's own slot is in the game. Returns 0.
      */
     dropPlayer(slot: CNetPlayerSlot, reason: number) {
       slot.setConnected(0);
@@ -734,7 +734,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /**
      * Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet.
      *
-     * Dispatches on the link control type (other types only delete the packet):
+     * Other types only delete the packet. By type:
      *   JOIN_REQUEST: unknown sender → new player slot (or a GAME_FULL reply when maxPlayers slots exist);
      *   JOIN_ACCEPTED: own id; PLAYER_TABLE; GAME_FULL: a GAME_FULL message queued in messagePacketQueue;
      *   PLAYER_DROPPED: a drop notice; RELAY: a relayed turn packet of a dropped player.
@@ -967,9 +967,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /**
      * When all slots are ready, drains their packets, bumps the turn sequence and updates stats.
      *
-     * Drains each in-game slot's turn packets into gamePacketQueue up to its TURN_ACK packet, whose sync phase gives
-     * the new turn sequence and which is deleted. Then queues this player's TURN_BEGIN packet for (seq + 1) % 0x80
-     * and updates the statistics.
+     * Each in-game slot's turn packets go into gamePacketQueue up to its TURN_ACK packet, whose sync phase gives the
+     * new turn sequence and which is deleted. Then this player's TURN_BEGIN packet for (seq + 1) % 0x80 is queued,
+     * before the statistics update.
      */
     advanceTurnIfAllReady() {
       let allReady = true;                                     // an int16 flag in the original
@@ -1025,7 +1025,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     /**
      * Sends packet's payload with a fixed header to addressSource's address.
      *
-     * Sends [dword 1][byte 2][dword 0][payload] with sendto to the address stored in addressSource.
+     * The datagram is [dword 1][byte 2][dword 0][payload], sent with sendto.
      */
     sendUnsequencedReply(packet: CPacketAck, addressSource: CPacketAck) {
       // written at mixed widths as raw bytes

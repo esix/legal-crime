@@ -63,7 +63,7 @@ export class CDemoTimeoutCommand extends CCommand {
     /**
      * Default constructor (CDemoTimeoutCommand).
      *
-     * Default constructor used by the command factory.
+     * Used by the command factory.
      */
     initDemoTimeoutCommandDefault(): this {
       this.initCommand(0);

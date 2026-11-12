@@ -52,7 +52,7 @@ export class CSchedulerBucket {
     /**
      * Remove every event whose target is item
      *
-     * Walks the list with seek() and removes every event of the target with removeCurrent().
+     * Walks the list with seek() and removes with removeCurrent().
      */
     removeAll(item: CGameObject) {
         let target = this.seek(LIST_OP.FIRST, 0);

@@ -56,9 +56,9 @@ export class CCityBlock extends CBlockBase {
      * Draws random business types until one matches the district/size keys and is legal.
      *
      * districtKey is compared with the type's districtClass (DISTRICT_CLASS.ANY matches any; callers pass
-     * getDistrictClass()), sizeKey (1/2/3) with its tier (a tier 0 row matches any size, here only). Draws random
-     * business types 0..160 until one matches and is legal (ILLEGAL_KIND.LEGAL); returns its index. There is no other
-     * exit: without a legal row for the asked district and tier it never returns.
+     * getDistrictClass()), sizeKey (1/2/3) with its tier (a tier 0 row matches any size, here only). The draws are
+     * 0..160 and the result is the type index. There is no other exit: without a legal row for the asked district and
+     * tier it never returns.
      */
     pickRandomBusinessType(districtKey: number, sizeKey: number) {
         let found = false;

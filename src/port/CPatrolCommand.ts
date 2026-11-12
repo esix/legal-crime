@@ -86,7 +86,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
     /**
      * Default constructor (CPatrolCommand).
      *
-     * Default constructor used by the command factory.
+     * Used by the command factory.
      */
     initPatrolCommandDefault(): this {
       this.initUnitOrderCommandDefault();

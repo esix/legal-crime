@@ -85,7 +85,7 @@ export class CGiveMoneyCommand extends CCommand {
     /**
      * Default constructor (CGiveMoneyCommand).
      *
-     * Default constructor used by the command factory.
+     * Used by the command factory.
      */
     initGiveMoneyCommandDefault(): this {
       this.initCommand(0);

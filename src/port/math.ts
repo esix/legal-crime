@@ -46,9 +46,9 @@ export function stepCellInDirection(packedCell: PackedPos, direction: number): P
 /**
  * Returns (X87) the distance from a point to the line through two packed points.
  *
- * Arguments are packed (a, b), (c, d), (e, f), all words signed. Returns (X87) the distance from point (e, f) to
- * the line through (a, b) and (c, d) (|c-e| / |d-f| for the axis-parallel cases). Every intermediate x87 step
- * is one X87 operation; float32 locals are stored with toFloat32 and reloaded exactly.
+ * Arguments are packed (a, b), (c, d), (e, f), all words signed: the point is (e, f), the line through (a, b) and (c,
+ * d) (|c-e| / |d-f| for the axis-parallel cases). Every intermediate x87 step is one X87 operation; float32 locals are
+ * stored with toFloat32 and reloaded exactly.
  */
 export function pointToLineDistance(packedLineA: PackedPos, packedLineB: PackedPos, packedPoint: PackedPos): X87 {
     const a = posX(packedLineA);

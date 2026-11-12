@@ -176,7 +176,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     /**
      * Default constructor (CPoliceRaidCommand).
      *
-     * Default constructor, used by the object factory.
+     * Used by the object factory.
      */
     initPoliceRaidCommandDefault(): this {
       this.initMovementCommandDefault();

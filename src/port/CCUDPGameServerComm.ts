@@ -78,10 +78,9 @@ export class CCUDPGameServerComm implements GameCommunication {
     /**
      * WSAStartup, create and bind the UDP socket; returns 0 or an error code.
      *
-     * WSAStartup(1.1), creates the UDP socket, resolves the local host address into localAddress
-     * (gethostname/gethostbyname) and binds the socket to port htons(NET_PORT.GAME) (the loop tries only that port).
-     * Returns 0 on success (or when the socket already exists),
-     * 1 (WSAStartup failed), 2 (wrong Winsock version), 3 (socket/host/bind failure).
+     * WSAStartup asks for version 1.1; the local host address goes into localAddress (gethostname/gethostbyname) and
+     * the socket is bound to port htons(NET_PORT.GAME) (the loop tries only that port). Returns 0 on success (or when
+     * the socket already exists), 1 (WSAStartup failed), 2 (wrong Winsock version), 3 (socket/host/bind failure).
      */
     openSocket() {
       // WSADATA (0x190 bytes), raw buffer
@@ -321,8 +320,8 @@ export class CCUDPGameServerComm implements GameCommunication {
     /**
      * Clear run flag and wait up to 5 s for the network thread.
      *
-     * If isThreadRunning is set, clears it and waits up to 5000 ms for the thread; on WAIT_FAILED logs
-     * "CCUDPGameServerComm::Stop wait failed" with GetLastError().
+     * Only while isThreadRunning is set. On WAIT_FAILED it logs "CCUDPGameServerComm::Stop wait failed" with
+     * GetLastError().
      */
     stop() {
       if (this.isThreadRunning !== 0) {
@@ -580,7 +579,7 @@ export class CCUDPGameServerComm implements GameCommunication {
     /**
      * Counts TURN_BEGIN packets, appends to the game inbox.
      *
-     * Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount.
+     * A TURN_BEGIN packet reads "5 ..."; the count is queuedGamePacketCount.
      */
     enqueueGamePacket(packet: CPacketAck): void {
       if (packet.isTurnBegin() !== 0) {

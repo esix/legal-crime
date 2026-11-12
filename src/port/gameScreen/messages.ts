@@ -154,9 +154,8 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
 /**
  * Draws the message log, HUD/map hover texts, the text-entry prompt and message icons.
  *
- * Shows the message log, the HUD tooltip values under the cursor (y >= 0x17c) or the hover text of the
- * map object under the cursor, and the text-entry prompt (HTML labels, ui/labels.ts), then blits one icon per
- * message.
+ * The hover text is the HUD tooltip values under the cursor (y >= 0x17c), or else the hover text of the map object
+ * under the cursor. The texts are HTML labels (ui/labels.ts); one icon per message is blitted last.
  */
 export function drawMessagesAndTooltips(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;

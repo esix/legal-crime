@@ -85,8 +85,7 @@ export class CRankWindow {
     /**
      * Loads GameRank.bmp; returns 1 or 0.
      *
-     * Loads Pics\GameRank.bmp into surface. Returns 1, or 0 if
-     * the surface could not be loaded.
+     * The file is Pics\GameRank.bmp and goes into surface.
      */
     loadSurface() {
       const surf = loadPictureSurface("Pics\\GameRank.bmp");

@@ -200,10 +200,9 @@ function sliderPercentToPixels(percent: number, segment: number): number {
 /**
  * Draws the five slider bars, local player's income and cash, and the four green stat bars.
  *
- * Draws the five slider bars from GameButt.bmp, the local player's income and cash as text, and four green
- * bars whose length comes from the player's favour points v: trunc(sqrt(v) / 40 × maxWidth), maxWidth being the
- * slider width − 22; beyond maxWidth, maxWidth + trunc(sqrt(sqrt(v − 1600))) (1600 = 40², nothing extra when
- * v − 1600 < 1), capped at maxWidth + 20.
+ * The slider bars come from GameButt.bmp and the income and cash are text. A green bar's length comes from the player's
+ * favour points v: trunc(sqrt(v) / 40 × maxWidth), maxWidth being the slider width − 22; beyond maxWidth, maxWidth +
+ * trunc(sqrt(sqrt(v − 1600))) (1600 = 40², nothing extra when v − 1600 < 1), capped at maxWidth + 20.
  */
 export function drawBudgetPanel(screen: CGameScreen) {
   const backBuffer = G.app.getBackBuffer() as Surface;

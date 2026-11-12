@@ -80,9 +80,7 @@ export class CPendingServerPacket extends CRefItem {
     /**
      * Resends a copy of the pending packet if over RESEND_AFTER_MS passed; bumps the send count.
      *
-     * Resends the packet when more than RESEND_AFTER_MS have passed: builds a CDatagram copy and queues it on the app's
-     * list communication.
-     * Near-twin of CPendingLobbyMessage.resendIfDue.
+     * The copy is a CDatagram queued on the app's list communication. Near-twin of CPendingLobbyMessage.resendIfDue.
      */
     resendPendingPacketIfDue(): void {
         const commList = G.app.getListCommunication();

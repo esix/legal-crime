@@ -61,9 +61,8 @@ export class CNetPlayerSlot extends CRefItem {
     /**
      * Stamp seq/sender/ack, queue in outgoing list; send PING / PING_REPLY immediately.
      *
-     * Stamps the CPacketAck with (next send seq, local player id, last in-order seq), queues it in the outgoing
-     * queue, advances the send sequence modulo 0xffffffff, and for CONTROL_MSG.PING / PING_REPLY messages
-     * hands it straight to the communication object G.udpGameComm.
+     * The stamp is (next send seq, local player id, last in-order seq); the send sequence then advances modulo
+     * 0xffffffff. A CONTROL_MSG.PING or PING_REPLY also goes straight to the communication object G.udpGameComm.
      */
     sendPacket(packet: CPacketAck) {
       // setHeader reads only the low byte of the player id.
@@ -159,10 +158,10 @@ export class CNetPlayerSlot extends CRefItem {
     /**
      * Record receive, process ack, insert in order, answer pings.
      *
-     * Records the receive tick, acknowledges up to the packet's ack field, and if it is not already delivered
-     * (seq <= last in-order seq) inserts it in order into the received list, then advances the last in-order seq over
-     * the in-order run. A CONTROL_MSG.PING is answered with a PING_REPLY CPacketAck sent through sendPacket; a
-     * PING_REPLY is passed to recordPingReply. A packet already delivered is deleted.
+     * The receive tick is recorded and the packet's ack field acknowledged. A packet not yet delivered is inserted in
+     * order into the received list and the last in-order seq advanced over the in-order run; one already delivered (seq
+     * <= last in-order seq) is deleted. A CONTROL_MSG.PING is answered with a PING_REPLY CPacketAck sent through
+     * sendPacket; a PING_REPLY goes to recordPingReply.
      */
     receivePacket(packet: CPacketAck): void {
       this.lastReceiveTick = readTickCount() | 0;
@@ -358,7 +357,7 @@ export class CNetPlayerSlot extends CRefItem {
     /**
      * Return pointer to the slot's SOCKADDR_IN.
      *
-     * Returns the embedded SOCKADDR_IN object itself.
+     * The embedded object itself.
      */
     getAddress() {
       return this.peerAddress;
@@ -588,9 +587,7 @@ export class CNetPlayerSlot extends CRefItem {
 
     // Original: sub_45b660 at 0x45b660
     /**
-     * Store drop reason word.
-     *
-     * Stores the low word of reason.
+     * Stores the low word of reason (the drop reason).
      */
     setDropReason(reason: number) {
       const reasonWord = int16(reason);
@@ -625,8 +622,8 @@ export class CNetPlayerSlot extends CRefItem {
     /**
      * Constructor (CNetPlayerSlot).
      *
-     * Constructor from a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and
-     * the local player id byte stamped into outgoing packets.
+     * From a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and the local
+     * player id byte stamped into outgoing packets.
      */
     initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
       this.initSlotBegin(id, senderId);
@@ -642,8 +639,8 @@ export class CNetPlayerSlot extends CRefItem {
     /**
      * Constructor (CNetPlayerSlot).
      *
-     * Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
-     * sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
+     * From a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16, sin_addr,
+     * sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
      */
     initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): this {
       this.initSlotBegin(id, senderId);

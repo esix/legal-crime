@@ -34,8 +34,8 @@ export class CVideoPlayer {
     /**
      * Creates and centres the MCI window for the video from the registry path; returns 1/0.
      *
-     * Reads the video directory from HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime\VIDEOLOC, creates the MCI
-     * window for "<dir><file>", centres it on (0x190, 0x12c) and starts it (MCI_PLAY). Returns 1 / 0.
+     * The directory is the VIDEOLOC value of HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime; the window plays
+     * "<dir><file>", centred on (0x190, 0x12c), started with MCI_PLAY.
      */
     openVideoWindow(parentHwnd: MainWindow | 0, hInstance: HostModule | 0) {
       // cbData (out-param of RegQueryValueExA)
