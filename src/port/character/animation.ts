@@ -151,7 +151,7 @@ function startIdleFidget(character: CCharacter) {
   }
   character.idleFidgetCount = int16(character.idleFidgetCount + 1);
   character.animFrame = 1;
-  if (character.world.getLocalPlayer() !== character.owner) {
+  if (!character.isOwnedByLocalPlayer()) {
     return;
   }
   if (character.idleFidgetCount <= 15) {

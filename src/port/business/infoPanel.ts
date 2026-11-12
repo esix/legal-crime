@@ -23,7 +23,7 @@ export function drawBusinessInfoPanel(building: CBusinessBuilding, surface: CTil
   // Original bug: the unbounded sprintf calls below can overflow the 0x100-byte buffer and run into other
   // locals; the port formats into JS strings, so nothing is overwritten.
   clearLargeHudButtons();
-  if (building.world.getLocalPlayer() === building.owner && building.currentCommand === 0) {
+  if (building.isOwnedByLocalPlayer() && building.currentCommand === 0) {
     if (G.businessMenuBuilding !== 0 && int16(G.businessMenuKind) !== 0) {
       // an open business type menu shows only on the building it was opened on
       if (G.businessMenuBuilding === building) {
@@ -140,7 +140,7 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
 // raid and demolish (an illegal business, with the favours for its district and tier), and brownout (no brownout
 // running).
 function fillRivalBuildingButtons(building: CBusinessBuilding) {
-  if (building.world.getLocalPlayer() === building.owner) {
+  if (building.isOwnedByLocalPlayer()) {
     return;                            // the local player's building with a command running
   }
   if (building.localRelation === RELATION.UNSEEN) {

@@ -428,7 +428,7 @@ function refusedAsNonFighter(character: CCharacter, cmd: number) {
 export function canExecuteCommand(character: CCharacter, commandId: number) {
   const cmd = int16(commandId);
   if (isCommandableUnit(character) === 0) return 0;
-  if (character.world.getLocalPlayer() === character.owner) {
+  if (character.isOwnedByLocalPlayer()) {
     if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.FORCE_GO_TO ||
         cmd === UNIT_COMMAND.STAND_GROUND || cmd === UNIT_COMMAND.FORCE_ATTACK || cmd === UNIT_COMMAND.FRENZY ||
@@ -455,7 +455,7 @@ export function canExecuteCommand(character: CCharacter, commandId: number) {
 export function hasCommandButton(character: CCharacter, commandId: number) {
   const cmd = int16(commandId);
   if (isCommandableUnit(character) === 0) return 0;
-  if (character.world.getLocalPlayer() === character.owner) {
+  if (character.isOwnedByLocalPlayer()) {
     if (refusedAsNonFighter(character, cmd)) return 0;
     if (cmd === UNIT_COMMAND.EXTORT) {
       if ((character.owner as CPlayer).isRacketEconomyEnabled() === 0) return 0;
@@ -479,7 +479,7 @@ export function hasCommandButton(character: CCharacter, commandId: number) {
 export function playEventSound(character: CCharacter, eventId: number) {
   const evt = int16(eventId);
   if (evt === SOUND_EVENT.SELECTED) {
-    if (character.world.getLocalPlayer() === character.owner && character.unitType !== UNIT_TYPE.COLLECTOR && character.isAlive() !== 0) {
+    if (character.isOwnedByLocalPlayer() && character.unitType !== UNIT_TYPE.COLLECTOR && character.isAlive() !== 0) {
       playGameSound(forType(OWN_SELECT_SOUNDS, character.unitType), 0);
       return;
     }
@@ -507,7 +507,7 @@ export function playEventSound(character: CCharacter, eventId: number) {
 // buttons.
 export function drawInfoPanel(character: CCharacter, surface: CTileSet, shiftHeld: number) {
   // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
-  if (character.world.getLocalPlayer() === character.owner) {
+  if (character.isOwnedByLocalPlayer()) {
     setOwnUnitButtons(character, shiftHeld);
   } else {
     if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
@@ -540,7 +540,7 @@ export function drawInfoPanel(character: CCharacter, surface: CTileSet, shiftHel
 // Command panel without portrait. shiftHeld selects the alternate buttons.
 export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHeld: number) {
   // Button sprites come from COMMAND_BUTTON_SPRITES[command][unit type].
-  if (character.world.getLocalPlayer() === character.owner) {
+  if (character.isOwnedByLocalPlayer()) {
     setOwnUnitButtons(character, shiftHeld);
   } else {
     if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {

@@ -140,7 +140,7 @@ function findTargets(character: CCharacter): ScanTargets {
           }
           // the cell grid holds static objects
           const cellObj = character.world.getStaticObjectAt(packPos(cellX, cellY));
-          let reveal = character.world.getLocalPlayer() === character.owner;
+          let reveal = character.isOwnedByLocalPlayer();
           if (!reveal) {
             reveal = !!character.isInformant();
           }
@@ -161,7 +161,7 @@ function findTargets(character: CCharacter): ScanTargets {
           // mobile standing in the cell object
           const unit = cellObj.getFirstOccupant();
           if (unit) {
-            let revealUnit = character.world.getLocalPlayer() === character.owner;
+            let revealUnit = character.isOwnedByLocalPlayer();
             if (!revealUnit) {
               revealUnit = !!character.isInformant();
             }

@@ -222,7 +222,7 @@ export class CCharacter extends CMobileObject {
       if ((this.owner as CPlayer).isPlayer()) {
         this.auxFlag = 1;
       }
-      if (this.world.getLocalPlayer() === this.owner) {
+      if (this.isOwnedByLocalPlayer()) {
         this.world.addToCategoryList(this, WORLD_LIST.LOCAL_CHARACTERS);
         this.auxFlag = 1;
       }

@@ -30,7 +30,7 @@ const TERRORIST_CRASH_DAMAGE = 1000;
 
 /** The command buttons of a car: GO_TO and UNLOAD for the local player's car (drawInfoPanel and drawGroupPanel). */
 function setCarButtons(car: CCadillac) {
-    if (car.world.getLocalPlayer() === car.owner) {
+    if (car.isOwnedByLocalPlayer()) {
       if (car.hasCommandButton(UNIT_COMMAND.GO_TO) !== 0) {
         setUnitButton(car, UNIT_COMMAND.GO_TO, 0, G.commandLabelGoTo);
       } else {
@@ -153,7 +153,7 @@ export class CCadillac extends CCharacter {
     // Returns 1 when the car belongs to the local player, is alive and the command is GO_TO, or UNLOAD with
     // passengers aboard.
     canExecuteCommand(commandId: number) {
-      if (this.world.getLocalPlayer() !== this.owner) {
+      if (!this.isOwnedByLocalPlayer()) {
         return 0;
       }
       if (this.isAlive() === 0) {
@@ -173,7 +173,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f220 at 0x42f220
     // Same logic as canExecuteCommand (separate code in the original).
     hasCommandButton(commandId: number) {
-      if (this.world.getLocalPlayer() !== this.owner) {
+      if (!this.isOwnedByLocalPlayer()) {
         return 0;
       }
       if (this.isAlive() === 0) {

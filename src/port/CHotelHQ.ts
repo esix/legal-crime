@@ -148,7 +148,7 @@ export class CHotelHQ extends CStaticObject {
     // Periodic event: the local player's HQ scans its surroundings, then the event is rescheduled after the base
     // interval. The event code is not read.
     onTimerEvent(eventCode: number) {
-      if (this.world.getLocalPlayer() === this.owner) {
+      if (this.isOwnedByLocalPlayer()) {
         this.scanSurroundings();
       }
       scheduleAfter(this.world, this, HQ_EVENT.PERIODIC_SCAN, getMinutesPerHour());
@@ -163,7 +163,7 @@ export class CHotelHQ extends CStaticObject {
       if (oldOwner === owner) {
         return;
       }
-      if (this.world.getLocalPlayer() === this.owner) {
+      if (this.isOwnedByLocalPlayer()) {
         const msg = G.stringTable.getString(TEXT_GROUP.HQ, 0);   // "You have just lost your headquarters."
         postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, msg);
       } else {
@@ -215,7 +215,7 @@ export class CHotelHQ extends CStaticObject {
       // button text buffer would run into the repair text buffer. The port formats into JS strings, so nothing is
       // overwritten.
       clearLargeHudButtons();
-      if (this.currentCommand === 0 && this.world.getLocalPlayer() === this.owner) {
+      if (this.currentCommand === 0 && this.isOwnedByLocalPlayer()) {
         // ---- the local player owns this HQ and no command is pending ----
         if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.BRIBING_INVESTIGATION)) {
           const line = favourButtonText(FAVOUR.BRIBING_INVESTIGATION, TEXT_GROUP.HQ, 3, 4);   // "Ask Mayor to start bribing investigations"
@@ -235,7 +235,7 @@ export class CHotelHQ extends CStaticObject {
             }
           }
         }
-        if (this.world.getLocalPlayer() === this.owner) {
+        if (this.isOwnedByLocalPlayer()) {
           const hp = this.getHitPoints();
           const maxHp = this.getMaxHitPoints();
           if (hp < maxHp) {
@@ -250,7 +250,7 @@ export class CHotelHQ extends CStaticObject {
           }
         }
       } else {
-        if (this.world.getLocalPlayer() !== this.owner && this.localRelation !== RELATION.UNSEEN) {
+        if (!this.isOwnedByLocalPlayer() && this.localRelation !== RELATION.UNSEEN) {
           // ---- a rival's HQ that the local player has seen ----
           // (The original writes out the code of each button.)
           for (const action of RIVAL_HQ_ACTIONS) {

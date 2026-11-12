@@ -108,7 +108,7 @@ export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void
   if (killer !== 0) {
     const hostB = character.getHostObject();
     if (isFightVisible(hostB, killer)) {
-      if (character.world.getLocalPlayer() === character.owner) {
+      if (character.isOwnedByLocalPlayer()) {
         playGameSound(forType(DEATH_SOUNDS, character.unitType), 0);
       }
     }
@@ -180,7 +180,7 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
     }
   }
   if (character.unitType === UNIT_TYPE.COLLECTOR) {
-    if (character.world.getLocalPlayer() === character.owner) {
+    if (character.isOwnedByLocalPlayer()) {
       if ((character.getMaxHitPoints() >>> 1) < uint16(oldHp)) {
         if ((character.getMaxHitPoints() >>> 1) >= uint16(character.hitPoints)) {
           // signed remainder

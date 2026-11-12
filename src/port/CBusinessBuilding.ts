@@ -346,7 +346,7 @@ export class CBusinessBuilding extends CStaticObject {
             const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x14);   // "Building has been demolished ..."
             postGameMessage(MESSAGE_KIND.INFO, this.cellPos, msg);
           } else {
-            if (this.world.getLocalPlayer() === this.owner) {
+            if (this.isOwnedByLocalPlayer()) {
               const msg = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0x15);   // "Building has been demolished ..."
               postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, msg);
             }
@@ -527,7 +527,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Original: sub_422d82 at 0x422d82
     /** Picks a new random business type from the block, resets income and owner. */
     rerollBusinessType() {
-      if (this.world.getLocalPlayer() !== this.owner) {
+      if (!this.isOwnedByLocalPlayer()) {
         this.localRelation = RELATION.UNSEEN;
       }
       this.rerollAndRelease();
@@ -705,7 +705,7 @@ export class CBusinessBuilding extends CStaticObject {
           }
           const cellObj = this.world.getStaticObjectAt(packPos(x, y));
           const occupant = cellObj.getFirstOccupant();
-          if (this.world.getLocalPlayer() === this.owner) {
+          if (this.isOwnedByLocalPlayer()) {
             cellObj.markSeen();
             cellObj.updateRelation();
             if (occupant !== 0) {

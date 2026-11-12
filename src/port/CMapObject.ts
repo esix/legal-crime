@@ -63,6 +63,11 @@ export abstract class CMapObject extends CGameObject {
       return this.owner;
     }
 
+    /** Helper (not an original function): whether the local player owns this object (reads owner, not getOwner()). */
+    isOwnedByLocalPlayer(): boolean {
+      return this.world.getLocalPlayer() === this.owner;
+    }
+
     // Original: sub_4029d0 at 0x4029d0
     /** Returns 1 for mobile map objects (units, vehicles), 0 otherwise. */
     isMobileObject() {
@@ -268,7 +273,7 @@ export abstract class CMapObject extends CGameObject {
     // Recomputes localRelation: SELF when the object is a KIND.CHARACTER owned by the local player, else UNSEEN.
     onAddedToWorld() {
       if (this.getKind() === KIND.CHARACTER) {
-        if (this.world.getLocalPlayer() === this.owner) {
+        if (this.isOwnedByLocalPlayer()) {
           this.localRelation = RELATION.SELF;
           return;
         }
@@ -296,7 +301,7 @@ export abstract class CMapObject extends CGameObject {
         return;
       }
       this.owner = owner;
-      if (this.world.getLocalPlayer() === this.owner) {
+      if (this.isOwnedByLocalPlayer()) {
         this.updateRelation();
       }
     }
@@ -502,7 +507,7 @@ export abstract class CMapObject extends CGameObject {
       if ((now | 0) < visibleUntil) {
         return 1;
       }
-      if (this.world.getLocalPlayer() === this.owner) {
+      if (this.isOwnedByLocalPlayer()) {
         return 1;
       }
       return 0;
