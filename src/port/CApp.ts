@@ -495,7 +495,7 @@ export class CApp {
         // Every WNDCLASSA field is written before RegisterClassA.
         const wndClass = new WndClass();
         wndClass.style = CS_VREDRAW | CS_HREDRAW;
-        wndClass.lpfnWndProc = mainWindowProc as WndProc;       // lpfnWndProc (its parameters are typed narrower than WndProc's)
+        wndClass.lpfnWndProc = mainWindowProc as WndProc;       // lpfnWndProc (its wParam and lParam are typed narrower than WndProc's)
         wndClass.cbClsExtra = 0;
         wndClass.cbWndExtra = 0;
         wndClass.hInstance = hInstance;
