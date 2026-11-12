@@ -31,8 +31,8 @@ const HEAP_ADDRESS_STAND_IN = 0;
 
 // Rectangles (RECT table at 0x48d4a4, stride 0x10): [0] the exit button (inclusive hit-test bounds; its picture is
 // blitted at left, top), [1] and [2] not referenced directly, [3..5] the positions (left, top) of the three win
-// animations. The win animation is looked up as GAME_END_RECTS[3 + animId]; animId comes from a signed tick % 3, so
-// in theory it can reach -2 and read entries 1 and 2, as the original does.
+// animations. The win animation is looked up as GAME_END_RECTS[3 + animId]. Original quirk: animId comes from a
+// signed tick % 3, so in theory it can reach -2 and read entries 1 and 2.
 const GAME_END_RECTS = [
     { left: 259, top: 527, right: 542, bottom: 569 },
     { left: 292, top: 468, right: 493, bottom: 546 },
@@ -685,7 +685,8 @@ export class CGameEndScreen {
      * Unless cancelled, sends the non-empty chat box text as a packet; always clears the box.
      *
      * When cancel == 0, the text box holds non-empty text and a comm object exists, builds a chat CPacket with the
-     * player name and the text and sends it; if the send returns 0 the packet is deleted.
+     * player name and the text and sends it; if the send returns 0 the packet is deleted. Always clears the text box
+     * to "".
      */
     submitChatText(cancel: number) {
       const commObj = G.app.getCommObject();

@@ -9,8 +9,8 @@ import { crtOperatorDelete, crtVecDtor, format } from "./crt.ts";
 // </imports>
 import type { Sound } from "../host/audio.ts";
 
-// Volume levels 0..14 (the sound volume setting) in hundredths of a dB. The setting goes up to 15
-// (MAX_VOLUME_LEVEL), which is past the table: setVolumeLevel plays it at full volume (0 dB), as the original does.
+// Volume levels 0..14 (the sound volume setting) in hundredths of a dB. Original quirk: the setting goes up to 15
+// (MAX_VOLUME_LEVEL), which is past the table: setVolumeLevel plays it at full volume (0 dB).
 const VOLUME_LEVELS = [-10000, -9500, -9000, -8500, -8000, -7000, -6000, -5000, -4000, -3000, -2000, -1500, -1000, -500, -250];
 
 export class CSoundSlot {

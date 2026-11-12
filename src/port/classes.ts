@@ -98,8 +98,10 @@
 //   `//` line, first). The target form is a JSDoc: the summary sentence, then, after a blank ` *` line, the details,
 //   port notes and cross-references, if any. IDE hovers show only the JSDoc, so never put a `//` paragraph next to
 //   one: what a caller must know (it never returns, it returns the last match) belongs in the JSDoc. Many functions
-//   still have a `//` description and no JSDoc. `//` comments inside a body explain the code next to them; file and
-//   class headers are `//` comments.
+//   still have a `//` description and no JSDoc. A `//` note on a group of methods (CCommand's argument list access,
+//   CGameObject's save chain) stands above the group, followed by a blank line. `//` comments inside a body explain
+//   the code next to them. File headers and class headers are `//` comments, except for a few small struct-like
+//   classes whose header is a JSDoc (structs.ts, ScenarioText, X87, CMapSetupControl's records, ...).
 // Port notes: a comment starting with one of these four tags marks a place where a reader may trip. Keep them when
 //   changing the code; grep for the tag to find them all. The first three mark places where the port is not simply
 //   the original; the fourth, where it is exactly the original although that looks wrong.

@@ -81,6 +81,7 @@ export class CGameObject {
 
     // The save-game chain (getSaveTag, saveToBuffer, loadFromBuffer, overridden by CEmptyLot and CResidentialBuilding)
     // has no caller in the port: the original's save and load code is not reached.
+
     // Original: sub_414f20 at 0x414f20
     /** Returns the four-character save-file class tag (e.g. 'BUIL', 'FRPL'). */
     getSaveTag(): string | 0 {

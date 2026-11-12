@@ -209,12 +209,10 @@ export class CCommand extends CFactoryObject {
       }
     }
 
-    /**
-     * Actor id i.
-     *
-     * Element access to the argument lists. A command only reads and writes the lists it has: its constructor
-     * allocates them (allocArgLists) or readFromStream does.
-     */
+    // Element access to the argument lists (actorId, targetId, param and the setters below). A command only reads and
+    // writes the lists it has: its constructor allocates them (allocArgLists) or readFromStream does.
+
+    /** Actor id i. */
     actorId(i: number) {
       return (this.actorIds as Int16Array)[i];
     }
