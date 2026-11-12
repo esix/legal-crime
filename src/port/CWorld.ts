@@ -1293,8 +1293,7 @@ export class CWorld {
         const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
 
         const ticks = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
-        const delay = ticks >>> 0;
-        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, delay);
+        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, ticks);
     }
 
     // Original: sub_43bff1 at 0x43bff1

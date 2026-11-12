@@ -734,8 +734,7 @@ export class CBusinessBuilding extends CStaticObject {
     // Returns 1 iff lastDamageTime + one game hour >= now (unsigned).
     isInCombat() {
       const interval = getMinutesPerHour();
-      const intervalRef = interval >>> 0;
-      const expiry = addGameTime(this.lastDamageTime.value, intervalRef);
+      const expiry = addGameTime(this.lastDamageTime.value, interval);
       const now = this.world.getGameTimeValue();
       return uge(expiry, now) ? 1 : 0;
     }
@@ -977,8 +976,7 @@ export class CBusinessBuilding extends CStaticObject {
       const nextSlotTime = (weekStart + slotOffset) | 0;
       const jitter = randomBelow(incomeSlotLength());
       const wakeTime = (nextSlotTime + int16(jitter)) | 0;
-      const wakeValue = wakeTime >>> 0;
-      this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, wakeValue);
+      this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, wakeTime >>> 0);
     }
 }
 

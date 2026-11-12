@@ -187,12 +187,10 @@ export class CBlockBase extends CStaticObject {
           if (!skip) {
             const now = this.world.getGameTimeValue();
             const minutesPerWeek = getMinutesPerWeek();
-            const week = minutesPerWeek >>> 0;
             const lostTime = record.timeStamp.value;
-            const dueTime = addGameTime(lostTime, week);
-            const due = dueTime >>> 0;
+            const dueTime = addGameTime(lostTime, minutesPerWeek);
             // unsigned due < now
-            if (isUnsignedLess(due, now)) {
+            if (isUnsignedLess(dueTime >>> 0, now)) {
               collector = new CCharacter();
               collector = this.spawnCollector(collector, owner, owner);   // the original assumes the owner still has an HQ
               const collectorId = collector.getObjectId();
@@ -238,17 +236,15 @@ export class CBlockBase extends CStaticObject {
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_TWO_WEEKS)) {
         let minutes = getMinutesPerWeek();
         minutes = (minutes + minutes) | 0;
-        const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const brownoutEnd = addGameTime(now, duration) >>> 0;
+        const brownoutEnd = addGameTime(now, minutes) >>> 0;
         this.brownoutUntil.setValue(brownoutEnd);
         return;
       }
       if (sender.spendFavoursFor(FAVOUR.BROWNOUT_ONE_WEEK)) {
         const minutes = getMinutesPerWeek();
-        const duration = minutes >>> 0;
         const now = this.world.getGameTimeValue();
-        const brownoutEnd = addGameTime(now, duration) >>> 0;
+        const brownoutEnd = addGameTime(now, minutes) >>> 0;
         this.brownoutUntil.setValue(brownoutEnd);
         return;
       }
@@ -259,8 +255,7 @@ export class CBlockBase extends CStaticObject {
         const scaled = toDouble(mul(dayMinutesX87, fromDouble(BROWNOUT_HALF_WEEK_DAYS)));
         const duration = crtDoubleToUint32Of(scaled) >>> 0;
         const now = this.world.getGameTimeValue();
-        const endTime = addGameTime(now, duration);
-        const brownoutEnd = endTime >>> 0;
+        const brownoutEnd = addGameTime(now, duration) >>> 0;
         this.brownoutUntil.setValue(brownoutEnd);
       }
       return;

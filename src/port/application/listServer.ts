@@ -118,8 +118,7 @@ export function dispatchListCommPackets(app: CApp): void {
                 app.hostAddress = server.host;
                 app.hostPort = server.port;
             }
-            const pkt = message;
-            pkt.destroy(1);
+            message.destroy(1);
         } else if (msgType === DATAGRAM_TYPE.GAME_DELETED) {
             showGameDeletedWindow(app);
         } else if (msgType === DATAGRAM_TYPE.VERSION_TOO_OLD) {
@@ -163,8 +162,7 @@ export function dispatchListCommPackets(app: CApp): void {
             }
         }
         if (deletePacket) {
-            const pkt = message;
-            pkt.destroy(1);
+            message.destroy(1);
         }
         message = (app.listCommunication as CCListCommunication).popIncomingMessage();
     }

@@ -283,9 +283,8 @@ function revealRivalGangster(player: CPlayer) {
         if (player.getRelation(item.getOwner()) === RELATION.ENEMY) {
           playGameSound(SOUND.FBI_INFORMS, 0);
           const delayMin = Math.imul(getMinutesPerHour(), GANGSTER_REVEAL_HOURS);
-          const delayVal = delayMin >>> 0;
           const now = player.world.getGameTimeValue();
-          const exposeUntil = addGameTime(now, delayVal);
+          const exposeUntil = addGameTime(now, delayMin);
           item.setExposedTime(exposeUntil);
           const unitOwner = item.getOwner() as CPlayer;
           const name = unitOwner.getName();

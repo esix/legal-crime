@@ -311,10 +311,8 @@ export class CCharacter extends CMobileObject {
       // Heal 10% of max HP once a day has passed since the last hit.
       const healNow = this.world.getGameTimeValue();
       const dayLen = getMinutesPerDay();
-      const healDelay = dayLen >>> 0;
-      const healReady = addGameTime(this.lastHitTime.value, healDelay);
-      const healReadyVal = healReady >>> 0;
-      const canHeal = isUnsignedLess(healReadyVal, healNow);
+      const healReady = addGameTime(this.lastHitTime.value, dayLen);
+      const canHeal = isUnsignedLess(healReady >>> 0, healNow);
       if (canHeal === 0) {
         return;
       }

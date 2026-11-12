@@ -74,8 +74,7 @@ export function copyTextLine(dest: Uint8Array | Int8Array, src: CText): number {
         let srcPos = 0;
         for (;;) {
             ch = cbyte(src, srcPos);
-            const dstPos = srcPos;
-            dest[dstPos] = ch;
+            dest[srcPos] = ch;
             srcPos = (srcPos + 1) | 0;
             count = (count + 1) | 0;
             ch = cbyte(src, srcPos);

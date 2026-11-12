@@ -65,8 +65,7 @@ export class CHudButton {
     /** Draws the command sprite (next frame if pressed) bottom-centered in the button rect. */
     drawIcon(spriteDrawer: CTileSet) {
       let sprite = this.spriteIndex;
-      const baseSprite = sprite;
-      if (baseSprite < 0) {
+      if (sprite < 0) {
         return;
       }
       if (this.isPressed !== 0) {
