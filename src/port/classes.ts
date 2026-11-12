@@ -111,8 +111,8 @@
 // Integer semantics: values are int32 (`| 0`). runtime/mem.ts has the C-width helpers: int16 / uint16 / int8 /
 //   uint8 truncate as a store and reload does, highInt16 / setLo16 / pack16 read and write the 16-bit halves of a
 //   dword, ult / ugt / ... compare unsigned, idiv32 / irem32 divide (and fault) like x86. Do not drop a truncation
-//   unless a typed-array store repeats it. A packed x | y << 16 map point goes through world/pos.ts, the same
-//   helpers named for x and y (posX, posY, packPos, withPosX, ...).
+//   unless a typed-array store repeats it. A packed x | y << 16 map point is read and written through world/pos.ts,
+//   the same helpers named for x and y (posX, posY, packPos, withPosX, ...).
 // Floats: an arithmetic step of the original's x87 code goes through runtime/x87.ts (fromInt32, add, mul, sqrt,
 //   toFloat32, ...), which models each x87 step at 64-bit-significand precision; JS doubles give different results.
 //   Compares and conversions of values already in memory are plain JS, which gives the same result: `a < b`,

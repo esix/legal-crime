@@ -355,12 +355,12 @@ function drawMapCells(screen: CGameScreen) {
   const startX = (viewRightX + ((halfTileW - (viewRightX % halfTileW)) | 0)) | 0;
   const endX = (((viewLeftX - (viewLeftX % TILE.stepX)) | 0) - TILE.stepX) | 0;
   const startY = (((viewTopY - (viewTopY % TILE.halfHeight)) | 0) - TILE.height) | 0;
-  let tileY = startY;
-  let tileX = 0;
+  let cellScreenY = startY;
+  let cellScreenX = 0;
   // packed map cell (x | y<<16)
   let rowCell = 0;
   rowCell = screenToCell(screen, startX, startY);
-  if (tileY <= endY) {
+  if (cellScreenY <= endY) {
     do {
       let cell = rowCell;
       if (stepX === 0) {
@@ -369,10 +369,10 @@ function drawMapCells(screen: CGameScreen) {
         rowCell = withPosY(rowCell, posYu(rowCell) + 1);
       }
       stepX ^= 1;
-      ({ x: tileX, y: tileY } = cellToScreen(screen, cell));
-      let drawY = viewY(screen, tileY);
-      let drawX = viewX(screen, tileX);
-      if (tileX >= endX) {
+      ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, cell));
+      let drawY = viewY(screen, cellScreenY);
+      let drawX = viewX(screen, cellScreenX);
+      if (cellScreenX >= endX) {
         do {
           if (screen.world.isCellInMapBounds(cell) !== 0) {
             const objectId = screen.world.getCellObjectId(cell);
@@ -381,14 +381,14 @@ function drawMapCells(screen: CGameScreen) {
             cellObj.draw(screen.sprites as CTileSet, drawX, drawY, cell, screen.isAnimFrameDue);
           }
           const tileStepX = TILE.stepX;
-          tileX = (tileX - tileStepX) | 0;
+          cellScreenX = (cellScreenX - tileStepX) | 0;
           drawX = (drawX - tileStepX) | 0;
           cell = withPosX(cell, posXu(cell) - 1);
           cell = withPosY(cell, posYu(cell) + 1);
-        } while (tileX >= endX);
+        } while (cellScreenX >= endX);
       }
-      tileY = (tileY + TILE.halfHeight) | 0;
-    } while (tileY <= endY);
+      cellScreenY = (cellScreenY + TILE.halfHeight) | 0;
+    } while (cellScreenY <= endY);
   }
 }
 

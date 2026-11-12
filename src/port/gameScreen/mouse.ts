@@ -801,7 +801,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     const cell = minimapPointToCell(screen, mx, uint16(mouseY), big);
     if (cell === null) return;
     const cellX = posX(cell);                         // target cell x
-    const cellY = posY(cell);                     // target cell y
+    const cellY = posY(cell);                         // target cell y
     if (cellX < 0) return;
     if (cellY < 0) return;
     if (int16(screen.world.getMapWidth()) <= cellX) return;
