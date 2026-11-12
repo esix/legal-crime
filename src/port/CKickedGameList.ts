@@ -67,8 +67,11 @@ export class CKickedGameList {
     }
 
     // Original: sub_464307 at 0x464307
-    // The timestamp comparison is signed.
-    /** Deletes entries older than KICK_MEMORY_MS (ten minutes). */
+    /**
+     * Deletes entries older than KICK_MEMORY_MS (ten minutes).
+     *
+     * The timestamp comparison is signed.
+     */
     expireOldEntries(): void {
       let entry = this.entries.moveFirst();
       while (entry !== 0) {

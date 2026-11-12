@@ -89,8 +89,11 @@ export class CGameOutput_Text extends CGameOutput {
     }
 
     // Original: sub_415044 at 0x415044
-    // Called on the world's output stream.
-    /** Writes the command type byte and command body to the stream if its type is nonzero. */
+    /**
+     * Writes the command type byte and command body to the stream if its type is nonzero.
+     *
+     * Called on the world's output stream.
+     */
     writeCommand(command: CFactoryObject) {
         if (command.getFactoryId() !== 0) {
             this.beginWrite();

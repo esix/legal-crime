@@ -139,11 +139,14 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_417c90 at 0x417c90
-    // Updates the scroll range from the list count, blits the background, the hovered button and the blinking
-    // button, draws both widgets, then the game info texts and the visible list rows, then blits a ready marker per
-    // visible row, and finally walks the player list, deleting an entry for each other player whose ping is 0
-    // (Original bug: it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
-    /** Draws background, buttons, game info and player rows; deletes player entries the comm has no slot for. */
+    /**
+     * Draws background, buttons, game info and player rows; deletes player entries the comm has no slot for.
+     *
+     * Updates the scroll range from the list count, blits the background, the hovered button and the blinking
+     * button, draws both widgets, then the game info texts and the visible list rows, then blits a ready marker per
+     * visible row, and finally walks the player list, deleting an entry for each other player whose ping is 0
+     * (Original bug: it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
+     */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const comm = G.app.getCommObject();
@@ -173,9 +176,12 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_418500 at 0x418500
-    // x and y are read as unsigned 16-bit values; the compares against the RECT table are signed.
-    // Returns 0, or 1 after the leave button (JOIN_LAYOUT.leaveButton) was pressed.
-    /** Click: focuses the player info input, scrolls, toggles the ready flag, or leaves (sends notice, returns 1). */
+    /**
+     * Click: focuses the player info input, scrolls, toggles the ready flag, or leaves (sends notice, returns 1).
+     *
+     * x and y are read as unsigned 16-bit values; the compares against the RECT table are signed.
+     * Returns 0, or 1 after the leave button (JOIN_LAYOUT.leaveButton) was pressed.
+     */
     handleMouseDown(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
@@ -223,8 +229,11 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_418765 at 0x418765
-    // hoveredButton = 0 inside JOIN_LAYOUT.leaveButton, else -1 (OverButton.wav on entering).
-    /** Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar. */
+    /**
+     * Mouse move: tracks the hovered leave button (hover sound) and drags the scroll bar.
+     *
+     * hoveredButton = 0 inside JOIN_LAYOUT.leaveButton, else -1 (OverButton.wav on entering).
+     */
     handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       let hover = -1;
@@ -240,10 +249,13 @@ export class CJoinGameScreen {
     }
 
     // Original: sub_4187d7 at 0x4187d7
-    // Dispatches on the control message type. Except for PLAYER_INFO and NOTICE (handed to the player list), the
-    // packet is deleted at the end. (The original switches through a jump table on type - PLAYER_ID;
-    // getControlMessageType returns an int32, so a switch on the type takes the same case.)
-    /** Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it. */
+    /**
+     * Dispatches a host control packet (slot id, game info, player list, kick, abort); frees it.
+     *
+     * Dispatches on the control message type. Except for PLAYER_INFO and NOTICE (handed to the player list), the
+     * packet is deleted at the end. (The original switches through a jump table on type - PLAYER_ID;
+     * getControlMessageType returns an int32, so a switch on the type takes the same case.)
+     */
     handleNetworkPacket(packet: CPacket): void {
       const comm = G.app.getCommObject();
       const kickedGames = G.app.getKickedGames();

@@ -48,11 +48,14 @@ export class CInfoWindow {
     }
 
     // Original: sub_447a97 at 0x447a97
-    // Unlike initInfoWindow, the original does not clear the body lines here. On first use (guard G.tipTableLoaded)
-    // it builds the TIPTEXT table G.infoTipLines: 21 rows (keys from the read-only char* table 0x48dcf4..0x48dd48),
-    // 18 heap 0x100-byte lines per row, parsed from the "TIPTEXT" episode section; empty lines are freed and set
-    // to NULL.
-    /** Constructor with tip index; builds the shared TIPTEXT table on first use; returns this. */
+    /**
+     * Constructor with tip index; builds the shared TIPTEXT table on first use; returns this.
+     *
+     * Unlike initInfoWindow, the original does not clear the body lines here. On first use (guard G.tipTableLoaded)
+     * it builds the TIPTEXT table G.infoTipLines: 21 rows (keys from the read-only char* table 0x48dcf4..0x48dd48),
+     * 18 heap 0x100-byte lines per row, parsed from the "TIPTEXT" episode section; empty lines are freed and set
+     * to NULL.
+     */
     initTipWindow(title: CText | 0, buttonMode: number, tipIndex: number): this {
       crtChkstk();
       this.surface = 0;
@@ -98,10 +101,13 @@ export class CInfoWindow {
     }
 
     // Original: sub_447cb0 at 0x447cb0
-    // Blits the window, the button strip (by buttonMode) and the hovered button, then shows the title, the
-    // button labels (string table section 7) and either the 10 body lines (tipIndex == -1) or the 17 tip lines
-    // of TIPTEXT row tipIndex.
-    /** Draws the window, buttons, title and either the body lines or the selected tip text. */
+    /**
+     * Draws the window, buttons, title and either the body lines or the selected tip text.
+     *
+     * Blits the window, the button strip (by buttonMode) and the hovered button, then shows the title, the
+     * button labels (string table section 7) and either the 10 body lines (tipIndex == -1) or the 17 tip lines
+     * of TIPTEXT row tipIndex.
+     */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       const srcRect = new Rect();                          // stack-local SDK struct
@@ -182,10 +188,13 @@ export class CInfoWindow {
     }
 
     // Original: sub_448010 at 0x448010
-    // x and y are compared as unsigned 16-bit values. Returns 1 (OK / first button), 2 (second button) or 0.
-    // Plays sound 0 on a hit. The window opens both in the menus and in the game, so the id stays a number: it plays
-    // ButtonClick.wav (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav (SOUND.CLICK) in the game.
-    /** Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0. */
+    /**
+     * Hit-tests the buttons for a click, plays click sound; returns 1, 2 or 0.
+     *
+     * x and y are compared as unsigned 16-bit values. Returns 1 (OK / first button), 2 (second button) or 0.
+     * Plays sound 0 on a hit. The window opens both in the menus and in the game, so the id stays a number: it plays
+     * ButtonClick.wav (MENU_SOUND.BUTTON_CLICK) in the menus and Click.wav (SOUND.CLICK) in the game.
+     */
     handleMouseDown(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
@@ -212,10 +221,13 @@ export class CInfoWindow {
     }
 
     // Original: sub_4480c1 at 0x4480c1
-    // x and y are compared as unsigned 16-bit values. Sets hoveredButton (0..3); plays sound 9 when it becomes a
-    // different non-zero value.
-    // Sound 9 is OverButton.wav in the menus and select.wav (SOUND.SELECT) in the game.
-    /** Sets the hovered button from the mouse position, playing a sound when it changes. */
+    /**
+     * Sets the hovered button from the mouse position, playing a sound when it changes.
+     *
+     * x and y are compared as unsigned 16-bit values. Sets hoveredButton (0..3); plays sound 9 when it becomes a
+     * different non-zero value.
+     * Sound 9 is OverButton.wav in the menus and select.wav (SOUND.SELECT) in the game.
+     */
     handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);
@@ -241,8 +253,11 @@ export class CInfoWindow {
     }
 
     // Original: sub_4481a5 at 0x4481a5
-    // lineIndex is compared signed.
-    /** Sets body line lineIndex if it is below 10. */
+    /**
+     * Sets body line lineIndex if it is below 10.
+     *
+     * lineIndex is compared signed.
+     */
     setBodyLine(lineIndex: number, text: CText | 0) {
       const lineIdx = lineIndex | 0;
       if (lineIdx < 10) {

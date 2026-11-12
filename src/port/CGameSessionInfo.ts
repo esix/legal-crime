@@ -44,10 +44,13 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_43dee0 at 0x43dee0
-    // Parses the received CDatagram record into the fields, resolves the host name into the socket address and
-    // deletes the datagram. When the host name does not resolve, it marks the record invalid and returns at once:
-    // the datagram is not deleted (nor chosenFlag set).
-    /** Constructor (CGameSessionInfo). */
+    /**
+     * Constructor (CGameSessionInfo).
+     *
+     * Parses the received CDatagram record into the fields, resolves the host name into the socket address and
+     * deletes the datagram. When the host name does not resolve, it marks the record invalid and returns at once:
+     * the datagram is not deleted (nor chosenFlag set).
+     */
     initGameSessionInfo(packet: CDatagram): this {
       this.initRefItem(0);
       setClass(this, CGameSessionInfo);
@@ -74,26 +77,31 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_4191c0 at 0x4191c0
-    // The address is an embedded SOCKADDR_IN, resolved from the record's hostName.
-    // Assumption: it is the list server's, not the game host's. A JOIN_REQUEST datagram goes there and HOST_ADDRESS, the
-    // game's address, comes back; no game client handles a JOIN_REQUEST; and the failure text is "Problem with list
-    // server! Can't get game's ip address!".
-    /** Returns the socket address of a network game record, where its JOIN_REQUEST goes. */
+    /**
+     * Returns the socket address of a network game record, where its JOIN_REQUEST goes.
+     *
+     * The address is an embedded SOCKADDR_IN, resolved from the record's hostName.
+     * Assumption: it is the list server's, not the game host's. A JOIN_REQUEST datagram goes there and HOST_ADDRESS,
+     * the game's address, comes back; no game client handles a JOIN_REQUEST; and the failure text is "Problem with list
+     * server! Can't get game's ip address!".
+     */
     getHostAddress() {
         return this.address;
     }
 
     // Original: sub_41eff0 at 0x41eff0
-    // The original loads only the low 16 bits of the return register; the upper half holds pointer bits.
-    // The original's callers use the low 16 bits only.
-    /** Returns the 16-bit game version word of a network game record. */
+    /**
+     * Returns the 16-bit game version word of a network game record.
+     *
+     * The original loads only the low 16 bits of the return register; the upper half holds pointer bits.
+     * The original's callers use the low 16 bits only.
+     */
     getVersionCode() {
         // Divergence: returns the 16-bit value only; the upper half (pointer bits) cannot be represented.
         return this.versionCode;
     }
 
     // Original: sub_436ea0 at 0x436ea0
-    // CGameSessionInfo accessor.
     /** Returns the 16-bit max player count of this game-session record. */
     getSessionMaxPlayers() {
         // Divergence: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
@@ -101,7 +109,6 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_436ec0 at 0x436ec0
-    // CGameSessionInfo accessor.
     /** Returns the 16-bit current player count of this game-session record. */
     getSessionPlayerCount() {
         // Divergence: the original leaves garbage in the upper 16 bits; the only caller uses the low 16 bits.
@@ -109,15 +116,17 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_436f60 at 0x436f60
-    // CGameSessionInfo accessor.
     /** Sets the chosen-session flag of this game-session record. */
     setSessionChosen(chosen: number) {
         this.chosenFlag = chosen | 0;
     }
 
     // Original: sub_43dff1 at 0x43dff1
-    // Returns 0 if the packet does not match (the packet is kept).
-    /** If the packet matches this session, re-parses its fields from it, deletes it, returns 1. */
+    /**
+     * If the packet matches this session, re-parses its fields from it, deletes it, returns 1.
+     *
+     * Returns 0 if the packet does not match (the packet is kept).
+     */
     refreshSessionFromPacket(packet: CDatagram) {
       const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
       if (matched === 0) {
@@ -140,7 +149,6 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_4643a0 at 0x4643a0
-    // CGameSessionInfo accessor.
     /** Returns the 16-bit port of this game-session record. */
     getSessionPort() {
         // Divergence: the original leaves garbage in the upper 16 bits, and its caller passes on the full 32-bit
@@ -149,7 +157,6 @@ export class CGameSessionInfo extends CRefItem {
     }
 
     // Original: sub_4643c0 at 0x4643c0
-    // CGameSessionInfo accessor.
     /** Returns the host name buffer of this game-session record. */
     getSessionHostName() {
         return this.hostName;                             // the embedded char[0x10]

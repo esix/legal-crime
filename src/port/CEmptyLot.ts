@@ -52,8 +52,11 @@ export class CEmptyLot extends CStaticObject {
     }
 
     // Original: sub_430280 at 0x430280
-    // Deserialisation constructor.
-    /** Default constructor (CEmptyLot). */
+    /**
+     * Default constructor (CEmptyLot).
+     *
+     * Deserialisation constructor.
+     */
     initEmptyLotDefault(): this {
       this.initStaticObjectDefault();
       setClass(this, CEmptyLot);

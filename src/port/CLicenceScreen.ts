@@ -19,8 +19,11 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 
 // Original: sub_45d060 at 0x45d060
-// The vector destructor of the screen's array of 7 CTextWidgets (a JS Array); only destroyLicenceScreen calls it.
-/** Destroys CLicenceScreen's array of 7 embedded CTextWidgets. */
+/**
+ * Destroys CLicenceScreen's array of 7 embedded CTextWidgets.
+ *
+ * The vector destructor of the screen's array of 7 CTextWidgets (a JS Array); only destroyLicenceScreen calls it.
+ */
 function destroyLicenceTextWidgets(widgets: CTextWidget[]): void {
   // element destructor: CTextWidget.destroyArrayElement
   crtVecDtor(widgets, 0x48, 7, (widget: CTextWidget, flags: number) => widget.destroyArrayElement(flags));
@@ -37,10 +40,13 @@ export class CLicenceScreen {
     numberInputs = Array.from({ length: 7 }, () => new CTextWidget());   // +0x30 CTextWidget[7]
 
     // Original: sub_45c600 at 0x45c600
-    // Builds the 7 CTextWidget input fields (vector ctor), clears the surfaces/hover/valid flag and the 7 licence
-    // numbers, places each field at x 0x194 with y 0xb6 + 0x2c*i, links them into a ring 0→1→…→6→0, focuses element
-    // 0. Returns this.
-    /** Constructor: builds the 7 licence input fields in a focus ring and clears state. */
+    /**
+     * Constructor: builds the 7 licence input fields in a focus ring and clears state.
+     *
+     * Builds the 7 CTextWidget input fields (vector ctor), clears the surfaces/hover/valid flag and the 7 licence
+     * numbers, places each field at x 0x194 with y 0xb6 + 0x2c*i, links them into a ring 0→1→…→6→0, focuses element
+     * 0. Returns this.
+     */
     initLicenceScreen(): this {
       // CTextWidget ctor on each of the 7 fields
       crtVecCtor(this.numberInputs, 0x48, 7, (widget: CTextWidget) => widget.initTextWidget(), 0);
@@ -78,9 +84,12 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45c946 at 0x45c946
-    // Loads Pics\Licence.bmp into backgroundSurface and Pics\LicencB.bmp into buttonSurface. Returns 1, or 0 on
-    // failure.
-    /** Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0. */
+    /**
+     * Loads Licence.bmp and LicencB.bmp surfaces (and palette); returns 1 or 0.
+     *
+     * Loads Pics\Licence.bmp into backgroundSurface and Pics\LicencB.bmp into buttonSurface. Returns 1, or 0 on
+     * failure.
+     */
     loadSurfaces() {
       let surf = loadPictureSurface("Pics\\Licence.bmp");
       this.backgroundSurface = surf;
@@ -98,11 +107,14 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45cab2 at 0x45cab2
-    // Blits the background; for each of the 7 fields parses its text with atol into licenceNumbers[i], re-formats it
-    // with "%ld" and writes the result back into the field when it differs (unless both the number is 0 and the text
-    // is empty), and draws the field. Then recomputes isLicenceValid from the checksum, blits the accept button (if
-    // valid) and the hovered button, and draws string-table text 0xa/0.
-    /** Draws background and fields, parses licence numbers and updates the valid flag. */
+    /**
+     * Draws background and fields, parses licence numbers and updates the valid flag.
+     *
+     * Blits the background; for each of the 7 fields parses its text with atol into licenceNumbers[i], re-formats it
+     * with "%ld" and writes the result back into the field when it differs (unless both the number is 0 and the text
+     * is empty), and draws the field. Then recomputes isLicenceValid from the checksum, blits the accept button (if
+     * valid) and the hovered button, and draws string-table text 0xa/0.
+     */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const srcRect = new Rect();
@@ -187,8 +199,11 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45c8b1 at 0x45c8b1
-    // Clears both surface fields, then destroys the 7 embedded widgets.
-    /** Clears both surface fields, then destroys the seven input widgets. */
+    /**
+     * Clears both surface fields, then destroys the seven input widgets.
+     *
+     * Clears both surface fields, then destroys the 7 embedded widgets.
+     */
     destroyLicenceScreen() {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
@@ -197,11 +212,15 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45cd91 at 0x45cd91
-    // x and y are used as unsigned 16-bit values.
-    // A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
-    // (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
-    // file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.versionAndUnlicensedFlag to 1 and returns 2. Anything else returns 0.
-    /** Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2). */
+    /**
+     * Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2).
+     *
+     * x and y are used as unsigned 16-bit values.
+     * A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
+     * (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
+     * file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.versionAndUnlicensedFlag to 1 and
+     * returns 2. Anything else returns 0.
+     */
     handleMouseDown(x: number, y: number) {
       const primary = G.app.getPrimarySurface();
       const my = uint16(y);
@@ -268,11 +287,14 @@ export class CLicenceScreen {
     }
 
     // Original: sub_45cfb0 at 0x45cfb0
-    // x and y are used as unsigned 16-bit values. Hit-tests the two buttons inside y∈(0x217,0x241): button 0
-    // x∈(0x66,0x12c) only when isLicenceValid is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins).
-    // Plays OverButton.wav when the hovered button changes to another button and stores the result (-1 none) in
-    // hoveredButton.
-    /** Tracks the hovered button and plays a sound when it changes. */
+    /**
+     * Tracks the hovered button and plays a sound when it changes.
+     *
+     * x and y are used as unsigned 16-bit values. Hit-tests the two buttons inside y∈(0x217,0x241): button 0
+     * x∈(0x66,0x12c) only when isLicenceValid is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins).
+     * Plays OverButton.wav when the hovered button changes to another button and stores the result (-1 none) in
+     * hoveredButton.
+     */
     handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       let hover = -1;

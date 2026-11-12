@@ -41,8 +41,11 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_444860 at 0x444860
-    // Parses the packet into the fields, then deletes it.
-    /** Constructor (CGameSetupPlayer). */
+    /**
+     * Constructor (CGameSetupPlayer).
+     *
+     * Parses the packet into the fields, then deletes it.
+     */
     initGameSetupPlayer(packet: CPacket): this {
       this.initRefItem(0);
       setClass(this, CGameSetupPlayer);
@@ -54,8 +57,11 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_419080 at 0x419080
-    // Shared accessor. Returns the int16 at +0x8.
-    /** Returns the player id word at +0x8. */
+    /**
+     * Returns the player id word at +0x8.
+     *
+     * Shared accessor. Returns the int16 at +0x8.
+     */
     getPlayerId() {
       // The original loads only the low 16 bits of the return register; the upper half is left over from the
       // object pointer. Divergence: that stale half is not modelled; the original's callers use the low word only.
@@ -63,8 +69,11 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_4190e0 at 0x4190e0
-    // Shared accessor. Returns the int16 at +0xa.
-    /** Returns the ready flag word at +0xa. */
+    /**
+     * Returns the ready flag word at +0xa.
+     *
+     * Shared accessor. Returns the int16 at +0xa.
+     */
     getReadyFlag() {
       // The original loads only the low 16 bits of the return register; the upper half is left over from the
       // object pointer. Divergence: that stale half is not modelled; the original's callers use the low word only.
@@ -72,9 +81,12 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_4448c0 at 0x4448c0
-    // If the packet's number field matches playerId, sets the presence flag, re-parses the packet into the fields,
-    // deletes it and returns 1; else 0.
-    /** If the packet is for this player, marks it present, re-parses its fields and deletes the packet. */
+    /**
+     * If the packet is for this player, marks it present, re-parses its fields and deletes the packet.
+     *
+     * If the packet's number field matches playerId, sets the presence flag, re-parses the packet into the fields,
+     * deletes it and returns 1; else 0.
+     */
     updateFromPacket(packet: CPacket) {
       // isForPlayer reads only the low word of the id
       const matches = packet.isForPlayer(this.playerId);
@@ -100,8 +112,11 @@ export class CGameSetupPlayer extends CRefItem {
     }
 
     // Original: sub_408e40 at 0x408e40
-    // Getter on a network player slot (no caller).
-    /** Returns the player's list-server client id (+0x60). */
+    /**
+     * Returns the player's list-server client id (+0x60).
+     *
+     * Getter on a network player slot (no caller).
+     */
     getClientId() {
         return this.clientId;
     }

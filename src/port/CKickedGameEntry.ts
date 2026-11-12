@@ -25,8 +25,11 @@ export class CKickedGameEntry extends CRefItem {
     }
 
     // Original: sub_464160 at 0x464160
-    // Copies host into hostName and keeps the low 16 bits of portNum. Returns this.
-    /** Constructor (CKickedGameEntry). */
+    /**
+     * Constructor (CKickedGameEntry).
+     *
+     * Copies host into hostName and keeps the low 16 bits of portNum. Returns this.
+     */
     initKickedGameEntry(id: number, host: string, portNum: number): this {
         this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CKickedGameEntry);
@@ -44,22 +47,31 @@ export class CKickedGameEntry extends CRefItem {
     }
 
     // Original: sub_464400 at 0x464400
-    // The original leaves garbage in the upper 16 bits; its only caller compares the low 16 bits.
-    /** Returns the 16-bit port (+0x1c) of this kicked-game record. */
+    /**
+     * Returns the 16-bit port (+0x1c) of this kicked-game record.
+     *
+     * The original leaves garbage in the upper 16 bits; its only caller compares the low 16 bits.
+     */
     getKickedPort() {
         return this.port;
     }
 
     // Original: sub_464420 at 0x464420
-    // Returns the embedded char[0x10].
-    /** Returns the host name buffer (+0xc) of this kicked-game record. */
+    /**
+     * Returns the host name buffer (+0xc) of this kicked-game record.
+     *
+     * Returns the embedded char[0x10].
+     */
     getKickedHostName() {
         return this.hostName;
     }
 
     // Original: sub_464440 at 0x464440
-    // The caller (CKickedGameList.expireOldEntries) adds its KICK_MEMORY_MS (10 minutes).
-    /** Returns the GetTickCount time (+0x20) when this kicked-game record was made. */
+    /**
+     * Returns the GetTickCount time (+0x20) when this kicked-game record was made.
+     *
+     * The caller (CKickedGameList.expireOldEntries) adds its KICK_MEMORY_MS (10 minutes).
+     */
     getKickTick() {
         return this.timestamp;
     }

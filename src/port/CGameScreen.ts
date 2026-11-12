@@ -143,9 +143,12 @@ export class CGameScreen {
     }
 
     // Original: sub_4094b0 at 0x4094b0
-    // Constructs the members, then sets the fields, mostly in field order; the HUD button layout comes after the
-    // tooltip index, the colour table and the map view rectangle at their fields' places.
-    /** Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this. */
+    /**
+     * Constructor: builds HUD buttons, lists, colour table, view rect and default state; returns this.
+     *
+     * Constructs the members, then sets the fields, mostly in field order; the HUD button layout comes after the
+     * tooltip index, the colour table and the map view rectangle at their fields' places.
+     */
     initGameScreen(): this {
       this.constructMembers();
       this.backSurface = 0;
@@ -274,7 +277,10 @@ export class CGameScreen {
     }
 
     // Original: sub_409855 at 0x409855
-    /** Cleanup before delete: clears selection/groups, deletes dialogs, clears the surface fields, releases the sprite set. */
+    /**
+     * Cleanup before delete: clears selection/groups, deletes dialogs, clears the surface fields, releases the sprite
+     * set.
+     */
     destroyGameScreen() {
       selectOnly(this, 0);
       let k = 0;                                          // index into unitGroups
@@ -342,8 +348,11 @@ export class CGameScreen {
     }
 
     // Original: sub_40a118 at 0x40a118
-    // Clears the HUD button's command.
-    /** Clears HUD button buttonIndex (0..17) of the 18-button array. */
+    /**
+     * Clears HUD button buttonIndex (0..17) of the 18-button array.
+     *
+     * Clears the HUD button's command.
+     */
     clearHudButton(buttonIndex: number) {
       const idx = buttonIndex | 0;
       if (idx < 6) {
@@ -357,10 +366,13 @@ export class CGameScreen {
     }
 
     // Original: sub_40a160 at 0x40a160
-    // Creates the 0xc8x0xc8 off-screen surface (minimapSurface), loads the screen resources, selects the first object
-    // of WORLD_LIST.LOCAL_BUILDINGS (or LOCAL_CHARACTERS), centres the view on it and starts the game. Returns 1, or 0
-    // on failure.
-    /** Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0. */
+    /**
+     * Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0.
+     *
+     * Creates the 0xc8x0xc8 off-screen surface (minimapSurface), loads the screen resources, selects the first object
+     * of WORLD_LIST.LOCAL_BUILDINGS (or LOCAL_CHARACTERS), centres the view on it and starts the game. Returns 1, or 0
+     * on failure.
+     */
     startScreen(display: Display) {
       this.minimapSurface = display.createSurface(0xc8, 0xc8);
       if (this.loadScreenResources() === 0) {
@@ -389,9 +401,12 @@ export class CGameScreen {
     }
 
     // Original: sub_40fa16 at 0x40fa16
-    // Game-screen loader: loads the GameBack/GameButt/Blood/Menu surfaces, clears the minimap surface, loads
-    // Chicago.tile and builds colorTable and G.minimapFrameColor/G.fogColor. Returns 1, or 0.
-    /** Loads HUD bitmaps and Chicago.tile, clears the minimap surface, builds colours; returns 1/0. */
+    /**
+     * Loads HUD bitmaps and Chicago.tile, clears the minimap surface, builds colours; returns 1/0.
+     *
+     * Game-screen loader: loads the GameBack/GameButt/Blood/Menu surfaces, clears the minimap surface, loads
+     * Chicago.tile and builds colorTable and G.minimapFrameColor/G.fogColor.
+     */
     loadScreenResources() {
         let loadedSurf = loadPictureSurface("Pics\\GameBack.bmp");
         this.backSurface = loadedSurf;
@@ -463,11 +478,14 @@ export class CGameScreen {
     addMessage(kind: number, text: CText | 0, position: number) { addMessage(this, kind, text, position); }
 
     // Original: sub_410110 at 0x410110
-    // Per-frame update and draw of the game screen: clears/blits the back buffer, prunes the selection and group
-    // lists, draws the panels, ticks the dialogs, scrolls the map, advances the animation of every character
-    // (WORLD_LIST.CHARACTERS), draws the sync/banner windows and handles the sync-timeout banner. Called once per
-    // frame. phaseChanged: the sync phase (the turn) changed since the last frame; the minimap terrain is then redrawn.
-    /** Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner. */
+    /**
+     * Per-frame update and draw: prunes lists, draws panels, ticks dialogs, scrolls, handles sync banner.
+     *
+     * Per-frame update and draw of the game screen: clears/blits the back buffer, prunes the selection and group
+     * lists, draws the panels, ticks the dialogs, scrolls the map, advances the animation of every character
+     * (WORLD_LIST.CHARACTERS), draws the sync/banner windows and handles the sync-timeout banner. Called once per
+     * frame. phaseChanged: the sync phase (the turn) changed since the last frame; the minimap terrain is then redrawn.
+     */
     runFrame(phaseChanged: number) {
       const backBuffer = G.app.getBackBuffer() as Surface;
       if (phaseChanged !== 0) {
@@ -532,8 +550,11 @@ export class CGameScreen {
     handleObjectNotification(flags: number, object: CGameObject | 0) { handleObjectNotification(this, flags, object); }
 
     // Original: sub_414683 at 0x414683
-    // Forwards commandCode, spriteIndex, text and hotkey to setCommand of the HUD button.
-    /** Sets command, sprite, tooltip text and hotkey of HUD button buttonIndex (0..17). */
+    /**
+     * Sets command, sprite, tooltip text and hotkey of HUD button buttonIndex (0..17).
+     *
+     * Forwards commandCode, spriteIndex, text and hotkey to setCommand of the HUD button.
+     */
     setHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number) {
       const btnIndex = buttonIndex | 0;
       if (btnIndex < 6) {
@@ -547,9 +568,11 @@ export class CGameScreen {
     }
 
     // Original: sub_414760 at 0x414760
-    // mode != 0 creates a tip window for the current episode, otherwise a plain info window. Deletes the window
-    // again if opening it fails. No return value.
-    /** Creates and initialises the info window unless one exists; deletes it if init fails. */
+    /**
+     * Creates and initialises the info window unless one exists; deletes it if init fails.
+     *
+     * mode != 0 creates a tip window for the current episode, otherwise a plain info window. No return value.
+     */
     openInfoWindow(mode: number) {
       if (this.infoWindow !== 0) {
         return;
@@ -806,22 +829,31 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
 }
 
 // Original: sub_414be0 at 0x414be0
-// Array destructor of the game screen's 10 unit-group lists.
-/** Destroys the game screen's 10 unit-group CObList elements. */
+/**
+ * Destroys the game screen's 10 unit-group CObList elements.
+ *
+ * Array destructor of the game screen's 10 unit-group lists.
+ */
 export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
   crtVecDtor(groupLists, 0x14, UNIT_GROUP_COUNT, (list: CObList<CMapObject>, flags: number) => list.destroyList(flags));
 }
 
 // Original: sub_414c00 at 0x414c00
-// Array destructor of the 12 small buttons (elements 6..17 of the button array).
-/** Destroys the 12 small HUD buttons (elements 6..17 of the button array). */
+/**
+ * Destroys the 12 small HUD buttons (elements 6..17 of the button array).
+ *
+ * Array destructor of the 12 small buttons (elements 6..17 of the button array).
+ */
 export function destroySmallHudButtons(buttons: CHudButton[]) {
   crtVecDtor(buttons, 0x78, 0xc, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
 }
 
 // Original: sub_414c20 at 0x414c20
-// Array destructor of the 6 large buttons (elements 0..5).
-/** Destroys the 6 large HUD buttons (elements 0..5 of the button array). */
+/**
+ * Destroys the 6 large HUD buttons (elements 0..5 of the button array).
+ *
+ * Array destructor of the 6 large buttons (elements 0..5).
+ */
 export function destroyLargeHudButtons(buttons: CHudButton[]) {
   crtVecDtor(buttons, 0x78, 6, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
 }

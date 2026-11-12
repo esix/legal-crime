@@ -97,9 +97,12 @@ export class CGameInput_Packet extends CGameInput {
     }
 
     // Original: sub_414fd0 at 0x414fd0
-    // Reads a command type byte, creates the command, loads it from the stream, and deletes it again if it fails
-    // validation. (The original stores the command through a pointer and returns this.)
-    /** Reads a command from the next packet: the command, or 0 when there is none or it is rejected. */
+    /**
+     * Reads a command from the next packet: the command, or 0 when there is none or it is rejected.
+     *
+     * Reads a command type byte, creates the command, loads it from the stream, and deletes it again if it fails
+     * validation. (The original stores the command through a pointer and returns this.)
+     */
     readCommand(): CFactoryObject | 0 {
         if (this.beginRead() === 0) {
             return 0;

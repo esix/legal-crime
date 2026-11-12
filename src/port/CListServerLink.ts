@@ -27,8 +27,11 @@ export class CListServerLink {
     serverAddressBlock = new Uint8Array(16);                     // +0x20 uint8[16]
 
     // Original: sub_461180 at 0x461180
-    // replyTick is not written.
-    /** Constructor: inits the pending-packet list, sequence counter, timers and data block. */
+    /**
+     * Constructor: inits the pending-packet list, sequence counter, timers and data block.
+     *
+     * replyTick is not written.
+     */
     initListServerLink(): this {
       this.pendingPackets.initList();
       this.sequenceNumber = 1;
@@ -54,8 +57,11 @@ export class CListServerLink {
     }
 
     // Original: sub_41ee90 at 0x41ee90
-    /** Returns the 16-byte server address block. */
-    // The bytes are a SOCKADDR_IN, copied in by writeSockAddr or CDatagram.copyPeerAddressTo.
+    /**
+     * Returns the 16-byte server address block.
+     *
+     * The bytes are a SOCKADDR_IN, copied in by writeSockAddr or CDatagram.copyPeerAddressTo.
+     */
     getServerAddress(): Uint8Array {
       return this.serverAddressBlock;
     }
@@ -81,8 +87,11 @@ export class CListServerLink {
     }
 
     // Original: sub_461288 at 0x461288
-    // The received packet is deleted here.
-    /** Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet. */
+    /**
+     * Handles ack 0x7e (drops matching queued packet) and 0x79 (sets connected state); frees packet.
+     *
+     * The received packet is deleted here.
+     */
     handleServerReply(packet: CDatagram): void {
       const type = packet.getMessageType();
       if (type === DATAGRAM_TYPE.SERVER_ACK) {

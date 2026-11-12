@@ -119,8 +119,11 @@ export class CHudButton {
     }
 
     // Original: sub_402306 at 0x402306
-    // The first argument is never read.
-    /** Returns 1 if (x,y) is inside the rect and the button has a command (or ignoreEmpty set). */
+    /**
+     * Returns 1 if (x,y) is inside the rect and the button has a command (or ignoreEmpty set).
+     *
+     * The first argument is never read.
+     */
     containsPoint(unused1: CTileSet, x: number, y: number, ignoreEmpty: number) {
       if (ignoreEmpty === 0) {
         if (this.spriteIndex < 0) {
@@ -139,8 +142,11 @@ export class CHudButton {
     }
 
     // Original: sub_402374 at 0x402374
-    // Only the low 16 bits of the command code and the hotkey are used; text may be 0.
-    /** Assigns command code, sprite, tooltip text and lower/upper-case hotkey. */
+    /**
+     * Assigns command code, sprite, tooltip text and lower/upper-case hotkey.
+     *
+     * Only the low 16 bits of the command code and the hotkey are used; text may be 0.
+     */
     setCommand(commandCode: number, spriteIndex: number, text: CText | 0, hotkey: number) {
       this.spriteIndex = spriteIndex | 0;
       this.commandCode = int16(commandCode);
@@ -157,8 +163,11 @@ export class CHudButton {
     }
 
     // Original: sub_414c70 at 0x414c70
-    // Used by the array destructor of the game screen's button array.
-    /** Element dtor: runs cleanup and frees the button when flag bit 0 is set; returns this. */
+    /**
+     * Element dtor: runs cleanup and frees the button when flag bit 0 is set; returns this.
+     *
+     * Used by the array destructor of the game screen's button array.
+     */
     destroyHudButton(deleteFlags: number) {
       // The base destructor is empty and does not read this.
       emptyHudButtonBaseDtor();

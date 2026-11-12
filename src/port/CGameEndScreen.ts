@@ -98,8 +98,11 @@ export class CGameEndScreen {
     graphMaxValue = 0;                    // +0x7c
 
     // Original: sub_43c7f0 at 0x43c7f0
-    // Returns this.
-    /** Constructs the chat text box and message log; stores starting money as money-graph maximum. */
+    /**
+     * Constructs the chat text box and message log; stores starting money as money-graph maximum.
+     *
+     * Returns this.
+     */
     initGameEndScreen(startingMoney: number): this {
       this.chatInput.initTextWidget();
       this.chatLog.initMsgLog();
@@ -125,9 +128,12 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43c891 at 0x43c891
-    // Clears the app's focused widget and the three surface fields, then switches to the menu music, empties the
-    // message log and destroys the text widget.
-    /** Clears surface fields, switches music, clears the message log and destroys the text box. */
+    /**
+     * Clears surface fields, switches music, clears the message log and destroys the text box.
+     *
+     * Clears the app's focused widget and the three surface fields, then switches to the menu music, empties the
+     * message log and destroys the text widget.
+     */
     destroyGameEndScreen() {
       G.app.setFocusedWidget(0);
       this.backgroundSurface = 0;
@@ -139,11 +145,13 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43c930 at 0x43c930
-    // On a win plays the victory music and, in single player, advances the config's current episode (and the highest
-    // episode) and writes the config file; on a loss plays the defeat music.
-    // Then loads the bitmaps. Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned
-    // 0.
-    /** Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0. */
+    /**
+     * Plays win/loss music, records a single-player win in config, loads bitmaps; returns 1 or 0.
+     *
+     * On a win plays the victory music and, in single player, advances the config's current episode (and the highest
+     * episode) and writes the config file; on a loss plays the defeat music.
+     * Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned 0.
+     */
     openScreen() {
       if (G.app.isGameWon() !== 0) {
         setCdMusicMode(MUSIC_MODE.VICTORY, 1);
@@ -174,8 +182,11 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43cab5 at 0x43cab5
-    // Loads the win or loss bitmaps into backgroundSurface / buttonSurface / animSurface.
-    /** Loads the win or loss background, button and animation bitmaps. */
+    /**
+     * Loads the win or loss background, button and animation bitmaps.
+     *
+     * Loads the win or loss bitmaps into backgroundSurface / buttonSurface / animSurface.
+     */
     loadSurfaces() {
       if (G.app.isGameWon() !== 0) {
         this.backgroundSurface = loadPictureSurface("Pics\\GameWin.bmp");
@@ -209,12 +220,15 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43ccd0 at 0x43ccd0
-    // Drains the comm object's pending items, blits the background, the hovered button, the animation, the
-    // graph-mode tab and the text widget, then draws the message log, the labels, the y-axis min/max values and
-    // the per-player history graph lines on the back buffer. (One function in the original; the parts are the
-    // draw* methods below, called in the original order.) The texts go into the HTML layer (ui/gameEndScreen.ts)
-    // instead of the frame; each place the original draws one says where and how.
-    /** Drains network messages and draws background, button, animation, chat log and history graphs. */
+    /**
+     * Drains network messages and draws background, button, animation, chat log and history graphs.
+     *
+     * Drains the comm object's pending items, blits the background, the hovered button, the animation, the
+     * graph-mode tab and the text widget, then draws the message log, the labels, the y-axis min/max values and
+     * the per-player history graph lines on the back buffer. (One function in the original; the parts are the
+     * draw* methods below, called in the original order.) The texts go into the HTML layer (ui/gameEndScreen.ts)
+     * instead of the frame; each place the original draws one says where and how.
+     */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const commObj = G.app.getCommObject();
@@ -580,10 +594,13 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43db50 at 0x43db50
-    // x and y are used as unsigned 16-bit values. On the button (EXIT_BUTTON, signed compares): plays ButtonClick.wav,
-    // blits the pressed button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa)
-    // switches the graph mode by x and plays ButtonClick.wav when it changed; returns 0.
-    /** Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0). */
+    /**
+     * Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0).
+     *
+     * x and y are used as unsigned 16-bit values. On the button (EXIT_BUTTON, signed compares): plays ButtonClick.wav,
+     * blits the pressed button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa)
+     * switches the graph mode by x and plays ButtonClick.wav when it changed; returns 0.
+     */
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
@@ -638,9 +655,12 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43dcc0 at 0x43dcc0
-    // x and y are used as unsigned 16-bit values; compares against the int32 button table are signed.
-    // Sets hoveredButton to 0 over the button, else -1; plays OverButton.wav when entering the button.
-    /** Sets the hovered-button state from the point, playing a sound when entering the button. */
+    /**
+     * Sets the hovered-button state from the point, playing a sound when entering the button.
+     *
+     * x and y are used as unsigned 16-bit values; compares against the int32 button table are signed.
+     * Sets hoveredButton to 0 over the button, else -1; plays OverButton.wav when entering the button.
+     */
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(x);
@@ -661,10 +681,12 @@ export class CGameEndScreen {
     }
 
     // Original: sub_43ca14 at 0x43ca14
-    // When cancel == 0, the text box holds non-empty text and a comm object exists, builds a chat CPacket with the
-    // player name and the text and sends it; if the send returns 0 the packet is deleted. Always clears the text
-    // box to "".
-    /** Unless cancelled, sends the non-empty chat box text as a packet; always clears the box. */
+    /**
+     * Unless cancelled, sends the non-empty chat box text as a packet; always clears the box.
+     *
+     * When cancel == 0, the text box holds non-empty text and a comm object exists, builds a chat CPacket with the
+     * player name and the text and sends it; if the send returns 0 the packet is deleted.
+     */
     submitChatText(cancel: number) {
       const commObj = G.app.getCommObject();
       if (cancel === 0) {

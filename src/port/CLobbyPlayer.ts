@@ -29,9 +29,12 @@ export class CLobbyPlayer extends CRefItem {
     }
 
     // Original: sub_45f9d0 at 0x45f9d0
-    // Takes ownership of the packet (deleted here). Sets the default name from the string table, then decodes the
-    // player-info record (LOBBY_PLAYER) into the fields. Returns this.
-    /** Constructor (CLobbyPlayer). */
+    /**
+     * Constructor (CLobbyPlayer).
+     *
+     * Takes ownership of the packet (deleted here). Sets the default name from the string table, then decodes the
+     * player-info record (LOBBY_PLAYER) into the fields. Returns this.
+     */
     initLobbyPlayer(packet: CDatagram): this {
         this.initRefItem(0);                                 // CRefItem tag 0
         setClass(this, CLobbyPlayer);
@@ -77,9 +80,12 @@ export class CLobbyPlayer extends CRefItem {
     }
 
     // Original: sub_45fa40 at 0x45fa40
-    // Decodes the packet; when it succeeds and its player key matches playerKey, refreshes the item (present mark, name,
-    // info text), deletes the packet and returns 1. Otherwise returns 0 and the packet is not deleted.
-    /** Refreshes a lobby player from a matching player-info packet and frees the packet. */
+    /**
+     * Refreshes a lobby player from a matching player-info packet and frees the packet.
+     *
+     * Decodes the packet; when it succeeds and its player key matches playerKey, refreshes the item (present mark,
+     * name, info text), deletes the packet and returns 1. Otherwise returns 0 and the packet is not deleted.
+     */
     updateFromPacket(packet: CDatagram) {
         const info = packet.readLobbyPlayer();
         if (info === null) {

@@ -30,8 +30,11 @@ export class CGameList {
     sortMode = 0;                                         // +0x10
 
     // Original: sub_43e0b0 at 0x43e0b0
-    // Returns this.
-    /** Constructor: initializes the record list and sets sort mode to 0. */
+    /**
+     * Constructor: initializes the record list and sets sort mode to 0.
+     *
+     * Returns this.
+     */
     initSortedList(): this {
       this.gameRecords.initList();
       this.sortMode = 0;
@@ -173,9 +176,12 @@ export class CGameList {
     }
 
     // Original: sub_43e332 at 0x43e332
-    // LIST_RECORD: update matching items or insert a new CGameSessionInfo (with a sound / Beep); LIST_REMOVE: remove
-    // matching items; the packet is deleted unless it was consumed.
-    /** Handles LIST_RECORD (add/update game record, with sound) and LIST_REMOVE (remove record) packets. */
+    /**
+     * Handles LIST_RECORD (add/update game record, with sound) and LIST_REMOVE (remove record) packets.
+     *
+     * LIST_RECORD: update matching items or insert a new CGameSessionInfo (with a sound / Beep); LIST_REMOVE: remove
+     * matching items; the packet is deleted unless it was consumed.
+     */
     handleGameListPacket(packet: CDatagram): void {
       let pkt: CDatagram | 0 = packet;
       let record: CGameSessionInfo | 0;
@@ -229,8 +235,11 @@ export class CGameList {
     }
 
     // Original: sub_43e465 at 0x43e465
-    // Moves every item into a temporary list, then re-inserts each through insertSorted.
-    /** Changes the sort mode and re-inserts every record in the new order. */
+    /**
+     * Changes the sort mode and re-inserts every record in the new order.
+     *
+     * Moves every item into a temporary list, then re-inserts each through insertSorted.
+     */
     setSortMode(mode: number) {
       const tmpList = new CList<CGameSessionInfo>(); // stack-local CList in the original
       tmpList.initList();

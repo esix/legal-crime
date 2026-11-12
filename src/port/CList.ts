@@ -61,8 +61,11 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f300 at 0x41f300
-    // Op 3 of the table 0x478f30.
-    /** Returns the item at the cursor, or 0 if the list is empty. */
+    /**
+     * Returns the item at the cursor, or 0 if the list is empty.
+     *
+     * Op 3 of the table 0x478f30.
+     */
     getCurrentItem(): T | 0 {
         if (this.itemCount === 0) {
             return 0;
@@ -71,8 +74,11 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f320 at 0x41f320
-    // Op 4 of the table 0x478f30.
-    /** Moves the cursor to the head and returns its item, or 0 if empty. */
+    /**
+     * Moves the cursor to the head and returns its item, or 0 if empty.
+     *
+     * Op 4 of the table 0x478f30.
+     */
     moveFirst(): T | 0 {
         if (this.itemCount === 0) {
             return 0;
@@ -82,8 +88,11 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f340 at 0x41f340
-    // Op 5 of the table 0x478f30.
-    /** Advances the cursor and returns its item, or 0 at the end (cursor unchanged). */
+    /**
+     * Advances the cursor and returns its item, or 0 at the end (cursor unchanged).
+     *
+     * Op 5 of the table 0x478f30.
+     */
     moveNext(): T | 0 {
         if (this.itemCount !== 0) {
             const node = (this.cursor as CListNode).getNext();
@@ -96,8 +105,11 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f370 at 0x41f370
-    // Op 8 of the table 0x478f30.
-    /** Moves the cursor to the tail and returns its item, or 0 if empty. */
+    /**
+     * Moves the cursor to the tail and returns its item, or 0 if empty.
+     *
+     * Op 8 of the table 0x478f30.
+     */
     moveLast(): T | 0 {
         if (this.itemCount === 0) {
             return 0;
@@ -107,8 +119,11 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f391 at 0x41f391
-    // Op 6 of the table 0x478f30.
-    /** Steps the cursor back and returns its item, or 0 at the start (cursor unchanged). */
+    /**
+     * Steps the cursor back and returns its item, or 0 at the start (cursor unchanged).
+     *
+     * Op 6 of the table 0x478f30.
+     */
     movePrev(): T | 0 {
         if (this.itemCount !== 0) {
             const node = (this.cursor as CListNode).getPrev();
@@ -121,9 +136,12 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f3c2 at 0x41f3c2
-    // Only the low 16 bits of op are used. Callers pass 3..8; the original has no handler for 7 (or anything else)
-    // and would call a null pointer.
-    /** Cursor op (LIST_OP): 3 current item, 4 first, 5 next, 6 previous, 8 last. */
+    /**
+     * Cursor op (LIST_OP): 3 current item, 4 first, 5 next, 6 previous, 8 last.
+     *
+     * Only the low 16 bits of op are used. Callers pass 3..8; the original has no handler for 7 (or anything else)
+     * and would call a null pointer.
+     */
     navigate(op: number): T | 0 {
         switch (op & 0xffff) {
             case LIST_OP.CURRENT: return this.getCurrentItem();
@@ -136,10 +154,13 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_41f3e0 at 0x41f3e0
-    // Only the low 16 bits of mode are used.
-    // Divergence: the original returns 1, or 10 if allocating the node fails, which some callers test; the port's new
-    // cannot fail, so it returns nothing.
-    /** Wraps item in a new node and links it (LIST_INSERT: 4 front, 5 after, 6 before cursor, 7 sorted, 8 back). */
+    /**
+     * Wraps item in a new node and links it (LIST_INSERT: 4 front, 5 after, 6 before cursor, 7 sorted, 8 back).
+     *
+     * Only the low 16 bits of mode are used.
+     * Divergence: the original returns 1, or 10 if allocating the node fails, which some callers test; the port's new
+     * cannot fail, so it returns nothing.
+     */
     insertItem(mode: number, item: T) {
         const newNode = new CListNode();
         const key = item.getSortKey();
@@ -295,25 +316,34 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_436cd0 at 0x436cd0
-    // Same body as countPendingPackets (lobby.ts). Called on the CList at the start of the server list. One of three
-    // separate copies of getCount plus sign extension in the original (getCountSigned, countItems, getSignedCount:
-    // server, ticker and lobby lists).
-    /** Returns the list item count sign-extended from 16 bits. */
+    /**
+     * Returns the list item count sign-extended from 16 bits.
+     *
+     * Same body as countPendingPackets (lobby.ts). Called on the CList at the start of the server list. One of three
+     * separate copies of getCount plus sign extension in the original (getCountSigned, countItems, getSignedCount:
+     * server, ticker and lobby lists).
+     */
     getCountSigned() {
         return int16(this.getCount());
     }
 
     // Original: sub_45c443 at 0x45c443
-    // Called on the CList at the start of a CTickerTextList.
-    /** Appends item at the tail (LIST_INSERT.BACK). */
+    /**
+     * Appends item at the tail (LIST_INSERT.BACK).
+     *
+     * Called on the CList at the start of a CTickerTextList.
+     */
     appendItem(item: T) {
         this.insertItem(LIST_INSERT.BACK, item);
     }
 
     // Original: sub_45c5e0 at 0x45c5e0
-    // Called on the CList at the start of a CTickerTextList. A separate copy of getCount plus sign extension in the
-    // original (see getCountSigned).
-    /** Returns the list item count as a sign-extended int. */
+    /**
+     * Returns the list item count as a sign-extended int.
+     *
+     * Called on the CList at the start of a CTickerTextList. A separate copy of getCount plus sign extension in the
+     * original (see getCountSigned).
+     */
     countItems() {
         const count = this.getCount();
         return int16(count);
@@ -334,9 +364,12 @@ export class CList<T extends CRefItem = CRefItem> {
     }
 
     // Original: sub_419040 at 0x419040
-    // Called on the CList at the start of a CGameSetupPlayerList. A separate copy of getCount plus sign extension in the
-    // original (see getCountSigned).
-    /** Returns the list's item count sign-extended from 16 bits. */
+    /**
+     * Returns the list's item count sign-extended from 16 bits.
+     *
+     * Called on the CList at the start of a CGameSetupPlayerList. A separate copy of getCount plus sign extension in
+     * the original (see getCountSigned).
+     */
     getSignedCount() {
         const count = this.getCount();
         return int16(count);

@@ -80,8 +80,11 @@ export class CExtortCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_428bf3 at 0x428bf3
-    // Default constructor used by the command factory.
-    /** Default constructor (CExtortCommand). */
+    /**
+     * Default constructor (CExtortCommand).
+     *
+     * Default constructor used by the command factory.
+     */
     initExtortCommandDefault(): this {
       this.initUnitOrderCommandDefault();
       setClass(this, CExtortCommand);

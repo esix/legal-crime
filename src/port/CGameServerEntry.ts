@@ -31,9 +31,12 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_45ec80 at 0x45ec80
-    // Constructor from a CDatagram holding a LIST_RECORD record. The packet is deleted only when readServerEntryTexts
-    // succeeds (the early-out keeps it).
-    /** Constructor (CGameServerEntry). */
+    /**
+     * Constructor (CGameServerEntry).
+     *
+     * Constructor from a CDatagram holding a LIST_RECORD record. The packet is deleted only when readServerEntryTexts
+     * succeeds (the early-out keeps it).
+     */
     initGameServerEntry(packet: CDatagram): this {
         this.initRefItem(0);                 // CRefItem tag 0
         setClass(this, CGameServerEntry);
@@ -76,8 +79,11 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_436d70 at 0x436d70
-    // Returns the char[0x50] array itself.
-    /** Returns the entry's comment text buffer (default "Have fun!"). */
+    /**
+     * Returns the entry's comment text buffer (default "Have fun!").
+     *
+     * Returns the char[0x50] array itself.
+     */
     getEntryComment() {
         return this.commentText;
     }
@@ -89,8 +95,11 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_436f20 at 0x436f20
-    // Returns the embedded struct object itself (callers copy its 0x10 bytes or compare sin_addr).
-    /** Returns the embedded SOCKADDR_IN of a server address-book entry. */
+    /**
+     * Returns the embedded SOCKADDR_IN of a server address-book entry.
+     *
+     * Returns the embedded struct object itself (callers copy its 0x10 bytes or compare sin_addr).
+     */
     getSockAddr() {
         return this.address;
     }
@@ -102,8 +111,11 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_45edb6 at 0x45edb6
-    // Server-entry method. The packet is a LIST_REMOVE record and is not deleted here.
-    /** Returns 1 if the packet's host/port resolves to this host record's socket address. */
+    /**
+     * Returns 1 if the packet's host/port resolves to this host record's socket address.
+     *
+     * The packet is a LIST_REMOVE record and is not deleted here.
+     */
     isPacketFromHostAddress(packet: CDatagram) {
         // Original bug: in the original the host and port are uninitialised locals when readListRemoveKey fails; ""
         // and 0 here.
@@ -112,9 +124,12 @@ export class CGameServerEntry extends CRefItem {
         return this.resolvesToOwnAddress(addr, hostKey.hostName, hostKey.port);
     }
 
-    // Not an original function: the check isPacketFromHostAddress and refreshHostFromPacket write inline. Resolves
-    // host into addr (with htons(port)) and compares the address and the port with this entry's address.
-    /** Returns 1 if host:port resolves to this entry's address, else 0. */
+    /**
+     * Returns 1 if host:port resolves to this entry's address, else 0.
+     *
+     * Not an original function: the check isPacketFromHostAddress and refreshHostFromPacket write inline. Resolves
+     * host into addr (with htons(port)) and compares the address and the port with this entry's address.
+     */
     private resolvesToOwnAddress(addr: SockAddrIn, host: string, port: number) {
         if (resolveHostInto(addr, host) === 0) {
             return 0;
@@ -132,10 +147,13 @@ export class CGameServerEntry extends CRefItem {
     }
 
     // Original: sub_45ee60 at 0x45ee60
-    // updates the entry from a LIST_RECORD packet if the packet's host/port matches the entry's
-    // address. Returns 0 when the host lookup fails or the address does not match (packet kept), else lastParseOk
-    // after deleting the packet.
-    /** If the packet comes from this host's address, re-parses host info, deletes packet. */
+    /**
+     * If the packet comes from this host's address, re-parses host info, deletes packet.
+     *
+     * updates the entry from a LIST_RECORD packet if the packet's host/port matches the entry's
+     * address. Returns 0 when the host lookup fails or the address does not match (packet kept), else lastParseOk
+     * after deleting the packet.
+     */
     refreshHostFromPacket(packet: CDatagram) {
       // Original bug: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
       // "" here.

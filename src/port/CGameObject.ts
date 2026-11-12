@@ -42,8 +42,11 @@ export class CGameObject {
     }
 
     // Original: sub_4028e0 at 0x4028e0
-    // Nothing calls it: auxFlag is written (1 for every player, HQ and player-owned character) but never read.
-    /** Returns the int32 auxiliary flag. */
+    /**
+     * Returns the int32 auxiliary flag.
+     *
+     * Nothing calls it: auxFlag is written (1 for every player, HQ and player-owned character) but never read.
+     */
     getAuxFlag() {
         return this.auxFlag;
     }
@@ -61,8 +64,11 @@ export class CGameObject {
     }
 
     // Original: sub_404ac0 at 0x404ac0
-    // Empty in the base class.
-    /** Draws the single-selection HUD panel: clears buttons, draws portrait/info and commands. */
+    /**
+     * Draws the single-selection HUD panel: clears buttons, draws portrait/info and commands.
+     *
+     * Empty in the base class.
+     */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
         return;
     }
@@ -103,8 +109,11 @@ export class CGameObject {
     }
 
     // Original: sub_414f50 at 0x414f50
-    // Empty in the base class.
-    /** Called after insertion into the world; schedules initial timer events. */
+    /**
+     * Called after insertion into the world; schedules initial timer events.
+     *
+     * Empty in the base class.
+     */
     onAddedToWorld() {
         return;
     }
@@ -124,21 +133,30 @@ export class CGameObject {
     }
 
     // Original: sub_414fa0 at 0x414fa0
-    /** Sets the int32 auxiliary flag. Nothing calls it: players, HQs and player-owned characters set auxFlag = 1 directly. */
+    /**
+     * Sets the int32 auxiliary flag. Nothing calls it: players, HQs and player-owned characters set auxFlag = 1
+     * directly.
+     */
     setAuxFlag(value: number) {
         this.auxFlag = value | 0;
     }
 
     // Original: sub_414fb6 at 0x414fb6
-    // Empty in the base class.
-    /** Writes network/command payload fields to an output stream. */
+    /**
+     * Writes network/command payload fields to an output stream.
+     *
+     * Empty in the base class.
+     */
     writeToStream(stream: CGameOutput) {
         return;
     }
 
     // Original: sub_414fc0 at 0x414fc0
-    // Empty in the base class.
-    /** Reads network/command payload fields from an input stream. */
+    /**
+     * Reads network/command payload fields from an input stream.
+     *
+     * Empty in the base class.
+     */
     readFromStream(stream: CGameInput) {
         return;
     }
@@ -156,8 +174,11 @@ export class CGameObject {
     }
 
     // Original: sub_404bc0 at 0x404bc0
-    // Does not touch world or auxFlag.
-    /** Default constructor (CGameObject). */
+    /**
+     * Default constructor (CGameObject).
+     *
+     * Does not touch world or auxFlag.
+     */
     initGameObjectDefault(): this {
         setClass(this, CGameObject);
         this.objectId = 0;

@@ -27,8 +27,11 @@ export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
     }
 
     // Original: sub_4302a0 at 0x4302a0
-    // Default constructor used by the control factory.
-    /** Default constructor (CJoinConfirmedControl). */
+    /**
+     * Default constructor (CJoinConfirmedControl).
+     *
+     * Default constructor used by the control factory.
+     */
     initJoinConfirmedControlDefault(): this {
       this.initAssignPlayerNumberControlDefault();
       setClass(this, CJoinConfirmedControl);
@@ -36,8 +39,11 @@ export class CJoinConfirmedControl extends CAssignPlayerNumberControl {
     }
 
     // Original: sub_43c340 at 0x43c340
-    // Both arguments are forwarded unchanged to the base constructor.
-    /** Constructor (CJoinConfirmedControl). */
+    /**
+     * Constructor (CJoinConfirmedControl).
+     *
+     * Both arguments are forwarded unchanged to the base constructor.
+     */
     initJoinConfirmedControl(newSessionId: number, newPlayerNumber: number): this {
       this.initAssignPlayerNumberControl(newSessionId, newPlayerNumber);
       setClass(this, CJoinConfirmedControl);

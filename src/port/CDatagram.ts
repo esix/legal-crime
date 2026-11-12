@@ -420,8 +420,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e618 at 0x43e618
-    // Length 0, payload zeroed.
-    /** Constructor (CDatagram). */
+    /**
+     * Constructor (CDatagram).
+     *
+     * Length 0, payload zeroed.
+     */
     initDatagram(): this {
       this.initRefItem(0);
       setClass(this, CDatagram);
@@ -455,9 +458,12 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e670 at 0x43e670
-    // Returns 1 when the message is a LIST_RECORD / LIST_REMOVE of length >= 0x1e whose session id is sessionId, whose
-    // 16 host name bytes compare equal to hostName and whose port is port (low word, signed); else 0.
-    /** Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given session id, 16-byte host name and port. */
+    /**
+     * Returns 1 if a LIST_RECORD / LIST_REMOVE message carries the given session id, 16-byte host name and port.
+     *
+     * Returns 1 when the message is a LIST_RECORD / LIST_REMOVE of length >= 0x1e whose session id is sessionId, whose
+     * 16 host name bytes compare equal to hostName and whose port is port (low word, signed); else 0.
+     */
     matchesGameHostKey(sessionId: number, hostName: string, port: number) {
       if (this.payloadLength < 0x1e) {
         return 0;
@@ -677,9 +683,12 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ee63 at 0x43ee63
-    // Length = strlen(copied description) + 0xa5, which counts the description's NUL and one more byte.
-    // sessionId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
-    /** Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts). */
+    /**
+     * Builds a GAME_ANNOUNCE (0x7d) of the hosted game (ids, names, version, texts).
+     *
+     * Length = strlen(copied description) + 0xa5, which counts the description's NUL and one more byte.
+     * sessionId and gameKey are the values of the server's GAME_REGISTERED reply (-1 until it arrives).
+     */
     buildGameAnnounce(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string) {
       memset(this.payload, 0, 0x100);
@@ -735,8 +744,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f020 at 0x43f020
-    // Length = strlen(copied description) + 0xb7, which counts the description's NUL and one more byte.
-    /** Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port. */
+    /**
+     * Builds a GAME_ANNOUNCE_WITH_HOST (0x7f): the GAME_ANNOUNCE fields plus a host string and port.
+     *
+     * Length = strlen(copied description) + 0xb7, which counts the description's NUL and one more byte.
+     */
     buildGameAnnounceWithHost(clientId: number, sessionId: number, gameKey: number, playerName: string, playerCount: number, maxPlayers: number,
         locationName: string, gameType: number, mapName: string, description: string, hostAddress: string, serverPort: number) {
       memset(this.payload, 0, 0x100);
@@ -869,8 +881,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f5a5 at 0x43f5a5
-    // Copies min(length, 0x100) bytes (signed compare) and stores length unclamped as the payload length.
-    /** Clears the payload, copies up to 0x100 source bytes and stores the length. */
+    /**
+     * Clears the payload, copies up to 0x100 source bytes and stores the length.
+     *
+     * Copies min(length, 0x100) bytes (signed compare) and stores length unclamped as the payload length.
+     */
     loadRawPayload(srcBytes: Uint8Array, length: number) {
       const dst = this.payload;
       memset(dst, 0, 0x100);
@@ -889,8 +904,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f5f0 at 0x43f5f0
-    // Requires length >= 5; copies length-2 bytes and terminates them.
-    /** Returns a TICKER_MESSAGE (0xb) message's text (the bytes after the type word), or null. */
+    /**
+     * Returns a TICKER_MESSAGE (0xb) message's text (the bytes after the type word), or null.
+     *
+     * Requires length >= 5; copies length-2 bytes and terminates them.
+     */
     readTickerMessage(): string | null {
       if (this.payloadLength < 5 || this.getMessageType() !== DATAGRAM_TYPE.TICKER_MESSAGE) {
         return null;
@@ -900,8 +918,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f643 at 0x43f643
-    // Requires length >= 0xa. The text is the rest of the message from the location on, terminated.
-    /** Reads a LOBBY_PLAYER (0x3e): sequence number, player key, a 20-byte name and trailing text, or null. */
+    /**
+     * Reads a LOBBY_PLAYER (0x3e): sequence number, player key, a 20-byte name and trailing text, or null.
+     *
+     * Requires length >= 0xa. The text is the rest of the message from the location on, terminated.
+     */
     readLobbyPlayer(): { sequence: number; playerKey: number; name: string; text: string } | null {
       if (this.payloadLength < 0xa || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_PLAYER) {
         return null;
@@ -915,9 +936,12 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f6c6 at 0x43f6c6
-    // Requires length >= 0xb. Original bug: the session id ends at 0xc, one byte past the length checked; that byte of
-    // a short message reads 0 (loadRawPayload zero-fills the payload).
-    /** Reads a LICENCE_REPLY (0x15): status word, client id and session id, or null. */
+    /**
+     * Reads a LICENCE_REPLY (0x15): status word, client id and session id, or null.
+     *
+     * Requires length >= 0xb. Original bug: the session id ends at 0xc, one byte past the length checked; that byte of
+     * a short message reads 0 (loadRawPayload zero-fills the payload).
+     */
     readLicenceReply(): { status: number; clientId: number; sessionId: number } | null {
       if (this.payloadLength < 0xb || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
         return null;
@@ -930,8 +954,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f720 at 0x43f720
-    // Requires length >= 8.
-    /** Reads a LICENCE_CHALLENGE (0x86): status word and challenge, or null. */
+    /**
+     * Reads a LICENCE_CHALLENGE (0x86): status word and challenge, or null.
+     *
+     * Requires length >= 8.
+     */
     readLicenceChallenge(): { status: number; challenge: number } | null {
       if (this.payloadLength < 8 || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_CHALLENGE) {
         return null;
@@ -943,8 +970,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f770 at 0x43f770
-    // Requires length >= 6.
-    /** Reads a LOBBY_ACK (0x40): the acknowledged sequence number, or null. */
+    /**
+     * Reads a LOBBY_ACK (0x40): the acknowledged sequence number, or null.
+     *
+     * Requires length >= 6.
+     */
     readLobbyAck(): number | null {
       if (this.payloadLength < 6 || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_ACK) {
         return null;
@@ -954,8 +984,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f7b0 at 0x43f7b0
-    // Requires length >= 0x1e. The player key is the sender's.
-    /** Reads a LOBBY_CHAT (0x3f): sequence number, player key and three strings, or null. */
+    /**
+     * Reads a LOBBY_CHAT (0x3f): sequence number, player key and three strings, or null.
+     *
+     * Requires length >= 0x1e. The player key is the sender's.
+     */
     readLobbyChat(): { sequence: number; playerKey: number; name: string; location: string; text: string } | null {
       if (this.payloadLength < 0x1e || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_CHAT) {
         return null;
@@ -969,9 +1002,12 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f833 at 0x43f833
-    // The number is shown right of the name in the server list, which can sort on it (largest first); what
-    // it counts is not known.
-    /** Reads the name, number and comment of a LIST_RECORD (0x7a) server entry (sub-word 1), or null. */
+    /**
+     * Reads the name, number and comment of a LIST_RECORD (0x7a) server entry (sub-word 1), or null.
+     *
+     * The number is shown right of the name in the server list, which can sort on it (largest first); what
+     * it counts is not known.
+     */
     readServerEntryTexts(): { name: string; number: number; comment: string } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x4a) return null;
@@ -1021,9 +1057,12 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fb12 at 0x43fb12
-    // Original bug: the port word ends at 0x15, one byte past the length checked; that byte of a short message reads 0
-    // (loadRawPayload zero-fills the payload).
-    /** Reads a DISCOVERY_LICENCE_SERVER (0x2b): 16-char host and port, or null. */
+    /**
+     * Reads a DISCOVERY_LICENCE_SERVER (0x2b): 16-char host and port, or null.
+     *
+     * Original bug: the port word ends at 0x15, one byte past the length checked; that byte of a short message reads 0
+     * (loadRawPayload zero-fills the payload).
+     */
     readDiscoveryLicenceServer(): { host: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x14) return null;
@@ -1034,9 +1073,12 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43fb68 at 0x43fb68
-    // Original bug: the port word ends at 0x47, one byte past the length checked; that byte of a short message reads 0
-    // (loadRawPayload zero-fills the payload).
-    /** Reads a DISCOVERY_LIST_SERVER (0x2a): name (49 chars), host (16 chars) and port, or null. */
+    /**
+     * Reads a DISCOVERY_LIST_SERVER (0x2a): name (49 chars), host (16 chars) and port, or null.
+     *
+     * Original bug: the port word ends at 0x47, one byte past the length checked; that byte of a short message reads 0
+     * (loadRawPayload zero-fills the payload).
+     */
     readDiscoveryListServer(): { name: string; host: string; port: number } | null {
       const buf = this.payload;
       if (this.payloadLength < 0x46) return null;
@@ -1151,9 +1193,12 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ff54 at 0x43ff54
-    // Requires length >= 4. Original bug: the sequence dword ends at 6, two bytes past the length checked; those bytes
-    // of a short message read 0 (loadRawPayload zero-fills the payload).
-    /** Reads the sequence number of a lobby message (0x3c..0x40), or null. */
+    /**
+     * Reads the sequence number of a lobby message (0x3c..0x40), or null.
+     *
+     * Requires length >= 4. Original bug: the sequence dword ends at 6, two bytes past the length checked; those bytes
+     * of a short message read 0 (loadRawPayload zero-fills the payload).
+     */
     readLobbySequence(): number | null {
       if (this.payloadLength < 4) {
         return null;
@@ -1168,8 +1213,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ffa0 at 0x43ffa0
-    // Requires length >= 0xa.
-    /** Reads a DISCOVERY_COUNTS (0x29): the list and licence server counts, or null. */
+    /**
+     * Reads a DISCOVERY_COUNTS (0x29): the list and licence server counts, or null.
+     *
+     * Requires length >= 0xa.
+     */
     readDiscoveryCounts(): { listServerCount: number; licenceServerCount: number } | null {
       if (this.payloadLength < 0xa) {
         return null;
@@ -1197,8 +1245,11 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_4421f0 at 0x4421f0
-    // A pointer to the start of a byte buffer is the Uint8Array itself.
-    /** Returns the payload byte buffer. */
+    /**
+     * Returns the payload byte buffer.
+     *
+     * A pointer to the start of a byte buffer is the Uint8Array itself.
+     */
     getPayloadBytes() {
       return this.payload;
     }

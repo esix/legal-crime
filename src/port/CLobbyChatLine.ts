@@ -32,11 +32,14 @@ export class CLobbyChatLine extends CRefItem {
     }
 
     // Original: sub_45f5a0 at 0x45f5a0
-    // Copies the text and word-wraps it, measured in the application's font 1: first line max width 0x209, following
-    // lines 0x1f5, at most 10 lines. A line that is too wide is cut back to a space (but not below 16 characters);
-    // the character at the cut is dropped. Returns this.
-    // Original bug: a text over 0xff characters overflows the original's buffer.
-    /** Constructor (CLobbyChatLine). */
+    /**
+     * Constructor (CLobbyChatLine).
+     *
+     * Copies the text and word-wraps it, measured in the application's font 1: first line max width 0x209, following
+     * lines 0x1f5, at most 10 lines. A line that is too wide is cut back to a space (but not below 16 characters);
+     * the character at the cut is dropped. Returns this.
+     * Original bug: a text over 0xff characters overflows the original's buffer.
+     */
     initLobbyChatLine(srcText: string, msgId: number): this {
         this.initRefItem(1);                               // tag 1
         setClass(this, CLobbyChatLine);
@@ -82,8 +85,11 @@ export class CLobbyChatLine extends CRefItem {
     }
 
     // Original: sub_436df0 at 0x436df0
-    // Outside 0..lineCount-1 the original returns the start of text, which reads as the first line.
-    /** Returns the given wrapped line of a chat text item. */
+    /**
+     * Returns the given wrapped line of a chat text item.
+     *
+     * Outside 0..lineCount-1 the original returns the start of text, which reads as the first line.
+     */
     getLineText(lineIndex: number) {
         return this.lines[lineIndex >= 0 && lineIndex < this.lineCount ? lineIndex : 0];
     }

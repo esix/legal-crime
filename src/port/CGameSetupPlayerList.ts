@@ -41,8 +41,11 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444a21 at 0x444a21
-    // Only the low word of id is compared.
-    /** Returns the first item whose 16-bit id equals id, or 0. */
+    /**
+     * Returns the first item whose 16-bit id equals id, or 0.
+     *
+     * Only the low word of id is compared.
+     */
     findItemById(id: number) {
       const key = id & 0xffff;
       let item = this.getFirstOrNextItem(1);
@@ -81,11 +84,14 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444aa0 at 0x444aa0
-    // Takes ownership of the packet. For a NOTICE packet, parses it and requires id >= 1; then walks the list: a
-    // NOTICE packet whose id matches an item removes and deletes that item; other packets are offered to each item
-    // and consumed when one accepts. If nothing consumed it, a new CGameSetupPlayer is built from the packet and
-    // appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
-    /** Routes a packet to matching player items, removing on NOTICE or appending a new item. */
+    /**
+     * Routes a packet to matching player items, removing on NOTICE or appending a new item.
+     *
+     * Takes ownership of the packet. For a NOTICE packet, parses it and requires id >= 1; then walks the list: a
+     * NOTICE packet whose id matches an item removes and deletes that item; other packets are offered to each item
+     * and consumed when one accepts. If nothing consumed it, a new CGameSetupPlayer is built from the packet and
+     * appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
+     */
     applyPlayerPacket(packet: CPacket): void {
       let msg: CPacket | 0 = packet;
       // Original bug: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
@@ -143,9 +149,12 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444c20 at 0x444c20
-    // Returns 0 if the list count (low word, signed) is < 1; otherwise 1 if every item's ready flag is
-    // nonzero, else 0.
-    /** Returns 1 if the list is non-empty and every item's ready flag is set, else 0. */
+    /**
+     * Returns 1 if the list is non-empty and every item's ready flag is set, else 0.
+     *
+     * Returns 0 if the list count (low word, signed) is < 1; otherwise 1 if every item's ready flag is
+     * nonzero, else 0.
+     */
     areAllItemsReady() {
       let allReady = 1;
       if (int16(this.items.getCount()) < 1) {
@@ -162,8 +171,11 @@ export class CGameSetupPlayerList {
     }
 
     // Original: sub_444c75 at 0x444c75
-    // Restarts from the first item after each removal.
-    /** Deletes player items not marked present, then clears the present flag on the rest. */
+    /**
+     * Deletes player items not marked present, then clears the present flag on the rest.
+     *
+     * Restarts from the first item after each removal.
+     */
     pruneStaleItems(): void {
       let item = this.items.moveFirst();
       while (item !== 0) {
