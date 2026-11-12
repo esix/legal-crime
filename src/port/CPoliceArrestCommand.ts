@@ -12,7 +12,7 @@ import { FACTORY_ID, FAVOUR, MESSAGE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
-import type { CCharacter, CMapObject, CPoliceStation, CStaticObject, CUnitOrderCommand, CWorld } from "./classes.ts";
+import type { CCharacter, CMapObject, CPoliceStation, CUnitOrderCommand, CWorld } from "./classes.ts";
 // </imports>
 
 /** Values of arrestPhase. */
@@ -187,8 +187,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
       this.initMovementCommand(world);
       setClass(this, CPoliceArrestCommand);
       const position = suspect.getPosition();
-      const cellObjectId = world.getCellObjectId(position);
-      const cellObject = world.getObjectById(cellObjectId) as CStaticObject;
+      const cellObject = world.getStaticObjectAt(position);
       this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(cellObject);
       this.arrestPhase = ARREST_PHASE.DRIVE_TO_SUSPECT;
       this.suspect = suspect;

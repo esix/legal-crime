@@ -135,8 +135,7 @@ export function issueHudCommand(character: CCharacter, commandId: number) {
 // someone else, or its first occupant is a KIND.CHARACTER of another owner; else 0.
 /** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit. */
 export function isEnemyAt(character: CCharacter, pos: number) {
-  const objId = character.world.getCellObjectId(pos);
-  const cellObj = character.world.getObjectById(objId) as CStaticObject;
+  const cellObj = character.world.getStaticObjectAt(pos);
   let check = false;
   if (cellObj.getStructureKind() === STRUCTURE_KIND.BUSINESS) {
     check = true;
@@ -166,8 +165,7 @@ export function isEnemyAt(character: CCharacter, pos: number) {
 // or the cell object itself.
 // GO_TO, which picks one of four commands, is issued by issueGoToCommand.
 export function issueHudCommandAtCell(character: CCharacter, commandId: number, cellPos: number) {
-  const objId = character.world.getCellObjectId(cellPos);
-  const cellObj = character.world.getObjectById(objId) as CStaticObject;
+  const cellObj = character.world.getStaticObjectAt(cellPos);
   const occupant = cellObj.getFirstOccupant();
   let targetObj;
   if (occupant === 0) {

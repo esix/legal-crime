@@ -11,7 +11,7 @@ import { BUSINESS_CATEGORY, FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, WORLD_LIST 
 import { isUnsignedGreater } from "./math.ts";
 import { packPos } from "./world/pos.ts";
 // </imports>
-import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CStaticObject, CWorld } from "./classes.ts";
+import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CWorld } from "./classes.ts";
 
 // vtable 0x483dc0
 export class CCollectorCommand extends CUnitOrderCommand {
@@ -182,8 +182,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
         const cellX = (index % width) + x0;
         const cellY = ((index / width) | 0) + y0;
         const cellPos = packPos(cellX, cellY);        // x in the low 16 bits, y in the high 16 bits
-        const objId = this.world.getCellObjectId(cellPos);
-        const obj = this.world.getObjectById(objId) as CStaticObject;
+        const obj = this.world.getStaticObjectAt(cellPos);
         this.blockScanIndex = int16(this.blockScanIndex + 1);
         if (obj.getKind() !== KIND.BUSINESS) {
           continue;

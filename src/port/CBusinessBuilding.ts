@@ -688,8 +688,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (cbyte(G.businessVisionGrid, idx) === 0) {
             continue;
           }
-          const objectId = this.world.getCellObjectId(packPos(x, y));
-          const cellObj = this.world.getObjectById(objectId) as CStaticObject;
+          const cellObj = this.world.getStaticObjectAt(packPos(x, y));
           const occupant = cellObj.getFirstOccupant();
           if (this.world.getLocalPlayer() === this.owner) {
             cellObj.markSeen();

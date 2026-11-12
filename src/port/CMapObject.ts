@@ -401,10 +401,9 @@ export abstract class CMapObject extends CGameObject {
             // y += inner offset
             cellPos = withPosY(cellPos, posY(cellPos) + offsetY);
             if (this.world.isCellInMapBounds(cellPos)) {
-              const cellObjectId = this.world.getCellObjectId(cellPos);
               // The cell's static object, then the mobile in it. The cell grid only ever holds static objects
               // (buildings, roads, lots, HQ, police, businesses), which all share the same getFirstOccupant.
-              let victim: CMapObject = this.world.getObjectById(cellObjectId) as CStaticObject;
+              let victim: CMapObject = this.world.getStaticObjectAt(cellPos);
               if ((victim as CStaticObject).getFirstOccupant()) {
                 victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
               }
@@ -431,8 +430,7 @@ export abstract class CMapObject extends CGameObject {
                     }
                   }
                 } while (found === 0);
-                const scatterObjectId = this.world.getCellObjectId(packPos(scatterX, scatterY));
-                victim = this.world.getObjectById(scatterObjectId) as CStaticObject;
+                victim = this.world.getStaticObjectAt(packPos(scatterX, scatterY));
                 if ((victim as CStaticObject).getFirstOccupant()) {
                   victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
                 }

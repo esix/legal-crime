@@ -14,7 +14,7 @@ import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 import { packPos, posX, posY } from "../world/pos.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CCityBlock, CMobileObject, CStaticObject } from "../classes.ts";
+import type { CBusinessBuilding, CCharacter, CCityBlock, CMobileObject } from "../classes.ts";
 
 // A failed capture still succeeds below this hit-point ratio (double).
 const CAPTURE_HP_RATIO = 0.15;
@@ -179,8 +179,7 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
       if (building.world.isCellInMapBounds(packPos(cellX, cellY)) === 0) {
         continue;
       }
-      const objectId = building.world.getCellObjectId(packPos(cellX, cellY));
-      const cell = building.world.getObjectById(objectId) as CStaticObject;
+      const cell = building.world.getStaticObjectAt(packPos(cellX, cellY));
       const occupant = cell.getFirstOccupant();
       if (occupant !== 0) {
         if (occupant.getOwner() !== attackerOwner) {

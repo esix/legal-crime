@@ -13,7 +13,7 @@ import { scheduleAfter } from "./schedule.ts";
 import { posX, posY, withPosX, withPosY } from "./world/pos.ts";
 import type { PackedPos } from "./world/pos.ts";
 // </imports>
-import type { CCityBlock, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CCityBlock, CTileSet, CWorld } from "./classes.ts";
 
 // Source of truth: stepInDirection's direction table (DIRECTION_STEPS below) and the directions that
 // CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) picks toward a goal.
@@ -268,8 +268,7 @@ export abstract class CMobileObject extends CMapObject {
       this.mobileCellPos = withPosX(this.mobileCellPos, posX(this.mobileCellPos) + stepX);
       const stepY = tableStep(dir);
       this.mobileCellPos = withPosY(this.mobileCellPos, posY(this.mobileCellPos) + stepY);
-      const cellObjectId = this.world.getCellObjectId(this.mobileCellPos);
-      const newHost = this.world.getObjectById(cellObjectId) as CStaticObject;
+      const newHost = this.world.getStaticObjectAt(this.mobileCellPos);
       this.hostObject = newHost;
       // attach to new host
       newHost.addOccupant(this);

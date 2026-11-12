@@ -83,7 +83,7 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
     let cellObj: CStaticObject | 0;
     let kind;
     if (screen.world.isCellInMapBounds(packPos(cellX, cellY)) !== 0) {
-      cellObj = screen.world.getObjectById(screen.world.getCellObjectId(packPos(cellX, cellY))) as CStaticObject;
+      cellObj = screen.world.getStaticObjectAt(packPos(cellX, cellY));
       kind = cellObj.getKind();
     } else {
       cellObj = 0;
@@ -91,7 +91,7 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
     }
     const nextX = (cellX + 1) & 0xffff;
     if (screen.world.isCellInMapBounds(packPos(nextX, cellY)) !== 0) {
-      const nextObj = screen.world.getObjectById(screen.world.getCellObjectId(packPos(nextX, cellY))) as CStaticObject;
+      const nextObj = screen.world.getStaticObjectAt(packPos(nextX, cellY));
       if (!cellObj) {
         cellObj = nextObj;
       }
@@ -156,7 +156,7 @@ export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
   const originY = Math.trunc((pixels.height - mapSpan) / 2);
   const halfSpan = Math.trunc(mapSpan / 2);
   const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
-    const cell = screen.world.getObjectById(screen.world.getCellObjectId(packPos(cellX, cellY))) as CStaticObject;
+    const cell = screen.world.getStaticObjectAt(packPos(cellX, cellY));
     const kind = cell.getKind();
     if (kind === KIND.ROAD) {
       pixels.set(x, y, colors[5]);

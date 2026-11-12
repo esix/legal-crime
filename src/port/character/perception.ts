@@ -131,9 +131,8 @@ function findTargets(character: CCharacter): ScanTargets {
           if (!character.world.isCellInMapBounds(packPos(cellX, cellY))) {
             break scanCell;
           }
-          const objId = character.world.getCellObjectId(packPos(cellX, cellY));
           // the cell grid holds static objects
-          const cellObj = character.world.getObjectById(objId) as CStaticObject;
+          const cellObj = character.world.getStaticObjectAt(packPos(cellX, cellY));
           let reveal = character.world.getLocalPlayer() === character.owner;
           if (!reveal) {
             reveal = !!character.isInformant();
@@ -492,8 +491,7 @@ function findNeighbourRoad(character: CCharacter, startDir: number, requireFree:
     const newY = int16(cellY + DIRECTION_DY[dir]);
     const newPos = packPos(newX, newY);
     if (character.world.isCellInMapBounds(newPos) !== 0) {
-      const objId = character.world.getCellObjectId(newPos);
-      const neighbor = character.world.getObjectById(objId) as CStaticObject;
+      const neighbor = character.world.getStaticObjectAt(newPos);
       if (neighbor.getStructureKind() === STRUCTURE_KIND.ROAD) {
         if (!requireFree || isCellFreeOfIdleUnits(character, neighbor) !== 0) {
           return dir;

@@ -9,7 +9,7 @@ import { packPos, posX, posXu, posY, posYu } from "./pos.ts";
 import { spreadVisibility } from "./visibility.ts";
 import type { PackedPos } from "./pos.ts";
 // </imports>
-import type { CStaticObject, CWorld } from "../classes.ts";
+import type { CWorld } from "../classes.ts";
 
 // Original: sub_4470d0 at 0x4470d0
 // The visibility buffer is (2r+1)^2 bytes; cell (dx, dy) is at (dy+r)*(2r+1) + dx + r.
@@ -30,8 +30,7 @@ function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter:
     if (world.isCellInMapBounds(pos) === 0) {
         return 0;
     }
-    const cellId = world.getCellObjectId(pos);
-    const cell = world.getObjectById(cellId) as CStaticObject;
+    const cell = world.getStaticObjectAt(pos);
     if (cell.isSeeThrough() === 0) {
         return 0;
     }
@@ -167,7 +166,7 @@ function computeVisibilityShape(world: CWorld, grid: Uint8Array, packedCenter: P
             let seeThrough = 0;
             if (dx * dx + dy * dy < radius * radius) {
                 const cell = packPos(posXu(packedCenter) + dx, posYu(packedCenter) + dy);
-                if (world.isCellInMapBounds(cell) !== 0 && (world.getObjectById(world.getCellObjectId(cell)) as CStaticObject).isSeeThrough() !== 0) {
+                if (world.isCellInMapBounds(cell) !== 0 && world.getStaticObjectAt(cell).isSeeThrough() !== 0) {
                     seeThrough = 1;
                 }
             }

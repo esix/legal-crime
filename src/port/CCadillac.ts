@@ -17,7 +17,7 @@ import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
-import type { CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CMapObject, CPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
 
 // The number of passenger seats (passengers).
 const CADILLAC_SEATS = 4;
@@ -122,8 +122,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f138 at 0x42f138
     // Command at a cell (cellPos packed x | y << 16).
     issueHudCommandAtCell(commandId: number, cellPos: number) {
-      const objectId = this.world.getCellObjectId(cellPos);
-      const target = this.world.getObjectById(objectId) as CStaticObject;
+      const target = this.world.getStaticObjectAt(cellPos);
       if (this.canExecuteCommand(commandId) === 0) {
         return;
       }

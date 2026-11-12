@@ -11,7 +11,7 @@ import { randomBelow } from "../random.ts";
 import { posX, posY } from "./pos.ts";
 import type { PackedPos } from "./pos.ts";
 // </imports>
-import type { CMobileObject, CMovementCommand, CStaticObject, CUnitOrderCommand, CWorld } from "../classes.ts";
+import type { CMobileObject, CMovementCommand, CUnitOrderCommand, CWorld } from "../classes.ts";
 
 // Source of truth: classifyPathCellForMover's returns and its readers (findSidestepDirection,
 // chooseStepDirectionTowardGoal).
@@ -43,8 +43,7 @@ const NO_DIRECTION = 5;
 /** Returns 1 if the cell is in bounds and its grid object lets mover enter, else 0. */
 function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: PackedPos) {
     if (world.isCellInMapBounds(packedCell) !== 0) {
-        const objectId = world.getCellObjectId(packedCell);
-        const cellObj = world.getObjectById(objectId) as CStaticObject;
+        const cellObj = world.getStaticObjectAt(packedCell);
         if (cellObj.canBeEnteredBy(mover) !== 0) {
             return 1;
         }
@@ -66,8 +65,7 @@ function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCel
     if (world.isCellInMapBounds(packedCell) === 0) {
         return PATH_CELL_CLASS.BLOCKED;
     }
-    const objectId = world.getCellObjectId(packedCell);
-    const cellObj = world.getObjectById(objectId) as CStaticObject;
+    const cellObj = world.getStaticObjectAt(packedCell);
     if (posX(packedCell) === posX(packedGoal) && posY(packedCell) === posY(packedGoal)) {
         return PATH_CELL_CLASS.GOAL;
     }

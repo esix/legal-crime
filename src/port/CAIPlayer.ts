@@ -19,7 +19,7 @@ import { BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIN
 import { aiRand } from "./random.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CWorld } from "./classes.ts";
 
 // Indices of aiParams. Source of truth: the reads in updatePlan, assignUnitOrder, orderIdleUnits and
 // applyBribeAllocation; the defaults are set in initAIPlayer and overwritten per difficulty by applyDifficulty.
@@ -160,8 +160,7 @@ export class CAIPlayer extends CPlayer {
       if (this.world.isCellInMapBounds(cell) === 0) {
         return 0;
       }
-      const objId = this.world.getCellObjectId(cell);
-      const building = this.world.getObjectById(objId) as CStaticObject;
+      const building = this.world.getStaticObjectAt(cell);
       if (building.getKind() !== KIND.BUSINESS) {
         return 0;
       }

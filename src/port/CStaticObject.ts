@@ -32,8 +32,7 @@ const FOG_EDGES = [
  */
 function drawNeighbourOccupants(cell: CStaticObject, neighbourPos: number, tileDrawer: CTileSet, x: number, y: number, animate: number,
                                 overlaps: (a: { dx: number; dy: number }, b: { dx: number; dy: number }) => boolean) {
-    const objectId = cell.world.getCellObjectId(neighbourPos);
-    const cellObj = cell.world.getObjectById(objectId) as CStaticObject;
+    const cellObj = cell.world.getStaticObjectAt(neighbourPos);
     const occupantList = cellObj.getOccupantList();
     let occupant = occupantList.seek(LIST_OP.LAST, 0);
     if (occupant !== 0) {
@@ -156,7 +155,7 @@ export abstract class CStaticObject extends CMapObject {
           for (const edge of FOG_EDGES) {
             const edgePos = packPos(posX(cellPos) + edge.dx, posY(cellPos) + edge.dy);
             if (this.world.isCellInMapBounds(edgePos)) {
-              const edgeCell = this.world.getObjectById(this.world.getCellObjectId(edgePos)) as CStaticObject;
+              const edgeCell = this.world.getStaticObjectAt(edgePos);
               if (edgeCell.isVisible() === 0) {
                 tileDrawer.drawSprite(edge.sprite, x, y, -1);
               }
@@ -269,8 +268,7 @@ export abstract class CStaticObject extends CMapObject {
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
               const idx = ((2 * radius + 1) * gridY) + gridX;
               if (cbyte(G.staticObjectVisionGrid, idx) !== 0) {
-                const objectId = this.world.getCellObjectId(packPos(scanX, scanY));
-                const cellObj = this.world.getObjectById(objectId) as CStaticObject;
+                const cellObj = this.world.getStaticObjectAt(packPos(scanX, scanY));
                 cellObj.markSeen();
                 cellObj.updateRelation();
                 const occupant = cellObj.getFirstOccupant();

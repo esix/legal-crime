@@ -213,8 +213,7 @@ export class CPoliceStation extends CStaticObject {
           // x = lo16, y = hi16
           inBounds = this.world.isCellInMapBounds(packPos(destX, destY));
         } while (!inBounds);
-        const destId = this.world.getCellObjectId(packPos(destX, destY));   // one packed slot
-        const destObj = this.world.getObjectById(destId) as CStaticObject;
+        const destObj = this.world.getStaticObjectAt(packPos(destX, destY));
         this.sendCop(cop, destObj);
         return;
       }

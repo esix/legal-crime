@@ -20,7 +20,7 @@ import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 import { SUB_WINDOW_FIELDS, closeSubWindow, openSubWindow } from "./subWindows.ts";
 // </imports>
-import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CMapObject, CStaticObject } from "../classes.ts";
+import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CMapObject } from "../classes.ts";
 
 // Mouse click on a large button: the cursor of the armed command, by unit command id - 1 (ids 1..6; the original's
 // jump table at 0x4771e8 holds the address of each setCursor call). Any other id shows CURSOR.GOTO.
@@ -45,7 +45,7 @@ function scrollToClickedCell(screen: CGameScreen, clickCell: number) {
 // Clears the armed command and marks the object at the target cell; returns 0.
 function markTargetCell(screen: CGameScreen, clickCell: number) {
   screen.armedCommand = -1;
-  screen.markedObject = screen.world.getObjectById(screen.world.getCellObjectId(clickCell)) as CStaticObject;
+  screen.markedObject = screen.world.getStaticObjectAt(clickCell);
   screen.markerAnimFrame = 0;
   return 0;
 }
@@ -480,7 +480,7 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
     const messageCell = screen.messageLog.getMessageCell(row);
     if (!(posX(messageCell) < 0) && !(posY(messageCell) < 0)) {
       centerViewOnCell(screen, messageCell);
-      selectOnly(screen, screen.world.getObjectById(screen.world.getCellObjectId(messageCell)) as CStaticObject);
+      selectOnly(screen, screen.world.getStaticObjectAt(messageCell));
       return 0;
     }
   }
@@ -809,8 +809,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (unit !== 0) {
       if (unit.isMobileObject() !== 0) {
-        const cell = screen.world.getCellObjectId(packPos(cellX, cellY));
-        screen.markedObject = screen.world.getObjectById(cell) as CStaticObject;
+        screen.markedObject = screen.world.getStaticObjectAt(packPos(cellX, cellY));
         screen.markerAnimFrame = 0;
       }
     }
@@ -818,8 +817,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
       return;
     }
     do {
-      const cell = screen.world.getCellObjectId(packPos(cellX, cellY));
-      const target = screen.world.getObjectById(cell) as CStaticObject;
+      const target = screen.world.getStaticObjectAt(packPos(cellX, cellY));
       unit.issueOrderOnTarget(target, shiftHeld);
       unit = screen.selectionList.seek(LIST_OP.NEXT, 0);
     } while (unit !== 0);

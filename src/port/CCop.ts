@@ -13,7 +13,7 @@ import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CStaticObject, CTileSet, CWorld } from "./classes.ts";
+import type { CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CTileSet, CWorld } from "./classes.ts";
 
 /** Values of CCop.pursuitState: what the cop has reported to its station; while not IDLE it does not scan. */
 export const COP_PURSUIT = {
@@ -141,8 +141,7 @@ export class CCop extends CMobileObject {
         if (!((centerY + COP_SCAN_RADIUS) < cellY)) {
           do {
             if (this.world.isCellInMapBounds(packPos(cellX, cellY))) {
-              const objectId = this.world.getCellObjectId(packPos(cellX, cellY));
-              const cellObj = this.world.getObjectById(objectId) as CStaticObject;
+              const cellObj = this.world.getStaticObjectAt(packPos(cellX, cellY));
               // an owned illegal business (KIND.BUSINESS) in range
               if (cellObj.isInRangeOfCell(this.mobileCellPos) &&
                   cellObj.getKind() === KIND.BUSINESS &&

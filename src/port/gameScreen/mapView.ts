@@ -82,7 +82,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
         return cellObj;
     }
     // a cell's static object, then the mobiles in it
-    let obj: CStaticObject | CMobileObject | 0 = screen.world.getObjectById(screen.world.getCellObjectId(cell)) as CStaticObject;
+    let obj: CStaticObject | CMobileObject | 0 = screen.world.getStaticObjectAt(cell);
     if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN) {
         candidate = obj;
     }
@@ -122,7 +122,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
         }
         stepX = (1 - stepX) | 0;
         if (screen.world.isCellInMapBounds(cell) !== 0) {
-            obj = screen.world.getObjectById(screen.world.getCellObjectId(cell)) as CStaticObject;
+            obj = screen.world.getStaticObjectAt(cell);
             ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, cell));
             if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
                 if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN && candidate === 0) {
@@ -375,9 +375,7 @@ function drawMapCells(screen: CGameScreen) {
       if (cellScreenX >= endX) {
         do {
           if (screen.world.isCellInMapBounds(cell) !== 0) {
-            const objectId = screen.world.getCellObjectId(cell);
-            const world = screen.world;
-            const cellObj = world.getObjectById(objectId) as CStaticObject;
+            const cellObj = screen.world.getStaticObjectAt(cell);
             cellObj.draw(screen.sprites as CTileSet, drawX, drawY, cell, screen.isAnimFrameDue);
           }
           const tileStepX = TILE.stepX;

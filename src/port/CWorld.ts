@@ -396,6 +396,15 @@ export class CWorld {
         return (this.cellGridRows as Uint16Array[])[cellY][cellX];
     }
 
+    /**
+     * The static object in the map cell at pos: getObjectById(getCellObjectId(pos)), cast to CStaticObject (the
+     * original makes the same two calls at each site). For an empty cell (EMPTY_CELL_ID) it returns 0 under that cast:
+     * getObjectById returns 0 for an id not below objectCount, and objectCount stays below MAX_OBJECTS = EMPTY_CELL_ID.
+     */
+    getStaticObjectAt(pos: PackedPos) {
+        return this.getObjectById(this.getCellObjectId(pos)) as CStaticObject;
+    }
+
     // Original: sub_43ab50 at 0x43ab50
     /** Clears the object's table slot, detaches it from its host and removes its events */
     unregisterObject(object: CGameObject) {
@@ -796,7 +805,7 @@ export class CWorld {
                         do {
                             const cell = packPos(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
-                                const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
+                                const road = this.getStaticObjectAt(cell);
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
                                     (!unrestrictedOnly || (road as CRoad).isRestrictedRoad() === 0)) {
@@ -850,7 +859,7 @@ export class CWorld {
     pickFreeStartPosition(): number | null {
         let freeCount = 0;
         for (let i = 0; i < this.startPositionCount; i++) {
-            const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[i] | 0)) as CStaticObject;
+            const cellObj = this.getStaticObjectAt(this.startPositions[i] | 0);
             if (cellObj.getOwner() === 0) {
                 freeCount++;
             }
@@ -863,7 +872,7 @@ export class CWorld {
             let cellObj;
             do {
                 idx = randomBelow(this.startPositionCount);
-                cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[idx] | 0)) as CStaticObject;
+                cellObj = this.getStaticObjectAt(this.startPositions[idx] | 0);
             } while (cellObj.getOwner() !== 0);
         } else {
             idx = 0;
@@ -871,7 +880,7 @@ export class CWorld {
                 return null;
             }
             for (;;) {
-                const cellObj = this.getObjectById(this.getCellObjectId(this.startPositions[idx] | 0)) as CStaticObject;
+                const cellObj = this.getStaticObjectAt(this.startPositions[idx] | 0);
                 if (cellObj.getOwner() === 0) {
                     break;
                 }

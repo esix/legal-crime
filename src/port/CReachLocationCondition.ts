@@ -6,7 +6,7 @@
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CPlayer, CStaticObject, CWorld } from "./classes.ts";
+import type { CPlayer, CWorld } from "./classes.ts";
 
 // The unitType value that matches any unit type (it is not a UNIT_TYPE).
 const ANY_UNIT_TYPE = 0xd;
@@ -24,8 +24,7 @@ export class CReachLocationCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
-      const targetId = world.getCellObjectId(this.targetPosition);
-      const target = world.getObjectById(targetId) as CStaticObject;
+      const target = world.getStaticObjectAt(this.targetPosition);
       if (unit === 0) {
         return 0;
       }
