@@ -1,5 +1,5 @@
-// A computer-controlled player: periodically recomputes a plan (recruit, open businesses, attack a rival or an
-// intruder near its recruit base) and gives orders to its idle units. Base CPlayer.
+// A computer-controlled player: periodically recomputes a plan (recruit, open businesses, attack the local player or
+// a foreign unit near its recruit base) and gives orders to its idle units. Base CPlayer.
 // "Base" here is the player's recruit base (CPlayer.findRecruitBase): its HQ, or else a training centre.
 // aiParams holds 13 int32 tuning parameters (AI_PARAM), overwritten per difficulty by applyDifficulty. The difficulty
 // is the second field of the episode's PLAYER line (world/episodeFile.ts, CAddEpisodePlayerControl).
@@ -52,13 +52,13 @@ const AI_PARAM = {
 const BASE_RETURN_DISTANCE = 10;
 // Initial "nearest so far" distance of openBusinessNearBase (float32).
 const BUSINESS_SEARCH_START_DISTANCE = 10000000;
-// Intruder search radius around the recruit base (float32).
-const INTRUDER_DISTANCE = 30;
+// Search radius of findForeignUnitNearBase around the recruit base (float32).
+const FOREIGN_UNIT_DISTANCE = 30;
 // chooseBusinessType affords a business type whose price is below the cash plus this.
 const BUSINESS_BUDGET_SLACK = 0x186a0;
 // Start value of updatePlan's smallest income gap: 10000000000 truncated to 32 bits.
 const INCOME_GAP_START = 0x540be400;
-// With an intruder near the recruit base, the AI recruits while its cash is above -RECRUIT_DEBT_LIMIT.
+// With a foreign unit near the recruit base, the AI recruits while its cash is above -RECRUIT_DEBT_LIMIT.
 const RECRUIT_DEBT_LIMIT = 60000;
 // Net income above which the AI recruits to close the income gap to the local player.
 const RICH_NET_INCOME = 0x1e8480;
@@ -136,11 +136,11 @@ export class CAIPlayer extends CPlayer {
     wantsRecruitThug = 0;                 // +0x1d8
     wantsOpenBusiness = 0;                // +0x1dc
     isOutgunned = 0;                      // +0x1e0
-    isAttackingIntruder = 0;              // +0x1e4
+    isAttackingForeignUnit = 0;           // +0x1e4
     isAttackingRival = 0;                 // +0x1e8
     isAttackingLocalPlayer = 0;           // +0x1ec
     rivalTarget: CPlayer | 0 = 0;         // +0x1f0
-    intruderTarget: CCharacter | 0 = 0;   // +0x1f4
+    foreignUnitTarget: CCharacter | 0 = 0; // +0x1f4 set by findForeignUnitNearBase
     businessPreference = 0;               // +0x1f8 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
     aiParams = new Int32Array(13);        // +0x210 int32[13]
     // Original: sub_461690 at 0x461690
@@ -237,7 +237,7 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4618d0 at 0x4618d0
-    // Gives an idle AI unit an order: attack intruderTarget, attack the local player's recruit base, attack
+    // Gives an idle AI unit an order: attack foreignUnitTarget, attack the local player's recruit base, attack
     // rivalTarget's recruit base (all ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME,
     // either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
     // when the distance >= 10.0f. A thug always goes to the business search, so the AI only ever orders a thug to
@@ -253,8 +253,8 @@ export class CAIPlayer extends CPlayer {
       if (unitType === UNIT_TYPE.THUG) {
         toBusinessSearch = true;
       } else {
-        if (this.isAttackingIntruder !== 0) {
-          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.intruderTarget as CCharacter, unit, ORDER_ACTION.ATTACK);
+        if (this.isAttackingForeignUnit !== 0) {
+          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.foreignUnitTarget as CCharacter, unit, ORDER_ACTION.ATTACK);
           this.issueAsSelf(cmd);
           return;
         }
@@ -494,26 +494,27 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462028 at 0x462028
-    // Returns the last matching unit in the list.
-    /** Return a rival unit that is not a money collector within 30 cells of the recruit base, or 0. */
-    findIntruderNearBase(): CCharacter | 0 {
+    // Returns the last matching unit in the list. "Foreign" is any owner but this AI: the test has no relation check,
+    // so allied units and ownerless units (owner 0) count too.
+    /** Return a unit not owned by this AI, not a money collector, within 30 cells of the recruit base, or 0. */
+    findForeignUnitNearBase(): CCharacter | 0 {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
       const base = this.findRecruitBase();
       if (base === 0) {
         return 0;
       }
-      let intruder: CCharacter | 0 = 0;
+      let foreignUnit: CCharacter | 0 = 0;
       while (unit !== 0) {
         if (unit.isAlive() !== 0 && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
           const distance = base.getDistanceTo(unit);
-          if (distance < INTRUDER_DISTANCE) {
-            intruder = unit;
+          if (distance < FOREIGN_UNIT_DISTANCE) {
+            foreignUnit = unit;
           }
         }
         unit = objList.seek(LIST_OP.NEXT, 0);
       }
-      return intruder;
+      return foreignUnit;
     }
 
     // Original: sub_4620d7 at 0x4620d7
@@ -527,9 +528,9 @@ export class CAIPlayer extends CPlayer {
       this.wantsRecruitThug = 0;
       this.wantsOpenBusiness = 0;
       this.isOutgunned = 0;
-      this.isAttackingIntruder = 0;
+      this.isAttackingForeignUnit = 0;
       this.isAttackingRival = 0;
-      this.intruderTarget = 0;
+      this.foreignUnitTarget = 0;
       this.rivalTarget = 0;
       const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
       let incomeGap = INCOME_GAP_START;
@@ -554,14 +555,14 @@ export class CAIPlayer extends CPlayer {
           player = objList.seek(LIST_OP.NEXT, 0);
         } while (player !== 0);
       }
-      this.intruderTarget = this.findIntruderNearBase();
+      this.foreignUnitTarget = this.findForeignUnitNearBase();
       // cash left after the planned recruits
       let budget = this.getCash();
       if (this.chooseRecruitType() !== UNIT_TYPE.THUG) {
         if ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
             this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
           const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
-          if (minCash < budget || (budget > -RECRUIT_DEBT_LIMIT && this.intruderTarget !== 0)) {
+          if (minCash < budget || (budget > -RECRUIT_DEBT_LIMIT && this.foreignUnitTarget !== 0)) {
             this.wantsRecruitBest = 1;
             budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
           }
@@ -593,8 +594,8 @@ export class CAIPlayer extends CPlayer {
       if (this.aiParams[AI_PARAM.CASH_RESERVE] < budget && this.aiParams[AI_PARAM.OPEN_BUSINESSES] !== 0) {
         this.wantsOpenBusiness = 1;
       }
-      if (this.intruderTarget !== 0) {
-        this.isAttackingIntruder = 1;
+      if (this.foreignUnitTarget !== 0) {
+        this.isAttackingForeignUnit = 1;
       } else if (this.rivalTarget !== 0) {
         this.isAttackingRival = 1;
       }
@@ -722,9 +723,9 @@ export class CAIPlayer extends CPlayer {
       this.businessPreference = (((ticks | 0) % 3) + 1) | 0;
       // AI LCG seed (see aiRand), from clock() read again
       G.aiRandomState = ((clock() | 0) % 0x270f) | 0;
-      this.intruderTarget = 0;
+      this.foreignUnitTarget = 0;
       this.rivalTarget = 0;
-      this.isAttackingIntruder = 0;
+      this.isAttackingForeignUnit = 0;
       this.isAttackingRival = 0;
       this.isAttackingLocalPlayer = 0;
       // Quirk of the original: these starting shares are fractions, while bribe shares are percents everywhere else
