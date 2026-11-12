@@ -59,7 +59,7 @@ export class CRankWindow {
       // Stat i (RANK_STAT): (min mm[2i], max mm[2i+1]). Int32Array stores truncate to int32.
       const mm = new Int32Array(2 * RANK_STAT_COUNT);
       for (let stat = 0; stat < RANK_STAT_COUNT; stat++) {
-        this.rankBarLengths[stat] = 0x78;
+        this.rankBarLengths[stat] = 120;
         mm[2 * stat] = 0x7fffffff;
         mm[2 * stat + 1] = 0x80000000 | 0;
       }
@@ -105,27 +105,27 @@ export class CRankWindow {
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x258;
-      srcRect.bottom = 0x190;
+      srcRect.right = 600;
+      srcRect.bottom = 400;
       if (backBuffer === 0) {
         return;
       }
       if (this.surface === 0) {
         return;
       }
-      backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
-      coverBlit(srcRect, 0x64, 0x64);   // the window hides HTML text drawn before it
+      backBuffer.drawSurface(this.surface, srcRect, 100, 100);
+      coverBlit(srcRect, 100, 100);   // the window hides HTML text drawn before it
       if (this.hoveredButton === 0) {
         srcRect.left = 0;
-        srcRect.top = 0x190;
-        srcRect.right = 0x64;
-        srcRect.bottom = 0x1a9;
-        backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1d4);
+        srcRect.top = 400;
+        srcRect.right = 100;
+        srcRect.bottom = 425;
+        backBuffer.drawSurface(this.surface, srcRect, 350, 468);
       }
-      srcRect.left = 0x64;
-      srcRect.top = 0x190;
-      srcRect.right = 0x96;
-      srcRect.bottom = 0x1cc;
+      srcRect.left = 100;
+      srcRect.top = 400;
+      srcRect.right = 150;
+      srcRect.bottom = 460;
       let barIdx = 0;                                      // index into RANK_BARS and rankBarLengths
       do {
         const bar = RANK_BARS[barIdx];

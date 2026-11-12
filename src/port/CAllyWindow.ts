@@ -99,7 +99,7 @@ export class CAllyWindow {
               zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
             }
             item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
-            zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 0xd;
+            zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 13;
           }
         }
         player = playerList.seek(LIST_OP.NEXT, 0);
@@ -147,29 +147,29 @@ export class CAllyWindow {
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x190;
-      srcRect.bottom = 0x17c;
+      srcRect.right = 400;
+      srcRect.bottom = 380;
       if (backBuffer === 0) {
         return;
       }
       if (this.surface === 0) {
         return;
       }
-      backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
-      coverBlit(srcRect, 0xc8, 0x96);   // the window hides HTML text drawn before it
+      backBuffer.drawSurface(this.surface, srcRect, 200, 150);
+      coverBlit(srcRect, 200, 150);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
-        srcRect.top = 0x17c;
-        srcRect.right = 0x64;
-        srcRect.bottom = 0x195;
-        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1f2);
+        srcRect.top = 380;
+        srcRect.right = 100;
+        srcRect.bottom = 405;
+        backBuffer.drawSurface(this.surface, srcRect, 250, 498);
       } else if (hovered === 1) {
-        srcRect.left = 0x64;
-        srcRect.top = 0x17c;
-        srcRect.right = 0xc8;
-        srcRect.bottom = 0x195;
-        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1f2);
+        srcRect.left = 100;
+        srcRect.top = 380;
+        srcRect.right = 200;
+        srcRect.bottom = 405;
+        backBuffer.drawSurface(this.surface, srcRect, 450, 498);
       }
       const pruneList = this.playerItems;
       let item = pruneList.moveFirst();
@@ -182,20 +182,20 @@ export class CAllyWindow {
           item = pruneList.moveNext();
         }
       }
-      srcRect.left = 0xd2;
-      srcRect.top = 0x17c;
-      srcRect.right = 0xf0;
-      srcRect.bottom = 0x19a;
+      srcRect.left = 210;
+      srcRect.top = 380;
+      srcRect.right = 240;
+      srcRect.bottom = 410;
       const iconList = this.playerItems;
       for (item = iconList.moveFirst(); item !== 0; item = iconList.moveNext()) {
         if (this.draggedItem === item) {
-          srcRect.left = 0xf0;
-          srcRect.right = 0x10e;
+          srcRect.left = 240;
+          srcRect.right = 270;
           const iconY = item.getIconY();
           const iconX = item.getIconX();
           backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
-          srcRect.left = 0xd2;
-          srcRect.right = 0xf0;
+          srcRect.left = 210;
+          srcRect.right = 240;
         } else {
           const iconY = item.getIconY();
           const iconX = item.getIconX();
@@ -203,15 +203,15 @@ export class CAllyWindow {
         }
       }
       // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
-      // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y +
-      // ICON_SIZE, at most 0x96 wide.
+      // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 15, at the icon's y +
+      // ICON_SIZE, at most 150 wide.
       const names: IconName[] = [];
       const nameList = this.playerItems;
       for (item = nameList.moveFirst(); item !== 0; item = nameList.moveNext()) {
         const name = item.getPlayerNameIfPresent();
         if (name !== 0) {
           const nameY = (item.getIconY() + ICON_SIZE) | 0;
-          const nameX = (item.getIconX() + 0xf) | 0;
+          const nameX = (item.getIconX() + 15) | 0;
           names.push({ name, x: nameX, y: nameY });
         }
       }
@@ -222,15 +222,15 @@ export class CAllyWindow {
     /**
      * OK sends alliance commands (1), Cancel returns 2, else starts dragging the clicked icon (0).
      *
-     * x and y are read as 16-bit values. Button 1 (x in (0xfa,0x15e)) plays Click.wav and issues a
+     * x and y are read as 16-bit values. Button 1 (x in (250,350)) plays Click.wav and issues a
      * CSetAllianceCommand per item (ENEMY if the item's x < split, else ALLY) to CWorld; returns 1. Button 2
      * plays Click.wav and returns 2. Otherwise starts dragging the item under the cursor and returns 0.
      */
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
-      if (clickY > 0x1f2 && clickY < 0x20b) {
-        if (clickX > 0xfa && clickX < 0x15e) {
+      if (clickY > 498 && clickY < 523) {
+        if (clickX > 250 && clickX < 350) {
           G.app.playSound(SOUND.CLICK, 0);
           const okList = this.playerItems;
           let item = okList.moveFirst();
@@ -246,7 +246,7 @@ export class CAllyWindow {
           } while (item !== 0);
           return 1;
         }
-        if (clickX > 0x1c2 && clickX < 0x226) {
+        if (clickX > 450 && clickX < 550) {
           G.app.playSound(SOUND.CLICK, 0);
           return 2;
         }
@@ -287,8 +287,8 @@ export class CAllyWindow {
       if (dragged === 0) {
         return;
       }
-      dropY = (dropY - 0xf) & 0xffff;
-      dropX = (dropX - 0xf) & 0xffff;
+      dropY = (dropY - 15) & 0xffff;
+      dropX = (dropX - 15) & 0xffff;
       // the row from the icon's current y, then the column from its current x (the original's four copies)
       const bottomRow = (dragged.getIconY() | 0) > SPLIT_Y;
       const rowZone = ZONES[bottomRow ? 3 : 0];
@@ -325,8 +325,8 @@ export class CAllyWindow {
       this.hoveredButton = -1;
       const dragged = this.draggedItem;
       if (dragged !== 0) {
-        moveX = (moveX - 0xf) & 0xffff;
-        moveY = (moveY - 0xf) & 0xffff;
+        moveX = (moveX - 15) & 0xffff;
+        moveY = (moveY - 15) & 0xffff;
         if ((dragged.getIconY() | 0) > SPLIT_Y) {
           if (moveY < ZONES[3].top) {
             moveY = ZONES[3].top;
@@ -351,11 +351,11 @@ export class CAllyWindow {
         (this.draggedItem as CAllyWindowIcon).setIconPosition(moveX, moveY);
         return;
       }
-      if (moveY > 0x1f2 && moveY < 0x20b) {
-        if (moveX > 0xfa && moveX < 0x15e) {
+      if (moveY > 498 && moveY < 523) {
+        if (moveX > 250 && moveX < 350) {
           this.hoveredButton = 0;
         }
-        if (moveX > 0x1c2 && moveX < 0x226) {
+        if (moveX > 450 && moveX < 550) {
           this.hoveredButton = 1;
         }
       }

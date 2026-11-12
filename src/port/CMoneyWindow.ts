@@ -59,13 +59,13 @@ export class CMoneyWindow {
       this.hoveredButton = 0;
       this.world = world;
       const slider = this.amountSlider;
-      slider.setMaxValue(0x13);
+      slider.setMaxValue(19);
       // (The original first sets the slider to the sound volume, then below to 0; only the 0 is ever seen.)
       slider.setValue(G.app.getConfig().getSoundVolume());
-      slider.setBarRect(0x130, 0x182, 0x1f0, 0x196, 0);
-      slider.setThumbSrcRect(0xf0, 0x12c, 0x104, 0x140);
-      slider.setDecButtonSrcRects(0xc8, 0x12c, 0xdc, 0x140, 0x14);
-      slider.setIncButtonSrcRects(0x104, 0x12c, 0x118, 0x140, 0x14);
+      slider.setBarRect(304, 386, 496, 406, 0);
+      slider.setThumbSrcRect(240, 300, 260, 320);
+      slider.setDecButtonSrcRects(200, 300, 220, 320, 20);
+      slider.setIncButtonSrcRects(260, 300, 280, 320, 20);
       slider.setValue(0);
       const playerList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let player = playerList.seek(LIST_OP.FIRST, 0);
@@ -122,8 +122,8 @@ export class CMoneyWindow {
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x190;
-      srcRect.bottom = 0x12c;
+      srcRect.right = 400;
+      srcRect.bottom = 300;
       if (backBuffer === 0) {
         return;
       }
@@ -131,47 +131,47 @@ export class CMoneyWindow {
         return;
       }
       // ui.css .money-window places the text over the picture at this position: move both together
-      backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
-      coverBlit(srcRect, 0xc8, 0x96);   // the window hides HTML text drawn before it
+      backBuffer.drawSurface(this.surface, srcRect, 200, 150);
+      coverBlit(srcRect, 200, 150);   // the window hides HTML text drawn before it
       const hovered = this.hoveredButton;
       if (hovered === 1) {
         srcRect.left = 0;
-        srcRect.top = 0x12c;
-        srcRect.right = 0x64;
-        srcRect.bottom = 0x145;
-        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1a2);
+        srcRect.top = 300;
+        srcRect.right = 100;
+        srcRect.bottom = 325;
+        backBuffer.drawSurface(this.surface, srcRect, 250, 418);
       } else if (hovered === 2) {
-        srcRect.left = 0x64;
-        srcRect.top = 0x12c;
-        srcRect.right = 0xc8;
-        srcRect.bottom = 0x145;
-        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
+        srcRect.left = 100;
+        srcRect.top = 300;
+        srcRect.right = 200;
+        srcRect.bottom = 325;
+        backBuffer.drawSurface(this.surface, srcRect, 450, 418);
       }
       this.amountSlider.draw();
-      srcRect.left = 0x138;
-      srcRect.top = 0x12c;
-      srcRect.right = 0x151;
-      srcRect.bottom = 0x145;
+      srcRect.left = 312;
+      srcRect.top = 300;
+      srcRect.right = 337;
+      srcRect.bottom = 325;
       const checkRect = new Rect();                          // stack-local SDK struct; fully written before use
-      checkRect.left = 0x12c;
-      checkRect.top = 0x12c;
-      checkRect.right = 0x138;
-      checkRect.bottom = 0x13e;
+      checkRect.left = 300;
+      checkRect.top = 300;
+      checkRect.right = 312;
+      checkRect.bottom = 318;
       const recipients = this.recipientItems;      // an embedded list, never reassigned
       let item = recipients.moveFirst();
       for (let row = 0; item !== 0 && row < RECIPIENT_MAX_SHOWN; row++) {
         const column = RECIPIENT_COLUMNS[(row / RECIPIENT_COLUMN_ROWS) | 0];
-        backBuffer.drawSurface(this.surface, srcRect, column.boxX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 0xba);
+        backBuffer.drawSurface(this.surface, srcRect, column.boxX, (row % RECIPIENT_COLUMN_ROWS) * RECIPIENT_ROW_HEIGHT + 186);
         if (item.isRecipientChecked() !== 0) {
           // Original bug: this y does not restart per column, so a check mark in the second or third column is
           // drawn far below its box; from row 14 on it is past the bottom of the screen and is not drawn.
-          backBuffer.drawSurface(this.surface, checkRect, column.checkX, row * RECIPIENT_ROW_HEIGHT + 0xbd);
+          backBuffer.drawSurface(this.surface, checkRect, column.checkX, row * RECIPIENT_ROW_HEIGHT + 189);
         }
         item = recipients.moveNext();
       }
       // The names and the amount go into the HTML layer (ui/moneyWindow.ts) instead of the frame. The original draws
       // them here with sub_41a648 (showShadowedTextAligned) in ARIAL16_BOLD yellow: each name at (column.nameX, row's
-      // y + 0xc1), at most 0x5a wide; the amount at (0x1f5, 0x182), at most 0x50 wide.
+      // y + 193), at most 90 wide; the amount at (501, 386), at most 80 wide.
       const names: string[] = [];
       item = recipients.moveFirst();
       for (let row = 0; item !== 0 && row < RECIPIENT_MAX_SHOWN; row++) {
@@ -196,7 +196,7 @@ export class CMoneyWindow {
       }
       const x = uint16(x_);                                // compared unsigned
       // OK button
-      if (x > 0xfa && x < 0x15e && my > 0x1a2 && my < 0x1bb) {
+      if (x > 250 && x < 350 && my > 418 && my < 443) {
         const okList = this.recipientItems;
         for (let recipItem = okList.moveFirst(); recipItem !== 0; recipItem = okList.moveNext()) {
           if (recipItem.isRecipientChecked() !== 0) {
@@ -211,7 +211,7 @@ export class CMoneyWindow {
         return 1;
       }
       // Cancel button
-      if (x > 0x1c2 && x < 0x226 && my > 0x1a2 && my < 0x1bb) {
+      if (x > 450 && x < 550 && my > 418 && my < 443) {
         G.app.playSound(SOUND.CLICK, 0);
         return 2;
       }
@@ -220,9 +220,9 @@ export class CMoneyWindow {
         return 0;
       }
       for (let rowInColumn = 0; rowInColumn < RECIPIENT_COLUMN_ROWS; rowInColumn++) {
-        const rowBottom = rowInColumn * RECIPIENT_ROW_HEIGHT + 0xd5;
+        const rowBottom = rowInColumn * RECIPIENT_ROW_HEIGHT + 213;
         const row = columnIndex * RECIPIENT_COLUMN_ROWS + rowInColumn;
-        if ((rowBottom - 0x18) < my && my < rowBottom && int16(this.recipientItems.getCount()) > row) {
+        if ((rowBottom - 24) < my && my < rowBottom && int16(this.recipientItems.getCount()) > row) {
           toggleRecipient(this.recipientItems, row);
           return 0;
         }
@@ -248,10 +248,10 @@ export class CMoneyWindow {
       const prevHovered = this.hoveredButton;
       this.amountSlider.dragThumb(mx, my, 0);
       this.hoveredButton = 0;
-      if (mx > 0xfa && mx < 0x15e && my > 0x1a2 && my < 0x1bb) {
+      if (mx > 250 && mx < 350 && my > 418 && my < 443) {
         this.hoveredButton = 1;
       }
-      if (mx > 0x1c2 && mx < 0x226 && my > 0x1a2 && my < 0x1bb) {
+      if (mx > 450 && mx < 550 && my > 418 && my < 443) {
         this.hoveredButton = 2;
       }
       const hovered = this.hoveredButton;

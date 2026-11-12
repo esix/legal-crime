@@ -75,8 +75,8 @@ export class CMessageSendIcon extends CRefItem {
         // player and world are object references, stored as-is (no `| 0`).
         this.player = playerObj;
         this.world = worldObj;
-        this.iconX = 0x190;
-        this.iconY = 0x12c;
+        this.iconX = 400;
+        this.iconY = 300;
         return this;
     }
 

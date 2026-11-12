@@ -30,7 +30,7 @@
 
 /* The message box, CInfoWindow: the picture (400x300 at 200,150, with the button strip drawn over its bottom 40
    pixels, from y 410) is drawn into the frame; the text is placed over it. Coordinates are relative to the picture's top-left corner.
-   CInfoWindow.drawWindow blits the picture at 0xc8, 0x96: move both together. */
+   CInfoWindow.drawWindow blits the picture at 200, 150: move both together. */
 .info-window { position: absolute; left: 200px; top: 150px; width: 400px; height: 300px; text-shadow: var(--shadow); }
 .info-window .title {
   position: absolute; left: 5px; top: 2px; width: 290px;
@@ -76,8 +76,8 @@
 }
 
 /* The money window, CMoneyWindow: the picture (400x300 at 200,150) is drawn into the frame; the text is placed over
-   it. Coordinates are relative to the picture's top-left corner. CMoneyWindow.drawWindow blits the picture at 0xc8,
-   0x96: move both together. */
+   it. Coordinates are relative to the picture's top-left corner. CMoneyWindow.drawWindow blits the picture at 200,
+   150: move both together. */
 .money-window { position: absolute; left: 200px; top: 150px; width: 400px; height: 300px; text-shadow: var(--shadow); }
 /* The recipients' names, right of their check boxes: 6 rows 30 pixels apart, filled column by column, columns 120
    pixels apart; each at most 90 pixels wide. */

@@ -112,8 +112,8 @@ export class CInfoWindow {
       const srcRect = new Rect();                          // stack-local SDK struct
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x190;
-      srcRect.bottom = 0x12c;
+      srcRect.right = 400;
+      srcRect.bottom = 300;
       if (backBuffer === 0) {
         return;
       }
@@ -121,47 +121,47 @@ export class CInfoWindow {
         return;
       }
       // ui.css .info-window places the text over the picture at this position: move both together
-      backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x96);
-      coverBlit(srcRect, 0xc8, 0x96);   // the window hides HTML text drawn before it
+      backBuffer.drawSurface(this.surface, srcRect, 200, 150);
+      coverBlit(srcRect, 200, 150);   // the window hides HTML text drawn before it
       const mode = this.buttonMode;
       if (mode === 1) {
         srcRect.left = 0;
-        srcRect.top = 0x12c;
-        srcRect.right = 0x190;
-        srcRect.bottom = 0x154;
-        backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
+        srcRect.top = 300;
+        srcRect.right = 400;
+        srcRect.bottom = 340;
+        backBuffer.drawSurface(this.surface, srcRect, 200, 410);
       } else if (mode === 2) {
         srcRect.left = 0;
-        srcRect.top = 0x154;
-        srcRect.right = 0x190;
-        srcRect.bottom = 0x17c;
-        backBuffer.drawSurface(this.surface, srcRect, 0xc8, 0x19a);
+        srcRect.top = 340;
+        srcRect.right = 400;
+        srcRect.bottom = 380;
+        backBuffer.drawSurface(this.surface, srcRect, 200, 410);
       }
       const hovered = this.hoveredButton;
       if (hovered === 1) {
         srcRect.left = 0;
-        srcRect.top = 0x17c;
-        srcRect.right = 0x64;
-        srcRect.bottom = 0x195;
-        backBuffer.drawSurface(this.surface, srcRect, 0x15e, 0x1a2);
+        srcRect.top = 380;
+        srcRect.right = 100;
+        srcRect.bottom = 405;
+        backBuffer.drawSurface(this.surface, srcRect, 350, 418);
       } else if (hovered === 2) {
         srcRect.left = 0;
-        srcRect.top = 0x17c;
-        srcRect.right = 0x64;
-        srcRect.bottom = 0x195;
-        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1a2);
+        srcRect.top = 380;
+        srcRect.right = 100;
+        srcRect.bottom = 405;
+        backBuffer.drawSurface(this.surface, srcRect, 250, 418);
       } else if (hovered === 3) {
         srcRect.left = 0;
-        srcRect.top = 0x17c;
-        srcRect.right = 0x64;
-        srcRect.bottom = 0x195;
-        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1a2);
+        srcRect.top = 380;
+        srcRect.right = 100;
+        srcRect.bottom = 405;
+        backBuffer.drawSurface(this.surface, srcRect, 450, 418);
       }
       // The text goes into the HTML layer (ui/infoWindow.ts) instead of the frame. The original draws it here with
-      // sub_41a648 (showShadowedTextAligned): the title in ARIAL24_BOLD at (0xcd, 0x98), at most 0x122 wide; the button labels
-      // (string table section 7) in ARIAL24_BOLD at (0x17c, 0x1a2) for buttonMode 1, in ARIAL16 at (0x118, 0x1a6)
-      // and (0x1d1, 0x1a6) for buttonMode 2; the lines in ARIAL16_BOLD green from (0xd2, 0xb4), 0xf apart, at most
-      // 0x17c wide; everything else yellow.
+      // sub_41a648 (showShadowedTextAligned): the title in ARIAL24_BOLD at (205, 152), at most 290 wide; the button labels
+      // (string table section 7) in ARIAL24_BOLD at (380, 418) for buttonMode 1, in ARIAL16 at (280, 422)
+      // and (465, 422) for buttonMode 2; the lines in ARIAL16_BOLD green from (210, 180), 15 apart, at most
+      // 380 wide; everything else yellow.
       // Divergence: the button labels are centred on their buttons (ui.css), not drawn left-aligned at these x.
       let buttonLabels: (string | 0)[] = [];
       if (this.buttonMode === 1) {
@@ -199,18 +199,18 @@ export class CInfoWindow {
       const my = uint16(y);
       const mode = this.buttonMode;
       if (mode === 1) {
-        if (mx > 0x15e && mx < 0x1c2 && my > 0x1a2 && my < 0x1bb) {
+        if (mx > 350 && mx < 450 && my > 418 && my < 443) {
           G.app.playSound(0, 0);
           return 1;
         }
         return 0;
       }
       if (mode === 2) {
-        if (mx > 0xfa && mx < 0x15e && my > 0x1a2 && my < 0x1bb) {
+        if (mx > 250 && mx < 350 && my > 418 && my < 443) {
           G.app.playSound(0, 0);
           return 1;
         }
-        if (mx > 0x1c2 && mx < 0x226 && my > 0x1a2 && my < 0x1bb) {
+        if (mx > 450 && mx < 550 && my > 418 && my < 443) {
           G.app.playSound(0, 0);
           return 2;
         }
@@ -234,14 +234,14 @@ export class CInfoWindow {
       this.hoveredButton = 0;
       const mode = this.buttonMode;
       if (mode === 1) {
-        if (mx > 0x15e && mx < 0x1c2 && my > 0x1a2 && my < 0x1bb) {
+        if (mx > 350 && mx < 450 && my > 418 && my < 443) {
           this.hoveredButton = 1;
         }
       } else if (mode === 2) {
-        if (mx > 0xfa && mx < 0x15e && my > 0x1a2 && my < 0x1bb) {
+        if (mx > 250 && mx < 350 && my > 418 && my < 443) {
           this.hoveredButton = 2;
         }
-        if (mx > 0x1c2 && mx < 0x226 && my > 0x1a2 && my < 0x1bb) {
+        if (mx > 450 && mx < 550 && my > 418 && my < 443) {
           this.hoveredButton = 3;
         }
       }

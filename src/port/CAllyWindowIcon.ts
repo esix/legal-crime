@@ -70,8 +70,8 @@ export class CAllyWindowIcon extends CRefItem {
       setClass(this, CAllyWindowIcon);
       this.player = playerObj;
       this.world = worldObj;
-      this.iconX = 0x190;
-      this.iconY = 0x12c;
+      this.iconX = 400;
+      this.iconY = 300;
       return this;
     }
 

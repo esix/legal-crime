@@ -35,7 +35,7 @@ function zoneIndexOf(x: number): number {
 }
 
 // A dragged icon's top-left (x, y) clamped into the zone that x falls in: y to the zone rows (the same for every zone),
-// x to [zone.left + 0x16, zone.right - 0x34], as 16-bit values. (The original has one copy per zone in handleMouseUp and
+// x to [zone.left + 22, zone.right - 52], as 16-bit values. (The original has one copy per zone in handleMouseUp and
 // handleMouseMove.)
 function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
   const zone = ZONES[zoneIndexOf(x)];
@@ -45,11 +45,11 @@ function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
   if (y > ZONES[0].bottom) {
     y = ZONES[0].bottom;
   }
-  if (((zone.left + 0x16) | 0) > x) {
-    x = (zone.left + 0x16) & 0xffff;
+  if (((zone.left + 22) | 0) > x) {
+    x = (zone.left + 22) & 0xffff;
   }
-  if (((zone.right - 0x34) | 0) < x) {
-    x = (zone.right - 0x34) & 0xffff;
+  if (((zone.right - 52) | 0) < x) {
+    x = (zone.right - 52) & 0xffff;
   }
   return { x, y };
 }
@@ -90,9 +90,9 @@ export class CMessageSendWindow {
             // calls getMessageGroup again for each use of it, as here.
             // Two columns per zone: row = (count / 2) % 6, column = count % 2 (signed, truncating).
             const rowCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
-            const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 0x32) + ZONES[int16(otherPlayer.getMessageGroup())].top) | 0;
+            const iconY = (Math.imul(((rowCount / 2) | 0) % 6, 50) + ZONES[int16(otherPlayer.getMessageGroup())].top) | 0;
             const columnCount = zoneCounters[int16(otherPlayer.getMessageGroup())];
-            const iconX = ((((columnCount % 2) * 0x49 + ZONES[int16(otherPlayer.getMessageGroup())].left) | 0) + 0x16) | 0;
+            const iconX = ((((columnCount % 2) * 73 + ZONES[int16(otherPlayer.getMessageGroup())].left) | 0) + 22) | 0;
             item.setIconPosition(iconX, iconY);
             const nextCount = ((zoneCounters[int16(otherPlayer.getMessageGroup())] + 1) | 0) % 12;
             zoneCounters[int16(otherPlayer.getMessageGroup())] = nextCount;
@@ -145,16 +145,16 @@ export class CMessageSendWindow {
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x258;
-      srcRect.bottom = 0x190;
+      srcRect.right = 600;
+      srcRect.bottom = 400;
       if (backBuffer === 0) {
         return;
       }
       if (this.surface === 0) {
         return;
       }
-      backBuffer.drawSurface(this.surface, srcRect, 0x64, 0x64);
-      coverBlit(srcRect, 0x64, 0x64);   // the window hides HTML text drawn before it
+      backBuffer.drawSurface(this.surface, srcRect, 100, 100);
+      coverBlit(srcRect, 100, 100);   // the window hides HTML text drawn before it
       this.drawHoveredButton(backBuffer, srcRect);
       this.dropLeftPlayers();
       this.drawIcons(backBuffer, srcRect);
@@ -166,16 +166,16 @@ export class CMessageSendWindow {
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
-        srcRect.top = 0x190;
-        srcRect.right = 0x64;
-        srcRect.bottom = 0x1a9;
-        backBuffer.drawSurface(this.surface, srcRect, 0xfa, 0x1d4);
+        srcRect.top = 400;
+        srcRect.right = 100;
+        srcRect.bottom = 425;
+        backBuffer.drawSurface(this.surface, srcRect, 250, 468);
       } else if (hovered === 1) {
-        srcRect.left = 0x64;
-        srcRect.top = 0x190;
-        srcRect.right = 0xc8;
-        srcRect.bottom = 0x1a9;
-        backBuffer.drawSurface(this.surface, srcRect, 0x1c2, 0x1d4);
+        srcRect.left = 100;
+        srcRect.top = 400;
+        srcRect.right = 200;
+        srcRect.bottom = 425;
+        backBuffer.drawSurface(this.surface, srcRect, 450, 468);
       }
     }
 
@@ -197,20 +197,20 @@ export class CMessageSendWindow {
 
     // drawWindow, pass 2: blits each icon at its position, the dragged one from the alternate source rect.
     private drawIcons(backBuffer: Surface, srcRect: Rect) {
-      srcRect.left = 0xc8;
-      srcRect.top = 0x190;
-      srcRect.right = 0xe6;
-      srcRect.bottom = 0x1ae;
+      srcRect.left = 200;
+      srcRect.top = 400;
+      srcRect.right = 230;
+      srcRect.bottom = 430;
       const iconList = this.playerItems;
       for (let item = iconList.moveFirst(); item !== 0; item = iconList.moveNext()) {
         if (this.draggedItem === item) {
-          srcRect.left = 0xe6;
-          srcRect.right = 0x104;
+          srcRect.left = 230;
+          srcRect.right = 260;
           const iconY = item.getIconY();
           const iconX = item.getIconX();
           backBuffer.drawSurface(this.surface, srcRect, iconX, iconY);
-          srcRect.left = 0xc8;
-          srcRect.right = 0xe6;
+          srcRect.left = 200;
+          srcRect.right = 230;
         } else {
           const iconY = item.getIconY();
           const iconX = item.getIconX();
@@ -222,15 +222,15 @@ export class CMessageSendWindow {
     // drawWindow, pass 3: shows each player's name under its icon.
     private showPlayerNames() {
       // The names go into the HTML layer (ui/iconNames.ts) instead of the frame. The original draws each here with
-      // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 0xf, at the icon's y +
-      // 0x1e, at most 0x96 wide.
+      // sub_41a648 (showShadowedTextAligned) in ARIAL16 green, centred on the icon's x + 15, at the icon's y +
+      // 30, at most 150 wide.
       const names: IconName[] = [];
       const nameList = this.playerItems;
       for (let item = nameList.moveFirst(); item !== 0; item = nameList.moveNext()) {
         const name = item.getPlayerNameIfPresent();
         if (name !== 0) {
-          const nameY = (item.getIconY() + 0x1e) | 0;
-          const nameX = (item.getIconX() + 0xf) | 0;
+          const nameY = (item.getIconY() + 30) | 0;
+          const nameX = (item.getIconX() + 15) | 0;
           names.push({ name, x: nameX, y: nameY });
         }
       }
@@ -275,9 +275,9 @@ export class CMessageSendWindow {
       const hitList = this.playerItems;
       for (let item = hitList.moveFirst(); item !== 0; item = hitList.moveNext()) {
         if ((item.getIconX() | 0) < clickX
-            && ((item.getIconX() + 0x1e) | 0) > clickX
+            && ((item.getIconX() + 30) | 0) > clickX
             && (item.getIconY() | 0) < clickY
-            && ((item.getIconY() + 0x1e) | 0) > clickY) {
+            && ((item.getIconY() + 30) | 0) > clickY) {
           this.draggedItem = item;
           return 0;
         }
@@ -289,7 +289,7 @@ export class CMessageSendWindow {
     /**
      * Drops the dragged icon clamped into the zone under x and clears the drag.
      *
-     * x and y are read as 16 bits. If an icon is being dragged, clamps (x-0xf, y-0xf) into the zone that x falls
+     * x and y are read as 16 bits. If an icon is being dragged, clamps (x-15, y-15) into the zone that x falls
      * in, moves the icon there and ends the drag.
      */
     handleMouseUp(x: number, y: number) {
@@ -298,8 +298,8 @@ export class CMessageSendWindow {
       if (this.draggedItem === 0) {
         return;
       }
-      dropY = (dropY - 0xf) & 0xffff;
-      dropX = (dropX - 0xf) & 0xffff;
+      dropY = (dropY - 15) & 0xffff;
+      dropX = (dropX - 15) & 0xffff;
       ({ x: dropX, y: dropY } = clampIconIntoZone(dropX, dropY));
       this.draggedItem.setIconPosition(dropX, dropY);
       this.draggedItem = 0;
@@ -310,7 +310,7 @@ export class CMessageSendWindow {
     /**
      * Moves the dragged icon within its zone, or updates the hovered button with a sound.
      *
-     * x and y are read as 16 bits. While dragging: clamps (x-0xf, y-0xf) into the zone of x and moves the icon.
+     * x and y are read as 16 bits. While dragging: clamps (x-15, y-15) into the zone of x and moves the icon.
      * Otherwise updates hoveredButton and plays select.wav when it changes to a button.
      */
     handleMouseMove(x: number, y: number) {
@@ -319,8 +319,8 @@ export class CMessageSendWindow {
       const oldHover = this.hoveredButton;
       this.hoveredButton = -1;
       if (this.draggedItem !== 0) {
-        moveX = (moveX - 0xf) & 0xffff;
-        moveY = (moveY - 0xf) & 0xffff;
+        moveX = (moveX - 15) & 0xffff;
+        moveY = (moveY - 15) & 0xffff;
         ({ x: moveX, y: moveY } = clampIconIntoZone(moveX, moveY));
         this.draggedItem.setIconPosition(moveX, moveY);
         return;
