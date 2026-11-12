@@ -18,6 +18,11 @@ import type { Surface } from "../../host/display.ts";
 import type { CGameSetupPlayer, CJoinGameScreen, GameCommunication, Rect } from "../classes.ts";
 // </imports>
 
+// The name and ping columns { x, width } of the player list. The own name and its ping ("None") are drawn on the line
+// above the list, at y 115.
+const NAME_COLUMN = { x: 79, width: 220 };
+const PING_COLUMN = { x: 299, width: 95 };
+
 /** Sets the player list scroll bar's range (8 visible rows), clamps its value and repeats a held scroll button. */
 export function updatePlayerScrollRange(screen: CJoinGameScreen) {
   // count of the player list's embedded CList
@@ -86,7 +91,7 @@ export function drawGameInfo(screen: CJoinGameScreen) {
   showShadowedTextAligned(text, 327, 443, 100, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   showShadowedTextAligned(screen.gameDescription, 328, 478, 445, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   const playerName = G.app.getConfig().getPlayerName();
-  showShadowedTextAligned(playerName, 79, 115, 220, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(playerName, NAME_COLUMN.x, 115, NAME_COLUMN.width, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
 }
 
 /**
@@ -103,7 +108,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
     for (;;) {
       if (entry.getPlayerId() === screen.playerSlotId) {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
-        showShadowedTextAligned(text, 299, 115, 95, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        showShadowedTextAligned(text, PING_COLUMN.x, 115, PING_COLUMN.width, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       } else {
         let nameColor;
         if (entry.isDemoPlayer() !== 0) {
@@ -125,7 +130,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
         } else {
           text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 3));   // "Unknown"
         }
-        showShadowedTextAligned(text, 79, rowY, 220, FONT.ARIAL16, nameColor);
+        showShadowedTextAligned(text, NAME_COLUMN.x, rowY, NAME_COLUMN.width, FONT.ARIAL16, nameColor);
         let ping = 0;
         if (comm === 0) {
           text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 4));   // "None"
@@ -135,11 +140,11 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
           text = format("%ld", ping);
         }
         if ((ping | 0) <= PING_GOOD_MS) {
-          showShadowedTextAligned(text, 299, rowY, 95, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+          showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         } else if ((ping | 0) <= PING_FAIR_MS) {
-          showShadowedTextAligned(text, 299, rowY, 95, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+          showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         } else {
-          showShadowedTextAligned(text, 299, rowY, 95, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
+          showShadowedTextAligned(text, PING_COLUMN.x, rowY, PING_COLUMN.width, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
         }
         if (cbyte(entry.getInfoText(), 0) !== 0) {
           // Original bug: the original can overflow the 0x54-byte stack buffer here

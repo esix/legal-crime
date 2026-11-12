@@ -6,7 +6,7 @@
 // index are source rectangles in buttonsSurface (4/5: button 0 hovered/pressed, 6/7: button 1, 8/9: button 2,
 // 10: button 0 enabled, 17: button 1 enabled). Rows 12 and 18 are not read. The column titles are part of the
 // background picture (Pics\StartNet.bmp): "Кто начал" (who started) over row 11, "Карта" (map) above the text column
-// its clicks sort (x from 0xbd, drawSessionRows), only partly over row 13's rectangle, "Описание" (description) over
+// its clicks sort (x from 189, drawSessionRows), only partly over row 13's rectangle, "Описание" (description) over
 // row 15, none over row 14.
 export const AREAS = [
   { left: 35, top: 539, right: 234, bottom: 581 },    // 0: button 0

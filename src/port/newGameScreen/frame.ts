@@ -16,6 +16,9 @@ import type { Surface } from "../../host/display.ts";
 import type { CAppConfig, CNewGameScreen, CScrollBar, GameCommunication, Rect } from "../classes.ts";
 // </imports>
 
+// The width of the ping column, which starts 3 pixels right of NG_LAYOUT.nameColumn.
+const PING_COLUMN_WIDTH = 94;
+
 /**
  * Sets canStartGame (every player ready, the game registered or started from the command line, and the player
  * count between the max-players spinner's minimum and its value) and hasSelectedPlayer (a player entry is selected).
@@ -183,7 +186,7 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
     for (;;) {
       if (item.getPlayerId() === screen.localPlayerId) {
         text = format(G.stringTable.getString(TEXT_GROUP.NEW_GAME, 5));   // "None"
-        showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, 94, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, NG_LAYOUT.nameColumn.top, PING_COLUMN_WIDTH, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       } else {
         let textColor;
         if (item.isDemoPlayer() !== 0) {
@@ -217,11 +220,11 @@ export function drawPlayerRows(screen: CNewGameScreen, backBuf: Surface, comm: G
           text = format("%ld", ping);
         }
         if ((ping | 0) <= PING_GOOD_MS) {
-          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 94, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, PING_COLUMN_WIDTH, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         } else if ((ping | 0) <= PING_FAIR_MS) {
-          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 94, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, PING_COLUMN_WIDTH, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         } else {
-          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, 94, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
+          showShadowedTextAligned(text, (NG_LAYOUT.nameColumn.right + 3) | 0, rowY, PING_COLUMN_WIDTH, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
         }
         if (cbyte(item.getInfoText(), 0) !== 0) {
           // Original bug: the original can overflow the 0x54-byte stack buffer here

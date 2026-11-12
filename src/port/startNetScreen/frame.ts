@@ -17,6 +17,14 @@ import type { Surface } from "../../host/display.ts";
 import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect } from "../classes.ts";
 // </imports>
 
+// The text columns { x, width } of the game session list (their titles are part of the background picture).
+const SESSION_COLUMNS = {
+  host: { x: 38, width: 150 },          // host player / location
+  map: { x: 189, width: 130 },          // (players / max players) and map name
+  option: { x: 324, width: 80 },        // game type, or the version text of an incompatible game
+  description: { x: 409, width: 335 },
+};
+
 /**
  * Sets the ranges of the session, server and lobby list scroll bars from their list sizes (8, 13 and 12 visible
  * rows), clamps their values and repeats a held scroll button.
@@ -384,12 +392,12 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
         const hostName = session.getHostPlayerName();
         textBuf = format("%s/%s", hostName, hostLocation);
       }
-      showShadowedTextAligned(textBuf, 38, rowY, 150, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, SESSION_COLUMNS.host.x, rowY, SESSION_COLUMNS.host.width, FONT.ARIAL16, textStyle);
       const mapName = session.getSessionMapName();
       const maxPlayers = int16(session.getSessionMaxPlayers());
       const playerCount = int16(session.getSessionPlayerCount());
       textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, mapName);
-      showShadowedTextAligned(textBuf, 189, rowY, 130, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, SESSION_COLUMNS.map.x, rowY, SESSION_COLUMNS.map.width, FONT.ARIAL16, textStyle);
       if (session.getVersionCode() === highUint16(G.versionAndUnlicensedFlag)) {
         if (int16(session.getSessionGameOption()) >= 0 && int16(session.getSessionGameOption()) < 5) {
           textBuf = format("%s", G.gameTypeNames[int16(session.getSessionGameOption())]);
@@ -411,9 +419,9 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
           textBuf = format("%s", session.getSessionVersionText());
         }
       }
-      showShadowedTextAligned(textBuf, 324, rowY, 80, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, SESSION_COLUMNS.option.x, rowY, SESSION_COLUMNS.option.width, FONT.ARIAL16, textStyle);
       textBuf = format("%s", session.getSessionDescription());
-      showShadowedTextAligned(textBuf, 409, rowY, 335, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, SESSION_COLUMNS.description.x, rowY, SESSION_COLUMNS.description.width, FONT.ARIAL16, textStyle);
       rowY = (rowY + 15) | 0;
       session = gameList.getFirstOrNextItem(0);
       if (session === 0) break;
