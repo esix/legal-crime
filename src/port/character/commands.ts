@@ -136,10 +136,10 @@ export function issueHudCommand(character: CCharacter, commandId: number) {
 
 // Original: sub_42c172 at 0x42c172
 /**
- * 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit.
+ * 1 if the cell holds an HQ or business, or a unit, of another owner (an ally's and an ownerless one count too).
  *
- * pos is a packed cell position. Returns 1 if the cell is an HQ or business (STRUCTURE_KIND) owned by
- * someone else, or its first occupant is a KIND.CHARACTER of another owner; else 0.
+ * pos is a packed cell position. The building test uses STRUCTURE_KIND; of the units only the cell's first occupant
+ * is tested, and only if it is a KIND.CHARACTER.
  */
 export function isEnemyAt(character: CCharacter, pos: number) {
   const cellObj = character.world.getStaticObjectAt(pos);

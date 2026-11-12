@@ -95,8 +95,8 @@ export function isTargetInRange(character: CCharacter, target: CMapObject | 0) {
 
 // Original: sub_42b8a3 at 0x42b8a3
 // killer is the attacker or 0. Plays the death sound, transfers the carried money to the killer's owner
-// with a message, schedules CHARACTER_EVENT.DEATH_ANIMATION and detaches from the host. A terrorist
-// instead attacks its host when killed by someone.
+// with a message, schedules CHARACTER_EVENT.DEATH_ANIMATION and moves the unit to the back of its host's occupant
+// list (unless the host is a character: a car). A terrorist instead attacks its host when killed by someone.
 export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void {
   if (character.unitType === UNIT_TYPE.TERRORIST) {
     if (killer !== 0) {

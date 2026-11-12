@@ -439,7 +439,12 @@ function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, 
 }
 
 // Original: sub_42a8e1 at 0x42a8e1
-/** If target in range, schedules a CUnitOrderCommand ORDER_ACTION.ATTACK order on it. */
+/**
+ * Schedules a CUnitOrderCommand ORDER_ACTION.ATTACK on the target (on a mobile target's host) at the current game time.
+ *
+ * Nothing happens when the character's host is a car (KIND.CHARACTER) or a KIND.COP object, or when its maximum damage
+ * against the target is 0. There is no range test.
+ */
 function issueAttackOrder(character: CCharacter, target: CMapObject) {
   if (character.getHostObject().getKind() === KIND.CHARACTER) {
     return;

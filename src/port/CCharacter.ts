@@ -131,7 +131,8 @@ const NO_VOICE_YET_TICK = -1000;
 const HEAL_FRACTION = 0.10000000149011612;
 // Hit chance factor when shooting from a car (float32 0.2).
 const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
-// Dying units: the vision radius shrinks by (DEATH_END_STATE - actionState) / DEATH_STATE_SPAN (float32).
+// Dying units: the vision radius is visionRadius multiplied by (DEATH_END_STATE - actionState) / DEATH_STATE_SPAN
+// (float32), which falls from 1 at ACTION_STATE.DYING_FIRST.
 const DEATH_END_STATE = 27;
 const DEATH_STATE_SPAN = 15;
 
@@ -319,8 +320,8 @@ export class CCharacter extends CMobileObject {
       const maxHpInt = this.getMaxHitPoints() | 0;
       const healAmount = crtFtoUint16(mul(fromInt32(maxHpInt), fromDouble(HEAL_FRACTION)));  // truncated to uint16
       // The heal goes to CMapObject's adjustHitPoints, skipping CCharacter's own, which would reset the attack
-      // counters, play the collector's hurt voice and set lastHitTime (which gates the next heal). Do not turn this
-      // into this.adjustHitPoints().
+      // counters and set lastHitTime (which gates the next heal); its collector hurt voice needs the hit points to
+      // drop, which a heal never does. Do not turn this into this.adjustHitPoints().
       super.adjustHitPoints(healAmount, 0);
     }
 
@@ -467,7 +468,7 @@ export class CCharacter extends CMobileObject {
     /** Runs a HUD command that needs no target cell (character/commands.ts). */
     issueHudCommand(commandId: number) { commands.issueHudCommand(this, commandId); }
 
-    /** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit (character/commands.ts). */
+    /** 1 if the cell holds an HQ, business or unit of another owner, allied or not (character/commands.ts). */
     isEnemyAt(pos: number) { return commands.isEnemyAt(this, pos); }
 
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
@@ -733,7 +734,8 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ece0 at 0x42ece0
-    // An inactive unit is not deleted yet; its HP is set to 0 instead.
+    // An inactive unit (markForRemoval) is never deleted: its HP is set to 0 and the delete queue, which asks this
+    // after removing the entry, drops it.
     canBeDeleted() {
       if (this.isActive !== 0) {
         return 1;
@@ -825,7 +827,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42fbc0 at 0x42fbc0
-    /** Clears the alive/valid flag so the unit gets removed. */
+    /** Clears isActive (a retiring collector): the delete queue then drops the unit without deleting it. */
     markForRemoval() {
       this.isActive = 0;
     }

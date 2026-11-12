@@ -250,10 +250,10 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_439690 at 0x439690
     /**
-     * Moves one cell in a DIRECTION, re-attaching to the new host; sets step timer.
+     * Moves one cell in a DIRECTION, re-attaching to the new host; returns 0x3c.
      *
-     * Detaches from the host, steps mobileCellPos by the direction table, attaches to the map object at the new
-     * position. Returns 0x3c.
+     * Leaves the host's occupants, steps mobileCellPos by the direction table and joins the occupants of the static
+     * object at the new position. The step countdown is set by the overrides (CCharacter, CPoliceCar), not here.
      */
     stepInDirection(direction: number, unused: number) {
       // Original bug: for a direction outside 0..3 the original reads its x step past the x half and its y step into
