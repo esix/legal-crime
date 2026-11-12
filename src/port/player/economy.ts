@@ -107,7 +107,8 @@ export function recomputeEconomy(player: CPlayer) {
 // returns net.
 function addSalaries(player: CPlayer, net: number) {
   const characters = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
-  for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0; character = characters.seek(LIST_OP.NEXT, 0)) {
+  for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
+      character = characters.seek(LIST_OP.NEXT, 0)) {
     if (character.getOwner() === player) {
       net = (net - character.getSalary()) | 0;
       player.salaryExpenses = (player.salaryExpenses + character.getSalary()) | 0;
@@ -161,7 +162,8 @@ function addBusinessIncome(player: CPlayer, net: number) {
 function computeMarketShares(player: CPlayer) {
   const totals = new Int32Array(MARKET_KIND_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
-  for (let listedPlayer = players.seek(LIST_OP.FIRST, 0); listedPlayer !== 0; listedPlayer = players.seek(LIST_OP.NEXT, 0)) {
+  for (let listedPlayer = players.seek(LIST_OP.FIRST, 0); listedPlayer !== 0;
+      listedPlayer = players.seek(LIST_OP.NEXT, 0)) {
     for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
       totals[kind] = (totals[kind] + listedPlayer.getKindIncome(kind)) | 0;
     }

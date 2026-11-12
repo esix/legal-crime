@@ -127,7 +127,8 @@ export class CAppStats {
         const localPlayer = world.getLocalPlayer() as CLocalPlayer;
         const name0 = localPlayer.getName();
         this.playerNames[0] = cString(name0);
-        for (playerObj = playerList.seek(LIST_OP.FIRST, 0); playerObj !== 0; playerObj = playerList.seek(LIST_OP.NEXT, 0)) {
+        for (playerObj = playerList.seek(LIST_OP.FIRST, 0); playerObj !== 0;
+            playerObj = playerList.seek(LIST_OP.NEXT, 0)) {
           if (this.players[0] !== playerObj) {
             this.players[this.playerCount] = playerObj;
             const name = playerObj.getName();

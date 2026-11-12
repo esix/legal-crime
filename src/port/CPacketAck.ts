@@ -493,8 +493,8 @@ export class CPacketAck extends CPacket {
         }
       }
       // second pass: delete the slots that stayed unmarked
-      // Original bug: after a deletion the pass restarts at the head and then steps to the next slot at once, so the
-      // new head is never tested; an unlisted slot there survives this rebuild.
+      // Original quirk: after a deletion the pass restarts at the head and then steps to the next slot at once, so
+      // the new head is never tested; an unlisted slot there survives this rebuild.
       slotItem = slotList.moveFirst();
       while (slotItem !== 0) {
         if (slotItem.isListed() === 0) {

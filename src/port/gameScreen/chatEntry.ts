@@ -66,7 +66,8 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
             packet = chatPacket;
             chatPacket.writeTargetedChatMessage(G.app.getConfig().getPlayerName(), message);
             const players = screen.world.getCategoryList(WORLD_LIST.PLAYERS);
-            for (let player: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0); player !== 0; player = players.seek(LIST_OP.NEXT, 0)) {
+            for (let player: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0); player !== 0;
+                player = players.seek(LIST_OP.NEXT, 0)) {
                 let isRecipient = false;
                 // a player of the target's message group; for a group target only a live one
                 const group = CHAT_TARGET_GROUPS[int16(screen.textEntryMode)];

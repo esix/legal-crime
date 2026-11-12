@@ -721,7 +721,8 @@ export class CPlayer extends CGameObject {
       const message = format(fmt, name);
       postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0; character = characters.seek(LIST_OP.NEXT, 0)) {
+      for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
+          character = characters.seek(LIST_OP.NEXT, 0)) {
         if (character.isAlive() !== 0 && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this) {
           if (int16(randomBelow(100)) < 50) {
             if (this.isLocalPlayer()) {
@@ -732,7 +733,8 @@ export class CPlayer extends CGameObject {
         }
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0; building = buildings.seek(LIST_OP.NEXT, 0)) {
+      for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0;
+          building = buildings.seek(LIST_OP.NEXT, 0)) {
         if (building.getKind() === KIND.BUSINESS && building.getOwner() === this) {
           if (int16(randomBelow(100)) < 25) {
             building.setOwner(0);

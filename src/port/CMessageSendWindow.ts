@@ -273,8 +273,7 @@ export class CMessageSendWindow {
         return 1;
       }
       const hitList = this.playerItems;
-      let item = hitList.moveFirst();
-      for (; item !== 0; item = hitList.moveNext()) {
+      for (let item = hitList.moveFirst(); item !== 0; item = hitList.moveNext()) {
         if ((item.getIconX() | 0) < clickX
             && ((item.getIconX() + 0x1e) | 0) > clickX
             && (item.getIconY() | 0) < clickY

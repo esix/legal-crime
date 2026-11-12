@@ -189,7 +189,7 @@ export class CBlockBase extends CStaticObject {
             const minutesPerWeek = getMinutesPerWeek();
             const lostTime = record.timeStamp.value;
             const dueTime = addGameTime(lostTime, minutesPerWeek);
-            // unsigned due < now
+            // unsigned dueTime < now
             if (isUnsignedLess(dueTime >>> 0, now)) {
               collector = new CCharacter();
               collector = this.spawnCollector(collector, owner, owner);   // the original assumes the owner still has an HQ
