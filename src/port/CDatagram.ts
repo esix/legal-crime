@@ -2,9 +2,9 @@
 // bytes), the payload length and a 16-byte peer address. A CRefItem with tag 0.
 // The first payload word is the message type; build* methods fill in a message, read* methods check the length and
 // type and copy the fields out through refs and byte buffers.
-// The payload layout of each message type is a ..._LAYOUT constant below. Its offsets, and those in the comments
-// ([0x2], ...), are payload offsets (the original's object offsets are 8 higher); where a comment indexes a string's
-// characters, the index counts from the start of that string.
+// The ..._LAYOUT constants below name the payload fields of each message type (DATAGRAM_HEADER the type word). Their
+// offsets, and those in the comments ([0x2], ...), are payload offsets (the original's object offsets are 8 higher);
+// where a comment indexes a string's characters, the index counts from the start of that string.
 // htons/ntohs read only the low 16 bits of their argument, so a dword argument is passed as its 16-bit read.
 // The version word is the high half of the int32 global G.versionAndUnlicensedFlag.
 // Byte order: the original calls the WSOCK32 swaps everywhere. Here most methods call the working ones
@@ -100,13 +100,82 @@ export const LIST_RECORD_KIND = {
 
 // Payload layouts: the payload offset of each field, by message type. Numbers are in network byte order; a word is
 // 16 bits, a dword 32. A text field holds a NUL-terminated string: `...End` is where a builder forces the NUL,
-// `...Max` how many characters a reader copies at most (it terminates the copy there). A field the game only writes,
-// always as the same constant, is named for that value (zero, one). Where the game only builds or only reads a type,
-// or builds and reads it differently, the layout's comment says which side it describes.
+// `...Max` the most characters copied (a reader terminates its copy there, a builder cuts a longer string). A word the
+// game only writes, always as the same constant, and that no reader names is named for its value (zero, one). Where
+// the game only builds or only reads a type, or builds and reads it differently, the layout's comment says which.
 
 // Every message.
 export const DATAGRAM_HEADER = Object.freeze({
     type: 0,                // word, the message type (DATAGRAM_TYPE)
+});
+
+// JOIN_REQUEST (1), as built.
+export const JOIN_REQUEST_LAYOUT = Object.freeze({
+    sessionId: 2,           // dword
+    clientId: 6,            // dword
+});
+
+// HOST_ADDRESS (6), as read.
+export const HOST_ADDRESS_LAYOUT = Object.freeze({
+    host: 2,                // text
+    port: 0x13,             // word; read only when the message is longer than 0x14 bytes
+});
+
+// TICKER_MESSAGE (0xb), as read.
+export const TICKER_MESSAGE_LAYOUT = Object.freeze({
+    text: 2,                // text, to the end of the message
+});
+
+// LICENCE_REPLY (0x15), as read.
+export const LICENCE_REPLY_LAYOUT = Object.freeze({
+    status: 2,              // word, LICENCE_STATUS
+    clientId: 4,            // dword
+    sessionId: 8,           // dword
+});
+
+// LICENCE_CHECK (0x16) as read, and LICENCE_CHECK_REPLY (0x17) as built.
+export const LICENCE_CHECK_LAYOUT = Object.freeze({
+    checkWord: 2,           // word; the reply sends back the last one read
+    licenceId: 4,           // dword, LICENCE_CHECK_REPLY only
+});
+
+// LOGOUT (0x18), as built.
+export const LOGOUT_LAYOUT = Object.freeze({
+    licenceId: 2,           // dword
+    sessionId: 6,           // dword
+});
+
+// DISCOVERY_REQUEST (0x28), as built.
+export const DISCOVERY_REQUEST_LAYOUT = Object.freeze({
+    zero: 2,                // word, 0
+    version: 4,             // word, the version word
+    usageCounter0: 6,       // word, the config's usage counter 0
+    usageCounter1: 8,       // word, usage counter 1
+    usageCounter2: 0xa,     // word, usage counter 2
+    usageCounter3: 0xc,     // word, usage counter 3
+    unlicensed: 0xe,        // word, the low word of G.versionAndUnlicensedFlag (1 without a licence)
+});
+
+// DISCOVERY_COUNTS (0x29), as read.
+export const DISCOVERY_COUNTS_LAYOUT = Object.freeze({
+    listServerCount: 2,     // dword
+    licenceServerCount: 6,  // dword
+});
+
+// DISCOVERY_LIST_SERVER (0x2a), as read.
+export const DISCOVERY_LIST_SERVER_LAYOUT = Object.freeze({
+    name: 2,                // text
+    nameMax: 0x31,
+    host: 0x34,             // text
+    hostMax: 0x10,
+    port: 0x45,             // word
+});
+
+// DISCOVERY_LICENCE_SERVER (0x2b), as read.
+export const DISCOVERY_LICENCE_SERVER_LAYOUT = Object.freeze({
+    host: 2,                // text
+    hostMax: 0x10,
+    port: 0x13,             // word
 });
 
 // Lobby messages LOBBY_JOIN..LOBBY_ACK (0x3c..0x40); a LOBBY_ACK has the sequence number only.
@@ -137,6 +206,23 @@ export const LOBBY_SLOT_LAYOUT = Object.freeze({
     locationEnd: 0x2b,
     text: 0x2c,             // text, LOBBY_CHAT only
     textEnd: 0x7b,
+});
+
+// KEEPALIVE (0x64), as built.
+export const KEEPALIVE_LAYOUT = Object.freeze({
+    one: 2,                 // word, 1
+});
+
+// LIST_SERVER_STATUS (0x65), as read.
+export const LIST_SERVER_STATUS_LAYOUT = Object.freeze({
+    flag: 2,                // word, the active flag
+    version: 4,             // word
+});
+
+// GAME_STARTED (0x66), as built.
+export const GAME_STARTED_LAYOUT = Object.freeze({
+    zero: 2,                // word, 0
+    playerCount: 4,         // word
 });
 
 // The list server messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST (0x78..0x7f), SERVER_ACK included.
@@ -269,6 +355,33 @@ export const GAME_ANNOUNCE_WITH_HOST_LAYOUT = Object.freeze({
     descriptionEnd: 0xdb,
 });
 
+// LICENCE_RESPONSE (0x80), as built.
+export const LICENCE_RESPONSE_LAYOUT = Object.freeze({
+    zero: 2,                // word, 0
+    version: 4,             // word, the version word
+    licenceId: 6,           // dword
+    challenge: 0xa,         // dword
+    response: 0xe,          // dword
+});
+
+// LICENCE_REQUEST (0x85), as built.
+export const LICENCE_REQUEST_LAYOUT = Object.freeze({
+    zero: 2,                // word, 0
+    version: 4,             // word, the version word
+    licenceId: 6,           // dword
+});
+
+// LICENCE_CHALLENGE (0x86), as read.
+export const LICENCE_CHALLENGE_LAYOUT = Object.freeze({
+    status: 2,              // word, 0 or an error
+    challenge: 4,           // dword
+});
+
+// CONNECT_STATUS (0x100), built and read by the game.
+export const CONNECT_STATUS_LAYOUT = Object.freeze({
+    status: 2,              // word, CONNECT_STATUS
+});
+
 // The fields of a LIST_RECORD game record, named after the CGameSessionInfo fields they are stored in.
 export interface GameRecord {
     sessionId: number;
@@ -394,17 +507,15 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e7e0 at 0x43e7e0
-    // The three dwords go to [0x6]/[0xa]/[0xe].
     /** Builds a LICENCE_RESPONSE (0x80): the version word, licence id, challenge and response; length 0x12. */
     buildLicenceResponse(licenceId: number, challenge: number, response: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_RESPONSE));
-      wr16(this.payload, 2, htons(0));
-      // version word
-      wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
-      wr32(this.payload, 6, htonl(licenceId));
-      wr32(this.payload, 0xa, htonl(challenge));
-      wr32(this.payload, 0xe, htonl(response));
+      wr16(this.payload, LICENCE_RESPONSE_LAYOUT.zero, htons(0));
+      wr16(this.payload, LICENCE_RESPONSE_LAYOUT.version, htons(highUint16(G.versionAndUnlicensedFlag)));
+      wr32(this.payload, LICENCE_RESPONSE_LAYOUT.licenceId, htonl(licenceId));
+      wr32(this.payload, LICENCE_RESPONSE_LAYOUT.challenge, htonl(challenge));
+      wr32(this.payload, LICENCE_RESPONSE_LAYOUT.response, htonl(response));
       this.payloadLength = 0x12;
       return;
     }
@@ -483,8 +594,8 @@ export class CDatagram extends CRefItem {
     buildLogout(licenceId: number, sessionId: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOGOUT));
-      wr32(this.payload, 2, htonl(licenceId));
-      wr32(this.payload, 6, htonl(sessionId));
+      wr32(this.payload, LOGOUT_LAYOUT.licenceId, htonl(licenceId));
+      wr32(this.payload, LOGOUT_LAYOUT.sessionId, htonl(sessionId));
       this.payloadLength = 0xa;
       return;
     }
@@ -494,33 +605,31 @@ export class CDatagram extends CRefItem {
     buildLicenceRequest(licenceId: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_REQUEST));
-      wr16(this.payload, 2, htons(0));
-      // version word
-      wr16(this.payload, 4, htons(highUint16(G.versionAndUnlicensedFlag)));
-      wr32(this.payload, 6, htonl(licenceId));
+      wr16(this.payload, LICENCE_REQUEST_LAYOUT.zero, htons(0));
+      wr16(this.payload, LICENCE_REQUEST_LAYOUT.version, htons(highUint16(G.versionAndUnlicensedFlag)));
+      wr32(this.payload, LICENCE_REQUEST_LAYOUT.licenceId, htonl(licenceId));
       this.payloadLength = 0xa;
       return;
     }
 
     // Original: sub_43ec60 at 0x43ec60
-    /** Builds a GAME_STARTED (0x66) holding the player count word at [0x4]; length 6. */
+    /** Builds a GAME_STARTED (0x66) holding the player count; length 6. */
     buildGameStarted(playerCount: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.GAME_STARTED));
-      wr16(this.payload, 2, htons(0));
-      wr16(this.payload, 4, htons(playerCount));
+      wr16(this.payload, GAME_STARTED_LAYOUT.zero, htons(0));
+      wr16(this.payload, GAME_STARTED_LAYOUT.playerCount, htons(playerCount));
       this.payloadLength = 6;
       return;
     }
 
     // Original: sub_43ed00 at 0x43ed00
-    // checkWord → [0x2] (htons), licenceId → [0x4] (htonl).
     /** Builds a LICENCE_CHECK_REPLY (0x17): the check word and the licence id; length 8. */
     buildLicenceCheckReply(checkWord: number, licenceId: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LICENCE_CHECK_REPLY));
-      wr16(this.payload, 2, htons(checkWord));
-      wr32(this.payload, 4, htonl(licenceId));
+      wr16(this.payload, LICENCE_CHECK_LAYOUT.checkWord, htons(checkWord));
+      wr32(this.payload, LICENCE_CHECK_LAYOUT.licenceId, htonl(licenceId));
       this.payloadLength = 8;
       return;
     }
@@ -548,8 +657,8 @@ export class CDatagram extends CRefItem {
     buildListJoinRequest(sessionId: number, clientId: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.JOIN_REQUEST));
-      wr32(this.payload, 2, unportedHtonl(sessionId));
-      wr32(this.payload, 6, unportedHtonl(clientId));
+      wr32(this.payload, JOIN_REQUEST_LAYOUT.sessionId, unportedHtonl(sessionId));
+      wr32(this.payload, JOIN_REQUEST_LAYOUT.clientId, unportedHtonl(clientId));
       this.payloadLength = 0xa;
       return;
     }
@@ -725,7 +834,7 @@ export class CDatagram extends CRefItem {
     buildKeepalive() {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.KEEPALIVE));
-      wr16(this.payload, 2, unportedHtons(1));
+      wr16(this.payload, KEEPALIVE_LAYOUT.one, unportedHtons(1));
       this.payloadLength = 4;
       return;
     }
@@ -735,27 +844,25 @@ export class CDatagram extends CRefItem {
     buildConnectStatus(status: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.CONNECT_STATUS));
-      wr16(this.payload, 2, unportedHtons(status));
+      wr16(this.payload, CONNECT_STATUS_LAYOUT.status, unportedHtons(status));
       this.payloadLength = 4;
       return;
     }
 
     // Original: sub_43f4f0 at 0x43f4f0
-    // Layout: htons 0, version word, the four config usage counters, and the low word of G.versionAndUnlicensedFlag.
     /** Builds a DISCOVERY_REQUEST (0x28): the version word and the config's four usage counters; length 0x10. */
     buildDiscoveryRequest() {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.DISCOVERY_REQUEST));
-      wr16(this.payload, 2, unportedHtons(0));
-      // version word
-      wr16(this.payload, 4, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
+      wr16(this.payload, DISCOVERY_REQUEST_LAYOUT.zero, unportedHtons(0));
+      wr16(this.payload, DISCOVERY_REQUEST_LAYOUT.version, unportedHtons(highUint16(G.versionAndUnlicensedFlag)));
       const config = G.app.getConfig();
-      wr16(this.payload, 6, unportedHtons(config.getUsageCounter(0)));
-      wr16(this.payload, 8, unportedHtons(config.getUsageCounter(1)));
-      wr16(this.payload, 0xa, unportedHtons(config.getUsageCounter(2)));
-      wr16(this.payload, 0xc, unportedHtons(config.getUsageCounter(3)));
+      wr16(this.payload, DISCOVERY_REQUEST_LAYOUT.usageCounter0, unportedHtons(config.getUsageCounter(0)));
+      wr16(this.payload, DISCOVERY_REQUEST_LAYOUT.usageCounter1, unportedHtons(config.getUsageCounter(1)));
+      wr16(this.payload, DISCOVERY_REQUEST_LAYOUT.usageCounter2, unportedHtons(config.getUsageCounter(2)));
+      wr16(this.payload, DISCOVERY_REQUEST_LAYOUT.usageCounter3, unportedHtons(config.getUsageCounter(3)));
       // the whole int32 is passed; htons uses its low 16 bits.
-      wr16(this.payload, 0xe, unportedHtons(G.versionAndUnlicensedFlag));
+      wr16(this.payload, DISCOVERY_REQUEST_LAYOUT.unlicensed, unportedHtons(G.versionAndUnlicensedFlag));
       this.payloadLength = 0x10;
       return;
     }
@@ -787,7 +894,7 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 5 || this.getMessageType() !== DATAGRAM_TYPE.TICKER_MESSAGE) {
         return null;
       }
-      const text = this.payloadText(2, this.payloadLength - 2);
+      const text = this.payloadText(TICKER_MESSAGE_LAYOUT.text, this.payloadLength - TICKER_MESSAGE_LAYOUT.text);
       return text;
     }
 
@@ -813,10 +920,10 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0xb || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
         return null;
       }
-      // ntohs reads only the low 16 bits, so the word [0x2] is read.
-      const word = unportedNtohs(rd16u(this.payload, 2)) & 0xffff;
-      const value0 = unportedNtohl(rd32(this.payload, 4));
-      const value1 = unportedNtohl(rd32(this.payload, 8));
+      // ntohs reads only the low 16 bits, so the status word is read.
+      const word = unportedNtohs(rd16u(this.payload, LICENCE_REPLY_LAYOUT.status)) & 0xffff;
+      const value0 = unportedNtohl(rd32(this.payload, LICENCE_REPLY_LAYOUT.clientId));
+      const value1 = unportedNtohl(rd32(this.payload, LICENCE_REPLY_LAYOUT.sessionId));
       return { status: word, clientId: value0, sessionId: value1 };
     }
 
@@ -827,9 +934,9 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 8 || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_CHALLENGE) {
         return null;
       }
-      // ntohs reads only the low 16 bits, so the word [0x2] is read.
-      const word = unportedNtohs(rd16u(this.payload, 2)) & 0xffff;
-      const value = unportedNtohl(rd32(this.payload, 4));
+      // ntohs reads only the low 16 bits, so the status word is read.
+      const word = unportedNtohs(rd16u(this.payload, LICENCE_CHALLENGE_LAYOUT.status)) & 0xffff;
+      const value = unportedNtohl(rd32(this.payload, LICENCE_CHALLENGE_LAYOUT.challenge));
       return { status: word, challenge: value };
     }
 
@@ -892,7 +999,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LICENCE_CHECK) return null;
-      const word = int16(ntohs(rd16u(buf, 0x2)));
+      const word = int16(ntohs(rd16u(buf, LICENCE_CHECK_LAYOUT.checkWord)));
       return word;
     }
 
@@ -903,10 +1010,10 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.HOST_ADDRESS) return null;
-      const host = this.payloadText(0x2);
+      const host = this.payloadText(HOST_ADDRESS_LAYOUT.host);
       port = NET_PORT.GAME;
       if (this.payloadLength > 0x14) {
-        port = int16(ntohs(rd16u(buf, 0x13)));
+        port = int16(ntohs(rd16u(buf, HOST_ADDRESS_LAYOUT.port)));
       }
       return { host, port };
     }
@@ -917,8 +1024,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x14) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.DISCOVERY_LICENCE_SERVER) return null;
-      const host = this.payloadText(0x2, 0x10);
-      const port = ntohs(rd16u(buf, 0x13)) & 0xffff;
+      const host = this.payloadText(DISCOVERY_LICENCE_SERVER_LAYOUT.host, DISCOVERY_LICENCE_SERVER_LAYOUT.hostMax);
+      const port = ntohs(rd16u(buf, DISCOVERY_LICENCE_SERVER_LAYOUT.port)) & 0xffff;
       return { host, port };
     }
 
@@ -928,9 +1035,9 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 0x46) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.DISCOVERY_LIST_SERVER) return null;
-      const name = this.payloadText(0x2, 0x31);
-      const host = this.payloadText(0x34, 0x10);
-      const port = ntohs(rd16u(buf, 0x45)) & 0xffff;
+      const name = this.payloadText(DISCOVERY_LIST_SERVER_LAYOUT.name, DISCOVERY_LIST_SERVER_LAYOUT.nameMax);
+      const host = this.payloadText(DISCOVERY_LIST_SERVER_LAYOUT.host, DISCOVERY_LIST_SERVER_LAYOUT.hostMax);
+      const port = ntohs(rd16u(buf, DISCOVERY_LIST_SERVER_LAYOUT.port)) & 0xffff;
       return { name, host, port };
     }
 
@@ -1022,8 +1129,8 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 6) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.LIST_SERVER_STATUS) return null;
-      const flag = int16(ntohs(rd16u(buf, 0x2)));
-      const version = int16(ntohs(rd16u(buf, 0x4)));
+      const flag = int16(ntohs(rd16u(buf, LIST_SERVER_STATUS_LAYOUT.flag)));
+      const version = int16(ntohs(rd16u(buf, LIST_SERVER_STATUS_LAYOUT.version)));
       return { flag, version };
     }
 
@@ -1033,7 +1140,7 @@ export class CDatagram extends CRefItem {
       const buf = this.payload;
       if (this.payloadLength < 4) return null;
       if ((this.getMessageType() | 0) !== DATAGRAM_TYPE.CONNECT_STATUS) return null;
-      const word = int16(ntohs(rd16u(buf, 0x2)));
+      const word = int16(ntohs(rd16u(buf, CONNECT_STATUS_LAYOUT.status)));
       return word;
     }
 
@@ -1054,7 +1161,7 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ffa0 at 0x43ffa0
-    // Requires length >= 0xa. Stores ntohl([0x2]) and ntohl([0x6]).
+    // Requires length >= 0xa.
     /** Reads a DISCOVERY_COUNTS (0x29): the list and licence server counts, or null. */
     readDiscoveryCounts(): { listServerCount: number; licenceServerCount: number } | null {
       if (this.payloadLength < 0xa) {
@@ -1063,8 +1170,8 @@ export class CDatagram extends CRefItem {
       if (this.getMessageType() !== DATAGRAM_TYPE.DISCOVERY_COUNTS) {
         return null;
       }
-      const listServerCount = ntohl(rd32(this.payload, 2));
-      const licenceServerCount = ntohl(rd32(this.payload, 6));
+      const listServerCount = ntohl(rd32(this.payload, DISCOVERY_COUNTS_LAYOUT.listServerCount));
+      const licenceServerCount = ntohl(rd32(this.payload, DISCOVERY_COUNTS_LAYOUT.licenceServerCount));
       return { listServerCount, licenceServerCount };
     }
 
