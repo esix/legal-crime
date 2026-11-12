@@ -4,7 +4,8 @@
 // A unit's vision radius, and what depends on it:
 //   - UNIT_TYPES (gameData.ts) gives each type visionRadius (standing or fighting) and walkVisionRadius (walking).
 //     CCharacter.getVisionRadius picks one by actionState and shrinks visionRadius during the death animation (never
-//     below 1). Buildings use 4 (CHotelHQ, CBusinessBuilding).
+//     below 1). Buildings use 4 (CHotelHQ, CBusinessBuilding). A cop (CCop, never created) does not use a radius or
+//     a mask: its scanSurroundings walks the 25 x 25 cells around it itself.
 //   - The unit's visionMask is allocated once, by the CCharacter constructor: (2R+1)^2 bytes for R =
 //     getMaxVisionRadius(), the larger of the two type radii. The current radius must never exceed R.
 //   - updateVisionMask (character/perception.ts) recomputes the mask with computeVisibilityArea below when the unit's
@@ -13,9 +14,15 @@
 //     2 * radius + 1: what the unit reveals (fog of war) and what it can pick as a target.
 //   - isTargetInRange (character/combat.ts) checks the target's mask cell against the bounds of R but indexes with the
 //     stride of visionMaskRadius (its Original bug note), then compares the distance with UNIT_TYPES range.
-//   - computeVisibilityArea draws radius 3, 4, 8 and 9 from precomputed shapes (the disc dx^2 + dy^2 < r^2) and every
-//     other radius by the ring path (sqrt(dx^2 + dy^2) <= r), so the two give different discs. The shipped types use
-//     3, 6, 7, 8 and 9: radius 6 and 7 take the ring path, and so do most radii a dying unit passes through.
+//   - computeVisibilityArea takes radius 3, 4, 8 and 9 from precomputed shapes (computeVisibilityShape,
+//     spreadVisibility) and every other radius from the ring path (computeVisibilityByRings). Both light the 3 x 3
+//     centre unconditionally and then, ring by ring outward, a cell whose neighbour one step closer to the centre (the
+//     same neighbours in both) is lit, on the map and see-through. The shape path also requires the cell to lie in
+//     the disc dx^2 + dy^2 < r^2. The ring path tests a distance only for the neighbour (sqrt(dx^2 + dy^2) <= r,
+//     isVisibilityCellLit), never for the cell itself, so it lights cells up to one step beyond radius r: on open
+//     ground radius 6 lights 157 cells and radius 7 201 (the discs dx^2 + dy^2 <= r^2 hold 113 and 149), and (6, 3),
+//     at distance 6.7, is lit at radius 6. The shipped types use 3, 6, 7, 8 and 9: radius 6 and 7 take the ring path,
+//     and so do most radii a dying unit passes through.
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { cbyte, int16 } from "../../runtime/mem.ts";
@@ -187,8 +194,8 @@ export function computeVisibilityArea(world: CWorld, visBuffer: Uint8Array, pack
  * Fills the (2r+1)x(2r+1) grid around packedCenter, cell (dx, dy) at index (dy + r) * (2r + 1) + dx + r: 1 where
  * dx*dx + dy*dy < r*r and the cell is on the map and see-through, else 0. (The original has one fully unrolled
  * function per radius, probing the cells in its own order; the probes have no side effects.)
- * Every other radius takes the ring path, whose disc test is sqrt(dx^2 + dy^2) <= r on the x87 (isVisibilityCellLit):
- * the two paths draw different discs, as in the original (a precomputed shape leaves out the cells at distance r).
+ * Every other radius takes the ring path (computeVisibilityByRings), which tests the distance of the neighbour, not of
+ * the cell, and so lights a larger area; the file header compares the two.
  */
 function computeVisibilityShape(world: CWorld, grid: Uint8Array, packedCenter: PackedPos, radius: number) {
     const size = 2 * radius + 1;
