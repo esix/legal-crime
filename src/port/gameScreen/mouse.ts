@@ -36,16 +36,16 @@ function discardInfoWindow(infoWindow: CInfoWindow) {
 }
 
 // No command armed: scrolls the map view to the clicked cell; returns 0.
-function scrollToClickedCell(screen: CGameScreen, clickCell: number) {
+function scrollToClickedCell(screen: CGameScreen, clickPos: number) {
   playGameSound(SOUND.CLICK, 0);
-  centerViewOnCell(screen, clickCell);
+  centerViewOnCell(screen, clickPos);
   return 0;
 }
 
 // Clears the armed command and marks the object at the target cell; returns 0.
-function markTargetCell(screen: CGameScreen, clickCell: number) {
+function markTargetCell(screen: CGameScreen, clickPos: number) {
   screen.armedCommand = -1;
-  screen.markedObject = screen.world.getStaticObjectAt(clickCell);
+  screen.markedObject = screen.world.getStaticObjectAt(clickPos);
   screen.markerAnimFrame = 0;
   return 0;
 }
@@ -363,40 +363,40 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     return 0;
   }
   const big = int16(screen.world.getMapWidth()) > 0x64;
-  const cell = minimapPointToCell(screen, x, y, big);
-  if (cell === null) {
+  const pos = minimapPointToCell(screen, x, y, big);
+  if (pos === null) {
     return 0;
   }
-  let clickCell = cell;
+  let clickPos = pos;
   // clamp negative halves to 0
-  if (posX(clickCell) < 0) {
-    clickCell = withPosX(clickCell, 0);
+  if (posX(clickPos) < 0) {
+    clickPos = withPosX(clickPos, 0);
   }
-  if (posY(clickCell) < 0) {
-    clickCell = withPosY(clickCell, 0);
+  if (posY(clickPos) < 0) {
+    clickPos = withPosY(clickPos, 0);
   }
-  if (!(int16(screen.world.getMapWidth()) > posX(clickCell))) {
-    clickCell = withPosX(clickCell, (screen.world.getMapWidth() + 0xffff) | 0);
+  if (!(int16(screen.world.getMapWidth()) > posX(clickPos))) {
+    clickPos = withPosX(clickPos, (screen.world.getMapWidth() + 0xffff) | 0);
   }
-  if (!(int16(screen.world.getMapHeight()) > posY(clickCell))) {
-    clickCell = withPosY(clickCell, (screen.world.getMapHeight() + 0xffff) | 0);
+  if (!(int16(screen.world.getMapHeight()) > posY(clickPos))) {
+    clickPos = withPosY(clickPos, (screen.world.getMapHeight() + 0xffff) | 0);
   }
-  const cellX = posX(clickCell);
+  const cellX = posX(clickPos);
   if (cellX < 0) {
     return 0;
   }
-  const cellY = posY(clickCell);
+  const cellY = posY(clickPos);
   if (cellY < 0) {
     return 0;
   }
-  if (int16(screen.world.getMapWidth()) <= posX(clickCell)) {
+  if (int16(screen.world.getMapWidth()) <= posX(clickPos)) {
     return 0;
   }
   if (int16(screen.world.getMapHeight()) <= cellY) {
     return 0;
   }
   if (screen.armedCommand === -1) {
-    return scrollToClickedCell(screen, clickCell);
+    return scrollToClickedCell(screen, clickPos);
   }
   G.app.setCursor(CURSOR.ARROW);
   const selList = screen.selectionList;
@@ -405,13 +405,13 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     while (unit) {
       // armedCommand is passed as the command id here; for a map wider than 100 cells the original instead uses it
       // as a HUD button index (below)
-      unit.issueHudCommandAtCell(screen.armedCommand, clickCell);
+      unit.issueHudCommandAtCell(screen.armedCommand, clickPos);
       unit = selList.seek(LIST_OP.NEXT, 0);
     }
-    return markTargetCell(screen, clickCell);
+    return markTargetCell(screen, clickPos);
   }
   if (!unit) {
-    return markTargetCell(screen, clickCell);
+    return markTargetCell(screen, clickPos);
   }
   do {
     // Original bug: armedCommand, a command id, is used as a HUD button index, and that button's code is issued (a
@@ -426,10 +426,10 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
     const commandCode = screen.hudButtons[bi].getCommandCode();
     // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
     // the low 16 bits.
-    unit.issueHudCommandAtCell(commandCode, clickCell);
+    unit.issueHudCommandAtCell(commandCode, clickPos);
     unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
-  return markTargetCell(screen, clickCell);
+  return markTargetCell(screen, clickPos);
 }
 
 // The map cell under the minimap point (x, y). The minimap shows the map as a diamond centred in HUD.minimap: one
@@ -477,10 +477,10 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
   // click on a message icon
   if (!(x <= 5) && !(x >= 0x15) && !(y <= HUD.menuButton.bottom)) {
     const row = (((y - HUD.menuButton.bottom) | 0) / 0x10) | 0;
-    const messageCell = screen.messageLog.getMessageCell(row);
-    if (!(posX(messageCell) < 0) && !(posY(messageCell) < 0)) {
-      centerViewOnCell(screen, messageCell);
-      selectOnly(screen, screen.world.getStaticObjectAt(messageCell));
+    const messagePos = screen.messageLog.getMessageCell(row);
+    if (!(posX(messagePos) < 0) && !(posY(messagePos) < 0)) {
+      centerViewOnCell(screen, messagePos);
+      selectOnly(screen, screen.world.getStaticObjectAt(messagePos));
       return 0;
     }
   }
@@ -509,18 +509,18 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
     return 0;
   }
   G.app.setCursor(CURSOR.ARROW);
-  const clickCell = target.getPosition();
+  const clickPos = target.getPosition();
   const selList = screen.selectionList;
   let unit = selList.seek(LIST_OP.FIRST, 0);
   if (!unit) {
-    return markTargetCell(screen, clickCell);
+    return markTargetCell(screen, clickPos);
   }
   do {
     // armedCommand is passed as the command id here, as on the minimap of a map up to 100 cells wide
-    unit.issueHudCommandAtCell(screen.armedCommand, clickCell);
+    unit.issueHudCommandAtCell(screen.armedCommand, clickPos);
     unit = selList.seek(LIST_OP.NEXT, 0);
   } while (unit);
-  return markTargetCell(screen, clickCell);
+  return markTargetCell(screen, clickPos);
 }
 
 // Original: sub_411f84 at 0x411f84
@@ -798,10 +798,10 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
       && !(uint16(mouseY) < HUD.minimap.top) && uint16(mouseY) <= HUD.minimap.bottom) {
     // click on the minimap rectangle
     const big = int16(screen.world.getMapWidth()) > 0x64;
-    const cell = minimapPointToCell(screen, mx, uint16(mouseY), big);
-    if (cell === null) return;
-    const cellX = posX(cell);                         // target cell x
-    const cellY = posY(cell);                         // target cell y
+    const pos = minimapPointToCell(screen, mx, uint16(mouseY), big);
+    if (pos === null) return;
+    const cellX = posX(pos);                         // target cell x
+    const cellY = posY(pos);                         // target cell y
     if (cellX < 0) return;
     if (cellY < 0) return;
     if (int16(screen.world.getMapWidth()) <= cellX) return;

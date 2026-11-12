@@ -30,9 +30,9 @@ const FOG_EDGES = [
  * CStaticObject.draw's pass over a neighbouring cell: draws, last to first, the mobiles of the cell at neighbourPos
  * whose two draw offsets (flag 0 and flag 1) pass the overlap test, i.e. that reach into this cell.
  */
-function drawNeighbourOccupants(cell: CStaticObject, neighbourPos: number, tileDrawer: CTileSet, x: number, y: number, animate: number,
+function drawNeighbourOccupants(drawnObject: CStaticObject, neighbourPos: number, tileDrawer: CTileSet, x: number, y: number, animate: number,
                                 overlaps: (a: { dx: number; dy: number }, b: { dx: number; dy: number }) => boolean) {
-    const cellObj = cell.world.getStaticObjectAt(neighbourPos);
+    const cellObj = drawnObject.world.getStaticObjectAt(neighbourPos);
     const occupantList = cellObj.getOccupantList();
     let occupant = occupantList.seek(LIST_OP.LAST, 0);
     if (occupant !== 0) {
@@ -155,8 +155,8 @@ export abstract class CStaticObject extends CMapObject {
           for (const edge of FOG_EDGES) {
             const edgePos = packPos(posX(cellPos) + edge.dx, posY(cellPos) + edge.dy);
             if (this.world.isCellInMapBounds(edgePos)) {
-              const edgeCell = this.world.getStaticObjectAt(edgePos);
-              if (edgeCell.isVisible() === 0) {
+              const edgeObject = this.world.getStaticObjectAt(edgePos);
+              if (edgeObject.isVisible() === 0) {
                 tileDrawer.drawSprite(edge.sprite, x, y, -1);
               }
             }

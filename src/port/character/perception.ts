@@ -504,9 +504,9 @@ function findNeighbourRoad(character: CCharacter, startDir: number, requireFree:
 
 // Original: sub_42b490 at 0x42b490
 /** Returns 1 unless another live idle unit (no current command) stands in the cell. */
-function isCellFreeOfIdleUnits(character: CCharacter, cell: CStaticObject) {
+function isCellFreeOfIdleUnits(character: CCharacter, cellObject: CStaticObject) {
   let isFree = 1;
-  const list = cell.getOccupantList();
+  const list = cellObject.getOccupantList();
   let unit = list.seek(LIST_OP.FIRST, 0);
   if (unit === 0) {
     return isFree;

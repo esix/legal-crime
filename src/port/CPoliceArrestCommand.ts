@@ -61,8 +61,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
         // The original assumes a station exists; with none, the next call throws.
         const station = this.findNearestPoliceStation() as CPoliceStation;
         this.policeStation = station;
-        const spawnCell = this.world.findFreeUnrestrictedRoadCellNearObject(station);
-        const car = new CPoliceCar().initPoliceCar(this.world, spawnCell);
+        const spawnRoad = this.world.findFreeUnrestrictedRoadCellNearObject(station);
+        const car = new CPoliceCar().initPoliceCar(this.world, spawnRoad);
         this.policeCar = car;
         this.world.registerObject(car);
         (this.policeCar as CPoliceCar).setMinimapFlash(1);

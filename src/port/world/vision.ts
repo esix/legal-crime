@@ -30,8 +30,8 @@ function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter:
     if (world.isCellInMapBounds(pos) === 0) {
         return 0;
     }
-    const cell = world.getStaticObjectAt(pos);
-    if (cell.isSeeThrough() === 0) {
+    const cellObject = world.getStaticObjectAt(pos);
+    if (cellObject.isSeeThrough() === 0) {
         return 0;
     }
     const dxSquared = pow(int16(cellX) - posX(packedCenter), 2.0);
@@ -165,8 +165,8 @@ function computeVisibilityShape(world: CWorld, grid: Uint8Array, packedCenter: P
         for (let dx = -radius; dx <= radius; dx++) {
             let seeThrough = 0;
             if (dx * dx + dy * dy < radius * radius) {
-                const cell = packPos(posXu(packedCenter) + dx, posYu(packedCenter) + dy);
-                if (world.isCellInMapBounds(cell) !== 0 && world.getStaticObjectAt(cell).isSeeThrough() !== 0) {
+                const pos = packPos(posXu(packedCenter) + dx, posYu(packedCenter) + dy);
+                if (world.isCellInMapBounds(pos) !== 0 && world.getStaticObjectAt(pos).isSeeThrough() !== 0) {
                     seeThrough = 1;
                 }
             }

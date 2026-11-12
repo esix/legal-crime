@@ -6,6 +6,10 @@
 // These are the runtime/mem.ts sub-word helpers under names that say which half is x and which is y; each is that
 // helper itself, so the arithmetic is the same: posX / posXu read x signed / unsigned, posY / posYu read y signed
 // (>> 16) / unsigned (>>> 16 & 0xffff), packPos packs (x, y), withPosX / withPosY replace one half.
+// Names: a packed point is `pos` / `...Pos` (cellPos, startPos) or `packed...` (packedCell, packedCenter); cellX /
+// cellY are a cell's coordinates. The object id CWorld.getCellObjectId reads from a cell is `objectId` / `...Id`, and
+// the static object there (CWorld.getStaticObjectAt) is `cellObj` / `cellObject` or a name for its role (road,
+// building, target). A bare `cell` names none of them.
 // <imports>
 import { highInt16, highUint16, int16, pack16, setHi16, setLo16, uint16 } from "../../runtime/mem.ts";
 // </imports>

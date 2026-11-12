@@ -55,8 +55,8 @@ function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: Pac
 /** Returns whether mover can enter the cell one step from its position in direction. */
 function canObjectStepInDirection(world: CWorld, mover: CMobileObject, direction: number) {
     const pos = mover.getPosition();
-    const nextCell = stepCellInDirection(pos, direction);
-    return canObjectEnterCell(world, mover, nextCell);
+    const nextPos = stepCellInDirection(pos, direction);
+    return canObjectEnterCell(world, mover, nextPos);
 }
 
 // Original: sub_427cc0 at 0x427cc0
@@ -109,21 +109,21 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
     turn = (turn + turn) | 0;
     turn = (turn + 1) | 0;
     const sideDir = ((dir + int16(turn)) % 4) | 0;     // signed remainder; | 0 avoids -0
-    const sideCell = stepCellInDirection(packedCell, sideDir);
-    const sideClass = classifyPathCellForMover(world, mover, sideCell, packedGoal);
+    const sidePos = stepCellInDirection(packedCell, sideDir);
+    const sideClass = classifyPathCellForMover(world, mover, sidePos, packedGoal);
     if (int16(sideClass) > PATH_CELL_CLASS.OCCUPANT_BUSY) {
-        const sideStepCell = stepCellInDirection(packedCell, sideDir);
-        const sideNext = stepCellInDirection(sideStepCell, dir);
+        const sideStepPos = stepCellInDirection(packedCell, sideDir);
+        const sideNext = stepCellInDirection(sideStepPos, dir);
         if (canObjectEnterCell(world, mover, sideNext) !== 0) {
             return sideDir;
         }
     }
     const altDir = (((dir + int16(turn)) + 2) % 4) | 0; // signed remainder; | 0 avoids -0
-    const altCell = stepCellInDirection(packedCell, altDir);
-    const altClass = classifyPathCellForMover(world, mover, altCell, packedGoal);
+    const altPos = stepCellInDirection(packedCell, altDir);
+    const altClass = classifyPathCellForMover(world, mover, altPos, packedGoal);
     if (int16(altClass) > PATH_CELL_CLASS.OCCUPANT_BUSY) {
-        const altStepCell = stepCellInDirection(packedCell, altDir);
-        const altNext = stepCellInDirection(altStepCell, dir);
+        const altStepPos = stepCellInDirection(packedCell, altDir);
+        const altNext = stepCellInDirection(altStepPos, dir);
         if (canObjectEnterCell(world, mover, altNext) !== 0) {
             return altDir;
         }
@@ -165,8 +165,8 @@ export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObjec
     classes[0] = PATH_CELL_CLASS.BLOCKED;
     classes[1] = PATH_CELL_CLASS.BLOCKED;
     for (let slot = 0; slot < dirCount; slot++) {
-        const nextCell = stepCellInDirection(packedCell, dirs[slot]);
-        classes[slot] = classifyPathCellForMover(world, mover, nextCell, packedGoal);
+        const nextPos = stepCellInDirection(packedCell, dirs[slot]);
+        classes[slot] = classifyPathCellForMover(world, mover, nextPos, packedGoal);
     }
     if (classes[0] < classes[1]) {
         const savedClass = classes[0];
@@ -199,10 +199,10 @@ export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObjec
         return dirs[0];
     }
     const pos = mover.getPosition();
-    const cellA = stepCellInDirection(pos, dirs[0]);
-    const cellB = stepCellInDirection(pos, dirs[1]);
-    const distA = toFloat32(pointToLineDistance(packedLineStart, packedLineEnd, cellA));
-    const distBUnrounded = pointToLineDistance(packedLineStart, packedLineEnd, cellB);
+    const posA = stepCellInDirection(pos, dirs[0]);
+    const posB = stepCellInDirection(pos, dirs[1]);
+    const distA = toFloat32(pointToLineDistance(packedLineStart, packedLineEnd, posA));
+    const distBUnrounded = pointToLineDistance(packedLineStart, packedLineEnd, posB);
     const distB = toFloat32(distBUnrounded);
     // compares the rounded first distance with the unrounded second result
     if (x87Eq(fromDouble(distA), distBUnrounded)) {
@@ -241,7 +241,7 @@ export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos
     if (posX(startPos) > posX(goalPos)) {
         towardGoal[DIRECTION.X_MINUS] = 1;
     }
-    const notVisited = (cell: number) => historyOwner === 0 || historyOwner.countPositionInHistory(cell) === 0;
+    const notVisited = (pos: number) => historyOwner === 0 || historyOwner.countPositionInHistory(pos) === 0;
     for (let radius = 0; radius < world.getMapWidth(); radius++) {
         for (let dir = 0; dir < 4; dir++) {
             if (stopped[dir] !== 0) {
@@ -259,10 +259,10 @@ export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos
                 continue;
             }
             if (towardGoal[sideA] !== 0) {
-                const cell = stepCellInDirection(probe[dir], sideA);
-                if (canObjectEnterCell(world, actor, cell) !== 0) {
-                    if (notVisited(cell)) {
-                        return cell;
+                const sidePos = stepCellInDirection(probe[dir], sideA);
+                if (canObjectEnterCell(world, actor, sidePos) !== 0) {
+                    if (notVisited(sidePos)) {
+                        return sidePos;
                     }
                     stopped[dir] = 1;
                 }
@@ -270,12 +270,12 @@ export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos
             if (towardGoal[sideB] === 0) {
                 continue;
             }
-            const cell = stepCellInDirection(probe[dir], sideB);
-            if (canObjectEnterCell(world, actor, cell) === 0) {
+            const sidePos = stepCellInDirection(probe[dir], sideB);
+            if (canObjectEnterCell(world, actor, sidePos) === 0) {
                 continue;
             }
-            if (notVisited(cell)) {
-                return cell;
+            if (notVisited(sidePos)) {
+                return sidePos;
             }
             stopped[dir] = 1;
         }

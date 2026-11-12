@@ -179,8 +179,8 @@ function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter)
       if (building.world.isCellInMapBounds(packPos(cellX, cellY)) === 0) {
         continue;
       }
-      const cell = building.world.getStaticObjectAt(packPos(cellX, cellY));
-      const occupant = cell.getFirstOccupant();
+      const cellObject = building.world.getStaticObjectAt(packPos(cellX, cellY));
+      const occupant = cellObject.getFirstOccupant();
       if (occupant !== 0) {
         if (occupant.getOwner() !== attackerOwner) {
           chance = int16(chance - getUnitCaptureInfluence(building, occupant));

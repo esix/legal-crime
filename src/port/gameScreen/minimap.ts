@@ -156,17 +156,17 @@ export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
   const originY = Math.trunc((pixels.height - mapSpan) / 2);
   const halfSpan = Math.trunc(mapSpan / 2);
   const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
-    const cell = screen.world.getStaticObjectAt(packPos(cellX, cellY));
-    const kind = cell.getKind();
+    const cellObject = screen.world.getStaticObjectAt(packPos(cellX, cellY));
+    const kind = cellObject.getKind();
     if (kind === KIND.ROAD) {
       pixels.set(x, y, colors[5]);
-      pixels.set(x + 1, y, cell.isVisible() !== 0 ? colors[5] : fogColor);
+      pixels.set(x + 1, y, cellObject.isVisible() !== 0 ? colors[5] : fogColor);
     } else if (kind === KIND.POLICE_STATION) {
       pixels.set(x, y, colors[4]);
       pixels.set(x + 1, y, colors[4]);
     } else {
       pixels.set(x, y, colors[1]);
-      pixels.set(x + 1, y, cell.isVisible() !== 0 ? colors[1] : fogColor);
+      pixels.set(x + 1, y, cellObject.isVisible() !== 0 ? colors[1] : fogColor);
     }
   };
   for (let row = 0; row < mapSpan; row++) {

@@ -367,9 +367,9 @@ export class CWorld {
                 if (hasRows !== 0) {
                     const minY = originY - footSize;
                     do {
-                        const cellId = this.getCellObjectId(packPos(cellX, cellY));
-                        if (cellId !== EMPTY_CELL_ID) {
-                            const occupant = this.getObjectById(cellId) as CStaticObject;
+                        const objectId = this.getCellObjectId(packPos(cellX, cellY));
+                        if (objectId !== EMPTY_CELL_ID) {
+                            const occupant = this.getObjectById(objectId) as CStaticObject;
                             block = occupant.getParentBlock();
                             if (block) {
                                 block.removeOccupant(occupant);
@@ -803,9 +803,9 @@ export class CWorld {
                     if (!(negRadius > radius)) {
                         let cellY = minY;
                         do {
-                            const cell = packPos(cellX, cellY);
-                            if (this.isCellInMapBounds(cell) !== 0) {
-                                const road = this.getStaticObjectAt(cell);
+                            const pos = packPos(cellX, cellY);
+                            if (this.isCellInMapBounds(pos) !== 0) {
+                                const road = this.getStaticObjectAt(pos);
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
                                 if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
                                     (!unrestrictedOnly || (road as CRoad).isRestrictedRoad() === 0)) {

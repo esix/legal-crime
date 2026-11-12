@@ -130,8 +130,8 @@ export class CBlockBase extends CStaticObject {
     // HQ (the original assumes there is one), registers it and starts its CCollectorCommand at once. Returns the unit.
     private spawnCollector(collector: CCharacter, owner: CPlayer, hqOwner: CPlayer | 0) {
       const hq = this.findHeadquartersOfOwner(hqOwner) as CHotelHQ;
-      const spawnCell = this.world.findFreeRoadCellNearObject(hq);
-      collector = collector.initCharacter(this.world, spawnCell, UNIT_TYPE.COLLECTOR, owner);
+      const spawnRoad = this.world.findFreeRoadCellNearObject(hq);
+      collector = collector.initCharacter(this.world, spawnRoad, UNIT_TYPE.COLLECTOR, owner);
       this.world.registerObject(collector);
       const command = new CCollectorCommand().initCollectorCommand(this.world, this, collector);
       const startTime = this.world.getGameTimeValue();

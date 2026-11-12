@@ -97,11 +97,11 @@ export class CPoliceStation extends CStaticObject {
         return super.onTimerEvent(eventCode);
       }
       let cop1 = new CCop();
-      const cell1 = this.world.findFreeRoadCellNearObject(this);
-      cop1 = cop1.initCop(this.world, cell1, this);
+      const road1 = this.world.findFreeRoadCellNearObject(this);
+      cop1 = cop1.initCop(this.world, road1, this);
       let cop2 = new CCop();
-      const cell2 = this.world.findFreeRoadCellNearObject(this);
-      cop2 = cop2.initCop(this.world, cell2, this);
+      const road2 = this.world.findFreeRoadCellNearObject(this);
+      cop2 = cop2.initCop(this.world, road2, this);
       this.world.registerObject(cop1);
       this.world.registerObject(cop2);
       this.issueCopOrders(cop1, COP_REPORT.PATROL, 0);

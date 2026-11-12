@@ -115,14 +115,14 @@ export class CRecruitCommand extends CCommand {
             const owner = this.getIssuingPlayer() as CPlayer;
             // type, read before the cell search
             const type = this.recruitUnitType;
-            const cell = this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
-            newUnit = newUnit.initCharacter(this.world, cell, type, owner);
+            const road = this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
+            newUnit = newUnit.initCharacter(this.world, road, type, owner);
             unit = newUnit;
           } else {
             let newUnit = new CCadillac();
             const owner = this.getIssuingPlayer() as CPlayer;
-            const cell = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
-            newUnit = newUnit.initCadillac(this.world, cell, owner);
+            const road = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
+            newUnit = newUnit.initCadillac(this.world, road, owner);
             unit = newUnit;
           }
           this.world.registerObject(unit);

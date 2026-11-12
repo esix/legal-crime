@@ -107,12 +107,12 @@ export class CAddPlayerControl extends CControl {
       const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
       this.world.registerObject(hq);
       let firstUnit = new CCharacter();
-      const firstCell = this.world.findFreeRoadCellNearObject(hq);
-      firstUnit = firstUnit.initCharacter(this.world, firstCell, UNIT_TYPE.THUG, newPlayer);
+      const firstRoad = this.world.findFreeRoadCellNearObject(hq);
+      firstUnit = firstUnit.initCharacter(this.world, firstRoad, UNIT_TYPE.THUG, newPlayer);
       this.world.registerObject(firstUnit);
       let secondUnit = new CCharacter();
-      const secondCell = this.world.findFreeRoadCellNearObject(hq);
-      secondUnit = secondUnit.initCharacter(this.world, secondCell, UNIT_TYPE.PISTOL_MAN, newPlayer);
+      const secondRoad = this.world.findFreeRoadCellNearObject(hq);
+      secondUnit = secondUnit.initCharacter(this.world, secondRoad, UNIT_TYPE.PISTOL_MAN, newPlayer);
       this.world.registerObject(secondUnit);
     }
 

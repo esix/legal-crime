@@ -152,15 +152,15 @@ export class CAIPlayer extends CPlayer {
     businessPreference = 0;               // +0x1f8 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
     aiParams = new Int32Array(13);        // +0x210 int32[13]
     // Original: sub_461690 at 0x461690
-    // cell is packed (x | y<<16). If the cell holds a business (KIND.BUSINESS) that is unowned or owned by another player
-    // who is not an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not CENTER: posts a
-    // CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
-    /** If cell holds an unowned or non-allied business, 50% chance to send unit against it. */
-    tryTargetBusinessAt(cell: number, unit: CCharacter) {
-      if (this.world.isCellInMapBounds(cell) === 0) {
+    // pos is packed (x | y<<16). If the cell at pos holds a business (KIND.BUSINESS) that is unowned or owned by another
+    // player who is not an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not CENTER:
+    // posts a CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
+    /** If the cell at pos holds an unowned or non-allied business, 50% chance to send unit against it. */
+    tryTargetBusinessAt(pos: number, unit: CCharacter) {
+      if (this.world.isCellInMapBounds(pos) === 0) {
         return 0;
       }
-      const building = this.world.getStaticObjectAt(cell);
+      const building = this.world.getStaticObjectAt(pos);
       if (building.getKind() !== KIND.BUSINESS) {
         return 0;
       }

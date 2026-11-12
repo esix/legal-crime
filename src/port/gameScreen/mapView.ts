@@ -18,15 +18,15 @@ import type { CCharacter, CGameScreen, CMapObject, CMobileObject, CStaticObject 
 import type { Surface } from "../../host/display.ts";
 
 // Original: sub_414a30 at 0x414a30
-// cell is packed (x low 16 bits, y high 16 bits). (The original stores x and y through pointers and returns y.)
+// pos is packed (x low 16 bits, y high 16 bits). (The original stores x and y through pointers and returns y.)
 /** Projects a packed map cell to map-space screen coordinates. */
-export function cellToScreen(screen: CGameScreen, cell: PackedPos): { x: number; y: number } {
+export function cellToScreen(screen: CGameScreen, pos: PackedPos): { x: number; y: number } {
   let coord = int16(screen.world.getHalfMapWidth());
   coord = Math.imul(coord, TILE.stepX);
-  const cellX = posX(cell);
+  const cellX = posX(pos);
   let term = Math.imul(cellX, TILE.halfWidth);
   coord = (coord + term) | 0;
-  const cellY = posY(cell);
+  const cellY = posY(pos);
   term = Math.imul(cellY, TILE.halfWidth);
   const x = (coord - term) | 0;
   let y = cellX + cellY;
@@ -60,7 +60,7 @@ export function screenToCell(screen: CGameScreen, screenX: number, screenY: numb
 // Original: sub_40f701 at 0x40f701
 // Returns the map object under the screen point (skipContents == 0 also considers the objects contained in
 // the cells), or 0.
-// cell holds a packed cell coordinate (x low 16 bits, y high 16 bits).
+// pos holds a packed cell coordinate (x low 16 bits, y high 16 bits).
 /** Returns the map object under the screen point (contents too when skipContents is 0), or 0. */
 export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY: number, skipContents: number): CMapObject | 0 {
     let cellObj: CStaticObject | 0 = 0;
@@ -68,21 +68,21 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
     let step = 0;
     const worldY = (screenY - screen.mapViewTop + screen.scrollY) | 0;
     const worldX = (screenX - screen.mapViewLeft + screen.scrollX) | 0;
-    let cell = screenToCell(screen, worldX, worldY);
-    if (posX(cell) < 0) {
+    let pos = screenToCell(screen, worldX, worldY);
+    if (posX(pos) < 0) {
         return cellObj;
     }
-    if (posY(cell) < 0) {
+    if (posY(pos) < 0) {
         return cellObj;
     }
-    if (int16(screen.world.getMapWidth()) <= posX(cell)) {
+    if (int16(screen.world.getMapWidth()) <= posX(pos)) {
         return cellObj;
     }
-    if (int16(screen.world.getMapHeight()) <= posY(cell)) {
+    if (int16(screen.world.getMapHeight()) <= posY(pos)) {
         return cellObj;
     }
     // a cell's static object, then the mobiles in it
-    let obj: CStaticObject | CMobileObject | 0 = screen.world.getStaticObjectAt(cell);
+    let obj: CStaticObject | CMobileObject | 0 = screen.world.getStaticObjectAt(pos);
     if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN) {
         candidate = obj;
     }
@@ -105,7 +105,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
             obj = occupants.seek(LIST_OP.NEXT, 0);
         }
     }
-    let { x: cellScreenX, y: cellScreenY } = cellToScreen(screen, cell);
+    let { x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos);
     const yOffset = (cellScreenY - worldY) | 0;
     let stepX;
     if (worldX >= cellScreenX) {
@@ -116,14 +116,14 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
     let stepCellObj;
     do {
         if (stepX !== 0) {
-            cell = withPosX(cell, posX(cell) + 1);
+            pos = withPosX(pos, posX(pos) + 1);
         } else {
-            cell = withPosY(cell, posY(cell) + 1);
+            pos = withPosY(pos, posY(pos) + 1);
         }
         stepX = (1 - stepX) | 0;
-        if (screen.world.isCellInMapBounds(cell) !== 0) {
-            obj = screen.world.getStaticObjectAt(cell);
-            ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, cell));
+        if (screen.world.isCellInMapBounds(pos) !== 0) {
+            obj = screen.world.getStaticObjectAt(pos);
+            ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
             if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
                 if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN && candidate === 0) {
                     candidate = obj;
@@ -161,12 +161,12 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
 }
 
 // Original: sub_409fe7 at 0x409fe7
-// cell is packed (low 16 bits x, high 16 bits y).
+// pos is packed (low 16 bits x, high 16 bits y).
 // Centres the view on the cell: computes the cell's screen position, subtracts half the viewport and clamps the
 // scroll to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
 /** Scrolls the view so the packed map cell is centred, clamped to the map. */
-export function centerViewOnCell(screen: CGameScreen, cell: number) {
-  let { x: screenX, y: screenY } = cellToScreen(screen, cell);
+export function centerViewOnCell(screen: CGameScreen, pos: number) {
+  let { x: screenX, y: screenY } = cellToScreen(screen, pos);
   screenX = (screenX - ((screen.mapViewWidth / 2) | 0)) | 0;
   screenY = (screenY - ((screen.mapViewHeight / 2) | 0)) | 0;
   if (screenX < 0) {
@@ -358,31 +358,31 @@ function drawMapCells(screen: CGameScreen) {
   let cellScreenY = startY;
   let cellScreenX = 0;
   // packed map cell (x | y<<16)
-  let rowCell = 0;
-  rowCell = screenToCell(screen, startX, startY);
+  let rowPos = 0;
+  rowPos = screenToCell(screen, startX, startY);
   if (cellScreenY <= endY) {
     do {
-      let cell = rowCell;
+      let pos = rowPos;
       if (stepX === 0) {
-        rowCell = withPosX(rowCell, posXu(rowCell) + 1);
+        rowPos = withPosX(rowPos, posXu(rowPos) + 1);
       } else {
-        rowCell = withPosY(rowCell, posYu(rowCell) + 1);
+        rowPos = withPosY(rowPos, posYu(rowPos) + 1);
       }
       stepX ^= 1;
-      ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, cell));
+      ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
       let drawY = viewY(screen, cellScreenY);
       let drawX = viewX(screen, cellScreenX);
       if (cellScreenX >= endX) {
         do {
-          if (screen.world.isCellInMapBounds(cell) !== 0) {
-            const cellObj = screen.world.getStaticObjectAt(cell);
-            cellObj.draw(screen.sprites as CTileSet, drawX, drawY, cell, screen.isAnimFrameDue);
+          if (screen.world.isCellInMapBounds(pos) !== 0) {
+            const cellObj = screen.world.getStaticObjectAt(pos);
+            cellObj.draw(screen.sprites as CTileSet, drawX, drawY, pos, screen.isAnimFrameDue);
           }
           const tileStepX = TILE.stepX;
           cellScreenX = (cellScreenX - tileStepX) | 0;
           drawX = (drawX - tileStepX) | 0;
-          cell = withPosX(cell, posXu(cell) - 1);
-          cell = withPosY(cell, posYu(cell) + 1);
+          pos = withPosX(pos, posXu(pos) - 1);
+          pos = withPosY(pos, posYu(pos) + 1);
         } while (cellScreenX >= endX);
       }
       cellScreenY = (cellScreenY + TILE.halfHeight) | 0;

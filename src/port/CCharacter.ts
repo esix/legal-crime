@@ -418,8 +418,8 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b6f0 at 0x42b6f0
     /** Returns 1 if another object in the cell is in combat (isInCombat). */
-    isCombatInCell(cell: CStaticObject) {
-      const list = cell.getOccupantList();
+    isCombatInCell(cellObject: CStaticObject) {
+      const list = cellObject.getOccupantList();
       let unit = list.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
         return 0;
