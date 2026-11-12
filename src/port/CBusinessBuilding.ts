@@ -37,7 +37,7 @@ const BUSINESS_EVENT = {
     SCAN: 4,
 } as const;
 
-// Quirk of the original: not the number of slots in a week. A slot is a week / 441, truncated to 22 game minutes
+// Original quirk: not the number of slots in a week. A slot is a week / 441, truncated to 22 game minutes
 // (incomeSlotLength), so a week holds about 458 slots, and each still adds or costs income / 441 (onIncomeSlotEvent).
 // A business really earns (or costs) about 3.9% more than its table income, and more than netIncome and grossIncome show.
 const INCOME_WEEK_DIVISOR = 441;
@@ -895,7 +895,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.unusedTimeB8.setValue(0);
       this.buildingAnimFrame = 0;
       this.collectorActive = 1;
-      // Quirk of the original: the game clock starts at 0, so isInCombat() is 1 until game minute 50 and every
+      // Original quirk: the game clock starts at 0, so isInCombat() is 1 until game minute 50 and every
       // business the local player has seen blinks on the minimap (shouldFlashOnMinimap) until then.
       const damageTime = (-0xa) >>> 0;
       this.lastDamageTime.setValue(damageTime);

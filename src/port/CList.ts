@@ -255,7 +255,7 @@ export class CList<T extends CRefItem = CRefItem> {
                 break;
             }
         }
-        // Quirk: a mode outside 4..8 skips linking but still increments count.
+        // Original quirk: a mode outside 4..8 skips linking but still increments count.
         this.itemCount = int16(this.itemCount + 1);
     }
 

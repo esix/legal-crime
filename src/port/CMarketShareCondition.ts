@@ -15,7 +15,7 @@ export class CMarketShareCondition extends CVictoryCondition {
 
     // Original: sub_4639b0 at 0x4639b0
     // Takes the FIRST object of WORLD_LIST.PLAYERS (no NULL check), reads its share of marketIndex and returns 1 if
-    // marketShareThreshold < share, else 0. Quirk of the original (kept): this.player is ignored, so the
+    // marketShareThreshold < share, else 0. Original quirk: this.player is ignored, so the
     // condition tests the first player whichever player the episode file names.
     isEpisodeEndMet(world: CWorld) {
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);

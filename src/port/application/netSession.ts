@@ -355,7 +355,7 @@ export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) 
     if (comm.openSocket() !== 0) {
         return 0;
     }
-    // Quirk of the original: the send window is read from setting 2 (the third resend timeout) here; the host path
+    // Original quirk: the send window is read from setting 2 (the third resend timeout) here; the host path
     // above reads SEND_WINDOW.
     applyConfigTuning(comm, app.config, COMM_SETTING.RETRY2_MS);
     if (comm.start(app.hostAddress, NET_PORT.GAME) === 0) {

@@ -204,7 +204,7 @@ export class CPoliceStation extends CStaticObject {
                 break;
               case 3:                          // y + 25
                 destY = int16(posY(this.cellPos) + PATROL_DISTANCE);
-                // Quirk of the original: y is clamped to the map width, not its height.
+                // Original quirk: y is clamped to the map width, not its height.
                 if (!(int16(this.world.getMapWidth()) > destY)) {
                   destY = int16(this.world.getMapWidth() - 1);
                 }

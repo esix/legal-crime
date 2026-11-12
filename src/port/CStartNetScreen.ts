@@ -259,7 +259,7 @@ export class CStartNetScreen {
      *
      * State machine on leaveState (-1/0/1) while lobbySlot >= 0: state 0 queues a LOBBY_LEAVE message in
      * pendingMessages and goes to state 1; state 1 resets chatLines, lobbySlot, lobbyServerAddress and the state.
-     * Quirk of the original: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
+     * Original quirk: state 1 does not wait for the leave to be acknowledged. It goes on while pendingMessages
      * is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
      */
     stepLobbyLeave(): void {

@@ -22,9 +22,9 @@
 //       CTurnSyncTimer issues the received copies); a movement command then steps toward its goal on its own timer
 //       events. finishCommand only queues the command on WORLD_LIST.DELETE_QUEUE, which CTurnSyncTimer drains. In
 //       the CMovementCommand family finishCommand is also the arrival hook: subclasses do their work there (steal,
-//       extort, board, collect, raid, arrest) and then call super.finishCommand(); cancelCommand calls
-//       finishCommand too, so cancelling such an order runs its action unless the class overrides cancelCommand
-//       (original behaviour).
+//       extort, board, collect, raid, arrest) and then call super.finishCommand(). Original quirk: cancelCommand
+//       calls finishCommand too, so cancelling such an order runs its action unless the class overrides
+//       cancelCommand.
 //     CControl: game setup and turn sync (C*Control): map setup and chunks, add / join player, start game, turns.
 //   CTurnSyncTimer: the world's per-period timer: turn sync, relaying received commands, victory checks.
 // CWorld (root class): the game world: map grid, object table, category lists, scheduler, players, episodes.
@@ -100,8 +100,9 @@
 //   one: what a caller must know (it never returns, it returns the last match) belongs in the JSDoc. Many functions
 //   still have a `//` description and no JSDoc. `//` comments inside a body explain the code next to them; file and
 //   class headers are `//` comments.
-// Port notes: a comment starting with one of these three tags marks a place where the port is not simply the
-//   original. Keep them when changing the code; grep for the tag to find them all.
+// Port notes: a comment starting with one of these four tags marks a place where a reader may trip. Keep them when
+//   changing the code; grep for the tag to find them all. The first three mark places where the port is not simply
+//   the original; the fourth, where it is exactly the original although that looks wrong.
 //   `Original bug:` the original misbehaves here: a buffer overflow, a read or write outside an array or object, a
 //     read of an uninitialised or freed value, a call through NULL. The note says what the port does instead (it
 //     usually stops at the buffer end, uses 0 or throws) and whether the difference can be observed; mostly no
@@ -111,6 +112,10 @@
 //     the difference shows.
 //   `Assumption:` a value or behaviour chosen without evidence from Capone.EXE: host details (font metrics, the
 //     exact result of a Windows call) or a case the game never exercises.
+//   `Original quirk:` the port does what the original does, and that looks like a slip: a call that has no effect
+//     (CGameList and CServerList re-sorting), a field that is never read (the player of CNetIncomeCondition), a
+//     command that never finishes (CSetAllianceCommand). The note says what happens and what it affects, so that
+//     nobody "fixes" it; unlike an `Original bug:` there is no undefined behaviour for the port to replace.
 // Unread results: where the original leaves a value in EAX that no caller reads (a stale register, the last
 //   callee's result), the port returns nothing (`void`, a bare `return;`) and says nothing about it; such returns
 //   carry no comment and no Divergence note.

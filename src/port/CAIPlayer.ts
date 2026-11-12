@@ -791,7 +791,7 @@ export class CAIPlayer extends CPlayer {
       this.isAttackingForeignUnit = 0;
       this.isAttackingWeakerLocalPlayer = 0;
       this.isInLocalPlayerAttackPhase = 0;
-      // Quirk of the original: these starting shares are fractions, while bribe shares are percents everywhere else
+      // Original quirk: these starting shares are fractions, while bribe shares are percents everywhere else
       // (initPlayer sets the kept share to 100; applyBribeAllocation later passes AI_PARAM.SAVINGS_SHARE..POLICE_SHARE,
       // 60/30/0/0/10 by default). So until the first AI_EVENT.APPLY_BRIBES, three game hours in, an AI bribes the army
       // and the police 0.2% of its bribe pool each (CPlayer.addIncome).

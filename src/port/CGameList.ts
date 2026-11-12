@@ -199,7 +199,7 @@ export class CGameList {
         if (pkt === 0) {
           const mode = this.sortMode;
           if (mode > GAME_SORT.HOST_NAME) {
-            // Quirk of the original: meant to re-sort the refreshed record, but setSortMode re-sorts only when the
+            // Original quirk: meant to re-sort the refreshed record, but setSortMode re-sorts only when the
             // mode changes, so this does nothing and the record keeps its old position.
             this.setSortMode(mode);
             return;

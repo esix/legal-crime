@@ -3,10 +3,10 @@
 // Positions are packed: low 16 bits x, high 16 bits y.
 // finishCommand() is the arrival hook: the step loop calls it when the actor arrives or gets stuck. The subclasses
 // do their real work there (steal, board a car, extort, collect, patrol, raid, arrest) and then call
-// super.finishCommand() to really finish (queue the command for deletion). cancelCommand() calls finishCommand()
-// virtually too, so cancelling a subclass runs its arrival action (original behaviour): a new order cancels the
-// unit's current one (CUnitOrderCommand), so a thief next to a business steals, a unit next to a car boards it and
-// a collector acts. CExtortCommand and CPatrolCommand override cancelCommand to skip their own finishCommand.
+// super.finishCommand() to really finish (queue the command for deletion). Original quirk: cancelCommand() calls
+// finishCommand() virtually too, so cancelling a subclass runs its arrival action: a new order cancels the unit's
+// current one (CUnitOrderCommand), so a thief next to a business steals, a unit next to a car boards it and a
+// collector acts. CExtortCommand and CPatrolCommand override cancelCommand to skip their own finishCommand.
 // Original: vtable 0x480bac, size 0x5c (inferred: fields end at +0x5b; CCopMoveCommand is 0x5c).
 // <imports>
 import { int16 } from "../runtime/mem.ts";

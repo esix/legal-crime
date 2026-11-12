@@ -279,7 +279,7 @@ function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMob
 // Actions (16-bit UNIT_COMMAND ids): STAND_GROUND cancels the current command, DISGUISE starts a disguise
 // (costs favours), ASK_COPS_TO_ARREST has the police arrest the unit (sender spends favours), PAY_SNITCH lets
 // sender buy the unit for SNITCH_PRICE.
-// Quirk of the original (kept): the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
+// Original quirk: the third arrest tier only tests hasFavoursFor(FAVOUR.ARREST_HIGH) and never
 // spends it, so an arrest that falls through to it (any unit type whose own tier was not paid, e.g. a thug or
 // pistol man whose sender lacks ARREST_LOW) is free.
 export function onObjectAction(character: CCharacter, eventCode: number, sender: CPlayer | 0) {
@@ -533,7 +533,7 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
     setOwnUnitButtons(character, shiftHeld);
   } else {
     if (character.hasCommandButton(UNIT_COMMAND.ASK_COPS_TO_ARREST) !== 0) {
-      // The original's quirk, not a port slip: it passes the FORCE_GO_TO sprite, label and hotkey here, while
+      // Original quirk (not a port slip): it passes the FORCE_GO_TO sprite, label and hotkey here, while
       // drawInfoPanel shows HUD_SPRITE.POLICE and the "Ask cops to arrest" label.
       setGameHudButton(UNIT_COMMAND.ASK_COPS_TO_ARREST, 0, COMMAND_BUTTON_SPRITES[UNIT_COMMAND.FORCE_GO_TO][character.unitType], G.commandLabelForceGoTo, COMMAND_HOTKEYS[UNIT_COMMAND.FORCE_GO_TO]);
     } else {
