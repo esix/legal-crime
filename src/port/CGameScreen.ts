@@ -34,15 +34,15 @@ import { SOUND_SET, SOUND_SLOT_COUNT } from "./application/sound.ts";
 import { CAllyWindow, CHudButton, CInfoWindow, CMessageSendWindow, CMoneyWindow, CMsgLog, CObList, CPacket, CRankWindow, CTextWidget, CTileSet, MUSIC_MODE, Rect, setClass } from "./classes.ts";
 import { cString, crtFtol, crtOperatorDelete, crtVecCtor, crtVecDtor } from "./crt.ts";
 import { drawBudgetPanel } from "./gameScreen/budget.ts";
-import { openPrivateChatEntry, toggleChatEntry } from "./gameScreen/chatEntry.ts";
+import * as chatEntry from "./gameScreen/chatEntry.ts";
 import { drawCommandPanel, drawMenuStrip } from "./gameScreen/hudPanels.ts";
-import { onKeyDown } from "./gameScreen/keyboard.ts";
+import * as keyboard from "./gameScreen/keyboard.ts";
 import { LARGE_BUTTONS, MAP_VIEW, MENU_HOVER, SLIDERS, SMALL_BUTTONS, TILE } from "./gameScreen/layout.ts";
-import { centerViewOnCell, drawMapView, scrollViewHalfPage, zoomViewByKey } from "./gameScreen/mapView.ts";
-import { addChatPacketMessage, addMessage, drawMessagesAndTooltips } from "./gameScreen/messages.ts";
+import * as mapView from "./gameScreen/mapView.ts";
+import * as messages from "./gameScreen/messages.ts";
 import { drawMinimap } from "./gameScreen/minimap.ts";
-import { onLeftButtonDown, onMouseButtonUp, onMouseMove, onRightButtonDown } from "./gameScreen/mouse.ts";
-import { UNIT_GROUP_COUNT, handleObjectNotification, selectNextObject, selectOnly } from "./gameScreen/selection.ts";
+import * as mouse from "./gameScreen/mouse.ts";
+import * as selectionOps from "./gameScreen/selection.ts";
 import { drawSelectionInfo } from "./gameScreen/selectionInfo.ts";
 import { SUB_WINDOW_FIELDS, closeSubWindow } from "./gameScreen/subWindows.ts";
 import { readTickCount } from "./gameTime.ts";
@@ -223,7 +223,7 @@ export class CGameScreen {
       setClass(selList, CObList);
       this.messageLog.initMsgLog();
       // Construct the 10 unit-group lists.
-      crtVecCtor(this.unitGroups, 0x14, UNIT_GROUP_COUNT, (list: CObList<CMapObject>) => list.initObList(), 0);
+      crtVecCtor(this.unitGroups, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>) => list.initObList(), 0);
     }
 
     // initGameScreen: gives each HUD button its id (its index) and rectangle: 0x2b square for the large ones, 0x1e for
@@ -282,7 +282,7 @@ export class CGameScreen {
      * set.
      */
     destroyGameScreen() {
-      selectOnly(this, 0);
+      selectionOps.selectOnly(this, 0);
       let k = 0;                                          // index into unitGroups
       do {
         const group = this.unitGroups[k];
@@ -294,7 +294,7 @@ export class CGameScreen {
           } while (item !== 0);
         }
         k = k + 1;
-      } while (k < UNIT_GROUP_COUNT);
+      } while (k < selectionOps.UNIT_GROUP_COUNT);
       G.app.setCursor(CURSOR.ARROW);
       G.app.loadSoundSlots(SOUND_SET.MENU);
       let soundId = 0;
@@ -384,8 +384,8 @@ export class CGameScreen {
         list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
         first = list.seek(LIST_OP.FIRST, 0);
       }
-      selectOnly(this, first);
-      centerViewOnCell(this, (first as CMapObject).getPosition());     // the original assumes one of the lists is not empty
+      selectionOps.selectOnly(this, first);
+      mapView.centerViewOnCell(this, (first as CMapObject).getPosition());     // the original assumes one of the lists is not empty
       setCdMusicMode(MUSIC_MODE.GAME, 1);
       if (G.app.getCommObject() === 0) {
         this.openInfoWindow(1);
@@ -475,7 +475,7 @@ export class CGameScreen {
     }
 
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for MESSAGE_KIND.CHAT. */
-    addMessage(kind: number, text: CText | 0, position: number) { addMessage(this, kind, text, position); }
+    addMessage(kind: number, text: CText | 0, position: number) { messages.addMessage(this, kind, text, position); }
 
     // Original: sub_410110 at 0x410110
     /**
@@ -507,12 +507,12 @@ export class CGameScreen {
       pruneUnitGroups(this);
       drawSelectionInfo(this);
       drawCommandPanel(this);
-      drawMapView(this);
+      mapView.drawMapView(this);
       drawMinimap(this);
       if ((this.world.getLocalPlayer() as CLocalPlayer).isRacketEconomyEnabled() !== 0) {
         drawBudgetPanel(this);
       }
-      drawMessagesAndTooltips(this);
+      messages.drawMessagesAndTooltips(this);
       drawMenuStrip(this);
       for (const field of SUB_WINDOW_FIELDS) {
         const win = this[field];
@@ -535,19 +535,19 @@ export class CGameScreen {
     }
 
     /** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
-    onLeftButtonDown(mouseX: number, mouseY: number) { return onLeftButtonDown(this, mouseX, mouseY); }
+    onLeftButtonDown(mouseX: number, mouseY: number) { return mouse.onLeftButtonDown(this, mouseX, mouseY); }
 
     /** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click. */
-    onMouseButtonUp(mouseX: number, mouseY: number, keyFlags: number) { onMouseButtonUp(this, mouseX, mouseY, keyFlags); }
+    onMouseButtonUp(mouseX: number, mouseY: number, keyFlags: number) { mouse.onMouseButtonUp(this, mouseX, mouseY, keyFlags); }
 
     /** Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags. */
-    onMouseMove(mouseX: number, mouseY: number) { onMouseMove(this, mouseX, mouseY); }
+    onMouseMove(mouseX: number, mouseY: number) { mouse.onMouseMove(this, mouseX, mouseY); }
 
     /** Right-click: orders the selected units to the clicked map object or minimap cell. */
-    onRightButtonDown(mouseX: number, mouseY: number) { onRightButtonDown(this, mouseX, mouseY); }
+    onRightButtonDown(mouseX: number, mouseY: number) { mouse.onRightButtonDown(this, mouseX, mouseY); }
 
     /** On object-change message: drops it from selection/groups by flags and may notify the network. */
-    handleObjectNotification(flags: number, object: CGameObject | 0) { handleObjectNotification(this, flags, object); }
+    handleObjectNotification(flags: number, object: CGameObject | 0) { selectionOps.handleObjectNotification(this, flags, object); }
 
     // Original: sub_414683 at 0x414683
     /**
@@ -608,25 +608,25 @@ export class CGameScreen {
     }
 
     /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
-    toggleChatEntry(cancel: number): void { toggleChatEntry(this, cancel); }
+    toggleChatEntry(cancel: number): void { chatEntry.toggleChatEntry(this, cancel); }
 
     /** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
-    addChatPacketMessage(packet: CPacket) { addChatPacketMessage(this, packet); }
+    addChatPacketMessage(packet: CPacket) { messages.addChatPacketMessage(this, packet); }
 
     /** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
-    openPrivateChatEntry(keyCode: number): void { openPrivateChatEntry(this, keyCode); }
+    openPrivateChatEntry(keyCode: number): void { chatEntry.openPrivateChatEntry(this, keyCode); }
 
     /** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
-    onKeyDown(keyCode: number, unused1: number) { onKeyDown(this, keyCode, unused1); }
+    onKeyDown(keyCode: number, unused1: number) { keyboard.onKeyDown(this, keyCode, unused1); }
 
     /** Scrolls the map view by half its size in direction 0..3 (up/right/down/left), clamped. */
-    scrollViewHalfPage(direction: number) { scrollViewHalfPage(this, direction); }
+    scrollViewHalfPage(direction: number) { mapView.scrollViewHalfPage(this, direction); }
 
     /** Resizes the map view rectangle for view-size keys 0x21..0x24. */
-    zoomViewByKey(keyCode: number) { zoomViewByKey(this, keyCode); }
+    zoomViewByKey(keyCode: number) { mapView.zoomViewByKey(this, keyCode); }
 
     /** Selects the next eligible object after the current selection (wrapping) and centres on it. */
-    selectNextObject() { selectNextObject(this); }
+    selectNextObject() { selectionOps.selectNextObject(this); }
 
 }
 
@@ -673,7 +673,7 @@ function pruneUnitGroups(screen: CGameScreen) {
       } while (member !== 0);
     }
     gi = (gi + 1) | 0;
-  } while (gi < UNIT_GROUP_COUNT);
+  } while (gi < selectionOps.UNIT_GROUP_COUNT);
 }
 
 // The map's width plus height in cells (its diamond's diagonal), from the two getters in this order.
@@ -835,7 +835,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
  * Array destructor of the game screen's 10 unit-group lists.
  */
 export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
-  crtVecDtor(groupLists, 0x14, UNIT_GROUP_COUNT, (list: CObList<CMapObject>, flags: number) => list.destroyList(flags));
+  crtVecDtor(groupLists, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>, flags: number) => list.destroyList(flags));
 }
 
 // Original: sub_414c00 at 0x414c00
