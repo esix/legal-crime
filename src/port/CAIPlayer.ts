@@ -17,6 +17,7 @@ import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, UNIT_TYPES } from "./gameData.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, PERCENT, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
+import { scheduleFrom } from "./schedule.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CWorld } from "./classes.ts";
@@ -700,8 +701,7 @@ export class CAIPlayer extends CPlayer {
     private scheduleAfterHours(eventCode: number, hours: number) {
       const time = this.world.getGameTimeValue();
       const interval = getMinutesPerHour();
-      const dueTime = ((time + Math.imul(hours, interval)) | 0) >>> 0;
-      this.world.scheduleEvent(this, eventCode, dueTime);
+      scheduleFrom(this.world, this, eventCode, time, Math.imul(hours, interval));
     }
 
     /**

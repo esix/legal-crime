@@ -19,7 +19,7 @@ import { BRIBE_BODY, BRIBE_BODY_COUNT, BUSINESS_CATEGORY, DISTRICT_CLASS, FACTOR
 import { recomputeEconomy } from "./player/economy.ts";
 import { NEVER_FIRED, runTimedFavourEffects } from "./player/fbiReports.ts";
 import { randomBelow } from "./random.ts";
-import { scheduleAfter } from "./schedule.ts";
+import { scheduleAfter, scheduleFrom } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
@@ -251,12 +251,12 @@ export class CPlayer extends CGameObject {
     onAddedToWorld() {
       this.world.addToCategoryList(this, WORLD_LIST.PLAYERS);
       // one minute from now each (the time is read for each)
-      this.world.scheduleEvent(this, PLAYER_EVENT.ECONOMY, ((this.world.getGameTimeValue() + 1) | 0) >>> 0);
-      this.world.scheduleEvent(this, PLAYER_EVENT.DEBT_PAYMENT, ((this.world.getGameTimeValue() + 1) | 0) >>> 0);
+      scheduleFrom(this.world, this, PLAYER_EVENT.ECONOMY, this.world.getGameTimeValue(), 1);
+      scheduleFrom(this.world, this, PLAYER_EVENT.DEBT_PAYMENT, this.world.getGameTimeValue(), 1);
       // the timed effects start at a random minute of the coming week
       const now = this.world.getGameTimeValue();
       const jitter = readTickCount() % getMinutesPerWeek();
-      this.world.scheduleEvent(this, PLAYER_EVENT.TIMED_EFFECTS, ((now + jitter) | 0) >>> 0);
+      scheduleFrom(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, now, jitter);
     }
 
     // Original: sub_430a40 at 0x430a40

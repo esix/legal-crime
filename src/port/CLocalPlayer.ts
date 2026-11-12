@@ -4,7 +4,7 @@
 import { int16 } from "../runtime/mem.ts";
 import { CBribeAllocationCommand, CPlayer, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
-import { scheduleAfter } from "./schedule.ts";
+import { scheduleAfter, scheduleFrom } from "./schedule.ts";
 // </imports>
 import type { CWorld } from "./classes.ts";
 
@@ -28,9 +28,7 @@ export class CLocalPlayer extends CPlayer {
       const baseInterval = getMinutesPerHour();           // returns 60
       const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);
       const phase = thisAddr % period;
-      const wakeTime = (now + phase) | 0;
-      const wakeTimeRef = wakeTime >>> 0;
-      this.world.scheduleEvent(this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, wakeTimeRef);
+      scheduleFrom(this.world, this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, now, phase);
       super.onAddedToWorld();
     }
 
