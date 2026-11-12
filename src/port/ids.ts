@@ -387,7 +387,9 @@ export const RELATION = {
      *  have it toward another. */
     ENEMY: 1,
     /** Cooperating (allied): set from the alliance window or an episode's ALLIANCE line. Such units use the "ally"
-     *  sprites, and the AI does not attack players it has this relation to. */
+     *  sprites. An AI does not extort such a player's businesses (tryTargetBusinessAt) or attack such a local
+     *  player's recruit base (assignUnitOrder), but it does order attacks on such units near its own recruit base:
+     *  CAIPlayer.findForeignUnitNearBase has no relation test. */
     ALLY: 2,
     /** No player: getRelation(0), the relation to an ownerless object. */
     NO_OWNER: 3,
