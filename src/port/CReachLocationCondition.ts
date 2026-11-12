@@ -15,7 +15,7 @@ export class CReachLocationCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
     targetPosition = 0;        // +0x08 packed x/y
     maxDistance = 0;           // +0x0c float
-    unitType = 0;              // +0x10 ANY_UNIT_TYPE = any type
+    unitType = 0;              // +0x10 UNIT_TYPE, or ANY_UNIT_TYPE (any type)
 
     // Original: sub_463bc3 at 0x463bc3
     // Looks up the world object at the target position, then walks the world's unit list: returns 1 for the
