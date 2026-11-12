@@ -9,7 +9,7 @@ import { getMinutesPerHour } from "./gameTime.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
 import { PLACEMENT_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
-import { scheduleAfter } from "./schedule.ts";
+import { scheduleAfter, scheduleFrom } from "./schedule.ts";
 import { posX, posY, withPosX, withPosY } from "./world/pos.ts";
 import type { PackedPos } from "./world/pos.ts";
 // </imports>
@@ -233,9 +233,7 @@ export abstract class CMobileObject extends CMapObject {
       const baseInterval = getMinutesPerHour();
       const jitter = randomBelow(baseInterval);
       const jitter16 = int16(jitter);
-      const wakeTime = (now + jitter16) | 0;
-      const wakeValue = wakeTime >>> 0;
-      this.world.scheduleEvent(this, MOBILE_EVENT.SCAN, wakeValue);
+      scheduleFrom(this.world, this, MOBILE_EVENT.SCAN, now, jitter16);
     }
 
     // Original: sub_439620 at 0x439620

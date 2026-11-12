@@ -37,7 +37,7 @@ import { UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect } from "./gameTime.ts";
 import { KIND, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
-import { scheduleAfter } from "./schedule.ts";
+import { scheduleAfter, scheduleFrom } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 // </imports>
@@ -214,8 +214,7 @@ export class CCharacter extends CMobileObject {
       super.onAddedToWorld();
       scheduleAfter(this.world, this, CHARACTER_EVENT.PAY_SALARY, 1);
       const now = this.world.getGameTimeValue();
-      const monthTime = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
-      this.world.scheduleEvent(this, CHARACTER_EVENT.MONTH_OF_SERVICE, monthTime);
+      scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, 4 * getMinutesPerWeek());
       this.world.addToCategoryList(this, WORLD_LIST.CHARACTERS);
       if ((this.owner as CPlayer).isPlayer()) {
         this.auxFlag = 1;
@@ -239,8 +238,7 @@ export class CCharacter extends CMobileObject {
         case CHARACTER_EVENT.MONTH_OF_SERVICE: {
           this.monthsServed = int16(this.monthsServed + 1);
           const now = this.world.getGameTimeValue();
-          const monthNext = ((now + 4 * getMinutesPerWeek()) | 0) >>> 0;
-          this.world.scheduleEvent(this, CHARACTER_EVENT.MONTH_OF_SERVICE, monthNext);
+          scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, 4 * getMinutesPerWeek());
           break;
         }
         case CHARACTER_EVENT.DEATH_ANIMATION: {
@@ -251,8 +249,7 @@ export class CCharacter extends CMobileObject {
             break;
           }
           const now = this.world.getGameTimeValue();
-          const dieNext = ((now + getMinutesPerHour()) | 0) >>> 0;
-          this.world.scheduleEvent(this, CHARACTER_EVENT.DEATH_ANIMATION, dieNext);
+          scheduleFrom(this.world, this, CHARACTER_EVENT.DEATH_ANIMATION, now, getMinutesPerHour());
           break;
         }
         case MOBILE_EVENT.SCAN: {
@@ -274,8 +271,7 @@ export class CCharacter extends CMobileObject {
     private scheduleNextSalary() {
       const now = this.world.getGameTimeValue();
       const weekLen = getMinutesPerWeekIndirect();
-      const next = ((now + (((weekLen >>> 0) / 7) >>> 0)) | 0) >>> 0;
-      this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, next);
+      scheduleFrom(this.world, this, CHARACTER_EVENT.PAY_SALARY, now, ((weekLen >>> 0) / 7) >>> 0);
     }
 
     /**
