@@ -109,6 +109,36 @@ export const DATAGRAM_HEADER = Object.freeze({
     type: 0,                // word, the message type (DATAGRAM_TYPE)
 });
 
+// Lobby messages LOBBY_JOIN..LOBBY_ACK (0x3c..0x40); a LOBBY_ACK has the sequence number only.
+export const LOBBY_LAYOUT = Object.freeze({
+    sequence: 2,            // dword, the sequence number; a LOBBY_ACK carries the one it acknowledges
+    playerKey: 6,           // dword, the lobby's key for the player; the game sends 0
+});
+
+// LOBBY_JOIN as built, and LOBBY_PLAYER and LOBBY_CHAT as read: the fields after LOBBY_LAYOUT.playerKey.
+export const LOBBY_MEMBER_LAYOUT = Object.freeze({
+    name: 0xa,              // text
+    nameMax: 0x13,
+    nameEnd: 0x1d,
+    location: 0x1e,         // text; readLobbyPlayer copies from here to the end of the message
+    locationMax: 9,
+    locationEnd: 0x27,
+    text: 0x28,             // text, LOBBY_CHAT only
+    textMax: 0x4f,
+});
+
+// LOBBY_PLAYER, LOBBY_CHAT and LOBBY_LEAVE as built: a slot dword after LOBBY_LAYOUT.playerKey, which puts the
+// LOBBY_MEMBER_LAYOUT fields 4 bytes later.
+export const LOBBY_SLOT_LAYOUT = Object.freeze({
+    slot: 0xa,              // dword, the lobby slot
+    name: 0xe,              // text
+    nameEnd: 0x21,
+    location: 0x22,         // text
+    locationEnd: 0x2b,
+    text: 0x2c,             // text, LOBBY_CHAT only
+    textEnd: 0x7b,
+});
+
 // The list server messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST (0x78..0x7f), SERVER_ACK included.
 export const SERVER_MESSAGE_LAYOUT = Object.freeze({
     sequence: 2,            // dword, the sequence number: the builders write 0 and CListServerLink.enqueuePacket
@@ -380,23 +410,21 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43e9e6 at 0x43e9e6
-    // sequence → [0x2], slot → [0xa], playerName → [0xe] (terminator forced at [0x21]), locationName → [0x22]
-    // (terminator forced at [0x2b]). Length = strlen([0x22]) + 0x22.
     /** Builds a LOBBY_PLAYER (0x3e): sequence number, lobby slot, player name and location. */
     buildLobbyPlayer(sequence: number, slot: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_PLAYER));
-      wr32(this.payload, 2, htonl(sequence));
-      wr32(this.payload, 6, htonl(0));
-      wr32(this.payload, 0xa, htonl(slot));
+      wr32(this.payload, LOBBY_LAYOUT.sequence, htonl(sequence));
+      wr32(this.payload, LOBBY_LAYOUT.playerKey, htonl(0));
+      wr32(this.payload, LOBBY_SLOT_LAYOUT.slot, htonl(slot));
       // Original bug: unbounded strcpy; the original can overflow the payload (into payloadLength and beyond) here.
-      strcpy(this.payload.subarray(0xe), playerName);
-      this.payload[0x21] = 0;
-      const locationDst = this.payload.subarray(0x22);
+      strcpy(this.payload.subarray(LOBBY_SLOT_LAYOUT.name), playerName);
+      this.payload[LOBBY_SLOT_LAYOUT.nameEnd] = 0;
+      const locationDst = this.payload.subarray(LOBBY_SLOT_LAYOUT.location);
       // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(locationDst, locationName);
-      this.payload[0x2b] = 0;
-      const msgLength = (strlen(locationDst) + 0x22) | 0;
+      this.payload[LOBBY_SLOT_LAYOUT.locationEnd] = 0;
+      const msgLength = (strlen(locationDst) + LOBBY_SLOT_LAYOUT.location) | 0;
       this.payloadLength = msgLength;
     }
 
@@ -414,32 +442,30 @@ export class CDatagram extends CRefItem {
     buildLobbyAck(sequence: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_ACK));
-      wr32(this.payload, 2, htonl(sequence));
+      wr32(this.payload, LOBBY_LAYOUT.sequence, htonl(sequence));
       this.payloadLength = 6;
       return;
     }
 
     // Original: sub_43eae0 at 0x43eae0
-    // sequence → [0x2], slot → [0xa], playerName → [0xe] (terminator forced at [0x21]), locationName → [0x22]
-    // (terminator at [0x2b]), text → [0x2c] (terminator at [0x7b]). Length = strlen([0x2c]) + 0x2c.
     /** Builds a LOBBY_CHAT (0x3f): sequence number, lobby slot, player name, location and text. */
     buildLobbyChat(sequence: number, slot: number, playerName: string, locationName: string, text: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_CHAT));
-      wr32(this.payload, 2, htonl(sequence));
-      wr32(this.payload, 6, htonl(0));
-      wr32(this.payload, 0xa, htonl(slot));
+      wr32(this.payload, LOBBY_LAYOUT.sequence, htonl(sequence));
+      wr32(this.payload, LOBBY_LAYOUT.playerKey, htonl(0));
+      wr32(this.payload, LOBBY_SLOT_LAYOUT.slot, htonl(slot));
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0xe), playerName);
-      this.payload[0x21] = 0;
+      strcpy(this.payload.subarray(LOBBY_SLOT_LAYOUT.name), playerName);
+      this.payload[LOBBY_SLOT_LAYOUT.nameEnd] = 0;
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0x22), locationName);
-      this.payload[0x2b] = 0;
-      const textDst = this.payload.subarray(0x2c);
+      strcpy(this.payload.subarray(LOBBY_SLOT_LAYOUT.location), locationName);
+      this.payload[LOBBY_SLOT_LAYOUT.locationEnd] = 0;
+      const textDst = this.payload.subarray(LOBBY_SLOT_LAYOUT.text);
       // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(textDst, text);
-      this.payload[0x7b] = 0;
-      const msgLength = (strlen(textDst) + 0x2c) | 0;
+      this.payload[LOBBY_SLOT_LAYOUT.textEnd] = 0;
+      const msgLength = (strlen(textDst) + LOBBY_SLOT_LAYOUT.text) | 0;
       this.payloadLength = msgLength;
     }
 
@@ -500,22 +526,20 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43ed50 at 0x43ed50
-    // sequence → [0x2], playerName → [0xa] (terminator forced at [0x1d]), locationName → [0x1e] (terminator forced at
-    // [0x27]). Length = strlen([0x1e]) + 0x1e.
     /** Builds a LOBBY_JOIN (0x3c): sequence number, player name and location. */
     buildLobbyJoin(sequence: number, playerName: string, locationName: string) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, htons(DATAGRAM_TYPE.LOBBY_JOIN));
-      wr32(this.payload, 2, htonl(sequence));
-      wr32(this.payload, 6, htonl(0));
+      wr32(this.payload, LOBBY_LAYOUT.sequence, htonl(sequence));
+      wr32(this.payload, LOBBY_LAYOUT.playerKey, htonl(0));
       // Original bug: unbounded strcpy; the original can overflow the payload here.
-      strcpy(this.payload.subarray(0xa), playerName);
-      this.payload[0x1d] = 0;
-      const locationDst = this.payload.subarray(0x1e);
+      strcpy(this.payload.subarray(LOBBY_MEMBER_LAYOUT.name), playerName);
+      this.payload[LOBBY_MEMBER_LAYOUT.nameEnd] = 0;
+      const locationDst = this.payload.subarray(LOBBY_MEMBER_LAYOUT.location);
       // Original bug: unbounded strcpy; the original can overflow the payload here.
       strcpy(locationDst, locationName);
-      this.payload[0x27] = 0;
-      const msgLength = (strlen(locationDst) + 0x1e) | 0;
+      this.payload[LOBBY_MEMBER_LAYOUT.locationEnd] = 0;
+      const msgLength = (strlen(locationDst) + LOBBY_MEMBER_LAYOUT.location) | 0;
       this.payloadLength = msgLength;
     }
 
@@ -535,9 +559,9 @@ export class CDatagram extends CRefItem {
     buildLobbyLeave(sequence: number, slot: number) {
       memset(this.payload, 0, 0x100);
       wr16(this.payload, DATAGRAM_HEADER.type, unportedHtons(DATAGRAM_TYPE.LOBBY_LEAVE));
-      wr32(this.payload, 2, unportedHtonl(sequence));
-      wr32(this.payload, 6, unportedHtonl(0));
-      wr32(this.payload, 0xa, unportedHtonl(slot));
+      wr32(this.payload, LOBBY_LAYOUT.sequence, unportedHtonl(sequence));
+      wr32(this.payload, LOBBY_LAYOUT.playerKey, unportedHtonl(0));
+      wr32(this.payload, LOBBY_SLOT_LAYOUT.slot, unportedHtonl(slot));
       this.payloadLength = 0xe;
       return;
     }
@@ -768,18 +792,17 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f643 at 0x43f643
-    // Requires length >= 0xa: two ntohl dwords (the record's sequence number and the lobby's key for the player), a
-    // 0x14-byte name (terminated at [0x13]) and the remaining length-0x1e bytes (terminated).
+    // Requires length >= 0xa. The text is the rest of the message from the location on, terminated.
     /** Reads a LOBBY_PLAYER (0x3e): sequence number, player key, a 20-byte name and trailing text, or null. */
     readLobbyPlayer(): { sequence: number; playerKey: number; name: string; text: string } | null {
       if (this.payloadLength < 0xa || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_PLAYER) {
         return null;
       }
-      const sequence = unportedNtohl(rd32(this.payload, 2));
-      const playerKey = unportedNtohl(rd32(this.payload, 6));
-      const name = this.payloadText(0xa, 0x13);
+      const sequence = unportedNtohl(rd32(this.payload, LOBBY_LAYOUT.sequence));
+      const playerKey = unportedNtohl(rd32(this.payload, LOBBY_LAYOUT.playerKey));
+      const name = this.payloadText(LOBBY_MEMBER_LAYOUT.name, LOBBY_MEMBER_LAYOUT.nameMax);
       // Original bug: a length in 0xa..0x1d makes the original copy a huge count; here the text is empty.
-      const text = this.payloadText(0x1e, this.payloadLength - 0x1e);
+      const text = this.payloadText(LOBBY_MEMBER_LAYOUT.location, this.payloadLength - LOBBY_MEMBER_LAYOUT.location);
       return { sequence, playerKey, name, text };
     }
 
@@ -817,23 +840,22 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 6 || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_ACK) {
         return null;
       }
-      const sequence = unportedNtohl(rd32(this.payload, 2));
+      const sequence = unportedNtohl(rd32(this.payload, LOBBY_LAYOUT.sequence));
       return sequence;
     }
 
     // Original: sub_43f7b0 at 0x43f7b0
-    // Requires length >= 0x1e: the sequence number, the sender's player key, then three strings terminated at
-    // [0x13], [9] and [0x4f].
+    // Requires length >= 0x1e. The player key is the sender's.
     /** Reads a LOBBY_CHAT (0x3f): sequence number, player key and three strings, or null. */
     readLobbyChat(): { sequence: number; playerKey: number; name: string; location: string; text: string } | null {
       if (this.payloadLength < 0x1e || this.getMessageType() !== DATAGRAM_TYPE.LOBBY_CHAT) {
         return null;
       }
-      const sequence = unportedNtohl(rd32(this.payload, 2));
-      const playerKey = unportedNtohl(rd32(this.payload, 6));
-      const name = this.payloadText(0xa, 0x13);
-      const location = this.payloadText(0x1e, 9);
-      const text = this.payloadText(0x28, 0x4f);
+      const sequence = unportedNtohl(rd32(this.payload, LOBBY_LAYOUT.sequence));
+      const playerKey = unportedNtohl(rd32(this.payload, LOBBY_LAYOUT.playerKey));
+      const name = this.payloadText(LOBBY_MEMBER_LAYOUT.name, LOBBY_MEMBER_LAYOUT.nameMax);
+      const location = this.payloadText(LOBBY_MEMBER_LAYOUT.location, LOBBY_MEMBER_LAYOUT.locationMax);
+      const text = this.payloadText(LOBBY_MEMBER_LAYOUT.text, LOBBY_MEMBER_LAYOUT.textMax);
       return { sequence, playerKey, name, location, text };
     }
 
@@ -1017,7 +1039,7 @@ export class CDatagram extends CRefItem {
 
     // Original: sub_43ff54 at 0x43ff54
     // Requires length >= 4.
-    /** Reads the sequence number (dword at [0x2]) of a lobby message (0x3c..0x40), or null. */
+    /** Reads the sequence number of a lobby message (0x3c..0x40), or null. */
     readLobbySequence(): number | null {
       if (this.payloadLength < 4) {
         return null;
@@ -1028,7 +1050,7 @@ export class CDatagram extends CRefItem {
       if (this.getMessageType() > DATAGRAM_TYPE.LOBBY_ACK) {
         return null;
       }
-      return ntohl(rd32(this.payload, 2));
+      return ntohl(rd32(this.payload, LOBBY_LAYOUT.sequence));
     }
 
     // Original: sub_43ffa0 at 0x43ffa0
