@@ -199,10 +199,8 @@ export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLe
     if (cbyte(match, p) === 0) {
         return { status: CMDLINE_OPTION.NO_VALUE, value: cString(Uint8Array.from(bytes)) };
     }
-    if (cbyte(match, p) === 0x20) {
-        do {
-            p++;
-        } while (cbyte(match, p) === 0x20);
+    while (cbyte(match, p) === 0x20) {
+        p++;
     }
     if (cbyte(match, p) === 0) {
         return { status: CMDLINE_OPTION.NO_VALUE_AFTER_SPACES, value: cString(Uint8Array.from(bytes)) };

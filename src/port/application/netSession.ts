@@ -479,11 +479,9 @@ function createJoinerWorld(app: CApp): number {
     const slotList = (app.joinGameScreen as CJoinGameScreen).getPlayerSlotList();
     app.playerList.clearItems();
     let entry = slotList.popFirstItem();
-    if (entry) {
-        do {
-            app.playerList.appendItem(entry);
-            entry = slotList.popFirstItem();
-        } while (entry);
+    while (entry) {
+        app.playerList.appendItem(entry);
+        entry = slotList.popFirstItem();
     }
     if (app.joinGameScreen) {
         app.joinGameScreen.destroyJoinGameScreen();
@@ -559,15 +557,13 @@ function addSetupPlayersToWorld(app: CApp) {
     const entryList = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
     app.playerList.clearItems();
     let entry = entryList.popFirstItem();
-    if (entry) {
-        do {
-            const control = new CAddPlayerControl();
-            const playerName = entry.getPlayerName();
-            const playerId = entry.getPlayerId();
-            const addPlayer = control.initAddPlayerControl(playerId, 0, playerName);
-            (app.world as CWorld).issueCommand(addPlayer);
-            app.playerList.appendItem(entry);
-            entry = entryList.popFirstItem();
-        } while (entry);
+    while (entry) {
+        const control = new CAddPlayerControl();
+        const playerName = entry.getPlayerName();
+        const playerId = entry.getPlayerId();
+        const addPlayer = control.initAddPlayerControl(playerId, 0, playerName);
+        (app.world as CWorld).issueCommand(addPlayer);
+        app.playerList.appendItem(entry);
+        entry = entryList.popFirstItem();
     }
 }

@@ -172,37 +172,35 @@ export class CBlockBase extends CStaticObject {
     onTimerEvent(eventCode: number) {
       const records = this.collectorRecords;
       let record = records.seek(LIST_OP.FIRST, 0);
-      if (record !== 0) {
-        do {
-          const owner = this.world.getObjectById(record.ownerId) as CPlayer | 0;
-          let collector = this.world.getObjectById(record.collectorId) as CCharacter | 0;
-          if (owner === 0 || !owner.isAlive()) {
-            records.removeCurrent();         // remove cursor item
-          } else {
-            let skip = false;
-            if (collector !== 0) {
-              if (collector.isAlive()) {
-                skip = true;
-              }
-            }
-            if (!skip) {
-              const now = this.world.getGameTimeValue();
-              const minutesPerWeek = getMinutesPerWeek();
-              const week = minutesPerWeek >>> 0;
-              const lostTime = record.timeStamp.value;
-              const dueTime = addGameTime(lostTime, week);
-              const due = dueTime >>> 0;
-              // unsigned due < now
-              if (isUnsignedLess(due, now)) {
-                collector = new CCharacter();
-                collector = this.spawnCollector(collector, owner, owner);   // the original assumes the owner still has an HQ
-                const collectorId = collector.getObjectId();
-                record.collectorId = int16(collectorId);
-              }
+      while (record !== 0) {
+        const owner = this.world.getObjectById(record.ownerId) as CPlayer | 0;
+        let collector = this.world.getObjectById(record.collectorId) as CCharacter | 0;
+        if (owner === 0 || !owner.isAlive()) {
+          records.removeCurrent();         // remove cursor item
+        } else {
+          let skip = false;
+          if (collector !== 0) {
+            if (collector.isAlive()) {
+              skip = true;
             }
           }
-          record = records.seek(LIST_OP.NEXT, 0);
-        } while (record !== 0);
+          if (!skip) {
+            const now = this.world.getGameTimeValue();
+            const minutesPerWeek = getMinutesPerWeek();
+            const week = minutesPerWeek >>> 0;
+            const lostTime = record.timeStamp.value;
+            const dueTime = addGameTime(lostTime, week);
+            const due = dueTime >>> 0;
+            // unsigned due < now
+            if (isUnsignedLess(due, now)) {
+              collector = new CCharacter();
+              collector = this.spawnCollector(collector, owner, owner);   // the original assumes the owner still has an HQ
+              const collectorId = collector.getObjectId();
+              record.collectorId = int16(collectorId);
+            }
+          }
+        }
+        record = records.seek(LIST_OP.NEXT, 0);
       }
       scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, getMinutesPerWeek() >>> 0);
       return 1;

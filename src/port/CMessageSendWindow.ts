@@ -184,16 +184,14 @@ export class CMessageSendWindow {
     private dropLeftPlayers() {
       const pruneList = this.playerItems;
       let item = pruneList.moveFirst();
-      if (item !== 0) {
-        do {
-          if (item.getPlayerNameIfPresent() !== 0) {
-            item = pruneList.moveNext();
-          } else {
-            pruneList.removeCurrent();
-            item.destroy(1);
-            item = pruneList.moveFirst();
-          }
-        } while (item !== 0);
+      while (item !== 0) {
+        if (item.getPlayerNameIfPresent() !== 0) {
+          item = pruneList.moveNext();
+        } else {
+          pruneList.removeCurrent();
+          item.destroy(1);
+          item = pruneList.moveFirst();
+        }
       }
     }
 

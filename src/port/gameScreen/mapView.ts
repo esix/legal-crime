@@ -374,33 +374,29 @@ function drawMapCells(screen: CGameScreen) {
   // packed map cell (x | y<<16)
   let rowPos = 0;
   rowPos = screenToCell(screen, startX, startY);
-  if (cellScreenY <= endY) {
-    do {
-      let pos = rowPos;
-      if (stepX === 0) {
-        rowPos = withPosX(rowPos, posXu(rowPos) + 1);
-      } else {
-        rowPos = withPosY(rowPos, posYu(rowPos) + 1);
+  while (cellScreenY <= endY) {
+    let pos = rowPos;
+    if (stepX === 0) {
+      rowPos = withPosX(rowPos, posXu(rowPos) + 1);
+    } else {
+      rowPos = withPosY(rowPos, posYu(rowPos) + 1);
+    }
+    stepX ^= 1;
+    ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
+    let drawY = viewY(screen, cellScreenY);
+    let drawX = viewX(screen, cellScreenX);
+    while (cellScreenX >= endX) {
+      if (screen.world.isCellInMapBounds(pos) !== 0) {
+        const cellObj = screen.world.getStaticObjectAt(pos);
+        cellObj.draw(screen.sprites as CTileSet, drawX, drawY, pos, screen.isAnimFrameDue);
       }
-      stepX ^= 1;
-      ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
-      let drawY = viewY(screen, cellScreenY);
-      let drawX = viewX(screen, cellScreenX);
-      if (cellScreenX >= endX) {
-        do {
-          if (screen.world.isCellInMapBounds(pos) !== 0) {
-            const cellObj = screen.world.getStaticObjectAt(pos);
-            cellObj.draw(screen.sprites as CTileSet, drawX, drawY, pos, screen.isAnimFrameDue);
-          }
-          const tileStepX = TILE.stepX;
-          cellScreenX = (cellScreenX - tileStepX) | 0;
-          drawX = (drawX - tileStepX) | 0;
-          pos = withPosX(pos, posXu(pos) - 1);
-          pos = withPosY(pos, posYu(pos) + 1);
-        } while (cellScreenX >= endX);
-      }
-      cellScreenY = (cellScreenY + TILE.halfHeight) | 0;
-    } while (cellScreenY <= endY);
+      const tileStepX = TILE.stepX;
+      cellScreenX = (cellScreenX - tileStepX) | 0;
+      drawX = (drawX - tileStepX) | 0;
+      pos = withPosX(pos, posXu(pos) - 1);
+      pos = withPosY(pos, posYu(pos) + 1);
+    }
+    cellScreenY = (cellScreenY + TILE.halfHeight) | 0;
   }
 }
 

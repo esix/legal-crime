@@ -32,12 +32,10 @@ export class CMapList {
     /** Destructor: removes and deletes every map item, then destroys the list. */
     destroyMapList() {
       let mapItem = this.maps.moveFirst();
-      if (mapItem !== 0) {
-        do {
-          this.maps.removeCurrent();
-          mapItem.destroy(1);
-          mapItem = this.maps.moveFirst();
-        } while (mapItem !== 0);
+      while (mapItem !== 0) {
+        this.maps.removeCurrent();
+        mapItem.destroy(1);
+        mapItem = this.maps.moveFirst();
       }
       this.maps.destroyList();
     }

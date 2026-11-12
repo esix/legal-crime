@@ -56,16 +56,14 @@ export class CList<T extends CRefItem = CRefItem> {
     /** Unlinks and deletes every node starting from the head. */
     destroyList() {
         let node: CListNode | 0 = this.head;
-        if (node !== 0) {
-            do {
-                const next: CListNode | 0 = node.getNext();
-                this.head = next;
-                if (next !== 0) {
-                    next.setPrev(0);
-                }
-                node.destroy(1);
-                node = this.head;
-            } while (node !== 0);
+        while (node !== 0) {
+            const next: CListNode | 0 = node.getNext();
+            this.head = next;
+            if (next !== 0) {
+                next.setPrev(0);
+            }
+            node.destroy(1);
+            node = this.head;
         }
         return;
     }
@@ -363,12 +361,10 @@ export class CList<T extends CRefItem = CRefItem> {
     /** Repeatedly unlinks the head node and deletes its item until the list is empty. */
     deleteAllItems() {
         let first = this.moveFirst();
-        if (first !== 0) {
-            do {
-                this.removeCurrent();
-                first.destroy(1);
-                first = this.moveFirst();
-            } while (first !== 0);
+        while (first !== 0) {
+            this.removeCurrent();
+            first.destroy(1);
+            first = this.moveFirst();
         }
         return first;
     }

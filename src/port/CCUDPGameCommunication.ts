@@ -468,18 +468,16 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           activeCount = int16(activeCount + 1);
         }
         let packet = slot.findPacketToResend(this);
-        if (packet !== 0) {
-          do {
-            packet.setAckNumber(slot.getAckSequence());
-            packet.incrementResendCount();
-            if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
-              this.resendCount = (this.resendCount + 1) | 0;
-            }
-            if (this.transmitPacketToSlot(packet, slot) !== 0) {
-              slot.touchSendTime();
-            }
-            packet = slot.findPacketToResend(this);
-          } while (packet !== 0);
+        while (packet !== 0) {
+          packet.setAckNumber(slot.getAckSequence());
+          packet.incrementResendCount();
+          if (slot.getPlayerId() !== uint8(this.localPlayerId)) {
+            this.resendCount = (this.resendCount + 1) | 0;
+          }
+          if (this.transmitPacketToSlot(packet, slot) !== 0) {
+            slot.touchSendTime();
+          }
+          packet = slot.findPacketToResend(this);
         }
         const now = readTickCount();
         const keepAliveDue = (slot.getLastSendTime() + this.keepAliveInterval) | 0;

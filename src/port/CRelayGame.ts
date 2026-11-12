@@ -41,10 +41,8 @@ export class CRelayGame {
     /** Frees a game session: unlinks all its players and closes its log file. */
     closeSession() {
       this.useState = 0;
-      if (this.firstPlayer) {
-        do {
-          this.unlinkPlayer(this.firstPlayer);
-        } while (this.firstPlayer);
+      while (this.firstPlayer) {
+        this.unlinkPlayer(this.firstPlayer);
       }
       (this.logFile as BinaryFile).close();
     }

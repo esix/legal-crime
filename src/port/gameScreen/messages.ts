@@ -178,28 +178,26 @@ function drawMessageLog(screen: CGameScreen) {
   let lineY = HUD.menuButton.bottom;
   const msgLog = screen.messageLog;
   let msg = screen.messageLog.iterateMessages(1);
-  if (msg !== null) {
-    do {
-      const msgText = msg.text;
-      // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
-      switch (msg.kind) {
-        case MESSAGE_KIND.CHAT:
-          showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
-          break;
-        case MESSAGE_KIND.DEFEAT:
-        case MESSAGE_KIND.VICTORY:
-        case MESSAGE_KIND.ELIMINATED:
-          if (screen.world.isInNetworkGame() !== 0) {
-            showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
-          }
-          break;
-        default:                                          // INFO, WARNING and unknown kinds
-          showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
-          break;
-      }
-      lineY = (lineY + 0x10) | 0;
-      msg = msgLog.iterateMessages(0);
-    } while (msg !== null);
+  while (msg !== null) {
+    const msgText = msg.text;
+    // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
+    switch (msg.kind) {
+      case MESSAGE_KIND.CHAT:
+        showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
+        break;
+      case MESSAGE_KIND.DEFEAT:
+      case MESSAGE_KIND.VICTORY:
+      case MESSAGE_KIND.ELIMINATED:
+        if (screen.world.isInNetworkGame() !== 0) {
+          showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
+        }
+        break;
+      default:                                          // INFO, WARNING and unknown kinds
+        showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+        break;
+    }
+    lineY = (lineY + 0x10) | 0;
+    msg = msgLog.iterateMessages(0);
   }
 }
 

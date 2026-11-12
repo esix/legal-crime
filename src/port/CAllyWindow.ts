@@ -173,16 +173,14 @@ export class CAllyWindow {
       }
       const pruneList = this.playerItems;
       let item = pruneList.moveFirst();
-      if (item !== 0) {
-        do {
-          if (item.getPlayerNameIfPresent() === 0) {
-            pruneList.removeCurrent();
-            item.destroy(1);
-            item = pruneList.moveFirst();
-          } else {
-            item = pruneList.moveNext();
-          }
-        } while (item !== 0);
+      while (item !== 0) {
+        if (item.getPlayerNameIfPresent() === 0) {
+          pruneList.removeCurrent();
+          item.destroy(1);
+          item = pruneList.moveFirst();
+        } else {
+          item = pruneList.moveNext();
+        }
       }
       srcRect.left = 0xd2;
       srcRect.top = 0x17c;

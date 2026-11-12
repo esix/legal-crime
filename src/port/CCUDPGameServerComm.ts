@@ -287,17 +287,15 @@ export class CCUDPGameServerComm implements GameCommunication {
       }
       // dispatch the queued messages
       let packet: CPacketAck | 0 = this.popInOrderPacket();
-      if (packet !== 0) {
-        do {
-          if (packet.isLinkControlMessage() !== 0) {
-            this.applyControlPacket(packet);
-          } else if (packet.isTextControlMessage() !== 0) {
-            this.enqueueMessagePacket(packet);
-          } else {
-            this.enqueueGamePacket(packet);
-          }
-          packet = this.popInOrderPacket();
-        } while (packet !== 0);
+      while (packet !== 0) {
+        if (packet.isLinkControlMessage() !== 0) {
+          this.applyControlPacket(packet);
+        } else if (packet.isTextControlMessage() !== 0) {
+          this.enqueueMessagePacket(packet);
+        } else {
+          this.enqueueGamePacket(packet);
+        }
+        packet = this.popInOrderPacket();
       }
       // send the outgoing packets, moving each one sent to the awaiting-ack list
       packet = this.peekOutgoingPacket();

@@ -420,12 +420,10 @@ function recallUnitGroup(screen: CGameScreen, groupIdx: number) {
   playGameSound(SOUND.CLICK, 0);
   const curSel = screen.selectionList;
   let entry = curSel.seek(LIST_OP.FIRST, 0);
-  if (entry !== 0) {
-    do {
-      entry.setSelected(0);
-      curSel.removeCurrent();
-      entry = curSel.seek(LIST_OP.FIRST, 0);
-    } while (entry !== 0);
+  while (entry !== 0) {
+    entry.setSelected(0);
+    curSel.removeCurrent();
+    entry = curSel.seek(LIST_OP.FIRST, 0);
   }
   entry = screen.unitGroups[groupIdx].seek(LIST_OP.FIRST, 0);
   if (entry === 0) {

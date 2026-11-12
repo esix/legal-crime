@@ -246,20 +246,16 @@ export class CGameList {
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
         let record = this.gameRecords.moveFirst();
-        if (record !== 0) {
-          do {
-            this.gameRecords.removeCurrent();
-            tmpList.insertItem(LIST_INSERT.BACK, record);
-            record = this.gameRecords.moveFirst();
-          } while (record !== 0);
+        while (record !== 0) {
+          this.gameRecords.removeCurrent();
+          tmpList.insertItem(LIST_INSERT.BACK, record);
+          record = this.gameRecords.moveFirst();
         }
         record = tmpList.moveFirst();
-        if (record !== 0) {
-          do {
-            tmpList.removeCurrent();
-            this.insertSorted(record);
-            record = tmpList.moveFirst();
-          } while (record !== 0);
+        while (record !== 0) {
+          tmpList.removeCurrent();
+          this.insertSorted(record);
+          record = tmpList.moveFirst();
         }
       }
       tmpList.destroyList();

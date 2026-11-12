@@ -787,14 +787,12 @@ function pressSetupButton(screen: CNewGameScreen, index: number, comm: GameCommu
 function kickSelectedPlayers(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const entryList = screen.playerEntries;
   let item = entryList.getFirstOrNextItem(1);
-  if (item !== 0) {
-    do {
-      if (item.isSelected() !== 0) {
-        item.setSelected(0);
-        sendKick(comm, item);
-      }
-      item = entryList.getFirstOrNextItem(0);
-    } while (item !== 0);
+  while (item !== 0) {
+    if (item.isSelected() !== 0) {
+      item.setSelected(0);
+      sendKick(comm, item);
+    }
+    item = entryList.getFirstOrNextItem(0);
   }
 }
 
@@ -803,13 +801,11 @@ function kickSelectedPlayers(screen: CNewGameScreen, comm: GameCommunication | 0
 function kickOthersAndCancelGame(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const entryList = screen.playerEntries;
   let item = entryList.getFirstOrNextItem(1);
-  if (item !== 0) {
-    do {
-      if (item.getPlayerId() !== screen.localPlayerId) {
-        sendKick(comm, item);
-      }
-      item = entryList.getFirstOrNextItem(0);
-    } while (item !== 0);
+  while (item !== 0) {
+    if (item.getPlayerId() !== screen.localPlayerId) {
+      sendKick(comm, item);
+    }
+    item = entryList.getFirstOrNextItem(0);
   }
   const notice = new CPacket().initPacket();
   const noticeText = G.stringTable.getString(TEXT_GROUP.NEW_GAME, 6);   // "I don't create game!"

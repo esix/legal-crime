@@ -86,14 +86,12 @@ export class CMsgLog {
     expireOldMessages(): void {
       const now = readTickCount();
       let msgItem: CMessageLogEntry | 0 = this.messages.moveFirst();
-      if (msgItem !== 0) {
-        do {
-          const expiryTick = (msgItem.getCreationTick() + 0x3a98) | 0;
-          if (expiryTick >= (now | 0)) break;
-          this.messages.removeCurrent();
-          msgItem.destroy(1);
-          msgItem = this.messages.moveFirst();
-        } while (msgItem !== 0);
+      while (msgItem !== 0) {
+        const expiryTick = (msgItem.getCreationTick() + 0x3a98) | 0;
+        if (expiryTick >= (now | 0)) break;
+        this.messages.removeCurrent();
+        msgItem.destroy(1);
+        msgItem = this.messages.moveFirst();
       }
     }
 

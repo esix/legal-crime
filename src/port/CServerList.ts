@@ -135,20 +135,16 @@ export class CServerList {
       if ((this.sortMode | 0) !== (mode | 0)) {
         this.sortMode = mode | 0;
         let record = this.records.moveFirst();
-        if (record !== 0) {
-          do {
-            this.records.removeCurrent();
-            tmpList.insertItem(LIST_INSERT.BACK, record);
-            record = this.records.moveFirst();
-          } while (record !== 0);
+        while (record !== 0) {
+          this.records.removeCurrent();
+          tmpList.insertItem(LIST_INSERT.BACK, record);
+          record = this.records.moveFirst();
         }
         record = tmpList.moveFirst();
-        if (record !== 0) {
-          do {
-            tmpList.removeCurrent();
-            this.insertSorted(record);
-            record = tmpList.moveFirst();
-          } while (record !== 0);
+        while (record !== 0) {
+          tmpList.removeCurrent();
+          this.insertSorted(record);
+          record = tmpList.moveFirst();
         }
       }
       tmpList.destroyList();

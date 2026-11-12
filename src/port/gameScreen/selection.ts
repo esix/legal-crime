@@ -22,12 +22,10 @@ export const UNIT_GROUP_COUNT = 0xa;
 export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
   const selection = screen.selectionList;
   let selected = selection.seek(LIST_OP.FIRST, 0);
-  if (selected !== 0) {
-    do {
-      selected.setSelected(0);
-      selection.removeCurrent();
-      selected = selection.seek(LIST_OP.FIRST, 0);
-    } while (selected !== 0);
+  while (selected !== 0) {
+    selected.setSelected(0);
+    selection.removeCurrent();
+    selected = selection.seek(LIST_OP.FIRST, 0);
   }
   if (object !== 0) {
     object.setSelected(1);
@@ -45,10 +43,8 @@ export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
 export function toggleObjectSelection(screen: CGameScreen, object: CMapObject) {
   const selection = screen.selectionList;
   let selected = selection.seek(LIST_OP.FIRST, 0);
-  if (selected !== 0 && object !== selected) {
-    do {
-      selected = selection.seek(LIST_OP.NEXT, 0);
-    } while (selected !== 0 && object !== selected);
+  while (selected !== 0 && object !== selected) {
+    selected = selection.seek(LIST_OP.NEXT, 0);
   }
   if (selected === 0) {
     object.setSelected(1);
@@ -65,10 +61,8 @@ export function toggleObjectSelection(screen: CGameScreen, object: CMapObject) {
 export function deselectObject(screen: CGameScreen, object: CMapObject) {
   const selList = screen.selectionList;
   let item = selList.seek(LIST_OP.FIRST, 0);
-  if (item !== 0 && object !== item) {
-    do {
-      item = selList.seek(LIST_OP.NEXT, 0);
-    } while (item !== 0 && object !== item);
+  while (item !== 0 && object !== item) {
+    item = selList.seek(LIST_OP.NEXT, 0);
   }
   if (item === 0) {
     return;

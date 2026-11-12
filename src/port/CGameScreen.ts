@@ -287,11 +287,9 @@ export class CGameScreen {
       do {
         const group = this.unitGroups[k];
         let item = group.seek(LIST_OP.FIRST, 0);
-        if (item !== 0) {
-          do {
-            group.removeCurrent();
-            item = group.seek(LIST_OP.FIRST, 0);
-          } while (item !== 0);
+        while (item !== 0) {
+          group.removeCurrent();
+          item = group.seek(LIST_OP.FIRST, 0);
         }
         k = k + 1;
       } while (k < selectionOps.UNIT_GROUP_COUNT);
@@ -662,15 +660,13 @@ function pruneUnitGroups(screen: CGameScreen) {
   do {
     const group = groups[gi];
     let member = group.seek(LIST_OP.FIRST, 0);
-    if (member !== 0) {
-      do {
-        if (member.isMobileObject() !== 0 && member.isAlive() === 0) {
-          group.removeCurrent();
-          member = group.seek(LIST_OP.FIRST, 0);
-        } else {
-          member = group.seek(LIST_OP.NEXT, 0);
-        }
-      } while (member !== 0);
+    while (member !== 0) {
+      if (member.isMobileObject() !== 0 && member.isAlive() === 0) {
+        group.removeCurrent();
+        member = group.seek(LIST_OP.FIRST, 0);
+      } else {
+        member = group.seek(LIST_OP.NEXT, 0);
+      }
     }
     gi = (gi + 1) | 0;
   } while (gi < selectionOps.UNIT_GROUP_COUNT);

@@ -547,10 +547,8 @@ export class CWorld {
     removeFromCategoryList(object: CGameObject, listIndex: number) {
         const list = this.categoryLists[listIndex];
         let cur = list.seek(LIST_OP.FIRST, 0);
-        if (cur !== object && cur !== 0) {
-            do {
-                cur = list.seek(LIST_OP.NEXT, 0);  // same CObList
-            } while (cur !== object && cur !== 0);
+        while (cur !== object && cur !== 0) {
+            cur = list.seek(LIST_OP.NEXT, 0);  // same CObList
         }
         if (cur !== 0) {
             const sameList = this.categoryLists[listIndex];

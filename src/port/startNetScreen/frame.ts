@@ -237,24 +237,22 @@ export function drawAnimation(screen: CStartNetScreen, backBuffer: Surface, rect
 export function drawSelectedServerStatus(screen: CStartNetScreen) {
   let textBuf: string;
   let selectedEntry = screen.serverList.iterateEntries(1);
-  if (selectedEntry !== 0) {
-    do {
-      if (selectedEntry.isSelected() !== 0) {
-        if (G.serverStatusBlinkCounter < 3) {
-          textBuf = format("%s", selectedEntry.getEntryName());
-          showShadowedTextAligned(textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
-            (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
-          textBuf = format("%ld", selectedEntry.getEntryNumber());
-          showShadowedTextAligned(textBuf, (SERVER_LIST.right + -0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
-            ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
-        }
-        textBuf = format("%s", selectedEntry.getEntryComment());
-        showShadowedTextAligned(textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-        selectedEntry = 0;
-      } else {
-        selectedEntry = screen.serverList.iterateEntries(0);
+  while (selectedEntry !== 0) {
+    if (selectedEntry.isSelected() !== 0) {
+      if (G.serverStatusBlinkCounter < 3) {
+        textBuf = format("%s", selectedEntry.getEntryName());
+        showShadowedTextAligned(textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
+          (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
+        textBuf = format("%ld", selectedEntry.getEntryNumber());
+        showShadowedTextAligned(textBuf, (SERVER_LIST.right + -0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
+          ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
       }
-    } while (selectedEntry !== 0);
+      textBuf = format("%s", selectedEntry.getEntryComment());
+      showShadowedTextAligned(textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+      selectedEntry = 0;
+    } else {
+      selectedEntry = screen.serverList.iterateEntries(0);
+    }
   }
 }
 
@@ -457,16 +455,14 @@ export function drawLinkedServerComment(screen: CStartNetScreen, listServerLink:
   // (the original tests listServerLink for NULL: never, it is a CApp member)
   const serverAddr = listServerLink.getServerAddress();
   let linkEntry = screen.serverList.iterateEntries(1);
-  if (linkEntry !== 0) {
-    do {
-      const entryAddr = linkEntry.getSockAddr();
-      if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
-        showShadowedTextAligned(linkEntry.getEntryComment(), 0x1e, 0x202, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-        linkEntry = 0;
-      } else {
-        linkEntry = screen.serverList.iterateEntries(0);
-      }
-    } while (linkEntry !== 0);
+  while (linkEntry !== 0) {
+    const entryAddr = linkEntry.getSockAddr();
+    if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
+      showShadowedTextAligned(linkEntry.getEntryComment(), 0x1e, 0x202, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+      linkEntry = 0;
+    } else {
+      linkEntry = screen.serverList.iterateEntries(0);
+    }
   }
 }
 

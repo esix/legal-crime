@@ -101,13 +101,11 @@ function rescaleOtherSliders(changedIndex: number, percents: number[], total: nu
       } while (i < (changedIndex | 0));
     }
     i = ((changedIndex | 0) + 1) | 0;
-    if (i < 5) {
-      do {
-        st = mul(fromDouble(percents[i]), fromDouble(remaining));
-        st = div(st, fromDouble(total));
-        percents[i] = toFloat32(st);
-        i = i + 1;
-      } while (i < 5);
+    while (i < 5) {
+      st = mul(fromDouble(percents[i]), fromDouble(remaining));
+      st = div(st, fromDouble(total));
+      percents[i] = toFloat32(st);
+      i = i + 1;
     }
   } else {
     i = 0;

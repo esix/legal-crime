@@ -365,25 +365,23 @@ export class CGameEndScreen {
       const msgLog = this.chatLog;
       msgLog.expireOldMessages();
       let msg = msgLog.iterateMessages(1);
-      if (msg !== null) {
-        do {
-          const cur = msg.text;
-          // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
-          switch (msg.kind) {
-            case MESSAGE_KIND.CHAT:
-              text.log.push({ text: cur, tone: "chat" });   // green
-              break;
-            case MESSAGE_KIND.DEFEAT:
-            case MESSAGE_KIND.VICTORY:
-            case MESSAGE_KIND.ELIMINATED:
-              text.log.push({ text: cur, tone: "alert" });  // red
-              break;
-            default:                                      // INFO, WARNING and unknown kinds
-              text.log.push({ text: cur, tone: "info" });   // yellow
-              break;
-          }
-          msg = msgLog.iterateMessages(0);
-        } while (msg !== null);
+      while (msg !== null) {
+        const cur = msg.text;
+        // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
+        switch (msg.kind) {
+          case MESSAGE_KIND.CHAT:
+            text.log.push({ text: cur, tone: "chat" });   // green
+            break;
+          case MESSAGE_KIND.DEFEAT:
+          case MESSAGE_KIND.VICTORY:
+          case MESSAGE_KIND.ELIMINATED:
+            text.log.push({ text: cur, tone: "alert" });  // red
+            break;
+          default:                                      // INFO, WARNING and unknown kinds
+            text.log.push({ text: cur, tone: "info" });   // yellow
+            break;
+        }
+        msg = msgLog.iterateMessages(0);
       }
       if (commObj !== 0) {
         text.chatLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0) || "";   // "Message:"

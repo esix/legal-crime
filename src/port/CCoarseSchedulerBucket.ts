@@ -50,13 +50,11 @@ export class CCoarseSchedulerBucket {
     /** Remove every event whose target is item */
     removeAll(item: CGameObject) {
         let entry = this.seek(LIST_OP.FIRST, 0);
-        if (entry) {
-            do {
-                if (entry === item) {
-                    this.removeCurrent();
-                }
-                entry = this.seek(LIST_OP.NEXT, 0);
-            } while (entry);
+        while (entry) {
+            if (entry === item) {
+                this.removeCurrent();
+            }
+            entry = this.seek(LIST_OP.NEXT, 0);
         }
     }
 

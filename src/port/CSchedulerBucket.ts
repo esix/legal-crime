@@ -56,13 +56,11 @@ export class CSchedulerBucket {
      */
     removeAll(item: CGameObject) {
         let target = this.seek(LIST_OP.FIRST, 0);
-        if (target) {
-            do {
-                if (target === item) {
-                    this.removeCurrent();
-                }
-                target = this.seek(LIST_OP.NEXT, 0);
-            } while (target);
+        while (target) {
+            if (target === item) {
+                this.removeCurrent();
+            }
+            target = this.seek(LIST_OP.NEXT, 0);
         }
     }
 

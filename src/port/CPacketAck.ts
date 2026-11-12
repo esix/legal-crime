@@ -474,12 +474,10 @@ export class CPacketAck extends CPacket {
             slotItem.setListed(1);
           } else {
             searchId = (slotId - 1) & 0xff;
-            if (slotItem === 0) {
-              // search downward for an id that has a slot
-              do {
-                slotItem = comm.findSlotById(searchId);
-                searchId = (searchId - 1) & 0xff;
-              } while (slotItem === 0);
+            // search downward for an id that has a slot
+            while (slotItem === 0) {
+              slotItem = comm.findSlotById(searchId);
+              searchId = (searchId - 1) & 0xff;
             }
             const slotMemory = new CNetPlayerSlot();
             const off = int16(readPos);
@@ -498,15 +496,13 @@ export class CPacketAck extends CPacket {
       // Original bug: after a deletion the pass restarts at the head and then steps to the next slot at once, so the
       // new head is never tested; an unlisted slot there survives this rebuild.
       slotItem = slotList.moveFirst();
-      if (slotItem !== 0) {
-        do {
-          if (slotItem.isListed() === 0) {
-            slotList.removeCurrent();
-            slotItem.destroy(1);
-            slotList.moveFirst();
-          }
-          slotItem = slotList.moveNext();
-        } while (slotItem !== 0);
+      while (slotItem !== 0) {
+        if (slotItem.isListed() === 0) {
+          slotList.removeCurrent();
+          slotItem.destroy(1);
+          slotList.moveFirst();
+        }
+        slotItem = slotList.moveNext();
       }
     }
 

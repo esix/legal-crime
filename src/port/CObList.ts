@@ -39,13 +39,11 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
     /** Remove every element equal to item */
     removeAll(item: T) {
         let entry = this.seek(LIST_OP.FIRST, 0);
-        if (entry) {
-            do {
-                if (entry === item) {
-                    this.removeCurrent();
-                }
-                entry = this.seek(LIST_OP.NEXT, 0);
-            } while (entry);
+        while (entry) {
+            if (entry === item) {
+                this.removeCurrent();
+            }
+            entry = this.seek(LIST_OP.NEXT, 0);
         }
     }
 

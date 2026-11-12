@@ -34,10 +34,8 @@ export class CAllyWindowIcon extends CRefItem {
       }
       const list = this.world.getCategoryList(WORLD_LIST.PLAYERS);
       let item = list.seek(LIST_OP.FIRST, 0);
-      if (item !== 0 && this.player !== item) {
-        do {
-          item = list.seek(LIST_OP.NEXT, 0);
-        } while (item !== 0 && this.player !== item);
+      while (item !== 0 && this.player !== item) {
+        item = list.seek(LIST_OP.NEXT, 0);
       }
       const owner = this.player;
       if (owner !== item) {
