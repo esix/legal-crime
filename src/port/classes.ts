@@ -94,6 +94,12 @@
 // "Original: sub_xxxxxx at 0xADDR" before a function or method names the function of Capone.exe it ports; a class
 //   header gives the original vtable and size. Keep these lines. Most code without one is a helper of the port; the
 //   exceptions are pieces of an original function split up for the host (winMainBegin / winMainPump / winMainEnd).
+// Doc comments: a function or method has one descriptive comment, right after its "Original:" line (which stays a
+//   `//` line, first). The target form is a JSDoc: the summary sentence, then, after a blank ` *` line, the details,
+//   port notes and cross-references, if any. IDE hovers show only the JSDoc, so never put a `//` paragraph next to
+//   one: what a caller must know (it never returns, it returns the last match) belongs in the JSDoc. Many functions
+//   still have a `//` description and no JSDoc. `//` comments inside a body explain the code next to them; file and
+//   class headers are `//` comments.
 // Port notes: a comment starting with one of these three tags marks a place where the port is not simply the
 //   original. Keep them when changing the code; grep for the tag to find them all.
 //   `Original bug:` the original misbehaves here: a buffer overflow, a read or write outside an array or object, a
