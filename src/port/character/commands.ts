@@ -229,8 +229,8 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
 }
 
 // issueHudCommandAtCell, UNIT_COMMAND.GO_TO: boards a Cadillac target (a unit that is not a Cadillac), steals (a
-// thief), extorts a business the unit's owner does not own (with its racket economy enabled), or else moves there
-// (ORDER_ACTION.MOVE_ENGAGE, a terrorist ORDER_ACTION.MOVE).
+// thief), extorts a business the unit's owner does not own (when the unit has an owner with its racket economy
+// enabled), or else moves there (ORDER_ACTION.MOVE_ENGAGE, a terrorist ORDER_ACTION.MOVE).
 function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMobileObject, cellObj: CStaticObject) {
   let boardCar = false;
   if (targetObj.getKind() === KIND.CHARACTER) {

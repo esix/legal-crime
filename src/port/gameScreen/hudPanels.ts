@@ -55,7 +55,8 @@ export function drawCommandPanel(screen: CGameScreen): void {
 }
 
 // drawCommandPanel, while a recruit is in progress (progress >= 0): the blood meter and the icon of the recruit on its
-// small button slot.
+// small button slot; drawing the icon sets isRecruitInProgress, so drawRecruitButtons clears the slot once the
+// recruit is done.
 function drawRecruitProgress(screen: CGameScreen, backBuffer: Surface, progress: number) {
   const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
   srcRect.left = Math.imul(screen.bloodAnimFrame, 0x3c);
@@ -92,10 +93,8 @@ function drawRecruitButtons(screen: CGameScreen) {
   if (iconSprite > -1 && screen.recruitButtonSlot > -1) {
     const slotPos = SMALL_BUTTONS[screen.recruitButtonSlot];
     (screen.sprites as CTileSet).drawSprite(iconSprite, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
-    if (screen.isRecruitInProgress === 0) {
-      if ((readTickCount() | 0) > ((screen.recruitOrderTick + 0x2710) | 0)) {
-        screen.recruitButtonSlot = -1;
-      }
+    if ((readTickCount() | 0) > ((screen.recruitOrderTick + 0x2710) | 0)) {
+      screen.recruitButtonSlot = -1;
     }
   } else {
     // the 12 small buttons (elements 6..17)
