@@ -19,9 +19,9 @@ import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect 
 
 // The text columns { x, width } of the game session list (their titles are part of the background picture).
 const SESSION_COLUMNS = {
-  host: { x: 38, width: 150 },          // host player / location
+  host: { x: 38, width: 150 },          // host/location, or location/host in sort mode 0
   map: { x: 189, width: 130 },          // (players / max players) and map name
-  option: { x: 324, width: 80 },        // game type, or the version text of an incompatible game
+  option: { x: 324, width: 80 },        // game type; another version: "<type> (S)" (the next, even) or its version text
   description: { x: 409, width: 335 },
 };
 
