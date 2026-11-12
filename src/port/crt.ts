@@ -1124,6 +1124,36 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: CharPtr
     }
 }
 
+// The values a scanf format literal reads (scanFields / scanText / TextFile.scanValues), one per assigning conversion
+// in order: a number for %d %ld %u %f..., a string for %s %c %[...]; a %* conversion reads none. Only the letter
+// after the width and h/l/L is looked at, and a %[...] set is taken to hold no '%' (true of every format the game
+// passes). For example ScanValues<"%*d %s %ld"> is [string, number].
+type ScanValues<F extends string> =
+    F extends `${string}%${infer Rest}`
+        ? Rest extends `%${infer After}` ? ScanValues<After>             // "%%" matches a '%'
+        : Rest extends `*${infer After}` ? ScanValues<After>             // suppressed: no value
+        : [ConversionValue<Rest>, ...ScanValues<Rest>]
+        : [];
+type ConversionValue<Spec extends string> =
+    Spec extends `${infer C}${infer Rest}`
+        ? C extends "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "h" | "l" | "L" ? ConversionValue<Rest>
+        : C extends "s" | "c" | "[" ? string : number
+        : never;
+// The counts below a full scan: [a, b, c] gives 2 | 1 | 0 | -1.
+type FewerFields<T extends unknown[]> = T extends [...infer Init, unknown] ? Init["length"] | FewerFields<Init> : -1;
+/**
+ * What scanFields returns for format F: count and values, each value undefined where it was not assigned. When count
+ * is the number of values, all of them were assigned, so a test of count narrows values. For example
+ * ScanResult<"%d %s"> is { count: 2; values: [number, string] } | { count: 1 | 0 | -1; values: [number | undefined,
+ * string | undefined] }. A format that is not a literal gives count: number and values: (number | string | undefined)[].
+ */
+export type ScanResult<F extends string> = string extends F
+    ? { count: number; values: (number | string | undefined)[] }
+    : ScanResultOf<ScanValues<F>>;
+type ScanResultOf<T extends unknown[]> =
+    | { count: T["length"]; values: T }
+    | { count: FewerFields<T>; values: { [K in keyof T]: T[K] | undefined } };
+
 // The kind of each assigning conversion of a scanf format, in order: 'number' or 'text'.
 function conversionKinds(format: string): ('number' | 'text')[] {
     const kinds: ('number' | 'text')[] = [];
@@ -1155,11 +1185,10 @@ function conversionKinds(format: string): ('number' | 'text')[] {
 // conversion, a number (%d, %ld, %u, %f...) or a string (%s, %c, %[...]), undefined where nothing was assigned;
 // count is what scanf returns, the number of fields assigned or -1 when the input ended first. A string field
 // gets a buffer of textCapacity bytes, which must hold the rest of the input and a NUL. (A %c field that the end
-// of the input cuts short is not counted, so it reads as undefined.) values is any[] because the entry types follow
-// the format string, which TS cannot see; the callers know the format they passed.
-export function scanFields(getc: () => number, ungetc: (c: number) => void, format: string, textCapacity: number): { count: number, values: any[] } {
+// of the input cuts short is not counted, so it reads as undefined.) The result type follows the format: see ScanResult.
+export function scanFields<F extends string>(getc: () => number, ungetc: (c: number) => void, format: F, textCapacity: number): ScanResult<F> {
     const kinds = conversionKinds(format);
-    const values: any[] = new Array(kinds.length).fill(undefined);
+    const values: (number | string | undefined)[] = new Array(kinds.length).fill(undefined);
     const texts: Uint8Array[] = [];
     let numbersAssigned = 0;
     const args = kinds.map((kind, i) => {
@@ -1187,7 +1216,7 @@ export function scanFields(getc: () => number, ungetc: (c: number) => void, form
         }
         t++;
     });
-    return { count, values };
+    return { count, values } as ScanResult<F>;
 }
 
 // Original: sub_46a404 at 0x46a404 (sscanf)
@@ -1197,7 +1226,7 @@ export function scanFields(getc: () => number, ungetc: (c: number) => void, form
  * getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance). (ungetc 0x46a3e4 writes the character back, which is the
  * byte that was there, so the text is unchanged.)
  */
-export function scanText(text: CharPtr | 0, format: string): { count: number, values: any[] } {
+export function scanText<F extends string>(text: CharPtr | 0, format: F): ScanResult<F> {
     const b = crtByteView(text);
     const end = b.indexOf(0);
     const length = end < 0 ? b.length : end;

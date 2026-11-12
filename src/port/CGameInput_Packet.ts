@@ -45,7 +45,7 @@ export class CGameInput_Packet extends CGameInput {
     // Parses the number at the cursor with format and moves the cursor past its token.
     // Original bug: when there is no number the original leaves the caller's variable unchanged (an uninitialised
     // local in most callers); 0 here.
-    private readNumber(format: string): number {
+    private readNumber(format: " %d " | " %ld "): number {
         const value = scanText(this.packetData.subarray(this.readCursor), format).values[0] ?? 0;
         this.readCursor = (this.readCursor + measureNextToken(this.packetData.subarray(this.readCursor))) | 0;
         return value;

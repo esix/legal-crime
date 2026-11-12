@@ -12,6 +12,7 @@ import { appendErrorLog } from "../textLog.ts";
 import { packPos } from "./pos.ts";
 // </imports>
 import type { CPlayer, CWorld } from "../classes.ts";
+import type { ScanResult } from "../crt.ts";
 
 // The victory condition types of the episode file's VCOND lines (parseEpisodeFile). A new type needs a case in
 // parseVictoryConditionLines: an unknown type reads no fields, so the line's next field is read as the next label.
@@ -74,7 +75,7 @@ interface EpisodeReader {
 }
 
 /** Reads the next word with format; the last label when the read finds none. */
-function readWord(reader: EpisodeReader, format: string): string {
+function readWord(reader: EpisodeReader, format: " %s \n " | " %s " | "%s "): string {
     return reader.file.scanValues(format).values[0] ?? reader.word;
 }
 
@@ -139,7 +140,8 @@ function parseEpisodeHeader(world: CWorld, reader: EpisodeReader): boolean {
         failParse(reader, "Unknown episode file version.", 46);
         return false;
     }
-    let fields = epFile.scanValues(" %s %ld \n ").values;
+    // Each assignment narrows fields to the values of its format.
+    let fields: ScanResult<" %s %ld \n " | " %s %s \n " | " %s %d \n ">["values"] = epFile.scanValues(" %s %ld \n ").values;
     reader.word = fields[0] ?? reader.word;
     const funds = fields[1] ?? 0;
     if (reader.word !== "FUNDS") {
@@ -347,7 +349,7 @@ function parseUnitLines(world: CWorld, reader: EpisodeReader): boolean {
         // Original bug: the original reads the name into a 0x100-byte buffer, which a longer name overflows.
         const name = epFile.scanValues("%*[ ]%[^\n] \n");
         if (name.count > 0) {
-            created.setUnitName(name.values[0]);
+            created.setUnitName(name.values[0]!);   // count 1: the name was read
         }
         reader.word = readWord(reader, " %s ");
     }

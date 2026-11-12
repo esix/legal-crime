@@ -13,6 +13,7 @@ import { decodeCp1251, encodeCp1251 } from "../runtime/cp1251.ts";
 import { cbyte } from "../runtime/mem.ts";
 import { scanFields } from "./crt.ts";
 // </imports>
+import type { ScanResult } from "./crt.ts";
 import type { CText } from "../runtime/mem.ts";
 
 const MAX_OPEN_FILES = 57;
@@ -93,7 +94,7 @@ export class TextFile {
     }
 
     /** fscanf with the format's conversions read into fresh variables: see scanFields. */
-    scanValues(format: string): { count: number; values: any[] } {
+    scanValues<F extends string>(format: F): ScanResult<F> {
         const ungetc = (c: number) => {
             if (c !== -1) this.pos--;
         };

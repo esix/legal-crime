@@ -251,7 +251,7 @@ export class CAppConfig {
         const values = scanText(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld").values;
         for (let i = 0; i < 5; i++) {
           if (values[i] !== undefined) {
-            this.commSettings[i] = values[i];
+            this.commSettings[i] = values[i]!;
           }
         }
       }
