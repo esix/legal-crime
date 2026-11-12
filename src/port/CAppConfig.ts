@@ -64,10 +64,10 @@ export class CAppConfig {
       this.locationName = "Earth";
       this.soundVolume = MAX_VOLUME_LEVEL;
       this.musicVolume = MAX_VOLUME_LEVEL;
-      this.commSettings[COMM_SETTING.RETRY0_MS] = 0x63;
-      this.commSettings[COMM_SETTING.RETRY1_MS] = 0x7d0;
-      this.commSettings[COMM_SETTING.RETRY2_MS] = 0x7d0;
-      this.commSettings[COMM_SETTING.KEEPALIVE_MS] = 0x5dc;
+      this.commSettings[COMM_SETTING.RETRY0_MS] = 99;
+      this.commSettings[COMM_SETTING.RETRY1_MS] = 2000;
+      this.commSettings[COMM_SETTING.RETRY2_MS] = 2000;
+      this.commSettings[COMM_SETTING.KEEPALIVE_MS] = 1500;
       this.commSettings[COMM_SETTING.SEND_WINDOW] = 2;
       this.localAddress = "";
       this.currentEpisode = 0;

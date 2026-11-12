@@ -195,7 +195,7 @@ export class CCop extends CMobileObject {
 
     // Original: sub_423e90 at 0x423e90
     getHitChance(distance: number) {
-      return 0x32;
+      return 50;
     }
 
     // Original: sub_423fc0 at 0x423fc0

@@ -253,7 +253,7 @@ function heal() {
 
 // --- revealMap -------------------------------------------------------------------------------------------------
 // Fog of war in this game is per object, not a grid: markSeen stamps "last seen" = now, and the object reports
-// visible while now < last seen + 0x3d (or the local player owns it); updateRelation refreshes the remembered owner
+// visible while now < last seen + 61 (or the local player owns it); updateRelation refreshes the remembered owner
 // relation / business data. A unit's vision pass does, for every in-range cell: obj = the cell's object;
 // obj.markSeen(); obj.updateRelation(); and the same for its first occupant. revealMap does that for every in-bounds
 // cell. The stamp expires after 61 game minutes (SEEN_VISIBLE_MINUTES), so while on it is re-applied every 500 ms.

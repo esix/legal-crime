@@ -287,7 +287,7 @@ export class CGameEndScreen {
         }
       } else {
         const tick = readTickCount();
-        if ((tick | 0) > ((this.lastAnimTick + 0xfa) | 0)) {
+        if ((tick | 0) > ((this.lastAnimTick + 250) | 0)) {
           this.animFrame = (this.animFrame + 1) | 0;
           if (this.animFrame > 5) {
             if (G.app.isGameWon() !== 0) {
@@ -415,7 +415,7 @@ export class CGameEndScreen {
     // drawHistoryGraph: the graph's range: graphMode's starting range, widened to every sample of every player.
     private graphValueRange(stats: CAppStats) {
       let graphMin = 0;
-      let graphMax = 0xa;
+      let graphMax = 10;
       // the starting range (any other mode keeps 0..10)
       {
         const rangeMode = this.graphMode;

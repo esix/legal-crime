@@ -587,7 +587,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
             (app.world as CWorld).getStartingMoney();          // (result unused; kept: the original calls it)
             teardownGameSession(app, 1);
             shutdownAudio(app);
-            Sleep(0x3e8);
+            Sleep(1000);
             const player = new CVideoPlayer().initVideoPlayer("Final.avi");
             app.videoPlayer = player;
             if (player.openVideoWindow(G.mainWindow, G.hInstance) !== 0) {

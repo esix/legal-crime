@@ -42,8 +42,8 @@ export class CHudButton {
       this.commandCode = 0;
       this.x = 0;
       this.y = 0;
-      this.width = 0x1e;
-      this.height = 0x1e;
+      this.width = 30;
+      this.height = 30;
       this.spriteIndex = -1;
       this.isPressed = 0;
       this.tooltipText = "";
