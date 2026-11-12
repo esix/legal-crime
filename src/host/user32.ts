@@ -20,7 +20,7 @@ import { cursorCss, loadCursor, loadIcon } from './cursor.ts';
 import { cp1251Byte, cstrToJs } from './text.ts';
 import type { CText } from '../runtime/mem.ts';
 import type { GdiBrush, GdiFont, GdiPen } from './dc.ts';
-import type { ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam } from './state.ts';
+import type { ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam, WndProc } from './state.ts';
 import type { Point, WinMsg, WndClass } from '../port/structs.ts';
 
 let nextWindowId = 1;   // host window identity (timer keys); not visible to the game
@@ -46,7 +46,7 @@ export function RegisterClassA(wc: WndClass): number {
     H.wndClass = {
         name: cstrToJs(wc.lpszClassName as CText),
         style: wc.style,
-        wndProc: wc.lpfnWndProc,
+        wndProc: wc.lpfnWndProc as WndProc,                   // mainWindowProc: CApp sets every field before this call
         hInstance: wc.hInstance,
         hIcon: wc.hIcon,
         hCursor: wc.hCursor,

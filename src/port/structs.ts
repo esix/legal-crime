@@ -1,6 +1,6 @@
 // The Win32 and WinSock structs the game fills in. new Rect() is the zero-filled struct.
 import type { GdiBrush, GdiFont, GdiPen } from "../host/dc.ts";
-import type { CursorHandle, HostModule, Hwnd, IconHandle, LParam, WParam } from "../host/state.ts";
+import type { CursorHandle, HostModule, Hwnd, IconHandle, LParam, WParam, WndProc } from "../host/state.ts";
 import type { CText } from "../runtime/mem.ts";
 
 /** RECT (Win32 SDK, size 0x10). */
@@ -30,7 +30,7 @@ export class WinMsg {
 /** WNDCLASSA (Win32 SDK, size 0x28). */
 export class WndClass {
     style = 0;                                            // +0x00
-    lpfnWndProc: any = 0;                                 // +0x04 mainWindowProc, whose parameters are typed narrower than WndProc's
+    lpfnWndProc: WndProc | 0 = 0;                         // +0x04 mainWindowProc
     cbClsExtra = 0;                                       // +0x08
     cbWndExtra = 0;                                       // +0x0c
     hInstance: HostModule | 0 = 0;                        // +0x10

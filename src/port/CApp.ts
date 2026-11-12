@@ -58,7 +58,7 @@ import { emptyAppConfigDtor } from "./trivial.ts";
 import type { Font } from "../host/draw.ts";
 import type { CText } from "../runtime/mem.ts";
 import type { Display, Surface } from "../host/display.ts";
-import type { CursorHandle, HostModule, Hwnd } from "../host/state.ts";
+import type { CursorHandle, HostModule, Hwnd, WndProc } from "../host/state.ts";
 // </imports>
 import type { CGameObject, CTextWidget, GameCommunication } from "./classes.ts";
 
@@ -495,7 +495,7 @@ export class CApp {
         // Every WNDCLASSA field is written before RegisterClassA.
         const wndClass = new WndClass();
         wndClass.style = CS_VREDRAW | CS_HREDRAW;
-        wndClass.lpfnWndProc = mainWindowProc;                  // lpfnWndProc
+        wndClass.lpfnWndProc = mainWindowProc as WndProc;       // lpfnWndProc (its parameters are typed narrower than WndProc's)
         wndClass.cbClsExtra = 0;
         wndClass.cbWndExtra = 0;
         wndClass.hInstance = hInstance;
