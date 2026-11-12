@@ -207,10 +207,10 @@ export function drawBudgetPanel(screen: CGameScreen) {
   const netIncome = (localPlayer as CLocalPlayer).getNetIncome();
   const cash = (localPlayer as CLocalPlayer).getCash();
   const barRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
-  barRect.top = 0x2b;
-  barRect.right = 0x94;
-  barRect.left = 0x10;
-  barRect.bottom = 0x3f;
+  barRect.top = 43;
+  barRect.right = 148;
+  barRect.left = 16;
+  barRect.bottom = 63;
   (screen.sprites as CTileSet).setClipRect(HUD.budgetPanel.left, HUD.budgetPanel.top, HUD.budgetPanel.right, HUD.budgetPanel.bottom);
   // the five slider bars (one copy per slider in the original)
   let barWidth;
@@ -218,8 +218,8 @@ export function drawBudgetPanel(screen: CGameScreen) {
     barWidth = screen.sliderValues[k];
     if (barWidth > 0) {
       barRect.right = (barRect.left + barWidth) | 0;
-      if (barRect.right > 0x94) {
-        barRect.right = 0x94;
+      if (barRect.right > 148) {
+        barRect.right = 148;
       }
       backBuffer.drawSurface(screen.buttonSurface, barRect, SLIDERS[k].left, SLIDERS[k].top);
     }
@@ -230,7 +230,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
   showShadowedText(textBuf, INCOME_TEXT.x, INCOME_TEXT.y, INCOME_TEXT.width, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
   if (cash >= CASH_IN_THOUSANDS_FROM) {
     // truncating signed division
-    formatted = formatNumberWithSpaces((cash / 0x3e8) | 0);
+    formatted = formatNumberWithSpaces((cash / 1000) | 0);
     textBuf = format("%sK", formatted);
   } else {
     formatted = formatNumberWithSpaces(cash);
@@ -245,7 +245,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
     const scale = FAVOUR_BAR_SCALES[i - 1];
     barRect.left = (slider.left + 1) | 0;
     barRect.top = (slider.bottom + -3) | 0;
-    maxWidth = ((slider.right - slider.left) + -0x16) | 0;
+    maxWidth = ((slider.right - slider.left) + -22) | 0;
     let favourPoints = (localPlayer as CLocalPlayer).getFavourPoints(i);
     const scaledWidth = mul(div(sqrt(fromDouble(favourPoints)), fromDouble(scale)), fromInt32(maxWidth));
     barWidth = crtFtol(scaledWidth);                    // truncate to int32
@@ -258,7 +258,7 @@ export function drawBudgetPanel(screen: CGameScreen) {
       } else {
         excess = toDouble(sqrt(sqrt(fromDouble(excess))));
       }
-      const cap = (maxWidth + 0x14) | 0;
+      const cap = (maxWidth + 20) | 0;
       barWidth = (crtFtolOf(excess) + maxWidth) | 0;
       // the original also stores a value here that is never read
       if (cap < barWidth) {

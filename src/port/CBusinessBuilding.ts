@@ -147,7 +147,7 @@ export class CBusinessBuilding extends CStaticObject {
       }
       if (code === BUSINESS_EVENT.WEEKLY_RESET) {
         if (BUSINESS_TYPES[this.businessType].income !== 0) {
-          this.incomePercent = 0x64;
+          this.incomePercent = FULL_INCOME_PERCENT;
           // float32 100.0
           this.incomePercentF = FULL_INCOME_PERCENT;
           if (this.owner === 0) {
@@ -624,9 +624,9 @@ export class CBusinessBuilding extends CStaticObject {
       if (this.localRelation === RELATION.UNSEEN) {
         return 0;
       }
-      let height = 0x1c;
+      let height = 28;
       if (this.localRelation !== RELATION.NO_OWNER) {
-        height = 0x2c;
+        height = 44;
       }
       return height;
     }
@@ -873,7 +873,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.accumulatedIncome = 0;
       this.unusedAc = 0;
       this.unusedB0 = 0;
-      this.incomePercent = 0x64;
+      this.incomePercent = FULL_INCOME_PERCENT;
       // float32 100.0
       this.incomePercentF = FULL_INCOME_PERCENT;
       this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;

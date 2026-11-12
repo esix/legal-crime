@@ -93,7 +93,7 @@ function drawRecruitButtons(screen: CGameScreen) {
   if (iconSprite > -1 && screen.recruitButtonSlot > -1) {
     const slotPos = SMALL_BUTTONS[screen.recruitButtonSlot];
     (screen.sprites as CTileSet).drawSprite(iconSprite, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
-    if ((readTickCount() | 0) > ((screen.recruitOrderTick + 0x2710) | 0)) {
+    if ((readTickCount() | 0) > ((screen.recruitOrderTick + 10000) | 0)) {
       screen.recruitButtonSlot = -1;
     }
   } else {

@@ -68,7 +68,7 @@ export class CResidentialBuilding extends CStaticObject {
       //    The original's calls also leave the stack unbalanced, so after a few qualifying
       //    items its registers and locals are corrupted. That corruption is not reproduced; the JS passes
       //    exactly the arguments the compiler pushed for each call.
-      let bestPrice = 0x2710;
+      let bestPrice = 10000;
       let found = 0;
       let bestBusiness: any = 0;                            // uninitialised in the original; only read when found != 0; any as business below
       let price = 0;                            // uninitialised in the original
@@ -99,7 +99,7 @@ export class CResidentialBuilding extends CStaticObject {
     // Original: sub_4025b8 at 0x4025b8
     /** Returns inhabitants * 50 (resident spending); arguments are ignored. */
     getResidentSpending(income: number, unused: number) {
-      return Math.imul(this.inhabitants, 0x32);
+      return Math.imul(this.inhabitants, 50);
     }
 
     // Original: sub_4025f0 at 0x4025f0

@@ -365,7 +365,7 @@ export class CHotelHQ extends CStaticObject {
     getPickHeight() {
       let height = 0;
       if (this.localRelation !== RELATION.UNSEEN) {
-        height = 0x37;
+        height = 55;
       }
       return height;
     }

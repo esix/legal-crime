@@ -656,7 +656,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42e600 at 0x42e600
     getPickHeight() {
-      return 0x1e;
+      return 30;
     }
 
     // Original: sub_42e610 at 0x42e610

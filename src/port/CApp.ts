@@ -321,7 +321,7 @@ export class CApp {
         this.avgFrameMs = 50;
         this.licenceScreen = 0;
         this.hasWon = 0;
-        const defaultVolume = 0xa;
+        const defaultVolume = 10;
         this.soundVolume = defaultVolume;
         this.musicVolume = defaultVolume;
         this.lastAnnounceTick = -10000;                 // the first list-server announcement is due at once
@@ -452,7 +452,7 @@ export class CApp {
         if (pause === 0) {
             return;
         }
-        Sleep(0x3e8);
+        Sleep(1000);
     }
 
     // Original: sub_419f10 at 0x419f10

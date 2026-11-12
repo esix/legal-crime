@@ -408,7 +408,7 @@ export abstract class CMapObject extends CGameObject {
               if ((victim as CStaticObject).getFirstOccupant()) {
                 victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;
               }
-              const scatterRoll = randomBelow(0x64);
+              const scatterRoll = randomBelow(100);
               const scatterChance = this.getScatterChance();
               if (int16(scatterRoll) < int16(scatterChance)) {
                 const aimPos = cellPos;
@@ -439,7 +439,7 @@ export abstract class CMapObject extends CGameObject {
               }
               const dist = this.getDistanceTo(victim);
               if (victim !== this) {
-                const hitRoll = randomBelow(0x64);
+                const hitRoll = randomBelow(100);
                 const hitChance = this.getHitChance(dist);
                 if (!(int16(hitRoll) > int16(hitChance))) {
                   // damage = min + rand(max - min)
