@@ -76,10 +76,11 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
   if (selected.isMobileObject() !== 0) {
     const kind = selected.getKind();
     if (kind === KIND.CHARACTER) {
-      const unitType = (selected as CCharacter).getUnitType();
+      const character = selected as CCharacter;
+      const unitType = character.getUnitType();
       // sprintf with the string as format, no arguments
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, unitType > 0xc ? 0xb : UNIT_NAME_TEXT[unitType]));
-      if ((selected as CCharacter).isDisguised() !== 0) {
+      if (character.isDisguised() !== 0) {
         textBuf += cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xc));   // "(Disguised)"
       }
     } else if (kind === KIND.COP) {
@@ -125,17 +126,18 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
       }
     } else {
       drawInfoText(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x19), INFO_ROW.STATUS, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);   // "Headquarters"
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT)));
+      const player = localPlayer as CLocalPlayer;
+      sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.BOOTLEGGING)), fromDouble(PERCENT)));
       // sprintf(buf, fmt, double)
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1b), sharePercent);   // "Bootlegging: %3.0f%%"
       drawInfoText(textBuf, INFO_ROW.HQ_BOOTLEGGING, FONT.ARIAL16, TEXT_COLOR.GREEN);
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT)));
+      sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.ENTERTAINMENT)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1c), sharePercent);   // "Entertainment: %3.0f%%"
       drawInfoText(textBuf, INFO_ROW.HQ_ENTERTAINMENT, FONT.ARIAL16, TEXT_COLOR.GREEN);
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT)));
+      sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.GAMBLING)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1d), sharePercent);   // "Gambling: %3.0f%%"
       drawInfoText(textBuf, INFO_ROW.HQ_GAMBLING, FONT.ARIAL16, TEXT_COLOR.GREEN);
-      sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT)));
+      sharePercent = toDouble(mul(fromDouble(player.getMarketShare(ILLEGAL_KIND.TROUBLESHOOTING)), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x1e), sharePercent);   // "Troubleshooting: %3.0f%%"
       drawInfoText(textBuf, INFO_ROW.HQ_TROUBLESHOOTING, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
@@ -176,39 +178,42 @@ function drawHealthBar(backBuf: Surface, selected: CMapObject) {
 // drawSelectionInfo: the local player's own object: salary or income, uncollected income and market share, carried money.
 function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
+  // selected, typed for the branches below that find it a unit or a business
+  const character = selected as CCharacter;
+  const business = selected as CBusinessBuilding;
   if (selected.isMobileObject() !== 0) {
-    if ((selected as CCharacter).getSalary() !== 0) {
-      const salary = formatNumberWithSpaces((selected as CCharacter).getSalary());
+    if (character.getSalary() !== 0) {
+      const salary = formatNumberWithSpaces(character.getSalary());
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x21), salary);   // "Salary: $%s"
       drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   } else if (selected.getKind() !== KIND.HQ) {
-    const income = formatNumberWithSpaces((selected as CBusinessBuilding).computeIncome());
+    const income = formatNumberWithSpaces(business.computeIncome());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x22), income);   // "Income: $%s"
     drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
   }
   if (selected.getKind() === KIND.BUSINESS) {
-    const accumulated = formatNumberWithSpaces((selected as CBusinessBuilding).getAccumulatedIncome());
+    const accumulated = formatNumberWithSpaces(business.getAccumulatedIncome());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x23), accumulated);   // "Uncollected: $%s"
-    if ((selected as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.SUPPORT) {
+    if (business.getIllegalKind() !== ILLEGAL_KIND.SUPPORT) {
       drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
     // the market share of the four illegal kinds with a market (illegal kind 1..4)
-    if (!ugt(((selected as CBusinessBuilding).getIllegalKind() - 1) | 0, 3)) {
-      const sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare((selected as CBusinessBuilding).getIllegalKind())), fromDouble(PERCENT)));
+    if (!ugt((business.getIllegalKind() - 1) | 0, 3)) {
+      const sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(business.getIllegalKind())), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x24), sharePercent);   // "Market share: %3.0f%%"
       drawInfoText(textBuf, INFO_ROW.MARKET_SHARE, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
   if (selected.getKind() === KIND.CHARACTER) {
-    if ((selected as CCharacter).getUnitType() === UNIT_TYPE.COLLECTOR) {
-      const carried = formatNumberWithSpaces((selected as CCharacter).getCarriedMoney());
+    if (character.getUnitType() === UNIT_TYPE.COLLECTOR) {
+      const carried = formatNumberWithSpaces(character.getCarriedMoney());
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x25), carried);   // "Money carried: $%s"
       drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
-  if (selected.getKind() === KIND.CHARACTER && (selected as CCharacter).getUnitType() === UNIT_TYPE.THIEF && !((selected as CCharacter).getCarriedMoney() <= 0)) {
-    const carried = formatNumberWithSpaces((selected as CCharacter).getCarriedMoney());
+  if (selected.getKind() === KIND.CHARACTER && character.getUnitType() === UNIT_TYPE.THIEF && !(character.getCarriedMoney() <= 0)) {
+    const carried = formatNumberWithSpaces(character.getCarriedMoney());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x26), carried);   // "Money carried: $%s"
     drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
   }
@@ -278,13 +283,14 @@ export function drawSelectionInfo(screen: CGameScreen) {
   }
   const shiftHeld = isKeyDown(VK_SHIFT) ? 1 : 0;
   const selected = screen.selectionList.seek(LIST_OP.FIRST, 0) as CMapObject;   // the list is not empty (tested above)
-  (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
+  const sprites = screen.sprites as CTileSet;
+  sprites.setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
   if (int16(screen.selectionList.items.getCount()) > 1) {
-    (screen.sprites as CTileSet).drawSprite(HUD_SPRITE.GROUP_PORTRAIT, HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
-    selected.drawGroupPanel(screen.sprites as CTileSet, shiftHeld);
+    sprites.drawSprite(HUD_SPRITE.GROUP_PORTRAIT, HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+    selected.drawGroupPanel(sprites, shiftHeld);
     return;
   }
-  selected.drawInfoPanel(screen.sprites as CTileSet, shiftHeld);
+  selected.drawInfoPanel(sprites, shiftHeld);
   const nameText = format("%s", selected.getTypeName());
   const nameRelation = selected.getLocalRelation();
   drawInfoText(nameText, INFO_ROW.NAME, FONT.ARIAL24_BOLD,
