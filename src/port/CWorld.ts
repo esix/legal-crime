@@ -48,11 +48,11 @@ import { KIND, LIST_INSERT, LIST_OP, MESSAGE_KIND, NOTIFY, PLACEMENT_KIND, RELAT
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
-import { loadEpisode } from "./world/episodeFile.ts";
-import { pickUniqueRandomName } from "./world/names.ts";
-import { chooseStepDirectionTowardGoal, findDetourWaypoint } from "./world/pathfinding.ts";
+import * as episodeFile from "./world/episodeFile.ts";
+import * as names from "./world/names.ts";
+import * as pathfinding from "./world/pathfinding.ts";
 import { packPos, posX, posY, withPosX, withPosY } from "./world/pos.ts";
-import { computeVisibilityArea } from "./world/vision.ts";
+import * as vision from "./world/vision.ts";
 import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CPlayer, CPoliceStation, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication, MapStartPoint } from "./classes.ts";
@@ -166,7 +166,7 @@ export class CWorld {
     }
 
     /** Store episode index and load its episode\epN.epi file (world/episodeFile.ts) */
-    loadEpisode(episode: number, unused: string | 0) { return loadEpisode(this, episode, unused); }
+    loadEpisode(episode: number, unused: string | 0) { return episodeFile.loadEpisode(this, episode, unused); }
 
     // Original: sub_404b50 at 0x404b50
     /** Stores the allied-victory flag checked by the end-of-game test */
@@ -259,12 +259,12 @@ export class CWorld {
     /**
      * The next step toward the goal: a DIRECTION, STEP_RESULT.AT_GOAL or STEP_RESULT.BLOCKED (world/pathfinding.ts).
      */
-    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) { return chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
+    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) { return pathfinding.chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
 
     /**
      * Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts).
      */
-    findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null { return findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
+    findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null { return pathfinding.findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
 
     // Original: sub_437260 at 0x437260
     /** Returns the sync phase interval in ms (initially 1000) */
@@ -586,7 +586,7 @@ export class CWorld {
      * Picks a random name of kind 1..6 not already used by owner's objects, or for NAME_KIND.BOSS by any player
      * (max 5 tries) (world/names.ts)
      */
-    pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) { return pickUniqueRandomName(this, nameKind, owner); }
+    pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) { return names.pickUniqueRandomName(this, nameKind, owner); }
 
     // Original: sub_43b1d8 at 0x43b1d8
     /**
@@ -1072,7 +1072,7 @@ export class CWorld {
     }
 
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
-    computeVisibilityArea(visBuffer: Uint8Array, packedCenter: PackedPos, radius: number) { return computeVisibilityArea(this, visBuffer, packedCenter, radius); }
+    computeVisibilityArea(visBuffer: Uint8Array, packedCenter: PackedPos, radius: number) { return vision.computeVisibilityArea(this, visBuffer, packedCenter, radius); }
 
     /**
      * Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags.
