@@ -1,6 +1,39 @@
 // CPlayer's hourly economy statistics: net and gross income, salary expenses, the per-kind income, market share
 // and income multipliers. No money moves here: businesses accrue income in CBusinessBuilding's income slots,
 // collectors bring it to CPlayer.addIncome, and CCharacter.paySalaryAndHeal pays the salaries.
+// Income vocabulary ("income" names a rate, a money balance and a statistic):
+//   computeIncome()            CBusinessBuilding: the business's income per game week as it stands now, a rate, not
+//                              money. A negative table income (upkeep) is returned unscaled; otherwise the
+//                              BUSINESS_TYPES income * incomePercent / 100, * the condition factor (hit points), * the
+//                              district factor if legal, and for an owned business * the owner's
+//                              kindIncomeMultiplier for its illegal kind.
+//   computeIncomeForType(type) the same for a given business type; computeIncome is its only caller and passes the
+//                              current type.
+//   computeIncomeWithoutOwnerBonus()  computeIncome without the owner's multiplier.
+//   accumulatedIncome          CBusinessBuilding: money earned and not yet collected. Each income slot
+//                              (BUSINESS_EVENT.INCOME_SLOT, about 458 a week) of a type with a positive table income
+//                              adds computeIncome() / 441, if a collector is active, no brownout runs in the block and
+//                              no command runs; for a type with a negative table income the owner pays
+//                              -computeIncome() / 441 per slot instead (spendMoney), with none of these tests.
+//                              setOwner clears it when an unowned business gets an owner.
+//   collectIncome()            returns accumulatedIncome and sets it to 0: the money collector picks it up
+//                              (CCollectorCommand), a thief steals it (CStealCommand), and the weekly reset of an
+//                              unowned business and a sale (rerollAndRelease) throw it away; so does
+//                              CResidentialBuilding.spendAtCheapestBusiness.
+//   addIncome(amount)          CPlayer: money arriving in cash: a collector's or a thief's delivery, the carried money
+//                              of a unit killed by one of the player's objects, a sale price, a CGiveMoneyCommand. With
+//                              netIncome > 0 it first diverts a bribe pool of amount * netIncome / grossIncome.
+//   netIncome                  CPlayer, set below every game hour (PLAYER_EVENT.ECONOMY): a weekly-rate statistic, the
+//                              computeIncome() of the counted businesses minus the salaries of the player's units,
+//                              and minus the debt while cash is negative. No money moves by it. Readers: addIncome,
+//                              spendMoney, the AI, the rank window, the budget panel, the FBI reports and
+//                              CNetIncomeCondition.
+//   grossIncome                CPlayer, set below: the computeIncome() of the counted businesses alone (upkeep
+//                              included). Readers: addIncome and CAIPlayer.updatePlan.
+//   kindIncome[kind]           CPlayer, set below: computeIncomeWithoutOwnerBonus() of the counted businesses, per
+//                              illegal kind; a kind's market share is the player's kindIncome over all players' (a
+//                              total of at least MIN_MARKET_TOTAL).
+// A counted business is one of the player's that has an active collector, no brownout in its block and no command.
 // Not ported: the original's sub_430fc6 (police heat / relief lookups, CPlayer vtable slot 0xb0) is never called.
 // <imports>
 import { int16 } from "../../runtime/mem.ts";

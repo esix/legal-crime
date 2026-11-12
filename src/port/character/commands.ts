@@ -352,8 +352,16 @@ export function onObjectAction(character: CCharacter, eventCode: number, sender:
 }
 
 // Original: sub_42c760 at 0x42c760
-// Default order on a clicked object (a unit or a building): attack an enemy, extort a rival's business, or go there;
-// modifier selects the alternative commands (FORCE_ATTACK / FORCE_GO_TO).
+/**
+ * Default order on a clicked object (a unit or a building): attack an enemy, extort a rival's business, or go there;
+ * modifier selects the alternative commands (FORCE_ATTACK / FORCE_GO_TO).
+ *
+ * A car (CCadillac) inherits this function, but its issueHudCommandAtCell takes only GO_TO (and its
+ * canExecuteCommand only GO_TO and UNLOAD). So with a car selected, a right-click does nothing when it resolves to
+ * ATTACK or EXTORT: on a cell whose HQ or business, or else whose first unit, is not the car owner's (allied and
+ * ownerless ones included; isEnemyAt tests only the owner), and on another owner's or an unowned business. With
+ * shift held (FORCE_GO_TO / FORCE_ATTACK) it never does anything.
+ */
 export function issueOrderOnTarget(character: CCharacter, target: CMapObject, modifier: number) {
   if (character.getUnitType() === UNIT_TYPE.THIEF) {
     const pos = target.getPosition();

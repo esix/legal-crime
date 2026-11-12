@@ -1,5 +1,21 @@
 // CWorld's line of sight: the visibility mask of the cells a unit or building sees around its cell, by
 // precomputed shapes (radius 3, 4, 8, 9) or by ring-by-ring occlusion.
+//
+// A unit's vision radius, and what depends on it:
+//   - UNIT_TYPES (gameData.ts) gives each type visionRadius (standing or fighting) and walkVisionRadius (walking).
+//     CCharacter.getVisionRadius picks one by actionState and shrinks visionRadius during the death animation (never
+//     below 1). Buildings use 4 (CHotelHQ, CBusinessBuilding).
+//   - The unit's visionMask is allocated once, by the CCharacter constructor: (2R+1)^2 bytes for R =
+//     getMaxVisionRadius(), the larger of the two type radii. The current radius must never exceed R.
+//   - updateVisionMask (character/perception.ts) recomputes the mask with computeVisibilityArea below when the unit's
+//     cell or its current radius changed, and keeps that radius in visionMaskRadius.
+//   - findTargets (perception.ts) walks the square of the current radius and reads the mask with a row stride of
+//     2 * radius + 1: what the unit reveals (fog of war) and what it can pick as a target.
+//   - isTargetInRange (character/combat.ts) checks the target's mask cell against the bounds of R but indexes with the
+//     stride of visionMaskRadius (its Original bug note), then compares the distance with UNIT_TYPES range.
+//   - computeVisibilityArea draws radius 3, 4, 8 and 9 from precomputed shapes (the disc dx^2 + dy^2 < r^2) and every
+//     other radius by the ring path (sqrt(dx^2 + dy^2) <= r), so the two give different discs. The shipped types use
+//     3, 6, 7, 8 and 9: radius 6 and 7 take the ring path, and so do most radii a dying unit passes through.
 // <imports>
 import { G } from "../../runtime/globals.ts";
 import { cbyte, int16 } from "../../runtime/mem.ts";

@@ -482,7 +482,10 @@ export class CCharacter extends CMobileObject {
     /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
     onObjectAction(eventCode: number, sender: CPlayer | 0) { onObjectAction(this, eventCode, sender); }
 
-    /** The default order on a clicked object; the modifier picks the forced one (character/commands.ts). */
+    /**
+     * The default order on a clicked object; the modifier picks the forced one (character/commands.ts, which also
+     * says why a car ignores most of these orders).
+     */
     issueOrderOnTarget(target: CMapObject, modifier: number) { issueOrderOnTarget(this, target, modifier); }
 
     // Original: sub_42c868 at 0x42c868
