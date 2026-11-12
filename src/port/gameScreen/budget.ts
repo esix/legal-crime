@@ -38,18 +38,32 @@ const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
 
 // Original: sub_409c60 at 0x409c60
 // changedIndex is the slider that was changed. Converts the five slider values to percentages (piecewise-linear,
-// SLIDER_CURVE), rescales the other four so the total is 100, converts them back, and (if
-// pushToWorld) stores the percentages in the world.
+// SLIDER_CURVE; slidersToPercents), rescales the other four so the total is 100 (rescaleOtherSliders,
+// addRoundingRemainder), converts them back (percentsToSliders), and (if pushToWorld) stores the percentages in the
+// world.
 // Original bug: changedIndex outside 0..4 makes the original read and write other stack locals; that cannot be
 // represented here. Callers pass activeSlider.
 /** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
 export function rebalanceSliders(screen: CGameScreen, changedIndex: number, pushToWorld: number): void {
-  let st;
+  const percents = [0, 0, 0, 0, 0];                     // every entry is written by slidersToPercents
+  const total = slidersToPercents(screen, changedIndex, percents);
+  const remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[changedIndex | 0])));
+  rescaleOtherSliders(changedIndex, percents, total, remaining);
+  addRoundingRemainder(changedIndex, percents);
+  percentsToSliders(screen, changedIndex, percents);
+  if (pushToWorld !== 0) {
+    let i = 0;
+    do {
+      screen.world.setBribeSharePercent(i, percents[i]);
+      i = i + 1;
+    } while (i < 5);
+  }
+}
+
+// rebalanceSliders: converts the five slider pixel values to percentages in percents; returns the sum of all but the
+// changed one (float32).
+function slidersToPercents(screen: CGameScreen, changedIndex: number, percents: number[]): number {
   let total = 0;
-  const percents = [0, 0, 0, 0, 0];                     // every entry is written by the first loop
-  let remaining = 0;
-  let shareBefore = 0;
-  let shareAfter = 0;
   let i = 0;
   do {
     const px = screen.sliderValues[i] | 0;
@@ -63,7 +77,16 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
     }
     i = i + 1;
   } while (i < 5);
-  remaining = toFloat32(sub(fromDouble(SLIDER_CURVE.totalPercent), fromDouble(percents[changedIndex | 0])));
+  return total;
+}
+
+// rebalanceSliders: scales the other four percentages so that they sum to remaining (100 minus the changed one), or,
+// when their sum (total) is not positive, gives each a quarter of remaining.
+function rescaleOtherSliders(changedIndex: number, percents: number[], total: number, remaining: number) {
+  let st;
+  let shareBefore = 0;
+  let shareAfter = 0;
+  let i;
   if (total > 0) {
     i = 0;
     if ((changedIndex | 0) > i) {
@@ -101,7 +124,13 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
       } while (i < 5);
     }
   }
-  total = 0;
+}
+
+// rebalanceSliders: sums the five percentages again and adds what is missing to 100 to the slider after the changed
+// one (slider 0 after slider 4).
+function addRoundingRemainder(changedIndex: number, percents: number[]) {
+  let st;
+  let total = 0;
   for (let k = 0; k < 5; k++) {
     total = toFloat32(add(fromDouble(percents[k]), fromDouble(total)));
   }
@@ -118,8 +147,12 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
       percents[0] = toFloat32(st);
     }
   }
+}
+
+// rebalanceSliders: converts the percentages of all but the changed slider back to pixel values in sliderValues.
+function percentsToSliders(screen: CGameScreen, changedIndex: number, percents: number[]) {
   const values = screen.sliderValues;
-  i = 0;
+  let i = 0;
   do {
     if (i !== (changedIndex | 0)) {
       let segment = 0;
@@ -130,13 +163,6 @@ export function rebalanceSliders(screen: CGameScreen, changedIndex: number, push
     }
     i = i + 1;
   } while (i < 5);
-  if (pushToWorld !== 0) {
-    i = 0;
-    do {
-      screen.world.setBribeSharePercent(i, percents[i]);
-      i = i + 1;
-    } while (i < 5);
-  }
 }
 
 // A slider's pixel value px, in curve segment `segment`, as a percentage (float32). Segment 0 starts at 0 pixels and
