@@ -2,7 +2,7 @@
 // menu and sub-windows. CURSOR_BY_COMMAND holds the cursor of each armed command (a jump table in the original).
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, int16, pack16, setHi16, setLo16, ugt, uint16 } from "../../runtime/mem.ts";
+import { int16, ugt, uint16 } from "../../runtime/mem.ts";
 import { MK_SHIFT, VK_SHIFT } from "../../runtime/winsdk.ts";
 import { playGameSound } from "../app.ts";
 import { CAllyWindow, CInfoWindow, CMessageSendWindow, CMoneyWindow, CObjectActionCommand, CRankWindow, CTileSet, INFO_WINDOW_MODE } from "../classes.ts";
@@ -13,6 +13,7 @@ import { KIND, LIST_OP, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { isKeyDown } from "../keyState.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
+import { packPos, posX, posY, withPosX, withPosY } from "../world/pos.ts";
 import { rebalanceSliders } from "./budget.ts";
 import { FIRST_SMALL_BUTTON, HUD, LARGE_BUTTONS, MENU_HOVER, MENU_ITEMS, SLIDERS, SLIDER_HIT_RECTS } from "./layout.ts";
 import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts";
@@ -368,27 +369,27 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   }
   let clickCell = cell;
   // clamp negative halves to 0
-  if (int16(clickCell) < 0) {
-    clickCell = setLo16(clickCell, 0);
+  if (posX(clickCell) < 0) {
+    clickCell = withPosX(clickCell, 0);
   }
-  if (highInt16(clickCell) < 0) {
-    clickCell = setHi16(clickCell, 0);
+  if (posY(clickCell) < 0) {
+    clickCell = withPosY(clickCell, 0);
   }
-  if (!(int16(screen.world.getMapWidth()) > int16(clickCell))) {
-    clickCell = setLo16(clickCell, (screen.world.getMapWidth() + 0xffff) | 0);
+  if (!(int16(screen.world.getMapWidth()) > posX(clickCell))) {
+    clickCell = withPosX(clickCell, (screen.world.getMapWidth() + 0xffff) | 0);
   }
-  if (!(int16(screen.world.getMapHeight()) > highInt16(clickCell))) {
-    clickCell = setHi16(clickCell, (screen.world.getMapHeight() + 0xffff) | 0);
+  if (!(int16(screen.world.getMapHeight()) > posY(clickCell))) {
+    clickCell = withPosY(clickCell, (screen.world.getMapHeight() + 0xffff) | 0);
   }
-  const cellX = int16(clickCell);
+  const cellX = posX(clickCell);
   if (cellX < 0) {
     return 0;
   }
-  const cellY = highInt16(clickCell);
+  const cellY = posY(clickCell);
   if (cellY < 0) {
     return 0;
   }
-  if (int16(screen.world.getMapWidth()) <= int16(clickCell)) {
+  if (int16(screen.world.getMapWidth()) <= posX(clickCell)) {
     return 0;
   }
   if (int16(screen.world.getMapHeight()) <= cellY) {
@@ -467,7 +468,7 @@ function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: bool
     const half = (((localX - overflow) | 0) / 2) | 0;
     cellY = (mapHeight - half) | 0;
   }
-  return pack16((localY - cellY) | 0, cellY);
+  return packPos((localY - cellY) | 0, cellY);
 }
 
 // onLeftButtonDown, part 4: a message icon, then the map view: start a rubber band, or issue the armed command at
@@ -477,7 +478,7 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
   if (!(x <= 5) && !(x >= 0x15) && !(y <= HUD.menuButton.bottom)) {
     const row = (((y - HUD.menuButton.bottom) | 0) / 0x10) | 0;
     const messageCell = screen.messageLog.getMessageCell(row);
-    if (!(int16(messageCell) < 0) && !(highInt16(messageCell) < 0)) {
+    if (!(posX(messageCell) < 0) && !(posY(messageCell) < 0)) {
       centerViewOnCell(screen, messageCell);
       selectOnly(screen, screen.world.getObjectById(screen.world.getCellObjectId(messageCell)) as CStaticObject);
       return 0;
@@ -799,8 +800,8 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     const big = int16(screen.world.getMapWidth()) > 0x64;
     const cell = minimapPointToCell(screen, mx, uint16(mouseY), big);
     if (cell === null) return;
-    const cellX = int16(cell);                         // target cell x
-    const cellY = highInt16(cell);                     // target cell y
+    const cellX = posX(cell);                         // target cell x
+    const cellY = posY(cell);                     // target cell y
     if (cellX < 0) return;
     if (cellY < 0) return;
     if (int16(screen.world.getMapWidth()) <= cellX) return;
@@ -808,7 +809,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
     if (unit !== 0) {
       if (unit.isMobileObject() !== 0) {
-        const cell = screen.world.getCellObjectId(pack16(cellX, cellY));
+        const cell = screen.world.getCellObjectId(packPos(cellX, cellY));
         screen.markedObject = screen.world.getObjectById(cell) as CStaticObject;
         screen.markerAnimFrame = 0;
       }
@@ -817,7 +818,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
       return;
     }
     do {
-      const cell = screen.world.getCellObjectId(pack16(cellX, cellY));
+      const cell = screen.world.getCellObjectId(packPos(cellX, cellY));
       const target = screen.world.getObjectById(cell);
       unit.issueOrderOnTarget(target, shiftHeld);
       unit = screen.selectionList.seek(LIST_OP.NEXT, 0);

@@ -3,14 +3,16 @@
 // <imports>
 import { frameRect } from "../../host/draw.ts";
 import { G } from "../../runtime/globals.ts";
-import { highInt16, highUint16, int16, pack16, setHi16, setLo16, uint16 } from "../../runtime/mem.ts";
+import { int16, uint16 } from "../../runtime/mem.ts";
 import { VK_PRIOR } from "../../runtime/winsdk.ts";
 import { CTileSet } from "../classes.ts";
 import { format } from "../crt.ts";
 import { MAP_SPRITE } from "../hudIds.ts";
 import { KIND, LIST_OP, RELATION, UNIT_TYPE } from "../ids.ts";
+import { packPos, posX, posXu, posY, posYu, withPosX, withPosY } from "../world/pos.ts";
 import { MAP_VIEW, TILE } from "./layout.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
+import type { PackedPos } from "../world/pos.ts";
 // </imports>
 import type { CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -18,13 +20,13 @@ import type { Surface } from "../../host/display.ts";
 // Original: sub_414a30 at 0x414a30
 // cell is packed (x low 16 bits, y high 16 bits). (The original stores x and y through pointers and returns y.)
 /** Projects a packed map cell to map-space screen coordinates. */
-export function cellToScreen(screen: CGameScreen, cell: number): { x: number; y: number } {
+export function cellToScreen(screen: CGameScreen, cell: PackedPos): { x: number; y: number } {
   let coord = int16(screen.world.getHalfMapWidth());
   coord = Math.imul(coord, TILE.stepX);
-  const cellX = int16(cell);
+  const cellX = posX(cell);
   let term = Math.imul(cellX, TILE.halfWidth);
   coord = (coord + term) | 0;
-  const cellY = highInt16(cell);
+  const cellY = posY(cell);
   term = Math.imul(cellY, TILE.halfWidth);
   const x = (coord - term) | 0;
   let y = cellX + cellY;
@@ -45,14 +47,14 @@ export function viewY(screen: CGameScreen, y: number): number {
 // Original: sub_414a94 at 0x414a94
 // (The original stores the cell through a pointer and returns the x quotient.)
 /** Projects a map-space screen point to a packed map cell (x low 16 bits, y high 16 bits). */
-export function screenToCell(screen: CGameScreen, screenX: number, screenY: number): number {
+export function screenToCell(screen: CGameScreen, screenX: number, screenY: number): PackedPos {
   const halfX = (screenX / 2) | 0;
   const rowOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.height);
   const cellY = (((rowOrigin + ((screenY - halfX) | 0)) | 0) / TILE.height) | 0;
   const rowStart = Math.imul(int16(cellY), TILE.height);
   const columnOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.stepX);
   const cellX = (((((rowStart + ((screenX - columnOrigin) | 0)) | 0) + TILE.halfHeight) | 0) / TILE.height) | 0;
-  return pack16(cellX, cellY);
+  return packPos(cellX, cellY);
 }
 
 // Original: sub_40f701 at 0x40f701
@@ -67,16 +69,16 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
     const worldY = (screenY - screen.mapViewTop + screen.scrollY) | 0;
     const worldX = (screenX - screen.mapViewLeft + screen.scrollX) | 0;
     let cell = screenToCell(screen, worldX, worldY);
-    if (int16(cell) < 0) {
+    if (posX(cell) < 0) {
         return cellObj;
     }
-    if (highInt16(cell) < 0) {
+    if (posY(cell) < 0) {
         return cellObj;
     }
-    if (int16(screen.world.getMapWidth()) <= int16(cell)) {
+    if (int16(screen.world.getMapWidth()) <= posX(cell)) {
         return cellObj;
     }
-    if (int16(screen.world.getMapHeight()) <= highInt16(cell)) {
+    if (int16(screen.world.getMapHeight()) <= posY(cell)) {
         return cellObj;
     }
     // any: a cell's static object, then the mobiles in it
@@ -114,9 +116,9 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
     let stepCellObj;
     do {
         if (stepX !== 0) {
-            cell = setLo16(cell, int16(cell) + 1);
+            cell = withPosX(cell, posX(cell) + 1);
         } else {
-            cell = setHi16(cell, highInt16(cell) + 1);
+            cell = withPosY(cell, posY(cell) + 1);
         }
         stepX = (1 - stepX) | 0;
         if (screen.world.isCellInMapBounds(cell) !== 0) {
@@ -353,24 +355,24 @@ function drawMapCells(screen: CGameScreen) {
   const startX = (viewRightX + ((halfTileW - (viewRightX % halfTileW)) | 0)) | 0;
   const endX = (((viewLeftX - (viewLeftX % TILE.stepX)) | 0) - TILE.stepX) | 0;
   const startY = (((viewTopY - (viewTopY % TILE.halfHeight)) | 0) - TILE.height) | 0;
-  let posY = startY;
-  let posX = 0;
+  let tileY = startY;
+  let tileX = 0;
   // packed map cell (x | y<<16)
   let rowCell = 0;
   rowCell = screenToCell(screen, startX, startY);
-  if (posY <= endY) {
+  if (tileY <= endY) {
     do {
       let cell = rowCell;
       if (stepX === 0) {
-        rowCell = setLo16(rowCell, uint16(rowCell) + 1);
+        rowCell = withPosX(rowCell, posXu(rowCell) + 1);
       } else {
-        rowCell = setHi16(rowCell, highUint16(rowCell) + 1);
+        rowCell = withPosY(rowCell, posYu(rowCell) + 1);
       }
       stepX ^= 1;
-      ({ x: posX, y: posY } = cellToScreen(screen, cell));
-      let drawY = viewY(screen, posY);
-      let drawX = viewX(screen, posX);
-      if (posX >= endX) {
+      ({ x: tileX, y: tileY } = cellToScreen(screen, cell));
+      let drawY = viewY(screen, tileY);
+      let drawX = viewX(screen, tileX);
+      if (tileX >= endX) {
         do {
           if (screen.world.isCellInMapBounds(cell) !== 0) {
             const objectId = screen.world.getCellObjectId(cell);
@@ -379,14 +381,14 @@ function drawMapCells(screen: CGameScreen) {
             cellObj.draw(screen.sprites as CTileSet, drawX, drawY, cell, screen.isAnimFrameDue);
           }
           const tileStepX = TILE.stepX;
-          posX = (posX - tileStepX) | 0;
+          tileX = (tileX - tileStepX) | 0;
           drawX = (drawX - tileStepX) | 0;
-          cell = setLo16(cell, uint16(cell) - 1);
-          cell = setHi16(cell, highUint16(cell) + 1);
-        } while (posX >= endX);
+          cell = withPosX(cell, posXu(cell) - 1);
+          cell = withPosY(cell, posYu(cell) + 1);
+        } while (tileX >= endX);
       }
-      posY = (posY + TILE.halfHeight) | 0;
-    } while (posY <= endY);
+      tileY = (tileY + TILE.halfHeight) | 0;
+    } while (tileY <= endY);
   }
 }
 

@@ -4,9 +4,10 @@
 // <imports>
 import { rgbaFromRgb565 } from "../../host/colors.ts";
 import { G } from "../../runtime/globals.ts";
-import { highInt16, int16, pack16 } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { CTileSet, Rect } from "../classes.ts";
 import { KIND, LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
+import { packPos, posX, posY } from "../world/pos.ts";
 import { HUD, TILE } from "./layout.ts";
 // </imports>
 import type { CCharacter, CGameScreen, CLocalPlayer, CMapObject, CStaticObject, CWorld } from "../classes.ts";
@@ -81,16 +82,16 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
   const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
     let cellObj: CStaticObject | 0;
     let kind;
-    if (screen.world.isCellInMapBounds(pack16(cellX, cellY)) !== 0) {
-      cellObj = screen.world.getObjectById(screen.world.getCellObjectId(pack16(cellX, cellY))) as CStaticObject;
+    if (screen.world.isCellInMapBounds(packPos(cellX, cellY)) !== 0) {
+      cellObj = screen.world.getObjectById(screen.world.getCellObjectId(packPos(cellX, cellY))) as CStaticObject;
       kind = cellObj.getKind();
     } else {
       cellObj = 0;
       kind = KIND.ROAD;
     }
     const nextX = (cellX + 1) & 0xffff;
-    if (screen.world.isCellInMapBounds(pack16(nextX, cellY)) !== 0) {
-      const nextObj = screen.world.getObjectById(screen.world.getCellObjectId(pack16(nextX, cellY))) as CStaticObject;
+    if (screen.world.isCellInMapBounds(packPos(nextX, cellY)) !== 0) {
+      const nextObj = screen.world.getObjectById(screen.world.getCellObjectId(packPos(nextX, cellY))) as CStaticObject;
       if (!cellObj) {
         cellObj = nextObj;
       }
@@ -155,7 +156,7 @@ export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
   const originY = Math.trunc((pixels.height - mapSpan) / 2);
   const halfSpan = Math.trunc(mapSpan / 2);
   const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
-    const cell = screen.world.getObjectById(screen.world.getCellObjectId(pack16(cellX, cellY))) as CStaticObject;
+    const cell = screen.world.getObjectById(screen.world.getCellObjectId(packPos(cellX, cellY))) as CStaticObject;
     const kind = cell.getKind();
     if (kind === KIND.ROAD) {
       pixels.set(x, y, colors[5]);
@@ -212,8 +213,8 @@ export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRe
     const objList = screen.world.getCategoryList(list);
     for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
       const pos = mapObject.getPosition();
-      const halfCellY = Math.trunc(highInt16(pos) / 2);
-      const halfCellX = Math.trunc(int16(pos) / 2);
+      const halfCellY = Math.trunc(posY(pos) / 2);
+      const halfCellX = Math.trunc(posX(pos) / 2);
       const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, screen.world, colors);
       if (color !== null) {
         pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
@@ -245,8 +246,8 @@ export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
     const objList = screen.world.getCategoryList(list);
     for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
       const pos = mapObject.getPosition();
-      const cellX = int16(pos);
-      const cellY = highInt16(pos);
+      const cellX = posX(pos);
+      const cellY = posY(pos);
       const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, screen.world, colors);
       if (color !== null) {
         const x = originX + halfSpan - cellY + cellX;

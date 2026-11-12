@@ -2,7 +2,7 @@
 // the HUD and the map, and the text-entry prompt.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, int16, pack16, setHi16, setLo16, ugt } from "../../runtime/mem.ts";
+import { int16, ugt } from "../../runtime/mem.ts";
 import { GetCursorPos } from "../../runtime/win32.ts";
 import { toDouble } from "../../runtime/x87.ts";
 import { playGameSound } from "../app.ts";
@@ -12,10 +12,12 @@ import { UNIT_COMMAND } from "../hudIds.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, KIND, LIST_OP, MESSAGE_KIND, RELATION, WORLD_LIST } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
+import { packPos, posX, posY, withPosX, withPosY } from "../world/pos.ts";
 import { CHAT_TARGET } from "./chatEntry.ts";
 import { HUD, SLIDERS } from "./layout.ts";
 import { cellToScreen, findObjectAtScreen, viewX, viewY } from "./mapView.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
+import type { PackedPos } from "../world/pos.ts";
 // </imports>
 import type { CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
@@ -97,8 +99,8 @@ function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts:
 // (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; MESSAGE_KIND.CHAT plays Message.wav. Appends the message to
 // messageLog.
 /** Appends a message to the log, defaulting position to the HQ and playing a sound for a chat line. */
-export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, position: number) {
-  if (int16(position) < 0 || highInt16(position) < 0) {
+export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, position: PackedPos) {
+  if (posX(position) < 0 || posY(position) < 0) {
     const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
     let object = list.seek(LIST_OP.FIRST, 0);
     if (object !== 0 && object.getKind() !== KIND.HQ) {
@@ -110,8 +112,8 @@ export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, p
     if (object !== 0) {
       position = object.getPosition();
     } else {
-      position = setLo16(position, 0);
-      position = setHi16(position, 0);
+      position = withPosX(position, 0);
+      position = withPosY(position, 0);
     }
   }
   if (kind === MESSAGE_KIND.CHAT) {
@@ -139,7 +141,7 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
   const posHi = noPosition & 0xffff;
   message = format("%s: %s", chat.sender, chat.text);
   // packed posLo | posHi<<16
-  addMessage(screen, MESSAGE_KIND.CHAT, message, pack16(posLo, posHi));
+  addMessage(screen, MESSAGE_KIND.CHAT, message, packPos(posLo, posHi));
 }
 
 // Original: sub_40c2c2 at 0x40c2c2
