@@ -55,7 +55,7 @@ export const CHARACTER_EVENT = {
 
 // exposedTime of an informant (set by the FBI snitch favour, BUILDING_COMMAND.FBI_SNITCH): a time far in the future,
 // so the unit stays exposed, and the exact value isInformant tests.
-export const INFORMANT_EXPOSED_TIME = 0x1e8480;
+export const INFORMANT_EXPOSED_TIME = 2000000;
 
 /**
  * Values of CCharacter.shotEffectFrame: the muzzle flash frame that drawMobile (character/animation.ts) draws and
@@ -116,9 +116,9 @@ export const ORDER_MODE = {
 
 // Game hours (getMinutesPerHour() each) after its last shot during which a unit counts as having fired recently: a
 // disguised unit (and a hit man, always) can be seen, and a hit man deals fixed damage to units on foot.
-const RECENT_SHOT_HOURS = 0x1e;
+const RECENT_SHOT_HOURS = 30;
 // Game hours a disguise lasts.
-const DISGUISE_HOURS = 0x3c;
+const DISGUISE_HOURS = 60;
 // exposedTime of a unit never exposed (the constructor's value): -(SEEN_VISIBLE_MINUTES + 1), so isExposed is 0 at
 // time 0.
 const NEVER_EXPOSED_TIME = -62;

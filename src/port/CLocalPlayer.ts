@@ -14,7 +14,7 @@ const LOCAL_PLAYER_EVENT = {
     BRIBE_ALLOCATION: 0x65,
 } as const;
 // Game hours between two bribe allocation commands.
-const BRIBE_ALLOCATION_HOURS = 0x1e;
+const BRIBE_ALLOCATION_HOURS = 30;
 
 export class CLocalPlayer extends CPlayer {
 
@@ -25,7 +25,7 @@ export class CLocalPlayer extends CPlayer {
       // Divergence: the dividend is (uint32)this, the heap address of the object. JS objects have no address; 0 is
       // used as a stand-in, so the remainder below is always 0.
       const thisAddr = 0;
-      const baseInterval = getMinutesPerHour();           // returns 0x3c
+      const baseInterval = getMinutesPerHour();           // returns 60
       const period = Math.imul(baseInterval, BRIBE_ALLOCATION_HOURS);
       const phase = thisAddr % period;
       const wakeTime = (now + phase) | 0;

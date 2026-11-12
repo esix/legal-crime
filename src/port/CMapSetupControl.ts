@@ -59,14 +59,14 @@ export function copyStartPoints(dst: MapStartPoint[], dstIndex: number, src: Map
 }
 
 // Block records per CMapBlockChunkControl, and start points per CMapStartPointChunkControl.
-const BLOCK_CHUNK_SIZE = 0x14;
-const START_POINT_CHUNK_SIZE = 0x1e;
+const BLOCK_CHUNK_SIZE = 20;
+const START_POINT_CHUNK_SIZE = 30;
 // Capacities of blockRecords and startPoints: loadMapFile fails when a map reaches them.
-const MAX_BLOCK_RECORDS = 0x1388;
-const MAX_START_POINTS = 0xc8;
+const MAX_BLOCK_RECORDS = 5000;
+const MAX_START_POINTS = 200;
 // The map side (XDIM = YDIM) a map file may have.
-const MIN_MAP_SIZE = 0x20;
-const MAX_MAP_SIZE = 0xc8;
+const MIN_MAP_SIZE = 32;
+const MAX_MAP_SIZE = 200;
 
 /**
  * onAfterIssue's loop (two copies in the original): calls issueChunk(first, count) for consecutive chunks of at most

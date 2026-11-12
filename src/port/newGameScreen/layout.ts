@@ -50,8 +50,8 @@ export const STARTING_MONEY_STEP = 50000;
 // The rows of the two setup screens' lists (joinGameScreen uses them too): LIST_ROW_HEIGHT pixels per row and
 // LIST_VISIBLE_ROWS rows in view (a list's scroll range is its item count minus that). A row is drawn while its last
 // pixel line, row top + LIST_ROW_LAST_LINE, lies above the list's bottom edge.
-export const LIST_ROW_HEIGHT = 0xf;
-export const LIST_ROW_LAST_LINE = 0xe;
+export const LIST_ROW_HEIGHT = 15;
+export const LIST_ROW_LAST_LINE = 14;
 export const LIST_VISIBLE_ROWS = 8;
 
 // The game type of an unlicensed game ("Demo game", G.gameTypeNames[5]): it is announced, sent to the players and shown

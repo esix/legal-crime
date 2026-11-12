@@ -55,13 +55,13 @@ const BUSINESS_SEARCH_START_DISTANCE = 10000000;
 // Search radius of findForeignUnitNearBase around the recruit base (float32).
 const FOREIGN_UNIT_DISTANCE = 30;
 // chooseBusinessType affords a business type whose price is below the cash plus this.
-const BUSINESS_BUDGET_SLACK = 0x186a0;
+const BUSINESS_BUDGET_SLACK = 100000;
 // Start value of updatePlan's smallest income gap: 10000000000 truncated to 32 bits.
 const INCOME_GAP_START = 0x540be400;
 // With a foreign unit near the recruit base, the AI recruits while its cash is above -RECRUIT_DEBT_LIMIT.
 const RECRUIT_DEBT_LIMIT = 60000;
 // Net income above which the AI recruits to close the income gap to the local player.
-const RICH_NET_INCOME = 0x1e8480;
+const RICH_NET_INCOME = 2000000;
 // Army strength value per unit type 0..12 (int16 table at 0x491188).
 const UNIT_STRENGTH = [1, 4, 16, 6, 5, 14, 0, 0, 8, 10, 0, 0, 0];
 // updatePlan: the AI is outgunned when the local player's strength + OUTGUNNED_MARGIN exceeds its own; otherwise it

@@ -13,7 +13,7 @@ import { atexit, clock } from "./crt.ts";
 // </imports>
 
 // The highest track count kept (trackCount is clamped to it).
-const MAX_TRACK_COUNT = 0x14;
+const MAX_TRACK_COUNT = 20;
 
 /** CCDAudio.musicMode, the first argument of setMusicMode / setCdMusicMode. Only VICTORY picks a fixed track (2);
  *  the others play a random track (pickNextTrack), so MENU, GAME and DEFEAT sound alike. */

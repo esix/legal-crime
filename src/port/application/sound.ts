@@ -10,9 +10,9 @@ import { appendErrorLog } from "../textLog.ts";
 import type { CApp } from "../classes.ts";
 
 // The number of CApp sound slots (CApp.soundSlots).
-export const SOUND_SLOT_COUNT = 0xcd;
+export const SOUND_SLOT_COUNT = 205;
 // The highest sound / music volume level (CApp.soundVolume, musicVolume and the config's volumes are 0..15).
-export const MAX_VOLUME_LEVEL = 0xf;
+export const MAX_VOLUME_LEVEL = 15;
 
 // Sound file names (0 = no sound) for the SOUND_SLOT_COUNT sound slots. GAME_SOUND_FILES (pointer table at
 // 0x478700) is loaded for the game (mode 1): "Click.wav", "Crash.wav", 0, "Bang.wav", ...

@@ -1,6 +1,6 @@
 // Game-event scheduler with 10-minute resolution (extends CScheduler): a time wheel of 6 slots per hour,
-// 0x90 buckets per day. slotPages is an array of 5 pages; each page is an array of 0x174 days (0 = not allocated);
-// each day is an array of 0x90 CCoarseSchedulerBucket event lists, indexed by hour * 6 + slot.
+// 144 buckets per day. slotPages is an array of 5 pages; each page is an array of 372 days (0 = not allocated);
+// each day is an array of 144 CCoarseSchedulerBucket event lists, indexed by hour * 6 + slot.
 // Original: vtable 0x477844, size 0x30.
 // <imports>
 import { NULL, int16, localRef } from "../runtime/mem.ts";
@@ -17,7 +17,7 @@ const SLOTS_PER_HOUR = 6;
 // The last slot of an hour.
 const LAST_SLOT = 5;
 // Buckets of a day: one per slot (24 * 6).
-const SLOT_BUCKETS_PER_DAY = 0x90;
+const SLOT_BUCKETS_PER_DAY = 144;
 // Minutes per slot.
 const MINUTES_PER_SLOT = 10;
 
@@ -87,8 +87,8 @@ export class CCoarseScheduler extends CScheduler {
                 this.currentSlot = 0;
                 this.currentHour = (this.currentHour + 1) >>> 0;
                 if (this.currentHour > SCHED_LAST_HOUR) {
-                    // Original bug: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
-                    // the 0x174-entry page; here that key is absent and tests as 0.
+                    // Original bug: after the "Full year" wrap currentDay exceeds 371 and the original reads past
+                    // the 372-entry page; here that key is absent and tests as 0.
                     if (this.slotPages[0][this.currentDay]) {
                         destroyCoarseSchedulerDayLists(this.slotPages[0][this.currentDay] as CCoarseSchedulerBucket[]);
                         crtOperatorDelete(this.slotPages[0][this.currentDay]);

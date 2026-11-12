@@ -55,7 +55,7 @@ const UNOWNED_SPRITE = 0xdc8;
 const UNOWNED_FRAMES_SPRITE = 0x70a;
 // Building sprites (of businesses and, in CHotelHQ.draw, HQs) are drawn this many pixels from the cell's bottom; an
 // unowned business uses UNOWNED_Y_OFFSET.
-export const BUILDING_Y_OFFSET = -0x1e;
+export const BUILDING_Y_OFFSET = -30;
 const UNOWNED_Y_OFFSET = -15;
 
 // Original: sub_422276 at 0x422276

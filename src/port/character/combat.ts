@@ -20,8 +20,8 @@ import { posX, posY } from "../world/pos.ts";
 import type { CCharacter, CMapObject, CPlayer, CStaticObject, TypeTable } from "../classes.ts";
 
 // The fixed damage of a UNIT_TYPE.HITMAN that fired within RECENT_SHOT_HOURS, against units on foot.
-const HITMAN_FIXED_MIN_DAMAGE = 0x14;
-const HITMAN_FIXED_MAX_DAMAGE = 0x1e;
+const HITMAN_FIXED_MIN_DAMAGE = 20;
+const HITMAN_FIXED_MAX_DAMAGE = 30;
 // Shot sound per unit type 0..12.
 const UNIT_SHOT_SOUNDS = [
     SOUND.HIT, SOUND.GUN, SOUND.MACHGUN, SOUND.BANG, SOUND.RIFLE, SOUND.CAR_GO, SOUND.MACHGUN, SOUND.HIT,

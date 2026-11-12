@@ -5,6 +5,6 @@
  * The height of one row of a screen's button picture (buttonSurface): the screens cut a button's normal, hovered and
  * pressed images from rows of this height.
  */
-export const BUTTON_HEIGHT = 0x2a;
+export const BUTTON_HEIGHT = 42;
 /** How long (ms) a screen shows a pressed button (Sleep after drawing it) before its click handler returns. */
 export const BUTTON_PRESS_MS = 250;

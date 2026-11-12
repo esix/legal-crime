@@ -40,7 +40,7 @@ const BUSINESS_EVENT = {
 // Quirk of the original: not the number of slots in a week. A slot is a week / 441, truncated to 22 game minutes
 // (incomeSlotLength), so a week holds about 458 slots, and each still adds or costs income / 441 (onIncomeSlotEvent).
 // A business really earns (or costs) about 3.9% more than its table income, and more than netIncome and grossIncome show.
-const INCOME_WEEK_DIVISOR = 0x1b9;
+const INCOME_WEEK_DIVISOR = 441;
 
 // Full income percent (float32 100).
 const FULL_INCOME_PERCENT = 100;

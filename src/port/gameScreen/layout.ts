@@ -16,16 +16,16 @@ export const TILE = {
 // view, the width and height the margins are subtracted from (twice each), and the margin step of the zoom keys
 // (zoomViewByKey).
 export const MAP_VIEW = {
-  FULL_WIDTH: 0x320,
-  FULL_HEIGHT: 0x17c,
-  MIN_WIDTH: 0x190,
-  MIN_HEIGHT: 0xc8,
-  MAX_LEFT: 0xc8,
-  MAX_TOP: 0x64,
-  MARGIN_BASE_WIDTH: 0x320,
-  MARGIN_BASE_HEIGHT: 0x190,
-  ZOOM_STEP_X: 0x28,
-  ZOOM_STEP_Y: 0x14,
+  FULL_WIDTH: 800,
+  FULL_HEIGHT: 380,
+  MIN_WIDTH: 400,
+  MIN_HEIGHT: 200,
+  MAX_LEFT: 200,
+  MAX_TOP: 100,
+  MARGIN_BASE_WIDTH: 800,
+  MARGIN_BASE_HEIGHT: 400,
+  ZOOM_STEP_X: 40,
+  ZOOM_STEP_Y: 20,
 };
 
 // HUD rectangles {left, top, right, bottom} (inclusive bounds in the hit tests).
@@ -68,7 +68,7 @@ export const MENU_HOVER = { CLOSED: -1, NONE: 0, ALLIES: 1, MESSAGE: 2, RANK: 3,
 
 // Pics\Menu.bmp holds the open menu as a grid of pictures, 4 to a row: the picture of hoveredMenuButton h is in
 // column h % 4 and row h / 4 (drawMenuStrip).
-export const MENU_PICTURE = { width: 0x5c, height: 0x6c, columns: 4 };
+export const MENU_PICTURE = { width: 92, height: 108, columns: 4 };
 
 // Items of the drop-down game menu {left, top, right, bottom}, with the hoveredMenuButton value of each.
 // Table at 0x476c48 (in this order: restart, allies, message, rank, money, help, quit).

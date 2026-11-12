@@ -1,5 +1,5 @@
 // The world's event scheduler: a time wheel with one bucket (an event list) per game minute. Storage is 5 pages of
-// 0x174 day slots; a day slot is 0 or an array of 0x5a0 (24 * 60) CSchedulerBucket objects, allocated when the first
+// 372 day slots; a day slot is 0 or an array of 1440 (24 * 60) CSchedulerBucket objects, allocated when the first
 // event of that day is scheduled and freed when the day has passed. Only page 0 is used for scheduling; a second
 // cursor (page/day/hour/minute) is used to count pending events.
 // Original: vtable 0x477808, size 0x28.
@@ -17,21 +17,21 @@ import type { CGameObject } from "./classes.ts";
 /** Pages of day slots (only page 0 is scheduled into). */
 export const SCHED_PAGE_COUNT = 5;
 /** Day slots per page. */
-export const SCHED_DAYS_PER_PAGE = 0x174;
+export const SCHED_DAYS_PER_PAGE = 372;
 /** The last day slot of a page. */
-export const SCHED_LAST_DAY = 0x173;
+export const SCHED_LAST_DAY = 371;
 /** The last hour of a day (hours 0..23). */
-export const SCHED_LAST_HOUR = 0x17;
+export const SCHED_LAST_HOUR = 23;
 /** Minutes per hour. */
-export const SCHED_MINUTES_PER_HOUR = 0x3c;
+export const SCHED_MINUTES_PER_HOUR = 60;
 /** Seconds per minute: game minutes are converted for gmtime. */
-export const SCHED_SECONDS_PER_MINUTE = 0x3c;
+export const SCHED_SECONDS_PER_MINUTE = 60;
 /** The size of a bucket object in the original (passed to crtVecCtor / crtVecDtor). */
 export const SCHED_BUCKET_SIZE = 0x14;
 // Buckets of a day: one per minute (24 * 60).
-const MINUTE_BUCKETS_PER_DAY = 0x5a0;
+const MINUTE_BUCKETS_PER_DAY = 1440;
 // The last minute of an hour.
-const LAST_MINUTE = 0x3b;
+const LAST_MINUTE = 59;
 
 // vtable 0x477808
 export class CScheduler {
@@ -103,8 +103,8 @@ export class CScheduler {
                 this.currentMinute = 0;
                 this.currentHour = (this.currentHour + 1) >>> 0;
                 if (this.currentHour > SCHED_LAST_HOUR) {
-                    // Original bug: after the "Full year" wrap currentDay exceeds 0x173 and the original reads past
-                    // the 0x174-entry page; here that key is absent and tests as 0.
+                    // Original bug: after the "Full year" wrap currentDay exceeds 371 and the original reads past
+                    // the 372-entry page; here that key is absent and tests as 0.
                     if (this.pages[0][this.currentDay]) {
                         destroySchedulerDayLists(this.pages[0][this.currentDay] as CSchedulerBucket[]);
                         crtOperatorDelete(this.pages[0][this.currentDay]);

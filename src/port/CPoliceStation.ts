@@ -61,8 +61,8 @@ export function findNearestPoliceStation(world: CWorld, from: CMapObject): CPoli
 
 // A patrol goes PATROL_DISTANCE cells from the station in one of the four directions and up to PATROL_SPREAD - 1
 // cells across it, starting PATROL_DISTANCE cells to one side.
-const PATROL_DISTANCE = 0x19;
-const PATROL_SPREAD = 0x32;
+const PATROL_DISTANCE = 25;
+const PATROL_SPREAD = 50;
 
 // vtable 0x47cc3c
 export class CPoliceStation extends CStaticObject {

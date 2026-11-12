@@ -14,7 +14,7 @@ import { TextFile, writeTextFile } from "./gameFiles.ts";
 export const CONFIG_FILE_PATH = "Capone.config";
 
 // The largest view inset (the map view border; the preferences slider shows MAX_VIEW_INSET - inset).
-export const MAX_VIEW_INSET = 0xc8;
+export const MAX_VIEW_INSET = 200;
 
 /** Indices of commSettings, the network tuning values (getCommSetting). */
 export const COMM_SETTING = {

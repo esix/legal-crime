@@ -29,19 +29,19 @@ import type { CApp, CTextWidget } from "../classes.ts";
 const LEFT_GAME_NOTICE_FLUSH_MS = 1000;
 // retuneFrameTimer: the sample counts it waits for, its clamps, and the 1011 "milliseconds per second" the original
 // uses (1011, not 1000) to turn a period into ticks per second and back.
-const MIN_SYNC_SAMPLES = 0xf;
-const MIN_FRAME_SAMPLES = 0xa;
-const MIN_FRAME_MS = 0x32;
-const MIN_SCHEDULER_TIME_SUM = 0xa;
-const MIN_SCHEDULER_STEP_MS = 0xa;
-const MS_PER_SECOND = 0x3e8;
-const SCHEDULER_MARGIN_MS = 0x32;
-const SPREAD_SCHEDULER_MS = 0xf;                // a longer average scheduler step is spread over the frames
-const PERIOD_SLACK_MS = 0xa;
-const MIN_TIMER_PERIOD_MS = 0x65;
-const IDLE_TIMER_PERIOD_MS = 0x64;
+const MIN_SYNC_SAMPLES = 15;
+const MIN_FRAME_SAMPLES = 10;
+const MIN_FRAME_MS = 50;
+const MIN_SCHEDULER_TIME_SUM = 10;
+const MIN_SCHEDULER_STEP_MS = 10;
+const MS_PER_SECOND = 1000;
+const SCHEDULER_MARGIN_MS = 50;
+const SPREAD_SCHEDULER_MS = 15;                // a longer average scheduler step is spread over the frames
+const PERIOD_SLACK_MS = 10;
+const MIN_TIMER_PERIOD_MS = 101;
+const IDLE_TIMER_PERIOD_MS = 100;
 const MIN_TICKS_PER_SECOND = 3;
-export const TIMER_MS_PER_SECOND = 0x3f3;
+export const TIMER_MS_PER_SECOND = 1011;
 
 // Shared tail blocks (targets of several jumps in the original, at the address in each comment); each call
 // ends the message: the handlers below return right after it, except the Esc key in onKeyDownMessage, which

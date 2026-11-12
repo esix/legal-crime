@@ -25,7 +25,7 @@ export const COP_PURSUIT = {
     FIGHT_REPORTED: 2,
 } as const;
 // How far the scan reaches from the cop's cell along x and y (a 25 x 25 square).
-const COP_SCAN_RADIUS = 0xc;
+const COP_SCAN_RADIUS = 12;
 // A cop's hit points (getMaxHitPoints); not from a table.
 const COP_MAX_HIT_POINTS = 10;
 

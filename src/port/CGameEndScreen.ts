@@ -64,7 +64,7 @@ const GRAPH_MODE = { INCOME: 0, CASH: 1, UNITS: 2 };
 // The starting range of the income graph is INCOME_GRAPH_MIN..0; the cash graph starts at 0..starting money, or
 // 0..DEFAULT_CASH_GRAPH_MAX when that is not positive.
 const INCOME_GRAPH_MIN = -90000;
-const DEFAULT_CASH_GRAPH_MAX = 0x30d40;
+const DEFAULT_CASH_GRAPH_MAX = 200000;
 
 // The history sample of a player at a column for a graph mode (INCOME, CASH or UNITS): one getter call.
 function sampleOf(stats: CAppStats, mode: number, player: number, column: number): number {

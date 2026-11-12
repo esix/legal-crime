@@ -23,9 +23,9 @@ import type { CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from
 const CADILLAC_SEATS = 4;
 // The damage each passenger takes when the car is destroyed (onDestroyed): CRASH_DAMAGE_MIN plus a random part below
 // CRASH_DAMAGE_SPREAD, or TERRORIST_CRASH_DAMAGE when a UNIT_TYPE.TERRORIST destroyed it.
-const CRASH_DAMAGE_MIN = 0x14;
-const CRASH_DAMAGE_SPREAD = 0x50;
-const TERRORIST_CRASH_DAMAGE = 0x3e8;
+const CRASH_DAMAGE_MIN = 20;
+const CRASH_DAMAGE_SPREAD = 80;
+const TERRORIST_CRASH_DAMAGE = 1000;
 
 /** The command buttons of a car: GO_TO and UNLOAD for the local player's car (drawInfoPanel and drawGroupPanel). */
 function setCarButtons(car: CCadillac) {

@@ -30,9 +30,9 @@ import type { CBusinessBuilding, CCommand, CHotelHQ, CObList, CTileSet, CWorld }
 // A negative cash balance is paid off at 1/DEBT_PAYMENT_DIVISOR per payment event (float32).
 const DEBT_PAYMENT_DIVISOR = 10;
 // Game hours an FBI "talk to boss" raid lasts (startFbiRaid). Not the police raid on a business (CPoliceRaidCommand).
-const FBI_RAID_HOURS = 0x1e;
+const FBI_RAID_HOURS = 30;
 // A player may spend money down to a balance of -CREDIT_LIMIT (canAfford).
-const CREDIT_LIMIT = 0x30d40;
+const CREDIT_LIMIT = 200000;
 // recruitBaseId until a recruit base is found: an id past the object table, for which getObjectById returns 0.
 const NO_RECRUIT_BASE_ID = 0xea61;
 // Recruit progress reported when no recruit command runs (float32).
@@ -62,7 +62,7 @@ const RECRUIT_MENU_BUTTONS = [
 ];
 
 // One past the last small recruit button (hudButtons FIRST_SMALL_BUTTON..17, gameScreen/layout.ts).
-const SMALL_BUTTON_END = 0x12;
+const SMALL_BUTTON_END = 18;
 // Entries of relationTable.
 const RELATION_TABLE_SIZE = 16;
 

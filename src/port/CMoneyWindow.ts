@@ -16,20 +16,20 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 
 // The amount step of the slider: slider value v sends (v + 1) * MONEY_STEP.
-const MONEY_STEP = 0xc350;
+const MONEY_STEP = 50000;
 import type { CWorld } from "./classes.ts";
 
 // The recipients' check boxes: RECIPIENT_COLUMN_ROWS to a column, filled column by column; further recipients have
 // none. hitLeft and hitRight are exclusive (handleMouseDown); the first column's hit area is wider, as in the original.
 // nameX is where the original draws the name; the HTML layer places the names (ui.css .money-window).
 const RECIPIENT_COLUMNS = [
-    { boxX: 0xda, checkX: 0xe0, nameX: 0xf8, hitLeft: 0xdc, hitRight: 0xf6 },
-    { boxX: 0x152, checkX: 0x158, nameX: 0x170, hitLeft: 0x154, hitRight: 0x164 },
-    { boxX: 0x1ca, checkX: 0x1d0, nameX: 0x1e8, hitLeft: 0x1cc, hitRight: 0x1dc },
+    { boxX: 218, checkX: 224, nameX: 248, hitLeft: 220, hitRight: 246 },
+    { boxX: 338, checkX: 344, nameX: 368, hitLeft: 340, hitRight: 356 },
+    { boxX: 458, checkX: 464, nameX: 488, hitLeft: 460, hitRight: 476 },
 ];
 const RECIPIENT_COLUMN_ROWS = 6;
 const RECIPIENT_MAX_SHOWN = RECIPIENT_COLUMNS.length * RECIPIENT_COLUMN_ROWS;
-const RECIPIENT_ROW_HEIGHT = 0x1e;
+const RECIPIENT_ROW_HEIGHT = 30;
 
 /** Flips the check box of the list's row-th recipient, if there is one. */
 function toggleRecipient(recipients: CList<CMoneyRecipient>, row: number) {

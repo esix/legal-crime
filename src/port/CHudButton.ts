@@ -16,9 +16,9 @@ import type { CTileSet } from "./classes.ts";
 
 // The tooltip text's limits: characters kept (setCommand), and the first line's width in pixels and shortest length
 // (drawTooltipText).
-const TOOLTIP_MAX_LENGTH = 0x50;
-const TOOLTIP_MAX_LINE_WIDTH = 0xf8;
-const TOOLTIP_MIN_LINE_LENGTH = 0xf;
+const TOOLTIP_MAX_LENGTH = 80;
+const TOOLTIP_MAX_LINE_WIDTH = 248;
+const TOOLTIP_MIN_LINE_LENGTH = 15;
 
 export class CHudButton {
     buttonId = 0;       // +0x00

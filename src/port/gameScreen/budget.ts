@@ -30,8 +30,8 @@ const SLIDER_CURVE = {
 const CASH_IN_THOUSANDS_FROM = 20000000;
 
 // The cash and net income texts: x of the left edge, y of the top, and the width each is cut to.
-const CASH_TEXT = { x: 0x258, y: 0x18a, width: 0x69 };
-const INCOME_TEXT = { x: 0x258, y: 0x1a9, width: 0x69 };
+const CASH_TEXT = { x: 600, y: 394, width: 105 };
+const INCOME_TEXT = { x: 600, y: 425, width: 105 };
 
 // Divisors of the four favour (green) bars under sliders 1..4: the bar is full at sqrt(points) / scale = 1.
 const FAVOUR_BAR_SCALES = [40, 40, 40, 40];

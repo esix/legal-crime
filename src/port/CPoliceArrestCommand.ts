@@ -35,7 +35,7 @@ const ARREST_RELEASE_TIERS = [
 
 // The closing-in phase (ARREST_PHASE.CLOSE_IN) ends after this many game hours, even if the car has not reached the
 // suspect.
-const CLOSE_IN_HOURS = 0xc;
+const CLOSE_IN_HOURS = 12;
 // The arrest goes on while the police car is within this distance of the suspect (float32).
 const ARREST_DISTANCE = 5;
 

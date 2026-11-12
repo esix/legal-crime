@@ -22,7 +22,7 @@ const BUILDING_COUNT_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 3, value: 1 },
 const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.1100000143051147 }, { key: 20, value: 1.149999976158142 }, { key: 30, value: 1.3300000429153442 }, { key: 40, value: 1.3700000047683716 }, { key: 50, value: 1.559999942779541 }, { key: 60, value: 1.6100000143051147 }, { key: 70, value: 1.6399999856948853 }, { key: 80, value: 1.850000023841858 }, { key: 90, value: 1.909999966621399 }, { key: 100, value: 2.25 }, { key: -1, value: -1 }];
 
 // Market shares are computed against a total per illegal kind of at least this much income.
-const MIN_MARKET_TOTAL = 0x4c4b40;
+const MIN_MARKET_TOTAL = 5000000;
 
 // Original: sub_430c30 at 0x430c30
 // The income formula, which this method feeds. CBusinessBuilding.computeIncome, with each step truncated to an int:

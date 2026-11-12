@@ -27,7 +27,7 @@ const ZONES = [
   { left: 403, top: 345, right: 531, bottom: 452 },   // 3: bottom right
 ];
 // The player icons are ICON_SIZE pixels square.
-const ICON_SIZE = 0x1e;
+const ICON_SIZE = 30;
 // The lines between the zone columns and rows: halfway between the right / bottom edge of an icon at the edge of
 // zone 0 and zone 3's left / top. (The original computes them in each mouse handler.)
 const SPLIT_X = (((((ZONES[0].right + ICON_SIZE - ZONES[3].left) | 0) / 2) | 0) + ZONES[0].right + ICON_SIZE) | 0;

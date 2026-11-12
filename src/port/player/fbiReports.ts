@@ -19,7 +19,7 @@ import type { CBusinessBuilding, CObList, CPlayer } from "../classes.ts";
 export const NEVER_FIRED = 0xffffffff;
 
 // Game hours an FBI report keeps a revealed gangster exposed (FAVOUR.REVEAL_GANGSTER).
-const GANGSTER_REVEAL_HOURS = 0x1e;
+const GANGSTER_REVEAL_HOURS = 30;
 
 // Timed favour effects, slots 0..7: the favour action (= event code) each slot fires and its interval in days.
 const TIMED_EFFECT_ACTIONS = [            // action 12 has no effect

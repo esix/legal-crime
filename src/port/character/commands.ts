@@ -18,9 +18,9 @@ import type { CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, 
 import type { CText } from "../../runtime/mem.ts";
 
 // What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).
-const SNITCH_PRICE = 0x30d40;
+const SNITCH_PRICE = 200000;
 // Milliseconds after an order voice within which the next order plays the "hurry" voice (QUICK_ORDER_SOUNDS).
-const QUICK_ORDER_WINDOW_MS = 0x3e8;
+const QUICK_ORDER_WINDOW_MS = 1000;
 // playEventSound SOUND_EVENT.SELECTED: selecting one of the local player's units (0x42d1a7..0x42d23a; type 0 is the default).
 const OWN_SELECT_SOUNDS: TypeTable = {
     byType: [

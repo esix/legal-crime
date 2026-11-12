@@ -256,7 +256,7 @@ function heal() {
 // visible while now < last seen + 0x3d (or the local player owns it); updateRelation refreshes the remembered owner
 // relation / business data. A unit's vision pass does, for every in-range cell: obj = the cell's object;
 // obj.markSeen(); obj.updateRelation(); and the same for its first occupant. revealMap does that for every in-bounds
-// cell. The stamp expires after 0x3d game minutes, so while on it is re-applied every 500 ms.
+// cell. The stamp expires after 61 game minutes (SEEN_VISIBLE_MINUTES), so while on it is re-applied every 500 ms.
 let revealTimer: ReturnType<typeof setInterval> | 0 = 0;
 function revealPass(quiet: boolean): boolean {
     const app = appObj();

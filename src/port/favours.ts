@@ -9,11 +9,11 @@ import { DISTRICT_CLASS, FAVOUR } from "./ids.ts";
 
 // Price limits of the business value tiers, by district class (SLUM, MIDDLE_CLASS, CENTER): a price below limits[0]
 // is tier 0, below limits[1] tier 1, else tier 2 (compared unsigned). Two limits happen to equal other constants of
-// the game (0x30d40 = CPlayer's CREDIT_LIMIT, 0x1e8480 = CAIPlayer's RICH_NET_INCOME); they are unrelated.
+// the game (200000 = CPlayer's CREDIT_LIMIT, 2000000 = CAIPlayer's RICH_NET_INCOME); they are unrelated.
 const VALUE_TIER_PRICE_LIMITS = [
-    [0x186a0, 0x30d40],
-    [0xb71b0, 0xf4240],
-    [0x16e360, 0x1e8480],
+    [100000, 200000],
+    [750000, 1000000],
+    [1500000, 2000000],
 ];
 
 // Original: sub_4212c2 at 0x4212c2
