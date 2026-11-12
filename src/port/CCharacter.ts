@@ -32,7 +32,7 @@ import * as combat from "./character/combat.ts";
 import * as commands from "./character/commands.ts";
 import * as perception from "./character/perception.ts";
 import * as sprites from "./character/sprites.ts";
-import { ANIMATION_KIND, CGameObject, CMobileObject, CPtr, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
+import { ANIMATION_KIND, CGameObject, CGameTimeValue, CMobileObject, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, crtFtoUint16Of } from "./crt.ts";
 import { UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getAppTicksPerSecond, getMinutesPerHour, getMinutesPerDay, getMinutesPerWeek, getMinutesPerWeekIndirect } from "./gameTime.ts";
@@ -190,8 +190,8 @@ export class CCharacter extends CMobileObject {
     isAutoTargeting = 0;                         // +0xc4
     attackTickCount = 0;                         // +0xc8 int16
     fireAnimCounter = 0;                         // +0xca int16
-    lastHitTime = new CPtr();                    // +0xcc CPtr
-    lastShotTime = new CPtr();                   // +0xd0 CPtr
+    lastHitTime = new CGameTimeValue();          // +0xcc CGameTimeValue
+    lastShotTime = new CGameTimeValue();         // +0xd0 CGameTimeValue
     disguiseStartTime = 0;                       // +0xd4
     exposedTime = 0;                             // +0xd8
     idleFidgetCount = 0;                         // +0xdc int16

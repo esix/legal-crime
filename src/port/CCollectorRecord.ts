@@ -1,8 +1,8 @@
 // A business block's money-collector record: owner id, collector unit id, active flag, time the collector was lost.
-// Base CRefItem; timeStamp is an embedded CPtr.
+// Base CRefItem; timeStamp is an embedded CGameTimeValue.
 // Original: vtable 0x47cf20, size 0x18.
 // <imports>
-import { CPtr, CRefItem, setClass } from "./classes.ts";
+import { CGameTimeValue, CRefItem, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 
@@ -11,7 +11,7 @@ export class CCollectorRecord extends CRefItem {
     ownerId = 0;              // +0x08 int16
     collectorId = 0;          // +0x0a int16
     collectorActive = 0;      // +0x0c
-    timeStamp = new CPtr();   // +0x10 CPtr
+    timeStamp = new CGameTimeValue(); // +0x10 CGameTimeValue
     unused14 = 0;             // +0x14 int16, written (0) when a collector is assigned, never read
     // Original: sub_420ae0 at 0x420ae0
     // Deleting destructor (vtable slot +0).

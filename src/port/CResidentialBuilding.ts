@@ -179,7 +179,8 @@ export class CResidentialBuilding extends CStaticObject {
     /**
      * Returns a random delay below 0x2760 minutes (one week).
      *
-     * (The original stores the delay in a CPtr it is given, after reading the game time, which it does not use.)
+     * (The original stores the delay in a CGameTimeValue it is given, after reading the game time, which it does not
+     * use.)
      */
     rollShoppingDelay(): number {
       const weekLen = getWeekLengthMinutes();

@@ -8,7 +8,7 @@ import { G } from "../runtime/globals.ts";
 import { int16, uint16 } from "../runtime/mem.ts";
 import { add, div, fromDouble, fromInt32, mul, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { clearGameHudButton, hideBannerText, NO_MESSAGE_POS, NO_MESSAGE_POS_U32, playGameSound, postGameMessage, setGameHudButton, showBannerText } from "./app.ts";
-import { CGameObject, CPtr, CRecruitCommand, setClass } from "./classes.ts";
+import { CGameObject, CGameTimeValue, CRecruitCommand, setClass } from "./classes.ts";
 import { cString, crtFtol, crtFtolOf, crtLoadDouble, crtUint32ToDouble, crtVecCtor, format } from "./crt.ts";
 import { PERMIT_FAVOURS, findFavourLadderStep, getBusinessValueTier } from "./favours.ts";
 import { BUSINESS_TYPES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, UNIT_TYPES } from "./gameData.ts";
@@ -130,7 +130,7 @@ export class CPlayer extends CGameObject {
     rumourStartTime = 0;                                                      // +0x128
     episodePlayerId = 0;                                                      // +0x12c int16
     relationTable = Array.from({ length: 16 }, () => new PlayerRelation());   // +0x130 PlayerRelation[16]
-    timedEffectTimes = Array.from({ length: 8 }, () => new CPtr());           // +0x1b0 CPtr[8]
+    timedEffectTimes = Array.from({ length: 8 }, () => new CGameTimeValue()); // +0x1b0 CGameTimeValue[8]
     messageGroup = 0;                                                         // +0x1d0 int16
     racketEconomyEnabled = 0;                                                 // +0x1d2 int16
     /**
@@ -932,8 +932,8 @@ export class CPlayer extends CGameObject {
       this.grossIncome = 0;
       this.salaryExpenses = 0;
       this.totalPropertyValue = 0;
-      // construct the 8 CPtr timed-effect timestamps
-      crtVecCtor(this.timedEffectTimes, 4, 8, (time: CPtr) => time.clearValue(), 0);
+      // construct the 8 CGameTimeValue timed-effect timestamps
+      crtVecCtor(this.timedEffectTimes, 4, 8, (time: CGameTimeValue) => time.clearValue(), 0);
       setClass(this, CPlayer);
       // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
       G.illegalKindNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"

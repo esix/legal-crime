@@ -1,16 +1,16 @@
-// A scheduler event (extends CObjectRef, which holds the target object): when it fires (scheduledTime, a CPtr
-// holding the time value) and a 16-bit event code.
+// A scheduler event (extends CObjectRef, which holds the target object): when it fires (scheduledTime, a
+// CGameTimeValue holding the time value) and a 16-bit event code.
 // Original: vtable 0x4777f0, size 0x14.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
-import { CObjectRef, CPtr, setClass } from "./classes.ts";
+import { CGameTimeValue, CObjectRef, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 // </imports>
 import type { CGameObject } from "./classes.ts";
 
 export class CScheduledEvent extends CObjectRef {
     declare target: CGameObject;   // scheduler targets are always game objects
-    scheduledTime = new CPtr();   // +0x0c CPtr
+    scheduledTime = new CGameTimeValue(); // +0x0c CGameTimeValue
     eventCode = 0;                // +0x10 int16
     // Original: sub_417680 at 0x417680
     // Deleting destructor. The CObjectRef destructor is inlined, hence the two consecutive setClass calls.
@@ -28,7 +28,7 @@ export class CScheduledEvent extends CObjectRef {
     /**
      * Returns the event's scheduled time.
      *
-     * (The original copies the time into a CPtr it is given and returns that.)
+     * (The original copies the time into a CGameTimeValue it is given and returns that.)
      */
     getEventTime(): number {
         return this.scheduledTime.value;
@@ -52,7 +52,7 @@ export class CScheduledEvent extends CObjectRef {
      */
     initScheduledEvent(targetObj: CGameObject, code: number, time: number): this {
         this.initObjectRef(targetObj);
-        this.scheduledTime.value = time >>> 0;  // CPtr u32
+        this.scheduledTime.value = time >>> 0;  // CGameTimeValue u32
         this.eventCode = int16(code);
         setClass(this, CScheduledEvent);
         return this;

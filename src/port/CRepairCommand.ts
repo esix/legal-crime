@@ -4,7 +4,7 @@
 // Original: vtable 0x483c98, size 0x30.
 // <imports>
 import { int16 } from "../runtime/mem.ts";
-import { CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
+import { CCommand, CGameTimeValue, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { addGameTime, getMinutesPerHour } from "./gameTime.ts";
 import { FACTORY_ID } from "./ids.ts";
 import { scheduleFrom } from "./schedule.ts";
@@ -18,8 +18,8 @@ const REPAIR_EVENT = {
 } as const;
 
 export class CRepairCommand extends CCommand {
-    repairStartTime = new CPtr();   // +0x28 CPtr
-    repairEndTime = new CPtr();     // +0x2c CPtr
+    repairStartTime = new CGameTimeValue(); // +0x28 CGameTimeValue
+    repairEndTime = new CGameTimeValue();   // +0x2c CGameTimeValue
     // Original: sub_4289e8 at 0x4289e8
     // Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
     // (REPAIR_EVENT.STEP) until the building is at full health. FACTORY_EVENT.EXECUTE marks the start of the repair.

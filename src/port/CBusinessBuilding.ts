@@ -12,7 +12,7 @@ import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
 import { drawBusiness } from "./business/drawing.ts";
 import { drawBusinessInfoPanel } from "./business/infoPanel.ts";
-import { CObjectActionCommand, CPoliceRaidCommand, CPtr, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, isRecruitCommand, setClass } from "./classes.ts";
+import { CGameTimeValue, CObjectActionCommand, CPoliceRaidCommand, CRepairCommand, CStaticObject, CUpgradeBusinessCommand, NAME_KIND, isRecruitCommand, setClass } from "./classes.ts";
 import { crtFtoUint16Of, crtFtol, crtLoadDouble, crtUint32ToDouble, format } from "./crt.ts";
 import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
@@ -64,13 +64,13 @@ export class CBusinessBuilding extends CStaticObject {
     unusedAc = 0;                       // +0xac int8, only zeroed by the constructor
     unusedB0 = 0;                       // +0xb0 only zeroed by the constructor
     businessType = 0;                   // +0xb4 index into BUSINESS_TYPES
-    unusedTimeB8 = new CPtr();          // +0xb8 CPtr
+    unusedTimeB8 = new CGameTimeValue(); // +0xb8 CGameTimeValue
     incomePercent = 0;                  // +0xbc int16, always 100 (the constructor and WEEKLY_RESET), so the income factor is 1.0
     incomePercentF = 0;                 // +0xc0 float, copy of incomePercent; never read
     currentCommand: CCommand | 0 = 0;   // +0xc4 a running repair, upgrade or recruitment
     buildingAnimFrame = 0;              // +0xc8
     collectorActive = 0;                // +0xcc
-    lastDamageTime = new CPtr();        // +0xd0 CPtr
+    lastDamageTime = new CGameTimeValue(); // +0xd0 CGameTimeValue
     displayedBusinessType = 0;          // +0xd4
 
     // Original: sub_420d80 at 0x420d80

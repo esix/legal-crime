@@ -7,7 +7,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { fromDouble, mul, toDouble } from "../runtime/x87.ts";
-import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CPtr, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCharacter, CCollectorCommand, CCollectorList, CCollectorRecord, CGameTimeValue, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { crtDoubleToUint32Of, crtLoadDouble, crtUint32ToDouble } from "./crt.ts";
 import { addGameTime, getMinutesPerDay, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND } from "./hudIds.ts";
@@ -33,7 +33,7 @@ export class CBlockBase extends CStaticObject {
     cellRangeX = 0;                            // +0x44
     cellRangeY = 0;                            // +0x48
     collectorRecords = new CCollectorList();   // +0x4c CCollectorList
-    brownoutUntil = new CPtr();                // +0x60 CPtr
+    brownoutUntil = new CGameTimeValue();      // +0x60 CGameTimeValue
 
     // Original: sub_41fba0 at 0x41fba0
     // Schedules the first collector check at a random time within the next week.

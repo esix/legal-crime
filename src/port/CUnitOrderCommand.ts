@@ -140,7 +140,7 @@ export class CUnitOrderCommand extends CMovementCommand {
     /**
      * Returns the command's timestamp (moveStartTime).
      *
-     * (The original copies the time into a CPtr it is given and returns that.)
+     * (The original copies the time into a CGameTimeValue it is given and returns that.)
      */
     getTimestamp(): number {
         return this.moveStartTime.value >>> 0;

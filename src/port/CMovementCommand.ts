@@ -10,7 +10,7 @@
 // Original: vtable 0x480bac, size 0x5c (inferred: fields end at +0x5b; CCopMoveCommand is 0x5c).
 // <imports>
 import { int16 } from "../runtime/mem.ts";
-import { CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
+import { CCommand, CGameTimeValue, FACTORY_EVENT, setClass } from "./classes.ts";
 import { KIND, WORLD_LIST } from "./ids.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { posX, posY, posYu } from "./world/pos.ts";
@@ -50,7 +50,7 @@ export class CMovementCommand extends CCommand {
     isDetouring = 0;                                                                 // +0x34
     detourWaypoint: PackedPos = 0;                                                           // +0x38 packed x | y << 16
     positionHistory = Array.from({ length: 6 }, () => new PositionHistoryEntry());   // +0x3c PositionHistoryEntry[6], the last 6 positions, newest first
-    moveStartTime = new CPtr();                                                      // +0x54 CPtr
+    moveStartTime = new CGameTimeValue();                                            // +0x54 CGameTimeValue
     resumeStepPending = 0;                                                           // +0x58
     // Original: sub_424310 at 0x424310
     /** Returns the destination/target object. */

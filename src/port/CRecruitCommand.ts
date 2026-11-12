@@ -5,7 +5,7 @@
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { playGameSound } from "./app.ts";
-import { CCadillac, CCharacter, CCommand, CPtr, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
+import { CCadillac, CCharacter, CCommand, CGameTimeValue, FACTORY_EVENT, elapsedFraction, setClass } from "./classes.ts";
 import { UNIT_TYPES } from "./gameData.ts";
 import { FACTORY_ID, FAVOUR, UNIT_TYPE } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
@@ -52,8 +52,8 @@ const RECRUIT_EVENT = {
 export class CRecruitCommand extends CCommand {
     recruitSite: CHotelHQ | CBusinessBuilding | 0 = 0;   // +0x28 the HQ or a training centre, resolved from actorIds[0] at the start
     recruitUnitType = 0;                                 // +0x2c index into UNIT_TYPES
-    startTime = new CPtr();                              // +0x30 CPtr
-    endTime = new CPtr();                                // +0x34 CPtr
+    startTime = new CGameTimeValue();                    // +0x30 CGameTimeValue
+    endTime = new CGameTimeValue();                      // +0x34 CGameTimeValue
     // Original: sub_427505 at 0x427505
     // Execute. The event code is read as a word. The recruit time and the price are the unit type's recruitTime and
     // cost (UNIT_TYPES).

@@ -4,7 +4,7 @@
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
 import { NULL, highInt16, int16 } from "../runtime/mem.ts";
-import { CPtr, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
+import { CGameTimeValue, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
@@ -21,7 +21,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     declare actor: CCharacter;
     collectionBlock: CBlockBase = NULL;   // +0x60 set by the constructor, never cleared
     blockScanIndex = 0;                   // +0x64 int16, next cell of the block to look at
-    collectionRoundTime = new CPtr();     // +0x68 CPtr
+    collectionRoundTime = new CGameTimeValue(); // +0x68 CGameTimeValue
     isCollectorStarted = 0;               // +0x6c int16
     // Original: sub_428d62 at 0x428d62
     // The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too. At an owned income business

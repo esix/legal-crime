@@ -26,7 +26,7 @@
 //   * Fields are addressed by their property names (each class field's comment gives its original offset).
 // <imports>
 import { NO_MESSAGE_POS, playGameSound, postGameMessage } from '../port/app.ts';
-import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CPtr, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
+import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CGameTimeValue, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
 import { readEpisodeSection } from '../port/episode.ts';
 import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES } from '../port/gameData.ts';
 import { UNIT_NAME_TEXT } from '../port/gameScreen/selectionInfo.ts';
@@ -315,7 +315,7 @@ function buildPass(quiet: boolean): number {
         sched.removeEventsFor(cmd);                                         // drop its pending event(s)
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
         if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
-        const time = head.getEventTime(new CPtr());                         // a number here; a CPtr in the reference tree
+        const time = head.getEventTime(new CGameTimeValue());               // a number here; a CGameTimeValue (CPtr) in the reference tree
         const when = (typeof time === 'number' ? time : time.value) >>> 0;  // its time
         if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.endTime.setValue(when);   // end stamp (+0x34)
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);

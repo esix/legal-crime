@@ -1,9 +1,10 @@
-// A 32-bit unsigned value member (mostly game times in minutes), held as a nested object (CWorld,
-// CCollectorRecord, CScheduledEvent, ...). Time arithmetic on plain values is in gameTime.ts.
+// A game time in minutes as a 32-bit unsigned value, held as a nested object (CWorld.gameTime, the start and end
+// times of the timed commands, CScheduledEvent, CCollectorRecord, ...). Time arithmetic on plain values is in
+// gameTime.ts. (The reference tree calls this class CPtr.)
 // Original: size 0x4, no vtable.
 
-// CPtr has no vtable; its member functions are methods of this class (create one with new CPtr()).
-export class CPtr {
+// CGameTimeValue has no vtable; its member functions are methods of this class (create one with new CGameTimeValue()).
+export class CGameTimeValue {
     value = 0;   // +0x00 uint32
 
     // Original: sub_402cb0 at 0x402cb0

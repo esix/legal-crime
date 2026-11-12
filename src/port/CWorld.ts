@@ -41,7 +41,7 @@
 import { G } from "../runtime/globals.ts";
 import { NULL, int16, int8, uint16 } from "../runtime/mem.ts";
 import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
-import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CObList, CPtr, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
+import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CGameTimeValue, CJoinConfirmedControl, CNoOpControl, CObList, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format } from "./crt.ts";
 import { readEpisodeSection } from "./episode.ts";
 import { EPISODE_FILE_NAMES } from "./gameData.ts";
@@ -112,7 +112,7 @@ export class CWorld {
     scheduler: CScheduler = NULL;                                                                                  // +0x15a
     unused15e = 0;                                                                                                 // +0x15e int16, never read or written (only has its initial 0)
     localPlayer: CLocalPlayer | 0 = 0;                                                                             // +0x162
-    gameTime = new CPtr();                                                                                         // +0x166 CPtr
+    gameTime = new CGameTimeValue();                                                                               // +0x166 CGameTimeValue
     syncIntervalMs = 0;                                                                                            // +0x16a real milliseconds after which CTurnSyncTimer ends the local turn (1000)
     gameRunning = 0;                                                                                               // +0x16e set by showWelcomeMessageAtLocalHq, cleared when the game ends
     timerObject: CTurnSyncTimer = NULL;                                                                            // +0x172

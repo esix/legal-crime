@@ -24,7 +24,7 @@ import { CFactoryObject, setClass } from "./classes.ts";
 import { crtOperatorDelete } from "./crt.ts";
 import { WORLD_LIST } from "./ids.ts";
 // </imports>
-import type { CGameInput, CGameOutput, CLocalPlayer, CMapObject, CPlayer, CPtr, CWorld } from "./classes.ts";
+import type { CGameInput, CGameOutput, CGameTimeValue, CLocalPlayer, CMapObject, CPlayer, CWorld } from "./classes.ts";
 
 // Progress reported by commands without a duration (float32; the selection panel shows a default instead).
 export const NO_PROGRESS = -1;
@@ -36,7 +36,7 @@ export const NO_PROGRESS = -1;
  *
  * The quotient is an x87 division of two int32 values, rounded to float32.
  */
-export function elapsedFraction(world: CWorld, start: CPtr, end: CPtr): number {
+export function elapsedFraction(world: CWorld, start: CGameTimeValue, end: CGameTimeValue): number {
     const elapsed = (world.getGameTimeValue() - start.getValue()) | 0;
     const elapsedFp = fromInt32(elapsed);       // kept at 80-bit precision
     // (The original reads the start time again.)

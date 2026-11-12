@@ -80,12 +80,12 @@ export function isGameTimeEqual(firstTime: number, secondTime: number): number {
     return 0;
 }
 
-// Original: sub_429870 at 0x429870 (a CPtr method)
+// Original: sub_429870 at 0x429870 (a CGameTimeValue method)
 /**
  * Returns the next multiple of 60 minutes strictly above a game time.
  *
- * P * (time / P + 1), unsigned, with P = getMinutesPerHourIndirect() = 60. (The original reads the time from a CPtr
- * and stores the result in another.)
+ * P * (time / P + 1), unsigned, with P = getMinutesPerHourIndirect() = 60. (The original reads the time from a
+ * CGameTimeValue and stores the result in another.)
  */
 export function roundUpToNextPeriod(time: number): number {
     const periodA = getMinutesPerHourIndirect();
@@ -94,7 +94,7 @@ export function roundUpToNextPeriod(time: number): number {
     return Math.imul(periodA, (q + 1) | 0) >>> 0;
 }
 
-// Original: sub_402ce0 at 0x402ce0 (a CPtr method)
+// Original: sub_402ce0 at 0x402ce0 (a CGameTimeValue method)
 /**
  * Returns a game time rounded down to a multiple of one week (10080 minutes).
  *
@@ -106,7 +106,7 @@ export function roundDownToWeek(time: number): number {
     return Math.imul(weekLength, ((time >>> 0) / divisor) >>> 0) >>> 0;
 }
 
-// Original: sub_402d30 at 0x402d30 (a CPtr method)
+// Original: sub_402d30 at 0x402d30 (a CGameTimeValue method)
 /**
  * Returns the next multiple of one week (10080 minutes) strictly above a game time.
  *
