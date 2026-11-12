@@ -455,8 +455,8 @@ export class CBusinessBuilding extends CStaticObject {
     draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) { drawBusiness(this, tileDrawer, x, y, cellPos, animate); }
 
     // Original: sub_422af4 at 0x422af4
-    // Income of businessType scaled by incomePercent / 100, the condition factor, the district factor (legal
-    // businesses only) and the owner's multiplier for the illegal kind.
+    // Income of businessType (the formula is in the player/economy.ts header), with the owner's multiplier of the
+    // current type's illegal kind.
     computeIncomeForType(businessType: number) {
       const baseIncome = BUSINESS_TYPES[businessType].income;
       if (baseIncome < 0) {
@@ -916,8 +916,8 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Helper (not an original function): the part that computeIncomeForType and computeIncomeWithoutOwnerBonus share
-    // after their negative-income test: income * incomePercent / 100, times the condition factor, times the district
-    // factor for legal businesses, each product truncated to an int.
+    // after their negative-income test: the income formula of the player/economy.ts header up to the owner's
+    // multiplier.
     private computeIncomeBeforeOwnerBonus(businessType: number) {
       const percentShare = div(fromInt32(int16(this.incomePercent)), fromDouble(FULL_INCOME_PERCENT));
       const percentIncome = mul(percentShare, fromInt32(BUSINESS_TYPES[businessType].income));

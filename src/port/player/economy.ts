@@ -3,10 +3,7 @@
 // collectors bring it to CPlayer.addIncome, and CCharacter.paySalaryAndHeal pays the salaries.
 // Income vocabulary ("income" names a rate, a money balance and a statistic):
 //   computeIncome()            CBusinessBuilding: the business's income per game week as it stands now, a rate, not
-//                              money. A negative table income (upkeep) is returned unscaled; otherwise the
-//                              BUSINESS_TYPES income * incomePercent / 100, * the condition factor (hit points), * the
-//                              district factor if legal, and for an owned business * the owner's
-//                              kindIncomeMultiplier for its illegal kind.
+//                              money (the formula is below).
 //   computeIncomeForType(type) the same for a given business type, except that the owner's multiplier is the one of
 //                              the current type's illegal kind (getIllegalKind); computeIncome is its only caller and
 //                              passes the current type.
@@ -42,6 +39,21 @@
 // own currentCommand slot (a repair, an upgrade or a recruitment). collectorActive is the block's collector record for
 // the owner, copied by the business's hourly SCAN (getCollectorStatusFor): 0 only while the owner's collector is lost
 // (from onCollectorLost until a collector starts again), and 1 when the block has no record for the owner.
+// The income formula (CBusinessBuilding.computeIncome, each step truncated to an int):
+//   a negative table income (upkeep): returned as it is, with no factors
+//   otherwise: BUSINESS_TYPES income * incomePercent / 100 (always 100), * getConditionIncomeFactor (hit points),
+//     * getDistrictIncomeFactor if legal (1, 1.25, 1.875), and for an owned business * the owner's
+//     kindIncomeMultiplier for its illegal kind
+// The multiplier of an illegal kind, set by recomputeEconomy:
+//   LEGAL: always 1; rumours, investigations and market share never touch it
+//   TROUBLESHOOTING: no market bonus, only the three factors below
+//   the others: MARKET_SHARE_INCOME_STEPS[share percent] (BUILDING_COUNT_INCOME_STEPS is all 1, so the building count
+//     has no effect), then the three factors
+//   the factors: RUMOUR_INCOME_FACTOR and INVESTIGATION_INCOME_FACTOR while they run, and
+//     LEGALIZATION_INCOME_FACTOR[legalization level]
+//   share: kindIncome (the kind's income before the multiplier) / all players' total for the kind (at least
+//     MIN_MARKET_TOTAL)
+// What a business really accrues: accumulatedIncome above, and INCOME_WEEK_DIVISOR in CBusinessBuilding.ts.
 // Not ported: the original's sub_430fc6 (police heat / relief lookups, CPlayer vtable slot 0xb0) is never called.
 // <imports>
 import { int16 } from "../../runtime/mem.ts";
@@ -69,20 +81,8 @@ const MIN_MARKET_TOTAL = 5000000;
 /**
  * Recompute net and gross income, salary expenses, per-kind income, market share and multipliers.
  *
- * The income formula, which this method feeds. CBusinessBuilding.computeIncome, with each step truncated to an int:
- *   negative table income: used as it is, with no factors (upkeep)
- *   else: income * getConditionIncomeFactor (hit points), * getDistrictIncomeFactor if legal (1, 1.25, 1.875), and for
- *   an owned business * kindIncomeMultiplier[illegalKind] (and * incomePercent / 100, which is always 100)
- * The multiplier of an illegal kind, set here:
- *   LEGAL: always 1; rumours, investigations and market share never touch it
- *   TROUBLESHOOTING: no market bonus, only the three factors below
- *   the others: MARKET_SHARE_INCOME_STEPS[share percent] (BUILDING_COUNT_INCOME_STEPS is all 1, so the building count
- *   has no effect), then the three factors
- *   the factors: RUMOUR_INCOME_FACTOR and INVESTIGATION_INCOME_FACTOR while they run, and
- *   LEGALIZATION_INCOME_FACTOR[legalization level]
- *   share: the kind's income before the multiplier / all players' total for the kind (at least MIN_MARKET_TOTAL)
- * Only counted businesses (collectorActive set, no brownout, no command) count for net and gross income and the shares.
- * See INCOME_WEEK_DIVISOR in CBusinessBuilding.ts for what a business then really accrues.
+ * Only counted businesses count for net and gross income and the shares. What a counted business is, the income
+ * formula these totals sum and the multiplier rules set here: the header of this file.
  */
 export function recomputeEconomy(player: CPlayer) {
   let net = 0;
