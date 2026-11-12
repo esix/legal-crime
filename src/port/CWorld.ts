@@ -1,7 +1,7 @@
 // The game world: the map cell grid, the object table (object ids up to 60000), the per-category object lists,
 // the scheduler, players, game time, episode loading and the end-of-game checks.
 // The cell grid is an Array of rows; each row is a Uint16Array of object ids (EMPTY_CELL_ID = empty).
-// Cell positions are packed in one dword: low int16 x (column), high int16 y (row), built with pack16.
+// Cell positions are packed in one dword: low int16 x (column), high int16 y (row), built with packPos (world/pos.ts).
 // notifyCallback is a WorldNotifyCallback fn(notifyContext, value, code), or 0.
 // The path search is in world/pathfinding.ts, the line of sight in world/vision.ts, the episode file parser in
 // world/episodeFile.ts and the random names in world/names.ts.
@@ -37,7 +37,7 @@
 // a server comm; "Turns" in CGameCommunication.ts) and arrives through receiveNetworkCommand.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { NULL, highInt16, int16, int8, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { NULL, int16, int8, uint16 } from "../runtime/mem.ts";
 import { GAME_TITLE, isNetPlayerDemo, NO_MESSAGE_POS, postGameMessage, queryCommError } from "./app.ts";
 import { CAddPlayerControl, CAssignPlayerNumberControl, CCharacter, CCoarseScheduler, CDemoTimeoutCommand, CEmptyLot, CGameInput_Packet, CGameOutput_Text, CJoinConfirmedControl, CNoOpControl, CObList, CPtr, CScheduler, CTurnBeginControl, CTurnSyncTimer, FACTORY_EVENT, TURN_SYNC_EVENT, setClass } from "./classes.ts";
 import { crtExit, crtOperatorDelete, crtSleep, crtVecCtor, crtVecDtor, format } from "./crt.ts";
@@ -51,7 +51,9 @@ import { appendErrorLog } from "./textLog.ts";
 import { loadEpisode } from "./world/episodeFile.ts";
 import { pickUniqueRandomName } from "./world/names.ts";
 import { chooseStepDirectionTowardGoal, findDetourWaypoint } from "./world/pathfinding.ts";
+import { packPos, posX, posY, withPosX, withPosY } from "./world/pos.ts";
 import { computeVisibilityArea } from "./world/vision.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CApp, CBusinessBuilding, CCityBlock, CFactoryObject, CGameObject, CHotelHQ, CLocalPlayer, CMapObject, CMobileObject, CMovementCommand, CPlayer, CPoliceStation, CRoad, CScheduledEvent, CStaticObject, CVictoryCondition, GameCommunication, MapStartPoint } from "./classes.ts";
 
@@ -239,10 +241,10 @@ export class CWorld {
     }
 
     /** The next step toward the goal: a DIRECTION, STEP_RESULT.AT_GOAL or STEP_RESULT.BLOCKED (world/pathfinding.ts). */
-    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) { return chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
+    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) { return chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
 
     /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts). */
-    findDetourWaypoint(actor: CMobileObject, startPos: number, goalPos: number, historyOwner: CMovementCommand | 0): number | null { return findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
+    findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null { return findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
 
     // Original: sub_437260 at 0x437260
     /** Returns the sync phase interval in ms (initially 1000) */
@@ -303,7 +305,7 @@ export class CWorld {
         }
         for (let cellX = 0; cellX < this.mapWidth; cellX++) {
             for (let cellY = 0; cellY < this.mapHeight; cellY++) {
-                this.setCellObjectId(pack16(cellX, cellY), EMPTY_CELL_ID);
+                this.setCellObjectId(packPos(cellX, cellY), EMPTY_CELL_ID);
             }
         }
     }
@@ -317,10 +319,10 @@ export class CWorld {
 
     // Original: sub_43a965 at 0x43a965
     /** Writes an object id into the map cell at packed (x,y) */
-    setCellObjectId(packedPos: number, objectId: number) {
+    setCellObjectId(packedPos: PackedPos, objectId: number) {
         const id = uint16(objectId);
-        const x = int16(packedPos);
-        const y = highInt16(packedPos);
+        const x = posX(packedPos);
+        const y = posY(packedPos);
         (this.cellGridRows as Uint16Array[])[y][x] = id;
     }
 
@@ -354,8 +356,8 @@ export class CWorld {
         let block: CCityBlock | 0 = 0;
         const footSize = int16(placed.getFootprintSize());
         const pos = placed.getPosition();
-        let cellX = int16(pos);
-        const originY = highInt16(pos);
+        let cellX = posX(pos);
+        const originY = posY(pos);
         const originX = cellX;
         const minX = originX - footSize;
         if (minX < originX) {
@@ -365,7 +367,7 @@ export class CWorld {
                 if (hasRows !== 0) {
                     const minY = originY - footSize;
                     do {
-                        const cellId = this.getCellObjectId(pack16(cellX, cellY));
+                        const cellId = this.getCellObjectId(packPos(cellX, cellY));
                         if (cellId !== EMPTY_CELL_ID) {
                             const occupant = this.getObjectById(cellId) as CStaticObject;
                             block = occupant.getParentBlock();
@@ -373,7 +375,7 @@ export class CWorld {
                                 block.removeOccupant(occupant);
                             }
                         }
-                        this.setCellObjectId(pack16(cellX, cellY), uint16(this.objectCount - 1));
+                        this.setCellObjectId(packPos(cellX, cellY), uint16(this.objectCount - 1));
                         cellY = int16(cellY - 1);
                     } while (cellY > minY);
                 }
@@ -388,9 +390,9 @@ export class CWorld {
 
     // Original: sub_43ab00 at 0x43ab00
     /** Returns the object id stored in the map cell at packed (x,y) */
-    getCellObjectId(packedPos: number) {
-        const cellX = int16(packedPos);
-        const cellY = highInt16(packedPos);
+    getCellObjectId(packedPos: PackedPos) {
+        const cellX = posX(packedPos);
+        const cellY = posY(packedPos);
         return (this.cellGridRows as Uint16Array[])[cellY][cellX];
     }
 
@@ -757,14 +759,14 @@ export class CWorld {
     /** Searches growing squares around the object's cell for an unoccupied road cell; returns that road object. */
     findFreeRoadCellNearObject(object: CMapObject) {
         const origin = object.getPosition();
-        return this.findFreeRoadCellNear(int16(origin), highInt16(origin), false);
+        return this.findFreeRoadCellNear(posX(origin), posY(origin), false);
     }
 
     // Original: sub_43ba34 at 0x43ba34
     /** Searches growing squares around the object's cell for an unoccupied, unrestricted road cell; returns it. */
     findFreeUnrestrictedRoadCellNearObject(object: CMapObject) {
         const origin = object.getPosition();
-        return this.findFreeRoadCellNear(int16(origin), highInt16(origin), true);
+        return this.findFreeRoadCellNear(posX(origin), posY(origin), true);
     }
 
     // Original: sub_43bc06 at 0x43bc06
@@ -792,7 +794,7 @@ export class CWorld {
                     if (!(negRadius > radius)) {
                         let cellY = minY;
                         do {
-                            const cell = pack16(cellX, cellY);
+                            const cell = packPos(cellX, cellY);
                             if (this.isCellInMapBounds(cell) !== 0) {
                                 const road = this.getObjectById(this.getCellObjectId(cell)) as CStaticObject;
                                 // The grid holds only static map objects, and of those only CRoad / CRoad_S return STRUCTURE_KIND.ROAD.
@@ -819,8 +821,8 @@ export class CWorld {
         for (let offX = 0; offX < building.getFootprintSize(); offX++) {
             for (let offY = 0; offY < building.getFootprintSize(); offY++) {
                 let lotPos = building.getPosition();
-                lotPos = setLo16(lotPos, int16(lotPos) - offX);
-                lotPos = setHi16(lotPos, highInt16(lotPos) - offY);
+                lotPos = withPosX(lotPos, posX(lotPos) - offX);
+                lotPos = withPosY(lotPos, posY(lotPos) - offY);
                 const lot = new CEmptyLot().initEmptyLot(this, lotPos);
                 this.registerObject(lot);
             }
@@ -837,7 +839,7 @@ export class CWorld {
         if (count16 < 0 || count16 > points.length) throw new Error('setStartPositions: count ' + count16);
         // The only caller passes the CMapSetupControl's array of {int16, int16} records: each one's 4 bytes are one
         // packed position.
-        for (let i = 0; i < count16; i++) this.startPositions[i] = pack16(points[i].x, points[i].y);
+        for (let i = 0; i < count16; i++) this.startPositions[i] = packPos(points[i].x, points[i].y);
         this.startPositionCount = count16;
     }
 
@@ -911,12 +913,12 @@ export class CWorld {
 
     // Original: sub_43bfb0 at 0x43bfb0
     /** Returns 1 if packed (x, y) satisfies 0 <= x < width and 0 <= y < height, else 0. */
-    isCellInMapBounds(packedCell: number) {
-        const x = int16(packedCell);
+    isCellInMapBounds(packedCell: PackedPos) {
+        const x = posX(packedCell);
         if (x < 0) {
             return 0;
         }
-        const y = highInt16(packedCell);
+        const y = posY(packedCell);
         if (y < 0) {
             return 0;
         }
@@ -991,7 +993,7 @@ export class CWorld {
     }
 
     /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
-    computeVisibilityArea(visBuffer: Uint8Array, packedCenter: number, radius: number) { return computeVisibilityArea(this, visBuffer, packedCenter, radius); }
+    computeVisibilityArea(visBuffer: Uint8Array, packedCenter: PackedPos, radius: number) { return computeVisibilityArea(this, visBuffer, packedCenter, radius); }
 
     // The start of every constructor (initHostWorld, initJoiningWorld, initSinglePlayerWorld; the original repeats the code in each).
     /** Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags. */

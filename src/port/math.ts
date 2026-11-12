@@ -1,9 +1,11 @@
 // Small math helpers: point-to-line distance, unsigned compares, step tables, cell direction steps.
 // <imports>
-import { highInt16, int16, setHi16, setLo16, ugt, ult } from "../runtime/mem.ts";
+import { int16, ugt, ult } from "../runtime/mem.ts";
 import { abs, add, div, fromDouble, fromInt32, mul, sqrt, sub, toDouble, toFloat32 } from "../runtime/x87.ts";
 import { DIRECTION } from "./classes.ts";
 import { pow } from "./crt.ts";
+import { posX, posY, withPosX, withPosY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { X87 } from "../runtime/x87.ts";
 
@@ -17,21 +19,21 @@ export function isUnsignedLess(a: number, b: number): number {
 // packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table; other
 // directions leave the cell unchanged.
 /** Returns the packed cell moved one square in a DIRECTION (0..3: x-1, y+1, x+1, y-1). */
-export function stepCellInDirection(packedCell: number, direction: number): number {
+export function stepCellInDirection(packedCell: PackedPos, direction: number): PackedPos {
     let v = packedCell;                                          // modified in place by the original
     const dir = int16(direction);
     switch (dir) {
         case DIRECTION.X_MINUS:
-            v = setLo16(v, int16(v) - 1);
+            v = withPosX(v, posX(v) - 1);
             break;
         case DIRECTION.Y_PLUS:
-            v = setHi16(v, highInt16(v) + 1);
+            v = withPosY(v, posY(v) + 1);
             break;
         case DIRECTION.X_PLUS:
-            v = setLo16(v, int16(v) + 1);
+            v = withPosX(v, posX(v) + 1);
             break;
         case DIRECTION.Y_MINUS:
-            v = setHi16(v, highInt16(v) - 1);
+            v = withPosY(v, posY(v) - 1);
             break;
     }
     return v;
@@ -42,13 +44,13 @@ export function stepCellInDirection(packedCell: number, direction: number): numb
 // the line through (a, b) and (c, d) (|c-e| / |d-f| for the axis-parallel cases). Every intermediate x87 step
 // is one X87 operation; float32 locals are stored with toFloat32 and reloaded exactly.
 /** Returns (X87) the distance from a point to the line through two packed points. */
-export function pointToLineDistance(packedLineA: number, packedLineB: number, packedPoint: number): X87 {
-    const a = int16(packedLineA);
-    const b = highInt16(packedLineA);
-    const c = int16(packedLineB);
-    const d = highInt16(packedLineB);
-    const e = int16(packedPoint);
-    const f = highInt16(packedPoint);
+export function pointToLineDistance(packedLineA: PackedPos, packedLineB: PackedPos, packedPoint: PackedPos): X87 {
+    const a = posX(packedLineA);
+    const b = posY(packedLineA);
+    const c = posX(packedLineB);
+    const d = posY(packedLineB);
+    const e = posX(packedPoint);
+    const f = posY(packedPoint);
     if (a === c) {
         return abs(fromInt32(c - e));
     }

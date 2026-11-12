@@ -2,10 +2,11 @@
 // Base CRefItem (tag 1). The text is a fixed char[0x100] buffer.
 // Original: vtable 0x48d48c, size 0x114.
 // <imports>
-import { highInt16, int16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CRefItem, setClass } from "./classes.ts";
 import { cString, crtOperatorDelete } from "./crt.ts";
 import { readTickCount } from "./gameTime.ts";
+import { posX, posY, withPosX, withPosY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CText } from "../runtime/mem.ts";
 
@@ -13,7 +14,7 @@ import type { CText } from "../runtime/mem.ts";
 export class CMessageLogEntry extends CRefItem {
     text = "";          // +0x08 int8[256]
     creationTick = 0;   // +0x108
-    location = 0;       // +0x10c two 16-bit words
+    location: PackedPos = 0; // +0x10c two 16-bit words
     messageKind = 0;    // +0x110
     // Original: sub_43c740 at 0x43c740
     // Deleting destructor.
@@ -47,14 +48,14 @@ export class CMessageLogEntry extends CRefItem {
     // Original: sub_43c4b0 at 0x43c4b0
     // packedLoc is stored as two 16-bit words. Returns this.
     /** Constructor (CMessageLogEntry). */
-    initMessageLogEntry(srcText: CText, packedLoc: number, kind: number): this {
+    initMessageLogEntry(srcText: CText, packedLoc: PackedPos, kind: number): this {
         this.initRefItem(1);                                       // CRefItem ctor, tag 1
         setClass(this, CMessageLogEntry);
         // The text is a char[0x100], so it keeps at most 0xff characters (cp1251: one byte each), as the reference
         // port does. Original bug: the original's unbounded strcpy overflows the buffer for longer texts.
         this.text = cString(srcText).slice(0, 0xff);
-        this.location = setLo16(this.location, int16(packedLoc));
-        this.location = setHi16(this.location, highInt16(packedLoc));
+        this.location = withPosX(this.location, posX(packedLoc));
+        this.location = withPosY(this.location, posY(packedLoc));
         this.messageKind = kind | 0;
         this.creationTick = readTickCount() | 0;
         return this;

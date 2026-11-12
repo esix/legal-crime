@@ -3,11 +3,13 @@
 // cellRangeX / cellRangeY each pack two int16 values: low half = first cell, high half = last cell.
 // Original: vtable 0x47cf28, size 0x68.
 // <imports>
-import { highInt16, highUint16, int16, pack16, setHi16, setLo16 } from "../runtime/mem.ts";
+import { int16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, setClass } from "./classes.ts";
 import { BLOCK_TYPES, BUSINESS_TYPES, BUSINESS_TYPE_COUNT } from "./gameData.ts";
 import { DISTRICT_CLASS, ILLEGAL_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
+import { packPos, posX, posY, posYu } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CStaticObject, CWorld } from "./classes.ts";
 
@@ -30,14 +32,14 @@ export class CCityBlock extends CBlockBase {
     // (height - 1 - (y - y0)). The block's sprites are column-major, each column from the bottom row up.
     // Only the low 16 bits of the result are defined, and every caller reads only those: in the original the upper
     // bits come from stale register halves, and its "- 1" is an add of 0xffff to the low word.
-    getCellSpriteIndex(packedCell: number) {
+    getCellSpriteIndex(packedCell: PackedPos) {
         let index = packedCell & 0xffff;
         index = (index - int16(this.cellRangeX)) | 0;
         const height = BLOCK_TYPES[int16(this.blockType)].height;
         index = Math.imul(index, height);
         index = (index + BLOCK_TYPES[int16(this.blockType)].spriteBase) | 0;
         index = (index + height) | 0;
-        const rowOffset = (highUint16(packedCell) - int16(this.cellRangeY)) | 0;
+        const rowOffset = (posYu(packedCell) - int16(this.cellRangeY)) | 0;
         index = (index - rowOffset) | 0;
         index = (index - 1) | 0;
         return index;
@@ -81,23 +83,23 @@ export class CCityBlock extends CBlockBase {
     // and registers it with the world.
     // The only caller (CMapSetupControl) passes the map setup's world, which is always set by then.
     /** Constructs a city block and creates a static object for every cell of its grid. */
-    initCityBlock(world: CWorld | 0, packedPos: number, blockType: number): this {
+    initCityBlock(world: CWorld | 0, packedPos: PackedPos, blockType: number): this {
         this.initBlockBase(world as CWorld, packedPos);
         setClass(this, CCityBlock);
         this.blockType = int16(blockType);
         this.brownoutUntil.setValue(0);
         // only the low 16 bits of the following sums are stored
-        const posX = int16(packedPos);
-        this.cellRangeX = setLo16(this.cellRangeX, posX);   // first x
-        const posY = highInt16(packedPos);
-        this.cellRangeY = setLo16(this.cellRangeY, posY);   // first y
+        const firstX = posX(packedPos);
+        this.cellRangeX = setLo16(this.cellRangeX, firstX); // first x
+        const firstY = posY(packedPos);
+        this.cellRangeY = setLo16(this.cellRangeY, firstY); // first y
         const blockDef = BLOCK_TYPES[int16(blockType)];
         let colIdx = 0;
         // low 16 = w + x - 1
-        const lastX = blockDef.width + posX - 1;
+        const lastX = blockDef.width + firstX - 1;
         this.cellRangeX = setHi16(this.cellRangeX, lastX);  // last x
         // low 16 = h + y - 1
-        const lastY = blockDef.height + posY - 1;
+        const lastY = blockDef.height + firstY - 1;
         this.cellRangeY = setHi16(this.cellRangeY, lastY);  // last y
         this.unused66 = 0;
         this.owner = 0;
@@ -110,7 +112,7 @@ export class CCityBlock extends CBlockBase {
             colIdx = col;
             for (let rowIdx = 0; rowIdx < blockDef.height; rowIdx++) {
                 // {int16 x (lo), int16 y = row + pos.y (hi)}
-                const cellPos = pack16(cellX, rowIdx + highInt16(packedPos));
+                const cellPos = packPos(cellX, rowIdx + posY(packedPos));
                 const cellChar = blockDef.rows[rowIdx][colIdx];
                 if (cellChar === "R") {
                     cellObj = new CRoad().initRoad(this.world, cellPos);

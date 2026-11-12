@@ -2,13 +2,14 @@
 // alliances of a single-player episode. The braced text sections of the same file (SUCCESSTEXT, ...) are read by
 // episode.ts.
 // <imports>
-import { int16, pack16, uint16 } from "../../runtime/mem.ts";
+import { int16, uint16 } from "../../runtime/mem.ts";
 import { CAddEpisodePlayerControl, CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapSetupControl, CMarketShareCondition, CNetIncomeCondition, CReachLocationCondition, CRecruitUnitTypeCondition, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, PLAYER_KIND } from "../classes.ts";
 import { format } from "../crt.ts";
 import { EPISODE_FILE_NAMES } from "../gameData.ts";
 import { TextFile } from "../gameFiles.ts";
 import { LIST_OP, RELATION, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { appendErrorLog } from "../textLog.ts";
+import { packPos } from "./pos.ts";
 // </imports>
 import type { CPlayer, CWorld } from "../classes.ts";
 
@@ -247,7 +248,7 @@ function parseVictoryConditionLines(world: CWorld, reader: EpisodeReader): boole
                 }
                 const [playerId, x, y, maxDistance, unitType] = vcond.values;
                 const condition = new CReachLocationCondition();
-                world.addVictoryCondition(condition.initReachLocationCondition(findPlayerByEpisodeId(world, playerId), pack16(x, y),
+                world.addVictoryCondition(condition.initReachLocationCondition(findPlayerByEpisodeId(world, playerId), packPos(x, y),
                     int16(maxDistance), int16(unitType)));
                 break;
             }
@@ -259,8 +260,8 @@ function parseVictoryConditionLines(world: CWorld, reader: EpisodeReader): boole
                 }
                 const [playerId, minX, minY, maxX, maxY, kind, count] = vcond.values;
                 const condition = new CBusinessesInAreaCondition();
-                world.addVictoryCondition(condition.initBusinessesInAreaCondition(findPlayerByEpisodeId(world, playerId), pack16(minX, minY),
-                    pack16(maxX, maxY), int16(kind), count));
+                world.addVictoryCondition(condition.initBusinessesInAreaCondition(findPlayerByEpisodeId(world, playerId), packPos(minX, minY),
+                    packPos(maxX, maxY), int16(kind), count));
                 break;
             }
             case VCOND_TYPE.UNIT_TYPE_BELOW_COUNT: {

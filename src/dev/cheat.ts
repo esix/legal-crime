@@ -33,8 +33,9 @@ import { UNIT_NAME_TEXT } from '../port/gameScreen/selectionInfo.ts';
 import { KIND, LIST_OP, MESSAGE_KIND, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
 import { SOUND } from '../port/soundIds.ts';
 import { TEXT_GROUP } from '../port/textGroups.ts';
+import { packPos } from '../port/world/pos.ts';
 import { G } from '../runtime/globals.ts';
-import { int16, pack16 } from '../runtime/mem.ts';
+import { int16 } from '../runtime/mem.ts';
 // </imports>
 
 // The CApp and the string table under the port's global names, or under the reference tree's address names, so the
@@ -266,7 +267,7 @@ function revealPass(quiet: boolean): boolean {
     const W = int16(world.mapWidth), H = int16(world.mapHeight);   // map bounds used by isCellInMapBounds
     for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
-            const pos = pack16(x, y);
+            const pos = packPos(x, y);
             if (!world.isCellInMapBounds(pos)) continue;
             const obj = world.getObjectById(world.getCellObjectId(pos));
             if (!obj) continue;

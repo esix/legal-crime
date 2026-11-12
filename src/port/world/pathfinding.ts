@@ -1,13 +1,15 @@
 // CWorld's path search for moving units: whether a cell can be entered, the next step toward the goal (with
 // sidesteps), and the detour waypoint around an obstacle.
 // <imports>
-import { highInt16, int16, int8, uint16 } from "../../runtime/mem.ts";
+import { int16, int8, uint16 } from "../../runtime/mem.ts";
 import { fromDouble, toFloat32, x87Eq } from "../../runtime/x87.ts";
 import { DIRECTION, STEP_RESULT } from "../classes.ts";
 import { addGameTime, getMinutesPerHour, roundUpToNextPeriod } from "../gameTime.ts";
 import { FACTORY_ID, KIND } from "../ids.ts";
 import { isUnsignedLess, pointToLineDistance, stepCellInDirection } from "../math.ts";
 import { randomBelow } from "../random.ts";
+import { posX, posY } from "./pos.ts";
+import type { PackedPos } from "./pos.ts";
 // </imports>
 import type { CMobileObject, CMovementCommand, CStaticObject, CUnitOrderCommand, CWorld } from "../classes.ts";
 
@@ -39,7 +41,7 @@ const NO_DIRECTION = 5;
 
 // Original: sub_427be3 at 0x427be3
 /** Returns 1 if the cell is in bounds and its grid object lets mover enter, else 0. */
-function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: number) {
+function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: PackedPos) {
     if (world.isCellInMapBounds(packedCell) !== 0) {
         const objectId = world.getCellObjectId(packedCell);
         const cellObj = world.getObjectById(objectId) as CStaticObject;
@@ -60,13 +62,13 @@ function canObjectStepInDirection(world: CWorld, mover: CMobileObject, direction
 
 // Original: sub_427cc0 at 0x427cc0
 /** Classifies a path cell for the mover: a PATH_CELL_CLASS. */
-function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCell: number, packedGoal: number) {
+function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos) {
     if (world.isCellInMapBounds(packedCell) === 0) {
         return PATH_CELL_CLASS.BLOCKED;
     }
     const objectId = world.getCellObjectId(packedCell);
     const cellObj = world.getObjectById(objectId) as CStaticObject;
-    if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
+    if (posX(packedCell) === posX(packedGoal) && posY(packedCell) === posY(packedGoal)) {
         return PATH_CELL_CLASS.GOAL;
     }
     if (canObjectEnterCell(world, mover, packedCell) === 0) {
@@ -103,7 +105,7 @@ function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCel
 // Returns the first perpendicular direction whose step is passable and whose further step in the original
 // direction is valid, else NO_DIRECTION.
 /** Tries both perpendicular directions (random order) to get around; returns one, or NO_DIRECTION if none. */
-function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: number, packedGoal: number, direction: number) {
+function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, direction: number) {
     const dir = int16(direction);
     let turn = randomBelow(2);
     turn = (turn + turn) | 0;
@@ -139,27 +141,27 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
  * goal, or next to it when the goal cell cannot be entered; STEP_RESULT.BLOCKED (5) when no cell toward the goal can
  * be entered (DIRECTION and STEP_RESULT: CMobileObject.ts, CMovementCommand.ts).
  */
-export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObject, packedCell: number, packedGoal: number, packedLineStart: number, packedLineEnd: number) {
+export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) {
     // The up to two directions toward the goal and the PATH_CELL_CLASS of the cell each leads to. (The original keeps
     // them in four int16 stack slots and passes a direction as the dword of two slots; only its low word is read.)
     let dirCount = 0;
     const dirs = [0, 0];
     const classes = [0, 0];
-    if (int16(packedCell) === int16(packedGoal) && highInt16(packedCell) === highInt16(packedGoal)) {
+    if (posX(packedCell) === posX(packedGoal) && posY(packedCell) === posY(packedGoal)) {
         return STEP_RESULT.AT_GOAL;
     }
     dirs[0] = NO_DIRECTION;
     dirs[1] = NO_DIRECTION;
-    if (int16(packedCell) < int16(packedGoal)) {
+    if (posX(packedCell) < posX(packedGoal)) {
         dirs[dirCount++] = DIRECTION.X_PLUS;
     }
-    if (int16(packedCell) > int16(packedGoal)) {
+    if (posX(packedCell) > posX(packedGoal)) {
         dirs[dirCount++] = DIRECTION.X_MINUS;
     }
-    if (highInt16(packedCell) < highInt16(packedGoal)) {
+    if (posY(packedCell) < posY(packedGoal)) {
         dirs[dirCount++] = DIRECTION.Y_PLUS;
     }
-    if (highInt16(packedCell) > highInt16(packedGoal)) {
+    if (posY(packedCell) > posY(packedGoal)) {
         dirs[dirCount++] = DIRECTION.Y_MINUS;
     }
     classes[0] = PATH_CELL_CLASS.BLOCKED;
@@ -225,20 +227,20 @@ export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObjec
 // (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
 // or 0 when there is none.)
 /** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
-export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos: number, goalPos: number, historyOwner: CMovementCommand | 0): number | null {
+export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null {
     const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
     const stopped = [0, 0, 0, 0];                         // per probe
     const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
-    if (highInt16(startPos) < highInt16(goalPos)) {
+    if (posY(startPos) < posY(goalPos)) {
         towardGoal[DIRECTION.Y_PLUS] = 1;
     }
-    if (highInt16(startPos) > highInt16(goalPos)) {
+    if (posY(startPos) > posY(goalPos)) {
         towardGoal[DIRECTION.Y_MINUS] = 1;
     }
-    if (int16(startPos) < int16(goalPos)) {
+    if (posX(startPos) < posX(goalPos)) {
         towardGoal[DIRECTION.X_PLUS] = 1;
     }
-    if (int16(startPos) > int16(goalPos)) {
+    if (posX(startPos) > posX(goalPos)) {
         towardGoal[DIRECTION.X_MINUS] = 1;
     }
     const notVisited = (cell: number) => historyOwner === 0 || historyOwner.countPositionInHistory(cell) === 0;

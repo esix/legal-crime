@@ -4,12 +4,13 @@
 // Original: vtable 0x475e3c, size 0x7878, factory id 1.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { int16, pack16 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { getBlockTypeCount, getBlockTypeHeight, getBlockTypeWidth, stampBlockTypeGrid } from "./cityMap.ts";
 import { CCityBlock, CControl, CMapBlockChunkControl, CMapStartPointChunkControl, setClass } from "./classes.ts";
 import { clock, srand } from "./crt.ts";
 import { TextFile } from "./gameFiles.ts";
 import { FACTORY_ID, WORLD_LIST } from "./ids.ts";
+import { packPos } from "./world/pos.ts";
 // </imports>
 import type { CGameInput, CGameObject, CGameOutput, CWorld } from "./classes.ts";
 
@@ -168,7 +169,7 @@ export class CMapSetupControl extends CControl {
       for (let i = 0; i < this.blockRecordCount; i++) {
         // (The original has two identical copies of this code, for i <= 0x7f and for larger i.)
         const rec = this.blockRecords[i];
-        const packedPos = pack16(rec.x, rec.y);
+        const packedPos = packPos(rec.x, rec.y);
         let block = new CCityBlock();
         block = block.initCityBlock(this.world, packedPos, rec.blockType);
         this.world.registerObject(block);

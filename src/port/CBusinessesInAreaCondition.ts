@@ -3,9 +3,11 @@
 // boxMin / boxMax are packed cell positions (low 16 bits x, high 16 bits y, signed).
 // Original: vtable 0x4913e8, size 0x18.
 // <imports>
-import { highInt16, int16 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { ILLEGAL_KIND, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
+import { posX, posY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CPlayer, CWorld } from "./classes.ts";
 
@@ -14,8 +16,8 @@ const ANY_ILLEGAL_KIND = 6;
 
 export class CBusinessesInAreaCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
-    boxMin = 0;                // +0x08 packed x/y
-    boxMax = 0;                // +0x0c packed x/y
+    boxMin: PackedPos = 0;     // +0x08 packed x/y
+    boxMax: PackedPos = 0;     // +0x0c packed x/y
     illegalKind = 0;           // +0x10
     requiredCount = 0;         // +0x14 int16
 
@@ -46,10 +48,10 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
               }
             }
             if (pass) {
-              if (!(int16(this.boxMin) > int16(pos))) {
-                if (!(int16(this.boxMax) < int16(pos))) {
-                  if (!(highInt16(this.boxMin) > highInt16(pos))) {
-                    if (!(highInt16(this.boxMax) < highInt16(pos))) {
+              if (!(posX(this.boxMin) > posX(pos))) {
+                if (!(posX(this.boxMax) < posX(pos))) {
+                  if (!(posY(this.boxMin) > posY(pos))) {
+                    if (!(posY(this.boxMax) < posY(pos))) {
                       count = int16(count + 1);
                       if (!(this.requiredCount > count)) {
                         return 1;
@@ -78,7 +80,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     // Original: sub_463ca0 at 0x463ca0
     // Only the low word of required is kept.
     /** Constructor (CBusinessesInAreaCondition). */
-    initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: number, maxCorner: number, kind: number, required: number): this {
+    initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: PackedPos, maxCorner: PackedPos, kind: number, required: number): this {
       this.initVictoryCondition();
       setClass(this, CBusinessesInAreaCondition);
       this.player = ownerPlayer;
