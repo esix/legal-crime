@@ -7,6 +7,12 @@
 // - removeCurrent moves it to the removed node's previous node, or to the new head when the head is removed. A walk
 //   "seek first, then seek next, removing matches" therefore continues correctly after a middle or tail node, but
 //   skips the node that follows a removed head.
+// - There is one cursor per list, shared by everyone who walks it: a callee that walks, searches or inserts into the
+//   list its caller is walking (CObList.removeAll, containsTypeName, insertItem, ...) moves the caller's cursor too;
+//   after a full walk it sits on the tail, so the caller's next moveNext returns 0. No code depends on this: an
+//   instrumented run of the 18 replay scenarios found no walk whose cursor another function moved between two of its
+//   steps, and in the code the replays do not reach (the network and lobby lists) the walks only step, remove the
+//   current item, restart from moveFirst, or stop after a callee that changes the list (CGameList).
 // Original: size 0x10, no vtable.
 // <imports>
 import { int16 } from "../runtime/mem.ts";

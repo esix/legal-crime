@@ -2,6 +2,7 @@
 // wrappers around the stored objects. Only ever embedded in another object (e.g. the world's 16
 // category lists).
 // T is the element type: CObList<CPlayer> holds only players.
+// seek moves the cursor of items, the one cursor of the list: see the CList header for what a nested walk does.
 // Original: vtable 0x475910, size 0x14.
 // <imports>
 import { CList, CObjectRef, setClass } from "./classes.ts";
