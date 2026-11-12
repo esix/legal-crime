@@ -1,11 +1,11 @@
 // The "schedule an event after a delay" idiom that the game objects repeat (the original inlines it at each place).
 //
 // The original writes it in two orders, and each helper keeps one:
-// - scheduleAfter: the delay is computed first, then the time is read and the two are added (with addGameTime). The
-//   delay is a value argument, so the caller has computed it before the helper reads the time.
-// - scheduleFrom: the time is read first, then the delay is computed and the two are added (inline). The caller
-//   reads the time and passes it as `now`, before the delay argument (as a local before the delay's own calls, or as
-//   the argument before it, since arguments are evaluated left to right).
+// - scheduleAfter: the delay is computed first, then the time is read and the two are added. The delay is a value
+//   argument, so the caller has computed it before the helper reads the time.
+// - scheduleFrom: the time is read first, then the delay is computed and the two are added. The caller reads the
+//   time and passes it as `now`, before the delay argument (as a local before the delay's own calls, or as the
+//   argument before it, since arguments are evaluated left to right).
 // The original adds with a call of addGameTime (sub_402d20) at some of these places and inline at others. The two
 // give the same uint32 for every input: addGameTime(time, delta) returns (time + delta) | 0, the same expression on
 // the same two values.
@@ -21,17 +21,21 @@ import { addGameTime } from "./gameTime.ts";
 // </imports>
 import type { CGameObject, CWorld } from "./classes.ts";
 
-// Helper (not an original function): reads the game time, adds delayMinutes (addGameTime, a 32-bit add) and
-// schedules eventCode for target at the result as a uint32. Callers compute delayMinutes first, as the original
-// computes it before it reads the time (or the delay is a constant).
+/**
+ * Helper (not an original function): reads the game time, adds delayMinutes (addGameTime, a 32-bit add) and
+ * schedules eventCode for target at the result as a uint32. Callers compute delayMinutes first, as the original
+ * computes it before it reads the time (or the delay is a constant).
+ */
 export function scheduleAfter(world: CWorld, target: CGameObject, eventCode: number, delayMinutes: number) {
   const now = world.getGameTimeValue();
   const due = addGameTime(now, delayMinutes);
   world.scheduleEvent(target, eventCode, due >>> 0);
 }
 
-// Helper (not an original function): schedules eventCode for target at now + delayMinutes (a 32-bit add) as a
-// uint32. `now` is the game time the caller read before it computed delayMinutes, as the original reads it first.
+/**
+ * Helper (not an original function): schedules eventCode for target at now + delayMinutes (a 32-bit add) as a
+ * uint32. `now` is the game time the caller read before it computed delayMinutes, as the original reads it first.
+ */
 export function scheduleFrom(world: CWorld, target: CGameObject, eventCode: number, now: number, delayMinutes: number) {
   world.scheduleEvent(target, eventCode, ((now + delayMinutes) | 0) >>> 0);
 }
