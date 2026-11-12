@@ -12,7 +12,8 @@
 // (FACTORY_EVENT.EXECUTE) resolves the ids and starts the work; a timed or moving command reschedules itself with its
 // own event codes (MOVEMENT_EVENT.STEP, ...). When it is done, finishCommand queues it on WORLD_LIST.DELETE_QUEUE
 // (see CMovementCommand for finishCommand as the arrival hook), and CTurnSyncTimer deletes the first queued object
-// each time its PERIOD event fires and the next turn has not begun: on every frame while the turn waits.
+// each time its PERIOD event fires in a running game before the next turn has begun: on every frame while the turn
+// waits.
 // cancelCommand unschedules a running command and finishes it, which in the CMovementCommand family runs the arrival
 // action too (the Original quirk in the CMovementCommand.ts header).
 // Original: vtable 0x483830, size 0x28 (inferred: fields end at +0x25; direct leaves are 0x28).
