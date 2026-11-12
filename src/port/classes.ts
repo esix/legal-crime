@@ -148,6 +148,14 @@
 //   class file imports, and most of them import values from classes.ts back. Inside that cycle a module-level use of
 //   a classes.ts value (say, a table built from a constant of a class file) would read it before it is initialised;
 //   use such values only inside function bodies.
+//   A class file with a method that calls a function of the same name in another module imports that module as a
+//   namespace, so the bare name never means the module function next to the method: `import * as combat from
+//   "./character/combat.ts"`, then `combat.adjustHitPoints(this, delta, source)`. Every value the file imports
+//   from that module goes through the namespace (its `import type` lines stay); other modules stay named imports.
+//   The namespace is the module's file name (combat, mapView, sound for application/sound.ts, audio for
+//   host/audio.ts), except selectionOps for gameScreen/selection.ts in CGameScreen.ts, which has a local named
+//   selection. Functions of class files still come through classes.ts by name: CPoliceArrestCommand and
+//   CPoliceRaidCommand each have a findNearestPoliceStation method that calls the function of that name.
 // Safety net: test/replay.mjs plays the scenarios in test/scenarios headless and compares frames, audio and
 //   game-state checkpoints with test/golden. The replays must match the behaviour of the reference implementation,
 //   the earlier address-named port (sub_XXXXXX functions, data_XXXXXX globals) this code was converted from, which
