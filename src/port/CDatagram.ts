@@ -915,8 +915,8 @@ export class CDatagram extends CRefItem {
     }
 
     // Original: sub_43f6c6 at 0x43f6c6
-    // Requires length >= 0xb. Original bug: the session id ends at 0xc, one byte past the length checked; that byte of a
-    // short message reads 0 (loadRawPayload zero-fills the payload).
+    // Requires length >= 0xb. Original bug: the session id ends at 0xc, one byte past the length checked; that byte of
+    // a short message reads 0 (loadRawPayload zero-fills the payload).
     /** Reads a LICENCE_REPLY (0x15): status word, client id and session id, or null. */
     readLicenceReply(): { status: number; clientId: number; sessionId: number } | null {
       if (this.payloadLength < 0xb || this.getMessageType() !== DATAGRAM_TYPE.LICENCE_REPLY) {
