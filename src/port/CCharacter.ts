@@ -621,41 +621,41 @@ export class CCharacter extends CMobileObject {
       let dx = 0;
       let dy = 0;
       // The step offset shrinks as stepCountdown runs down: 20 px in x and 10 px in y per step.
-      const offX = (Math.imul(this.stepCountdown, 0x14) / getAppTicksPerSecond()) | 0;
-      const offY = (Math.imul(this.stepCountdown, 0xa) / getAppTicksPerSecond()) | 0;
+      const offX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
+      const offY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
       // Walking states 1..4 (a jump table in the original); other states have no offset.
       switch (this.actionState) {
         case ACTION_STATE.WALK_X_MINUS:
           dx = offX;
           dy = offY;
           if (flag !== 0) break;
-          if (offX <= 0xa) break;
-          dx = (dx - 0x14) | 0;
-          dy = (dy - 0xa) | 0;
+          if (offX <= 10) break;
+          dx = (dx - 20) | 0;
+          dy = (dy - 10) | 0;
           break;
         case ACTION_STATE.WALK_Y_PLUS:
           dx = offX;
           dy = (-offY) | 0;
           if (flag !== 0) break;
-          if (offX <= 0xa) break;
-          dx = (dx - 0x14) | 0;
-          dy = (dy + 0xa) | 0;
+          if (offX <= 10) break;
+          dx = (dx - 20) | 0;
+          dy = (dy + 10) | 0;
           break;
         case ACTION_STATE.WALK_X_PLUS:
           dx = (-offX) | 0;
           dy = (-offY) | 0;
           if (flag !== 0) break;
-          if (offX <= 0xa) break;
-          dx = (dx + 0x14) | 0;
-          dy = (dy + 0xa) | 0;
+          if (offX <= 10) break;
+          dx = (dx + 20) | 0;
+          dy = (dy + 10) | 0;
           break;
         case ACTION_STATE.WALK_Y_MINUS:
           dx = (-offX) | 0;
           dy = offY;
           if (flag !== 0) break;
-          if (offX <= 0xa) break;
-          dx = (dx + 0x14) | 0;
-          dy = (dy - 0xa) | 0;
+          if (offX <= 10) break;
+          dx = (dx + 20) | 0;
+          dy = (dy - 10) | 0;
           break;
         default:
           break;

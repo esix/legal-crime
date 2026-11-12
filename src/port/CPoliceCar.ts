@@ -25,8 +25,8 @@ export class CPoliceCar extends CMobileObject {
     getDrawOffset(flag: number): { dx: number; dy: number } {
       this.animFrame = (1 - this.animFrame) | 0;
       // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
-      const stepX = (Math.imul(this.stepCountdown, 0x14) / getAppTicksPerSecond()) | 0;
-      const stepY = (Math.imul(this.stepCountdown, 0xa) / getAppTicksPerSecond()) | 0;
+      const stepX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
+      const stepY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
       // (A jump table for facings 0..3 in the original.)
       const stepOffset = carStepOffset(this.facing, stepX, stepY, flag);
       if (stepOffset !== null) {
@@ -71,7 +71,7 @@ export class CPoliceCar extends CMobileObject {
           break;
       }
       super.stepInDirection(direction, unused);
-      return 0x14;
+      return 20;
     }
 
     // Original: sub_445c80 at 0x445c80

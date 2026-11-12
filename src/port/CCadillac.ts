@@ -304,8 +304,8 @@ export class CCadillac extends CCharacter {
     // (The original stores the offsets through pointers.)
     getDrawOffset(flag: number): { dx: number; dy: number } {
       // The divisors are never 0: getAppTicksPerSecond returns 3..10.
-      const offX = (Math.imul(this.stepCountdown, 0x14) / getAppTicksPerSecond()) | 0;
-      const offY = (Math.imul(this.stepCountdown, 0xa) / getAppTicksPerSecond()) | 0;
+      const offX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
+      const offY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
       // Walking states 1..4 (a jump table in the original): the car's facing is actionState - 1.
       const stepOffset = carStepOffset((this.actionState - 1) | 0, offX, offY, flag);
       if (stepOffset !== null) {

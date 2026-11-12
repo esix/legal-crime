@@ -77,35 +77,35 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
     let dy;
     switch (facing) {
       case CAR_FACING.X_MINUS:
-        dx = (stepX - 0xc) | 0;
+        dx = (stepX - 12) | 0;
         dy = stepY;
-        if (flag === 0 && stepX > 0xa) {
-          dx = (dx - 0x14) | 0;
-          dy = (dy - 0xa) | 0;
+        if (flag === 0 && stepX > 10) {
+          dx = (dx - 20) | 0;
+          dy = (dy - 10) | 0;
         }
         return { dx, dy };
       case CAR_FACING.Y_PLUS:
-        dx = (stepX + 0xb) | 0;
+        dx = (stepX + 11) | 0;
         dy = (-stepY) | 0;
-        if (flag === 0 && stepX > 0xa) {
-          dx = (dx - 0x14) | 0;
-          dy = (dy + 0xa) | 0;
+        if (flag === 0 && stepX > 10) {
+          dx = (dx - 20) | 0;
+          dy = (dy + 10) | 0;
         }
         return { dx, dy };
       case CAR_FACING.X_PLUS:
-        dx = (-((stepX + 0xc) | 0)) | 0;
+        dx = (-((stepX + 12) | 0)) | 0;
         dy = (-stepY) | 0;
-        if (flag === 0 && stepX > 0xa) {
-          dx = (dx + 0x14) | 0;
-          dy = (dy + 0xa) | 0;
+        if (flag === 0 && stepX > 10) {
+          dx = (dx + 20) | 0;
+          dy = (dy + 10) | 0;
         }
         return { dx, dy };
       case CAR_FACING.Y_MINUS:
-        dx = (0xb - stepX) | 0;
+        dx = (11 - stepX) | 0;
         dy = stepY;
-        if (flag === 0 && stepX > 0xa) {
-          dx = (dx + 0x14) | 0;
-          dy = (dy - 0xa) | 0;
+        if (flag === 0 && stepX > 10) {
+          dx = (dx + 20) | 0;
+          dy = (dy - 10) | 0;
         }
         return { dx, dy };
       default:
@@ -144,9 +144,9 @@ export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number
       offsetRight = !(((toRight + toBottom) | 0) >= ((width + 1) | 0));
     }
     if (offsetRight) {
-      return { dx: 0xb, dy: 0 };
+      return { dx: 11, dy: 0 };
     }
-    return { dx: -0xc, dy: 0 };
+    return { dx: -12, dy: 0 };
 }
 
 export abstract class CMobileObject extends CMapObject {
@@ -250,7 +250,7 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_439690 at 0x439690
     /**
-     * Moves one cell in a DIRECTION, re-attaching to the new host; returns 0x3c.
+     * Moves one cell in a DIRECTION, re-attaching to the new host; returns 60.
      *
      * Leaves the host's occupants, steps mobileCellPos by the direction table and joins the occupants of the static
      * object at the new position. The step countdown is set by the overrides (CCharacter, CPoliceCar), not here.
@@ -276,7 +276,7 @@ export abstract class CMobileObject extends CMapObject {
       this.hostObject = newHost;
       // attach to new host
       newHost.addOccupant(this);
-      return 0x3c;
+      return 60;
     }
 
     // Original: sub_439710 at 0x439710

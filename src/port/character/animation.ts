@@ -154,7 +154,7 @@ function startIdleFidget(character: CCharacter) {
   if (character.world.getLocalPlayer() !== character.owner) {
     return;
   }
-  if (character.idleFidgetCount <= 0xf) {
+  if (character.idleFidgetCount <= 15) {
     return;
   }
   character.idleFidgetCount = 0;
