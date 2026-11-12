@@ -163,8 +163,11 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_427940 at 0x427940
-    // Returns the y word of the new point (only the low 16 bits are meaningful in the original).
-    /** Shifts the position history down and stores the new packed position at entry 0. */
+    /**
+     * Shifts the position history down and stores the new packed position at entry 0.
+     *
+     * Returns the y word of the new point (only the low 16 bits are meaningful in the original).
+     */
     pushPositionHistory(packedPos: PackedPos) {
       const h = this.positionHistory;               // 6 entries of {x, y}
       h[5].x = h[4].x;
@@ -198,8 +201,11 @@ export class CMovementCommand extends CCommand {
     }
 
     // Original: sub_4278b5 at 0x4278b5
-    // Constructor with no world.
-    /** Constructor (CMovementCommand). */
+    /**
+     * Constructor (CMovementCommand).
+     *
+     * Constructor with no world.
+     */
     initMovementCommandDefault(): this {
       this.initCommand(0);
       this.moveStartTime.clearValue();

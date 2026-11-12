@@ -46,8 +46,11 @@ export class CMessageLogEntry extends CRefItem {
     }
 
     // Original: sub_43c4b0 at 0x43c4b0
-    // packedLoc is stored as two 16-bit words. Returns this.
-    /** Constructor (CMessageLogEntry). */
+    /**
+     * Constructor (CMessageLogEntry).
+     *
+     * packedLoc is stored as two 16-bit words. Returns this.
+     */
     initMessageLogEntry(srcText: CText, packedLoc: PackedPos, kind: number): this {
         this.initRefItem(1);                                       // CRefItem ctor, tag 1
         setClass(this, CMessageLogEntry);

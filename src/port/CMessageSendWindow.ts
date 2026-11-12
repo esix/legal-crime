@@ -63,9 +63,12 @@ export class CMessageSendWindow {
     playerItems: CList<CMessageSendIcon> = new CList();   // +0x10 CList
 
     // Original: sub_45d146 at 0x45d146
-    // For every living player except the local one, creates a CMessageSendIcon, appends it to playerItems and
-    // positions it from the zone-origin table of the player's message group and a per-group running counter.
-    /** Constructor: builds a draggable icon per other living player, placed by its message zone. */
+    /**
+     * Constructor: builds a draggable icon per other living player, placed by its message zone.
+     *
+     * For every living player except the local one, creates a CMessageSendIcon, appends it to playerItems and
+     * positions it from the zone-origin table of the player's message group and a per-group running counter.
+     */
     initMessSend(world: CWorld): this {
       this.playerItems.initList();
       this.surface = 0;
@@ -129,10 +132,13 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d3e0 at 0x45d3e0
-    // Pass 1 drops icons of players who left; pass 2 blits each icon (the dragged one with the alternate source
-    // rect); pass 3 shows each player's name. In order: the background, the hovered button (drawHoveredButton), then
-    // the passes (dropLeftPlayers, drawIcons, showPlayerNames).
-    /** Draws the background, hovered button and player icons, shows their names; drops dead players. */
+    /**
+     * Draws the background, hovered button and player icons, shows their names; drops dead players.
+     *
+     * Pass 1 drops icons of players who left; pass 2 blits each icon (the dragged one with the alternate source
+     * rect); pass 3 shows each player's name. In order: the background, the hovered button (drawHoveredButton), then
+     * the passes (dropLeftPlayers, drawIcons, showPlayerNames).
+     */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       // Win32 RECT {left, top, right, bottom}, passed to drawSurface.
@@ -242,9 +248,12 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d686 at 0x45d686
-    // x and y are read as 16 bits. Returns 2 (Cancel), 1 (OK: every icon's player gets the message group 0..3 of its
-    // zone), or 0 (an icon under the cursor becomes the dragged item, or nothing was hit).
-    /** OK stores each player's zone (1), Cancel returns 2, else starts dragging the clicked icon (0). */
+    /**
+     * OK stores each player's zone (1), Cancel returns 2, else starts dragging the clicked icon (0).
+     *
+     * x and y are read as 16 bits. Returns 2 (Cancel), 1 (OK: every icon's player gets the message group 0..3 of its
+     * zone), or 0 (an icon under the cursor becomes the dragged item, or nothing was hit).
+     */
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
@@ -295,9 +304,12 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45d840 at 0x45d840
-    // x and y are read as 16 bits. If an icon is being dragged, clamps (x-0xf, y-0xf) into the zone that x falls
-    // in, moves the icon there and ends the drag.
-    /** Drops the dragged icon clamped into the zone under x and clears the drag. */
+    /**
+     * Drops the dragged icon clamped into the zone under x and clears the drag.
+     *
+     * x and y are read as 16 bits. If an icon is being dragged, clamps (x-0xf, y-0xf) into the zone that x falls
+     * in, moves the icon there and ends the drag.
+     */
     handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
@@ -313,9 +325,12 @@ export class CMessageSendWindow {
     }
 
     // Original: sub_45da20 at 0x45da20
-    // x and y are read as 16 bits. While dragging: clamps (x-0xf, y-0xf) into the zone of x and moves the icon.
-    // Otherwise updates hoveredButton and plays select.wav when it changes to a button.
-    /** Moves the dragged icon within its zone, or updates the hovered button with a sound. */
+    /**
+     * Moves the dragged icon within its zone, or updates the hovered button with a sound.
+     *
+     * x and y are read as 16 bits. While dragging: clamps (x-0xf, y-0xf) into the zone of x and moves the icon.
+     * Otherwise updates hoveredButton and plays select.wav when it changes to a button.
+     */
     handleMouseMove(x: number, y: number) {
       let moveX = uint16(x);
       let moveY = uint16(y);

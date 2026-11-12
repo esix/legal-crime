@@ -47,8 +47,11 @@ export class CNetAddress extends CRefItem {
     }
 
     // Original: sub_43e5a1 at 0x43e5a1
-    // host is a dotted IP or a host name. Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
-    /** Fills the socket address from a dotted IP or host name and port; 0 if lookup fails. */
+    /**
+     * Fills the socket address from a dotted IP or host name and port; 0 if lookup fails.
+     *
+     * Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
+     */
     resolveAddress(host: string, port: number) {
       // The steps of resolveHostInto (sockets.ts), into this object's own address fields (sinAddr kept signed).
       let hostEnt: HostEnt | 0 = 0;                   // set only on the gethostbyname path, read only there
@@ -69,17 +72,23 @@ export class CNetAddress extends CRefItem {
       return 1;
     }
 
-    // Not an original function: the first 8 bytes of a memcpy of the item's fields to a SOCKADDR_IN, field by field.
-    /** Copies the family, port and address into addr; its sinZero stays as it is. */
+    /**
+     * Copies the family, port and address into addr; its sinZero stays as it is.
+     *
+     * Not an original function: the first 8 bytes of a memcpy of the item's fields to a SOCKADDR_IN, field by field.
+     */
     copyAddressTo(addr: SockAddrIn): void {
       addr.sinFamily = this.sinFamily & 0xffff;
       addr.sinPort = this.sinPort & 0xffff;
       addr.sinAddr = this.sinAddr >>> 0;
     }
 
-    // Not an original function: where the original uses the item's fields as a SOCKADDR_IN in place. Its trailing 8
-    // bytes (never written) are zero here.
-    /** A new SockAddrIn holding this address. */
+    /**
+     * A new SockAddrIn holding this address.
+     *
+     * Not an original function: where the original uses the item's fields as a SOCKADDR_IN in place. Its trailing 8
+     * bytes (never written) are zero here.
+     */
     getSockAddr(): SockAddrIn {
       const addr = new SockAddrIn();
       addr.sinFamily = this.sinFamily;

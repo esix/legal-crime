@@ -84,8 +84,11 @@ export class CMoneyWindow {
     }
 
     // Original: sub_462b30 at 0x462b30
-    // Non-virtual destructor.
-    /** Clears the surface field, destroys the recipient list and the amount slider. */
+    /**
+     * Clears the surface field, destroys the recipient list and the amount slider.
+     *
+     * Non-virtual destructor.
+     */
     destroyWindow() {
       this.surface = 0;
       this.recipientItems.destroyList();                         // CList dtor
@@ -180,9 +183,12 @@ export class CMoneyWindow {
     }
 
     // Original: sub_4630a8 at 0x4630a8
-    // x and y are compared as unsigned 16-bit values. Returns 1 (OK button: sends a transfer command per checked
-    // recipient), 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
-    /** OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0). */
+    /**
+     * OK sends transfers to checked recipients (1), Cancel returns 2, else toggles a check box (0).
+     *
+     * x and y are compared as unsigned 16-bit values. Returns 1 (OK button: sends a transfer command per checked
+     * recipient), 2 (Cancel button), else 0 (toggles a recipient check box when one was hit).
+     */
     handleMouseDown(x_: number, y: number) {
       const my = uint16(y);
       if (this.amountSlider.handleMouseDown(uint16(x_), my) !== 0) {
@@ -235,8 +241,11 @@ export class CMoneyWindow {
     }
 
     // Original: sub_463450 at 0x463450
-    // hoveredButton: 0 none, 1 OK, 2 Cancel.
-    /** Drags the slider and updates the hovered button, playing a sound on a new hover. */
+    /**
+     * Drags the slider and updates the hovered button, playing a sound on a new hover.
+     *
+     * hoveredButton: 0 none, 1 OK, 2 Cancel.
+     */
     handleMouseMove(x: number, y: number) {
       const mx = uint16(x);
       const my = uint16(y);

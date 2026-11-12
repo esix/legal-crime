@@ -28,8 +28,11 @@ export class CMsgLog {
     }
 
     // Original: sub_43c563 at 0x43c563
-    // `location` is a packed map cell (two 16-bit words). An empty text is ignored.
-    /** Appends a non-empty message, trimming to 20 entries. */
+    /**
+     * Appends a non-empty message, trimming to 20 entries.
+     *
+     * `location` is a packed map cell (two 16-bit words). An empty text is ignored.
+     */
     addMessage(text: CText | 0, location: number, kind: number) {
       if (text === 0) {
         return;
@@ -52,8 +55,11 @@ export class CMsgLog {
     }
 
     // Original: sub_43c688 at 0x43c688
-    // (The original returns the text, or 0 when there is none, and stores the kind through a pointer.)
-    /** Returns the first or next message (its text and kind), or null when there is none. */
+    /**
+     * Returns the first or next message (its text and kind), or null when there is none.
+     *
+     * (The original returns the text, or 0 when there is none, and stores the kind through a pointer.)
+     */
     iterateMessages(fromFirst: number): { text: string; kind: number } | null {
       if (this.messages.getCount() === 0) {
         return null;
@@ -72,8 +78,11 @@ export class CMsgLog {
     }
 
     // Original: sub_43c6e0 at 0x43c6e0
-    // Drops leading items whose creation tick + 15000 ms is below the current tick.
-    /** Drops leading messages older than 15 seconds. */
+    /**
+     * Drops leading messages older than 15 seconds.
+     *
+     * Drops leading items whose creation tick + 15000 ms is below the current tick.
+     */
     expireOldMessages(): void {
       const now = readTickCount();
       let msgItem: CMessageLogEntry | 0 = this.messages.moveFirst();

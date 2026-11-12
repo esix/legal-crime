@@ -111,8 +111,11 @@ export class CPoliceRaidCommand extends CMovementCommand {
       return super.onTimerEvent(eventCode);
     }
 
-    // Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
-    /** With params[0] set, spends the favour of the target's RAID_FAVOURS rung; false when the raid is refused. */
+    /**
+     * With params[0] set, spends the favour of the target's RAID_FAVOURS rung; false when the raid is refused.
+     *
+     * Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
+     */
     private payRaidFavours(): boolean {
       if (this.param(0) !== 0) {
         const district = (this.destination as CBusinessBuilding).getDistrictClass();
@@ -135,8 +138,11 @@ export class CPoliceRaidCommand extends CMovementCommand {
       return true;
     }
 
-    // Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
-    /** Sends the raid to the target business and spawns its police car at the nearest station, siren on. */
+    /**
+     * Sends the raid to the target business and spawns its police car at the nearest station, siren on.
+     *
+     * Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
+     */
     private startRaid() {
       const business = this.destination as CBusinessBuilding;
       this.raidTarget = business;
@@ -169,8 +175,11 @@ export class CPoliceRaidCommand extends CMovementCommand {
     }
 
     // Original: sub_4303d0 at 0x4303d0
-    // Default constructor, used by the object factory.
-    /** Default constructor (CPoliceRaidCommand). */
+    /**
+     * Default constructor (CPoliceRaidCommand).
+     *
+     * Default constructor, used by the object factory.
+     */
     initPoliceRaidCommandDefault(): this {
       this.initMovementCommandDefault();
       setClass(this, CPoliceRaidCommand);

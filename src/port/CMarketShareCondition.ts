@@ -34,8 +34,11 @@ export class CMarketShareCondition extends CVictoryCondition {
     }
 
     // Original: sub_463980 at 0x463980
-    // Returns this.
-    /** Constructor (CMarketShareCondition). */
+    /**
+     * Constructor (CMarketShareCondition).
+     *
+     * Returns this.
+     */
     initMarketShareCondition(ownerPlayer: CPlayer | 0, threshold: number, market: number): this {
       this.initVictoryCondition();
       setClass(this, CMarketShareCondition);

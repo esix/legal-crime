@@ -28,8 +28,11 @@ export class CPendingLobbyMessage extends CRefItem {
     }
 
     // Original: sub_45f2c0 at 0x45f2c0
-    // Constructor. lastSendTick starts at -5000 so the first resend is due at once. Returns this.
-    /** Constructor (CPendingLobbyMessage). */
+    /**
+     * Constructor (CPendingLobbyMessage).
+     *
+     * Constructor. lastSendTick starts at -5000 so the first resend is due at once. Returns this.
+     */
     initPendingLobbyMessage(pkt: CDatagram, id: number): this {
         this.initRefItem(1);                               // CRefItem tag 1
         setClass(this, CPendingLobbyMessage);
@@ -40,8 +43,11 @@ export class CPendingLobbyMessage extends CRefItem {
     }
 
     // Original: sub_45f2f0 at 0x45f2f0
-    // Non-deleting destructor. Deletes the packet, then runs the CRefItem destructor.
-    /** Destructor (CPendingLobbyMessage); does not free the object. */
+    /**
+     * Destructor (CPendingLobbyMessage); does not free the object.
+     *
+     * Non-deleting destructor. Deletes the packet, then runs the CRefItem destructor.
+     */
     destructPendingLobbyMessage(): void {
         setClass(this, CPendingLobbyMessage);
         const pkt = this.packet;
@@ -64,11 +70,14 @@ export class CPendingLobbyMessage extends CRefItem {
     }
 
     // Original: sub_45f350 at 0x45f350
-    // When more than RESEND_AFTER_MS have passed since lastSendTick, builds a CDatagram copy of the packet (payload and
-    // 16-byte address block) and queues it on the app's list communication; on success lastSendTick = now.
-    // Near-twin of CPendingServerPacket.resendPendingPacketIfDue (which also tests the list communication for NULL
-    // and counts the sends).
-    /** Resends a copy of the stored packet when RESEND_AFTER_MS have passed since the last send. */
+    /**
+     * Resends a copy of the stored packet when RESEND_AFTER_MS have passed since the last send.
+     *
+     * When more than RESEND_AFTER_MS have passed since lastSendTick, builds a CDatagram copy of the packet (payload and
+     * 16-byte address block) and queues it on the app's list communication; on success lastSendTick = now.
+     * Near-twin of CPendingServerPacket.resendPendingPacketIfDue (which also tests the list communication for NULL
+     * and counts the sends).
+     */
     resendIfDue(): void {
         // Held as bytes because both copies are byte copies of the CDatagram's 16-byte peer address field.
         const peerAddr = new Int8Array(0x10);

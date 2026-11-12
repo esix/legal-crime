@@ -14,8 +14,11 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
     items: CList<CObjectRef> = new CList();   // +0x04 CList
 
     // Original: sub_4169b0 at 0x4169b0
-    // unused is never read.
-    /** Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return wrapped pointer or 0 */
+    /**
+     * Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return wrapped pointer or 0
+     *
+     * unused is never read.
+     */
     seek(op: number, unused: number): T | 0 {
         const node = this.items.navigate(op);
         if (!node) {
@@ -68,8 +71,11 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
     }
 
     // Original: sub_43afa5 at 0x43afa5
-    // A free function in the original, called on one of the world's category lists. owner may be 0.
-    /** Returns 1 if any element has the given owner and display name, else 0. */
+    /**
+     * Returns 1 if any element has the given owner and display name, else 0.
+     *
+     * A free function in the original, called on one of the world's category lists. owner may be 0.
+     */
     containsNamedObjectOfOwner(this: CObList<CMapObject>, name: string | 0, owner: CPlayer | 0) {
         let found = 0;
         let entry = this.seek(LIST_OP.FIRST, 0);
@@ -95,8 +101,11 @@ export class CObList<T extends CGameObject | CVictoryCondition> {
     }
 
     // Original: sub_43af56 at 0x43af56
-    // A free function in the original, called on one of the world's category lists.
-    /** Returns 1 if any list element's type name equals typeName, else 0. */
+    /**
+     * Returns 1 if any list element's type name equals typeName, else 0.
+     *
+     * A free function in the original, called on one of the world's category lists.
+     */
     containsTypeName(this: CObList<CGameObject>, typeName: string | 0) {
         let found = 0;
         let entry = this.seek(LIST_OP.FIRST, 0);

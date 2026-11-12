@@ -66,15 +66,21 @@ const SMALL_BUTTON_END = 18;
 // Entries of relationTable.
 const RELATION_TABLE_SIZE = 16;
 
-// Helper (not an original function): the test the original writes out at each place.
-/** True if the command is a recruit command (CRecruitCommand: its factory id is FACTORY_ID.RECRUIT). */
+/**
+ * True if the command is a recruit command (CRecruitCommand: its factory id is FACTORY_ID.RECRUIT).
+ *
+ * Helper (not an original function): the test the original writes out at each place.
+ */
 export function isRecruitCommand(command: CCommand): boolean {
   return command.getFactoryId() === FACTORY_ID.RECRUIT;
 }
 
-// Helper (not an original function): the test the original writes out at each place. Asks for the building's current
-// command, and if there is one, asks again and tests it with isRecruitCommand.
-/** True if the building runs no command, or a recruit command: it can be (or stay) the recruit base. */
+/**
+ * True if the building runs no command, or a recruit command: it can be (or stay) the recruit base.
+ *
+ * Helper (not an original function): the test the original writes out at each place. Asks for the building's current
+ * command, and if there is one, asks again and tests it with isRecruitCommand.
+ */
 export function isIdleOrRecruiting(building: CHotelHQ | CBusinessBuilding): boolean {
   if (building.getCurrentCommand() === 0) {
     return true;
@@ -126,18 +132,24 @@ export class CPlayer extends CGameObject {
     timedEffectTimes = Array.from({ length: 8 }, () => new CPtr());           // +0x1b0 CPtr[8]
     messageGroup = 0;                                                         // +0x1d0 int16
     racketEconomyEnabled = 0;                                                 // +0x1d2 int16
-    // The original compares the world's local player with this inline.
-    /** True if this is the world's local player. */
+    /**
+     * True if this is the world's local player.
+     *
+     * The original compares the world's local player with this inline.
+     */
     private isLocalPlayer(): boolean {
       return this.world.getLocalPlayer() === (this as CPlayer);
     }
 
     // Original: sub_430790 at 0x430790
-    // If netIncome > 0, the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
-    // bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
-    // favourPoints[body]; the cash gets amount - pool + what is left of the pool after the four shares (truncated
-    // after each subtraction). Otherwise the cash gets the whole amount.
-    /** Add income to cash after diverting the bribe shares into the per-body bribe totals and favour points. */
+    /**
+     * Add income to cash after diverting the bribe shares into the per-body bribe totals and favour points.
+     *
+     * If netIncome > 0, the bribe pool is amount * netIncome / grossIncome. Each body ARMY..POLICE adds its share,
+     * bribeShares[body] percent of the pool, to bribeTotals[body] and share / FAVOUR_POINT_PRICE[body] to
+     * favourPoints[body]; the cash gets amount - pool + what is left of the pool after the four shares (truncated
+     * after each subtraction). Otherwise the cash gets the whole amount.
+     */
     addIncome(amount: number) {
       let adjusted = amount | 0;
       const net = this.netIncome;
@@ -170,11 +182,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430860 at 0x430860
-    // addIncome is not the inverse: it takes the bribe shares.
     /**
      * Deducts amount if canAfford allows it. Otherwise a live player is still charged, past CREDIT_LIMIT, if netIncome
      * >= 0 or it has gangsters, and else is eliminated and not charged; a dead player is not charged. So test canAfford
      * first (see CBuyBusinessCommand).
+     *
+     * addIncome is not the inverse: it takes the bribe shares.
      */
     spendMoney(amount: number) {
       let doSub;
@@ -327,8 +340,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431142 at 0x431142
-    // relationTable: RELATION_TABLE_SIZE entries {int16 id, int32 value}, keyed by the other player's object id.
-    /** Store the relation value toward another player in the relation table. */
+    /**
+     * Store the relation value toward another player in the relation table.
+     *
+     * relationTable: RELATION_TABLE_SIZE entries {int16 id, int32 value}, keyed by the other player's object id.
+     */
     setRelation(otherPlayer: CPlayer | 0, relation: number) {
       if (otherPlayer === 0) {
         return;
@@ -345,8 +361,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4311c3 at 0x4311c3
-    // Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
-    /** Return relation toward another player: 3 for none, 0 for self, stored or 1. */
+    /**
+     * Return relation toward another player: 3 for none, 0 for self, stored or 1.
+     *
+     * Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
+     */
     getRelation(otherPlayer: CPlayer | 0) {
       if (otherPlayer === 0) {
         return RELATION.NO_OWNER;
@@ -376,9 +395,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431244 at 0x431244
-    // Slum value tier 0 and ILLEGAL_KIND.SUPPORT need no favour. Any other type needs its PERMIT_FAVOURS rung, and
-    // DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
-    /** True if the player's favours allow opening this business type at its wealth level. */
+    /**
+     * True if the player's favours allow opening this business type at its wealth level.
+     *
+     * Slum value tier 0 and ILLEGAL_KIND.SUPPORT need no favour. Any other type needs its PERMIT_FAVOURS rung, and
+     * DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
+     */
     canOpenBusiness(businessType: number) {
       const districtClass = BUSINESS_TYPES[businessType].districtClass;
       if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 0) {
@@ -394,9 +416,13 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4313c6 at 0x4313c6
-    // 0 for a type without a PERMIT_FAVOURS rung: slum value tier 0 and every DISTRICT_CLASS.ANY type (the support rows
-    // among them). The favours are the PERMIT_* actions: police favours, except PERMIT_CENTER_TIER2, a politician favour.
-    /** Return the favour points that the permit for a business type costs (its district and value tier). */
+    /**
+     * Return the favour points that the permit for a business type costs (its district and value tier).
+     *
+     * 0 for a type without a PERMIT_FAVOURS rung: slum value tier 0 and every DISTRICT_CLASS.ANY type (the support rows
+     * among them). The favours are the PERMIT_* actions: police favours, except PERMIT_CENTER_TIER2, a politician
+     * favour.
+     */
     getPermitFavourCost(businessType: number) {
       const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
       if (step !== null) {
@@ -406,8 +432,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431df3 at 0x431df3
-    // The count is incremented as a 16-bit value. CRecruitCommand divides the recruit time by it.
-    /** Return the number of recruit slots: 1 plus the number of owned training centres. */
+    /**
+     * Return the number of recruit slots: 1 plus the number of owned training centres.
+     *
+     * The count is incremented as a 16-bit value. CRecruitCommand divides the recruit time by it.
+     */
     countRecruitSlots() {
       let count = 1;
       const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
@@ -422,10 +451,13 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431e63 at 0x431e63
-    // The recruit base is where the player recruits: the building of recruitBaseId (set by setRecruitBase, "Set as
-    // primary training center") while it is alive, owned and idle or recruiting; else the first such HQ, else the
-    // first such training centre, whose id is then cached. Returns 0 when there is none.
-    /** Return the player's recruit base (an HQ or a training centre), or 0. */
+    /**
+     * Return the player's recruit base (an HQ or a training centre), or 0.
+     *
+     * The recruit base is where the player recruits: the building of recruitBaseId (set by setRecruitBase, "Set as
+     * primary training center") while it is alive, owned and idle or recruiting; else the first such HQ, else the
+     * first such training centre, whose id is then cached. Returns 0 when there is none.
+     */
     findRecruitBase(): CHotelHQ | CBusinessBuilding | 0 {
       // getObjectById reads only the low 16 bits of the id
       const world = this.world;
@@ -475,8 +507,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_431fd3 at 0x431fd3
-    // menu and reserved are not read.
-    /** Populate the recruit buttons with the unit types the player has the favours for, and their prices. */
+    /**
+     * Populate the recruit buttons with the unit types the player has the favours for, and their prices.
+     *
+     * menu and reserved are not read.
+     */
     fillRecruitMenu(menu: CTileSet, reserved: number) {
       // Original bug: the unbounded sprintf can overflow the 0x98-byte message buffer; the port formats into JS
       // strings, so nothing is overwritten.
@@ -527,8 +562,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4323f0 at 0x4323f0
-    // slot is read as int16.
-    /** Post a recruit command at the recruit base for the unit type of a RECRUIT_SLOT (0..8). */
+    /**
+     * Post a recruit command at the recruit base for the unit type of a RECRUIT_SLOT (0..8).
+     *
+     * slot is read as int16.
+     */
     orderRecruit(slot: number) {
       const alive = this.isAlive();
       if (alive === 0) {
@@ -548,8 +586,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4325c7 at 0x4325c7
-    // now < rumourStartTime + RUMOUR_WEEKS weeks (signed).
-    /** True while the blackmail rumour (income x0.7) is within its duration. */
+    /**
+     * True while the blackmail rumour (income x0.7) is within its duration.
+     *
+     * now < rumourStartTime + RUMOUR_WEEKS weeks (signed).
+     */
     isRumourActive() {
       const now = this.world.getGameTimeValue();
       const weekMinutes = getMinutesPerWeek();
@@ -558,8 +599,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432608 at 0x432608
-    // now < investigationStartTime + INVESTIGATION_WEEKS weeks (signed).
-    /** True while the mayor's investigation (income x0.85) is within its duration. */
+    /**
+     * True while the mayor's investigation (income x0.85) is within its duration.
+     *
+     * now < investigationStartTime + INVESTIGATION_WEEKS weeks (signed).
+     */
     isInvestigationActive() {
       const now = this.world.getGameTimeValue();
       const weekMinutes = getMinutesPerWeek();
@@ -568,8 +612,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432650 at 0x432650
-    // now < fbiRaidStartTime + FBI_RAID_HOURS (signed).
-    /** True while the FBI raid period (FBI_RAID_HOURS, 1800 game minutes) has not expired. */
+    /**
+     * True while the FBI raid period (FBI_RAID_HOURS, 1800 game minutes) has not expired.
+     *
+     * now < fbiRaidStartTime + FBI_RAID_HOURS (signed).
+     */
     isFbiRaidActive() {
       const now = this.world.getGameTimeValue();
       let raidEnd = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
@@ -578,9 +625,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432691 at 0x432691
-    // Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(getMinutesPerHour() * FBI_RAID_HOURS),
-    // 0, 1).
-    /** Returns the fraction (0..1) of the FBI raid period elapsed. */
+    /**
+     * Returns the fraction (0..1) of the FBI raid period elapsed.
+     *
+     * Returns clamp((double)(uint32)(now - fbiRaidStartTime) / (double)(uint32)(getMinutesPerHour() * FBI_RAID_HOURS),
+     * 0, 1).
+     */
     getFbiRaidProgress(): number {
       const gameTime = this.world.getGameTimeValue();
       let elapsed = gameTime;
@@ -601,8 +651,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432723 at 0x432723
-    // Shows a message, then rumourStartTime = now.
-    /** Announce blackmail rumour about this player and timestamp its start. */
+    /**
+     * Announce blackmail rumour about this player and timestamp its start.
+     *
+     * Shows a message, then rumourStartTime = now.
+     */
     startBlackmailRumour() {
       // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer; the port formats into a JS
       // string, so nothing is overwritten.
@@ -616,8 +669,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432793 at 0x432793
-    // Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
-    /** Announce mayor's investigation of this player and timestamp its start. */
+    /**
+     * Announce mayor's investigation of this player and timestamp its start.
+     *
+     * Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
+     */
     startInvestigation() {
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
@@ -628,9 +684,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432800 at 0x432800
-    // Posts message TEXT_GROUP.PLAYER 0x1c, then every living unit except money collectors of this player loses its
-    // owner with a 30% roll (silent sound 0x2c first if this is the local player).
-    /** Announce player was a snitch; each owned gangster defects with 30% chance. */
+    /**
+     * Announce player was a snitch; each owned gangster defects with 30% chance.
+     *
+     * Posts message TEXT_GROUP.PLAYER 0x1c, then every living unit except money collectors of this player loses its
+     * owner with a 30% roll (silent sound 0x2c first if this is the local player).
+     */
     exposeAsSnitch() {
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1c);   // "Former FBI agent reveals ..."
@@ -654,9 +713,12 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4328e7 at 0x4328e7
-    // Posts message TEXT_GROUP.PLAYER 0x1d. Units: like exposeAsSnitch with a 50% roll and silent sound 0x2d.
-    // Buildings: every business (KIND.BUSINESS) of this player loses its owner with a 25% roll.
-    /** Announce player's death; gangsters defect 50%, businesses lost 25% each. */
+    /**
+     * Announce player's death; gangsters defect 50%, businesses lost 25% each.
+     *
+     * Posts message TEXT_GROUP.PLAYER 0x1d. Units: like exposeAsSnitch with a 50% roll and silent sound 0x2d.
+     * Buildings: every business (KIND.BUSINESS) of this player loses its owner with a 25% roll.
+     */
     announceDeath() {
       const name = this.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1d);   // "Mayor announces that ... died ..."
@@ -692,18 +754,24 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_432a35 at 0x432a35
-    // The raid's only effect: while isFbiRaidActive, the hourly PLAYER_EVENT.ECONOMY of a local player shows the FBI
-    // banner, and the banner (CGameScreen.isBannerShown) blocks that human's map and HUD input until an ECONOMY event
-    // after the raid's end hides it; the game menu still works. An AI target is not affected.
-    /** Timestamp the start of an FBI raid on this player. */
+    /**
+     * Timestamp the start of an FBI raid on this player.
+     *
+     * The raid's only effect: while isFbiRaidActive, the hourly PLAYER_EVENT.ECONOMY of a local player shows the FBI
+     * banner, and the banner (CGameScreen.isBannerShown) blocks that human's map and HUD input until an ECONOMY event
+     * after the raid's end hides it; the game menu still works. An AI target is not affected.
+     */
     startFbiRaid() {
       const now = this.world.getGameTimeValue();
       this.fbiRaidStartTime = now | 0;
     }
 
     // Original: sub_432a61 at 0x432a61
-    // bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for every body i except BRIBE_BODY.POLITICIAN.
-    /** Reduce the cumulative bribe totals by 25%, for every body except the politician. */
+    /**
+     * Reduce the cumulative bribe totals by 25%, for every body except the politician.
+     *
+     * bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for every body i except BRIBE_BODY.POLITICIAN.
+     */
     cutBribeTotals() {
       let body = 0;                         // a 16-bit counter in the original, which 0..5 fit
       const totals = this.bribeTotals;
@@ -861,8 +929,11 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4305a0 at 0x4305a0
-    // index is read as int16.
-    /** Constructor (CPlayer). */
+    /**
+     * Constructor (CPlayer).
+     *
+     * index is read as int16.
+     */
     initPlayer(cash: number, world: CWorld, index: number): this {
       this.initGameObjectDefault();                                    // CGameObject ctor
       this.cash = cash | 0;

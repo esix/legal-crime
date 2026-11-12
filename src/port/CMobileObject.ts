@@ -197,8 +197,11 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4241f0 at 0x4241f0
-    // The base class has no step offset; flag is not read. (The original stores the offsets through pointers.)
-    /** Returns the pixel offset of the in-progress step. */
+    /**
+     * Returns the pixel offset of the in-progress step.
+     *
+     * The base class has no step offset; flag is not read. (The original stores the offsets through pointers.)
+     */
     getDrawOffset(flag: number): { dx: number; dy: number } {
       return { dx: 0, dy: 0 };
     }
@@ -248,9 +251,12 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_439690 at 0x439690
-    // Detaches from the host, steps mobileCellPos by the direction table, attaches to the map object at the new
-    // position. Returns 0x3c.
-    /** Moves one cell in a DIRECTION, re-attaching to the new host; sets step timer. */
+    /**
+     * Moves one cell in a DIRECTION, re-attaching to the new host; sets step timer.
+     *
+     * Detaches from the host, steps mobileCellPos by the direction table, attaches to the map object at the new
+     * position. Returns 0x3c.
+     */
     stepInDirection(direction: number, unused: number) {
       // Original bug: for a direction outside 0..3 the original reads its x step past the x half and its y step into
       // the x half or past the table copy (stack garbage); here a read past the table throws.

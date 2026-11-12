@@ -50,10 +50,13 @@ export class CMapListEntry extends CRefItem {
     }
 
     // Original: sub_448250 at 0x448250
-    // Loads "Maps\<name>.map" into a temporary CMapSetupControl. If it loads and has at least 2 start points,
-    // formats the string-table text (group 0x24, index 0) into displayText and stores the player count. The path
-    // is built in displayText, so it stays there when the map does not load. Returns 1 on success, else 0.
-    /** Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map. */
+    /**
+     * Loads Maps\<name>.map, formats size/player text and player count; 1 if valid 2+ player map.
+     *
+     * Loads "Maps\<name>.map" into a temporary CMapSetupControl. If it loads and has at least 2 start points,
+     * formats the string-table text (group 0x24, index 0) into displayText and stores the player count. The path
+     * is built in displayText, so it stays there when the map does not load. Returns 1 on success, else 0.
+     */
     loadMapInfo() {
       const mapCtl = new CMapSetupControl().initMapSetupControlDefault();
       this.displayText = format("Maps\\%s.map", this.mapName);
@@ -76,8 +79,11 @@ export class CMapListEntry extends CRefItem {
     }
 
     // Original: sub_448200 at 0x448200
-    // Copies name into both mapName and displayText.
-    /** Constructor (CMapListEntry). */
+    /**
+     * Constructor (CMapListEntry).
+     *
+     * Copies name into both mapName and displayText.
+     */
     initMapListEntry(name: string): this {
       this.initRefItem(1);
       setClass(this, CMapListEntry);

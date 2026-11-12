@@ -49,8 +49,11 @@ export class CPreferencesScreen {
     lastMusicVolume = 0;                     // +0x284
 
     // Original: sub_432ee0 at 0x432ee0
-    // Returns this.
-    /** Constructs the two name text boxes and three volume/speed sliders from the app config. */
+    /**
+     * Constructs the two name text boxes and three volume/speed sliders from the app config.
+     *
+     * Returns this.
+     */
     initPreferencesScreen(): this {
       this.playerNameInput.initTextWidget();
       this.locationNameInput.initTextWidget();
@@ -129,9 +132,12 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433316 at 0x433316
-    // Loads Pics\Preferen.bmp as the background and Pics\PreferBu.bmp as the button surface and hands the button
-    // surface to the three sliders. Returns 1, or 0 on failure.
-    /** Loads Preferen.bmp and PreferBu.bmp and sets the slider surfaces; returns 1 or 0. */
+    /**
+     * Loads Preferen.bmp and PreferBu.bmp and sets the slider surfaces; returns 1 or 0.
+     *
+     * Loads Pics\Preferen.bmp as the background and Pics\PreferBu.bmp as the button surface and hands the button
+     * surface to the three sliders. Returns 1, or 0 on failure.
+     */
     loadSurfaces() {
       let bmpSurface = loadPictureSurface("Pics\\Preferen.bmp");
       this.backgroundSurface = bmpSurface;
@@ -152,10 +158,13 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_4334b7 at 0x4334b7
-    // Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
-    // sound / music values to the app (plus OverButton.wav) and the CD audio, and with the "-name" command-line flag
-    // (G.playerNameFromCommandLine) draws string-table text 0xd/0.
-    /** Draws background, hovered button and widgets; applies changed slider values to app and CD audio. */
+    /**
+     * Draws background, hovered button and widgets; applies changed slider values to app and CD audio.
+     *
+     * Updates the three sliders, blits the background and the hovered button, draws the five widgets, pushes changed
+     * sound / music values to the app (plus OverButton.wav) and the CD audio, and with the "-name" command-line flag
+     * (G.playerNameFromCommandLine) draws string-table text 0xd/0.
+     */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       this.viewInsetSlider.autoRepeatPressedButton();
@@ -225,10 +234,13 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433705 at 0x433705
-    // x and y are read as 16-bit values and compared signed against PREFS_BUTTONS.
-    // Returns 0, or 1 after one of the two buttons was pressed (button 0 first writes the settings back to the profile
-    // and saves it to "Capone.config").
-    /** Focuses a clicked text box, presses OK/Cancel (OK saves config) returning 1, or forwards to sliders. */
+    /**
+     * Focuses a clicked text box, presses OK/Cancel (OK saves config) returning 1, or forwards to sliders.
+     *
+     * x and y are read as 16-bit values and compared signed against PREFS_BUTTONS.
+     * Returns 0, or 1 after one of the two buttons was pressed (button 0 first writes the settings back to the profile
+     * and saves it to "Capone.config").
+     */
     handleMouseDown(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
@@ -289,8 +301,11 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_433986 at 0x433986
-    // x and y are read as 16-bit values.
-    /** Forwards a mouse-button release (x, y, 1) to the three sliders. */
+    /**
+     * Forwards a mouse-button release (x, y, 1) to the three sliders.
+     *
+     * x and y are read as 16-bit values.
+     */
     handleMouseUp(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
@@ -300,9 +315,12 @@ export class CPreferencesScreen {
     }
 
     // Original: sub_4339e7 at 0x4339e7
-    // x and y are read as 16-bit values. Hit-tests the 2 PREFS_BUTTONS (the last hit wins), plays OverButton.wav
-    // when the hovered button changes to another button, stores it and forwards (x, y, 0) to the three sliders.
-    /** Updates the hovered button (sound on change) and forwards the move to the three sliders. */
+    /**
+     * Updates the hovered button (sound on change) and forwards the move to the three sliders.
+     *
+     * x and y are read as 16-bit values. Hit-tests the 2 PREFS_BUTTONS (the last hit wins), plays OverButton.wav
+     * when the hovered button changes to another button, stores it and forwards (x, y, 0) to the three sliders.
+     */
     handleMouseMove(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);

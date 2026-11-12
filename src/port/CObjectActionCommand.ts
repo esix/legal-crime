@@ -46,8 +46,11 @@ export class CObjectActionCommand extends CCommand {
     }
 
     // Original: sub_430340 at 0x430340
-    // Used by the command factory.
-    /** Default constructor (CObjectActionCommand). */
+    /**
+     * Default constructor (CObjectActionCommand).
+     *
+     * Used by the command factory.
+     */
     initObjectActionCommandDefault(): this {
       this.initCommand(0);
       setClass(this, CObjectActionCommand);

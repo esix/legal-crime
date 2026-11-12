@@ -137,8 +137,11 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403607 at 0x403607
-    // count is read as int16.
-    /** Appends 6-byte block records to the block array and advances the cursor. */
+    /**
+     * Appends 6-byte block records to the block array and advances the cursor.
+     *
+     * count is read as int16.
+     */
     appendBlockRecords(records: MapBlockRecord[], count: number) {
       // Original bug: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS); the
       // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
@@ -147,8 +150,11 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403640 at 0x403640
-    // count is read as int16.
-    /** Appends start points; when all received, builds city and queues itself for deletion. */
+    /**
+     * Appends start points; when all received, builds city and queues itself for deletion.
+     *
+     * count is read as int16.
+     */
     appendStartPoints(points: MapStartPoint[], count: number) {
       // Original bug: the original can overflow startPoints here (no bound check against MAX_START_POINTS); the
       // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
@@ -182,15 +188,18 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_4037b6 at 0x4037b6
-    // A map file: a title line, "XDIM <n>", "YDIM <n>" (equal, 32..200), "BLOCKS" with "<x> <y> <block type>" lines
-    // up to one starting with -1, then "STARTPOINTS" with "<x> <y>" lines up to one starting with -1. The blocks
-    // must cover every cell, and a start point may not be on an R, F, S or G cell. Start points add to those
-    // already loaded. Failure paths leave the file open, as the original does.
-    // x, y and the block type are 16-bit values; a field a scan leaves unassigned keeps its value.
-    // Original bug: the original's "%d" stores 32 bits into each 16-bit variable, so in a partial scan the high half
-    // of x or y would land in the next variable. Not observable: every scan of every shipped map assigns all its
-    // fields.
-    /** Parses the map text file (XDIM/YDIM, blocks, start points); returns 1 on success. */
+    /**
+     * Parses the map text file (XDIM/YDIM, blocks, start points); returns 1 on success.
+     *
+     * A map file: a title line, "XDIM <n>", "YDIM <n>" (equal, 32..200), "BLOCKS" with "<x> <y> <block type>" lines
+     * up to one starting with -1, then "STARTPOINTS" with "<x> <y>" lines up to one starting with -1. The blocks
+     * must cover every cell, and a start point may not be on an R, F, S or G cell. Start points add to those
+     * already loaded. Failure paths leave the file open, as the original does.
+     * x, y and the block type are 16-bit values; a field a scan leaves unassigned keeps its value.
+     * Original bug: the original's "%d" stores 32 bits into each 16-bit variable, so in a partial scan the high half
+     * of x or y would land in the next variable. Not observable: every scan of every shipped map assigns all its
+     * fields.
+     */
     loadMapFile(fileName: string) {
       const file = TextFile.open(fileName);
       this.blockRecordCount = 0;
@@ -321,8 +330,11 @@ export class CMapSetupControl extends CControl {
     }
 
     // Original: sub_403cf0 at 0x403cf0
-    // Default constructor, used by the object factory.
-    /** Default constructor (CMapSetupControl). */
+    /**
+     * Default constructor (CMapSetupControl).
+     *
+     * Default constructor, used by the object factory.
+     */
     initMapSetupControlDefault(): this {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined

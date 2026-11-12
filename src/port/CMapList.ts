@@ -12,8 +12,11 @@ export class CMapList {
     maps: CList<CMapListEntry> = new CList();   // +0x00 CList
 
     // Original: sub_4269b0 at 0x4269b0
-    // The CList count is sign-extended from 16 bits.
-    /** Returns the number of maps in the list. */
+    /**
+     * Returns the number of maps in the list.
+     *
+     * The CList count is sign-extended from 16 bits.
+     */
     getMapCount() {
       return int16(this.maps.getCount());
     }
@@ -55,9 +58,12 @@ export class CMapList {
     }
 
     // Original: sub_4483d4 at 0x4483d4
-    // Builds one item per file, named after the file without its last 4 characters (".map"), drops the maps that
-    // fail to load, keeps the list sorted by the items' display text (strcmp) and finally selects the first item.
-    /** Enumerates Maps\*.map into a name-sorted item list; returns 1 if any were found. */
+    /**
+     * Enumerates Maps\*.map into a name-sorted item list; returns 1 if any were found.
+     *
+     * Builds one item per file, named after the file without its last 4 characters (".map"), drops the maps that
+     * fail to load, keeps the list sorted by the items' display text (strcmp) and finally selects the first item.
+     */
     scanMapFiles() {
       const fileNames = listFiles("Maps", "*.map");
       if (fileNames.length === 0) {

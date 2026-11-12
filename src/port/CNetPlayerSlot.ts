@@ -58,10 +58,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ac57 at 0x45ac57
-    // Stamps the CPacketAck with (next send seq, local player id, last in-order seq), queues it in the outgoing
-    // queue, advances the send sequence modulo 0xffffffff, and for CONTROL_MSG.PING / PING_REPLY messages
-    // hands it straight to the communication object G.udpGameComm.
-    /** Stamp seq/sender/ack, queue in outgoing list; send PING / PING_REPLY immediately. */
+    /**
+     * Stamp seq/sender/ack, queue in outgoing list; send PING / PING_REPLY immediately.
+     *
+     * Stamps the CPacketAck with (next send seq, local player id, last in-order seq), queues it in the outgoing
+     * queue, advances the send sequence modulo 0xffffffff, and for CONTROL_MSG.PING / PING_REPLY messages
+     * hands it straight to the communication object G.udpGameComm.
+     */
     sendPacket(packet: CPacketAck) {
       // setHeader reads only the low byte of the player id.
       packet.setHeader(this.nextSendSeq, this.senderId, this.lastInOrderSeq);
@@ -85,9 +88,12 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ace0 at 0x45ace0
-    // Walks the unacknowledged list while now <= item.lastSendTick + comm.getRetryTimeout(item.resendCount); returns
-    // the last item reached if comm.getSendWindow() is larger than the number of items walked, else 0.
-    /** Return an awaiting-ack packet whose retry timeout expired within the send window. */
+    /**
+     * Return an awaiting-ack packet whose retry timeout expired within the send window.
+     *
+     * Walks the unacknowledged list while now <= item.lastSendTick + comm.getRetryTimeout(item.resendCount); returns
+     * the last item reached if comm.getSendWindow() is larger than the number of items walked, else 0.
+     */
     findPacketToResend(comm: CCUDPGameCommunication) {
       let walked = 0;
       const list = this.unackedList;
@@ -115,9 +121,12 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ada7 at 0x45ada7
-    // Pops and deletes every item at the head of the unacknowledged list whose sequence is <= ackSeq (unsigned),
-    // formatting the debug text "Msg %ld (player %d) acknowledged." into a local buffer for each (never shown).
-    /** Delete awaiting-ack packets with sequence <= ackSeq. */
+    /**
+     * Delete awaiting-ack packets with sequence <= ackSeq.
+     *
+     * Pops and deletes every item at the head of the unacknowledged list whose sequence is <= ackSeq (unsigned),
+     * formatting the debug text "Msg %ld (player %d) acknowledged." into a local buffer for each (never shown).
+     */
     acknowledgeUpTo(ackSeq: number) {
       const unacked = this.unackedList;
       let packet = unacked.moveFirst();
@@ -147,11 +156,14 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ae60 at 0x45ae60
-    // Records the receive tick, acknowledges up to the packet's ack field, and if it is not already delivered
-    // (seq <= last in-order seq) inserts it in order into the received list, then advances the last in-order seq over
-    // the in-order run. A CONTROL_MSG.PING is answered with a PING_REPLY CPacketAck sent through sendPacket; a
-    // PING_REPLY is passed to recordPingReply. A packet already delivered is deleted.
-    /** Record receive, process ack, insert in order, answer pings. */
+    /**
+     * Record receive, process ack, insert in order, answer pings.
+     *
+     * Records the receive tick, acknowledges up to the packet's ack field, and if it is not already delivered
+     * (seq <= last in-order seq) inserts it in order into the received list, then advances the last in-order seq over
+     * the in-order run. A CONTROL_MSG.PING is answered with a PING_REPLY CPacketAck sent through sendPacket; a
+     * PING_REPLY is passed to recordPingReply. A packet already delivered is deleted.
+     */
     receivePacket(packet: CPacketAck): void {
       this.lastReceiveTick = readTickCount() | 0;
       const { sequence, ackSequence } = packet.readHeader();
@@ -206,8 +218,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b030 at 0x45b030
-    // In sequence means head seq <= last in-order seq (unsigned).
-    /** Pop head of received list if in sequence, else 0. */
+    /**
+     * Pop head of received list if in sequence, else 0.
+     *
+     * In sequence means head seq <= last in-order seq (unsigned).
+     */
     popReceivedPacket() {
       const list = this.receivedList;
       const packet = list.moveFirst();
@@ -242,8 +257,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b0f3 at 0x45b0f3
-    // Returns 0 if the list is empty.
-    /** Pop head of turn packet list, uncounting TURN_ACK packets. */
+    /**
+     * Pop head of turn packet list, uncounting TURN_ACK packets.
+     *
+     * Returns 0 if the list is empty.
+     */
     popTurnPacket(): CPacketAck | 0 {
       const packet = this.turnPacketList.moveFirst();
       if (packet === 0) {
@@ -258,8 +276,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b130 at 0x45b130
-    // Returns 0 if there is no item.
-    /** Iterate archived turn list: first if restart nonzero, else next. */
+    /**
+     * Iterate archived turn list: first if restart nonzero, else next.
+     *
+     * Returns 0 if there is no item.
+     */
     nextArchivedPacket(restart: number) {
       let packet;
       if (restart !== 0) {
@@ -274,10 +295,13 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b170 at 0x45b170
-    // This and the two below are the slot's own copies of packets.ts isSequenceAtOrBefore / isSequenceBefore /
-    // isSequenceSuccessor (the server comm uses those).
-    // Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
-    /** Returns 1 if seq <= ref (unsigned). */
+    /**
+     * Returns 1 if seq <= ref (unsigned).
+     *
+     * This and the two below are the slot's own copies of packets.ts isSequenceAtOrBefore / isSequenceBefore /
+     * isSequenceSuccessor (the server comm uses those).
+     * Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
+     */
     isSeqAtOrBefore(seq: number, ref: number) {
       if (ule(seq, ref)) {
         return 1;
@@ -286,15 +310,21 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b186 at 0x45b186
-    // Unsigned on purpose, as isSeqAtOrBefore.
-    /** Returns 1 if seq < ref (unsigned). */
+    /**
+     * Returns 1 if seq < ref (unsigned).
+     *
+     * Unsigned on purpose, as isSeqAtOrBefore.
+     */
     isSeqBefore(seq: number, ref: number) {
       return ult(seq, ref) ? 1 : 0;
     }
 
     // Original: sub_45b1a0 at 0x45b1a0
-    // seq == ref + 1, or the wrap case seq == 0 && ref == -2.
-    /** Returns 1 if seq is the successor of ref (with wrap). */
+    /**
+     * Returns 1 if seq is the successor of ref (with wrap).
+     *
+     * seq == ref + 1, or the wrap case seq == 0 && ref == -2.
+     */
     isNextSeq(seq: number, ref: number) {
       if ((seq | 0) === 0 && (ref | 0) === -2) {
         return 1;
@@ -314,8 +344,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b1e0 at 0x45b1e0
-    // No NULL check on the popped item, as in the original.
-    /** Move head of outgoing queue to awaiting-ack list and stamp send time. */
+    /**
+     * Move head of outgoing queue to awaiting-ack list and stamp send time.
+     *
+     * No NULL check on the popped item, as in the original.
+     */
     markHeadSent() {
       const queue = this.outgoingQueue;
       const packet = queue.moveFirst();
@@ -326,8 +359,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b218 at 0x45b218
-    // Returns the embedded SOCKADDR_IN object itself.
-    /** Return pointer to the slot's SOCKADDR_IN. */
+    /**
+     * Return pointer to the slot's SOCKADDR_IN.
+     *
+     * Returns the embedded SOCKADDR_IN object itself.
+     */
     getAddress() {
       return this.peerAddress;
     }
@@ -340,8 +376,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b250 at 0x45b250
-    // A narrow getter (8 bits; see the header's Divergence note).
-    /** Return the remote player's id byte. */
+    /**
+     * Return the remote player's id byte.
+     *
+     * A narrow getter (8 bits; see the header's Divergence note).
+     */
     getPlayerId() {
       return this.playerId & 0xff;
     }
@@ -353,8 +392,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b275 at 0x45b275
-    // Sums the PING_RING_SIZE samples and returns their average (signed division).
-    /** Average of the 10 round-trip time samples. */
+    /**
+     * Average of the 10 round-trip time samples.
+     *
+     * Sums the PING_RING_SIZE samples and returns their average (signed division).
+     */
     getAverageRoundTrip() {
       let sum = 0;
       let i = 0;
@@ -368,8 +410,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b2b0 at 0x45b2b0
-    // Stores timestamp into pingSentTicks at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % PING_RING_SIZE.
-    /** Store ping timestamp into the 10-entry ring and advance index. */
+    /**
+     * Store ping timestamp into the 10-entry ring and advance index.
+     *
+     * Stores timestamp into pingSentTicks at pingRingIndex, then pingRingIndex = (pingRingIndex + 1) % PING_RING_SIZE.
+     */
     recordPingSent(timestamp: number) {
       const idx = this.pingRingIndex;
       // No bounds check in the original.
@@ -382,9 +427,12 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b2e0 at 0x45b2e0
-    // Finds the first pingSentTicks entry equal to timestamp; stores (now - entry) into the same index of
-    // roundTripSamples and resets the entry to NO_PING_STAMP.
-    /** Match echoed ping timestamp, store round-trip time sample. */
+    /**
+     * Match echoed ping timestamp, store round-trip time sample.
+     *
+     * Finds the first pingSentTicks entry equal to timestamp; stores (now - entry) into the same index of
+     * roundTripSamples and resets the entry to NO_PING_STAMP.
+     */
     recordPingReply(timestamp: number) {
       const stamp = timestamp | 0;                               // 32-bit equality
       let i = 0;                                      // index into pingSentTicks
@@ -405,8 +453,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b350 at 0x45b350
-    // Returns 0 (the final list-call result).
-    /** Delete every packet in the archived turn list. */
+    /**
+     * Delete every packet in the archived turn list.
+     *
+     * Returns 0 (the final list-call result).
+     */
     clearTurnHistory() {
       return this.archivedTurnList.deleteAllItems();    // the original's inline loop makes the same calls
     }
@@ -458,8 +509,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b520 at 0x45b520
-    // A narrow getter (16 bits; see the header's Divergence note).
-    /** Return the in-game flag word. */
+    /**
+     * Return the in-game flag word.
+     *
+     * A narrow getter (16 bits; see the header's Divergence note).
+     */
     isInGame() {
       return this.inGameFlag;
     }
@@ -472,15 +526,21 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b560 at 0x45b560
-    // A narrow getter (16 bits; see the header's Divergence note).
-    /** Return the connected flag word. */
+    /**
+     * Return the connected flag word.
+     *
+     * A narrow getter (16 bits; see the header's Divergence note).
+     */
     isConnected() {
       return this.connectedFlag;
     }
 
     // Original: sub_45b580 at 0x45b580
-    // Zero-extended.
-    /** Return turn sequence byte recorded when the player dropped. */
+    /**
+     * Return turn sequence byte recorded when the player dropped.
+     *
+     * Zero-extended.
+     */
     getDropTurn() {
       return this.dropTurn & 0xff;
     }
@@ -506,8 +566,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b600 at 0x45b600
-    // Stores the low byte of id.
-    /** Set id of peer chosen to resupply this dropped player's turns. */
+    /**
+     * Set id of peer chosen to resupply this dropped player's turns.
+     *
+     * Stores the low byte of id.
+     */
     setRecoveryPeerId(id: number) {
       const idByte = int8(id);
       this.recoveryPeerId = idByte;
@@ -528,8 +591,11 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b660 at 0x45b660
-    // Stores the low word of reason.
-    /** Store drop reason word. */
+    /**
+     * Store drop reason word.
+     *
+     * Stores the low word of reason.
+     */
     setDropReason(reason: number) {
       const reasonWord = int16(reason);
       this.dropReason = reasonWord;
@@ -549,17 +615,23 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45b6c0 at 0x45b6c0
-    // Stores the low word of value.
-    /** Set player-table mark word; unmarked slots get deleted. */
+    /**
+     * Set player-table mark word; unmarked slots get deleted.
+     *
+     * Stores the low word of value.
+     */
     setListed(value: number) {
       const flag = int16(value);
       this.listedMark = flag;
     }
 
     // Original: sub_45aa34 at 0x45aa34
-    // Constructor from a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and
-    // the local player id byte stamped into outgoing packets.
-    /** Constructor (CNetPlayerSlot). */
+    /**
+     * Constructor (CNetPlayerSlot).
+     *
+     * Constructor from a player id byte, a host string (passed to inet_addr), a port (htons reads the low word) and
+     * the local player id byte stamped into outgoing packets.
+     */
     initNetPlayerSlotFromHost(id: number, host: string, port: number, senderId: number): this {
       this.initSlotBegin(id, senderId);
       clearSockAddr(this.peerAddress);
@@ -571,9 +643,12 @@ export class CNetPlayerSlot extends CRefItem {
     }
 
     // Original: sub_45ab40 at 0x45ab40
-    // Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
-    // sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
-    /** Constructor (CNetPlayerSlot). */
+    /**
+     * Constructor (CNetPlayerSlot).
+     *
+     * Constructor from a player id byte, a SOCKADDR_IN passed by value as 4 dwords (sin_family | sin_port << 16,
+     * sin_addr, sin_zero[0..3], sin_zero[4..7]) and the local player id byte stamped into outgoing packets.
+     */
     initNetPlayerSlot(id: number, familyPort: number, addr: number, zero0: number, zero1: number, senderId: number): this {
       this.initSlotBegin(id, senderId);
       // 16-byte copy into the embedded SOCKADDR_IN

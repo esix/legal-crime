@@ -38,8 +38,11 @@ export class CMainMenuScreen {
     unused3c = 0;                         // +0x3c only zeroed by the constructor
 
     // Original: sub_408ea0 at 0x408ea0
-    // Returns this.
-    /** Clears surfaces, hover and animation slots and records the current tick. */
+    /**
+     * Clears surfaces, hover and animation slots and records the current tick.
+     *
+     * Returns this.
+     */
     initMainMenu(): this {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
@@ -89,9 +92,12 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_4090d0 at 0x4090d0
-    // A free animation slot draws a random id 0..25 not already in use. (The original then takes and releases the
-    // back buffer's DC with nothing drawn in between.)
-    /** Blits the menu and hovered button and advances the five (never drawn) animation slots every 200 ms. */
+    /**
+     * Blits the menu and hovered button and advances the five (never drawn) animation slots every 200 ms.
+     *
+     * A free animation slot draws a random id 0..25 not already in use. (The original then takes and releases the
+     * back buffer's DC with nothing drawn in between.)
+     */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const blitRect = new Rect();
@@ -147,9 +153,12 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_4092a4 at 0x4092a4
-    // x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed.
-    // On a button: blits the pressed button, plays ButtonClick.wav and sleeps 250 ms.
-    /** Presses the menu button under the point and returns its index + 1, or 0 if none. */
+    /**
+     * Presses the menu button under the point and returns its index + 1, or 0 if none.
+     *
+     * x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed.
+     * On a button: blits the pressed button, plays ButtonClick.wav and sleeps 250 ms.
+     */
     handleMouseDown(x: number, y: number) {
       const my = uint16(y);
       const primarySurf = G.app.getPrimarySurface();
@@ -181,9 +190,12 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_409380 at 0x409380
-    // x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed. Takes the
-    // last matching button (no early exit), else -1; plays OverButton.wav when it changes to a button.
-    /** Sets the hovered menu button from the point, playing a sound when it changes. */
+    /**
+     * Sets the hovered menu button from the point, playing a sound when it changes.
+     *
+     * x and y are read as unsigned 16-bit values; the comparisons against the int32 table are signed. Takes the
+     * last matching button (no early exit), else -1; plays OverButton.wav when it changes to a button.
+     */
     handleMouseMove(x: number, y: number) {
       const my = uint16(y);
       let hovered = -1;

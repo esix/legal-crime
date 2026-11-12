@@ -245,8 +245,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438605 at 0x438605
-    // SOUND_EVENT.SELECTED plays select.wav.
-    /** Plays the selection/acknowledgement sound for a SOUND_EVENT. */
+    /**
+     * Plays the selection/acknowledgement sound for a SOUND_EVENT.
+     *
+     * SOUND_EVENT.SELECTED plays select.wav.
+     */
     playEventSound(eventId: number) {
       const eventCode = int16(eventId);
       if (eventCode === SOUND_EVENT.SELECTED) {
@@ -282,8 +285,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438690 at 0x438690
-    // When the owner changes to the local player, the relation is recomputed.
-    /** Changes the owning player and refreshes relation/notifications. */
+    /**
+     * Changes the owning player and refreshes relation/notifications.
+     *
+     * When the owner changes to the local player, the relation is recomputed.
+     */
     setOwner(owner: CPlayer | 0): void {
       if (this.owner === owner) {
         return;
@@ -309,8 +315,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438710 at 0x438710
-    // The delta is int16. A dead object (HP 0) is not changed. Hit points are read as signed 16-bit here.
-    /** Adds a signed HP delta clamped to [0, max]; calls onDestroyed at 0. */
+    /**
+     * Adds a signed HP delta clamped to [0, max]; calls onDestroyed at 0.
+     *
+     * The delta is int16. A dead object (HP 0) is not changed. Hit points are read as signed 16-bit here.
+     */
     adjustHitPoints(delta: number, source: CMapObject | 0) {
       const delta16 = int16(delta);
       if (this.hitPoints === 0) {
@@ -354,16 +363,22 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4387e0 at 0x4387e0
-    // The base version just sets hit points to 1.
-    /** Handles death/destruction when HP reaches zero. */
+    /**
+     * Handles death/destruction when HP reaches zero.
+     *
+     * The base version just sets hit points to 1.
+     */
     onDestroyed(killer: CMapObject | 0) {
       this.hitPoints = 1;
     }
 
     // Original: sub_4387f6 at 0x4387f6
-    // sqrt(pow(dx, 2) + pow(dy, 2)) rounded to float32. Positions are packed int16 {x, y}. (The original stores the
-    // distance through a pointer and returns the pointer.)
-    /** Returns the cell distance to another object. */
+    /**
+     * Returns the cell distance to another object.
+     *
+     * sqrt(pow(dx, 2) + pow(dy, 2)) rounded to float32. Positions are packed int16 {x, y}. (The original stores the
+     * distance through a pointer and returns the pointer.)
+     */
     getDistanceTo(other: CMapObject): number {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
@@ -378,13 +393,16 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438873 at 0x438873
-    // Repeats max(1, getShotsPerAttack()) times: for every offset (dx, dy) in [1-r, r-1]^2 with
-    // r = getAttackRadius(), takes the cell at target position + (dx, dy). If the cell is on the map, its object
-    // (or its first occupant, if any) is the victim; with chance rand(100) < getScatterChance() the victim is
-    // re-chosen at a random neighbouring cell (rand(3)-1 offsets) different from this object's position. Then,
-    // unless the victim is this object or rand(100) > getHitChance(distance), the victim's hit points are
-    // adjusted by -min - rand(max - min), from this attacker's getMinDamage(victim) / getMaxDamage(victim).
-    /** Performs an attack volley against the target and its area. */
+    /**
+     * Performs an attack volley against the target and its area.
+     *
+     * Repeats max(1, getShotsPerAttack()) times: for every offset (dx, dy) in [1-r, r-1]^2 with
+     * r = getAttackRadius(), takes the cell at target position + (dx, dy). If the cell is on the map, its object
+     * (or its first occupant, if any) is the victim; with chance rand(100) < getScatterChance() the victim is
+     * re-chosen at a random neighbouring cell (rand(3)-1 offsets) different from this object's position. Then,
+     * unless the victim is this object or rand(100) > getHitChance(distance), the victim's hit points are
+     * adjusted by -min - rand(max - min), from this attacker's getMinDamage(victim) / getMaxDamage(victim).
+     */
     attack(target: CMapObject) {
       let shotCount = int16(this.getShotsPerAttack());
       if (shotCount < 1) {
@@ -502,8 +520,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_402970 at 0x402970
-    // Only CCop.scanSurroundings asks, and no cop is ever created (see CPoliceStation).
-    /** Whether a cop at the cell is in range of this object (the HQ: closer than 2.1; mobile objects: never). */
+    /**
+     * Whether a cop at the cell is in range of this object (the HQ: closer than 2.1; mobile objects: never).
+     *
+     * Only CCop.scanSurroundings asks, and no cop is ever created (see CPoliceStation).
+     */
     isInRangeOfCell(cellPos: number) {
       return 1;
     }
@@ -529,8 +550,11 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4385a0 at 0x4385a0
-    // Deserialisation path: world and auxFlag are left as allocated.
-    /** Default constructor (CMapObject). */
+    /**
+     * Default constructor (CMapObject).
+     *
+     * Deserialisation path: world and auxFlag are left as allocated.
+     */
     initMapObjectDefault(): this {
       this.initGameObjectDefault();
       setClass(this, CMapObject);

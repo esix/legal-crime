@@ -55,8 +55,11 @@ export class CMapStartPointChunkControl extends CControl {
     }
 
     // Original: sub_403f30 at 0x403f30
-    // Copies `count` start points, from srcPoints[first].
-    /** Constructor (CMapStartPointChunkControl). */
+    /**
+     * Constructor (CMapStartPointChunkControl).
+     *
+     * Copies `count` start points, from srcPoints[first].
+     */
     initMapStartPointChunkControl(srcPoints: MapStartPoint[], first: number, count: number): this {
         this.initFactoryObject();
         setClass(this, CControl);                // the CControl constructor, inlined
@@ -71,8 +74,11 @@ export class CMapStartPointChunkControl extends CControl {
     }
 
     // Original: sub_403f72 at 0x403f72
-    // startPoints is not initialised.
-    /** Default constructor (CMapStartPointChunkControl). */
+    /**
+     * Default constructor (CMapStartPointChunkControl).
+     *
+     * startPoints is not initialised.
+     */
     initMapStartPointChunkControlDefault(): this {
         this.initFactoryObject();
         setClass(this, CControl);                // the CControl constructor, inlined

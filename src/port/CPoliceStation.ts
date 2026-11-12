@@ -158,10 +158,13 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429e02 at 0x429e02
-    // Dead code: no cop exists (see the header). The event code (a COP_REPORT) is read as int16. PATROL /
-    // ARREST_DONE send the cop to a random cell about 25 cells away, ORDER_DONE / RAID_DONE back to the station,
-    // SAW_RACKET / SAW_FIGHT cancel its order and send it after target (a building or a unit under attack).
-    /** Handles a cop's report event and schedules a new patrol/pursuit order for it. */
+    /**
+     * Handles a cop's report event and schedules a new patrol/pursuit order for it.
+     *
+     * Dead code: no cop exists (see the header). The event code (a COP_REPORT) is read as int16. PATROL /
+     * ARREST_DONE send the cop to a random cell about 25 cells away, ORDER_DONE / RAID_DONE back to the station,
+     * SAW_RACKET / SAW_FIGHT cancel its order and send it after target (a building or a unit under attack).
+     */
     issueCopOrders(cop: CCop, eventCode: number, target: CMapObject | 0) {
       const code = int16(eventCode);
       if ((code === COP_REPORT.PATROL || code === COP_REPORT.ARREST_DONE) && int16(this.isCancellingOrder) === 0) {

@@ -70,16 +70,22 @@ export class CNewGameScreen {
     }
 
     // Original: sub_41f0e0 at 0x41f0e0
-    // Returns the embedded CGameSetupPlayerList (the wrapper object; its CList is its items).
-    /** Returns the embedded joined-player list object. */
+    /**
+     * Returns the embedded joined-player list object.
+     *
+     * Returns the embedded CGameSetupPlayerList (the wrapper object; its CList is its items).
+     */
     getPlayerEntryList() {
       return this.playerEntries;
     }
 
     // Original: sub_41f100 at 0x41f100
-    // The host's allied-victory switch: createNetworkGameWorld passes it to initMapSetupControl as the allied
-    // victory mode, and the game settings message sends it to the joining players.
-    /** Returns the allied-victory tick box state. */
+    /**
+     * Returns the allied-victory tick box state.
+     *
+     * The host's allied-victory switch: createNetworkGameWorld passes it to initMapSetupControl as the allied
+     * victory mode, and the game settings message sends it to the joining players.
+     */
     isAlliedVictoryChecked() {
       return this.alliedVictory;
     }
@@ -92,9 +98,12 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424360 at 0x424360
-    // Constructs the members, then sets up the spinners and scroll bars, the player info input, the title and the
-    // state fields, the game description input, and two last state fields. Returns this.
-    /** Constructor: builds the widgets and lists and initializes all screen fields. */
+    /**
+     * Constructor: builds the widgets and lists and initializes all screen fields.
+     *
+     * Constructs the members, then sets up the spinners and scroll bars, the player info input, the title and the
+     * state fields, the game description input, and two last state fields. Returns this.
+     */
     initNewGameScreen(): this {
       this.maxPlayersSpinner.initScrollBar();
       this.gameTypeSpinner.initScrollBar();
@@ -238,8 +247,11 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424950 at 0x424950
-    // If the map list fails to load, logs "Game map list loading failed!".
-    /** Loads the game map list then the screen bitmaps; returns 1 on success, 0 on failure. */
+    /**
+     * Loads the game map list then the screen bitmaps; returns 1 on success, 0 on failure.
+     *
+     * If the map list fails to load, logs "Game map list loading failed!".
+     */
     loadMapListAndBitmaps() {
       const scanned = this.mapList.scanMapFiles();
       if (scanned === 0) {
@@ -264,9 +276,12 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4249e7 at 0x4249e7
-    // Walks the map list to the first selected entry. None → "Panic" (string address). Otherwise returns the entry's
-    // display text when wantDisplayText != 0, else its map name.
-    /** Returns the selected map's display text or file name, or "Panic" if none is selected. */
+    /**
+     * Returns the selected map's display text or file name, or "Panic" if none is selected.
+     *
+     * Walks the map list to the first selected entry. None → "Panic" (string address). Otherwise returns the entry's
+     * display text when wantDisplayText != 0, else its map name.
+     */
     getSelectedMapName(wantDisplayText: number) {
       const maps = this.mapList;
       let entry = maps.iterateMaps(1);
@@ -306,10 +321,13 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424ab6 at 0x424ab6
-    // Loads Pics\NewGame.bmp into backgroundSurface and Pics\NewGameB.bmp into buttonSurface and hands buttonSurface
-    // to the five CScrollBar widgets. Returns 1, or 0 on failure (both load failures report "Couldn't load
-    // Pics\NewGame.bmp").
-    /** Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets. */
+    /**
+     * Loads NewGame.bmp/NewGameB.bmp surfaces and hands the button surface to the widgets.
+     *
+     * Loads Pics\NewGame.bmp into backgroundSurface and Pics\NewGameB.bmp into buttonSurface and hands buttonSurface
+     * to the five CScrollBar widgets. Returns 1, or 0 on failure (both load failures report "Couldn't load
+     * Pics\NewGame.bmp").
+     */
     loadScreenBitmaps() {
       // "Pics\NewGame.bmp"
       let surface = loadPictureSurface("Pics\\NewGame.bmp");
@@ -333,12 +351,15 @@ export class CNewGameScreen {
     }
 
     // Original: sub_424c51 at 0x424c51
-    // Updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and the
-    // max-players spinner, blits the background, the enabled/hovered buttons, draws the widgets, then the texts and the
-    // visible rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick
-    // box, and finally walks the player list, deleting an entry for each other player whose ping is 0 (Original bug:
-    // it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
-    /** Draws background, buttons, widgets, texts and lists; deletes player entries the comm has no slot for. */
+    /**
+     * Draws background, buttons, widgets, texts and lists; deletes player entries the comm has no slot for.
+     *
+     * Updates the "start"/"ready" button flags (canStartGame/hasSelectedPlayer), clamps the two scroll bars and the
+     * max-players spinner, blits the background, the enabled/hovered buttons, draws the widgets, then the texts and the
+     * visible rows of both lists (selected rows on a black bar), blits a marker per visible player row and the tick
+     * box, and finally walks the player list, deleting an entry for each other player whose ping is 0 (Original bug:
+     * it deletes the list's first entry, not the one without a slot; see prunePlayersWithoutPing).
+     */
     drawScreen() {
       const backBuf = G.app.getBackBuffer();
       const config = G.app.getConfig();
@@ -384,9 +405,12 @@ export class CNewGameScreen {
     }
 
     // Original: sub_425983 at 0x425983
-    // x and y are used as unsigned 16-bit values; compares against the int32 tables are signed.
-    // Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry button RECT table.
-    /** Handles a click at (x, y); returns the pressed button index + 1 or 0. */
+    /**
+     * Handles a click at (x, y); returns the pressed button index + 1 or 0.
+     *
+     * x and y are used as unsigned 16-bit values; compares against the int32 tables are signed.
+     * Returns 0, or (button index + 1) for the buttons 1 and 2 of the 3-entry button RECT table.
+     */
     handleMouseDown(x: number, y: number) {
       const clickY = uint16(y);
       const comm = G.app.getCommObject();
@@ -443,8 +467,11 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4260b8 at 0x4260b8
-    // Only the low 16 bits of x and y are used.
-    /** Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets. */
+    /**
+     * Marks the announcement dirty and forwards a mouse-up at (x, y) to the five widgets.
+     *
+     * Only the low 16 bits of x and y are used.
+     */
     handleMouseUp(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
@@ -457,11 +484,14 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426150 at 0x426150
-    // Only the low 16 bits of x and y are used. Hit-tests the point against the three button rectangles
-    // (left, top, right, bottom per 16-byte entry): entry 0 counts only when hasSelectedPlayer != 0, entry 1 only when
-    // canStartGame != 0, entry 2 always; the last hit index (or -1) becomes hoveredButton, with OverButton.wav when it
-    // is a hit that differs from the old one. Then forwards the point with flag 0 to the five widgets.
-    /** Updates the hovered button (with sound) and forwards the mouse move to the widgets. */
+    /**
+     * Updates the hovered button (with sound) and forwards the mouse move to the widgets.
+     *
+     * Only the low 16 bits of x and y are used. Hit-tests the point against the three button rectangles
+     * (left, top, right, bottom per 16-byte entry): entry 0 counts only when hasSelectedPlayer != 0, entry 1 only when
+     * canStartGame != 0, entry 2 always; the last hit index (or -1) becomes hoveredButton, with OverButton.wav when it
+     * is a hit that differs from the old one. Then forwards the point with flag 0 to the five widgets.
+     */
     handleMouseMove(x: number, y: number) {
       const px = uint16(x);
       const py = uint16(y);
@@ -498,10 +528,13 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426280 at 0x426280
-    // Network message handler. PLAYER_ID → reads localPlayerId from the message, then the message is deleted.
-    // NOTICE / PLAYER_INFO → the message is handed to the player list (not deleted). Other types → the message is
-    // deleted.
-    /** Handles a control packet: PLAYER_ID sets localPlayerId, NOTICE / PLAYER_INFO go to the player list. */
+    /**
+     * Handles a control packet: PLAYER_ID sets localPlayerId, NOTICE / PLAYER_INFO go to the player list.
+     *
+     * Network message handler. PLAYER_ID → reads localPlayerId from the message, then the message is deleted.
+     * NOTICE / PLAYER_INFO → the message is handed to the player list (not deleted). Other types → the message is
+     * deleted.
+     */
     handleControlMessage(message: CPacket): void {
       const messageType = message.getControlMessageType();
       if (messageType === CONTROL_MSG.PLAYER_ID) {
@@ -517,12 +550,15 @@ export class CNewGameScreen {
     }
 
     // Original: sub_426325 at 0x426325
-    // Periodic update. Without a server reply and G.networkFromCommandLine == 0: unless an info window is already open, opens a
-    // CInfoWindow (TEXT_GROUP.NEW_GAME strings 7, 8 and 9) and returns. Otherwise: re-sends the game announcement packet
-    // (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a CPacket
-    // (status / join request, pruning the player list after 16 sends); then copies the session description of the game
-    // list entry whose session id equals registeredSessionId into titleText.
-    /** Periodically re-announces the game, sends status/join packets and refreshes the title. */
+    /**
+     * Periodically re-announces the game, sends status/join packets and refreshes the title.
+     *
+     * Without a server reply and G.networkFromCommandLine == 0: unless an info window is already open, opens a
+     * CInfoWindow (TEXT_GROUP.NEW_GAME strings 7, 8 and 9) and returns. Otherwise: re-sends the game announcement
+     * packet (CDatagram) when the description text changed and 5 s passed, or every 30 s; once per second sends a
+     * CPacket (status / join request, pruning the player list after 16 sends); then copies the session description of
+     * the game list entry whose session id equals registeredSessionId into titleText.
+     */
     updateNetworkAnnouncements(): void {
       const comm = G.app.getCommObject();
       const config = G.app.getConfig();
@@ -544,10 +580,13 @@ export class CNewGameScreen {
     }
 
     // Original: sub_4262e0 at 0x4262e0
-    // Network message handler (list server). A GAME_REGISTERED message → reads registeredSessionId and registeredGameKey
-    // from it (the game list knows the hosted game by this session id, see refreshTitleFromGameList). The message is
-    // always deleted.
-    /** Reads a GAME_REGISTERED message into the screen's fields, then deletes the message. */
+    /**
+     * Reads a GAME_REGISTERED message into the screen's fields, then deletes the message.
+     *
+     * Network message handler (list server). A GAME_REGISTERED message → reads registeredSessionId and
+     * registeredGameKey from it (the game list knows the hosted game by this session id, see refreshTitleFromGameList).
+     * The message is always deleted.
+     */
     handleRegistrationMessage(message: CDatagram): void {
       if (message.getMessageType() === DATAGRAM_TYPE.GAME_REGISTERED) {
         const registration = message.readGameRegistered();

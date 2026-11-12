@@ -35,8 +35,11 @@ export class CMoneyRecipient extends CRefItem {
     }
 
     // Original: sub_462960 at 0x462960
-    // Returns this.
-    /** Constructor (CMoneyRecipient). */
+    /**
+     * Constructor (CMoneyRecipient).
+     *
+     * Returns this.
+     */
     initMoneyRecipient(playerObj: CPlayer): this {
         this.initRefItem(0);               // CRefItem tag 0
         setClass(this, CMoneyRecipient);
