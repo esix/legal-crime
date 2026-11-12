@@ -19,6 +19,7 @@ import { AF_INET, clearSockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocke
 import { appendErrorLog } from "./textLog.ts";
 import { doNothing } from "./trivial.ts";
 import type { GameCommunication } from "./classes.ts";
+import type { HostEnt } from "./sockets.ts";
 // </imports>
 
 // Timings, in ms.
@@ -146,7 +147,9 @@ export class CCUDPGameServerComm implements GameCommunication {
       clearSockAddr(this.serverAddress);
       this.serverAddress.sinFamily = AF_INET;
       this.serverAddress.sinPort = htons(this.serverPort) & 0xffff;
-      let result: any;   // any: gethostname's status, gethostbyname's HOSTENT, then a status and the thread handle
+      // gethostname's status, gethostbyname's HOSTENT or 0, then a status and the thread handle. (number includes
+      // that 0, so the test for 0 does not narrow result to HostEnt: hence the casts below.)
+      let result: number | HostEnt;
       if (hostName !== 0) {
         this.serverAddress.sinAddr = inet_addr(this.serverHostName) >>> 0;
       } else {
@@ -160,7 +163,7 @@ export class CCUDPGameServerComm implements GameCommunication {
         }
         // Copies h_addr_list[0] into the address field.
         // Assumption: HOSTENT is the host stub's object.
-        setSinAddr(this.serverAddress, result.h_addr_list[0], int16(result.h_length));
+        setSinAddr(this.serverAddress, (result as HostEnt).h_addr_list[0], int16((result as HostEnt).h_length));
       }
       if ((this.serverAddress.sinAddr | 0) === -1) {
         return 3;

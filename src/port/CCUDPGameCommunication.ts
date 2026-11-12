@@ -20,6 +20,7 @@ import { LIST_INSERT } from "./ids.ts";
 import { AF_INET, clearSockAddr, copySockAddr, lookupLocalHost, NET_PORT, setSinAddr, setSocketNonBlocking, startUdpSocket } from "./sockets.ts";
 import { appendErrorLog } from "./textLog.ts";
 import type { GameCommunication } from "./classes.ts";
+import type { HostEnt } from "./sockets.ts";
 // </imports>
 
 // Timings, in ms.
@@ -159,7 +160,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       clearSockAddr(hostAddr);
       hostAddr.sinFamily = AF_INET;
       hostAddr.sinPort = htons(this.port) & 0xffff;
-      let result: any;   // any: gethostname's status and gethostbyname's HOSTENT, or inet_addr's address, then a status and the thread handle
+      // gethostname's status and gethostbyname's HOSTENT or 0, or inet_addr's address, then a status and the thread
+      // handle. (number includes that 0, so the test for 0 does not narrow result to HostEnt: hence the casts below.)
+      let result: number | HostEnt;
       if (hostName === 0) {
         result = gethostname(hostNameBuf, 0xff);
         if ((result | 0) === -1) {
@@ -170,7 +173,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           return 2;
         }
         // copy h_addr_list[0] into sin_addr
-        setSinAddr(hostAddr, result.h_addr_list[0], int16(result.h_length));
+        setSinAddr(hostAddr, (result as HostEnt).h_addr_list[0], int16((result as HostEnt).h_length));
       } else {
         result = inet_addr(this.hostName);
         hostAddr.sinAddr = result >>> 0;
