@@ -20,7 +20,10 @@ import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObj
  *  these globals hold JS strings, never byte views. */
 type TextPtr = string | 0;
 
-/** One episode's texts for the scenario screen (from the episode files). An element of scenarioTexts (no vtable, size 0x4c). */
+/**
+ * One episode's texts for the scenario screen (from the episode files). An element of scenarioTexts (no vtable, size
+ * 0x4c).
+ */
 export class ScenarioText {
     name: TextPtr = 0;                                  // +0x00
     storyLines: TextPtr[] = new Array(14).fill(0);      // +0x04 ptr[14]

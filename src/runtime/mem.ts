@@ -119,7 +119,9 @@ export function cbyte(p: string | ArrayBufferView | 0, i: number): number {
     if (i < 0 || i >= b.length) throw new Error('cbyte: read outside the buffer (index ' + i + ')');
     return b[i] & 0xff;
 }
-/** char* + n: a string gives its slice(n), a byte view its subarray(n) (an alias). Moving before a view's start throws. */
+/**
+ * char* + n: a string gives its slice(n), a byte view its subarray(n) (an alias). Moving before a view's start throws.
+ */
 export function cadd(p: string | ArrayBufferView | 0, n: number): CText {
     if (typeof p === 'string') return p.slice(n);
     if (n < 0) throw new Error('cadd: pointer before the start of a byte view');
