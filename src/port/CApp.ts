@@ -334,6 +334,7 @@ export class CApp {
     // Called before operator delete.
     /** CApp destructor: deletes screens, world, comm, fonts and sub-objects; clears the surface fields. */
     destroyApp() {
+        // the info window, the list-server and game communication, the world
         if (this.infoWindow) {
             this.infoWindow.destroyInfoWindow();
             crtOperatorDelete(this.infoWindow);
@@ -350,6 +351,7 @@ export class CApp {
             crtOperatorDelete(this.world);
             this.world = 0;
         }
+        // the five fonts and the audio
         this.font14 = 0;
         this.font16 = 0;
         this.font24Bold = 0;
@@ -360,6 +362,7 @@ export class CApp {
             this.audio = 0;
         }
         if (this.display !== 0) {
+            // the screens and the video player, then primarySurface and display
             if (this.scenarioScreen) {
                 this.scenarioScreen.destroyScenarioScreen();
                 crtOperatorDelete(this.scenarioScreen);
