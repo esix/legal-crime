@@ -242,7 +242,7 @@ export abstract class CMobileObject extends CMapObject {
       if (eventCode === MOBILE_EVENT.SCAN) {
         if (this.isAlive() !== 0) {
           this.scanSurroundings();
-          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour() >>> 0);
+          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
         }
       }
       return 1;

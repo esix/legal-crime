@@ -150,7 +150,7 @@ export class CHotelHQ extends CStaticObject {
       if (this.world.getLocalPlayer() === this.owner) {
         this.scanSurroundings();
       }
-      scheduleAfter(this.world, this, HQ_EVENT.PERIODIC_SCAN, getMinutesPerHour() >>> 0);
+      scheduleAfter(this.world, this, HQ_EVENT.PERIODIC_SCAN, getMinutesPerHour());
       return 1;
     }
 

@@ -45,7 +45,7 @@ export class CPatrolCommand extends CUnitOrderCommand {
       } else {
         this.destination = this.waypointB;
       }
-      scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, getMinutesPerHour() >>> 0);
+      scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, getMinutesPerHour());
     }
 
     // Original: sub_429450 at 0x429450

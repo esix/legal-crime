@@ -160,7 +160,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       // from now if that moment has already passed.
       const roundEnd = addGameTime(this.collectionRoundTime.value, quarterWeek >>> 0);
       if (isUnsignedGreater((roundEnd >>> 0), now) === 0) {
-        const interval = getMinutesPerHour() >>> 0;
+        const interval = getMinutesPerHour();
         nextRound = addGameTime(this.world.getGameTimeValue(), interval) >>> 0;
       } else {
         const quarterWeekAgain = getMinutesPerWeek() >>> 2;

@@ -89,7 +89,7 @@ function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCel
     }
     if (command.getFactoryId() === FACTORY_ID.UNIT_ORDER) {
         const nextPeriod = roundUpToNextPeriod(world.getGameTimeValue());
-        const interval = getMinutesPerHour() >>> 0;
+        const interval = getMinutesPerHour();
         const deadline = addGameTime((command as CUnitOrderCommand).getTimestamp(), interval) >>> 0;
         // an occupant whose order is older than an hour counts as free
         if (isUnsignedLess(deadline, nextPeriod) !== 0) {

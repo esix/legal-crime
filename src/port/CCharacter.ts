@@ -257,7 +257,7 @@ export class CCharacter extends CMobileObject {
             break;
           }
           this.scanSurroundings();
-          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour() >>> 0);
+          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
           break;
         }
         default:
@@ -598,7 +598,7 @@ export class CCharacter extends CMobileObject {
           state === ACTION_STATE.ATTACK_X_MINUS) {
         return 1;
       }
-      const expireTime = addGameTime(this.lastHitTime.value, getMinutesPerHour() >>> 0);
+      const expireTime = addGameTime(this.lastHitTime.value, getMinutesPerHour());
       const now = this.world.getGameTimeValue();
       if (ult(expireTime, now)) {
         return 0;

@@ -275,7 +275,7 @@ export class CPlayer extends CGameObject {
           const payment = crtFtol(div(fromInt32(debt), fromDouble(DEBT_PAYMENT_DIVISOR)));
           this.spendMoney(payment);
         }
-        const tenthOfWeek = ((getMinutesPerWeek() >>> 0) / 10) >>> 0;
+        const tenthOfWeek = (getMinutesPerWeek() / 10) >>> 0;
         scheduleAfter(this.world, this, PLAYER_EVENT.DEBT_PAYMENT, tenthOfWeek);
         return 1;
       }
@@ -288,13 +288,13 @@ export class CPlayer extends CGameObject {
             hideBannerText();
           }
         }
-        scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getMinutesPerHour() >>> 0);
+        scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getMinutesPerHour());
         return 1;
       }
       if (code === PLAYER_EVENT.TIMED_EFFECTS) {
         if (this.isLocalPlayer()) {
           runTimedFavourEffects(this);
-          scheduleAfter(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, getMinutesPerDay() >>> 0);
+          scheduleAfter(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, getMinutesPerDay());
         }
       }
       return 1;

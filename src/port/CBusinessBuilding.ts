@@ -78,7 +78,7 @@ export class CBusinessBuilding extends CStaticObject {
       super.onAddedToWorld();
       const now = this.world.getGameTimeValue();
       this.world.scheduleEvent(this, BUSINESS_EVENT.INCOME_SLOT, now);
-      scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek() >>> 0);
+      scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek());
       this.world.scheduleEvent(this, BUSINESS_EVENT.SCAN, this.world.getGameTimeValue());   // the time read again
       this.world.addToCategoryList(this, WORLD_LIST.BUILDINGS);
       if (this.owner === 0) {
@@ -136,7 +136,7 @@ export class CBusinessBuilding extends CStaticObject {
             this.adjustHitPoints(5, 0);
           }
         }
-        scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getMinutesPerHour() >>> 0);
+        scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getMinutesPerHour());
         return 1;
       }
       // INCOME_SLOT and WEEKLY_RESET reschedule themselves only for a nonzero income. No shipped business type has income
@@ -154,7 +154,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (this.owner === 0) {
             this.collectIncome();
           }
-          scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek() >>> 0);
+          scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek());
         }
       }
       return 1;
@@ -985,5 +985,5 @@ export class CBusinessBuilding extends CStaticObject {
 // Helper (not an original function): the length of an income slot in game minutes (a week / INCOME_WEEK_DIVISOR,
 // unsigned and truncated: 22), which the original computes inline each time, reading the week length anew.
 function incomeSlotLength() {
-  return ((getMinutesPerWeek() >>> 0) / INCOME_WEEK_DIVISOR) >>> 0;
+  return (getMinutesPerWeek() / INCOME_WEEK_DIVISOR) >>> 0;
 }

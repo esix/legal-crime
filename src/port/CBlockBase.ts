@@ -202,7 +202,7 @@ export class CBlockBase extends CStaticObject {
         }
         record = records.seek(LIST_OP.NEXT, 0);
       }
-      scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, getMinutesPerWeek() >>> 0);
+      scheduleAfter(this.world, this, BLOCK_EVENT.COLLECTOR_CHECK, getMinutesPerWeek());
       return 1;
     }
 
