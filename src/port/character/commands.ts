@@ -164,6 +164,7 @@ export function isEnemyAt(character: CCharacter, pos: number) {
 // Original: sub_42c1f6 at 0x42c1f6..0x42c501
 // Command on a target cell (commandId 16-bit, cellPos packed). The target is the cell's first occupant,
 // or the cell object itself.
+// GO_TO, which picks one of four commands, is issued by issueGoToCommand.
 export function issueHudCommandAtCell(character: CCharacter, commandId: number, cellPos: number) {
   const objId = character.world.getCellObjectId(cellPos);
   const cellObj = character.world.getObjectById(objId) as CStaticObject;
@@ -181,42 +182,7 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
   // (The original switches on a jump table for commands 0..8.)
   switch (cmd) {
     case UNIT_COMMAND.GO_TO: {
-      let boardCar = false;
-      if (targetObj.getKind() === KIND.CHARACTER) {
-        if ((targetObj as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {
-          if (character.getUnitType() !== UNIT_TYPE.CADILLAC) {
-            boardCar = true;
-          }
-        }
-      }
-      if (boardCar) {
-        const command = new CBoardCarCommand().initBoardCarCommand(character.world, targetObj, character, ORDER_ACTION.MOVE_ENGAGE);
-        character.world.issueCommand(command);
-        return;
-      }
-      if (character.getUnitType() === UNIT_TYPE.THIEF) {
-        const command = new CStealCommand().initStealCommand(character.world, targetObj, character, 0);
-        character.world.issueCommand(command);
-        return;
-      }
-      if (cellObj.getKind() === KIND.BUSINESS) {
-        const cellOwner = cellObj.getOwner();
-        const myOwner = character.owner;
-        if (cellOwner !== myOwner && myOwner !== 0) {
-          if (myOwner.isRacketEconomyEnabled() !== 0) {
-            const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
-            character.world.issueCommand(command);
-            return;
-          }
-        }
-      }
-      let orderCommand;
-      if (character.unitType !== UNIT_TYPE.TERRORIST) {
-        orderCommand = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.MOVE_ENGAGE);
-      } else {
-        orderCommand = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.MOVE);
-      }
-      character.world.issueCommand(orderCommand);
+      issueGoToCommand(character, targetObj, cellObj);
       return;
     }
     case UNIT_COMMAND.ATTACK: {
@@ -260,6 +226,48 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
     default:                              // STAND_GROUND, EMPTY and the ids outside 0..8
       return;
   }
+}
+
+// issueHudCommandAtCell, UNIT_COMMAND.GO_TO: boards a Cadillac target (a unit that is not a Cadillac), steals (a
+// thief), extorts a business the unit's owner does not own (with its racket economy enabled), or else moves there
+// (ORDER_ACTION.MOVE_ENGAGE, a terrorist ORDER_ACTION.MOVE).
+function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMobileObject, cellObj: CStaticObject) {
+  let boardCar = false;
+  if (targetObj.getKind() === KIND.CHARACTER) {
+    if ((targetObj as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {
+      if (character.getUnitType() !== UNIT_TYPE.CADILLAC) {
+        boardCar = true;
+      }
+    }
+  }
+  if (boardCar) {
+    const command = new CBoardCarCommand().initBoardCarCommand(character.world, targetObj, character, ORDER_ACTION.MOVE_ENGAGE);
+    character.world.issueCommand(command);
+    return;
+  }
+  if (character.getUnitType() === UNIT_TYPE.THIEF) {
+    const command = new CStealCommand().initStealCommand(character.world, targetObj, character, 0);
+    character.world.issueCommand(command);
+    return;
+  }
+  if (cellObj.getKind() === KIND.BUSINESS) {
+    const cellOwner = cellObj.getOwner();
+    const myOwner = character.owner;
+    if (cellOwner !== myOwner && myOwner !== 0) {
+      if (myOwner.isRacketEconomyEnabled() !== 0) {
+        const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
+        character.world.issueCommand(command);
+        return;
+      }
+    }
+  }
+  let orderCommand;
+  if (character.unitType !== UNIT_TYPE.TERRORIST) {
+    orderCommand = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.MOVE_ENGAGE);
+  } else {
+    orderCommand = new CUnitOrderCommand().initUnitOrderCommand(character.world, targetObj, character, ORDER_ACTION.MOVE);
+  }
+  character.world.issueCommand(orderCommand);
 }
 
 // Original: sub_42c503 at 0x42c503
