@@ -248,8 +248,8 @@ export function drawBudgetPanel(screen: CGameScreen) {
     const slider = SLIDERS[i];
     const scale = FAVOUR_BAR_SCALES[i - 1];
     barRect.left = (slider.left + 1) | 0;
-    barRect.top = (slider.bottom + -3) | 0;
-    maxWidth = ((slider.right - slider.left) + -22) | 0;
+    barRect.top = (slider.bottom - 3) | 0;
+    maxWidth = ((slider.right - slider.left) - 22) | 0;
     let favourPoints = (localPlayer as CLocalPlayer).getFavourPoints(i);
     const scaledWidth = mul(div(sqrt(fromDouble(favourPoints)), fromDouble(scale)), fromInt32(maxWidth));
     barWidth = crtFtol(scaledWidth);                    // truncate to int32

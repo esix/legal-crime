@@ -274,7 +274,7 @@ export class CCadillac extends CCharacter {
     // an ANIMATION_KIND, animFrame is reset.
     advanceAnimation(tileSet: CTileSet, force: number) {
       if (this.stepCountdown > 0) {
-        this.stepCountdown = int16(this.stepCountdown + -3);
+        this.stepCountdown = int16(this.stepCountdown - 3);
         if (this.stepCountdown < 0) {
           this.stepCountdown = 0;
         }

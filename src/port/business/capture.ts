@@ -57,7 +57,7 @@ function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
     case UNIT_TYPE.PISTOL_MAN: case UNIT_TYPE.SHOTGUN_MAN: attempts = attempts + 1; break;
     case UNIT_TYPE.THOMPSON_MAN: attempts = attempts + 3; break;
     case UNIT_TYPE.TERRORIST: case UNIT_TYPE.HITMAN: attempts = attempts + 5; break;
-    case UNIT_TYPE.SNIPER: attempts = attempts + -2; break;
+    case UNIT_TYPE.SNIPER: attempts = attempts - 2; break;
     default: break;
   }
   let result = 0;
@@ -97,7 +97,7 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
       const alarmCmd = new CPoliceArrestCommand().initPoliceArrestCommand(building.world, attacker, 0);
       const tick = building.world.getGameTimeValue();
       building.world.scheduleEvent(alarmCmd, FACTORY_EVENT.EXECUTE, tick);
-      chance = int16(chance + -ALARM_CAPTURE_PENALTY);
+      chance = int16(chance - ALARM_CAPTURE_PENALTY);
       const attackerOwner = attacker.getOwner();
       if (attackerOwner === building.world.getLocalPlayer()) {
         const name = building.getTypeName();
@@ -110,7 +110,7 @@ export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CC
       }
     } else {
       if (int16(getAttemptsBeforeAlarm(building, attacker.getUnitType())) < attempts) {   // asked again
-        chance = int16(chance + -ALARM_CAPTURE_PENALTY);
+        chance = int16(chance - ALARM_CAPTURE_PENALTY);
       }
     }
   }

@@ -630,15 +630,15 @@ export class CCharacter extends CMobileObject {
           dy = offY;
           if (flag !== 0) break;
           if (offX <= 0xa) break;
-          dx = (dx + -0x14) | 0;
-          dy = (dy + -0xa) | 0;
+          dx = (dx - 0x14) | 0;
+          dy = (dy - 0xa) | 0;
           break;
         case ACTION_STATE.WALK_Y_PLUS:
           dx = offX;
           dy = (-offY) | 0;
           if (flag !== 0) break;
           if (offX <= 0xa) break;
-          dx = (dx + -0x14) | 0;
+          dx = (dx - 0x14) | 0;
           dy = (dy + 0xa) | 0;
           break;
         case ACTION_STATE.WALK_X_PLUS:
@@ -655,7 +655,7 @@ export class CCharacter extends CMobileObject {
           if (flag !== 0) break;
           if (offX <= 0xa) break;
           dx = (dx + 0x14) | 0;
-          dy = (dy + -0xa) | 0;
+          dy = (dy - 0xa) | 0;
           break;
         default:
           break;

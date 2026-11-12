@@ -170,9 +170,9 @@ function startIdleFidget(character: CCharacter) {
 export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: number, drawY: number, animate: number) {
   let baseY = drawY;
   if (character.getAnimationKind() === ANIMATION_KIND.DYING) {
-    baseY = (baseY + -4) | 0;
+    baseY = (baseY - 4) | 0;
   } else {
-    baseY = (baseY + -8) | 0;
+    baseY = (baseY - 8) | 0;
   }
   const offset = character.getDrawOffset(0);
   const visible = character.isVisible();

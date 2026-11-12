@@ -257,12 +257,12 @@ function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: CM
   boxRect.top = 0;
   boxRect.right = 0x102;
   boxRect.bottom = 0x2b;
-  backBuf.drawSurface(screen.buttonSurface, boxRect, HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x31) | 0);
+  backBuf.drawSurface(screen.buttonSurface, boxRect, HUD.selectionPanel.left, (HUD.selectionPanel.bottom - 0x31) | 0);
   boxRect.left = 0;
   boxRect.top = 0x3f;
   boxRect.right = crtFtol(mul(fromDouble(progress), fromDouble(PROGRESS_BAR_WIDTH)));
   boxRect.bottom = 0x64;
-  backBuf.drawSurface(screen.buttonSurface, boxRect, (HUD.selectionPanel.left + 3) | 0, (HUD.selectionPanel.bottom + -0x2e) | 0);
+  backBuf.drawSurface(screen.buttonSurface, boxRect, (HUD.selectionPanel.left + 3) | 0, (HUD.selectionPanel.bottom - 0x2e) | 0);
 }
 
 // Original: sub_40a997 at 0x40a997

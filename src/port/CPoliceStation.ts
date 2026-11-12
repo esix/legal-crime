@@ -179,7 +179,7 @@ export class CPoliceStation extends CStaticObject {
             // The original switches through a jump table indexed by the direction.
             switch (direction) {
               case 0:                          // x - 25
-                destX = int16(posX(this.cellPos) + -PATROL_DISTANCE);
+                destX = int16(posX(this.cellPos) - PATROL_DISTANCE);
                 if (destX < 0) {
                   destX = 0;
                 }
@@ -195,7 +195,7 @@ export class CPoliceStation extends CStaticObject {
                 destY = int16(randomBelow(PATROL_SPREAD) + posY(this.cellPos) - PATROL_DISTANCE);
                 break;
               case 2:                          // y - 25
-                destY = int16(posY(this.cellPos) + -PATROL_DISTANCE);
+                destY = int16(posY(this.cellPos) - PATROL_DISTANCE);
                 if (destY < 0) {
                   destY = 0;
                 }

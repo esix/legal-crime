@@ -77,18 +77,18 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
     let dy;
     switch (facing) {
       case CAR_FACING.X_MINUS:
-        dx = (stepX + -0xc) | 0;
+        dx = (stepX - 0xc) | 0;
         dy = stepY;
         if (flag === 0 && stepX > 0xa) {
-          dx = (dx + -0x14) | 0;
-          dy = (dy + -0xa) | 0;
+          dx = (dx - 0x14) | 0;
+          dy = (dy - 0xa) | 0;
         }
         return { dx, dy };
       case CAR_FACING.Y_PLUS:
         dx = (stepX + 0xb) | 0;
         dy = (-stepY) | 0;
         if (flag === 0 && stepX > 0xa) {
-          dx = (dx + -0x14) | 0;
+          dx = (dx - 0x14) | 0;
           dy = (dy + 0xa) | 0;
         }
         return { dx, dy };
@@ -105,7 +105,7 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, flag
         dy = stepY;
         if (flag === 0 && stepX > 0xa) {
           dx = (dx + 0x14) | 0;
-          dy = (dy + -0xa) | 0;
+          dy = (dy - 0xa) | 0;
         }
         return { dx, dy };
       default:
@@ -312,7 +312,7 @@ export abstract class CMobileObject extends CMapObject {
     // Original: sub_4397b4 at 0x4397b4
     /** Draws the mobile's sprite at screen x,y with its movement offset. */
     drawMobile(tileSet: CTileSet, x: number, y: number, animate: number) {
-      const baseY = (y + -8) | 0;
+      const baseY = (y - 8) | 0;
       const offset = this.getDrawOffset(0);
       const visible = this.isVisible();
       if (visible === 0) {

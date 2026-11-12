@@ -21,7 +21,7 @@ import type { CGameSetupPlayer, CJoinGameScreen, GameCommunication, Rect } from 
 /** Sets the player list scroll bar's range (8 visible rows), clamps its value and repeats a held scroll button. */
 export function updatePlayerScrollRange(screen: CJoinGameScreen) {
   // count of the player list's embedded CList
-  const res = (screen.playerList.items.getSignedCount() + -LIST_VISIBLE_ROWS) | 0;
+  const res = (screen.playerList.items.getSignedCount() - LIST_VISIBLE_ROWS) | 0;
   let count = res;
   if (res > 0) {
     const scrollBar = screen.playerListScrollBar;
@@ -99,7 +99,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
   let rowY = JOIN_LAYOUT.playerList.top;
   let entry = firstVisibleEntry(screen);
   const playerList = screen.playerList;
-  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
+  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom - LIST_ROW_LAST_LINE) | 0) > rowY) {
     for (;;) {
       if (entry.getPlayerId() === screen.playerSlotId) {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
@@ -150,7 +150,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
       }
       entry = playerList.getFirstOrNextItem(0);
       if (entry === 0) break;
-      if (((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) <= rowY) break;
+      if (((JOIN_LAYOUT.playerList.bottom - LIST_ROW_LAST_LINE) | 0) <= rowY) break;
     }
   }
 }
@@ -160,7 +160,7 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
   let rowY = JOIN_LAYOUT.playerList.top;
   let entry = firstVisibleEntry(screen);
   const playerList = screen.playerList;
-  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY) {
+  if (entry !== 0 && ((JOIN_LAYOUT.playerList.bottom - LIST_ROW_LAST_LINE) | 0) > rowY) {
     do {
       if (entry.getPlayerId() !== screen.playerSlotId) {
         if (entry.getReadyFlag() !== 0) {
@@ -174,7 +174,7 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
       }
       entry = playerList.getFirstOrNextItem(0);
       if (entry === 0) break;
-    } while (((JOIN_LAYOUT.playerList.bottom + -LIST_ROW_LAST_LINE) | 0) > rowY);
+    } while (((JOIN_LAYOUT.playerList.bottom - LIST_ROW_LAST_LINE) | 0) > rowY);
   }
 }
 

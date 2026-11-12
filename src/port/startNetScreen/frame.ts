@@ -24,7 +24,7 @@ import type { CGameList, CListServerLink, CLobbyChatLine, CStartNetScreen, Rect 
 export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameList) {
   // ---- session scroll bar range from the game list ----
   if ((gameList.getItemCount() | 0) > 8) {
-    const sessionMax = (gameList.getItemCount() + -8) | 0;
+    const sessionMax = (gameList.getItemCount() - 8) | 0;
     const sessionBar = screen.sessionScrollBar;
     sessionBar.setMaxValue(sessionMax);
     if ((sessionBar.getValue() | 0) > sessionMax) {
@@ -40,7 +40,7 @@ export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameL
   // ---- server scroll bar range from the server list ----
   // serverList points to a CServerList whose CList is its records
   if ((screen.serverList.records.getCountSigned() | 0) > 0xd) {
-    const serverMax = (screen.serverList.records.getCountSigned() + -0xd) | 0;
+    const serverMax = (screen.serverList.records.getCountSigned() - 0xd) | 0;
     const serverBar = screen.serverScrollBar;
     serverBar.setMaxValue(serverMax);
     if ((serverBar.getValue() | 0) > serverMax) {
@@ -54,7 +54,7 @@ export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameL
   screen.serverScrollBar.autoRepeatPressedButton();
 
   // ---- lobby scroll bar range from the lobby player list ----
-  const lobbyMax = (countLobbyPlayers(screen.lobbyPlayers) + -0xc) | 0;
+  const lobbyMax = (countLobbyPlayers(screen.lobbyPlayers) - 0xc) | 0;
   if (lobbyMax > 0) {
     const lobbyBar = screen.lobbyScrollBar;
     lobbyBar.setMaxValue(lobbyMax);
@@ -170,7 +170,7 @@ export function drawAnimation(screen: CStartNetScreen, backBuffer: Surface, rect
       rect.bottom = 0x24;
       backBuffer.drawSurface(screen.buttonsSurface, rect, 0xab, 0x13);
     } else if (frame >= 0xc) {
-      rect.left = (Math.imul(screen.animFrame, 0x24) + -0x30) | 0;
+      rect.left = (Math.imul(screen.animFrame, 0x24) - 0x30) | 0;
       rect.top = 0xd2;
       rect.right = (rect.left + 0x24) | 0;
       rect.bottom = 0x24;
@@ -244,7 +244,7 @@ export function drawSelectedServerStatus(screen: CStartNetScreen) {
         showShadowedTextAligned(textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
           (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
         textBuf = format("%ld", selectedEntry.getEntryNumber());
-        showShadowedTextAligned(textBuf, (SERVER_LIST.right + -0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
+        showShadowedTextAligned(textBuf, (SERVER_LIST.right - 0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
           ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
       }
       textBuf = format("%s", selectedEntry.getEntryComment());
@@ -270,7 +270,7 @@ export function drawLobbyPlayers(screen: CStartNetScreen) {
     }
   }
   let textY = LOBBY_LIST.top;
-  if (player !== 0 && ((LOBBY_LIST.bottom + -0xe) | 0) > textY) {
+  if (player !== 0 && ((LOBBY_LIST.bottom - 0xe) | 0) > textY) {
     for (;;) {
       const playerInfo = player.getInfoText();
       const playerName = player.getName();
@@ -279,7 +279,7 @@ export function drawLobbyPlayers(screen: CStartNetScreen) {
       textY = (textY + 0xf) | 0;
       player = iteratePlayerList(screen.lobbyPlayers, 0);
       if (player === 0) break;
-      if (!(((LOBBY_LIST.bottom + -0xe) | 0) > textY)) break;
+      if (!(((LOBBY_LIST.bottom - 0xe) | 0) > textY)) break;
     }
   }
 }
@@ -296,7 +296,7 @@ export function drawChatLines(screen: CStartNetScreen) {
   if ((lineTotal | 0) > 0xa) {
     lineGroup = iterateChatLines(screen.chatLines, 1) as CLobbyChatLine;
     const firstGroupLines = lineGroup.getLineCount();
-    lineNo = ((lineTotal | 0) + -0xa) | 0;
+    lineNo = ((lineTotal | 0) - 0xa) | 0;
     if ((firstGroupLines | 0) > lineNo) {
       do {
         const lineText = lineGroup.getLineText(lineNo);
@@ -352,7 +352,7 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
       skippedRows = (skippedRows + 1) | 0;
     } while ((screen.sessionScrollBar.getValue() | 0) > skippedRows && session !== 0);
   }
-  if (session !== 0 && ((SESSION_LIST.bottom + -0xe) | 0) > rowY) {
+  if (session !== 0 && ((SESSION_LIST.bottom - 0xe) | 0) > rowY) {
     for (;;) {
       if (session.isSessionChosen() !== 0) {
         fillRect(backBuffer, SESSION_LIST.left, rowY, SESSION_LIST.right, (rowY + 0xf) | 0, 0x000000);
@@ -417,7 +417,7 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
       rowY = (rowY + 0xf) | 0;
       session = gameList.getFirstOrNextItem(0);
       if (session === 0) break;
-      if (!(((SESSION_LIST.bottom + -0xe) | 0) > rowY)) break;
+      if (!(((SESSION_LIST.bottom - 0xe) | 0) > rowY)) break;
     }
   }
 }
@@ -431,7 +431,7 @@ export function drawTicker(screen: CStartNetScreen) {
   const startX = screen.tickerX;
   showShadowedTextAligned(cadd(G.netTickerText, screen.tickerCharIndex), startX, TICKER_STRIP.top, (0x320 - startX) | 0, FONT.ARIAL14,
     ALIGNED_TEXT_COLOR.GREEN);
-  screen.tickerX = (screen.tickerX + -3) | 0;
+  screen.tickerX = (screen.tickerX - 3) | 0;
   if (screen.tickerX < 0) {
     // advance by the width (in font 0) of the character that scrolled out
     const charWidth = textWidth(G.app.getFont(0), cadd(G.netTickerText, screen.tickerCharIndex), 1);
@@ -520,17 +520,17 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
         skippedServers = (skippedServers + 1) | 0;
       } while ((listBar.getValue() | 0) > skippedServers && listEntry !== 0);
     }
-    if (listEntry !== 0 && ((SERVER_LIST.bottom + -0xe) | 0) > serverRowY) {
+    if (listEntry !== 0 && ((SERVER_LIST.bottom - 0xe) | 0) > serverRowY) {
       for (;;) {
         textBuf = format("%s", listEntry.getEntryName());
         showShadowedTextAligned(textBuf, SERVER_LIST.left, serverRowY,
           (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         textBuf = format("%ld", listEntry.getEntryNumber());
-        showShadowedTextAligned(textBuf, (SERVER_LIST.right + -0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+        showShadowedTextAligned(textBuf, (SERVER_LIST.right - 0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
         serverRowY = (serverRowY + 0xf) | 0;
         listEntry = screen.serverList.iterateEntries(0);
         if (listEntry === 0) break;
-        if (!(((SERVER_LIST.bottom + -0xe) | 0) > serverRowY)) break;
+        if (!(((SERVER_LIST.bottom - 0xe) | 0) > serverRowY)) break;
       }
     }
   }

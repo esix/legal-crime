@@ -120,7 +120,7 @@ function drawRecruitButtons(screen: CGameScreen) {
 // drawCommandPanel, with a selection: the 6 large buttons in the selection frame and their tooltip, and with no armed
 // command their release.
 function drawLargeButtons(screen: CGameScreen) {
-  (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom + -0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
+  (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom - 0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
   // the 6 large buttons
   let k = 0;
   do {

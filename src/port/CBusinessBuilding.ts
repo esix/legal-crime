@@ -254,7 +254,7 @@ export class CBusinessBuilding extends CStaticObject {
         case BUILDING_COMMAND.MENU_BOOTLEGGING: case BUILDING_COMMAND.MENU_ENTERTAINMENT: case BUILDING_COMMAND.MENU_GAMBLING:
         case BUILDING_COMMAND.MENU_TROUBLESHOOTING: case BUILDING_COMMAND.MENU_SUPPORT: {
           G.businessMenuBuilding = this;
-          G.businessMenuKind = int16(cmd + -2);
+          G.businessMenuKind = int16(cmd - 2);
           return;
         }
         case BUILDING_COMMAND.MENU_BACK: {
@@ -280,7 +280,7 @@ export class CBusinessBuilding extends CStaticObject {
             return;
           }
           const command = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, this,
-            cmd + -BUILDING_COMMAND.UPGRADE_FIRST);
+            cmd - BUILDING_COMMAND.UPGRADE_FIRST);
           this.world.issueCommand(command);
           G.businessMenuKind = 0;
           return;

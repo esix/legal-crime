@@ -351,7 +351,7 @@ function drawTextEntryPrompt(screen: CGameScreen) {
     } else if (mode === CHAT_TARGET.GROUP_3) {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x50));   // "Message (F12):"
     }
-    showShadowedText(textBuf, 5, (HUD.minimap.top + -0x1e) | 0, 0x60, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+    showShadowedText(textBuf, 5, (HUD.minimap.top - 0x1e) | 0, 0x60, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
   }
 }
 

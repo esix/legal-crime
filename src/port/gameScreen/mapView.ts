@@ -286,8 +286,8 @@ export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
   }
   switch (keyIndex) {
     case 0: {
-      screen.mapViewLeft = (screen.mapViewLeft + -MAP_VIEW.ZOOM_STEP_X) | 0;
-      screen.mapViewTop = (screen.mapViewTop + -MAP_VIEW.ZOOM_STEP_Y) | 0;
+      screen.mapViewLeft = (screen.mapViewLeft - MAP_VIEW.ZOOM_STEP_X) | 0;
+      screen.mapViewTop = (screen.mapViewTop - MAP_VIEW.ZOOM_STEP_Y) | 0;
       screen.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
       screen.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
       if (screen.mapViewLeft < 0) {
@@ -431,11 +431,11 @@ function drawGroupNumbers(screen: CGameScreen) {
     const groupList = screen.selectionList;
     for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {
       const label = objectDrawPoint(screen, selected, -8, 0);
-      if (((label.x + -0xf) | 0) > screen.mapViewLeft &&
+      if (((label.x - 0xf) | 0) > screen.mapViewLeft &&
           ((label.x + 0xf) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
         const viewTop = screen.mapViewTop;
-        if (((label.y + -0x1e) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
-          showShadowedText(numText, label.x, (label.y + -0x14) | 0, 0x19,
+        if (((label.y - 0x1e) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
+          showShadowedText(numText, label.x, (label.y - 0x14) | 0, 0x19,
               FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
         }
       }

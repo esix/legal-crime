@@ -418,7 +418,7 @@ export class CGameEndScreen {
               text.connected.push(stats.getPlayerName(cur));
             }
           }
-          legendY = (legendY + -0xf) | 0;
+          legendY = (legendY - 0xf) | 0;
           cur = (cur - 1) | 0;
         } while (cur >= 0);
       }
@@ -556,7 +556,7 @@ export class CGameEndScreen {
         lineColor = PLAYER_LINE_COLORS[colorIndex];
       }
       // the original: the name in ARIAL14 yellow at (0x36, legendY - 7), at most 0x5a wide
-      text.legend.push({ name: stats.getPlayerName(player), y: (legendY + -7) | 0 });
+      text.legend.push({ name: stats.getPlayerName(player), y: (legendY - 7) | 0 });
       drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
       // The graph is a polyline starting at (0xf2, startY).
       let penX = 0xf2;
