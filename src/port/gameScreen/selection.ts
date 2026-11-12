@@ -14,8 +14,11 @@ import type { CGameObject, CGameScreen, CMapObject, CPlayer } from "../classes.t
 export const UNIT_GROUP_COUNT = 0xa;
 
 // Original: sub_4146e0 at 0x4146e0
-// Also resets selectedGroupNumber to -1.
-/** Empties the selection list (deselecting each object), then selects the object alone if non-null. */
+/**
+ * Empties the selection list (deselecting each object), then selects the object alone if non-null.
+ *
+ * Also resets selectedGroupNumber to -1.
+ */
 export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
   const selection = screen.selectionList;
   let selected = selection.seek(LIST_OP.FIRST, 0);
@@ -34,8 +37,11 @@ export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
 }
 
 // Original: sub_409b84 at 0x409b84
-// Toggles the object's membership in the selection list.
-/** Adds the object to the selection list or removes it if already selected. */
+/**
+ * Adds the object to the selection list or removes it if already selected.
+ *
+ * Toggles the object's membership in the selection list.
+ */
 export function toggleObjectSelection(screen: CGameScreen, object: CMapObject) {
   const selection = screen.selectionList;
   let selected = selection.seek(LIST_OP.FIRST, 0);
@@ -79,9 +85,12 @@ export function deselectObject(screen: CGameScreen, object: CMapObject) {
 }
 
 // Original: sub_4143e8 at 0x4143e8
-// flags are NOTIFY bits (the original tests them in the low byte and in the second byte). The object is a unit for
-// UNIT_REMOVED, a business for BUILDING_DESTROYED and a player for PLAYER_ELIMINATED.
-/** On object-change message: drops it from selection/groups by flags and may notify the network. */
+/**
+ * On object-change message: drops it from selection/groups by flags and may notify the network.
+ *
+ * flags are NOTIFY bits (the original tests them in the low byte and in the second byte). The object is a unit for
+ * UNIT_REMOVED, a business for BUILDING_DESTROYED and a player for PLAYER_ELIMINATED.
+ */
 export function handleObjectNotification(screen: CGameScreen, flags: number, object: CGameObject | 0): void {
   if ((flags & (NOTIFY.UNIT_REMOVED | NOTIFY.BUILDING_DESTROYED)) !== 0) {
     deselectObject(screen, object as CMapObject);
@@ -110,9 +119,12 @@ export function handleObjectNotification(screen: CGameScreen, flags: number, obj
 }
 
 // Original: sub_414855 at 0x414855
-// Selects the next eligible object of WORLD_LIST.LOCAL_CHARACTERS after the current selection (wrapping around
-// once), and centres the view on it.
-/** Selects the next eligible object after the current selection (wrapping) and centres on it. */
+/**
+ * Selects the next eligible object after the current selection (wrapping) and centres on it.
+ *
+ * Selects the next eligible object of WORLD_LIST.LOCAL_CHARACTERS after the current selection (wrapping around
+ * once), and centres the view on it.
+ */
 export function selectNextObject(screen: CGameScreen) {
   let passedCurrent = false;
   let wrapped = false;

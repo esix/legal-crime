@@ -29,11 +29,14 @@ const TIMED_EFFECT_ACTIONS = [            // action 12 has no effect
 const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
 
 // Original: sub_431542 at 0x431542
-// Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
-// for it. The original dispatches the action through a jump table (indexed by action - REVEAL_BUSINESS) to the
-// case bodies, ported as the report methods below. Every action except REVEAL_HQ without a rival HQ to reveal ends
-// the run, so at most one effect fires per call.
-/** Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed. */
+/**
+ * Fire periodic favour-unlocked effects (intel reports, conversions) whose intervals have elapsed.
+ *
+ * Slot i fires event code TIMED_EFFECT_ACTIONS[i] every TIMED_EFFECT_DAYS[i] days, if the player has the favours
+ * for it. The original dispatches the action through a jump table (indexed by action - REVEAL_BUSINESS) to the
+ * case bodies, ported as the report methods below. Every action except REVEAL_HQ without a rival HQ to reveal ends
+ * the run, so at most one effect fires per call.
+ */
 export function runTimedFavourEffects(player: CPlayer) {
   for (let slot = 7; slot >= 0; slot--) {
     const slotIdx = slot;
@@ -86,10 +89,13 @@ export function runTimedFavourEffects(player: CPlayer) {
   return;
 }
 
-// Part of runTimedFavourEffects (sub_431542; the original has a copy in the REVEAL_BUSINESS and REVEAL_GANGSTER
-// cases). Walks the player list from its start, skipping this player, until it has passed 20..39 (clock()) other
-// players; the list cursor wraps to 0 after the last player and the walk then restarts at the first.
-/** Picks a random other player of the list (or 0) for the FBI reports. */
+/**
+ * Picks a random other player of the list (or 0) for the FBI reports.
+ *
+ * Part of runTimedFavourEffects (sub_431542; the original has a copy in the REVEAL_BUSINESS and REVEAL_GANGSTER
+ * cases). Walks the player list from its start, skipping this player, until it has passed 20..39 (clock()) other
+ * players; the list cursor wraps to 0 after the last player and the walk then restarts at the first.
+ */
 function pickRandomRival(player: CPlayer, players: CObList<CPlayer>): CPlayer | 0 {
   let count = 0;
   let rival: CPlayer | 0 = 0;
@@ -110,8 +116,11 @@ function pickRandomRival(player: CPlayer, players: CObList<CPlayer>): CPlayer | 
   return rival;
 }
 
-// FAVOUR.REVEAL_BUSINESS case of runTimedFavourEffects (sub_431542).
-/** Reveals an illegal business of a random hostile rival (updates its relation) and reports it. */
+/**
+ * Reveals an illegal business of a random hostile rival (updates its relation) and reports it.
+ *
+ * FAVOUR.REVEAL_BUSINESS case of runTimedFavourEffects (sub_431542).
+ */
 function revealRivalBusiness(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   if (players.items.getCount() === 1) {
@@ -149,10 +158,13 @@ function revealRivalBusiness(player: CPlayer) {
   }
 }
 
-// FAVOUR.REPORT_FUNDS and FAVOUR.REPORT_INCOME cases of runTimedFavourEffects (sub_431542), the same code apart from
-// the amount and the message: reportRivalAmounts(player, (rival) => rival.getCash(), 0xa) reports every living
-// rival's cash ("%s's funds are %s"), and with getNetIncome and 0xb its net income ("%s's income is %s").
-/** Reports an amount of every living rival, formatted into message textId of TEXT_GROUP.PLAYER. */
+/**
+ * Reports an amount of every living rival, formatted into message textId of TEXT_GROUP.PLAYER.
+ *
+ * FAVOUR.REPORT_FUNDS and FAVOUR.REPORT_INCOME cases of runTimedFavourEffects (sub_431542), the same code apart from
+ * the amount and the message: reportRivalAmounts(player, (rival) => rival.getCash(), 0xa) reports every living
+ * rival's cash ("%s's funds are %s"), and with getNetIncome and 0xb its net income ("%s's income is %s").
+ */
 function reportRivalAmounts(player: CPlayer, amountOf: (rival: CPlayer) => number, textId: number) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   let item = players.seek(LIST_OP.FIRST, 0);
@@ -177,8 +189,11 @@ function reportRivalAmounts(player: CPlayer, amountOf: (rival: CPlayer) => numbe
   }
 }
 
-// FAVOUR.REPORT_GANG_SIZE case of runTimedFavourEffects (sub_431542).
-/** Reports every living rival's number of living gangsters (money collectors not counted). */
+/**
+ * Reports every living rival's number of living gangsters (money collectors not counted).
+ *
+ * FAVOUR.REPORT_GANG_SIZE case of runTimedFavourEffects (sub_431542).
+ */
 function reportRivalGangSizes(player: CPlayer) {
   const playerList = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   let rival = playerList.seek(LIST_OP.FIRST, 0);
@@ -215,8 +230,11 @@ function reportRivalGangSizes(player: CPlayer) {
   }
 }
 
-// FAVOUR.REPORT_MARKET_SHARE case of runTimedFavourEffects (sub_431542).
-/** Reports every living rival's market share in a random illegal kind (1..4, from clock()). */
+/**
+ * Reports every living rival's market share in a random illegal kind (1..4, from clock()).
+ *
+ * FAVOUR.REPORT_MARKET_SHARE case of runTimedFavourEffects (sub_431542).
+ */
 function reportRivalMarketShares(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   let item = players.seek(LIST_OP.FIRST, 0);
@@ -245,8 +263,11 @@ function reportRivalMarketShares(player: CPlayer) {
   }
 }
 
-// FAVOUR.REVEAL_GANGSTER case of runTimedFavourEffects (sub_431542).
-/** Exposes a gangster of a random hostile rival for GANGSTER_REVEAL_HOURS and reports it. */
+/**
+ * Exposes a gangster of a random hostile rival for GANGSTER_REVEAL_HOURS and reports it.
+ *
+ * FAVOUR.REVEAL_GANGSTER case of runTimedFavourEffects (sub_431542).
+ */
 function revealRivalGangster(player: CPlayer) {
   const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
   if (players.items.getCount() === 1) {
@@ -289,8 +310,11 @@ function revealRivalGangster(player: CPlayer) {
   }
 }
 
-// FAVOUR.REVEAL_HQ case of runTimedFavourEffects (sub_431542).
-/** Reveals the first hostile HQ not yet revealed (updates its relation) and reports it; false if there is none. */
+/**
+ * Reveals the first hostile HQ not yet revealed (updates its relation) and reports it; false if there is none.
+ *
+ * FAVOUR.REVEAL_HQ case of runTimedFavourEffects (sub_431542).
+ */
 function revealRivalHq(player: CPlayer): boolean {
   const buildings = player.world.getCategoryList(WORLD_LIST.BUILDINGS);
   let item = buildings.seek(LIST_OP.FIRST, 0);

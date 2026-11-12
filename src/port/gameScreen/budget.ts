@@ -37,13 +37,15 @@ const INCOME_TEXT = { x: 600, y: 425, width: 105 };
 const FAVOUR_BAR_SCALES = [40, 40, 40, 40];
 
 // Original: sub_409c60 at 0x409c60
-// changedIndex is the slider that was changed. Converts the five slider values to percentages (piecewise-linear,
-// SLIDER_CURVE; slidersToPercents), rescales the other four so the total is 100 (rescaleOtherSliders,
-// addRoundingRemainder), converts them back (percentsToSliders), and (if pushToWorld) stores the percentages in the
-// world.
-// Original bug: changedIndex outside 0..4 makes the original read and write other stack locals; that cannot be
-// represented here. Callers pass activeSlider.
-/** Rescales the five budget sliders to total 100% around the changed one; optionally stores them. */
+/**
+ * Rescales the five budget sliders to total 100% around the changed one; optionally stores them.
+ *
+ * Converts the five slider values to percentages (piecewise-linear, SLIDER_CURVE; slidersToPercents), rescales the
+ * other four so the total is 100 (rescaleOtherSliders, addRoundingRemainder), converts them back (percentsToSliders),
+ * and (if pushToWorld) stores the percentages in the world.
+ * Original bug: changedIndex outside 0..4 makes the original read and write other stack locals; that cannot be
+ * represented here. Callers pass activeSlider.
+ */
 export function rebalanceSliders(screen: CGameScreen, changedIndex: number, pushToWorld: number): void {
   const percents = [0, 0, 0, 0, 0];                     // every entry is written by slidersToPercents
   const total = slidersToPercents(screen, changedIndex, percents);
@@ -196,11 +198,14 @@ function sliderPercentToPixels(percent: number, segment: number): number {
 }
 
 // Original: sub_40a245 at 0x40a245
-// Draws the five slider bars from GameButt.bmp, the local player's income and cash as text, and four green
-// bars whose length comes from the player's favour points v: trunc(sqrt(v) / 40 × maxWidth), maxWidth being the
-// slider width − 22; beyond maxWidth, maxWidth + trunc(sqrt(sqrt(v − 1600))) (1600 = 40², nothing extra when
-// v − 1600 < 1), capped at maxWidth + 20.
-/** Draws the five slider bars, local player's income and cash, and the four green stat bars. */
+/**
+ * Draws the five slider bars, local player's income and cash, and the four green stat bars.
+ *
+ * Draws the five slider bars from GameButt.bmp, the local player's income and cash as text, and four green
+ * bars whose length comes from the player's favour points v: trunc(sqrt(v) / 40 × maxWidth), maxWidth being the
+ * slider width − 22; beyond maxWidth, maxWidth + trunc(sqrt(sqrt(v − 1600))) (1600 = 40², nothing extra when
+ * v − 1600 < 1), capped at maxWidth + 20.
+ */
 export function drawBudgetPanel(screen: CGameScreen) {
   const backBuffer = G.app.getBackBuffer() as Surface;
   const localPlayer = screen.world.getLocalPlayer();

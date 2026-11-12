@@ -12,8 +12,11 @@ import type { PackedPos } from "./pos.ts";
 import type { CWorld } from "../classes.ts";
 
 // Original: sub_4470d0 at 0x4470d0
-// The visibility buffer is (2r+1)^2 bytes; cell (dx, dy) is at (dy+r)*(2r+1) + dx + r.
-/** Returns 1 if buffer cell (dx,dy) is set, in bounds, see-through and within radius, else 0. */
+/**
+ * Returns 1 if buffer cell (dx,dy) is set, in bounds, see-through and within radius, else 0.
+ *
+ * The visibility buffer is (2r+1)^2 bytes; cell (dx, dy) is at (dy+r)*(2r+1) + dx + r.
+ */
 function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter: PackedPos, dx: number, dy: number, radius: number) {
     const rad = int16(radius);
     let bufIdx = int16(dy);
@@ -44,9 +47,12 @@ function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter:
 }
 
 // Original: sub_4471d0 at 0x4471d0
-// The neighbours one step closer to the centre are tested in the original's order; the first lit one ends the test.
-// The only caller passes int16 offsets.
-/** Clears buffer cell (dx,dy) unless a neighbour one step closer to the centre is visible. */
+/**
+ * Clears buffer cell (dx,dy) unless a neighbour one step closer to the centre is visible.
+ *
+ * The neighbours one step closer to the centre are tested in the original's order; the first lit one ends the test.
+ * The only caller passes int16 offsets.
+ */
 function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCenter: PackedPos, dxArg: number, dyArg: number, radius: number): void {
     const rad = int16(radius);
     const rowStride = int16(2 * rad + 1);
@@ -120,8 +126,11 @@ function occludeVisibilityCell(world: CWorld, visBuffer: Uint8Array, packedCente
 }
 
 // Original: sub_447660 at 0x447660
-// Walks the square rings 2..r.
-/** Fills a (2r+1)^2 visibility buffer, then clears occluded cells ring by ring outward. */
+/**
+ * Fills a (2r+1)^2 visibility buffer, then clears occluded cells ring by ring outward.
+ *
+ * Walks the square rings 2..r.
+ */
 function computeVisibilityByRings(world: CWorld, visBuffer: Uint8Array, packedCenter: PackedPos, radius: number): void {
     const r = int16(radius);
     const side = int16(2 * r + 1);
@@ -139,9 +148,12 @@ function computeVisibilityByRings(world: CWorld, visBuffer: Uint8Array, packedCe
 }
 
 // Original: sub_447870 at 0x447870
-// The shape routines work on the scratch grid G.visibilityShapeGrid (uint8[31*31]); any other radius uses
-// computeVisibilityByRings.
-/** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9. */
+/**
+ * Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9.
+ *
+ * The shape routines work on the scratch grid G.visibilityShapeGrid (uint8[31*31]); any other radius uses
+ * computeVisibilityByRings.
+ */
 export function computeVisibilityArea(world: CWorld, visBuffer: Uint8Array, packedCenter: PackedPos, radius: number): void {
     const r = int16(radius);
     if (r === 8 || r === 4 || r === 3 || r === 9) {
@@ -153,12 +165,15 @@ export function computeVisibilityArea(world: CWorld, visBuffer: Uint8Array, pack
 }
 
 // Original: sub_4565be at 0x4565be (radius 3), sub_456f8c at 0x456f8c (radius 4), sub_448640 at 0x448640 (radius 8), sub_44e2ec at 0x44e2ec (radius 9)
-// Fills the (2r+1)x(2r+1) grid around packedCenter, cell (dx, dy) at index (dy + r) * (2r + 1) + dx + r: 1 where
-// dx*dx + dy*dy < r*r and the cell is on the map and see-through, else 0. (The original has one fully unrolled
-// function per radius, probing the cells in its own order; the probes have no side effects.)
-// Every other radius takes the ring path, whose disc test is sqrt(dx^2 + dy^2) <= r on the x87 (isVisibilityCellLit):
-// the two paths draw different discs, as in the original (a precomputed shape leaves out the cells at distance r).
-/** Visibility shape of see-through cells within radius r (3, 4, 8 or 9) around the centre. */
+/**
+ * Visibility shape of see-through cells within radius r (3, 4, 8 or 9) around the centre.
+ *
+ * Fills the (2r+1)x(2r+1) grid around packedCenter, cell (dx, dy) at index (dy + r) * (2r + 1) + dx + r: 1 where
+ * dx*dx + dy*dy < r*r and the cell is on the map and see-through, else 0. (The original has one fully unrolled
+ * function per radius, probing the cells in its own order; the probes have no side effects.)
+ * Every other radius takes the ring path, whose disc test is sqrt(dx^2 + dy^2) <= r on the x87 (isVisibilityCellLit):
+ * the two paths draw different discs, as in the original (a precomputed shape leaves out the cells at distance r).
+ */
 function computeVisibilityShape(world: CWorld, grid: Uint8Array, packedCenter: PackedPos, radius: number) {
     const size = 2 * radius + 1;
     for (let dy = -radius; dy <= radius; dy++) {

@@ -100,9 +100,12 @@ function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCel
 }
 
 // Original: sub_427df6 at 0x427df6
-// Returns the first perpendicular direction whose step is passable and whose further step in the original
-// direction is valid, else NO_DIRECTION.
-/** Tries both perpendicular directions (random order) to get around; returns one, or NO_DIRECTION if none. */
+/**
+ * Tries both perpendicular directions (random order) to get around; returns one, or NO_DIRECTION if none.
+ *
+ * Returns the first perpendicular direction whose step is passable and whose further step in the original
+ * direction is valid, else NO_DIRECTION.
+ */
 function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, direction: number) {
     const dir = int16(direction);
     let turn = randomBelow(2);
@@ -132,12 +135,13 @@ function findSidestepDirection(world: CWorld, mover: CMobileObject, packedCell: 
 }
 
 // Original: sub_427ef5 at 0x427ef5
-// Some paths of the original return only a 16-bit value with stale upper bits; they are returned as the
-// 16-bit value here.
 /**
  * Picks the next step toward the goal: a DIRECTION 0..3, tie-broken by the route line; STEP_RESULT.AT_GOAL (4) at the
  * goal, or next to it when the goal cell cannot be entered; STEP_RESULT.BLOCKED (5) when no cell toward the goal can
  * be entered (DIRECTION and STEP_RESULT: CMobileObject.ts, CMovementCommand.ts).
+ *
+ * Some paths of the original return only a 16-bit value with stale upper bits; they are returned as the
+ * 16-bit value here.
  */
 export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) {
     // The up to two directions toward the goal and the PATH_CELL_CLASS of the cell each leads to. (The original keeps
@@ -216,15 +220,18 @@ export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObjec
 }
 
 // Original: sub_428244 at 0x428244
-// historyOwner is the CMovementCommand whose position history is checked, or 0.
-// Up to four probes walk out from startPos, one per direction (0..3, as stepCellInDirection) that has a
-// neighbouring direction leading toward the goal. Each round, every probe that has not stopped steps one cell;
-// from an enterable cell it tries a sidestep in each neighbouring direction that leads toward the goal, and the
-// first enterable sidestep cell the mover has not visited is the waypoint. A probe stops on a blocked cell, or
-// when a sidestep it found was already visited. There are as many rounds as the map is wide.
-// (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
-// or 0 when there is none.)
-/** Searches a detour step around an obstacle from start toward goal: the waypoint, or null. */
+/**
+ * Searches a detour step around an obstacle from start toward goal: the waypoint, or null.
+ *
+ * historyOwner is the CMovementCommand whose position history is checked, or 0.
+ * Up to four probes walk out from startPos, one per direction (0..3, as stepCellInDirection) that has a
+ * neighbouring direction leading toward the goal. Each round, every probe that has not stopped steps one cell;
+ * from an enterable cell it tries a sidestep in each neighbouring direction that leads toward the goal, and the
+ * first enterable sidestep cell the mover has not visited is the waypoint. A probe stops on a blocked cell, or
+ * when a sidestep it found was already visited. There are as many rounds as the map is wide.
+ * (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
+ * or 0 when there is none.)
+ */
 export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null {
     const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
     const stopped = [0, 0, 0, 0];                         // per probe

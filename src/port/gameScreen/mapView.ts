@@ -18,8 +18,11 @@ import type { CCharacter, CGameScreen, CMapObject, CMobileObject, CStaticObject 
 import type { Surface } from "../../host/display.ts";
 
 // Original: sub_414a30 at 0x414a30
-// pos is packed (x low 16 bits, y high 16 bits). (The original stores x and y through pointers and returns y.)
-/** Projects a packed map cell to map-space screen coordinates. */
+/**
+ * Projects a packed map cell to map-space screen coordinates.
+ *
+ * pos is packed (x low 16 bits, y high 16 bits). (The original stores x and y through pointers and returns y.)
+ */
 export function cellToScreen(screen: CGameScreen, pos: PackedPos): { x: number; y: number } {
   let coord = int16(screen.world.getHalfMapWidth());
   coord = Math.imul(coord, TILE.stepX);
@@ -45,8 +48,11 @@ export function viewY(screen: CGameScreen, y: number): number {
 }
 
 // Original: sub_414a94 at 0x414a94
-// (The original stores the cell through a pointer and returns the x quotient.)
-/** Projects a map-space screen point to a packed map cell (x low 16 bits, y high 16 bits). */
+/**
+ * Projects a map-space screen point to a packed map cell (x low 16 bits, y high 16 bits).
+ *
+ * (The original stores the cell through a pointer and returns the x quotient.)
+ */
 export function screenToCell(screen: CGameScreen, screenX: number, screenY: number): PackedPos {
   const halfX = (screenX / 2) | 0;
   const rowOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.height);
@@ -58,10 +64,13 @@ export function screenToCell(screen: CGameScreen, screenX: number, screenY: numb
 }
 
 // Original: sub_40f701 at 0x40f701
-// Returns the map object under the screen point (skipContents == 0 also considers the objects contained in
-// the cells), or 0.
-// pos holds a packed cell coordinate (x low 16 bits, y high 16 bits).
-/** Returns the map object under the screen point (contents too when skipContents is 0), or 0. */
+/**
+ * Returns the map object under the screen point (contents too when skipContents is 0), or 0.
+ *
+ * Returns the map object under the screen point (skipContents == 0 also considers the objects contained in
+ * the cells), or 0.
+ * pos holds a packed cell coordinate (x low 16 bits, y high 16 bits).
+ */
 export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY: number, skipContents: number): CMapObject | 0 {
     let cellObj: CStaticObject | 0 = 0;
     let candidate: CMapObject | 0 = 0;
@@ -161,10 +170,13 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
 }
 
 // Original: sub_409fe7 at 0x409fe7
-// pos is packed (low 16 bits x, high 16 bits y).
-// Centres the view on the cell: computes the cell's screen position, subtracts half the viewport and clamps the
-// scroll to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
-/** Scrolls the view so the packed map cell is centred, clamped to the map. */
+/**
+ * Scrolls the view so the packed map cell is centred, clamped to the map.
+ *
+ * pos is packed (low 16 bits x, high 16 bits y).
+ * Centres the view on the cell: computes the cell's screen position, subtracts half the viewport and clamps the
+ * scroll to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
+ */
 export function centerViewOnCell(screen: CGameScreen, pos: number) {
   let { x: screenX, y: screenY } = cellToScreen(screen, pos);
   screenX = (screenX - ((screen.mapViewWidth / 2) | 0)) | 0;
@@ -205,7 +217,6 @@ export function centerViewOnCell(screen: CGameScreen, pos: number) {
 }
 
 // Original: sub_413725 at 0x413725
-// Scrolls the view by half its size: 0 = up, 1 = right, 2 = down, 3 = left, clamped to the map.
 /** Scrolls the map view by half its size in direction 0..3 (up/right/down/left), clamped. */
 export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
   if (direction > 3) {
@@ -261,10 +272,13 @@ export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
 }
 
 // Original: sub_4138a6 at 0x4138a6
-// Only the low 16 bits of keyCode are used.
-// Sets the map view rectangle (mapViewLeft/Top/Width/Height) for the keys VK_PRIOR (smaller margins), VK_NEXT
-// (larger margins), VK_END (the smallest view) and VK_HOME (the full view).
-/** Resizes the map view rectangle for the view-size keys VK_PRIOR..VK_HOME. */
+/**
+ * Resizes the map view rectangle for the view-size keys VK_PRIOR..VK_HOME.
+ *
+ * Only the low 16 bits of keyCode are used.
+ * Sets the map view rectangle (mapViewLeft/Top/Width/Height) for the keys VK_PRIOR (smaller margins), VK_NEXT
+ * (larger margins), VK_END (the smallest view) and VK_HOME (the full view).
+ */
 export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
   const keyIndex = uint16(keyCode) - VK_PRIOR;
   if (keyIndex > 3) {
@@ -466,9 +480,12 @@ function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
 }
 
 // Original: sub_40b914 at 0x40b914
-// Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
-// MAP_SPRITE.ORDER_TARGET_MARKER animation, the group number above selected units and the rubber-band rectangle.
-/** Draws visible map blocks, selected objects, marker animation, group numbers and rubber band. */
+/**
+ * Draws visible map blocks, selected objects, marker animation, group numbers and rubber band.
+ *
+ * Draws the visible map blocks (world objects, diagonal walk), the selection-list objects, the
+ * MAP_SPRITE.ORDER_TARGET_MARKER animation, the group number above selected units and the rubber-band rectangle.
+ */
 export function drawMapView(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   const clipTop = screen.mapViewTop;

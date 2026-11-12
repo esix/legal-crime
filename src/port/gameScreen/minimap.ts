@@ -14,12 +14,15 @@ import type { CCharacter, CGameScreen, CLocalPlayer, CMapObject, CStaticObject, 
 import type { PixelRect, Surface } from "../../host/display.ts";
 
 // Original: sub_40dd60 at 0x40dd60
-// Toggles G.blinkPhase each call; it makes flashing objects blink.
-// Renders the minimap terrain into the off-screen surface (minimapSurface) once, blits it, then draws the live
-// minimap layer (objects and the viewport frame) straight into the back buffer.
-// A map whose diamond (width + height pixels across) does not fit the 200 x 200 minimap is drawn at half scale,
-// or not at all when even the half-scale diamond does not fit.
-/** Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport. */
+/**
+ * Renders the minimap terrain once into minimapSurface, blits it, then plots live objects and the viewport.
+ *
+ * Toggles G.blinkPhase each call; it makes flashing objects blink.
+ * Renders the minimap terrain into the off-screen surface (minimapSurface) once, blits it, then draws the live
+ * minimap layer (objects and the viewport frame) straight into the back buffer.
+ * A map whose diamond (width + height pixels across) does not fit the 200 x 200 minimap is drawn at half scale,
+ * or not at all when even the half-scale diamond does not fit.
+ */
 export function drawMinimap(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   (screen.sprites as CTileSet).setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
@@ -62,12 +65,15 @@ export function drawMinimap(screen: CGameScreen) {
 }
 
 // Original: sub_40df43 at 0x40df43
-// Draws the map cells into the minimap pixels as a diamond at half scale: each pixel covers a pair of cells
-// (cellX, cellY) and (cellX + 1, cellY). Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; a
-// cell that is not visible (fogged) gets every other pixel of its row in the fog colour G.fogColor. Row `row` of
-// the diamond is pixel row originY + row. The upper rows (row < mapHeight / 2) walk the diagonal starting at cell
-// (0, 2 * row); the lower rows start at cell (2 * row - (mapHeight - 1), mapWidth - 1).
-/** Draws map cells into the minimap pixels at half scale (two cells per pixel). */
+/**
+ * Draws map cells into the minimap pixels at half scale (two cells per pixel).
+ *
+ * Draws the map cells into the minimap pixels as a diamond at half scale: each pixel covers a pair of cells
+ * (cellX, cellY) and (cellX + 1, cellY). Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; a
+ * cell that is not visible (fogged) gets every other pixel of its row in the fog colour G.fogColor. Row `row` of
+ * the diamond is pixel row originY + row. The upper rows (row < mapHeight / 2) walk the diagonal starting at cell
+ * (0, 2 * row); the lower rows start at cell (2 * row - (mapHeight - 1), mapWidth - 1).
+ */
 export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: PixelRect) {
   const colors = Array.from(screen.colorTable, rgbaFromRgb565);
   const fogColor = rgbaFromRgb565(G.fogColor);
@@ -140,12 +146,15 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
 }
 
 // Original: sub_40e378 at 0x40e378
-// Draws the map cells into the minimap pixels as a diamond at full scale: one cell per two horizontal pixels.
-// Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; the right pixel of a cell that is not
-// visible (fogged) is the fog colour G.fogColor (police station cells are never fogged). Row `row` of the diamond
-// is pixel row originY + row. The upper rows (row < mapHeight) walk the diagonal starting at cell (0, row); the
-// lower rows start at cell (row - (mapHeight - 1), mapWidth - 1).
-/** Draws map cells into the minimap pixels at full scale (map fits the rect). */
+/**
+ * Draws map cells into the minimap pixels at full scale (map fits the rect).
+ *
+ * Draws the map cells into the minimap pixels as a diamond at full scale: one cell per two horizontal pixels.
+ * Grey = KIND.ROAD, blue = KIND.POLICE_STATION, silver = everything else; the right pixel of a cell that is not
+ * visible (fogged) is the fog colour G.fogColor (police station cells are never fogged). Row `row` of the diamond
+ * is pixel row originY + row. The upper rows (row < mapHeight) walk the diagonal starting at cell (0, row); the
+ * lower rows start at cell (row - (mapHeight - 1), mapWidth - 1).
+ */
 export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
   const colors = Array.from(screen.colorTable, rgbaFromRgb565);
   const fogColor = rgbaFromRgb565(G.fogColor);
@@ -197,10 +206,13 @@ export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
 }
 
 // Original: sub_40e665 at 0x40e665
-// Plots one pixel per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at half scale,
-// then draws the viewport frame (scroll position and view size divided by TILE.stepX, TILE.height)
-// in colour G.minimapFrameColor.
-/** Plots the buildings and characters at half scale and draws the viewport frame into the minimap. */
+/**
+ * Plots the buildings and characters at half scale and draws the viewport frame into the minimap.
+ *
+ * Plots one pixel per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at half scale,
+ * then draws the viewport frame (scroll position and view size divided by TILE.stepX, TILE.height)
+ * in colour G.minimapFrameColor.
+ */
 export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRect) {
   const colors = Array.from(screen.colorTable, rgbaFromRgb565);
   const mapWidth = int16(screen.world.getMapWidth());
@@ -230,10 +242,13 @@ export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRe
 }
 
 // Original: sub_40ebd0 at 0x40ebd0
-// Plots two horizontal pixels per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at
-// full scale, then draws the viewport frame (scroll position and view size divided by TILE.stepX,
-// TILE.halfHeight; the horizontal ones doubled) in colour G.minimapFrameColor.
-/** Plots the buildings and characters at full scale and draws the viewport frame into the minimap. */
+/**
+ * Plots the buildings and characters at full scale and draws the viewport frame into the minimap.
+ *
+ * Plots two horizontal pixels per object of WORLD_LIST.BUILDINGS and CHARACTERS into the minimap pixels at
+ * full scale, then draws the viewport frame (scroll position and view size divided by TILE.stepX,
+ * TILE.halfHeight; the horizontal ones doubled) in colour G.minimapFrameColor.
+ */
 export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
   const colors = Array.from(screen.colorTable, rgbaFromRgb565);
   const mapWidth = int16(screen.world.getMapWidth());

@@ -61,8 +61,11 @@ export function scanSurroundings(character: CCharacter): void {
   actOnOwnInitiative(character, nearestUnit, targets.nearestFighter);
 }
 
-// Part of scanSurroundings in the original.
-/** Riding in a car, the unit takes the car's position; a unit held by a cop does not scan (returns false). */
+/**
+ * Riding in a car, the unit takes the car's position; a unit held by a cop does not scan (returns false).
+ *
+ * Part of scanSurroundings in the original.
+ */
 function followHost(character: CCharacter): boolean {
   let host = character.getHostObject();
   if (host.getKind() === KIND.CHARACTER) {
@@ -75,8 +78,11 @@ function followHost(character: CCharacter): boolean {
   return host.getKind() !== KIND.COP;
 }
 
-// Part of scanSurroundings in the original.
-/** Recomputes the vision mask when the unit's cell or vision radius changed. */
+/**
+ * Recomputes the vision mask when the unit's cell or vision radius changed.
+ *
+ * Part of scanSurroundings in the original.
+ */
 function updateVisionMask(character: CCharacter) {
   let rebuild = character.visionCenterX !== posX(character.mobileCellPos);
   if (!rebuild) {
@@ -94,10 +100,11 @@ function updateVisionMask(character: CCharacter) {
   }
 }
 
-// Part of scanSurroundings in the original.
 /**
  * Walks the cells of the vision square: reveals what the unit sees (for the local player, or for an informant) and
  * finds the nearest enemy cell object and the nearest enemy units in and out of combat.
+ *
+ * Part of scanSurroundings in the original.
  */
 function findTargets(character: CCharacter): ScanTargets {
   const found: ScanTargets = { nearestEnemy: 0, nearestFighter: 0, nearestCellObj: 0, enemyDist: FAR_DISTANCE, fighterDist: FAR_DISTANCE };
@@ -199,10 +206,11 @@ function findTargets(character: CCharacter): ScanTargets {
   return found;
 }
 
-// Part of findTargets in the original.
 /**
  * A unit counts as a target if it is an enemy or ownerless, or, for an ownerless scanner, if it has an owner. (The
  * calls are made in the original's order: getOwner, getRelation, getOwner.)
+ *
+ * Part of findTargets in the original.
  */
 function isScanTarget(character: CCharacter, unit: CMapObject): boolean {
   if (character.owner !== 0) {
@@ -244,11 +252,12 @@ function engage(character: CCharacter, autoTargeting: number, mode: number | nul
   }
 }
 
-// Part of scanSurroundings in the original.
 /**
  * A unit following a unit order, extort, patrol or steal command acts as the order's action mode (ORDER_ACTION)
  * directs: it may attack (cancelling the command) or order an attack. Returns true when that ends the scan; false
  * when the unit has no such command or a mode outside 0..4, and acts on its own initiative instead.
+ *
+ * Part of scanSurroundings in the original.
  */
 function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 0, nearestCellObj: CStaticObject | 0): boolean {
   const command = character.currentCommand;
@@ -350,10 +359,11 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
   }
 }
 
-// Part of scanSurroundings in the original.
 /**
  * Without a steering command: attacks the order target or the nearest enemy unit in range, orders an attack on a
  * nearer enemy (per orderMode), or else steps off a crowded cell and stands.
+ *
+ * Part of scanSurroundings in the original.
  */
 function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, nearestFighter: CCharacter | 0) {
   const orderTarget = character.orderTarget;
@@ -452,9 +462,12 @@ function issueAttackOrder(character: CCharacter, target: CMapObject) {
 }
 
 // Original: sub_42b500 at 0x42b500
-// Tries the 4 neighbouring cells starting at a random direction: first a road cell free of idle units,
-// then any road cell.
-/** If idle in a cell shared with idle units, step to a free adjacent cell. */
+/**
+ * If idle in a cell shared with idle units, step to a free adjacent cell.
+ *
+ * Tries the 4 neighbouring cells starting at a random direction: first a road cell free of idle units,
+ * then any road cell.
+ */
 function moveOffCrowdedCell(character: CCharacter) {
   if (character.currentCommand !== 0) {
     return;

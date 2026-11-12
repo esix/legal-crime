@@ -266,8 +266,11 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
 }
 
 // Original: sub_4199f0 at 0x4199f0
-// x and y are read as 16-bit values by the credits screen.
-/** Forwards a click to the credits screen; on exit returns to the main menu. */
+/**
+ * Forwards a click to the credits screen; on exit returns to the main menu.
+ *
+ * x and y are read as 16-bit values by the credits screen.
+ */
 export function handleCreditsClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
     // No null test of creditsScreen before the call.
     if ((app.creditsScreen as CCreditsScreen).handleMouseDown(x, y) !== EXIT_PRESSED) {
@@ -335,8 +338,11 @@ export function handleNewGameScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
 }
 
 // Original: sub_41c951 at 0x41c951
-// On failure posts WM_CLOSE to hwnd.
-/** Forwards a click to the join screen; on exit tears down and opens the start-net screen. */
+/**
+ * Forwards a click to the join screen; on exit tears down and opens the start-net screen.
+ *
+ * On failure posts WM_CLOSE to hwnd.
+ */
 export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
     if ((app.joinGameScreen as CJoinGameScreen).handleMouseDown(x, y) !== EXIT_PRESSED) {
         return;
@@ -351,10 +357,13 @@ export function handleJoinScreenClick(app: CApp, hwnd: Hwnd, x: number, y: numbe
 }
 
 // Original: sub_41abb0 at 0x41abb0
-// On the exit button: if a comm object exists it sends a CPacket, stops and deletes the comm object; deletes the
-// game-end screen; then opens either the start-net screen (after the comm path) or the scenario screen. Posts
-// WM_CLOSE to hwnd when the new screen fails.
-/** Forwards a click to the game-end screen; on exit opens the start-net or scenario screen. */
+/**
+ * Forwards a click to the game-end screen; on exit opens the start-net or scenario screen.
+ *
+ * On the exit button: if a comm object exists it sends a CPacket, stops and deletes the comm object; deletes the
+ * game-end screen; then opens either the start-net screen (after the comm path) or the scenario screen. Posts
+ * WM_CLOSE to hwnd when the new screen fails.
+ */
 export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: number) {
     if ((app.gameEndScreen as CGameEndScreen).handleMouseDown(x, y) !== EXIT_PRESSED) {
         return;

@@ -524,9 +524,12 @@ function clickMapView(screen: CGameScreen, x: number, y: number): number {
 }
 
 // Original: sub_411f84 at 0x411f84
-// Only the low 16 bits of mouseX/mouseY are used. Returns 0, or 1 when the CInfoWindow could not be
-// created/initialised.
-/** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
+/**
+ * Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0.
+ *
+ * Only the low 16 bits of mouseX/mouseY are used. Returns 0, or 1 when the CInfoWindow could not be
+ * created/initialised.
+ */
 export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
   // (One function in the original; its parts are the click* functions above, tried in the original order.)
   const localPlayer = screen.world.getLocalPlayer();
@@ -554,10 +557,13 @@ export function onLeftButtonDown(screen: CGameScreen, mouseX: number, mouseY: nu
 }
 
 // Original: sub_413350 at 0x413350
-// Only the low 16 bits of mouseX/mouseY are used.
-// Mouse button up: forwards to an open sub-window, or ends a rubber-band selection (rubberBandState == 2)
-// or a click (rubberBandState == 1).
-/** Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click. */
+/**
+ * Mouse-up: forwards to a sub-window or finishes a rubber-band selection or click.
+ *
+ * Only the low 16 bits of mouseX/mouseY are used.
+ * Mouse button up: forwards to an open sub-window, or ends a rubber-band selection (rubberBandState == 2)
+ * or a click (rubberBandState == 1).
+ */
 export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: number, keyFlags: number) {
   const mx = uint16(mouseX);
   const allyWindow = screen.allyWindow;
@@ -695,10 +701,13 @@ function finishRubberBandSelection(screen: CGameScreen, mx: number, mouseY: numb
 }
 
 // Original: sub_413a04 at 0x413a04
-// Only the low 16 bits of mouseX/mouseY are used.
-// Mouse move: forwards to an open sub-window, else updates the menu hover zone (hoveredMenuButton), the hovered
-// HUD button (tooltipButtonIndex), the rubber band and the edge-scroll directions.
-/** Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags. */
+/**
+ * Mouse move: updates cursor zone, hovered button, rubber band and edge-scroll flags.
+ *
+ * Only the low 16 bits of mouseX/mouseY are used.
+ * Mouse move: forwards to an open sub-window, else updates the menu hover zone (hoveredMenuButton), the hovered
+ * HUD button (tooltipButtonIndex), the rubber band and the edge-scroll directions.
+ */
 export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number) {
   const mx = uint16(mouseX);
   const infoWindow = screen.infoWindow;
@@ -776,10 +785,13 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
 }
 
 // Original: sub_413ea2 at 0x413ea2
-// Only the low 16 bits of mouseX/mouseY are used.
-// Right-button press: when no sub-window is open, orders the selected units to the clicked target (an object
-// hit in the map view, or a map cell clicked on the minimap rectangle).
-/** Right-click: orders the selected units to the clicked map object or minimap cell. */
+/**
+ * Right-click: orders the selected units to the clicked map object or minimap cell.
+ *
+ * Only the low 16 bits of mouseX/mouseY are used.
+ * Right-button press: when no sub-window is open, orders the selected units to the clicked target (an object
+ * hit in the map view, or a map cell clicked on the minimap rectangle).
+ */
 export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: number) {
   let shiftHeld = 0;
   if (isKeyDown(VK_SHIFT)) {

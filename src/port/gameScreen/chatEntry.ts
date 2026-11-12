@@ -22,10 +22,13 @@ const CHAT_TARGET_GROUPS: Record<number, number> = {
 };
 
 // Original: sub_40f2b7 at 0x40f2b7
-// With no textEntryWidget and cancel == 0 it creates and shows the text-entry CTextWidget; otherwise it closes
-// the widget and, when cancel == 0 and the text is not empty, sends the text as CPacket(s) through the comm
-// object. textEntryMode selects the recipients.
-/** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
+/**
+ * Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled.
+ *
+ * With no textEntryWidget and cancel == 0 it creates and shows the text-entry CTextWidget; otherwise it closes
+ * the widget and, when cancel == 0 and the text is not empty, sends the text as CPacket(s) through the comm
+ * object. textEntryMode selects the recipients.
+ */
 export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
     const comm = G.app.getCommObject();
     if (comm === 0) {
@@ -114,10 +117,13 @@ function closeChatEntry(screen: CGameScreen) {
 }
 
 // Original: sub_410ae5 at 0x410ae5
-// In network games with no text entry active (textEntryMode < 0), keys 9 / 0xb / 0xc open the text-entry
-// CTextWidget addressed to the first other live player of message group 1 / 2 / 3 (WORLD_LIST.PLAYERS), and store
-// the key in textEntryMode.
-/** In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc. */
+/**
+ * In network games opens the chat widget addressed to a player chosen by key 9/0xb/0xc.
+ *
+ * In network games with no text entry active (textEntryMode < 0), keys 9 / 0xb / 0xc open the text-entry
+ * CTextWidget addressed to the first other live player of message group 1 / 2 / 3 (WORLD_LIST.PLAYERS), and store
+ * the key in textEntryMode.
+ */
 export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void {
   if (G.app.getCommObject() === 0) {
     return;

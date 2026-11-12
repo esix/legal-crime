@@ -109,7 +109,10 @@ function openStartNetScreen(app: CApp) {
     postCloseToMainWindow();
 }
 
-/** WM_TIMER, one frame: scheduler tick, network packets, then the game frame or the menu screens, the info window and the flip. */
+/**
+ * WM_TIMER, one frame: scheduler tick, network packets, then the game frame or the menu screens, the info window and
+ * the flip.
+ */
 export function onTimerMessage(app: CApp, hwnd: Hwnd) {
     const phaseChanged = sampleSchedulerTick(app);
     pollNetwork(app);
@@ -267,7 +270,10 @@ export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
     app.gameScreen.selectNextObject();
 }
 
-/** WM_KEYDOWN: skips the intro video, Enter / Esc, navigation keys, F1..F12 and Scroll Lock; other keys go to the game screen. */
+/**
+ * WM_KEYDOWN: skips the intro video, Enter / Esc, navigation keys, F1..F12 and Scroll Lock; other keys go to the game
+ * screen.
+ */
 export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam: number) {
     if (app.videoPlayer !== 0) {
         deleteVideoPlayer(app);

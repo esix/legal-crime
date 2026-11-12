@@ -30,8 +30,11 @@ const VCOND_TYPE = {
 } as const;
 
 // Original: sub_43c2b1 at 0x43c2b1
-// The second argument is never read. The episode file names are EPISODE_FILE_NAMES.
-/** Store episode index and load its episode\epN.epi file */
+/**
+ * Store episode index and load its episode\epN.epi file
+ *
+ * The second argument is never read. The episode file names are EPISODE_FILE_NAMES.
+ */
 export function loadEpisode(world: CWorld, episode: number, unused: string | 0) {
     world.isRandomStart = 0;
     const epIndex = int16(episode);
@@ -82,13 +85,16 @@ function failParse(reader: EpisodeReader, message: string, lineNumber: number) {
 }
 
 // Original: sub_4670a5 at 0x4670a5
-// Sections: EPI_VER10, FUNDS, MAP, RANDOM, PLAYER*, VCOND*, UNIT*, ALLIANCE*, BRIBEADVANCE*, each read by its own
-// parser below, in this order; a parser returns false after an error. Errors are written to the error log.
-// The original reads each "%d" field into a 16-bit stack variable, so its high half spills into the next
-// variable; the values its callees see are the low words, and point arguments are two of them packed.
-// Original bug: a field a scan leaves unassigned is stack garbage in the original; it reads as 0 here. Every scan of
-// every shipped episode file assigns all its fields.
-/** Parses an .epi episode file (funds, map, players, vconds, units, alliances); 1 on success. */
+/**
+ * Parses an .epi episode file (funds, map, players, vconds, units, alliances); 1 on success.
+ *
+ * Sections: EPI_VER10, FUNDS, MAP, RANDOM, PLAYER*, VCOND*, UNIT*, ALLIANCE*, BRIBEADVANCE*, each read by its own
+ * parser below, in this order; a parser returns false after an error. Errors are written to the error log.
+ * The original reads each "%d" field into a 16-bit stack variable, so its high half spills into the next
+ * variable; the values its callees see are the low words, and point arguments are two of them packed.
+ * Original bug: a field a scan leaves unassigned is stack garbage in the original; it reads as 0 here. Every scan of
+ * every shipped episode file assigns all its fields.
+ */
 function parseEpisodeFile(world: CWorld, fileName: string) {
     const epFile = TextFile.open(fileName);
     if (epFile === null) {
@@ -121,8 +127,11 @@ function parseEpisodeFile(world: CWorld, fileName: string) {
     return 1;
 }
 
-// Part of parseEpisodeFile in the original.
-/** EPI_VER10, FUNDS <money>, MAP <map file> (issues the CMapSetupControl), RANDOM <flag>; then reads the next label. */
+/**
+ * EPI_VER10, FUNDS <money>, MAP <map file> (issues the CMapSetupControl), RANDOM <flag>; then reads the next label.
+ *
+ * Part of parseEpisodeFile in the original.
+ */
 function parseEpisodeHeader(world: CWorld, reader: EpisodeReader): boolean {
     const epFile = reader.file;
     reader.word = readWord(reader, " %s \n ");
@@ -162,8 +171,11 @@ function parseEpisodeHeader(world: CWorld, reader: EpisodeReader): boolean {
     return true;
 }
 
-// Part of parseEpisodeFile in the original.
-/** PLAYER <episode id> <AI level, 0 = human> <starts with an HQ> <name> lines. */
+/**
+ * PLAYER <episode id> <AI level, 0 = human> <starts with an HQ> <name> lines.
+ *
+ * Part of parseEpisodeFile in the original.
+ */
 function parsePlayerLines(world: CWorld, reader: EpisodeReader): boolean {
     const epFile = reader.file;
     while (reader.word === "PLAYER" && !epFile.eof) {
@@ -186,8 +198,11 @@ function parsePlayerLines(world: CWorld, reader: EpisodeReader): boolean {
     return true;
 }
 
-// Part of parseEpisodeFile in the original (an if / else-if chain on the type).
-/** VCOND <type> <player id> <type-specific fields> lines: one victory condition each (VCOND_TYPE). */
+/**
+ * VCOND <type> <player id> <type-specific fields> lines: one victory condition each (VCOND_TYPE).
+ *
+ * Part of parseEpisodeFile in the original (an if / else-if chain on the type).
+ */
 function parseVictoryConditionLines(world: CWorld, reader: EpisodeReader): boolean {
     const epFile = reader.file;
     while (reader.word === "VCOND" && !epFile.eof) {
@@ -281,10 +296,11 @@ function parseVictoryConditionLines(world: CWorld, reader: EpisodeReader): boole
     return true;
 }
 
-// Part of parseEpisodeFile in the original.
 /**
  * UNIT <type> <player id> <x> <y> <paid> <AI control disabled> [name] lines; a Cadillac comes with four thompson
  * men as passengers.
+ *
+ * Part of parseEpisodeFile in the original.
  */
 function parseUnitLines(world: CWorld, reader: EpisodeReader): boolean {
     const epFile = reader.file;
@@ -338,8 +354,11 @@ function parseUnitLines(world: CWorld, reader: EpisodeReader): boolean {
     return true;
 }
 
-// Part of parseEpisodeFile in the original.
-/** ALLIANCE <player id> <player id> lines. */
+/**
+ * ALLIANCE <player id> <player id> lines.
+ *
+ * Part of parseEpisodeFile in the original.
+ */
 function parseAllianceLines(world: CWorld, reader: EpisodeReader): boolean {
     const epFile = reader.file;
     while (reader.word === "ALLIANCE" && !epFile.eof) {
@@ -361,10 +380,11 @@ function parseAllianceLines(world: CWorld, reader: EpisodeReader): boolean {
     return true;
 }
 
-// Part of parseEpisodeFile in the original.
 /**
  * BRIBEADVANCE <player id> <body> <favour points> <bribe total> lines (body: the bribed body, an index of
  * favourPoints and bribeTotals).
+ *
+ * Part of parseEpisodeFile in the original.
  */
 function parseBribeAdvanceLines(world: CWorld, reader: EpisodeReader): boolean {
     const epFile = reader.file;

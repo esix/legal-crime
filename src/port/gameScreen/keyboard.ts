@@ -86,8 +86,11 @@ for (const letter of Object.keys(LETTER_ACTIONS)) {
 }
 
 // Original: sub_410ec3 at 0x410ec3
-// Only the low 16 bits of keyCode are used; unused1 is never read.
-/** Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat). */
+/**
+ * Keyboard command handler for the game screen (hotkeys, groups, scrolling, chat).
+ *
+ * Only the low 16 bits of keyCode are used; unused1 is never read.
+ */
 export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number) {
   const localPlayer = screen.world.getLocalPlayer();
   // Original bug: the rank window is not among these guards. With it open the hotkeys still act, and Ctrl+M, G or A

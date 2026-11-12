@@ -51,8 +51,11 @@ function applyConfigTuning(comm: CCUDPGameCommunication, config: CAppConfig, sen
 }
 
 // Original: sub_41c250 at 0x41c250
-// Returns 0 (ok), 1, 4, 5, 6 or 7.
-/** Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code. */
+/**
+ * Hosts (comm object + new-game screen) or joins a received game; returns 0 or an error code.
+ *
+ * Returns 0 (ok), 1, 4, 5, 6 or 7.
+ */
 export function startNetSession(app: CApp, isHost: number) {
     app.joinViaServer = 0;
     app.isHost = isHost;
@@ -214,10 +217,13 @@ function showVersionMismatchWindow(app: CApp) {
 }
 
 // Original: sub_41c9c3 at 0x41c9c3
-// If the host address is set, drops everything up to and including its first '/', creates the comm object
-// (server comm or peer-to-peer comm, per shouldUseServerComm) and connects to (hostAddress, hostPort); on connect
-// failure, or when the retry counter exceeds 3, shows a CInfoWindow.
-/** Creates the comm object and connects to the host address; shows errors on failure. */
+/**
+ * Creates the comm object and connects to the host address; shows errors on failure.
+ *
+ * If the host address is set, drops everything up to and including its first '/', creates the comm object
+ * (server comm or peer-to-peer comm, per shouldUseServerComm) and connects to (hostAddress, hostPort); on connect
+ * failure, or when the retry counter exceeds 3, shows a CInfoWindow.
+ */
 export function tryJoinByAddress(app: CApp): void {
     let textBuf = "";
     // Shared tail: delete the InfoWindow, then return.
@@ -285,15 +291,18 @@ export function tryJoinByAddress(app: CApp): void {
 }
 
 // Original: sub_41cd36 at 0x41cd36
-// The direct path, the original's "-host" / "-client <address>" options (its texts call this mode "KALI"). Unreachable in
-// the browser: boot passes an empty command line, so G.networkFromCommandLine stays 0. That flag is also what lets the
-// new-game screen run and start without a list-server connection or registration (updateNetworkAnnouncements,
-// updateButtonFlags).
-// Called from initWindowAndDisplay. Creates the CCListCommunication if missing. hostAddress == 0 (host):
-// peer-to-peer comm object configured from CAppConfig, started, then the new-game screen. Otherwise (join): join
-// screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, NET_PORT.GAME).
-// Returns 1 on success, else 0.
-/** Hosts (no address) or joins the given host at launch; returns 1 on success. */
+/**
+ * Hosts (no address) or joins the given host at launch; returns 1 on success.
+ *
+ * The direct path, the original's "-host" / "-client <address>" options (its texts call this mode "KALI"). Unreachable
+ * in the browser: boot passes an empty command line, so G.networkFromCommandLine stays 0. That flag is also what lets
+ * the new-game screen run and start without a list-server connection or registration (updateNetworkAnnouncements,
+ * updateButtonFlags).
+ * Called from initWindowAndDisplay. Creates the CCListCommunication if missing. hostAddress == 0 (host):
+ * peer-to-peer comm object configured from CAppConfig, started, then the new-game screen. Otherwise (join): join
+ * screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, NET_PORT.GAME).
+ * Returns 1 on success, else 0.
+ */
 export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) {
     let msgBuf = "";
     if (app.listCommunication === 0) {

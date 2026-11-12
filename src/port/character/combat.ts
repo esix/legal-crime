@@ -289,8 +289,11 @@ export function attack(character: CCharacter, target: CMapObject): void {
   }
 }
 
-// Part of attack in the original.
-/** The attack state (ACTION_STATE.ATTACK_*) facing a target at (own x - target x, own y - target y). */
+/**
+ * The attack state (ACTION_STATE.ATTACK_*) facing a target at (own x - target x, own y - target y).
+ *
+ * Part of attack in the original.
+ */
 function attackFacing(deltaX: number, deltaY: number): number {
   let facingState;
   if (deltaX === 0) {

@@ -62,10 +62,13 @@ const MENU_SOUND_FILES = (() => {
 export const SOUND_SET = { MENU: 0, GAME: 1, RELEASE: 2 };
 
 // Original: sub_41d255 at 0x41d255
-// mode (a SOUND_SET) is read as a signed 16-bit value. GAME: (re)load every slot from GAME_SOUND_FILES; RELEASE:
-// release every slot; any other mode: load from MENU_SOUND_FILES (slots whose name pointer is 0 are released
-// instead).
-/** Loads all sound slots from a name table (GAME, or MENU / any other mode) or releases them (RELEASE). */
+/**
+ * Loads all sound slots from a name table (GAME, or MENU / any other mode) or releases them (RELEASE).
+ *
+ * mode (a SOUND_SET) is read as a signed 16-bit value. GAME: (re)load every slot from GAME_SOUND_FILES; RELEASE:
+ * release every slot; any other mode: load from MENU_SOUND_FILES (slots whose name pointer is 0 are released
+ * instead).
+ */
 export function loadSoundSlots(app: CApp, mode: number) {
     let msgBuf = "";
     if (app.audio === 0) {
@@ -126,8 +129,11 @@ export function loadSoundSlots(app: CApp, mode: number) {
 }
 
 // Original: sub_41a4f0 at 0x41a4f0
-// The original also created the DirectSound primary buffer (22050 Hz stereo 16-bit) here.
-/** Starts the sound system, loads the sound slots and sets full master volume. */
+/**
+ * Starts the sound system, loads the sound slots and sets full master volume.
+ *
+ * The original also created the DirectSound primary buffer (22050 Hz stereo 16-bit) here.
+ */
 export function startAudio(app: CApp) {
     app.audio = new AudioSystem();
     loadSoundSlots(app, SOUND_SET.MENU);
@@ -135,16 +141,22 @@ export function startAudio(app: CApp) {
 }
 
 // Original: sub_41a4d0 at 0x41a4d0
-// No null test.
-/** Shuts the sound system down. */
+/**
+ * Shuts the sound system down.
+ *
+ * No null test.
+ */
 export function shutdownAudio(app: CApp) {
     (app.audio as AudioSystem).shutdown();
     app.audio = 0;
 }
 
 // Original: sub_41d670 at 0x41d670
-// An index >= SOUND_SLOT_COUNT plays slot 0.
-/** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
+/**
+ * Plays a sound slot (nothing when sound is off or the sound volume is 0).
+ *
+ * An index >= SOUND_SLOT_COUNT plays slot 0.
+ */
 export function playSound(app: CApp, slotIndex: number, loop: number) {
     let slotIdx = slotIndex;
     if (app.audio === 0) {

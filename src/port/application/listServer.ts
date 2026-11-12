@@ -100,8 +100,11 @@ export function tickMenusAndNetwork(app: CApp): void {
 }
 
 // Original: sub_41d8f0 at 0x41d8f0
-// Finally runs tickMenusAndNetwork.
-/** Drains list-comm packets, dispatching each by type to screens, lists and info windows. */
+/**
+ * Drains list-comm packets, dispatching each by type to screens, lists and info windows.
+ *
+ * Finally runs tickMenusAndNetwork.
+ */
 export function dispatchListCommPackets(app: CApp): void {
     let message: CDatagram | 0;                        // the current incoming message
     message = (app.listCommunication as CCListCommunication).popIncomingMessage();

@@ -17,12 +17,15 @@ import type { Surface } from "../../host/display.ts";
 const BLOOD_METER_SCALE = 210;              // recruit progress (0..1) to blood meter pixels
 
 // Original: sub_40a660 at 0x40a660
-// Draws the local player's recruit menu and the Blood.bmp meter (recruit progress × 210), the pending recruit
-// sprite, the 12 small buttons and their tooltip; with a non-empty selection also the selection frame, the 6
-// large buttons and their tooltip. In order: the recruit menu, then while recruiting the meter (drawRecruitProgress)
-// or else the pending icon or small buttons (drawRecruitButtons), the small buttons' release, and with a selection
-// the large buttons (drawLargeButtons).
-/** Draws recruit menu, blood meter, small buttons, and with a selection the frame and large buttons. */
+/**
+ * Draws recruit menu, blood meter, small buttons, and with a selection the frame and large buttons.
+ *
+ * Draws the local player's recruit menu and the Blood.bmp meter (recruit progress × 210), the pending recruit
+ * sprite, the 12 small buttons and their tooltip; with a non-empty selection also the selection frame, the 6
+ * large buttons and their tooltip. In order: the recruit menu, then while recruiting the meter (drawRecruitProgress)
+ * or else the pending icon or small buttons (drawRecruitButtons), the small buttons' release, and with a selection
+ * the large buttons (drawLargeButtons).
+ */
 export function drawCommandPanel(screen: CGameScreen): void {
   const backBuffer = G.app.getBackBuffer() as Surface;
   let shiftHeld = 0;
@@ -143,9 +146,12 @@ function drawLargeButtons(screen: CGameScreen) {
 }
 
 // Original: sub_40c103 at 0x40c103
-// Blits the menu button strip (GameButt.bmp) and, while the menu is open (hoveredMenuButton >= 0), the picture
-// of the open menu with the hovered item highlighted, from Menu.bmp.
-/** Blits the menu button strip and the open menu. */
+/**
+ * Blits the menu button strip and the open menu.
+ *
+ * Blits the menu button strip (GameButt.bmp) and, while the menu is open (hoveredMenuButton >= 0), the picture
+ * of the open menu with the hovered item highlighted, from Menu.bmp.
+ */
 export function drawMenuStrip(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   const srcRect = new Rect();

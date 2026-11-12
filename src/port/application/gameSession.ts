@@ -28,9 +28,12 @@ export const onWorldLoadNotifyPtr = codePointer((app: CApp, value: CGameObject |
 export const forwardWorldNotifyPtr = codePointer((app: CApp, value: CGameObject | 0, code: number) => app.forwardWorldNotify(value, code), 0x419310);
 
 // Original: sub_41c843 at 0x41c843
-// Called from CApp.onWorldLoadNotify. Also issues a CStartGameControl when hosting, and sets isInGame; on failure
-// posts WM_CLOSE.
-/** Sets the player name, installs the world callback and creates the CGameScreen. */
+/**
+ * Sets the player name, installs the world callback and creates the CGameScreen.
+ *
+ * Called from CApp.onWorldLoadNotify. Also issues a CStartGameControl when hosting, and sets isInGame; on failure
+ * posts WM_CLOSE.
+ */
 export function createGameScreen(app: CApp) {
     const localPlayer = (app.world as CWorld).getLocalPlayer();
     const name = app.config.getPlayerName();

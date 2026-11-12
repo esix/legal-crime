@@ -59,11 +59,15 @@ const ORDER_SOUNDS: TypeTable = {
     ],
     other: SOUND.THUG_ORDER,
 };
-/** Puts command's button in a large HUD slot, with the sprite of the unit's type (also the car's buttons, CCadillac). */
+/**
+ * Puts command's button in a large HUD slot, with the sprite of the unit's type (also the car's buttons, CCadillac).
+ */
 export function setUnitButton(character: CCharacter, command: number, slot: number, label: CText | 0) {
     setGameHudButton(command, slot, COMMAND_BUTTON_SPRITES[command][character.unitType], label, COMMAND_HOTKEYS[command]);
 }
-/** The slot's button if the unit has shownIf's button (Shift can make the button a different command), else no button. */
+/**
+ * The slot's button if the unit has shownIf's button (Shift can make the button a different command), else no button.
+ */
 function setSlotIfShown(character: CCharacter, slot: number, shownIf: number, command: number, label: CText | 0) {
     if (character.hasCommandButton(shownIf) !== 0) {
       setUnitButton(character, command, slot, label);
@@ -131,9 +135,12 @@ export function issueHudCommand(character: CCharacter, commandId: number) {
 }
 
 // Original: sub_42c172 at 0x42c172
-// pos is a packed cell position. Returns 1 if the cell is an HQ or business (STRUCTURE_KIND) owned by
-// someone else, or its first occupant is a KIND.CHARACTER of another owner; else 0.
-/** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit. */
+/**
+ * 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit.
+ *
+ * pos is a packed cell position. Returns 1 if the cell is an HQ or business (STRUCTURE_KIND) owned by
+ * someone else, or its first occupant is a KIND.CHARACTER of another owner; else 0.
+ */
 export function isEnemyAt(character: CCharacter, pos: number) {
   const cellObj = character.world.getStaticObjectAt(pos);
   let check = false;

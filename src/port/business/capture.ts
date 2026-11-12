@@ -35,10 +35,13 @@ const REFUSE_SOUNDS = [SOUND.BUSINESS_REFUSE1, SOUND.BUSINESS_REFUSE2, SOUND.BUS
 const CAPTURE_CHANCE_CURVE = [{ income: 0, chance: 100 }, { income: 25000, chance: 90 }, { income: 100000, chance: 15 }, { income: 1000000, chance: 0 }, { income: 2147483647, chance: 0 }];
 
 // Original: sub_422f50 at 0x422f50
-// Base by district class (slum → 10, middle class → 5, else 0) plus a bonus by unit type; negative (as int16) → 0.
-// (The original adds the bonus to the low word only; the upper half is 0 and the sum stays small, so a plain add
-// gives the same int16.)
-/** Attempt count (by district and unit type) at which a capture raises an alarm. */
+/**
+ * Attempt count (by district and unit type) at which a capture raises an alarm.
+ *
+ * Base by district class (slum → 10, middle class → 5, else 0) plus a bonus by unit type; negative (as int16) → 0.
+ * (The original adds the bonus to the low word only; the upper half is 0 and the sum stays small, so a plain add
+ * gives the same int16.)
+ */
 function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
   const blk = building.parentBlock as CCityBlock;
   const districtClass = blk.getDistrictClass();
@@ -162,11 +165,14 @@ function getUnitCaptureInfluence(building: CBusinessBuilding, unit: CMobileObjec
 }
 
 // Original: sub_423330 at 0x423330
-// Base chance interpolated by income from CAPTURE_CHANCE_CURVE, then adjusted by getUnitCaptureInfluence of the units
-// in the 9x9 cells around the building (CAPTURE_SCAN_RADIUS): added for the attacker's units, subtracted for others.
-// Returns the int16 chance. (The original returns it in the low 16 bits with the last loop bound in the upper half;
-// attemptBusinessCapture, the only caller, reads only the low 16 bits.)
-/** Capture percentage from income bracket, adjusted by nearby friendly/enemy units. */
+/**
+ * Capture percentage from income bracket, adjusted by nearby friendly/enemy units.
+ *
+ * Base chance interpolated by income from CAPTURE_CHANCE_CURVE, then adjusted by getUnitCaptureInfluence of the units
+ * in the 9x9 cells around the building (CAPTURE_SCAN_RADIUS): added for the attacker's units, subtracted for others.
+ * Returns the int16 chance. (The original returns it in the low 16 bits with the last loop bound in the upper half;
+ * attemptBusinessCapture, the only caller, reads only the low 16 bits.)
+ */
 function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter) {
   let chance = captureChanceFromIncome(building.computeIncome());
   const attackerOwner = attacker.getOwner();

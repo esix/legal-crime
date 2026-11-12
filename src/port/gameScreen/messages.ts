@@ -95,10 +95,13 @@ function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts:
 }
 
 // Original: sub_40ffd0 at 0x40ffd0
-// position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
-// (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; MESSAGE_KIND.CHAT plays Message.wav. Appends the message to
-// messageLog.
-/** Appends a message to the log, defaulting position to the HQ and playing a sound for a chat line. */
+/**
+ * Appends a message to the log, defaulting position to the HQ and playing a sound for a chat line.
+ *
+ * position is packed (low 16 bits x, high 16 bits y). If it is negative, the position of the first HQ
+ * (KIND.HQ) of WORLD_LIST.LOCAL_BUILDINGS is used; MESSAGE_KIND.CHAT plays Message.wav. Appends the message to
+ * messageLog.
+ */
 export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, position: PackedPos) {
   if (posX(position) < 0 || posY(position) < 0) {
     const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
@@ -123,9 +126,12 @@ export function addMessage(screen: CGameScreen, kind: number, text: CText | 0, p
 }
 
 // Original: sub_410080 at 0x410080
-// Splits the message into sender and text; on success formats "%s: %s" and appends it as a MESSAGE_KIND.CHAT
-// message with position (-1,-1) via addMessage.
-/** Parses a chat packet into sender and text and appends "sender: text" to the message log. */
+/**
+ * Parses a chat packet into sender and text and appends "sender: text" to the message log.
+ *
+ * Splits the message into sender and text; on success formats "%s: %s" and appends it as a MESSAGE_KIND.CHAT
+ * message with position (-1,-1) via addMessage.
+ */
 export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
   let message = "";
   const localPlayer = screen.world.getLocalPlayer();
@@ -145,10 +151,13 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
 }
 
 // Original: sub_40c2c2 at 0x40c2c2
-// Shows the message log, the HUD tooltip values under the cursor (y >= 0x17c) or the hover text of the
-// map object under the cursor, and the text-entry prompt (HTML labels, ui/labels.ts), then blits one icon per
-// message.
-/** Draws the message log, HUD/map hover texts, the text-entry prompt and message icons. */
+/**
+ * Draws the message log, HUD/map hover texts, the text-entry prompt and message icons.
+ *
+ * Shows the message log, the HUD tooltip values under the cursor (y >= 0x17c) or the hover text of the
+ * map object under the cursor, and the text-entry prompt (HTML labels, ui/labels.ts), then blits one icon per
+ * message.
+ */
 export function drawMessagesAndTooltips(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   drawMessageLog(screen);

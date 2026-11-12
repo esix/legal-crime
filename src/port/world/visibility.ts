@@ -3,13 +3,16 @@
 // </imports>
 
 // Original: sub_456d98 at 0x456d98 (radius 3), sub_457d79 at 0x457d79 (radius 4), sub_44c237 at 0x44c237 (radius 8), sub_453bf1 at 0x453bf1 (radius 9)
-// Spreads visibility from the centre over the (2r+1)x(2r+1) grid visGrid (cell (dx, dy) at index
-// (dy + r) * (2r + 1) + dx + r), ring by ring outward. The 3x3 centre is visible. A cell inside the disc
-// dx*dx + dy*dy < r*r takes visGrid & probeGrid (bitwise) of its neighbours one step closer to the centre, ORed: the
-// straight neighbour along the longer axis plus the diagonal one, or only the diagonal one on a diagonal. Cells
-// outside the disc get 0. probeGrid is the shape grid of computeVisibilityShape. (The original has one fully
-// unrolled function per radius; each reads only cells it has already written.)
-/** Spreads visibility from the centre through see-through cells within radius r (3, 4, 8 or 9). */
+/**
+ * Spreads visibility from the centre through see-through cells within radius r (3, 4, 8 or 9).
+ *
+ * Spreads visibility from the centre over the (2r+1)x(2r+1) grid visGrid (cell (dx, dy) at index
+ * (dy + r) * (2r + 1) + dx + r), ring by ring outward. The 3x3 centre is visible. A cell inside the disc
+ * dx*dx + dy*dy < r*r takes visGrid & probeGrid (bitwise) of its neighbours one step closer to the centre, ORed: the
+ * straight neighbour along the longer axis plus the diagonal one, or only the diagonal one on a diagonal. Cells
+ * outside the disc get 0. probeGrid is the shape grid of computeVisibilityShape. (The original has one fully
+ * unrolled function per radius; each reads only cells it has already written.)
+ */
 export function spreadVisibility(visGrid: Uint8Array, probeGrid: Uint8Array, radius: number): void {
   const size = 2 * radius + 1;
   const at = (dx: number, dy: number) => (dy + radius) * size + dx + radius;

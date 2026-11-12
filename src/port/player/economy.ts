@@ -25,21 +25,24 @@ const MARKET_SHARE_INCOME_STEPS = [{ key: 0, value: 1 }, { key: 10, value: 1.110
 const MIN_MARKET_TOTAL = 5000000;
 
 // Original: sub_430c30 at 0x430c30
-// The income formula, which this method feeds. CBusinessBuilding.computeIncome, with each step truncated to an int:
-//   negative table income: used as it is, with no factors (upkeep)
-//   else: income * getConditionIncomeFactor (hit points), * getDistrictIncomeFactor if legal (1, 1.25, 1.875), and for
-//   an owned business * kindIncomeMultiplier[illegalKind] (and * incomePercent / 100, which is always 100)
-// The multiplier of an illegal kind, set here:
-//   LEGAL: always 1; rumours, investigations and market share never touch it
-//   TROUBLESHOOTING: no market bonus, only the three factors below
-//   the others: MARKET_SHARE_INCOME_STEPS[share percent] (BUILDING_COUNT_INCOME_STEPS is all 1, so the building count has
-//   no effect), then the three factors
-//   the factors: RUMOUR_INCOME_FACTOR and INVESTIGATION_INCOME_FACTOR while they run, and
-//   LEGALIZATION_INCOME_FACTOR[legalization level]
-//   share: the kind's income before the multiplier / all players' total for the kind (at least MIN_MARKET_TOTAL)
-// Only businesses that have a collector, no brownout and no command count for net and gross income and the shares. See
-// INCOME_WEEK_DIVISOR in CBusinessBuilding.ts for what a business then really accrues.
-/** Recompute net and gross income, salary expenses, per-kind income, market share and multipliers. */
+/**
+ * Recompute net and gross income, salary expenses, per-kind income, market share and multipliers.
+ *
+ * The income formula, which this method feeds. CBusinessBuilding.computeIncome, with each step truncated to an int:
+ *   negative table income: used as it is, with no factors (upkeep)
+ *   else: income * getConditionIncomeFactor (hit points), * getDistrictIncomeFactor if legal (1, 1.25, 1.875), and for
+ *   an owned business * kindIncomeMultiplier[illegalKind] (and * incomePercent / 100, which is always 100)
+ * The multiplier of an illegal kind, set here:
+ *   LEGAL: always 1; rumours, investigations and market share never touch it
+ *   TROUBLESHOOTING: no market bonus, only the three factors below
+ *   the others: MARKET_SHARE_INCOME_STEPS[share percent] (BUILDING_COUNT_INCOME_STEPS is all 1, so the building count
+ *   has no effect), then the three factors
+ *   the factors: RUMOUR_INCOME_FACTOR and INVESTIGATION_INCOME_FACTOR while they run, and
+ *   LEGALIZATION_INCOME_FACTOR[legalization level]
+ *   share: the kind's income before the multiplier / all players' total for the kind (at least MIN_MARKET_TOTAL)
+ * Only businesses that have a collector, no brownout and no command count for net and gross income and the shares. See
+ * INCOME_WEEK_DIVISOR in CBusinessBuilding.ts for what a business then really accrues.
+ */
 export function recomputeEconomy(player: CPlayer) {
   let net = 0;
   for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {

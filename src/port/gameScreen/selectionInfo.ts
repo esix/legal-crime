@@ -261,12 +261,15 @@ function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: CM
 }
 
 // Original: sub_40a997 at 0x40a997
-// Draws the info panel of the first selected object: with more than one selected object only a sprite and the
-// object's group panel; otherwise portrait, name and status lines, a health bar and, for the local player's own
-// objects, the per-kind detail lines and the GameButt.bmp gauge.
-// (The original's flow jumps between shared tails and through six jump tables; it is structured here, with the
-// same calls in the same order. The jump tables are the *_BY_RELATION and *_TEXT tables above.)
-/** Draws the info panel (portrait, name, status, health, details) of the first selected object. */
+/**
+ * Draws the info panel (portrait, name, status, health, details) of the first selected object.
+ *
+ * Draws the info panel of the first selected object: with more than one selected object only a sprite and the
+ * object's group panel; otherwise portrait, name and status lines, a health bar and, for the local player's own
+ * objects, the per-kind detail lines and the GameButt.bmp gauge.
+ * (The original's flow jumps between shared tails and through six jump tables; it is structured here, with the
+ * same calls in the same order. The jump tables are the *_BY_RELATION and *_TEXT tables above.)
+ */
 export function drawSelectionInfo(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   const localPlayer = screen.world.getLocalPlayer();
