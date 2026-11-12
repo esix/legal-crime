@@ -4,7 +4,8 @@
 // in character/perception.ts, the sprite choice in character/sprites.ts and the animation and drawing in
 // character/animation.ts, the HUD commands in character/commands.ts and the combat in character/combat.ts; the class
 // keeps every method and forwards to them. The HUD command flow (buttons, arming, issueHudCommand /
-// issueHudCommandAtCell) is described in the hudIds.ts header.
+// issueHudCommandAtCell) is described in the hudIds.ts header, the vision radius and what it drives in the
+// world/vision.ts header, and what to change for a new unit type above UNIT_TYPES (gameData.ts).
 //
 // Combat in a nutshell:
 //   1. Every game hour onTimerEvent(MOBILE_EVENT.SCAN) runs scanSurroundings (character/perception.ts): findTargets,
@@ -551,7 +552,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42e385 at 0x42e385
     // Walking units (actionState 1..4) use one per-type radius, other living units another; a dying unit's
-    // radius shrinks with the death animation (never below 1).
+    // radius shrinks with the death animation (never below 1). What the radius drives: the world/vision.ts header.
     getVisionRadius() {
       const state = this.actionState;
       if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||

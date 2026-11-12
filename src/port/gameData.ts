@@ -15,12 +15,34 @@
 //   salary              weekly salary; CCharacter.paySalaryAndHeal pays salary / 7 a day
 //   recruitTime         recruit duration
 //   attackRadius, scatterChance
-//   visionRadius        vision radius while standing / fighting; walkVisionRadius  while walking
+//   visionRadius        vision radius while standing / fighting; walkVisionRadius  while walking (what the radius
+//                       drives and its limits: the world/vision.ts header)
 //   reloadTime          game-time delay between shots; canFireFromCar  1 if the unit can shoot from a car
 // (bytes +0x10, +0x1a and +0x32 are never read.)
 // Unit strength is also set outside this table: the AI rates armies with its own UNIT_STRENGTH table (CAIPlayer.ts),
 // cops and HQs have fixed hit points (CCop.getMaxHitPoints, CHotelHQ.getMaxHitPoints), and a fortification shoots
 // with row 1, PISTOL_MAN (CBusinessBuilding.getShotsPerAttack and the damage and hit chance getters).
+// Changing this table: a row holds only the numbers above; everything else about a unit type is keyed by its index
+// (UNIT_TYPE in ids.ts) in other places, so adding or moving a row means changing each of them:
+//   - tables indexed by unit type: COMMAND_BUTTON_SPRITES below ([commandId][unitType]); UNIT_NAME_TEXT
+//     (gameScreen/selectionInfo.ts, also used by dev/cheat.ts); RESIGN_SOUNDS and PORTRAIT_SPRITES (CCharacter.ts);
+//     DEATH_SOUNDS and UNIT_SHOT_SOUNDS (character/combat.ts); OWN_SELECT_SOUNDS, OTHER_SELECT_SOUNDS,
+//     QUICK_ORDER_SOUNDS and ORDER_SOUNDS (character/commands.ts); DEATH_SPRITES, IDLE_SPRITES, WALK_SPRITES and
+//     ATTACK_SPRITES (character/sprites.ts); IDLE_VOICE_SOUNDS and drawMobile's attack frame switch, ATTACK_FRAMES_*
+//     (character/animation.ts); RECRUIT_FAVOURS and RECRUIT_SOUNDS (CRecruitCommand.ts); UNIT_STRENGTH (CAIPlayer.ts).
+//     They cover different ranges (0..9, 0..11, 0..12) and do different things past their end: see each table.
+//   - recruiting: RECRUIT_SLOT (hudIds.ts), RECRUIT_SLOT_UNIT_TYPES and RECRUIT_MENU_BUTTONS (CPlayer.ts), the recruit
+//     keys of KEY_ACTIONS (gameScreen/keyboard.ts); the AI recruits only the types CAIPlayer.chooseRecruitType returns.
+//   - tests of single types (grep UNIT_TYPE.): the capture alarm and capture weight (getAttemptsBeforeAlarm and
+//     getUnitCaptureInfluence, business/capture.ts); the arrest favours (canAskCopsToArrest and ASK_COPS_TO_ARREST,
+//     character/commands.ts); the hit man's fixed damage (getMinDamage / getMaxDamage, character/combat.ts) and
+//     visibility (CCharacter.isRevealed); the terrorist's self-destruction and its attack on its host when killed
+//     (character/combat.ts) and its order mode (getDefaultOrderMode); the sniper's targeting and the shotgun man's
+//     reload, and their muzzle flashes (character/combat.ts, animation.ts, perception.ts); the CADILLAC, which is the
+//     car (CCadillac, CBoardCarCommand, CRoad_S); the THIEF (character/commands.ts, selectionInfo.ts); the COLLECTOR,
+//     left out of the unit counts, the selection and the AI's targets, among others; the starting units
+//     (CAddPlayerControl) and the AI's THUG tests (CAIPlayer.ts).
+//   - episode files name unit types by number (the VCOND unit type conditions and the units, world/episodeFile.ts).
 export interface UnitType {
     fireRate: number;
     minDamageVsPerson: number;
