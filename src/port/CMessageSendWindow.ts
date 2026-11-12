@@ -17,7 +17,8 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
-// OK / Cancel button boxes { left, top, right, bottom } (compared exclusively).
+// OK / Cancel button boxes { left, top, right, bottom } (compared exclusively); a hovered button's picture is drawn at
+// its left, top.
 const OK_BUTTON = { left: 250, top: 468, right: 350, bottom: 493 };
 const CANCEL_BUTTON = { left: 450, top: 468, right: 550, bottom: 493 };
 // The four message zones { left, top, right, bottom }, indexed by message group 0..3 (table at 0x48e31c, 16-byte rows).
@@ -169,13 +170,13 @@ export class CMessageSendWindow {
         srcRect.top = 400;
         srcRect.right = 100;
         srcRect.bottom = 425;
-        backBuffer.drawSurface(this.surface, srcRect, 250, 468);
+        backBuffer.drawSurface(this.surface, srcRect, OK_BUTTON.left, OK_BUTTON.top);
       } else if (hovered === 1) {
         srcRect.left = 100;
         srcRect.top = 400;
         srcRect.right = 200;
         srcRect.bottom = 425;
-        backBuffer.drawSurface(this.surface, srcRect, 450, 468);
+        backBuffer.drawSurface(this.surface, srcRect, CANCEL_BUTTON.left, CANCEL_BUTTON.top);
       }
     }
 

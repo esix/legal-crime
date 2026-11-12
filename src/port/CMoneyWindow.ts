@@ -17,6 +17,10 @@ import type { Surface } from "../host/display.ts";
 
 // The amount step of the slider: slider value v sends (v + 1) * MONEY_STEP.
 const MONEY_STEP = 50000;
+// OK / Cancel button boxes { left, top, right, bottom } on the screen (compared exclusively); a hovered button's
+// picture is drawn at its left, top.
+const OK_BUTTON = { left: 250, top: 418, right: 350, bottom: 443 };
+const CANCEL_BUTTON = { left: 450, top: 418, right: 550, bottom: 443 };
 import type { CWorld } from "./classes.ts";
 
 // The recipients' check boxes: RECIPIENT_COLUMN_ROWS to a column, filled column by column; further recipients have
@@ -139,13 +143,13 @@ export class CMoneyWindow {
         srcRect.top = 300;
         srcRect.right = 100;
         srcRect.bottom = 325;
-        backBuffer.drawSurface(this.surface, srcRect, 250, 418);
+        backBuffer.drawSurface(this.surface, srcRect, OK_BUTTON.left, OK_BUTTON.top);
       } else if (hovered === 2) {
         srcRect.left = 100;
         srcRect.top = 300;
         srcRect.right = 200;
         srcRect.bottom = 325;
-        backBuffer.drawSurface(this.surface, srcRect, 450, 418);
+        backBuffer.drawSurface(this.surface, srcRect, CANCEL_BUTTON.left, CANCEL_BUTTON.top);
       }
       this.amountSlider.draw();
       srcRect.left = 312;
@@ -196,7 +200,7 @@ export class CMoneyWindow {
       }
       const x = uint16(x_);                                // compared unsigned
       // OK button
-      if (x > 250 && x < 350 && my > 418 && my < 443) {
+      if (x > OK_BUTTON.left && x < OK_BUTTON.right && my > OK_BUTTON.top && my < OK_BUTTON.bottom) {
         const okList = this.recipientItems;
         for (let recipItem = okList.moveFirst(); recipItem !== 0; recipItem = okList.moveNext()) {
           if (recipItem.isRecipientChecked() !== 0) {
@@ -211,7 +215,7 @@ export class CMoneyWindow {
         return 1;
       }
       // Cancel button
-      if (x > 450 && x < 550 && my > 418 && my < 443) {
+      if (x > CANCEL_BUTTON.left && x < CANCEL_BUTTON.right && my > CANCEL_BUTTON.top && my < CANCEL_BUTTON.bottom) {
         G.app.playSound(SOUND.CLICK, 0);
         return 2;
       }
@@ -248,10 +252,10 @@ export class CMoneyWindow {
       const prevHovered = this.hoveredButton;
       this.amountSlider.dragThumb(mx, my, 0);
       this.hoveredButton = 0;
-      if (mx > 250 && mx < 350 && my > 418 && my < 443) {
+      if (mx > OK_BUTTON.left && mx < OK_BUTTON.right && my > OK_BUTTON.top && my < OK_BUTTON.bottom) {
         this.hoveredButton = 1;
       }
-      if (mx > 450 && mx < 550 && my > 418 && my < 443) {
+      if (mx > CANCEL_BUTTON.left && mx < CANCEL_BUTTON.right && my > CANCEL_BUTTON.top && my < CANCEL_BUTTON.bottom) {
         this.hoveredButton = 2;
       }
       const hovered = this.hoveredButton;

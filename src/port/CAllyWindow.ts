@@ -17,6 +17,10 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
+// OK / Cancel button boxes { left, top, right, bottom } on the screen (compared exclusively); a hovered button's
+// picture is drawn at its left, top.
+const OK_BUTTON = { left: 250, top: 498, right: 350, bottom: 523 };
+const CANCEL_BUTTON = { left: 450, top: 498, right: 550, bottom: 523 };
 // The four drop zones { left, top, right, bottom } (at 0x48e1e8, 16-byte rows), as AllyWin.bmp labels them: top row = the player
 // does not cooperate with us (its relation to us is ENEMY), bottom row = it does; left column = we do not cooperate
 // (OK sends RELATION.ENEMY), right column = we do (RELATION.ALLY).
@@ -163,13 +167,13 @@ export class CAllyWindow {
         srcRect.top = 380;
         srcRect.right = 100;
         srcRect.bottom = 405;
-        backBuffer.drawSurface(this.surface, srcRect, 250, 498);
+        backBuffer.drawSurface(this.surface, srcRect, OK_BUTTON.left, OK_BUTTON.top);
       } else if (hovered === 1) {
         srcRect.left = 100;
         srcRect.top = 380;
         srcRect.right = 200;
         srcRect.bottom = 405;
-        backBuffer.drawSurface(this.surface, srcRect, 450, 498);
+        backBuffer.drawSurface(this.surface, srcRect, CANCEL_BUTTON.left, CANCEL_BUTTON.top);
       }
       const pruneList = this.playerItems;
       let item = pruneList.moveFirst();
@@ -229,8 +233,8 @@ export class CAllyWindow {
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
-      if (clickY > 498 && clickY < 523) {
-        if (clickX > 250 && clickX < 350) {
+      if (clickY > OK_BUTTON.top && clickY < OK_BUTTON.bottom) {
+        if (clickX > OK_BUTTON.left && clickX < OK_BUTTON.right) {
           G.app.playSound(SOUND.CLICK, 0);
           const okList = this.playerItems;
           let item = okList.moveFirst();
@@ -246,7 +250,7 @@ export class CAllyWindow {
           } while (item !== 0);
           return 1;
         }
-        if (clickX > 450 && clickX < 550) {
+        if (clickX > CANCEL_BUTTON.left && clickX < CANCEL_BUTTON.right) {
           G.app.playSound(SOUND.CLICK, 0);
           return 2;
         }
@@ -351,11 +355,11 @@ export class CAllyWindow {
         (this.draggedItem as CAllyWindowIcon).setIconPosition(moveX, moveY);
         return;
       }
-      if (moveY > 498 && moveY < 523) {
-        if (moveX > 250 && moveX < 350) {
+      if (moveY > OK_BUTTON.top && moveY < OK_BUTTON.bottom) {
+        if (moveX > OK_BUTTON.left && moveX < OK_BUTTON.right) {
           this.hoveredButton = 0;
         }
-        if (moveX > 450 && moveX < 550) {
+        if (moveX > CANCEL_BUTTON.left && moveX < CANCEL_BUTTON.right) {
           this.hoveredButton = 1;
         }
       }

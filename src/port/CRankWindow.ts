@@ -16,7 +16,7 @@ import type { Surface } from "../host/display.ts";
 // </imports>
 import type { CBusinessBuilding, CLocalPlayer, CPlayer, CWorld } from "./classes.ts";
 
-// Close box rectangle (exclusive bounds; RECT at 0x48e4dc).
+// Close box rectangle (exclusive bounds; RECT at 0x48e4dc); its hovered picture is drawn at its left, top.
 const CLOSE_BOX = { left: 350, top: 468, right: 450, bottom: 493 };
 
 // The five ranked stats, in bar order: the index of RANK_BARS and rankBarLengths; stat i has its minimum over the
@@ -120,7 +120,7 @@ export class CRankWindow {
         srcRect.top = 400;
         srcRect.right = 100;
         srcRect.bottom = 425;
-        backBuffer.drawSurface(this.surface, srcRect, 350, 468);
+        backBuffer.drawSurface(this.surface, srcRect, CLOSE_BOX.left, CLOSE_BOX.top);
       }
       srcRect.left = 100;
       srcRect.top = 400;

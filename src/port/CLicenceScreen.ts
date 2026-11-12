@@ -18,6 +18,11 @@ import { CTextWidget, LICENCE_CHECKSUM_MODULUS, LICENCE_ID_FIRST_CHECKED, Rect }
 import type { Surface } from "../host/display.ts";
 // </imports>
 
+// The two button boxes { left, top, right, bottom } on the screen (compared exclusively), in one row; their pictures
+// are drawn at their left, top. Button 0 saves the licence (only while it is valid), button 1 goes on without one.
+const SAVE_BUTTON = { left: 102, top: 535, right: 300, bottom: 577 };
+const NO_LICENCE_BUTTON = { left: 502, top: 535, right: 700, bottom: 577 };
+
 // Original: sub_45d060 at 0x45d060
 /**
  * Destroys CLicenceScreen's array of 7 embedded CTextWidgets.
@@ -176,7 +181,7 @@ export class CLicenceScreen {
         srcRect.top = 0;
         srcRect.right = 198;
         srcRect.bottom = BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, 102, 535);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, SAVE_BUTTON.left, SAVE_BUTTON.top);
       }
       const hovered = this.hoveredButton;
       if (hovered === 0) {
@@ -184,13 +189,13 @@ export class CLicenceScreen {
         srcRect.top = BUTTON_HEIGHT;
         srcRect.right = 198;
         srcRect.bottom = 2 * BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, 102, 535);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, SAVE_BUTTON.left, SAVE_BUTTON.top);
       } else if (hovered === 1) {
         srcRect.left = 0;
         srcRect.top = 2 * BUTTON_HEIGHT;
         srcRect.right = 198;
         srcRect.bottom = 3 * BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, 502, 535);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, NO_LICENCE_BUTTON.left, NO_LICENCE_BUTTON.top);
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
       showShadowedTextAligned(str, 400, 580, 780, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
@@ -238,22 +243,22 @@ export class CLicenceScreen {
         i = i + 1;
       } while (i < 7);
       let coord = uint16(y);
-      if (coord <= 535) {
+      if (coord <= SAVE_BUTTON.top) {
         return 0;
       }
-      if (coord >= 577) {
+      if (coord >= SAVE_BUTTON.bottom) {
         return 0;
       }
       if (this.isLicenceValid !== 0) {
         coord = uint16(x);
-        if (coord > 102 && coord < 300) {
+        if (coord > SAVE_BUTTON.left && coord < SAVE_BUTTON.right) {
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const srcRect = new Rect();
           srcRect.left = 0;
           srcRect.top = 3 * BUTTON_HEIGHT;
           srcRect.right = 198;
           srcRect.bottom = 4 * BUTTON_HEIGHT;
-          primary.drawSurface(this.buttonSurface, srcRect, 102, 535);
+          primary.drawSurface(this.buttonSurface, srcRect, SAVE_BUTTON.left, SAVE_BUTTON.top);
           const text = format("%ld %ld %ld %ld %ld %ld %ld\n", this.licenceNumbers[0], this.licenceNumbers[1], this.licenceNumbers[2],
             this.licenceNumbers[3], this.licenceNumbers[4], this.licenceNumbers[5], this.licenceNumbers[6]);
           if (!writeTextFile("LCData.bin", text)) {
@@ -264,10 +269,10 @@ export class CLicenceScreen {
         }
       }
       coord = uint16(x);
-      if (coord <= 502) {
+      if (coord <= NO_LICENCE_BUTTON.left) {
         return 0;
       }
-      if (coord >= 700) {
+      if (coord >= NO_LICENCE_BUTTON.right) {
         return 0;
       }
       G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
@@ -277,7 +282,7 @@ export class CLicenceScreen {
       srcRect.top = 4 * BUTTON_HEIGHT;
       srcRect.right = 198;
       srcRect.bottom = 5 * BUTTON_HEIGHT;
-      primary.drawSurface(this.buttonSurface, srcRect, 502, 535);
+      primary.drawSurface(this.buttonSurface, srcRect, NO_LICENCE_BUTTON.left, NO_LICENCE_BUTTON.top);
       Sleep(BUTTON_PRESS_MS);
       return 2;
     }
@@ -295,12 +300,12 @@ export class CLicenceScreen {
       const mx = uint16(x);
       let hover = -1;
       const my = uint16(y);
-      if (my > 535 && my < 577) {
-        if (this.isLicenceValid !== 0 && mx > 102 && mx < 300) {
+      if (my > SAVE_BUTTON.top && my < SAVE_BUTTON.bottom) {
+        if (this.isLicenceValid !== 0 && mx > SAVE_BUTTON.left && mx < SAVE_BUTTON.right) {
           hover = 0;
         }
 
-        if (mx > 502 && mx < 700) {
+        if (mx > NO_LICENCE_BUTTON.left && mx < NO_LICENCE_BUTTON.right) {
           hover = 1;
         }
       }

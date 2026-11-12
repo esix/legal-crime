@@ -26,6 +26,12 @@ const EPISODE_FILE_NAME_PTRS = [
   "episode\\ep12.epi", "episode\\ep13.epi", "episode\\ep14.epi", "episode\\ep15.epi", "episode\\ep16.epi", "episode\\ep17.epi", "episode\\ep18.epi", "episode\\ep19.epi", "episode\\ep20.epi", "episode\\ep21.epi",
 ];
 
+// The buttons { left, top, right, bottom } on the screen (compared exclusively); a hovered button's picture is drawn at
+// its left, top. buttonMode 1 has one button in the middle, buttonMode 2 one on the left (1) and one on the right (2).
+const MIDDLE_BUTTON = { left: 350, top: 418, right: 450, bottom: 443 };
+const LEFT_BUTTON = { left: 250, top: 418, right: 350, bottom: 443 };
+const RIGHT_BUTTON = { left: 450, top: 418, right: 550, bottom: 443 };
+
 // CInfoWindow has no vtable; its member functions are methods of this class (create one with new CInfoWindow()).
 export class CInfoWindow {
     surface: Surface | 0 = 0;                       // +0x00
@@ -143,19 +149,19 @@ export class CInfoWindow {
         srcRect.top = 380;
         srcRect.right = 100;
         srcRect.bottom = 405;
-        backBuffer.drawSurface(this.surface, srcRect, 350, 418);
+        backBuffer.drawSurface(this.surface, srcRect, MIDDLE_BUTTON.left, MIDDLE_BUTTON.top);
       } else if (hovered === 2) {
         srcRect.left = 0;
         srcRect.top = 380;
         srcRect.right = 100;
         srcRect.bottom = 405;
-        backBuffer.drawSurface(this.surface, srcRect, 250, 418);
+        backBuffer.drawSurface(this.surface, srcRect, LEFT_BUTTON.left, LEFT_BUTTON.top);
       } else if (hovered === 3) {
         srcRect.left = 0;
         srcRect.top = 380;
         srcRect.right = 100;
         srcRect.bottom = 405;
-        backBuffer.drawSurface(this.surface, srcRect, 450, 418);
+        backBuffer.drawSurface(this.surface, srcRect, RIGHT_BUTTON.left, RIGHT_BUTTON.top);
       }
       // The text goes into the HTML layer (ui/infoWindow.ts) instead of the frame. The original draws it here with
       // sub_41a648 (showShadowedTextAligned): the title in ARIAL24_BOLD at (205, 152), at most 290 wide; the button labels
@@ -199,18 +205,18 @@ export class CInfoWindow {
       const my = uint16(y);
       const mode = this.buttonMode;
       if (mode === 1) {
-        if (mx > 350 && mx < 450 && my > 418 && my < 443) {
+        if (mx > MIDDLE_BUTTON.left && mx < MIDDLE_BUTTON.right && my > MIDDLE_BUTTON.top && my < MIDDLE_BUTTON.bottom) {
           G.app.playSound(0, 0);
           return 1;
         }
         return 0;
       }
       if (mode === 2) {
-        if (mx > 250 && mx < 350 && my > 418 && my < 443) {
+        if (mx > LEFT_BUTTON.left && mx < LEFT_BUTTON.right && my > LEFT_BUTTON.top && my < LEFT_BUTTON.bottom) {
           G.app.playSound(0, 0);
           return 1;
         }
-        if (mx > 450 && mx < 550 && my > 418 && my < 443) {
+        if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right && my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
           G.app.playSound(0, 0);
           return 2;
         }
@@ -234,14 +240,14 @@ export class CInfoWindow {
       this.hoveredButton = 0;
       const mode = this.buttonMode;
       if (mode === 1) {
-        if (mx > 350 && mx < 450 && my > 418 && my < 443) {
+        if (mx > MIDDLE_BUTTON.left && mx < MIDDLE_BUTTON.right && my > MIDDLE_BUTTON.top && my < MIDDLE_BUTTON.bottom) {
           this.hoveredButton = 1;
         }
       } else if (mode === 2) {
-        if (mx > 250 && mx < 350 && my > 418 && my < 443) {
+        if (mx > LEFT_BUTTON.left && mx < LEFT_BUTTON.right && my > LEFT_BUTTON.top && my < LEFT_BUTTON.bottom) {
           this.hoveredButton = 2;
         }
-        if (mx > 450 && mx < 550 && my > 418 && my < 443) {
+        if (mx > RIGHT_BUTTON.left && mx < RIGHT_BUTTON.right && my > RIGHT_BUTTON.top && my < RIGHT_BUTTON.bottom) {
           this.hoveredButton = 3;
         }
       }

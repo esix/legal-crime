@@ -13,6 +13,10 @@ import { Rect } from "./classes.ts";
 import type { Surface } from "../host/display.ts";
 // </imports>
 
+// The button box { left, top, right, bottom } on the screen (compared exclusively); its pictures are drawn at its
+// left, top.
+const BUTTON = { left: 300, top: 540, right: 500, bottom: 582 };
+
 export class CCreditsScreen {
     backgroundSurface: Surface | 0 = 0;   // +0x00
     buttonSurface: Surface | 0 = 0;       // +0x04
@@ -111,7 +115,7 @@ export class CCreditsScreen {
         blitRect.top = 0;
         blitRect.right = 200;
         blitRect.bottom = BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, blitRect, 300, 540);
+        backBuffer.drawSurface(this.buttonSurface, blitRect, BUTTON.left, BUTTON.top);
       }
       blitRect.left = 100;
       blitRect.top = 345;
@@ -135,17 +139,17 @@ export class CCreditsScreen {
     handleMouseDown(x: number, y: number) {
       const primarySurf = G.app.getPrimarySurface();
       let coord = uint16(y);
-      if (coord <= 540) {
+      if (coord <= BUTTON.top) {
         return 0;
       }
-      if (coord >= 582) {
+      if (coord >= BUTTON.bottom) {
         return 0;
       }
       coord = uint16(x);
-      if (coord <= 300) {
+      if (coord <= BUTTON.left) {
         return 0;
       }
-      if (coord >= 500) {
+      if (coord >= BUTTON.right) {
         return 0;
       }
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
@@ -154,7 +158,7 @@ export class CCreditsScreen {
       blitRect.top = BUTTON_HEIGHT;
       blitRect.right = 200;
       blitRect.bottom = 2 * BUTTON_HEIGHT;
-      primarySurf.drawSurface(this.buttonSurface, blitRect, 300, 540);
+      primarySurf.drawSurface(this.buttonSurface, blitRect, BUTTON.left, BUTTON.top);
       Sleep(BUTTON_PRESS_MS);
       return 1;
     }
@@ -169,9 +173,9 @@ export class CCreditsScreen {
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(y);
-      if (coord > 540 && coord < 582) {
+      if (coord > BUTTON.top && coord < BUTTON.bottom) {
         coord = uint16(x);
-        if (coord > 300 && coord < 500) {
+        if (coord > BUTTON.left && coord < BUTTON.right) {
           hovered = 0;
         }
       }
