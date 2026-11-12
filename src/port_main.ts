@@ -103,6 +103,7 @@
 //                                               attacker). The AI orders neither raids nor arrests. Favour prices:
 //                                               FAVOUR_ACTIONS in gameData.ts
 //   new business type                           port/gameData.ts ("Changing this table", above BUSINESS_TYPES)
+//   new unit type                               port/gameData.ts ("Changing this table", above UNIT_TYPES)
 //   AI                                          port/CAIPlayer.ts (AI_PARAM, DIFFICULTY_PRESETS; updatePlan decides,
 //                                               chooseBusinessType picks what to open); the level comes from the
 //                                               episode file's PLAYER line (world/episodeFile.ts →

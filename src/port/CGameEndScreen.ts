@@ -132,7 +132,7 @@ export class CGameEndScreen {
      * Clears surface fields, switches music, clears the message log and destroys the text box.
      *
      * Before that it clears the app's focused widget. There are three surface fields; the music becomes the menu music;
-     * the text box is a text widget.
+     * the text box is chatInput (destructTextBox).
      */
     destroyGameEndScreen() {
       G.app.setFocusedWidget(0);

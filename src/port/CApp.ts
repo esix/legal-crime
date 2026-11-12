@@ -437,8 +437,8 @@ export class CApp {
     /**
      * Clears the back buffer; optionally shows a centred message, flips and sleeps 1 s.
      *
-     * The clear is to black. present gates the rest (the message, the flip and a second clear after it); pause gates
-     * the sleep.
+     * The clear is to black. present gates the rest: the message, the flip, a second clear after it and the sleep,
+     * which pause gates too.
      */
     clearScreen(present: number, message: CText | 0, pause: number) {
         let surface = this.backBuffer;

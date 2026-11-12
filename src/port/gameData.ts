@@ -167,8 +167,9 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 //   name           business name
 //   price          purchase price; it also picks the value tier, and so the permit, raid and demolish favours
 //                  (getBusinessValueTier in favours.ts)
-//   income         base income per week; a negative income is an upkeep the owner pays. How it is scaled and what a
-//                  business really accrues (about 3.9% more): the player/economy.ts header
+//   income         base income per week; a negative income is an upkeep the owner pays. A business really accrues
+//                  about 3.9% more (INCOME_WEEK_DIVISOR in CBusinessBuilding.ts); how the income is scaled: the
+//                  player/economy.ts header
 //   tier           size tier. A building keeps its tier: block cells ask for 1/2/3 (CCityBlock), a conversion needs an
 //                  equal tier and a re-roll asks for the same one, so the tier 4 rows (157, 159, 160) are never
 //                  reached. 0 matches any size only in pickRandomBusinessType; the menu and the AI test equality.
