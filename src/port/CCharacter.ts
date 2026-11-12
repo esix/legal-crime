@@ -748,7 +748,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42f9c0 at 0x42f9c0
     /** Sets the unit's name (up to 100 chars). */
     setUnitName(name: string | 0) {
-      this.unitName = cString(name).slice(0, 0x64);         // strncpy into char[0x64]
+      this.unitName = cString(name).slice(0, 100);         // strncpy into char[0x64]
     }
 
     // Original: sub_42f9f0 at 0x42f9f0
@@ -907,7 +907,7 @@ export class CCharacter extends CMobileObject {
       this.fireAnimCounter = 0;
       this.idleFidgetCount = 0;
       this.lastVoiceTick = NO_VOICE_YET_TICK;
-      this.lastHitTime.setValue((-0xa) >>> 0);
+      this.lastHitTime.setValue((-10) >>> 0);
       this.lastShotTime.setValue(0);
       this.disguiseStartTime = (-Math.imul(getMinutesPerHour(), DISGUISE_HOURS) - 1) | 0;
       this.exposedTime = NEVER_EXPOSED_TIME;

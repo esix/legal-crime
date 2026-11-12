@@ -89,14 +89,14 @@ const NO_HQ_POS = 0;
 // The initial bribeSharePercents[0]: the local player keeps 100% of the income (the other shares start at 0).
 const INITIAL_KEPT_SHARE_PERCENT = 100;
 // Object id of an empty map cell (no static object): one past the last id, so getObjectById returns 0 for it.
-const EMPTY_CELL_ID = 0xea60;
+const EMPTY_CELL_ID = 60000;
 // Size of the object table: object ids are 0..MAX_OBJECTS - 1.
-const MAX_OBJECTS = 0xea60;
+const MAX_OBJECTS = 60000;
 // Game hours from time 0 after which a demo player's time runs out (CDemoTimeoutCommand).
-const DEMO_TIME_LIMIT_HOURS = 0x384;
+const DEMO_TIME_LIMIT_HOURS = 900;
 // Length of the window over which runSchedulerTick sums the event processing time (G.eventProcessingTime), in
 // GetTickCount milliseconds.
-const EVENT_TIMING_WINDOW_MS = 0x44c;
+const EVENT_TIMING_WINDOW_MS = 1100;
 
 // vtable 0x48d2f0
 export class CWorld {
@@ -1082,7 +1082,7 @@ export class CWorld {
      */
     private initCoreState(startsOwnTurns: number) {
         // 16 CObLists, constructor at 0x414bc0
-        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList<CGameObject | CVictoryCondition>) => list.initObList(), 0);
+        crtVecCtor(this.categoryLists, 0x14, 16, (list: CObList<CGameObject | CVictoryCondition>) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -1091,7 +1091,7 @@ export class CWorld {
         this.notifyContext = 0;
         this.notifyCallback = 0;
         this.gameTime.setValue(0);
-        this.syncIntervalMs = 0x3e8;
+        this.syncIntervalMs = 1000;
         this.startsOwnTurns = startsOwnTurns;
         this.gameRunning = 0;
         this.isEpisodeLoaded = 0;
@@ -1361,7 +1361,7 @@ export class CWorld {
  * Called only from the CWorld destructor. Uses the CObList deleting destructor at 0x414c40.
  */
 export function destroyWorldObListArray(obLists: CObList<CGameObject | CVictoryCondition>[]) {
-    crtVecDtor(obLists, 0x14, 0x10, (list: CObList<CGameObject | CVictoryCondition>, flags: number) => list.destroyList(flags));
+    crtVecDtor(obLists, 0x14, 16, (list: CObList<CGameObject | CVictoryCondition>, flags: number) => list.destroyList(flags));
     return;
 }
 

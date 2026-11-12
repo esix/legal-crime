@@ -138,11 +138,11 @@ export class CAppStats {
         }
       }
       // GetTickCount is unsigned, but the original compares as signed 32-bit
-      if (!((readTickCount() | 0) > ((this.lastSampleTick + 0x7530) | 0))) {
+      if (!((readTickCount() | 0) > ((this.lastSampleTick + 30000) | 0))) {
         return;
       }
       this.lastSampleTick = readTickCount() | 0;
-      if (this.sampleColumn > 0x1e) {
+      if (this.sampleColumn > 30) {
         compactHistoryColumns(this);
       }
       // Sample each tracked player (row = index into players; the original steps a row byte offset and the index
@@ -197,7 +197,7 @@ function compactHistoryColumns(stats: CAppStats) {
   }
   stats.columnSamples = stats.samplesPerColumn;
   stats.samplesPerColumn = stats.samplesPerColumn << 1;
-  stats.sampleColumn = 0xf;
+  stats.sampleColumn = 15;
 }
 
 // recordSamples: one sample of every tracked player into the current column (a running average over the column's

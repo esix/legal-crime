@@ -779,7 +779,7 @@ export class CAIPlayer extends CPlayer {
       const ticks = clock();
       this.businessPreference = (((ticks | 0) % 3) + 1) | 0;
       // AI LCG seed (see aiRand), from clock() read again
-      G.aiRandomState = ((clock() | 0) % 0x270f) | 0;
+      G.aiRandomState = ((clock() | 0) % 9999) | 0;
       this.foreignUnitTarget = 0;
       this.weakerLocalPlayer = 0;
       this.isAttackingForeignUnit = 0;

@@ -34,7 +34,7 @@ const FBI_RAID_HOURS = 30;
 // A player may spend money down to a balance of -CREDIT_LIMIT (canAfford).
 const CREDIT_LIMIT = 200000;
 // recruitBaseId until a recruit base is found: an id past the object table, for which getObjectById returns 0.
-const NO_RECRUIT_BASE_ID = 0xea61;
+const NO_RECRUIT_BASE_ID = 60001;
 // Recruit progress reported when no recruit command runs (float32).
 const NO_RECRUIT_PROGRESS = -1;
 // Bribe totals are cut to this fraction (double).
@@ -800,7 +800,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_432bc0 at 0x432bc0
     /** Sets the player's name (up to 100 chars). */
     setName(name: string) {
-      this.playerName = cString(name).slice(0, 0x64);       // strncpy into char[0x64]
+      this.playerName = cString(name).slice(0, 100);       // strncpy into char[0x64]
     }
 
     // Original: sub_432bf0 at 0x432bf0

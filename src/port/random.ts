@@ -22,7 +22,7 @@ export function tickRandomCountdown(): number {
     G.randomCountdown = (G.randomCountdown - 1) | 0;
     if (G.randomCountdown < 1) {
         const ticks = readTickCount() | 0;
-        G.randomCountdown = (ticks % 0x64) | 0;
+        G.randomCountdown = (ticks % 100) | 0;
         return 1;
     }
     return 0;
@@ -37,8 +37,8 @@ export function tickRandomCountdown(): number {
 export function initStringTableAndCountdown(): number {
     G.stringTable.initStringTable(2);
     const ticks = readTickCount() | 0;
-    G.randomCountdown = (ticks % 0x64) | 0;
-    return (ticks / 0x64) | 0;
+    G.randomCountdown = (ticks % 100) | 0;
+    return (ticks / 100) | 0;
 }
 
 // Original: sub_461660 at 0x461660

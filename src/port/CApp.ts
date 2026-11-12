@@ -181,7 +181,7 @@ export class CApp {
         if (periodMs > 0) {
             return (TIMER_MS_PER_SECOND / periodMs) | 0;
         }
-        return 0xa;
+        return 10;
     }
 
     // Original: sub_408dd0 at 0x408dd0
@@ -708,7 +708,7 @@ export class CApp {
                             (this.infoWindow as CInfoWindow).setBodyLine(int16(lineNo), lineBuf);
                         }
                         lineNo = (lineNo + 1) & 0xffff;
-                        if (lineNo >= 0xa) {
+                        if (lineNo >= 10) {
                             break;
                         }
                         if (cbyte(text, textOff) === 0) {

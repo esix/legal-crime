@@ -806,7 +806,7 @@ export class CBusinessBuilding extends CStaticObject {
      * Also called directly by the constructor.
      */
     setBusinessName(name: string) {
-      this.businessName = name.slice(0, 0x64);     // strncpy into char[0x64]
+      this.businessName = name.slice(0, 100);     // strncpy into char[0x64]
       return this.businessName;
     }
 
@@ -898,7 +898,7 @@ export class CBusinessBuilding extends CStaticObject {
       this.collectorActive = 1;
       // Original quirk: the game clock starts at 0, so isInCombat() is 1 until game minute 50 and every
       // business the local player has seen blinks on the minimap (shouldFlashOnMinimap) until then.
-      const damageTime = (-0xa) >>> 0;
+      const damageTime = (-10) >>> 0;
       this.lastDamageTime.setValue(damageTime);
       this.displayedBusinessType = businessIdx | 0;
       return this;

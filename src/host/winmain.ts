@@ -52,7 +52,7 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
     G.hInstance = hInstance;
     // without "-host": maybe "-client" and its argument
     if (parseCommandLineOption(lpCmdLine, "-host", null).status !== CMDLINE_OPTION.FOUND) {
-        const client = parseCommandLineOption(lpCmdLine, "-client", 0x14);
+        const client = parseCommandLineOption(lpCmdLine, "-client", 20);
         switch (client.status) {
             case CMDLINE_OPTION.FOUND: {
                 const firstChar = csbyte(client.value, 0);
@@ -80,7 +80,7 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
         G.networkFromCommandLine = 1;
     }
     // "-name" and its argument
-    const name = parseCommandLineOption(lpCmdLine, "-name", 0x13);
+    const name = parseCommandLineOption(lpCmdLine, "-name", 19);
     switch (name.status) {
         case CMDLINE_OPTION.FOUND:
             G.commandLinePlayerName = name.value;

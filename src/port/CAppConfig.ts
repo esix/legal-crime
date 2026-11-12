@@ -98,7 +98,7 @@ export class CAppConfig {
           pos++;
         }
         const start = pos;
-        while (pos < line.length && line[pos] !== " " && pos - start < 0x4f) {
+        while (pos < line.length && line[pos] !== " " && pos - start < 79) {
           pos++;
         }
         const token = line.slice(start, pos);
@@ -171,7 +171,7 @@ export class CAppConfig {
       if (line === null) {
         return rewrite();
       }
-      if (line.length > 0xa && this.parseLocalAddressLine(line.slice(0, -1)) !== 0) {
+      if (line.length > 10 && this.parseLocalAddressLine(line.slice(0, -1)) !== 0) {
         return rewrite();
       }
 
@@ -211,20 +211,20 @@ export class CAppConfig {
       }
       this.applyCommSettingsLine(line);
 
-      // ---- line 9: currentEpisode (0..0x14) ----
+      // ---- line 9: currentEpisode (0..20) ----
       line = file.readLine(0xff);
       if (line === null) {
         return rewrite();
       }
       if (line.length !== 0) {
         const value = atol(line);
-        this.currentEpisode = value < 0 ? 0 : value >= 0x15 ? 0x14 : value;
+        this.currentEpisode = value < 0 ? 0 : value >= 21 ? 20 : value;
       }
 
       // ---- line 10: usageCounters[0..3] ----
       line = file.readLine(0xff);
       if (line === null) {
-        this.usageCounters[3] = 0x64;
+        this.usageCounters[3] = 100;
         return rewrite();
       }
       this.applyUsageCountersLine(line);
@@ -256,7 +256,7 @@ export class CAppConfig {
       }
     }
 
-    // loadConfigFile, line 10: the four usageCounters; usageCounters[3] becomes 0x64 unless the line holds all four
+    // loadConfigFile, line 10: the four usageCounters; usageCounters[3] becomes 100 unless the line holds all four
     // numbers.
     private applyUsageCountersLine(line: string) {
       if (line.length !== 0) {
@@ -275,10 +275,10 @@ export class CAppConfig {
           }
         });
         if (count !== 4) {
-          this.usageCounters[3] = 0x64;
+          this.usageCounters[3] = 100;
         }
       } else {
-        this.usageCounters[3] = 0x64;
+        this.usageCounters[3] = 100;
       }
     }
 
@@ -321,17 +321,17 @@ export class CAppConfig {
       if (text === "") {
         return;
       }
-      this.playerName = text.slice(0, 0x13);
+      this.playerName = text.slice(0, 19);
     }
 
     // Original: sub_406010 at 0x406010
     /**
-     * Stores the current episode index if it is below 0x15.
+     * Stores the current episode index if it is below 21.
      *
      * Signed compare, no lower bound.
      */
     setCurrentEpisode(episode: number) {
-      if (episode < 0x15) {
+      if (episode < 21) {
         this.currentEpisode = episode | 0;
       }
     }
@@ -391,7 +391,7 @@ export class CAppConfig {
     // Original: sub_405ef0 at 0x405ef0
     /** Sets the sound volume if it is within 0..15. */
     setSoundVolume(volume: number) {
-      if (volume < 0 || volume >= 0x10) {
+      if (volume < 0 || volume >= 16) {
         return;
       }
       this.soundVolume = volume | 0;
@@ -409,7 +409,7 @@ export class CAppConfig {
     // Original: sub_405f86 at 0x405f86
     /** Sets the music volume if it is within 0..15. */
     setMusicVolume(volume: number) {
-      if (volume < 0 || volume >= 0x10) {
+      if (volume < 0 || volume >= 16) {
         return;
       }
       this.musicVolume = volume | 0;

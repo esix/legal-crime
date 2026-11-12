@@ -282,9 +282,9 @@ export class CCListCommunication {
                 this.postConnectStatus(CONNECT_STATUS.AUTHENTICATING);
               }
             } else {
-              waitCount = (waitCount + 0xa) | 0;
+              waitCount = (waitCount + 10) | 0;
             }
-            if ((waitCount) >= 0x64) break;
+            if ((waitCount) >= 100) break;
             if (hasResponse) break;
           }
           // ---- the next try
@@ -292,7 +292,7 @@ export class CCListCommunication {
           if (((retryCount % 4) | 0) === 2) {
             this.postConnectStatus(CONNECT_STATUS.AUTHENTICATING);
           }
-          if ((retryCount) >= 0xa) break;
+          if ((retryCount) >= 10) break;
         }
         // ---- the next licence server
         addrItem = this.licenceServerList.moveNext();
@@ -560,7 +560,7 @@ export class CCListCommunication {
       let pollCount = 0;
       let phase1Ticks = 0;
       let expectedAddrs = 0;
-      let resendCounter = 0x33;                                // above 0x28: the first poll sends the request
+      let resendCounter = 51;                                // above 40: the first poll sends the request
       let hostRetry = 0;
       let msg: CDatagram | 0 = 0;               // the current CDatagram, or 0
       const tick = readTickCount();
@@ -570,7 +570,7 @@ export class CCListCommunication {
       // ---------------------------------------------------------------- phase 1: discovery
       for (;;) {
         if (this.lockQueues() !== 0) {
-          if (resendCounter > 0x28) {
+          if (resendCounter > 40) {
             // re-send the discovery request; while no counts have arrived, every fourth time to the next discovery server
             hostRetry = (hostRetry + 1) | 0;
             if (expectedAddrs < 1 && hostRetry > 3) {
@@ -627,7 +627,7 @@ export class CCListCommunication {
             const licenceServerCount = int16(this.licenceServerList.getCount());
             if ((listServerCount + licenceServerCount) >= expectedAddrs) {
               discoveryDone = true;
-            } else if (phase1Ticks > 0x96 && int16(this.listServerList.getCount()) > 0 && int16(this.licenceServerList.getCount()) > 0) {
+            } else if (phase1Ticks > 150 && int16(this.listServerList.getCount()) > 0 && int16(this.licenceServerList.getCount()) > 0) {
               discoveryDone = true;
             }
           }

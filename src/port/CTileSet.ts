@@ -195,7 +195,7 @@ export class CTileSet {
         appendErrorLog(message, lineNo);
         return code;
       };
-      let line = file.readLine(0x3e8);
+      let line = file.readLine(1000);
       if (line === null) {
         return fail(2, "Can't read first line (image count)!", 0);
       }
@@ -206,7 +206,7 @@ export class CTileSet {
       this.imageSurfaces = new Array(this.imageCount).fill(0);
       let lineNo = 1;
       for (let i = 0; i < this.imageCount; i++) {
-        line = file.readLine(0x3e8);
+        line = file.readLine(1000);
         if (line === null) {
           return fail(5, "Can't read line!", lineNo);
         }
@@ -225,7 +225,7 @@ export class CTileSet {
         this.imageSurfaces[i] = surface;
         lineNo++;
       }
-      line = file.readLine(0x3e8);
+      line = file.readLine(1000);
       if (line === null) {
         return fail(2, "Can't read tile count!", lineNo);
       }
@@ -236,11 +236,11 @@ export class CTileSet {
       this.tiles = new Array(this.tileCount).fill(0);
       lineNo++;
       for (let i = 0; i < this.tileCount; i++) {
-        line = file.readLine(0x3e8);
+        line = file.readLine(1000);
         if (line === null) {
           return fail(0xc, "Can't read tile line!", lineNo);
         }
-        if (line.length < 0xc) {
+        if (line.length < 12) {
           return fail(0xd, "Tile line is too short!", lineNo);
         }
         const tile = new CTile().initTile();
@@ -277,12 +277,12 @@ export class CTileSet {
         appendErrorLog(message, lineNo);
         return code;
       };
-      if (file.readLine(0x3e8) === null) {
+      if (file.readLine(1000) === null) {
         return fail(2, "Can't read first line (image count)!", 0);
       }
       let lineNo = 1;
       for (let i = 0; i < this.imageCount; i++) {
-        const line = file.readLine(0x3e8);
+        const line = file.readLine(1000);
         if (line === null) {
           return fail(5, "Can't read line!", lineNo);
         }

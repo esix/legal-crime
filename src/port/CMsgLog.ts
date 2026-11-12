@@ -43,14 +43,14 @@ export class CMsgLog {
       }
       let msgItem: CMessageLogEntry | 0 = new CMessageLogEntry().initMessageLogEntry(text, location, kind);
       this.messages.insertItem(LIST_INSERT.BACK, msgItem);
-      if (int16(this.messages.getCount()) > 0x14) {
+      if (int16(this.messages.getCount()) > 20) {
         do {
           msgItem = this.messages.moveFirst();
           this.messages.removeCurrent();
           if (msgItem !== 0) {
             msgItem.destroy(1);
           }
-        } while (int16(this.messages.getCount()) > 0x14);
+        } while (int16(this.messages.getCount()) > 20);
       }
     }
 
@@ -87,7 +87,7 @@ export class CMsgLog {
       const now = readTickCount();
       let msgItem: CMessageLogEntry | 0 = this.messages.moveFirst();
       while (msgItem !== 0) {
-        const expiryTick = (msgItem.getCreationTick() + 0x3a98) | 0;
+        const expiryTick = (msgItem.getCreationTick() + 15000) | 0;
         if (expiryTick >= (now | 0)) break;
         this.messages.removeCurrent();
         msgItem.destroy(1);

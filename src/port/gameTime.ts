@@ -39,7 +39,7 @@ export function getAppTicksPerSecond(): number {
     if ((G.app as CApp | 0) !== 0) {
         return G.app.getTicksPerSecond();
     }
-    return 0xa;
+    return 10;
 }
 
 // Original: sub_416790 at 0x416790

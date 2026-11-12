@@ -208,7 +208,7 @@ export class CCDAudio {
       setClass(this, CCDAudio);
       this.isDeviceOpen = 0;
       this.currentTrack = 2;
-      this.trackCount = 0xe;
+      this.trackCount = 14;
       return this;
     }
 

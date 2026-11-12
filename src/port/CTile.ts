@@ -95,7 +95,7 @@ export class CTile {
      * Returns 0 on success, or error code 1..8 (5 and 6 were allocation failures).
      */
     parseTileLine(line: string) {
-      if (line.length < 0xc) {
+      if (line.length < 12) {
         return 1;
       }
       let pos = 0;

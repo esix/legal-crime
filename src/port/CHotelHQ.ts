@@ -523,7 +523,7 @@ export class CHotelHQ extends CStaticObject {
       this.auxFlag = 1;                       // written, never read (getAuxFlag has no caller)
       this.owner = ownerPlayer;
       this.isNameRevealed = 0;
-      const nameIndex = randomBelow(0x10);
+      const nameIndex = randomBelow(16);
       this.hotelNameIndex = int16(nameIndex);
       return this;
     }
