@@ -4,13 +4,14 @@
 // <imports>
 import { deadCode } from "../runtime/mem.ts";
 import { CVictoryCondition } from "./classes.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CPlayer } from "./classes.ts";
 
 // vtable 0x4913f4
 export class CExactUnitReachLocationCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04
-    targetPosition = 0;        // +0x08 packed x/y
+    targetPosition: PackedPos = 0;        // +0x08 packed x/y
     maxDistance = 0;           // +0x0c float
     unitType = 0;              // +0x10
 

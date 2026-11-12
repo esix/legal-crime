@@ -9,6 +9,7 @@ import { G } from "../runtime/globals.ts";
 import { cbyte, int16 } from "../runtime/mem.ts";
 import { DestroyWindow } from "../runtime/win32.ts";
 import { crtOperatorDelete, cString, strstr } from "./crt.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CApp, CGameObject, CGameScreen, GameCommunication } from "./classes.ts";
 import type { Hwnd } from "../host/state.ts";
@@ -19,10 +20,10 @@ import type { CText } from "../runtime/mem.ts";
 export const GAME_TITLE = "«Чикаго, 1932: Дон Капоне»";
 
 /** The position argument of postGameMessage for "no map position" ((-1, -1) as a packed cell). */
-export const NO_MESSAGE_POS = -1;
+export const NO_MESSAGE_POS: PackedPos = -1;
 /** NO_MESSAGE_POS as the uint32 some routines pass. Both spellings act the same: the game screen's addMessage tests
  *  only the signed 16-bit halves and replaces a negative position before CMsgLog stores it. */
-export const NO_MESSAGE_POS_U32 = 0xffffffff;
+export const NO_MESSAGE_POS_U32: PackedPos = 0xffffffff;
 
 // Original: sub_408a70 at 0x408a70
 /**
@@ -31,7 +32,7 @@ export const NO_MESSAGE_POS_U32 = 0xffffffff;
  * position is a packed map cell x | y << 16 (NO_MESSAGE_POS: none). (Some of the original's callers leave more
  * values on the stack, from formatting the text; the function reads only these three.)
  */
-export function postGameMessage(kind: number, position: number, text: CText | 0): void {
+export function postGameMessage(kind: number, position: PackedPos, text: CText | 0): void {
     if ((G.app as CApp | 0) !== 0) {
         G.app.showGameMessage(kind, text, position);
     }

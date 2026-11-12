@@ -6,6 +6,7 @@ import { cbyte, int16 } from "../runtime/mem.ts";
 import { CList, CMessageLogEntry } from "./classes.ts";
 import { readTickCount } from "./gameTime.ts";
 import { LIST_INSERT } from "./ids.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CText } from "../runtime/mem.ts";
 
@@ -33,7 +34,7 @@ export class CMsgLog {
      *
      * `location` is a packed map cell (two 16-bit words). An empty text is ignored.
      */
-    addMessage(text: CText | 0, location: number, kind: number) {
+    addMessage(text: CText | 0, location: PackedPos, kind: number) {
       if (text === 0) {
         return;
       }
@@ -97,7 +98,7 @@ export class CMsgLog {
 
     // Original: sub_43c620 at 0x43c620
     /** Returns the map cell stored with the index-th message, or -1 if none. */
-    getMessageCell(index: number) {
+    getMessageCell(index: number): PackedPos {
       let location = -1;
       if (int16(this.messages.getCount()) > index) {
         let i = 0;

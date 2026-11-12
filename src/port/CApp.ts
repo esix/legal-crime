@@ -51,6 +51,7 @@ import type { Font } from "../host/draw.ts";
 import type { CText } from "../runtime/mem.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CursorHandle, HostModule, Hwnd, WndProc } from "../host/state.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CGameObject, CTextWidget, GameCommunication } from "./classes.ts";
 
@@ -671,7 +672,7 @@ export class CApp {
      *
      * Kinds 2/3 are game lost / won; the info window opens only if none is open, with up to 10 lines from text.
      */
-    showGameMessage(kind: number, text: CText | 0, position: number) {
+    showGameMessage(kind: number, text: CText | 0, position: PackedPos) {
         const lineBuf = new Uint8Array(0x100);
         if ((kind === MESSAGE_KIND.DEFEAT || kind === MESSAGE_KIND.VICTORY) && this.infoWindow === 0) {
             if (kind === MESSAGE_KIND.VICTORY) {

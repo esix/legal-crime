@@ -16,7 +16,7 @@ import type { CStaticObject, CWorld } from "./classes.ts";
 // Helper (not an original function): the business cell of initCityBlock, which the original writes out for each of
 // the cell codes B, C, M and H. Creates a CBusinessBuilding without an owner, of a random legal business type of the
 // block's district and the given tier (pickRandomBusinessType).
-function createBusinessCell(block: CCityBlock, cellPos: number, tier: number): CBusinessBuilding {
+function createBusinessCell(block: CCityBlock, cellPos: PackedPos, tier: number): CBusinessBuilding {
     const business = new CBusinessBuilding();
     const district = CCityBlock.prototype.getDistrictClass.call(block);
     const bizType = block.pickRandomBusinessType(district, tier);

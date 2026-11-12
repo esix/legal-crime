@@ -24,6 +24,7 @@ import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -452,7 +453,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /** Draws the ground sprite, then the building sprite for its relation and category (business/drawing.ts). */
-    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) { drawBusiness(this, tileDrawer, x, y, cellPos, animate); }
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) { drawBusiness(this, tileDrawer, x, y, cellPos, animate); }
 
     // Original: sub_422af4 at 0x422af4
     // Income of businessType (the formula is in the player/economy.ts header), with the owner's multiplier of the
@@ -821,7 +822,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423990 at 0x423990
-    isInRangeOfCell(cellPos: number) {
+    isInRangeOfCell(cellPos: PackedPos) {
       return 1;
     }
 
@@ -876,7 +877,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_420c90 at 0x420c90
     /** Constructor (CBusinessBuilding). */
-    initBusinessBuilding(world: CWorld, packedPos: number, owner: CPlayer | 0, businessIdx: number): this {
+    initBusinessBuilding(world: CWorld, packedPos: PackedPos, owner: CPlayer | 0, businessIdx: number): this {
       this.initStaticObject(world, packedPos);
       this.unusedTimeB8.clearValue();
       this.lastDamageTime.clearValue();

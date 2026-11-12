@@ -5,6 +5,7 @@
 // <imports>
 import { CVictoryCondition, setClass } from "./classes.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CPlayer, CWorld } from "./classes.ts";
 
@@ -13,7 +14,7 @@ const ANY_UNIT_TYPE = 0xd;
 
 export class CReachLocationCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
-    targetPosition = 0;        // +0x08 packed x/y
+    targetPosition: PackedPos = 0;        // +0x08 packed x/y
     maxDistance = 0;           // +0x0c float
     unitType = 0;              // +0x10 UNIT_TYPE, or ANY_UNIT_TYPE (any type)
 
@@ -61,7 +62,7 @@ export class CReachLocationCondition extends CVictoryCondition {
      *
      * maxDist is a float32. Returns this.
      */
-    initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: number, maxDist: number, unitTypeId: number): this {
+    initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: PackedPos, maxDist: number, unitTypeId: number): this {
       this.initVictoryCondition();
       setClass(this, CReachLocationCondition);
       this.player = ownerPlayer;

@@ -16,6 +16,7 @@ import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CMapObject, CPlayer, CRoad, CTileSet, CWorld } from "./classes.ts";
 
@@ -124,7 +125,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f138 at 0x42f138
     // Command at a cell (cellPos packed x | y << 16).
-    issueHudCommandAtCell(commandId: number, cellPos: number) {
+    issueHudCommandAtCell(commandId: number, cellPos: PackedPos) {
       const target = this.world.getStaticObjectAt(cellPos);
       if (this.canExecuteCommand(commandId) === 0) {
         return;

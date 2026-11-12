@@ -8,6 +8,7 @@ import { isNetPlayerDemo } from "./app.ts";
 import { CAIPlayer, CCharacter, CControl, CHotelHQ, CLocalPlayer, CPlayer, NAME_KIND, setClass } from "./classes.ts";
 import { cString } from "./crt.ts";
 import { FACTORY_ID, UNIT_TYPE } from "./ids.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CGameInput, CGameOutput, CWorld } from "./classes.ts";
 
@@ -109,7 +110,7 @@ export class CAddPlayerControl extends CControl {
      *
      * Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each).
      */
-    createStartingHqAndUnits(startPos: number, newPlayer: CPlayer) {
+    createStartingHqAndUnits(startPos: PackedPos, newPlayer: CPlayer) {
       const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
       this.world.registerObject(hq);
       let firstUnit = new CCharacter();

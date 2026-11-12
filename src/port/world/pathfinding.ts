@@ -232,7 +232,7 @@ export function chooseStepDirectionTowardGoal(world: CWorld, mover: CMobileObjec
  * (The original keeps the three arrays in one stack area, stores the waypoint through a pointer and returns 1,
  * or 0 when there is none.)
  */
-export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): number | null {
+export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): PackedPos | null {
     const towardGoal = [0, 0, 0, 0];                      // per direction: it leads toward the goal
     const stopped = [0, 0, 0, 0];                         // per probe
     const probe = new Int32Array(4).fill(startPos | 0);   // per probe: its packed cell
@@ -248,7 +248,7 @@ export function findDetourWaypoint(world: CWorld, actor: CMobileObject, startPos
     if (posX(startPos) > posX(goalPos)) {
         towardGoal[DIRECTION.X_MINUS] = 1;
     }
-    const notVisited = (pos: number) => historyOwner === 0 || historyOwner.countPositionInHistory(pos) === 0;
+    const notVisited = (pos: PackedPos) => historyOwner === 0 || historyOwner.countPositionInHistory(pos) === 0;
     for (let radius = 0; radius < world.getMapWidth(); radius++) {
         for (let dir = 0; dir < 4; dir++) {
             if (stopped[dir] !== 0) {

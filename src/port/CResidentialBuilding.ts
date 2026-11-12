@@ -15,6 +15,7 @@ import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
 import { DISTRICT_CLASS, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { randomBelow, randomCoinFlip } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
@@ -187,7 +188,7 @@ export class CResidentialBuilding extends CStaticObject {
 
     // Original: sub_4023d0 at 0x4023d0
     /** Constructor (CResidentialBuilding). */
-    initResidentialBuilding(world: CWorld, packedPos: number, inhabitants: number): this {
+    initResidentialBuilding(world: CWorld, packedPos: PackedPos, inhabitants: number): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CResidentialBuilding);
       this.inhabitants = inhabitants >>> 0;

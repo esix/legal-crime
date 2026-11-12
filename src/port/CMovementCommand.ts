@@ -46,9 +46,9 @@ const POSITION_HISTORY_LENGTH = 6;
 export class CMovementCommand extends CCommand {
     actor: CMobileObject | 0 = 0;                                                    // +0x28
     destination: CMapObject | 0 = 0;                                                 // +0x2c
-    actorStartPos = 0;                                                               // +0x30 packed x | y << 16
+    actorStartPos: PackedPos = 0;                                                            // +0x30 packed x | y << 16
     isDetouring = 0;                                                                 // +0x34
-    detourWaypoint = 0;                                                              // +0x38 packed x | y << 16
+    detourWaypoint: PackedPos = 0;                                                           // +0x38 packed x | y << 16
     positionHistory = Array.from({ length: 6 }, () => new PositionHistoryEntry());   // +0x3c PositionHistoryEntry[6], the last 6 positions, newest first
     moveStartTime = new CPtr();                                                      // +0x54 CPtr
     resumeStepPending = 0;                                                           // +0x58

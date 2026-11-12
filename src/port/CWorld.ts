@@ -917,7 +917,7 @@ export class CWorld {
      * A position is free when its cell object has no owner. Picks randomly when isRandomStart is set.
      * (The original stores the position through a pointer and returns 1, or 0 when there is none.)
      */
-    pickFreeStartPosition(): number | null {
+    pickFreeStartPosition(): PackedPos | null {
         let freeCount = 0;
         for (let i = 0; i < this.startPositionCount; i++) {
             const cellObj = this.getStaticObjectAt(this.startPositions[i] | 0);

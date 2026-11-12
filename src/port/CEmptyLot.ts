@@ -7,6 +7,7 @@ import { CStaticObject, setClass } from "./classes.ts";
 import { MAP_OBJECT_TAG_FREE_LOT } from "./gameData.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND } from "./ids.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
@@ -45,7 +46,7 @@ export class CEmptyLot extends CStaticObject {
 
     // Original: sub_420940 at 0x420940
     /** Constructor (CEmptyLot). */
-    initEmptyLot(world: CWorld, packedPos: number): this {
+    initEmptyLot(world: CWorld, packedPos: PackedPos): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CEmptyLot);
       return this;

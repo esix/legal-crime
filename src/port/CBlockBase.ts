@@ -15,6 +15,7 @@ import { DISTRICT_CLASS, FAVOUR, KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, UNI
 import { isUnsignedLess } from "./math.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CHotelHQ, CPlayer, CWorld } from "./classes.ts";
 
@@ -303,7 +304,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_4209f0 at 0x4209f0
     /** Ground sprite index for a cell of this block from the block-type table. */
-    getCellSpriteIndex(packedCell: number) {
+    getCellSpriteIndex(packedCell: PackedPos) {
       return 0;
     }
 
@@ -334,7 +335,7 @@ export class CBlockBase extends CStaticObject {
      *
      * Does not initialise cellRangeX / cellRangeY (the CCityBlock constructor sets them).
      */
-    initBlockBase(world: CWorld, packedPos: number): this {
+    initBlockBase(world: CWorld, packedPos: PackedPos): this {
       this.initStaticObject(world, packedPos);
       const records = this.collectorRecords;             // embedded CCollectorList
       records.items.initList();

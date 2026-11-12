@@ -50,6 +50,7 @@ import { CURSOR } from "./hudIds.ts";
 import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CGameObject, CLocalPlayer, CMapObject, CMobileObject, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
@@ -472,7 +473,7 @@ export class CGameScreen {
     }
 
     /** Appends a message to the log, defaulting position to the HQ and playing a sound for MESSAGE_KIND.CHAT. */
-    addMessage(kind: number, text: CText | 0, position: number) { messages.addMessage(this, kind, text, position); }
+    addMessage(kind: number, text: CText | 0, position: PackedPos) { messages.addMessage(this, kind, text, position); }
 
     // Original: sub_410110 at 0x410110
     /**

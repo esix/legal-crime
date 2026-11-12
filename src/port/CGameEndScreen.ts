@@ -24,6 +24,7 @@ import { BUTTON_HEIGHT, BUTTON_PRESS_MS } from "./uiStyle.ts";
 import type { LineStyle } from "../host/draw.ts";
 import type { Surface } from "../host/display.ts";
 import type { CAppStats, GameCommunication } from "./classes.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 
 // The heap address used where the original reads an object's address as a number.
@@ -705,7 +706,7 @@ export class CGameEndScreen {
 
     // Original: sub_43ccb0 at 0x43ccb0
     /** Appends a MESSAGE_KIND.CHAT message to the screen's message log. */
-    addChatMessage(text: string, location: number) {
+    addChatMessage(text: string, location: PackedPos) {
       this.chatLog.addMessage(text, location, MESSAGE_KIND.CHAT);
     }
 

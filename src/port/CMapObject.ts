@@ -13,6 +13,7 @@ import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
 import { packPos, posX, posY, withPosX, withPosY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -48,7 +49,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Pure virtual in the original (null vtable slots 0 and 24).
     abstract getKind(): number;
-    abstract getPosition(): number;
+    abstract getPosition(): PackedPos;
 
     // Original: sub_402930 at 0x402930
     /** Returns the selection flag. */
@@ -120,7 +121,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402a50 at 0x402a50
     /** As issueHudCommand, for a command targeting a map cell. */
-    issueHudCommandAtCell(commandId: number, cellPos: number) {
+    issueHudCommandAtCell(commandId: number, cellPos: PackedPos) {
       return;
     }
 
@@ -216,7 +217,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_4240e0 at 0x4240e0
     /** Draws the object on the map view at screen x, y. */
-    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
       return;
     }
 
@@ -525,7 +526,7 @@ export abstract class CMapObject extends CGameObject {
      *
      * Only CCop.scanSurroundings asks, and no cop is ever created (see CPoliceStation).
      */
-    isInRangeOfCell(cellPos: number) {
+    isInRangeOfCell(cellPos: PackedPos) {
       return 1;
     }
 

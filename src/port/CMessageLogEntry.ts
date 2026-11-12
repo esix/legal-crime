@@ -66,7 +66,7 @@ export class CMessageLogEntry extends CRefItem {
 
     // Original: sub_43c770 at 0x43c770
     /** Returns the packed map location stored with a message-log entry. */
-    getMessageLocation() {
+    getMessageLocation(): PackedPos {
         return this.location;
     }
 }

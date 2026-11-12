@@ -164,7 +164,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424040 at 0x424040
-    isInRangeOfCell(cellPos: number) {
+    isInRangeOfCell(cellPos: PackedPos) {
       return 0;
     }
 
@@ -214,13 +214,13 @@ export abstract class CMobileObject extends CMapObject {
 
     // Original: sub_424230 at 0x424230
     // Returns the packed cell position.
-    getPosition() {
+    getPosition(): PackedPos {
       return this.mobileCellPos;
     }
 
     // Original: sub_424250 at 0x424250
     /** Stores the packed {x,y} map cell position. */
-    setCellPosition(packedPos: number) {
+    setCellPosition(packedPos: PackedPos) {
       const cellPos = packedPos | 0;
       this.mobileCellPos = cellPos;
     }

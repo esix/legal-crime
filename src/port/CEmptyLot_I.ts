@@ -2,6 +2,7 @@
 // Original: vtable 0x47d514, size 0x44.
 // <imports>
 import { CEmptyLot, setClass } from "./classes.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CMobileObject, CWorld } from "./classes.ts";
 
@@ -15,7 +16,7 @@ export class CEmptyLot_I extends CEmptyLot {
 
     // Original: sub_420bd0 at 0x420bd0
     /** Constructor (CEmptyLot_I). */
-    initEmptyLotI(world: CWorld, packedPos: number): this {
+    initEmptyLotI(world: CWorld, packedPos: PackedPos): this {
       this.initEmptyLot(world, packedPos);
       setClass(this, CEmptyLot_I);
       return this;

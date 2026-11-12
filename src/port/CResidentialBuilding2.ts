@@ -8,6 +8,7 @@ import { CMapObject, CResidentialBuilding, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { HUD_PORTRAIT } from "./hudIds.ts";
 import { STRUCTURE_KIND } from "./ids.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CTileSet, CWorld } from "./classes.ts";
 
@@ -52,7 +53,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
 
     // Original: sub_402753 at 0x402753
     /** Constructor (CResidentialBuilding2). */
-    initResidentialBuilding2(world: CWorld, packedPos: number, inhabitants: number): this {
+    initResidentialBuilding2(world: CWorld, packedPos: PackedPos, inhabitants: number): this {
       this.initResidentialBuilding(world, packedPos, inhabitants);
       setClass(this, CResidentialBuilding2);
       return this;

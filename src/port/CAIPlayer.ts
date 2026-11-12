@@ -19,6 +19,7 @@ import { BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIN
 import { aiRand } from "./random.ts";
 import { scheduleFrom } from "./schedule.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CWorld } from "./classes.ts";
 
@@ -162,7 +163,7 @@ export class CAIPlayer extends CPlayer {
      * another player who is not an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not
      * CENTER: posts a CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
      */
-    tryTargetBusinessAt(pos: number, unit: CCharacter) {
+    tryTargetBusinessAt(pos: PackedPos, unit: CCharacter) {
       if (this.world.isCellInMapBounds(pos) === 0) {
         return 0;
       }

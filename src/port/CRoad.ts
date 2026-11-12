@@ -6,6 +6,7 @@ import { CStaticObject, setClass } from "./classes.ts";
 import { BUILDING_PORTRAIT } from "./hudIds.ts";
 import { KIND, LIST_OP, STRUCTURE_KIND } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CMobileObject, CWorld } from "./classes.ts";
 
@@ -65,7 +66,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_420b70 at 0x420b70
     /** Constructor (CRoad). */
-    initRoad(world: CWorld, packedPos: number): this {
+    initRoad(world: CWorld, packedPos: PackedPos): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CRoad);
       return this;

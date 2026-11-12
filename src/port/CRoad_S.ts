@@ -3,6 +3,7 @@
 // <imports>
 import { CRoad, setClass } from "./classes.ts";
 import { KIND, UNIT_TYPE } from "./ids.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCharacter, CMobileObject, CWorld } from "./classes.ts";
 
@@ -28,7 +29,7 @@ export class CRoad_S extends CRoad {
 
     // Original: sub_420b90 at 0x420b90
     /** Constructor (CRoad_S). */
-    initRoadS(world: CWorld, packedPos: number): this {
+    initRoadS(world: CWorld, packedPos: PackedPos): this {
       this.initRoad(world, packedPos);
       setClass(this, CRoad_S);
       return this;

@@ -23,6 +23,7 @@ import { scheduleAfter, scheduleFrom } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { formatNumberWithSpaces } from "./text.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { X87 } from "../runtime/x87.ts";
 import type { CBusinessBuilding, CCommand, CHotelHQ, CObList, CTileSet, CWorld } from "./classes.ts";
@@ -40,7 +41,7 @@ const NO_RECRUIT_PROGRESS = -1;
 // Bribe totals are cut to this fraction (double).
 const BRIBE_CUT_FACTOR = 0.75;
 // Message position of the bankruptcy message.
-const BANKRUPTCY_MESSAGE_POS = 0;
+const BANKRUPTCY_MESSAGE_POS: PackedPos = 0;
 // The unit type each recruit menu slot recruits, indexed by RECRUIT_SLOT (orderRecruit dispatches on the slot through
 // a jump table, one case per unit type).
 const RECRUIT_SLOT_UNIT_TYPES = [

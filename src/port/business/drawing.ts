@@ -4,6 +4,7 @@
 import { int16, irem32 } from "../../runtime/mem.ts";
 import { BUSINESS_TYPES } from "../gameData.ts";
 import { BUSINESS_CATEGORY, ILLEGAL_KIND, RELATION } from "../ids.ts";
+import type { PackedPos } from "../world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCityBlock, CTileSet } from "../classes.ts";
 
@@ -63,7 +64,7 @@ const UNOWNED_Y_OFFSET = -15;
 // Original: sub_422276 at 0x422276
 // Draws the ground sprite, then the building sprite for its relation / category, advancing the animation frame
 // when animate is set.
-export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
+export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
   const parent = building.parentBlock as CCityBlock;
   const groundSprite = parent.getCellSpriteIndex(cellPos);
   tileDrawer.drawSprite(int16(groundSprite), x, y, -1);

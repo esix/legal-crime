@@ -174,7 +174,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
  * pos is packed (low 16 bits x, high 16 bits y). The scroll is the cell's screen position minus half the viewport,
  * clamped to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
  */
-export function centerViewOnCell(screen: CGameScreen, pos: number) {
+export function centerViewOnCell(screen: CGameScreen, pos: PackedPos) {
   let { x: screenX, y: screenY } = cellToScreen(screen, pos);
   screenX = (screenX - ((screen.mapViewWidth / 2) | 0)) | 0;
   screenY = (screenY - ((screen.mapViewHeight / 2) | 0)) | 0;

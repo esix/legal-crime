@@ -13,6 +13,7 @@ import { HUD_PORTRAIT, HUD_SPRITE, UNIT_COMMAND } from "../hudIds.ts";
 import { BUSINESS_CATEGORY, FAVOUR, KIND, MESSAGE_KIND, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
+import type { PackedPos } from "../world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
 import type { CText } from "../../runtime/mem.ts";
@@ -141,7 +142,7 @@ export function issueHudCommand(character: CCharacter, commandId: number) {
  * pos is a packed cell position. The building test uses STRUCTURE_KIND; of the units only the cell's first occupant
  * is tested, and only if it is a KIND.CHARACTER.
  */
-export function isEnemyAt(character: CCharacter, pos: number) {
+export function isEnemyAt(character: CCharacter, pos: PackedPos) {
   const cellObj = character.world.getStaticObjectAt(pos);
   let check = false;
   if (cellObj.getStructureKind() === STRUCTURE_KIND.BUSINESS) {
@@ -171,7 +172,7 @@ export function isEnemyAt(character: CCharacter, pos: number) {
 // Command on a target cell (commandId 16-bit, cellPos packed). The target is the cell's first occupant,
 // or the cell object itself.
 // GO_TO, which picks one of four commands, is issued by issueGoToCommand.
-export function issueHudCommandAtCell(character: CCharacter, commandId: number, cellPos: number) {
+export function issueHudCommandAtCell(character: CCharacter, commandId: number, cellPos: PackedPos) {
   const cellObj = character.world.getStaticObjectAt(cellPos);
   const occupant = cellObj.getFirstOccupant();
   let targetObj;

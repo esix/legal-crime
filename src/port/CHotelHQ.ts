@@ -16,6 +16,7 @@ import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -301,7 +302,7 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_415e07 at 0x415e07
     // Draws the ground sprite, then the HQ overlay for relations 0..2 (MAP_SPRITE.HQ_BROWNOUT while the block's
     // brownout runs). animate is not read.
-    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
       const parent = this.parentBlock as CCityBlock;
       const cellSprite = parent.getCellSpriteIndex(cellPos);
       tileDrawer.drawSprite(int16(cellSprite), x, y, -1);
@@ -332,7 +333,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415ed7 at 0x415ed7
     // Returns 1 when the object at the cell is closer than 2.1, else 0.
-    isInRangeOfCell(cellPos: number) {
+    isInRangeOfCell(cellPos: PackedPos) {
       const target = this.world.getStaticObjectAt(cellPos);
       const distance = this.getDistanceTo(target);
       return distance < ACTION_RANGE ? 1 : 0;
@@ -517,7 +518,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415090 at 0x415090
     /** Constructor (CHotelHQ). */
-    initHotelHQ(world: CWorld, packedPos: number, ownerPlayer: CPlayer): this {
+    initHotelHQ(world: CWorld, packedPos: PackedPos, ownerPlayer: CPlayer): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CHotelHQ);
       this.auxFlag = 1;                       // written, never read (getAuxFlag has no caller)

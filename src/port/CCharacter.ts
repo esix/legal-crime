@@ -41,6 +41,7 @@ import { isUnsignedGreater, isUnsignedLess } from "./math.ts";
 import { scheduleAfter, scheduleFrom } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CMapObject, CPlayer, CRoad, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -470,10 +471,10 @@ export class CCharacter extends CMobileObject {
     issueHudCommand(commandId: number) { commands.issueHudCommand(this, commandId); }
 
     /** 1 if the cell holds an HQ, business or unit of another owner, allied or not (character/commands.ts). */
-    isEnemyAt(pos: number) { return commands.isEnemyAt(this, pos); }
+    isEnemyAt(pos: PackedPos) { return commands.isEnemyAt(this, pos); }
 
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
-    issueHudCommandAtCell(commandId: number, cellPos: number) { commands.issueHudCommandAtCell(this, commandId, cellPos); }
+    issueHudCommandAtCell(commandId: number, cellPos: PackedPos) { commands.issueHudCommandAtCell(this, commandId, cellPos); }
 
     /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
     onObjectAction(eventCode: number, sender: CPlayer | 0) { commands.onObjectAction(this, eventCode, sender); }

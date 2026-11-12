@@ -12,6 +12,7 @@ import { FAR_DISTANCE, KIND, LIST_OP, STRUCTURE_KIND, WORLD_LIST } from "./ids.t
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCityBlock, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -150,7 +151,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_429dd2 at 0x429dd2
     // animate is unused.
-    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number) {
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
       // The parent block of a live police station is always a CCityBlock.
       const parent = this.parentBlock as CCityBlock;
       const spriteId = parent.getCellSpriteIndex(cellPos);
@@ -265,7 +266,7 @@ export class CPoliceStation extends CStaticObject {
 
     // Original: sub_420910 at 0x420910
     /** Constructor (CPoliceStation). */
-    initPoliceStation(world: CWorld, packedPos: number): this {
+    initPoliceStation(world: CWorld, packedPos: PackedPos): this {
       this.initStaticObject(world, packedPos);
       setClass(this, CPoliceStation);
       this.isCancellingOrder = 0;            // int16

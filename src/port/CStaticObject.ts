@@ -30,7 +30,7 @@ const FOG_EDGES = [
  * CStaticObject.draw's pass over a neighbouring cell: draws, last to first, the mobiles of the cell at neighbourPos
  * whose two draw offsets (flag 0 and flag 1) pass the overlap test, i.e. that reach into this cell.
  */
-function drawNeighbourOccupants(drawnObject: CStaticObject, neighbourPos: number, tileDrawer: CTileSet, x: number, y: number, animate: number,
+function drawNeighbourOccupants(drawnObject: CStaticObject, neighbourPos: PackedPos, tileDrawer: CTileSet, x: number, y: number, animate: number,
                                 overlaps: (a: { dx: number; dy: number }, b: { dx: number; dy: number }) => boolean) {
     const cellObj = drawnObject.world.getStaticObjectAt(neighbourPos);
     const occupantList = cellObj.getOccupantList();
@@ -55,7 +55,7 @@ export abstract class CStaticObject extends CMapObject {
     abstract getFootprintSize(): number;
 
     // Original: sub_402910 at 0x402910
-    getPosition() {
+    getPosition(): PackedPos {
       return this.cellPos;
     }
 
@@ -135,7 +135,7 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_438c20 at 0x438c20
     // Draws the cell: the block's ground sprite, fog-of-war sprites for road cells, then the mobiles of this
     // cell and of the four neighbouring cells that overlap it. cellPos is the packed cell position.
-    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: number, animate: number): void {
+    draw(tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number): void {
       // Each occupant is compared by its draw offsets with flag 0 (a) and flag 1 (b).
       const list = this.occupants;
       let occupant = list.seek(LIST_OP.LAST, 0);
@@ -327,7 +327,7 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_4027e0 at 0x4027e0
     /** Constructor (CStaticObject). */
-    initStaticObject(world: CWorld, packedPos: number): this {
+    initStaticObject(world: CWorld, packedPos: PackedPos): this {
       this.initMapObject(world);
       this.cellPos = packedPos | 0;
       this.occupants.items.initList();

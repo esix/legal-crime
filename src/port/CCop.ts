@@ -12,6 +12,7 @@ import { FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CTileSet, CWorld } from "./classes.ts";
 
@@ -208,7 +209,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_424000 at 0x424000
-    getPosition() {
+    getPosition(): PackedPos {
       return this.mobileCellPos;
     }
 
@@ -228,7 +229,7 @@ export class CCop extends CMobileObject {
     }
 
     // Original: sub_424160 at 0x424160
-    setCellPosition(packedPos: number) {
+    setCellPosition(packedPos: PackedPos) {
       this.mobileCellPos = packedPos | 0;
     }
 

@@ -19,6 +19,7 @@ import { FIRST_SMALL_BUTTON, HUD, LARGE_BUTTONS, MENU_HOVER, MENU_ITEMS, SLIDERS
 import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts";
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 import { SUB_WINDOW_FIELDS, closeSubWindow, openSubWindow } from "./subWindows.ts";
+import type { PackedPos } from "../world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CMapObject } from "../classes.ts";
 
@@ -36,14 +37,14 @@ function discardInfoWindow(infoWindow: CInfoWindow) {
 }
 
 // No command armed: scrolls the map view to the clicked cell; returns 0.
-function scrollToClickedCell(screen: CGameScreen, clickPos: number) {
+function scrollToClickedCell(screen: CGameScreen, clickPos: PackedPos) {
   playGameSound(SOUND.CLICK, 0);
   centerViewOnCell(screen, clickPos);
   return 0;
 }
 
 // Clears the armed command and marks the object at the target cell; returns 0.
-function markTargetCell(screen: CGameScreen, clickPos: number) {
+function markTargetCell(screen: CGameScreen, clickPos: PackedPos) {
   screen.armedCommand = -1;
   screen.markedObject = screen.world.getStaticObjectAt(clickPos);
   screen.markerAnimFrame = 0;
@@ -437,7 +438,7 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
 // packed (x | y << 16; the left click clamps it, the right click range-checks it), or null when the point lies right
 // of or below the diamond's box. getMapWidth / getMapHeight are called in the original's order. (The original has
 // four copies: left and right click, each for both map sizes.)
-function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: boolean): number | null {
+function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: boolean): PackedPos | null {
   const minimapWidth = (HUD.minimap.right - HUD.minimap.left) | 0;
   const diamondSize = big ? int16(screen.world.getMapWidth())
     : (int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight())) | 0;
