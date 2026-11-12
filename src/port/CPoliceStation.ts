@@ -4,13 +4,14 @@
 // Original: vtable 0x47cc3c, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { clearLargeHudButtons } from "./app.ts";
 import { CCop, CCopMoveCommand, CStaticObject, FACTORY_EVENT, setClass } from "./classes.ts";
 import { BUILDING_PORTRAIT, HUD_PORTRAIT } from "./hudIds.ts";
 import { FAR_DISTANCE, KIND, LIST_OP, STRUCTURE_KIND, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import { packPos, posX, posY } from "./world/pos.ts";
 // </imports>
 import type { CCityBlock, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -175,23 +176,23 @@ export class CPoliceStation extends CStaticObject {
             // The original switches through a jump table indexed by the direction.
             switch (direction) {
               case 0:                          // x - 25
-                destX = int16(int16(this.cellPos) + -PATROL_DISTANCE);
+                destX = int16(posX(this.cellPos) + -PATROL_DISTANCE);
                 if (destX < 0) {
                   destX = 0;
                 }
                 // Only the low 16 bits are kept, so this is the y arithmetic truncated to 16 bits.
-                destY = int16(randomBelow(PATROL_SPREAD) + highInt16(this.cellPos) - PATROL_DISTANCE);
+                destY = int16(randomBelow(PATROL_SPREAD) + posY(this.cellPos) - PATROL_DISTANCE);
                 break;
               case 1:                          // x + 25
-                destX = int16(int16(this.cellPos) + PATROL_DISTANCE);
+                destX = int16(posX(this.cellPos) + PATROL_DISTANCE);
                 if (!(int16(this.world.getMapWidth()) > destX)) {
                   destX = int16(this.world.getMapWidth() - 1);
                 }
                 // as in the first case
-                destY = int16(randomBelow(PATROL_SPREAD) + highInt16(this.cellPos) - PATROL_DISTANCE);
+                destY = int16(randomBelow(PATROL_SPREAD) + posY(this.cellPos) - PATROL_DISTANCE);
                 break;
               case 2:                          // y - 25
-                destY = int16(highInt16(this.cellPos) + -PATROL_DISTANCE);
+                destY = int16(posY(this.cellPos) + -PATROL_DISTANCE);
                 if (destY < 0) {
                   destY = 0;
                 }
@@ -199,7 +200,7 @@ export class CPoliceStation extends CStaticObject {
                 destX = int16(randomBelow(PATROL_SPREAD) + this.cellPos - PATROL_DISTANCE);
                 break;
               case 3:                          // y + 25
-                destY = int16(highInt16(this.cellPos) + PATROL_DISTANCE);
+                destY = int16(posY(this.cellPos) + PATROL_DISTANCE);
                 // Quirk of the original: y is clamped to the map width, not its height.
                 if (!(int16(this.world.getMapWidth()) > destY)) {
                   destY = int16(this.world.getMapWidth() - 1);
@@ -210,9 +211,9 @@ export class CPoliceStation extends CStaticObject {
             }
           }
           // x = lo16, y = hi16
-          inBounds = this.world.isCellInMapBounds(pack16(destX, destY));
+          inBounds = this.world.isCellInMapBounds(packPos(destX, destY));
         } while (!inBounds);
-        const destId = this.world.getCellObjectId(pack16(destX, destY));   // one packed slot
+        const destId = this.world.getCellObjectId(packPos(destX, destY));   // one packed slot
         const destObj = this.world.getObjectById(destId) as CStaticObject;
         this.sendCop(cop, destObj);
         return;

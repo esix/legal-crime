@@ -1,10 +1,11 @@
 // CCharacter's periodic scan: the vision mask and map reveal, the search for the nearest target, and what the
 // unit does about it (attack, order an attack, or step off a crowded cell).
 // <imports>
-import { highInt16, int16, pack16 } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { ACTION_STATE, CUnitOrderCommand, DIRECTION_DX, DIRECTION_DY, FACTORY_EVENT, ORDER_ACTION, ORDER_MODE } from "../classes.ts";
 import { FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, RELATION, STRUCTURE_KIND, UNIT_TYPE } from "../ids.ts";
 import { randomBelow } from "../random.ts";
+import { packPos, posX, posY } from "../world/pos.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 
@@ -77,9 +78,9 @@ function followHost(character: CCharacter): boolean {
 // Part of scanSurroundings in the original.
 /** Recomputes the vision mask when the unit's cell or vision radius changed. */
 function updateVisionMask(character: CCharacter) {
-  let rebuild = character.visionCenterX !== int16(character.mobileCellPos);
+  let rebuild = character.visionCenterX !== posX(character.mobileCellPos);
   if (!rebuild) {
-    rebuild = character.visionCenterY !== highInt16(character.mobileCellPos);
+    rebuild = character.visionCenterY !== posY(character.mobileCellPos);
   }
   if (!rebuild) {
     rebuild = int16(character.getVisionRadius()) !== character.visionMaskRadius;
@@ -87,8 +88,8 @@ function updateVisionMask(character: CCharacter) {
   if (rebuild) {
     const visRadius = character.getVisionRadius();
     character.world.computeVisibilityArea(character.visionMask, character.mobileCellPos, visRadius);
-    character.visionCenterX = int16(character.mobileCellPos);
-    character.visionCenterY = highInt16(character.mobileCellPos);
+    character.visionCenterX = posX(character.mobileCellPos);
+    character.visionCenterY = posY(character.mobileCellPos);
     character.visionMaskRadius = int16(character.getVisionRadius());
   }
 }
@@ -103,7 +104,7 @@ function findTargets(character: CCharacter): ScanTargets {
   let cellObjDist = FAR_DISTANCE;
   // The original keeps the radius in a dword with garbage upper bits; every use keeps only the low 16 bits.
   const radius = int16(character.getVisionRadius());
-  const centerX = int16(character.mobileCellPos);
+  const centerX = posX(character.mobileCellPos);
   const maxX = centerX + radius;
   let cellX = int16(centerX - radius);
   if (maxX < cellX) {
@@ -111,7 +112,7 @@ function findTargets(character: CCharacter): ScanTargets {
   }
   do {
     // outer loop (column x)
-    const centerY = highInt16(character.mobileCellPos);
+    const centerY = posY(character.mobileCellPos);
     const maxY = centerY + radius;
     let cellY = int16(centerY - radius);
     if (!(maxY < cellY)) {
@@ -121,16 +122,16 @@ function findTargets(character: CCharacter): ScanTargets {
         scanCell: {
           // only the low 16 bits are used
           const maskX = int16(cellX - character.mobileCellPos + radius);
-          const maskY = int16(cellY - highInt16(character.mobileCellPos) + radius);
+          const maskY = int16(cellY - posY(character.mobileCellPos) + radius);
           // In bounds: the mask holds (2R+1)^2 bytes for the maximum vision radius R, and the current
           // radius never exceeds R.
           if (character.visionMask[((maskY * maskStride) + maskX)] === 0) {
             break scanCell;
           }
-          if (!character.world.isCellInMapBounds(pack16(cellX, cellY))) {
+          if (!character.world.isCellInMapBounds(packPos(cellX, cellY))) {
             break scanCell;
           }
-          const objId = character.world.getCellObjectId(pack16(cellX, cellY));
+          const objId = character.world.getCellObjectId(packPos(cellX, cellY));
           // the cell grid holds static objects
           const cellObj = character.world.getObjectById(objId) as CStaticObject;
           let reveal = character.world.getLocalPlayer() === character.owner;
@@ -192,10 +193,10 @@ function findTargets(character: CCharacter): ScanTargets {
           }
         }
         cellY = int16(cellY + 1);
-      } while ((highInt16(character.mobileCellPos) + radius) >= cellY);
+      } while ((posY(character.mobileCellPos) + radius) >= cellY);
     }
     cellX = int16(cellX + 1);
-  } while ((int16(character.mobileCellPos) + radius) >= cellX);
+  } while ((posX(character.mobileCellPos) + radius) >= cellX);
   return found;
 }
 
@@ -484,12 +485,12 @@ function moveOffCrowdedCell(character: CCharacter) {
 // or -1.
 function findNeighbourRoad(character: CCharacter, startDir: number, requireFree: boolean): number {
   for (let i = 0; i < 4; i++) {
-    const cellX = int16(character.mobileCellPos);
+    const cellX = posX(character.mobileCellPos);
     const dir = ((i + startDir) % 4) | 0;            // a DIRECTION 0..3: both i and startDir are 0..3
     const newX = int16(cellX + DIRECTION_DX[dir]);
-    const cellY = highInt16(character.mobileCellPos);
+    const cellY = posY(character.mobileCellPos);
     const newY = int16(cellY + DIRECTION_DY[dir]);
-    const newPos = pack16(newX, newY);
+    const newPos = packPos(newX, newY);
     if (character.world.isCellInMapBounds(newPos) !== 0) {
       const objId = character.world.getCellObjectId(newPos);
       const neighbor = character.world.getObjectById(objId) as CStaticObject;

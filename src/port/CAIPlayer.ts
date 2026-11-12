@@ -9,7 +9,7 @@
 // Original: vtable 0x4911bc, size 0x244.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { highInt16, int16, pack16, ugt, uint16 } from "../runtime/mem.ts";
+import { int16, ugt, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, x87Lt } from "../runtime/x87.ts";
 import { CBribeAllocationCommand, CExtortCommand, CPlayer, CRecruitCommand, CUnitOrderCommand, CUpgradeBusinessCommand, ORDER_ACTION, setClass } from "./classes.ts";
 import { clock } from "./crt.ts";
@@ -17,6 +17,7 @@ import { BUSINESS_TYPES, BUSINESS_TYPE_COUNT, UNIT_TYPES } from "./gameData.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { BRIBE_BODY, BRIBE_BODY_COUNT, DISTRICT_CLASS, FAVOUR, ILLEGAL_KIND, KIND, LIST_OP, PERCENT, RELATION, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { aiRand } from "./random.ts";
+import { packPos, posX, posY } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCommand, CLocalPlayer, CStaticObject, CWorld } from "./classes.ts";
 
@@ -182,8 +183,8 @@ export class CAIPlayer extends CPlayer {
     /** Scan growing square rings around the unit for an unowned or rival business to target. */
     searchBusinessTargetNear(unit: CCharacter) {
       const pos = unit.getPosition();
-      const posX = int16(pos);               // low half; only 16-bit sums are used
-      const posY = highInt16(pos);               // high half; only 16-bit sums are used
+      const unitX = posX(pos);               // low half; only 16-bit sums are used
+      const unitY = posY(pos);               // high half; only 16-bit sums are used
       let ringMax = 1;
       let ringCount = 0;
       let ringMin = -1;
@@ -191,17 +192,17 @@ export class CAIPlayer extends CPlayer {
       let coord;
       for (;;) {
         if (ringMin <= ringMax) {
-          // rows y = posY + ringMin and y = posY + ringMax, x from posX + ringMin to posX + ringMax
-          coord = int16(ringMin + posX);
-          const xEnd = int16(ringMax + posX);
-          const yTop = int16(ringMin + posY);
-          const yBottom = int16(ringMax + posY);
+          // rows y = unitY + ringMin and y = unitY + ringMax, x from unitX + ringMin to unitX + ringMax
+          coord = int16(ringMin + unitX);
+          const xEnd = int16(ringMax + unitX);
+          const yTop = int16(ringMin + unitY);
+          const yBottom = int16(ringMax + unitY);
           do {
-            lastResult = this.tryTargetBusinessAt(pack16(coord, yTop), unit);
+            lastResult = this.tryTargetBusinessAt(packPos(coord, yTop), unit);
             if (lastResult !== 0) {
               return;
             }
-            lastResult = this.tryTargetBusinessAt(pack16(coord, yBottom), unit);
+            lastResult = this.tryTargetBusinessAt(packPos(coord, yBottom), unit);
             if (lastResult !== 0) {
               return;
             }
@@ -209,17 +210,17 @@ export class CAIPlayer extends CPlayer {
           } while (xEnd >= coord);
         }
         if (ringMin <= ringMax) {
-          // columns x = posX + ringMin and x = posX + ringMax, y from posY + ringMin to posY + ringMax
-          coord = int16(ringMin + posY);
-          const yEnd = int16(ringMax + posY);
-          const xLeft = int16(ringMin + posX);
-          const xRight = int16(ringMax + posX);
+          // columns x = unitX + ringMin and x = unitX + ringMax, y from unitY + ringMin to unitY + ringMax
+          coord = int16(ringMin + unitY);
+          const yEnd = int16(ringMax + unitY);
+          const xLeft = int16(ringMin + unitX);
+          const xRight = int16(ringMax + unitX);
           do {
-            lastResult = this.tryTargetBusinessAt(pack16(xLeft, coord), unit);
+            lastResult = this.tryTargetBusinessAt(packPos(xLeft, coord), unit);
             if (lastResult !== 0) {
               return;
             }
-            lastResult = this.tryTargetBusinessAt(pack16(xRight, coord), unit);
+            lastResult = this.tryTargetBusinessAt(packPos(xRight, coord), unit);
             if (lastResult !== 0) {
               return;
             }

@@ -4,10 +4,12 @@
 // Original: vtable 0x475920, size 0x44 (inferred).
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, pack16 } from "../runtime/mem.ts";
+import { cbyte, int16 } from "../runtime/mem.ts";
 import { CMapObject, CObList, NEVER_SEEN_TIME, setClass } from "./classes.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
 import { KIND, LIST_INSERT, LIST_OP, PLACEMENT_KIND, STRUCTURE_KIND } from "./ids.ts";
+import { packPos, posX, posY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CMobileObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -47,7 +49,7 @@ function drawNeighbourOccupants(cell: CStaticObject, neighbourPos: number, tileD
 }
 
 export abstract class CStaticObject extends CMapObject {
-    cellPos = 0;                                         // +0x28 packed x | y << 16
+    cellPos: PackedPos = 0;                              // +0x28 packed x | y << 16
     // The mobiles in the cell. A CCityBlock's list instead holds the static objects placed on the block
     // (CWorld.registerObject); blocks are not in the cell grid, so the code that walks cell occupants never meets it.
     occupants: CObList<CMobileObject> = new CObList();   // +0x2c CObList
@@ -152,7 +154,7 @@ export abstract class CStaticObject extends CMapObject {
         } else {
           // the fog edge towards each neighbour cell that is not visible
           for (const edge of FOG_EDGES) {
-            const edgePos = pack16(int16(cellPos) + edge.dx, highInt16(cellPos) + edge.dy);
+            const edgePos = packPos(posX(cellPos) + edge.dx, posY(cellPos) + edge.dy);
             if (this.world.isCellInMapBounds(edgePos)) {
               const edgeCell = this.world.getObjectById(this.world.getCellObjectId(edgePos)) as CStaticObject;
               if (edgeCell.isVisible() === 0) {
@@ -175,24 +177,24 @@ export abstract class CStaticObject extends CMapObject {
         } while (occupant !== 0);
       }
       // --- neighbour cell (x-1, y): children whose a.dx < b.dx and a.dy < b.dy ---
-      let neighbourPos = pack16(int16(this.cellPos) - 1, highInt16(this.cellPos));
-      if (int16(neighbourPos) >= 0) {
+      let neighbourPos = packPos(posX(this.cellPos) - 1, posY(this.cellPos));
+      if (posX(neighbourPos) >= 0) {
         drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx < b.dx && a.dy < b.dy);
       }
       // --- neighbour cell (x, y-1): children whose a.dx > b.dx and a.dy < b.dy ---
-      neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) - 1);
-      if (highInt16(neighbourPos) >= 0) {
+      neighbourPos = packPos(posX(this.cellPos), posY(this.cellPos) - 1);
+      if (posY(neighbourPos) >= 0) {
         drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx > b.dx && a.dy < b.dy);
       }
       // --- neighbour cell (x+1, y): children whose a.dx > b.dx and a.dy > b.dy ---
-      neighbourPos = pack16(int16(this.cellPos) + 1, highInt16(this.cellPos));
-      if (int16(this.world.getMapWidth()) > int16(neighbourPos)) {
+      neighbourPos = packPos(posX(this.cellPos) + 1, posY(this.cellPos));
+      if (int16(this.world.getMapWidth()) > posX(neighbourPos)) {
         drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx > b.dx && a.dy > b.dy);
       }
       // --- neighbour cell (x, y+1): children whose a.dx < b.dx and a.dy > b.dy ---
-      neighbourPos = pack16(int16(this.cellPos), highInt16(this.cellPos) + 1);
+      neighbourPos = packPos(posX(this.cellPos), posY(this.cellPos) + 1);
       const mapHeight = this.world.getMapHeight();
-      if (!(int16(mapHeight) > highInt16(neighbourPos))) {
+      if (!(int16(mapHeight) > posY(neighbourPos))) {
         return;
       }
       drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx < b.dx && a.dy > b.dy);
@@ -247,7 +249,7 @@ export abstract class CStaticObject extends CMapObject {
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);
       this.world.computeVisibilityArea(G.staticObjectVisionGrid, this.cellPos, visionRadius);
-      const cellX = int16(this.cellPos);
+      const cellX = posX(this.cellPos);
       // only the low 16 bits
       let scanX = int16(cellX - radius);
       if ((cellX + radius) < scanX) {
@@ -255,19 +257,19 @@ export abstract class CStaticObject extends CMapObject {
       }
       let endX;
       do {
-        const cellY = highInt16(this.cellPos);
+        const cellY = posY(this.cellPos);
         // low 16 bits only
         let scanY = int16(cellY - radius);
         if ((cellY + radius) >= scanY) {
           do {
             // truncated to 16 bits
-            const gridX = int16(scanX - int16(this.cellPos) + radius);
-            const gridY = int16(scanY - highInt16(this.cellPos) + radius);
-            if (this.world.isCellInMapBounds(pack16(scanX, scanY)) !== 0) {
+            const gridX = int16(scanX - posX(this.cellPos) + radius);
+            const gridY = int16(scanY - posY(this.cellPos) + radius);
+            if (this.world.isCellInMapBounds(packPos(scanX, scanY)) !== 0) {
               // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte buffer.
               const idx = ((2 * radius + 1) * gridY) + gridX;
               if (cbyte(G.staticObjectVisionGrid, idx) !== 0) {
-                const objectId = this.world.getCellObjectId(pack16(scanX, scanY));
+                const objectId = this.world.getCellObjectId(packPos(scanX, scanY));
                 const cellObj = this.world.getObjectById(objectId) as CStaticObject;
                 cellObj.markSeen();
                 cellObj.updateRelation();
@@ -279,10 +281,10 @@ export abstract class CStaticObject extends CMapObject {
               }
             }
             scanY = int16(scanY + 1);
-          } while ((highInt16(this.cellPos) + radius) >= scanY);
+          } while ((posY(this.cellPos) + radius) >= scanY);
         }
         scanX = int16(scanX + 1);
-        endX = int16(this.cellPos) + radius;
+        endX = posX(this.cellPos) + radius;
       } while (endX >= scanX);
     }
 

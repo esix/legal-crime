@@ -3,12 +3,13 @@
 // Extends CUnitOrderCommand. Not created by the command factory; getFactoryId reports 0x17 like its base.
 // Original: vtable 0x483dc0, size 0x70.
 // <imports>
-import { NULL, highInt16, int16, pack16 } from "../runtime/mem.ts";
+import { NULL, highInt16, int16 } from "../runtime/mem.ts";
 import { CPtr, CUnitOrderCommand, MOVEMENT_EVENT, ORDER_ACTION, isWithinOneCell, setClass } from "./classes.ts";
 import { BUSINESS_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BUSINESS_CATEGORY, FACTORY_ID, FAR_DISTANCE, KIND, LIST_OP, WORLD_LIST } from "./ids.ts";
 import { isUnsignedGreater } from "./math.ts";
+import { packPos } from "./world/pos.ts";
 // </imports>
 import type { CBlockBase, CBusinessBuilding, CCharacter, CHotelHQ, CPlayer, CStaticObject, CWorld } from "./classes.ts";
 
@@ -177,7 +178,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
         const index = this.blockScanIndex;
         const cellX = (index % width) + x0;
         const cellY = ((index / width) | 0) + y0;
-        const cellPos = pack16(cellX, cellY);        // x in the low 16 bits, y in the high 16 bits
+        const cellPos = packPos(cellX, cellY);        // x in the low 16 bits, y in the high 16 bits
         const objId = this.world.getCellObjectId(cellPos);
         const obj = this.world.getObjectById(objId) as CStaticObject;
         this.blockScanIndex = int16(this.blockScanIndex + 1);

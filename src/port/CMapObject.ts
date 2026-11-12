@@ -3,7 +3,7 @@
 // Most methods here are default implementations that subclasses override.
 // Original: vtable 0x48b768, size 0x28 (inferred).
 // <imports>
-import { highInt16, int16, pack16, setHi16, setLo16, uint16 } from "../runtime/mem.ts";
+import { int16, uint16 } from "../runtime/mem.ts";
 import { add, sqrt, toFloat32 } from "../runtime/x87.ts";
 import { clearLargeHudButtons, playGameSound } from "./app.ts";
 import { CGameObject, setClass } from "./classes.ts";
@@ -12,6 +12,7 @@ import { HUD_PORTRAIT } from "./hudIds.ts";
 import { KIND, NOTIFY, RELATION } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { SOUND } from "./soundIds.ts";
+import { packPos, posX, posY, withPosX, withPosY } from "./world/pos.ts";
 // </imports>
 import type { CCityBlock, CCommand, CLocalPlayer, CMobileObject, CObList, CPlayer, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -366,9 +367,9 @@ export abstract class CMapObject extends CGameObject {
     getDistanceTo(other: CMapObject): number {
       const otherPos = other.getPosition();
       const ownPos = this.getPosition();
-      const dx = int16(otherPos) - int16(ownPos);
+      const dx = posX(otherPos) - posX(ownPos);
       const dxSquared = pow(dx, 2.0);
-      const dy = highInt16(otherPos) - highInt16(ownPos);
+      const dy = posY(otherPos) - posY(ownPos);
       const dySquared = pow(dy, 2.0);
       // x87 add: one rounding
       const distance = sqrt(add(dySquared, dxSquared));
@@ -396,9 +397,9 @@ export abstract class CMapObject extends CGameObject {
           for (let offsetY = radiusMin; offsetY <= radiusMax; offsetY++) {
             let cellPos = target.getPosition();
             // x += outer offset
-            cellPos = setLo16(cellPos, int16(cellPos) + offsetX);
+            cellPos = withPosX(cellPos, posX(cellPos) + offsetX);
             // y += inner offset
-            cellPos = setHi16(cellPos, highInt16(cellPos) + offsetY);
+            cellPos = withPosY(cellPos, posY(cellPos) + offsetY);
             if (this.world.isCellInMapBounds(cellPos)) {
               const cellObjectId = this.world.getCellObjectId(cellPos);
               // The cell's static object, then the mobile in it. The cell grid only ever holds static objects
@@ -416,21 +417,21 @@ export abstract class CMapObject extends CGameObject {
                 let scatterY = 0;                   // y of the candidate cell
                 do {
                   scatterX = int16(randomBelow(3) + aimPos - 1);
-                  scatterY = int16(randomBelow(3) + highInt16(aimPos) - 1);
-                  if (this.world.isCellInMapBounds(pack16(scatterX, scatterY))) {
+                  scatterY = int16(randomBelow(3) + posY(aimPos) - 1);
+                  if (this.world.isCellInMapBounds(packPos(scatterX, scatterY))) {
                     const ownPos = this.getPosition();
-                    if (int16(ownPos) !== scatterX) {
+                    if (posX(ownPos) !== scatterX) {
                       found = 1;
                     } else {
                       // (the original reads the position again for y)
                       const ownPosForY = this.getPosition();
-                      if (highInt16(ownPosForY) !== scatterY) {
+                      if (posY(ownPosForY) !== scatterY) {
                         found = 1;
                       }
                     }
                   }
                 } while (found === 0);
-                const scatterObjectId = this.world.getCellObjectId(pack16(scatterX, scatterY));
+                const scatterObjectId = this.world.getCellObjectId(packPos(scatterX, scatterY));
                 victim = this.world.getObjectById(scatterObjectId) as CStaticObject;
                 if ((victim as CStaticObject).getFirstOccupant()) {
                   victim = (victim as CStaticObject).getFirstOccupant() as CMobileObject;

@@ -6,7 +6,7 @@
 // Original: vtable 0x4803cc, size 0xd8.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { cbyte, highInt16, int16, pack16, uge, uint16 } from "../runtime/mem.ts";
+import { cbyte, int16, uge, uint16 } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub, toFloat32, x87Lt } from "../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "./app.ts";
 import { attemptBusinessCapture } from "./business/capture.ts";
@@ -23,6 +23,7 @@ import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import { packPos, posX, posY } from "./world/pos.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -673,11 +674,11 @@ export class CBusinessBuilding extends CStaticObject {
       const visionRadius = this.getVisionRadius();
       const radius = int16(visionRadius);
       this.world.computeVisibilityArea(G.businessVisionGrid, this.cellPos, visionRadius);
-      const centerX = int16(this.cellPos);
-      const centerY = highInt16(this.cellPos);
+      const centerX = posX(this.cellPos);
+      const centerY = posY(this.cellPos);
       for (let x = int16(centerX - radius); (centerX + radius) >= x; x = int16(x + 1)) {
         for (let y = int16(centerY - radius); (centerY + radius) >= y; y = int16(y + 1)) {
-          if (this.world.isCellInMapBounds(pack16(x, y)) === 0) {
+          if (this.world.isCellInMapBounds(packPos(x, y)) === 0) {
             continue;
           }
           const gridX = int16(x - centerX + radius);
@@ -687,7 +688,7 @@ export class CBusinessBuilding extends CStaticObject {
           if (cbyte(G.businessVisionGrid, idx) === 0) {
             continue;
           }
-          const objectId = this.world.getCellObjectId(pack16(x, y));
+          const objectId = this.world.getCellObjectId(packPos(x, y));
           const cellObj = this.world.getObjectById(objectId) as CStaticObject;
           const occupant = cellObj.getFirstOccupant();
           if (this.world.getLocalPlayer() === this.owner) {

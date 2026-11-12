@@ -3,13 +3,15 @@
 // mobileCellPos is packed: low 16 bits x, high 16 bits y.
 // Original: vtable 0x4809c0, size 0x3c (inferred).
 // <imports>
-import { NULL, highInt16, int16, irem32, setHi16, setLo16 } from "../runtime/mem.ts";
+import { NULL, highInt16, int16, irem32 } from "../runtime/mem.ts";
 import { CMapObject, setClass } from "./classes.ts";
 import { getMinutesPerHour } from "./gameTime.ts";
 import { MAP_SPRITE } from "./hudIds.ts";
 import { PLACEMENT_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
+import { posX, posY, withPosX, withPosY } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCityBlock, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -122,8 +124,8 @@ export function carBlockEdgeDistances(car: CMobileObject): { toRight: number; to
     // getBlockRect returns two packed words: xs = x0 | x1 << 16, ys = y0 | y1 << 16.
     const [rectXs, rectYs] = block.getBlockRect();
     const rightX = highInt16(rectXs);
-    const toRight = (rightX - int16(car.mobileCellPos)) | 0;
-    const toBottom = highInt16(rectYs) - highInt16(car.mobileCellPos);
+    const toRight = (rightX - posX(car.mobileCellPos)) | 0;
+    const toBottom = highInt16(rectYs) - posY(car.mobileCellPos);
     const width = (rightX - int16(rectXs)) | 0;
     return { toRight, toBottom, width };
 }
@@ -151,7 +153,7 @@ export abstract class CMobileObject extends CMapObject {
     // The building, road or vehicle it stands or rides in. Never 0 for a live object: the constructors and
     // stepInDirection call its addOccupant at once, which crashes the original on a 0 host.
     hostObject: CMapObject = NULL;   // +0x28
-    mobileCellPos = 0;               // +0x2c packed x | y << 16
+    mobileCellPos: PackedPos = 0;    // +0x2c packed x | y << 16
     unused30 = 0;                    // +0x30 written (0; two 16-bit halves in the original) by the constructor, never read
     stepCountdown = 0;               // +0x34 int16
     animFrame = 0;                   // +0x38
@@ -263,9 +265,9 @@ export abstract class CMobileObject extends CMapObject {
       host.removeOccupant(this);
       const dir = int16(direction);
       const stepX = tableStep(4 + dir);
-      this.mobileCellPos = setLo16(this.mobileCellPos, int16(this.mobileCellPos) + stepX);
+      this.mobileCellPos = withPosX(this.mobileCellPos, posX(this.mobileCellPos) + stepX);
       const stepY = tableStep(dir);
-      this.mobileCellPos = setHi16(this.mobileCellPos, highInt16(this.mobileCellPos) + stepY);
+      this.mobileCellPos = withPosY(this.mobileCellPos, posY(this.mobileCellPos) + stepY);
       const cellObjectId = this.world.getCellObjectId(this.mobileCellPos);
       const newHost = this.world.getObjectById(cellObjectId) as CStaticObject;
       this.hostObject = newHost;

@@ -4,13 +4,14 @@
 // Original: vtable 0x480858, size 0x48.
 // <imports>
 import { G } from "../runtime/globals.ts";
-import { NULL, highInt16, int16, pack16 } from "../runtime/mem.ts";
+import { NULL, int16 } from "../runtime/mem.ts";
 import { clearGameHudButton, playGameSound } from "./app.ts";
 import { CGameObject, CMobileObject, COP_REPORT, isWithinOneCell, setClass } from "./classes.ts";
 import { HUD_PORTRAIT, MAP_SPRITE } from "./hudIds.ts";
 import { FACTORY_ID, KIND } from "./ids.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
+import { packPos, posX, posY } from "./world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCopMoveCommand, CMapObject, CPoliceStation, CStaticObject, CTileSet, CWorld } from "./classes.ts";
 
@@ -127,7 +128,7 @@ export class CCop extends CMobileObject {
       if (state === COP_PURSUIT.FIGHT_REPORTED) {
         return;
       }
-      const centerX = int16(this.mobileCellPos);
+      const centerX = posX(this.mobileCellPos);
       let cellX = int16(centerX - COP_SCAN_RADIUS);
       if ((centerX + COP_SCAN_RADIUS) < cellX) {
         return;
@@ -135,12 +136,12 @@ export class CCop extends CMobileObject {
       let cellY = 0;                           // written before its first use
       let xEnd;
       do {
-        const centerY = highInt16(this.mobileCellPos);
+        const centerY = posY(this.mobileCellPos);
         cellY = int16(centerY - COP_SCAN_RADIUS);
         if (!((centerY + COP_SCAN_RADIUS) < cellY)) {
           do {
-            if (this.world.isCellInMapBounds(pack16(cellX, cellY))) {
-              const objectId = this.world.getCellObjectId(pack16(cellX, cellY));
+            if (this.world.isCellInMapBounds(packPos(cellX, cellY))) {
+              const objectId = this.world.getCellObjectId(packPos(cellX, cellY));
               const cellObj = this.world.getObjectById(objectId) as CStaticObject;
               // an owned illegal business (KIND.BUSINESS) in range
               if (cellObj.isInRangeOfCell(this.mobileCellPos) &&
@@ -163,10 +164,10 @@ export class CCop extends CMobileObject {
               }
             }
             cellY = int16(cellY + 1);
-          } while ((highInt16(this.mobileCellPos) + COP_SCAN_RADIUS) >= cellY);
+          } while ((posY(this.mobileCellPos) + COP_SCAN_RADIUS) >= cellY);
         }
         cellX = int16(cellX + 1);
-        xEnd = int16(this.mobileCellPos) + COP_SCAN_RADIUS;
+        xEnd = posX(this.mobileCellPos) + COP_SCAN_RADIUS;
       } while (xEnd >= cellX);
     }
 

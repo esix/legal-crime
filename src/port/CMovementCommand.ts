@@ -9,10 +9,12 @@
 // a collector acts. CExtortCommand and CPatrolCommand override cancelCommand to skip their own finishCommand.
 // Original: vtable 0x480bac, size 0x5c (inferred: fields end at +0x5b; CCopMoveCommand is 0x5c).
 // <imports>
-import { highInt16, highUint16, int16 } from "../runtime/mem.ts";
+import { int16 } from "../runtime/mem.ts";
 import { CCommand, CPtr, FACTORY_EVENT, setClass } from "./classes.ts";
 import { KIND, WORLD_LIST } from "./ids.ts";
 import { scheduleAfter } from "./schedule.ts";
+import { posX, posY, posYu } from "./world/pos.ts";
+import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCharacter, CMapObject, CMobileObject, CWorld } from "./classes.ts";
 
@@ -163,7 +165,7 @@ export class CMovementCommand extends CCommand {
     // Original: sub_427940 at 0x427940
     // Returns the y word of the new point (only the low 16 bits are meaningful in the original).
     /** Shifts the position history down and stores the new packed position at entry 0. */
-    pushPositionHistory(packedPos: number) {
+    pushPositionHistory(packedPos: PackedPos) {
       const h = this.positionHistory;               // 6 entries of {x, y}
       h[5].x = h[4].x;
       h[5].y = h[4].y;
@@ -175,19 +177,19 @@ export class CMovementCommand extends CCommand {
       h[2].y = h[1].y;
       h[1].x = h[0].x;
       h[1].y = h[0].y;
-      h[0].x = int16(packedPos);
-      h[0].y = highInt16(packedPos);
-      return highUint16(packedPos);
+      h[0].x = posX(packedPos);
+      h[0].y = posY(packedPos);
+      return posYu(packedPos);
     }
 
     // Original: sub_4279b0 at 0x4279b0
     /** Counts how many position-history entries equal the given packed position. */
-    countPositionInHistory(packedPos: number) {
+    countPositionInHistory(packedPos: PackedPos) {
       let count = 0;
       for (let i = 0; i < POSITION_HISTORY_LENGTH; i++) {
         const e = this.positionHistory[i];
-        if (e.x === int16(packedPos)) {
-          if (e.y === highInt16(packedPos)) {
+        if (e.x === posX(packedPos)) {
+          if (e.y === posY(packedPos)) {
             count++;                          // at most 6, so the original's 16-bit increment never wraps
           }
         }

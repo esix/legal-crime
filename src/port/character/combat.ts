@@ -3,7 +3,7 @@
 // combat overview is in the CCharacter.ts header.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, int16, ugt, uint16 } from "../../runtime/mem.ts";
+import { int16, ugt, uint16 } from "../../runtime/mem.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
 import { ACTION_STATE, CHARACTER_EVENT, CMobileObject, SHOT_EFFECT, forType, recentShotWindowEnd } from "../classes.ts";
 import { format } from "../crt.ts";
@@ -15,6 +15,7 @@ import { scheduleAfter } from "../schedule.ts";
 import { SOUND } from "../soundIds.ts";
 import { formatNumberWithSpaces } from "../text.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
+import { posX, posY } from "../world/pos.ts";
 // </imports>
 import type { CCharacter, CMapObject, CPlayer, CStaticObject, TypeTable } from "../classes.ts";
 
@@ -59,8 +60,8 @@ export function isTargetInRange(character: CCharacter, target: CMapObject | 0) {
   }
   const targetPos = target.getPosition();
   character.getVisionRadius();                 // result unused (kept: the original makes this virtual call)
-  const maskX = int16(int16(targetPos) - character.visionCenterX + character.visionMaskRadius);
-  const maskY = int16(highInt16(targetPos) - character.visionCenterY + character.visionMaskRadius);
+  const maskX = int16(posX(targetPos) - character.visionCenterX + character.visionMaskRadius);
+  const maskY = int16(posY(targetPos) - character.visionCenterY + character.visionMaskRadius);
   if (maskX < 0) {
     return 0;
   }
@@ -274,11 +275,11 @@ export function attack(character: CCharacter, target: CMapObject): void {
       }
     }
   }
-  const myX = int16(character.mobileCellPos);
-  const deltaX = int16(myX - int16(target.getPosition()));
-  const myY = highInt16(character.mobileCellPos);
+  const myX = posX(character.mobileCellPos);
+  const deltaX = int16(myX - posX(target.getPosition()));
+  const myY = posY(character.mobileCellPos);
   // (The original calls getPosition again for y.)
-  const deltaY = int16(myY - highInt16(target.getPosition()));
+  const deltaY = int16(myY - posY(target.getPosition()));
   // face the target: actionState 5..8
   character.actionState = attackFacing(deltaX, deltaY);
   // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.

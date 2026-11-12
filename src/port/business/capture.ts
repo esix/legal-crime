@@ -2,7 +2,7 @@
 // curve, nearby units, hit points) and the alarm that unowned businesses raise.
 // <imports>
 import { G } from "../../runtime/globals.ts";
-import { highInt16, int16, pack16 } from "../../runtime/mem.ts";
+import { int16 } from "../../runtime/mem.ts";
 import { div, fromInt32, toFloat32 } from "../../runtime/x87.ts";
 import { playGameSound, postGameMessage } from "../app.ts";
 import { CPoliceArrestCommand, FACTORY_EVENT } from "../classes.ts";
@@ -12,6 +12,7 @@ import { DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, UNIT_TYPE } from "../
 import { randomBelow } from "../random.ts";
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
+import { packPos, posX, posY } from "../world/pos.ts";
 // </imports>
 import type { CBusinessBuilding, CCharacter, CCityBlock, CMobileObject, CStaticObject } from "../classes.ts";
 
@@ -169,16 +170,16 @@ function getUnitCaptureInfluence(building: CBusinessBuilding, unit: CMobileObjec
 function computeCaptureChance(building: CBusinessBuilding, attacker: CCharacter) {
   let chance = captureChanceFromIncome(building.computeIncome());
   const attackerOwner = attacker.getOwner();
-  const centerX = int16(building.cellPos);
-  const centerY = highInt16(building.cellPos);
+  const centerX = posX(building.cellPos);
+  const centerY = posY(building.cellPos);
   const lastX = centerX + CAPTURE_SCAN_RADIUS;
   const lastY = centerY + CAPTURE_SCAN_RADIUS;
   for (let cellX = int16(centerX - CAPTURE_SCAN_RADIUS); lastX >= cellX; cellX = int16(cellX + 1)) {
     for (let cellY = int16(centerY - CAPTURE_SCAN_RADIUS); lastY >= cellY; cellY = int16(cellY + 1)) {
-      if (building.world.isCellInMapBounds(pack16(cellX, cellY)) === 0) {
+      if (building.world.isCellInMapBounds(packPos(cellX, cellY)) === 0) {
         continue;
       }
-      const objectId = building.world.getCellObjectId(pack16(cellX, cellY));
+      const objectId = building.world.getCellObjectId(packPos(cellX, cellY));
       const cell = building.world.getObjectById(objectId) as CStaticObject;
       const occupant = cell.getFirstOccupant();
       if (occupant !== 0) {
