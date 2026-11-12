@@ -33,7 +33,7 @@ export class CNewGameScreen {
     backgroundSurface: Surface | 0 = 0;           // +0x00
     buttonSurface: Surface | 0 = 0;               // +0x04
     palette = 0;                                  // +0x08 only zeroed by the constructor
-    hoveredButton = 0;                            // +0x0c
+    hoveredButton = 0;                            // +0x0c NG_BUTTON, -1 none
     maxPlayersSpinner = new CScrollBar();         // +0x10 CScrollBar
     gameTypeSpinner = new CScrollBar();           // +0xb0 CScrollBar
     playerListScrollBar = new CScrollBar();       // +0x150 CScrollBar

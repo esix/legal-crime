@@ -46,7 +46,7 @@ export class CStartNetScreen {
     backgroundSurface: Surface | 0 = 0;                           // +0x00
     buttonsSurface: Surface | 0 = 0;                              // +0x04
     palette = 0;                                                  // +0x08 only zeroed by the constructor
-    hoveredButton = 0;                                            // +0x0c
+    hoveredButton = 0;                                            // +0x0c START_NET_BUTTON, -1 none
     hasChosenSession = 0;                                         // +0x10
     isListServerConnected = 0;                                    // +0x14 the app's list-server link state (G.app.isListServerConnected()), refreshed by the constructor and checkServerReachable
     silentTickCount = 0;                                          // +0x18

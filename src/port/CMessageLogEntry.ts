@@ -15,7 +15,7 @@ export class CMessageLogEntry extends CRefItem {
     text = "";          // +0x08 int8[256]
     creationTick = 0;   // +0x108
     location: PackedPos = 0; // +0x10c two 16-bit words
-    messageKind = 0;    // +0x110
+    messageKind = 0;    // +0x110 MESSAGE_KIND
     // Original: sub_43c740 at 0x43c740
     // Deleting destructor.
     destroy(flags: number) {

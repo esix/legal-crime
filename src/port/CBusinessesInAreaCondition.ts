@@ -18,7 +18,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
     boxMin: PackedPos = 0;     // +0x08 packed x/y
     boxMax: PackedPos = 0;     // +0x0c packed x/y
-    illegalKind = 0;           // +0x10
+    illegalKind = 0;           // +0x10 ILLEGAL_KIND, or ANY_ILLEGAL_KIND
     requiredCount = 0;         // +0x14 int16
 
     // Original: sub_463cd8 at 0x463cd8

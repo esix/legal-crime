@@ -12,7 +12,7 @@ import type { CPlayer, CWorld } from "./classes.ts";
 // vtable 0x491418
 export class CUnitTypeBelowCountCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
-    unitType = 0;              // +0x08
+    unitType = 0;              // +0x08 UNIT_TYPE
     countLimit = 0;            // +0x0c int16
 
     // Original: sub_464051 at 0x464051

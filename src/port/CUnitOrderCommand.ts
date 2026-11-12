@@ -30,7 +30,7 @@ export const ORDER_ACTION = {
 // vtable 0x483a60
 export class CUnitOrderCommand extends CMovementCommand {
     declare actor: CCharacter | 0;   // unit orders are given to characters
-    actionMode = 0;   // +0x5c copied from params[0] at the start
+    actionMode = 0;   // +0x5c ORDER_ACTION, copied from params[0] at the start
     // Original: sub_428500 at 0x428500
     // Execute. FACTORY_EVENT.EXECUTE resolves the ids, replaces the actor's current command with this one and sets
     // its order target and mode; then the movement runs until the target or actor dies.

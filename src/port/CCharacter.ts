@@ -181,11 +181,11 @@ export class CCharacter extends CMobileObject {
     carriedMoney = 0;                            // +0xa4
     currentCommand: CUnitOrderCommand | 0 = 0;   // +0xa8
     monthsServed = 0;                            // +0xac int16
-    unitType = 0;                                // +0xb0 index into UNIT_TYPES
+    unitType = 0;                                // +0xb0 UNIT_TYPE, an index into UNIT_TYPES
     unusedB4 = 0;                                // +0xb4 only ever set to 0, never read
     orderTarget: CMapObject | 0 = 0;             // +0xb8
-    actionState = 0;                             // +0xbc
-    orderMode = 0;                               // +0xc0
+    actionState = 0;                             // +0xbc ACTION_STATE
+    orderMode = 0;                               // +0xc0 ORDER_MODE
     isAutoTargeting = 0;                         // +0xc4
     attackTickCount = 0;                         // +0xc8 int16
     fireAnimCounter = 0;                         // +0xca int16
@@ -200,7 +200,7 @@ export class CCharacter extends CMobileObject {
     visionCenterY = 0;                           // +0xea int16
     visionMaskRadius = 0;                        // +0xec int16
     isActive = 0;                                // +0xf0
-    shotEffectFrame = 0;                         // +0xf4
+    shotEffectFrame = 0;                         // +0xf4 SHOT_EFFECT
     aiControlDisabled = 0;                       // +0xf8 int16
 
     // Original: sub_42a438 at 0x42a438

@@ -94,7 +94,7 @@ export class CGameEndScreen {
     lastAnimTick = 0;                     // +0x1c
     chatInput = new CTextWidget();        // +0x20 CTextWidget
     chatLog = new CMsgLog();              // +0x68 CMsgLog
-    graphMode = 0;                        // +0x78
+    graphMode = 0;                        // +0x78 GRAPH_MODE
     graphMaxValue = 0;                    // +0x7c
 
     // Original: sub_43c7f0 at 0x43c7f0

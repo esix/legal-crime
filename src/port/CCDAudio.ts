@@ -29,7 +29,7 @@ export const MUSIC_MODE = {
 };
 
 export class CCDAudio {
-    musicMode = 0;      // +0x04
+    musicMode = 0;      // +0x04 MUSIC_MODE
     musicLevel = 0;     // +0x08
     deviceId = 0;       // +0x10 MCI device id
     isDeviceOpen = 0;   // +0x14

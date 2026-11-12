@@ -9,7 +9,7 @@ import type { CPlayer, CWorld } from "./classes.ts";
 
 export class CUnitTypeEliminatedCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04 0 when the episode file names no such player
-    unitType = 0;              // +0x08
+    unitType = 0;              // +0x08 UNIT_TYPE
 
     // Original: sub_463b04 at 0x463b04
     // Walks the world's unit list; returns 0 as soon as a living unit of the wanted type is found, else 1.

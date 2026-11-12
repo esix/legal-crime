@@ -46,7 +46,7 @@ export class CScenarioScreen {
     buttonSurface: Surface | 0 = 0;       // +0x04
     palette = 0;                          // +0x08 only zeroed by the constructor
     hoveredButton = 0;                    // +0x0c -1 none, else the button index
-    selectedScenario = 0;                 // +0x10
+    selectedScenario = 0;                 // +0x10 the episode shown (SCENARIO names two)
     mapList = new CMapList();             // +0x14 CMapList
     unused24 = 0;                         // +0x24 only zeroed by the constructor
     scrollBar = new CScrollBar();         // +0x28 CScrollBar

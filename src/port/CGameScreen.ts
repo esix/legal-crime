@@ -113,12 +113,12 @@ export class CGameScreen {
     recruitIconSprite = 0;                                             // +0x934
     isRecruitInProgress = 0;                                           // +0x938
     textEntryWidget: CTextWidget | 0 = 0;                              // +0x93c
-    hoveredMenuButton = 0;                                             // +0x940
+    hoveredMenuButton = 0;                                             // +0x940 MENU_HOVER
     allyWindow: CAllyWindow | 0 = 0;                                   // +0x944
     unitGroups: CObList<CMapObject>[] = Array.from({ length: 10 }, () => new CObList());   // +0x948 CObList[10]
     selectedGroupNumber = 0;                                           // +0xa10
     messageSendWindow: CMessageSendWindow | 0 = 0;                     // +0xa14
-    textEntryMode = 0;                                                 // +0xa18 int16
+    textEntryMode = 0;                                                 // +0xa18 int16, CHAT_TARGET (-1: no entry open)
     createTick = 0;                                                    // +0xa1c
     rankWindow: CRankWindow | 0 = 0;                                   // +0xa20
     markerAnimFrame = 0;                                               // +0xa24
