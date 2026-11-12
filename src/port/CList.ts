@@ -7,12 +7,16 @@
 // - removeCurrent moves it to the removed node's previous node, or to the new head when the head is removed. A walk
 //   "seek first, then seek next, removing matches" therefore continues correctly after a middle or tail node, but
 //   skips the node that follows a removed head.
-// - There is one cursor per list, shared by everyone who walks it: a callee that walks, searches or inserts into the
-//   list its caller is walking (CObList.removeAll, containsTypeName, insertItem, ...) moves the caller's cursor too;
-//   after a full walk it sits on the tail, so the caller's next moveNext returns 0. No code depends on this: an
-//   instrumented run of the 18 replay scenarios found no walk whose cursor another function moved between two of its
-//   steps, and in the code the replays do not reach (the network and lobby lists) the walks only step, remove the
-//   current item, restart from moveFirst, or stop after a callee that changes the list (CGameList).
+// - There is one cursor per list, shared by every function that steps, searches or inserts into it; a full walk leaves
+//   it on the tail, where the next moveNext returns 0. Code depends on that in two ways:
+//   on purpose, a search leaves the cursor on what it found and its caller works there: CBlockBase.removeCollectorEntry
+//   (containsObjectId, then removeCurrent), CPacketAck.applyPlayerTable (findSlotById, then insertItem AFTER the slot
+//   found);
+//   by sharing it mid-walk, in network code only: CCUDPGameCommunication.dispatchReceivedPackets and applyDropRule walk
+//   playerSlots and call, between two steps, functions that search or walk the same list (see their Original quirk
+//   notes), so the walk goes on from wherever those left the cursor.
+//   An instrumented run of the 18 replay scenarios found no other walk whose cursor another function moved between
+//   two of its steps; the network code is not in the replays.
 // Original: size 0x10, no vtable.
 // <imports>
 import { int16 } from "../runtime/mem.ts";

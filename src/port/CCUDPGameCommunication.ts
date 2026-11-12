@@ -406,6 +406,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Helper (not an original function): takes one received packet per slot per pass, until a pass finds none: link
     // control (dispatchControlPacket), text control (routeMessagePacket) or a game packet (routeGamePacket).
+    // Original quirk: the dispatchers move this walk's cursor (playerSlots has one cursor, see CList). For
+    // JOIN_REQUEST, JOIN_ACCEPTED, PLAYER_TABLE, PLAYER_DROPPED, RELAY, a NOTICE and the host's START_GAME, a search
+    // (findSlotById, findSlotByAddress) leaves it on the slot it found or on the tail, and a broadcast, a new slot or a
+    // full walk leaves it on the tail. The pass then goes on after that slot (skipping or revisiting slots), or ends.
+    // Passes repeat while a packet was taken, so every packet is still dispatched; only the order across slots changes.
     private dispatchReceivedPackets(): void {
       const slots = this.playerSlots;
       let anyReceived = false;                               // an int16 flag in the original
@@ -504,6 +509,10 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     // here (dropPlayer broadcasts a PLAYER_DROPPED notice if this player's own slot is in the game). A disconnected
     // slot is removed, and a DROP_PLAYER message queued for the game, only once it holds at least activeCount - 1 drop
     // notices (activeCount: the connected in-game slots) and its drop turn is the current turn.
+    // Original quirk: dropPlayer moves this walk's cursor (playerSlots has one cursor, see CList): its findSlotById
+    // leaves it on this player's own slot (on the tail when there is none), and its broadcast, when that slot is in the
+    // game, on the tail. The walk then goes on after the own slot (skipping or revisiting slots), or stops; the next
+    // call starts from the first slot again.
     private applyDropRule(activeCount: number): void {
       let slot = this.playerSlots.moveFirst();
       if (slot !== 0) {
