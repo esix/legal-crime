@@ -53,8 +53,8 @@ export const STRUCTURE_KIND = {
 
 // ---- Unit types ----
 // Source of truth: the indices of UNIT_TYPES (gameData.ts) and the unit names the info panel shows for each type
-// (CGameScreen INFO_BY_UNIT_TYPE -> GAME_TEXT group 5, messages 1..11 and 0x57). Types 6 and 10 show "Unknown" and
-// are left out.
+// (UNIT_NAME_TEXT in gameScreen/selectionInfo.ts -> GAME_TEXT group 5, messages 1..11 and 0x57). Types 6 and 10 show
+// "Unknown" and are left out.
 /** Unit types: indices into UNIT_TYPES (getUnitType(), unitType). */
 export const UNIT_TYPE = {
     /** "Thug". */

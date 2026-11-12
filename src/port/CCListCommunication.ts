@@ -985,13 +985,13 @@ export class CCListCommunication {
 
     // Original: sub_441040 at 0x441040
     /**
-     * Receives one UDP datagram as a new CDatagram (acking server messages, updating list servers on
-     * LIST_SERVER_STATUS); it, or 0.
+     * Receives one UDP datagram and returns it as a new CDatagram (acking server messages, updating list servers on
+     * LIST_SERVER_STATUS), or 0 when nothing was received.
      *
-     * Receives up to 0xff bytes into a new CDatagram (stored in outBuffer), tagged with the sender address. The server
-     * messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST except SERVER_ACK are acknowledged with a SERVER_ACK. A
-     * LIST_SERVER_STATUS updates the matching list server's isActive flag and re-inserts it in listServerList. (The
-     * original stores the datagram through a pointer and returns 1.)
+     * At most 0xff bytes are read; the datagram is tagged with the sender address. The server messages
+     * SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST except SERVER_ACK are acknowledged with a SERVER_ACK. A LIST_SERVER_STATUS
+     * updates the matching list server's isActive flag and re-inserts it in listServerList. (The original stores the
+     * datagram through a pointer and returns 1.)
      */
     receiveDatagram(): CDatagram | 0 {
       const fromLen = localRef(0x10);

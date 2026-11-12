@@ -1528,7 +1528,7 @@ const MONTH_DAYS = [
 /**
  * CRT gmtime: converts a time_t to the shared struct tm, or NULL if invalid.
  *
- * gmtime(&t): tPtr is a mem.ts ref to the time_t. Returns the per-thread struct tm record
+ * gmtime(&t): timePtr is a mem.ts ref to the time_t. Returns the per-thread struct tm record
  * (reused by every call) or NULL (0) for t < 0 or year < 70.
  */
 export function gmtime(timePtr: Ref<number>): CrtTm | 0 {

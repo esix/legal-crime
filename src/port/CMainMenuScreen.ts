@@ -1,5 +1,8 @@
 // The main menu screen: background and button pictures, the hovered button (-1 none) and five animation slots, which
-// drawScreen advances every 200 ms but nothing draws (dead in the original). The button geometry is MENU_BUTTONS below. Original: size 0x40, no vtable. <imports>
+// drawScreen advances every 200 ms but nothing draws (dead in the original). The button geometry is MENU_BUTTONS
+// below.
+// Original: size 0x40, no vtable.
+// <imports>
 import { loadPictureSurface } from "../host/display.ts";
 import { G } from "../runtime/globals.ts";
 import { uint16 } from "../runtime/mem.ts";

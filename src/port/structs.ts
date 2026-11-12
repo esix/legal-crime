@@ -1,4 +1,6 @@
 // The Win32 and WinSock structs the game fills in. new Rect() is the zero-filled struct.
+// <imports>
+// </imports>
 import type { GdiBrush, GdiFont, GdiPen } from "../host/dc.ts";
 import type { CursorHandle, HostModule, Hwnd, IconHandle, LParam, WParam, WndProc } from "../host/state.ts";
 import type { CText } from "../runtime/mem.ts";
