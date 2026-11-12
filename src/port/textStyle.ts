@@ -77,12 +77,15 @@ export function fontClass(fontIndex: number): string {
 }
 
 // Original: sub_40f126 at 0x40f126
-// text is a string-table entry (typed string | 0); a NULL text is never passed.
-// colorIndex + ALIGN_CENTER (100) centres the text. The original draws text with a 2-pixel shadow (colour 0x101010)
-// and then in the colour picked by colorIndex, shortened until it fits maxWidth; here it is an HTML label (ui/labels.ts)
-// cut to maxWidth. fontIndex is a FONT, colorIndex a TEXT_COLOR (above); this colour table is not the one of
-// showShadowedTextAligned.
-/** Shows width-clipped text with a dark shadow in a palette colour, optionally centred. */
+/**
+ * Shows width-clipped text with a dark shadow in a palette colour, optionally centred.
+ *
+ * text is a string-table entry (typed string | 0); a NULL text is never passed.
+ * colorIndex + ALIGN_CENTER (100) centres the text. The original draws text with a 2-pixel shadow (colour 0x101010)
+ * and then in the colour picked by colorIndex, shortened until it fits maxWidth; here it is an HTML label
+ * (ui/labels.ts) cut to maxWidth. fontIndex is a FONT, colorIndex a TEXT_COLOR (above); this colour table is not the
+ * one of showShadowedTextAligned.
+ */
 export function showShadowedText(text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     let align: 'left' | 'center' = 'left';
     if (colorIndex >= ALIGN_CENTER) {
@@ -95,12 +98,15 @@ export function showShadowedText(text: CText | 0, x: number, y: number, maxWidth
 }
 
 // Original: sub_41a648 at 0x41a648
-// text is a string-table entry (typed string | 0); a NULL text is never passed.
-// fontIndex + ALIGN_CENTER (100) centres the text, + ALIGN_RIGHT (200) right-aligns it. The original draws text with a
-// 2-pixel shadow (colour 0x101010, skipped when colorIndex is 5) and then in the colour picked by colorIndex,
-// shortened until it fits maxWidth; here it is an HTML label (ui/labels.ts) cut to maxWidth. fontIndex is a FONT,
-// colorIndex an ALIGNED_TEXT_COLOR (above); this colour table is not the one of showShadowedText.
-/** Shows text clipped to a width with a drop shadow, alignment and colour by index. */
+/**
+ * Shows text clipped to a width with a drop shadow, alignment and colour by index.
+ *
+ * text is a string-table entry (typed string | 0); a NULL text is never passed.
+ * fontIndex + ALIGN_CENTER (100) centres the text, + ALIGN_RIGHT (200) right-aligns it. The original draws text with a
+ * 2-pixel shadow (colour 0x101010, skipped when colorIndex is 5) and then in the colour picked by colorIndex,
+ * shortened until it fits maxWidth; here it is an HTML label (ui/labels.ts) cut to maxWidth. fontIndex is a FONT,
+ * colorIndex an ALIGNED_TEXT_COLOR (above); this colour table is not the one of showShadowedText.
+ */
 export function showShadowedTextAligned(text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
     let align: 'left' | 'center' | 'right' = 'left';
     if (fontIndex >= ALIGN_RIGHT) {

@@ -29,8 +29,11 @@ export function tickRandomCountdown(): number {
 }
 
 // Original: sub_408d50 at 0x408d50
-// A static constructor of the original (run at boot by host/winmain.ts). Returns the tick count divided by 100.
-/** Initializes the string table and seeds the global countdown from the tick count. */
+/**
+ * Initializes the string table and seeds the global countdown from the tick count.
+ *
+ * A static constructor of the original (run at boot by host/winmain.ts). Returns the tick count divided by 100.
+ */
 export function initStringTableAndCountdown(): number {
     G.stringTable.initStringTable(2);
     const ticks = readTickCount() | 0;
@@ -39,8 +42,11 @@ export function initStringTableAndCountdown(): number {
 }
 
 // Original: sub_461660 at 0x461660
-// AI LCG: s = s*0x41c64e6d + 0x3039; returns hi16(s) & 0x7fff.
-/** Advances the AI linear congruential generator and returns a 15-bit random value. */
+/**
+ * Advances the AI linear congruential generator and returns a 15-bit random value.
+ *
+ * AI LCG: s = s*0x41c64e6d + 0x3039; returns hi16(s) & 0x7fff.
+ */
 export function aiRand(): number {
     G.aiRandomState = (Math.imul(G.aiRandomState, 0x41c64e6d) + 0x3039) | 0;
     // high word of the state

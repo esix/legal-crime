@@ -17,9 +17,12 @@ const VALUE_TIER_PRICE_LIMITS = [
 ];
 
 // Original: sub_4212c2 at 0x4212c2
-// Reads the business type's districtClass and price. A type of DISTRICT_CLASS.ANY is tier 2. (The original tests the
-// district classes in turn, some of them twice; the function is pure, so a table gives the same results.)
-/** Returns a 0/1/2 value tier for a business from its district class and price. */
+/**
+ * Returns a 0/1/2 value tier for a business from its district class and price.
+ *
+ * Reads the business type's districtClass and price. A type of DISTRICT_CLASS.ANY is tier 2. (The original tests the
+ * district classes in turn, some of them twice; the function is pure, so a table gives the same results.)
+ */
 export function getBusinessValueTier(businessIndex: number): number {
     const districtClass = BUSINESS_TYPES[businessIndex].districtClass;
     const price = BUSINESS_TYPES[businessIndex].price >>> 0;   // compared unsigned

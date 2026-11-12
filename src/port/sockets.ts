@@ -90,8 +90,11 @@ export function setSinAddr(addr: SockAddrIn, bytes: Uint8Array, length: number):
 }
 
 // Original: sub_433af0 at 0x433af0
-// ioctlsocket(socket, FIONBIO, &1). Returns the socket, or -1 if the call's result is negative.
-/** Puts a socket into non-blocking mode; returns the socket or -1 on error. */
+/**
+ * Puts a socket into non-blocking mode; returns the socket or -1 on error.
+ *
+ * ioctlsocket(socket, FIONBIO, &1). Returns the socket, or -1 if the call's result is negative.
+ */
 export function setSocketNonBlocking(socket: number): number {
     const argp = localRef(1);
     let result: number = ioctlsocket(socket, FIONBIO, argp);
@@ -104,8 +107,11 @@ export function setSocketNonBlocking(socket: number): number {
 }
 
 // Original: sub_4403e0 at 0x4403e0
-// _endthread never returns.
-/** Thread entry: runs the owner's network thread body, then ends the thread. */
+/**
+ * Thread entry: runs the owner's network thread body, then ends the thread.
+ *
+ * _endthread never returns.
+ */
 export function listCommNetworkThreadMain(owner: CCListCommunication): void {
   owner.runNetworkThread();
   crtEndThread();

@@ -37,15 +37,21 @@ export function storeMessage(buffer: Uint8Array | Int8Array, text: string): numb
 }
 
 // Original: sub_442310 at 0x442310
-// The text of a CTurnBeginControl game packet (see CPacket), with its length in the length byte.
-/** Formats a TURN_BEGIN control "5 <turn>" into a Pascal-style buffer. */
+/**
+ * Formats a TURN_BEGIN control "5 <turn>" into a Pascal-style buffer.
+ *
+ * The text of a CTurnBeginControl game packet (see CPacket), with its length in the length byte.
+ */
 export function formatTurnMessage(buffer: Uint8Array | Int8Array, turn: number): void {
   storeMessage(buffer, format("%d %d\n", FACTORY_ID.TURN_BEGIN, int8(turn)));
 }
 
 // Original: sub_465160 at 0x465160
-// Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
-/** Returns 1 when sequence <= reference (unsigned), else 0. */
+/**
+ * Returns 1 when sequence <= reference (unsigned), else 0.
+ *
+ * Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
+ */
 export function isSequenceAtOrBefore(sequence: number, reference: number): number {
   let result = 1;
   if (!ule(sequence, reference)) {
@@ -55,8 +61,11 @@ export function isSequenceAtOrBefore(sequence: number, reference: number): numbe
 }
 
 // Original: sub_465174 at 0x465174
-// Unsigned on purpose, as isSequenceAtOrBefore.
-/** Returns 1 when sequence < reference (unsigned), else 0. */
+/**
+ * Returns 1 when sequence < reference (unsigned), else 0.
+ *
+ * Unsigned on purpose, as isSequenceAtOrBefore.
+ */
 export function isSequenceBefore(sequence: number, reference: number): number {
   return ult(sequence, reference) ? 1 : 0;
 }

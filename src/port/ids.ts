@@ -123,7 +123,10 @@ export const DISTRICT_CLASS = {
     MIDDLE_CLASS: 1,
     /** "Center". */
     CENTER: 2,
-    /** A business type that fits any district (BUSINESS_TYPES only); no permit rung, so only legal and SUPPORT rows use it. */
+    /**
+     * A business type that fits any district (BUSINESS_TYPES only); no permit rung, so only legal and SUPPORT rows use
+     * it.
+     */
     ANY: 3,
 } as const;
 
@@ -212,7 +215,9 @@ export const FAVOUR = {
     RECRUIT_THIEF: 0x13,
     /** Business menu: "Ask Mayor to demolish the building", slum, tier 0. */
     DEMOLISH_SLUM_TIER0: 0x14,
-    /** Business menu: "Ask Mayor to arrange brownout": a 3.5-day brownout of the block (its businesses earn nothing). */
+    /**
+     * Business menu: "Ask Mayor to arrange brownout": a 3.5-day brownout of the block (its businesses earn nothing).
+     */
     BROWNOUT_HALF_WEEK: 0x15,
     /** HQ menu: "Ask Mayor to start investigations". */
     INVESTIGATION: 0x16,

@@ -16,9 +16,12 @@ export function isUnsignedLess(a: number, b: number): number {
 }
 
 // Original: sub_427c28 at 0x427c28
-// packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table; other
-// directions leave the cell unchanged.
-/** Returns the packed cell moved one square in a DIRECTION (0..3: x-1, y+1, x+1, y-1). */
+/**
+ * Returns the packed cell moved one square in a DIRECTION (0..3: x-1, y+1, x+1, y-1).
+ *
+ * packedCell is x | y<<16; direction is read as a word. The original dispatches through a 4-entry jump table; other
+ * directions leave the cell unchanged.
+ */
 export function stepCellInDirection(packedCell: PackedPos, direction: number): PackedPos {
     let v = packedCell;                                          // modified in place by the original
     const dir = int16(direction);
@@ -40,10 +43,13 @@ export function stepCellInDirection(packedCell: PackedPos, direction: number): P
 }
 
 // Original: sub_428116 at 0x428116
-// Arguments are packed (a, b), (c, d), (e, f), all words signed. Returns (X87) the distance from point (e, f) to
-// the line through (a, b) and (c, d) (|c-e| / |d-f| for the axis-parallel cases). Every intermediate x87 step
-// is one X87 operation; float32 locals are stored with toFloat32 and reloaded exactly.
-/** Returns (X87) the distance from a point to the line through two packed points. */
+/**
+ * Returns (X87) the distance from a point to the line through two packed points.
+ *
+ * Arguments are packed (a, b), (c, d), (e, f), all words signed. Returns (X87) the distance from point (e, f) to
+ * the line through (a, b) and (c, d) (|c-e| / |d-f| for the axis-parallel cases). Every intermediate x87 step
+ * is one X87 operation; float32 locals are stored with toFloat32 and reloaded exactly.
+ */
 export function pointToLineDistance(packedLineA: PackedPos, packedLineB: PackedPos, packedPoint: PackedPos): X87 {
     const a = posX(packedLineA);
     const b = posY(packedLineA);
@@ -100,10 +106,13 @@ export function isUnsignedGreater(lhs: number, rhs: number): number {
 }
 
 // Original: sub_430be8 at 0x430be8
-// table is an array of {key (int32), value (float32)} entries terminated by key -1 (the original takes the address
-// of such a read-only table). Starts with entry 0's value, then walks entries 1.. while key <= value (signed),
-// taking each entry's value. Entry 0's key is never read. Returns an X87 value.
-/** Returns the float of the last {key, value} step-table entry whose key is <= value. */
+/**
+ * Returns the float of the last {key, value} step-table entry whose key is <= value.
+ *
+ * table is an array of {key (int32), value (float32)} entries terminated by key -1 (the original takes the address
+ * of such a read-only table). Starts with entry 0's value, then walks entries 1.. while key <= value (signed),
+ * taking each entry's value. Entry 0's key is never read. Returns an X87 value.
+ */
 export function lookupStepTable(table: readonly { key: number, value: number }[], value: number): X87 {
     const limit = value | 0;                                  // int32, compared signed below
     let i = 1;

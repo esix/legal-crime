@@ -222,8 +222,11 @@ export function tolower(c: number): number {
 }
 
 // Original: sub_469170 at 0x469170
-// copy = min(n, strlen(src)+1) (unsigned, 0x469188 ja), then zero-fill the rest of n; returns dst.
-/** CRT strncpy: copies up to count bytes of src, zero-filling the rest; returns dst. */
+/**
+ * CRT strncpy: copies up to count bytes of src, zero-filling the rest; returns dst.
+ *
+ * copy = min(n, strlen(src)+1) (unsigned, 0x469188 ja), then zero-fill the rest of n; returns dst.
+ */
 export function strncpy<T extends CharPtr | 0>(dst: T, src: CharPtr | 0, n: number): T {
     const d = crtByteView(dst), s = crtByteView(src);
     n = n >>> 0;
@@ -265,8 +268,11 @@ export function strlen(s: CharPtr | 0): number {
 }
 
 // Original: sub_469380 at 0x469380
-// Overlap-safe: copies backward when src < dst < src+n (0x4693a3..0x4693ab); returns dst.
-/** CRT memmove/memcpy: overlap-safe copy of count bytes between typed arrays; returns dst. */
+/**
+ * CRT memmove/memcpy: overlap-safe copy of count bytes between typed arrays; returns dst.
+ *
+ * Overlap-safe: copies backward when src < dst < src+n (0x4693a3..0x4693ab); returns dst.
+ */
 export function memmove<T extends ArrayBufferView | 0>(dst: T, src: ArrayBufferView | 0, n: number): T {
     n = n >>> 0;
     if (n === 0) return dst;
@@ -294,10 +300,13 @@ export function memset<T extends ArrayBufferView | 0>(dst: T, c: number, n: numb
 }
 
 // Original: sub_46c208 at 0x46c208
-// Boyer-Moore-Horspool (skip table 0x470ae0) — always finds the leftmost occurrence, which is
-// what the loop below returns. Empty needle -> haystack (0x46c235); not found -> NULL (0).
-// A match inside a typed array is returned as a subarray view; inside a JS string, as its tail.
-/** CRT strstr: leftmost occurrence of needle in haystack, or NULL (0). */
+/**
+ * CRT strstr: leftmost occurrence of needle in haystack, or NULL (0).
+ *
+ * Boyer-Moore-Horspool (skip table 0x470ae0) — always finds the leftmost occurrence, which is
+ * what the loop below returns. Empty needle -> haystack (0x46c235); not found -> NULL (0).
+ * A match inside a typed array is returned as a subarray view; inside a JS string, as its tail.
+ */
 export function strstr<T extends CharPtr | 0>(haystack: T, needle: CharPtr | 0): T | string | ArrayBufferView | 0 {
     const hv = crtTypedView(haystack);
     const h = crtByteView(haystack), nb = crtByteView(needle);
@@ -656,9 +665,12 @@ function crtDoprnt(putc: (c: number) => number, fmt: CharPtr | 0, args: unknown[
 }
 
 // Original: sub_46956c at 0x46956c
-// The buffer putc 0x469554 never fails. On a format error _doprnt returns -1; vsprintf then
-// stores the NUL at buf[max(n,0)] = buf[0] and returns max(n,0) = 0 (0x4695a6..0x4695b1).
-/** CRT sprintf: formats into buf with a trailing NUL; returns chars written. */
+/**
+ * CRT sprintf: formats into buf with a trailing NUL; returns chars written.
+ *
+ * The buffer putc 0x469554 never fails. On a format error _doprnt returns -1; vsprintf then
+ * stores the NUL at buf[max(n,0)] = buf[0] and returns max(n,0) = 0 (0x4695a6..0x4695b1).
+ */
 export function sprintf(buf: CharPtr | 0, format: CharPtr | 0, ...args: unknown[]): number {
     const b = crtByteView(buf);
     let k = 0;
@@ -670,18 +682,24 @@ export function sprintf(buf: CharPtr | 0, format: CharPtr | 0, ...args: unknown[
     return n;
 }
 
-// sprintf into a JS string (no destination buffer, so no overflow). A bad conversion gives "", as sprintf leaves
-// an empty string then.
-/** printf formatting to a JS string. */
+/**
+ * printf formatting to a JS string.
+ *
+ * sprintf into a JS string (no destination buffer, so no overflow). A bad conversion gives "", as sprintf leaves
+ * an empty string then.
+ */
 export function format(fmt: CharPtr | 0, ...args: unknown[]): string {
     const bytes: number[] = [];
     const n = crtDoprnt((c) => { bytes.push(c & 0xff); return c & 0xff; }, fmt, args);
     return n < 0 ? '' : decodeCp1251(Uint8Array.from(bytes));
 }
 
-// The text of a C string in any char* form: a JS string or a byte view (up to its NUL or end). (The host layer's
-// host/text.ts cstrToJs does the same.)
-/** Text of a char* operand. */
+/**
+ * Text of a char* operand.
+ *
+ * The text of a C string in any char* form: a JS string or a byte view (up to its NUL or end). (The host layer's
+ * host/text.ts cstrToJs does the same.)
+ */
 export function cString(p: CharPtr | 0): string {
     if (typeof p === 'string') return p;
     const b = crtByteView(p);
@@ -690,8 +708,11 @@ export function cString(p: CharPtr | 0): string {
 }
 
 // Original: sub_46cdc4 at 0x46cdc4
-// The game is a GUI program, so its stdout went nowhere; the text goes to the browser console.
-/** CRT printf: formats to stdout; returns the character count. */
+/**
+ * CRT printf: formats to stdout; returns the character count.
+ *
+ * The game is a GUI program, so its stdout went nowhere; the text goes to the browser console.
+ */
 export function printf(fmt: CharPtr | 0, ...args: unknown[]): number {
     const text = format(fmt, ...args);
     console.log(text.replace(/\n$/, ''));
@@ -1170,9 +1191,12 @@ export function scanFields(getc: () => number, ungetc: (c: number) => void, form
 }
 
 // Original: sub_46a404 at 0x46a404 (sscanf)
-// getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance). (ungetc 0x46a3e4 writes the character back, which is the
-// byte that was there, so the text is unchanged.)
-/** sscanf over a C string (a JS string or a char* operand, up to its NUL), returning the fields as scanFields. */
+/**
+ * sscanf over a C string (a JS string or a char* operand, up to its NUL), returning the fields as scanFields.
+ *
+ * getc 0x46a3c4: movsx of *p++ (NUL -> -1, no advance). (ungetc 0x46a3e4 writes the character back, which is the
+ * byte that was there, so the text is unchanged.)
+ */
 export function scanText(text: CharPtr | 0, format: string): { count: number, values: any[] } {
     const b = crtByteView(text);
     const end = b.indexOf(0);
@@ -1193,25 +1217,34 @@ export function scanText(text: CharPtr | 0, format: string): { count: number, va
 // ===================================================================================
 
 // Original: sub_46c675 at 0x46c675
-// Exact. The original returns the double as a register pair, which crtLoadDouble then loads; here it is one JS
-// number.
-/** CRT software conversion of an unsigned 32-bit integer to double. */
+/**
+ * CRT software conversion of an unsigned 32-bit integer to double.
+ *
+ * Exact. The original returns the double as a register pair, which crtLoadDouble then loads; here it is one JS
+ * number.
+ */
 export function crtUint32ToDouble(value: number): number {
     return value >>> 0;
 }
 
 // Original: sub_469ecf at 0x469ecf
-// x is the JS double produced by crtUint32ToDouble (the original passes it in a register pair). Returns ST0 as an X87.
-/** CRT helper loading a double onto the x87 stack as an X87 value. */
+/**
+ * CRT helper loading a double onto the x87 stack as an X87 value.
+ *
+ * x is the JS double produced by crtUint32ToDouble (the original passes it in a register pair). Returns ST0 as an X87.
+ */
 export function crtLoadDouble(x: number): X87 {
     return fromDouble(x);
 }
 
 // Original: sub_46c68a at 0x46c68a
-//   sign bit set -> 0 (raise invalid); +-0 -> 0; +inf/NaN -> the low dword unchanged; |x| < 1 -> 0;
-//   x < 2^32 -> trunc(x); x >= 2^32 -> invalid, returns the low dword shifted left by 11 (the mantissa
-//   alignment step).
-/** CRT software truncation of a double (given as two dwords) to uint32. */
+/**
+ * CRT software truncation of a double (given as two dwords) to uint32.
+ *
+ *   sign bit set -> 0 (raise invalid); +-0 -> 0; +inf/NaN -> the low dword unchanged; |x| < 1 -> 0;
+ *   x < 2^32 -> trunc(x); x >= 2^32 -> invalid, returns the low dword shifted left by 11 (the mantissa
+ *   alignment step).
+ */
 export function crtDoubleToUint32(highDword: number, lowDword: number): number {
     highDword = highDword >>> 0; lowDword = lowDword >>> 0;
     if (highDword & 0x80000000) return 0;
@@ -1230,17 +1263,23 @@ export function crtDoubleToUint32Of(x: number): number {
 }
 
 // Original: sub_469efb at 0x469efb
-// The ST0 operand is passed as an X87 value. Rounds toward zero. NaN / inf / out of range -> 0x80000000
-// (integer indefinite).
-/** CRT _ftol: truncates ST0 to int32 (0x80000000 when invalid). */
+/**
+ * CRT _ftol: truncates ST0 to int32 (0x80000000 when invalid).
+ *
+ * The ST0 operand is passed as an X87 value. Rounds toward zero. NaN / inf / out of range -> 0x80000000
+ * (integer indefinite).
+ */
 export function crtFtol(x87Value: X87): number {
     return x87Value.toInt32Trunc();
 }
 
 // Original: sub_469eda at 0x469eda
-// The ST0 operand is passed as an X87 value. Rounds toward zero, then zero-extends the word.
-// Out of [-32768,32767] / NaN / inf -> 0x8000.
-/** CRT helper truncating ST0 to a 16-bit word (0x8000 when invalid). */
+/**
+ * CRT helper truncating ST0 to a 16-bit word (0x8000 when invalid).
+ *
+ * The ST0 operand is passed as an X87 value. Rounds toward zero, then zero-extends the word.
+ * Out of [-32768,32767] / NaN / inf -> 0x8000.
+ */
 export function crtFtoUint16(x87Value: X87): number {
     return x87Value.toUint16Trunc();
 }
@@ -1249,15 +1288,20 @@ export function crtFtolOf(x: number): number {
     const truncated = Math.trunc(x);
     return (truncated >= -0x80000000 && truncated <= 0x7fffffff) ? truncated | 0 : (0x80000000 | 0);
 }
-/** crtFtoUint16 of a double in memory (fld qword / fld dword, then the helper): the same, with the same invalid result. */
+/**
+ * crtFtoUint16 of a double in memory (fld qword / fld dword, then the helper): the same, with the same invalid result.
+ */
 export function crtFtoUint16Of(x: number): number {
     const truncated = Math.trunc(x);
     return (truncated >= -0x8000 && truncated <= 0x7fff) ? truncated & 0xffff : 0x8000;
 }
 
 // Original: sub_46ba5c at 0x46ba5c
-// Returns ST0 as an X87.
-/** CRT floor: rounds a double (given as two dwords) down, returning an X87 value. */
+/**
+ * CRT floor: rounds a double (given as two dwords) down, returning an X87 value.
+ *
+ * Returns ST0 as an X87.
+ */
 export function crtFloor(lowDword: number, highDword: number): X87 {
     // rounding control = down
     return floorDown(fromDouble(crtBitsDbl(lowDword, highDword)));
@@ -1295,9 +1339,12 @@ function crtPowError(addr: number): never {
 }
 
 // Original: sub_469fd4 at 0x469fd4
-// pow(x, y), x/y are doubles. Dispatch table 0x49f39c[class(y)+5*class(x)].
-// Returns ST0 as an X87 80-bit value so callers keep the 80-bit add/fsqrt of the original.
-/** CRT pow: base raised to exponent with x87 special-case dispatch; returns X87. */
+/**
+ * CRT pow: base raised to exponent with x87 special-case dispatch; returns X87.
+ *
+ * pow(x, y), x/y are doubles. Dispatch table 0x49f39c[class(y)+5*class(x)].
+ * Returns ST0 as an X87 80-bit value so callers keep the 80-bit add/fsqrt of the original.
+ */
 export function pow(x: number, exponent: number): X87 {
     const classX = crtFpClass(x), cy = crtFpClass(exponent);
     if (cy === 1) return fromInt32(1);                        // every row, y = +-0
@@ -1363,9 +1410,12 @@ export function pow(x: number, exponent: number): X87 {
 }
 
 // Original: sub_46dd95 at 0x46dd95
-// fyl2x; frndint (RC down, restored to nearest right after); fsub; fprem 0.5f; f2xm1; fld1+faddp;
-// fmul tbyte sqrt2 if the quotient bit C1 is set; fscale; fchs if the sign flag byte is set.
-/** CRT pow core computing 2^(y*log2 x) on the x87, optionally negated. */
+/**
+ * CRT pow core computing 2^(y*log2 x) on the x87, optionally negated.
+ *
+ * fyl2x; frndint (RC down, restored to nearest right after); fsub; fprem 0.5f; f2xm1; fld1+faddp;
+ * fmul tbyte sqrt2 if the quotient bit C1 is set; fscale; fchs if the sign flag byte is set.
+ */
 function crtPowCore(baseMagnitude: number, exponent: number, negateResult: number): X87 {
     const t = fyl2x(fromDouble(exponent), fromDouble(baseMagnitude));
     const n = floorDown(t);
@@ -1384,24 +1434,25 @@ function crtPowCore(baseMagnitude: number, exponent: number, negateResult: numbe
 // ===================================================================================
 
 // Original: sub_46af0c at 0x46af0c
-// No-op.
 /** CRT operator delete: no-op in the port. */
 export function crtOperatorDelete(_block: unknown): void {
     return;
 }
 
 // Original: sub_46b5c0 at 0x46b5c0
-// No-op.
 /** CRT free: no-op in the port. */
 export function free(_block: unknown): void {
     return;
 }
 
 // Original: sub_46b8e8 at 0x46b8e8
-// (p, size, count, ctor, dtor): ctor(p[i]) for i = 0..count-1 (unsigned); returns p. ctor is a function (the
-// original's code pointer) or 0; the dtor (for unwinding a failed construction) is not used.
-// p is a JS Array. Its stride is the C element size, which an Array does not need.
-/** CRT __vec_ctor: runs a constructor on each array element; returns the array. */
+/**
+ * CRT __vec_ctor: runs a constructor on each array element; returns the array.
+ *
+ * (p, size, count, ctor, dtor): ctor(p[i]) for i = 0..count-1 (unsigned); returns p. ctor is a function (the
+ * original's code pointer) or 0; the dtor (for unwinding a failed construction) is not used.
+ * p is a JS Array. Its stride is the C element size, which an Array does not need.
+ */
 export function crtVecCtor<T extends unknown[] | 0, E>(array: T, _elemSize: number, count: number, ctor: ((elem: E) => unknown) | 0, _dtor: unknown): T {
     if (array !== 0 && ctor !== 0) {
         count = count >>> 0;
@@ -1411,10 +1462,13 @@ export function crtVecCtor<T extends unknown[] | 0, E>(array: T, _elemSize: numb
 }
 
 // Original: sub_46b7c4 at 0x46b7c4
-// (p, size, count, dtor): dtor(p[i], 2) for i = count-1 .. 0. dtor is a function (the original's code pointer)
-// or 0.
-// p is a JS Array, as for crtVecCtor.
-/** CRT __vec_dtor: runs a destructor on each array element in reverse order. */
+/**
+ * CRT __vec_dtor: runs a destructor on each array element in reverse order.
+ *
+ * (p, size, count, dtor): dtor(p[i], 2) for i = count-1 .. 0. dtor is a function (the original's code pointer)
+ * or 0.
+ * p is a JS Array, as for crtVecCtor.
+ */
 export function crtVecDtor<E>(array: unknown[] | 0, _elemSize: number, count: number, dtor: ((elem: E, flags: number) => unknown) | 0): void {
     if (array !== 0 && dtor !== 0) {
         for (let i = (count >>> 0) - 1; i >= 0; i--) dtor(array[i] as E, 2);
@@ -1426,8 +1480,11 @@ export function crtVecDtor<E>(array: unknown[] | 0, _elemSize: number, count: nu
 // ===================================================================================
 
 // Original: sub_46a388 at 0x46a388
-// GetTickCount() - [0x4e469c]: G.crtClockBase is the tick at CRT startup, stored by initClockBase (host/winmain.ts).
-/** CRT clock: milliseconds elapsed since program start. */
+/**
+ * CRT clock: milliseconds elapsed since program start.
+ *
+ * GetTickCount() - [0x4e469c]: G.crtClockBase is the tick at CRT startup, stored by initClockBase (host/winmain.ts).
+ */
 export function clock(): number {
     return (hostTickMs() - G.crtClockBase) | 0;
 }
@@ -1439,9 +1496,12 @@ const MONTH_DAYS = [
 ];
 
 // Original: sub_46bfbc at 0x46bfbc
-// gmtime(&t): tPtr is a mem.ts ref to the time_t. Returns the per-thread struct tm record
-// (reused by every call) or NULL (0) for t < 0 or year < 70.
-/** CRT gmtime: converts a time_t to the shared struct tm, or NULL if invalid. */
+/**
+ * CRT gmtime: converts a time_t to the shared struct tm, or NULL if invalid.
+ *
+ * gmtime(&t): tPtr is a mem.ts ref to the time_t. Returns the per-thread struct tm record
+ * (reused by every call) or NULL (0) for t < 0 or year < 70.
+ */
 export function gmtime(timePtr: Ref<number>): CrtTm | 0 {
     const t = timePtr.get() | 0;
     if (t < 0) return 0;
@@ -1510,7 +1570,6 @@ export function srand(seed: number): number {
 // ===================================================================================
 
 // Original: sub_46caf0 at 0x46caf0
-// Low 64 bits of a * b. Returns [lo, hi].
 /** CRT __LMUL: low 64 bits of a 64x64-bit multiply, returned as [lo, hi]. */
 export function crtLmul(bHigh: number, aHigh: number, aLow: number, bLow: number): [number, number] {
     const a = BigInt(aLow >>> 0) | (BigInt(aHigh >>> 0) << 32n);
@@ -1564,9 +1623,12 @@ function crtNeg64(lo: number, hi: number): [number, number] {                   
 }
 
 // Original: sub_46cbc4 at 0x46cbc4
-// The remainder has the sign of the dividend. Returns [quot.lo, quot.hi, rem.lo, rem.hi]: callers also read the
-// remainder.
-/** CRT __LDIV: signed 64-bit divide returning quotient and remainder dwords. */
+/**
+ * CRT __LDIV: signed 64-bit divide returning quotient and remainder dwords.
+ *
+ * The remainder has the sign of the dividend. Returns [quot.lo, quot.hi, rem.lo, rem.hi]: callers also read the
+ * remainder.
+ */
 export function crtLdiv(divisorHigh: number, dividendHigh: number, dividendLow: number, divisorLow: number): [number, number, number, number] {
     let r: [number, number, number, number];
     if (!(dividendHigh & 0x80000000)) {
@@ -1600,22 +1662,31 @@ export function crtDiv64(dividendLow: number, dividendHigh: number, divisorLow: 
 // ===================================================================================
 
 // Original: sub_46ca33 at 0x46ca33
-// Stack probe: the compiler calls it at the entry of a function whose locals exceed a page, to touch the stack pages
-// in order. JS has no stack to probe, so the port's version does nothing; the calls stay where the original makes
-// them.
-/** CRT __chkstk stack probe: no-op in the port. */
+/**
+ * CRT __chkstk stack probe: no-op in the port.
+ *
+ * Stack probe: the compiler calls it at the entry of a function whose locals exceed a page, to touch the stack pages
+ * in order. JS has no stack to probe, so the port's version does nothing; the calls stay where the original makes
+ * them.
+ */
 export function crtChkstk(): void {}
 
 // Original: sub_46c310 at 0x46c310
-// Sleep(seconds * 1000); the host Sleep busy-waits.
-/** CRT sleep: blocks for the given number of seconds via Sleep. */
+/**
+ * CRT sleep: blocks for the given number of seconds via Sleep.
+ *
+ * Sleep(seconds * 1000); the host Sleep busy-waits.
+ */
 export function crtSleep(seconds: number): void {
     Sleep(Math.imul(seconds, 0x3e8));
 }
 
 // Original: sub_46c1c0 at 0x46c1c0
-// LIFO stack 0x4e48d0..0x4e49cc: capacity word [0x4a048c] = 65 -> 64 entries; 0 ok, 1 full.
-/** CRT atexit: registers an exit handler (max 64); 0 ok, 1 if full. */
+/**
+ * CRT atexit: registers an exit handler (max 64); 0 ok, 1 if full.
+ *
+ * LIFO stack 0x4e48d0..0x4e49cc: capacity word [0x4a048c] = 65 -> 64 entries; 0 ok, 1 full.
+ */
 export function atexit(fn: () => void): number {
     if (CRT_ATEXIT.length >= 64) return 1;                    // limit <= ptr
     CRT_ATEXIT.push(fn);
@@ -1624,9 +1695,12 @@ export function atexit(fn: () => void): number {
 const CRT_ATEXIT: (() => void)[] = [];
 
 // Original: sub_46ca50 at 0x46ca50
-// Runs the atexit functions LIFO, then ExitProcess(code). (The original also closed all streams; the game keeps
-// no file open for writing.) ExitProcess never returns, so the host is stopped with a HostExit.
-/** CRT exit: runs atexit handlers, then exits the process. */
+/**
+ * CRT exit: runs atexit handlers, then exits the process.
+ *
+ * Runs the atexit functions LIFO, then ExitProcess(code). (The original also closed all streams; the game keeps
+ * no file open for writing.) ExitProcess never returns, so the host is stopped with a HostExit.
+ */
 export function crtExit(exitCode: number): never {
     while (CRT_ATEXIT.length > 0) (CRT_ATEXIT.pop() as () => void)();
     throw new HostExit(exitCode, 'Capone exit (crtExit: ExitProcess)');
@@ -1640,25 +1714,34 @@ function crtAbort(): never {
 }
 
 // Original: sub_46afe8 at 0x46afe8
-// Prints "Assertion failure: '<expr>' on line <line> in file '<file>'" to stderr (here the browser console), then
-// aborts.
-/** CRT __assert: prints an assertion failure to stderr, then aborts. */
+/**
+ * CRT __assert: prints an assertion failure to stderr, then aborts.
+ *
+ * Prints "Assertion failure: '<expr>' on line <line> in file '<file>'" to stderr (here the browser console), then
+ * aborts.
+ */
 export function crtAssert(expr: CText | 0, file: CText | 0, line: number): never {
     console.error(format("Assertion failure: '%s' on line %u in file '%s'", expr, line, file));
     crtAbort();                                               // abort 0x46eae0 (throws HostExit)
 }
 
 // Original: sub_46cc10 at 0x46cc10
-// Not ported. Its three callers in the port start the network threads (the start methods of CCListCommunication,
-// CCUDPGameCommunication and CCUDPGameServerComm); the original's other two, sub_444258 and sub_445820, are not ported.
-/** CRT _beginthread: the host has no threads; always throws. */
+/**
+ * CRT _beginthread: the host has no threads; always throws.
+ *
+ * Not ported. Its three callers in the port start the network threads (the start methods of CCListCommunication,
+ * CCUDPGameCommunication and CCUDPGameServerComm); the original's other two, sub_444258 and sub_445820, are not ported.
+ */
 export function crtBeginThread(_startAddress: unknown, _stackSize: unknown, _argList: unknown): never {
     throw new Error('crtBeginThread (_beginthread): network threads are not ported (single-threaded host)');
 }
 
 // Original: sub_46cd58 at 0x46cd58
-// Not ported: noreturn; only network threads call it.
-/** CRT _endthread: the host has no threads; always throws. */
+/**
+ * CRT _endthread: the host has no threads; always throws.
+ *
+ * Not ported: noreturn; only network threads call it.
+ */
 export function crtEndThread(): never {
     throw new Error('crtEndThread (_endthread): network threads are not ported (single-threaded host)');
 }

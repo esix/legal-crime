@@ -8,11 +8,14 @@ import { appendErrorLog } from "./textLog.ts";
 // </imports>
 
 // Original: sub_468006 at 0x468006
-// Finds the token sectionName in the file, skips " {", and returns the following characters up to '}' or EOF,
-// at most maxLength - 1 of them (maxLength is a 16-bit value). Returns "" when the file or the section is
-// missing. (The original copies the text into the caller's buffer and returns 1, or 0 leaving the buffer as it
-// was; every caller empties its buffer first.)
-/** Returns the braced text of a named section of an episode file. */
+/**
+ * Returns the braced text of a named section of an episode file.
+ *
+ * Finds the token sectionName in the file, skips " {", and returns the following characters up to '}' or EOF,
+ * at most maxLength - 1 of them (maxLength is a 16-bit value). Returns "" when the file or the section is
+ * missing. (The original copies the text into the caller's buffer and returns 1, or 0 leaving the buffer as it
+ * was; every caller empties its buffer first.)
+ */
 export function readEpisodeSection(sectionName: string, fileName: string, maxLength: number): string {
     const file = TextFile.open(fileName);
     if (file === null) {
@@ -42,8 +45,11 @@ export function readEpisodeSection(sectionName: string, fileName: string, maxLen
 }
 
 // Original: sub_468120 at 0x468120
-// Finds the "MAP" token and returns the next token, or "" when the file or the token is missing.
-/** Returns the token following MAP in an episode file (the map name). */
+/**
+ * Returns the token following MAP in an episode file (the map name).
+ *
+ * Finds the "MAP" token and returns the next token, or "" when the file or the token is missing.
+ */
 export function readEpisodeMapName(fileName: string): string {
     const file = TextFile.open(fileName);
     if (file === null) {

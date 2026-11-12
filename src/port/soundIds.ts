@@ -155,7 +155,10 @@ export const SOUND = {
     PISTOL_CLICK_ENEMY: 0x7e,
     /** PistolDie.wav. */
     PISTOL_DIE: 0x7f,
-    /** PistolIdle1.wav: the first of five idle lines; the code adds (tick count % 5) (slots 0x83 and 0x84 are empty, so two of the five are silent). */
+    /**
+     * PistolIdle1.wav: the first of five idle lines; the code adds (tick count % 5) (slots 0x83 and 0x84 are empty, so
+     * two of the five are silent).
+     */
     PISTOL_IDLE1: 0x80,
     /** PistolOrder.wav. */
     PISTOL_ORDER: 0x8e,

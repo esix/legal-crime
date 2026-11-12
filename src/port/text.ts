@@ -9,9 +9,12 @@ import { CTYPE, ctypeFlags, format } from "./crt.ts";
 import type { CText } from "../runtime/mem.ts";
 
 // Original: sub_404fd8 at 0x404fd8
-// Returns the count of leading spaces plus the length of the following non-space, non-NUL token.
-// text is a byte view starting at the first byte to scan (callers pass a subarray of the input line).
-/** Returns leading-space count plus the length of the next space-delimited token. */
+/**
+ * Returns leading-space count plus the length of the next space-delimited token.
+ *
+ * Returns the count of leading spaces plus the length of the following non-space, non-NUL token.
+ * text is a byte view starting at the first byte to scan (callers pass a subarray of the input line).
+ */
 export function measureNextToken(text: Uint8Array | Int8Array): number {
     let len = 0;
     if (text[0] === 0x20) {
@@ -35,10 +38,13 @@ export function measureNextToken(text: Uint8Array | Int8Array): number {
 }
 
 // Original: sub_408ad0 at 0x408ad0
-// Formats value with "%ld" and, for 4+ characters, puts a space before every group of three digits counted from
-// the end (never before the first digit; a leading minus stays). The result is also kept in the global
-// G.lastFormattedNumber (the original's static buffer).
-/** Formats an integer with spaces between 3-digit groups. */
+/**
+ * Formats an integer with spaces between 3-digit groups.
+ *
+ * Formats value with "%ld" and, for 4+ characters, puts a space before every group of three digits counted from
+ * the end (never before the first digit; a leading minus stays). The result is also kept in the global
+ * G.lastFormattedNumber (the original's static buffer).
+ */
 export function formatNumberWithSpaces(value: number): string {
     const digits = format("%ld", value);
     let text = digits;
@@ -55,9 +61,12 @@ export function formatNumberWithSpaces(value: number): string {
 }
 
 // Original: sub_419210 at 0x419210
-// Copies characters up to (not including) the first NUL or '\n', writes a terminating NUL and returns the
-// number of characters copied.
-/** Copies src up to the first NUL or newline into dest, NUL-terminates, returns length. */
+/**
+ * Copies src up to the first NUL or newline into dest, NUL-terminates, returns length.
+ *
+ * Copies characters up to (not including) the first NUL or '\n', writes a terminating NUL and returns the
+ * number of characters copied.
+ */
 export function copyTextLine(dest: Uint8Array | Int8Array, src: CText): number {
     let count = 0;
     let ch = cbyte(src, 0);
@@ -79,9 +88,12 @@ export function copyTextLine(dest: Uint8Array | Int8Array, src: CText): number {
 }
 
 // Original: sub_437390 at 0x437390
-// Skips leading ctype-space (CTYPE.SPACE) characters and returns the following run up to the next space or ';' with the
-// position after it, or null when the text is exhausted or the token is empty (a ';').
-/** Reads the next whitespace/';'-delimited token of text from pos. */
+/**
+ * Reads the next whitespace/';'-delimited token of text from pos.
+ *
+ * Skips leading ctype-space (CTYPE.SPACE) characters and returns the following run up to the next space or ';' with the
+ * position after it, or null when the text is exhausted or the token is empty (a ';').
+ */
 export function nextToken(text: string, pos: number): { token: string, end: number } | null {
     const isSpace = (ch: string) => (ctypeFlags(int8(cp1251Byte(ch))) & CTYPE.SPACE) !== 0;
     while (pos < text.length && isSpace(text[pos])) pos++;
@@ -103,8 +115,11 @@ const CHAR_TRANSLATION = [
 ];
 
 // Original: sub_468370 at 0x468370
-// For 0x20..0x7e returns CHAR_TRANSLATION[charCode - 0x20], otherwise returns charCode unchanged.
-/** Maps a printable character code through the keyboard layout table; others pass through. */
+/**
+ * Maps a printable character code through the keyboard layout table; others pass through.
+ *
+ * For 0x20..0x7e returns CHAR_TRANSLATION[charCode - 0x20], otherwise returns charCode unchanged.
+ */
 export function translateCharCode(charCode: number): number {
     if (charCode > 0x7e || charCode < 0x20) {
         return charCode;

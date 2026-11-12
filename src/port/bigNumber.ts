@@ -13,9 +13,12 @@ const OP_MULTIPLY = 1;
 const OP_SQUARE = 2;
 
 // Original: sub_4403f2 at 0x4403f2
-// Each byte is shifted right, with bit 0 of the previous byte carried into bit 7. The length is read as a
-// 16-bit value. The only caller passes a 20-byte buffer.
-/** Shifts a big-endian multi-byte number right by one bit in place. */
+/**
+ * Shifts a big-endian multi-byte number right by one bit in place.
+ *
+ * Each byte is shifted right, with bit 0 of the previous byte carried into bit 7. The length is read as a
+ * 16-bit value. The only caller passes a 20-byte buffer.
+ */
 export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
   for (let i = int16(length) - 1; i >= 0; i--) {
     bytes[i] = (cbyte(bytes, i) >> 1) & 0xff;
@@ -40,10 +43,13 @@ export function hasNonZeroByte(buffer: Uint8Array, count: number): number {
 }
 
 // Original: sub_440462 at 0x440462
-// The 160-bit exponent (five int32 words) is copied big-endian into a 20-byte buffer, its bits are recorded LSB
-// first into the operation buffer G.bigNumberOpBuffer (1 = multiply, 2 = square), then replayed from the last entry
-// with 64-bit multiply and signed 64-bit modulo. Returns the low dword.
-/** Square-and-multiply modular exponentiation with a 160-bit exponent. */
+/**
+ * Square-and-multiply modular exponentiation with a 160-bit exponent.
+ *
+ * The 160-bit exponent (five int32 words) is copied big-endian into a 20-byte buffer, its bits are recorded LSB
+ * first into the operation buffer G.bigNumberOpBuffer (1 = multiply, 2 = square), then replayed from the last entry
+ * with 64-bit multiply and signed 64-bit modulo. Returns the low dword.
+ */
 export function modularExponentiate(base: number, exponentWords: ArrayLike<number>, modulus: number): number {
   let opCount = 0;
   const expBytes = new Uint8Array(EXPONENT_BYTES);

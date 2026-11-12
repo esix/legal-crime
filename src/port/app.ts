@@ -25,9 +25,12 @@ export const NO_MESSAGE_POS = -1;
 export const NO_MESSAGE_POS_U32 = 0xffffffff;
 
 // Original: sub_408a70 at 0x408a70
-// position is a packed map cell x | y << 16 (NO_MESSAGE_POS: none). (Some of the original's callers leave more
-// values on the stack, from formatting the text; the function reads only these three.)
-/** Forwards a message of the given kind (MESSAGE_KIND) to the app's game-message display, if the app exists. */
+/**
+ * Forwards a message of the given kind (MESSAGE_KIND) to the app's game-message display, if the app exists.
+ *
+ * position is a packed map cell x | y << 16 (NO_MESSAGE_POS: none). (Some of the original's callers leave more
+ * values on the stack, from formatting the text; the function reads only these three.)
+ */
 export function postGameMessage(kind: number, position: number, text: CText | 0): void {
     if ((G.app as CApp | 0) !== 0) {
         G.app.showGameMessage(kind, text, position);
@@ -35,7 +38,6 @@ export function postGameMessage(kind: number, position: number, text: CText | 0)
 }
 
 // Original: sub_408a92 at 0x408a92
-// loop is read as a signed 16-bit value.
 /** Plays the app sound slot (loop read as int16), if the app exists. */
 export function playGameSound(slotIndex: number, loop: number): void {
     if ((G.app as CApp | 0) !== 0) {
@@ -53,7 +55,6 @@ export function stopGameSound(slotIndex: number): void {
 }
 
 // Original: sub_408be2 at 0x408be2
-// restart is read as a signed 16-bit value.
 /** Sets the CD audio music mode (restart read as int16). */
 export function setCdMusicMode(mode: number, restart: number) {
     const restartFlag = int16(restart);
@@ -135,8 +136,11 @@ export function destroyGlobalApp(): void {
 }
 
 // Original: sub_4192b0 at 0x4192b0
-// Registered as the window class's lpfnWndProc (address 0x4192b0).
-/** Main window procedure: forwards messages to the global app, else returns 0. */
+/**
+ * Main window procedure: forwards messages to the global app, else returns 0.
+ *
+ * Registered as the window class's lpfnWndProc (address 0x4192b0).
+ */
 export function mainWindowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: number | CGameObject | 0): number {
     if ((G.app as CApp | 0) !== 0) {
         return G.app.windowProc(hwnd, msg, wParam, lParam);
@@ -167,10 +171,13 @@ export const CMDLINE_OPTION = {
 };
 
 // Original: sub_41eae8 at 0x41eae8
-// Finds optionName in cmdLine and reads the following word (or "quoted string"), at most maxLength chars; with
-// maxLength null only checks that the option is there. (The original copies the value into a buffer it is given,
-// or none, and returns the status; on UNTERMINATED_QUOTE the buffer holds the characters read so far.)
-/** Finds an option in the command line: { status (CMDLINE_OPTION), value (its word or quoted value) }. */
+/**
+ * Finds an option in the command line: { status (CMDLINE_OPTION), value (its word or quoted value) }.
+ *
+ * Finds optionName in cmdLine and reads the following word (or "quoted string"), at most maxLength chars; with
+ * maxLength null only checks that the option is there. (The original copies the value into a buffer it is given,
+ * or none, and returns the status; on UNTERMINATED_QUOTE the buffer holds the characters read so far.)
+ */
 export function parseCommandLineOption(cmdLine: CText, optionName: string, maxLength: number | null): { status: number, value: string } {
     const bytes: number[] = [];
     const match = strstr(cmdLine, optionName);

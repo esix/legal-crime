@@ -43,9 +43,12 @@ export function getAppTicksPerSecond(): number {
 }
 
 // Original: sub_416790 at 0x416790
-// The game's scheduling period is one game hour: scheduled events advance hour by hour (roundUpToNextPeriod), and
-// durations in game hours are written as Math.imul(getMinutesPerHour(), hours).
-/** Returns 60, the number of game minutes in one game hour. */
+/**
+ * Returns 60, the number of game minutes in one game hour.
+ *
+ * The game's scheduling period is one game hour: scheduled events advance hour by hour (roundUpToNextPeriod), and
+ * durations in game hours are written as Math.imul(getMinutesPerHour(), hours).
+ */
 export function getMinutesPerHour(): number {
     return 60;
 }
@@ -78,9 +81,12 @@ export function isGameTimeEqual(firstTime: number, secondTime: number): number {
 }
 
 // Original: sub_429870 at 0x429870 (a CPtr method)
-// P * (time / P + 1), unsigned, with P = getMinutesPerHourIndirect() = 60. (The original reads the time from a CPtr
-// and stores the result in another.)
-/** Returns the next multiple of 60 minutes strictly above a game time. */
+/**
+ * Returns the next multiple of 60 minutes strictly above a game time.
+ *
+ * P * (time / P + 1), unsigned, with P = getMinutesPerHourIndirect() = 60. (The original reads the time from a CPtr
+ * and stores the result in another.)
+ */
 export function roundUpToNextPeriod(time: number): number {
     const periodA = getMinutesPerHourIndirect();
     const periodB = getMinutesPerHourIndirect();
@@ -89,8 +95,11 @@ export function roundUpToNextPeriod(time: number): number {
 }
 
 // Original: sub_402ce0 at 0x402ce0 (a CPtr method)
-// (time / P) * P with P = getWeekLengthMinutes(), unsigned.
-/** Returns a game time rounded down to a multiple of one week (10080 minutes). */
+/**
+ * Returns a game time rounded down to a multiple of one week (10080 minutes).
+ *
+ * (time / P) * P with P = getWeekLengthMinutes(), unsigned.
+ */
 export function roundDownToWeek(time: number): number {
     const weekLength = getWeekLengthMinutes();
     const divisor = getWeekLengthMinutes();
@@ -98,8 +107,11 @@ export function roundDownToWeek(time: number): number {
 }
 
 // Original: sub_402d30 at 0x402d30 (a CPtr method)
-// As roundDownToWeek but (time / P + 1) * P.
-/** Returns the next multiple of one week (10080 minutes) strictly above a game time. */
+/**
+ * Returns the next multiple of one week (10080 minutes) strictly above a game time.
+ *
+ * As roundDownToWeek but (time / P + 1) * P.
+ */
 export function roundUpToNextWeek(time: number): number {
     const weekLength = getWeekLengthMinutes();
     const divisor = getWeekLengthMinutes();

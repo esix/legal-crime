@@ -17,8 +17,11 @@ export function countPendingPackets(pendingList: CList<CPendingLobbyMessage>): n
 }
 
 // Original: sub_436cf0 at 0x436cf0
-// Same body as countPendingPackets.
-/** Returns the number of entries in the lobby player list. */
+/**
+ * Returns the number of entries in the lobby player list.
+ *
+ * Same body as countPendingPackets.
+ */
 export function countLobbyPlayers(playerList: CList<CLobbyPlayer>): number {
     return int16(playerList.getCount());
 }
@@ -91,8 +94,11 @@ export function destroyChatLineList(chatList: CList<CLobbyChatLine>): void {
 }
 
 // Original: sub_45f790 at 0x45f790
-// Trims head nodes while both line totals (with and without the head) exceed 10.
-/** Appends a word-wrapped chat line and trims old lines to keep at most 10 total. */
+/**
+ * Appends a word-wrapped chat line and trims old lines to keep at most 10 total.
+ *
+ * Trims head nodes while both line totals (with and without the head) exceed 10.
+ */
 export function addChatLine(chatList: CList<CLobbyChatLine>, text: string, messageId: number): void {
     if (!text) {
         return;
@@ -178,9 +184,12 @@ export function destroyPlayerList(playerList: CList<CLobbyPlayer>): void {
 }
 
 // Original: sub_45fb13 at 0x45fb13
-// Inserts before the first node whose name compares greater (LIST_INSERT.FRONT at the head, BEFORE otherwise);
-// appends (BACK) if there is none.
-/** Inserts a lobby player into the list in name order. */
+/**
+ * Inserts a lobby player into the list in name order.
+ *
+ * Inserts before the first node whose name compares greater (LIST_INSERT.FRONT at the head, BEFORE otherwise);
+ * appends (BACK) if there is none.
+ */
 export function insertPlayerSorted(playerList: CList<CLobbyPlayer>, player: CLobbyPlayer): void {
     let atHead = true;
     let item: CLobbyPlayer | 0 = playerList.moveFirst();
@@ -209,9 +218,12 @@ export function iteratePlayerList(playerList: CList<CLobbyPlayer>, first: number
 }
 
 // Original: sub_45fbe2 at 0x45fbe2
-// Offers the packet to every player; if none accepts it, builds a new CLobbyPlayer from it and inserts it in
-// name order.
-/** Updates the matching lobby player from a packet, or creates and inserts a new one. */
+/**
+ * Updates the matching lobby player from a packet, or creates and inserts a new one.
+ *
+ * Offers the packet to every player; if none accepts it, builds a new CLobbyPlayer from it and inserts it in
+ * name order.
+ */
 export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CDatagram): void {
     let msg: CDatagram | 0 = packet;
     let item: CLobbyPlayer | 0 = playerList.moveFirst();

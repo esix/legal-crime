@@ -10,33 +10,45 @@ import { BLOCK_TYPES, BLOCK_TYPE_COUNT, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_
 
 
 // Original: sub_4207d0 at 0x4207d0
-// BLOCK_TYPE_COUNT is 0x26.
-/** Returns the number of city block types (16-bit). */
+/**
+ * Returns the number of city block types (16-bit).
+ *
+ * BLOCK_TYPE_COUNT is 0x26.
+ */
 export function getBlockTypeCount(): number {
     // Divergence: returns the 16-bit value only; the original leaves stale upper bits, which its only caller ignores.
     return BLOCK_TYPE_COUNT;
 }
 
 // Original: sub_4207e0 at 0x4207e0
-// Only the low 16 bits of the block type are used. (The original's result keeps the upper half of type << 4, the
-// table offset; every caller reads only the low 16 bits.)
-/** Returns the cell width of a city block type from the block type table. */
+/**
+ * Returns the cell width of a city block type from the block type table.
+ *
+ * Only the low 16 bits of the block type are used. (The original's result keeps the upper half of type << 4, the
+ * table offset; every caller reads only the low 16 bits.)
+ */
 export function getBlockTypeWidth(blockType: number): number {
     return BLOCK_TYPES[int16(blockType)].width;
 }
 
 // Original: sub_4207f3 at 0x4207f3
-// Only the low 16 bits of the block type are used. (The original's result keeps the upper half of type << 4, the
-// table offset; every caller reads only the low 16 bits.)
-/** Returns the cell height of a city block type from the block type table. */
+/**
+ * Returns the cell height of a city block type from the block type table.
+ *
+ * Only the low 16 bits of the block type are used. (The original's result keeps the upper half of type << 4, the
+ * table offset; every caller reads only the low 16 bits.)
+ */
 export function getBlockTypeHeight(blockType: number): number {
     return BLOCK_TYPES[int16(blockType)].height;
 }
 
 // Original: sub_420806 at 0x420806
-// Stamps the block's character grid (BLOCK_TYPES[type].rows) into grid at (column, row);
-// returns 0 as soon as a destination byte is already non-zero, 1 when done. mapHeight is never read.
-/** Copies a block type's cell-code grid into a map grid; fails if a cell is occupied. */
+/**
+ * Copies a block type's cell-code grid into a map grid; fails if a cell is occupied.
+ *
+ * Stamps the block's character grid (BLOCK_TYPES[type].rows) into grid at (column, row);
+ * returns 0 as soon as a destination byte is already non-zero, 1 when done. mapHeight is never read.
+ */
 export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Array, rowStride: number, mapHeight: number, column: number, row: number): number {
     const baseRow = int16(row);
     const stride = int16(rowStride);
@@ -78,9 +90,11 @@ export function createEmptyLot(): CEmptyLot {
 }
 
 // Original: sub_4301d6 at 0x4301d6
-// The tags are the strings "BUIL", "ROAD" and "FRPL". (The factories are static data in the original; they are set
-// here too, before anything reads the table.)
-/** Fills the BUIL/ROAD/FRPL tag pointers (and factories) of the map object tag table. */
+/**
+ * Fills the BUIL/ROAD/FRPL tag pointers (and factories) of the map object tag table.
+ *
+ * (The factories are static data in the original; they are set here too, before anything reads the table.)
+ */
 export function initMapObjectTagTable(): void {
     G.mapObjectTagTable[0].factory = codePointer(createResidentialBuilding, 0x42fd50);
     G.mapObjectTagTable[1].factory = codePointer(createRoad, 0x42fd72);
