@@ -128,7 +128,7 @@ function findTargets(character: CCharacter): ScanTargets {
         // inner loop (row y)
         scanCell: {
           // only the low 16 bits are used
-          const maskX = int16(cellX - character.mobileCellPos + radius);
+          const maskX = int16(cellX - posX(character.mobileCellPos) + radius);
           const maskY = int16(cellY - posY(character.mobileCellPos) + radius);
           // In bounds: the mask holds (2R+1)^2 bytes for the maximum vision radius R, and the current
           // radius never exceeds R.
