@@ -26,11 +26,11 @@ import { G } from "../runtime/globals.ts";
 import { int16, NULL, uge, uint16, ult } from "../runtime/mem.ts";
 import { div, fromDouble, fromInt32, mul, sub } from "../runtime/x87.ts";
 import { playGameSound } from "./app.ts";
-import { advanceAnimation, drawMobile } from "./character/animation.ts";
-import { adjustHitPoints, arrest, attack, getMaxDamage, getMinDamage, isTargetInRange, onDestroyed } from "./character/combat.ts";
-import { canExecuteCommand, drawGroupPanel, drawInfoPanel, onObjectAction, hasCommandButton, isEnemyAt, issueHudCommand, issueHudCommandAtCell, issueOrderOnTarget, needsTargetCell, playEventSound } from "./character/commands.ts";
-import { scanSurroundings } from "./character/perception.ts";
-import { getSpriteId } from "./character/sprites.ts";
+import * as animation from "./character/animation.ts";
+import * as combat from "./character/combat.ts";
+import * as commands from "./character/commands.ts";
+import * as perception from "./character/perception.ts";
+import * as sprites from "./character/sprites.ts";
 import { ANIMATION_KIND, CGameObject, CMobileObject, CPtr, CUnitOrderCommand, DIRECTION, MOBILE_EVENT, NAME_KIND, SEEN_VISIBLE_MINUTES, setClass } from "./classes.ts";
 import { cString, crtFtoUint16, crtFtoUint16Of } from "./crt.ts";
 import { UNIT_TYPES } from "./gameData.ts";
@@ -388,7 +388,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Periodic vision and target scan (character/perception.ts). */
-    scanSurroundings() { scanSurroundings(this); }
+    scanSurroundings() { perception.scanSurroundings(this); }
 
     // Original: sub_42b3c0 at 0x42b3c0
     /**
@@ -440,10 +440,10 @@ export class CCharacter extends CMobileObject {
     }
 
     /** 1 if the target is in the vision mask, within the type's range and alive (character/combat.ts). */
-    isTargetInRange(target: CMapObject | 0) { return isTargetInRange(this, target); }
+    isTargetInRange(target: CMapObject | 0) { return combat.isTargetInRange(this, target); }
 
     /** Death: sound, carried money to the killer's owner, the death animation (character/combat.ts). */
-    onDestroyed(killer: CMapObject | 0): void { onDestroyed(this, killer); }
+    onDestroyed(killer: CMapObject | 0): void { combat.onDestroyed(this, killer); }
 
     // Original: sub_42bbb0 at 0x42bbb0
     /**
@@ -459,7 +459,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Takes damage or healing, resets the attack counters, records the hit time (character/combat.ts). */
-    adjustHitPoints(delta: number, source: CMapObject | 0) { adjustHitPoints(this, delta, source); }
+    adjustHitPoints(delta: number, source: CMapObject | 0) { combat.adjustHitPoints(this, delta, source); }
 
     // Original: sub_42bcf7 at 0x42bcf7
     /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
@@ -468,25 +468,25 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Paces the attack, fires through CMapObject.attack when ready, faces the target (character/combat.ts). */
-    attack(target: CMapObject): void { attack(this, target); }
+    attack(target: CMapObject): void { combat.attack(this, target); }
 
     /** Runs a HUD command that needs no target cell (character/commands.ts). */
-    issueHudCommand(commandId: number) { issueHudCommand(this, commandId); }
+    issueHudCommand(commandId: number) { commands.issueHudCommand(this, commandId); }
 
     /** 1 if the cell holds a hostile-owned building (HQ or business) or enemy unit (character/commands.ts). */
-    isEnemyAt(pos: number) { return isEnemyAt(this, pos); }
+    isEnemyAt(pos: number) { return commands.isEnemyAt(this, pos); }
 
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
-    issueHudCommandAtCell(commandId: number, cellPos: number) { issueHudCommandAtCell(this, commandId, cellPos); }
+    issueHudCommandAtCell(commandId: number, cellPos: number) { commands.issueHudCommandAtCell(this, commandId, cellPos); }
 
     /** A UNIT_COMMAND a player sends this unit: stand ground, disguise, arrest, buy (character/commands.ts). */
-    onObjectAction(eventCode: number, sender: CPlayer | 0) { onObjectAction(this, eventCode, sender); }
+    onObjectAction(eventCode: number, sender: CPlayer | 0) { commands.onObjectAction(this, eventCode, sender); }
 
     /**
      * The default order on a clicked object; the modifier picks the forced one (character/commands.ts, which also
      * says why a car ignores most of these orders).
      */
-    issueOrderOnTarget(target: CMapObject, modifier: number) { issueOrderOnTarget(this, target, modifier); }
+    issueOrderOnTarget(target: CMapObject, modifier: number) { commands.issueOrderOnTarget(this, target, modifier); }
 
     // Original: sub_42c868 at 0x42c868
     // Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16.
@@ -495,10 +495,10 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Minimum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */
-    getMinDamage(target: CMapObject) { return getMinDamage(this, target); }
+    getMinDamage(target: CMapObject) { return combat.getMinDamage(this, target); }
 
     /** Maximum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */
-    getMaxDamage(target: CMapObject) { return getMaxDamage(this, target); }
+    getMaxDamage(target: CMapObject) { return combat.getMaxDamage(this, target); }
 
     // Original: sub_42ca30 at 0x42ca30
     // distance is never read. Shooting from a car scales the value by 0.2.
@@ -527,10 +527,10 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Returns 1 if the given command id may be executed by this unit now (character/commands.ts). */
-    canExecuteCommand(commandId: number) { return canExecuteCommand(this, commandId); }
+    canExecuteCommand(commandId: number) { return commands.canExecuteCommand(this, commandId); }
 
     /** Returns 1 if the command panel shows the button for this command id (character/commands.ts). */
-    hasCommandButton(commandId: number) { return hasCommandButton(this, commandId); }
+    hasCommandButton(commandId: number) { return commands.hasCommandButton(this, commandId); }
 
     // Original: sub_42ced7 at 0x42ced7
     /** Returns 1 if the exposure time is the INFORMANT_EXPOSED_TIME sentinel. */
@@ -540,19 +540,19 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Plays the unit's voice for a SOUND_EVENT (character/commands.ts). */
-    playEventSound(eventId: number) { playEventSound(this, eventId); }
+    playEventSound(eventId: number) { commands.playEventSound(this, eventId); }
 
     /** Fills the HUD buttons and portrait of the info panel for this unit (character/commands.ts). */
-    drawInfoPanel(surface: CTileSet, shiftHeld: number) { drawInfoPanel(this, surface, shiftHeld); }
+    drawInfoPanel(surface: CTileSet, shiftHeld: number) { commands.drawInfoPanel(this, surface, shiftHeld); }
 
     /** Fills the HUD buttons of the group panel for this unit (character/commands.ts). */
-    drawGroupPanel(surface: CTileSet, shiftHeld: number) { drawGroupPanel(this, surface, shiftHeld); }
+    drawGroupPanel(surface: CTileSet, shiftHeld: number) { commands.drawGroupPanel(this, surface, shiftHeld); }
 
     /** 1 if the HUD command needs a target cell (see CMapObject.needsTargetCell) (character/commands.ts). */
-    needsTargetCell(commandId: number) { return needsTargetCell(this, commandId); }
+    needsTargetCell(commandId: number) { return commands.needsTargetCell(this, commandId); }
 
     /** Sprite index for the current state (character/sprites.ts). */
-    getSpriteId() { return getSpriteId(this); }
+    getSpriteId() { return sprites.getSpriteId(this); }
 
     // Original: sub_42e385 at 0x42e385
     // Walking units (actionState 1..4) use one per-type radius, other living units another; a dying unit's
@@ -611,7 +611,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Zeroes HP, cancels the command, posts NOTIFY.UNIT_REMOVED, leaves the world (character/combat.ts). */
-    arrest() { arrest(this); }
+    arrest() { combat.arrest(this); }
 
     // Original: sub_42e4f3 at 0x42e4f3
     /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
@@ -694,10 +694,10 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Animation tick (character/animation.ts). */
-    advanceAnimation(tileSet: CTileSet, force: number): void { advanceAnimation(this, tileSet, force); }
+    advanceAnimation(tileSet: CTileSet, force: number): void { animation.advanceAnimation(this, tileSet, force); }
 
     /** Draws the unit at (drawX, drawY) (character/animation.ts). */
-    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { drawMobile(this, tileSet, drawX, drawY, animate); }
+    drawMobile(tileSet: CTileSet, drawX: number, drawY: number, animate: number) { animation.drawMobile(this, tileSet, drawX, drawY, animate); }
 
     // Original: sub_42eb70 at 0x42eb70
     // Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId().
