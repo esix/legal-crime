@@ -12,7 +12,8 @@ interface IllegalBuildingSprites {
     trainingCenter: number;
     collectionCenter: number;
     fortification: number;
-    other: number;                   // illegal kind 5 (support), and anything above 4; also gives the frame count
+    other: number;                   // a racket category with illegal kind 5 or above (no shipped type: the support
+                                     // rows, kind 5, are picked by category); also gives the frame count
     bootlegging: number;
     entertainment: number;
     gambling: number;
@@ -30,13 +31,14 @@ const ALLY_SPRITES: IllegalBuildingSprites = {
     trainingCenter: 0xd97, collectionCenter: 0xd9b, fortification: 0xdab, other: 0x9d3,
     bootlegging: 0xda7, entertainment: 0xda3, gambling: 0xd9f, troubleshooting: 0xdab,
 };
-// While the block's brownout runs (any relation; drawn with frame -1).
+// While the block's brownout runs, for an owned business seen as SELF, ENEMY or ALLY (drawn with frame -1); an unowned
+// business ignores the brownout.
 const BROWNOUT_SPRITES: IllegalBuildingSprites = {
     trainingCenter: 0xd98, collectionCenter: 0xd9c, fortification: 0xdac, other: 0xd88,
     bootlegging: 0xda8, entertainment: 0xda4, gambling: 0xda0, troubleshooting: 0xdac,
 };
 
-// The building sprite of a legal business, drawn for any relation while the block's brownout runs (frame -1).
+// The building sprite of a legal business while the block's brownout runs, for SELF, ENEMY and ALLY (frame -1).
 const LEGAL_BROWNOUT_SPRITE = 0xd87;
 // What an owned business draws by localRelation: its legal sprite or illegal set, and the original's idiv site of each
 // animation step (for the divide fault).
@@ -101,7 +103,7 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
     tileDrawer.drawSprite(brownoutSprite, x, (y + BUILDING_Y_OFFSET) | 0, -1);
     return;
   }
-  // Without an active collector the local player's own building does not animate.
+  // While collectorActive is 0 (its owner's collector was lost) the local player's own building is drawn with frame 0.
   const frame = (relation === RELATION.SELF && building.collectorActive === 0) ? 0 : building.buildingAnimFrame;
   const sprite = isLegal ? sprites.legal : pickIllegalBuildingSprite(building, sprites.illegal);
   tileDrawer.drawSprite(sprite, x, (y + BUILDING_Y_OFFSET) | 0, frame);

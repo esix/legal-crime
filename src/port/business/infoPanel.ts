@@ -91,7 +91,8 @@ function fillBusinessTypeMenu(building: CBusinessBuilding) {
 
 // Part of drawBusinessInfoPanel (sub_421370): the buttons of the local player's idle building. A legal business offers
 // the five business type menus; an illegal one offers repair while damaged, or sale at full hit points; a training
-// centre that is not yet the recruit base offers "Set as primary training center" while idle or recruiting.
+// centre that is not yet the recruit base offers "Set as primary training center" (its isIdleOrRecruiting test always
+// passes: the panel calls this only for a building with no command).
 function fillOwnBuildingButtons(building: CBusinessBuilding) {
   if (building.getIllegalKind() === ILLEGAL_KIND.LEGAL) {
     setGameHudButton(BUILDING_COMMAND.MENU_BOOTLEGGING, 0, HUD_SPRITE.BOOTLEGGING, G.stringTable.getString(TEXT_GROUP.BUSINESS, 1), 0x72);   // "Upgrade to Bootlegging biz"

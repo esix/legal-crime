@@ -289,11 +289,12 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
 
-    // Original: sub_421e40 at 0x421e40
-    // The object actions of issueHudCommand, BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL the business (owner gets half
-    // the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the owner's recruit base,
-    // CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the sender's favours). (The
-    // original switches through a jump table on id - 0xb; other ids return at once.)
+    // Original: sub_421e40 at 0x421e40 The object actions (CObjectActionCommand), BUILDING_COMMAND ids 0xb..0xe
+    // (16-bit): SELL, SET_TRAINING_CENTER and DEMOLISH come from issueHudCommand, CANCEL_RECRUIT from the recruit panel
+    // (gameScreen/mouse.ts). SELL the business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER
+    // makes a training centre the owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH
+    // destroys it (paid with the sender's
+    // favours). (The original switches through a jump table on id - 0xb; other ids return at once.)
     onObjectAction(eventCode: number, sender: CPlayer | 0) {
       switch (int16(eventCode)) {
         case BUILDING_COMMAND.SELL: {
@@ -931,7 +932,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
     // (from 0x42101f). Each slot adds income / INCOME_WEEK_DIVISOR of a positive weekly income (while no brownout runs in
-    // the block, no command runs and a collector is active); the same share of a negative income is paid by the owner.
+    // the block, no command runs and collectorActive is set); the same share of a negative income is paid by the owner.
     // Reschedules for the next slot with a random jitter. Returns 1.
     private onIncomeSlotEvent() {
       const nowValue = this.world.getGameTimeValue() >>> 0;

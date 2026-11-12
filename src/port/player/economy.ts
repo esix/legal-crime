@@ -13,7 +13,7 @@
 //   computeIncomeWithoutOwnerBonus()  computeIncome without the owner's multiplier.
 //   accumulatedIncome          CBusinessBuilding: money earned and not yet collected. Each income slot
 //                              (BUSINESS_EVENT.INCOME_SLOT, about 458 a week) of a type with a positive table income
-//                              adds computeIncome() / 441, if a collector is active, no brownout runs in the block and
+//                              adds computeIncome() / 441, if collectorActive is set, no brownout runs in the block and
 //                              the building runs no command (its own currentCommand slot: a repair, an upgrade or a
 //                              recruitment); for a type with a negative table income the owner pays
 //                              -computeIncome() / 441 per slot instead (spendMoney), with none of these tests.
@@ -38,8 +38,10 @@
 //   kindIncome[kind]           CPlayer, set below: computeIncomeWithoutOwnerBonus() of the counted businesses, per
 //                              illegal kind; a kind's market share is the player's kindIncome over all players' (a
 //                              total of at least MIN_MARKET_TOTAL).
-// A counted business is one of the player's that has an active collector, no brownout in its block and no command in
-// its own currentCommand slot (a repair, an upgrade or a recruitment).
+// A counted business is one of the player's with collectorActive set, no brownout in its block and no command in its
+// own currentCommand slot (a repair, an upgrade or a recruitment). collectorActive is the block's collector record for
+// the owner, copied by the business's hourly SCAN (getCollectorStatusFor): 0 only while the owner's collector is lost
+// (from onCollectorLost until a collector starts again), and 1 when the block has no record for the owner.
 // Not ported: the original's sub_430fc6 (police heat / relief lookups, CPlayer vtable slot 0xb0) is never called.
 // <imports>
 import { int16 } from "../../runtime/mem.ts";
@@ -79,8 +81,8 @@ const MIN_MARKET_TOTAL = 5000000;
  *   the factors: RUMOUR_INCOME_FACTOR and INVESTIGATION_INCOME_FACTOR while they run, and
  *   LEGALIZATION_INCOME_FACTOR[legalization level]
  *   share: the kind's income before the multiplier / all players' total for the kind (at least MIN_MARKET_TOTAL)
- * Only businesses that have a collector, no brownout and no command count for net and gross income and the shares. See
- * INCOME_WEEK_DIVISOR in CBusinessBuilding.ts for what a business then really accrues.
+ * Only counted businesses (collectorActive set, no brownout, no command) count for net and gross income and the shares.
+ * See INCOME_WEEK_DIVISOR in CBusinessBuilding.ts for what a business then really accrues.
  */
 export function recomputeEconomy(player: CPlayer) {
   let net = 0;
@@ -134,17 +136,16 @@ function addBusinessIncome(player: CPlayer, net: number) {
             player.grossIncome = (player.grossIncome + business.computeIncome()) | 0;
             const baseIncome = business.computeIncomeWithoutOwnerBonus();
             const kind = business.getIllegalKind();
-            // Original bug: the index is getIllegalKind(), with no range check, and it can be 5
-            // (ILLEGAL_KIND.SUPPORT): an owned, finished training centre, collection centre or fortification with an
-            // active collector in a block without a brownout passes every test above. The original (sub_430c30) then
-            // writes past the 5-element arrays: kindIncome[5] is kindBuildingCount[0] (+= the negative upkeep) and
-            // kindBuildingCount[5] is kindMarketShare[0] (+1 on its float bits). The typed arrays here drop both
-            // writes. Nothing observes the difference: kindMarketShare[0] is rewritten by computeMarketShares before
-            // any read (the total is at least MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for
-            // the LEGAL multiplier, whose step table is all 1.0 and which is then set to 1. Only the constructor,
-            // recomputeEconomy (which zeroes it first) and this function write kindBuildingCount (+0xe4);
-            // computeMarketShares reads it. Only the value left in kindBuildingCount[0] between recomputes differs
-            // (legal count + upkeep there, legal count here).
+            // Original bug: the index is getIllegalKind(), with no range check, and it can be 5 (ILLEGAL_KIND.SUPPORT):
+            // an owned, finished training centre, collection centre or fortification with collectorActive set in a
+            // block without a brownout passes every test above. The original (sub_430c30) then writes past the
+            // 5-element arrays: kindIncome[5] is kindBuildingCount[0] (+= the negative upkeep) and kindBuildingCount[5]
+            // is kindMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing observes
+            // the difference: kindMarketShare[0] is rewritten by computeMarketShares before any read (the total is at
+            // least MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for the LEGAL multiplier, whose
+            // step table is all 1.0 and which is then set to 1. Only the constructor, recomputeEconomy (which zeroes it
+            // first) and this function write kindBuildingCount (+0xe4); computeMarketShares reads it. Only the value
+            // left in kindBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
             player.kindIncome[kind] = (player.kindIncome[kind] + baseIncome) | 0;
             const sameKind = business.getIllegalKind();
             player.kindBuildingCount[sameKind] = (player.kindBuildingCount[sameKind] + 1) | 0;

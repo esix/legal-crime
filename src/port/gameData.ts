@@ -177,8 +177,9 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 //     table in CAIPlayer.chooseBusinessType's comment).
 //   - For a legal row the income also sets the capture chance (CAPTURE_CHANCE_CURVE in business/capture.ts); an illegal
 //     business falls only below 15% hit points. Collectors skip types with income 0 (CCollectorCommand).
-//   - A row of kind 5 must have a negative income: a positive one reaches getKindMultiplier(5), past the 5-element
-//     array (the next field in the original; undefined here, which fromDouble turns into an infinite factor, no error).
+//   - A row of kind 5 must have a negative income: 0 or a positive one reaches getKindMultiplier(5), past the 5-element
+//     array (the next field in the original; undefined here, which fromDouble turns into an infinite factor, no error;
+//     times a positive income it is Infinity, times 0 a NaN, and crtFtol makes either 0x80000000).
 //   - Income 0 stops a building's INCOME_SLOT and WEEKLY_RESET timers for good, even after it converts to a paying type
 //     (CBusinessBuilding.onTimerEvent).
 export interface BusinessType {

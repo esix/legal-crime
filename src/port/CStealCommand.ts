@@ -1,6 +1,6 @@
-// Order for a unit to steal money: at an enemy business or HQ the unit takes the money; at its own HQ (or own
-// collection centre) it hands the carried money to its owner. Extends CUnitOrderCommand, no fields of its own;
-// Execute is inherited. Factory id 0x28.
+// Order for a unit to steal money: at another player's business or HQ (an ally's too) the unit takes the money; at its
+// own HQ (or own collection centre) it hands the carried money to its owner. Extends CUnitOrderCommand, no fields of
+// its own; Execute is inherited. Factory id 0x28.
 // Original: vtable 0x4855a8, size 0x60.
 // <imports>
 import { G } from "../runtime/globals.ts";
