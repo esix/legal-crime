@@ -522,11 +522,11 @@ export class CWorld {
     // Original: sub_43aef0 at 0x43aef0
     /**
      * Returns the per-category object list (a CObList) at listIndex. With a WORLD_LIST constant the list is typed by
-     * WorldListItems; with a computed index it is untyped.
+     * WorldListItems; with a computed index it holds any of the categories' items.
      */
     getCategoryList<K extends keyof WorldListItems>(listIndex: K): CObList<WorldListItems[K]>;
-    getCategoryList(listIndex: number): CObList;
-    getCategoryList(listIndex: number): CObList {
+    getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition>;
+    getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition> {
         return this.categoryLists[listIndex];
     }
 
@@ -999,7 +999,7 @@ export class CWorld {
     /** Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags. */
     private initCoreState(startsOwnTurns: number) {
         // 16 CObLists, constructor at 0x414bc0
-        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList) => list.initObList(), 0);
+        crtVecCtor(this.categoryLists, 0x14, 0x10, (list: CObList<CGameObject | CVictoryCondition>) => list.initObList(), 0);
         this.gameTime.clearValue();
         setClass(this, CWorld);
         this.cellGridRows = 0;
@@ -1246,8 +1246,8 @@ export class CWorld {
 // Original: sub_43c300 at 0x43c300
 // Called only from the CWorld destructor. Uses the CObList deleting destructor at 0x414c40.
 /** Destroys the world's 16 embedded CObList elements. */
-export function destroyWorldObListArray(obLists: CObList[]) {
-    crtVecDtor(obLists, 0x14, 0x10, (list: CObList, flags: number) => list.destroyList(flags));
+export function destroyWorldObListArray(obLists: CObList<CGameObject | CVictoryCondition>[]) {
+    crtVecDtor(obLists, 0x14, 0x10, (list: CObList<CGameObject | CVictoryCondition>, flags: number) => list.destroyList(flags));
     return;
 }
 

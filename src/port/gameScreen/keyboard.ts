@@ -16,7 +16,7 @@ import { centerViewOnCell } from "./mapView.ts";
 import { UNIT_GROUP_COUNT, toggleObjectSelection } from "./selection.ts";
 import { openSubWindow } from "./subWindows.ts";
 // </imports>
-import type { CGameScreen, CLocalPlayer } from "../classes.ts";
+import type { CCharacter, CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
 
 // The action of each hotkey (the original's jump table holds the address of each action's code block).
 const KEY_ACTION = {
@@ -348,7 +348,7 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   }
   if (entry.isMobileObject() !== 0) {
     if (entry.getOwner() === screen.world.getLocalPlayer()) {
-      if (entry.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+      if ((entry as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {   // a mobile of the local player is a CCharacter
         playGameSound(SOUND.CLICK, 0);
         const grp = screen.unitGroups[groupIdx];
         if (grp.seek(LIST_OP.FIRST, 0) !== 0) {
@@ -356,7 +356,7 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
             grp.removeCurrent();
           } while (grp.seek(LIST_OP.FIRST, 0) !== 0);
         }
-        if (entry !== 0) {
+        if ((entry as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
           const targetGroup = screen.unitGroups[groupIdx];
           const allGroups = screen.unitGroups;
           const selList = screen.selectionList;
@@ -436,7 +436,7 @@ function recallUnitGroup(screen: CGameScreen, groupIdx: number) {
   if (isKeyDown(VK_SHIFT)) {
     centerViewOnCell(screen, entry.getPosition());
   }
-  if (entry !== 0) {
+  if ((entry as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
     const recallGroup = screen.unitGroups[groupIdx];
     do {
       toggleObjectSelection(screen, entry);

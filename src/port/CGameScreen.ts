@@ -5,7 +5,8 @@
 // hudButtons is one array of 18 CHudButton: [0..5] are the large buttons, [6..17] the small ones (the
 // original constructs and destroys the two ranges separately; this.hudButtons.slice(6) is the small ones).
 // unitGroups is an array of 10 CObList; selectionList is an embedded CObList iterated with seek(LIST_OP.FIRST, 0)
-// and seek(LIST_OP.NEXT, 0). colorTable is the u16[10] colour table.
+// and seek(LIST_OP.NEXT, 0). Both hold map objects; their users test isMobileObject / isStaticObject / getKind before
+// calling a subclass method. colorTable is the u16[10] colour table.
 // Window-message coordinates are dwords whose low 16 bits are the coordinate; callees read only the low word.
 // G.app is the application object, G.stringTable the string table.
 // Original: size 0xaf4, no vtable.
@@ -50,7 +51,7 @@ import { LIST_OP, WORLD_LIST } from "./ids.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { appendErrorLog } from "./textLog.ts";
 // </imports>
-import type { CGameObject, CLocalPlayer, CMapObject, CWorld } from "./classes.ts";
+import type { CGameObject, CLocalPlayer, CMapObject, CMobileObject, CWorld } from "./classes.ts";
 import type { Display, Surface } from "../host/display.ts";
 import type { CText } from "../runtime/mem.ts";
 
@@ -86,7 +87,7 @@ export class CGameScreen {
     scrollX = 0;                                                       // +0x8ac
     scrollY = 0;                                                       // +0x8b0
     world: CWorld = NULL;                                              // +0x8b4 set by the constructor (the world exists before the game screen)
-    selectionList = new CObList();                                     // +0x8b8 CObList
+    selectionList: CObList<CMapObject> = new CObList();                // +0x8b8 CObList
     rubberBandState = 0;                                               // +0x8cc
     rubberBandStartX = 0;                                              // +0x8d0
     rubberBandStartY = 0;                                              // +0x8d4
@@ -114,7 +115,7 @@ export class CGameScreen {
     textEntryWidget: CTextWidget | 0 = 0;                              // +0x93c
     hoveredMenuButton = 0;                                             // +0x940
     allyWindow: CAllyWindow | 0 = 0;                                   // +0x944
-    unitGroups = Array.from({ length: 10 }, () => new CObList());      // +0x948 CObList[10]
+    unitGroups: CObList<CMapObject>[] = Array.from({ length: 10 }, () => new CObList());   // +0x948 CObList[10]
     selectedGroupNumber = 0;                                           // +0xa10
     messageSendWindow: CMessageSendWindow | 0 = 0;                     // +0xa14
     textEntryMode = 0;                                                 // +0xa18 int16
@@ -219,7 +220,7 @@ export class CGameScreen {
       setClass(selList, CObList);
       this.messageLog.initMsgLog();
       // Construct the 10 unit-group lists.
-      crtVecCtor(this.unitGroups, 0x14, UNIT_GROUP_COUNT, (list: CObList) => list.initObList(), 0);
+      crtVecCtor(this.unitGroups, 0x14, UNIT_GROUP_COUNT, (list: CObList<CMapObject>) => list.initObList(), 0);
     }
 
     // initGameScreen: gives each HUD button its id (its index) and rectangle: 0x2b square for the large ones, 0x1e for
@@ -615,7 +616,7 @@ function pruneSelection(screen: CGameScreen) {
       let removeIt = false;
       if (selected.isMobileObject() !== 0) {
         // Only mobile objects reach this call; their getHostObject takes no arguments.
-        const host = selected.getHostObject();
+        const host = (selected as CMobileObject).getHostObject();
         if (host.isVisible() === 0 || selected.isAlive() === 0) {
           removeIt = true;
         }
@@ -807,8 +808,8 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
 // Original: sub_414be0 at 0x414be0
 // Array destructor of the game screen's 10 unit-group lists.
 /** Destroys the game screen's 10 unit-group CObList elements. */
-export function destroyUnitGroupLists(groupLists: CObList[]) {
-  crtVecDtor(groupLists, 0x14, UNIT_GROUP_COUNT, (list: CObList, flags: number) => list.destroyList(flags));
+export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
+  crtVecDtor(groupLists, 0x14, UNIT_GROUP_COUNT, (list: CObList<CMapObject>, flags: number) => list.destroyList(flags));
 }
 
 // Original: sub_414c00 at 0x414c00

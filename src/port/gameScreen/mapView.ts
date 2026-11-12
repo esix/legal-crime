@@ -14,7 +14,7 @@ import { MAP_VIEW, TILE } from "./layout.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
 import type { PackedPos } from "../world/pos.ts";
 // </imports>
-import type { CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
+import type { CCharacter, CGameScreen, CMapObject, CMobileObject, CStaticObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 
 // Original: sub_414a30 at 0x414a30
@@ -62,9 +62,9 @@ export function screenToCell(screen: CGameScreen, screenX: number, screenY: numb
 // the cells), or 0.
 // cell holds a packed cell coordinate (x low 16 bits, y high 16 bits).
 /** Returns the map object under the screen point (contents too when skipContents is 0), or 0. */
-export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY: number, skipContents: number) {
-    let cellObj = 0;
-    let candidate = 0;
+export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY: number, skipContents: number): CMapObject | 0 {
+    let cellObj: CStaticObject | 0 = 0;
+    let candidate: CMapObject | 0 = 0;
     let step = 0;
     const worldY = (screenY - screen.mapViewTop + screen.scrollY) | 0;
     const worldX = (screenX - screen.mapViewLeft + screen.scrollX) | 0;
@@ -81,8 +81,8 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
     if (int16(screen.world.getMapHeight()) <= posY(cell)) {
         return cellObj;
     }
-    // any: a cell's static object, then the mobiles in it
-    let obj: any = screen.world.getObjectById(screen.world.getCellObjectId(cell));
+    // a cell's static object, then the mobiles in it
+    let obj: CStaticObject | CMobileObject | 0 = screen.world.getObjectById(screen.world.getCellObjectId(cell)) as CStaticObject;
     if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN) {
         candidate = obj;
     }
@@ -96,7 +96,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
         while (obj !== 0) {
             if ((obj.getLocalRelation() | 0) !== RELATION.UNSEEN) {
                 if ((obj.getKind() | 0) === KIND.CHARACTER) {
-                    if ((obj.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
+                    if (((obj as CCharacter).getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                         return obj;
                     }
                     candidate = obj;
@@ -122,7 +122,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
         }
         stepX = (1 - stepX) | 0;
         if (screen.world.isCellInMapBounds(cell) !== 0) {
-            obj = screen.world.getObjectById(screen.world.getCellObjectId(cell));
+            obj = screen.world.getObjectById(screen.world.getCellObjectId(cell)) as CStaticObject;
             ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, cell));
             if ((obj.getPickHeight() | 0) > ((Math.imul(step, TILE.halfHeight) + yOffset) | 0)) {
                 if ((obj.getKind() | 0) === KIND.HQ && (obj.getLocalRelation() | 0) !== RELATION.UNSEEN && candidate === 0) {
@@ -143,7 +143,7 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
                         if ((obj.getKind() | 0) !== KIND.CHARACTER) {
                             return obj;
                         }
-                        if ((obj.getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
+                        if (((obj as CCharacter).getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
                             return obj;
                         }
                         candidate = obj;
@@ -399,7 +399,7 @@ function drawSelectionMarkers(screen: CGameScreen) {
   if (selected !== 0) {
     do {
       const point = objectDrawPoint(screen, selected, -1, 2);
-      selected.drawSelectionMarker(screen.sprites, point.x, point.y, screen.isAnimFrameDue);
+      selected.drawSelectionMarker(screen.sprites as CTileSet, point.x, point.y, screen.isAnimFrameDue);
       selected = selList.seek(LIST_OP.NEXT, 0);
     } while (selected !== 0);
   }

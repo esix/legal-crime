@@ -20,7 +20,7 @@ import { cellToScreen, centerViewOnCell, findObjectAtScreen } from "./mapView.ts
 import { selectOnly, toggleObjectSelection } from "./selection.ts";
 import { SUB_WINDOW_FIELDS, closeSubWindow, openSubWindow } from "./subWindows.ts";
 // </imports>
-import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CStaticObject } from "../classes.ts";
+import type { CBusinessBuilding, CGameScreen, CHotelHQ, CLocalPlayer, CMapObject, CStaticObject } from "../classes.ts";
 
 // Mouse click on a large button: the cursor of the armed command, by unit command id - 1 (ids 1..6; the original's
 // jump table at 0x4771e8 holds the address of each setCursor call). Any other id shows CURSOR.GOTO.
@@ -322,7 +322,7 @@ function clickCommandButtons(screen: CGameScreen, x: number, y: number): number 
         G.app.setCursor(ugt(cursorIndex, 5) ? CURSOR.GOTO : CURSOR_BY_COMMAND[cursorIndex]);
         shouldDisarm = 0;
       } else {
-        if (unit !== 0) {
+        if ((unit as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
           const issueBtn = screen.hudButtons[k];
           do {
             // getCommandCode returns only 16 bits (the original's upper half is stale); every possible callee reads only
@@ -641,7 +641,7 @@ function finishClickSelection(screen: CGameScreen, mx: number, mouseY: number, k
       clicked = 0;
     }
     if ((keyFlags & MK_SHIFT) !== 0 && canAddToSelection !== 0) {
-      toggleObjectSelection(screen, clicked);
+      toggleObjectSelection(screen, clicked as CMapObject);   // canAddToSelection is 0 where clicked was cleared
     } else {
       selectOnly(screen, clicked);
     }
@@ -819,7 +819,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     }
     do {
       const cell = screen.world.getCellObjectId(packPos(cellX, cellY));
-      const target = screen.world.getObjectById(cell);
+      const target = screen.world.getObjectById(cell) as CStaticObject;
       unit.issueOrderOnTarget(target, shiftHeld);
       unit = screen.selectionList.seek(LIST_OP.NEXT, 0);
     } while (unit !== 0);

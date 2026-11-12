@@ -8,7 +8,7 @@ import { LIST_INSERT, LIST_OP, NOTIFY, UNIT_TYPE, WORLD_LIST } from "../ids.ts";
 import { appendErrorLog } from "../textLog.ts";
 import { centerViewOnCell } from "./mapView.ts";
 // </imports>
-import type { CCharacter, CGameObject, CGameScreen, CMapObject, CPlayer } from "../classes.ts";
+import type { CGameObject, CGameScreen, CMapObject, CPlayer } from "../classes.ts";
 
 // The number of unit groups (CGameScreen.unitGroups, Ctrl+0..9).
 export const UNIT_GROUP_COUNT = 0xa;
@@ -36,7 +36,7 @@ export function selectOnly(screen: CGameScreen, object: CMapObject | 0) {
 // Original: sub_409b84 at 0x409b84
 // Toggles the object's membership in the selection list.
 /** Adds the object to the selection list or removes it if already selected. */
-export function toggleObjectSelection(screen: CGameScreen, object: CCharacter) {
+export function toggleObjectSelection(screen: CGameScreen, object: CMapObject) {
   const selection = screen.selectionList;
   let selected = selection.seek(LIST_OP.FIRST, 0);
   if (selected !== 0 && object !== selected) {
@@ -56,7 +56,7 @@ export function toggleObjectSelection(screen: CGameScreen, object: CCharacter) {
 
 // Original: sub_4144e2 at 0x4144e2
 /** Removes the object from the selection list if present, resetting state when it becomes empty. */
-export function deselectObject(screen: CGameScreen, object: CCharacter) {
+export function deselectObject(screen: CGameScreen, object: CMapObject) {
   const selList = screen.selectionList;
   let item = selList.seek(LIST_OP.FIRST, 0);
   if (item !== 0 && object !== item) {
@@ -84,7 +84,7 @@ export function deselectObject(screen: CGameScreen, object: CCharacter) {
 /** On object-change message: drops it from selection/groups by flags and may notify the network. */
 export function handleObjectNotification(screen: CGameScreen, flags: number, object: CGameObject | 0): void {
   if ((flags & (NOTIFY.UNIT_REMOVED | NOTIFY.BUILDING_DESTROYED)) !== 0) {
-    deselectObject(screen, object as CCharacter);
+    deselectObject(screen, object as CMapObject);
     if ((flags & NOTIFY.UNIT_REMOVED) !== 0) {
       for (let groupIdx = 0; groupIdx < UNIT_GROUP_COUNT; groupIdx++) {
         const group = screen.unitGroups[groupIdx];

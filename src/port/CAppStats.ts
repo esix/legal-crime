@@ -202,7 +202,7 @@ function compactHistoryColumns(stats: CAppStats) {
 
 // recordSamples: one sample of every tracked player into the current column (a running average over the column's
 // samples).
-function sampleTrackedPlayers(stats: CAppStats, world: CWorld, playerList: CObList) {
+function sampleTrackedPlayers(stats: CAppStats, world: CWorld, playerList: CObList<CPlayer>) {
   let playerObj: CPlayer | 0;
   let row = 0;
   do {

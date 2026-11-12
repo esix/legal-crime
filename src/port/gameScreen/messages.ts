@@ -19,7 +19,7 @@ import { cellToScreen, findObjectAtScreen, viewX, viewY } from "./mapView.ts";
 import { ALIGN_CENTER, FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
 import type { PackedPos } from "../world/pos.ts";
 // </imports>
-import type { CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
+import type { CGameScreen, CLocalPlayer, CMapObject, CMobileObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CText } from "../../runtime/mem.ts";
 
@@ -276,7 +276,7 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
         case RELATION.ENEMY: {
           const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ENEMY);
           if (armedText !== null) textBuf = armedText;
-          const owner = hovered.getHostObject();
+          const owner = (hovered as CMobileObject).getHostObject();
           if (owner.isVisible() === 0) break L_tail;
           tail = TEXT_COLOR.RED + ALIGN_CENTER;
           break;
@@ -284,7 +284,7 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
         case RELATION.ALLY: {
           const armedText = formatArmedCommandText(screen, hovered, ARMED_COMMAND_TEXTS.UNIT_ALLY);
           if (armedText !== null) textBuf = armedText;
-          const owner = hovered.getHostObject();
+          const owner = (hovered as CMobileObject).getHostObject();
           if (owner.isVisible() === 0) break L_tail;
           tail = TEXT_COLOR.PALE_YELLOW + ALIGN_CENTER;
           break;

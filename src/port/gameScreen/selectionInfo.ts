@@ -15,15 +15,12 @@ import { TEXT_GROUP } from "../textGroups.ts";
 import { HUD } from "./layout.ts";
 import { FONT, TEXT_COLOR, showShadowedText } from "../textStyle.ts";
 // </imports>
-import type { CGameScreen, CLocalPlayer } from "../classes.ts";
+import type { CBusinessBuilding, CCharacter, CCityBlock, CCommand, CGameScreen, CLocalPlayer, CMapObject } from "../classes.ts";
 import type { Surface } from "../../host/display.ts";
 import type { CText } from "../../runtime/mem.ts";
 
 const DEFAULT_PROGRESS = 50;                // progress shown instead of NO_PROGRESS
 const PROGRESS_BAR_WIDTH = 252;             // command progress bar width in pixels at progress 1
-
-// any: selectionList is an untyped CObList. A unit or a building; the kind tests below pick the methods each may call.
-type SelectedObject = any;
 
 // The info panel's text column, and the y of each of its lines.
 const INFO_TEXT_X = 0x140;
@@ -73,16 +70,16 @@ function drawStatusLine(text: string, relation: number, maxRelation: number) {
 }
 
 // drawSelectionInfo: the status line of a unit or a business, or the HQ lines.
-function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, selected: SelectedObject) {
+function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
   let sharePercent: number;
   if (selected.isMobileObject() !== 0) {
     const kind = selected.getKind();
     if (kind === KIND.CHARACTER) {
-      const unitType = selected.getUnitType();
+      const unitType = (selected as CCharacter).getUnitType();
       // sprintf with the string as format, no arguments
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, unitType > 0xc ? 0xb : UNIT_NAME_TEXT[unitType]));
-      if (selected.isDisguised() !== 0) {
+      if ((selected as CCharacter).isDisguised() !== 0) {
         textBuf += cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xc));   // "(Disguised)"
       }
     } else if (kind === KIND.COP) {
@@ -96,11 +93,11 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
     // by the original but never stored; RELATION.UNSEEN is 5)
     if (selected.getLocalRelation() === RELATION.SELF || selected.getLocalRelation() === 4 ||
         selected.getLocalRelation() === RELATION.ENEMY || selected.getLocalRelation() === RELATION.NO_OWNER) {
-      const illegalKind = selected.getIllegalKind();
+      const illegalKind = (selected as CBusinessBuilding).getIllegalKind();
       if (illegalKind > 5) {
         textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x18));   // "Unknown"
       } else if (illegalKind === ILLEGAL_KIND.LEGAL) {
-        const districtClass = selected.getParentBlock().getDistrictClass();
+        const districtClass = (selected.getParentBlock() as CCityBlock).getDistrictClass();
         if (districtClass === DISTRICT_CLASS.SLUM) {
           textBuf = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0xf));   // "Legal/Slum"
         } else if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
@@ -146,7 +143,7 @@ function drawStatusLines(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sel
 }
 
 // drawSelectionInfo: the health bar.
-function drawHealthBar(backBuf: Surface, selected: SelectedObject) {
+function drawHealthBar(backBuf: Surface, selected: CMapObject) {
   let healthPercent: number;
   let barColor: number;
   const boxRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
@@ -177,48 +174,48 @@ function drawHealthBar(backBuf: Surface, selected: SelectedObject) {
 }
 
 // drawSelectionInfo: the local player's own object: salary or income, uncollected income and market share, carried money.
-function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: SelectedObject) {
+function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObject) {
   let textBuf: string;
   if (selected.isMobileObject() !== 0) {
-    if (selected.getSalary() !== 0) {
-      const salary = formatNumberWithSpaces(selected.getSalary());
+    if ((selected as CCharacter).getSalary() !== 0) {
+      const salary = formatNumberWithSpaces((selected as CCharacter).getSalary());
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x21), salary);   // "Salary: $%s"
       drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   } else if (selected.getKind() !== KIND.HQ) {
-    const income = formatNumberWithSpaces(selected.computeIncome());
+    const income = formatNumberWithSpaces((selected as CBusinessBuilding).computeIncome());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x22), income);   // "Income: $%s"
     drawInfoText(textBuf, INFO_ROW.SALARY_INCOME_OWNER, FONT.ARIAL16, TEXT_COLOR.GREEN);
   }
   if (selected.getKind() === KIND.BUSINESS) {
-    const accumulated = formatNumberWithSpaces(selected.getAccumulatedIncome());
+    const accumulated = formatNumberWithSpaces((selected as CBusinessBuilding).getAccumulatedIncome());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x23), accumulated);   // "Uncollected: $%s"
-    if (selected.getIllegalKind() !== ILLEGAL_KIND.SUPPORT) {
+    if ((selected as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.SUPPORT) {
       drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
     // the market share of the four illegal kinds with a market (illegal kind 1..4)
-    if (!ugt((selected.getIllegalKind() - 1) | 0, 3)) {
-      const sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare(selected.getIllegalKind())), fromDouble(PERCENT)));
+    if (!ugt(((selected as CBusinessBuilding).getIllegalKind() - 1) | 0, 3)) {
+      const sharePercent = toDouble(mul(fromDouble((localPlayer as CLocalPlayer).getMarketShare((selected as CBusinessBuilding).getIllegalKind())), fromDouble(PERCENT)));
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x24), sharePercent);   // "Market share: %3.0f%%"
       drawInfoText(textBuf, INFO_ROW.MARKET_SHARE, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
   if (selected.getKind() === KIND.CHARACTER) {
-    if (selected.getUnitType() === UNIT_TYPE.COLLECTOR) {
-      const carried = formatNumberWithSpaces(selected.getCarriedMoney());
+    if ((selected as CCharacter).getUnitType() === UNIT_TYPE.COLLECTOR) {
+      const carried = formatNumberWithSpaces((selected as CCharacter).getCarriedMoney());
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x25), carried);   // "Money carried: $%s"
       drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
-  if (selected.getKind() === KIND.CHARACTER && selected.getUnitType() === UNIT_TYPE.THIEF && !(selected.getCarriedMoney() <= 0)) {
-    const carried = formatNumberWithSpaces(selected.getCarriedMoney());
+  if (selected.getKind() === KIND.CHARACTER && (selected as CCharacter).getUnitType() === UNIT_TYPE.THIEF && !((selected as CCharacter).getCarriedMoney() <= 0)) {
+    const carried = formatNumberWithSpaces((selected as CCharacter).getCarriedMoney());
     textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x26), carried);   // "Money carried: $%s"
     drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
   }
 }
 
 // drawSelectionInfo: another player's object, once seen: its owner.
-function drawOwnerLine(screen: CGameScreen, selected: SelectedObject) {
+function drawOwnerLine(screen: CGameScreen, selected: CMapObject) {
   let textBuf: string;
   const owner = selected.getOwner();
   if (owner !== 0) {
@@ -233,7 +230,7 @@ function drawOwnerLine(screen: CGameScreen, selected: SelectedObject) {
 }
 
 // drawSelectionInfo: the progress bar of the command running in the local player's own business (not a recruit).
-function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: SelectedObject) {
+function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: CMapObject) {
   if (selected.getKind() !== KIND.BUSINESS) {
     return;
   }
@@ -243,10 +240,10 @@ function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: Se
   if (selected.getCurrentCommand() === 0) {
     return;
   }
-  if (selected.getCurrentCommand().getFactoryId() === FACTORY_ID.RECRUIT) {
+  if ((selected.getCurrentCommand() as CCommand).getFactoryId() === FACTORY_ID.RECRUIT) {
     return;
   }
-  let progress = selected.getCurrentCommand().getProgress();
+  let progress = (selected.getCurrentCommand() as CCommand).getProgress();
   if (NO_PROGRESS === progress) {
     progress = DEFAULT_PROGRESS;
   }
@@ -277,14 +274,14 @@ export function drawSelectionInfo(screen: CGameScreen) {
     return;
   }
   const shiftHeld = isKeyDown(VK_SHIFT) ? 1 : 0;
-  const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
+  const selected = screen.selectionList.seek(LIST_OP.FIRST, 0) as CMapObject;   // the list is not empty (tested above)
   (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, HUD.selectionPanel.top, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
   if (int16(screen.selectionList.items.getCount()) > 1) {
     (screen.sprites as CTileSet).drawSprite(HUD_SPRITE.GROUP_PORTRAIT, HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
-    selected.drawGroupPanel(screen.sprites, shiftHeld);
+    selected.drawGroupPanel(screen.sprites as CTileSet, shiftHeld);
     return;
   }
-  selected.drawInfoPanel(screen.sprites, shiftHeld);
+  selected.drawInfoPanel(screen.sprites as CTileSet, shiftHeld);
   const nameText = format("%s", selected.getTypeName());
   const nameRelation = selected.getLocalRelation();
   drawInfoText(nameText, INFO_ROW.NAME, FONT.ARIAL24_BOLD,

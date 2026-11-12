@@ -1,8 +1,7 @@
 // A list of object pointers with a cursor: items is an embedded CList whose elements are CObjectRef
 // wrappers around the stored objects. Only ever embedded in another object (e.g. the world's 16
 // category lists).
-// T is the element type: CObList<CPlayer> holds only players. The default any is for lists whose contents are not
-// typed yet.
+// T is the element type: CObList<CPlayer> holds only players.
 // Original: vtable 0x475910, size 0x14.
 // <imports>
 import { CList, CObjectRef, setClass } from "./classes.ts";
@@ -11,9 +10,7 @@ import { LIST_OP } from "./ids.ts";
 // </imports>
 import type { CGameObject, CMapObject, CPlayer, CVictoryCondition } from "./classes.ts";
 
-// T is the item class. It defaults to any for the lists declared without one (the game screen's selection and unit
-// group lists): their ~100 uses in gameScreen/* read members of the subclasses without a cast.
-export class CObList<T extends CGameObject | CVictoryCondition = any> {
+export class CObList<T extends CGameObject | CVictoryCondition> {
     items: CList<CObjectRef> = new CList();   // +0x04 CList
 
     // Original: sub_4169b0 at 0x4169b0
