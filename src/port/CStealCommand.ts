@@ -20,15 +20,16 @@ export class CStealCommand extends CUnitOrderCommand {
     // Acts only when the actor is alive and within one cell of the destination; always finishes the command.
     // The inherited cancelCommand runs it too (see CMovementCommand).
     finishCommand() {
-      if ((this.actor as CCharacter).isAlive()) {
+      const actor = this.actor as CCharacter;
+      if (actor.isAlive()) {
         const dest = this.destination;
-        if (dest && isWithinOneCell(this.actor as CCharacter, dest)) {
+        if (dest && isWithinOneCell(actor, dest)) {
           // A destination owned by another player is robbed. One with the thief's own owner gets the carried money
           // (if it is a depot); an ownerless destination does nothing for an owned thief.
           if ((this.destination as CMapObject).getOwner() &&
-              (this.destination as CMapObject).getOwner() !== (this.actor as CCharacter).getOwner()) {
+              (this.destination as CMapObject).getOwner() !== actor.getOwner()) {
             this.stealFromDestination();
-          } else if ((this.destination as CMapObject).getOwner() === (this.actor as CCharacter).getOwner()) {
+          } else if ((this.destination as CMapObject).getOwner() === actor.getOwner()) {
             this.depositCarriedMoney();
           }
         }
@@ -39,28 +40,30 @@ export class CStealCommand extends CUnitOrderCommand {
     // Part of finishCommand in the original.
     /** At its owner's HQ or collection centre: hands the carried money to the owner (with a message for the local player). */
     depositCarriedMoney() {
-      if ((this.destination as CMapObject).getKind() !== KIND.HQ) {
-        if ((this.destination as CMapObject).getKind() !== KIND.BUSINESS) {
+      const destination = this.destination as CMapObject;
+      if (destination.getKind() !== KIND.HQ) {
+        if (destination.getKind() !== KIND.BUSINESS) {
           return;
         }
-        if ((this.destination as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.COLLECTION_CENTER) {
+        if ((destination as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.COLLECTION_CENTER) {
           return;
         }
       }
-      const carried = (this.actor as CCharacter).getCarriedMoney();
-      const owner = (this.actor as CCharacter).getOwner() as CPlayer;
+      const actor = this.actor as CCharacter;
+      const carried = actor.getCarriedMoney();
+      const owner = actor.getOwner() as CPlayer;
       owner.addIncome(carried);
-      (this.actor as CCharacter).clearCarriedMoney();
-      if ((this.actor as CCharacter).getOwner() !== this.world.getLocalPlayer()) {
+      actor.clearCarriedMoney();
+      if (actor.getOwner() !== this.world.getLocalPlayer()) {
         return;
       }
       if (carried <= 0) {
         return;
       }
-      const typeName = (this.actor as CCharacter).getTypeName();
+      const typeName = actor.getTypeName();
       const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x16);   // "%s brought $%ld."
       const message = format(fmt, typeName, carried);
-      const pos = (this.destination as CMapObject).getPosition();
+      const pos = destination.getPosition();
       postGameMessage(MESSAGE_KIND.INFO, pos, message);
     }
 
@@ -71,13 +74,14 @@ export class CStealCommand extends CUnitOrderCommand {
      */
     stealFromDestination() {
       let amount = 0;
-      if ((this.destination as CMapObject).getKind() === KIND.BUSINESS) {
-        amount = (this.destination as CBusinessBuilding).collectIncome();
-      } else if ((this.destination as CMapObject).getKind() === KIND.HQ) {
-        let victim = (this.destination as CMapObject).getOwner() as CPlayer;
+      const destination = this.destination as CMapObject;
+      if (destination.getKind() === KIND.BUSINESS) {
+        amount = (destination as CBusinessBuilding).collectIncome();
+      } else if (destination.getKind() === KIND.HQ) {
+        let victim = destination.getOwner() as CPlayer;
         amount = victim.getCash();
         if (amount > 0) {
-          victim = (this.destination as CMapObject).getOwner() as CPlayer;
+          victim = destination.getOwner() as CPlayer;
           victim.spendMoney(amount);
         } else {
           amount = 0;
@@ -86,29 +90,30 @@ export class CStealCommand extends CUnitOrderCommand {
       if (!amount) {
         return;
       }
-      (this.actor as CCharacter).addCarriedMoney(amount);
-      if ((this.actor as CCharacter).getOwner() !== this.world.getLocalPlayer()) {
+      const actor = this.actor as CCharacter;
+      actor.addCarriedMoney(amount);
+      if (actor.getOwner() !== this.world.getLocalPlayer()) {
         // a rival's thief: a message only when the local player is the victim
-        if ((this.destination as CMapObject).getOwner() !== this.world.getLocalPlayer()) {
+        if (destination.getOwner() !== this.world.getLocalPlayer()) {
           return;
         }
         const amountText = formatNumberWithSpaces(amount);
-        const thiefOwner = (this.actor as CCharacter).getOwner() as CPlayer;
+        const thiefOwner = actor.getOwner() as CPlayer;
         const thiefOwnerName = thiefOwner.getName();
         const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x15);   // "%s stole $%s."
         const message = format(fmt, thiefOwnerName, amountText);
         playGameSound(SOUND.THIEF_STEAL, 0);
-        const pos = (this.destination as CMapObject).getPosition();
+        const pos = destination.getPosition();
         postGameMessage(MESSAGE_KIND.WARNING, pos, message);
         return;
       }
       const amountText = formatNumberWithSpaces(amount);
-      const victimOwner = (this.destination as CMapObject).getOwner() as CPlayer;
+      const victimOwner = destination.getOwner() as CPlayer;
       const victimName = victimOwner.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x14);   // "$%s stolen from %s."
       const message = format(fmt, victimName, amountText);
       playGameSound(SOUND.THIEF_STEAL, 0);
-      const pos = (this.destination as CMapObject).getPosition();
+      const pos = destination.getPosition();
       postGameMessage(MESSAGE_KIND.INFO, pos, message);
     }
 

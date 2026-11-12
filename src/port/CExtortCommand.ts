@@ -16,7 +16,8 @@ export class CExtortCommand extends CUnitOrderCommand {
     // Called when the unit arrives: if within one cell of the building it attempts the capture, and on a failed
     // attempt attacks and reschedules itself.
     finishCommand() {
-      if (!(this.actor as CCharacter).isAlive()) {
+      const actor = this.actor as CCharacter;
+      if (!actor.isAlive()) {
         super.finishCommand();
         return;
       }
@@ -25,17 +26,17 @@ export class CExtortCommand extends CUnitOrderCommand {
         super.finishCommand();
         return;
       }
-      if (!isWithinOneCell(this.actor as CCharacter, target)) {
+      if (!isWithinOneCell(actor, target)) {
         super.finishCommand();
         return;
       }
-      if ((this.destination as CBusinessBuilding).attemptCapture(this.actor as CCharacter, this.attemptCount)) {
+      if ((this.destination as CBusinessBuilding).attemptCapture(actor, this.attemptCount)) {
         super.finishCommand();
         return;
       }
       this.attemptCount = int16(this.attemptCount + 1);
-      (this.actor as CCharacter).attack(this.destination as CBusinessBuilding);
-      if (!(this.actor as CCharacter).isAlive()) {
+      actor.attack(this.destination as CBusinessBuilding);
+      if (!actor.isAlive()) {
         return;
       }
       const now = this.world.getGameTimeValue();
