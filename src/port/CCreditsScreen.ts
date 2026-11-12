@@ -109,52 +109,52 @@ export class CCreditsScreen {
       if (this.hoveredButton === 0) {
         blitRect.left = 0;
         blitRect.top = 0;
-        blitRect.right = 0xc8;
+        blitRect.right = 200;
         blitRect.bottom = BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
+        backBuffer.drawSurface(this.buttonSurface, blitRect, 300, 540);
       }
-      blitRect.left = 0x64;
-      blitRect.top = 0x159;
-      blitRect.right = 0x2bc;
-      blitRect.bottom = 0x172;
-      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x159);
-      blitRect.left = 0x64;
-      blitRect.top = 0x1f4;
-      blitRect.right = 0x2bc;
-      blitRect.bottom = 0x217;
-      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x64, 0x1f4);
+      blitRect.left = 100;
+      blitRect.top = 345;
+      blitRect.right = 700;
+      blitRect.bottom = 370;
+      backBuffer.drawSurface(this.backgroundSurface, blitRect, 100, 345);
+      blitRect.left = 100;
+      blitRect.top = 500;
+      blitRect.right = 700;
+      blitRect.bottom = 535;
+      backBuffer.drawSurface(this.backgroundSurface, blitRect, 100, 500);
     }
 
     // Original: sub_4076c0 at 0x4076c0
     /**
      * If the point is on the button, plays a sound, shows it pressed and returns 1; else 0.
      *
-     * x and y are compared as unsigned 16-bit values. Inside the button box (0x12c < x < 0x1f4,
-     * 0x21c < y < 0x246): plays ButtonClick.wav, blits the pressed button, sleeps 250 ms and returns 1.
+     * x and y are compared as unsigned 16-bit values. Inside the button box (300 < x < 500,
+     * 540 < y < 582): plays ButtonClick.wav, blits the pressed button, sleeps 250 ms and returns 1.
      */
     handleMouseDown(x: number, y: number) {
       const primarySurf = G.app.getPrimarySurface();
       let coord = uint16(y);
-      if (coord <= 0x21c) {
+      if (coord <= 540) {
         return 0;
       }
-      if (coord >= 0x246) {
+      if (coord >= 582) {
         return 0;
       }
       coord = uint16(x);
-      if (coord <= 0x12c) {
+      if (coord <= 300) {
         return 0;
       }
-      if (coord >= 0x1f4) {
+      if (coord >= 500) {
         return 0;
       }
       G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
       const blitRect = new Rect();                          // stack-local SDK struct
       blitRect.left = 0;
       blitRect.top = BUTTON_HEIGHT;
-      blitRect.right = 0xc8;
+      blitRect.right = 200;
       blitRect.bottom = 2 * BUTTON_HEIGHT;
-      primarySurf.drawSurface(this.buttonSurface, blitRect, 0x12c, 0x21c);
+      primarySurf.drawSurface(this.buttonSurface, blitRect, 300, 540);
       Sleep(BUTTON_PRESS_MS);
       return 1;
     }
@@ -169,9 +169,9 @@ export class CCreditsScreen {
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(y);
-      if (coord > 0x21c && coord < 0x246) {
+      if (coord > 540 && coord < 582) {
         coord = uint16(x);
-        if (coord > 0x12c && coord < 0x1f4) {
+        if (coord > 300 && coord < 500) {
           hovered = 0;
         }
       }

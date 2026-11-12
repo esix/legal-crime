@@ -115,7 +115,7 @@ export class CGameEndScreen {
       this.animId = -1;
       this.lastAnimTick = readTickCount() >>> 0;
       const input = this.chatInput;
-      input.configureTextBox(0x65, 0x5b, 0x23f, 0x2bc, FONT.ARIAL16_BOLD, 0xa);
+      input.configureTextBox(101, 91, 575, 700, FONT.ARIAL16_BOLD, 10);
       if (G.app.getCommObject() !== 0) {
         input.setFocused(1);
         G.app.setFocusedWidget(input);
@@ -256,7 +256,7 @@ export class CGameEndScreen {
       if (this.hoveredButton === 0) {
         srcRect.left = 0;
         srcRect.top = 0;
-        srcRect.right = 0x11b;
+        srcRect.right = 283;
         srcRect.bottom = BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, srcRect, EXIT_BUTTON.left, EXIT_BUTTON.top);
       }
@@ -265,7 +265,7 @@ export class CGameEndScreen {
       this.chatInput.draw();
       const text = emptyGameEndText();
       this.drawMessageLog(text, commObj);
-      // the original: ARIAL24_BOLD yellow, centred on x 0x190 at y 0x69, at most 0x316 wide
+      // the original: ARIAL24_BOLD yellow, centred on x 400 at y 105, at most 790 wide
       text.title = G.app.getGameEndText();
       this.drawHistoryGraph(backBuffer, stats, commObj, text);
       showGameEndText(text);
@@ -276,13 +276,13 @@ export class CGameEndScreen {
     private drawEndAnimation(backBuffer: Surface, srcRect: Rect) {
       if (this.animId === -1) {
         if (G.app.isGameWon() !== 0) {
-          const tickMod = (readTickCount() | 0) % 0xa;
+          const tickMod = (readTickCount() | 0) % 10;
           if (tickMod > 3) {
             this.animId = (readTickCount() | 0) % 3;
             srcRect.left = 0;
-            srcRect.top = Math.imul(this.animId, 0x64);
-            srcRect.right = 0x64;
-            srcRect.bottom = (srcRect.top + 0x64) | 0;
+            srcRect.top = Math.imul(this.animId, 100);
+            srcRect.right = 100;
+            srcRect.bottom = (srcRect.top + 100) | 0;
             const animPos = GAME_END_RECTS[3 + this.animId];
             backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
             this.lastAnimTick = readTickCount() >>> 0;
@@ -292,9 +292,9 @@ export class CGameEndScreen {
           this.animId = 0;
           srcRect.left = 0;
           srcRect.top = 0;
-          srcRect.right = 0x1e;
-          srcRect.bottom = 0x28;
-          backBuffer.drawSurface(this.animSurface, srcRect, 0x2ee, 0x1d6);
+          srcRect.right = 30;
+          srcRect.bottom = 40;
+          backBuffer.drawSurface(this.animSurface, srcRect, 750, 470);
           this.lastAnimTick = readTickCount() >>> 0;
           this.animFrame = 0;
         }
@@ -314,21 +314,21 @@ export class CGameEndScreen {
         if (this.animId > -1) {
           if (G.app.isGameWon() !== 0) {
             if (this.animFrame === 3) {
-              srcRect.left = 0x190;
+              srcRect.left = 400;
             } else {
-              srcRect.left = Math.imul(this.animFrame, 0x64);
+              srcRect.left = Math.imul(this.animFrame, 100);
             }
-            srcRect.top = Math.imul(this.animId, 0x64);
-            srcRect.right = (srcRect.left + 0x64) | 0;
-            srcRect.bottom = (srcRect.top + 0x64) | 0;
+            srcRect.top = Math.imul(this.animId, 100);
+            srcRect.right = (srcRect.left + 100) | 0;
+            srcRect.bottom = (srcRect.top + 100) | 0;
             const animPos = GAME_END_RECTS[3 + this.animId];
             backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
           } else {
-            srcRect.left = Math.imul(this.animFrame, 0x1e);
+            srcRect.left = Math.imul(this.animFrame, 30);
             srcRect.top = 0;
-            srcRect.right = (srcRect.left + 0x1e) | 0;
-            srcRect.bottom = 0x28;
-            backBuffer.drawSurface(this.animSurface, srcRect, 0x2ee, 0x1d6);
+            srcRect.right = (srcRect.left + 30) | 0;
+            srcRect.bottom = 40;
+            backBuffer.drawSurface(this.animSurface, srcRect, 750, 470);
           }
         }
       }
@@ -340,26 +340,26 @@ export class CGameEndScreen {
       const tabMode = this.graphMode;
       if (tabMode === GRAPH_MODE.INCOME) {
         srcRect.left = 0;
-        srcRect.top = 0x54;
-        srcRect.right = 0x10b;
-        srcRect.bottom = 0x6e;
+        srcRect.top = 84;
+        srcRect.right = 267;
+        srcRect.bottom = 110;
       } else if (tabMode === GRAPH_MODE.CASH) {
         srcRect.left = 0;
-        srcRect.top = 0x6e;
-        srcRect.right = 0x10b;
-        srcRect.bottom = 0x88;
+        srcRect.top = 110;
+        srcRect.right = 267;
+        srcRect.bottom = 136;
       } else if (tabMode === GRAPH_MODE.UNITS) {
         srcRect.left = 0;
-        srcRect.top = 0x88;
-        srcRect.right = 0x10b;
-        srcRect.bottom = 0xa2;
+        srcRect.top = 136;
+        srcRect.right = 267;
+        srcRect.bottom = 162;
       }
-      backBuffer.drawSurface(this.buttonSurface, srcRect, 0x28, 0x91);
+      backBuffer.drawSurface(this.buttonSurface, srcRect, 40, 145);
     }
 
     // drawScreen, part 3: the chat message log (expiring old messages first) and, in a network game, the "Message:"
-    // label of the chat box. The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 0x10 apart, at most
-    // 0x2bc wide, and the label in ARIAL16_BOLD yellow at (5, 0x23f), at most 0x5b wide.
+    // label of the chat box. The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 16 apart, at most
+    // 700 wide, and the label in ARIAL16_BOLD yellow at (5, 575), at most 91 wide.
     private drawMessageLog(text: GameEndText, commObj: GameCommunication | 0) {
       const msgLog = this.chatLog;
       msgLog.expireOldMessages();
@@ -402,7 +402,7 @@ export class CGameEndScreen {
         const startY = this.graphStartY(minD, rangeD);
         const hasComm = commObj !== 0;
         // legend row y
-        let legendY = (Math.imul(cur, 0xf) + 0xbb) | 0;
+        let legendY = (Math.imul(cur, 15) + 187) | 0;
         do {
           this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD, text);
           if (hasComm) {
@@ -413,11 +413,11 @@ export class CGameEndScreen {
             // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
             const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
             if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
-              // the original: ARIAL16_BOLD yellow at x 0x2bc from y 0, 0xf apart, at most 0x5a wide
+              // the original: ARIAL16_BOLD yellow at x 700 from y 0, 15 apart, at most 90 wide
               text.connected.push(stats.getPlayerName(cur));
             }
           }
-          legendY = (legendY - 0xf) | 0;
+          legendY = (legendY - 15) | 0;
           cur = (cur - 1) | 0;
         } while (cur >= 0);
       }
@@ -478,11 +478,11 @@ export class CGameEndScreen {
     }
 
     // drawHistoryGraph: the labels of the y axis' two ends and the axis. The original draws the labels in ARIAL14
-    // yellow, right-aligned on x 0xee, at most 0x50 wide: min at y 0x1c2, max at y 0xb4.
+    // yellow, right-aligned on x 238, at most 80 wide: min at y 450, max at y 180.
     private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
       text.axisMin = format("%ld", graphMin);
       text.axisMax = format("%ld", graphMax);
-      drawLine(backBuffer, 0xf1, GRAPH.top, 0xf1, GRAPH.bottom, AXIS_COLOR);
+      drawLine(backBuffer, 241, GRAPH.top, 241, GRAPH.bottom, AXIS_COLOR);
     }
 
     // drawHistoryGraph: the line and label of value 0, when 0 is on the graph.
@@ -501,13 +501,13 @@ export class CGameEndScreen {
         const zeroLineY = crtFtol(zeroLineY80);
         // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
         const zeroLineY2 = crtFtolOf(zeroLineD);
-        drawLine(backBuffer, 0xf1, zeroLineY, 0x1ea, zeroLineY2, AXIS_COLOR);
+        drawLine(backBuffer, 241, zeroLineY, 490, zeroLineY2, AXIS_COLOR);
       } else {
         if (graphMin === 0) {
-          drawLine(backBuffer, 0xf1, GRAPH.bottom, 0x1ea, GRAPH.bottom, AXIS_COLOR);
+          drawLine(backBuffer, 241, GRAPH.bottom, 490, GRAPH.bottom, AXIS_COLOR);
         }
         if (graphMax === 0) {
-          drawLine(backBuffer, 0xf1, GRAPH.top, 0x1ea, GRAPH.top, AXIS_COLOR);
+          drawLine(backBuffer, 241, GRAPH.top, 490, GRAPH.top, AXIS_COLOR);
         }
       }
     }
@@ -543,26 +543,26 @@ export class CGameEndScreen {
       let lineStyle: LineStyle;
       let lineColor = 0;
       const gapColor = 0xffffff;
-      if (player < 0xb) {
+      if (player < 11) {
         lineStyle = 'solid';
-      } else if (player < 0x16) {
+      } else if (player < 22) {
         lineStyle = 'dot';
       } else {
         lineStyle = 'dash';
       }
-      const colorIndex = player % 0xb;
-      if (colorIndex <= 0xa) {                        // always true: player is 0 or more here
+      const colorIndex = player % 11;
+      if (colorIndex <= 10) {                        // always true: player is 0 or more here
         lineColor = PLAYER_LINE_COLORS[colorIndex];
       }
-      // the original: the name in ARIAL14 yellow at (0x36, legendY - 7), at most 0x5a wide
+      // the original: the name in ARIAL14 yellow at (54, legendY - 7), at most 90 wide
       text.legend.push({ name: stats.getPlayerName(player), y: (legendY - 7) | 0 });
-      drawLine(backBuffer, 0x91, legendY, 0xaf, legendY, lineColor, lineStyle, gapColor);
-      // The graph is a polyline starting at (0xf2, startY).
-      let penX = 0xf2;
+      drawLine(backBuffer, 145, legendY, 175, legendY, lineColor, lineStyle, gapColor);
+      // The graph is a polyline starting at (242, startY).
+      let penX = 242;
       let penY = startY;
       let sample = 0;
       if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
-        let sampleX = 0xfa;
+        let sampleX = 250;
         do {
           const plotMode = this.graphMode;
           if (plotMode === GRAPH_MODE.INCOME || plotMode === GRAPH_MODE.CASH || plotMode === GRAPH_MODE.UNITS) {
@@ -595,7 +595,7 @@ export class CGameEndScreen {
      * Presses the exit button (returns 1) or switches the graph mode tab under the point (returns 0).
      *
      * x and y are used as unsigned 16-bit values. On the button (EXIT_BUTTON, signed compares): plays ButtonClick.wav,
-     * blits the pressed button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (0x90 < y < 0xaa)
+     * blits the pressed button, sleeps 250 ms and returns 1. Otherwise, inside the tab strip (144 < y < 170)
      * switches the graph mode by x and plays ButtonClick.wav when it changed; returns 0.
      */
     handleMouseDown(x: number, y: number) {
@@ -608,7 +608,7 @@ export class CGameEndScreen {
         const srcRect = new Rect();
         srcRect.left = 0;
         srcRect.top = BUTTON_HEIGHT;
-        srcRect.right = 0x11b;
+        srcRect.right = 283;
         srcRect.bottom = (srcRect.top + BUTTON_HEIGHT) | 0;
         // hoveredButton is only ever 0 or -1
         const pressedPos = this.hoveredButton === 0 ? EXIT_BUTTON : EXIT_BUTTON_UNHOVERED_POS;
@@ -616,32 +616,32 @@ export class CGameEndScreen {
         Sleep(BUTTON_PRESS_MS);
         return 1;
       }
-      if (clickY <= 0x90) {
+      if (clickY <= 144) {
         return 0;
       }
-      if (clickY >= 0xaa) {
+      if (clickY >= 170) {
         return 0;
       }
       // (any other mode stays unchanged)
       const mode = this.graphMode;
       if (mode === GRAPH_MODE.INCOME || mode === GRAPH_MODE.CASH) {
         if (mode === GRAPH_MODE.INCOME) {
-          if (clickX > 0x88 && clickX < 0xce) {
+          if (clickX > 136 && clickX < 206) {
             this.graphMode = GRAPH_MODE.CASH;
           }
         } else {
-          if (clickX > 0x28 && clickX < 0x7a) {
+          if (clickX > 40 && clickX < 122) {
             this.graphMode = GRAPH_MODE.INCOME;
           }
         }
-        if (clickX > 0xce && clickX < 0x12c) {
+        if (clickX > 206 && clickX < 300) {
           this.graphMode = GRAPH_MODE.UNITS;
         }
       } else if (mode === GRAPH_MODE.UNITS) {
-        if (clickX > 0x32 && clickX < 0x7a) {
+        if (clickX > 50 && clickX < 122) {
           this.graphMode = GRAPH_MODE.INCOME;
         }
-        if (clickX > 0x7a && clickX < 0xcc) {
+        if (clickX > 122 && clickX < 204) {
           this.graphMode = GRAPH_MODE.CASH;
         }
       }

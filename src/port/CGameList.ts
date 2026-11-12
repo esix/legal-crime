@@ -211,7 +211,7 @@ export class CGameList {
           if (G.app.isAppActive() !== 0) {
             playGameSound(MENU_SOUND.NEW_GAME, 0);
           } else {
-            Beep(0x3e8, 0xfa);
+            Beep(1000, 250);
           }
         }
 

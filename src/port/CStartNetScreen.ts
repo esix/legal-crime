@@ -36,9 +36,9 @@ function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: nu
   bar.setStep(step);
   bar.setVertical(1);
   bar.setBarRect(left, top, right, bottom, 1);
-  bar.setThumbSrcRect(0x122, 0, 0x136, 0x14);
-  bar.setDecButtonSrcRects(0xfa, 0, 0x10e, 0x14, 0x14);
-  bar.setIncButtonSrcRects(0x136, 0, 0x14a, 0x14, 0x14);
+  bar.setThumbSrcRect(290, 0, 310, 20);
+  bar.setDecButtonSrcRects(250, 0, 270, 20, 20);
+  bar.setIncButtonSrcRects(310, 0, 330, 20, 20);
 }
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new CStartNetScreen()).
@@ -133,7 +133,7 @@ export class CStartNetScreen {
       }
       this.silentTickCount = 0;
       this.isUnreachableWindowShown = 0;
-      setUpListScrollBar(this.sessionScrollBar, 7, (SESSION_LIST.right + 5) | 0, SESSION_LIST.top, (SESSION_LIST.right + 0x19) | 0,
+      setUpListScrollBar(this.sessionScrollBar, 7, (SESSION_LIST.right + 5) | 0, SESSION_LIST.top, (SESSION_LIST.right + 25) | 0,
         (SESSION_LIST.bottom + 8) | 0);
       this.tickerX = TICKER_STRIP.right;
       this.tickerCharIndex = 0;
@@ -145,14 +145,14 @@ export class CStartNetScreen {
       }
       this.animFrame = 0;
       this.lastAnimTick = readTickCount() >>> 0;
-      setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.right + 3) | 0, SERVER_LIST.top, (SERVER_LIST.right + 0x17) | 0,
+      setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.right + 3) | 0, SERVER_LIST.top, (SERVER_LIST.right + 23) | 0,
         SERVER_LIST.bottom);
       this.onlinePlayerCount = 0;
       clearSockAddr(this.lobbyServerAddress);
       this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
-      setUpListScrollBar(this.lobbyScrollBar, 6, 0xd9, 0x6d, 0xed, 0x138);
+      setUpListScrollBar(this.lobbyScrollBar, 6, 217, 109, 237, 312);
       const chatBox = this.chatInput;
-      chatBox.configureTextBox(0x4f, 0xf3, 0x11b, 0x209, 0x66, 0x18);
+      chatBox.configureTextBox(79, 243, 283, 521, 102, 24);
       chatBox.setScrollWhenFull(0);
       chatBox.setText("");
       chatBox.setFocused(0);
@@ -317,8 +317,8 @@ export class CStartNetScreen {
       const rect = new Rect();                         // stack-local SDK struct
       rect.left = 0;
       rect.top = 0;
-      rect.right = 0x320;
-      rect.bottom = 0x258;
+      rect.right = 800;
+      rect.bottom = 600;
       if (backBuffer === 0 || this.backgroundSurface === 0 || this.buttonsSurface === 0) {
         return 3;
       }
@@ -664,7 +664,7 @@ export function prepareStartNetScreen(screen: CStartNetScreen) {
 // the list opens again.
 function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
   let index = screen.serverScrollBar.getValue();
-  const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 0xf | 0;
+  const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 15 | 0;
   index = (index + rowOffset) | 0;
   // serverList points to a CServerList whose CList is its records
   if ((screen.serverList.records.getCountSigned() | 0) <= index) {
@@ -700,7 +700,7 @@ function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
 // (hasChosenSession) and clears the others.
 function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: number): number {
   let index = screen.sessionScrollBar.getValue();
-  const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 0xf | 0;
+  const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 15 | 0;
   index = (index + rowOffset) | 0;
   if ((gameList.getItemCount() | 0) <= index) {
     return 0;

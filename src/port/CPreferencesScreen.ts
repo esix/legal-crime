@@ -25,13 +25,13 @@ const PREFS_BUTTONS = [
     { left: 502, top: 535, right: 702, bottom: 577 },   // Cancel
 ];
 
-// Places a horizontal preferences slider: its bar from x 0x190 to 0x2b2 and barTop to barTop + 0x14, and the thumb and
+// Places a horizontal preferences slider: its bar from x 400 to 690 and barTop to barTop + 20, and the thumb and
 // step-button pictures (the same for the three sliders; written out three times in the original).
 function placeSlider(slider: CScrollBar, barTop: number) {
-  slider.setBarRect(0x190, barTop, 0x2b2, (barTop + 0x14) | 0, 0);
-  slider.setThumbSrcRect(0x28, 0xa8, 0x3c, 0xbc);
-  slider.setDecButtonSrcRects(0, 0xa8, 0x14, 0xbc, 0x14);
-  slider.setIncButtonSrcRects(0x3c, 0xa8, 0x50, 0xbc, 0x14);
+  slider.setBarRect(400, barTop, 690, (barTop + 20) | 0, 0);
+  slider.setThumbSrcRect(40, 168, 60, 188);
+  slider.setDecButtonSrcRects(0, 168, 20, 188, 20);
+  slider.setIncButtonSrcRects(60, 168, 80, 188, 20);
 }
 
 // CPreferencesScreen has no vtable; its member functions are methods of this class (create one with new CPreferencesScreen()).
@@ -65,7 +65,7 @@ export class CPreferencesScreen {
       this.palette = 0;
       this.hoveredButton = -1;
       const nameInput = this.playerNameInput;
-      nameInput.configureTextBox(0x13, 0x12e, 0x8b, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
+      nameInput.configureTextBox(19, 302, 139, 468, FONT.ARIAL24_BOLD, 24);
       nameInput.setText(G.app.getConfig().getPlayerName());
       if (G.playerNameFromCommandLine !== 0) {
         nameInput.setFocused(0);
@@ -77,7 +77,7 @@ export class CPreferencesScreen {
         nameInput.setPrevWidget(this.locationNameInput);
       }
       const locInput = this.locationNameInput;
-      locInput.configureTextBox(9, 0x12e, 0xd4, 0x1d4, FONT.ARIAL24_BOLD, 0x18);
+      locInput.configureTextBox(9, 302, 212, 468, FONT.ARIAL24_BOLD, 24);
       locInput.setText(G.app.getConfig().getLocationName());
       if (G.playerNameFromCommandLine !== 0) {
         locInput.setFocused(1);
@@ -93,19 +93,19 @@ export class CPreferencesScreen {
       // Slider #1
       const insetSlider = this.viewInsetSlider;
       insetSlider.setMaxValue(MAX_VIEW_INSET);
-      insetSlider.setStep(0x28);
+      insetSlider.setStep(40);
       insetSlider.setValue((MAX_VIEW_INSET - G.app.getConfig().getViewInset()) | 0);
-      placeSlider(insetSlider, 0x1b7);
+      placeSlider(insetSlider, 439);
       // Slider #2
       const soundSlider = this.soundVolumeSlider;
       soundSlider.setMaxValue(MAX_VOLUME_LEVEL);
       soundSlider.setValue(G.app.getConfig().getSoundVolume());
-      placeSlider(soundSlider, 0x122);
+      placeSlider(soundSlider, 290);
       // Slider #3
       const musicSlider = this.musicVolumeSlider;
       musicSlider.setMaxValue(MAX_VOLUME_LEVEL);
       musicSlider.setValue(G.app.getConfig().getMusicVolume());
-      placeSlider(musicSlider, 0x16c);
+      placeSlider(musicSlider, 364);
       this.lastSoundVolume = soundSlider.getValue() | 0;
       this.lastMusicVolume = musicSlider.getValue() | 0;
       return this;
@@ -195,14 +195,14 @@ export class CPreferencesScreen {
         if (hovered === 0) {
           srcRect.left = 0;
           srcRect.top = 0;
-          srcRect.right = 0xc8;
+          srcRect.right = 200;
           srcRect.bottom = BUTTON_HEIGHT;
           dstX = PREFS_BUTTONS[0].left;
           dstY = PREFS_BUTTONS[0].top;
         } else if (hovered === 1) {
           srcRect.left = 0;
           srcRect.top = 2 * BUTTON_HEIGHT;
-          srcRect.right = 0xc8;
+          srcRect.right = 200;
           srcRect.bottom = 3 * BUTTON_HEIGHT;
           dstX = PREFS_BUTTONS[1].left;
           dstY = PREFS_BUTTONS[1].top;
@@ -228,7 +228,7 @@ export class CPreferencesScreen {
       }
       if (G.playerNameFromCommandLine !== 0) {
         const str = G.stringTable.getString(TEXT_GROUP.PREFERENCES, 0);   // "(locked)"
-        showShadowedTextAligned(str, 0x2d0, 0x91, 0x32, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        showShadowedTextAligned(str, 720, 145, 50, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       }
     }
 
@@ -283,7 +283,7 @@ export class CPreferencesScreen {
           const srcRect = new Rect();                      // stack-local SDK struct
           srcRect.left = 0;
           srcRect.top = (Math.imul(button, 2 * BUTTON_HEIGHT) + BUTTON_HEIGHT) | 0;
-          srcRect.right = 0xc8;
+          srcRect.right = 200;
           srcRect.bottom = (srcRect.top + BUTTON_HEIGHT) | 0;
           primary.drawSurface(this.buttonSurface, srcRect, PREFS_BUTTONS[button].left, PREFS_BUTTONS[button].top);
           Sleep(BUTTON_PRESS_MS);

@@ -45,7 +45,7 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
   if (screen.hoveredButton === 0) {
     srcRect.left = 0;
     srcRect.top = 0;
-    srcRect.right = 0xc8;
+    srcRect.right = 200;
     srcRect.bottom = BUTTON_HEIGHT;
     backBuffer.drawSurface(screen.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
   }
@@ -54,7 +54,7 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
     srcRect.top = JOIN_LAYOUT.ownReadyMarkSrc.top;
     srcRect.right = JOIN_LAYOUT.ownReadyMarkSrc.right;
     srcRect.bottom = JOIN_LAYOUT.ownReadyMarkSrc.bottom;
-    backBuffer.drawSurface(screen.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, (JOIN_LAYOUT.readyBox.top + 4) | 0);
+    backBuffer.drawSurface(screen.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 12) | 0, (JOIN_LAYOUT.readyBox.top + 4) | 0);
   }
   if ((readTickCount() | 0) > ((screen.blinkTick + READY_BLINK_MS) | 0)) {
     screen.blinkTick = readTickCount() >>> 0;
@@ -69,13 +69,13 @@ export function drawLeaveButtonAndReadyMark(screen: CJoinGameScreen, backBuffer:
 export function drawGameInfo(screen: CJoinGameScreen) {
   // 0x54-byte stack buffer in the original
   let text = "";
-  showShadowedTextAligned(G.gameTypeNames[screen.gameType], 0x147, 0x155, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-  showShadowedTextAligned(screen.mapName, 0x147, 0x133, 0x24a, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(G.gameTypeNames[screen.gameType], 327, 341, 200, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(screen.mapName, 327, 307, 586, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   // "%ld"
   text = format("%ld", screen.maxPlayers);
-  showShadowedTextAligned(text, 0x147, 0x177, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(text, 327, 375, 100, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   const cashText = formatNumberWithSpaces(screen.startingCash);
-  showShadowedTextAligned(cashText, 0x147, 0x199, 0xc8, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(cashText, 327, 409, 200, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   // the host's allied-victory switch, as "Yes" / "No"
   if (screen.hostAlliedVictory !== 0) {
     // sprintf with the table string as format, no further arguments
@@ -83,10 +83,10 @@ export function drawGameInfo(screen: CJoinGameScreen) {
   } else {
     text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 1));   // "No"
   }
-  showShadowedTextAligned(text, 0x147, 0x1bb, 0x64, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
-  showShadowedTextAligned(screen.gameDescription, 0x148, 0x1de, 0x1bd, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(text, 327, 443, 100, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(screen.gameDescription, 328, 478, 445, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   const playerName = G.app.getConfig().getPlayerName();
-  showShadowedTextAligned(playerName, 0x4f, 0x73, 0xdc, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+  showShadowedTextAligned(playerName, 79, 115, 220, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
 }
 
 /**
@@ -103,7 +103,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
     for (;;) {
       if (entry.getPlayerId() === screen.playerSlotId) {
         text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 5));   // "None"
-        showShadowedTextAligned(text, 0x12b, 0x73, 0x5f, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+        showShadowedTextAligned(text, 299, 115, 95, FONT.ARIAL24_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
       } else {
         let nameColor;
         if (entry.isDemoPlayer() !== 0) {
@@ -125,7 +125,7 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
         } else {
           text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 3));   // "Unknown"
         }
-        showShadowedTextAligned(text, 0x4f, rowY, 0xdc, FONT.ARIAL16, nameColor);
+        showShadowedTextAligned(text, 79, rowY, 220, FONT.ARIAL16, nameColor);
         let ping = 0;
         if (comm === 0) {
           text = format(G.stringTable.getString(TEXT_GROUP.JOIN_GAME, 4));   // "None"
@@ -135,11 +135,11 @@ export function drawPlayerRows(screen: CJoinGameScreen, comm: GameCommunication 
           text = format("%ld", ping);
         }
         if ((ping | 0) <= PING_GOOD_MS) {
-          showShadowedTextAligned(text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+          showShadowedTextAligned(text, 299, rowY, 95, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         } else if ((ping | 0) <= PING_FAIR_MS) {
-          showShadowedTextAligned(text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
+          showShadowedTextAligned(text, 299, rowY, 95, FONT.ARIAL16, ALIGNED_TEXT_COLOR.YELLOW);
         } else {
-          showShadowedTextAligned(text, 0x12b, rowY, 0x5f, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
+          showShadowedTextAligned(text, 299, rowY, 95, FONT.ARIAL16, ALIGNED_TEXT_COLOR.RED);
         }
         if (cbyte(entry.getInfoText(), 0) !== 0) {
           // Original bug: the original can overflow the 0x54-byte stack buffer here
@@ -168,7 +168,7 @@ export function drawReadyMarks(screen: CJoinGameScreen, backBuffer: Surface, src
           srcRect.top = JOIN_LAYOUT.peerReadyMarkSrc.top;
           srcRect.right = JOIN_LAYOUT.peerReadyMarkSrc.right;
           srcRect.bottom = JOIN_LAYOUT.peerReadyMarkSrc.bottom;
-          backBuffer.drawSurface(screen.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 0xc) | 0, rowY);
+          backBuffer.drawSurface(screen.buttonSurface, srcRect, (JOIN_LAYOUT.readyBox.left + 12) | 0, rowY);
         }
         rowY = (rowY + LIST_ROW_HEIGHT) | 0;
       }

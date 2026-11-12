@@ -43,7 +43,7 @@ export class CLicenceScreen {
     /**
      * Constructor: builds the 7 licence input fields in a focus ring and clears state.
      *
-     * The fields are a CTextWidget array (vector ctor) at x 0x194 and y 0xb6 + 0x2c*i, linked 0→1→…→6→0, with element 0
+     * The fields are a CTextWidget array (vector ctor) at x 404 and y 182 + 44*i, linked 0→1→…→6→0, with element 0
      * focused; the state cleared is the surfaces, the hover, the valid flag and the 7 licence numbers. Returns this.
      */
     initLicenceScreen(): this {
@@ -61,11 +61,11 @@ export class CLicenceScreen {
       } while (i < 7);
       // char buffer, 0x14 bytes
       const emptyText = format("0");
-      // The fields at x 0x194, y 0xb6 + 0x2c * field, in a focus ring; field 0 has the focus. (Written out per field
+      // The fields at x 404, y 182 + 44 * field, in a focus ring; field 0 has the focus. (Written out per field
       // in the original.)
       for (let field = 0; field < 7; field++) {
         const input = this.numberInputs[field];
-        input.configureTextBox(0xb, 0x194, (0xb6 + Math.imul(field, 0x2c)) | 0, 0xb4, FONT.ARIAL24_BOLD, 0x18);
+        input.configureTextBox(11, 404, (182 + Math.imul(field, 44)) | 0, 180, FONT.ARIAL24_BOLD, 24);
         input.setText(emptyText);
         input.setFocused(field === 0 ? 1 : 0);
         input.setNextWidget(this.numberInputs[(field + 1) % 7]);
@@ -150,7 +150,7 @@ export class CLicenceScreen {
       // LICENCE_CHECKSUM_MODULUS.
       const first = this.licenceNumbers[0];
       let valid = false;
-      if (first > 0x3e7 && !(first < LICENCE_ID_FIRST_CHECKED)) {
+      if (first > 999 && !(first < LICENCE_ID_FIRST_CHECKED)) {
         let checksum = 0;
         for (let k = 1; k < 6; k++) {
           const v = this.licenceNumbers[k];
@@ -174,26 +174,26 @@ export class CLicenceScreen {
       if (this.isLicenceValid !== 0) {
         srcRect.left = 0;
         srcRect.top = 0;
-        srcRect.right = 0xc6;
+        srcRect.right = 198;
         srcRect.bottom = BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, 102, 535);
       }
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         srcRect.left = 0;
         srcRect.top = BUTTON_HEIGHT;
-        srcRect.right = 0xc6;
+        srcRect.right = 198;
         srcRect.bottom = 2 * BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, 102, 535);
       } else if (hovered === 1) {
         srcRect.left = 0;
         srcRect.top = 2 * BUTTON_HEIGHT;
-        srcRect.right = 0xc6;
+        srcRect.right = 198;
         srcRect.bottom = 3 * BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
+        backBuffer.drawSurface(this.buttonSurface, srcRect, 502, 535);
       }
       const str = G.stringTable.getString(TEXT_GROUP.LICENCE, 0);   // "For a license number contact http://www.byteench..."
-      showShadowedTextAligned(str, 0x190, 0x244, 0x30c, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
+      showShadowedTextAligned(str, 400, 580, 780, FONT.ARIAL16_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.YELLOW);
     }
 
     // Original: sub_45c8b1 at 0x45c8b1
@@ -212,9 +212,9 @@ export class CLicenceScreen {
      * Focuses a clicked field, or handles OK (writes LCData.bin, returns 1) and Cancel (returns 2).
      *
      * x and y are used as unsigned 16-bit values.
-     * A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(0x217,0x241): button 0
-     * (x∈(0x66,0x12c), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
-     * file cannot be written); button 1 (x∈(0x1f6,0x2bc)) sets the low word of G.versionAndUnlicensedFlag to 1 and
+     * A click on one of the 7 fields moves the focus to it (returns 0). Otherwise, inside y∈(535,577): button 0
+     * (x∈(102,300), only when isLicenceValid is set) writes the 7 numbers to "LCData.bin" and returns 1 (0 if the
+     * file cannot be written); button 1 (x∈(502,700)) sets the low word of G.versionAndUnlicensedFlag to 1 and
      * returns 2. Anything else returns 0.
      */
     handleMouseDown(x: number, y: number) {
@@ -238,22 +238,22 @@ export class CLicenceScreen {
         i = i + 1;
       } while (i < 7);
       let coord = uint16(y);
-      if (coord <= 0x217) {
+      if (coord <= 535) {
         return 0;
       }
-      if (coord >= 0x241) {
+      if (coord >= 577) {
         return 0;
       }
       if (this.isLicenceValid !== 0) {
         coord = uint16(x);
-        if (coord > 0x66 && coord < 0x12c) {
+        if (coord > 102 && coord < 300) {
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const srcRect = new Rect();
           srcRect.left = 0;
           srcRect.top = 3 * BUTTON_HEIGHT;
-          srcRect.right = 0xc6;
+          srcRect.right = 198;
           srcRect.bottom = 4 * BUTTON_HEIGHT;
-          primary.drawSurface(this.buttonSurface, srcRect, 0x66, 0x217);
+          primary.drawSurface(this.buttonSurface, srcRect, 102, 535);
           const text = format("%ld %ld %ld %ld %ld %ld %ld\n", this.licenceNumbers[0], this.licenceNumbers[1], this.licenceNumbers[2],
             this.licenceNumbers[3], this.licenceNumbers[4], this.licenceNumbers[5], this.licenceNumbers[6]);
           if (!writeTextFile("LCData.bin", text)) {
@@ -264,10 +264,10 @@ export class CLicenceScreen {
         }
       }
       coord = uint16(x);
-      if (coord <= 0x1f6) {
+      if (coord <= 502) {
         return 0;
       }
-      if (coord >= 0x2bc) {
+      if (coord >= 700) {
         return 0;
       }
       G.versionAndUnlicensedFlag = setLo16(G.versionAndUnlicensedFlag, 1);
@@ -275,9 +275,9 @@ export class CLicenceScreen {
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 4 * BUTTON_HEIGHT;
-      srcRect.right = 0xc6;
+      srcRect.right = 198;
       srcRect.bottom = 5 * BUTTON_HEIGHT;
-      primary.drawSurface(this.buttonSurface, srcRect, 0x1f6, 0x217);
+      primary.drawSurface(this.buttonSurface, srcRect, 502, 535);
       Sleep(BUTTON_PRESS_MS);
       return 2;
     }
@@ -286,8 +286,8 @@ export class CLicenceScreen {
     /**
      * Tracks the hovered button and plays a sound when it changes.
      *
-     * x and y are used as unsigned 16-bit values. Hit-tests the two buttons inside y∈(0x217,0x241): button 0
-     * x∈(0x66,0x12c) only when isLicenceValid is set, button 1 x∈(0x1f6,0x2bc) (tested after button 0, so it wins).
+     * x and y are used as unsigned 16-bit values. Hit-tests the two buttons inside y∈(535,577): button 0
+     * x∈(102,300) only when isLicenceValid is set, button 1 x∈(502,700) (tested after button 0, so it wins).
      * Plays OverButton.wav when the hovered button changes to another button and stores the result (-1 none) in
      * hoveredButton.
      */
@@ -295,12 +295,12 @@ export class CLicenceScreen {
       const mx = uint16(x);
       let hover = -1;
       const my = uint16(y);
-      if (my > 0x217 && my < 0x241) {
-        if (this.isLicenceValid !== 0 && mx > 0x66 && mx < 0x12c) {
+      if (my > 535 && my < 577) {
+        if (this.isLicenceValid !== 0 && mx > 102 && mx < 300) {
           hover = 0;
         }
 
-        if (mx > 0x1f6 && mx < 0x2bc) {
+        if (mx > 502 && mx < 700) {
           hover = 1;
         }
       }

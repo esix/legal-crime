@@ -92,10 +92,10 @@ export class CScenarioScreen {
       bar.setValue(0);
       bar.setStep(7);
       bar.setVertical(1);
-      bar.setBarRect(0x2bd, 0xd3, 0x2d1, 0x19c, 1);
-      bar.setThumbSrcRect(0x60, 0xd2, 0x74, 0xe6);
-      bar.setDecButtonSrcRects(0x38, 0xd2, 0x4c, 0xe6, 0x14);
-      bar.setIncButtonSrcRects(0x74, 0xd2, 0x88, 0xe6, 0x14);
+      bar.setBarRect(701, 211, 721, 412, 1);
+      bar.setThumbSrcRect(96, 210, 116, 230);
+      bar.setDecButtonSrcRects(56, 210, 76, 230, 20);
+      bar.setIncButtonSrcRects(116, 210, 136, 230, 20);
       return this;
     }
 
@@ -191,8 +191,8 @@ export class CScenarioScreen {
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const maps = this.mapList;
-      if ((maps.getMapCount() | 0) > 0xd) {
-        const maxValue = (maps.getMapCount() - 0xd) | 0;
+      if ((maps.getMapCount() | 0) > 13) {
+        const maxValue = (maps.getMapCount() - 13) | 0;
         const bar = this.scrollBar;
         bar.setMaxValue(maxValue);
         if ((bar.getValue() | 0) > maxValue) {
@@ -221,39 +221,39 @@ export class CScenarioScreen {
       backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
       blitRect.left = 0;
       blitRect.top = 4 * BUTTON_HEIGHT;
-      blitRect.right = 0xc8;
+      blitRect.right = 200;
       blitRect.bottom = 5 * BUTTON_HEIGHT;
       backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[0].left, SCEN_BUTTONS[0].top);
       const hovered = this.hoveredButton;
       if (hovered === 0) {
         blitRect.left = 0;
         blitRect.top = 0;
-        blitRect.right = 0xc8;
+        blitRect.right = 200;
         blitRect.bottom = BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
       } else if (hovered === 1) {
         blitRect.left = 0;
         blitRect.top = 2 * BUTTON_HEIGHT;
-        blitRect.right = 0xc8;
+        blitRect.right = 200;
         blitRect.bottom = 3 * BUTTON_HEIGHT;
         backBuffer.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[this.hoveredButton].left, SCEN_BUTTONS[this.hoveredButton].top);
       }
-      blitRect.left = 0x2de;
-      blitRect.top = 0x19c;
-      blitRect.right = 0x303;
-      blitRect.bottom = 0x1a3;
+      blitRect.left = 734;
+      blitRect.top = 412;
+      blitRect.right = 771;
+      blitRect.bottom = 419;
       if ((this.selectedScenario | 0) > 0) {
         let stepY = 0;
         do {
-          backBuffer.drawSurface(this.backgroundSurface, blitRect, 0x2de, (0x195 - stepY) | 0);
+          backBuffer.drawSurface(this.backgroundSurface, blitRect, 734, (405 - stepY) | 0);
           stepY = (stepY + 7) | 0;
         } while (Math.imul(this.selectedScenario, 7) > stepY);
       }
       // The texts go into the HTML layer (ui/scenarioScreen.ts) instead of the frame. The original draws them here
-      // with sub_41a648 (showShadowedTextAligned): the name in ARIAL28_BOLD yellow centred on x 0x19a at y 0x46, at
-      // most 0x2bc wide; the 14 story lines from (0xb7, 0x6d) and the 3 objective lines from (0xb7, 0x165) in
-      // ARIAL16_BOLD green, 0xf apart, at most 0x20d wide; the map name in ARIAL24_BOLD green at (0xb3, 0x1a5), at
-      // most 0x20d wide.
+      // with sub_41a648 (showShadowedTextAligned): the name in ARIAL28_BOLD yellow centred on x 410 at y 70, at
+      // most 700 wide; the 14 story lines from (183, 109) and the 3 objective lines from (183, 357) in
+      // ARIAL16_BOLD green, 15 apart, at most 525 wide; the map name in ARIAL24_BOLD green at (179, 421), at
+      // most 525 wide.
       const texts = G.scenarioTexts[this.selectedScenario];
       showScenarioText({
         name: texts.name || "",
@@ -309,7 +309,7 @@ export class CScenarioScreen {
           const blitRect = new Rect();                      // stack-local SDK struct
           blitRect.left = 0;
           blitRect.top = (Math.imul(btnIndex, 2 * BUTTON_HEIGHT) + BUTTON_HEIGHT) | 0;
-          blitRect.right = 0xc8;
+          blitRect.right = 200;
           blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
           primarySurf.drawSurface(this.buttonSurface, blitRect, SCEN_BUTTONS[btnIndex].left, SCEN_BUTTONS[btnIndex].top);
           if (btnIndex === 0) {

@@ -35,7 +35,7 @@ export class CVideoPlayer {
      * Creates and centres the MCI window for the video from the registry path; returns 1/0.
      *
      * The directory is the VIDEOLOC value of HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime; the window plays
-     * "<dir><file>", centred on (0x190, 0x12c), started with MCI_PLAY.
+     * "<dir><file>", centred on (400, 300), started with MCI_PLAY.
      */
     openVideoWindow(parentHwnd: MainWindow | 0, hInstance: HostModule | 0) {
       // cbData (out-param of RegQueryValueExA)
@@ -69,9 +69,9 @@ export class CVideoPlayer {
       // Only the low 16 bits of the difference are kept.
       const width = int16((blitRect.right - blitRect.left) | 0);
       // signed /2, truncating toward zero
-      const winX = int16((0x190 - ((width / 2) | 0)) | 0);
+      const winX = int16((400 - ((width / 2) | 0)) | 0);
       const height = int16((blitRect.bottom - blitRect.top) | 0);
-      const winY = (0x12c - ((height / 2) | 0)) | 0;
+      const winY = (300 - ((height / 2) | 0)) | 0;
       if (MoveWindow(this.hwnd, winX, int16(winY), width, height, 0) === 0) {
         return 0;
       }

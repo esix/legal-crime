@@ -160,53 +160,53 @@ export class CNewGameScreen {
       }
       const typeSpinner = this.gameTypeSpinner;
       typeSpinner.setBarRect(NG_LAYOUT.gameTypeBar.left, NG_LAYOUT.gameTypeBar.top, NG_LAYOUT.gameTypeBar.right, NG_LAYOUT.gameTypeBar.bottom, 0);
-      typeSpinner.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
-      typeSpinner.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
-      typeSpinner.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
+      typeSpinner.setThumbSrcRect(140, 336, 160, 356);
+      typeSpinner.setDecButtonSrcRects(100, 336, 120, 356, 20);
+      typeSpinner.setIncButtonSrcRects(160, 336, 180, 356, 20);
 
       const playersSpin = this.maxPlayersSpinner;
-      playersSpin.setMaxValue(0x14);
-      playersSpin.setValue(0x14);
+      playersSpin.setMaxValue(20);
+      playersSpin.setValue(20);
       playersSpin.setMinValue(2);
       playersSpin.setBarRect(NG_LAYOUT.maxPlayersBar.left, NG_LAYOUT.maxPlayersBar.top, NG_LAYOUT.maxPlayersBar.right, NG_LAYOUT.maxPlayersBar.bottom, 0);
-      playersSpin.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
-      playersSpin.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
-      playersSpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
+      playersSpin.setThumbSrcRect(140, 336, 160, 356);
+      playersSpin.setDecButtonSrcRects(100, 336, 120, 356, 20);
+      playersSpin.setIncButtonSrcRects(160, 336, 180, 356, 20);
 
       const playerBar = this.playerListScrollBar;
       playerBar.setMaxValue(0);
       playerBar.setValue(0);
       playerBar.setStep(6);
       playerBar.setVertical(1);
-      playerBar.setBarRect(0x2f0, 0x93, 0x304, 0x116, 1);
-      playerBar.setThumbSrcRect(0x28, 0x150, 0x3c, 0x167);
-      playerBar.setDecButtonSrcRects(0, 0x150, 0x14, 0x168, 0x14);
-      playerBar.setIncButtonSrcRects(0x3c, 0x150, 0x50, 0x164, 0x14);
+      playerBar.setBarRect(752, 147, 772, 278, 1);
+      playerBar.setThumbSrcRect(40, 336, 60, 359);
+      playerBar.setDecButtonSrcRects(0, 336, 20, 360, 20);
+      playerBar.setIncButtonSrcRects(60, 336, 80, 356, 20);
 
       const mapBar = this.mapListScrollBar;
       mapBar.setMaxValue(0);
       mapBar.setValue(0);
       mapBar.setStep(6);
       mapBar.setVertical(1);
-      mapBar.setBarRect(0x2f0, 0x152, 0x304, 0x1d6, 1);
-      mapBar.setThumbSrcRect(0x28, 0x150, 0x3c, 0x167);
-      mapBar.setDecButtonSrcRects(0, 0x150, 0x14, 0x168, 0x14);
-      mapBar.setIncButtonSrcRects(0x3c, 0x150, 0x50, 0x164, 0x14);
+      mapBar.setBarRect(752, 338, 772, 470, 1);
+      mapBar.setThumbSrcRect(40, 336, 60, 359);
+      mapBar.setDecButtonSrcRects(0, 336, 20, 360, 20);
+      mapBar.setIncButtonSrcRects(60, 336, 80, 356, 20);
 
       const moneySpin = this.startingMoneySpinner;
-      moneySpin.setMaxValue(0x14);
+      moneySpin.setMaxValue(20);
       moneySpin.setValue(4);
       moneySpin.setBarRect(NG_LAYOUT.moneyBar.left, NG_LAYOUT.moneyBar.top, NG_LAYOUT.moneyBar.right, NG_LAYOUT.moneyBar.bottom, 0);
-      moneySpin.setThumbSrcRect(0x8c, 0x150, 0xa0, 0x164);
-      moneySpin.setDecButtonSrcRects(0x64, 0x150, 0x78, 0x164, 0x14);
-      moneySpin.setIncButtonSrcRects(0xa0, 0x150, 0xb4, 0x164, 0x14);
+      moneySpin.setThumbSrcRect(140, 336, 160, 356);
+      moneySpin.setDecButtonSrcRects(100, 336, 120, 356, 20);
+      moneySpin.setIncButtonSrcRects(160, 336, 180, 356, 20);
     }
 
     // initNewGameScreen: the player info input (empty, focused, linked both ways to the game description input; it
     // becomes the app's focused widget).
     private initPlayerInfoInput() {
       const infoInput = this.playerInfoTextInput;
-      infoInput.configureTextBox(0x28, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 0x66,
+      infoInput.configureTextBox(40, NG_LAYOUT.infoInput.left, NG_LAYOUT.infoInput.top, (NG_LAYOUT.infoInput.right - NG_LAYOUT.infoInput.left) | 0, 102,
         (NG_LAYOUT.infoInput.bottom - NG_LAYOUT.infoInput.top) | 0);
       infoInput.setScrollWhenFull(1);
       infoInput.setText("");
@@ -220,7 +220,7 @@ export class CNewGameScreen {
     // initNewGameScreen: the game description input (empty, unfocused, linked both ways to the player info input).
     private initDescriptionInput() {
       const descEdit = this.gameDescriptionInput;
-      descEdit.configureTextBox(0x26, 0xb7, 0x1eb, 0x24e, 0x66, 0x18);
+      descEdit.configureTextBox(38, 183, 491, 590, 102, 24);
       descEdit.setScrollWhenFull(0);
       descEdit.setText("");
       descEdit.setFocused(0);
@@ -373,8 +373,8 @@ export class CNewGameScreen {
       const srcRect = new Rect();
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x320;
-      srcRect.bottom = 0x258;
+      srcRect.right = 800;
+      srcRect.bottom = 600;
       if (backBuf === 0) {
         return;
       }
@@ -725,7 +725,7 @@ function sendSetupStatusPackets(screen: CNewGameScreen, comm: GameCommunication 
     if ((comm as GameCommunication).sendPacket(settingsPacket) === 0) {
       settingsPacket.destroy(1);
     }
-    if (screen.pruneCounter > 0xf) {
+    if (screen.pruneCounter > 15) {
       screen.playerEntries.pruneStaleItems();
       screen.pruneCounter = 0;
     } else {

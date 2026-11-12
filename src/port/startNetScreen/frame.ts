@@ -39,8 +39,8 @@ export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameL
 
   // ---- server scroll bar range from the server list ----
   // serverList points to a CServerList whose CList is its records
-  if ((screen.serverList.records.getCountSigned() | 0) > 0xd) {
-    const serverMax = (screen.serverList.records.getCountSigned() - 0xd) | 0;
+  if ((screen.serverList.records.getCountSigned() | 0) > 13) {
+    const serverMax = (screen.serverList.records.getCountSigned() - 13) | 0;
     const serverBar = screen.serverScrollBar;
     serverBar.setMaxValue(serverMax);
     if ((serverBar.getValue() | 0) > serverMax) {
@@ -54,7 +54,7 @@ export function updateListScrollRanges(screen: CStartNetScreen, gameList: CGameL
   screen.serverScrollBar.autoRepeatPressedButton();
 
   // ---- lobby scroll bar range from the lobby player list ----
-  const lobbyMax = (countLobbyPlayers(screen.lobbyPlayers) - 0xc) | 0;
+  const lobbyMax = (countLobbyPlayers(screen.lobbyPlayers) - 12) | 0;
   if (lobbyMax > 0) {
     const lobbyBar = screen.lobbyScrollBar;
     lobbyBar.setMaxValue(lobbyMax);
@@ -159,69 +159,69 @@ export function drawButtonHighlights(screen: CStartNetScreen, backBuffer: Surfac
  */
 export function drawAnimation(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
   if (screen.isListServerConnected === 0) {
-    if (screen.animFrame > 0x11) {
+    if (screen.animFrame > 17) {
       screen.animFrame = 0;
     }
     const frame = screen.animFrame;
     if (frame < 6) {
-      rect.left = (Math.imul(screen.animFrame, 0x24) + 0x180) | 0;
-      rect.top = 0xd2;
-      rect.right = (rect.left + 0x24) | 0;
-      rect.bottom = 0x24;
-      backBuffer.drawSurface(screen.buttonsSurface, rect, 0xab, 0x13);
-    } else if (frame >= 0xc) {
-      rect.left = (Math.imul(screen.animFrame, 0x24) - 0x30) | 0;
-      rect.top = 0xd2;
-      rect.right = (rect.left + 0x24) | 0;
-      rect.bottom = 0x24;
-      backBuffer.drawSurface(screen.buttonsSurface, rect, 0x254, 0x13);
+      rect.left = (Math.imul(screen.animFrame, 36) + 384) | 0;
+      rect.top = 210;
+      rect.right = (rect.left + 36) | 0;
+      rect.bottom = 36;
+      backBuffer.drawSurface(screen.buttonsSurface, rect, 171, 19);
+    } else if (frame >= 12) {
+      rect.left = (Math.imul(screen.animFrame, 36) - 48) | 0;
+      rect.top = 210;
+      rect.right = (rect.left + 36) | 0;
+      rect.bottom = 36;
+      backBuffer.drawSurface(screen.buttonsSurface, rect, 596, 19);
     } else {
       rect.left = 0;
       const frameCase = (screen.animFrame - 7) | 0;
       switch (ugt(frameCase, 4) ? -1 : frameCase) {
       case 0:
-        rect.top = 0x42;
-        rect.right = 0x91;
+        rect.top = 66;
+        rect.right = 145;
         break;
       case 1:
-        rect.top = 0x84;
-        rect.right = 0xd1;
+        rect.top = 132;
+        rect.right = 209;
         break;
       case 2:
-        rect.top = 0xc6;
-        rect.right = 0x114;
+        rect.top = 198;
+        rect.right = 276;
         break;
       case 3:
-        rect.top = 0x108;
-        rect.right = 0x14f;
+        rect.top = 264;
+        rect.right = 335;
         break;
       case 4:
-        rect.top = 0x14a;
-        rect.right = 0x185;
+        rect.top = 330;
+        rect.right = 389;
         break;
       default:                                        // animFrame == 6
         rect.top = 0;
-        rect.right = 0x49;
+        rect.right = 73;
         break;
       }
-      rect.bottom = (rect.top + 0x42) | 0;
-      backBuffer.drawSurface(screen.buttonsSurface, rect, 0xcf, 5);
+      rect.bottom = (rect.top + 66) | 0;
+      backBuffer.drawSurface(screen.buttonsSurface, rect, 207, 5);
     }
   } else {
     if (screen.animFrame > 5) {
       screen.animFrame = 0;
     }
     rect.left = 0;
-    rect.top = (Math.imul((screen.animFrame % 3) | 0, 0x42) + 0x18c) | 0;
-    rect.right = 0x185;
-    rect.bottom = (rect.top + 0x42) | 0;
-    backBuffer.drawSurface(screen.buttonsSurface, rect, 0xcf, 5);
-    rect.left = (Math.imul(screen.animFrame, 0x24) + 0x180) | 0;
-    rect.top = 0xd2;
-    rect.right = (rect.left + 0x24) | 0;
-    rect.bottom = 0x24;
-    backBuffer.drawSurface(screen.buttonsSurface, rect, 0xab, 0x13);
-    backBuffer.drawSurface(screen.buttonsSurface, rect, 0x254, 0x13);
+    rect.top = (Math.imul((screen.animFrame % 3) | 0, 66) + 396) | 0;
+    rect.right = 389;
+    rect.bottom = (rect.top + 66) | 0;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 207, 5);
+    rect.left = (Math.imul(screen.animFrame, 36) + 384) | 0;
+    rect.top = 210;
+    rect.right = (rect.left + 36) | 0;
+    rect.bottom = 36;
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 171, 19);
+    backBuffer.drawSurface(screen.buttonsSurface, rect, 596, 19);
   }
 
   if ((readTickCount() | 0) > ((screen.lastAnimTick + ANIM_FRAME_MS) | 0)) {
@@ -242,13 +242,13 @@ export function drawSelectedServerStatus(screen: CStartNetScreen) {
       if (G.serverStatusBlinkCounter < 3) {
         textBuf = format("%s", selectedEntry.getEntryName());
         showShadowedTextAligned(textBuf, SERVER_LIST.left, (SERVER_BUTTON.top + 1) | 0,
-          (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
+          (SERVER_LIST.right - ((SERVER_LIST.left + 40) | 0)) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
         textBuf = format("%ld", selectedEntry.getEntryNumber());
-        showShadowedTextAligned(textBuf, (SERVER_LIST.right - 0x14) | 0, (SERVER_BUTTON.top + 1) | 0, 0x28, FONT.ARIAL16_BOLD + ALIGN_CENTER,
+        showShadowedTextAligned(textBuf, (SERVER_LIST.right - 20) | 0, (SERVER_BUTTON.top + 1) | 0, 40, FONT.ARIAL16_BOLD + ALIGN_CENTER,
           ALIGNED_TEXT_COLOR.BROWN_NO_SHADOW);
       }
       textBuf = format("%s", selectedEntry.getEntryComment());
-      showShadowedTextAligned(textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 0x190, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+      showShadowedTextAligned(textBuf, (SERVER_BUTTON.right + 8) | 0, (SERVER_BUTTON.top + 1) | 0, 400, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
       selectedEntry = 0;
     } else {
       selectedEntry = screen.serverList.iterateEntries(0);
@@ -270,16 +270,16 @@ export function drawLobbyPlayers(screen: CStartNetScreen) {
     }
   }
   let textY = LOBBY_LIST.top;
-  if (player !== 0 && ((LOBBY_LIST.bottom - 0xe) | 0) > textY) {
+  if (player !== 0 && ((LOBBY_LIST.bottom - 14) | 0) > textY) {
     for (;;) {
       const playerInfo = player.getInfoText();
       const playerName = player.getName();
       textBuf = format("%s/%s", playerName, playerInfo);
       showShadowedTextAligned(textBuf, LOBBY_LIST.left, textY, (LOBBY_LIST.right - LOBBY_LIST.left) | 0, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
-      textY = (textY + 0xf) | 0;
+      textY = (textY + 15) | 0;
       player = iteratePlayerList(screen.lobbyPlayers, 0);
       if (player === 0) break;
-      if (!(((LOBBY_LIST.bottom - 0xe) | 0) > textY)) break;
+      if (!(((LOBBY_LIST.bottom - 14) | 0) > textY)) break;
     }
   }
 }
@@ -293,17 +293,17 @@ export function drawChatLines(screen: CStartNetScreen) {
   let lineNo = 0;                                     // lines drawn or skipped so far
   let textY = CHAT_LIST.top;
   let lineGroup: CLobbyChatLine;                      // current line group
-  if ((lineTotal | 0) > 0xa) {
+  if ((lineTotal | 0) > 10) {
     lineGroup = iterateChatLines(screen.chatLines, 1) as CLobbyChatLine;
     const firstGroupLines = lineGroup.getLineCount();
-    lineNo = ((lineTotal | 0) - 0xa) | 0;
+    lineNo = ((lineTotal | 0) - 10) | 0;
     if ((firstGroupLines | 0) > lineNo) {
       do {
         const lineText = lineGroup.getLineText(lineNo);
-        const textX = (CHAT_LIST.left + 0x14) | 0;
+        const textX = (CHAT_LIST.left + 20) | 0;
         showShadowedTextAligned(lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         lineNo = (lineNo + 1) | 0;
-        textY = (textY + 0xf) | 0;
+        textY = (textY + 15) | 0;
       } while ((lineGroup.getLineCount() | 0) > lineNo);
     }
     lineGroup = iterateChatLines(screen.chatLines, 0) as CLobbyChatLine;
@@ -316,7 +316,7 @@ export function drawChatLines(screen: CStartNetScreen) {
       do {
         const lineText = lineGroup.getLineText(lineIdx);
         if (lineIdx !== 0) {
-          const textX = (CHAT_LIST.left + 0x14) | 0;
+          const textX = (CHAT_LIST.left + 20) | 0;
           showShadowedTextAligned(lineText, textX, textY, (CHAT_LIST.right - textX) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         } else {
           showShadowedTextAligned(lineText, CHAT_LIST.left, textY, (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16,
@@ -329,7 +329,7 @@ export function drawChatLines(screen: CStartNetScreen) {
         }
         lineNo = (lineNo + 1) | 0;
         lineIdx = (lineIdx + 1) | 0;
-        textY = (textY + 0xf) | 0;
+        textY = (textY + 15) | 0;
       } while ((lineGroup.getLineCount() | 0) > lineIdx);
     }
     lineGroup = iterateChatLines(screen.chatLines, 0) as CLobbyChatLine;
@@ -352,10 +352,10 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
       skippedRows = (skippedRows + 1) | 0;
     } while ((screen.sessionScrollBar.getValue() | 0) > skippedRows && session !== 0);
   }
-  if (session !== 0 && ((SESSION_LIST.bottom - 0xe) | 0) > rowY) {
+  if (session !== 0 && ((SESSION_LIST.bottom - 14) | 0) > rowY) {
     for (;;) {
       if (session.isSessionChosen() !== 0) {
-        fillRect(backBuffer, SESSION_LIST.left, rowY, SESSION_LIST.right, (rowY + 0xf) | 0, 0x000000);
+        fillRect(backBuffer, SESSION_LIST.left, rowY, SESSION_LIST.right, (rowY + 15) | 0, 0x000000);
       }
       // the row's colour: green for this version, yellow for a server game (version + 1, even), red otherwise
       let textStyle;
@@ -384,12 +384,12 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
         const hostName = session.getHostPlayerName();
         textBuf = format("%s/%s", hostName, hostLocation);
       }
-      showShadowedTextAligned(textBuf, 0x26, rowY, 0x96, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, 38, rowY, 150, FONT.ARIAL16, textStyle);
       const mapName = session.getSessionMapName();
       const maxPlayers = int16(session.getSessionMaxPlayers());
       const playerCount = int16(session.getSessionPlayerCount());
       textBuf = format("(%ld/%ld) %s", playerCount, maxPlayers, mapName);
-      showShadowedTextAligned(textBuf, 0xbd, rowY, 0x82, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, 189, rowY, 130, FONT.ARIAL16, textStyle);
       if (session.getVersionCode() === highUint16(G.versionAndUnlicensedFlag)) {
         if (int16(session.getSessionGameOption()) >= 0 && int16(session.getSessionGameOption()) < 5) {
           textBuf = format("%s", G.gameTypeNames[int16(session.getSessionGameOption())]);
@@ -411,13 +411,13 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
           textBuf = format("%s", session.getSessionVersionText());
         }
       }
-      showShadowedTextAligned(textBuf, 0x144, rowY, 0x50, FONT.ARIAL16, textStyle);
+      showShadowedTextAligned(textBuf, 324, rowY, 80, FONT.ARIAL16, textStyle);
       textBuf = format("%s", session.getSessionDescription());
-      showShadowedTextAligned(textBuf, 0x199, rowY, 0x14f, FONT.ARIAL16, textStyle);
-      rowY = (rowY + 0xf) | 0;
+      showShadowedTextAligned(textBuf, 409, rowY, 335, FONT.ARIAL16, textStyle);
+      rowY = (rowY + 15) | 0;
       session = gameList.getFirstOrNextItem(0);
       if (session === 0) break;
-      if (!(((SESSION_LIST.bottom - 0xe) | 0) > rowY)) break;
+      if (!(((SESSION_LIST.bottom - 14) | 0) > rowY)) break;
     }
   }
 }
@@ -429,7 +429,7 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
  */
 export function drawTicker(screen: CStartNetScreen) {
   const startX = screen.tickerX;
-  showShadowedTextAligned(cadd(G.netTickerText, screen.tickerCharIndex), startX, TICKER_STRIP.top, (0x320 - startX) | 0, FONT.ARIAL14,
+  showShadowedTextAligned(cadd(G.netTickerText, screen.tickerCharIndex), startX, TICKER_STRIP.top, (800 - startX) | 0, FONT.ARIAL14,
     ALIGNED_TEXT_COLOR.GREEN);
   screen.tickerX = (screen.tickerX - 3) | 0;
   if (screen.tickerX < 0) {
@@ -458,7 +458,7 @@ export function drawLinkedServerComment(screen: CStartNetScreen, listServerLink:
   while (linkEntry !== 0) {
     const entryAddr = linkEntry.getSockAddr();
     if ((rd32(serverAddr, 4) >>> 0) === (entryAddr.sinAddr >>> 0)) {
-      showShadowedTextAligned(linkEntry.getEntryComment(), 0x1e, 0x202, 0x2bc, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
+      showShadowedTextAligned(linkEntry.getEntryComment(), 30, 514, 700, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.GREEN);
       linkEntry = 0;
     } else {
       linkEntry = screen.serverList.iterateEntries(0);
@@ -476,7 +476,7 @@ export function drawOnlinePlayerCount(screen: CStartNetScreen) {
     textBuf = format(G.stringTable.getString(TEXT_GROUP.START_NET, 8), screen.onlinePlayerCount);   // "%ld player online!"
   }
   if (screen.onlinePlayerCount > 0) {
-    showShadowedTextAligned(textBuf, 0x258, 0x142, 0x12c, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
+    showShadowedTextAligned(textBuf, 600, 322, 300, FONT.ARIAL16_BOLD, ALIGNED_TEXT_COLOR.YELLOW);
   }
 }
 
@@ -493,7 +493,7 @@ export function redrawTickerStripEdges(screen: CStartNetScreen, backBuffer: Surf
   coverBlit(rect, 0, TICKER_STRIP.top);
   rect.left = TICKER_STRIP.right;
   rect.top = TICKER_STRIP.top;
-  rect.right = 0x320;
+  rect.right = 800;
   rect.bottom = TICKER_STRIP.bottom;
   backBuffer.drawSurface(screen.backgroundSurface, rect, TICKER_STRIP.right, TICKER_STRIP.top);
   coverBlit(rect, TICKER_STRIP.right, TICKER_STRIP.top);
@@ -520,17 +520,17 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
         skippedServers = (skippedServers + 1) | 0;
       } while ((listBar.getValue() | 0) > skippedServers && listEntry !== 0);
     }
-    if (listEntry !== 0 && ((SERVER_LIST.bottom - 0xe) | 0) > serverRowY) {
+    if (listEntry !== 0 && ((SERVER_LIST.bottom - 14) | 0) > serverRowY) {
       for (;;) {
         textBuf = format("%s", listEntry.getEntryName());
         showShadowedTextAligned(textBuf, SERVER_LIST.left, serverRowY,
-          (SERVER_LIST.right - ((SERVER_LIST.left + 0x28) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
+          (SERVER_LIST.right - ((SERVER_LIST.left + 40) | 0)) | 0, FONT.ARIAL16, ALIGNED_TEXT_COLOR.GREEN);
         textBuf = format("%ld", listEntry.getEntryNumber());
-        showShadowedTextAligned(textBuf, (SERVER_LIST.right - 0x14) | 0, serverRowY, 0x28, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
-        serverRowY = (serverRowY + 0xf) | 0;
+        showShadowedTextAligned(textBuf, (SERVER_LIST.right - 20) | 0, serverRowY, 40, FONT.ARIAL16 + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+        serverRowY = (serverRowY + 15) | 0;
         listEntry = screen.serverList.iterateEntries(0);
         if (listEntry === 0) break;
-        if (!(((SERVER_LIST.bottom - 0xe) | 0) > serverRowY)) break;
+        if (!(((SERVER_LIST.bottom - 14) | 0) > serverRowY)) break;
       }
     }
   }
@@ -551,7 +551,7 @@ export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surf
     } else {
       idx = 0xc;                                      // "Searching servers!! Please wait!"
     }
-    showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, idx), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
+    showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, idx), 400, 280, 580, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);
   }
 }
 
@@ -563,9 +563,9 @@ export function drawLeavePanelOrFocusChat(screen: CStartNetScreen, backBuffer: S
   if (screen.leaveState >= 0) {
     openMessagePanel(screen, backBuffer, rect);
     if (screen.chosenButton < 0) {
-      showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Changing chat channel! Please wait!"
+      showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, 0xd), 400, 280, 580, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Changing chat channel! Please wait!"
     } else {
-      showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 0x190, 0x118, 0x244, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Deregistering chat channel! Please wait!"
+      showShadowedTextAligned(G.stringTable.getString(TEXT_GROUP.START_NET, 0xe), 400, 280, 580, FONT.ARIAL28_BOLD + ALIGN_CENTER, ALIGNED_TEXT_COLOR.GREEN);   // "Deregistering chat channel! Please wait!"
     }
   } else {
     if ((countLobbyPlayers(screen.lobbyPlayers) | 0) > 0 && G.app.getFocusedWidget() === 0) {
@@ -582,9 +582,9 @@ function openMessagePanel(screen: CStartNetScreen, backBuffer: Surface, rect: Re
     screen.chatInput.setFocused(0);
   }
   rect.left = 0;
-  rect.top = 0x252;
-  rect.right = 0x258;
-  rect.bottom = 0x2b6;
-  backBuffer.drawSurface(screen.buttonsSurface, rect, 0x64, 0xfa);
-  coverBlit(rect, 0x64, 0xfa);
+  rect.top = 594;
+  rect.right = 600;
+  rect.bottom = 694;
+  backBuffer.drawSurface(screen.buttonsSurface, rect, 100, 250);
+  coverBlit(rect, 100, 250);
 }

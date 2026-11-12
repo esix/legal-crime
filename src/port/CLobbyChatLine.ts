@@ -35,8 +35,8 @@ export class CLobbyChatLine extends CRefItem {
     /**
      * Constructor (CLobbyChatLine).
      *
-     * Copies the text and word-wraps it, measured in the application's font 1: first line max width 0x209, following
-     * lines 0x1f5, at most 10 lines. A line that is too wide is cut back to a space (but not below 16 characters);
+     * Copies the text and word-wraps it, measured in the application's font 1: first line max width 521, following
+     * lines 501, at most 10 lines. A line that is too wide is cut back to a space (but not below 16 characters);
      * the character at the cut is dropped. Returns this.
      * Original bug: a text over 0xff characters overflows the original's buffer.
      */
@@ -50,20 +50,20 @@ export class CLobbyChatLine extends CRefItem {
         this.lines = [];
         this.lineCount = 0;
         const font = G.app.getFont(FONT.ARIAL16);
-        let maxWidth = 0x209;
+        let maxWidth = 521;
         let lineEnd = -1;
         for (;;) {
             const lineStart = lineEnd + 1;
             this.lineOffsets[this.lineCount] = lineStart;
             const rest = text.slice(lineStart);
             let lineLen = rest.length;
-            if (maxWidth < 0x258 && lineLen > 1) {
+            if (maxWidth < 600 && lineLen > 1) {
                 let firstPass = true;
                 for (;;) {
                     if (!firstPass) {
                         do {
                             lineLen = (lineLen - 1) | 0;
-                        } while (lineLen > 0xf && rest[lineLen] !== " ");
+                        } while (lineLen > 15 && rest[lineLen] !== " ");
                     }
                     firstPass = false;
                     if (textWidth(font, rest, lineLen) <= maxWidth || lineLen <= 1) break;
@@ -72,7 +72,7 @@ export class CLobbyChatLine extends CRefItem {
             lineEnd = lineStart + lineLen;
             this.lines.push(rest.slice(0, lineLen));
             this.lineCount = (this.lineCount + 1) | 0;
-            maxWidth = 0x1f5;
+            maxWidth = 501;
             if (this.lineCount >= CHAT_MAX_LINES || lineEnd >= text.length) break;
         }
         return this;

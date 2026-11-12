@@ -123,7 +123,7 @@ export class CGameSetupPlayerList {
               if (G.app.isAppActive() !== 0) {
                 playGameSound(MENU_SOUND.NEW_GAMER, 0);
               } else {
-                Beep(0x5dc, 0xfa);
+                Beep(1500, 250);
               }
             }
             this.items.insertItem(LIST_INSERT.BACK, item);

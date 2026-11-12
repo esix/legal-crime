@@ -66,12 +66,12 @@ export class CJoinGameScreen {
       scrollBar.setValue(0);
       scrollBar.setStep(6);
       scrollBar.setVertical(1);
-      scrollBar.setBarRect(0x2f0, 0x93, 0x304, 0x116, 1);
-      scrollBar.setThumbSrcRect(0x28, 0x54, 0x3c, 0x6c);
-      scrollBar.setDecButtonSrcRects(0, 0x54, 0x14, 0x6c, 0x14);
-      scrollBar.setIncButtonSrcRects(0x3c, 0x54, 0x50, 0x68, 0x14);
+      scrollBar.setBarRect(752, 147, 772, 278, 1);
+      scrollBar.setThumbSrcRect(40, 84, 60, 108);
+      scrollBar.setDecButtonSrcRects(0, 84, 20, 108, 20);
+      scrollBar.setIncButtonSrcRects(60, 84, 80, 104, 20);
       const input = this.playerInfoTextInput;
-      input.configureTextBox(0x28, JOIN_LAYOUT.textBox.left, JOIN_LAYOUT.textBox.top, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 2,
+      input.configureTextBox(40, JOIN_LAYOUT.textBox.left, JOIN_LAYOUT.textBox.top, (JOIN_LAYOUT.textBox.right - JOIN_LAYOUT.textBox.left) | 0, 2,
         (JOIN_LAYOUT.textBox.bottom - JOIN_LAYOUT.textBox.top) | 0);
       input.setScrollWhenFull(1);
       input.setText("");
@@ -154,8 +154,8 @@ export class CJoinGameScreen {
       const srcRect = new Rect();                          // left, top, right, bottom
       srcRect.left = 0;
       srcRect.top = 0;
-      srcRect.right = 0x320;
-      srcRect.bottom = 0x258;
+      srcRect.right = 800;
+      srcRect.bottom = 600;
       if (backBuffer === 0) {
         return;
       }
@@ -206,7 +206,7 @@ export class CJoinGameScreen {
         const srcRect = new Rect();                        // left, top, right, bottom
         srcRect.left = 0;
         srcRect.top = BUTTON_HEIGHT;
-        srcRect.right = 0xc8;
+        srcRect.right = 200;
         srcRect.bottom = 2 * BUTTON_HEIGHT;
         primary.drawSurface(this.buttonSurface, srcRect, JOIN_LAYOUT.leaveButton.left, JOIN_LAYOUT.leaveButton.top);
         sendLeavingNotice(this, comm, 6, 7);                // texts 6 / 7: "Neah, leaving!"
@@ -289,7 +289,7 @@ export class CJoinGameScreen {
           } else {
             this.hostAlliedVictory = 0;
           }
-          this.mapName = this.mapName.slice(0, 0x31);
+          this.mapName = this.mapName.slice(0, 49);
           this.gameDescription = this.gameDescription.slice(0, 0xff);
           break;
         }
@@ -474,7 +474,7 @@ function sendPlayerInfoAndPrune(screen: CJoinGameScreen, comm: GameCommunication
   if (comm.sendPacket(packet) === 0) {
     packet.destroy(1);
   }
-  if (screen.pruneCounter > 0xf) {
+  if (screen.pruneCounter > 15) {
     screen.playerList.pruneStaleItems();
     screen.pruneCounter = 0;
     return;
@@ -485,7 +485,7 @@ function sendPlayerInfoAndPrune(screen: CJoinGameScreen, comm: GameCommunication
 // Helper (not an original function): a joiner without a slot yet: the CONTROL_MSG.JOIN_REQUEST until one was sent, and
 // the error window once pollAttempts has passed 25.
 function sendJoinRequestOrGiveUp(screen: CJoinGameScreen, comm: GameCommunication, packet: CPacket) {
-  if (screen.pollAttempts > 0x19) {
+  if (screen.pollAttempts > 25) {
     if (G.app.hasInfoWindow() !== 0) {
       return;
     }

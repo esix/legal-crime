@@ -121,18 +121,18 @@ export class CMainMenuScreen {
       if ((this.hoveredButton | 0) >= 0) {
         blitRect.left = 0;
         blitRect.top = Math.imul(this.hoveredButton, BUTTON_HEIGHT);
-        blitRect.right = 0x11b;
+        blitRect.right = 283;
         blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
         backBuffer.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[this.hoveredButton].top);
       }
-      if ((readTickCount() | 0) > ((this.lastAnimTick + 0xc8) | 0)) {
+      if ((readTickCount() | 0) > ((this.lastAnimTick + 200) | 0)) {
         this.lastAnimTick = readTickCount() >>> 0;
         const animIds = this.slotAnimIds;
         const animFrames = this.slotAnimFrames;
         for (let slot = 0; slot < 5; slot++) {
           if ((animIds[slot] | 0) < 0) {
             animFrames[slot] = 0;
-            const animId = ((readTickCount() | 0) % 0x1a) | 0;  // `| 0` folds a JS -0 remainder to 0
+            const animId = ((readTickCount() | 0) % 26) | 0;  // `| 0` folds a JS -0 remainder to 0
             let inUse = false;
             let j = 0;                                // index into slotAnimIds
             do {
@@ -178,8 +178,8 @@ export class CMainMenuScreen {
           if (my < MENU_BUTTONS.rows[btnIndex].bottom) {
             const blitRect = new Rect();
             blitRect.left = 0;
-            blitRect.top = (Math.imul(btnIndex, BUTTON_HEIGHT) + 0xd2) | 0;
-            blitRect.right = 0x11b;
+            blitRect.top = (Math.imul(btnIndex, BUTTON_HEIGHT) + 210) | 0;
+            blitRect.right = 283;
             blitRect.bottom = (blitRect.top + BUTTON_HEIGHT) | 0;
             primarySurf.drawSurface(this.buttonSurface, blitRect, MENU_BUTTONS.left, MENU_BUTTONS.rows[btnIndex].top);
             G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
