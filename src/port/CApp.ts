@@ -5,27 +5,18 @@
 //
 // The one instance is G.app, created by WinMain (host/winmain.ts) with new CApp().initApp(); initWindowAndDisplay
 // then makes the window, fonts and display, starts the intro video (or a network game from the command line) and
-// sets window timer 1. From then on everything happens in windowProc, which mainWindowProc (app.ts) forwards to:
-//   WM_TIMER (one frame): CWorld.runSchedulerTick when a world exists, network packets; then, while the app is
-//     active, CGameScreen.runFrame (or the switch to the game-end screen, below) or, outside a game, each open menu
-//     screen's draw method (the start-net screen is polled instead), followed by the info window and the flip
-//     (flipPrimarySurface); then, also while inactive, retuneFrameTimer, which adapts the timer period and the
-//     scheduler's time budget (a game end screen that fails to open skips it: that frame posts WM_CLOSE and returns).
-//   Mouse and keyboard: an open info window gets clicks and mouse moves first; otherwise they go to the open screen
-//     (handle*Click for clicks), in a game to CGameScreen. windowProc handles some keys itself: Enter, Esc, F1..F8
-//     (CVoiceMessageCommand), F9 / F11 / F12 (private chat), the arrow keys and PageUp, PageDown, End, Home (map view;
-//     with Ctrl / Shift the sound / music volume), Tab (next object) and Scroll Lock (character translation).
-//   WM_WORLD_NOTIFY (0x3e9): a CWorld notification (posted by forwardWorldNotify), passed to
-//     CGameScreen.handleObjectNotification while isInGame is set.
-//   Info windows: infoWindowMode (INFO_WINDOW_MODE) says what the click that closes the open info window does.
+// sets window timer 1. From then on everything happens in windowProc, which mainWindowProc (app.ts) forwards to: one
+// WM_TIMER is one frame, input goes to the open info window or screen, and WM_WORLD_NOTIFY carries the world's
+// notifications. What a frame does, how input is routed, which keys windowProc handles itself and how notifications
+// reach the game screen: "Boot, frame and tick" in src/port_main.ts.
+// Info windows: infoWindowMode (INFO_WINDOW_MODE) says what the click that closes the open info window does.
 // Screens: one field per screen, 0 = not open. The handle*Click and poll functions open the next screen and delete
 // the old one; teardownGameSession deletes the game, new-game and join-game screens, the world and (unless kept)
 // the comm object.
 // Game start: CApp creates the CWorld (initSinglePlayerWorld for a single-player episode, initHostWorld /
 // initJoiningWorld for a network game) and registers onWorldLoadNotify. When the world signals NOTIFY.WORLD_LOADED, createGameScreen switches the
-// callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a CStartGameControl. The
-// WM_TIMER handler polls for the game's end (started, isGameRunning() 0, no info window open); it then tears the
-// session down and opens the CGameEndScreen.
+// callback to forwardWorldNotify, creates the CGameScreen and, when hosting, issues a CStartGameControl. The game's
+// end is polled each frame (step 3 of the frame in port_main.ts), which then opens the CGameEndScreen.
 // Where the parts live: windowProc stays here and hands the larger messages to application/windowMessages.ts
 // (with retuneFrameTimer); application/sound.ts has the sound slots, gameSession.ts the world callbacks,
 // createGameScreen and teardownGameSession, netSession.ts the network game startup, listServer.ts the list-server

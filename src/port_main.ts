@@ -52,35 +52,26 @@
 //      inactive, retuneFrameTimer (adapts the timer period and the scheduler's time budget to the measured durations),
 //      which only a game end screen that fails to open skips (that frame posts WM_CLOSE and returns).
 // Input: an open info window gets clicks and mouse moves first. Otherwise CApp.windowProc (one handler per message in
-// port/application/windowMessages.ts) hands clicks and keys to the open screen (in a game, to CGameScreen); a focused
-// text widget gets the typed characters and editing keys. CApp handles these keys itself: any key while the intro video
-// plays (skips it); Enter and Esc (chat entry; Esc in the main menu quits); Tab (selects the next own unit in a game,
-// unless Ctrl is held); the arrow keys (scroll the game view); PageUp, PageDown, End, Home (with Ctrl: sound volume,
-// with Shift: music volume, otherwise the map view size); F1..F8 (CVoiceMessageCommand; F1 without a comm object opens
-// an info window instead); F9, F11, F12 (private chat entry); Scroll Lock (switches the keyboard layout translation of
-// typed characters).
-// Game tick: the game logic runs as scheduled events. CWorld owns a scheduler: a CScheduler (one event list per game
-// minute); its subclass CCoarseScheduler (10-minute buckets) is never built, since no comm reports the error that selects
-// it (CWorld.initTablesAndTimer). Objects schedule events for themselves (CWorld.scheduleEvent) and act in
-// onTimerEvent(code).
-// runSchedulerTick fires events from the scheduler cursor in time order, setting gameTime to each event's time. It
-// works in passes of at most timeBudget ms each, until the current game hour has no pending events, a handler
-// returns 0, or the per-tick quota is reached. The quota is the hour's events spread over one second of ticks,
-// recomputed when the sync phase changes, which also advances the scheduler one hour (except on the world's first
-// tick). The sync phase changes once per turn: in single player the world starts the next turn itself once
-// CTurnSyncTimer's period has lasted syncIntervalMs (1000 real ms), so a game hour takes about a second (the game
-// clock paragraph of the CWorld.ts header); in a network game the comm delivers the next TURN_BEGIN (the turns
-// paragraph of CGameCommunication.ts). Player orders are CCommand objects, mostly passed to CWorld.issueCommand, which
-// runs them at once or schedules them for the next game hour (in a network game it sends them out instead, and
-// CTurnSyncTimer feeds the received ones back in through receiveNetworkCommand); six paths schedule a command directly
-// (the CCommand.ts header).
+// port/application/windowMessages.ts) hands clicks and keys to the open screen (the handle*Click functions of
+// port/application/menuScreens.ts; in a game, to CGameScreen); a focused text widget gets the typed characters and
+// editing keys. CApp handles these keys itself: any key while the intro video plays (skips it); Enter and Esc (chat
+// entry; Esc in the main menu quits); Tab (selects the next own unit in a game, unless Ctrl is held); the arrow keys
+// (scroll the game view); PageUp, PageDown, End, Home (with Ctrl: sound volume, with Shift: music volume, otherwise the
+// map view size); F1..F8 (CVoiceMessageCommand; F1 without a comm object opens an info window instead); F9, F11, F12
+// (private chat entry); Scroll Lock (switches the keyboard layout translation of typed characters).
+// Game tick: the game logic runs as scheduled events: objects schedule events for themselves (CWorld.scheduleEvent)
+// and act in onTimerEvent(code), and each frame CWorld.runSchedulerTick fires the due ones. The scheduler moves on one
+// game hour per turn, which in single player takes about one real second. How the tick, the scheduler and the turns
+// work: the CWorld.ts header (network turns: CGameCommunication.ts). How player orders (CCommand objects) are issued,
+// run and deleted: the CCommand.ts header.
 // World → UI: CWorld calls a notify callback in CApp with a NOTIFY code (port/ids.ts). NOTIFY.WORLD_LOADED (map and
 // episode loaded, local player joined) creates the CGameScreen; after that, every code except SELECTION_REMOVED is
-// posted as window message WM_WORLD_NOTIFY (0x3e9), which reaches CGameScreen.handleObjectNotification while isInGame
-// is set. The game screen acts on UNIT_REMOVED and BUILDING_DESTROYED, which an object sends about itself
-// (notifyChange): the object leaves the selection, and a removed unit also its unit group; and on PLAYER_ELIMINATED: in
-// a network game the player's slot is deactivated. The world clears the callback when the episode ends
-// (checkVictoryConditionsAndEndEpisode) or the game is decided (removePlayerAndCheckVictory).
+// posted (CApp.forwardWorldNotify) as window message WM_WORLD_NOTIFY (0x3e9), which reaches
+// CGameScreen.handleObjectNotification while isInGame is set. The game screen acts on UNIT_REMOVED and
+// BUILDING_DESTROYED, which an object sends about itself (notifyChange): the object leaves the selection, and a removed
+// unit also its unit group; and on PLAYER_ELIMINATED: in a network game the player's slot is deactivated. The world
+// clears the callback when the episode ends (checkVictoryConditionsAndEndEpisode) or the game is decided
+// (removePlayerAndCheckVictory).
 //
 // ---- Where to look ----
 //   frame loop, menus, sound, game start/end    port/CApp.ts (windowProc) and port/application/ (its handlers)

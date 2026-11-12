@@ -7,21 +7,22 @@
 // world/episodeFile.ts and the random names in world/names.ts.
 // Original: vtable 0x48d2f0, size 0x50c.
 //
-// How it fits in: CApp creates the world (initSinglePlayerWorld for a single-player episode; in a network game initHostWorld on the
-// hosting machine and initJoiningWorld on a joining one) and deletes it when the session ends. Each WM_TIMER, CApp calls
-// runSchedulerTick, the simulation step: it fires events from the scheduler cursor in time order, setting gameTime to
-// each event's time and calling target.onTimerEvent(code). It works in passes of at most timeBudget ms each, until the
-// current game hour has no pending events, a handler returns 0, or the per-tick quota is reached. The quota
-// (eventsPerTickBudget) is the hour's events spread over one second of ticks, recomputed when the sync phase changes,
-// which also advances the scheduler one hour (except on the first change, while lastAppliedSyncPhase still holds its
-// initial -1). The scheduler is always a CScheduler in the port: CCoarseScheduler needs a non-zero queryCommError() at
-// construction, and no comm returns one.
+// How it fits in: CApp creates the world (initSinglePlayerWorld for a single-player episode; in a network game
+// initHostWorld on the hosting machine and initJoiningWorld on a joining one) and deletes it when the session ends.
+// Each WM_TIMER, CApp calls runSchedulerTick, the simulation step: it fires events from the scheduler cursor in time
+// order, setting gameTime to each event's time and calling target.onTimerEvent(code). It works in passes of at most
+// timeBudget ms each, until the current game hour has no pending events, a handler returns 0, or the per-tick quota is
+// reached. The quota (eventsPerTickBudget) is the hour's events spread over one second of ticks, recomputed when the
+// sync phase changes, which also advances the scheduler one hour (except on the first change, while
+// lastAppliedSyncPhase still holds its initial -1). The scheduler is always a CScheduler (one event list per game
+// minute) in the port: CCoarseScheduler (10-minute buckets) needs a non-zero queryCommError() at construction
+// (initTablesAndTimer), and no comm returns one.
 // Creators add new map objects and players with registerObject (object table, and cell grid for static objects);
 // objects join the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
-// Commands and controls mostly enter through issueCommand: run at once or scheduled for the next game hour, or, in a
-// network game (isNetworkGame), written to commandOutput; received ones come back through receiveNetworkCommand, called
-// by timerObject (CTurnSyncTimer), which also runs the victory checks. Six paths, scheduleDemoTimeout among them,
-// schedule a command's FACTORY_EVENT.EXECUTE themselves (the list is in the CCommand.ts header).
+// Commands and controls mostly enter through issueCommand and, in a network game (isNetworkGame), go out through
+// commandOutput and come back through receiveNetworkCommand, called by timerObject (CTurnSyncTimer), which also runs
+// the victory checks. The command lifecycle, with the six paths that schedule a command themselves (scheduleDemoTimeout
+// is one), is in the CCommand.ts header.
 // The world reports to CApp through notifyCallback (NOTIFY.WORLD_LOADED: map, episode and local player all ready); it
 // clears the callback when the episode ends or the game is decided.
 //
