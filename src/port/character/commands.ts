@@ -14,7 +14,7 @@ import { BUSINESS_CATEGORY, FAVOUR, KIND, MESSAGE_KIND, STRUCTURE_KIND, UNIT_TYP
 import { SOUND } from "../soundIds.ts";
 import { TEXT_GROUP } from "../textGroups.ts";
 // </imports>
-import type { CBusinessBuilding, CCharacter, CLocalPlayer, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
+import type { CBusinessBuilding, CCharacter, CLocalPlayer, CMapObject, CPlayer, CStaticObject, CTileSet, TypeTable } from "../classes.ts";
 import type { CText } from "../../runtime/mem.ts";
 
 // What a rival pays to buy an informant (UNIT_COMMAND.PAY_SNITCH).
@@ -347,9 +347,9 @@ export function onObjectAction(character: CCharacter, eventCode: number, sender:
 }
 
 // Original: sub_42c760 at 0x42c760
-// Default order on a clicked object: attack an enemy, extort a rival's business, or go there; modifier
-// selects the alternative commands (FORCE_ATTACK / FORCE_GO_TO).
-export function issueOrderOnTarget(character: CCharacter, target: CStaticObject, modifier: number) {
+// Default order on a clicked object (a unit or a building): attack an enemy, extort a rival's business, or go there;
+// modifier selects the alternative commands (FORCE_ATTACK / FORCE_GO_TO).
+export function issueOrderOnTarget(character: CCharacter, target: CMapObject, modifier: number) {
   if (character.getUnitType() === UNIT_TYPE.THIEF) {
     const pos = target.getPosition();
     character.issueHudCommandAtCell(UNIT_COMMAND.GO_TO, pos);

@@ -476,7 +476,7 @@ export class CCharacter extends CMobileObject {
     onObjectAction(eventCode: number, sender: CPlayer | 0) { onObjectAction(this, eventCode, sender); }
 
     /** The default order on a clicked object; the modifier picks the forced one (character/commands.ts). */
-    issueOrderOnTarget(target: CStaticObject, modifier: number) { issueOrderOnTarget(this, target, modifier); }
+    issueOrderOnTarget(target: CMapObject, modifier: number) { issueOrderOnTarget(this, target, modifier); }
 
     // Original: sub_42c868 at 0x42c868
     // Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16.
