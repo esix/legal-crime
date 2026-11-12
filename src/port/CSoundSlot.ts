@@ -3,7 +3,7 @@
 // array of 205 (0xcd) of them.
 // Original: size 0x108, no vtable.
 // <imports>
-import { loadSound } from "../host/audio.ts";
+import * as audio from "../host/audio.ts";
 import { SOUND_SLOT_COUNT } from "./application/sound.ts";
 import { crtOperatorDelete, crtVecDtor, format } from "./crt.ts";
 // </imports>
@@ -56,7 +56,7 @@ export class CSoundSlot {
             return 1;
         }
         this.wavePath = format("Sound\\%s", fileName);
-        const sound = loadSound(this.wavePath);
+        const sound = audio.loadSound(this.wavePath);
         if (!sound) {
             return 2;
         }

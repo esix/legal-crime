@@ -42,7 +42,7 @@ import { GAME_TITLE, mainWindowProc, shutdownAppWindow } from "./app.ts";
 import { createGameScreen } from "./application/gameSession.ts";
 import { deleteListCommunication } from "./application/menuScreens.ts";
 import { startNetworkFromCommandLine } from "./application/netSession.ts";
-import { SOUND_SET, SOUND_SLOT_COUNT, loadSoundSlots, playSound, setSoundVolume, stopSound } from "./application/sound.ts";
+import * as sound from "./application/sound.ts";
 import { onCharMessage, onKeyDownMessage, onLButtonDownMessage, onLButtonUpMessage, onMouseMoveMessage, onTimerMessage, onVideoNotifyMessage, TIMER_MS_PER_SECOND } from "./application/windowMessages.ts";
 import { CAppConfig, CAppStats, CCListCommunication, CCreditsScreen, CGameEndScreen, CGameList, CGameScreen, CGameSetupPlayerList, CInfoWindow, CJoinGameScreen, CKickedGameList, CLicenceScreen, CListServerLink, CMainMenuScreen, CNewGameScreen, CONFIG_FILE_PATH, CPreferencesScreen, CScenarioScreen, CServerList, CSoundSlot, CStartNetScreen, CVideoPlayer, CWorld, destroySoundSlotArray, MUSIC_MODE, WndClass } from "./classes.ts";
 import { cString, crtOperatorDelete, crtVecCtor, strlen } from "./crt.ts";
@@ -272,7 +272,7 @@ export class CApp {
     initApp(): this {
         this.gameList.initSortedList();
         // SOUND_SLOT_COUNT CSoundSlot, stride 0x108, ctor CSoundSlot.initSoundSlot, no dtor.
-        crtVecCtor(this.soundSlots, 0x108, SOUND_SLOT_COUNT, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
+        crtVecCtor(this.soundSlots, 0x108, sound.SOUND_SLOT_COUNT, (slot: CSoundSlot) => slot.initSoundSlot(), 0);
         this.config.initAppConfig();
         this.stats.initStats();
         this.listServerLink.initListServerLink();
@@ -651,7 +651,7 @@ export class CApp {
             if (msg === WM_DESTROY) {
                 G.mainWindow = 0;
                 G.cdAudio.stop();
-                loadSoundSlots(this, SOUND_SET.RELEASE);
+                sound.loadSoundSlots(this, sound.SOUND_SET.RELEASE);
                 PostQuitMessage(0);
                 break dflt;
             }
@@ -671,7 +671,7 @@ export class CApp {
     }
 
     /** Loads all sound slots from a name table (mode 1 or other) or releases them (mode 2). */
-    loadSoundSlots(mode: number) { loadSoundSlots(this, mode); }
+    loadSoundSlots(mode: number) { sound.loadSoundSlots(this, mode); }
 
     // Original: sub_41d3e0 at 0x41d3e0
     /**
@@ -738,7 +738,7 @@ export class CApp {
     }
 
     /** Plays a sound slot (nothing when sound is off or the sound volume is 0). */
-    playSound(slotIndex: number, loop: number) { playSound(this, slotIndex, loop); }
+    playSound(slotIndex: number, loop: number) { sound.playSound(this, slotIndex, loop); }
 
     // Original: sub_41e970 at 0x41e970
     /** Records the cursor index (CURSOR) and shows that cursor. */
@@ -766,7 +766,7 @@ export class CApp {
     }
 
     /** Applies a volume level to every sound slot. */
-    setSoundVolume(level: number) { setSoundVolume(this, level); }
+    setSoundVolume(level: number) { sound.setSoundVolume(this, level); }
 
     // Original: sub_41ea00 at 0x41ea00
     /** Deletes the current info window and stores the new one and its mode (INFO_WINDOW_MODE). */
@@ -796,7 +796,7 @@ export class CApp {
     }
 
     /** Stops a sound slot and rewinds it to position 0. */
-    stopSound(slotIndex: number) { stopSound(this, slotIndex); }
+    stopSound(slotIndex: number) { sound.stopSound(this, slotIndex); }
 
     // Original: sub_43dd70 at 0x43dd70
     /** Returns the game-won flag. */
