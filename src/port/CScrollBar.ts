@@ -128,7 +128,7 @@ export class CScrollBar extends CTextWidgetBase {
     repeatStepUp() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
-      value = (value + 0xfa) | 0;
+      value = (value + 250) | 0;
       if (value >= (now | 0)) {
         return;
       }
@@ -438,7 +438,7 @@ export class CScrollBar extends CTextWidgetBase {
     repeatStepDown() {
       const now = readTickCount();
       let value = this.lastRepeatTick;
-      value = (value + 0xfa) | 0;
+      value = (value + 250) | 0;
       if (value >= (now | 0)) {
         return;
       }
@@ -497,7 +497,7 @@ export class CScrollBar extends CTextWidgetBase {
       this.initTextWidgetBase(1);
       setClass(this, CScrollBar);
       this.minValue = 0;
-      this.maxValue = 0xa;
+      this.maxValue = 10;
       this.currentValue = 0;
       this.stepSize = 1;
       this.isVertical = 0;

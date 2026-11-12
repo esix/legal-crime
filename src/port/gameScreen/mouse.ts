@@ -270,7 +270,7 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
     }
     k = k + 1;
     slot = (slot + 1) | 0;
-  } while (slot < 0xc);
+  } while (slot < 12);
   return 0;
 }
 
@@ -362,7 +362,7 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   if (y > HUD.minimap.bottom) {
     return 0;
   }
-  const big = int16(screen.world.getMapWidth()) > 0x64;
+  const big = int16(screen.world.getMapWidth()) > 100;
   const pos = minimapPointToCell(screen, x, y, big);
   if (pos === null) {
     return 0;
@@ -475,8 +475,8 @@ function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: bool
 // the clicked object.
 function clickMapView(screen: CGameScreen, x: number, y: number): number {
   // click on a message icon
-  if (!(x <= 5) && !(x >= 0x15) && !(y <= HUD.menuButton.bottom)) {
-    const row = (((y - HUD.menuButton.bottom) | 0) / 0x10) | 0;
+  if (!(x <= 5) && !(x >= 21) && !(y <= HUD.menuButton.bottom)) {
+    const row = (((y - HUD.menuButton.bottom) | 0) / 16) | 0;
     const messagePos = screen.messageLog.getMessageCell(row);
     if (!(posX(messagePos) < 0) && !(posY(messagePos) < 0)) {
       centerViewOnCell(screen, messagePos);
@@ -739,7 +739,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
       screen.tooltipButtonIndex = buttonIndex;
     }
     buttonIndex = (buttonIndex + 1) | 0;
-  } while (buttonIndex < 0x12);
+  } while (buttonIndex < 18);
   if (screen.activeSlider > -1) {
     dragActiveSlider(screen, mx);
   }
@@ -769,12 +769,12 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
   screen.edgeScrollDirY = -1;
   if (!(mx > 1)) {
     screen.edgeScrollDirX = 0;
-  } else if (!(mx < 0x31e)) {                          // SCREEN_W - 2
+  } else if (!(mx < 798)) {                          // SCREEN_W - 2
     screen.edgeScrollDirX = 1;
   }
   if (!(uint16(mouseY) > 1)) {
     screen.edgeScrollDirY = 0;
-  } else if (!(uint16(mouseY) < 0x256)) {             // SCREEN_H - 2
+  } else if (!(uint16(mouseY) < 598)) {             // SCREEN_H - 2
     screen.edgeScrollDirY = 1;
   }
 }
@@ -803,7 +803,7 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   if (!(mx < HUD.minimap.left) && !(mx > HUD.minimap.right)
       && !(uint16(mouseY) < HUD.minimap.top) && uint16(mouseY) <= HUD.minimap.bottom) {
     // click on the minimap rectangle
-    const big = int16(screen.world.getMapWidth()) > 0x64;
+    const big = int16(screen.world.getMapWidth()) > 100;
     const pos = minimapPointToCell(screen, mx, uint16(mouseY), big);
     if (pos === null) return;
     const cellX = posX(pos);                         // target cell x

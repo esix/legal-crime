@@ -205,7 +205,7 @@ export class CGameScreen {
       G.app.loadSoundSlots(SOUND_SET.GAME);
       this.moneyWindow = 0;
       this.lastEdgeScrollTick = -350;
-      this.edgeScrollSpeed = 0x32;
+      this.edgeScrollSpeed = 50;
       this.infoWindow = 0;
       return this;
     }
@@ -216,7 +216,7 @@ export class CGameScreen {
       // Construct the 6 large buttons (elements 0..5).
       crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
       // Construct the 12 small buttons (elements 6..17).
-      crtVecCtor(this.hudButtons.slice(6), 0x78, 0xc, (button: CHudButton) => button.initHudButton(), 0);
+      crtVecCtor(this.hudButtons.slice(6), 0x78, 12, (button: CHudButton) => button.initHudButton(), 0);
       // Construct the embedded selection list.
       const selList = this.selectionList;
       selList.items.initList();
@@ -226,21 +226,21 @@ export class CGameScreen {
       crtVecCtor(this.unitGroups, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>) => list.initObList(), 0);
     }
 
-    // initGameScreen: gives each HUD button its id (its index) and rectangle: 0x2b square for the large ones, 0x1e for
+    // initGameScreen: gives each HUD button its id (its index) and rectangle: 43 square for the large ones, 30 for
     // the small ones.
     private layOutHudButtons() {
       // Large buttons.
       let i = 0;
       do {
-        this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 0x2b, 0x2b);
+        this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 43, 43);
         i = i + 1;
       } while (i < 6);
       i = 6;
       // Small buttons.
       do {
-        this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 0x1e, 0x1e);
+        this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 30, 30);
         i = i + 1;
-      } while (i < 0x12);
+      } while (i < 18);
     }
 
     // initGameScreen: the colour table's ten entries.
@@ -338,7 +338,7 @@ export class CGameScreen {
     /** Every 250 ms sets the redraw flag and advances the sprite set's animation counter. */
     tickSpriteAnimation() {
       const now = readTickCount();
-      if (((this.lastAnimTick + 0xfa) | 0) < (now | 0)) {
+      if (((this.lastAnimTick + 250) | 0) < (now | 0)) {
         this.isAnimFrameDue = 1;
         (this.sprites as CTileSet).advanceGlobalFrame();
         this.lastAnimTick = now >>> 0;
@@ -358,7 +358,7 @@ export class CGameScreen {
         // representable: here the element lookup below yields undefined and the call throws.
         this.hudButtons[idx].clearCommand();
       }
-      if (idx > 5 && idx < 0x12) {
+      if (idx > 5 && idx < 18) {
         this.hudButtons[idx].clearCommand();
       }
     }
@@ -367,11 +367,11 @@ export class CGameScreen {
     /**
      * Creates the minimap surface, loads resources, selects and centres on a first object; returns 1/0.
      *
-     * The surface is 0xc8 x 0xc8 (minimapSurface); the first object is the first of WORLD_LIST.LOCAL_BUILDINGS (or of
+     * The surface is 200 x 200 (minimapSurface); the first object is the first of WORLD_LIST.LOCAL_BUILDINGS (or of
      * LOCAL_CHARACTERS); it also starts the game. 0 means failure.
      */
     startScreen(display: Display) {
-      this.minimapSurface = display.createSurface(0xc8, 0xc8);
+      this.minimapSurface = display.createSurface(200, 200);
       if (this.loadScreenResources() === 0) {
         return 0;
       }
@@ -491,14 +491,14 @@ export class CGameScreen {
       // clear the map view to black
       blitRect.left = 0;
       blitRect.top = 0;
-      blitRect.right = 0x320;
-      blitRect.bottom = 0x17d;
+      blitRect.right = 800;
+      blitRect.bottom = 381;
       backBuffer.fill(blitRect, 0);
       blitRect.left = 0;
       blitRect.top = 0;
-      blitRect.right = 0x320;
-      blitRect.bottom = 0xdc;
-      backBuffer.drawSurface(this.backSurface, blitRect, 0, 0x17c);
+      blitRect.right = 800;
+      blitRect.bottom = 220;
+      backBuffer.drawSurface(this.backSurface, blitRect, 0, 380);
       pruneSelection(this);
       pruneUnitGroups(this);
       drawSelectionInfo(this);
@@ -558,7 +558,7 @@ export class CGameScreen {
         // representable: here the element lookup below yields undefined and the call throws.
         this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
       }
-      if (btnIndex > 5 && btnIndex < 0x12) {
+      if (btnIndex > 5 && btnIndex < 18) {
         this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
       }
     }
@@ -741,27 +741,27 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
   }
   blitRect.left = 0;
   blitRect.top = 0;
-  blitRect.right = 0x190;
-  blitRect.bottom = 0xf4;
+  blitRect.right = 400;
+  blitRect.bottom = 244;
   // ui.css .sync-panel places the text over the panel at this position: move both together
-  if (backBuffer.drawSurface(screen.syncSurface, blitRect, 0xc8, 0x64) === 0) {
-    coverBlit(blitRect, 0xc8, 0x64);   // it hides the text of a message box drawn before it
+  if (backBuffer.drawSurface(screen.syncSurface, blitRect, 200, 100) === 0) {
+    coverBlit(blitRect, 200, 100);   // it hides the text of a message box drawn before it
   }
 }
 
-// The sync panel's two blood meters, barHeight (0..0xd2) pixels high, in the current blood animation frame, and its
+// The sync panel's two blood meters, barHeight (0..210) pixels high, in the current blood animation frame, and its
 // text (as HTML). (The original's copies for the sync window and the FBI raid banner.)
 function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect, barHeight: number, text: CText) {
-  const frameLeft = Math.imul(screen.bloodAnimFrame, 0x3c);
+  const frameLeft = Math.imul(screen.bloodAnimFrame, 60);
   blitRect.left = frameLeft;
-  blitRect.right = (frameLeft + 0x3c) | 0;
+  blitRect.right = (frameLeft + 60) | 0;
   blitRect.top = 0;
   blitRect.bottom = barHeight;
-  const barTop = (0xd2 - barHeight) | 0;
-  backBuffer.drawSurface(screen.bloodSurface, blitRect, 0xd0, (barTop + 0x7f) | 0);
-  backBuffer.drawSurface(screen.bloodSurface, blitRect, 0x214, (barTop + 0x7f) | 0);
+  const barTop = (210 - barHeight) | 0;
+  backBuffer.drawSurface(screen.bloodSurface, blitRect, 208, (barTop + 127) | 0);
+  backBuffer.drawSurface(screen.bloodSurface, blitRect, 532, (barTop + 127) | 0);
   // The text goes into the HTML layer (ui/screenMessages.ts). The original draws it here with sub_40f126
-  // (showShadowedText) in ARIAL24_BOLD green, centred on x 0x190 at y 0xd7, at most 0xfa wide.
+  // (showShadowedText) in ARIAL24_BOLD green, centred on x 400 at y 215, at most 250 wide.
   showSyncPanelText(cString(text));
 }
 
@@ -782,15 +782,15 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
       const waited = (readTickCount() - screen.syncWaitStartTick) | 0;
       const minutes = (((waited / SYNC_METER_PERIOD_MS) | 0) + 1) | 0;
       // Original bug: divides by 0 after about 49.7 days of waiting (waited wraps to -119999..-60000, so minutes is 0).
-      let percent = idiv32(Math.imul(waited, 0x64), Math.imul(minutes, SYNC_METER_PERIOD_MS), 0x410737);
-      if (percent > 0x64) {
-        percent = 0x64;
+      let percent = idiv32(Math.imul(waited, 100), Math.imul(minutes, SYNC_METER_PERIOD_MS), 0x410737);
+      if (percent > 100) {
+        percent = 100;
       }
       if (percent < 0) {
         percent = 0;
       }
       // (the original computes the bar height after the meter's first rectangle writes; it reads none of them)
-      const barHeight = (Math.imul(percent, 0xd2) / 0x64) | 0;
+      const barHeight = (Math.imul(percent, 210) / 100) | 0;
       drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.syncWindowText);
       return;
     }
@@ -835,7 +835,7 @@ export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
  * The original's array destructor.
  */
 export function destroySmallHudButtons(buttons: CHudButton[]) {
-  crtVecDtor(buttons, 0x78, 0xc, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
+  crtVecDtor(buttons, 0x78, 12, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
 }
 
 // Original: sub_414c20 at 0x414c20

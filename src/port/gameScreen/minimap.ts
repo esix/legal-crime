@@ -29,7 +29,7 @@ export function drawMinimap(screen: CGameScreen) {
   const mapSpan = mapWidth + mapHeight;
   const halfMapSpan = Math.trunc(mapSpan / 2);
   if (screen.isMinimapTerrainReady === 0) {
-    const terrain = (screen.minimapSurface as Surface).readPixels(0, 0, 0xc8, 0xc8);
+    const terrain = (screen.minimapSurface as Surface).readPixels(0, 0, 200, 200);
     if (mapSpan > terrain.width || mapSpan > terrain.height) {
       if (halfMapSpan <= terrain.width && halfMapSpan <= terrain.height) {
         renderMinimapTerrainHalfScale(screen, terrain);
@@ -43,8 +43,8 @@ export function drawMinimap(screen: CGameScreen) {
   const srcRect = new Rect();
   srcRect.left = 0;
   srcRect.top = 0;
-  srcRect.right = 0xc8;
-  srcRect.bottom = 0xc8;
+  srcRect.right = 200;
+  srcRect.bottom = 200;
   backBuf.drawSurface(screen.minimapSurface, srcRect, HUD.minimap.left, HUD.minimap.top);
   // the minimap area of the back buffer
   const left = HUD.minimap.left;

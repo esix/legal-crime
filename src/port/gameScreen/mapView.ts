@@ -427,11 +427,11 @@ function drawGroupNumbers(screen: CGameScreen) {
     const groupList = screen.selectionList;
     for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {
       const label = objectDrawPoint(screen, selected, -8, 0);
-      if (((label.x - 0xf) | 0) > screen.mapViewLeft &&
-          ((label.x + 0xf) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
+      if (((label.x - 15) | 0) > screen.mapViewLeft &&
+          ((label.x + 15) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
         const viewTop = screen.mapViewTop;
-        if (((label.y - 0x1e) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
-          showShadowedText(numText, label.x, (label.y - 0x14) | 0, 0x19,
+        if (((label.y - 30) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
+          showShadowedText(numText, label.x, (label.y - 20) | 0, 25,
               FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
         }
       }

@@ -154,7 +154,7 @@ export function addChatPacketMessage(screen: CGameScreen, packet: CPacket) {
 /**
  * Draws the message log, HUD/map hover texts, the text-entry prompt and message icons.
  *
- * The hover text is the HUD tooltip values under the cursor (y >= 0x17c), or else the hover text of the map object
+ * The hover text is the HUD tooltip values under the cursor (y >= 380), or else the hover text of the map object
  * under the cursor. The texts are HTML labels (ui/labels.ts); one icon per message is blitted last.
  */
 export function drawMessagesAndTooltips(screen: CGameScreen) {
@@ -182,28 +182,28 @@ function drawMessageLog(screen: CGameScreen) {
     // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
     switch (msg.kind) {
       case MESSAGE_KIND.CHAT:
-        showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
+        showShadowedText(msgText, 25, lineY, 700, FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN);
         break;
       case MESSAGE_KIND.DEFEAT:
       case MESSAGE_KIND.VICTORY:
       case MESSAGE_KIND.ELIMINATED:
         if (screen.world.isInNetworkGame() !== 0) {
-          showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
+          showShadowedText(msgText, 25, lineY, 700, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
         }
         break;
       default:                                          // INFO, WARNING and unknown kinds
-        showShadowedText(msgText, 0x19, lineY, 0x2bc, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+        showShadowedText(msgText, 25, lineY, 700, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
         break;
     }
-    lineY = (lineY + 0x10) | 0;
+    lineY = (lineY + 16) | 0;
     msg = msgLog.iterateMessages(0);
   }
 }
 
-// drawMessagesAndTooltips, part 2: the hover text under the cursor. Above the HUD (y < 0x17c) it is the label of the
+// drawMessagesAndTooltips, part 2: the hover text under the cursor. Above the HUD (y < 380) it is the label of the
 // map object under the cursor; over the HUD, unless a HUD button shows its tooltip, the budget slider texts.
 function drawHoverText(screen: CGameScreen, cursor: Point) {
-  if (cursor.y < 0x17c) {
+  if (cursor.y < 380) {
     drawMapHoverLabel(screen, cursor);
     return;
   }
@@ -299,7 +299,7 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
     }
   }
   if (tail !== -1) {
-    showShadowedText(textBuf, labelX, labelY, 0x96, FONT.ARIAL16_BOLD, tail);
+    showShadowedText(textBuf, labelX, labelY, 150, FONT.ARIAL16_BOLD, tail);
   }
   return;
 }
@@ -308,19 +308,19 @@ function drawMapHoverLabel(screen: CGameScreen, cursor: Point) {
 function drawBudgetSliderTexts(screen: CGameScreen, cursor: Point) {
   let textBuf: string;
   const localPlayer = screen.world.getLocalPlayer();
-  // The budget sliders, one per bribe body: hovering one (its rectangle widened by 0x28 to the right) shows the
+  // The budget sliders, one per bribe body: hovering one (its rectangle widened by 40 to the right) shows the
   // body's income share and, for the four bribed bodies, the favour points it owes. (The original loops over
   // "categories" 5..9 and switches on category - 5, one copy of the texts per case.)
   for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
     const slider = SLIDERS[body];
     if (slider.left < cursor.x &&
-        ((slider.right + 0x28) | 0) > cursor.x &&
+        ((slider.right + 40) | 0) > cursor.x &&
         slider.top < cursor.y &&
         slider.bottom > cursor.y) {
       const texts = BRIBE_HOVER_TEXTS[body];
       const p = screen.world.getBribeSharePercent(body);
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.share), p);
-      showShadowedText(textBuf, 0xe8, 0x22b, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
+      showShadowedText(textBuf, 232, 555, 248, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
       if (body !== BRIBE_BODY.KEPT) {
         const q = (localPlayer as CLocalPlayer).getFavourPoints(body);
         const favour = toDouble(crtFloorOf(q));
@@ -329,7 +329,7 @@ function drawBudgetSliderTexts(screen: CGameScreen, cursor: Point) {
         } else {
           textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, texts.point), favour);
         }
-        showShadowedText(textBuf, 0xe8, 0x23d, 0xf8, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
+        showShadowedText(textBuf, 232, 573, 248, FONT.ARIAL16, TEXT_COLOR.PALE_YELLOW);
       }
     }
   }
@@ -350,7 +350,7 @@ function drawTextEntryPrompt(screen: CGameScreen) {
     } else if (mode === CHAT_TARGET.GROUP_3) {
       textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x50));   // "Message (F12):"
     }
-    showShadowedText(textBuf, 5, (HUD.minimap.top - 0x1e) | 0, 0x60, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
+    showShadowedText(textBuf, 5, (HUD.minimap.top - 30) | 0, 96, FONT.ARIAL16_BOLD, TEXT_COLOR.PALE_YELLOW);
   }
 }
 
@@ -359,14 +359,14 @@ function drawMessageIcons(screen: CGameScreen, backBuf: Surface) {
   let iconY = HUD.menuButton.bottom;
   const iconRect = new Rect();
   iconRect.left = 0;
-  iconRect.top = 0x2b;
-  iconRect.right = 0x10;
-  iconRect.bottom = 0x3b;
+  iconRect.top = 43;
+  iconRect.right = 16;
+  iconRect.bottom = 59;
   const iconLog = screen.messageLog;
   if (screen.messageLog.iterateMessages(1) !== null) {
     do {
       backBuf.drawSurface(screen.buttonSurface, iconRect, 5, iconY);
-      iconY = (iconY + 0x10) | 0;
+      iconY = (iconY + 16) | 0;
     } while (iconLog.iterateMessages(0) !== null);
   }
 }

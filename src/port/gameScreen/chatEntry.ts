@@ -41,7 +41,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
         }
         const widget = new CTextWidget().initTextWidget();
         screen.textEntryWidget = widget;
-        widget.configureTextBox(0x65, 0x56, (HUD.minimap.top - 0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
+        widget.configureTextBox(101, 86, (HUD.minimap.top - 30) | 0, 620, FONT.ARIAL16_BOLD, 10);
         (screen.textEntryWidget as CTextWidget).setFocused(1);
         G.app.setFocusedWidget(screen.textEntryWidget);
         screen.textEntryMode = CHAT_TARGET.ALL;
@@ -135,13 +135,13 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void
   let widgetX;
   if (mode === CHAT_TARGET.GROUP_1) {
     messageGroup = 1;
-    widgetX = 0x64;
+    widgetX = 100;
   } else if (mode === CHAT_TARGET.GROUP_2) {
     messageGroup = 2;
-    widgetX = 0x69;
+    widgetX = 105;
   } else if (mode === CHAT_TARGET.GROUP_3) {
     messageGroup = 3;
-    widgetX = 0x69;
+    widgetX = 105;
   } else {
     return;                                                // no case matched
   }
@@ -186,7 +186,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void
   const widget = new CTextWidget().initTextWidget();
   screen.textEntryWidget = widget;
 
-  widget.configureTextBox(0x5f, widgetX, (HUD.minimap.top - 0x1e) | 0, 0x26c, FONT.ARIAL16_BOLD, 0xa);
+  widget.configureTextBox(95, widgetX, (HUD.minimap.top - 30) | 0, 620, FONT.ARIAL16_BOLD, 10);
   (screen.textEntryWidget as CTextWidget).setFocused(1);
   G.app.setFocusedWidget(screen.textEntryWidget);
   screen.textEntryMode = mode;

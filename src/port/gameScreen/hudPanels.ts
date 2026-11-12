@@ -61,26 +61,26 @@ export function drawCommandPanel(screen: CGameScreen): void {
 // recruit is done.
 function drawRecruitProgress(screen: CGameScreen, backBuffer: Surface, progress: number) {
   const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
-  srcRect.left = Math.imul(screen.bloodAnimFrame, 0x3c);
-  srcRect.right = (srcRect.left + 0x3c) | 0;
+  srcRect.left = Math.imul(screen.bloodAnimFrame, 60);
+  srcRect.right = (srcRect.left + 60) | 0;
   // the meter height in pixels, then (reused) the source row offset or the destination y offset
   let meterPx = crtFtol(mul(fromDouble(progress), fromDouble(BLOOD_METER_SCALE)));
-  if (meterPx > 0xc8) {
-    meterPx = (meterPx - 0xc8) | 0;
+  if (meterPx > 200) {
+    meterPx = (meterPx - 200) | 0;
     srcRect.top = meterPx;
-    srcRect.bottom = (meterPx + 0xc8) | 0;
+    srcRect.bottom = (meterPx + 200) | 0;
     meterPx = 0;
   } else {
     srcRect.top = 0;
     srcRect.bottom = meterPx;
-    meterPx = (0xc8 - meterPx) | 0;
+    meterPx = (200 - meterPx) | 0;
   }
   backBuffer.drawSurface(screen.bloodSurface, srcRect, (HUD.recruitPanel.left + 2) | 0, (HUD.recruitPanel.top + meterPx) | 0);
   if (screen.recruitIconSprite > -1 && screen.recruitButtonSlot > -1) {
     screen.isRecruitInProgress = 1;
     const iconPos = SMALL_BUTTONS[screen.recruitButtonSlot];
-    (screen.sprites as CTileSet).drawSprite(screen.recruitIconSprite, (iconPos.x + 0xf) | 0,
-      (iconPos.y + 0x1e) | 0, -1);
+    (screen.sprites as CTileSet).drawSprite(screen.recruitIconSprite, (iconPos.x + 15) | 0,
+      (iconPos.y + 30) | 0, -1);
   }
 }
 
@@ -94,7 +94,7 @@ function drawRecruitButtons(screen: CGameScreen) {
   const iconSprite = screen.recruitIconSprite;
   if (iconSprite > -1 && screen.recruitButtonSlot > -1) {
     const slotPos = SMALL_BUTTONS[screen.recruitButtonSlot];
-    (screen.sprites as CTileSet).drawSprite(iconSprite, (slotPos.x + 0xf) | 0, (slotPos.y + 0x1e) | 0, -1);
+    (screen.sprites as CTileSet).drawSprite(iconSprite, (slotPos.x + 15) | 0, (slotPos.y + 30) | 0, -1);
     if ((readTickCount() | 0) > ((screen.recruitOrderTick + 10000) | 0)) {
       screen.recruitButtonSlot = -1;
     }
@@ -107,7 +107,7 @@ function drawRecruitButtons(screen: CGameScreen) {
     } while (k < 12);
   }
   const tooltipIndex = screen.tooltipButtonIndex;
-  if (tooltipIndex > 5 && tooltipIndex < 0x12) {
+  if (tooltipIndex > 5 && tooltipIndex < 18) {
     if (screen.hudButtons[tooltipIndex].hasCommand() !== 0) {
       screen.hudButtons[screen.tooltipButtonIndex].drawTooltipText();
     } else {
@@ -119,7 +119,7 @@ function drawRecruitButtons(screen: CGameScreen) {
 // drawCommandPanel, with a selection: the 6 large buttons in the selection frame and their tooltip, and with no armed
 // command their release.
 function drawLargeButtons(screen: CGameScreen) {
-  (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom - 0x35) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
+  (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom - 53) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);
   // the 6 large buttons
   let k = 0;
   do {
@@ -155,17 +155,17 @@ export function drawMenuStrip(screen: CGameScreen) {
   const backBuf = G.app.getBackBuffer() as Surface;
   const srcRect = new Rect();
   if (screen.hoveredMenuButton < 0) {
-    srcRect.left = 0x9e;
-    srcRect.top = 0x2b;
-    srcRect.right = 0xd0;
-    srcRect.bottom = 0x38;
+    srcRect.left = 158;
+    srcRect.top = 43;
+    srcRect.right = 208;
+    srcRect.bottom = 56;
     backBuf.drawSurface(screen.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
     return;
   }
-  srcRect.left = 0xd0;
-  srcRect.top = 0x2b;
-  srcRect.right = 0x102;
-  srcRect.bottom = 0x38;
+  srcRect.left = 208;
+  srcRect.top = 43;
+  srcRect.right = 258;
+  srcRect.bottom = 56;
   backBuf.drawSurface(screen.buttonSurface, srcRect, HUD.menuButton.left, HUD.menuButton.top);
   const buttonIdx = screen.hoveredMenuButton;
   if (buttonIdx <= 7) {

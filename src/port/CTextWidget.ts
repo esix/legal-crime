@@ -40,7 +40,7 @@ export class CTextWidget extends CTextWidgetBase {
     declare prevWidget: CTextWidget;
     // Original: sub_406133 at 0x406133
     // Shows the text and the blinking caret (an HTML text box, ui/textBox.ts), then advances the blink. The original
-    // draws them on the back buffer: the caret as a 0x808080 rectangle, as wide as the character under it (0xa at the
+    // draws them on the back buffer: the caret as a 0x808080 rectangle, as wide as the character under it (10 at the
     // end of the text, or for an empty text at the left edge), font.cellH high; then the visible characters with a
     // 0x101010 shadow 2 pixels right and down, in 0x00ffff (0x0000ff with isAltColor) at x, text vertically centred.
     draw() {
@@ -82,7 +82,7 @@ export class CTextWidget extends CTextWidgetBase {
         }
         showTextBox({ text: shown, x: this.x, y: (this.y + offsetY) | 0, font: fontClass(this.fontIndex),
             color: cssFromColorref(this.isAltColor !== 0 ? 0x0000ff : 0x00ffff), caret });
-        if ((readTickCount() | 0) <= ((this.lastBlinkTick + 0x1f4) | 0)) {
+        if ((readTickCount() | 0) <= ((this.lastBlinkTick + 500) | 0)) {
             return;
         }
         this.lastBlinkTick = readTickCount() >>> 0;
@@ -146,7 +146,7 @@ export class CTextWidget extends CTextWidgetBase {
         return 0;
     }
 
-    // Scrolls right until the caret and the character under it (or a 0xa-wide caret at the end) fit the box.
+    // Scrolls right until the caret and the character under it (or a 10-wide caret at the end) fit the box.
     // (Inlined three times in the original's handleKey.)
     scrollToCaret(font: Font) {
         const text = this.text || "";
@@ -155,7 +155,7 @@ export class CTextWidget extends CTextWidgetBase {
             if (text.length !== this.caretPos) {
                 pos = (pos + textWidth(font, text.slice(this.caretPos), 1)) | 0;
             } else {
-                pos = (pos + 0xa) | 0;
+                pos = (pos + 10) | 0;
             }
             if (!(this.width < pos && this.scrollOffset < this.caretPos)) {
                 break;
@@ -184,7 +184,7 @@ export class CTextWidget extends CTextWidgetBase {
         this.y = y | 0;
         this.width = width | 0;
         this.height = height | 0;
-        if (font > 0x63) {                                  // font >= TEXT_BOX_ALT_COLOR
+        if (font > 99) {                                  // font >= TEXT_BOX_ALT_COLOR
             this.isAltColor = 1;
             this.fontIndex = (font - TEXT_BOX_ALT_COLOR) | 0;
         } else {
@@ -276,8 +276,8 @@ export class CTextWidget extends CTextWidgetBase {
         this.capacity = 0;
         this.x = 0;
         this.y = 0;
-        this.width = 0x64;
-        this.height = 0xa;
+        this.width = 100;
+        this.height = 10;
         this.fontIndex = 1;
         this.caretPos = 0;
         this.scrollOffset = 0;

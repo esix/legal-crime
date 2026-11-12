@@ -23,21 +23,21 @@ const DEFAULT_PROGRESS = 50;                // progress shown instead of NO_PROG
 const PROGRESS_BAR_WIDTH = 252;             // command progress bar width in pixels at progress 1
 
 // The info panel's text column, and the y of each of its lines.
-const INFO_TEXT_X = 0x140;
-const INFO_TEXT_WIDTH = 0xa5;
+const INFO_TEXT_X = 320;
+const INFO_TEXT_WIDTH = 165;
 const INFO_ROW = {
-    NAME: 0x18b,
-    STATUS: 0x1a3,
+    NAME: 395,
+    STATUS: 419,
     // an own HQ's market shares
-    HQ_BOOTLEGGING: 0x1b2,
-    HQ_ENTERTAINMENT: 0x1c1,
-    HQ_GAMBLING: 0x1d0,
-    HQ_TROUBLESHOOTING: 0x1df,
+    HQ_BOOTLEGGING: 434,
+    HQ_ENTERTAINMENT: 449,
+    HQ_GAMBLING: 464,
+    HQ_TROUBLESHOOTING: 479,
     // a unit's salary, a building's income, or another player's name
-    SALARY_INCOME_OWNER: 0x1b5,
+    SALARY_INCOME_OWNER: 437,
     // uncollected income or carried money
-    MONEY: 0x1c7,
-    MARKET_SHARE: 0x1d6,
+    MONEY: 455,
+    MARKET_SHARE: 470,
 };
 
 // The colour of the name line by the object's local relation (RELATION, 0..4; any other relation: MINT).
@@ -150,28 +150,28 @@ function drawHealthBar(backBuf: Surface, selected: CMapObject) {
   let barColor: number;
   const boxRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
   if (selected.getMaxHitPoints() === 0) {
-    healthPercent = 0x64;
+    healthPercent = 100;
   } else {
-    const scaledHitPoints = Math.imul(selected.getHitPoints(), 0x64);
+    const scaledHitPoints = Math.imul(selected.getHitPoints(), 100);
     healthPercent = (scaledHitPoints / selected.getMaxHitPoints()) | 0;
   }
   // health bar: green above 50 %, yellow above 25 %, else red, on a black box
-  if (healthPercent > 0x32) {
+  if (healthPercent > 50) {
     barColor = 0x00ff00;
-  } else if (healthPercent > 0x19) {
+  } else if (healthPercent > 25) {
     barColor = 0x00ffff;
   } else {
     barColor = 0x0000ff;
   }
-  boxRect.left = 0xe9;
-  boxRect.top = 0x1ed;
-  boxRect.right = 0x13e;
-  boxRect.bottom = 0x1f6;
+  boxRect.left = 233;
+  boxRect.top = 493;
+  boxRect.right = 318;
+  boxRect.bottom = 502;
   fillRect(backBuf, boxRect.left, boxRect.top, boxRect.right, boxRect.bottom, 0x000000);
-  boxRect.left = 0xeb;
-  boxRect.top = 0x1ef;
-  boxRect.bottom = 0x1f4;
-  boxRect.right = (Math.floor((Math.imul(healthPercent, 0x51) >>> 0) / 0x64) + boxRect.left) | 0;
+  boxRect.left = 235;
+  boxRect.top = 495;
+  boxRect.bottom = 500;
+  boxRect.right = (Math.floor((Math.imul(healthPercent, 81) >>> 0) / 100) + boxRect.left) | 0;
   fillRect(backBuf, boxRect.left, boxRect.top, boxRect.right, boxRect.bottom, barColor);
 }
 
@@ -255,14 +255,14 @@ function drawCommandProgress(screen: CGameScreen, backBuf: Surface, selected: CM
   const boxRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
   boxRect.left = 0;
   boxRect.top = 0;
-  boxRect.right = 0x102;
-  boxRect.bottom = 0x2b;
-  backBuf.drawSurface(screen.buttonSurface, boxRect, HUD.selectionPanel.left, (HUD.selectionPanel.bottom - 0x31) | 0);
+  boxRect.right = 258;
+  boxRect.bottom = 43;
+  backBuf.drawSurface(screen.buttonSurface, boxRect, HUD.selectionPanel.left, (HUD.selectionPanel.bottom - 49) | 0);
   boxRect.left = 0;
-  boxRect.top = 0x3f;
+  boxRect.top = 63;
   boxRect.right = crtFtol(mul(fromDouble(progress), fromDouble(PROGRESS_BAR_WIDTH)));
-  boxRect.bottom = 0x64;
-  backBuf.drawSurface(screen.buttonSurface, boxRect, (HUD.selectionPanel.left + 3) | 0, (HUD.selectionPanel.bottom - 0x2e) | 0);
+  boxRect.bottom = 100;
+  backBuf.drawSurface(screen.buttonSurface, boxRect, (HUD.selectionPanel.left + 3) | 0, (HUD.selectionPanel.bottom - 46) | 0);
 }
 
 // Original: sub_40a997 at 0x40a997
