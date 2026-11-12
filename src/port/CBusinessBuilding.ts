@@ -289,12 +289,12 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
 
-    // Original: sub_421e40 at 0x421e40 The object actions (CObjectActionCommand), BUILDING_COMMAND ids 0xb..0xe
-    // (16-bit): SELL, SET_TRAINING_CENTER and DEMOLISH come from issueHudCommand, CANCEL_RECRUIT from the recruit panel
-    // (gameScreen/mouse.ts). SELL the business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER
-    // makes a training centre the owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH
-    // destroys it (paid with the sender's
-    // favours). (The original switches through a jump table on id - 0xb; other ids return at once.)
+    // Original: sub_421e40 at 0x421e40
+    // The object actions (CObjectActionCommand), BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL, SET_TRAINING_CENTER and
+    // DEMOLISH come from issueHudCommand, CANCEL_RECRUIT from the recruit panel (gameScreen/mouse.ts). SELL the
+    // business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the
+    // owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the
+    // sender's favours). (The original switches through a jump table on id - 0xb; other ids return at once.)
     onObjectAction(eventCode: number, sender: CPlayer | 0) {
       switch (int16(eventCode)) {
         case BUILDING_COMMAND.SELL: {
