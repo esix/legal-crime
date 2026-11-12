@@ -1,7 +1,9 @@
-// The world's per-period timer, created for every game (single player too), not only network games. Each period
-// (game hour) it sends the local turn acknowledgement once, ends the local turn when the sync interval times out,
-// reads received commands, and then either starts the next period, checking the victory conditions, or deletes
-// one entry of the world's delete queue (WORLD_LIST.DELETE_QUEUE). Extends CGameObject.
+// The world's turn timer, created for every game (single player too), not only network games. Its PERIOD event,
+// scheduled at the start of a game hour, sends the local turn acknowledgement once, ends the local turn when the sync
+// interval has timed out and reads received commands. Once the next turn has begun (the sync phase changed) it
+// schedules the next PERIOD, checks the victory conditions and returns 1. Until then it deletes the first entry of the
+// world's delete queue (WORLD_LIST.DELETE_QUEUE) and returns 0, so runSchedulerTick keeps the event and ends the
+// tick: the event fires again on every frame (WM_TIMER) while the turn waits. Extends CGameObject.
 // Original: vtable 0x488cbc, size 0x20.
 // <imports>
 import { int16, int8 } from "../runtime/mem.ts";

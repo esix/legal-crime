@@ -18,9 +18,10 @@
 // construction, and no comm returns one.
 // Creators add new map objects and players with registerObject (object table, and cell grid for static objects);
 // objects join the category lists (WORLD_LIST) and schedule their own events with scheduleEvent.
-// Commands and controls enter through issueCommand: run at once or scheduled for the next game hour, or, in a network
-// game (isNetworkGame), written to commandOutput; received ones come back through receiveNetworkCommand, called by
-// timerObject (CTurnSyncTimer), which also runs the victory checks.
+// Commands and controls mostly enter through issueCommand: run at once or scheduled for the next game hour, or, in a
+// network game (isNetworkGame), written to commandOutput; received ones come back through receiveNetworkCommand, called
+// by timerObject (CTurnSyncTimer), which also runs the victory checks. Six paths, scheduleDemoTimeout among them,
+// schedule a command's FACTORY_EVENT.EXECUTE themselves (the list is in the CCommand.ts header).
 // The world reports to CApp through notifyCallback (NOTIFY.WORLD_LOADED: map, episode and local player all ready); it
 // clears the callback when the episode ends or the game is decided.
 //

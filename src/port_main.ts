@@ -2,7 +2,7 @@
 //
 // ---- The program in a nutshell ----
 // A port of Legal Crime (Capone.exe, a Win32 / DirectX game) in which the game code is ported function by function
-// from the original binary and the browser stands in for Windows. Three layers:
+// from the original binary and the browser stands in for Windows. The source directories:
 //   src/host/     the browser emulation of what the exe imports from Windows: the window, message queue and timers
 //                 (user32.ts, msgqueue.ts), DirectDraw surfaces as canvases (display.ts), text measuring and
 //                 shapes (draw.ts; fonts and stock objects in dc.ts), DirectSound on WebAudio (audio.ts), DOM events as
@@ -48,8 +48,9 @@
 //      open); then the session is torn down and CGameEndScreen opens. Otherwise each open menu screen draws itself
 //      (CApp has one field per screen, 0 = not open; this is how "the active screen" is represented), except the
 //      start-net screen, which is polled (pollStartNetScreen), and the video player, which does nothing here;
-//   4. while active: the info window and flipPrimarySurface (shows the frame on the page canvas); in every case
-//      retuneFrameTimer (adapts the timer period and the scheduler's time budget to the measured durations).
+//   4. while active: the info window and flipPrimarySurface (shows the frame on the page canvas); then, also while
+//      inactive, retuneFrameTimer (adapts the timer period and the scheduler's time budget to the measured durations),
+//      which only a game end screen that fails to open skips (that frame posts WM_CLOSE and returns).
 // Input: an open info window gets clicks and mouse moves first. Otherwise CApp.windowProc (one handler per message in
 // port/application/windowMessages.ts) hands clicks and keys to the open screen (in a game, to CGameScreen); a focused
 // text widget gets the typed characters and editing keys. CApp handles these keys itself: any key while the intro video
@@ -69,9 +70,10 @@
 // tick). The sync phase changes once per turn: in single player the world starts the next turn itself once
 // CTurnSyncTimer's period has lasted syncIntervalMs (1000 real ms), so a game hour takes about a second (the game
 // clock paragraph of the CWorld.ts header); in a network game the comm delivers the next TURN_BEGIN (the turns
-// paragraph of CGameCommunication.ts). Player orders are CCommand objects passed to CWorld.issueCommand, which runs
-// them at once or schedules them for the next game hour (in a network game it sends them out instead, and
-// CTurnSyncTimer feeds the received ones back in).
+// paragraph of CGameCommunication.ts). Player orders are CCommand objects, mostly passed to CWorld.issueCommand, which
+// runs them at once or schedules them for the next game hour (in a network game it sends them out instead, and
+// CTurnSyncTimer feeds the received ones back in through receiveNetworkCommand); six paths schedule a command directly
+// (the CCommand.ts header).
 // World → UI: CWorld calls a notify callback in CApp with a NOTIFY code (port/ids.ts). NOTIFY.WORLD_LOADED (map and
 // episode loaded, local player joined) creates the CGameScreen; after that, every code except SELECTION_REMOVED is
 // posted as window message WM_WORLD_NOTIFY (0x3e9), which reaches CGameScreen.handleObjectNotification while isInGame

@@ -17,14 +17,14 @@
 //   CFactoryObject: objects that CWorld.issueCommand runs or schedules and that travel in network / file streams,
 //     created from their factory id by objectFactory.ts.
 //     CCommand: player orders (C*Command), e.g. CMovementCommand → CUnitOrderCommand → CExtortCommand, ...
-//       Lifecycle: CWorld.issueCommand calls onBeforeIssue, then runs onTimerEvent(FACTORY_EVENT.EXECUTE) at once
-//       or schedules it for the next game hour (in a network game it sends the command out instead, and
-//       CTurnSyncTimer issues the received copies); a movement command then steps toward its goal on its own timer
-//       events. finishCommand only queues the command on WORLD_LIST.DELETE_QUEUE, which CTurnSyncTimer drains. In
-//       the CMovementCommand family finishCommand is also the arrival hook: subclasses do their work there (steal,
-//       extort, board, collect, raid, arrest) and then call super.finishCommand(). Original quirk: cancelCommand
-//       calls finishCommand too, so cancelling such an order runs its action unless the class overrides
-//       cancelCommand.
+//       Lifecycle: CWorld.issueCommand calls onBeforeIssue, then runs onTimerEvent(FACTORY_EVENT.EXECUTE) at once or
+//       schedules it for the next game hour (in a network game it sends the command out instead, and CTurnSyncTimer
+//       reads the received copies with receiveNetworkCommand, which runs or schedules them; six paths schedule EXECUTE
+//       directly, see the CCommand.ts header); a movement command then steps toward its goal on its own timer events.
+//       finishCommand only queues the command on WORLD_LIST.DELETE_QUEUE, which CTurnSyncTimer drains. In the
+//       CMovementCommand family finishCommand is also the arrival hook: subclasses do their work there (steal, extort,
+//       board, collect, raid, arrest) and then call super.finishCommand(). Original quirk: cancelCommand calls
+//       finishCommand too, so cancelling such an order runs its action unless the class overrides cancelCommand.
 //     CControl: game setup and turn sync (C*Control): map setup and chunks, add / join player, start game, turns.
 //   CTurnSyncTimer: the world's per-period timer: turn sync, relaying received commands, victory checks.
 // CWorld (root class): the game world: map grid, object table, category lists, scheduler, players, episodes.

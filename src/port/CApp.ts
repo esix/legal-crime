@@ -9,8 +9,8 @@
 //   WM_TIMER (one frame): CWorld.runSchedulerTick when a world exists, network packets; then, while the app is
 //     active, CGameScreen.runFrame (or the switch to the game-end screen, below) or, outside a game, each open menu
 //     screen's draw method (the start-net screen is polled instead), followed by the info window and the flip
-//     (flipPrimarySurface); in every case retuneFrameTimer, which adapts the timer period and the scheduler's time
-//     budget.
+//     (flipPrimarySurface); then, also while inactive, retuneFrameTimer, which adapts the timer period and the
+//     scheduler's time budget (a game end screen that fails to open skips it: that frame posts WM_CLOSE and returns).
 //   Mouse and keyboard: an open info window gets clicks and mouse moves first; otherwise they go to the open screen
 //     (handle*Click for clicks), in a game to CGameScreen. windowProc handles some keys itself: Enter, Esc, F1..F8
 //     (CVoiceMessageCommand), F9 / F11 / F12 (private chat), the arrow keys and PageUp, PageDown, End, Home (map view;
@@ -28,8 +28,9 @@
 // session down and opens the CGameEndScreen.
 // Where the parts live: windowProc stays here and hands the larger messages to application/windowMessages.ts
 // (with retuneFrameTimer); application/sound.ts has the sound slots, gameSession.ts the world callbacks,
-// createGameScreen and teardownGameSession, netSession.ts the network game startup, listServer.ts the lobby
-// connection and menuScreens.ts the handle*Click functions and pollStartNetScreen.
+// createGameScreen and teardownGameSession, netSession.ts the network game startup, listServer.ts the list-server
+// connection (packet dispatch and the menu screens' per-tick network steps) and menuScreens.ts the handle*Click
+// functions and pollStartNetScreen.
 // <imports>
 import { AudioSystem } from "../host/audio.ts";
 import { createDisplay } from "../host/display.ts";

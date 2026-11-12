@@ -1,14 +1,20 @@
 // Abstract base of the player commands: issued by a player, written to and read from the network stream, then
 // executed by the world. Extends CFactoryObject. Holds the issuing player id and three heap lists sized by
 // allocArgLists: actor ids and target ids (Int16Array) and params (Int32Array).
-// Lifecycle: a command is created and passed to CWorld.issueCommand, which calls onBeforeIssue (the order voice),
-// then either runs it at once (executesImmediately) or schedules FACTORY_EVENT.EXECUTE for the next game hour (in a
-// network game it is written to the stream instead and arrives back through receiveNetworkCommand). onTimerEvent
+// Lifecycle: a command is created and most often passed to CWorld.issueCommand, which calls onBeforeIssue (the order
+// voice), then either runs it at once (executesImmediately) or schedules FACTORY_EVENT.EXECUTE for the next game hour
+// (in a network game it is written to the stream instead and arrives back through receiveNetworkCommand, which runs or
+// schedules it the same way, without onBeforeIssue). Six paths skip issueCommand and schedule EXECUTE themselves, so
+// their commands are never sent, not even in a network game: CBlockBase.spawnCollector (CCollectorCommand),
+// issueAttackOrder in character/perception.ts (CUnitOrderCommand), the capture alarm in business/capture.ts and the
+// bought arrest in character/commands.ts (CPoliceArrestCommand), CPoliceStation.sendCop (CCopMoveCommand), all at the
+// current game time, and CWorld.scheduleDemoTimeout (CDemoTimeoutCommand, at a fixed game time). onTimerEvent
 // (FACTORY_EVENT.EXECUTE) resolves the ids and starts the work; a timed or moving command reschedules itself with its
 // own event codes (MOVEMENT_EVENT.STEP, ...). When it is done, finishCommand queues it on WORLD_LIST.DELETE_QUEUE
-// (see CMovementCommand for finishCommand as the arrival hook), and CTurnSyncTimer deletes one queued object per
-// period. cancelCommand unschedules a running command and finishes it.
-// Original: vtable 0x483830, size 0x28 (inferred: fields end at +0x27; direct leaves are 0x28).
+// (see CMovementCommand for finishCommand as the arrival hook), and CTurnSyncTimer deletes the first queued object
+// each time its PERIOD event fires and the next turn has not begun: on every frame while the turn waits.
+// cancelCommand unschedules a running command and finishes it.
+// Original: vtable 0x483830, size 0x28 (inferred: fields end at +0x25; direct leaves are 0x28).
 // <imports>
 import { int16 } from "../runtime/mem.ts";
 import { div, fromInt32, toFloat32 } from "../runtime/x87.ts";
