@@ -262,7 +262,7 @@ export class CInfoWindow {
       const lineIdx = lineIndex | 0;
       if (lineIdx < 10) {
         // Original bug: a negative line index writes before bodyLines in the original (only `>= 10` is rejected);
-        // not representable (JS array index -> undefined).
+        // here the store would add a "-1"-style property to the array instead. No caller passes one: all pass 0..9.
         this.bodyLines[lineIdx] = cString(text);
       }
     }
