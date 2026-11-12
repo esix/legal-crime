@@ -269,7 +269,7 @@ function revealPass(quiet: boolean): boolean {
         for (let x = 0; x < W; x++) {
             const pos = packPos(x, y);
             if (!world.isCellInMapBounds(pos)) continue;
-            const obj = world.getObjectById(world.getCellObjectId(pos));
+            const obj = world.getStaticObjectAt(pos);
             if (!obj) continue;
             touch(obj);
             touch(obj.getFirstOccupant());
