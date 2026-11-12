@@ -11,8 +11,11 @@ export class CCollectorList {
     items: CList<CCollectorRecord> = new CList();   // +0x04 CList
 
     // Original: sub_41f8b0 at 0x41f8b0
-    // The second argument is never read.
-    /** Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return item or 0 */
+    /**
+     * Move cursor by a LIST_OP (3 current, 4 first, 5 next, ...); return item or 0
+     *
+     * The second argument is never read.
+     */
     seek(op: number, unused: number) {
         return this.items.navigate(op);
     }

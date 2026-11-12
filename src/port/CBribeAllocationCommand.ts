@@ -36,8 +36,11 @@ export class CBribeAllocationCommand extends CCommand {
     }
 
     // Original: sub_4287f0 at 0x4287f0
-    // values is a float[5].
-    /** Constructor (CBribeAllocationCommand). */
+    /**
+     * Constructor (CBribeAllocationCommand).
+     *
+     * values is a float[5].
+     */
     initBribeAllocationCommand(world: CWorld, values: Float32Array): this {
       this.initCommand(world);
       setClass(this, CBribeAllocationCommand);

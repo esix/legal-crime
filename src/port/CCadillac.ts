@@ -72,8 +72,11 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42ee90 at 0x42ee90
-    // Returns 1 if the passenger was taken in.
-    /** Detaches passenger from its host and seats it in the car. */
+    /**
+     * Detaches passenger from its host and seats it in the car.
+     *
+     * Returns 1 if the passenger was taken in.
+     */
     boardPassenger(passenger: CCharacter) {
       if (this.canBoard(passenger) === 0) {
         return 0;
@@ -216,8 +219,11 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f370 at 0x42f370
-    // amount is a 16-bit value.
-    /** Applies damage (adjustHitPoints with -amount) to every passenger aboard. */
+    /**
+     * Applies damage (adjustHitPoints with -amount) to every passenger aboard.
+     *
+     * amount is a 16-bit value.
+     */
     damagePassengers(amount: number) {
       // In the original only the low 16 bits of the negated value are defined; every possible passenger's
       // adjustHitPoints reads only those.
@@ -231,9 +237,12 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f3c2 at 0x42f3c2
-    // Every live passenger gets the car's host as host, is added to that host's occupants, takes the host's
-    // position, and its seat is cleared.
-    /** Drops every live passenger at the car's host cell and clears seats. */
+    /**
+     * Drops every live passenger at the car's host cell and clears seats.
+     *
+     * Every live passenger gets the car's host as host, is added to that host's occupants, takes the host's
+     * position, and its seat is cleared.
+     */
     unloadPassengers() {
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         const passenger = this.passengers[slot];
@@ -313,8 +322,11 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42edf0 at 0x42edf0
-    // Returns this.
-    /** Constructor (CCadillac). */
+    /**
+     * Constructor (CCadillac).
+     *
+     * Returns this.
+     */
     initCadillac(world: CWorld, host: CRoad, player: CPlayer): this {
       this.initCharacter(world, host, UNIT_TYPE.CADILLAC, player);
       setClass(this, CCadillac);

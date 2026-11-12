@@ -213,8 +213,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_421ca0 at 0x421ca0
-    // Same code as getBusinessPrice.
-    /** Price (BUSINESS_TYPES price) of the current business type; used for asset totals. */
+    /**
+     * Price (BUSINESS_TYPES price) of the current business type; used for asset totals.
+     *
+     * Same code as getBusinessPrice.
+     */
     getPropertyValue() {
       return BUSINESS_TYPES[this.businessType].price;
     }
@@ -540,9 +543,12 @@ export class CBusinessBuilding extends CStaticObject {
       this.setOwner(0);
     }
 
-    // Helper (not an original function): the sale price that onObjectAction's SELL and the info panel's sell button
-    // each compute: price * SALE_PRICE_FACTOR (float64 0.5), truncated to int32.
-    /** The money the owner gets for selling the business. */
+    /**
+     * The money the owner gets for selling the business.
+     *
+     * Helper (not an original function): the sale price that onObjectAction's SELL and the info panel's sell button
+     * each compute: price * SALE_PRICE_FACTOR (float64 0.5), truncated to int32.
+     */
     getSalePrice() {
       const price = fromInt32(BUSINESS_TYPES[this.businessType].price);
       return crtFtol(mul(price, fromDouble(SALE_PRICE_FACTOR)));
@@ -556,9 +562,12 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422e50 at 0x422e50
-    // Always 0. CCop.scanSurroundings asks it about each owned illegal business in range before reporting the business
-    // (COP_REPORT.SAW_RACKET), so cops never report a racket. (No cop is ever created anyway: see CPoliceStation.)
-    /** Whether a cop that sees this owned racket reports it to its station (never). */
+    /**
+     * Whether a cop that sees this owned racket reports it to its station (never).
+     *
+     * Always 0. CCop.scanSurroundings asks it about each owned illegal business in range before reporting the business
+     * (COP_REPORT.SAW_RACKET), so cops never report a racket. (No cop is ever created anyway: see CPoliceStation.)
+     */
     isReportableToCops() {
       return 0;
     }
@@ -569,8 +578,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422e60 at 0x422e60
-    // 1.0 at full HP, 0.0 at or below 75% of max HP, else (hp - 0.75 * maxHp) / (0.25 * maxHp).
-    /** Returns the HP-ratio income multiplier. */
+    /**
+     * Returns the HP-ratio income multiplier.
+     *
+     * 1.0 at full HP, 0.0 at or below 75% of max HP, else (hp - 0.75 * maxHp) / (0.25 * maxHp).
+     */
     getConditionIncomeFactor(): number {
       let maxHp = this.getMaxHitPoints();
       let hp = uint16(this.hitPoints);
@@ -787,8 +799,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423930 at 0x423930
-    // Also called directly by the constructor.
-    /** Sets the business name (up to 100 chars). */
+    /**
+     * Sets the business name (up to 100 chars).
+     *
+     * Also called directly by the constructor.
+     */
     setBusinessName(name: string) {
       this.businessName = name.slice(0, 0x64);     // strncpy into char[0x64]
       return this.businessName;

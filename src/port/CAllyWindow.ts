@@ -65,10 +65,13 @@ export class CAllyWindow {
     playerItems: CList<CAllyWindowIcon> = new CList();   // +0x10 CList
 
     // Original: sub_45b796 at 0x45b796
-    // Builds one list item per WORLD_LIST.PLAYERS entry that is not the local player and is alive; each item gets a
-    // start position from one of four 13-entry tables chosen by the two mutual ENEMY tests (one counter per
-    // table, each advanced mod 13). Returns this.
-    /** Constructor: builds a draggable icon per other living player, placed by mutual alliance zone. */
+    /**
+     * Constructor: builds a draggable icon per other living player, placed by mutual alliance zone.
+     *
+     * Builds one list item per WORLD_LIST.PLAYERS entry that is not the local player and is alive; each item gets a
+     * start position from one of four 13-entry tables chosen by the two mutual ENEMY tests (one counter per
+     * table, each advanced mod 13). Returns this.
+     */
     initAllyWin(world: CWorld): this {
       this.playerItems.initList();
       this.surface = 0;
@@ -133,9 +136,12 @@ export class CAllyWindow {
     }
 
     // Original: sub_45ba83 at 0x45ba83
-    // Blits the background and the hovered button, removes and deletes every item whose player is gone, blits each
-    // item's icon (the dragged item with a different source rect), then shows each item's name.
-    /** Draws the background, hovered button and player icons, shows their names; drops dead players. */
+    /**
+     * Draws the background, hovered button and player icons, shows their names; drops dead players.
+     *
+     * Blits the background and the hovered button, removes and deletes every item whose player is gone, blits each
+     * item's icon (the dragged item with a different source rect), then shows each item's name.
+     */
     drawWindow() {
       const backBuffer = G.app.getBackBuffer();
       const srcRect = new Rect();                          // stack-local SDK struct
@@ -223,10 +229,13 @@ export class CAllyWindow {
     }
 
     // Original: sub_45bd30 at 0x45bd30
-    // x and y are read as 16-bit values. Button 1 (x in (0xfa,0x15e)) plays Click.wav and issues a
-    // CSetAllianceCommand per item (ENEMY if the item's x < split, else ALLY) to CWorld; returns 1. Button 2
-    // plays Click.wav and returns 2. Otherwise starts dragging the item under the cursor and returns 0.
-    /** OK sends alliance commands (1), Cancel returns 2, else starts dragging the clicked icon (0). */
+    /**
+     * OK sends alliance commands (1), Cancel returns 2, else starts dragging the clicked icon (0).
+     *
+     * x and y are read as 16-bit values. Button 1 (x in (0xfa,0x15e)) plays Click.wav and issues a
+     * CSetAllianceCommand per item (ENEMY if the item's x < split, else ALLY) to CWorld; returns 1. Button 2
+     * plays Click.wav and returns 2. Otherwise starts dragging the item under the cursor and returns 0.
+     */
     handleMouseDown(x: number, y: number) {
       const clickX = uint16(x);
       const clickY = uint16(y);
@@ -274,10 +283,13 @@ export class CAllyWindow {
     }
 
     // Original: sub_45bf06 at 0x45bf06
-    // x and y are read as 16-bit values. Drops the dragged item at (x-15, y-15) clamped into one of four zones
-    // (chosen by the item's current position against the zone split lines), then clears the drag.
-    // Clamp compares read the bounds as int32; clamp loads read them as 16-bit words.
-    /** Drops the dragged icon clamped into its alliance zone and clears the drag. */
+    /**
+     * Drops the dragged icon clamped into its alliance zone and clears the drag.
+     *
+     * x and y are read as 16-bit values. Drops the dragged item at (x-15, y-15) clamped into one of four zones
+     * (chosen by the item's current position against the zone split lines), then clears the drag.
+     * Clamp compares read the bounds as int32; clamp loads read them as 16-bit words.
+     */
     handleMouseUp(x: number, y: number) {
       let dropX = uint16(x);
       let dropY = uint16(y);
@@ -309,10 +321,13 @@ export class CAllyWindow {
     }
 
     // Original: sub_45c0a0 at 0x45c0a0
-    // x and y are read as 16-bit values. Resets the hovered button to -1. While dragging, moves the item to
-    // (x-15, y-15) clamped to the window; otherwise sets the hovered button to the one under the cursor and plays
-    // select.wav when it changed to a button.
-    /** Moves the dragged icon within the window, or updates the hovered button with a sound. */
+    /**
+     * Moves the dragged icon within the window, or updates the hovered button with a sound.
+     *
+     * x and y are read as 16-bit values. Resets the hovered button to -1. While dragging, moves the item to
+     * (x-15, y-15) clamped to the window; otherwise sets the hovered button to the one under the cursor and plays
+     * select.wav when it changed to a button.
+     */
     handleMouseMove(x: number, y: number) {
       let moveX = uint16(x);
       let moveY = uint16(y);

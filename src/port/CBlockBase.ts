@@ -72,8 +72,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_41fd70 at 0x41fd70
-    /** Removes the player's collector record from the block's list. */
-    // The player is the collector's owner; the original reads it without a NULL test.
+    /**
+     * Removes the player's collector record from the block's list.
+     *
+     * The player is the collector's owner; the original reads it without a NULL test.
+     */
     removeCollectorEntry(player: CPlayer | 0) {
       const playerId = (player as CPlayer).getObjectId();
       const records = this.collectorRecords;
@@ -206,8 +209,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420112 at 0x420112
-    // Returns 1 if brownoutUntil <= now (unsigned).
-    /** True when no brownout runs in the block (brownoutUntil has passed). */
+    /**
+     * True when no brownout runs in the block (brownoutUntil has passed).
+     *
+     * Returns 1 if brownoutUntil <= now (unsigned).
+     */
     isBrownoutOver() {
       const brownoutEnd = this.brownoutUntil.getValue();
       const now = this.world.getGameTimeValue();
@@ -293,8 +299,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_4209d0 at 0x4209d0
-    // Returns [cellRangeX, cellRangeY] (a 64-bit return in the original); every caller reads both halves.
-    /** Returns the block's cell rectangle {x0,x1,y0,y1} as two packed dwords. */
+    /**
+     * Returns the block's cell rectangle {x0,x1,y0,y1} as two packed dwords.
+     *
+     * Returns [cellRangeX, cellRangeY] (a 64-bit return in the original); every caller reads both halves.
+     */
     getBlockRect() {
       return [this.cellRangeX, this.cellRangeY];
     }
@@ -327,8 +336,11 @@ export class CBlockBase extends CStaticObject {
     }
 
     // Original: sub_420b30 at 0x420b30
-    // Does not initialise cellRangeX / cellRangeY (the CCityBlock constructor sets them).
-    /** Constructor (CBlockBase). */
+    /**
+     * Constructor (CBlockBase).
+     *
+     * Does not initialise cellRangeX / cellRangeY (the CCityBlock constructor sets them).
+     */
     initBlockBase(world: CWorld, packedPos: number): this {
       this.initStaticObject(world, packedPos);
       const records = this.collectorRecords;             // embedded CCollectorList

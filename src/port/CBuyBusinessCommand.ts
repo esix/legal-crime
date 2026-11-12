@@ -31,8 +31,11 @@ export class CBuyBusinessCommand extends CCommand {
     }
 
     // Original: sub_4302c0 at 0x4302c0
-    // Default constructor used by the command factory.
-    /** Default constructor (CBuyBusinessCommand). */
+    /**
+     * Default constructor (CBuyBusinessCommand).
+     *
+     * Default constructor used by the command factory.
+     */
     initBuyBusinessCommandDefault(): this {
       this.initCommand(0);
       setClass(this, CBuyBusinessCommand);

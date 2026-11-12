@@ -22,9 +22,12 @@ export class CCreditsScreen {
     unused14 = 0;                         // +0x14 only zeroed by the constructor
 
     // Original: sub_407300 at 0x407300
-    // Returns this. Also fills six entries of the string-pointer list G.creditLines with the credits role titles, which
-    // nothing reads: drawScreen draws no text (dead in the original).
-    /** Clears fields and fills six credits string pointers (never read) from TEXT_GROUP.CREDITS. */
+    /**
+     * Clears fields and fills six credits string pointers (never read) from TEXT_GROUP.CREDITS.
+     *
+     * Returns this. Also fills six entries of the string-pointer list G.creditLines with the credits role titles, which
+     * nothing reads: drawScreen draws no text (dead in the original).
+     */
     initCreditsScreen(): this {
       this.backgroundSurface = 0;
       this.buttonSurface = 0;
@@ -60,8 +63,11 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407420 at 0x407420
-    // Loads Pics\Credit.bmp and Pics\CreditBu.bmp. Returns 1, or 0 on failure.
-    /** Loads Credit.bmp and CreditBu.bmp; returns 1 or 0. */
+    /**
+     * Loads Credit.bmp and CreditBu.bmp; returns 1 or 0.
+     *
+     * Loads Pics\Credit.bmp and Pics\CreditBu.bmp. Returns 1, or 0 on failure.
+     */
     loadSurfaces() {
       let surf = loadPictureSurface("Pics\\Credit.bmp");
       this.backgroundSurface = surf;
@@ -77,9 +83,12 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407573 at 0x407573
-    // The two strips it blits last are parts of the background copied onto themselves, where the credit texts would go;
-    // no text is drawn (G.creditLines is never read).
-    /** Blits the credits background, the button when hovered, and two background strips onto themselves. */
+    /**
+     * Blits the credits background, the button when hovered, and two background strips onto themselves.
+     *
+     * The two strips it blits last are parts of the background copied onto themselves, where the credit texts would go;
+     * no text is drawn (G.creditLines is never read).
+     */
     drawScreen() {
       const backBuffer = G.app.getBackBuffer();
       const blitRect = new Rect();                          // stack-local SDK struct
@@ -117,10 +126,12 @@ export class CCreditsScreen {
     }
 
     // Original: sub_4076c0 at 0x4076c0
-    // x and y are compared as unsigned 16-bit values. Inside the button box (0x12c < x < 0x1f4,
-    // 0x21c < y < 0x246): plays ButtonClick.wav, blits the pressed button, sleeps 250 ms and returns 1. Otherwise
-    // returns 0.
-    /** If the point is on the button, plays a sound, shows it pressed and returns 1; else 0. */
+    /**
+     * If the point is on the button, plays a sound, shows it pressed and returns 1; else 0.
+     *
+     * x and y are compared as unsigned 16-bit values. Inside the button box (0x12c < x < 0x1f4,
+     * 0x21c < y < 0x246): plays ButtonClick.wav, blits the pressed button, sleeps 250 ms and returns 1.
+     */
     handleMouseDown(x: number, y: number) {
       const primarySurf = G.app.getPrimarySurface();
       let coord = uint16(y);
@@ -149,9 +160,12 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407760 at 0x407760
-    // x and y are compared as unsigned 16-bit values. Sets hoveredButton to 0 inside the button box, else -1;
-    // plays OverButton.wav when it changes to the button.
-    /** Sets the hovered-button state from the point, playing a sound when entering the button. */
+    /**
+     * Sets the hovered-button state from the point, playing a sound when entering the button.
+     *
+     * x and y are compared as unsigned 16-bit values. Sets hoveredButton to 0 inside the button box, else -1;
+     * plays OverButton.wav when it changes to the button.
+     */
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(y);

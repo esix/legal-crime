@@ -74,8 +74,11 @@ export class CCListCommunication {
     }
 
     // Original: sub_440001 at 0x440001
-    // The port is NET_PORT.DISCOVERY_SERVER at every allocation.
-    /** Constructor: inits queues, picks a random discovery server, stores port, creates the mutex. */
+    /**
+     * Constructor: inits queues, picks a random discovery server, stores port, creates the mutex.
+     *
+     * The port is NET_PORT.DISCOVERY_SERVER at every allocation.
+     */
     initListCommunication(port: number): this {
       this.outgoingQueue.initList();
       this.incomingQueue.initList();
@@ -126,34 +129,43 @@ export class CCListCommunication {
     }
 
     // Original: sub_4401e1 at 0x4401e1
-    // The message carries (host, port).
-    /** Adds the licence server in the message to licenceServerList if new; frees the message. */
+    /**
+     * Adds the licence server in the message to licenceServerList if new; frees the message.
+     *
+     * The message carries (host, port).
+     */
     addLicenceServerFromMessage(message: CDatagram): void {
       addAddressIfNew(this.licenceServerList, message, message.readDiscoveryLicenceServer());
     }
 
     // Original: sub_4402e0 at 0x4402e0
-    // The same as addLicenceServerFromMessage, but the message carries (name, host, port) and the item goes to
-    // listServerList.
-    /** Adds the list server in the message to listServerList if new; frees the message. */
+    /**
+     * Adds the list server in the message to listServerList if new; frees the message.
+     *
+     * The same as addLicenceServerFromMessage, but the message carries (name, host, port) and the item goes to
+     * listServerList.
+     */
     addListServerFromMessage(message: CDatagram): void {
       addAddressIfNew(this.listServerList, message, message.readDiscoveryListServer());
     }
 
     // Original: sub_4405f8 at 0x4405f8
-    // Called once, from the network thread. Reads "LCData.bin" ("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu")
-    // into licenceId and six local dwords, then runs the licence handshake against the licence servers, posting
-    // its progress and outcome to the incoming queue under the mutex:
-    // - for each licence server (CONNECT_STATUS TRYING_ANOTHER_SERVER when moving on), up to 10 tries: send the
-    //   LICENCE_REQUEST (stage 0) or LICENCE_RESPONSE (stages 1 and 2), then wait for replies in steps of
-    //   HANDSHAKE_SLEEP_MS (CONNECT_STATUS AUTHENTICATING now and then);
-    // - a LICENCE_CHALLENGE is answered at once (stage 1); a LICENCE_REPLY ends the handshake (OK; IN_USE posts
-    //   LICENCE_IN_USE) or makes it wait for the final reply (PENDING: stage 2); any other message is forwarded;
-    // - a bad checksum, a failed challenge or reply posts LICENCE_INVALID; no address left posts LICENCE_UNVERIFIED.
-    // Without the file: copies the first licence server's address to licenceServerAddress and sets the low word of
-    // G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
-    // (The original returns the result of its last call; the caller does not read it.)
-    /** Reads LCData.bin and runs the licence handshake against the licence servers. */
+    /**
+     * Reads LCData.bin and runs the licence handshake against the licence servers.
+     *
+     * Called once, from the network thread. Reads "LCData.bin" ("%ld \n %lu \n %lu \n %lu \n %lu \n %lu \n %lu")
+     * into licenceId and six local dwords, then runs the licence handshake against the licence servers, posting
+     * its progress and outcome to the incoming queue under the mutex:
+     * - for each licence server (CONNECT_STATUS TRYING_ANOTHER_SERVER when moving on), up to 10 tries: send the
+     *   LICENCE_REQUEST (stage 0) or LICENCE_RESPONSE (stages 1 and 2), then wait for replies in steps of
+     *   HANDSHAKE_SLEEP_MS (CONNECT_STATUS AUTHENTICATING now and then);
+     * - a LICENCE_CHALLENGE is answered at once (stage 1); a LICENCE_REPLY ends the handshake (OK; IN_USE posts
+     *   LICENCE_IN_USE) or makes it wait for the final reply (PENDING: stage 2); any other message is forwarded;
+     * - a bad checksum, a failed challenge or reply posts LICENCE_INVALID; no address left posts LICENCE_UNVERIFIED.
+     * Without the file: copies the first licence server's address to licenceServerAddress and sets the low word of
+     * G.versionAndUnlicensedFlag (the unlicensed flag) to 1.
+     * (The original returns the result of its last call; the caller does not read it.)
+     */
     runLicenceHandshake(): void {
       let status = 0;                                       // the status word of the last LICENCE_CHALLENGE / LICENCE_REPLY
       let stage = 0;
@@ -358,9 +370,12 @@ export class CCListCommunication {
     }
 
     // Original: sub_440c40 at 0x440c40
-    // Returns the address of the first list server whose isActive flag is nonzero, else 0. (The original returns a pointer to
-    // the item's SOCKADDR_IN part; the only caller copies it at once.)
-    /** Returns the socket address of the first active list server, else 0. */
+    /**
+     * Returns the socket address of the first active list server, else 0.
+     *
+     * Returns the address of the first list server whose isActive flag is nonzero, else 0. (The original returns a
+     * pointer to the item's SOCKADDR_IN part; the only caller copies it at once.)
+     */
     findFirstActiveListServerAddress() {
       const list = this.listServerList;
       let item = list.moveFirst();
@@ -377,12 +392,15 @@ export class CCListCommunication {
     }
 
     // Original: sub_440c90 at 0x440c90
-    // WSAStartup(1.1), creates the UDP socket, binds it to local port NET_PORT.LIST_CLIENT, resolves the discovery server's address
-    // (from discoveryServerHostName / discoveryServerPort) and the local list server's (the config's local address, port
-    // NET_PORT.LOCAL_LIST_SERVER, also added
-    // to listServerList), makes the socket non-blocking and starts the network thread.
-    // Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
-    /** Starts Winsock, binds the UDP socket, resolves the addresses, starts network thread. */
+    /**
+     * Starts Winsock, binds the UDP socket, resolves the addresses, starts network thread.
+     *
+     * WSAStartup(1.1), creates the UDP socket, binds it to local port NET_PORT.LIST_CLIENT, resolves the discovery
+     * server's address (from discoveryServerHostName / discoveryServerPort) and the local list server's (the config's
+     * local address, port NET_PORT.LOCAL_LIST_SERVER, also added
+     * to listServerList), makes the socket non-blocking and starts the network thread.
+     * Returns 0 on success (or when the socket already exists), 1..6 for the failure points.
+     */
     start() {
       // WSADATA as a raw buffer
       const wsaData = new Uint8Array(0x190);
@@ -456,8 +474,11 @@ export class CCListCommunication {
     }
 
     // Original: sub_440fe0 at 0x440fe0
-    // (The original stores the message through a pointer, only when it got the mutex, and returns 1.)
-    /** Pops the first incoming queued message under the mutex; returns it, or 0. */
+    /**
+     * Pops the first incoming queued message under the mutex; returns it, or 0.
+     *
+     * (The original stores the message through a pointer, only when it got the mutex, and returns 1.)
+     */
     popIncomingMessage(): CDatagram | 0 {
       if (this.lockQueues() === 0) {
         return 0;
@@ -478,8 +499,11 @@ export class CCListCommunication {
     }
 
     // Original: sub_4412b0 at 0x4412b0
-    // Returns 0 also when there is no mutex.
-    /** Waits up to 2500 ms for the queue mutex; returns 1 when acquired. */
+    /**
+     * Waits up to 2500 ms for the queue mutex; returns 1 when acquired.
+     *
+     * Returns 0 also when there is no mutex.
+     */
     lockQueues() {
       const mutex = this.queueMutex;
       if (mutex !== 0) {
@@ -491,15 +515,18 @@ export class CCListCommunication {
     }
 
     // Original: sub_4412e3 at 0x4412e3
-    // Phase 1 (up to DISCOVERY_POLLS polls with Sleep(POLL_SLEEP_MS)): receives messages, handles DISCOVERY_COUNTS
-    // (list/licence server counts), DISCOVERY_LIST_SERVER (addListServerFromMessage) and DISCOVERY_LICENCE_SERVER
-    // (addLicenceServerFromMessage), forwards the rest to the incoming queue, and periodically re-sends a
-    // DISCOVERY_REQUEST, cycling through the discovery servers. It ends early once the expected addresses (or, after
-    // 150 polls, at least one list server and one licence server) are known.
-    // Phase 2: licence handshake, then the main loop while isRunning: sends the outgoing queue, receives messages
-    // (LICENCE_REPLY / LICENCE_CHECK handled locally), keep-alive every KEEPALIVE_PERIOD_MS.
-    // (The original returns the last value computed; the caller does not read it.)
-    /** Network-thread body: discovery, licence check, then send/receive loop. */
+    /**
+     * Network-thread body: discovery, licence check, then send/receive loop.
+     *
+     * Phase 1 (up to DISCOVERY_POLLS polls with Sleep(POLL_SLEEP_MS)): receives messages, handles DISCOVERY_COUNTS
+     * (list/licence server counts), DISCOVERY_LIST_SERVER (addListServerFromMessage) and DISCOVERY_LICENCE_SERVER
+     * (addLicenceServerFromMessage), forwards the rest to the incoming queue, and periodically re-sends a
+     * DISCOVERY_REQUEST, cycling through the discovery servers. It ends early once the expected addresses (or, after
+     * 150 polls, at least one list server and one licence server) are known.
+     * Phase 2: licence handshake, then the main loop while isRunning: sends the outgoing queue, receives messages
+     * (LICENCE_REPLY / LICENCE_CHECK handled locally), keep-alive every KEEPALIVE_PERIOD_MS.
+     * (The original returns the last value computed; the caller does not read it.)
+     */
     runNetworkThread(): void {
       this.runDiscoveryPhase();
       // ---------------------------------------------------------------- phase 2: no licence servers
@@ -750,12 +777,15 @@ export class CCListCommunication {
     }
 
     // Original: sub_441ab6 at 0x441ab6
-    // Picks the destination by message type: types 1/2/3, the lobby messages (LOBBY_JOIN..LOBBY_ACK) and the server
-    // messages SERVER_LOGIN..SERVER_ACK go to the address stored in the message when its port is nonzero (port 0:
-    // nothing sent, returns 1), GAME_STARTED to licenceServerAddress, anything else to every list server
-    // (only the first one when firstOnly != 0). Returns 1 when every sendto sent the whole message (or nothing was
-    // sent), else 0.
-    /** Sends a message to its stored address, the licence server, or every (or first) list server by type. */
+    /**
+     * Sends a message to its stored address, the licence server, or every (or first) list server by type.
+     *
+     * Picks the destination by message type: types 1/2/3, the lobby messages (LOBBY_JOIN..LOBBY_ACK) and the server
+     * messages SERVER_LOGIN..SERVER_ACK go to the address stored in the message when its port is nonzero (port 0:
+     * nothing sent, returns 1), GAME_STARTED to licenceServerAddress, anything else to every list server
+     * (only the first one when firstOnly != 0). Returns 1 when every sendto sent the whole message (or nothing was
+     * sent), else 0.
+     */
     sendToListServers(message: CDatagram, firstOnly: number) {
       const storedAddr = new SockAddrIn();
       const type = message.getMessageType();
@@ -791,11 +821,14 @@ export class CCListCommunication {
     }
 
     // Original: sub_441c40 at 0x441c40
-    // The second argument is never read. Picks the destination by message type: the lobby messages
-    // (LOBBY_JOIN..LOBBY_ACK) go to a copy of the local list server's address with port NET_PORT.LOBBY, GAME_STARTED to
-    // licenceServerAddress, anything else to the local list server's address if its port is nonzero. Returns 1 when the
-    // whole message was sent (or nothing was sent), else 0.
-    /** Sends a message to the local list server (or the licence server) by type. */
+    /**
+     * Sends a message to the local list server (or the licence server) by type.
+     *
+     * The second argument is never read. Picks the destination by message type: the lobby messages
+     * (LOBBY_JOIN..LOBBY_ACK) go to a copy of the local list server's address with port NET_PORT.LOBBY, GAME_STARTED to
+     * licenceServerAddress, anything else to the local list server's address if its port is nonzero. Returns 1 when the
+     * whole message was sent (or nothing was sent), else 0.
+     */
     sendToLocalListServer(message: CDatagram, unused1: number) {
       const addr = new SockAddrIn();
       const type = message.getMessageType();
@@ -817,9 +850,12 @@ export class CCListCommunication {
     }
 
     // Original: sub_441d74 at 0x441d74
-    // Message types LICENCE_REPLY_TYPES_FIRST..LAST and LICENCE_HANDSHAKE_TYPES_FIRST..LAST (signed compares) are
-    // sent to the address stored in the message; every other type goes to discoveryServerAddress.
-    /** Sends a message to the discovery server or the message's stored address by type. */
+    /**
+     * Sends a message to the discovery server or the message's stored address by type.
+     *
+     * Message types LICENCE_REPLY_TYPES_FIRST..LAST and LICENCE_HANDSHAKE_TYPES_FIRST..LAST (signed compares) are
+     * sent to the address stored in the message; every other type goes to discoveryServerAddress.
+     */
     sendToDiscoveryOrLicenceServer(message: CDatagram) {
       const addr = new SockAddrIn();
       // (the original reads the type again for each compare)
@@ -841,13 +877,16 @@ export class CCListCommunication {
     }
 
     // Original: sub_441e32 at 0x441e32
-    // If the network thread is running: when the list-server link is connected, queues a SERVER_PRESENCE (leaving)
-    // there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
-    // on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
-    // LOGOUT (licenceId, sessionId) with sendToDiscoveryOrLicenceServer, and poll up to 5 times (Sleep POLL_SLEEP_MS) for a LOGOUT_ACK.
-    // The wait polls recvfrom between busy-waiting Sleeps on the calling thread, so a transport that delivers by event
-    // cannot show it the LOGOUT_ACK.
-    /** Stops the network thread and sends LOGOUT messages until a LOGOUT_ACK. */
+    /**
+     * Stops the network thread and sends LOGOUT messages until a LOGOUT_ACK.
+     *
+     * If the network thread is running: when the list-server link is connected, queues a SERVER_PRESENCE (leaving)
+     * there; clears isRunning, waits up to STOP_WAIT_MS for the thread and logs "CCListCommunication::Stop wait failed"
+     * on WAIT_FAILED. Then, if sessionId > -1, runs up to 6 rounds: flush one queued outgoing message, send a fresh
+     * LOGOUT (licenceId, sessionId) with sendToDiscoveryOrLicenceServer, and poll up to 5 times (Sleep POLL_SLEEP_MS)
+     * for a LOGOUT_ACK. The wait polls recvfrom between busy-waiting Sleeps on the calling thread, so a transport that
+     * delivers by event cannot show it the LOGOUT_ACK.
+     */
     stop(): void {
       let attempt = 0;
       let logoutAcked = false;
@@ -930,8 +969,11 @@ export class CCListCommunication {
     }
 
     // Original: sub_4420a5 at 0x4420a5
-    // Returns 0 without inserting if the lock could not be taken.
-    /** Inserts a message into the outgoing queue under the mutex; returns 1 on success. */
+    /**
+     * Inserts a message into the outgoing queue under the mutex; returns 1 on success.
+     *
+     * Returns 0 without inserting if the lock could not be taken.
+     */
     queueOutgoingMessage(message: CDatagram) {
       if (this.lockQueues() === 0) {
         return 0;
@@ -942,11 +984,15 @@ export class CCListCommunication {
     }
 
     // Original: sub_441040 at 0x441040
-    // Receives up to 0xff bytes into a new CDatagram (stored in outBuffer), tagged with the sender address. The server
-    // messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST except SERVER_ACK are acknowledged with a SERVER_ACK. A
-    // LIST_SERVER_STATUS updates the matching list server's isActive flag and re-inserts it in listServerList. (The original stores the datagram through a pointer and
-    // returns 1.)
-    /** Receives one UDP datagram as a new CDatagram (acking server messages, updating list servers on LIST_SERVER_STATUS); it, or 0. */
+    /**
+     * Receives one UDP datagram as a new CDatagram (acking server messages, updating list servers on
+     * LIST_SERVER_STATUS); it, or 0.
+     *
+     * Receives up to 0xff bytes into a new CDatagram (stored in outBuffer), tagged with the sender address. The server
+     * messages SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST except SERVER_ACK are acknowledged with a SERVER_ACK. A
+     * LIST_SERVER_STATUS updates the matching list server's isActive flag and re-inserts it in listServerList. (The
+     * original stores the datagram through a pointer and returns 1.)
+     */
     receiveDatagram(): CDatagram | 0 {
       const fromLen = localRef(0x10);
       const fromAddr = new SockAddrIn();                   // sender address

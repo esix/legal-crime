@@ -22,8 +22,12 @@ import type { CGameInput, CGameOutput, CLocalPlayer, CMapObject, CPlayer, CPtr, 
 export const NO_PROGRESS = -1;
 
 // Original: the getProgress of CRepairCommand (sub_428b63), CRecruitCommand (sub_427850) and CUpgradeBusinessCommand
-// (sub_427450), which are the same code. The quotient is an x87 division of two int32 values, rounded to float32.
-/** The elapsed fraction (now - start) / (end - start) of a timed command. */
+// (sub_427450), which are the same code.
+/**
+ * The elapsed fraction (now - start) / (end - start) of a timed command.
+ *
+ * The quotient is an x87 division of two int32 values, rounded to float32.
+ */
 export function elapsedFraction(world: CWorld, start: CPtr, end: CPtr): number {
     const elapsed = (world.getGameTimeValue() - start.getValue()) | 0;
     const elapsedFp = fromInt32(elapsed);       // kept at 80-bit precision
@@ -81,8 +85,11 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426b11 at 0x426b11
-    // The pointers are not cleared after the free (the original leaves them dangling).
-    /** Frees the actor-id, target-id and param heap buffers (pointers left dangling). */
+    /**
+     * Frees the actor-id, target-id and param heap buffers (pointers left dangling).
+     *
+     * The pointers are not cleared after the free (the original leaves them dangling).
+     */
     freeArgLists(): void {
       const actorIds = this.actorIds;
       if (actorIds) {
@@ -202,9 +209,12 @@ export class CCommand extends CFactoryObject {
       }
     }
 
-    // Element access to the argument lists. A command only reads and writes the lists it has: its constructor
-    // allocates them (allocArgLists) or readFromStream does.
-    /** Actor id i. */
+    /**
+     * Actor id i.
+     *
+     * Element access to the argument lists. A command only reads and writes the lists it has: its constructor
+     * allocates them (allocArgLists) or readFromStream does.
+     */
     actorId(i: number) {
       return (this.actorIds as Int16Array)[i];
     }
@@ -246,7 +256,9 @@ export class CCommand extends CFactoryObject {
     }
 
     // Original: sub_426f40 at 0x426f40
-    /** Completes the command: queues it on the world's delete queue (the unit orders also clear the actor's command). */
+    /**
+     * Completes the command: queues it on the world's delete queue (the unit orders also clear the actor's command).
+     */
     finishCommand(): void {
       this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
     }

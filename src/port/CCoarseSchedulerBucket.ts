@@ -12,8 +12,11 @@ export class CCoarseSchedulerBucket {
     items: CList<CScheduledEvent> = new CList();   // +0x04 CList
 
     // Original: sub_4173b8 at 0x4173b8
-    // unused is never read. Returns the event's target or 0.
-    /** Move cursor by CList op; return the event's target object or 0 */
+    /**
+     * Move cursor by CList op; return the event's target object or 0
+     *
+     * unused is never read.
+     */
     seek(op: number, unused: number) {
         const node = this.items.navigate(op);
         if (!node) {
@@ -23,15 +26,21 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_417464 at 0x417464
-    // unused is never read. Returns the raw list item (the event record).
-    /** Move cursor by CList op; return the raw event record */
+    /**
+     * Move cursor by CList op; return the raw event record
+     *
+     * unused is never read.
+     */
     seekRecord(op: number, unused: number) {
         return this.items.navigate(op);
     }
 
     // Original: sub_417480 at 0x417480
-    // Appends a new event record (LIST_INSERT.BACK); only the low 16 bits of code are used.
-    /** Append a new scheduled event record (target, code, time) to this bucket */
+    /**
+     * Append a new scheduled event record (target, code, time) to this bucket
+     *
+     * Appends a new event record (LIST_INSERT.BACK); only the low 16 bits of code are used.
+     */
     addEvent(target: CGameObject, code: number, time: number) {
         const record = new CScheduledEvent().initScheduledEvent(target, code, time);
         this.items.insertItem(LIST_INSERT.BACK, record);
@@ -62,8 +71,11 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_417810 at 0x417810
-    // Callback of the bucket array's vector destructor.
-    /** Deleting destructor: frees the embedded list and deletes this if flags bit 0 set. */
+    /**
+     * Deleting destructor: frees the embedded list and deletes this if flags bit 0 set.
+     *
+     * Callback of the bucket array's vector destructor.
+     */
     destroy(flags: number): this {
         setClass(this, CCoarseSchedulerBucket);
         this.items.destroyList();     // CList destroy
@@ -74,8 +86,11 @@ export class CCoarseSchedulerBucket {
     }
 
     // Original: sub_417840 at 0x417840
-    // Callback of the bucket array's vector constructor.
-    /** Constructor (CCoarseSchedulerBucket). */
+    /**
+     * Constructor (CCoarseSchedulerBucket).
+     *
+     * Callback of the bucket array's vector constructor.
+     */
     initCoarseSchedulerBucket(): this {
         this.items.initList();         // CList init
         setClass(this, CCoarseSchedulerBucket);

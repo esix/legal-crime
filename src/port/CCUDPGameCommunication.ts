@@ -300,8 +300,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458c70 at 0x458c70
-    // Only the low byte of the id is compared.
-    /** Return player slot with the given id byte, else 0. */
+    /**
+     * Return player slot with the given id byte, else 0.
+     *
+     * Only the low byte of the id is compared.
+     */
     findSlotById(playerId: number) {
       const slots = this.playerSlots;
       let slot = slots.moveFirst();
@@ -535,9 +538,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459bb0 at 0x459bb0
-    // Marks the slot disconnected with the drop reason; if this player's own slot is in the game, broadcasts a
-    // drop notice (slot id, turn sequence, reason). Then deletes every turn packet the slot still holds. Returns 0.
-    /** Disconnect slot, broadcast drop notice, discard its pending turn packets. */
+    /**
+     * Disconnect slot, broadcast drop notice, discard its pending turn packets.
+     *
+     * Marks the slot disconnected with the drop reason; if this player's own slot is in the game, broadcasts a
+     * drop notice (slot id, turn sequence, reason). Then deletes every turn packet the slot still holds. Returns 0.
+     */
     dropPlayer(slot: CNetPlayerSlot, reason: number) {
       slot.setConnected(0);
       slot.setDropReason(reason);
@@ -594,8 +600,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459e87 at 0x459e87
-    // The index is compared as int16.
-    /** Return resend timeout for retry index, clamped to entry 2. */
+    /**
+     * Return resend timeout for retry index, clamped to entry 2.
+     *
+     * The index is compared as int16.
+     */
     getRetryTimeout(index: number) {
       const idx = int16(index);
       if (idx < 2) {
@@ -669,10 +678,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458a60 at 0x458a60
-    // Receives up to 0x10a bytes. Datagram header: dword [0..3], sender id byte [4], dword [5..8], in host byte order
-    // (unlike the server comm's); payload from byte 9. Datagrams from other players add (length + 0x14) to bytesReceived and count in packetsReceived.
-    // (The original stores the packet through a pointer and returns 1.)
-    /** Receives one datagram (recvfrom) as a new CPacketAck, updating the receive stats; returns it, or 0. */
+    /**
+     * Receives one datagram (recvfrom) as a new CPacketAck, updating the receive stats; returns it, or 0.
+     *
+     * Receives up to 0x10a bytes. Datagram header: dword [0..3], sender id byte [4], dword [5..8], in host byte order
+     * (unlike the server comm's); payload from byte 9. Datagrams from other players add (length + 0x14) to
+     * bytesReceived and count in packetsReceived. (The original stores the packet through a pointer and returns 1.)
+     */
     receiveDatagram(): CPacketAck | 0 {
       const fromLenRef = localRef(0x10);
       const fromAddr = new SockAddrIn();
@@ -717,13 +729,16 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458ce0 at 0x458ce0
-    // Dispatches on the link control type (other types only delete the packet):
-    //   JOIN_REQUEST: unknown sender → new player slot (or a GAME_FULL reply when maxPlayers slots exist);
-    //   JOIN_ACCEPTED: own id; PLAYER_TABLE; GAME_FULL: a GAME_FULL message queued in messagePacketQueue;
-    //   PLAYER_DROPPED: a drop notice; RELAY: a relayed turn packet of a dropped player.
-    // (The original switches through a jump table on type - JOIN_REQUEST; parseControlType returns an int32, so a
-    // switch on the type takes the same case.)
-    /** Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet. */
+    /**
+     * Dispatches the link control types (join, accept, player table, drops, relays); deletes the packet.
+     *
+     * Dispatches on the link control type (other types only delete the packet):
+     *   JOIN_REQUEST: unknown sender → new player slot (or a GAME_FULL reply when maxPlayers slots exist);
+     *   JOIN_ACCEPTED: own id; PLAYER_TABLE; GAME_FULL: a GAME_FULL message queued in messagePacketQueue;
+     *   PLAYER_DROPPED: a drop notice; RELAY: a relayed turn packet of a dropped player.
+     * (The original switches through a jump table on type - JOIN_REQUEST; parseControlType returns an int32, so a
+     * switch on the type takes the same case.)
+     */
     dispatchControlPacket(packet: CPacketAck): void {
       switch (packet.parseControlType()) {
         case LINK_CONTROL_MSG.JOIN_REQUEST:
@@ -867,11 +882,14 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459154 at 0x459154
-    // PING and PING_REPLY messages are dropped. START_GAME clears isPingEnabled; on the host (player 1) START_GAME
-    // instead sends every player slot its ASSIGN_PLAYER_NUMBER and JOIN_CONFIRMED control packets (with the slot's
-    // id) and drops the packet. A NOTICE (a player leaving) first drops the player whose address sent it. Otherwise
-    // the packet is queued in messagePacketQueue.
-    /** Drops pings; the host answers START_GAME with each slot's player-number controls; else queues the message. */
+    /**
+     * Drops pings; the host answers START_GAME with each slot's player-number controls; else queues the message.
+     *
+     * PING and PING_REPLY messages are dropped. START_GAME clears isPingEnabled; on the host (player 1) START_GAME
+     * instead sends every player slot its ASSIGN_PLAYER_NUMBER and JOIN_CONFIRMED control packets (with the slot's
+     * id) and drops the packet. A NOTICE (a player leaving) first drops the player whose address sent it. Otherwise
+     * the packet is queued in messagePacketQueue.
+     */
     routeMessagePacket(packet: CPacketAck): void {
       let drop = false;
       if (packet.getControlMessageType() === CONTROL_MSG.PING) {
@@ -944,10 +962,13 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_4593e5 at 0x4593e5
-    // Drains each in-game slot's turn packets into gamePacketQueue up to its TURN_ACK packet, whose sync phase gives
-    // the new turn sequence and which is deleted. Then queues this player's TURN_BEGIN packet for (seq + 1) % 0x80
-    // and updates the statistics.
-    /** When all slots are ready, drains their packets, bumps the turn sequence and updates stats. */
+    /**
+     * When all slots are ready, drains their packets, bumps the turn sequence and updates stats.
+     *
+     * Drains each in-game slot's turn packets into gamePacketQueue up to its TURN_ACK packet, whose sync phase gives
+     * the new turn sequence and which is deleted. Then queues this player's TURN_BEGIN packet for (seq + 1) % 0x80
+     * and updates the statistics.
+     */
     advanceTurnIfAllReady() {
       let allReady = true;                                     // an int16 flag in the original
       // Original bug: if no TURN_ACK packet was found, the original reads an uninitialised local here; 0 here.
@@ -1006,8 +1027,11 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459d30 at 0x459d30
-    // Sends [dword 1][byte 2][dword 0][payload] with sendto to the address stored in addressSource.
-    /** Sends packet's payload with a fixed header to addressSource's address. */
+    /**
+     * Sends packet's payload with a fixed header to addressSource's address.
+     *
+     * Sends [dword 1][byte 2][dword 0][payload] with sendto to the address stored in addressSource.
+     */
     sendUnsequencedReply(packet: CPacketAck, addressSource: CPacketAck) {
       // written at mixed widths as raw bytes
       const sendBuf = new Uint8Array(0x10c);
@@ -1071,9 +1095,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_458364 at 0x458364
-    // Stops the thread, deletes the items of the three packet lists, closes the socket and the mutex, destroys the
-    // four CLists and runs the base destructor.
-    /** Destructor (CCUDPGameCommunication); does not free the object. */
+    /**
+     * Destructor (CCUDPGameCommunication); does not free the object.
+     *
+     * Stops the thread, deletes the items of the three packet lists, closes the socket and the mutex, destroys the
+     * four CLists and runs the base destructor.
+     */
     destructCUDPGameCommunication(): void {
       setClass(this, CCUDPGameCommunication);
       CCUDPGameCommunication.prototype.stop.call(this);
@@ -1118,9 +1145,12 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_459c60 at 0x459c60
-    // Datagram: [dword sequence][byte player id][dword ack number][payload]. Returns 0 if sendto returned <= 0.
-    // Traffic to other players adds (length + 0x1d) to bytesSent and counts in packetsSent.
-    /** Sends the packet as a datagram to the slot's address and updates byte/packet stats. */
+    /**
+     * Sends the packet as a datagram to the slot's address and updates byte/packet stats.
+     *
+     * Datagram: [dword sequence][byte player id][dword ack number][payload]. Returns 0 if sendto returned <= 0.
+     * Traffic to other players adds (length + 0x1d) to bytesSent and counts in packetsSent.
+     */
     transmitPacketToSlot(packet: CPacketAck, slot: CNetPlayerSlot) {
       // written at mixed widths as raw bytes
       const sendBuf = new Uint8Array(0x10c);

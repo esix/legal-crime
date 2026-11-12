@@ -171,8 +171,11 @@ export class CCoarseScheduler extends CScheduler {
     }
 
     // Original: sub_416f10 at 0x416f10
-    // Frees the base class's pages and allocates the 5 slotPages pages instead.
-    /** Constructor (CCoarseScheduler). */
+    /**
+     * Constructor (CCoarseScheduler).
+     *
+     * Frees the base class's pages and allocates the 5 slotPages pages instead.
+     */
     initCoarseScheduler(): this {
         this.initScheduler();
         setClass(this, CCoarseScheduler);
@@ -194,8 +197,11 @@ export class CCoarseScheduler extends CScheduler {
 }
 
 // Original: sub_4177e0 at 0x4177e0
-// Runs the vector destructor over a day's CCoarseSchedulerBucket entries.
-/** Destroys a day's SLOT_BUCKETS_PER_DAY ten-minute buckets of the coarse scheduler. */
+/**
+ * Destroys a day's SLOT_BUCKETS_PER_DAY ten-minute buckets of the coarse scheduler.
+ *
+ * Runs the vector destructor over a day's CCoarseSchedulerBucket entries.
+ */
 export function destroyCoarseSchedulerDayLists(dayBuckets: CCoarseSchedulerBucket[]) {
     crtVecDtor(dayBuckets, SCHED_BUCKET_SIZE, SLOT_BUCKETS_PER_DAY, (bucket: CCoarseSchedulerBucket, flags: number) => bucket.destroy(flags));
 }

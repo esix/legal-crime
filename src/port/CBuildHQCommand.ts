@@ -38,8 +38,11 @@ export class CBuildHQCommand extends CCommand {
     }
 
     // Original: sub_430380 at 0x430380
-    // Default constructor used by the command factory.
-    /** Default constructor (CBuildHQCommand). */
+    /**
+     * Default constructor (CBuildHQCommand).
+     *
+     * Default constructor used by the command factory.
+     */
     initBuildHQCommandDefault(): this {
       this.initCommand(0);
       setClass(this, CBuildHQCommand);

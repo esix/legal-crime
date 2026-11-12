@@ -37,9 +37,12 @@ export class CCDAudio {
     trackCount = 0;     // +0x1c
 
     // Original: sub_460990 at 0x460990
-    // vtable slot +0x0. Plays currentTrack; the argument is never read.
-    // Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).
-    /** MCI-play the current CD track; close device on failure */
+    /**
+     * MCI-play the current CD track; close device on failure
+     *
+     * vtable slot +0x0. Plays currentTrack; the argument is never read.
+     * Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).
+     */
     play(unused: number) {
       if (this.isDeviceOpen === 0) {
         return 0;
@@ -61,9 +64,12 @@ export class CCDAudio {
     }
 
     // Original: sub_460a91 at 0x460a91
-    // vtable slot +0x4. Returns 1 if MCI_STOP succeeded; on failure it
-    // closes the device and returns 0. Returns 0 if the device was never opened.
-    /** MCI-stop CD playback; close device on failure */
+    /**
+     * MCI-stop CD playback; close device on failure
+     *
+     * vtable slot +0x4. Returns 1 if MCI_STOP succeeded; on failure it
+     * closes the device and returns 0. Returns 0 if the device was never opened.
+     */
     stop() {
       if (this.isDeviceOpen === 0) {
         return 0;
@@ -77,8 +83,11 @@ export class CCDAudio {
     }
 
     // Original: sub_460868 at 0x460868
-    // Called by the atexit callback destroyCdAudioAtExit.
-    /** Destructor: closes the MCI CD device if it was opened. */
+    /**
+     * Destructor: closes the MCI CD device if it was opened.
+     *
+     * Called by the atexit callback destroyCdAudioAtExit.
+     */
     destroy() {
       setClass(this, CCDAudio);
       if (this.isDeviceOpen !== 0) {
@@ -88,8 +97,11 @@ export class CCDAudio {
     }
 
     // Original: sub_460890 at 0x460890
-    // Called during app window init. Returns 1 on success, 0 on failure.
-    /** Opens the MCI cdaudio device, sets TMSF format, reads track count; returns 1 on success. */
+    /**
+     * Opens the MCI cdaudio device, sets TMSF format, reads track count; returns 1 on success.
+     *
+     * Called during app window init. Returns 1 on success, 0 on failure.
+     */
     openDevice() {
       // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
       // in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
@@ -127,8 +139,11 @@ export class CCDAudio {
     }
 
     // Original: sub_460950 at 0x460950
-    // Called from setMusicMode.
-    /** Chooses the track: 2 in MUSIC_MODE.VICTORY, else 1 or a random track in 1..trackCount-1. */
+    /**
+     * Chooses the track: 2 in MUSIC_MODE.VICTORY, else 1 or a random track in 1..trackCount-1.
+     *
+     * Called from setMusicMode.
+     */
     pickNextTrack() {
       const mode = this.musicMode;
       if (mode === MUSIC_MODE.VICTORY) {
@@ -158,9 +173,12 @@ export class CCDAudio {
     }
 
     // Original: sub_460a44 at 0x460a44
-    // Level 0 stops, 0 -> nonzero plays, nonzero -> other nonzero only stores the level (the original then
-    // dispatches levels 1..14 through a jump table whose 15 entries all exit).
-    /** Sets the CD music level: 0 stops playback, off-to-on starts playing the current track. */
+    /**
+     * Sets the CD music level: 0 stops playback, off-to-on starts playing the current track.
+     *
+     * Level 0 stops, 0 -> nonzero plays, nonzero -> other nonzero only stores the level (the original then
+     * dispatches levels 1..14 through a jump table whose 15 entries all exit).
+     */
     setMusicLevel(level: number) {
       const newLevel = level | 0;
       if (newLevel === 0) {
@@ -181,8 +199,11 @@ export class CCDAudio {
     }
 
     // Original: sub_460846 at 0x460846
-    // Called from the static initializer constructCDAudioGlobal.
-    /** Constructor (CCDAudio). */
+    /**
+     * Constructor (CCDAudio).
+     *
+     * Called from the static initializer constructCDAudioGlobal.
+     */
     initCDAudio(): this {
       setClass(this, CCDAudio);
       this.isDeviceOpen = 0;
@@ -197,8 +218,11 @@ export class CCDAudio {
 // constructors) and atexit destructor.
 
 // Original: sub_41ede4 at 0x41ede4
-// Registered by constructCDAudioGlobal.
-/** atexit callback that destroys the static CD audio object. */
+/**
+ * atexit callback that destroys the static CD audio object.
+ *
+ * Registered by constructCDAudioGlobal.
+ */
 export function destroyCdAudioAtExit(): void {
     G.cdAudio.destroy();
 }

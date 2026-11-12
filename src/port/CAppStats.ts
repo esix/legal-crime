@@ -32,8 +32,11 @@ export class CAppStats {
     lastSampleTick = 0;                                                        // +0x1f14
 
     // Original: sub_43ddf0 at 0x43ddf0
-    // The original indexes the five consecutive counter dwords without a bound check. All callers pass 0 or 1.
-    /** Returns header counter k (0 = tracked player count, 1 = current sample column, ...). */
+    /**
+     * Returns header counter k (0 = tracked player count, 1 = current sample column, ...).
+     *
+     * The original indexes the five consecutive counter dwords without a bound check. All callers pass 0 or 1.
+     */
     getCounter(index: number) {
       switch (index) {
         case 0: return this.playerCount;

@@ -63,10 +63,13 @@ export class CAddPlayerControl extends CControl {
       return 1;
     }
 
-    // Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each). A player of
-    // another machine becomes a plain CPlayer; this machine's player a CLocalPlayer (PLAYER_KIND.LOCAL_HUMAN) or a
-    // CAIPlayer (PLAYER_KIND.AI), and a CLocalPlayer becomes the world's local player if there is none yet.
-    /** Creates and registers the player object for createdPlayerId and createdPlayerKind; 0 for another kind. */
+    /**
+     * Creates and registers the player object for createdPlayerId and createdPlayerKind; 0 for another kind.
+     *
+     * Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each). A player of
+     * another machine becomes a plain CPlayer; this machine's player a CLocalPlayer (PLAYER_KIND.LOCAL_HUMAN) or a
+     * CAIPlayer (PLAYER_KIND.AI), and a CLocalPlayer becomes the world's local player if there is none yet.
+     */
     createPlayerObject(isLocal: boolean): CPlayer | 0 {
       let player: CPlayer | 0 = 0;
       if (!isLocal) {
@@ -101,8 +104,11 @@ export class CAddPlayerControl extends CControl {
       return player;
     }
 
-    // Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each).
-    /** Creates the player's hotel HQ at the start position, and a thug and a pistol man on roads near it. */
+    /**
+     * Creates the player's hotel HQ at the start position, and a thug and a pistol man on roads near it.
+     *
+     * Part of onTimerEvent here and in CAddEpisodePlayerControl (the original has a copy in each).
+     */
     createStartingHqAndUnits(startPos: number, newPlayer: CPlayer) {
       const hq = new CHotelHQ().initHotelHQ(this.world, startPos, newPlayer);
       this.world.registerObject(hq);

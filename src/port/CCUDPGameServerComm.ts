@@ -33,8 +33,11 @@ const DEFAULT_RETRY0_MS = 99;
 const DEFAULT_RETRY_MS = 2000;
 
 // Original: sub_4654a1 at 0x4654a1
-// Thread procedure started by start(). Runs the network thread's loop, then _endthread (does not return).
-/** Server comm thread entry: runs the object's loop, then ends the thread. */
+/**
+ * Server comm thread entry: runs the object's loop, then ends the thread.
+ *
+ * Thread procedure started by start(). Runs the network thread's loop, then _endthread (does not return).
+ */
 export function runUdpServerCommThread(comm: CCUDPGameServerComm) {
   comm.runThreadLoop();
   crtEndThread();
@@ -71,11 +74,14 @@ export class CCUDPGameServerComm implements GameCommunication {
     pingRingIndex = 0;                                  // +0x204
 
     // Original: sub_4654b3 at 0x4654b3
-    // WSAStartup(1.1), creates the UDP socket, resolves the local host address into localAddress
-    // (gethostname/gethostbyname) and binds the socket to port htons(NET_PORT.GAME) (the loop tries only that port).
-    // Returns 0 on success (or when the socket already exists),
-    // 1 (WSAStartup failed), 2 (wrong Winsock version), 3 (socket/host/bind failure).
-    /** WSAStartup, create and bind the UDP socket; returns 0 or an error code. */
+    /**
+     * WSAStartup, create and bind the UDP socket; returns 0 or an error code.
+     *
+     * WSAStartup(1.1), creates the UDP socket, resolves the local host address into localAddress
+     * (gethostname/gethostbyname) and binds the socket to port htons(NET_PORT.GAME) (the loop tries only that port).
+     * Returns 0 on success (or when the socket already exists),
+     * 1 (WSAStartup failed), 2 (wrong Winsock version), 3 (socket/host/bind failure).
+     */
     openSocket() {
       // WSADATA (0x190 bytes), raw buffer
       const wsaData = new Uint8Array(0x190);
@@ -123,11 +129,14 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465670 at 0x465670
-    // hostName 0 = local host. Copies the host name to serverHostName, builds serverAddress (inet_addr of the
-    // name, or the local host's first address), queues a join-request CPacketAck through sendPacket, makes the
-    // socket non-blocking and starts the network thread (runUdpServerCommThread).
-    // Returns 0 on success, 1 (gethostname), 2 (gethostbyname), 3 (inet_addr), 5 (ioctlsocket), 6 (thread start).
-    /** Resolve server address, queue hello packet, start the network thread. */
+    /**
+     * Resolve server address, queue hello packet, start the network thread.
+     *
+     * hostName 0 = local host. Copies the host name to serverHostName, builds serverAddress (inet_addr of the
+     * name, or the local host's first address), queues a join-request CPacketAck through sendPacket, makes the
+     * socket non-blocking and starts the network thread (runUdpServerCommThread).
+     * Returns 0 on success, 1 (gethostname), 2 (gethostbyname), 3 (inet_addr), 5 (ioctlsocket), 6 (thread start).
+     */
     start(hostName: string | 0, port: number) {
       const hostNameBuf = new Uint8Array(0x100);
       if (hostName !== 0) {
@@ -176,10 +185,14 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_4657d0 at 0x4657d0
-    // Under the mutex, pops the first item of gamePacketInbox; if it is a TURN_BEGIN packet ("5 ..."),
-    // queuedGamePacketCount is decremented (when nonzero). Returns a new CPacket holding a copy of the item's payload (the item is deleted),
-    // or 0 when the inbox is empty. (The original stores the packet through a pointer and returns 1.)
-    /** Pops the next queued game packet as a new CPacket, or 0. */
+    /**
+     * Pops the next queued game packet as a new CPacket, or 0.
+     *
+     * Under the mutex, pops the first item of gamePacketInbox; if it is a TURN_BEGIN packet ("5 ..."),
+     * queuedGamePacketCount is decremented (when nonzero). Returns a new CPacket holding a copy of the item's payload
+     * (the item is deleted), or 0 when the inbox is empty. (The original stores the packet through a pointer and
+     * returns 1.)
+     */
     receiveGamePacket(): CPacket | 0 {
       let result = this.lock();
       if (result === 0) {
@@ -205,8 +218,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465897 at 0x465897
-    // Same as receiveGamePacket for messagePacketInbox, without the TURN_BEGIN counter.
-    /** Pops the next queued control/message packet as a new CPacket, or 0. */
+    /**
+     * Pops the next queued control/message packet as a new CPacket, or 0.
+     *
+     * Same as receiveGamePacket for messagePacketInbox, without the TURN_BEGIN counter.
+     */
     receiveMessagePacket(): CPacket | 0 {
       const locked = this.lock();
       if (locked === 0) {
@@ -229,11 +245,14 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465b81 at 0x465b81
-    // Runs on the network thread. Sets isThreadRunning and loops while it is nonzero: under the mutex, sends a ping
-    // CPacketAck every 1000 ms when isPingEnabled is set (recorded with recordPingSent), receives all pending
-    // datagrams, dispatches the in-order packets (control / message / game), sends the outgoing packets (moving
-    // each sent one to the awaiting-ack list) and resends overdue ones; then Sleep(LOOP_SLEEP_MS).
-    /** Network thread loop: pings, receive, dispatch, send and resend packets. */
+    /**
+     * Network thread loop: pings, receive, dispatch, send and resend packets.
+     *
+     * Sets isThreadRunning and loops while it is nonzero: under the mutex, sends a ping CPacketAck every 1000 ms when
+     * isPingEnabled is set (recorded with recordPingSent), receives all pending datagrams, dispatches the in-order
+     * packets (control / message / game), sends the outgoing packets (moving each sent one to the awaiting-ack list)
+     * and resends overdue ones; then Sleep(LOOP_SLEEP_MS).
+     */
     runThreadLoop(): void {
       this.isThreadRunning = 1;
       // (the original then tests the flag it has just set)
@@ -298,9 +317,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465e00 at 0x465e00
-    // If isThreadRunning is set, clears it and waits up to 5000 ms for the thread; on WAIT_FAILED logs
-    // "CCUDPGameServerComm::Stop wait failed" with GetLastError().
-    /** Clear run flag and wait up to 5 s for the network thread. */
+    /**
+     * Clear run flag and wait up to 5 s for the network thread.
+     *
+     * If isThreadRunning is set, clears it and waits up to 5000 ms for the thread; on WAIT_FAILED logs
+     * "CCUDPGameServerComm::Stop wait failed" with GetLastError().
+     */
     stop() {
       if (this.isThreadRunning !== 0) {
         this.isThreadRunning = 0;
@@ -315,9 +337,13 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465e43 at 0x465e43
-    // Under the mutex, builds a CPacketAck copy of packet stamped with nextSendSequence (then incremented modulo
-    // 0xffffffff), id 0 and ack receiveSequence, and appends it to sendQueue. Returns 1, or 0 if the mutex was not acquired.
-    /** Wrap packet in a sequenced CPacketAck and queue it for sending. */
+    /**
+     * Wrap packet in a sequenced CPacketAck and queue it for sending.
+     *
+     * Under the mutex, builds a CPacketAck copy of packet stamped with nextSendSequence (then incremented modulo
+     * 0xffffffff), id 0 and ack receiveSequence, and appends it to sendQueue. Returns 1, or 0 if the mutex was not
+     * acquired.
+     */
     sendPacket(packet: CPacket) {
       const locked = this.lock();
       if (locked === 0) {
@@ -334,8 +360,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465ed7 at 0x465ed7
-    // index is read as int16. Stores ms into retryTimeouts[index] when index < 3 (signed 16-bit compare).
-    /** Store resend timeout for retry index (0..2). */
+    /**
+     * Store resend timeout for retry index (0..2).
+     *
+     * index is read as int16. Stores ms into retryTimeouts[index] when index < 3 (signed 16-bit compare).
+     */
     setRetryTimeout(index: number, ms: number) {
       const idx = int16(index);
       if (idx >= 3) {
@@ -384,9 +413,13 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466430 at 0x466430 (an empty function)
-    // Original bug: the function is `ret 4`, but queryCommError (sub_408d10) pushes no argument, so that caller pops
-    // the wrong values and returns to a wrong address. Here it returns undefined, which queryCommError's callers read as 0.
-    /** Slot 0x44: does nothing. */
+    /**
+     * Slot 0x44: does nothing.
+     *
+     * Original bug: the function is `ret 4`, but queryCommError (sub_408d10) pushes no argument, so that caller pops
+     * the wrong values and returns to a wrong address. Here it returns undefined, which queryCommError's callers read
+     * as 0.
+     */
     getCommError() {
       return;
     }
@@ -399,8 +432,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466334 at 0x466334
-    // Signed division. The ping ring is CNetPlayerSlot's (see there).
-    /** Average of the PING_RING_SIZE round-trip time samples. */
+    /**
+     * Average of the PING_RING_SIZE round-trip time samples.
+     *
+     * Signed division. The ping ring is CNetPlayerSlot's (see there).
+     */
     getAverageRoundTrip() {
       let sum = 0;
       let i = 0;
@@ -413,9 +449,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466368 at 0x466368
-    // Stores timestamp into pingSentTicks[pingRingIndex] and advances pingRingIndex = (pingRingIndex + 1) %
-    // PING_RING_SIZE.
-    /** Store ping timestamp into the 10-entry ring and advance index. */
+    /**
+     * Store ping timestamp into the 10-entry ring and advance index.
+     *
+     * Stores timestamp into pingSentTicks[pingRingIndex] and advances pingRingIndex = (pingRingIndex + 1) %
+     * PING_RING_SIZE.
+     */
     recordPingSent(timestamp: number) {
       this.pingSentTicks[this.pingRingIndex] = timestamp;
       this.pingRingIndex = (this.pingRingIndex + 1) | 0;
@@ -423,9 +462,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466395 at 0x466395
-    // Finds the pingSentTicks slot equal to the echoed timestamp; stores now - stamp into the matching
-    // roundTripSamples slot and resets the pingSentTicks slot to NO_PING_STAMP.
-    /** Match echoed ping timestamp, store round-trip time sample. */
+    /**
+     * Match echoed ping timestamp, store round-trip time sample.
+     *
+     * Finds the pingSentTicks slot equal to the echoed timestamp; stores now - stamp into the matching
+     * roundTripSamples slot and resets the pingSentTicks slot to NO_PING_STAMP.
+     */
     recordPingReply(timestamp: number) {
       let i = 0;
       const count = PING_RING_SIZE;
@@ -454,11 +496,14 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465940 at 0x465940
-    // Reads up to 0x10a bytes into a new CPacketAck (constructed with the sender SOCKADDR_IN by value) whose
-    // sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword: byte-swapped, unlike the
-    // peer-to-peer comm's) and whose payload is the rest.
-    // (The original stores the packet through a pointer and returns 1.)
-    /** Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read. */
+    /**
+     * Receives one datagram (recvfrom) as a new CPacketAck; returns it, or 0 when nothing was read.
+     *
+     * Reads up to 0x10a bytes into a new CPacketAck (constructed with the sender SOCKADDR_IN by value) whose
+     * sequence/id/ack come from the 9-byte header (ntohl dword, byte, ntohl dword: byte-swapped, unlike the
+     * peer-to-peer comm's) and whose payload is the rest.
+     * (The original stores the packet through a pointer and returns 1.)
+     */
     receiveDatagram(): CPacketAck | 0 {
       const fromLen = localRef(0x10);
       const fromAddr = new SockAddrIn();                    // sender address
@@ -489,8 +534,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465a30 at 0x465a30
-    // Returns 1 if the mutex exists and WaitForSingleObject returns WAIT_OBJECT_0 (0), else 0.
-    /** Waits up to 2500 ms for the comm mutex; returns 1 if acquired, else 0. */
+    /**
+     * Waits up to 2500 ms for the comm mutex; returns 1 if acquired, else 0.
+     *
+     * Returns 1 if the mutex exists and WaitForSingleObject returns WAIT_OBJECT_0 (0), else 0.
+     */
     lock() {
       let result = this.mutex;
       if (result !== 0) {
@@ -503,10 +551,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465a60 at 0x465a60
-    // Link control message: JOIN_ACCEPTED stores the parsed id byte in localPlayerId; GAME_FULL queues a new
-    // CONTROL_MSG.GAME_FULL ("-1 10") CPacket on messagePacketInbox; PLAYER_DROPPED and the others do nothing. The
-    // packet is always deleted.
-    /** Applies a link control packet: JOIN_ACCEPTED sets own id, GAME_FULL queues a message; deletes it. */
+    /**
+     * Applies a link control packet: JOIN_ACCEPTED sets own id, GAME_FULL queues a message; deletes it.
+     *
+     * Link control message: JOIN_ACCEPTED stores the parsed id byte in localPlayerId; GAME_FULL queues a new
+     * CONTROL_MSG.GAME_FULL ("-1 10") CPacket on messagePacketInbox; PLAYER_DROPPED and the others do nothing.
+     */
     applyControlPacket(packet: CPacketAck): void {
       const type = packet.parseControlType();
       if (type === LINK_CONTROL_MSG.JOIN_ACCEPTED) {
@@ -526,8 +576,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465b35 at 0x465b35
-    // Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount.
-    /** Counts TURN_BEGIN packets, appends to the game inbox. */
+    /**
+     * Counts TURN_BEGIN packets, appends to the game inbox.
+     *
+     * Counts TURN_BEGIN packets ("5 ...") in queuedGamePacketCount.
+     */
     enqueueGamePacket(packet: CPacketAck): void {
       if (packet.isTurnBegin() !== 0) {
         this.queuedGamePacketCount = (this.queuedGamePacketCount + 1) | 0;
@@ -536,9 +589,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465d46 at 0x465d46
-    // Builds the datagram [htonl(seq) dword, id byte, htonl(ack) dword, payload] in a stack buffer and sendto()s it to
-    // serverAddress. On success stamps the packet's send time and returns 1, else 0.
-    /** Serializes header+payload and sendto()s it to the server; marks sent, returns 1 on success. */
+    /**
+     * Serializes header+payload and sendto()s it to the server; marks sent, returns 1 on success.
+     *
+     * Builds the datagram [htonl(seq) dword, id byte, htonl(ack) dword, payload] in a stack buffer and sendto()s it to
+     * serverAddress. On success stamps the packet's send time and returns 1, else 0.
+     */
     transmitToServer(packet: CPacketAck) {
       const sendBuf = new Uint8Array(0x10c);
       let value = packet.getSequence();
@@ -564,12 +620,15 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_465ff0 at 0x465ff0
-    // Called from the network thread loop for each received datagram.
-    // A CONTROL_MSG.PING_REPLY message is forwarded to recordPingReply with its second number. Otherwise the
-    // CPacketAck header is read, awaitingAckList is trimmed, and a packet with a new sequence number is inserted into
-    // receiveQueue in order; then receiveSequence is advanced over consecutive items. A duplicate / old packet is
-    // deleted.
-    /** Handles ping replies, trims acked sends, inserts new packets in sequence order and advances seq. */
+    /**
+     * Handles ping replies, trims acked sends, inserts new packets in sequence order and advances seq.
+     *
+     * Called from the network thread loop for each received datagram.
+     * A CONTROL_MSG.PING_REPLY message is forwarded to recordPingReply with its second number. Otherwise the
+     * CPacketAck header is read, awaitingAckList is trimmed, and a packet with a new sequence number is inserted into
+     * receiveQueue in order; then receiveSequence is advanced over consecutive items. A duplicate / old packet is
+     * deleted.
+     */
     acceptIncomingPacket(packet: CPacketAck): void {
       if (packet.isTextControlMessage() !== 0) {
         if (packet.getControlMessageType() === CONTROL_MSG.PING_REPLY) {
@@ -654,8 +713,11 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466221 at 0x466221
-    // Signed time compare.
-    /** Returns the first awaiting-ack packet older than RESEND_AFTER_MS (re-timestamped), else 0. */
+    /**
+     * Returns the first awaiting-ack packet older than RESEND_AFTER_MS (re-timestamped), else 0.
+     *
+     * Signed time compare.
+     */
     findPacketToResend() {
       const ackList = this.awaitingAckList;
       let packet = ackList.moveFirst();
@@ -677,9 +739,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_466290 at 0x466290
-    // Original bug: the acknowledged packets are only unlinked, never deleted (a leak); the peer-to-peer twin,
-    // CNetPlayerSlot.acknowledgeUpTo, deletes them.
-    /** Removes awaiting-ack packets whose sequence is <= the acknowledged sequence. */
+    /**
+     * Removes awaiting-ack packets whose sequence is <= the acknowledged sequence.
+     *
+     * Original bug: the acknowledged packets are only unlinked, never deleted (a leak); the peer-to-peer twin,
+     * CNetPlayerSlot.acknowledgeUpTo, deletes them.
+     */
     releaseAckedPackets(ackSequence: number): void {
       const list = this.awaitingAckList;
       let packet = list.moveFirst();
@@ -734,9 +799,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     }
 
     // Original: sub_4652f1 at 0x4652f1
-    // Stops the thread, drains the five queues (deleting each item), closes the socket and the mutex, then destroys
-    // the five CLists.
-    /** Destructor (CCUDPGameServerComm); does not free the object. */
+    /**
+     * Destructor (CCUDPGameServerComm); does not free the object.
+     *
+     * Stops the thread, drains the five queues (deleting each item), closes the socket and the mutex, then destroys
+     * the five CLists.
+     */
     destructCUDPGameServerComm(): void {
       setClass(this, CCUDPGameServerComm);
       CCUDPGameServerComm.prototype.stop.call(this);

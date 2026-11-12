@@ -40,7 +40,9 @@ const AI_PARAM = {
     FBI_SHARE: 7,
     POLITICIAN_SHARE: 8,
     POLICE_SHARE: 9,
-    /** Nonzero: always recruit the best available unit, and attack the local player's recruit base when strong enough. */
+    /**
+     * Nonzero: always recruit the best available unit, and attack the local player's recruit base when strong enough.
+     */
     ATTACK_LOCAL_PLAYER: 10,
     /** Cash the AI keeps: it recruits and opens businesses only above it. */
     CASH_RESERVE: 11,
@@ -152,10 +154,13 @@ export class CAIPlayer extends CPlayer {
     businessPreference = 0;               // +0x1f8 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
     aiParams = new Int32Array(13);        // +0x210 int32[13]
     // Original: sub_461690 at 0x461690
-    // pos is packed (x | y<<16). If the cell at pos holds a business (KIND.BUSINESS) that is unowned or owned by another
-    // player who is not an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not CENTER:
-    // posts a CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
-    /** If the cell at pos holds an unowned or non-allied business, 50% chance to send unit against it. */
+    /**
+     * If the cell at pos holds an unowned or non-allied business, 50% chance to send unit against it.
+     *
+     * pos is packed (x | y<<16). If the cell at pos holds a business (KIND.BUSINESS) that is unowned or owned by
+     * another player who is not an ally (RELATION.ALLY), a 50% AI roll passes and the building's district class is not
+     * CENTER: posts a CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
+     */
     tryTargetBusinessAt(pos: number, unit: CCharacter) {
       if (this.world.isCellInMapBounds(pos) === 0) {
         return 0;
@@ -185,9 +190,12 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461781 at 0x461781
-    // Searches square rings of growing radius around the unit's cell and calls tryTargetBusinessAt on each
-    // cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings.
-    /** Scan growing square rings around the unit for an unowned or non-allied business to target. */
+    /**
+     * Scan growing square rings around the unit for an unowned or non-allied business to target.
+     *
+     * Searches square rings of growing radius around the unit's cell and calls tryTargetBusinessAt on each
+     * cell of the ring border until one returns nonzero, for at most BUSINESS_SEARCH_RINGS rings.
+     */
     searchBusinessTargetNear(unit: CCharacter) {
       const pos = unit.getPosition();
       const unitX = posX(pos);               // low half; only 16-bit sums are used
@@ -244,13 +252,16 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4618d0 at 0x4618d0
-    // Gives an idle AI unit an order: attack foreignUnitTarget, attack the local player's recruit base (by
-    // isInLocalPlayerAttackPhase, then by isAttackingWeakerLocalPlayer; both skip an allied local player; all
-    // ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME,
-    // either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
-    // when the distance >= 10.0f. A thug always goes to the business search, so the AI only ever orders a thug to
-    // extort a business (the search's CExtortCommand), never to attack.
-    /** Order a unit to attack targets, hunt businesses, or return to the recruit base. */
+    /**
+     * Order a unit to attack targets, hunt businesses, or return to the recruit base.
+     *
+     * Gives an idle AI unit an order: attack foreignUnitTarget, attack the local player's recruit base (by
+     * isInLocalPlayerAttackPhase, then by isAttackingWeakerLocalPlayer; both skip an allied local player; all
+     * ORDER_ACTION.ATTACK), or else, by net income vs AI_PARAM.BUSINESS_HUNT_INCOME,
+     * either a business search (searchBusinessTargetNear) or an ORDER_ACTION.MOVE_ENGAGE order to its own recruit base
+     * when the distance >= 10.0f. A thug always goes to the business search, so the AI only ever orders a thug to
+     * extort a business (the search's CExtortCommand), never to attack.
+     */
     assignUnitOrder(unit: CCharacter) {
       const disabled = unit.isAiControlDisabled();
       if (disabled !== 0) {
@@ -331,8 +342,11 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461bd7 at 0x461bd7
-    // Thompson man, hit man, shotgun man or pistol man, the first whose recruit favour the player has; else thug.
-    /** Choose the best recruitable unit type available from current favours. */
+    /**
+     * Choose the best recruitable unit type available from current favours.
+     *
+     * Thompson man, hit man, shotgun man or pistol man, the first whose recruit favour the player has; else thug.
+     */
     chooseRecruitType() {
       if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN) !== 0) {
         return UNIT_TYPE.THOMPSON_MAN;
@@ -360,8 +374,11 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461ca8 at 0x461ca8
-    // Skips money collectors, units of type AI_PARAM.UNORDERED_UNIT_TYPE, busy units and units under attack.
-    /** Give orders to every idle owned unit via assignUnitOrder. */
+    /**
+     * Give orders to every idle owned unit via assignUnitOrder.
+     *
+     * Skips money collectors, units of type AI_PARAM.UNORDERED_UNIT_TYPE, busy units and units under attack.
+     */
     orderIdleUnits() {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
@@ -378,21 +395,26 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461d40 at 0x461d40
-    // Scans the 161 BUSINESS_TYPES and returns the index of the most expensive type (price) that matches the
-    // building (districtClass == ANY or == the building's district class; tier equal to the building's current
-    // type's tier), this AI's businessPreference (illegalKind), passes canOpenBusiness and is affordable
-    // (cash + BUSINESS_BUDGET_SLACK > price, unsigned); else 0.
-    // There is no weight to tune: businessPreference is fixed at creation and price decides. Permits narrow it further:
-    // canOpenBusiness needs police favours (a politician's for PERMIT_CENTER_TIER2), bribe totals grow only in
-    // CPlayer.addIncome or from a BRIBEADVANCE line (no shipped episode gives an AI one), and the 0.2% share of the first
-    // hours (initAIPlayer) would need a 5000000 pool to reach the 10000 minTotal. So, by level and shipped AI count:
-    //   2 (6 AIs): OPEN_BUSINESSES 0, opens nothing;
-    //   3 and 6 (26): POLICE_SHARE 0, so only slum rows priced below 100000, which need no permit: rows 43, 44 and 45,
-    //     on a slum tier 1 building;
-    //   4 (9): also rows with a police permit, once the favours are there. POLITICIAN_SHARE is 0 at every level, so no AI
-    //     opens a center row priced 2000000 or more; tryTargetBusinessAt, how an AI gets a building, also refuses CENTER.
-    // So a new row, unless it is a slum row priced below 100000, can only be opened by the 9 level 4 AIs.
-    /** Pick the most expensive affordable business type fitting building and AI personality. */
+    /**
+     * Pick the most expensive affordable business type fitting building and AI personality.
+     *
+     * Scans the 161 BUSINESS_TYPES and returns the index of the most expensive type (price) that matches the
+     * building (districtClass == ANY or == the building's district class; tier equal to the building's current
+     * type's tier), this AI's businessPreference (illegalKind), passes canOpenBusiness and is affordable
+     * (cash + BUSINESS_BUDGET_SLACK > price, unsigned); else 0.
+     * There is no weight to tune: businessPreference is fixed at creation and price decides. Permits narrow it further:
+     * canOpenBusiness needs police favours (a politician's for PERMIT_CENTER_TIER2), bribe totals grow only in
+     * CPlayer.addIncome or from a BRIBEADVANCE line (no shipped episode gives an AI one), and the 0.2% share of the
+     * first hours (initAIPlayer) would need a 5000000 pool to reach the 10000 minTotal. So, by level and shipped AI
+     * count:
+     *   2 (6 AIs): OPEN_BUSINESSES 0, opens nothing;
+     *   3 and 6 (26): POLICE_SHARE 0, so only slum rows priced below 100000, which need no permit: rows 43, 44 and 45,
+     *     on a slum tier 1 building;
+     *   4 (9): also rows with a police permit, once the favours are there. POLITICIAN_SHARE is 0 at every level, so no
+     *     AI opens a center row priced 2000000 or more; tryTargetBusinessAt, how an AI gets a building, also refuses
+     *     CENTER.
+     * So a new row, unless it is a slum row priced below 100000, can only be opened by the 9 level 4 AIs.
+     */
     chooseBusinessType(building: CBusinessBuilding) {
       const curType = building.getBusinessType();
       let bestCost = 0;
@@ -424,10 +446,13 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461e10 at 0x461e10
-    // Among this player's idle legal businesses (WORLD_LIST.BUILDINGS, KIND.BUSINESS), picks the one nearest to the
-    // recruit base (start distance 10000000.0f) for which chooseBusinessType returns nonzero, and posts a
-    // CUpgradeBusinessCommand on it with that type.
-    /** Open the best affordable business in the idle owned legal business nearest the recruit base. */
+    /**
+     * Open the best affordable business in the idle owned legal business nearest the recruit base.
+     *
+     * Among this player's idle legal businesses (WORLD_LIST.BUILDINGS, KIND.BUSINESS), picks the one nearest to the
+     * recruit base (start distance 10000000.0f) for which chooseBusinessType returns nonzero, and posts a
+     * CUpgradeBusinessCommand on it with that type.
+     */
     openBusinessNearBase() {
       let bestBuilding: CBusinessBuilding | 0 = 0;
       let bestDist = BUSINESS_SEARCH_START_DISTANCE;
@@ -461,8 +486,11 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461f24 at 0x461f24
-    // Executes the plan flags set by updatePlan.
-    /** Carry out plan flags: recruit best/thug if the recruit base is idle, then open a business. */
+    /**
+     * Carry out plan flags: recruit best/thug if the recruit base is idle, then open a business.
+     *
+     * Executes the plan flags set by updatePlan.
+     */
     executePlan() {
       const base = this.findRecruitBase();
       if (base !== 0 && base.getCurrentCommand() === 0) {
@@ -478,10 +506,13 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461f88 at 0x461f88
-    // Over the player's alive units: the sum of the int16 strength table 0x491188[unit type], the sum of the
-    // salaries and the number of thugs (int16). (The original returns the strength and stores the other
-    // two through pointers.)
-    /** Measures a player's army: unit strength total, thug count and salary total. */
+    /**
+     * Measures a player's army: unit strength total, thug count and salary total.
+     *
+     * Over the player's alive units: the sum of the int16 strength table 0x491188[unit type], the sum of the
+     * salaries and the number of thugs (int16). (The original returns the strength and stores the other
+     * two through pointers.)
+     */
     measureArmyStrength(player: CPlayer): { strength: number; thugCount: number; salaryTotal: number } {
       let strength = 0;
       let thugCount = 0;
@@ -504,9 +535,12 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_462028 at 0x462028
-    // Returns the last matching unit in the list. "Foreign" is any owner but this AI: the test has no relation check,
-    // so allied units and ownerless units (owner 0) count too.
-    /** Return a unit not owned by this AI, not a money collector, within 30 cells of the recruit base, or 0. */
+    /**
+     * Return a unit not owned by this AI, not a money collector, within 30 cells of the recruit base, or 0.
+     *
+     * Returns the last matching unit in the list. "Foreign" is any owner but this AI: the test has no relation check,
+     * so allied units and ownerless units (owner 0) count too.
+     */
     findForeignUnitNearBase(): CCharacter | 0 {
       const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
@@ -528,11 +562,14 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4620d7 at 0x4620d7
-    // Recomputes the AI plan flags (wantsRecruitBest .. isInLocalPlayerAttackPhase) and the targets. The strength
-    // and income comparisons skip every player but the local (human) one, so weakerLocalPlayer is never another AI.
-    // Other AIs can still be hit: tryTargetBusinessAt extorts any non-allied business and foreignUnitTarget is any unit
-    // not this AI's.
-    /** Recompute AI plan flags and target unit/player from strength, cash and income. */
+    /**
+     * Recompute AI plan flags and target unit/player from strength, cash and income.
+     *
+     * Recomputes the AI plan flags (wantsRecruitBest .. isInLocalPlayerAttackPhase) and the targets. The strength
+     * and income comparisons skip every player but the local (human) one, so weakerLocalPlayer is never another AI.
+     * Other AIs can still be hit: tryTargetBusinessAt extorts any non-allied business and foreignUnitTarget is any unit
+     * not this AI's.
+     */
     updatePlan() {
       // isInLocalPlayerAttackPhase is not cleared here
       this.wantsRecruitBest = 0;
@@ -621,9 +658,12 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4623e4 at 0x4623e4
-    // Builds a CBribeAllocationCommand from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE (as float[5]) and posts it to the
-    // world.
-    /** Post a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE. */
+    /**
+     * Post a command setting the budget shares from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE.
+     *
+     * Builds a CBribeAllocationCommand from AI_PARAM.SAVINGS_SHARE..POLICE_SHARE (as float[5]) and posts it to the
+     * world.
+     */
     applyBribeAllocation() {
       const shares = new Float32Array(BRIBE_BODY_COUNT);  // float[5] stack local
       shares[BRIBE_BODY.KEPT] = this.aiParams[AI_PARAM.SAVINGS_SHARE];
@@ -652,8 +692,11 @@ export class CAIPlayer extends CPlayer {
       this.scheduleAfterHours(AI_EVENT.APPLY_BRIBES, AI_THINK_HOURS);
     }
 
-    // The rescheduling code of onAddedToWorld and onTimerEvent (the original repeats it at each place).
-    /** Schedules eventCode for this player the given number of game hours from now. */
+    /**
+     * Schedules eventCode for this player the given number of game hours from now.
+     *
+     * The rescheduling code of onAddedToWorld and onTimerEvent (the original repeats it at each place).
+     */
     private scheduleAfterHours(eventCode: number, hours: number) {
       const time = this.world.getGameTimeValue();
       const interval = getMinutesPerHour();
@@ -661,8 +704,11 @@ export class CAIPlayer extends CPlayer {
       this.world.scheduleEvent(this, eventCode, dueTime);
     }
 
-    // The command issuing code of the AI (the original repeats it at each place).
-    /** Issues the command on behalf of this player. */
+    /**
+     * Issues the command on behalf of this player.
+     *
+     * The command issuing code of the AI (the original repeats it at each place).
+     */
     private issueAsSelf(cmd: CCommand) {
       const issuerId = this.getObjectId();
       cmd.setIssuingPlayerId(issuerId);
@@ -697,9 +743,12 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_4626b5 at 0x4626b5
-    // Only the low word of level is read. Sets the AI parameters of DIFFICULTY_PRESETS[level] through setAiParam, in
-    // order; other levels change nothing.
-    /** Overwrite AI tuning parameters according to the difficulty level. */
+    /**
+     * Overwrite AI tuning parameters according to the difficulty level.
+     *
+     * Only the low word of level is read. Sets the AI parameters of DIFFICULTY_PRESETS[level] through setAiParam, in
+     * order; other levels change nothing.
+     */
     applyDifficulty(level: number) {
       const preset = DIFFICULTY_PRESETS[uint16(level)];
       if (preset === undefined) {
@@ -720,8 +769,11 @@ export class CAIPlayer extends CPlayer {
     }
 
     // Original: sub_461510 at 0x461510
-    // The arguments are forwarded to the CPlayer constructor.
-    /** Constructor (CAIPlayer). */
+    /**
+     * Constructor (CAIPlayer).
+     *
+     * The arguments are forwarded to the CPlayer constructor.
+     */
     initAIPlayer(cash: number, world: CWorld, playerId: number): this {
       this.initPlayer(cash, world, playerId);
       setClass(this, CAIPlayer);

@@ -278,11 +278,12 @@ export class CCharacter extends CMobileObject {
       this.world.scheduleEvent(this, CHARACTER_EVENT.PAY_SALARY, next);
     }
 
-    // Part of onTimerEvent (CHARACTER_EVENT.PAY_SALARY) in the original.
     /**
      * Pays a day's salary (salary / 7) and reschedules PAY_SALARY a day later. A unit its owner cannot pay leaves the
      * owner (the local player hears its resign voice); a collector waits a day instead. Then heals 10% of the maximum
      * hit points once a day has passed since the last hit.
+     *
+     * Part of onTimerEvent (CHARACTER_EVENT.PAY_SALARY) in the original.
      */
     paySalaryAndHeal() {
       if (this.owner === 0) {
@@ -390,9 +391,12 @@ export class CCharacter extends CMobileObject {
     scanSurroundings() { scanSurroundings(this); }
 
     // Original: sub_42b3c0 at 0x42b3c0
-    // A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
-    // treated that way. (The original takes an observer argument that it never reads.)
-    /** Returns 1 if the unit can be seen: not hidden by a disguise or, for a hit man, by not having fired recently. */
+    /**
+     * Returns 1 if the unit can be seen: not hidden by a disguise or, for a hit man, by not having fired recently.
+     *
+     * A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
+     * treated that way. (The original takes an observer argument that it never reads.)
+     */
     isRevealed() {
       if (this.unitType === UNIT_TYPE.HITMAN) {
         // fired within the last RECENT_SHOT_HOURS
@@ -442,8 +446,11 @@ export class CCharacter extends CMobileObject {
     onDestroyed(killer: CMapObject | 0): void { onDestroyed(this, killer); }
 
     // Original: sub_42bbb0 at 0x42bbb0
-    // f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f, else 1.0 / f truncated to uint16.
-    /** Ticks between shots: 1 if fire rate >= 1, else 1/fireRate. */
+    /**
+     * Ticks between shots: 1 if fire rate >= 1, else 1/fireRate.
+     *
+     * f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f, else 1.0 / f truncated to uint16.
+     */
     getFireInterval() {
       if (1 <= UNIT_TYPES[this.unitType].fireRate) {
         return 1;
@@ -568,8 +575,11 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42e420 at 0x42e420
-    // Callers use only the low 16 bits of the result.
-    /** Returns the larger of the two per-type vision radii (visionRadius / walkVisionRadius). */
+    /**
+     * Returns the larger of the two per-type vision radii (visionRadius / walkVisionRadius).
+     *
+     * Callers use only the low 16 bits of the result.
+     */
     getMaxVisionRadius() {
       const maxRadius = UNIT_TYPES[this.unitType].walkVisionRadius;
       if (maxRadius > UNIT_TYPES[this.unitType].visionRadius) {
@@ -839,8 +849,11 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42a150 at 0x42a150
-    // Returns this.
-    /** Constructor (CCharacter). */
+    /**
+     * Constructor (CCharacter).
+     *
+     * Returns this.
+     */
     initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
       this.initMobileObject(world, host);
       this.lastHitTime.clearValue();

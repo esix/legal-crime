@@ -52,11 +52,14 @@ export class CCityBlock extends CBlockBase {
     }
 
     // Original: sub_4202a0 at 0x4202a0
-    // districtKey is compared with the type's districtClass (DISTRICT_CLASS.ANY matches any; callers pass
-    // getDistrictClass()), sizeKey (1/2/3) with its tier (a tier 0 row matches any size, here only). Draws random
-    // business types 0..160 until one matches and is legal (ILLEGAL_KIND.LEGAL); returns its index. There is no other
-    // exit: without a legal row for the asked district and tier it never returns.
-    /** Draws random business types until one matches the district/size keys and is legal. */
+    /**
+     * Draws random business types until one matches the district/size keys and is legal.
+     *
+     * districtKey is compared with the type's districtClass (DISTRICT_CLASS.ANY matches any; callers pass
+     * getDistrictClass()), sizeKey (1/2/3) with its tier (a tier 0 row matches any size, here only). Draws random
+     * business types 0..160 until one matches and is legal (ILLEGAL_KIND.LEGAL); returns its index. There is no other
+     * exit: without a legal row for the asked district and tier it never returns.
+     */
     pickRandomBusinessType(districtKey: number, sizeKey: number) {
         let found = false;
         let result = 0;                        // always written before the loop exits
@@ -78,11 +81,14 @@ export class CCityBlock extends CBlockBase {
     }
 
     // Original: sub_420312 at 0x420312
-    // Constructor. packedPos = {int16 x (lo), int16 y (hi)}. Builds the CBlockBase part, sets the bounds, then
-    // creates one static object per cell from the block's character grid (BLOCK_TYPES[type].rows)
-    // and registers it with the world.
-    // The only caller (CMapSetupControl) passes the map setup's world, which is always set by then.
-    /** Constructs a city block and creates a static object for every cell of its grid. */
+    /**
+     * Constructs a city block and creates a static object for every cell of its grid.
+     *
+     * Constructor. packedPos = {int16 x (lo), int16 y (hi)}. Builds the CBlockBase part, sets the bounds, then
+     * creates one static object per cell from the block's character grid (BLOCK_TYPES[type].rows)
+     * and registers it with the world.
+     * The only caller (CMapSetupControl) passes the map setup's world, which is always set by then.
+     */
     initCityBlock(world: CWorld | 0, packedPos: PackedPos, blockType: number): this {
         this.initBlockBase(world as CWorld, packedPos);
         setClass(this, CCityBlock);

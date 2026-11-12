@@ -77,8 +77,11 @@ export class CCollectorCommand extends CUnitOrderCommand {
       this.scheduleNextStep();
     }
 
-    // Part of finishCommand in the original (the blocks at 0x428ec2 and 0x428f20, which do the same).
-    /** Heads for the next income business of the block, rescanning it from the start once; retires if none is left. */
+    /**
+     * Heads for the next income business of the block, rescanning it from the start once; retires if none is left.
+     *
+     * Part of finishCommand in the original (the blocks at 0x428ec2 and 0x428f20, which do the same).
+     */
     scheduleNextBusinessOrRetire() {
       this.destination = this.findNextIncomeBusinessInBlock();
       if (this.destination === 0) {
@@ -92,8 +95,11 @@ export class CCollectorCommand extends CUnitOrderCommand {
       this.scheduleNextStep();
     }
 
-    // Part of finishCommand in the original (0x428f90 and its inline copies).
-    /** Schedules the next movement step one game hour (getMinutesPerHour()) from now. */
+    /**
+     * Schedules the next movement step one game hour (getMinutesPerHour()) from now.
+     *
+     * Part of finishCommand in the original (0x428f90 and its inline copies).
+     */
     scheduleNextStep() {
       const now = this.world.getGameTimeValue();
       const interval = getMinutesPerHour();
@@ -101,8 +107,11 @@ export class CCollectorCommand extends CUnitOrderCommand {
       this.world.scheduleEvent(this, MOVEMENT_EVENT.STEP, (wakeTime >>> 0));
     }
 
-    // Part of finishCommand in the original (0x428f42).
-    /** Retires the collector: frees its record in the block, finishes the order and removes the unit. */
+    /**
+     * Retires the collector: frees its record in the block, finishes the order and removes the unit.
+     *
+     * Part of finishCommand in the original (0x428f42).
+     */
     retire() {
       const owner = this.actor.getOwner();
       this.collectionBlock.removeCollectorEntry(owner);
@@ -112,17 +121,21 @@ export class CCollectorCommand extends CUnitOrderCommand {
       this.world.unregisterObject(this.actor);
     }
 
-    // Part of finishCommand in the original (0x428fcc).
-    /** The collector died: tells the block, then finishes the order. */
+    /**
+     * The collector died: tells the block, then finishes the order.
+     *
+     * Part of finishCommand in the original (0x428fcc).
+     */
     reportCollectorLost() {
       this.collectionBlock.onCollectorLost(this.actor);
       super.finishCommand();
     }
 
-    // Part of finishCommand in the original (0x428fe6).
     /**
      * At a cash depot: hands the carried money to the owner, heals the collector fully and starts the next round
      * at the first income business of the block (or retires if there is none).
+     *
+     * Part of finishCommand in the original (0x428fe6).
      */
     depositAndStartNextRound() {
       const money = this.actor.getCarriedMoney();
@@ -163,9 +176,12 @@ export class CCollectorCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_429146 at 0x429146
-    // Scans the block's cells starting at blockScanIndex for a business (KIND.BUSINESS) owned by the actor's owner
-    // whose business type has a non-zero income (BUSINESS_TYPES[type].income). Returns it or 0.
-    /** Scans block cells from the scan index for the next owned business with income; returns it or 0. */
+    /**
+     * Scans block cells from the scan index for the next owned business with income; returns it or 0.
+     *
+     * Scans the block's cells starting at blockScanIndex for a business (KIND.BUSINESS) owned by the actor's owner
+     * whose business type has a non-zero income (BUSINESS_TYPES[type].income).
+     */
     findNextIncomeBusinessInBlock(): CBusinessBuilding | 0 {
       // rectX packs x0 (low 16 bits) and x1 (high 16 bits); rectY likewise packs y0 and y1.
       const [rectX, rectY] = this.collectionBlock.getBlockRect();
@@ -202,11 +218,14 @@ export class CCollectorCommand extends CUnitOrderCommand {
     }
 
     // Original: sub_429221 at 0x429221
-    // Iterates WORLD_LIST.BUILDINGS and returns the object nearest to the actor among those owned by the actor's owner
-    // whose kind is KIND.HQ, or KIND.BUSINESS with business category COLLECTION_CENTER. Returns 0 if none is nearer
-    // than 10000.0. The same nearest-object search as findNearestPoliceStation (CPoliceStation.ts), with its own
-    // filter.
-    /** Returns the owner's HQ or collection centre nearest the actor (under 10000), or 0. */
+    /**
+     * Returns the owner's HQ or collection centre nearest the actor (under 10000), or 0.
+     *
+     * Iterates WORLD_LIST.BUILDINGS and returns the object nearest to the actor among those owned by the actor's owner
+     * whose kind is KIND.HQ, or KIND.BUSINESS with business category COLLECTION_CENTER. Returns 0 if none is nearer
+     * than 10000.0. The same nearest-object search as findNearestPoliceStation (CPoliceStation.ts), with its own
+     * filter.
+     */
     findNearestCashDepot() {
       let bestDist = FAR_DISTANCE;
       let best: CBusinessBuilding | CHotelHQ | 0 = 0;

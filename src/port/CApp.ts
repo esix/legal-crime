@@ -240,8 +240,11 @@ export class CApp {
     }
 
     // Original: sub_4192f5 at 0x4192f5
-    // CWorld notification callback, registered while a world loads. On NOTIFY.WORLD_LOADED it creates the game screen.
-    /** World callback: on NOTIFY.WORLD_LOADED creates the game screen. */
+    /**
+     * World callback: on NOTIFY.WORLD_LOADED creates the game screen.
+     *
+     * CWorld notification callback, registered while a world loads.
+     */
     onWorldLoadNotify(unused1: CGameObject | 0, code: number) {
         if (code === NOTIFY.WORLD_LOADED) {
             createGameScreen(this);
@@ -250,10 +253,13 @@ export class CApp {
     }
 
     // Original: sub_419310 at 0x419310
-    // CWorld notification callback used once the game screen exists. Unless the low word of code is
-    // NOTIFY.SELECTION_REMOVED, posts WM_WORLD_NOTIFY to the main window with wParam = (int16)code sign-extended and
-    // lParam = value.
-    /** World callback: posts WM_WORLD_NOTIFY (code, value) to the main window unless code is SELECTION_REMOVED. */
+    /**
+     * World callback: posts WM_WORLD_NOTIFY (code, value) to the main window unless code is SELECTION_REMOVED.
+     *
+     * CWorld notification callback used once the game screen exists. Unless the low word of code is
+     * NOTIFY.SELECTION_REMOVED, posts WM_WORLD_NOTIFY to the main window with wParam = (int16)code sign-extended and
+     * lParam = value.
+     */
     forwardWorldNotify(value: CGameObject | 0, code: number) {
         const code16 = code & 0xffff;
         if (code16 !== NOTIFY.SELECTION_REMOVED) {
@@ -331,8 +337,11 @@ export class CApp {
     }
 
     // Original: sub_4194f5 at 0x4194f5
-    // Called before operator delete.
-    /** CApp destructor: deletes screens, world, comm, fonts and sub-objects; clears the surface fields. */
+    /**
+     * CApp destructor: deletes screens, world, comm, fonts and sub-objects; clears the surface fields.
+     *
+     * Called before operator delete.
+     */
     destroyApp() {
         // the info window, the list-server and game communication, the world
         if (this.infoWindow) {
@@ -433,9 +442,12 @@ export class CApp {
     }
 
     // Original: sub_419c00 at 0x419c00
-    // Clears the back buffer to black; if present, optionally shows message centred, flips, clears
-    // again and optionally sleeps 1 s.
-    /** Clears the back buffer; optionally shows a centred message, flips and sleeps 1 s. */
+    /**
+     * Clears the back buffer; optionally shows a centred message, flips and sleeps 1 s.
+     *
+     * Clears the back buffer to black; if present, optionally shows message centred, flips, clears
+     * again and optionally sleeps 1 s.
+     */
     clearScreen(present: number, message: CText | 0, pause: number) {
         let surface = this.backBuffer;
         (surface as Surface).fill(0, 0);
@@ -456,10 +468,13 @@ export class CApp {
     }
 
     // Original: sub_419f10 at 0x419f10
-    // Second-phase init, after the constructor: cursors, config load, CD audio, window class + window, five fonts,
-    // the display (primary surface + back buffer), then either the network start
-    // or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
-    /** Second-phase init: cursors, config, window, fonts, display, then intro or net start. */
+    /**
+     * Second-phase init: cursors, config, window, fonts, display, then intro or net start.
+     *
+     * Second-phase init, after the constructor: cursors, config load, CD audio, window class + window, five fonts,
+     * the display (primary surface + back buffer), then either the network start
+     * or the "Welcome.avi" player (CVideoPlayer), and the frame timer.
+     */
     initWindowAndDisplay(hInstance: HostModule | 0, nCmdShow: number, launchNetwork: number, hostAddress: string | 0): number {
         this.arrowCursor = LoadCursorA(hInstance, "ArrowCur");
         this.gotoCursor = LoadCursorA(hInstance, "GotoCur");
@@ -556,10 +571,13 @@ export class CApp {
     }
 
     // Original: sub_41adb0 at 0x41adb0
-    /** Main window procedure: timer ticks, input, screen dispatch and app messages. */
-    // lParam is a number, except for WM_WORLD_NOTIFY (posted by forwardWorldNotify), where it is a CGameObject.
-    // The larger message blocks are handlers in application/windowMessages.ts (onTimerMessage, onKeyDownMessage, ...).
-    // wParam is reassigned only by the WM_CHAR translation, which DefWindowProcA then sees too.
+    /**
+     * Main window procedure: timer ticks, input, screen dispatch and app messages.
+     *
+     * lParam is a number, except for WM_WORLD_NOTIFY (posted by forwardWorldNotify), where it is a CGameObject.
+     * The larger message blocks are handlers in application/windowMessages.ts (onTimerMessage, onKeyDownMessage, ...).
+     * wParam is reassigned only by the WM_CHAR translation, which DefWindowProcA then sees too.
+     */
     windowProc(hwnd: Hwnd, msg: number, wParam: number, lParam: number | CGameObject | 0) {
         // lParam as a number, for every message but WM_WORLD_NOTIFY (highUint16 of the object there gives 0, unused).
         const lParamNum = lParam as number;
@@ -656,8 +674,11 @@ export class CApp {
     loadSoundSlots(mode: number) { loadSoundSlots(this, mode); }
 
     // Original: sub_41d3e0 at 0x41d3e0
-    // Kinds 2/3 (game lost / won) open the info window (if none is open) and fill up to 10 lines from text.
-    /** Opens an info window for kinds 2/3 and appends the message to the game screen log. */
+    /**
+     * Opens an info window for kinds 2/3 and appends the message to the game screen log.
+     *
+     * Kinds 2/3 (game lost / won) open the info window (if none is open) and fill up to 10 lines from text.
+     */
     showGameMessage(kind: number, text: CText | 0, position: number) {
         const lineBuf = new Uint8Array(0x100);
         if ((kind === MESSAGE_KIND.DEFEAT || kind === MESSAGE_KIND.VICTORY) && this.infoWindow === 0) {
@@ -761,9 +782,12 @@ export class CApp {
     }
 
     // Original: sub_41ea50 at 0x41ea50
-    // The original also restores the surface on DDERR_SURFACELOST and retries while DDERR_WASSTILLDRAWING; the host's
-    // flip never fails, so that loop is not ported.
-    /** Flips the primary surface (not while the video plays). */
+    /**
+     * Flips the primary surface (not while the video plays).
+     *
+     * The original also restores the surface on DDERR_SURFACELOST and retries while DDERR_WASSTILLDRAWING; the host's
+     * flip never fails, so that loop is not ported.
+     */
     flipPrimarySurface() {
         if (this.videoPlayer !== 0) {
             return;
@@ -805,12 +829,15 @@ export class CApp {
     }
 
     // Original: sub_41c916 at 0x41c916
-    // Returns 0 when the low word of G.versionAndUnlicensedFlag is set; otherwise joinViaServer if a join is pending, else 1
-    // when the configured host address is non-empty. CAppConfig.hostAddress is only ever "" (in the original too: only
-    // its constructor writes it), so the answer is 1 only for a join through joinViaServer (a game of the next, even
-    // version: joinNetSession); the hosting branches behind this test (hostNetSession, CNewGameScreen's
-    // buildGameAnnounceWithHost) cannot run.
-    /** Returns nonzero when a server comm should be used (joined flag or configured host string). */
+    /**
+     * Returns nonzero when a server comm should be used (joined flag or configured host string).
+     *
+     * Returns 0 when the low word of G.versionAndUnlicensedFlag is set; otherwise joinViaServer if a join is pending,
+     * else 1 when the configured host address is non-empty. CAppConfig.hostAddress is only ever "" (in the original
+     * too: only its constructor writes it), so the answer is 1 only for a join through joinViaServer (a game of the
+     * next, even version: joinNetSession); the hosting branches behind this test (hostNetSession, CNewGameScreen's
+     * buildGameAnnounceWithHost) cannot run.
+     */
     shouldUseServerComm() {
         if (uint16(G.versionAndUnlicensedFlag) !== 0) {
             return 0;

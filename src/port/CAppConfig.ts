@@ -84,10 +84,13 @@ export class CAppConfig {
     }
 
     // Original: sub_405770 at 0x405770
-    // Splits the line on spaces (tokens longer than 79 characters are split too); the token that follows a "LOCAL"
-    // token (both longer than 4 chars) is copied to localAddress. Returns 1 if the last >4-char token was "LOCAL",
-    // else 0.
-    /** Splits a line on spaces, copies the token after "LOCAL" to the local address; 1 if LOCAL was last. */
+    /**
+     * Splits a line on spaces, copies the token after "LOCAL" to the local address; 1 if LOCAL was last.
+     *
+     * Splits the line on spaces (tokens longer than 79 characters are split too); the token that follows a "LOCAL"
+     * token (both longer than 4 chars) is copied to localAddress. Returns 1 if the last >4-char token was "LOCAL",
+     * else 0.
+     */
     parseLocalAddressLine(line: string) {
       let sawLocal = 0;
       let pos = 0;
@@ -115,10 +118,13 @@ export class CAppConfig {
     }
 
     // Original: sub_405850 at 0x405850
-    // path is "Capone.config". Reads it line by line (lines of up to 254 characters; most values are taken without
-    // the line's last character, the '\n') and clamps the values. On a missing file or early EOF it rewrites the
-    // file. Returns 1 (null/empty path), 0 (loaded), or saveConfigFile's result.
-    /** Reads Capone.config line by line with clamping; rewrites it on a missing or truncated file. */
+    /**
+     * Reads Capone.config line by line with clamping; rewrites it on a missing or truncated file.
+     *
+     * path is "Capone.config". Reads it line by line (lines of up to 254 characters; most values are taken without
+     * the line's last character, the '\n') and clamps the values. Returns 1 (null/empty path), 0 (loaded), or
+     * saveConfigFile's result.
+     */
     loadConfigFile(path: string) {
       if (!path) {
         return 1;
@@ -278,8 +284,11 @@ export class CAppConfig {
     }
 
     // Original: sub_405d95 at 0x405d95
-    // path is always "Capone.config". Returns 1 (null/empty path), 2 (the file could not be opened), 0 (written).
-    /** Writes all config fields to the text file; returns 0 ok, 1 bad path, 2 open failure. */
+    /**
+     * Writes all config fields to the text file; returns 0 ok, 1 bad path, 2 open failure.
+     *
+     * path is always "Capone.config". Returns 1 (null/empty path), 2 (the file could not be opened), 0 (written).
+     */
     saveConfigFile(path: string) {
       if (!path) {
         return 1;
@@ -317,8 +326,11 @@ export class CAppConfig {
     }
 
     // Original: sub_406010 at 0x406010
-    // Signed compare, no lower bound.
-    /** Stores the current episode index if it is below 0x15. */
+    /**
+     * Stores the current episode index if it is below 0x15.
+     *
+     * Signed compare, no lower bound.
+     */
     setCurrentEpisode(episode: number) {
       if (episode < 0x15) {
         this.currentEpisode = episode | 0;
@@ -332,8 +344,11 @@ export class CAppConfig {
     }
 
     // Original: sub_414e20 at 0x414e20
-    // The original returns `this`, which every caller uses as the name (it is at offset 0).
-    /** Returns the player name. */
+    /**
+     * Returns the player name.
+     *
+     * The original returns `this`, which every caller uses as the name (it is at offset 0).
+     */
     getPlayerName() {
       return this.playerName;
     }
@@ -402,11 +417,14 @@ export class CAppConfig {
     }
 
     // Original: sub_405fa8 at 0x405fa8
-    // Quirk of the original: the new-game spinner reaches 0 ("Newbie") but 0 is refused here and the config loader
-    // clamps to 1..4, so Newbie is never remembered. While the spinner is at 0 (an unlicensed game's stays there),
-    // drawGameSettings sees a changed type and rewrites the config file on every frame. A licensed host's game list
-    // announcement also keeps the last saved type; only its GAME_SETTINGS message sends Newbie.
-    /** Sets the saved game type (the new-game screen's spinner) if it is within 1..4. */
+    /**
+     * Sets the saved game type (the new-game screen's spinner) if it is within 1..4.
+     *
+     * Quirk of the original: the new-game spinner reaches 0 ("Newbie") but 0 is refused here and the config loader
+     * clamps to 1..4, so Newbie is never remembered. While the spinner is at 0 (an unlicensed game's stays there),
+     * drawGameSettings sees a changed type and rewrites the config file on every frame. A licensed host's game list
+     * announcement also keeps the last saved type; only its GAME_SETTINGS message sends Newbie.
+     */
     setGameType(value: number) {
       if (value <= 0 || value >= 5) {
         return;

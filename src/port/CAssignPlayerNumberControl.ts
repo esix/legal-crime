@@ -42,8 +42,11 @@ export class CAssignPlayerNumberControl extends CControl {
     }
 
     // Original: sub_4049b0 at 0x4049b0
-    // Default constructor used by the control factory.
-    /** Default constructor (CAssignPlayerNumberControl). */
+    /**
+     * Default constructor (CAssignPlayerNumberControl).
+     *
+     * Default constructor used by the control factory.
+     */
     initAssignPlayerNumberControlDefault(): this {
       this.initFactoryObject();
       setClass(this, CControl);                // the CControl constructor, inlined
