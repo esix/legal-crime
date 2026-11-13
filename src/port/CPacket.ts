@@ -39,6 +39,7 @@ export const CONTROL_MSG = {
 // field (not a NUL) follows. copyCounted copies a length-prefixed string's len bytes (none for len <= 0).
 // They read with cbyte, which throws past the payload; the *Unchecked versions read the bytes directly (undefined past
 // the payload), as the game-settings, targeted-chat and isForPlayer code does.
+
 function skipSpaces(buf: Uint8Array, pos: number, n: number): { pos: number; spaces: number } {
   let spaces = 0;
   if (cbyte(buf, pos) !== 0) {

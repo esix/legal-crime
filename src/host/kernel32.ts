@@ -69,13 +69,10 @@ export function OutputDebugStringA(lpOutputString: CText): void {
     console.debug(cstrToJs(lpOutputString));
 }
 
-/**
- * GlobalAlloc / GlobalFree / GlobalLock / GlobalUnlock / GlobalHandle — not called by the port.
- *
- * The original's
- * callers are the wave loaders (CSoundSlot, sub_439830, sub_439fa0), replaced by host/audio.ts loadSound, and the
- * dead CMidiStream (sub_439ec3).
- */
+// GlobalAlloc / GlobalFree / GlobalLock / GlobalUnlock / GlobalHandle — not called by the port. The original's
+// callers are the wave loaders (CSoundSlot, sub_439830, sub_439fa0), replaced by host/audio.ts loadSound, and the
+// dead CMidiStream (sub_439ec3).
+
 export function GlobalAlloc(..._args: unknown[]): never { throw new Error('unported GlobalAlloc'); }               // dead code
 export function GlobalFree(..._args: unknown[]): never { throw new Error('unported GlobalFree'); }                 // dead code
 export function GlobalLock(..._args: unknown[]): never { throw new Error('unported GlobalLock'); }                 // dead code
@@ -86,6 +83,7 @@ export function GlobalHandle(..._args: unknown[]): never { throw new Error('unpo
 // CreateMutexA, ReleaseMutex and WaitForSingleObject are called only by the three network comms
 // (CCListCommunication etc.); GetCurrentThread and SetThreadPriority by nothing in the port (their caller in the
 // original, sub_4455f2, is not ported). OS calls not implemented (see "What stops it running", CGameCommunication.ts).
+
 export function CreateMutexA(..._args: unknown[]): number { throw new Error('unported CreateMutexA'); }
 export function ReleaseMutex(..._args: unknown[]): number { throw new Error('unported ReleaseMutex'); }
 export function WaitForSingleObject(..._args: unknown[]): number { throw new Error('unported WaitForSingleObject'); }
@@ -95,6 +93,7 @@ export function SetThreadPriority(..._args: unknown[]): never { throw new Error(
 // ---- WINMM multimedia timers (dead) ----
 // timeSetEvent / timeKillEvent / timeBeginPeriod / timeEndPeriod are called only by CDSoundStream (dead code,
 // sub_468670 / sub_468716); InterlockedExchange likewise (sub_468670 / sub_4688a0). timeGetTime is not imported.
+
 export function timeSetEvent(..._args: unknown[]): never { throw new Error('unported timeSetEvent'); }             // dead code
 export function timeKillEvent(..._args: unknown[]): never { throw new Error('unported timeKillEvent'); }           // dead code
 export function timeBeginPeriod(..._args: unknown[]): never { throw new Error('unported timeBeginPeriod'); }       // dead code
