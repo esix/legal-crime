@@ -6,7 +6,7 @@
 import { int16, setHi16, setLo16 } from "../runtime/mem.ts";
 import { CBlockBase, CBusinessBuilding, CEmptyLot, CEmptyLot_G, CEmptyLot_I, CPoliceStation, CResidentialBuilding2, CRoad, CRoad_S, setClass } from "./classes.ts";
 import { BLOCK_TYPES, BUSINESS_TYPES, BUSINESS_TYPE_COUNT } from "./gameData.ts";
-import { DISTRICT_CLASS, ILLEGAL_KIND } from "./ids.ts";
+import { BUSINESS_TIER, DISTRICT_CLASS, ILLEGAL_KIND } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { packPos, posX, posY, posYu } from "./world/pos.ts";
 import type { PackedPos } from "./world/pos.ts";
@@ -79,22 +79,22 @@ export class CCityBlock extends CBlockBase {
                     cellObj = new CEmptyLot().initEmptyLot(this.world, cellPos);
                 } else if (cellChar === "B") {
                     if (randomBelow(4) !== 0) {
-                        cellObj = createBusinessCell(this, cellPos, 1);
+                        cellObj = createBusinessCell(this, cellPos, BUSINESS_TIER.SMALL);
                     } else {
                         cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                     }
                 } else if (cellChar === "C") {
                     if (randomBelow(4) !== 0) {
-                        cellObj = createBusinessCell(this, cellPos, 2);
+                        cellObj = createBusinessCell(this, cellPos, BUSINESS_TIER.MEDIUM);
                     } else {
                         cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                     }
                 } else if (cellChar === "P") {
                     cellObj = new CPoliceStation().initPoliceStation(this.world, cellPos);
                 } else if (cellChar === "M") {
-                    cellObj = createBusinessCell(this, cellPos, 3);
+                    cellObj = createBusinessCell(this, cellPos, BUSINESS_TIER.LARGE);
                 } else if (cellChar === "H") {   // the same as M
-                    cellObj = createBusinessCell(this, cellPos, 3);
+                    cellObj = createBusinessCell(this, cellPos, BUSINESS_TIER.LARGE);
                 } else if (cellChar === "D") {
                     cellObj = new CResidentialBuilding2().initResidentialBuilding2(this.world, cellPos, 3);
                 } else if (cellChar === "G") {
@@ -143,9 +143,9 @@ export class CCityBlock extends CBlockBase {
      * Draws random business types until one matches the district/size keys and is legal.
      *
      * districtKey is compared with the type's districtClass (DISTRICT_CLASS.ANY matches any; callers pass
-     * getDistrictClass()), sizeKey (1/2/3) with its tier (a tier 0 row matches any size, here only). The draws are
-     * 0..160 and the result is the type index. There is no other exit: without a legal row for the asked district and
-     * tier it never returns.
+     * getDistrictClass()), sizeKey (a BUSINESS_TIER) with its tier (a BUSINESS_TIER.ANY row would match any size, here
+     * only; no row has it). The draws are 0..160 and the result is the type index. There is no other exit: without a
+     * legal row for the asked district and tier it never returns.
      */
     pickRandomBusinessType(districtKey: number, sizeKey: number) {
         let found = false;
@@ -156,7 +156,8 @@ export class CCityBlock extends CBlockBase {
             const district = bizType.districtClass;
             if (district === DISTRICT_CLASS.ANY || district === (districtKey | 0)) {
                 const tier = bizType.tier;
-                if ((tier === 0 || tier === (sizeKey | 0)) && bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
+                if ((tier === BUSINESS_TIER.ANY || tier === (sizeKey | 0))
+                    && bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
                     result = int16(pick);
                     found = true;
                 }

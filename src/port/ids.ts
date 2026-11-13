@@ -149,6 +149,23 @@ export const DISTRICT_CLASS = {
 } as const;
 
 /**
+ * Business size tiers: BUSINESS_TYPES tier. A block cell asks for one when it creates a business (CCityBlock: a B cell
+ * SMALL, a C cell MEDIUM, an M or H cell LARGE), a building keeps its tier (a conversion needs an equal one, a re-roll
+ * asks for the same), and the info panel portrait depends on it (CBusinessBuilding.getSpriteId).
+ *
+ * Source of truth: BUSINESS_TYPES (gameData.ts), CCityBlock.initCityBlock and pickRandomBusinessType, getSpriteId.
+ */
+export const BUSINESS_TIER = {
+    /** Matches any size in pickRandomBusinessType (the menu and the AI test equality); no row has it. */
+    ANY: 0,
+    SMALL: 1,
+    MEDIUM: 2,
+    LARGE: 3,
+    /** Rows 157, 159 and 160. No cell asks for it, so no building has it. */
+    EXTRA_LARGE: 4,
+} as const;
+
+/**
  * Number of market share kinds: the length of CPlayer's per-kind arrays (kindIncome, ...).
  *
  * The market share arrays cover the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.

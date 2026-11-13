@@ -220,9 +220,10 @@ export interface BusinessType {
      */
     income: number;
     /**
-     * Size tier. A building keeps its tier: block cells ask for 1/2/3 (CCityBlock), a conversion needs an equal tier
-     * and a re-roll asks for the same one, so the tier 4 rows (157, 159, 160) are never reached. 0 matches any size
-     * only in pickRandomBusinessType; the menu and the AI test equality.
+     * Size tier, a BUSINESS_TIER (ids.ts). A building keeps its tier: block cells ask for SMALL, MEDIUM or LARGE
+     * (CCityBlock), a conversion needs an equal tier and a re-roll asks for the same one, so the EXTRA_LARGE rows (157,
+     * 159, 160) are never reached. ANY (0) matches any size only in pickRandomBusinessType; the menu and the AI test
+     * equality.
      */
     tier: number;
     /** ILLEGAL_KIND: 0 LEGAL, 1 BOOTLEGGING, 2 ENTERTAINMENT, 3 GAMBLING, 4 TROUBLESHOOTING, 5 SUPPORT. */

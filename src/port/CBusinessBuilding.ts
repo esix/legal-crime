@@ -19,7 +19,7 @@ import { DEMOLISH_FAVOURS, findFavourLadderStep } from "./favours.ts";
 import { BUSINESS_TYPES, UNIT_TYPES } from "./gameData.ts";
 import { addGameTime, getMinutesPerHour, getMinutesPerWeek } from "./gameTime.ts";
 import { BLOCK_COMMAND, BUILDING_COMMAND, BUILDING_PORTRAIT, BUSINESS_PORTRAIT } from "./hudIds.ts";
-import { BUSINESS_CATEGORY, DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
+import { BUSINESS_CATEGORY, BUSINESS_TIER, DISTRICT_CLASS, ILLEGAL_KIND, KIND, MESSAGE_KIND, NOTIFY, RELATION, STRUCTURE_KIND, UNIT_TYPE, WORLD_LIST } from "./ids.ts";
 import { randomBelow } from "./random.ts";
 import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
@@ -375,9 +375,9 @@ export class CBusinessBuilding extends CStaticObject {
       if (districtClass === DISTRICT_CLASS.MIDDLE_CLASS) {
         if (this.localRelation !== RELATION.UNSEEN) {
           const tier = BUSINESS_TYPES[this.businessType].tier;
-          if (tier === 3) return BUSINESS_PORTRAIT.MIDDLE_TIER3;
-          if (tier === 2) return BUSINESS_PORTRAIT.MIDDLE_TIER2;
-          if (tier === 1) return BUSINESS_PORTRAIT.MIDDLE_TIER1;
+          if (tier === BUSINESS_TIER.LARGE) return BUSINESS_PORTRAIT.MIDDLE_TIER3;
+          if (tier === BUSINESS_TIER.MEDIUM) return BUSINESS_PORTRAIT.MIDDLE_TIER2;
+          if (tier === BUSINESS_TIER.SMALL) return BUSINESS_PORTRAIT.MIDDLE_TIER1;
           return BUILDING_PORTRAIT.MIDDLE_CLASS;
         }
         return BUILDING_PORTRAIT.MIDDLE_CLASS;
@@ -385,9 +385,9 @@ export class CBusinessBuilding extends CStaticObject {
       if (districtClass === DISTRICT_CLASS.CENTER) {
         if (this.localRelation !== RELATION.UNSEEN) {
           const tier = BUSINESS_TYPES[this.businessType].tier;
-          if (tier === 4) return BUILDING_PORTRAIT.CENTER;   // (no building reaches tier 4; see tier in gameData.ts)
-          if (tier === 3) return BUSINESS_PORTRAIT.CENTER_TIER3;
-          if (tier === 2) return BUSINESS_PORTRAIT.CENTER_TIER2;
+          if (tier === BUSINESS_TIER.EXTRA_LARGE) return BUILDING_PORTRAIT.CENTER;   // (no building has this tier)
+          if (tier === BUSINESS_TIER.LARGE) return BUSINESS_PORTRAIT.CENTER_TIER3;
+          if (tier === BUSINESS_TIER.MEDIUM) return BUSINESS_PORTRAIT.CENTER_TIER2;
           return BUSINESS_PORTRAIT.MIDDLE_TIER2;   // the same portrait
         }
         return BUILDING_PORTRAIT.CENTER;
