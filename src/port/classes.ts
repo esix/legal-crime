@@ -77,6 +77,13 @@
 // null is not a game value. Where the original returns 1 or 0 and stores its result through a pointer argument,
 //   the port returns the result, or null for "none" (CWorld.findDetourWaypoint, CWorld.pickFreeStartPosition, the
 //   CDatagram read* methods).
+// Flags: a predicate (isX, hasX, canX, ...) or a success result returns the original's int 1 or 0, typed `0 | 1`
+//   (CMapObject.isAlive, CWorld.isCellInMapBounds, the screens' openScreen). Test it as a truth value:
+//   `if (unit.isAlive())`, `if (!world.isCellInMapBounds(pos))`. `=== 0` / `!== 0` remain for counts, ids, pointers
+//   and other numbers, and where the comparison is itself the value (`loaded !== 0 ? 1 : 0`,
+//   `fire = isUnsignedLess(due, now) !== 0`). A predicate that returns a field or a table value typed number stays
+//   `number` (CWorld.isGameRunning, CCharacter.canFireFromCar); a few helpers of the port return a boolean
+//   (CMapObject.isOwnedByLocalPlayer).
 // Virtual and direct calls: `this.m(...)` is a virtual call (through the vtable in the original).
 //   `X.prototype.m.call(this, ...)` ports a direct call of X's method, which a subclass override must not replace:
 //   in a constructor or destructor, where C++ calls the class's own methods (CCharacter.initCharacter,
