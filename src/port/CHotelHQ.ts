@@ -121,6 +121,19 @@ export class CHotelHQ extends CStaticObject {
     currentCommand: CCommand | 0 = 0;   // +0x48 a running recruit or repair
     hotelNameIndex = 0;                 // +0x4c int16
 
+    // Original: sub_415090 at 0x415090
+    /** Constructor (CHotelHQ). */
+    initHotelHQ(world: CWorld, packedPos: PackedPos, ownerPlayer: CPlayer): this {
+      this.initStaticObject(world, packedPos);
+      setClass(this, CHotelHQ);
+      this.auxFlag = 1;                       // written, never read (getAuxFlag has no caller)
+      this.owner = ownerPlayer;
+      this.isNameRevealed = 0;
+      const nameIndex = randomBelow(16);
+      this.hotelNameIndex = int16(nameIndex);
+      return this;
+    }
+
     // Original: sub_4150d2 at 0x4150d2
     /**
      * Starts at full HP, schedules the periodic event and joins WORLD_LIST.BUILDINGS (and LOCAL_BUILDINGS when the
@@ -538,18 +551,5 @@ export class CHotelHQ extends CStaticObject {
     // Original: sub_416780 at 0x416780
     isSeeThrough(): 0 | 1 {
       return 0;
-    }
-
-    // Original: sub_415090 at 0x415090
-    /** Constructor (CHotelHQ). */
-    initHotelHQ(world: CWorld, packedPos: PackedPos, ownerPlayer: CPlayer): this {
-      this.initStaticObject(world, packedPos);
-      setClass(this, CHotelHQ);
-      this.auxFlag = 1;                       // written, never read (getAuxFlag has no caller)
-      this.owner = ownerPlayer;
-      this.isNameRevealed = 0;
-      const nameIndex = randomBelow(16);
-      this.hotelNameIndex = int16(nameIndex);
-      return this;
     }
 }

@@ -12,6 +12,26 @@ import type { CMobileObject, CWorld } from "./classes.ts";
 
 // vtable 0x47d0bc
 export class CRoad extends CStaticObject {
+    // Original: sub_420b70 at 0x420b70
+    /** Constructor (CRoad). */
+    initRoad(world: CWorld, packedPos: PackedPos): this {
+      this.initStaticObject(world, packedPos);
+      setClass(this, CRoad);
+      return this;
+    }
+
+    // Original: sub_430260 at 0x430260
+    /**
+     * Default constructor (CRoad).
+     *
+     * Used by the deserialise factory.
+     */
+    initRoadDefault(): this {
+      this.initStaticObjectDefault();
+      setClass(this, CRoad);
+      return this;
+    }
+
     // Original: sub_420c10 at 0x420c10
     getTypeName() {
       return G.stringTable.getString(TEXT_GROUP.ROAD_NAME, 0);   // "Road"
@@ -64,26 +84,6 @@ export class CRoad extends CStaticObject {
           return 1;
         }
       }
-    }
-
-    // Original: sub_420b70 at 0x420b70
-    /** Constructor (CRoad). */
-    initRoad(world: CWorld, packedPos: PackedPos): this {
-      this.initStaticObject(world, packedPos);
-      setClass(this, CRoad);
-      return this;
-    }
-
-    // Original: sub_430260 at 0x430260
-    /**
-     * Default constructor (CRoad).
-     *
-     * Used by the deserialise factory.
-     */
-    initRoadDefault(): this {
-      this.initStaticObjectDefault();
-      setClass(this, CRoad);
-      return this;
     }
 }
 

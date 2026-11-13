@@ -18,6 +18,15 @@ const BRIBE_ALLOCATION_HOURS = 30;
 
 export class CLocalPlayer extends CPlayer {
 
+    // Original: sub_4383e0 at 0x4383e0
+    /** Constructor (CLocalPlayer). */
+    initLocalPlayer(cash: number, world: CWorld, index: number): this {
+      this.initPlayer(cash, world, index);
+      setClass(this, CLocalPlayer);
+      this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
+      return this;
+    }
+
     // Original: sub_438437 at 0x438437
     /**
      * Schedules the first bribe allocation, then runs the CPlayer base.
@@ -54,14 +63,5 @@ export class CLocalPlayer extends CPlayer {
       const period = Math.imul(getMinutesPerHour(), BRIBE_ALLOCATION_HOURS);
       scheduleAfter(this.world, this, LOCAL_PLAYER_EVENT.BRIBE_ALLOCATION, period >>> 0);
       return 1;
-    }
-
-    // Original: sub_4383e0 at 0x4383e0
-    /** Constructor (CLocalPlayer). */
-    initLocalPlayer(cash: number, world: CWorld, index: number): this {
-      this.initPlayer(cash, world, index);
-      setClass(this, CLocalPlayer);
-      this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
-      return this;
     }
 }

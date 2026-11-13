@@ -51,6 +51,35 @@ export abstract class CStaticObject extends CMapObject {
     occupants: CObList<CMobileObject> = new CObList();   // +0x2c CObList
     parentBlock: CCityBlock | 0 = 0;                     // +0x40
 
+    // Original: sub_4027e0 at 0x4027e0
+    /** Constructor (CStaticObject). */
+    initStaticObject(world: CWorld, packedPos: PackedPos): this {
+      this.initMapObject(world);
+      this.cellPos = packedPos | 0;
+      this.occupants.items.initList();
+      setClass(this.occupants, CObList);
+      this.parentBlock = 0;
+      setClass(this, CStaticObject);
+      this.hitPoints = 1;
+      this.lastSeenTime = NEVER_SEEN_TIME;
+      return this;
+    }
+
+    // Original: sub_430220 at 0x430220
+    /**
+     * Default constructor (CStaticObject).
+     *
+     * Used for deserialisation. Does not set cellPos / parentBlock and leaves hitPoints at 0.
+     */
+    initStaticObjectDefault(): this {
+      this.initMapObjectDefault();
+      this.occupants.items.initList();
+      setClass(this.occupants, CObList);
+      setClass(this, CStaticObject);
+      this.lastSeenTime = NEVER_SEEN_TIME;
+      return this;
+    }
+
     // Pure virtual in the original (null vtable slot 25).
     abstract getFootprintSize(): number;
 
@@ -334,35 +363,6 @@ export abstract class CStaticObject extends CMapObject {
     // Original: sub_4029c0 at 0x4029c0
     isStaticObject(): 0 | 1 {
       return 1;
-    }
-
-    // Original: sub_4027e0 at 0x4027e0
-    /** Constructor (CStaticObject). */
-    initStaticObject(world: CWorld, packedPos: PackedPos): this {
-      this.initMapObject(world);
-      this.cellPos = packedPos | 0;
-      this.occupants.items.initList();
-      setClass(this.occupants, CObList);
-      this.parentBlock = 0;
-      setClass(this, CStaticObject);
-      this.hitPoints = 1;
-      this.lastSeenTime = NEVER_SEEN_TIME;
-      return this;
-    }
-
-    // Original: sub_430220 at 0x430220
-    /**
-     * Default constructor (CStaticObject).
-     *
-     * Used for deserialisation. Does not set cellPos / parentBlock and leaves hitPoints at 0.
-     */
-    initStaticObjectDefault(): this {
-      this.initMapObjectDefault();
-      this.occupants.items.initList();
-      setClass(this.occupants, CObList);
-      setClass(this, CStaticObject);
-      this.lastSeenTime = NEVER_SEEN_TIME;
-      return this;
     }
 
 }

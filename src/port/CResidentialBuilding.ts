@@ -29,6 +29,27 @@ const RESIDENTIAL_EVENT = {
 export class CResidentialBuilding extends CStaticObject {
     inhabitants = 0;   // +0x44
 
+    // Original: sub_4023d0 at 0x4023d0
+    /** Constructor (CResidentialBuilding). */
+    initResidentialBuilding(world: CWorld, packedPos: PackedPos, inhabitants: number): this {
+      this.initStaticObject(world, packedPos);
+      setClass(this, CResidentialBuilding);
+      this.inhabitants = inhabitants >>> 0;
+      return this;
+    }
+
+    // Original: sub_430200 at 0x430200
+    /**
+     * Default constructor (CResidentialBuilding).
+     *
+     * Used by the deserialise factory. Does not set inhabitants (loadFromBuffer loads it).
+     */
+    initResidentialBuildingDefault(): this {
+      this.initStaticObjectDefault();
+      setClass(this, CResidentialBuilding);
+      return this;
+    }
+
     // Original: sub_402430 at 0x402430
     /** Schedules the first shopping event: start of this week plus a random delay. */
     onAddedToWorld() {
@@ -192,27 +213,6 @@ export class CResidentialBuilding extends CStaticObject {
     rollShoppingDelay(): number {
       const weekLen = getWeekLengthMinutes();
       return int16(randomBelow(weekLen)) >>> 0;
-    }
-
-    // Original: sub_4023d0 at 0x4023d0
-    /** Constructor (CResidentialBuilding). */
-    initResidentialBuilding(world: CWorld, packedPos: PackedPos, inhabitants: number): this {
-      this.initStaticObject(world, packedPos);
-      setClass(this, CResidentialBuilding);
-      this.inhabitants = inhabitants >>> 0;
-      return this;
-    }
-
-    // Original: sub_430200 at 0x430200
-    /**
-     * Default constructor (CResidentialBuilding).
-     *
-     * Used by the deserialise factory. Does not set inhabitants (loadFromBuffer loads it).
-     */
-    initResidentialBuildingDefault(): this {
-      this.initStaticObjectDefault();
-      setClass(this, CResidentialBuilding);
-      return this;
     }
 
 }

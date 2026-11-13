@@ -210,6 +210,71 @@ export class CCharacter extends CMobileObject {
     shotEffectFrame = 0;                         // +0xf4 SHOT_EFFECT
     aiControlDisabled = 0;                       // +0xf8 int16
 
+    // Original: sub_42a150 at 0x42a150
+    /** Constructor (CCharacter). */
+    initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
+      this.initMobileObject(world, host);
+      this.lastHitTime.clearValue();
+      this.lastShotTime.clearValue();
+      setClass(this, CCharacter);
+      // command button labels from the string table
+      G.commandLabelGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0);
+      G.commandLabelAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 1);
+      G.commandLabelExtort = G.stringTable.getString(TEXT_GROUP.CHARACTER, 3);
+      G.commandLabelStandGround = G.stringTable.getString(TEXT_GROUP.CHARACTER, 4);
+      G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);   // never read: no button carries FRENZY
+      G.commandLabelForceGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 6);
+      G.commandLabelForceAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 7);
+      G.commandLabelEmpty = "";
+      G.commandLabelPatrol = G.stringTable.getString(TEXT_GROUP.CHARACTER, 8);
+      G.commandLabelUnload = G.stringTable.getString(TEXT_GROUP.CHARACTER, 9);
+      G.commandLabelDisguise = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xa);
+      G.commandLabelAskCopsToArrest = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xb);
+      G.commandLabelPaySnitch = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xc);
+      if (type !== UNIT_TYPE.COLLECTOR) {
+        const name = world.pickUniqueRandomName(NAME_KIND.GANGSTER, player);
+        CCharacter.prototype.setUnitName.call(this, name);
+      } else {
+        const name = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xd);   // "Collector"
+        CCharacter.prototype.setUnitName.call(this, name);
+      }
+      this.unitType = type | 0;
+      // salary from the unit-type table
+      this.salary = UNIT_TYPES[type].salary;
+      this.carriedMoney = 0;
+      this.currentCommand = 0;
+      this.owner = player;
+      this.mobileCellPos = this.hostObject.getPosition() | 0;
+      this.hostObject.addOccupant(this);
+      this.monthsServed = 0;
+      this.hitPoints = UNIT_TYPES[this.unitType].maxHitPoints;
+      this.unusedB4 = 0;
+      this.orderTarget = 0;
+      this.actionState = ACTION_STATE.STANDING;
+      this.orderMode = CCharacter.prototype.getDefaultOrderMode.call(this) | 0;
+      this.isAutoTargeting = 1;
+      this.attackTickCount = 0;
+      const width = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
+      const height = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
+      const n = Math.imul(width, height) >>> 0;
+      // the vision mask, (2R+1)^2 bytes for the maximum vision radius R
+      this.visionMask = new Uint8Array(n);
+      this.visionCenterX = -1;
+      this.visionCenterY = -1;
+      this.visionMaskRadius = 0;
+      this.fireAnimCounter = 0;
+      this.idleFidgetCount = 0;
+      this.lastVoiceTick = NO_VOICE_YET_TICK;
+      this.lastHitTime.setValue((-10) >>> 0);
+      this.lastShotTime.setValue(0);
+      this.disguiseStartTime = (-Math.imul(getMinutesPerHour(), DISGUISE_HOURS) - 1) | 0;
+      this.exposedTime = NEVER_EXPOSED_TIME;
+      this.isActive = 1;
+      this.shotEffectFrame = SHOT_EFFECT.NONE;
+      this.aiControlDisabled = 0;
+      return this;
+    }
+
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: ORDER_MODE.PASSIVE for a UNIT_TYPE.TERRORIST, else ORDER_MODE.DEFAULT. */
     getDefaultOrderMode() {
@@ -881,71 +946,6 @@ export class CCharacter extends CMobileObject {
       // Divergence: the upper 16 bits of the original's result are garbage here; the port returns the int16 field
       // value.
       return this.aiControlDisabled;
-    }
-
-    // Original: sub_42a150 at 0x42a150
-    /** Constructor (CCharacter). */
-    initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
-      this.initMobileObject(world, host);
-      this.lastHitTime.clearValue();
-      this.lastShotTime.clearValue();
-      setClass(this, CCharacter);
-      // command button labels from the string table
-      G.commandLabelGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0);
-      G.commandLabelAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 1);
-      G.commandLabelExtort = G.stringTable.getString(TEXT_GROUP.CHARACTER, 3);
-      G.commandLabelStandGround = G.stringTable.getString(TEXT_GROUP.CHARACTER, 4);
-      G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);   // never read: no button carries FRENZY
-      G.commandLabelForceGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 6);
-      G.commandLabelForceAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 7);
-      G.commandLabelEmpty = "";
-      G.commandLabelPatrol = G.stringTable.getString(TEXT_GROUP.CHARACTER, 8);
-      G.commandLabelUnload = G.stringTable.getString(TEXT_GROUP.CHARACTER, 9);
-      G.commandLabelDisguise = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xa);
-      G.commandLabelAskCopsToArrest = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xb);
-      G.commandLabelPaySnitch = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xc);
-      if (type !== UNIT_TYPE.COLLECTOR) {
-        const name = world.pickUniqueRandomName(NAME_KIND.GANGSTER, player);
-        CCharacter.prototype.setUnitName.call(this, name);
-      } else {
-        const name = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xd);   // "Collector"
-        CCharacter.prototype.setUnitName.call(this, name);
-      }
-      this.unitType = type | 0;
-      // salary from the unit-type table
-      this.salary = UNIT_TYPES[type].salary;
-      this.carriedMoney = 0;
-      this.currentCommand = 0;
-      this.owner = player;
-      this.mobileCellPos = this.hostObject.getPosition() | 0;
-      this.hostObject.addOccupant(this);
-      this.monthsServed = 0;
-      this.hitPoints = UNIT_TYPES[this.unitType].maxHitPoints;
-      this.unusedB4 = 0;
-      this.orderTarget = 0;
-      this.actionState = ACTION_STATE.STANDING;
-      this.orderMode = CCharacter.prototype.getDefaultOrderMode.call(this) | 0;
-      this.isAutoTargeting = 1;
-      this.attackTickCount = 0;
-      const width = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
-      const height = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
-      const n = Math.imul(width, height) >>> 0;
-      // the vision mask, (2R+1)^2 bytes for the maximum vision radius R
-      this.visionMask = new Uint8Array(n);
-      this.visionCenterX = -1;
-      this.visionCenterY = -1;
-      this.visionMaskRadius = 0;
-      this.fireAnimCounter = 0;
-      this.idleFidgetCount = 0;
-      this.lastVoiceTick = NO_VOICE_YET_TICK;
-      this.lastHitTime.setValue((-10) >>> 0);
-      this.lastShotTime.setValue(0);
-      this.disguiseStartTime = (-Math.imul(getMinutesPerHour(), DISGUISE_HOURS) - 1) | 0;
-      this.exposedTime = NEVER_EXPOSED_TIME;
-      this.isActive = 1;
-      this.shotEffectFrame = SHOT_EFFECT.NONE;
-      this.aiControlDisabled = 0;
-      return this;
     }
 
     /**

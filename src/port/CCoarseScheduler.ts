@@ -24,6 +24,31 @@ const MINUTES_PER_SLOT = 10;
 export class CCoarseScheduler extends CScheduler {
     slotPages: (CCoarseSchedulerBucket[] | 0)[][] = NULL;   // +0x28 set by the constructor and never cleared
     currentSlot = 0;                                        // +0x2c
+    // Original: sub_416f10 at 0x416f10
+    /**
+     * Constructor (CCoarseScheduler).
+     *
+     * Frees the base class's pages and allocates the 5 slotPages pages instead.
+     */
+    initCoarseScheduler(): this {
+        this.initScheduler();
+        setClass(this, CCoarseScheduler);
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
+            // Original bug: pages is left pointing at the freed pages, and countPendingEventsInHour still reads them
+            // (see the note there).
+            crtOperatorDelete(this.pages[i]);
+        }
+        this.currentSlot = 0;
+        // 5 page pointers, all written by the loop below before any read.
+        this.slotPages = new Array(SCHED_PAGE_COUNT).fill(0);
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
+            // The day slots start empty (0); the original zeroes them in a loop.
+            const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
+            this.slotPages[i] = dayArray;
+        }
+        return this;
+    }
+
     // Original: sub_416fc8 at 0x416fc8
     /** Returns the first event of the current bucket. */
     getCurrentEvent() {
@@ -168,31 +193,6 @@ export class CCoarseScheduler extends CScheduler {
     /** Wrapper calling advanceToNextEvent; used at world init and reset. */
     seekFirstEvent() {
         this.advanceToNextEvent();
-    }
-
-    // Original: sub_416f10 at 0x416f10
-    /**
-     * Constructor (CCoarseScheduler).
-     *
-     * Frees the base class's pages and allocates the 5 slotPages pages instead.
-     */
-    initCoarseScheduler(): this {
-        this.initScheduler();
-        setClass(this, CCoarseScheduler);
-        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
-            // Original bug: pages is left pointing at the freed pages, and countPendingEventsInHour still reads them
-            // (see the note there).
-            crtOperatorDelete(this.pages[i]);
-        }
-        this.currentSlot = 0;
-        // 5 page pointers, all written by the loop below before any read.
-        this.slotPages = new Array(SCHED_PAGE_COUNT).fill(0);
-        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
-            // The day slots start empty (0); the original zeroes them in a loop.
-            const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
-            this.slotPages[i] = dayArray;
-        }
-        return this;
     }
 }
 

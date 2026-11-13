@@ -74,6 +74,15 @@ const PATROL_SPREAD = 50;
 export class CPoliceStation extends CStaticObject {
     isCancellingOrder = 0;   // +0x44 int16
 
+    // Original: sub_420910 at 0x420910
+    /** Constructor (CPoliceStation). */
+    initPoliceStation(world: CWorld, packedPos: PackedPos): this {
+      this.initStaticObject(world, packedPos);
+      setClass(this, CPoliceStation);
+      this.isCancellingOrder = 0;            // int16
+      return this;
+    }
+
     // Original: sub_420a10 at 0x420a10
     getKind() {
       return KIND.POLICE_STATION;
@@ -279,14 +288,5 @@ export class CPoliceStation extends CStaticObject {
     // Original: sub_420a50 at 0x420a50
     getStructureKind() {
       return STRUCTURE_KIND.POLICE_STATION;
-    }
-
-    // Original: sub_420910 at 0x420910
-    /** Constructor (CPoliceStation). */
-    initPoliceStation(world: CWorld, packedPos: PackedPos): this {
-      this.initStaticObject(world, packedPos);
-      setClass(this, CPoliceStation);
-      this.isCancellingOrder = 0;            // int16
-      return this;
     }
 }

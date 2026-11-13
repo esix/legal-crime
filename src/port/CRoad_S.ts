@@ -9,6 +9,14 @@ import type { CCharacter, CMobileObject, CWorld } from "./classes.ts";
 
 // vtable 0x47d230
 export class CRoad_S extends CRoad {
+    // Original: sub_420b90 at 0x420b90
+    /** Constructor (CRoad_S). */
+    initRoadS(world: CWorld, packedPos: PackedPos): this {
+      this.initRoad(world, packedPos);
+      setClass(this, CRoad_S);
+      return this;
+    }
+
     // Original: sub_420c60 at 0x420c60
     isRestrictedRoad(): 0 | 1 {
       return 1;
@@ -28,13 +36,5 @@ export class CRoad_S extends CRoad {
         return 0;
       }
       return super.canBeEnteredBy(mobile);
-    }
-
-    // Original: sub_420b90 at 0x420b90
-    /** Constructor (CRoad_S). */
-    initRoadS(world: CWorld, packedPos: PackedPos): this {
-      this.initRoad(world, packedPos);
-      setClass(this, CRoad_S);
-      return this;
     }
 }

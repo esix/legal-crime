@@ -13,6 +13,26 @@ import type { CTileSet, CWorld } from "./classes.ts";
 
 // vtable 0x47cdb0
 export class CEmptyLot extends CStaticObject {
+    // Original: sub_420940 at 0x420940
+    /** Constructor (CEmptyLot). */
+    initEmptyLot(world: CWorld, packedPos: PackedPos): this {
+      this.initStaticObject(world, packedPos);
+      setClass(this, CEmptyLot);
+      return this;
+    }
+
+    // Original: sub_430280 at 0x430280
+    /**
+     * Default constructor (CEmptyLot).
+     *
+     * Deserialisation constructor.
+     */
+    initEmptyLotDefault(): this {
+      this.initStaticObjectDefault();
+      setClass(this, CEmptyLot);
+      return this;
+    }
+
     // Original: sub_409430 at 0x409430
     getKind() {
       return KIND.EMPTY_LOT;
@@ -42,26 +62,6 @@ export class CEmptyLot extends CStaticObject {
     /** Sprite index. */
     getSpriteId() {
       return BUILDING_PORTRAIT.GROUND;
-    }
-
-    // Original: sub_420940 at 0x420940
-    /** Constructor (CEmptyLot). */
-    initEmptyLot(world: CWorld, packedPos: PackedPos): this {
-      this.initStaticObject(world, packedPos);
-      setClass(this, CEmptyLot);
-      return this;
-    }
-
-    // Original: sub_430280 at 0x430280
-    /**
-     * Default constructor (CEmptyLot).
-     *
-     * Deserialisation constructor.
-     */
-    initEmptyLotDefault(): this {
-      this.initStaticObjectDefault();
-      setClass(this, CEmptyLot);
-      return this;
     }
 }
 

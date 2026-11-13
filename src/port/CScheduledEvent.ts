@@ -12,6 +12,20 @@ export class CScheduledEvent extends CObjectRef {
     declare target: CGameObject;   // scheduler targets are always game objects
     scheduledTime = new CGameTimeValue(); // +0x0c CGameTimeValue
     eventCode = 0;                // +0x10 int16
+    // Original: sub_417620 at 0x417620
+    /**
+     * Constructor (CScheduledEvent).
+     *
+     * Only the low 16 bits of code are kept.
+     */
+    initScheduledEvent(targetObj: CGameObject, code: number, time: number): this {
+        this.initObjectRef(targetObj);
+        this.scheduledTime.value = time >>> 0;  // CGameTimeValue u32
+        this.eventCode = int16(code);
+        setClass(this, CScheduledEvent);
+        return this;
+    }
+
     // Original: sub_417680 at 0x417680
     /**
      * Deleting destructor (CScheduledEvent).
@@ -46,19 +60,5 @@ export class CScheduledEvent extends CObjectRef {
      */
     getEventCode() {
         return this.eventCode;
-    }
-
-    // Original: sub_417620 at 0x417620
-    /**
-     * Constructor (CScheduledEvent).
-     *
-     * Only the low 16 bits of code are kept.
-     */
-    initScheduledEvent(targetObj: CGameObject, code: number, time: number): this {
-        this.initObjectRef(targetObj);
-        this.scheduledTime.value = time >>> 0;  // CGameTimeValue u32
-        this.eventCode = int16(code);
-        setClass(this, CScheduledEvent);
-        return this;
     }
 }

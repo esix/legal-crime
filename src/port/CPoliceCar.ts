@@ -20,6 +20,18 @@ export class CPoliceCar extends CMobileObject {
     isMinimapFlashing = 0;   // +0x3c
     facing = 0;              // +0x40 a CAR_FACING
 
+    // Original: sub_4459d0 at 0x4459d0
+    /** Constructor (CPoliceCar). */
+    initPoliceCar(world: CWorld, host: CMapObject): this {
+      this.initMobileObject(world, host);
+      setClass(this, CPoliceCar);
+      this.facing = 0;
+      this.isMinimapFlashing = 0;
+      this.mobileCellPos = this.hostObject.getPosition() | 0;
+      this.hostObject.addOccupant(this);
+      return this;
+    }
+
     // Original: sub_445a10 at 0x445a10..0x445bb2
     /** Draw offset for the facing direction. */
     getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
@@ -114,17 +126,5 @@ export class CPoliceCar extends CMobileObject {
     /** Sets the minimap flag; when nonzero the minimap draws this vehicle blinking. */
     setMinimapFlash(flashing: number) {
       this.isMinimapFlashing = flashing | 0;
-    }
-
-    // Original: sub_4459d0 at 0x4459d0
-    /** Constructor (CPoliceCar). */
-    initPoliceCar(world: CWorld, host: CMapObject): this {
-      this.initMobileObject(world, host);
-      setClass(this, CPoliceCar);
-      this.facing = 0;
-      this.isMinimapFlashing = 0;
-      this.mobileCellPos = this.hostObject.getPosition() | 0;
-      this.hostObject.addOccupant(this);
-      return this;
     }
 }

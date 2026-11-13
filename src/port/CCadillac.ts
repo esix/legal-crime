@@ -53,6 +53,17 @@ function setCarButtons(car: CCadillac) {
 
 export class CCadillac extends CCharacter {
     passengers: (CCharacter | 0)[] = new Array(4).fill(0);   // +0xfc ptr[4]
+    // Original: sub_42edf0 at 0x42edf0
+    /** Constructor (CCadillac). */
+    initCadillac(world: CWorld, host: CRoad, player: CPlayer): this {
+      this.initCharacter(world, host, UNIT_TYPE.CADILLAC, player);
+      setClass(this, CCadillac);
+      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
+        this.passengers[slot] = 0;
+      }
+      return this;
+    }
+
     // Original: sub_42ee30 at 0x42ee30
     /** Returns 1 if candidate has same owner, is not a car, and a seat is free. */
     canBoard(passenger: CCharacter): 0 | 1 {
@@ -345,17 +356,6 @@ export class CCadillac extends CCharacter {
     // Original: sub_42fd30 at 0x42fd30
     getTypeName() {
       return G.stringTable.getString(TEXT_GROUP.CADILLAC_NAME, 0);   // "Cadillac"
-    }
-
-    // Original: sub_42edf0 at 0x42edf0
-    /** Constructor (CCadillac). */
-    initCadillac(world: CWorld, host: CRoad, player: CPlayer): this {
-      this.initCharacter(world, host, UNIT_TYPE.CADILLAC, player);
-      setClass(this, CCadillac);
-      for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
-        this.passengers[slot] = 0;
-      }
-      return this;
     }
 }
 

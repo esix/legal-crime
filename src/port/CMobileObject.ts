@@ -175,6 +175,18 @@ export abstract class CMobileObject extends CMapObject {
     stepCountdown = 0;               // +0x34 int16
     animFrame = 0;                   // +0x38
 
+    // Original: sub_423f80 at 0x423f80
+    /** Constructor (CMobileObject). */
+    initMobileObject(world: CWorld, host: CMapObject): this {
+      this.initMapObject(world);
+      this.hostObject = host;
+      this.stepCountdown = 0;
+      setClass(this, CMobileObject);
+      this.unused30 = 0;
+      this.animFrame = 0;
+      return this;
+    }
+
     // Original: sub_423fd0 at 0x423fd0
     getPlacementKind(): number {
       return PLACEMENT_KIND.MOBILE;
@@ -342,18 +354,6 @@ export abstract class CMobileObject extends CMapObject {
       const drawX = (x + offset.dx) | 0;
       const spriteId = int16(this.getSpriteId());
       tileSet.drawSprite(spriteId, drawX, drawY, frame);
-    }
-
-    // Original: sub_423f80 at 0x423f80
-    /** Constructor (CMobileObject). */
-    initMobileObject(world: CWorld, host: CMapObject): this {
-      this.initMapObject(world);
-      this.hostObject = host;
-      this.stepCountdown = 0;
-      setClass(this, CMobileObject);
-      this.unused30 = 0;
-      this.animFrame = 0;
-      return this;
     }
 
 }

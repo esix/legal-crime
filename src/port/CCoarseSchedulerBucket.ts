@@ -11,6 +11,33 @@ import type { CGameObject } from "./classes.ts";
 export class CCoarseSchedulerBucket {
     items: CList<CScheduledEvent> = new CList();   // +0x04 CList
 
+    // Original: sub_417840 at 0x417840
+    /**
+     * Constructor (CCoarseSchedulerBucket).
+     *
+     * Callback of the bucket array's vector constructor.
+     */
+    initCoarseSchedulerBucket(): this {
+        this.items.initList();         // CList init
+        setClass(this, CCoarseSchedulerBucket);
+        return this;
+    }
+
+    // Original: sub_417810 at 0x417810
+    /**
+     * Deleting destructor (CCoarseSchedulerBucket): frees the embedded list and deletes this if flags bit 0 set.
+     *
+     * Callback of the bucket array's vector destructor.
+     */
+    destroy(flags: number): this {
+        setClass(this, CCoarseSchedulerBucket);
+        this.items.destroyList();     // CList destroy
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
+        return this;
+    }
+
     // Original: sub_4173b8 at 0x4173b8
     /**
      * Moves cursor by CList op; returns the event's target object or 0.
@@ -66,33 +93,6 @@ export class CCoarseSchedulerBucket {
         if (current) {
             current.destroy(1);
         }
-    }
-
-    // Original: sub_417810 at 0x417810
-    /**
-     * Deleting destructor (CCoarseSchedulerBucket): frees the embedded list and deletes this if flags bit 0 set.
-     *
-     * Callback of the bucket array's vector destructor.
-     */
-    destroy(flags: number): this {
-        setClass(this, CCoarseSchedulerBucket);
-        this.items.destroyList();     // CList destroy
-        if ((flags & 1) !== 0) {
-            crtOperatorDelete(this);
-        }
-        return this;
-    }
-
-    // Original: sub_417840 at 0x417840
-    /**
-     * Constructor (CCoarseSchedulerBucket).
-     *
-     * Callback of the bucket array's vector constructor.
-     */
-    initCoarseSchedulerBucket(): this {
-        this.items.initList();         // CList init
-        setClass(this, CCoarseSchedulerBucket);
-        return this;
     }
 
 }

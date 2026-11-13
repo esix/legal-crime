@@ -13,6 +13,14 @@ import type { PackedPos } from "./world/pos.ts";
 import type { CTileSet, CWorld } from "./classes.ts";
 
 export class CResidentialBuilding2 extends CResidentialBuilding {
+    // Original: sub_402753 at 0x402753
+    /** Constructor (CResidentialBuilding2). */
+    initResidentialBuilding2(world: CWorld, packedPos: PackedPos, inhabitants: number): this {
+      this.initResidentialBuilding(world, packedPos, inhabitants);
+      setClass(this, CResidentialBuilding2);
+      return this;
+    }
+
     // Original: sub_402740 at 0x402740
     /**
      * Runs only CMapObject's onAddedToWorld.
@@ -73,14 +81,6 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
      */
     getStructureKind() {
       return STRUCTURE_KIND.RESIDENTIAL_2;
-    }
-
-    // Original: sub_402753 at 0x402753
-    /** Constructor (CResidentialBuilding2). */
-    initResidentialBuilding2(world: CWorld, packedPos: PackedPos, inhabitants: number): this {
-      this.initResidentialBuilding(world, packedPos, inhabitants);
-      setClass(this, CResidentialBuilding2);
-      return this;
     }
 }
 

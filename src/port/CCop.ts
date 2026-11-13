@@ -36,6 +36,20 @@ export class CCop extends CMobileObject {
     policeStation: CPoliceStation = NULL;       // +0x40 set by the constructor, never cleared
     pursuitState = 0;                           // +0x44 COP_PURSUIT
 
+    // Original: sub_423aa0 at 0x423aa0
+    /** Constructor (CCop). */
+    initCop(world: CWorld, host: CMapObject, station: CPoliceStation): this {
+      this.initMobileObject(world, host);
+      setClass(this, CCop);
+      this.assignedCommand = 0;
+      this.policeStation = station;
+      this.mobileCellPos = this.hostObject.getPosition() | 0;
+      this.hostObject.addOccupant(this);
+      this.hitPoints = COP_MAX_HIT_POINTS;
+      this.pursuitState = COP_PURSUIT.IDLE;
+      return this;
+    }
+
     // Original: sub_423af1 at 0x423af1
     onAddedToWorld() {
       super.onAddedToWorld();
@@ -237,19 +251,5 @@ export class CCop extends CMobileObject {
     // Original: sub_423ea0 at 0x423ea0
     getMaxHitPoints() {
       return COP_MAX_HIT_POINTS;
-    }
-
-    // Original: sub_423aa0 at 0x423aa0
-    /** Constructor (CCop). */
-    initCop(world: CWorld, host: CMapObject, station: CPoliceStation): this {
-      this.initMobileObject(world, host);
-      setClass(this, CCop);
-      this.assignedCommand = 0;
-      this.policeStation = station;
-      this.mobileCellPos = this.hostObject.getPosition() | 0;
-      this.hostObject.addOccupant(this);
-      this.hitPoints = COP_MAX_HIT_POINTS;
-      this.pursuitState = COP_PURSUIT.IDLE;
-      return this;
     }
 }

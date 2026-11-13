@@ -46,6 +46,28 @@ export class CScheduler {
     cursorHour = 0;                               // +0x20
     cursorMinute = 0;                             // +0x24
 
+    // Original: sub_416a97 at 0x416a97
+    /** Constructor (CScheduler). */
+    initScheduler(): this {
+        setClass(this, CScheduler);
+        this.yearOverflowCount = 0;
+        this.currentDay = 0;
+        this.currentHour = 0;
+        this.currentMinute = 0;
+        this.cursorPage = 0;
+        this.cursorDay = 0;
+        this.cursorHour = 0;
+        this.cursorMinute = 0;
+        // 5 page slots, each filled by the loop below.
+        this.pages = new Array(SCHED_PAGE_COUNT).fill(0);
+        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
+            // The day slots start empty (0); the original zeroes them in a loop.
+            const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
+            this.pages[i] = dayArray;
+        }
+        return this;
+    }
+
     // Original: sub_416b30 at 0x416b30
     /** Returns the first event record of the current bucket. */
     getCurrentEvent() {
@@ -186,28 +208,6 @@ export class CScheduler {
     /** Wrapper calling advanceToNextEvent; used at world init and reset. */
     seekFirstEvent() {
         this.advanceToNextEvent();
-    }
-
-    // Original: sub_416a97 at 0x416a97
-    /** Constructor (CScheduler). */
-    initScheduler(): this {
-        setClass(this, CScheduler);
-        this.yearOverflowCount = 0;
-        this.currentDay = 0;
-        this.currentHour = 0;
-        this.currentMinute = 0;
-        this.cursorPage = 0;
-        this.cursorDay = 0;
-        this.cursorHour = 0;
-        this.cursorMinute = 0;
-        // 5 page slots, each filled by the loop below.
-        this.pages = new Array(SCHED_PAGE_COUNT).fill(0);
-        for (let i = 0; i < SCHED_PAGE_COUNT; i++) {
-            // The day slots start empty (0); the original zeroes them in a loop.
-            const dayArray = new Array(SCHED_DAYS_PER_PAGE).fill(0);
-            this.pages[i] = dayArray;
-        }
-        return this;
     }
 
 }

@@ -31,61 +31,6 @@ function createBusinessCell(block: CCityBlock, cellPos: PackedPos, tier: number)
 export class CCityBlock extends CBlockBase {
     blockType = 0;   // +0x64 int16, index into BLOCK_TYPES
     unused66 = 0;    // +0x66 int16, only zeroed by initCityBlock
-    // Original: sub_420790 at 0x420790
-    /**
-     * Returns the sprite index of a cell, packedCell = {int16 x (lo), int16 y (hi)}: spriteBase + (x - x0) * height +
-     * (height - 1 - (y - y0)).
-     *
-     * The block's sprites are column-major, each column from the bottom row up. Only the low 16 bits of the result are
-     * defined, and every caller reads only those: in the original the upper bits come from stale register halves, and
-     * its "- 1" is an add of 0xffff to the low word.
-     */
-    getCellSpriteIndex(packedCell: PackedPos) {
-        let index = packedCell & 0xffff;
-        index = (index - int16(this.cellRangeX)) | 0;
-        const height = BLOCK_TYPES[int16(this.blockType)].height;
-        index = Math.imul(index, height);
-        index = (index + BLOCK_TYPES[int16(this.blockType)].spriteBase) | 0;
-        index = (index + height) | 0;
-        const rowOffset = (posYu(packedCell) - int16(this.cellRangeY)) | 0;
-        index = (index - rowOffset) | 0;
-        index = (index - 1) | 0;
-        return index;
-    }
-
-    // Original: sub_4208d0 at 0x4208d0
-    /** Returns the district class of the block type. */
-    getDistrictClass() {
-        return BLOCK_TYPES[int16(this.blockType)].districtClass;
-    }
-
-    // Original: sub_4202a0 at 0x4202a0
-    /**
-     * Draws random business types until one matches the district/size keys and is legal.
-     *
-     * districtKey is compared with the type's districtClass (DISTRICT_CLASS.ANY matches any; callers pass
-     * getDistrictClass()), sizeKey (1/2/3) with its tier (a tier 0 row matches any size, here only). The draws are
-     * 0..160 and the result is the type index. There is no other exit: without a legal row for the asked district and
-     * tier it never returns.
-     */
-    pickRandomBusinessType(districtKey: number, sizeKey: number) {
-        let found = false;
-        let result = 0;                        // always written before the loop exits
-        do {
-            const pick = randomBelow(BUSINESS_TYPE_COUNT);
-            const bizType = BUSINESS_TYPES[int16(pick)];
-            const district = bizType.districtClass;
-            if (district === DISTRICT_CLASS.ANY || district === (districtKey | 0)) {
-                const tier = bizType.tier;
-                if ((tier === 0 || tier === (sizeKey | 0)) && bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
-                    result = int16(pick);
-                    found = true;
-                }
-            }
-        } while (!found);
-        return result;
-    }
-
     // Original: sub_420312 at 0x420312
     /**
      * Constructor (CCityBlock): constructs a city block and creates a static object for every cell of its grid.
@@ -163,5 +108,60 @@ export class CCityBlock extends CBlockBase {
             }
         }
         return this;
+    }
+
+    // Original: sub_420790 at 0x420790
+    /**
+     * Returns the sprite index of a cell, packedCell = {int16 x (lo), int16 y (hi)}: spriteBase + (x - x0) * height +
+     * (height - 1 - (y - y0)).
+     *
+     * The block's sprites are column-major, each column from the bottom row up. Only the low 16 bits of the result are
+     * defined, and every caller reads only those: in the original the upper bits come from stale register halves, and
+     * its "- 1" is an add of 0xffff to the low word.
+     */
+    getCellSpriteIndex(packedCell: PackedPos) {
+        let index = packedCell & 0xffff;
+        index = (index - int16(this.cellRangeX)) | 0;
+        const height = BLOCK_TYPES[int16(this.blockType)].height;
+        index = Math.imul(index, height);
+        index = (index + BLOCK_TYPES[int16(this.blockType)].spriteBase) | 0;
+        index = (index + height) | 0;
+        const rowOffset = (posYu(packedCell) - int16(this.cellRangeY)) | 0;
+        index = (index - rowOffset) | 0;
+        index = (index - 1) | 0;
+        return index;
+    }
+
+    // Original: sub_4208d0 at 0x4208d0
+    /** Returns the district class of the block type. */
+    getDistrictClass() {
+        return BLOCK_TYPES[int16(this.blockType)].districtClass;
+    }
+
+    // Original: sub_4202a0 at 0x4202a0
+    /**
+     * Draws random business types until one matches the district/size keys and is legal.
+     *
+     * districtKey is compared with the type's districtClass (DISTRICT_CLASS.ANY matches any; callers pass
+     * getDistrictClass()), sizeKey (1/2/3) with its tier (a tier 0 row matches any size, here only). The draws are
+     * 0..160 and the result is the type index. There is no other exit: without a legal row for the asked district and
+     * tier it never returns.
+     */
+    pickRandomBusinessType(districtKey: number, sizeKey: number) {
+        let found = false;
+        let result = 0;                        // always written before the loop exits
+        do {
+            const pick = randomBelow(BUSINESS_TYPE_COUNT);
+            const bizType = BUSINESS_TYPES[int16(pick)];
+            const district = bizType.districtClass;
+            if (district === DISTRICT_CLASS.ANY || district === (districtKey | 0)) {
+                const tier = bizType.tier;
+                if ((tier === 0 || tier === (sizeKey | 0)) && bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
+                    result = int16(pick);
+                    found = true;
+                }
+            }
+        } while (!found);
+        return result;
     }
 }

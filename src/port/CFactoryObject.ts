@@ -14,6 +14,14 @@ export const FACTORY_EVENT = {
 
 // vtable 0x475f30
 export class CFactoryObject extends CGameObject {
+    // Original: sub_404ba0 at 0x404ba0
+    /** Constructor (CFactoryObject). */
+    initFactoryObject(): this {
+      this.initGameObjectDefault();
+      setClass(this, CFactoryObject);
+      return this;
+    }
+
     // Original: sub_404aa0 at 0x404aa0
     /** Returns the object kind. */
     getKind() {
@@ -42,14 +50,6 @@ export class CFactoryObject extends CGameObject {
     /** Hook run after the command is issued (e.g. map-setup control issues sub-chunks). */
     onAfterIssue() {
       return;
-    }
-
-    // Original: sub_404ba0 at 0x404ba0
-    /** Constructor (CFactoryObject). */
-    initFactoryObject(): this {
-      this.initGameObjectDefault();
-      setClass(this, CFactoryObject);
-      return this;
     }
 
 }

@@ -159,6 +159,48 @@ export class CAIPlayer extends CPlayer {
     foreignUnitTarget: CCharacter | 0 = 0; // +0x1f4 set by findForeignUnitNearBase
     businessPreference = 0;               // +0x1f8 1..3: ILLEGAL_KIND.BOOTLEGGING .. GAMBLING
     aiParams = new Int32Array(13);        // +0x210 int32[13]
+    // Original: sub_461510 at 0x461510
+    /**
+     * Constructor (CAIPlayer).
+     *
+     * The arguments are forwarded to the CPlayer constructor.
+     */
+    initAIPlayer(cash: number, world: CWorld, playerId: number): this {
+      this.initPlayer(cash, world, playerId);
+      setClass(this, CAIPlayer);
+      this.wantsRecruitThug = 0;
+      this.wantsRecruitBest = 0;
+      this.isOutgunned = 0;
+      this.wantsOpenBusiness = 0;
+      // CRT clock(), not rand()
+      const ticks = clock();
+      this.businessPreference = (((ticks | 0) % 3) + 1) | 0;
+      // AI LCG seed (see aiRand), from clock() read again
+      G.aiRandomState = ((clock() | 0) % 9999) | 0;
+      this.foreignUnitTarget = 0;
+      this.weakerLocalPlayer = 0;
+      this.isAttackingForeignUnit = 0;
+      this.isAttackingWeakerLocalPlayer = 0;
+      this.isInLocalPlayerAttackPhase = 0;
+      // Original quirk: these starting shares are fractions, while bribe shares are percents everywhere else
+      // (initPlayer sets the kept share to 100; applyBribeAllocation later passes AI_PARAM.SAVINGS_SHARE..POLICE_SHARE,
+      // 60/30/0/0/10 by default). So until the first AI_EVENT.APPLY_BRIBES, three game hours in, an AI bribes the army
+      // and the police 0.2% of its bribe pool each (CPlayer.addIncome).
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.KEPT, Math.fround(0.6));        // float32 bits 0x3f19999a = 0.6f
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.ARMY, Math.fround(0.2));        // float32 bits 0x3e4ccccd = 0.2f
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.FBI, 0);
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLITICIAN, 0);
+      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLICE, Math.fround(0.2));      // float32 bits 0x3e4ccccd = 0.2f
+      for (let i = 0; i < AI_PARAM_COUNT; i++) {
+        this.aiParams[i] = 0;
+      }
+      // (The original writes out each store.)
+      for (const [param, value] of DEFAULT_AI_PARAMS) {
+        this.aiParams[param] = value;
+      }
+      return this;
+    }
+
     // Original: sub_461690 at 0x461690
     /**
      * If the cell at pos holds an unowned or non-allied business, 50% chance to send unit against it.
@@ -759,48 +801,6 @@ export class CAIPlayer extends CPlayer {
       // Divergence: the original computes only a 16-bit value and leaves the upper half of the return register
       // stale; the port returns the 16-bit value. Each caller extends it itself, so nothing differs.
       return int16(this.playerIndex + 1);
-    }
-
-    // Original: sub_461510 at 0x461510
-    /**
-     * Constructor (CAIPlayer).
-     *
-     * The arguments are forwarded to the CPlayer constructor.
-     */
-    initAIPlayer(cash: number, world: CWorld, playerId: number): this {
-      this.initPlayer(cash, world, playerId);
-      setClass(this, CAIPlayer);
-      this.wantsRecruitThug = 0;
-      this.wantsRecruitBest = 0;
-      this.isOutgunned = 0;
-      this.wantsOpenBusiness = 0;
-      // CRT clock(), not rand()
-      const ticks = clock();
-      this.businessPreference = (((ticks | 0) % 3) + 1) | 0;
-      // AI LCG seed (see aiRand), from clock() read again
-      G.aiRandomState = ((clock() | 0) % 9999) | 0;
-      this.foreignUnitTarget = 0;
-      this.weakerLocalPlayer = 0;
-      this.isAttackingForeignUnit = 0;
-      this.isAttackingWeakerLocalPlayer = 0;
-      this.isInLocalPlayerAttackPhase = 0;
-      // Original quirk: these starting shares are fractions, while bribe shares are percents everywhere else
-      // (initPlayer sets the kept share to 100; applyBribeAllocation later passes AI_PARAM.SAVINGS_SHARE..POLICE_SHARE,
-      // 60/30/0/0/10 by default). So until the first AI_EVENT.APPLY_BRIBES, three game hours in, an AI bribes the army
-      // and the police 0.2% of its bribe pool each (CPlayer.addIncome).
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.KEPT, Math.fround(0.6));        // float32 bits 0x3f19999a = 0.6f
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.ARMY, Math.fround(0.2));        // float32 bits 0x3e4ccccd = 0.2f
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.FBI, 0);
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLITICIAN, 0);
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLICE, Math.fround(0.2));      // float32 bits 0x3e4ccccd = 0.2f
-      for (let i = 0; i < AI_PARAM_COUNT; i++) {
-        this.aiParams[i] = 0;
-      }
-      // (The original writes out each store.)
-      for (const [param, value] of DEFAULT_AI_PARAMS) {
-        this.aiParams[param] = value;
-      }
-      return this;
     }
 
 }

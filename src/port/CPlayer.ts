@@ -134,6 +134,67 @@ export class CPlayer extends CGameObject {
     timedEffectTimes = Array.from({ length: 8 }, () => new CGameTimeValue()); // +0x1b0 CGameTimeValue[8]
     messageGroup = 0;                                                         // +0x1d0 int16
     racketEconomyEnabled = 0;                                                 // +0x1d2 int16
+    // Original: sub_4305a0 at 0x4305a0
+    /**
+     * Constructor (CPlayer).
+     *
+     * index is read as int16.
+     */
+    initPlayer(cash: number, world: CWorld, index: number): this {
+      this.initGameObjectDefault();                                    // CGameObject ctor
+      this.cash = cash | 0;
+      this.netIncome = 0;
+      this.grossIncome = 0;
+      this.salaryExpenses = 0;
+      this.totalPropertyValue = 0;
+      // construct the 8 CGameTimeValue timed-effect timestamps
+      crtVecCtor(this.timedEffectTimes, 4, 8, (time: CGameTimeValue) => time.clearValue(), 0);
+      setClass(this, CPlayer);
+      // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
+      G.illegalKindNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
+      G.illegalKindNames[1] = G.stringTable.getString(TEXT_GROUP.PLAYER, 4);   // "Bootlegging"
+      G.illegalKindNames[2] = G.stringTable.getString(TEXT_GROUP.PLAYER, 5);   // "Entertainment"
+      G.illegalKindNames[3] = G.stringTable.getString(TEXT_GROUP.PLAYER, 6);   // "Gambling"
+      G.illegalKindNames[4] = G.stringTable.getString(TEXT_GROUP.PLAYER, 7);   // "Troubleshooting"
+      G.illegalKindNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
+      this.playerName = "Unknown";
+      this.world = world;
+      this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
+      this.alive = 1;
+      this.playerIndex = int16(index);
+      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+        this.bribeShares[body] = 0;
+        this.bribeTotals[body] = 0;
+        this.favourPoints[body] = 0;
+      }
+      this.bribeShares[BRIBE_BODY.KEPT] = PERCENT;
+      for (let i = 0; i < RELATION_TABLE_SIZE; i++) {
+        this.relationTable[i].playerId = 0;
+      }
+      for (let slot = 0; slot < 8; slot++) {
+        this.timedEffectTimes[slot].setValue(NEVER_FIRED);
+      }
+      const baseInterval = getMinutesPerHour();
+      this.fbiRaidStartTime = ((-Math.imul(baseInterval, FBI_RAID_HOURS)) - 1) | 0;   // the raid period is over
+      // two weeks and a minute in the past (INVESTIGATION_WEEKS / RUMOUR_WEEKS), so neither effect runs at the start;
+      // the week length is read for each
+      let weekMinutes = getMinutesPerWeek();
+      this.investigationStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
+      weekMinutes = getMinutesPerWeek();
+      this.rumourStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
+      this.messageGroup = 0;
+      this.grossIncome = 0;                                 // second store (the original sets it twice)
+      this.recruitBaseId = NO_RECRUIT_BASE_ID;
+      for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
+        this.kindMarketShare[kind] = 0;
+        this.kindBuildingCount[kind] = 0;
+        this.kindIncome[kind] = 0;
+        this.kindIncomeMultiplier[kind] = 0;
+      }
+      this.racketEconomyEnabled = 1;
+      return this;
+    }
+
     /**
      * True if this is the world's local player.
      *
@@ -921,67 +982,6 @@ export class CPlayer extends CGameObject {
     setMessageGroup(group: number) {
       const group16 = int16(group);
       this.messageGroup = group16;
-    }
-
-    // Original: sub_4305a0 at 0x4305a0
-    /**
-     * Constructor (CPlayer).
-     *
-     * index is read as int16.
-     */
-    initPlayer(cash: number, world: CWorld, index: number): this {
-      this.initGameObjectDefault();                                    // CGameObject ctor
-      this.cash = cash | 0;
-      this.netIncome = 0;
-      this.grossIncome = 0;
-      this.salaryExpenses = 0;
-      this.totalPropertyValue = 0;
-      // construct the 8 CGameTimeValue timed-effect timestamps
-      crtVecCtor(this.timedEffectTimes, 4, 8, (time: CGameTimeValue) => time.clearValue(), 0);
-      setClass(this, CPlayer);
-      // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
-      G.illegalKindNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
-      G.illegalKindNames[1] = G.stringTable.getString(TEXT_GROUP.PLAYER, 4);   // "Bootlegging"
-      G.illegalKindNames[2] = G.stringTable.getString(TEXT_GROUP.PLAYER, 5);   // "Entertainment"
-      G.illegalKindNames[3] = G.stringTable.getString(TEXT_GROUP.PLAYER, 6);   // "Gambling"
-      G.illegalKindNames[4] = G.stringTable.getString(TEXT_GROUP.PLAYER, 7);   // "Troubleshooting"
-      G.illegalKindNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
-      this.playerName = "Unknown";
-      this.world = world;
-      this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
-      this.alive = 1;
-      this.playerIndex = int16(index);
-      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
-        this.bribeShares[body] = 0;
-        this.bribeTotals[body] = 0;
-        this.favourPoints[body] = 0;
-      }
-      this.bribeShares[BRIBE_BODY.KEPT] = PERCENT;
-      for (let i = 0; i < RELATION_TABLE_SIZE; i++) {
-        this.relationTable[i].playerId = 0;
-      }
-      for (let slot = 0; slot < 8; slot++) {
-        this.timedEffectTimes[slot].setValue(NEVER_FIRED);
-      }
-      const baseInterval = getMinutesPerHour();
-      this.fbiRaidStartTime = ((-Math.imul(baseInterval, FBI_RAID_HOURS)) - 1) | 0;   // the raid period is over
-      // two weeks and a minute in the past (INVESTIGATION_WEEKS / RUMOUR_WEEKS), so neither effect runs at the start;
-      // the week length is read for each
-      let weekMinutes = getMinutesPerWeek();
-      this.investigationStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
-      weekMinutes = getMinutesPerWeek();
-      this.rumourStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
-      this.messageGroup = 0;
-      this.grossIncome = 0;                                 // second store (the original sets it twice)
-      this.recruitBaseId = NO_RECRUIT_BASE_ID;
-      for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
-        this.kindMarketShare[kind] = 0;
-        this.kindBuildingCount[kind] = 0;
-        this.kindIncome[kind] = 0;
-        this.kindIncomeMultiplier[kind] = 0;
-      }
-      this.racketEconomyEnabled = 1;
-      return this;
     }
 
 }

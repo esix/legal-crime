@@ -14,6 +14,28 @@ export class CGameObject {
     world: CWorld | 0 = 0;   // +0x08 0 until set (the default constructor leaves it as allocated)
     auxFlag = 0;             // +0x0c
 
+    // Original: sub_404bc0 at 0x404bc0
+    /**
+     * Default constructor (CGameObject).
+     *
+     * Does not touch world or auxFlag.
+     */
+    initGameObjectDefault(): this {
+        setClass(this, CGameObject);
+        this.objectId = 0;
+        return this;
+    }
+
+    // Original: sub_414ef0 at 0x414ef0
+    /** Constructor (CGameObject). */
+    initGameObject(gameWorld: CWorld): this {
+        this.world = gameWorld;
+        setClass(this, CGameObject);
+        this.auxFlag = 0;
+        this.objectId = 0;
+        return this;
+    }
+
     // Original: sub_402830 at 0x402830
     /** Stores the int16 world object-table index. */
     setObjectId(objectId: number) {
@@ -172,28 +194,6 @@ export class CGameObject {
     /** Returns 1 if a purged object may be freed: asked before freeing it (nonzero allows deletion). */
     canBeDeleted(): 0 | 1 {
         return 1;
-    }
-
-    // Original: sub_404bc0 at 0x404bc0
-    /**
-     * Default constructor (CGameObject).
-     *
-     * Does not touch world or auxFlag.
-     */
-    initGameObjectDefault(): this {
-        setClass(this, CGameObject);
-        this.objectId = 0;
-        return this;
-    }
-
-    // Original: sub_414ef0 at 0x414ef0
-    /** Constructor (CGameObject). */
-    initGameObject(gameWorld: CWorld): this {
-        this.world = gameWorld;
-        setClass(this, CGameObject);
-        this.auxFlag = 0;
-        this.objectId = 0;
-        return this;
     }
 }
 

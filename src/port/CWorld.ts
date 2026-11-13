@@ -152,6 +152,96 @@ export class CWorld {
     eventsPerTickBudget = 0;                                                                                       // +0x506 runSchedulerTick's per-tick event quota
     episodeIndex = 0;                                                                                              // +0x50a int16, index into EPISODE_FILE_NAMES of the loaded episode
 
+    // Original: sub_43a100 at 0x43a100
+    /**
+     * Constructor (CWorld): a network game, on the hosting machine.
+     *
+     * comm is the app's communication object (0 only outside network games, which never create this world).
+     */
+    initHostWorld(comm: GameCommunication | 0): this {
+        this.initCoreState(0);
+        this.initError = 0;
+        this.initTablesAndTimer();
+        this.localPlayerNumber = 1;
+        this.initTurnState();
+        this.createCommandStreams(comm);
+        const control = new CNoOpControl().initNoOpControl();
+        this.issueCommand(control);
+        return this;
+    }
+
+    // Original: sub_43a365 at 0x43a365
+    /**
+     * Constructor (CWorld): a network game, on a joining machine.
+     *
+     * The second argument is never read (the only caller passes 0).
+     * comm is the app's communication object (0 only outside network games, which never create this world).
+     */
+    initJoiningWorld(comm: GameCommunication | 0, unused: number): this {
+        this.initCoreState(0);
+        this.initError = 0;
+        this.initTablesAndTimer();
+        this.localPlayerNumber = 0;
+        this.initTurnState();
+        this.createCommandStreams(comm);
+        // A second's pause (the original's; its reason is not known).
+        crtSleep(1);
+        return this;
+    }
+
+    // Original: sub_43a5a7 at 0x43a5a7
+    /**
+     * Constructor (CWorld): a single-player episode.
+     *
+     * The second argument is never read. The only caller passes (1, 0, 0), so the path with keepNetworkFlag set, which
+     * leaves isNetworkGame on, never runs.
+     */
+    initSinglePlayerWorld(startsOwnTurns: number, unused: number, keepNetworkFlag: number): this {
+        this.initCoreState(startsOwnTurns | 0);
+        this.initTablesAndTimer();
+        if (keepNetworkFlag === 0) {
+            this.isNetworkGame = 0;
+            if (this.startsOwnTurns !== 0) {
+                this.localPlayerNumber = 1;
+            } else {
+                this.localPlayerNumber = 0;
+            }
+            this.initTurnState();
+            this.isLocalPlayerJoined = 1;
+        }
+        return this;
+    }
+
+    // Original: sub_43a7c0 at 0x43a7c0
+    /**
+     * Destructor (CWorld): frees all objects, object table, map grid, scheduler and category lists.
+     *
+     * Does not free the object.
+     */
+    destroy() {
+        setClass(this, CWorld);
+        for (let i = 0; i < this.objectCount; i++) {
+            // raw operator delete, no virtual destructor call
+            crtOperatorDelete((this.objectTable as (CGameObject | 0)[])[i]);
+        }
+        this.objectCount = 0;
+        const table = this.objectTable;
+        if (table) {
+            crtOperatorDelete(table);
+        }
+        if (this.cellGridRows !== 0) {
+            for (let i = 0; i < this.mapHeight; i++) {
+                // free one grid row
+                crtOperatorDelete(this.cellGridRows[i]);
+            }
+            crtOperatorDelete(this.cellGridRows);
+        }
+        // plain delete, no virtual destructor call
+        crtOperatorDelete(this.scheduler);
+        // destroys the 16 embedded CObLists
+        return destroyWorldObListArray(this.categoryLists);
+    }
+
     // Original: sub_43ab22 at 0x43ab22
     /**
      * Returns world object for id from the object table, or 0 if out of range. The table holds objects of every
@@ -278,36 +368,6 @@ export class CWorld {
     /** Returns the embedded array of the 5 income shares in percent (bribeSharePercents). */
     getBribeSharePercents() {
         return this.bribeSharePercents;
-    }
-
-    // Original: sub_43a7c0 at 0x43a7c0
-    /**
-     * Destructor (CWorld): frees all objects, object table, map grid, scheduler and category lists.
-     *
-     * Does not free the object.
-     */
-    destroy() {
-        setClass(this, CWorld);
-        for (let i = 0; i < this.objectCount; i++) {
-            // raw operator delete, no virtual destructor call
-            crtOperatorDelete((this.objectTable as (CGameObject | 0)[])[i]);
-        }
-        this.objectCount = 0;
-        const table = this.objectTable;
-        if (table) {
-            crtOperatorDelete(table);
-        }
-        if (this.cellGridRows !== 0) {
-            for (let i = 0; i < this.mapHeight; i++) {
-                // free one grid row
-                crtOperatorDelete(this.cellGridRows[i]);
-            }
-            crtOperatorDelete(this.cellGridRows);
-        }
-        // plain delete, no virtual destructor call
-        crtOperatorDelete(this.scheduler);
-        // destroys the 16 embedded CObLists
-        return destroyWorldObListArray(this.categoryLists);
     }
 
     // Original: sub_43a873 at 0x43a873
@@ -1163,66 +1223,6 @@ export class CWorld {
         this.commandInput = input;
         const output = new CGameOutput_Text().initGameOutputText(comm as GameCommunication);
         this.commandOutput = output;
-    }
-
-    // Original: sub_43a100 at 0x43a100
-    /**
-     * Constructor (CWorld): a network game, on the hosting machine.
-     *
-     * comm is the app's communication object (0 only outside network games, which never create this world).
-     */
-    initHostWorld(comm: GameCommunication | 0): this {
-        this.initCoreState(0);
-        this.initError = 0;
-        this.initTablesAndTimer();
-        this.localPlayerNumber = 1;
-        this.initTurnState();
-        this.createCommandStreams(comm);
-        const control = new CNoOpControl().initNoOpControl();
-        this.issueCommand(control);
-        return this;
-    }
-
-    // Original: sub_43a365 at 0x43a365
-    /**
-     * Constructor (CWorld): a network game, on a joining machine.
-     *
-     * The second argument is never read (the only caller passes 0).
-     * comm is the app's communication object (0 only outside network games, which never create this world).
-     */
-    initJoiningWorld(comm: GameCommunication | 0, unused: number): this {
-        this.initCoreState(0);
-        this.initError = 0;
-        this.initTablesAndTimer();
-        this.localPlayerNumber = 0;
-        this.initTurnState();
-        this.createCommandStreams(comm);
-        // A second's pause (the original's; its reason is not known).
-        crtSleep(1);
-        return this;
-    }
-
-    // Original: sub_43a5a7 at 0x43a5a7
-    /**
-     * Constructor (CWorld): a single-player episode.
-     *
-     * The second argument is never read. The only caller passes (1, 0, 0), so the path with keepNetworkFlag set, which
-     * leaves isNetworkGame on, never runs.
-     */
-    initSinglePlayerWorld(startsOwnTurns: number, unused: number, keepNetworkFlag: number): this {
-        this.initCoreState(startsOwnTurns | 0);
-        this.initTablesAndTimer();
-        if (keepNetworkFlag === 0) {
-            this.isNetworkGame = 0;
-            if (this.startsOwnTurns !== 0) {
-                this.localPlayerNumber = 1;
-            } else {
-                this.localPlayerNumber = 0;
-            }
-            this.initTurnState();
-            this.isLocalPlayerJoined = 1;
-        }
-        return this;
     }
 
     // Original: sub_404c80 at 0x404c80

@@ -13,6 +13,33 @@ import type { CGameObject } from "./classes.ts";
 export class CSchedulerBucket {
     items: CList<CScheduledEvent> = new CList();   // +0x04 CList
 
+    // Original: sub_4177c0 at 0x4177c0
+    /**
+     * Constructor (CSchedulerBucket).
+     *
+     * Used as the vector-constructor callback for the day array.
+     */
+    initSchedulerBucket(): this {
+        this.items.initList();
+        setClass(this, CSchedulerBucket);
+        return this;
+    }
+
+    // Original: sub_417790 at 0x417790
+    /**
+     * Deleting destructor (CSchedulerBucket): frees the embedded list and deletes this if flags bit 0 set.
+     *
+     * Used as the vector-destructor callback for the day array.
+     */
+    destroy(flags: number) {
+        setClass(this, CSchedulerBucket);
+        this.items.destroyList();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
+        return this;
+    }
+
     // Original: sub_416825 at 0x416825
     /**
      * Moves cursor by CList op; returns the event's target object or 0.
@@ -72,33 +99,6 @@ export class CSchedulerBucket {
         if (record) {
             record.destroy(1);
         }
-    }
-
-    // Original: sub_417790 at 0x417790
-    /**
-     * Deleting destructor (CSchedulerBucket): frees the embedded list and deletes this if flags bit 0 set.
-     *
-     * Used as the vector-destructor callback for the day array.
-     */
-    destroy(flags: number) {
-        setClass(this, CSchedulerBucket);
-        this.items.destroyList();
-        if ((flags & 1) !== 0) {
-            crtOperatorDelete(this);
-        }
-        return this;
-    }
-
-    // Original: sub_4177c0 at 0x4177c0
-    /**
-     * Constructor (CSchedulerBucket).
-     *
-     * Used as the vector-constructor callback for the day array.
-     */
-    initSchedulerBucket(): this {
-        this.items.initList();
-        setClass(this, CSchedulerBucket);
-        return this;
     }
 
 }

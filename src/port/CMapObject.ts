@@ -47,6 +47,38 @@ export abstract class CMapObject extends CGameObject {
     hitPoints = 0;              // +0x20 uint16
     selectionMarkerFrame = 0;   // +0x24
 
+    // Original: sub_438560 at 0x438560
+    /** Constructor (CMapObject). */
+    initMapObject(world: CWorld): this {
+      this.initGameObject(world);
+      setClass(this, CMapObject);
+      this.selected = 0;
+      this.owner = 0;                  // NULL owner
+      this.localRelation = RELATION.UNSEEN;
+      this.hitPoints = 0;
+      this.lastSeenTime = NEVER_SEEN_TIME;
+      this.selectionMarkerFrame = 0;
+      return this;
+    }
+
+    // Original: sub_4385a0 at 0x4385a0
+    /**
+     * Default constructor (CMapObject).
+     *
+     * Deserialisation path: world and auxFlag are left as allocated.
+     */
+    initMapObjectDefault(): this {
+      this.initGameObjectDefault();
+      setClass(this, CMapObject);
+      this.selected = 0;
+      this.owner = 0;                  // NULL owner
+      this.localRelation = RELATION.UNSEEN;
+      this.hitPoints = 0;
+      this.lastSeenTime = NEVER_SEEN_TIME;
+      this.selectionMarkerFrame = 0;
+      return this;
+    }
+
     // Pure virtual in the original (null vtable slots 0 and 24).
     abstract getKind(): number;
     abstract getPosition(): PackedPos;
@@ -549,38 +581,6 @@ export abstract class CMapObject extends CGameObject {
     /** Returns hit chance percent at the given distance. */
     getHitChance(distance: number) {
       return -1;
-    }
-
-    // Original: sub_438560 at 0x438560
-    /** Constructor (CMapObject). */
-    initMapObject(world: CWorld): this {
-      this.initGameObject(world);
-      setClass(this, CMapObject);
-      this.selected = 0;
-      this.owner = 0;                  // NULL owner
-      this.localRelation = RELATION.UNSEEN;
-      this.hitPoints = 0;
-      this.lastSeenTime = NEVER_SEEN_TIME;
-      this.selectionMarkerFrame = 0;
-      return this;
-    }
-
-    // Original: sub_4385a0 at 0x4385a0
-    /**
-     * Default constructor (CMapObject).
-     *
-     * Deserialisation path: world and auxFlag are left as allocated.
-     */
-    initMapObjectDefault(): this {
-      this.initGameObjectDefault();
-      setClass(this, CMapObject);
-      this.selected = 0;
-      this.owner = 0;                  // NULL owner
-      this.localRelation = RELATION.UNSEEN;
-      this.hitPoints = 0;
-      this.lastSeenTime = NEVER_SEEN_TIME;
-      this.selectionMarkerFrame = 0;
-      return this;
     }
 
 }

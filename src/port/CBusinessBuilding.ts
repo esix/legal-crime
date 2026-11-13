@@ -74,6 +74,36 @@ export class CBusinessBuilding extends CStaticObject {
     lastDamageTime = new CGameTimeValue(); // +0xd0 CGameTimeValue
     displayedBusinessType = 0;          // +0xd4
 
+    // Original: sub_420c90 at 0x420c90
+    /** Constructor (CBusinessBuilding). */
+    initBusinessBuilding(world: CWorld, packedPos: PackedPos, owner: CPlayer | 0, businessIdx: number): this {
+      this.initStaticObject(world, packedPos);
+      this.unusedTimeB8.clearValue();
+      this.lastDamageTime.clearValue();
+      setClass(this, CBusinessBuilding);
+      this.owner = owner;
+      this.businessType = businessIdx | 0;
+      const randomName = this.world.pickUniqueRandomName(NAME_KIND.BUSINESS, owner) as string;   // a business name is always found
+      CBusinessBuilding.prototype.setBusinessName.call(this, randomName);
+      this.accumulatedIncome = 0;
+      this.unusedAc = 0;
+      this.unusedB0 = 0;
+      this.incomePercent = FULL_INCOME_PERCENT;
+      // float32 100.0
+      this.incomePercentF = FULL_INCOME_PERCENT;
+      this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
+      this.currentCommand = 0;
+      this.unusedTimeB8.setValue(0);
+      this.buildingAnimFrame = 0;
+      this.collectorActive = 1;
+      // Original quirk: the game clock starts at 0, so isInCombat() is 1 until game minute 50 and every
+      // business the local player has seen blinks on the minimap (shouldFlashOnMinimap) until then.
+      const damageTime = (-10) >>> 0;
+      this.lastDamageTime.setValue(damageTime);
+      this.displayedBusinessType = businessIdx | 0;
+      return this;
+    }
+
     // Original: sub_420d80 at 0x420d80
     /** Schedules the timer events BUSINESS_EVENT.INCOME_SLOT, BUSINESS_EVENT.WEEKLY_RESET and BUSINESS_EVENT.SCAN. */
     onAddedToWorld() {
@@ -913,36 +943,6 @@ export class CBusinessBuilding extends CStaticObject {
     /** Returns the accumulated, not yet collected income. */
     getAccumulatedIncome() {
       return this.accumulatedIncome;
-    }
-
-    // Original: sub_420c90 at 0x420c90
-    /** Constructor (CBusinessBuilding). */
-    initBusinessBuilding(world: CWorld, packedPos: PackedPos, owner: CPlayer | 0, businessIdx: number): this {
-      this.initStaticObject(world, packedPos);
-      this.unusedTimeB8.clearValue();
-      this.lastDamageTime.clearValue();
-      setClass(this, CBusinessBuilding);
-      this.owner = owner;
-      this.businessType = businessIdx | 0;
-      const randomName = this.world.pickUniqueRandomName(NAME_KIND.BUSINESS, owner) as string;   // a business name is always found
-      CBusinessBuilding.prototype.setBusinessName.call(this, randomName);
-      this.accumulatedIncome = 0;
-      this.unusedAc = 0;
-      this.unusedB0 = 0;
-      this.incomePercent = FULL_INCOME_PERCENT;
-      // float32 100.0
-      this.incomePercentF = FULL_INCOME_PERCENT;
-      this.hitPoints = CBusinessBuilding.prototype.getMaxHitPoints.call(this) & 0xffff;
-      this.currentCommand = 0;
-      this.unusedTimeB8.setValue(0);
-      this.buildingAnimFrame = 0;
-      this.collectorActive = 1;
-      // Original quirk: the game clock starts at 0, so isInCombat() is 1 until game minute 50 and every
-      // business the local player has seen blinks on the minimap (shouldFlashOnMinimap) until then.
-      const damageTime = (-10) >>> 0;
-      this.lastDamageTime.setValue(damageTime);
-      this.displayedBusinessType = businessIdx | 0;
-      return this;
     }
 
     /**

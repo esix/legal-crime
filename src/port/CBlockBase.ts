@@ -35,6 +35,22 @@ export class CBlockBase extends CStaticObject {
     collectorRecords = new CCollectorList();   // +0x4c CCollectorList
     brownoutUntil = new CGameTimeValue();      // +0x60 CGameTimeValue
 
+    // Original: sub_420b30 at 0x420b30
+    /**
+     * Constructor (CBlockBase).
+     *
+     * Does not initialise cellRangeX / cellRangeY (the CCityBlock constructor sets them).
+     */
+    initBlockBase(world: CWorld, packedPos: PackedPos): this {
+      this.initStaticObject(world, packedPos);
+      const records = this.collectorRecords;             // embedded CCollectorList
+      records.items.initList();
+      setClass(records, CCollectorList);
+      this.brownoutUntil.clearValue();
+      setClass(this, CBlockBase);
+      return this;
+    }
+
     // Original: sub_41fba0 at 0x41fba0
     /** Schedules the first collector check at a random time within the next week. */
     onAddedToWorld() {
@@ -336,22 +352,6 @@ export class CBlockBase extends CStaticObject {
           return 0;
         }
       }
-    }
-
-    // Original: sub_420b30 at 0x420b30
-    /**
-     * Constructor (CBlockBase).
-     *
-     * Does not initialise cellRangeX / cellRangeY (the CCityBlock constructor sets them).
-     */
-    initBlockBase(world: CWorld, packedPos: PackedPos): this {
-      this.initStaticObject(world, packedPos);
-      const records = this.collectorRecords;             // embedded CCollectorList
-      records.items.initList();
-      setClass(records, CCollectorList);
-      this.brownoutUntil.clearValue();
-      setClass(this, CBlockBase);
-      return this;
     }
 
 }
