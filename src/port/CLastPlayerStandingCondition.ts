@@ -20,7 +20,7 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
       const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
       let playerObj = objList.seek(LIST_OP.FIRST, 0);
       while (playerObj !== 0) {
-        if (playerObj.isAlive() !== 0) {
+        if (playerObj.isAlive()) {
           aliveCount = int16(aliveCount + 1);
         }
         playerObj = objList.seek(LIST_OP.NEXT, 0);

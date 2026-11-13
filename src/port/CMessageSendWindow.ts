@@ -87,7 +87,7 @@ export class CMessageSendWindow {
       if (otherPlayer !== 0) {
         const items = this.playerItems;
         do {
-          if (otherPlayer !== localPlayer && otherPlayer.isAlive() !== 0) {
+          if (otherPlayer !== localPlayer && otherPlayer.isAlive()) {
             const item = new CMessageSendIcon().initMessageSendIcon(otherPlayer, this.world);
             items.insertItem(LIST_INSERT.BACK, item);
             // A player's message group is always 0..3 (only ever set to 0 or by handleMouseDown). The original

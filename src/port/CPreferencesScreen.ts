@@ -246,7 +246,7 @@ export class CPreferencesScreen {
       const px = uint16(x);
       const py = uint16(y);
       const primary = G.app.getPrimarySurface();
-      if (this.playerNameInput.containsPoint(px, py) !== 0 && G.playerNameFromCommandLine === 0) {
+      if (this.playerNameInput.containsPoint(px, py) && G.playerNameFromCommandLine === 0) {
         const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);
@@ -257,7 +257,7 @@ export class CPreferencesScreen {
         G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
         return 0;
       }
-      if (this.locationNameInput.containsPoint(px, py) !== 0) {
+      if (this.locationNameInput.containsPoint(px, py)) {
         const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);

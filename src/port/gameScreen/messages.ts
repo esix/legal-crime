@@ -192,7 +192,7 @@ function drawMessageLog(screen: CGameScreen) {
       case MESSAGE_KIND.DEFEAT:
       case MESSAGE_KIND.VICTORY:
       case MESSAGE_KIND.ELIMINATED:
-        if (screen.world.isInNetworkGame() !== 0) {
+        if (screen.world.isInNetworkGame()) {
           showShadowedText(msgText, 25, lineY, 700, FONT.ARIAL16_BOLD, TEXT_COLOR.RED);
         }
         break;

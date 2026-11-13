@@ -75,7 +75,7 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             gameKey = app.newGameScreen.getRegisteredGameKey();
             sessionId = app.newGameScreen.getRegisteredSessionId();
         }
-        if (gameKey !== -1 && sessionId !== -1 && app.isListServerConnected() !== 0) {
+        if (gameKey !== -1 && sessionId !== -1 && app.isListServerConnected()) {
             const packet = new CDatagram().initDatagram();
             packet.buildListRemove(sessionId, gameKey);
             app.listServerLink.enqueuePacket(packet);

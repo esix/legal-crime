@@ -717,7 +717,7 @@ export class CApp {
                         }
                     }
                 }
-                if (this.hasWon !== 0 && G.selectedScenario === SCENARIO.FINAL_EPISODE && (this.world as CWorld).isInNetworkGame() === 0) {
+                if (this.hasWon !== 0 && G.selectedScenario === SCENARIO.FINAL_EPISODE && !(this.world as CWorld).isInNetworkGame()) {
                     this.infoWindowMode = INFO_WINDOW_MODE.FINAL_VIDEO;
                 } else {
                     this.infoWindowMode = INFO_WINDOW_MODE.GAME_OVER;

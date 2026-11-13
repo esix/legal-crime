@@ -782,7 +782,7 @@ export class CWorld {
         }
         const players = this.getCategoryList(WORLD_LIST.PLAYERS);
         if (countLivingPlayers(players) < 2) {
-            if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
+            if ((this.localPlayer as CLocalPlayer).isAlive()) {
                 const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
                 let announceVictory = true;
                 if (isNetPlayerDemo(playerNum)) {
@@ -806,7 +806,7 @@ export class CWorld {
         if (anyLivingEnemies(players)) {
             return;
         }
-        if ((this.localPlayer as CLocalPlayer).isAlive() !== 0) {
+        if ((this.localPlayer as CLocalPlayer).isAlive()) {
             postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
         }
         this.gameRunning = 0;
@@ -1326,7 +1326,7 @@ export class CWorld {
         }
 
         const alive = player.isAlive();
-        if (alive === 0) {
+        if (!alive) {
             return;
         }
 
@@ -1370,7 +1370,7 @@ function countLivingPlayers(players: CObList<CPlayer>) {
     let count = 0;
     let player = players.seek(LIST_OP.FIRST, 0);
     while (player !== 0) {
-        if (player.isAlive() !== 0) {
+        if (player.isAlive()) {
             count = uint16(count + 1);
         }
         player = players.seek(LIST_OP.NEXT, 0);
@@ -1394,7 +1394,7 @@ function anyLivingEnemies(players: CObList<CPlayer>) {
         let enemiesFound = false;
         let other = players.seek(LIST_OP.FIRST, 0);
         while (other !== 0) {
-            if (other.isAlive() !== 0 &&
+            if (other.isAlive() &&
                 ((other.getRelation(cand) | 0) === RELATION.ENEMY || (cand.getRelation(other) | 0) === RELATION.ENEMY)) {
                 enemiesFound = true;
             }
@@ -1413,11 +1413,11 @@ function anyLivingEnemies(players: CObList<CPlayer>) {
 function seekLivingPlayerFrom(players: CObList<CPlayer>, firstIndex: number): [CPlayer | 0, number] {
     let index = 0;                      // 16-bit list index
     let cand = players.seek(LIST_OP.FIRST, 0);
-    if (cand !== 0 && (firstIndex > 0 || cand.isAlive() === 0)) {
+    if (cand !== 0 && (firstIndex > 0 || !cand.isAlive())) {
         for (;;) {
             index = int16(index + 1);
             cand = players.seek(LIST_OP.NEXT, 0);
-            if (cand === 0 || (index >= firstIndex && cand.isAlive() !== 0)) {
+            if (cand === 0 || (index >= firstIndex && cand.isAlive())) {
                 break;
             }
         }

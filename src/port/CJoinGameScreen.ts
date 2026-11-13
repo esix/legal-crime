@@ -187,7 +187,7 @@ export class CJoinGameScreen {
       const my = uint16(y);
       const primary = G.app.getPrimarySurface();
       const comm = G.app.getCommObject();
-      if (this.playerInfoTextInput.containsPoint(mx, my) !== 0) {
+      if (this.playerInfoTextInput.containsPoint(mx, my)) {
         const focused = G.app.getFocusedWidget();
         if (focused !== 0) {
           focused.setFocused(0);

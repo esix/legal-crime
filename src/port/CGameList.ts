@@ -210,7 +210,7 @@ export class CGameList {
           return;
         }
 
-        if (G.app.isGameScreenActive() === 0) {
+        if (!G.app.isGameScreenActive()) {
           if (G.app.isAppActive() !== 0) {
             playGameSound(MENU_SOUND.NEW_GAME, 0);
           } else {

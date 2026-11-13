@@ -433,11 +433,11 @@ export class CNewGameScreen {
       if (this.startingMoneySpinner.handleMouseDown(xPos, clickY) !== 0) {
         return 0;
       }
-      if (this.playerInfoTextInput.containsPoint(xPos, clickY) !== 0) {
+      if (this.playerInfoTextInput.containsPoint(xPos, clickY)) {
         focusTextInput(this.playerInfoTextInput);
         return 0;
       }
-      if (this.gameDescriptionInput.containsPoint(xPos, clickY) !== 0) {
+      if (this.gameDescriptionInput.containsPoint(xPos, clickY)) {
         focusTextInput(this.gameDescriptionInput);
         return 0;
       }
@@ -567,7 +567,7 @@ export class CNewGameScreen {
       const listServerLink = G.app.getListServerLink();
       const listComm = G.app.getListCommunication();
       const announceConfig = G.app.getConfig();  // a second getConfig() call (kept: the original makes it)
-      if (G.app.isListServerConnected() === 0 && G.networkFromCommandLine === 0) {
+      if (!G.app.isListServerConnected() && G.networkFromCommandLine === 0) {
         showListServerLostWindow();
         return;
       }

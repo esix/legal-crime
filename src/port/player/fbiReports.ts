@@ -40,7 +40,7 @@ const TIMED_EFFECT_DAYS = [28, 7, 7, 7, 7, 7, 7, 7];
 export function runTimedFavourEffects(player: CPlayer) {
   for (let slot = 7; slot >= 0; slot--) {
     const slotIdx = slot;
-    if (player.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx]) !== 0) {
+    if (player.hasFavoursFor(TIMED_EFFECT_ACTIONS[slotIdx])) {
       let fire;
       const lastTime = player.timedEffectTimes[slotIdx];
       if (isGameTimeEqual(lastTime.value, NEVER_FIRED)) {
@@ -135,7 +135,7 @@ function revealRivalBusiness(player: CPlayer) {
   for (;;) {
     if (item.getKind() === KIND.BUSINESS && (item as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
       const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-      if (o.isAlive() !== 0 && item.getLocalRelation() !== RELATION.ENEMY) {
+      if (o.isAlive() && item.getLocalRelation() !== RELATION.ENEMY) {
         if (player.getRelation(item.getOwner()) === RELATION.ENEMY) {
           playGameSound(SOUND.FBI_INFORMS, 0);
           item.updateRelation();
@@ -173,7 +173,7 @@ function reportRivalAmounts(player: CPlayer, amountOf: (rival: CPlayer) => numbe
     return;
   }
   for (;;) {
-    if (item !== player && item.isAlive() !== 0) {
+    if (item !== player && item.isAlive()) {
       const numStr = formatNumberWithSpaces(amountOf(item));
       const name = item.getName();
       const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, textId);
@@ -203,7 +203,7 @@ function reportRivalGangSizes(player: CPlayer) {
   }
   for (;;) {
     const rivalPlayer = rival;
-    if (rivalPlayer !== player && rivalPlayer.isAlive() !== 0) {
+    if (rivalPlayer !== player && rivalPlayer.isAlive()) {
       let gangSize = 0;
       const units = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let item = units.seek(LIST_OP.FIRST, 0); item !== 0; item = units.seek(LIST_OP.NEXT, 0)) {
@@ -241,7 +241,7 @@ function reportRivalMarketShares(player: CPlayer) {
   }
   const kindNameIdx = int16(kind);
   for (;;) {
-    if (item !== player && item.isAlive() !== 0) {
+    if (item !== player && item.isAlive()) {
       const p = item.getMarketShare(kind);
       const dbl = toDouble(mul(fromDouble(p), fromDouble(PERCENT)));
       const name = item.getName();
@@ -279,7 +279,7 @@ function revealRivalGangster(player: CPlayer) {
     if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() &&
         item.getOwner() === rival) {
       const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-      if (o.isAlive() !== 0 && item.getLocalRelation() !== RELATION.ENEMY) {
+      if (o.isAlive() && item.getLocalRelation() !== RELATION.ENEMY) {
         if (player.getRelation(item.getOwner()) === RELATION.ENEMY) {
           playGameSound(SOUND.FBI_INFORMS, 0);
           const delayMin = Math.imul(getMinutesPerHour(), GANGSTER_REVEAL_HOURS);

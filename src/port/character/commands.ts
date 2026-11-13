@@ -94,18 +94,18 @@ function setOwnUnitButtons(character: CCharacter, shiftHeld: number) {
 function canAskCopsToArrest(character: CCharacter): 0 | 1 {
     let type = character.unitType;
     if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
-      if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW) !== 0) return 1;
+      if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW)) return 1;
     }
     type = character.unitType;
     if (type === UNIT_TYPE.SHOTGUN_MAN || type === UNIT_TYPE.TERRORIST || type === UNIT_TYPE.THOMPSON_MAN) {
-      if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_MID) !== 0) return 1;
+      if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_MID)) return 1;
     }
-    if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH) === 0) return 0;
+    if (!(character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH)) return 0;
     return 1;
 }
 /** UNIT_COMMAND.DISGUISE (canExecuteCommand, hasCommandButton): 1 if the owner has the favour and no disguise runs. */
 function canStartDisguise(character: CCharacter): 0 | 1 {
-    if ((character.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
+    if (!(character.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE)) return 0;
     // the previous disguise has run out
     const now = character.world.getGameTimeValue();
     const disguiseEnd = disguiseEndTime(character);
@@ -330,7 +330,7 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
     }
     if (!favoursSpent) {
       // only tested, never spent (see above)
-      if (sender.hasFavoursFor(FAVOUR.ARREST_HIGH) === 0) return;
+      if (!sender.hasFavoursFor(FAVOUR.ARREST_HIGH)) return;
     }
     const arrestCommand = new CPoliceArrestCommand().initPoliceArrestCommand(character.world, character, 1);
     const now = character.world.getGameTimeValue();

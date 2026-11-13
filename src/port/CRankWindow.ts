@@ -209,7 +209,7 @@ function countBusinesses(world: CWorld, player: CPlayer | 0) {
 function scanStatRanges(rank: CRankWindow, world: CWorld, mm: Int32Array) {
   const playerList = world.getCategoryList(WORLD_LIST.PLAYERS);
   for (let player = playerList.seek(LIST_OP.FIRST, 0); player !== 0; player = playerList.seek(LIST_OP.NEXT, 0)) {
-    if (player.isAlive() !== 0) {
+    if (player.isAlive()) {
       if ((player.getNetIncome() | 0) > mm[RANK_MM.NET_INCOME_MAX]) {
         mm[RANK_MM.NET_INCOME_MAX] = player.getNetIncome();
       }

@@ -78,7 +78,7 @@ export class CMoneyWindow {
       }
       const items = this.recipientItems;
       do {
-        if (player !== localPlayer && player.isAlive() !== 0) {
+        if (player !== localPlayer && player.isAlive()) {
           const item = new CMoneyRecipient().initMoneyRecipient(player);
           items.insertItem(LIST_INSERT.BACK, item);
         }

@@ -192,7 +192,7 @@ function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
         finishTimerTick(app);
         return;
     }
-    if (app.hasGameStarted !== 0 && (app.world as CWorld).isGameRunning() === 0 && app.infoWindow === 0) {
+    if (app.hasGameStarted !== 0 && !(app.world as CWorld).isGameRunning() && app.infoWindow === 0) {
         const startingMoney = (app.world as CWorld).getStartingMoney();
         const str = G.stringTable.getString(TEXT_GROUP.APP, 1);   // "Unsolved!!"
         app.gameEndMessage = cString(str);

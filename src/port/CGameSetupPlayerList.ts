@@ -178,7 +178,7 @@ export class CGameSetupPlayerList {
     pruneStaleItems(): void {
       let item = this.items.moveFirst();
       while (item !== 0) {
-        if (item.isPresent() === 0) {
+        if (!item.isPresent()) {
           this.items.removeCurrent();
           item.destroy(1);
           item = this.items.moveFirst();

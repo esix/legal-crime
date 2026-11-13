@@ -92,7 +92,7 @@ export class CAllyWindow {
       const items = this.playerItems;
       do {
         if (player !== localPlayer) {
-          if (player.isAlive() !== 0) {
+          if (player.isAlive()) {
             const item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
             items.insertItem(LIST_INSERT.BACK, item);
             // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither

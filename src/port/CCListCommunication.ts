@@ -921,7 +921,7 @@ export class CCListCommunication {
       if (this.isRunning === 0) {
         return;
       }
-      if (listServerLink.isConnected() !== 0) {
+      if (listServerLink.isConnected()) {
         msg = new CDatagram().initDatagram();
         msg.buildServerPresence(0);                       // status 0: leaving
         listServerLink.enqueuePacket(msg);

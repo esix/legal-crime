@@ -546,7 +546,7 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
 
 /** While the list server is not connected: opens the message panel and shows the connection status. */
 export function drawConnectStatusPanel(screen: CStartNetScreen, backBuffer: Surface, rect: Rect) {
-  if (G.app.isListServerConnected() === 0) {
+  if (!G.app.isListServerConnected()) {
     openMessagePanel(screen, backBuffer, rect);
     const status = int16(screen.serverStatus);
     let idx;

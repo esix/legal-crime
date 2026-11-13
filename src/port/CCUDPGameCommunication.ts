@@ -1008,7 +1008,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
      * sender's slot until advanceTurnIfAllReady releases its turn (see "Turns" in CGameCommunication.ts).
      */
     routeGamePacket(playerSlot: CNetPlayerSlot, packet: CPacketAck): void {
-      if (packet.isSetupControl() !== 0) {
+      if (packet.isSetupControl()) {
         this.gamePacketQueue.insertItem(LIST_INSERT.BACK, packet);
         return;
       }

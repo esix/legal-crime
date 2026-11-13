@@ -88,7 +88,7 @@ export function pickUniqueRandomName(world: CWorld, nameKind: number, owner: CPl
                 tries = (tries - 1) & 0xffff;
                 if (tries === 0) break;
                 const taken = world.getCategoryList(WORLD_LIST.PLAYERS).containsTypeName(name);
-                if (taken === 0) break;
+                if (!taken) break;
             }
         } else {
             const { names, list } = OWNED_NAME_KINDS[kind - 1];
@@ -97,7 +97,7 @@ export function pickUniqueRandomName(world: CWorld, nameKind: number, owner: CPl
                 tries = (tries - 1) & 0xffff;
                 if (tries === 0) break;
                 const taken = world.getCategoryList(list).containsNamedObjectOfOwner(name, owner);
-                if (taken === 0) break;
+                if (!taken) break;
             }
         }
     }

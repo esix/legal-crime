@@ -60,7 +60,7 @@ export function tickMenusAndNetwork(app: CApp): void {
     }
 
     if (app.listCommunication !== 0) {
-        if (app.listServerLink.isConnected() === 0) {
+        if (!app.listServerLink.isConnected()) {
             const tick = readTickCount() | 0;
             const nextAnnounce = (app.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0;
             if (tick > nextAnnounce) {
@@ -261,7 +261,7 @@ function handleServerPresence(app: CApp, message: CDatagram) {
             if (netScreen) {
                 netScreen.setOnlinePlayerCount(reply.count);
             }
-            if (app.listServerLink.isConnected() === 0) {
+            if (!app.listServerLink.isConnected()) {
                 app.listServerLink.markConnected();
                 const blk = app.listServerLink.getServerAddress();
                 message.copyPeerAddressTo(blk);

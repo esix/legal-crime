@@ -14,7 +14,7 @@ export class CLocalPlayerDeadCondition extends CVictoryCondition {
       const localPlayer = world.getLocalPlayer();
       let alive = false;
       if (localPlayer !== 0) {
-        if (localPlayer.isAlive() !== 0) {
+        if (localPlayer.isAlive()) {
           alive = true;
         }
       }

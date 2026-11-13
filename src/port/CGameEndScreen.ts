@@ -153,7 +153,7 @@ export class CGameEndScreen {
      * Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned 0.
      */
     openScreen(): 0 | 1 {
-      if (G.app.isGameWon() !== 0) {
+      if (G.app.isGameWon()) {
         setCdMusicMode(MUSIC_MODE.VICTORY, 1);
         if (G.app.getCommObject() === 0) {
           const config = G.app.getConfig();
@@ -173,7 +173,7 @@ export class CGameEndScreen {
       if (!this.loadSurfaces()) {
         return 0;
       }
-      if (G.app.isGameWon() !== 0) {
+      if (G.app.isGameWon()) {
         playGameSound(MENU_SOUND.WIN_EFFECT, 0);
       } else {
         playGameSound(MENU_SOUND.LOSE_EFFECT, 0);
@@ -188,20 +188,20 @@ export class CGameEndScreen {
      * They go into backgroundSurface / buttonSurface / animSurface.
      */
     loadSurfaces(): 0 | 1 {
-      if (G.app.isGameWon() !== 0) {
+      if (G.app.isGameWon()) {
         this.backgroundSurface = loadPictureSurface("Pics\\GameWin.bmp");
       } else {
         this.backgroundSurface = loadPictureSurface("Pics\\GameOver.bmp");
       }
       if (this.backgroundSurface !== 0) {
-        if (G.app.isGameWon() !== 0) {
+        if (G.app.isGameWon()) {
           this.buttonSurface = loadPictureSurface("Pics\\GameWinB.bmp");
         } else {
           this.buttonSurface = loadPictureSurface("Pics\\GameOvBu.bmp");
         }
         const btnSurf = this.buttonSurface;
         if (btnSurf !== 0) {
-          if (G.app.isGameWon() !== 0) {
+          if (G.app.isGameWon()) {
             this.animSurface = loadPictureSurface("Pics\\GameWinA.bmp");
           } else {
             this.animSurface = loadPictureSurface("Pics\\GameOvAn.bmp");
@@ -279,7 +279,7 @@ export class CGameEndScreen {
      */
     private drawEndAnimation(backBuffer: Surface, srcRect: Rect) {
       if (this.animId === -1) {
-        if (G.app.isGameWon() !== 0) {
+        if (G.app.isGameWon()) {
           const tickMod = (readTickCount() | 0) % 10;
           if (tickMod > 3) {
             this.animId = (readTickCount() | 0) % 3;
@@ -307,7 +307,7 @@ export class CGameEndScreen {
         if ((tick | 0) > ((this.lastAnimTick + 250) | 0)) {
           this.animFrame = (this.animFrame + 1) | 0;
           if (this.animFrame > 5) {
-            if (G.app.isGameWon() !== 0) {
+            if (G.app.isGameWon()) {
               this.animId = -1;
             } else {
               this.animFrame = 0;
@@ -316,7 +316,7 @@ export class CGameEndScreen {
           this.lastAnimTick = readTickCount() >>> 0;
         }
         if (this.animId > -1) {
-          if (G.app.isGameWon() !== 0) {
+          if (G.app.isGameWon()) {
             if (this.animFrame === 3) {
               srcRect.left = 400;
             } else {

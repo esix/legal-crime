@@ -178,7 +178,7 @@ export class CBusinessBuilding extends CStaticObject {
           const localPlayer = this.world.getLocalPlayer();
           const own = this.owner as CPlayer;
           if (localPlayer === own) {
-            if (own.isAlive() !== 0) {
+            if (own.isAlive()) {
               this.world.removeFromCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
               const typeName = this.getTypeName();
               const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0);   // "'%s' is lost."

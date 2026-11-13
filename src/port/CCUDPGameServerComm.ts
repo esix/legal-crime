@@ -639,7 +639,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       }
       const { sequence, ackSequence } = packet.readHeader();
       this.releaseAckedPackets(ackSequence);
-      if (isSequenceAtOrBefore(sequence, this.receiveSequence) === 0) {
+      if (!isSequenceAtOrBefore(sequence, this.receiveSequence)) {
         let queued: CPacketAck | 0;
         const queue = this.receiveQueue;
         queued = queue.moveFirst();
@@ -682,7 +682,7 @@ export class CCUDPGameServerComm implements GameCommunication {
       const packet = queue.moveFirst();
       if (packet !== 0) {
         const inOrder = isSequenceAtOrBefore(packet.getSequence(), this.receiveSequence);
-        if (inOrder !== 0) {
+        if (inOrder) {
           queue.removeCurrent();
           return packet;
         }
@@ -745,12 +745,12 @@ export class CCUDPGameServerComm implements GameCommunication {
       const list = this.awaitingAckList;
       let packet = list.moveFirst();
       if (packet !== 0) {
-        if (isSequenceAtOrBefore(packet.getSequence(), ackSequence) !== 0) {
+        if (isSequenceAtOrBefore(packet.getSequence(), ackSequence)) {
           for (;;) {
             list.removeCurrent();
             packet = list.moveFirst();
             if (packet === 0) break;
-            if (isSequenceAtOrBefore(packet.getSequence(), ackSequence) === 0) break;
+            if (!isSequenceAtOrBefore(packet.getSequence(), ackSequence)) break;
           }
         }
       }

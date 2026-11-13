@@ -483,7 +483,7 @@ function moveOffCrowdedCell(character: CCharacter) {
   if (host.getKind() === KIND.CHARACTER) {
     return;
   }
-  if (isCellFreeOfIdleUnits(character, character.hostObject as CStaticObject) !== 0) {   // not KIND.CHARACTER: a static object
+  if (isCellFreeOfIdleUnits(character, character.hostObject as CStaticObject)) {   // not KIND.CHARACTER: a static object
     return;
   }
   const roll = randomBelow(4);
@@ -515,7 +515,7 @@ function findNeighbourRoad(character: CCharacter, startDir: number, requireFree:
     if (character.world.isCellInMapBounds(newPos)) {
       const neighbor = character.world.getStaticObjectAt(newPos);
       if (neighbor.getStructureKind() === STRUCTURE_KIND.ROAD) {
-        if (!requireFree || isCellFreeOfIdleUnits(character, neighbor) !== 0) {
+        if (!requireFree || isCellFreeOfIdleUnits(character, neighbor)) {
           return dir;
         }
       }

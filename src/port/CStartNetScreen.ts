@@ -128,7 +128,7 @@ export class CStartNetScreen {
         }
       }
       this.serverList = G.app.getServerList();
-      if (G.app.isListServerConnected() !== 0) {
+      if (G.app.isListServerConnected()) {
         this.isListServerConnected = 1;
       } else {
         this.isListServerConnected = 0;
@@ -609,7 +609,7 @@ export class CStartNetScreen {
     checkServerReachable(): void {
       G.app.getListCommunication();                       // kept: the original calls these two getters and
       G.app.getGameList();                                // ignores the results
-      if (G.app.isListServerConnected() !== 0) {
+      if (G.app.isListServerConnected()) {
         this.silentTickCount = 0;
         this.isListServerConnected = 1;
       } else {

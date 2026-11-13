@@ -196,7 +196,7 @@ export class CPlayer extends CGameObject {
       let doSub;
       if (this.canAfford(amount)) {
         doSub = true;
-      } else if (this.isAlive() === 0) {
+      } else if (!this.isAlive()) {
         doSub = false;
       } else if (this.netIncome >= 0) {
         doSub = true;
@@ -336,7 +336,7 @@ export class CPlayer extends CGameObject {
     // Original: sub_4310f6 at 0x4310f6
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
     spendFavoursFor(actionId: number): 0 | 1 {
-      if (this.hasFavoursFor(actionId) !== 0) {
+      if (this.hasFavoursFor(actionId)) {
         const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
         const body = FAVOUR_ACTIONS[actionId].body;   // the bribed body, 1..4
         // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4 (inside the 5-element
@@ -549,7 +549,7 @@ export class CPlayer extends CGameObject {
         0x62);
       // (The original has a copy of this code for each button.)
       for (const entry of RECRUIT_MENU_BUTTONS) {
-        if (this.hasFavoursFor(entry.favour) !== 0) {
+        if (this.hasFavoursFor(entry.favour)) {
           const dbl = FAVOUR_ACTIONS[entry.favour].points;
           const priceText = formatNumberWithSpaces(UNIT_TYPES[RECRUIT_SLOT_UNIT_TYPES[entry.slot]].cost);
           const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, entry.text);
@@ -583,7 +583,7 @@ export class CPlayer extends CGameObject {
      */
     orderRecruit(slot: number) {
       const alive = this.isAlive();
-      if (alive === 0) {
+      if (!alive) {
         return;
       }
       const base = this.findRecruitBase();

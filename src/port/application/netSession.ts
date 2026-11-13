@@ -77,7 +77,7 @@ export function startNetSession(app: CApp, isHost: number) {
 function hostNetSession(app: CApp): number {
     app.isJoinPending = 0;
     app.clearScreen(1, 0, 0);
-    if (app.shouldUseServerComm() !== 0) {
+    if (app.shouldUseServerComm()) {
         app.gameComm = new CCUDPGameServerComm().initCUDPGameServerComm();
     } else {
         app.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
@@ -87,7 +87,7 @@ function hostNetSession(app: CApp): number {
         return 4;
     }
     Sleep(COMM_SETUP_SLEEP_MS);
-    if (app.shouldUseServerComm() !== 0) {
+    if (app.shouldUseServerComm()) {
         const cfg = app.config;
         const port = int16(cfg.getServerPort());
         const host = cfg.getHostAddress();
@@ -246,7 +246,7 @@ export function tryJoinByAddress(app: CApp): void {
         if (slash >= 0) {
             app.hostAddress = app.hostAddress.slice(slash + 1);
         }
-        if (app.shouldUseServerComm() !== 0) {
+        if (app.shouldUseServerComm()) {
             app.gameComm = new CCUDPGameServerComm().initCUDPGameServerComm();
         } else {
             app.gameComm = new CCUDPGameCommunication().initCUDPGameCommunication();
@@ -257,7 +257,7 @@ export function tryJoinByAddress(app: CApp): void {
             return;
         }
         let startError;
-        if (app.shouldUseServerComm() !== 0) {
+        if (app.shouldUseServerComm()) {
             startError = comm.start(app.hostAddress, int16(app.hostPort));
         } else {
             const udpComm = comm as CCUDPGameCommunication;   // shouldUseServerComm() was 0 when it was created
@@ -555,7 +555,7 @@ function createHostWorld(app: CApp): number {
 function tellServersGameStarted(app: CApp) {
     const sessionId = (app.newGameScreen as CNewGameScreen).getRegisteredSessionId();
     const gameKey = (app.newGameScreen as CNewGameScreen).getRegisteredGameKey();
-    if ((gameKey | 0) !== -1 && (sessionId | 0) !== -1 && app.isListServerConnected() !== 0) {
+    if ((gameKey | 0) !== -1 && (sessionId | 0) !== -1 && app.isListServerConnected()) {
         const serverMsg = new CDatagram().initDatagram();
         serverMsg.buildListRemove(sessionId, gameKey);
         app.listServerLink.enqueuePacket(serverMsg);

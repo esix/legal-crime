@@ -49,7 +49,7 @@ export class CUnitOrderCommand extends CMovementCommand {
         if (!this.destination) {
           return 1;
         }
-        if (this.world.isInNetworkGame() === 0) {
+        if (!this.world.isInNetworkGame()) {
           const host = this.actor.getHostObject();
           if (host) {
             if (host.getKind() === KIND.COP) {

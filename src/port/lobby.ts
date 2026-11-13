@@ -243,7 +243,7 @@ export function addOrUpdatePlayer(playerList: CList<CLobbyPlayer>, packet: CData
 export function pruneAbsentPlayers(playerList: CList<CLobbyPlayer>): void {
     let item: CLobbyPlayer | 0 = playerList.moveFirst();
     while (item !== 0) {
-        if (item.isMarkedPresent() === 0) {
+        if (!item.isMarkedPresent()) {
             playerList.removeCurrent();
             item.destroy(1);
             item = playerList.moveFirst();

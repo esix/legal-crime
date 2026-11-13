@@ -194,7 +194,7 @@ function fillRivalBuildingButtons(building: CBusinessBuilding) {
     }
   }
   const localPlayer = building.world.getLocalPlayer() as CLocalPlayer;
-  if (localPlayer.hasFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK) === 0) {
+  if (!localPlayer.hasFavoursFor(FAVOUR.BROWNOUT_HALF_WEEK)) {
     return;
   }
   const block = building.parentBlock as CCityBlock;

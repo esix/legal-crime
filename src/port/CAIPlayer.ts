@@ -350,17 +350,17 @@ export class CAIPlayer extends CPlayer {
      * Thompson man, hit man, shotgun man or pistol man, the first whose recruit favour the player has; else thug.
      */
     chooseRecruitType() {
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN) !== 0) {
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN)) {
         return UNIT_TYPE.THOMPSON_MAN;
       }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN) !== 0) {
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN)) {
         return UNIT_TYPE.HITMAN;
       }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN) !== 0) {
+      if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN)) {
         return UNIT_TYPE.SHOTGUN_MAN;
       }
       const favours = this.hasFavoursFor(FAVOUR.RECRUIT_PISTOL_MAN);
-      return favours === 0 ? UNIT_TYPE.THUG : UNIT_TYPE.PISTOL_MAN;
+      return !favours ? UNIT_TYPE.THUG : UNIT_TYPE.PISTOL_MAN;
     }
 
     // Original: sub_461c40 at 0x461c40
@@ -584,7 +584,7 @@ export class CAIPlayer extends CPlayer {
       if (player !== 0) {
         const halfStrength = (strength / 2) | 0;
         do {
-          if (player !== this && player.isAlive() !== 0 && this.world.getLocalPlayer() === player) {
+          if (player !== this && player.isAlive() && this.world.getLocalPlayer() === player) {
             const localStrength = this.measureArmyStrength(player).strength;
             if (((localStrength + OUTGUNNED_MARGIN) | 0) > strength) {
               this.isOutgunned = 1;

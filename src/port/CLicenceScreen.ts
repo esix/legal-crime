@@ -228,7 +228,7 @@ export class CLicenceScreen {
       const mx = uint16(x);
       let i = 0;
       do {
-        if (this.numberInputs[i].containsPoint(mx, my) !== 0) {
+        if (this.numberInputs[i].containsPoint(mx, my)) {
           const focused = G.app.getFocusedWidget();
           if (focused !== 0) {
             focused.setFocused(0);

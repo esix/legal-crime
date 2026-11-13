@@ -435,7 +435,7 @@ export class CHotelHQ extends CStaticObject {
         const players = this.world.getCategoryList(WORLD_LIST.PLAYERS);
         let listed: CPlayer | 0 = players.seek(LIST_OP.FIRST, 0);
         while (listed !== 0) {
-          if (listed.isAlive() !== 0) {
+          if (listed.isAlive()) {
             listed.cutBribeTotals();
           }
           listed = players.seek(LIST_OP.NEXT, 0);

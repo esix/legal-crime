@@ -57,7 +57,7 @@ export class CTurnSyncTimer extends CGameObject {
       let result = 0;
       const code = int16(eventCode);
       if (code === TURN_SYNC_EVENT.PERIOD) {
-        if (this.world.isGameRunning() === 0) {
+        if (!this.world.isGameRunning()) {
           this.world.receiveNetworkCommand();
           return 0;
         }
