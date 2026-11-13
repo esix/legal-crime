@@ -4,20 +4,6 @@
 // are byte-identical except for the business name pointers, so one table serves every reader.
 
 // Unit types 0..12 (table at 0x484030, 0x34 bytes per type; copies at 0x480e1c, 0x490ed4, 0x4884f0 and 0x47fd5c).
-//   fireRate            shots per attack tick (float32); below 1 the unit fires every 1/fireRate ticks
-//   minDamageVsPerson / maxDamageVsPerson   damage range against people on foot
-//   minDamage / maxDamage                   damage range against anything else
-//   hitChance           percent
-//   maxHitPoints        hit points are a 16-bit field (CMapObject.adjustHitPoints): keep this at most 32767
-//   range               attack range in cells (float32)
-//   stepDuration        game time per movement step
-//   cost                recruit price
-//   salary              weekly salary; CCharacter.paySalaryAndHeal pays salary / 7 a day
-//   recruitTime         recruit duration
-//   attackRadius, scatterChance
-//   visionRadius        vision radius while standing / fighting; walkVisionRadius  while walking (what the radius
-//                       drives and its limits: the world/vision.ts header)
-//   reloadTime          game-time delay between shots; canFireFromCar  1 if the unit can shoot from a car
 // (bytes +0x10, +0x1a and +0x32 are never read.)
 // Unit strength is also set outside this table: the AI rates armies with its own UNIT_STRENGTH table (CAIPlayer.ts),
 // cops and HQs have fixed hit points (CCop.getMaxHitPoints, CHotelHQ.getMaxHitPoints), and a fortification shoots
@@ -54,23 +40,46 @@
 //     GODFATHER (CAIPlayer.ts), and the four THOMPSON_MAN passengers of a car in an episode file (episodeFile.ts).
 //   - episode files name unit types by number (the VCOND unit type conditions and the units, world/episodeFile.ts).
 export interface UnitType {
+    /** Shots per attack tick (float32); below 1 the unit fires every 1/fireRate ticks. */
     fireRate: number;
+    /** Lower end of the damage range against people on foot. */
     minDamageVsPerson: number;
+    /** Upper end of the damage range against people on foot. */
     maxDamageVsPerson: number;
+    /** Lower end of the damage range against anything else. */
     minDamage: number;
+    /** Upper end of the damage range against anything else. */
     maxDamage: number;
+    /** Hit chance in percent. */
     hitChance: number;
+    /** Hit points are a 16-bit field (CMapObject.adjustHitPoints): keep this at most 32767. */
     maxHitPoints: number;
+    /** Attack range in cells (float32). */
     range: number;
+    /** Game time per movement step. */
     stepDuration: number;
+    /** Recruit price. */
     cost: number;
+    /** Weekly salary; CCharacter.paySalaryAndHeal pays salary / 7 a day. */
     salary: number;
+    /** Recruit duration. */
     recruitTime: number;
+    /**
+     * Area of a shot: each shot of CMapObject.attack hits the square of cells within attackRadius - 1 of the target's
+     * cell.
+     */
     attackRadius: number;
+    /** Percent chance that the shot at a cell is re-aimed at a random neighbouring cell (CMapObject.attack). */
     scatterChance: number;
+    /**
+     * Vision radius while standing / fighting (what the radius drives and its limits: the world/vision.ts header).
+     */
     visionRadius: number;
+    /** Vision radius while walking. */
     walkVisionRadius: number;
+    /** Game-time delay between shots. */
     reloadTime: number;
+    /** 1 if the unit can shoot from a car. */
     canFireFromCar: number;
 }
 export const UNIT_TYPES: UnitType[] = [
@@ -164,30 +173,6 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 
 // Business types 0..160 (table at 0x47ddc0, 0x30 bytes per type; copies at 0x4862b8, 0x48ef38, 0x4817ec, 0x4737c0
 // and 0x4796b4).
-//   name           business name
-//   price          purchase price; it also picks the value tier, and so the permit, raid and demolish favours
-//                  (getBusinessValueTier in favours.ts)
-//   income         base income per week; a negative income is an upkeep the owner pays. A business really accrues
-//                  about 3.9% more (INCOME_WEEK_DIVISOR in CBusinessBuilding.ts); how the income is scaled: the
-//                  player/economy.ts header
-//   tier           size tier. A building keeps its tier: block cells ask for 1/2/3 (CCityBlock), a conversion needs an
-//                  equal tier and a re-roll asks for the same one, so the tier 4 rows (157, 159, 160) are never
-//                  reached. 0 matches any size only in pickRandomBusinessType; the menu and the AI test equality.
-//   illegalKind    ILLEGAL_KIND: 0 LEGAL, 1 BOOTLEGGING, 2 ENTERTAINMENT, 3 GAMBLING, 4 TROUBLESHOOTING, 5 SUPPORT
-//   maxHitPoints   16-bit, and not 0 (getRepairCost divides by it)
-//   baseRisk       never read
-//   upgradeTime    game time an upgrade to this type takes
-//   announcedOnConversion  2 = when another player converts to this type, the local player gets "%s founds a %s" and sees
-//                  the new type at once; otherwise the old type stays displayed until the building is next seen
-//                  (setBusinessType, displayedBusinessType)
-//   districtClass  DISTRICT_CLASS: 0 SLUM, 1 MIDDLE_CLASS, 2 CENTER, 3 ANY. ANY fits every district but has no permit
-//                  rung (PERMIT_FAVOURS), so it suits only legal and SUPPORT rows: a row of kind 1..4 with ANY fails
-//                  canOpenBusiness for everyone and is never offered.
-//   category       BUSINESS_CATEGORY: 0 LEGAL, 2 RACKET, 3 COLLECTION_CENTER, 4 TRAINING_CENTER, 7 FORTIFICATION (no
-//                  type uses 1, 5 or 6; a fortification shoots like UNIT_TYPE.PISTOL_MAN)
-//   needsFavour    nonzero: finishing an upgrade to this type costs FAVOUR.PERMIT_CENTER_TIER2 (word), on top of the
-//                  permit at its start. If that second payment fails the building locks up for good (an original bug,
-//                  see CUpgradeBusinessCommand's DONE); it affects the reachable rows 151, 156 and 158.
 // How a row enters the game (a row has no sprite, portrait or sound of its own: they come from category and
 // illegalKind, see business/drawing.ts and setSelected, and from tier and district, see getSpriteId):
 //   - Legal rows (42, all price 0, ANY, category 0): only through CCityBlock.pickRandomBusinessType, at map creation
@@ -215,17 +200,54 @@ export const COMMAND_BUTTON_SPRITES: number[][] = [
 //   - Income 0 stops a building's INCOME_SLOT and WEEKLY_RESET timers for good, even after it converts to a paying type
 //     (CBusinessBuilding.onTimerEvent).
 export interface BusinessType {
+    /** Business name. */
     name: string;
+    /**
+     * Purchase price; it also picks the value tier, and so the permit, raid and demolish favours
+     * (getBusinessValueTier in favours.ts).
+     */
     price: number;
+    /**
+     * Base income per week; a negative income is an upkeep the owner pays. A business really accrues about 3.9% more
+     * (INCOME_WEEK_DIVISOR in CBusinessBuilding.ts); how the income is scaled: the player/economy.ts header.
+     */
     income: number;
+    /**
+     * Size tier. A building keeps its tier: block cells ask for 1/2/3 (CCityBlock), a conversion needs an equal tier
+     * and a re-roll asks for the same one, so the tier 4 rows (157, 159, 160) are never reached. 0 matches any size
+     * only in pickRandomBusinessType; the menu and the AI test equality.
+     */
     tier: number;
+    /** ILLEGAL_KIND: 0 LEGAL, 1 BOOTLEGGING, 2 ENTERTAINMENT, 3 GAMBLING, 4 TROUBLESHOOTING, 5 SUPPORT. */
     illegalKind: number;
+    /** 16-bit, and not 0 (getRepairCost divides by it). */
     maxHitPoints: number;
+    /** Never read. */
     baseRisk: number;
+    /** Game time an upgrade to this type takes. */
     upgradeTime: number;
+    /**
+     * 2 = when another player converts to this type, the local player gets "%s founds a %s" and sees the new type at
+     * once; otherwise the old type stays displayed until the building is next seen (setBusinessType,
+     * displayedBusinessType).
+     */
     announcedOnConversion: number;
+    /**
+     * DISTRICT_CLASS: 0 SLUM, 1 MIDDLE_CLASS, 2 CENTER, 3 ANY. ANY fits every district but has no permit rung
+     * (PERMIT_FAVOURS), so it suits only legal and SUPPORT rows: a row of kind 1..4 with ANY fails canOpenBusiness for
+     * everyone and is never offered.
+     */
     districtClass: number;
+    /**
+     * BUSINESS_CATEGORY: 0 LEGAL, 2 RACKET, 3 COLLECTION_CENTER, 4 TRAINING_CENTER, 7 FORTIFICATION (no type uses 1, 5
+     * or 6; a fortification shoots like UNIT_TYPE.PISTOL_MAN).
+     */
     category: number;
+    /**
+     * Nonzero: finishing an upgrade to this type costs FAVOUR.PERMIT_CENTER_TIER2 (word), on top of the permit at its
+     * start. If that second payment fails the building locks up for good (an original bug, see
+     * CUpgradeBusinessCommand's DONE); it affects the reachable rows 151, 156 and 158.
+     */
     needsFavour: number;
 }
 export const BUSINESS_TYPES: BusinessType[] = [
@@ -559,14 +581,20 @@ export const BUSINESS_TYPE_COUNT = BUSINESS_TYPES.length;
 // Number of city block types (word at 0x47ca90).
 export const BLOCK_TYPE_COUNT = 38;
 
-// City block types 0..37 (table at 0x47c830, 0x10 bytes per type): width / height in cells, first sprite index,
-// district class, and the character grid (rows[y][x]): R/S road, F empty lot, B/C business (or residential), M/H
-// business, P police station, D residential, G/I special empty lots.
+// City block types 0..37 (table at 0x47c830, 0x10 bytes per type).
 export interface BlockType {
+    /** Width in cells. */
     width: number;
+    /** Height in cells. */
     height: number;
+    /** First sprite index. */
     spriteBase: number;
+    /** District class. */
     districtClass: number;
+    /**
+     * The character grid (rows[y][x]): R/S road, F empty lot, B/C business (or residential), M/H business, P police
+     * station, D residential, G/I special empty lots.
+     */
     rows: string[];
 }
 export const BLOCK_TYPES: BlockType[] = [
@@ -755,11 +783,13 @@ export const MAP_OBJECT_TAG_FREE_LOT = "FRPL";
 // Bribe money per favour point, per BRIBE_BODY (table at 0x488254).
 export const FAVOUR_POINT_PRICE: number[] = [1, 5000, 5000, 5000, 5000];
 
-// Favour actions 0..0x35 (table at 0x488268, 0xc bytes per entry), indexed by FAVOUR: the bribed body (BRIBE_BODY.ARMY
-// .. POLICE), the minimum bribe total for that body, and the favour points the action costs.
+// Favour actions 0..0x35 (table at 0x488268, 0xc bytes per entry), indexed by FAVOUR.
 export interface FavourAction {
+    /** The bribed body (BRIBE_BODY.ARMY .. POLICE). */
     body: number;
+    /** The minimum bribe total for that body. */
     minTotal: number;
+    /** The favour points the action costs. */
     points: number;
 }
 export const FAVOUR_ACTIONS: FavourAction[] = [
