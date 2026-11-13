@@ -16,12 +16,18 @@ import type { CDatagram } from "./classes.ts";
 
 /** CGameList.sortMode: the key the game sessions are sorted by (the start-net screen's column headers set it). */
 export const GAME_SORT = {
-    HOST_LOCATION: 0,             // host location, then host player name
-    VERSION: 1,                   // session version text
-    HOST_NAME: 2,                 // host player name, then host location
-    MAP_NAME: 3,                  // CGameSessionInfo.mapName (see the Assumption there)
-    DESCRIPTION: 4,               // CGameSessionInfo.description (see the Assumption there)
-    GAME_TYPE: 5,                 // game type name
+    /** Host location, then host player name. */
+    HOST_LOCATION: 0,
+    /** Session version text. */
+    VERSION: 1,
+    /** Host player name, then host location. */
+    HOST_NAME: 2,
+    /** CGameSessionInfo.mapName (see the Assumption there). */
+    MAP_NAME: 3,
+    /** CGameSessionInfo.description (see the Assumption there). */
+    DESCRIPTION: 4,
+    /** Game type name. */
+    GAME_TYPE: 5,
 } as const;
 
 // CGameList has no vtable; its member functions are methods of this class (create one with new CGameList()).

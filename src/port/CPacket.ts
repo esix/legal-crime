@@ -13,24 +13,42 @@ import { FACTORY_ID } from "./ids.ts";
 import { lengthPrefixed, storeMessage, storeText } from "./packets.ts";
 // </imports>
 
-// Control message types: the number after the "-1" of a text control message (getControlMessageType). They carry
-// the game setup and session traffic between the host and the joining players; netSession.processCommPackets, the new
-// game and join screens and the UDP communications dispatch on them.
+/**
+ * Control message types: the number after the "-1" of a text control message (getControlMessageType).
+ *
+ * They carry the game setup and session traffic between the host and the joining players;
+ * netSession.processCommPackets, the new game and join screens and the UDP communications dispatch on them.
+ */
 export const CONTROL_MSG = {
-    START_GAME: 0,                // the host starts the game; the joined players then build their world
-    JOIN_REQUEST: 1,              // no reader on the peer-to-peer comm: queued, then deleted by the setup screens. The
-                                  // real join is LINK_CONTROL_MSG.JOIN_REQUEST.
-    PLAYER_ID: 2,                 // the slot id the host gives a player
-    GAME_SETTINGS: 3,             // game type, max players, map, description, starting cash, option flag
-    PLAYER_INFO: 4,               // a setup roster player's slot, name, ready flag and client id
-    CHAT: 5,                      // sender and text
-    KICK_PLAYER: 6,               // the kicked player's slot id
-    NOTICE: 7,                    // a player's leaving notice: name, text, slot id
-    DROP_PLAYER: 8,               // a dropped player's id and the reason
-    TARGETED_CHAT: 9,             // sender and text, then the recipients' ids
-    GAME_FULL: 0xa,               // the game the player is joining has no free slot
-    PING: 0xb,                    // player id and send tick ...
-    PING_REPLY: 0xc,              // ... echoed back
+    /** The host starts the game; the joined players then build their world. */
+    START_GAME: 0,
+    /**
+     * No reader on the peer-to-peer comm: queued, then deleted by the setup screens. The real join is
+     * LINK_CONTROL_MSG.JOIN_REQUEST.
+     */
+    JOIN_REQUEST: 1,
+    /** The slot id the host gives a player. */
+    PLAYER_ID: 2,
+    /** Game type, max players, map, description, starting cash, option flag. */
+    GAME_SETTINGS: 3,
+    /** A setup roster player's slot, name, ready flag and client id. */
+    PLAYER_INFO: 4,
+    /** Sender and text. */
+    CHAT: 5,
+    /** The kicked player's slot id. */
+    KICK_PLAYER: 6,
+    /** A player's leaving notice: name, text, slot id. */
+    NOTICE: 7,
+    /** A dropped player's id and the reason. */
+    DROP_PLAYER: 8,
+    /** Sender and text, then the recipients' ids. */
+    TARGETED_CHAT: 9,
+    /** The game the player is joining has no free slot. */
+    GAME_FULL: 0xa,
+    /** Player id and send tick, echoed back in a PING_REPLY. */
+    PING: 0xb,
+    /** A PING's player id and send tick, echoed back. */
+    PING_REPLY: 0xc,
 } as const;
 
 // The readers' field scanners (the original repeats these loops inline). skipSpaces moves pos past the n-th space,

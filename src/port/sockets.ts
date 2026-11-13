@@ -29,13 +29,18 @@ export const AF_INET = 2;
 export const SOCK_DGRAM = 2;
 const FIONBIO = 0x8004667e;   // ioctlsocket command: set non-blocking mode
 
-// The UDP ports of the network channels (see the network map in CGameCommunication.ts).
+/** The UDP ports of the network channels (see the network map in CGameCommunication.ts). */
 export const NET_PORT = {
-    GAME: 0x2a08,                 // game traffic; the game comms bind it and the host listens on it
-    LIST_CLIENT: 0x29fe,          // the local port the list communication binds
-    LOCAL_LIST_SERVER: 0x31dc,    // the local list server (the config's LOCAL address)
-    DISCOVERY_SERVER: 0x31de,          // the discovery server (the list servers' ports come in DISCOVERY_LIST_SERVER)
-    LOBBY: 0x31df,                // the lobby chat server
+    /** Game traffic; the game comms bind it and the host listens on it. */
+    GAME: 0x2a08,
+    /** The local port the list communication binds. */
+    LIST_CLIENT: 0x29fe,
+    /** The local list server (the config's LOCAL address). */
+    LOCAL_LIST_SERVER: 0x31dc,
+    /** The discovery server (the list servers' ports come in DISCOVERY_LIST_SERVER). */
+    DISCOVERY_SERVER: 0x31de,
+    /** The lobby chat server. */
+    LOBBY: 0x31df,
 } as const;
 
 // The byte image of a SOCKADDR_IN, little-endian as the fields are stored: sinFamily, sinPort, sinAddr at +0, +2, +4,

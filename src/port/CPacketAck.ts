@@ -18,16 +18,25 @@ import { copySockAddr, writeSockAddr } from "./sockets.ts";
 import type { CCUDPGameCommunication, CList } from "./classes.ts";
 // </imports>
 
-// Link control message types: the number after the "-2" of a link control message (isLinkControlMessage,
-// parseControlType). They manage the connections of the UDP game communication (CCUDPGameCommunication
-// .dispatchControlPacket on the host and the joining side, CCUDPGameServerComm.applyControlPacket).
+/**
+ * Link control message types: the number after the "-2" of a link control message (isLinkControlMessage,
+ * parseControlType).
+ *
+ * They manage the connections of the UDP game communication (CCUDPGameCommunication.dispatchControlPacket on the host
+ * and the joining side, CCUDPGameServerComm.applyControlPacket).
+ */
 export const LINK_CONTROL_MSG = {
-    JOIN_REQUEST: 0xa,            // the real join: comm.start sends it; the host's admitJoiningPlayer makes the slot
-    JOIN_ACCEPTED: 0xb,           // the player id the host assigned
-    PLAYER_TABLE: 0xc,            // the slot count, then each slot's id and address
+    /** The real join: comm.start sends it; the host's admitJoiningPlayer makes the slot. */
+    JOIN_REQUEST: 0xa,
+    /** The player id the host assigned. */
+    JOIN_ACCEPTED: 0xb,
+    /** The slot count, then each slot's id and address. */
+    PLAYER_TABLE: 0xc,
     GAME_FULL: 0xd,
-    PLAYER_DROPPED: 0xe,          // the dropped player's id, the drop turn and the reason
-    RELAY: 0xf,                   // a turn packet relayed for a dropped player
+    /** The dropped player's id, the drop turn and the reason. */
+    PLAYER_DROPPED: 0xe,
+    /** A turn packet relayed for a dropped player. */
+    RELAY: 0xf,
 } as const;
 
 // vtable 0x48df48

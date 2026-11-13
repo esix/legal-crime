@@ -14,20 +14,32 @@ import { packPos } from "./pos.ts";
 import type { CPlayer, CWorld } from "../classes.ts";
 import type { ScanResult } from "../crt.ts";
 
-// The victory condition types of the episode file's VCOND lines (parseEpisodeFile). A new type needs a case in
-// parseVictoryConditionLines: an unknown type reads no fields, so the line's next field is read as the next label.
-// No section matches it, so the rest of the file is skipped without an error and the episode loads without its later
-// VCOND, UNIT, ALLIANCE and BRIBEADVANCE lines. A line with an extra field does the same.
+/**
+ * The victory condition types of the episode file's VCOND lines (parseEpisodeFile).
+ *
+ * A new type needs a case in parseVictoryConditionLines: an unknown type reads no fields, so the line's next field is
+ * read as the next label. No section matches it, so the rest of the file is skipped without an error and the episode
+ * loads without its later VCOND, UNIT, ALLIANCE and BRIBEADVANCE lines. A line with an extra field does the same.
+ */
 const VCOND_TYPE = {
-    NET_INCOME: 1,                  // CNetIncomeCondition
-    BUSINESS_COUNT: 2,              // CBusinessCountCondition
-    UNIT_TYPE_ELIMINATED: 3,        // CUnitTypeEliminatedCondition
-    RECRUIT_UNIT_TYPE: 4,           // CRecruitUnitTypeCondition
-    MARKET_SHARE: 5,                // CMarketShareCondition
-    CAPTURE_IN_DISTRICT: 6,         // CCaptureInDistrictCondition
-    REACH_LOCATION: 7,              // CReachLocationCondition
-    BUSINESSES_IN_AREA: 8,          // CBusinessesInAreaCondition
-    UNIT_TYPE_BELOW_COUNT: 9,       // CUnitTypeBelowCountCondition
+    /** CNetIncomeCondition. */
+    NET_INCOME: 1,
+    /** CBusinessCountCondition. */
+    BUSINESS_COUNT: 2,
+    /** CUnitTypeEliminatedCondition. */
+    UNIT_TYPE_ELIMINATED: 3,
+    /** CRecruitUnitTypeCondition. */
+    RECRUIT_UNIT_TYPE: 4,
+    /** CMarketShareCondition. */
+    MARKET_SHARE: 5,
+    /** CCaptureInDistrictCondition. */
+    CAPTURE_IN_DISTRICT: 6,
+    /** CReachLocationCondition. */
+    REACH_LOCATION: 7,
+    /** CBusinessesInAreaCondition. */
+    BUSINESSES_IN_AREA: 8,
+    /** CUnitTypeBelowCountCondition. */
+    UNIT_TYPE_BELOW_COUNT: 9,
 } as const;
 
 // Original: sub_43c2b1 at 0x43c2b1

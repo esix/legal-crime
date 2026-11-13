@@ -12,7 +12,8 @@ import type { CDatagram } from "./classes.ts";
 export const SERVER_SORT = {
     NAME: 0,
     COMMENT: 1,
-    NUMBER: 5,                    // the entry number, highest first
+    /** The entry number, highest first. */
+    NUMBER: 5,
 } as const;
 
 // CServerList has no vtable; its member functions are methods of this class (create one with new CServerList()).

@@ -27,74 +27,121 @@ import { TEXT_GROUP } from "./textGroups.ts";
 import { unportedHtonl, unportedHtons, unportedNtohl, unportedNtohs } from "./winsock.ts";
 // </imports>
 
-// Message types: the first payload word. The game talks to the discovery, licence, list and lobby chat servers ("Who is
-// who" in CGameCommunication.ts), never to a game host; the names say what the messages carry, as the senders and
-// readers use them.
+/**
+ * Message types: the first payload word.
+ *
+ * The game talks to the discovery, licence, list and lobby chat servers ("Who is who" in CGameCommunication.ts), never
+ * to a game host; the names say what the messages carry, as the senders and readers use them.
+ */
 export const DATAGRAM_TYPE = {
-    UNUSED_0: 0,                  // types 0, 2 and 3 are never built or read; the senders only route them
-    JOIN_REQUEST: 1,              // the session id and the client id, to the chosen record's address; no game client
-                                  // handles it, and HOST_ADDRESS answers (see CGameSessionInfo.getHostAddress)
+    /** Types 0, 2 and 3 are never built or read; the senders only route them. */
+    UNUSED_0: 0,
+    /**
+     * The session id and the client id, to the chosen record's address; no game client handles it, and HOST_ADDRESS
+     * answers (see CGameSessionInfo.getHostAddress).
+     */
+    JOIN_REQUEST: 1,
     UNUSED_2: 2,
     UNUSED_3: 3,
-    HOST_ADDRESS: 6,              // the chosen game's host name and port, the answer to a JOIN_REQUEST
+    /** The chosen game's host name and port, the answer to a JOIN_REQUEST. */
+    HOST_ADDRESS: 6,
     VERSION_TOO_OLD: 9,
-    GAME_DELETED: 0xa,            // the game the player is joining was removed
-    TICKER_MESSAGE: 0xb,          // a message for the net screen's ticker
-    LICENCE_REPLY: 0x15,          // the licence server's verdict: status word, client id, session id
-    LICENCE_CHECK: 0x16,          // a check word from the licence server ...
-    LICENCE_CHECK_REPLY: 0x17,    // ... answered with the word and the licence id
-    LOGOUT: 0x18,                 // licence id and session id, resent until LOGOUT_ACK arrives
+    /** The game the player is joining was removed. */
+    GAME_DELETED: 0xa,
+    /** A message for the net screen's ticker. */
+    TICKER_MESSAGE: 0xb,
+    /** The licence server's verdict: status word, client id, session id. */
+    LICENCE_REPLY: 0x15,
+    /** A check word from the licence server, answered by a LICENCE_CHECK_REPLY. */
+    LICENCE_CHECK: 0x16,
+    /** The answer to a LICENCE_CHECK: the word and the licence id. */
+    LICENCE_CHECK_REPLY: 0x17,
+    /** Licence id and session id, resent until LOGOUT_ACK arrives. */
+    LOGOUT: 0x18,
     LOGOUT_ACK: 0x19,
-    DISCOVERY_REQUEST: 0x28,      // version and usage counters: asks the discovery server for addresses
-    DISCOVERY_COUNTS: 0x29,       // how many list and licence server addresses follow
-    DISCOVERY_LIST_SERVER: 0x2a,         // one list server (name, host, port)
-    DISCOVERY_LICENCE_SERVER: 0x2b,       // one licence server (host, port)
-    LOBBY_JOIN: 0x3c,             // lobby messages carry a sequence number first; the lobby answers each with
-    LOBBY_LEAVE: 0x3d,            // a LOBBY_ACK
-    LOBBY_PLAYER: 0x3e,           // a lobby member's slot, name and location (also the keepalive)
-    LOBBY_CHAT: 0x3f,             // a chat line
+    /** Version and usage counters: asks the discovery server for addresses. */
+    DISCOVERY_REQUEST: 0x28,
+    /** How many list and licence server addresses follow. */
+    DISCOVERY_COUNTS: 0x29,
+    /** One list server (name, host, port). */
+    DISCOVERY_LIST_SERVER: 0x2a,
+    /** One licence server (host, port). */
+    DISCOVERY_LICENCE_SERVER: 0x2b,
+    // Lobby messages carry a sequence number first; the lobby answers each with a LOBBY_ACK.
+    LOBBY_JOIN: 0x3c,
+    LOBBY_LEAVE: 0x3d,
+    /** A lobby member's slot, name and location (also the keepalive). */
+    LOBBY_PLAYER: 0x3e,
+    /** A chat line. */
+    LOBBY_CHAT: 0x3f,
     LOBBY_ACK: 0x40,
-    KEEPALIVE: 0x64,              // to the list servers or the local list server every 120 s
-    LIST_SERVER_STATUS: 0x65,            // a list server's active flag and version
-    GAME_STARTED: 0x66,           // the player count of a game that starts, to the licence server
-    SERVER_LOGIN: 0x78,           // licence id, client id, player name, location; resent until SERVER_PRESENCE
-    SERVER_PRESENCE: 0x79,        // status word (1 online, 0 leaving); the server's reply adds the online count
-    LIST_RECORD: 0x7a,            // a game list record (its sub-word: 0 a game session, 1 a lobby chat server entry)
-    LIST_REMOVE: 0x7b,            // removes a game list record
-    GAME_REGISTERED: 0x7c,        // the session id and game key the server gave the game being hosted
-    GAME_ANNOUNCE: 0x7d,          // the game being hosted, for the game list
-    SERVER_ACK: 0x7e,             // acknowledges a message typed 0x78..0x7f by its sequence number
-    GAME_ANNOUNCE_WITH_HOST: 0x7f, // GAME_ANNOUNCE plus the host address and port
-    LICENCE_RESPONSE: 0x80,       // licence id, challenge and response
-    LICENCE_REQUEST: 0x85,        // licence id
-    LICENCE_CHALLENGE: 0x86,      // status word and challenge
+    /** To the list servers or the local list server every 120 s. */
+    KEEPALIVE: 0x64,
+    /** A list server's active flag and version. */
+    LIST_SERVER_STATUS: 0x65,
+    /** The player count of a game that starts, to the licence server. */
+    GAME_STARTED: 0x66,
+    /** Licence id, client id, player name, location; resent until SERVER_PRESENCE. */
+    SERVER_LOGIN: 0x78,
+    /** Status word (1 online, 0 leaving); the server's reply adds the online count. */
+    SERVER_PRESENCE: 0x79,
+    /** A game list record (its sub-word: 0 a game session, 1 a lobby chat server entry). */
+    LIST_RECORD: 0x7a,
+    /** Removes a game list record. */
+    LIST_REMOVE: 0x7b,
+    /** The session id and game key the server gave the game being hosted. */
+    GAME_REGISTERED: 0x7c,
+    /** The game being hosted, for the game list. */
+    GAME_ANNOUNCE: 0x7d,
+    /** Acknowledges a message typed 0x78..0x7f by its sequence number. */
+    SERVER_ACK: 0x7e,
+    /** GAME_ANNOUNCE plus the host address and port. */
+    GAME_ANNOUNCE_WITH_HOST: 0x7f,
+    /** Licence id, challenge and response. */
+    LICENCE_RESPONSE: 0x80,
+    /** Licence id. */
+    LICENCE_REQUEST: 0x85,
+    /** Status word and challenge. */
+    LICENCE_CHALLENGE: 0x86,
     // Posted by the list communication's network thread to its own incoming queue, for the screens:
-    CONNECT_STATUS: 0x100,        // progress word of the discovery and the licence check
-    LICENCE_UNVERIFIED: 0x101,    // no server answered
+    /** Progress word of the discovery and the licence check. */
+    CONNECT_STATUS: 0x100,
+    /** No server answered. */
+    LICENCE_UNVERIFIED: 0x101,
     LICENCE_INVALID: 0x102,
-    LICENCE_NOT_FOUND: 0x103,     // CApp handles it, but its builder (sub_43f2c0) has no callers
-    LICENCE_IN_USE: 0x104,        // another game with the same licence is running
+    /** CApp handles it, but its builder (sub_43f2c0) has no callers. */
+    LICENCE_NOT_FOUND: 0x103,
+    /** Another game with the same licence is running. */
+    LICENCE_IN_USE: 0x104,
 } as const;
 
-// The progress word of a CONNECT_STATUS message (the start-net screen shows it while it has no server reply).
+/** The progress word of a CONNECT_STATUS message (the start-net screen shows it while it has no server reply). */
 export const CONNECT_STATUS = {
-    SEARCHING: 0,                 // looking for servers (discovery)
-    AUTHENTICATING: 1,            // the licence check is running
-    TRYING_ANOTHER_SERVER: 2,     // the licence server did not answer; the next address is tried
-    REGISTERING: 3,               // the licence check is over; logging in to the list server
+    /** Looking for servers (discovery). */
+    SEARCHING: 0,
+    /** The licence check is running. */
+    AUTHENTICATING: 1,
+    /** The licence server did not answer; the next address is tried. */
+    TRYING_ANOTHER_SERVER: 2,
+    /** The licence check is over; logging in to the list server. */
+    REGISTERING: 3,
 } as const;
 
-// The status word of a LICENCE_REPLY (a LICENCE_CHALLENGE's status is 0 or an error).
+/** The status word of a LICENCE_REPLY (a LICENCE_CHALLENGE's status is 0 or an error). */
 export const LICENCE_STATUS = {
     OK: 0,
-    IN_USE: 2,                    // another game with the same licence is running
-    PENDING: 3,                   // wait: the final reply follows
+    /** Another game with the same licence is running. */
+    IN_USE: 2,
+    /** Wait: the final reply follows. */
+    PENDING: 3,
 } as const;
 
-// The sub-word of a LIST_RECORD / LIST_REMOVE message (readListRecordKind): which list the record belongs to.
+/** The sub-word of a LIST_RECORD / LIST_REMOVE message (readListRecordKind): which list the record belongs to. */
 export const LIST_RECORD_KIND = {
-    GAME_SESSION: 0,              // the game list (CGameList)
-    SERVER_ENTRY: 1,              // the lobby chat server list (CServerList)
+    /** The game list (CGameList). */
+    GAME_SESSION: 0,
+    /** The lobby chat server list (CServerList). */
+    SERVER_ENTRY: 1,
 } as const;
 
 // Payload layouts: the payload offset of each field, by message type. Numbers are in network byte order; a word is
