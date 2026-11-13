@@ -44,7 +44,7 @@ export class CStealCommand extends CUnitOrderCommand {
      * At its owner's HQ or collection centre: hands the carried money to the owner (with a message for the local
      * player).
      *
-     * Part of finishCommand in the original.
+     * Split from: CStealCommand.finishCommand (sub_42f6e0).
      */
     depositCarriedMoney() {
       const destination = this.destination as CMapObject;
@@ -78,7 +78,7 @@ export class CStealCommand extends CUnitOrderCommand {
      * At another player's business or HQ: takes the business's income or all the HQ owner's cash and carries it,
      * telling the local player when its thief stole or it was robbed.
      *
-     * Part of finishCommand in the original.
+     * Split from: CStealCommand.finishCommand (sub_42f6e0).
      */
     stealFromDestination() {
       let amount = 0;

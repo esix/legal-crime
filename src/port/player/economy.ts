@@ -106,8 +106,9 @@ export function recomputeEconomy(player: CPlayer) {
 }
 
 /**
- * recomputeEconomy: subtracts the salaries of the player's characters from net and adds them to salaryExpenses;
- * returns net.
+ * Subtracts the salaries of the player's characters from net and adds them to salaryExpenses; returns net.
+ *
+ * Split from: recomputeEconomy (sub_430c30).
  */
 function addSalaries(player: CPlayer, net: number) {
   const characters = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
@@ -122,11 +123,13 @@ function addSalaries(player: CPlayer, net: number) {
 }
 
 /**
- * recomputeEconomy: for each of the player's counted businesses, adds its income to net and grossIncome, and its income
- * without the owner bonus and 1 to kindIncome and kindBuildingCount of its illegal kind; totalPropertyValue becomes the
- * sum over all the player's businesses.
+ * For each of the player's counted businesses, adds its income to net and grossIncome, and its income without the owner
+ * bonus and 1 to kindIncome and kindBuildingCount of its illegal kind; totalPropertyValue becomes the sum over all the
+ * player's businesses.
  *
  * Returns net.
+ *
+ * Split from: recomputeEconomy (sub_430c30).
  */
 function addBusinessIncome(player: CPlayer, net: number) {
   player.totalPropertyValue = 0;
@@ -163,8 +166,10 @@ function addBusinessIncome(player: CPlayer, net: number) {
 }
 
 /**
- * recomputeEconomy: each kind's market share (kindMarketShare, against all players' kindIncome) and its market share
- * and building count income multiplier (kindIncomeMultiplier).
+ * Computes each kind's market share (kindMarketShare, against all players' kindIncome) and its market share and
+ * building count income multiplier (kindIncomeMultiplier).
+ *
+ * Split from: recomputeEconomy (sub_430c30).
  */
 function computeMarketShares(player: CPlayer) {
   const totals = new Int32Array(MARKET_KIND_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
@@ -194,8 +199,10 @@ function computeMarketShares(player: CPlayer) {
 }
 
 /**
- * recomputeEconomy: multipliers 1 for LEGAL and TROUBLESHOOTING, then for every kind but LEGAL the rumour,
+ * Sets the multipliers to 1 for LEGAL and TROUBLESHOOTING, then applies for every kind but LEGAL the rumour,
  * investigation and legalization factors.
+ *
+ * Split from: recomputeEconomy (sub_430c30).
  */
 function applyIncomeFactors(player: CPlayer) {
   player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = 1;

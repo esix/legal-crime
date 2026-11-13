@@ -119,7 +119,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     /**
      * With params[0] set, spends the favour of the target's RAID_FAVOURS rung; false when the raid is refused.
      *
-     * Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
+     * Split from: CPoliceRaidCommand.onTimerEvent (sub_445d72), the FACTORY_EVENT.EXECUTE case.
      */
     private payRaidFavours(): boolean {
       if (this.param(0) !== 0) {
@@ -144,7 +144,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
     /**
      * Sends the raid to the target business and spawns its police car at the nearest station, siren on.
      *
-     * Part of onTimerEvent (FACTORY_EVENT.EXECUTE) in the original.
+     * Split from: CPoliceRaidCommand.onTimerEvent (sub_445d72), the FACTORY_EVENT.EXECUTE case.
      */
     private startRaid() {
       const business = this.destination as CBusinessBuilding;

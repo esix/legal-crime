@@ -70,7 +70,7 @@ const RELATION_TABLE_SIZE = 16;
 /**
  * True if the command is a recruit command (CRecruitCommand: its factory id is FACTORY_ID.RECRUIT).
  *
- * Helper (not an original function): the test the original writes out at each place.
+ * Helper (not an original function). The original writes the test out at each place.
  */
 export function isRecruitCommand(command: CCommand): boolean {
   return command.getFactoryId() === FACTORY_ID.RECRUIT;
@@ -79,8 +79,9 @@ export function isRecruitCommand(command: CCommand): boolean {
 /**
  * True if the building runs no command, or a recruit command: it can be (or stay) the recruit base.
  *
- * Helper (not an original function): the test the original writes out at each place. Asks for the building's current
- * command, and if there is one, asks again and tests it with isRecruitCommand.
+ * Asks for the building's current command, and if there is one, asks again and tests it with isRecruitCommand.
+ *
+ * Helper (not an original function). The original writes the test out at each place.
  */
 export function isIdleOrRecruiting(building: CHotelHQ | CBusinessBuilding): boolean {
   if (building.getCurrentCommand() === 0) {
@@ -177,8 +178,9 @@ export class CPlayer extends CGameObject {
     }
 
     /**
-     * Helper (not an original function): the x87 expression that addIncome computes three times per body: the body's
-     * share of the bribe pool, bribeShares[body] * pool / PERCENT, kept at x87 precision.
+     * Returns the body's share of the bribe pool, bribeShares[body] * pool / PERCENT, kept at x87 precision.
+     *
+     * Split from: CPlayer.addIncome (sub_430790), an x87 expression it computes three times per body.
      */
     private bribeShareOfPool(body: number, poolF32: number): X87 {
       return div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)), fromDouble(PERCENT));
@@ -385,11 +387,13 @@ export class CPlayer extends CGameObject {
     }
 
     /**
-     * Helper (not an original function): the table search that setRelation and getRelation each have a copy of.
-     *
      * Returns the index of otherId's entry, else of the first empty entry, else RELATION_TABLE_SIZE.
+     *
      * Original bug: after a full table's last entry both copies read the word past it, the low word of
      * timedEffectTimes[0]. Either outcome of that compare ends the search the same way, so the port does not read it.
+     *
+     * Split from: CPlayer.setRelation (sub_431142) and getRelation (sub_4311c3), which each have a copy of the table
+     * search.
      */
     private findRelationSlot(otherId: number) {
       for (let idx = 0; idx < RELATION_TABLE_SIZE; idx++) {
@@ -489,9 +493,9 @@ export class CPlayer extends CGameObject {
     }
 
     /**
-     * Helper (not an original function): the two search loops of findRecruitBase.
-     *
      * Walks the list from its head and returns the first building that passes isCandidate and isIdleOrRecruiting, or 0.
+     *
+     * Split from: CPlayer.findRecruitBase (sub_431e63), its two search loops.
      */
     private findFirstBase(buildings: CObList<CHotelHQ | CBusinessBuilding>,
         isCandidate: (candidate: CHotelHQ | CBusinessBuilding) => boolean): CHotelHQ | CBusinessBuilding | 0 {

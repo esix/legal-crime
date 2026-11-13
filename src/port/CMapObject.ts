@@ -63,7 +63,11 @@ export abstract class CMapObject extends CGameObject {
       return this.owner;
     }
 
-    /** Helper (not an original function): whether the local player owns this object (reads owner, not getOwner()). */
+    /**
+     * True if the local player owns this object (reads owner, not getOwner()).
+     *
+     * Helper (not an original function).
+     */
     isOwnedByLocalPlayer(): boolean {
       return this.world.getLocalPlayer() === this.owner;
     }

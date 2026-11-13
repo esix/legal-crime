@@ -95,8 +95,13 @@
 //   not turn these into `this.m()` or `super.m()`. Some direct calls target a method that nothing overrides
 //   (CCommand.allocArgLists, CPlayer.setBribeShare); they behave as `this.m()` would.
 // "Original: sub_xxxxxx at 0xADDR" before a function or method names the function of Capone.exe it ports; a class
-//   header gives the original vtable and size. Keep these lines. Most code without one is a helper of the port; the
-//   exceptions are pieces of an original function split up for the host (winMainBegin / winMainPump / winMainEnd).
+//   header gives the original vtable and size. Keep these lines. Code without one is a piece split from an original
+//   function (winMainBegin / winMainPump / winMainEnd are WinMain split up for the host) or a helper of the port.
+//   Where its JSDoc says which, the summary says what the code does and the last paragraph gives the provenance in
+//   one fixed form: `Split from: X (sub_xxxxxx).` for a piece of the original function X (`Split from: X (sub_a) and
+//   Y (sub_b), which each have a copy.` for code the original repeats), with any detail (a block address, a part
+//   number, the piece it comes by way of) in the same paragraph; `Helper (not an original function).` for code of
+//   the port's own, optionally followed by one sentence.
 // Doc comments: a function or method has one descriptive comment, right after its "Original:" line (which stays a
 //   `//` line, first). The target form is a JSDoc: the summary sentence, then, after a blank ` *` line, the details,
 //   port notes and cross-references, if any. IDE hovers show only the JSDoc, so never put a `//` paragraph next to

@@ -69,7 +69,7 @@ export function scanSurroundings(character: CCharacter): void {
 /**
  * Riding in a car, the unit takes the car's position; a unit held by a cop does not scan (returns false).
  *
- * Part of scanSurroundings in the original.
+ * Split from: scanSurroundings (sub_42aa86).
  */
 function followHost(character: CCharacter): boolean {
   let host = character.getHostObject();
@@ -86,7 +86,7 @@ function followHost(character: CCharacter): boolean {
 /**
  * Recomputes the vision mask when the unit's cell or vision radius changed.
  *
- * Part of scanSurroundings in the original.
+ * Split from: scanSurroundings (sub_42aa86).
  */
 function updateVisionMask(character: CCharacter) {
   let rebuild = character.visionCenterX !== posX(character.mobileCellPos);
@@ -109,7 +109,7 @@ function updateVisionMask(character: CCharacter) {
  * Walks the cells of the vision square: reveals what the unit sees (for the local player, or for an informant) and
  * finds the nearest enemy cell object and the nearest target units in and out of combat.
  *
- * Part of scanSurroundings in the original.
+ * Split from: scanSurroundings (sub_42aa86).
  */
 function findTargets(character: CCharacter): ScanTargets {
   const found: ScanTargets = { nearestEnemy: 0, nearestFighter: 0, nearestCellObj: 0, enemyDist: FAR_DISTANCE, fighterDist: FAR_DISTANCE };
@@ -215,7 +215,7 @@ function findTargets(character: CCharacter): ScanTargets {
  * A unit counts as a target if it is an enemy or ownerless, or, for an ownerless scanner, if it has an owner. (The
  * calls are made in the original's order: getOwner, getRelation, getOwner.)
  *
- * Part of findTargets in the original.
+ * Split from: scanSurroundings (sub_42aa86), by way of findTargets.
  */
 function isScanTarget(character: CCharacter, unit: CMapObject): boolean {
   if (character.owner !== 0) {
@@ -240,10 +240,12 @@ function isScanTarget(character: CCharacter, unit: CMapObject): boolean {
 const ORDER_TARGET = null;
 
 /**
- * Part of steerByCurrentCommand in the original, which repeats it for every engagement: sets the targeting flags
- * (mode null: getDefaultOrderMode(), called after the isAutoTargeting store), cancels the current command, then
- * attacks the target or, with viaOrder, orders an attack on it (issueAttackOrder). ORDER_TARGET reads
- * character.orderTarget after the cancel, as the original does.
+ * Sets the targeting flags (mode null: getDefaultOrderMode(), called after the isAutoTargeting store), cancels the
+ * current command, then attacks the target or, with viaOrder, orders an attack on it (issueAttackOrder).
+ *
+ * ORDER_TARGET reads character.orderTarget after the cancel, as the original does.
+ *
+ * Split from: scanSurroundings (sub_42aa86), by way of steerByCurrentCommand, which repeats it for every engagement.
  */
 function engage(character: CCharacter, autoTargeting: number, mode: number | null, target: CMapObject | typeof ORDER_TARGET, viaOrder: boolean) {
   character.isAutoTargeting = autoTargeting;
@@ -262,7 +264,7 @@ function engage(character: CCharacter, autoTargeting: number, mode: number | nul
  * directs: it may attack (cancelling the command) or order an attack. Returns true when that ends the scan; false
  * when the unit has no such command or a mode outside 0..4, and acts on its own initiative instead.
  *
- * Part of scanSurroundings in the original.
+ * Split from: scanSurroundings (sub_42aa86).
  */
 function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 0, nearestCellObj: CStaticObject | 0): boolean {
   const command = character.currentCommand;
@@ -362,7 +364,7 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
  * Without a steering command: attacks the order target or the nearest enemy unit in range, orders an attack on a
  * nearer enemy (per orderMode), or else steps off a crowded cell and stands.
  *
- * Part of scanSurroundings in the original.
+ * Split from: scanSurroundings (sub_42aa86).
  */
 function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, nearestFighter: CCharacter | 0) {
   const orderTarget = character.orderTarget;

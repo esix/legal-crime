@@ -379,7 +379,7 @@ export class CWorld {
      * parent block, if it has one. The new object then gets the parent block of the last object found (or none,
      * setParentBlock) and joins it (addOccupant).
      *
-     * Part of registerObject in the original.
+     * Split from: CWorld.registerObject (sub_43a990).
      */
     private stampFootprint(placed: CStaticObject) {
         let block: CCityBlock | 0 = 0;
@@ -1133,7 +1133,8 @@ export class CWorld {
     /**
      * Starts the turn bookkeeping: sync phase 0, one player, no acks, local turn not done, session id 0.
      *
-     * Part of every constructor (the original repeats the code in each), after localPlayerNumber.
+     * Split from: CWorld.initHostWorld (sub_43a100), initJoiningWorld (sub_43a365) and initSinglePlayerWorld
+     * (sub_43a5a7): every constructor repeats the code, after localPlayerNumber.
      */
     private initTurnState() {
         this.syncPhase = 0;
@@ -1146,7 +1147,7 @@ export class CWorld {
     /**
      * Creates the command streams of a network game on the comm: commandInput, then commandOutput.
      *
-     * Part of initHostWorld and initJoiningWorld (the original repeats the code in each).
+     * Split from: CWorld.initHostWorld (sub_43a100) and initJoiningWorld (sub_43a365), which each have a copy.
      */
     private createCommandStreams(comm: GameCommunication | 0) {
         const input = new CGameInput_Packet().initGameInputPacket(this, comm as GameCommunication);
@@ -1357,7 +1358,11 @@ export function destroyWorldObListArray(obLists: CObList<CGameObject | CVictoryC
     return;
 }
 
-/** Part of removePlayerAndCheckVictory: the number of living players (a 16-bit counter). */
+/**
+ * Counts the living players (a 16-bit counter).
+ *
+ * Split from: CWorld.removePlayerAndCheckVictory (sub_43b711).
+ */
 function countLivingPlayers(players: CObList<CPlayer>) {
     let count = 0;
     let player = players.seek(LIST_OP.FIRST, 0);
@@ -1371,10 +1376,12 @@ function countLivingPlayers(players: CObList<CPlayer>) {
 }
 
 /**
- * Part of removePlayerAndCheckVictory: whether a living player is an ENEMY of another (in either direction).
+ * Returns whether a living player is an ENEMY of another (in either direction).
  *
  * Each pass tests the next living candidate against every living player. The inner loop moves the same list cursor, so
  * each pass seeks the candidate again from the start of the list.
+ *
+ * Split from: CWorld.removePlayerAndCheckVictory (sub_43b711).
  */
 function anyLivingEnemies(players: CObList<CPlayer>) {
     let firstIndex = 0;
@@ -1400,7 +1407,9 @@ function anyLivingEnemies(players: CObList<CPlayer>) {
 }
 
 /**
- * Part of removePlayerAndCheckVictory: the first living player at or after list index firstIndex (or 0), and its index.
+ * Returns the first living player at or after list index firstIndex (or 0), and its index.
+ *
+ * Split from: CWorld.removePlayerAndCheckVictory (sub_43b711).
  */
 function seekLivingPlayerFrom(players: CObList<CPlayer>, firstIndex: number): [CPlayer | 0, number] {
     let index = 0;                      // 16-bit list index

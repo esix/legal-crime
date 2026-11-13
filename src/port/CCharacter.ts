@@ -294,7 +294,7 @@ export class CCharacter extends CMobileObject {
      * owner (the local player hears its resign voice); a collector waits a day instead. Then heals 10% of the maximum
      * hit points once a day has passed since the last hit.
      *
-     * Part of onTimerEvent (CHARACTER_EVENT.PAY_SALARY) in the original.
+     * Split from: CCharacter.onTimerEvent (sub_42a535), the CHARACTER_EVENT.PAY_SALARY case.
      */
     paySalaryAndHeal() {
       if (this.owner === 0) {

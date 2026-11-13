@@ -84,7 +84,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     /**
      * Heads for the next income business of the block, rescanning it from the start once; retires if none is left.
      *
-     * Part of finishCommand in the original (the blocks at 0x428ec2 and 0x428f20, which do the same).
+     * Split from: CCollectorCommand.finishCommand (sub_428d62), the blocks at 0x428ec2 and 0x428f20, which do the same.
      */
     scheduleNextBusinessOrRetire() {
       this.destination = this.findNextIncomeBusinessInBlock();
@@ -102,7 +102,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     /**
      * Schedules the next movement step one game hour (getMinutesPerHour()) from now.
      *
-     * Part of finishCommand in the original (0x428f90 and its inline copies).
+     * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428f90 and its inline copies.
      */
     scheduleNextStep() {
       const now = this.world.getGameTimeValue();
@@ -113,7 +113,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
     /**
      * Retires the collector: frees its record in the block, finishes the order and removes the unit.
      *
-     * Part of finishCommand in the original (0x428f42).
+     * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428f42.
      */
     retire() {
       const owner = this.actor.getOwner();
@@ -125,9 +125,9 @@ export class CCollectorCommand extends CUnitOrderCommand {
     }
 
     /**
-     * The collector died: tells the block, then finishes the order.
+     * Tells the block that the collector died, then finishes the order.
      *
-     * Part of finishCommand in the original (0x428fcc).
+     * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428fcc.
      */
     reportCollectorLost() {
       this.collectionBlock.onCollectorLost(this.actor);
@@ -138,7 +138,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
      * At a cash depot: hands the carried money to the owner, heals the collector fully and starts the next round
      * at the first income business of the block (or retires if there is none).
      *
-     * Part of finishCommand in the original (0x428fe6).
+     * Split from: CCollectorCommand.finishCommand (sub_428d62), the block at 0x428fe6.
      */
     depositAndStartNextRound() {
       const money = this.actor.getCarriedMoney();

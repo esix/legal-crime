@@ -465,11 +465,13 @@ export class CHotelHQ extends CStaticObject {
     }
 
     /**
-     * Helper (not an original function): a LEGALIZE_* command of onObjectAction, the same code for each of
-     * the three kinds.
-     *
      * Legalizes the kind's next level (0 → 1 → 2 → 3) if the sender can pay its LEGALIZE_FAVOURS entry, and announces
-     * it. The original tests the levels in order, reading the level again before each test.
+     * it.
+     *
+     * The original tests the levels in order, reading the level again before each test.
+     *
+     * Split from: CHotelHQ.onObjectAction (sub_415ff0), a LEGALIZE_* command, the same code for each of the three
+     * kinds.
      */
     legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
       for (let level = 0; level < 3; level++) {

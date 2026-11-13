@@ -92,9 +92,10 @@ export function runTimedFavourEffects(player: CPlayer) {
 /**
  * Picks a random other player of the list (or 0) for the FBI reports.
  *
- * Part of runTimedFavourEffects (sub_431542; the original has a copy in the REVEAL_BUSINESS and REVEAL_GANGSTER
- * cases). Walks the player list from its start, skipping this player, until it has passed 20..39 (clock()) other
- * players; the list cursor wraps to 0 after the last player and the walk then restarts at the first.
+ * Walks the player list from its start, skipping this player, until it has passed 20..39 (clock()) other players; the
+ * list cursor wraps to 0 after the last player and the walk then restarts at the first.
+ *
+ * Split from: runTimedFavourEffects (sub_431542), which has a copy in the REVEAL_BUSINESS and REVEAL_GANGSTER cases.
  */
 function pickRandomRival(player: CPlayer, players: CObList<CPlayer>): CPlayer | 0 {
   let count = 0;
