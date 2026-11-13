@@ -62,6 +62,10 @@ const REPAIR_COST_FACTOR = 0.5;
 // Hit points a business below its maximum regains at each hourly BUSINESS_EVENT.SCAN, unless it is owned and illegal.
 // A repair (CRepairCommand, REPAIR_STEP_HP) adds the same amount per hour on its own schedule.
 const SCAN_HEAL_HP = 5;
+// Mouse hit-test heights of a seen business (getPickHeight): how far above its cell's screen position, in pixels, a
+// click still picks it (the pick walk in gameScreen/mapView.ts). A business with no owner is lower than an owned one.
+const NO_OWNER_PICK_HEIGHT = 28;
+const OWNED_PICK_HEIGHT = 44;
 
 export class CBusinessBuilding extends CStaticObject {
     businessName = "";                  // +0x44 int8[100]
@@ -883,14 +887,17 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4234d0 at 0x4234d0
-    /** The mouse hit-test height: 0 while unseen, 28 for a business with no owner, else 44. */
+    /**
+     * The mouse hit-test height: 0 while unseen, NO_OWNER_PICK_HEIGHT for a business with no owner, else
+     * OWNED_PICK_HEIGHT.
+     */
     getPickHeight() {
       if (this.localRelation === RELATION.UNSEEN) {
         return 0;
       }
-      let height = 28;
+      let height = NO_OWNER_PICK_HEIGHT;
       if (this.localRelation !== RELATION.NO_OWNER) {
-        height = 44;
+        height = OWNED_PICK_HEIGHT;
       }
       return height;
     }

@@ -30,6 +30,9 @@ const HOTEL_NAMES = [
 const ACTION_RANGE = 2.1;
 // An HQ's hit points (getMaxHitPoints); not from a table.
 const HQ_MAX_HIT_POINTS = 1300;
+// Mouse hit-test height of a seen HQ (getPickHeight): how far above its cell's screen position, in pixels, a click
+// still picks it (the pick walk in gameScreen/mapView.ts).
+const HQ_PICK_HEIGHT = 55;
 /** Timer event codes of CHotelHQ (onTimerEvent does not read the code). */
 const HQ_EVENT = {
     /** The periodic scan. */
@@ -389,11 +392,11 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415fd0 at 0x415fd0
-    /** The mouse hit-test height: 55 once seen, 0 while unseen. */
+    /** The mouse hit-test height: HQ_PICK_HEIGHT once seen, 0 while unseen. */
     getPickHeight() {
       let height = 0;
       if (this.localRelation !== RELATION.UNSEEN) {
-        height = 55;
+        height = HQ_PICK_HEIGHT;
       }
       return height;
     }

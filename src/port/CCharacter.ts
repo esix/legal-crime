@@ -142,6 +142,10 @@ const NO_VOICE_YET_TICK = -1000;
 const HEAL_FRACTION = 0.10000000149011612;
 // Hit chance factor when shooting from a car (float32 0.2).
 const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
+// Mouse hit-test height of a unit (getPickHeight): how far above its cell's screen position, in pixels, a click still
+// picks it (the pick walk in gameScreen/mapView.ts), and how far below a rubber band's bottom edge a unit's position
+// may lie and still be selected by it (gameScreen/mouse.ts).
+const UNIT_PICK_HEIGHT = 30;
 // Dying units: the vision radius is visionRadius multiplied by (DEATH_END_STATE - actionState) / DEATH_STATE_SPAN
 // (float32), which falls from 1 at ACTION_STATE.DYING_FIRST towards 0 at ACTION_STATE.GONE (27 and 15).
 const DEATH_END_STATE = ACTION_STATE.GONE;
@@ -977,7 +981,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42e600 at 0x42e600
     getPickHeight() {
-      return 30;
+      return UNIT_PICK_HEIGHT;
     }
 
 }
