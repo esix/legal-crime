@@ -94,7 +94,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_420e50 at 0x420e50
-    /** Also makes the displayed business type the real one. */
+    /** Updates the local relation (CMapObject.updateRelation), then makes the displayed business type the real one. */
     updateRelation() {
       super.updateRelation();
       const type = this.businessType;
@@ -767,7 +767,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423800 at 0x423800
-    /** Also records the time of the damage. */
+    /** Adjusts the hit points (CMapObject.adjustHitPoints), then records the time of the damage. */
     adjustHitPoints(delta: number, source: CMapObject | 0) {
       super.adjustHitPoints(delta, source);
       this.lastDamageTime.setValue(this.world.getGameTimeValue());
@@ -936,7 +936,11 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /**
-     * The vtable slot +0x1a0 (arrestSlot) that CCharacter fills with arrest; CCop.arrestTarget calls it through it.
+     * Runs getDistrictIncomeFactor's district lookup, then throws where the original's store through the result pointer
+     * faults.
+     *
+     * This is the vtable slot +0x1a0 (arrestSlot) that CCharacter fills with arrest; CCop.arrestTarget calls it through
+     * it.
      *
      * Here the slot holds getDistrictIncomeFactor (sub_420e70), which stores its result through a float* argument.
      * CCop.arrestTarget is its only caller and passes 0x1b (the sound id left on the stack), so the original writes to

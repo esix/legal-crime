@@ -24,13 +24,21 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     }
 
     // Original: sub_402782 at 0x402782
-    /** vtable slot +0x154; this is never read. */
+    /**
+     * Returns the business type's base income, BUSINESS_TYPES[businessType].income.
+     *
+     * vtable slot +0x154; this is never read.
+     */
     computeIncomeForType(businessType: number) {
       return BUSINESS_TYPES[businessType].income;
     }
 
     // Original: sub_402795 at 0x402795
-    /** vtable slot +0x10; shiftHeld is never read. */
+    /**
+     * Clears the large HUD buttons and draws the building's sprite (getSpriteId) at HUD_PORTRAIT.
+     *
+     * vtable slot +0x10; shiftHeld is never read.
+     */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
       clearLargeHudButtons();
       const spriteId = this.getSpriteId();
@@ -38,19 +46,31 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     }
 
     // Original: sub_4027d6 at 0x4027d6
-    /** vtable slot +0xbc; reads neither this nor its argument. */
+    /**
+     * Does nothing.
+     *
+     * vtable slot +0xbc; reads neither this nor its argument.
+     */
     issueHudCommand(commandId: number) {
       return;
     }
 
     // Original: sub_402776 at 0x402776
-    /** vtable slot +0x2c; reads neither this nor its argument. */
+    /**
+     * Does nothing and returns 1.
+     *
+     * vtable slot +0x2c; reads neither this nor its argument.
+     */
     onTimerEvent(eventCode: number) {
       return 1;
     }
 
     // Original: sub_402d70 at 0x402d70
-    /** vtable slot +0x158. */
+    /**
+     * Returns STRUCTURE_KIND.RESIDENTIAL_2.
+     *
+     * vtable slot +0x158.
+     */
     getStructureKind() {
       return STRUCTURE_KIND.RESIDENTIAL_2;
     }
