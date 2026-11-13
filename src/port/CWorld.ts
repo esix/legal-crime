@@ -152,6 +152,8 @@ export class CWorld {
     eventsPerTickBudget = 0;                                                                                       // +0x506 runSchedulerTick's per-tick event quota
     episodeIndex = 0;                                                                                              // +0x50a int16, index into EPISODE_FILE_NAMES of the loaded episode
 
+    // ---- Construction ----
+
     // Original: sub_43a100 at 0x43a100
     /**
      * Constructor (CWorld): a network game, on the hosting machine.
@@ -241,898 +243,6 @@ export class CWorld {
         // destroys the 16 embedded CObLists
         return destroyWorldObListArray(this.categoryLists);
     }
-
-    // Original: sub_43ab22 at 0x43ab22
-    /**
-     * Returns world object for id from the object table, or 0 if out of range. The table holds objects of every
-     * class; callers cast to the class they know the id refers to (the original casts too). A cell grid id other
-     * than EMPTY_CELL_ID names a CStaticObject (a removed object's cells are overwritten before they are read).
-     *
-     * The id is read as an unsigned 16-bit value.
-     */
-    getObjectById(id: number): CGameObject | 0 {
-        if (uint16(this.objectCount) > uint16(id)) {
-            return (this.objectTable as (CGameObject | 0)[])[uint16(id)];
-        }
-        return 0;
-    }
-
-    /** Stores episode index and loads its episode\epN.epi file (world/episodeFile.ts). */
-    loadEpisode(episode: number, unused: string | 0): 0 | 1 { return episodeFile.loadEpisode(this, episode, unused); }
-
-    // Original: sub_404b50 at 0x404b50
-    /** Stores the allied-victory flag checked by the end-of-game test. */
-    setAlliedVictoryMode(enabled: number) {
-        this.isAlliedVictory = enabled | 0;
-    }
-
-    // Original: sub_404b70 at 0x404b70
-    /** Stores the starting money amount given to newly created players. */
-    setStartingMoney(amount: number) {
-        this.startingMoney = amount | 0;
-    }
-
-    // Original: sub_404c00 at 0x404c00
-    /**
-     * Returns the local player's number.
-     *
-     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
-     */
-    getLocalPlayerNumber() {
-        return this.localPlayerNumber;
-    }
-
-    // Original: sub_404c20 at 0x404c20
-    /** Returns the starting money amount. */
-    getStartingMoney() {
-        return this.startingMoney;
-    }
-
-    // Original: sub_404c40 at 0x404c40
-    /** Stores the local player object. */
-    setLocalPlayer(player: CLocalPlayer) {
-        this.localPlayer = player;
-    }
-
-    // Original: sub_414ba0 at 0x414ba0
-    /**
-     * Returns the current lockstep sync phase byte.
-     *
-     * Divergence: the original returns only the low byte; the upper bytes of its return register are stale.
-     */
-    getSyncPhase() {
-        return this.syncPhase;
-    }
-
-    // Original: sub_414cd0 at 0x414cd0
-    /**
-     * Returns the map width in cells.
-     *
-     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
-     */
-    getMapWidth() {
-        return this.mapWidth;
-    }
-
-    // Original: sub_414cf0 at 0x414cf0
-    /**
-     * Returns the map height in cells.
-     *
-     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
-     */
-    getMapHeight() {
-        return this.mapHeight;
-    }
-
-    // Original: sub_414da0 at 0x414da0
-    /** Returns 1 if this is a network game, where issued commands go to the output channel. */
-    isInNetworkGame(): 0 | 1 {
-        return this.isNetworkGame;
-    }
-
-    // Original: sub_414de0 at 0x414de0
-    /** Returns the local player's income share in percent for a bribe body (bribeSharePercents). */
-    getBribeSharePercent(body: number): number {
-        // (The original loads the float32 onto the x87 and stores it back as a float32: the same value.)
-        return this.bribeSharePercents[int16(body)];
-    }
-
-    // Original: sub_414ed0 at 0x414ed0
-    /**
-     * Returns the int16 half map width (W/2).
-     *
-     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. Every
-     * caller sign-extends the low 16 bits.
-     */
-    getHalfMapWidth() {
-        return this.halfMapWidth;
-    }
-
-    /**
-     * The next step toward the goal: a DIRECTION, STEP_RESULT.AT_GOAL or STEP_RESULT.BLOCKED (world/pathfinding.ts).
-     */
-    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) { return pathfinding.chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
-
-    /**
-     * Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts).
-     */
-    findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): PackedPos | null { return pathfinding.findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
-
-    // Original: sub_437260 at 0x437260
-    /** Returns the sync phase interval in ms (initially 1000). */
-    getSyncIntervalMs() {
-        return this.syncIntervalMs;
-    }
-
-    // Original: sub_438540 at 0x438540
-    /** Returns the embedded array of the 5 income shares in percent (bribeSharePercents). */
-    getBribeSharePercents() {
-        return this.bribeSharePercents;
-    }
-
-    // Original: sub_43a873 at 0x43a873
-    /** Allocates the width x height map grid and fills every cell with the empty id. */
-    initMapGrid(width: number, height: number) {
-        const h = int16(height);
-        const w = int16(width);
-        this.mapWidth = w;
-        this.mapHeight = h;
-        this.halfMapWidth = (w / 2) | 0;
-        this.halfMapHeight = (h / 2) | 0;
-        // Original bug: a negative height makes the original call operator new with a huge unsigned size; not
-        // modelled: here new Array throws.
-        this.cellGridRows = new Array(h).fill(0);
-        const rowBytes = int16(width) + int16(width);
-        for (let rowIdx = 0; rowIdx < h; rowIdx++) {
-            // Original bug: a negative width makes the original call operator new with a huge unsigned size; not
-            // modelled: here new Uint16Array throws.
-            this.cellGridRows[rowIdx] = new Uint16Array(rowBytes >> 1);
-        }
-        for (let cellX = 0; cellX < this.mapWidth; cellX++) {
-            for (let cellY = 0; cellY < this.mapHeight; cellY++) {
-                this.setCellObjectId(packPos(cellX, cellY), EMPTY_CELL_ID);
-            }
-        }
-    }
-
-    // Original: sub_43a946 at 0x43a946
-    /** Activates the timer object and seeks the scheduler to its first event. */
-    startWorldTimers() {
-        this.timerObject.onAddedToWorld();
-        this.scheduler.seekFirstEvent();
-    }
-
-    // Original: sub_43a965 at 0x43a965
-    /** Writes an object id into the map cell at packed (x,y). */
-    setCellObjectId(packedPos: PackedPos, objectId: number) {
-        const id = uint16(objectId);
-        const x = posX(packedPos);
-        const y = posY(packedPos);
-        (this.cellGridRows as Uint16Array[])[y][x] = id;
-    }
-
-    // Original: sub_43a990 at 0x43a990
-    /**
-     * Assigns the next object id, stores it in the table, stamps static footprints.
-     *
-     * Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
-     */
-    registerObject(object: CGameObject) {
-        if (uint16(this.objectCount) >= MAX_OBJECTS) {
-            appendErrorLog("Maximum number of objects exceeded.", 1317);
-            crtExit(1);
-        }
-        object.setObjectId(this.objectCount);
-        let newId = this.objectCount;
-        this.objectCount = uint16(this.objectCount + 1);
-        newId = newId & 0xffff;
-        (this.objectTable as (CGameObject | 0)[])[newId] = object;
-        object.onAddedToWorld();
-        if (object.getPlacementKind() === PLACEMENT_KIND.STATIC) {
-            this.stampFootprint(object as CStaticObject);     // PLACEMENT_KIND.STATIC: a static object
-        }
-    }
-
-    /**
-     * Stamps the new static object's id (objectCount - 1) over its footprint: the cells (x - size, x] x (y - size, y]
-     * from its position, column by column from x down. The object found in each covered cell is removed from its
-     * parent block, if it has one. The new object then gets the parent block of the last object found (or none,
-     * setParentBlock) and joins it (addOccupant).
-     *
-     * Split from: CWorld.registerObject (sub_43a990).
-     */
-    private stampFootprint(placed: CStaticObject) {
-        let block: CCityBlock | 0 = 0;
-        const footSize = int16(placed.getFootprintSize());
-        const pos = placed.getPosition();
-        let cellX = posX(pos);
-        const originY = posY(pos);
-        const originX = cellX;
-        const minX = originX - footSize;
-        if (minX < originX) {
-            const hasRows = (originY - footSize) < originY;
-            do {
-                let cellY = originY;
-                if (hasRows) {
-                    const minY = originY - footSize;
-                    do {
-                        const objectId = this.getCellObjectId(packPos(cellX, cellY));
-                        if (objectId !== EMPTY_CELL_ID) {
-                            const occupant = this.getObjectById(objectId) as CStaticObject;
-                            block = occupant.getParentBlock();
-                            if (block !== 0) {
-                                block.removeOccupant(occupant);
-                            }
-                        }
-                        this.setCellObjectId(packPos(cellX, cellY), uint16(this.objectCount - 1));
-                        cellY = int16(cellY - 1);
-                    } while (cellY > minY);
-                }
-                cellX = int16(cellX - 1);
-            } while (cellX > minX);
-        }
-        placed.setParentBlock(block);
-        if (block !== 0) {
-            block.addOccupant(placed);
-        }
-    }
-
-    // Original: sub_43ab00 at 0x43ab00
-    /** Returns the object id stored in the map cell at packed (x,y). */
-    getCellObjectId(packedPos: PackedPos) {
-        const cellX = posX(packedPos);
-        const cellY = posY(packedPos);
-        return (this.cellGridRows as Uint16Array[])[cellY][cellX];
-    }
-
-    /**
-     * Returns the static object in the map cell at pos: getObjectById(getCellObjectId(pos)), cast to CStaticObject.
-     *
-     * For an empty cell (EMPTY_CELL_ID) it returns 0 under that cast: getObjectById returns 0 for an id not below
-     * objectCount, and objectCount is at most MAX_OBJECTS = EMPTY_CELL_ID.
-     *
-     * Helper (not an original function). The original makes the same two calls at each site.
-     */
-    getStaticObjectAt(pos: PackedPos) {
-        return this.getObjectById(this.getCellObjectId(pos)) as CStaticObject;
-    }
-
-    // Original: sub_43ab50 at 0x43ab50
-    /** Clears the object's table slot, detaches it from its host and removes its events. */
-    unregisterObject(object: CGameObject) {
-        // Original bug: id 0 counts as "not registered", so the first registered object keeps its table slot after it
-        // is removed (getObjectById(0) still returns it).
-        if (object.getObjectId() !== 0) {
-            const id = object.getObjectId() & 0xffff;
-            (this.objectTable as (CGameObject | 0)[])[id] = 0;
-        }
-        object.onRemovedFromWorld();
-        const placement = int16(object.getPlacementKind());
-        switch (placement) {
-            case PLACEMENT_KIND.STATIC:
-                break;
-            case PLACEMENT_KIND.MOBILE: {
-                const mobile = object as CMobileObject;
-                // (The original calls getHostObject twice and discards the first result; it only returns a field.)
-                const host = mobile.getHostObject();
-                host.removeOccupant(object);
-                break;
-            }
-            case PLACEMENT_KIND.NONE:
-                break;
-            default:
-                break;
-        }
-        // removes every scheduled event of this target
-        this.scheduler.removeEventsFor(object);
-    }
-
-    // Original: sub_43abd0 at 0x43abd0
-    /**
-     * Dispatches due scheduler events until the tick time or per-tick event budget runs out.
-     *
-     * The time budget is in GetTickCount ticks.
-     */
-    runSchedulerTick(timeBudget: number) {
-        let keepGoing = true;
-        const lastPhase = this.lastAppliedSyncPhase;
-        if (lastPhase !== this.syncPhase) {
-            if (lastPhase !== -1) {
-                this.scheduler.advanceCursorHour();
-            }
-            this.lastAppliedSyncPhase = int8(this.syncPhase);
-            const pending = this.scheduler.countPendingEventsInHour();
-            const numer = (((getAppTicksPerSecond() + pending) | 0) - 1) | 0;
-            const ticksPerSec = getAppTicksPerSecond();
-            this.eventsPerTickBudget = (numer / ticksPerSec) | 0;
-        }
-        const pendingAtStart = this.scheduler.countPendingEventsInHour();
-        let processed = 0;
-        do {
-            const deadline = (readTickCount() + timeBudget) | 0;
-            let handled = 1;
-            G.eventProcessingStart = readTickCount() | 0;
-            if ((readTickCount() | 0) < deadline) {
-                for (;;) {
-                    // The code below assumes the scheduler is not empty (the original has no NULL test).
-                    const curEvent = this.scheduler.getCurrentEvent() as CScheduledEvent;
-                    const eventTime = curEvent.getEventTime();
-                    // gameTime = event time
-                    this.gameTime.setValue(eventTime);
-                    const eventCode = curEvent.getEventCode();
-                    const eventTarget = curEvent.getEventTarget() as CGameObject;   // scheduler targets are game objects
-                    // The original passes the 16-bit event code with stale upper bits (the high word of the event
-                    // pointer). Every onTimerEvent handler reads only the low word, or nothing, except
-                    // CNetPlayerSlot, which compares the full dword.
-                    // Divergence: the port passes only the 16-bit code. If a CNetPlayerSlot is ever a timer target,
-                    // the original compares the stale upper 16 bits too.
-                    const handlerResult = eventTarget.onTimerEvent(eventCode);
-                    handled = handlerResult;
-                    if (handlerResult !== 0 && this.scheduler.getCurrentEvent() === curEvent) {
-                        // delete current event
-                        this.scheduler.removeCurrentEvent();
-                    }
-                    if ((readTickCount() | 0) >= deadline) {
-                        break;
-                    }
-                    if (handled !== 1) {
-                        break;
-                    }
-                }
-            }
-            G.eventProcessingTime = (G.eventProcessingTime + ((readTickCount() - G.eventProcessingStart) | 0)) | 0;
-            const now = readTickCount() | 0;
-            if (now > ((G.eventTimingWindowStart + EVENT_TIMING_WINDOW_MS) | 0)) {
-                G.eventProcessingTime = 0;
-                G.eventTimingWindowStart = readTickCount() | 0;
-            }
-            if (((this.scheduler.countPendingEventsInHour() | 0) < 1) || handled === 0) {
-                keepGoing = false;
-            }
-            const pendingNow = this.scheduler.countPendingEventsInHour();
-            processed = (pendingAtStart - pendingNow) | 0;
-            if (processed >= (this.eventsPerTickBudget | 0)) {
-                keepGoing = false;
-            }
-        } while (keepGoing);
-    }
-
-    // Original: sub_43ae61 at 0x43ae61
-    /** Appends the object to per-category object list listIndex. */
-    addToCategoryList(object: CGameObject | CVictoryCondition, listIndex: number) {
-        const list = this.categoryLists[listIndex];
-        // CObList insert, mode 8 = append
-        list.insert(LIST_INSERT.BACK, object);
-    }
-
-    // Original: sub_43ae84 at 0x43ae84
-    /** Finds and removes the object from per-category object list listIndex. */
-    removeFromCategoryList(object: CGameObject, listIndex: number) {
-        const list = this.categoryLists[listIndex];
-        let cur = list.seek(LIST_OP.FIRST, 0);
-        while (cur !== object && cur !== 0) {
-            cur = list.seek(LIST_OP.NEXT, 0);  // same CObList
-        }
-        if (cur !== 0) {
-            const sameList = this.categoryLists[listIndex];
-            sameList.removeCurrent();
-        }
-    }
-
-    // Original: sub_43aef0 at 0x43aef0
-    /**
-     * Returns the per-category object list (a CObList) at listIndex. With a WORLD_LIST constant the list is typed by
-     * WorldListItems; with a computed index it holds any of the categories' items.
-     */
-    getCategoryList<K extends keyof WorldListItems>(listIndex: K): CObList<WorldListItems[K]>;
-    getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition>;
-    getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition> {
-        return this.categoryLists[listIndex];
-    }
-
-    // Original: sub_43af10 at 0x43af10
-    /** Schedules a timer event with code for target at the given game time. */
-    scheduleEvent(target: CGameObject, eventCode: number, time: number) {
-        this.scheduler.scheduleEvent(target, eventCode, time);
-    }
-
-    // Original: sub_43af34 at 0x43af34
-    /** Stores the notification callback fn(context, value, code) and its context. */
-    setNotifyCallback(callback: WorldNotifyCallback, context: CApp) {
-        this.notifyCallback = callback;
-        this.notifyContext = context;
-    }
-
-    /**
-     * Picks a random name of kind 1..6 not already used by owner's objects, or for NAME_KIND.BOSS by any player
-     * (max 5 tries) (world/names.ts).
-     */
-    pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) { return names.pickUniqueRandomName(this, nameKind, owner); }
-
-    // Original: sub_43b1d8 at 0x43b1d8
-    /**
-     * Sets isEpisodeLoaded; if isLocalPlayerJoined and isMapLoaded are set too, notifies callback(0,
-     * NOTIFY.WORLD_LOADED).
-     */
-    markEpisodeLoaded() {
-        this.isEpisodeLoaded = 1;
-        if (this.isLocalPlayerJoined !== 0 && this.isMapLoaded !== 0) {
-            this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
-        }
-        return;
-    }
-
-    // Original: sub_43b210 at 0x43b210
-    /**
-     * Sets isMapLoaded; if isEpisodeLoaded and isLocalPlayerJoined are set too, notifies callback(0,
-     * NOTIFY.WORLD_LOADED).
-     */
-    markMapLoaded(): void {
-        this.isMapLoaded = 1;
-        if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0) {
-            this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
-        }
-    }
-
-    // Original: sub_43b248 at 0x43b248
-    /** Returns 1 if isEpisodeLoaded and isLocalPlayerJoined are both set, else 0. */
-    isEpisodeLoadedAndJoined(): 0 | 1 {
-        if (this.isLocalPlayerJoined !== 0 && this.isEpisodeLoaded !== 0) {
-            return 1;
-        }
-        return 0;
-    }
-
-    // Original: sub_43b271 at 0x43b271
-    /** Calls the notification callback fn(context, param, code) if one is set. */
-    invokeNotifyCallback(param: CGameObject | 0, code: number) {
-        const callback = this.notifyCallback;
-        if (callback === 0) {
-            return;
-        }
-        callback(this.notifyContext as CApp, param, code);   // the context is set with the callback
-    }
-
-    // Original: sub_43b297 at 0x43b297
-    /**
-     * Sends the command to the output channel (network game) or executes it now / schedules it next hour.
-     *
-     * A scheduled command gets FACTORY_EVENT.EXECUTE.
-     */
-    issueCommand(command: CFactoryObject) {
-        if (this.isNetworkGame !== 0) {
-            command.onBeforeIssue();
-            (this.commandOutput as CGameOutput_Text).writeCommand(command);
-            command.onAfterIssue();
-            crtOperatorDelete(command);
-            return;
-        }
-        command.setWorld(this);
-        command.onBeforeIssue();
-        if (command.executesImmediately()) {
-            const eventResult = command.onTimerEvent(FACTORY_EVENT.EXECUTE);
-            command.onAfterIssue();
-            if (eventResult !== 0) {
-                crtOperatorDelete(command);
-            }
-            return;
-        }
-        const gameTime = this.getGameTimeValue();
-        // next whole hour
-        const nextPeriod = roundUpToNextPeriod(gameTime);
-        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, nextPeriod);
-        command.onAfterIssue();
-    }
-
-    // Original: sub_43b340 at 0x43b340
-    /** Returns 1 while a game is running: set when the welcome message is shown, cleared when the game ends. */
-    isGameRunning(): 0 | 1 {
-        return this.gameRunning;
-    }
-
-    // Original: sub_43b354 at 0x43b354
-    /**
-     * Reads one command from the input channel and executes or schedules it; 1 if read.
-     *
-     * Does nothing outside a network game.
-     */
-    receiveNetworkCommand(): 0 | 1 {
-        if (this.isNetworkGame === 0) {
-            return 0;
-        }
-        const cmd = (this.commandInput as CGameInput_Packet).readCommand();
-        if (cmd === 0) {
-            return 0;
-        }
-        if (cmd.executesImmediately()) {
-            if (cmd.onTimerEvent(FACTORY_EVENT.EXECUTE) !== 0) {
-                crtOperatorDelete(cmd);
-            }
-        } else {
-            const gameTime = this.getGameTimeValue();
-            const nextPeriod = roundUpToNextPeriod(gameTime);
-            this.scheduleEvent(cmd, FACTORY_EVENT.EXECUTE, nextPeriod);
-        }
-        return 1;
-    }
-
-    // Original: sub_43b3e1 at 0x43b3e1
-    /**
-     * Single player only (startsOwnTurns): counts an ack of the current phase; when every player has acked and the
-     * local turn is done, issues CTurnBeginControl for the next phase.
-     *
-     * The first argument is never read.
-     */
-    acknowledgeSyncPhase(unused1: number, phase: number) {
-        if (this.startsOwnTurns !== 0 && this.syncPhase === phase) {
-            this.phaseAckCount = int16(this.phaseAckCount + 1);
-            if (this.phaseAckCount === this.playerCount && this.isLocalTurnDone !== 0) {
-                const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
-                const cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);
-                this.issueCommand(cmd);
-            }
-        }
-        return;
-    }
-
-    // Original: sub_43b460 at 0x43b460
-    /** If turnIndex differs from the current sync phase, adopts it and resets phaseAckCount and isLocalTurnDone. */
-    beginLockstepTurn(turnIndex: number) {
-        let phase = this.syncPhase;
-        if (phase !== turnIndex) {
-            phase = int8(turnIndex);
-            this.syncPhase = phase;
-            this.phaseAckCount = 0;
-            this.isLocalTurnDone = 0;
-        }
-    }
-
-    // Original: sub_43b490 at 0x43b490
-    /**
-     * Single player only (startsOwnTurns): sets isLocalTurnDone; if every player has acked, issues CTurnBeginControl
-     * with the next phase.
-     */
-    markLocalTurnDoneAndBroadcastNext() {
-        if (this.startsOwnTurns !== 0) {
-            this.isLocalTurnDone = 1;
-            if (this.phaseAckCount === this.playerCount) {
-                const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
-                const control = new CTurnBeginControl().initTurnBeginControl(nextPhase);
-                this.issueCommand(control);
-            }
-        }
-        return;
-    }
-
-    // Original: sub_43b677 at 0x43b677
-    /**
-     * Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player.
-     *
-     * The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in a network game.
-     */
-    eliminatePlayerWithMessage(player: CPlayer) {
-        this.invokeNotifyCallback(player, NOTIFY.PLAYER_ELIMINATED);
-        if (this.isNetworkGame !== 0) {
-            if (this.getLocalPlayer() === player) {
-                postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
-            } else {
-                const playerName = player.getName();
-                const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 2);   // "%s has been eliminated."
-                const message = format(fmt, playerName);
-                postGameMessage(MESSAGE_KIND.ELIMINATED, NO_MESSAGE_POS, message);
-            }
-        }
-        this.removePlayerAndCheckVictory(player);
-    }
-
-    // Original: sub_43b711 at 0x43b711
-    /**
-     * Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks.
-     *
-     * In a network game it then checks the remaining players (WORLD_LIST.PLAYERS) for the end of the game (messages
-     * TEXT_GROUP.WORLD 3 and 4).
-     */
-    removePlayerAndCheckVictory(player: CPlayer) {
-        this.unregisterObject(player);
-        if (this.isNetworkGame === 0) {
-            return;
-        }
-        const players = this.getCategoryList(WORLD_LIST.PLAYERS);
-        if (countLivingPlayers(players) < 2) {
-            if ((this.localPlayer as CLocalPlayer).isAlive()) {
-                const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
-                let announceVictory = true;
-                if (isNetPlayerDemo(playerNum)) {
-                    const gameTime = this.getGameTimeValue();
-                    const endTime = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
-                    if ((gameTime | 0) === endTime) {
-                        announceVictory = false;
-                    }
-                }
-                if (announceVictory) {
-                    postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
-                }
-            }
-            this.gameRunning = 0;
-            this.notifyCallback = 0;
-            return;
-        }
-        if (this.isAlliedVictory === 0) {
-            return;
-        }
-        if (anyLivingEnemies(players)) {
-            return;
-        }
-        if ((this.localPlayer as CLocalPlayer).isAlive()) {
-            postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
-        }
-        this.gameRunning = 0;
-        this.notifyCallback = 0;
-    }
-
-    // Original: sub_43b955 at 0x43b955
-    /** Searches growing squares around the object's cell for an unoccupied road cell; returns that road object. */
-    findFreeRoadCellNearObject(object: CMapObject) {
-        const origin = object.getPosition();
-        return this.findFreeRoadCellNear(posX(origin), posY(origin), false);
-    }
-
-    // Original: sub_43ba34 at 0x43ba34
-    /** Searches growing squares around the object's cell for an unoccupied, unrestricted road cell; returns it. */
-    findFreeUnrestrictedRoadCellNearObject(object: CMapObject) {
-        const origin = object.getPosition();
-        return this.findFreeRoadCellNear(posX(origin), posY(origin), true);
-    }
-
-    // Original: sub_43bc06 at 0x43bc06
-    /**
-     * Searches growing squares around (x, y) for an unoccupied road cell; returns that road object.
-     *
-     * Only the low words of x and y are used.
-     */
-    findFreeRoadCellNearXY(x: number, y: number) {
-        return this.findFreeRoadCellNear(int16(x), int16(y), false);
-    }
-
-    /**
-     * Searches growing squares around (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly.
-     *
-     * Each pass scans the whole filled square from origin - radius to origin + radius, column by column, so inner cells
-     * are tested again and the found cell follows that order. It has no other exit (the counters are int16 and wrap;
-     * only after that wrap can negRadius > radius skip a pass).
-     *
-     * Split from: CWorld.findFreeRoadCellNearObject (sub_43b955), findFreeUnrestrictedRoadCellNearObject (sub_43ba34)
-     * and findFreeRoadCellNearXY (sub_43bc06), which each have a copy of this search loop.
-     */
-    private findFreeRoadCellNear(originX: number, originY: number, unrestrictedOnly: boolean): CRoad {
-        let radius = 1;
-        let negRadius = -1;
-        for (;;) {
-            if (negRadius <= radius) {
-                const maxY = int16(radius + originY);
-                let cellX = int16(negRadius + originX);
-                const minY = int16(negRadius + originY);
-                const maxX = int16(radius + originX);
-                do {
-                    if (negRadius <= radius) {
-                        let cellY = minY;
-                        do {
-                            const pos = packPos(cellX, cellY);
-                            if (this.isCellInMapBounds(pos)) {
-                                const road = this.getStaticObjectAt(pos);
-                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return
-                                // STRUCTURE_KIND.ROAD.
-                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
-                                    (!unrestrictedOnly || !(road as CRoad).isRestrictedRoad())) {
-                                    return road as CRoad;
-                                }
-                            }
-                            cellY = int16(cellY + 1);
-                        } while (cellY <= maxY);
-                    }
-                    cellX = int16(cellX + 1);
-                } while (maxX >= cellX);
-            }
-            negRadius = int16(negRadius - 1);
-            radius = int16(radius + 1);
-        }
-    }
-
-    // Original: sub_43bce0 at 0x43bce0
-    /**
-     * Fills the building's square footprint with new CEmptyLot objects, then removes the building.
-     *
-     * The footprint is anchored at the object's position and extends to lower x/y.
-     */
-    replaceBuildingWithEmptyLots(building: CStaticObject) {
-        for (let offX = 0; offX < building.getFootprintSize(); offX++) {
-            for (let offY = 0; offY < building.getFootprintSize(); offY++) {
-                let lotPos = building.getPosition();
-                lotPos = withPosX(lotPos, posX(lotPos) - offX);
-                lotPos = withPosY(lotPos, posY(lotPos) - offY);
-                const lot = new CEmptyLot().initEmptyLot(this, lotPos);
-                this.registerObject(lot);
-            }
-        }
-        this.unregisterObject(building);
-    }
-
-    // Original: sub_43bd80 at 0x43bd80
-    /** Copies count packed start positions and stores the count. */
-    setStartPositions(points: MapStartPoint[], count: number) {
-        const count16 = int16(count);
-        // Original bug: the original can overflow startPositions here when count > 200; the port has no memory past the
-        // array, so the overwrite is not reproduced: it throws, before storing anything.
-        if (count16 < 0 || count16 > points.length) throw new Error('setStartPositions: count ' + count16);
-        // The only caller passes the CMapSetupControl's array of {int16, int16} records: each one's 4 bytes are one
-        // packed position.
-        for (let i = 0; i < count16; i++) this.startPositions[i] = packPos(points[i].x, points[i].y);
-        this.startPositionCount = count16;
-    }
-
-    // Original: sub_43bdb7 at 0x43bdb7
-    /**
-     * Picks an unowned start position (random or first): its packed cell, or null if none is free.
-     *
-     * A position is free when its cell object has no owner. Picks randomly when isRandomStart is set.
-     * (The original stores the position through a pointer and returns 1, or 0 when there is none.)
-     */
-    pickFreeStartPosition(): PackedPos | null {
-        let freeCount = 0;
-        for (let i = 0; i < this.startPositionCount; i++) {
-            const cellObj = this.getStaticObjectAt(this.startPositions[i] | 0);
-            if (cellObj.getOwner() === 0) {
-                freeCount++;
-            }
-        }
-        if (freeCount === 0) {
-            return null;
-        }
-        let idx;
-        if (int16(this.isRandomStart) !== 0) {
-            let cellObj;
-            do {
-                idx = randomBelow(this.startPositionCount);
-                cellObj = this.getStaticObjectAt(this.startPositions[idx] | 0);
-            } while (cellObj.getOwner() !== 0);
-        } else {
-            idx = 0;
-            if (this.startPositionCount <= 0) {
-                return null;
-            }
-            for (;;) {
-                const cellObj = this.getStaticObjectAt(this.startPositions[idx] | 0);
-                if (cellObj.getOwner() === 0) {
-                    break;
-                }
-                idx++;
-                if (!(this.startPositionCount > idx)) {
-                    return null;
-                }
-            }
-        }
-        return this.startPositions[idx];
-    }
-
-    // Original: sub_43bee0 at 0x43bee0
-    /**
-     * Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position.
-     *
-     * The message is string TEXT_GROUP.WORLD 5 with the local player's name, shown at the local player's HQ.
-     */
-    showWelcomeMessageAtLocalHq() {
-        this.gameRunning = 1;
-        let hqPos = NO_HQ_POS;
-        if (this.getLocalPlayer() !== 0) {
-            const list = this.getCategoryList(WORLD_LIST.BUILDINGS);
-            let object = list.seek(LIST_OP.FIRST, 0);
-            while (object !== 0) {
-                if ((object.getKind() | 0) === KIND.HQ) {
-                    const owner = object.getOwner();
-                    if (owner === this.getLocalPlayer()) {
-                        hqPos = object.getPosition();
-                    }
-                }
-                object = list.seek(LIST_OP.NEXT, 0);
-            }
-        }
-        const localPlayer = this.getLocalPlayer();
-        const playerName = (localPlayer as CLocalPlayer).getName();
-        const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);   // "Welcome to %s, %s !"
-        const message = format(fmt, GAME_TITLE, playerName);
-        postGameMessage(MESSAGE_KIND.INFO, hqPos, message);
-        return;
-    }
-
-    // Original: sub_43bfb0 at 0x43bfb0
-    /** Returns 1 if packed (x, y) satisfies 0 <= x < width and 0 <= y < height, else 0. */
-    isCellInMapBounds(packedCell: PackedPos): 0 | 1 {
-        const x = posX(packedCell);
-        if (x < 0) {
-            return 0;
-        }
-        const y = posY(packedCell);
-        if (y < 0) {
-            return 0;
-        }
-        const width = int16(this.mapWidth);
-        if (width <= x) {
-            return 0;
-        }
-        const height = int16(this.mapHeight);
-        if (height > y) {
-            return 1;
-        }
-        return 0;
-    }
-
-    // Original: sub_43c113 at 0x43c113
-    /**
-     * Returns the legalization level of an illegal kind (legalizationLevels).
-     *
-     * Divergence: the original keeps the upper half of the index in the upper half of the result; its callers
-     * truncate the result to 16 bits, so the port returns the 16-bit value.
-     */
-    getLegalizationLevel(illegalKind: number) {
-        return uint16(this.legalizationLevels[illegalKind]);
-    }
-
-    // Original: sub_43c170 at 0x43c170
-    /** Returns the current game time value in minutes. */
-    getGameTimeValue() {
-        return this.gameTime.value;
-    }
-
-    // Original: sub_43c184 at 0x43c184
-    /** Returns the local player object. */
-    getLocalPlayer() {
-        return this.localPlayer;
-    }
-
-    // Original: sub_43c198 at 0x43c198
-    /** Inserts a victory-condition object into WORLD_LIST.VICTORY_CONDITIONS. */
-    addVictoryCondition(condition: CVictoryCondition) {
-        this.addToCategoryList(condition, WORLD_LIST.VICTORY_CONDITIONS);
-    }
-
-    // Original: sub_43c1b2 at 0x43c1b2
-    /**
-     * On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks.
-     *
-     * Walks the victory conditions (WORLD_LIST.VICTORY_CONDITIONS) until one reports the episode end; whether it is
-     * a victory for the local player selects SUCCESSTEXT or FAILURETEXT from the current episode file.
-     */
-    checkVictoryConditionsAndEndEpisode() {
-        const list = this.getCategoryList(WORLD_LIST.VICTORY_CONDITIONS);
-        let cond = list.seek(LIST_OP.FIRST, 0);
-        if (cond === 0) {
-            return;
-        }
-        for (;;) {
-            // The list holds only victory conditions (added by addVictoryCondition).
-            const met = cond.isEpisodeEndMet(this);
-            if (met) break;
-            cond = list.seek(LIST_OP.NEXT, 0);
-            if (cond === 0) {
-                return;
-            }
-        }
-        if (cond.isVictoryFor(this.localPlayer)) {
-            // Original bug: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); the
-            // port shows an empty text.
-            const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
-        } else {
-            // Original bug: likewise without a FAILURETEXT.
-            const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
-            postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
-        }
-        this.gameRunning = 0;
-        this.notifyCallback = 0;
-    }
-
-    /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
-    computeVisibilityArea(visBuffer: Uint8Array, packedCenter: PackedPos, radius: number) { return vision.computeVisibilityArea(this, visBuffer, packedCenter, radius); }
 
     /**
      * Constructs the 16 category lists and clears the tables, the callback, game time and the ready flags.
@@ -1225,23 +335,147 @@ export class CWorld {
         this.commandOutput = output;
     }
 
-    // Original: sub_404c80 at 0x404c80
-    /** Returns the local session id. */
-    getLocalSessionId() {
-        return this.localSessionId;
-    }
-
-    // Original: sub_414cb0 at 0x414cb0
-    /** Stores the local player's income share in percent (a float32 value) for a bribe body. */
-    setBribeSharePercent(body: number, percent: number) {
-        // The Float32Array store rounds like the original's x87 store to a float32 (percent already holds a float32).
-        this.bribeSharePercents[int16(body)] = percent;
-    }
-
     // Original: sub_41f140 at 0x41f140
     /** Returns the init error value checked right after construction. */
     getInitError() {
         return this.initError;
+    }
+
+    // ---- Episode and map setup ----
+
+    /** Stores episode index and loads its episode\epN.epi file (world/episodeFile.ts). */
+    loadEpisode(episode: number, unused: string | 0): 0 | 1 { return episodeFile.loadEpisode(this, episode, unused); }
+
+    // Original: sub_404b50 at 0x404b50
+    /** Stores the allied-victory flag checked by the end-of-game test. */
+    setAlliedVictoryMode(enabled: number) {
+        this.isAlliedVictory = enabled | 0;
+    }
+
+    // Original: sub_404b70 at 0x404b70
+    /** Stores the starting money amount given to newly created players. */
+    setStartingMoney(amount: number) {
+        this.startingMoney = amount | 0;
+    }
+
+    // Original: sub_404c20 at 0x404c20
+    /** Returns the starting money amount. */
+    getStartingMoney() {
+        return this.startingMoney;
+    }
+
+    // Original: sub_43a873 at 0x43a873
+    /** Allocates the width x height map grid and fills every cell with the empty id. */
+    initMapGrid(width: number, height: number) {
+        const h = int16(height);
+        const w = int16(width);
+        this.mapWidth = w;
+        this.mapHeight = h;
+        this.halfMapWidth = (w / 2) | 0;
+        this.halfMapHeight = (h / 2) | 0;
+        // Original bug: a negative height makes the original call operator new with a huge unsigned size; not
+        // modelled: here new Array throws.
+        this.cellGridRows = new Array(h).fill(0);
+        const rowBytes = int16(width) + int16(width);
+        for (let rowIdx = 0; rowIdx < h; rowIdx++) {
+            // Original bug: a negative width makes the original call operator new with a huge unsigned size; not
+            // modelled: here new Uint16Array throws.
+            this.cellGridRows[rowIdx] = new Uint16Array(rowBytes >> 1);
+        }
+        for (let cellX = 0; cellX < this.mapWidth; cellX++) {
+            for (let cellY = 0; cellY < this.mapHeight; cellY++) {
+                this.setCellObjectId(packPos(cellX, cellY), EMPTY_CELL_ID);
+            }
+        }
+    }
+
+    // Original: sub_43bd80 at 0x43bd80
+    /** Copies count packed start positions and stores the count. */
+    setStartPositions(points: MapStartPoint[], count: number) {
+        const count16 = int16(count);
+        // Original bug: the original can overflow startPositions here when count > 200; the port has no memory past the
+        // array, so the overwrite is not reproduced: it throws, before storing anything.
+        if (count16 < 0 || count16 > points.length) throw new Error('setStartPositions: count ' + count16);
+        // The only caller passes the CMapSetupControl's array of {int16, int16} records: each one's 4 bytes are one
+        // packed position.
+        for (let i = 0; i < count16; i++) this.startPositions[i] = packPos(points[i].x, points[i].y);
+        this.startPositionCount = count16;
+    }
+
+    // Original: sub_43bdb7 at 0x43bdb7
+    /**
+     * Picks an unowned start position (random or first): its packed cell, or null if none is free.
+     *
+     * A position is free when its cell object has no owner. Picks randomly when isRandomStart is set.
+     * (The original stores the position through a pointer and returns 1, or 0 when there is none.)
+     */
+    pickFreeStartPosition(): PackedPos | null {
+        let freeCount = 0;
+        for (let i = 0; i < this.startPositionCount; i++) {
+            const cellObj = this.getStaticObjectAt(this.startPositions[i] | 0);
+            if (cellObj.getOwner() === 0) {
+                freeCount++;
+            }
+        }
+        if (freeCount === 0) {
+            return null;
+        }
+        let idx;
+        if (int16(this.isRandomStart) !== 0) {
+            let cellObj;
+            do {
+                idx = randomBelow(this.startPositionCount);
+                cellObj = this.getStaticObjectAt(this.startPositions[idx] | 0);
+            } while (cellObj.getOwner() !== 0);
+        } else {
+            idx = 0;
+            if (this.startPositionCount <= 0) {
+                return null;
+            }
+            for (;;) {
+                const cellObj = this.getStaticObjectAt(this.startPositions[idx] | 0);
+                if (cellObj.getOwner() === 0) {
+                    break;
+                }
+                idx++;
+                if (!(this.startPositionCount > idx)) {
+                    return null;
+                }
+            }
+        }
+        return this.startPositions[idx];
+    }
+
+    // Original: sub_43a946 at 0x43a946
+    /** Activates the timer object and seeks the scheduler to its first event. */
+    startWorldTimers() {
+        this.timerObject.onAddedToWorld();
+        this.scheduler.seekFirstEvent();
+    }
+
+    // Original: sub_43b1d8 at 0x43b1d8
+    /**
+     * Sets isEpisodeLoaded; if isLocalPlayerJoined and isMapLoaded are set too, notifies callback(0,
+     * NOTIFY.WORLD_LOADED).
+     */
+    markEpisodeLoaded() {
+        this.isEpisodeLoaded = 1;
+        if (this.isLocalPlayerJoined !== 0 && this.isMapLoaded !== 0) {
+            this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
+        }
+        return;
+    }
+
+    // Original: sub_43b210 at 0x43b210
+    /**
+     * Sets isMapLoaded; if isEpisodeLoaded and isLocalPlayerJoined are set too, notifies callback(0,
+     * NOTIFY.WORLD_LOADED).
+     */
+    markMapLoaded(): void {
+        this.isMapLoaded = 1;
+        if (this.isEpisodeLoaded !== 0 && this.isLocalPlayerJoined !== 0) {
+            this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
+        }
     }
 
     // Original: sub_43b1a0 at 0x43b1a0
@@ -1254,6 +488,120 @@ export class CWorld {
         if (this.isEpisodeLoaded !== 0 && this.isMapLoaded !== 0) {
             this.invokeNotifyCallback(0, NOTIFY.WORLD_LOADED);
         }
+    }
+
+    // Original: sub_43b248 at 0x43b248
+    /** Returns 1 if isEpisodeLoaded and isLocalPlayerJoined are both set, else 0. */
+    isEpisodeLoadedAndJoined(): 0 | 1 {
+        if (this.isLocalPlayerJoined !== 0 && this.isEpisodeLoaded !== 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Original: sub_43af34 at 0x43af34
+    /** Stores the notification callback fn(context, value, code) and its context. */
+    setNotifyCallback(callback: WorldNotifyCallback, context: CApp) {
+        this.notifyCallback = callback;
+        this.notifyContext = context;
+    }
+
+    // Original: sub_43b271 at 0x43b271
+    /** Calls the notification callback fn(context, param, code) if one is set. */
+    invokeNotifyCallback(param: CGameObject | 0, code: number) {
+        const callback = this.notifyCallback;
+        if (callback === 0) {
+            return;
+        }
+        callback(this.notifyContext as CApp, param, code);   // the context is set with the callback
+    }
+
+    // Original: sub_43bee0 at 0x43bee0
+    /**
+     * Sets game-started flag and posts 'Welcome to Chicago' at the local player's HQ position.
+     *
+     * The message is string TEXT_GROUP.WORLD 5 with the local player's name, shown at the local player's HQ.
+     */
+    showWelcomeMessageAtLocalHq() {
+        this.gameRunning = 1;
+        let hqPos = NO_HQ_POS;
+        if (this.getLocalPlayer() !== 0) {
+            const list = this.getCategoryList(WORLD_LIST.BUILDINGS);
+            let object = list.seek(LIST_OP.FIRST, 0);
+            while (object !== 0) {
+                if ((object.getKind() | 0) === KIND.HQ) {
+                    const owner = object.getOwner();
+                    if (owner === this.getLocalPlayer()) {
+                        hqPos = object.getPosition();
+                    }
+                }
+                object = list.seek(LIST_OP.NEXT, 0);
+            }
+        }
+        const localPlayer = this.getLocalPlayer();
+        const playerName = (localPlayer as CLocalPlayer).getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 5);   // "Welcome to %s, %s !"
+        const message = format(fmt, GAME_TITLE, playerName);
+        postGameMessage(MESSAGE_KIND.INFO, hqPos, message);
+        return;
+    }
+
+    // Original: sub_43b340 at 0x43b340
+    /** Returns 1 while a game is running: set when the welcome message is shown, cleared when the game ends. */
+    isGameRunning(): 0 | 1 {
+        return this.gameRunning;
+    }
+
+    // Original: sub_43b626 at 0x43b626
+    /**
+     * Schedules a CDemoTimeoutCommand for the player DEMO_TIME_LIMIT_HOURS (54000 game minutes) from time 0.
+     *
+     * The command is scheduled with FACTORY_EVENT.EXECUTE at DEMO_TIME_LIMIT_HOURS from time 0.
+     */
+    scheduleDemoTimeout(player: CPlayer) {
+        const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
+
+        const ticks = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
+        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, ticks);
+    }
+
+    // ---- Players ----
+
+    // Original: sub_404c40 at 0x404c40
+    /** Stores the local player object. */
+    setLocalPlayer(player: CLocalPlayer) {
+        this.localPlayer = player;
+    }
+
+    // Original: sub_43c184 at 0x43c184
+    /** Returns the local player object. */
+    getLocalPlayer() {
+        return this.localPlayer;
+    }
+
+    // Original: sub_404c00 at 0x404c00
+    /**
+     * Returns the local player's number.
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
+     */
+    getLocalPlayerNumber() {
+        return this.localPlayerNumber;
+    }
+
+    // Original: sub_43bff1 at 0x43bff1
+    /** Returns the first WORLD_LIST.PLAYERS object whose player number matches (16-bit), or 0. */
+    findPlayerById(playerId: number) {
+        const wantedId = uint16(playerId);
+        const players = this.getCategoryList(WORLD_LIST.PLAYERS);
+        let player = players.seek(LIST_OP.FIRST, 0);
+        while (player !== 0) {
+            if (uint16(player.getPlayerNumber()) === wantedId) {
+                return player;
+            }
+            player = players.seek(LIST_OP.NEXT, 0);
+        }
+        return 0;
     }
 
     // Original: sub_43b500 at 0x43b500
@@ -1285,34 +633,6 @@ export class CWorld {
             this.localPlayerNumber = int16(playerNumber);
         }
         return;
-    }
-
-    // Original: sub_43b626 at 0x43b626
-    /**
-     * Schedules a CDemoTimeoutCommand for the player DEMO_TIME_LIMIT_HOURS (54000 game minutes) from time 0.
-     *
-     * The command is scheduled with FACTORY_EVENT.EXECUTE at DEMO_TIME_LIMIT_HOURS from time 0.
-     */
-    scheduleDemoTimeout(player: CPlayer) {
-        const command = new CDemoTimeoutCommand().initDemoTimeoutCommand(this, player);
-
-        const ticks = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
-        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, ticks);
-    }
-
-    // Original: sub_43bff1 at 0x43bff1
-    /** Returns the first WORLD_LIST.PLAYERS object whose player number matches (16-bit), or 0. */
-    findPlayerById(playerId: number) {
-        const wantedId = uint16(playerId);
-        const players = this.getCategoryList(WORLD_LIST.PLAYERS);
-        let player = players.seek(LIST_OP.FIRST, 0);
-        while (player !== 0) {
-            if (uint16(player.getPlayerNumber()) === wantedId) {
-                return player;
-            }
-            player = players.seek(LIST_OP.NEXT, 0);
-        }
-        return 0;
     }
 
     // Original: sub_43c052 at 0x43c052
@@ -1347,11 +667,707 @@ export class CWorld {
         this.removePlayerAndCheckVictory(player);
     }
 
+    // Original: sub_414de0 at 0x414de0
+    /** Returns the local player's income share in percent for a bribe body (bribeSharePercents). */
+    getBribeSharePercent(body: number): number {
+        // (The original loads the float32 onto the x87 and stores it back as a float32: the same value.)
+        return this.bribeSharePercents[int16(body)];
+    }
+
+    // Original: sub_414cb0 at 0x414cb0
+    /** Stores the local player's income share in percent (a float32 value) for a bribe body. */
+    setBribeSharePercent(body: number, percent: number) {
+        // The Float32Array store rounds like the original's x87 store to a float32 (percent already holds a float32).
+        this.bribeSharePercents[int16(body)] = percent;
+    }
+
+    // Original: sub_438540 at 0x438540
+    /** Returns the embedded array of the 5 income shares in percent (bribeSharePercents). */
+    getBribeSharePercents() {
+        return this.bribeSharePercents;
+    }
+
+    // Original: sub_43c113 at 0x43c113
+    /**
+     * Returns the legalization level of an illegal kind (legalizationLevels).
+     *
+     * Divergence: the original keeps the upper half of the index in the upper half of the result; its callers
+     * truncate the result to 16 bits, so the port returns the 16-bit value.
+     */
+    getLegalizationLevel(illegalKind: number) {
+        return uint16(this.legalizationLevels[illegalKind]);
+    }
+
     // Original: sub_43c130 at 0x43c130
     /** Stores the legalization level of an illegal kind (legalizationLevels). */
     setLegalizationLevel(illegalKind: number, level: number) {
         const level16 = int16(level);
         this.legalizationLevels[illegalKind] = level16;
+    }
+
+    // ---- Victory and elimination ----
+
+    // Original: sub_43c198 at 0x43c198
+    /** Inserts a victory-condition object into WORLD_LIST.VICTORY_CONDITIONS. */
+    addVictoryCondition(condition: CVictoryCondition) {
+        this.addToCategoryList(condition, WORLD_LIST.VICTORY_CONDITIONS);
+    }
+
+    // Original: sub_43c1b2 at 0x43c1b2
+    /**
+     * On the first met victory condition posts episode SUCCESSTEXT/FAILURETEXT and clears callbacks.
+     *
+     * Walks the victory conditions (WORLD_LIST.VICTORY_CONDITIONS) until one reports the episode end; whether it is
+     * a victory for the local player selects SUCCESSTEXT or FAILURETEXT from the current episode file.
+     */
+    checkVictoryConditionsAndEndEpisode() {
+        const list = this.getCategoryList(WORLD_LIST.VICTORY_CONDITIONS);
+        let cond = list.seek(LIST_OP.FIRST, 0);
+        if (cond === 0) {
+            return;
+        }
+        for (;;) {
+            // The list holds only victory conditions (added by addVictoryCondition).
+            const met = cond.isEpisodeEndMet(this);
+            if (met) break;
+            cond = list.seek(LIST_OP.NEXT, 0);
+            if (cond === 0) {
+                return;
+            }
+        }
+        if (cond.isVictoryFor(this.localPlayer)) {
+            // Original bug: without a SUCCESSTEXT the original shows its uninitialised buffer (stack garbage); the
+            // port shows an empty text.
+            const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
+            postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
+        } else {
+            // Original bug: likewise without a FAILURETEXT.
+            const fileName = EPISODE_FILE_NAMES[int16(this.episodeIndex)];
+            postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, readEpisodeSection("FAILURETEXT", fileName, 0x1000));
+        }
+        this.gameRunning = 0;
+        this.notifyCallback = 0;
+    }
+
+    // Original: sub_43b677 at 0x43b677
+    /**
+     * Notifies callback, posts defeat (local) or 'X was destroyed' message, then removes the player.
+     *
+     * The callback gets NOTIFY.PLAYER_ELIMINATED; messages are posted only in a network game.
+     */
+    eliminatePlayerWithMessage(player: CPlayer) {
+        this.invokeNotifyCallback(player, NOTIFY.PLAYER_ELIMINATED);
+        if (this.isNetworkGame !== 0) {
+            if (this.getLocalPlayer() === player) {
+                postGameMessage(MESSAGE_KIND.DEFEAT, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 1));   // "Game over. You have been defeated!"
+            } else {
+                const playerName = player.getName();
+                const fmt = G.stringTable.getString(TEXT_GROUP.WORLD, 2);   // "%s has been eliminated."
+                const message = format(fmt, playerName);
+                postGameMessage(MESSAGE_KIND.ELIMINATED, NO_MESSAGE_POS, message);
+            }
+        }
+        this.removePlayerAndCheckVictory(player);
+    }
+
+    // Original: sub_43b711 at 0x43b711
+    /**
+     * Removes the player; if <2 alive or all survivors allied, posts victory text and clears callbacks.
+     *
+     * In a network game it then checks the remaining players (WORLD_LIST.PLAYERS) for the end of the game (messages
+     * TEXT_GROUP.WORLD 3 and 4).
+     */
+    removePlayerAndCheckVictory(player: CPlayer) {
+        this.unregisterObject(player);
+        if (this.isNetworkGame === 0) {
+            return;
+        }
+        const players = this.getCategoryList(WORLD_LIST.PLAYERS);
+        if (countLivingPlayers(players) < 2) {
+            if ((this.localPlayer as CLocalPlayer).isAlive()) {
+                const playerNum = (this.localPlayer as CLocalPlayer).getPlayerNumber();
+                let announceVictory = true;
+                if (isNetPlayerDemo(playerNum)) {
+                    const gameTime = this.getGameTimeValue();
+                    const endTime = Math.imul(getMinutesPerHour(), DEMO_TIME_LIMIT_HOURS);
+                    if ((gameTime | 0) === endTime) {
+                        announceVictory = false;
+                    }
+                }
+                if (announceVictory) {
+                    postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 3));   // "You have won ! ... your gang !"
+                }
+            }
+            this.gameRunning = 0;
+            this.notifyCallback = 0;
+            return;
+        }
+        if (this.isAlliedVictory === 0) {
+            return;
+        }
+        if (anyLivingEnemies(players)) {
+            return;
+        }
+        if ((this.localPlayer as CLocalPlayer).isAlive()) {
+            postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, G.stringTable.getString(TEXT_GROUP.WORLD, 4));   // "You have won ! ... your alliance !"
+        }
+        this.gameRunning = 0;
+        this.notifyCallback = 0;
+    }
+
+    // ---- Objects and the map grid ----
+
+    // Original: sub_43ab22 at 0x43ab22
+    /**
+     * Returns world object for id from the object table, or 0 if out of range. The table holds objects of every
+     * class; callers cast to the class they know the id refers to (the original casts too). A cell grid id other
+     * than EMPTY_CELL_ID names a CStaticObject (a removed object's cells are overwritten before they are read).
+     *
+     * The id is read as an unsigned 16-bit value.
+     */
+    getObjectById(id: number): CGameObject | 0 {
+        if (uint16(this.objectCount) > uint16(id)) {
+            return (this.objectTable as (CGameObject | 0)[])[uint16(id)];
+        }
+        return 0;
+    }
+
+    // Original: sub_43a990 at 0x43a990
+    /**
+     * Assigns the next object id, stores it in the table, stamps static footprints.
+     *
+     * Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
+     */
+    registerObject(object: CGameObject) {
+        if (uint16(this.objectCount) >= MAX_OBJECTS) {
+            appendErrorLog("Maximum number of objects exceeded.", 1317);
+            crtExit(1);
+        }
+        object.setObjectId(this.objectCount);
+        let newId = this.objectCount;
+        this.objectCount = uint16(this.objectCount + 1);
+        newId = newId & 0xffff;
+        (this.objectTable as (CGameObject | 0)[])[newId] = object;
+        object.onAddedToWorld();
+        if (object.getPlacementKind() === PLACEMENT_KIND.STATIC) {
+            this.stampFootprint(object as CStaticObject);     // PLACEMENT_KIND.STATIC: a static object
+        }
+    }
+
+    /**
+     * Stamps the new static object's id (objectCount - 1) over its footprint: the cells (x - size, x] x (y - size, y]
+     * from its position, column by column from x down. The object found in each covered cell is removed from its
+     * parent block, if it has one. The new object then gets the parent block of the last object found (or none,
+     * setParentBlock) and joins it (addOccupant).
+     *
+     * Split from: CWorld.registerObject (sub_43a990).
+     */
+    private stampFootprint(placed: CStaticObject) {
+        let block: CCityBlock | 0 = 0;
+        const footSize = int16(placed.getFootprintSize());
+        const pos = placed.getPosition();
+        let cellX = posX(pos);
+        const originY = posY(pos);
+        const originX = cellX;
+        const minX = originX - footSize;
+        if (minX < originX) {
+            const hasRows = (originY - footSize) < originY;
+            do {
+                let cellY = originY;
+                if (hasRows) {
+                    const minY = originY - footSize;
+                    do {
+                        const objectId = this.getCellObjectId(packPos(cellX, cellY));
+                        if (objectId !== EMPTY_CELL_ID) {
+                            const occupant = this.getObjectById(objectId) as CStaticObject;
+                            block = occupant.getParentBlock();
+                            if (block !== 0) {
+                                block.removeOccupant(occupant);
+                            }
+                        }
+                        this.setCellObjectId(packPos(cellX, cellY), uint16(this.objectCount - 1));
+                        cellY = int16(cellY - 1);
+                    } while (cellY > minY);
+                }
+                cellX = int16(cellX - 1);
+            } while (cellX > minX);
+        }
+        placed.setParentBlock(block);
+        if (block !== 0) {
+            block.addOccupant(placed);
+        }
+    }
+
+    // Original: sub_43ab50 at 0x43ab50
+    /** Clears the object's table slot, detaches it from its host and removes its events. */
+    unregisterObject(object: CGameObject) {
+        // Original bug: id 0 counts as "not registered", so the first registered object keeps its table slot after it
+        // is removed (getObjectById(0) still returns it).
+        if (object.getObjectId() !== 0) {
+            const id = object.getObjectId() & 0xffff;
+            (this.objectTable as (CGameObject | 0)[])[id] = 0;
+        }
+        object.onRemovedFromWorld();
+        const placement = int16(object.getPlacementKind());
+        switch (placement) {
+            case PLACEMENT_KIND.STATIC:
+                break;
+            case PLACEMENT_KIND.MOBILE: {
+                const mobile = object as CMobileObject;
+                // (The original calls getHostObject twice and discards the first result; it only returns a field.)
+                const host = mobile.getHostObject();
+                host.removeOccupant(object);
+                break;
+            }
+            case PLACEMENT_KIND.NONE:
+                break;
+            default:
+                break;
+        }
+        // removes every scheduled event of this target
+        this.scheduler.removeEventsFor(object);
+    }
+
+    // Original: sub_414cd0 at 0x414cd0
+    /**
+     * Returns the map width in cells.
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
+     */
+    getMapWidth() {
+        return this.mapWidth;
+    }
+
+    // Original: sub_414cf0 at 0x414cf0
+    /**
+     * Returns the map height in cells.
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale.
+     */
+    getMapHeight() {
+        return this.mapHeight;
+    }
+
+    // Original: sub_414ed0 at 0x414ed0
+    /**
+     * Returns the int16 half map width (W/2).
+     *
+     * Divergence: the original returns only the low 16 bits; the upper half of its return register is stale. Every
+     * caller sign-extends the low 16 bits.
+     */
+    getHalfMapWidth() {
+        return this.halfMapWidth;
+    }
+
+    // Original: sub_43bfb0 at 0x43bfb0
+    /** Returns 1 if packed (x, y) satisfies 0 <= x < width and 0 <= y < height, else 0. */
+    isCellInMapBounds(packedCell: PackedPos): 0 | 1 {
+        const x = posX(packedCell);
+        if (x < 0) {
+            return 0;
+        }
+        const y = posY(packedCell);
+        if (y < 0) {
+            return 0;
+        }
+        const width = int16(this.mapWidth);
+        if (width <= x) {
+            return 0;
+        }
+        const height = int16(this.mapHeight);
+        if (height > y) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Original: sub_43a965 at 0x43a965
+    /** Writes an object id into the map cell at packed (x,y). */
+    setCellObjectId(packedPos: PackedPos, objectId: number) {
+        const id = uint16(objectId);
+        const x = posX(packedPos);
+        const y = posY(packedPos);
+        (this.cellGridRows as Uint16Array[])[y][x] = id;
+    }
+
+    // Original: sub_43ab00 at 0x43ab00
+    /** Returns the object id stored in the map cell at packed (x,y). */
+    getCellObjectId(packedPos: PackedPos) {
+        const cellX = posX(packedPos);
+        const cellY = posY(packedPos);
+        return (this.cellGridRows as Uint16Array[])[cellY][cellX];
+    }
+
+    /**
+     * Returns the static object in the map cell at pos: getObjectById(getCellObjectId(pos)), cast to CStaticObject.
+     *
+     * For an empty cell (EMPTY_CELL_ID) it returns 0 under that cast: getObjectById returns 0 for an id not below
+     * objectCount, and objectCount is at most MAX_OBJECTS = EMPTY_CELL_ID.
+     *
+     * Helper (not an original function). The original makes the same two calls at each site.
+     */
+    getStaticObjectAt(pos: PackedPos) {
+        return this.getObjectById(this.getCellObjectId(pos)) as CStaticObject;
+    }
+
+    // Original: sub_43ae61 at 0x43ae61
+    /** Appends the object to per-category object list listIndex. */
+    addToCategoryList(object: CGameObject | CVictoryCondition, listIndex: number) {
+        const list = this.categoryLists[listIndex];
+        // CObList insert, mode 8 = append
+        list.insert(LIST_INSERT.BACK, object);
+    }
+
+    // Original: sub_43ae84 at 0x43ae84
+    /** Finds and removes the object from per-category object list listIndex. */
+    removeFromCategoryList(object: CGameObject, listIndex: number) {
+        const list = this.categoryLists[listIndex];
+        let cur = list.seek(LIST_OP.FIRST, 0);
+        while (cur !== object && cur !== 0) {
+            cur = list.seek(LIST_OP.NEXT, 0);  // same CObList
+        }
+        if (cur !== 0) {
+            const sameList = this.categoryLists[listIndex];
+            sameList.removeCurrent();
+        }
+    }
+
+    // Original: sub_43aef0 at 0x43aef0
+    /**
+     * Returns the per-category object list (a CObList) at listIndex. With a WORLD_LIST constant the list is typed by
+     * WorldListItems; with a computed index it holds any of the categories' items.
+     */
+    getCategoryList<K extends keyof WorldListItems>(listIndex: K): CObList<WorldListItems[K]>;
+    getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition>;
+    getCategoryList(listIndex: number): CObList<CGameObject | CVictoryCondition> {
+        return this.categoryLists[listIndex];
+    }
+
+    // Original: sub_43bce0 at 0x43bce0
+    /**
+     * Fills the building's square footprint with new CEmptyLot objects, then removes the building.
+     *
+     * The footprint is anchored at the object's position and extends to lower x/y.
+     */
+    replaceBuildingWithEmptyLots(building: CStaticObject) {
+        for (let offX = 0; offX < building.getFootprintSize(); offX++) {
+            for (let offY = 0; offY < building.getFootprintSize(); offY++) {
+                let lotPos = building.getPosition();
+                lotPos = withPosX(lotPos, posX(lotPos) - offX);
+                lotPos = withPosY(lotPos, posY(lotPos) - offY);
+                const lot = new CEmptyLot().initEmptyLot(this, lotPos);
+                this.registerObject(lot);
+            }
+        }
+        this.unregisterObject(building);
+    }
+
+    /**
+     * Picks a random name of kind 1..6 not already used by owner's objects, or for NAME_KIND.BOSS by any player
+     * (max 5 tries) (world/names.ts).
+     */
+    pickUniqueRandomName(nameKind: number, owner: CPlayer | 0) { return names.pickUniqueRandomName(this, nameKind, owner); }
+
+    // ---- Roads, paths and vision ----
+
+    // Original: sub_43b955 at 0x43b955
+    /** Searches growing squares around the object's cell for an unoccupied road cell; returns that road object. */
+    findFreeRoadCellNearObject(object: CMapObject) {
+        const origin = object.getPosition();
+        return this.findFreeRoadCellNear(posX(origin), posY(origin), false);
+    }
+
+    // Original: sub_43ba34 at 0x43ba34
+    /** Searches growing squares around the object's cell for an unoccupied, unrestricted road cell; returns it. */
+    findFreeUnrestrictedRoadCellNearObject(object: CMapObject) {
+        const origin = object.getPosition();
+        return this.findFreeRoadCellNear(posX(origin), posY(origin), true);
+    }
+
+    // Original: sub_43bc06 at 0x43bc06
+    /**
+     * Searches growing squares around (x, y) for an unoccupied road cell; returns that road object.
+     *
+     * Only the low words of x and y are used.
+     */
+    findFreeRoadCellNearXY(x: number, y: number) {
+        return this.findFreeRoadCellNear(int16(x), int16(y), false);
+    }
+
+    /**
+     * Searches growing squares around (originX, originY) for an unoccupied road, also unrestricted if unrestrictedOnly.
+     *
+     * Each pass scans the whole filled square from origin - radius to origin + radius, column by column, so inner cells
+     * are tested again and the found cell follows that order. It has no other exit (the counters are int16 and wrap;
+     * only after that wrap can negRadius > radius skip a pass).
+     *
+     * Split from: CWorld.findFreeRoadCellNearObject (sub_43b955), findFreeUnrestrictedRoadCellNearObject (sub_43ba34)
+     * and findFreeRoadCellNearXY (sub_43bc06), which each have a copy of this search loop.
+     */
+    private findFreeRoadCellNear(originX: number, originY: number, unrestrictedOnly: boolean): CRoad {
+        let radius = 1;
+        let negRadius = -1;
+        for (;;) {
+            if (negRadius <= radius) {
+                const maxY = int16(radius + originY);
+                let cellX = int16(negRadius + originX);
+                const minY = int16(negRadius + originY);
+                const maxX = int16(radius + originX);
+                do {
+                    if (negRadius <= radius) {
+                        let cellY = minY;
+                        do {
+                            const pos = packPos(cellX, cellY);
+                            if (this.isCellInMapBounds(pos)) {
+                                const road = this.getStaticObjectAt(pos);
+                                // The grid holds only static map objects, and of those only CRoad / CRoad_S return
+                                // STRUCTURE_KIND.ROAD.
+                                if ((road.getStructureKind() | 0) === STRUCTURE_KIND.ROAD && road.getFirstOccupant() === 0 &&
+                                    (!unrestrictedOnly || !(road as CRoad).isRestrictedRoad())) {
+                                    return road as CRoad;
+                                }
+                            }
+                            cellY = int16(cellY + 1);
+                        } while (cellY <= maxY);
+                    }
+                    cellX = int16(cellX + 1);
+                } while (maxX >= cellX);
+            }
+            negRadius = int16(negRadius - 1);
+            radius = int16(radius + 1);
+        }
+    }
+
+    /**
+     * The next step toward the goal: a DIRECTION, STEP_RESULT.AT_GOAL or STEP_RESULT.BLOCKED (world/pathfinding.ts).
+     */
+    chooseStepDirectionTowardGoal(mover: CMobileObject, packedCell: PackedPos, packedGoal: PackedPos, packedLineStart: PackedPos, packedLineEnd: PackedPos) { return pathfinding.chooseStepDirectionTowardGoal(this, mover, packedCell, packedGoal, packedLineStart, packedLineEnd); }
+
+    /**
+     * Searches a detour step around an obstacle from start toward goal: the waypoint, or null (world/pathfinding.ts).
+     */
+    findDetourWaypoint(actor: CMobileObject, startPos: PackedPos, goalPos: PackedPos, historyOwner: CMovementCommand | 0): PackedPos | null { return pathfinding.findDetourWaypoint(this, actor, startPos, goalPos, historyOwner); }
+
+    /** Computes the visibility mask around a cell, using precomputed shapes for radius 3/4/8/9 (world/vision.ts). */
+    computeVisibilityArea(visBuffer: Uint8Array, packedCenter: PackedPos, radius: number) { return vision.computeVisibilityArea(this, visBuffer, packedCenter, radius); }
+
+    // ---- Game time and scheduler ----
+
+    // Original: sub_43c170 at 0x43c170
+    /** Returns the current game time value in minutes. */
+    getGameTimeValue() {
+        return this.gameTime.value;
+    }
+
+    // Original: sub_43af10 at 0x43af10
+    /** Schedules a timer event with code for target at the given game time. */
+    scheduleEvent(target: CGameObject, eventCode: number, time: number) {
+        this.scheduler.scheduleEvent(target, eventCode, time);
+    }
+
+    // Original: sub_43abd0 at 0x43abd0
+    /**
+     * Dispatches due scheduler events until the tick time or per-tick event budget runs out.
+     *
+     * The time budget is in GetTickCount ticks.
+     */
+    runSchedulerTick(timeBudget: number) {
+        let keepGoing = true;
+        const lastPhase = this.lastAppliedSyncPhase;
+        if (lastPhase !== this.syncPhase) {
+            if (lastPhase !== -1) {
+                this.scheduler.advanceCursorHour();
+            }
+            this.lastAppliedSyncPhase = int8(this.syncPhase);
+            const pending = this.scheduler.countPendingEventsInHour();
+            const numer = (((getAppTicksPerSecond() + pending) | 0) - 1) | 0;
+            const ticksPerSec = getAppTicksPerSecond();
+            this.eventsPerTickBudget = (numer / ticksPerSec) | 0;
+        }
+        const pendingAtStart = this.scheduler.countPendingEventsInHour();
+        let processed = 0;
+        do {
+            const deadline = (readTickCount() + timeBudget) | 0;
+            let handled = 1;
+            G.eventProcessingStart = readTickCount() | 0;
+            if ((readTickCount() | 0) < deadline) {
+                for (;;) {
+                    // The code below assumes the scheduler is not empty (the original has no NULL test).
+                    const curEvent = this.scheduler.getCurrentEvent() as CScheduledEvent;
+                    const eventTime = curEvent.getEventTime();
+                    // gameTime = event time
+                    this.gameTime.setValue(eventTime);
+                    const eventCode = curEvent.getEventCode();
+                    const eventTarget = curEvent.getEventTarget() as CGameObject;   // scheduler targets are game objects
+                    // The original passes the 16-bit event code with stale upper bits (the high word of the event
+                    // pointer). Every onTimerEvent handler reads only the low word, or nothing, except
+                    // CNetPlayerSlot, which compares the full dword.
+                    // Divergence: the port passes only the 16-bit code. If a CNetPlayerSlot is ever a timer target,
+                    // the original compares the stale upper 16 bits too.
+                    const handlerResult = eventTarget.onTimerEvent(eventCode);
+                    handled = handlerResult;
+                    if (handlerResult !== 0 && this.scheduler.getCurrentEvent() === curEvent) {
+                        // delete current event
+                        this.scheduler.removeCurrentEvent();
+                    }
+                    if ((readTickCount() | 0) >= deadline) {
+                        break;
+                    }
+                    if (handled !== 1) {
+                        break;
+                    }
+                }
+            }
+            G.eventProcessingTime = (G.eventProcessingTime + ((readTickCount() - G.eventProcessingStart) | 0)) | 0;
+            const now = readTickCount() | 0;
+            if (now > ((G.eventTimingWindowStart + EVENT_TIMING_WINDOW_MS) | 0)) {
+                G.eventProcessingTime = 0;
+                G.eventTimingWindowStart = readTickCount() | 0;
+            }
+            if (((this.scheduler.countPendingEventsInHour() | 0) < 1) || handled === 0) {
+                keepGoing = false;
+            }
+            const pendingNow = this.scheduler.countPendingEventsInHour();
+            processed = (pendingAtStart - pendingNow) | 0;
+            if (processed >= (this.eventsPerTickBudget | 0)) {
+                keepGoing = false;
+            }
+        } while (keepGoing);
+    }
+
+    // ---- Commands and lockstep turns ----
+
+    // Original: sub_414da0 at 0x414da0
+    /** Returns 1 if this is a network game, where issued commands go to the output channel. */
+    isInNetworkGame(): 0 | 1 {
+        return this.isNetworkGame;
+    }
+
+    // Original: sub_43b297 at 0x43b297
+    /**
+     * Sends the command to the output channel (network game) or executes it now / schedules it next hour.
+     *
+     * A scheduled command gets FACTORY_EVENT.EXECUTE.
+     */
+    issueCommand(command: CFactoryObject) {
+        if (this.isNetworkGame !== 0) {
+            command.onBeforeIssue();
+            (this.commandOutput as CGameOutput_Text).writeCommand(command);
+            command.onAfterIssue();
+            crtOperatorDelete(command);
+            return;
+        }
+        command.setWorld(this);
+        command.onBeforeIssue();
+        if (command.executesImmediately()) {
+            const eventResult = command.onTimerEvent(FACTORY_EVENT.EXECUTE);
+            command.onAfterIssue();
+            if (eventResult !== 0) {
+                crtOperatorDelete(command);
+            }
+            return;
+        }
+        const gameTime = this.getGameTimeValue();
+        // next whole hour
+        const nextPeriod = roundUpToNextPeriod(gameTime);
+        this.scheduleEvent(command, FACTORY_EVENT.EXECUTE, nextPeriod);
+        command.onAfterIssue();
+    }
+
+    // Original: sub_43b354 at 0x43b354
+    /**
+     * Reads one command from the input channel and executes or schedules it; 1 if read.
+     *
+     * Does nothing outside a network game.
+     */
+    receiveNetworkCommand(): 0 | 1 {
+        if (this.isNetworkGame === 0) {
+            return 0;
+        }
+        const cmd = (this.commandInput as CGameInput_Packet).readCommand();
+        if (cmd === 0) {
+            return 0;
+        }
+        if (cmd.executesImmediately()) {
+            if (cmd.onTimerEvent(FACTORY_EVENT.EXECUTE) !== 0) {
+                crtOperatorDelete(cmd);
+            }
+        } else {
+            const gameTime = this.getGameTimeValue();
+            const nextPeriod = roundUpToNextPeriod(gameTime);
+            this.scheduleEvent(cmd, FACTORY_EVENT.EXECUTE, nextPeriod);
+        }
+        return 1;
+    }
+
+    // Original: sub_404c80 at 0x404c80
+    /** Returns the local session id. */
+    getLocalSessionId() {
+        return this.localSessionId;
+    }
+
+    // Original: sub_414ba0 at 0x414ba0
+    /**
+     * Returns the current lockstep sync phase byte.
+     *
+     * Divergence: the original returns only the low byte; the upper bytes of its return register are stale.
+     */
+    getSyncPhase() {
+        return this.syncPhase;
+    }
+
+    // Original: sub_437260 at 0x437260
+    /** Returns the sync phase interval in ms (initially 1000). */
+    getSyncIntervalMs() {
+        return this.syncIntervalMs;
+    }
+
+    // Original: sub_43b3e1 at 0x43b3e1
+    /**
+     * Single player only (startsOwnTurns): counts an ack of the current phase; when every player has acked and the
+     * local turn is done, issues CTurnBeginControl for the next phase.
+     *
+     * The first argument is never read.
+     */
+    acknowledgeSyncPhase(unused1: number, phase: number) {
+        if (this.startsOwnTurns !== 0 && this.syncPhase === phase) {
+            this.phaseAckCount = int16(this.phaseAckCount + 1);
+            if (this.phaseAckCount === this.playerCount && this.isLocalTurnDone !== 0) {
+                const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
+                const cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);
+                this.issueCommand(cmd);
+            }
+        }
+        return;
+    }
+
+    // Original: sub_43b460 at 0x43b460
+    /** If turnIndex differs from the current sync phase, adopts it and resets phaseAckCount and isLocalTurnDone. */
+    beginLockstepTurn(turnIndex: number) {
+        let phase = this.syncPhase;
+        if (phase !== turnIndex) {
+            phase = int8(turnIndex);
+            this.syncPhase = phase;
+            this.phaseAckCount = 0;
+            this.isLocalTurnDone = 0;
+        }
+    }
+
+    // Original: sub_43b490 at 0x43b490
+    /**
+     * Single player only (startsOwnTurns): sets isLocalTurnDone; if every player has acked, issues CTurnBeginControl
+     * with the next phase.
+     */
+    markLocalTurnDoneAndBroadcastNext() {
+        if (this.startsOwnTurns !== 0) {
+            this.isLocalTurnDone = 1;
+            if (this.phaseAckCount === this.playerCount) {
+                const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
+                const control = new CTurnBeginControl().initTurnBeginControl(nextPhase);
+                this.issueCommand(control);
+            }
+        }
+        return;
     }
 
 }
