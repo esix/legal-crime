@@ -235,7 +235,7 @@ export class CWorld {
     }
 
     // Original: sub_414da0 at 0x414da0
-    /** Returns whether this is a network game, where issued commands go to the output channel */
+    /** Returns 1 if this is a network game, where issued commands go to the output channel. */
     isInNetworkGame(): 0 | 1 {
         return this.isNetworkGame;
     }

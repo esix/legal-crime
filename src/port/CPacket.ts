@@ -339,7 +339,7 @@ export class CPacket extends CRefItem {
 
     // Original: sub_442c32 at 0x442c32
     /**
-     * True if the packet's third token parses to the given player number.
+     * Returns 1 if the packet's third token parses to the given player number.
      *
      * Returns 1 if the packet text contains two spaces and the number after the second one equals the low word of
      * playerNumber; else 0.

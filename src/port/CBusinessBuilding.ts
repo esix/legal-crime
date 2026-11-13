@@ -580,7 +580,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_422e50 at 0x422e50
     /**
-     * Whether a cop that sees this owned racket reports it to its station (never).
+     * Returns 1 if a cop that sees this owned racket reports it to its station (never).
      *
      * Always 0. CCop.scanSurroundings asks it about each owned illegal business in range before reporting the business
      * (COP_REPORT.SAW_RACKET), so cops never report a racket. (No cop is ever created anyway: see CPoliceStation.)
@@ -774,7 +774,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423840 at 0x423840
-    /** True when the business type's illegal kind is nonzero. */
+    /** Returns 1 if the business type's illegal kind is nonzero. */
     isIllegal(): 0 | 1 {
       return BUSINESS_TYPES[this.businessType].illegalKind >= 1 ? 1 : 0;
     }
@@ -866,7 +866,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4239e0 at 0x4239e0
-    /** Flashes on the minimap while in combat (isInCombat). */
+    /** Returns 1 if the building flashes on the minimap: while in combat (isInCombat). */
     shouldFlashOnMinimap(): 0 | 1 {
       return this.isInCombat();
     }

@@ -73,7 +73,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4029d0 at 0x4029d0
-    /** Returns 1 for mobile map objects (units, vehicles), 0 otherwise. */
+    /** Returns 1 if this is a mobile map object (units, vehicles), else 0. */
     isMobileObject(): 0 | 1 {
       return 0;
     }
@@ -219,7 +219,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_4240a0 at 0x4240a0
-    /** Returns 1 for static map objects (buildings, lots), 0 otherwise. */
+    /** Returns 1 if this is a static map object (buildings, lots), else 0. */
     isStaticObject(): 0 | 1 {
       return 0;
     }
@@ -510,7 +510,7 @@ export abstract class CMapObject extends CGameObject {
     }
 
     // Original: sub_438b80 at 0x438b80
-    /** True if seen within the last SEEN_VISIBLE_MINUTES (61) game minutes or owned by the local player. */
+    /** Returns 1 if seen within the last SEEN_VISIBLE_MINUTES (61) game minutes or owned by the local player. */
     isVisible(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const visibleUntil = (this.lastSeenTime + SEEN_VISIBLE_MINUTES) | 0;
@@ -537,7 +537,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402970 at 0x402970
     /**
-     * Whether a cop at the cell is in range of this object (the HQ: closer than 2.1; mobile objects: never).
+     * Returns 1 if a cop at the cell is in range of this object (the HQ: closer than 2.1; mobile objects: never).
      *
      * Only CCop.scanSurroundings asks, and no cop is ever created (see CPoliceStation).
      */

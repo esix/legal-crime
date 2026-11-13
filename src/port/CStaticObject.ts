@@ -89,7 +89,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_402c10 at 0x402c10
-    /** Whether a mobile may be placed/enter this cell (roads: no blocking live occupant). */
+    /** Returns 1 if a mobile may be placed in or enter this cell (roads: no blocking live occupant). */
     canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       return 0;
     }
@@ -107,7 +107,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_402c90 at 0x402c90
-    /** Whether the cell does not block line of sight (1 default, 0 for buildings). */
+    /** Returns 1 if the cell does not block line of sight (1 default, 0 for buildings). */
     isSeeThrough(): 0 | 1 {
       return 1;
     }

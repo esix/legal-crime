@@ -30,7 +30,7 @@ export class CRecruitUnitTypeCondition extends CVictoryCondition {
     }
 
     // Original: sub_4637e0 at 0x4637e0
-    /** Always 1; the player is not looked at. */
+    /** Always returns 1; the player is not looked at. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 1;
     }

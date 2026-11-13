@@ -74,7 +74,7 @@ export class CGameObject {
     }
 
     // Original: sub_404ae0 at 0x404ae0
-    /** Returns nonzero while the object is alive/active (map objects: HP > 0). */
+    /** Returns 1 while the object is alive/active (map objects: HP > 0). */
     isAlive(): 0 | 1 {
         return 1;
     }

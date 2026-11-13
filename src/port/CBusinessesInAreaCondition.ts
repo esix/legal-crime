@@ -62,7 +62,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     }
 
     // Original: sub_463db8 at 0x463db8
-    /** Returns this.player == player. */
+    /** Returns 1 if player is this.player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player === player) {
         return 1;

@@ -219,7 +219,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4308f0 at 0x4308f0
-    /** True if the player owns any unit that is not a money collector. */
+    /** Returns 1 if the player owns any unit that is not a money collector. */
     hasGangsters(): 0 | 1 {
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = list.seek(LIST_OP.FIRST, 0);
@@ -236,7 +236,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430951 at 0x430951
-    /** True if cash minus amount stays at or above -CREDIT_LIMIT. */
+    /** Returns 1 if cash minus amount stays at or above -CREDIT_LIMIT. */
     canAfford(amount: number): 0 | 1 {
       let balance = (this.cash - amount) | 0;
       if (balance >= 0) {
@@ -313,7 +313,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_4310a0 at 0x4310a0
-    /** True if bribe total and favour points for the action's body meet FAVOUR_ACTIONS[actionId]. */
+    /** Returns 1 if bribe total and favour points for the action's body meet FAVOUR_ACTIONS[actionId]. */
     hasFavoursFor(actionId: number): 0 | 1 {
       const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
       const body = FAVOUR_ACTIONS[actionId].body;     // the bribed body, 1..4
@@ -407,7 +407,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_431244 at 0x431244
     /**
-     * True if the player's favours allow opening this business type at its wealth level.
+     * Returns 1 if the player's favours allow opening this business type at its wealth level.
      *
      * Slum value tier 0 and ILLEGAL_KIND.SUPPORT need no favour. Any other type needs its PERMIT_FAVOURS rung, and
      * DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
@@ -595,7 +595,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4325c7 at 0x4325c7
     /**
-     * True while the blackmail rumour (income x0.7) is within its duration.
+     * Returns 1 while the blackmail rumour (income x0.7) is within its duration.
      *
      * now < rumourStartTime + RUMOUR_WEEKS weeks (signed).
      */
@@ -608,7 +608,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432608 at 0x432608
     /**
-     * True while the mayor's investigation (income x0.85) is within its duration.
+     * Returns 1 while the mayor's investigation (income x0.85) is within its duration.
      *
      * now < investigationStartTime + INVESTIGATION_WEEKS weeks (signed).
      */
@@ -621,7 +621,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432650 at 0x432650
     /**
-     * True while the FBI raid period (FBI_RAID_HOURS, 1800 game minutes) has not expired.
+     * Returns 1 while the FBI raid period (FBI_RAID_HOURS, 1800 game minutes) has not expired.
      *
      * now < fbiRaidStartTime + FBI_RAID_HOURS (signed).
      */

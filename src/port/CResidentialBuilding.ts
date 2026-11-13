@@ -167,7 +167,7 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_4025d0 at 0x4025d0
-    /** Whether residents may spend at the given business (always 1). */
+    /** Returns 1 if residents may spend at the given business (always). */
     canShopAt(business: CStaticObject): 0 | 1 {
       return 1;
     }

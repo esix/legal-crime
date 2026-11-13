@@ -795,7 +795,7 @@ export class CApp {
     stopSound(slotIndex: number) { sound.stopSound(this, slotIndex); }
 
     // Original: sub_43dd70 at 0x43dd70
-    /** Returns the game-won flag. */
+    /** Returns 1 if the game is won (the game-won flag). */
     isGameWon(): 0 | 1 {
         return this.hasWon;
     }
@@ -826,7 +826,7 @@ export class CApp {
 
     // Original: sub_41c916 at 0x41c916
     /**
-     * Returns nonzero when a server comm should be used (joined flag or configured host string).
+     * Returns 1 if a server comm should be used (joined flag or configured host string).
      *
      * Returns 0 when the low word of G.versionAndUnlicensedFlag is set; otherwise joinViaServer if a join is pending,
      * else 1 when the configured host address is non-empty. CAppConfig.hostAddress is only ever "" (in the original
@@ -867,7 +867,7 @@ export class CApp {
     }
 
     // Original: sub_43e540 at 0x43e540
-    /** Returns the flag that is set while the in-game screen is running. */
+    /** Returns 1 while the in-game screen is running (the flag set for it). */
     isGameScreenActive(): 0 | 1 {
         return this.isInGame;
     }

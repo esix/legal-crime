@@ -345,7 +345,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415ed7 at 0x415ed7
-    /** Returns 1 when the object at the cell is closer than 2.1, else 0. */
+    /** Returns 1 if the object at the cell is closer than 2.1, else 0. */
     isInRangeOfCell(cellPos: PackedPos): 0 | 1 {
       const target = this.world.getStaticObjectAt(cellPos);
       const distance = this.getDistanceTo(target);

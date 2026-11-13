@@ -450,7 +450,7 @@ export class CCharacter extends CMobileObject {
       return 0;
     }
 
-    /** 1 if the target is in the vision mask, within the type's range and alive (character/combat.ts). */
+    /** Returns 1 if the target is in the vision mask, within the type's range and alive (character/combat.ts). */
     isTargetInRange(target: CMapObject | 0): 0 | 1 { return combat.isTargetInRange(this, target); }
 
     /** Death: sound, carried money to the killer's owner, the death animation (character/combat.ts). */
@@ -484,7 +484,7 @@ export class CCharacter extends CMobileObject {
     /** Runs a HUD command that needs no target cell (character/commands.ts). */
     issueHudCommand(commandId: number) { commands.issueHudCommand(this, commandId); }
 
-    /** 1 if the cell holds an HQ, business or unit of another owner, allied or not (character/commands.ts). */
+    /** Returns 1 if the cell holds an HQ, business or unit of another owner, allied or not (character/commands.ts). */
     isEnemyAt(pos: PackedPos): 0 | 1 { return commands.isEnemyAt(this, pos); }
 
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
@@ -563,7 +563,7 @@ export class CCharacter extends CMobileObject {
     /** Fills the HUD buttons of the group panel for this unit (character/commands.ts). */
     drawGroupPanel(surface: CTileSet, shiftHeld: number) { commands.drawGroupPanel(this, surface, shiftHeld); }
 
-    /** 1 if the HUD command needs a target cell (see CMapObject.needsTargetCell) (character/commands.ts). */
+    /** Returns 1 if the HUD command needs a target cell (see CMapObject.needsTargetCell) (character/commands.ts). */
     needsTargetCell(commandId: number): 0 | 1 { return commands.needsTargetCell(this, commandId); }
 
     /** Sprite index for the current state (character/sprites.ts). */
@@ -614,8 +614,8 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42e454 at 0x42e454
     /**
-     * 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour (getMinutesPerHour()),
-     * else 0.
+     * Returns 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour
+     * (getMinutesPerHour()), else 0.
      */
     isInCombat(): 0 | 1 {
       const state = this.actionState;
@@ -737,7 +737,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ec08 at 0x42ec08
-    /** 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
+    /** Returns 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
     isDisguised(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const disguiseEnd = disguiseEndTime(this);
@@ -749,7 +749,7 @@ export class CCharacter extends CMobileObject {
     }
 
     // Original: sub_42ec88 at 0x42ec88
-    /** 1 while now < exposure time + SEEN_VISIBLE_MINUTES (61), i.e. location revealed. */
+    /** Returns 1 while now < exposure time + SEEN_VISIBLE_MINUTES (61), i.e. location revealed. */
     isExposed(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const deadline = (this.exposedTime + SEEN_VISIBLE_MINUTES) | 0;

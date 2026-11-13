@@ -31,7 +31,7 @@ export class CNetIncomeCondition extends CVictoryCondition {
     }
 
     // Original: sub_463650 at 0x463650
-    /** Always true; neither this nor the player is read. */
+    /** Always returns 1; neither this nor the player is read. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 1;
     }

@@ -54,7 +54,7 @@ function setCarButtons(car: CCadillac) {
 export class CCadillac extends CCharacter {
     passengers: (CCharacter | 0)[] = new Array(4).fill(0);   // +0xfc ptr[4]
     // Original: sub_42ee30 at 0x42ee30
-    /** 1 if candidate has same owner, is not a car, and a seat is free. */
+    /** Returns 1 if candidate has same owner, is not a car, and a seat is free. */
     canBoard(passenger: CCharacter): 0 | 1 {
       const passengerOwner = passenger.getOwner();
       const myOwner = this.getOwner();

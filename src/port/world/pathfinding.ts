@@ -53,7 +53,7 @@ function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: Pac
 }
 
 // Original: sub_427c58 at 0x427c58
-/** Returns whether mover can enter the cell one step from its position in direction. */
+/** Returns 1 if mover can enter the cell one step from its position in direction. */
 function canObjectStepInDirection(world: CWorld, mover: CMobileObject, direction: number): 0 | 1 {
     const pos = mover.getPosition();
     const nextPos = stepCellInDirection(pos, direction);

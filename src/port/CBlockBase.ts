@@ -216,7 +216,7 @@ export class CBlockBase extends CStaticObject {
 
     // Original: sub_420112 at 0x420112
     /**
-     * True when no brownout runs in the block (brownoutUntil has passed).
+     * Returns 1 if no brownout runs in the block (brownoutUntil has passed).
      *
      * Returns 1 if brownoutUntil <= now (unsigned).
      */

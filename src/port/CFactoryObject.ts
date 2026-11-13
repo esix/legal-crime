@@ -21,7 +21,7 @@ export class CFactoryObject extends CGameObject {
     }
 
     // Original: sub_4055e0 at 0x4055e0
-    /** 1 if executed at once when issued (controls), 0 if scheduled to next hour. */
+    /** Returns 1 if executed at once when issued (controls), 0 if scheduled to next hour. */
     executesImmediately(): 0 | 1 {
       return 0;
     }

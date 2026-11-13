@@ -28,7 +28,7 @@ export class CRoad extends CStaticObject {
     }
 
     // Original: sub_420c50 at 0x420c50
-    /** 1 for S-type road cells (excluded from unit spawning, no cars), 0 for normal roads. */
+    /** Returns 1 for S-type road cells (excluded from unit spawning, no cars), 0 for normal roads. */
     isRestrictedRoad(): 0 | 1 {
       return 0;
     }
@@ -45,7 +45,7 @@ export class CRoad extends CStaticObject {
 
     // Original: sub_432e13 at 0x432e13
     /**
-     * Returns 0 if any live occupant is in combat (isInCombat), else 1.
+     * Returns 1 if no live occupant is in combat (isInCombat), else 0.
      *
      * The unit is not looked at.
      */

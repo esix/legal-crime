@@ -33,7 +33,7 @@ export class CMarketShareCondition extends CVictoryCondition {
     }
 
     // Original: sub_463a07 at 0x463a07
-    /** Always 1; the player is not read. */
+    /** Always returns 1; the player is not read. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 1;
     }

@@ -9,7 +9,7 @@ import type { CMobileObject, CWorld } from "./classes.ts";
 // vtable 0x47d514
 export class CEmptyLot_I extends CEmptyLot {
     // Original: sub_420c80 at 0x420c80
-    /** Always 1; the unit is not looked at. */
+    /** Always returns 1; the unit is not looked at. */
     canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       return 1;
     }

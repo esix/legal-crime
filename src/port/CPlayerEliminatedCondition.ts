@@ -29,7 +29,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
     }
 
     // Original: sub_463f62 at 0x463f62
-    /** Returns this.player != player. */
+    /** Returns 1 if player is not this.player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player !== player) {
         return 1;
