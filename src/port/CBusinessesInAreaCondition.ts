@@ -27,8 +27,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
      * illegalKind (or is not LEGAL when illegalKind == ANY_ILLEGAL_KIND) and whose position lies inside the box
      * [x(boxMin)..x(boxMax)] x [y(boxMin)..y(boxMax)] (signed words).
      *
-     * Returns 1 once the count reaches
-     * requiredCount, else 0.
+     * Returns 1 once the count reaches requiredCount, else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       let count = 0;

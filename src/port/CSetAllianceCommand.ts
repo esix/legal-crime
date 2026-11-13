@@ -19,8 +19,8 @@ export class CSetAllianceCommand extends CCommand {
     /**
      * Execute.
      *
-     * eventCode is never read. Original quirk: it never calls finishCommand, so the command
-     * never reaches the delete queue.
+     * eventCode is never read. Original quirk: it never calls finishCommand, so the command never reaches the delete
+     * queue.
      */
     onTimerEvent(eventCode: number) {
       const player = this.getIssuingPlayer();

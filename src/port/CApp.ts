@@ -743,8 +743,7 @@ export class CApp {
     /**
      * The cursor handle of a CURSOR index; an index past EXTORT gives the arrow.
      *
-     * (Inlined in setCursor and in
-     * windowProc's WM_SETCURSOR in the original; every index passed is an integer.)
+     * (Inlined in setCursor and in windowProc's WM_SETCURSOR in the original; every index passed is an integer.)
      */
     cursorHandle(cursorIndex: number) {
         if (cursorIndex > CURSOR.EXTORT) {

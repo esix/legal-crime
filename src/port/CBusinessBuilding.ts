@@ -246,8 +246,8 @@ export class CBusinessBuilding extends CStaticObject {
      * SET_TRAINING_CENTER / DEMOLISH become object actions (CObjectActionCommand, which runs in step in network games
      * and calls onObjectAction with the same id), UPGRADE_FIRST + n converts to business type n.
      *
-     * (The original
-     * switches through a jump table on id - 1 for ids 1..14; the other ids, CANCEL_RECRUIT and 0xa go to the default.)
+     * (The original switches through a jump table on id - 1 for ids 1..14; the other ids, CANCEL_RECRUIT and 0xa go to
+     * the default.)
      */
     issueHudCommand(commandId: number) {
       const cmd = int16(commandId);
@@ -305,9 +305,8 @@ export class CBusinessBuilding extends CStaticObject {
      * The object actions (CObjectActionCommand), BUILDING_COMMAND ids 0xb..0xe (16-bit): SELL, SET_TRAINING_CENTER and
      * DEMOLISH come from issueHudCommand, CANCEL_RECRUIT from the recruit panel (gameScreen/mouse.ts).
      *
-     * SELL the
-     * business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre the
-     * owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the
+     * SELL the business (owner gets half the price, the type is re-rolled), SET_TRAINING_CENTER makes a training centre
+     * the owner's recruit base, CANCEL_RECRUIT cancels a running recruit command, DEMOLISH destroys it (paid with the
      * sender's favours). (The original switches through a jump table on id - 0xb; other ids return at once.)
      */
     onObjectAction(commandId: number, sender: CPlayer | 0) {
@@ -554,8 +553,8 @@ export class CBusinessBuilding extends CStaticObject {
      * Helper (not an original function): the tail that rerollBusinessType and onObjectAction's SELL each have a
      * copy of.
      *
-     * Rerolls the business type for the block's district and the current tier, drops the accumulated income
-     * and releases the business to no owner.
+     * Rerolls the business type for the block's district and the current tier, drops the accumulated income and
+     * releases the business to no owner.
      */
     private rerollAndRelease() {
       const tier = BUSINESS_TYPES[this.businessType].tier;
@@ -712,8 +711,8 @@ export class CBusinessBuilding extends CStaticObject {
     /**
      * Part of scanSurroundings (sub_423500).
      *
-     * Fills G.businessVisionGrid and walks its square: reveals each visible cell and
-     * its occupant to a local owner, and returns the last occupant that isFortificationTarget accepts, or 0.
+     * Fills G.businessVisionGrid and walks its square: reveals each visible cell and its occupant to a local owner, and
+     * returns the last occupant that isFortificationTarget accepts, or 0.
      */
     private findFortificationTarget(): CCharacter | 0 {
       let target: CCharacter | 0 = 0;
@@ -978,9 +977,9 @@ export class CBusinessBuilding extends CStaticObject {
      * BUSINESS_EVENT.INCOME_SLOT of onTimerEvent (business types with a nonzero income), split out only for readability
      * (from 0x42101f).
      *
-     * Each slot adds income / INCOME_WEEK_DIVISOR of a positive weekly income (while no brownout runs in
-     * the block, no command runs and collectorActive is set); the same share of a negative income is paid by the owner.
-     * Reschedules for the next slot with a random jitter. Returns 1.
+     * Each slot adds income / INCOME_WEEK_DIVISOR of a positive weekly income (while no brownout runs in the block, no
+     * command runs and collectorActive is set); the same share of a negative income is paid by the owner. Reschedules
+     * for the next slot with a random jitter. Returns 1.
      */
     private onIncomeSlotEvent() {
       const nowValue = this.world.getGameTimeValue() >>> 0;
@@ -1014,9 +1013,8 @@ export class CBusinessBuilding extends CStaticObject {
     /**
      * Helper (not an original function): the rescheduling code that onIncomeSlotEvent repeats on both paths.
      *
-     * Schedules
-     * the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter below one
-     * slot.
+     * Schedules the next BUSINESS_EVENT.INCOME_SLOT at the start of slot + 1 of the current week plus a random jitter
+     * below one slot.
      */
     private scheduleNextIncomeSlot(nowValue: number, slot: number) {
       const weekLen = getMinutesPerWeek();

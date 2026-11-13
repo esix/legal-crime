@@ -367,8 +367,8 @@ export class CGameEndScreen {
      * drawScreen, part 3: the chat message log (expiring old messages first) and, in a network game, the "Message:"
      * label of the chat box.
      *
-     * The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 16 apart, at most
-     * 700 wide, and the label in ARIAL16_BOLD yellow at (5, 575), at most 91 wide.
+     * The original draws the messages in ARIAL16_BOLD at x 5 from y 5, 16 apart, at most 700 wide, and the label in
+     * ARIAL16_BOLD yellow at (5, 575), at most 91 wide.
      */
     private drawMessageLog(text: GameEndText, commObj: GameCommunication | 0) {
       const msgLog = this.chatLog;
@@ -492,8 +492,8 @@ export class CGameEndScreen {
     /**
      * drawHistoryGraph: the labels of the y axis' two ends and the axis.
      *
-     * The original draws the labels in ARIAL14
-     * yellow, right-aligned on x 238, at most 80 wide: min at y 450, max at y 180.
+     * The original draws the labels in ARIAL14 yellow, right-aligned on x 238, at most 80 wide: min at y 450, max at y
+     * 180.
      */
     private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
       text.axisMin = format("%ld", graphMin);

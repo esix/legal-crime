@@ -164,8 +164,7 @@ export class CGameList {
     /**
      * The chosen session (isSessionChosen != 0), or 0.
      *
-     * Not an original function: the search that joinNetSession and
-     * CJoinGameScreen repeat inline (the same calls).
+     * Not an original function: the search that joinNetSession and CJoinGameScreen repeat inline (the same calls).
      */
     findChosenSession(): CGameSessionInfo | 0 {
       let session = this.getFirstOrNextItem(1);

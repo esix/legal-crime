@@ -347,9 +347,8 @@ export class CCharacter extends CMobileObject {
     /**
      * Cancels the current command.
      *
-     * The original calls CGameObject's version (sub_414f55) directly and so skips
-     * CMapObject.onRemovedFromWorld: removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this
-     * into super.onRemovedFromWorld().
+     * The original calls CGameObject's version (sub_414f55) directly and so skips CMapObject.onRemovedFromWorld:
+     * removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this into super.onRemovedFromWorld().
      */
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
@@ -950,8 +949,8 @@ export class CCharacter extends CMobileObject {
     /**
      * Vtable slot +0x1a0, which CCharacter fills with arrest.
      *
-     * CCop.arrestTarget calls it through the slot with a stray
-     * argument, which arrest never reads. No cop is ever created (see CPoliceStation), so this never runs.
+     * CCop.arrestTarget calls it through the slot with a stray argument, which arrest never reads. No cop is ever
+     * created (see CPoliceStation), so this never runs.
      */
     arrestSlot(unusedArg: number) {
       this.arrest();

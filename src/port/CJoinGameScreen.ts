@@ -405,8 +405,8 @@ function discardHandshakeInfoWindow(infoWin: CInfoWindow) {
  * the leaving text: TEXT_GROUP.JOIN_GAME string textIdWithSlot and the slot id when the player has a slot, else
  * string textIdNoSlot and 0.
  *
- * A packet the comm does not take is deleted. (The leave button and the KICK_PLAYER message
- * of handleMouseDown / handleNetworkPacket.)
+ * A packet the comm does not take is deleted. (The leave button and the KICK_PLAYER message of handleMouseDown /
+ * handleNetworkPacket.)
  */
 function sendLeavingNotice(screen: CJoinGameScreen, comm: GameCommunication | 0, textIdWithSlot: number,
   textIdNoSlot: number) {

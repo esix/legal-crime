@@ -204,8 +204,7 @@ export abstract class CStaticObject extends CMapObject {
     /**
      * Removes occupant from the list, then inserts it at the front (LIST_INSERT.FRONT).
      *
-     * A static occupant only goes
-     * into a CCityBlock's list (see occupants).
+     * A static occupant only goes into a CCityBlock's list (see occupants).
      */
     addOccupant(occupant: CMapObject) {
       const list = this.occupants as CObList<CMapObject>;

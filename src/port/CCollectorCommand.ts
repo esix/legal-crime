@@ -27,11 +27,10 @@ export class CCollectorCommand extends CUnitOrderCommand {
     /**
      * The arrival hook (see CMovementCommand); the inherited cancelCommand runs it too.
      *
-     * At an owned income business
-     * the collector takes its income and moves on to the next one of the block, or to the nearest cash depot when
-     * there is none; at a depot (an HQ or a collection centre) it hands the money over and starts the next round;
-     * otherwise it heads for the next business of the block. A dead collector is reported lost; one with no business
-     * left to visit retires.
+     * At an owned income business the collector takes its income and moves on to the next one of the block, or to the
+     * nearest cash depot when there is none; at a depot (an HQ or a collection centre) it hands the money over and
+     * starts the next round; otherwise it heads for the next business of the block. A dead collector is reported lost;
+     * one with no business left to visit retires.
      */
     finishCommand() {
       this.resetPositionHistory();

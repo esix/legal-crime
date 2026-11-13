@@ -29,8 +29,7 @@ function linearValueAtOffset(bar: CScrollBar, offset: number): number {
 /**
  * The same, rounded to the nearest multiple of stepSize above the minimum (any other stepMode).
  *
- * Math.imul keeps the
- * low 32 bits, as the original's imul. (The original's copies in dragThumb and handleMouseDown.)
+ * Math.imul keeps the low 32 bits, as the original's imul. (The original's copies in dragThumb and handleMouseDown.)
  */
 function steppedValueAtOffset(bar: CScrollBar, offset: number): number {
   const maxValue = bar.maxValue;
@@ -257,8 +256,7 @@ export class CScrollBar extends CTextWidgetBase {
      * Recomputes trackOrigin (the bar start past the decrement button) and trackLength (the bar length minus both
      * buttons and the thumb, at least 1) along the bar's direction.
      *
-     * (Written out in each of
-     * the four setters in the original.)
+     * (Written out in each of the four setters in the original.)
      */
     recomputeTrack() {
       let value, trackLen;

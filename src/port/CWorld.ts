@@ -1381,9 +1381,8 @@ function countLivingPlayers(players: CObList<CPlayer>) {
 /**
  * Part of removePlayerAndCheckVictory: whether a living player is an ENEMY of another (in either direction).
  *
- * Each pass
- * tests the next living candidate against every living player. The inner loop moves the same list cursor, so each pass
- * seeks the candidate again from the start of the list.
+ * Each pass tests the next living candidate against every living player. The inner loop moves the same list cursor, so
+ * each pass seeks the candidate again from the start of the list.
  */
 function anyLivingEnemies(players: CObList<CPlayer>) {
     let firstIndex = 0;

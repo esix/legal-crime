@@ -113,8 +113,8 @@ export class CCop extends CMobileObject {
     /**
      * Cancels the assigned command.
      *
-     * As in CCharacter, the original calls CGameObject's version (sub_414f55) directly,
-     * skipping CMapObject.onRemovedFromWorld (no NOTIFY.SELECTION_REMOVED). Do not turn this into super.
+     * As in CCharacter, the original calls CGameObject's version (sub_414f55) directly, skipping
+     * CMapObject.onRemovedFromWorld (no NOTIFY.SELECTION_REMOVED). Do not turn this into super.
      */
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);

@@ -745,8 +745,7 @@ function advanceCharacterAnimations(screen: CGameScreen) {
 /**
  * The sync window's panel (SyncWin.bmp, loaded on first use).
  *
- * (The original's copies for the sync window and the FBI
- * raid banner.)
+ * (The original's copies for the sync window and the FBI raid banner.)
  */
 function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
   if (screen.syncSurface === 0) {

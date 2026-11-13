@@ -44,8 +44,7 @@ export class CResidentialBuilding extends CStaticObject {
     /**
      * Shopping event: spends at the cheapest business, then reschedules for next week plus a random delay.
      *
-     * The
-     * event code is never read.
+     * The event code is never read.
      */
     onTimerEvent(eventCode: number) {
       const now = this.world.getGameTimeValue();

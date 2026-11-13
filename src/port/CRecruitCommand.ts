@@ -58,8 +58,8 @@ export class CRecruitCommand extends CCommand {
     /**
      * Execute.
      *
-     * The event code is read as a word. The recruit time and the price are the unit type's recruitTime and
-     * cost (UNIT_TYPES).
+     * The event code is read as a word. The recruit time and the price are the unit type's recruitTime and cost
+     * (UNIT_TYPES).
      */
     onTimerEvent(eventCode: number) {
       // getObjectById reads only the low word of the id

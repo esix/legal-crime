@@ -13,8 +13,7 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
     /**
      * Counts the alive players (WORLD_LIST.PLAYERS) as a 16-bit value.
      *
-     * Returns 1 if none are alive, or if exactly one
-     * is alive and the list holds more than one player; else 0.
+     * Returns 1 if none are alive, or if exactly one is alive and the list holds more than one player; else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       let aliveCount = 0;

@@ -116,8 +116,8 @@ export class CMapSetupControl extends CControl {
     /**
      * Execute.
      *
-     * The event code is never read. The only Execute that returns 0: CWorld.issueCommand deletes an
-     * immediate control only on a non-zero result, so this keeps the control alive as G.currentMapSetupControl.
+     * The event code is never read. The only Execute that returns 0: CWorld.issueCommand deletes an immediate control
+     * only on a non-zero result, so this keeps the control alive as G.currentMapSetupControl.
      */
     onTimerEvent(eventCode: number) {
       srand(this.randomSeed);

@@ -62,8 +62,8 @@ export class CMovementCommand extends CCommand {
     /**
      * Execute: one path-following step.
      *
-     * Asks the world for the move direction toward the destination, looks for a
-     * detour waypoint when blocked, then issues the step to the actor and reschedules itself.
+     * Asks the world for the move direction toward the destination, looks for a detour waypoint when blocked, then
+     * issues the step to the actor and reschedules itself.
      */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {

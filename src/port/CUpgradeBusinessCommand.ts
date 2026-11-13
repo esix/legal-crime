@@ -29,9 +29,9 @@ export class CUpgradeBusinessCommand extends CCommand {
     /**
      * Execute.
      *
-     * FACTORY_EVENT.EXECUTE checks the price, spends the favour needed for the new type's district and value
-     * tier, pays and schedules UPGRADE_EVENT.DONE after the type's upgrade time; UPGRADE_EVENT.DONE converts the
-     * building (and can spend favour PERMIT_CENTER_TIER2).
+     * FACTORY_EVENT.EXECUTE checks the price, spends the favour needed for the new type's district and value tier, pays
+     * and schedules UPGRADE_EVENT.DONE after the type's upgrade time; UPGRADE_EVENT.DONE converts the building (and can
+     * spend favour PERMIT_CENTER_TIER2).
      */
     onTimerEvent(eventCode: number) {
       if (eventCode === FACTORY_EVENT.EXECUTE) {

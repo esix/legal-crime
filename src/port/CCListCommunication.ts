@@ -791,8 +791,7 @@ export class CCListCommunication {
     /**
      * Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0.
      *
-     * (Not
-     * an original function: the step every destination of the three send methods below repeats.)
+     * (Not an original function: the step every destination of the three send methods below repeats.)
      */
     sendWhole(message: CDatagram, to: SockAddrIn): 0 | 1 {
       const len = message.getPayloadLength();

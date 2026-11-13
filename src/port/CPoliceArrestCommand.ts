@@ -98,9 +98,8 @@ export class CPoliceArrestCommand extends CMovementCommand {
     /**
      * State machine on arrestPhase.
      *
-     * DRIVE_TO_SUSPECT: close in on the suspect (or give up if they are more than 5.0
-     * away); CLOSE_IN: load the suspect into the police car; RETURN: arrest (or release) the suspect and remove the
-     * car.
+     * DRIVE_TO_SUSPECT: close in on the suspect (or give up if they are more than 5.0 away); CLOSE_IN: load the suspect
+     * into the police car; RETURN: arrest (or release) the suspect and remove the car.
      */
     finishCommand() {
       this.resetPositionHistory();

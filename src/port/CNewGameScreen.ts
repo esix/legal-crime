@@ -674,10 +674,9 @@ function announceGameIfDue(screen: CNewGameScreen, listServerLink: CListServerLi
 /**
  * Helper (not an original function): fills the GAME_ANNOUNCE message.
  *
- * The original writes this three times, by case: an
- * unlicensed game announces DEMO_GAME_TYPE; the others take the config's game type, and a server comm's message also
- * carries the game server's address. Each case makes its calls in this order: each argument list is evaluated last
- * argument first, as the original pushes it.
+ * The original writes this three times, by case: an unlicensed game announces DEMO_GAME_TYPE; the others take the
+ * config's game type, and a server comm's message also carries the game server's address. Each case makes its calls in
+ * this order: each argument list is evaluated last argument first, as the original pushes it.
  */
 function writeGameAnnounce(screen: CNewGameScreen, announce: CDatagram, announceConfig: CAppConfig, listComm: CCListCommunication | 0) {
   const isUnlicensed = uint16(G.versionAndUnlicensedFlag) !== 0;
@@ -855,8 +854,8 @@ function drawPressedButton(screen: CNewGameScreen, primary: Surface, srcRect: Re
 /**
  * Helper (not an original function): a click in the map list selects that row's map and deselects the others.
  *
- * A newly
- * selected map marks the announce dirty and sets the max-players spinner's maximum and value to its player count.
+ * A newly selected map marks the announce dirty and sets the max-players spinner's maximum and value to its player
+ * count.
  */
 function selectMapRow(screen: CNewGameScreen, clickY: number): number {
   const scrollPos = screen.mapListScrollBar.getValue();

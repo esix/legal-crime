@@ -39,8 +39,7 @@ function zoneIndexOf(x: number): number {
  * A dragged icon's top-left (x, y) clamped into the zone that x falls in: y to the zone rows (the same for every zone),
  * x to [zone.left + 22, zone.right - 52], as 16-bit values.
  *
- * (The original has one copy per zone in handleMouseUp and
- * handleMouseMove.)
+ * (The original has one copy per zone in handleMouseUp and handleMouseMove.)
  */
 function clampIconIntoZone(x: number, y: number): { x: number; y: number } {
   const zone = ZONES[zoneIndexOf(x)];

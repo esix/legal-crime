@@ -664,9 +664,8 @@ export function prepareStartNetScreen(screen: CStartNetScreen): 0 | 1 {
 /**
  * Helper (not an original function): a click in the open server list selects that row's server and closes the list.
  *
- * A
- * newly selected server, while in the lobby, starts the lobby leave (leaveState 0) and the SERVER_SELECT_LOCK_MS before
- * the list opens again.
+ * A newly selected server, while in the lobby, starts the lobby leave (leaveState 0) and the SERVER_SELECT_LOCK_MS
+ * before the list opens again.
  */
 function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
   let index = screen.serverScrollBar.getValue();
@@ -737,8 +736,8 @@ function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: 
  * Helper (not an original function): a click on one of the three buttons (START_NET_BUTTON): hosting needs the list
  * server connection.
  *
- * Draws the pressed sprite straight to the screen and starts the lobby leave (leaveState = 0); the
- * screen's caller acts on chosenButton (button + 1) once the leave has ended.
+ * Draws the pressed sprite straight to the screen and starts the lobby leave (leaveState = 0); the screen's caller acts
+ * on chosenButton (button + 1) once the leave has ended.
  */
 function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: Surface): number {
   let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;

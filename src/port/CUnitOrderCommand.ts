@@ -35,8 +35,8 @@ export class CUnitOrderCommand extends CMovementCommand {
     /**
      * Execute.
      *
-     * FACTORY_EVENT.EXECUTE resolves the ids, replaces the actor's current command with this one and sets
-     * its order target and mode; then the movement runs until the target or actor dies.
+     * FACTORY_EVENT.EXECUTE resolves the ids, replaces the actor's current command with this one and sets its order
+     * target and mode; then the movement runs until the target or actor dies.
      */
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {

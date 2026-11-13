@@ -17,8 +17,8 @@ import type { CStaticObject, CWorld } from "./classes.ts";
  * Helper (not an original function): the business cell of initCityBlock, which the original writes out for each of
  * the cell codes B, C, M and H.
  *
- * Creates a CBusinessBuilding without an owner, of a random legal business type of the
- * block's district and the given tier (pickRandomBusinessType).
+ * Creates a CBusinessBuilding without an owner, of a random legal business type of the block's district and the given
+ * tier (pickRandomBusinessType).
  */
 function createBusinessCell(block: CCityBlock, cellPos: PackedPos, tier: number): CBusinessBuilding {
     const business = new CBusinessBuilding();
@@ -36,9 +36,9 @@ export class CCityBlock extends CBlockBase {
      * Returns the sprite index of a cell, packedCell = {int16 x (lo), int16 y (hi)}: spriteBase + (x - x0) * height +
      * (height - 1 - (y - y0)).
      *
-     * The block's sprites are column-major, each column from the bottom row up.
-     * Only the low 16 bits of the result are defined, and every caller reads only those: in the original the upper
-     * bits come from stale register halves, and its "- 1" is an add of 0xffff to the low word.
+     * The block's sprites are column-major, each column from the bottom row up. Only the low 16 bits of the result are
+     * defined, and every caller reads only those: in the original the upper bits come from stale register halves, and
+     * its "- 1" is an add of 0xffff to the low word.
      */
     getCellSpriteIndex(packedCell: PackedPos) {
         let index = packedCell & 0xffff;

@@ -42,8 +42,8 @@ export const COP_REPORT = {
  * Helper (not an original function): the nearest-police-station search that CPoliceRaidCommand and
  * CPoliceArrestCommand each have a copy of (findNearestPoliceStation).
  *
- * Returns the station of
- * WORLD_LIST.POLICE_STATIONS with the smallest float32 distance from `from`, strictly below FAR_DISTANCE, or 0.
+ * Returns the station of WORLD_LIST.POLICE_STATIONS with the smallest float32 distance from `from`, strictly below
+ * FAR_DISTANCE, or 0.
  */
 export function findNearestPoliceStation(world: CWorld, from: CMapObject): CPoliceStation | 0 {
   let nearest: CPoliceStation | 0 = 0;
@@ -247,8 +247,7 @@ export class CPoliceStation extends CStaticObject {
     /**
      * Helper (not an original function): the order code that issueCopOrders repeats for each report.
      *
-     * Starts a
-     * CCopMoveCommand of the cop to destination at once.
+     * Starts a CCopMoveCommand of the cop to destination at once.
      */
     private sendCop(cop: CCop, destination: CMapObject) {
       const command = new CCopMoveCommand().initCopMoveCommand(this.world, destination, cop);
@@ -259,9 +258,8 @@ export class CPoliceStation extends CStaticObject {
     /**
      * Helper (not an original function): the identical SAW_RACKET and SAW_FIGHT reports of issueCopOrders.
      *
-     * Cancels
-     * the cop's current order (isCancellingOrder makes the ORDER_DONE report of that cancel a no-op), then sends the
-     * cop after target.
+     * Cancels the cop's current order (isCancellingOrder makes the ORDER_DONE report of that cancel a no-op), then
+     * sends the cop after target.
      */
     private cancelOrderAndSendCop(cop: CCop, target: CMapObject) {
       this.isCancellingOrder = 1;

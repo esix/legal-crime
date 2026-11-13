@@ -50,8 +50,8 @@ export class CTurnSyncTimer extends CGameObject {
     /**
      * Event handler.
      *
-     * PERIOD: per-period update; RECEIVE_COMMAND: read a received command and return the game-over state.
-     * Other codes return 0.
+     * PERIOD: per-period update; RECEIVE_COMMAND: read a received command and return the game-over state. Other codes
+     * return 0.
      */
     onTimerEvent(eventCode: number) {
       let result = 0;

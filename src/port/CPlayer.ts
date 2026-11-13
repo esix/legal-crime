@@ -391,8 +391,7 @@ export class CPlayer extends CGameObject {
     /**
      * Helper (not an original function): the table search that setRelation and getRelation each have a copy of.
      *
-     * Returns
-     * the index of otherId's entry, else of the first empty entry, else RELATION_TABLE_SIZE.
+     * Returns the index of otherId's entry, else of the first empty entry, else RELATION_TABLE_SIZE.
      * Original bug: after a full table's last entry both copies read the word past it, the low word of
      * timedEffectTimes[0]. Either outcome of that compare ends the search the same way, so the port does not read it.
      */
@@ -498,8 +497,7 @@ export class CPlayer extends CGameObject {
     /**
      * Helper (not an original function): the two search loops of findRecruitBase.
      *
-     * Walks the list from its head and
-     * returns the first building that passes isCandidate and isIdleOrRecruiting, or 0.
+     * Walks the list from its head and returns the first building that passes isCandidate and isIdleOrRecruiting, or 0.
      */
     private findFirstBase(buildings: CObList<CHotelHQ | CBusinessBuilding>,
         isCandidate: (candidate: CHotelHQ | CBusinessBuilding) => boolean): CHotelHQ | CBusinessBuilding | 0 {

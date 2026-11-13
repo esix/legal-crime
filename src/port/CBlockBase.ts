@@ -112,8 +112,8 @@ export class CBlockBase extends CStaticObject {
      * Helper (not an original function): the record search that onCollectorLost and onCollectorStarted each have a
      * copy of.
      *
-     * Returns the first record of collectorRecords whose collectorId matches the collector's object id (low
-     * 16 bits), asking the collector for its id once per record, or 0.
+     * Returns the first record of collectorRecords whose collectorId matches the collector's object id (low 16 bits),
+     * asking the collector for its id once per record, or 0.
      */
     private findRecordOfCollector(collector: CCharacter) {
       const records = this.collectorRecords;
@@ -137,8 +137,8 @@ export class CBlockBase extends CStaticObject {
      * Helper (not an original function): the collector spawn that ensureCollectorFor and onTimerEvent each have a copy
      * of.
      *
-     * Constructs the allocated collector as a UNIT_TYPE.COLLECTOR unit of owner on a free road cell near hqOwner's
-     * HQ (the original assumes there is one), registers it and starts its CCollectorCommand at once. Returns the unit.
+     * Constructs the allocated collector as a UNIT_TYPE.COLLECTOR unit of owner on a free road cell near hqOwner's HQ
+     * (the original assumes there is one), registers it and starts its CCollectorCommand at once. Returns the unit.
      */
     private spawnCollector(collector: CCharacter, owner: CPlayer, hqOwner: CPlayer | 0) {
       const hq = this.findHeadquartersOfOwner(hqOwner) as CHotelHQ;
@@ -179,8 +179,7 @@ export class CBlockBase extends CStaticObject {
     /**
      * Weekly: drops records of dead owners and respawns collectors lost more than a week ago.
      *
-     * The event code is
-     * never read.
+     * The event code is never read.
      */
     onTimerEvent(eventCode: number) {
       const records = this.collectorRecords;

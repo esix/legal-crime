@@ -280,9 +280,8 @@ export class CHotelHQ extends CStaticObject {
     /**
      * A clicked HUD button (BUILDING_COMMAND id, read as int16).
      *
-     * REPAIR starts a repair command; the panel's other
-     * commands are wrapped in a CObjectActionCommand, so that they run in step in network games, and come back
-     * unchanged as onObjectAction(commandId, issuing player).
+     * REPAIR starts a repair command; the panel's other commands are wrapped in a CObjectActionCommand, so that they
+     * run in step in network games, and come back unchanged as onObjectAction(commandId, issuing player).
      */
     issueHudCommand(commandId: number) {
       const owner = this.owner;
@@ -393,8 +392,7 @@ export class CHotelHQ extends CStaticObject {
     /**
      * Runs a HUD command that issueHudCommand sent through a CObjectActionCommand.
      *
-     * commandId (the BUILDING_COMMAND id)
-     * is read as a 16-bit value; sender is the acting player.
+     * commandId (the BUILDING_COMMAND id) is read as a 16-bit value; sender is the acting player.
      */
     onObjectAction(commandId: number, sender: CPlayer | 0) {
       const code = commandId & 0xffff;
@@ -474,9 +472,8 @@ export class CHotelHQ extends CStaticObject {
      * Helper (not an original function): a LEGALIZE_* command of onObjectAction, the same code for each of
      * the three kinds.
      *
-     * Legalizes the kind's next level (0 → 1 → 2 → 3) if the sender can pay its
-     * LEGALIZE_FAVOURS entry, and announces it. The original tests the levels in order, reading the level again
-     * before each test.
+     * Legalizes the kind's next level (0 → 1 → 2 → 3) if the sender can pay its LEGALIZE_FAVOURS entry, and announces
+     * it. The original tests the levels in order, reading the level again before each test.
      */
     legalizeNextLevel(player: CPlayer, entry: LegalizeKind) {
       for (let level = 0; level < 3; level++) {

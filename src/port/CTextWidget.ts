@@ -42,10 +42,10 @@ export class CTextWidget extends CTextWidgetBase {
     /**
      * Shows the text and the blinking caret (an HTML text box, ui/textBox.ts), then advances the blink.
      *
-     * The original
-     * draws them on the back buffer: the caret as a 0x808080 rectangle, as wide as the character under it (10 at the
-     * end of the text, or for an empty text at the left edge), font.cellH high; then the visible characters with a
-     * 0x101010 shadow 2 pixels right and down, in 0x00ffff (0x0000ff with isAltColor) at x, text vertically centred.
+     * The original draws them on the back buffer: the caret as a 0x808080 rectangle, as wide as the character under it
+     * (10 at the end of the text, or for an empty text at the left edge), font.cellH high; then the visible characters
+     * with a 0x101010 shadow 2 pixels right and down, in 0x00ffff (0x0000ff with isAltColor) at x, text vertically
+     * centred.
      */
     draw() {
         if (this.text === 0) {
@@ -97,8 +97,8 @@ export class CTextWidget extends CTextWidgetBase {
     /**
      * Key input.
      *
-     * keyFlags bit KEY_EXTENDED_FLAG marks an extended key (left/right arrow). Tab moves the focus to
-     * nextWidget, KEY_PREV_FIELD to prevWidget. Returns 1 after an extended key, else 0.
+     * keyFlags bit KEY_EXTENDED_FLAG marks an extended key (left/right arrow). Tab moves the focus to nextWidget,
+     * KEY_PREV_FIELD to prevWidget. Returns 1 after an extended key, else 0.
      */
     handleKey(keyCode: number, keyFlags: number): 0 | 1 {
         const font = G.app.getFont(this.fontIndex);

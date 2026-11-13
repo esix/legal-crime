@@ -37,8 +37,7 @@ export class CAddPlayerControl extends CControl {
     /**
      * Execute.
      *
-     * eventCode is never read. Players other than the local machine's own become plain CPlayer
-     * objects.
+     * eventCode is never read. Players other than the local machine's own become plain CPlayer objects.
      */
     onTimerEvent(eventCode: number) {
       const startPos = this.world.pickFreeStartPosition();
