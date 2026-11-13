@@ -187,6 +187,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415258 at 0x415258
+    /** The info panel portrait: HQ for SELF, ENEMY and ALLY, else by the block's district class (or DEFAULT). */
     getSpriteId() {
       const relation = this.localRelation;
       if (relation === RELATION.SELF || relation === RELATION.ENEMY || relation === RELATION.ALLY) {
@@ -306,6 +307,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415de0 at 0x415de0
+    /** Draws the HQ's sprite at (x, y), without a visibility test. */
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       const spriteId = this.getSpriteId();
       tileDrawer.drawSprite(int16(spriteId), x, y, -1);
@@ -378,6 +380,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_415fd0 at 0x415fd0
+    /** The mouse hit-test height: 55 once seen, 0 while unseen. */
     getPickHeight() {
       let height = 0;
       if (this.localRelation !== RELATION.UNSEEN) {
@@ -488,6 +491,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_416660 at 0x416660
+    /** Sets selected and restarts the marker; selecting plays SOUND.HQ (SOUND.SELECT while unseen). */
     setSelected(selected: number) {
       this.selected = selected | 0;
       if (this.localRelation !== RELATION.UNSEEN && selected === 1) {
@@ -520,6 +524,7 @@ export class CHotelHQ extends CStaticObject {
     }
 
     // Original: sub_416730 at 0x416730
+    /** Marks the name as revealed (isNameRevealed), then updates the relation as the base does. */
     updateRelation() {
       this.isNameRevealed = 1;
       super.updateRelation();

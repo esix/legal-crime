@@ -89,6 +89,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429c40 at 0x429c40
+    /** Runs the base, then joins WORLD_LIST.POLICE_STATIONS. */
     onAddedToWorld() {
       super.onAddedToWorld();
       this.world.addToCategoryList(this, WORLD_LIST.POLICE_STATIONS);
@@ -149,6 +150,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_429da0 at 0x429da0
+    /** Draws the station's sprite at (x, y) when it is visible. */
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       if (!this.isVisible()) {
         return;

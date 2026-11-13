@@ -15,6 +15,7 @@ export class CRoad_S extends CRoad {
     }
 
     // Original: sub_432e80 at 0x432e80
+    /** Closed to Cadillacs and to KIND.COP objects; anything else as on a plain road (CRoad.canBeEnteredBy). */
     canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       if (mobile.getKind() === KIND.CHARACTER) {
         if ((mobile as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {   // KIND.CHARACTER is a CCharacter

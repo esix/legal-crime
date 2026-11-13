@@ -222,6 +222,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439350 at 0x439350
+    /** Removes occupant from the occupant list (every entry of it). */
     removeOccupant(occupant: CMapObject) {
       const list = this.occupants as CObList<CMapObject>;
       list.removeAll(occupant);
@@ -238,6 +239,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_439380 at 0x439380
+    /** While selected, draws MAP_SPRITE.SELECTION_MARKER at selectionMarkerFrame and steps it toward the last frame. */
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
       if (this.selected === 0) {
         return;

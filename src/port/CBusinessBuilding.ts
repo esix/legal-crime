@@ -459,6 +459,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422244 at 0x422244
+    /** Draws the building's sprite at (x, y) when it is visible. */
     drawSprite(tileDrawer: CTileSet, x: number, y: number) {
       if (this.isVisible()) {
         const spriteId = this.getSpriteId();
@@ -578,6 +579,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_422de0 at 0x422de0
+    /** Plays SOUND.CRASH, sends NOTIFY.BUILDING_DESTROYED and replaces the building with empty lots. */
     onDestroyed(killer: CMapObject | 0) {
       playGameSound(SOUND.CRASH, 0);
       this.notifyChange(NOTIFY.BUILDING_DESTROYED);
@@ -655,6 +657,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4234d0 at 0x4234d0
+    /** The mouse hit-test height: 0 while unseen, 28 for a business with no owner, else 44. */
     getPickHeight() {
       if (this.localRelation === RELATION.UNSEEN) {
         return 0;
@@ -791,6 +794,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423880 at 0x423880
+    /** A fortification fires the shots of a UNIT_TYPE.PISTOL_MAN (its fireRate, truncated); other businesses 0. */
     getShotsPerAttack() {
       if (this.getBusinessCategory() !== BUSINESS_CATEGORY.FORTIFICATION) {
         return 0;
@@ -800,6 +804,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4238b0 at 0x4238b0
+    /** A fortification's minimum damage is the pistol man's against a person; other businesses 0. */
     getMinDamage(target: CMapObject) {
       const category = this.getBusinessCategory();
       let result = 0;
@@ -810,6 +815,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4238d8 at 0x4238d8
+    /** A fortification's maximum damage is the pistol man's against a person; other businesses 0. */
     getMaxDamage(target: CMapObject) {
       const category = this.getBusinessCategory();
       let result = 0;
@@ -820,6 +826,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423900 at 0x423900
+    /** A fortification's hit chance is the pistol man's; other businesses return -1. */
     getHitChance(distance: number) {
       const category = this.getBusinessCategory();
       let result = -1;
@@ -867,6 +874,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4239e0 at 0x4239e0
+    /** Flashes on the minimap while in combat (isInCombat). */
     shouldFlashOnMinimap(): 0 | 1 {
       return this.isInCombat();
     }
