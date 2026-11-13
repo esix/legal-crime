@@ -147,64 +147,64 @@ export class CGameScreen {
      * tooltip index, the colour table and the map view rectangle at their fields' places.
      */
     initGameScreen(): this {
-      this.constructMembers();
-      this.backSurface = 0;
-      this.buttonSurface = 0;
-      this.minimapSurface = 0;
-      this.palette = 0;
-      this.syncSurface = 0;
-      this.bloodSurface = 0;
-      this.menuSurface = 0;
-      this.sprites = 0;
-      this.tooltipButtonIndex = -1;
-      this.layOutHudButtons();
-      this.sliderValues[0] = (SLIDERS[0].right - SLIDERS[0].left) | 0;
-      this.sliderValues[1] = 0;
-      this.sliderValues[2] = 0;
-      this.sliderValues[3] = 0;
-      this.sliderValues[4] = 0;
-      this.activeSlider = -1;
-      this.scrollX = 0;
-      this.scrollY = 0;
-      this.world = G.app.getWorld() as CWorld;
-      this.rubberBandState = 0;
-      this.armedCommand = -1;
-      this.lastAnimTick = readTickCount() >>> 0;
-      this.fillColorTable();
-      this.isMinimapTerrainReady = 0;
-      this.initMapViewRect();
-      this.unused910 = 0;
-      this.edgeScrollDirX = -1;
-      this.edgeScrollDirY = -1;
-      this.isAnimFrameDue = 0;
-      this.recruitButtonSlot = -1;
-      this.recruitIconSprite = -1;
-      this.textEntryWidget = 0;
-      this.hoveredMenuButton = MENU_HOVER.CLOSED;
-      this.allyWindow = 0;
-      this.selectedGroupNumber = -1;
-      this.messageSendWindow = 0;
-      this.textEntryMode = -1;
-      this.createTick = readTickCount() >>> 0;
-      this.isRecruitInProgress = 0;
-      this.rankWindow = 0;
-      this.markerAnimFrame = 0;
-      this.markedObject = 0;
-      G.app.resetStats();
-      this.recruitOrderTick = 0;
-      this.bloodAnimFrame = 0;
-      this.syncPhaseSnapshot = this.world.getSyncPhase() & 0xff;
-      this.syncWaitStartTick = readTickCount() >>> 0;
-      this.isSyncWindowShown = 1;
-      const syncText = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0);   // "Game initializing!"
-      this.syncWindowText = cString(syncText);
-      this.isBannerShown = 0;
-      G.app.loadSoundSlots(SOUND_SET.GAME);
-      this.moneyWindow = 0;
-      this.lastEdgeScrollTick = -350;
-      this.edgeScrollSpeed = 50;
-      this.infoWindow = 0;
-      return this;
+        this.constructMembers();
+        this.backSurface = 0;
+        this.buttonSurface = 0;
+        this.minimapSurface = 0;
+        this.palette = 0;
+        this.syncSurface = 0;
+        this.bloodSurface = 0;
+        this.menuSurface = 0;
+        this.sprites = 0;
+        this.tooltipButtonIndex = -1;
+        this.layOutHudButtons();
+        this.sliderValues[0] = (SLIDERS[0].right - SLIDERS[0].left) | 0;
+        this.sliderValues[1] = 0;
+        this.sliderValues[2] = 0;
+        this.sliderValues[3] = 0;
+        this.sliderValues[4] = 0;
+        this.activeSlider = -1;
+        this.scrollX = 0;
+        this.scrollY = 0;
+        this.world = G.app.getWorld() as CWorld;
+        this.rubberBandState = 0;
+        this.armedCommand = -1;
+        this.lastAnimTick = readTickCount() >>> 0;
+        this.fillColorTable();
+        this.isMinimapTerrainReady = 0;
+        this.initMapViewRect();
+        this.unused910 = 0;
+        this.edgeScrollDirX = -1;
+        this.edgeScrollDirY = -1;
+        this.isAnimFrameDue = 0;
+        this.recruitButtonSlot = -1;
+        this.recruitIconSprite = -1;
+        this.textEntryWidget = 0;
+        this.hoveredMenuButton = MENU_HOVER.CLOSED;
+        this.allyWindow = 0;
+        this.selectedGroupNumber = -1;
+        this.messageSendWindow = 0;
+        this.textEntryMode = -1;
+        this.createTick = readTickCount() >>> 0;
+        this.isRecruitInProgress = 0;
+        this.rankWindow = 0;
+        this.markerAnimFrame = 0;
+        this.markedObject = 0;
+        G.app.resetStats();
+        this.recruitOrderTick = 0;
+        this.bloodAnimFrame = 0;
+        this.syncPhaseSnapshot = this.world.getSyncPhase() & 0xff;
+        this.syncWaitStartTick = readTickCount() >>> 0;
+        this.isSyncWindowShown = 1;
+        const syncText = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0);   // "Game initializing!"
+        this.syncWindowText = cString(syncText);
+        this.isBannerShown = 0;
+        G.app.loadSoundSlots(SOUND_SET.GAME);
+        this.moneyWindow = 0;
+        this.lastEdgeScrollTick = -350;
+        this.edgeScrollSpeed = 50;
+        this.infoWindow = 0;
+        return this;
     }
 
     // Original: sub_409855 at 0x409855
@@ -213,62 +213,62 @@ export class CGameScreen {
      * fields, releases the sprite set.
      */
     destroyGameScreen() {
-      selectionOps.selectOnly(this, 0);
-      let k = 0;                                          // index into unitGroups
-      do {
-        const group = this.unitGroups[k];
-        let item = group.seek(LIST_OP.FIRST, 0);
-        while (item !== 0) {
-          group.removeCurrent();
-          item = group.seek(LIST_OP.FIRST, 0);
+        selectionOps.selectOnly(this, 0);
+        let k = 0;                                          // index into unitGroups
+        do {
+            const group = this.unitGroups[k];
+            let item = group.seek(LIST_OP.FIRST, 0);
+            while (item !== 0) {
+                group.removeCurrent();
+                item = group.seek(LIST_OP.FIRST, 0);
+            }
+            k = k + 1;
+        } while (k < selectionOps.UNIT_GROUP_COUNT);
+        G.app.setCursor(CURSOR.ARROW);
+        G.app.loadSoundSlots(SOUND_SET.MENU);
+        let soundId = 0;
+        do {
+            G.app.stopSound(soundId);
+            soundId = soundId + 1;
+        } while (soundId < SOUND_SLOT_COUNT);
+        G.app.setFocusedWidget(0);
+        if (this.infoWindow !== 0) {
+            this.infoWindow.destroyInfoWindow();
+            crtOperatorDelete(this.infoWindow);
+            this.infoWindow = 0;
         }
-        k = k + 1;
-      } while (k < selectionOps.UNIT_GROUP_COUNT);
-      G.app.setCursor(CURSOR.ARROW);
-      G.app.loadSoundSlots(SOUND_SET.MENU);
-      let soundId = 0;
-      do {
-        G.app.stopSound(soundId);
-        soundId = soundId + 1;
-      } while (soundId < SOUND_SLOT_COUNT);
-      G.app.setFocusedWidget(0);
-      if (this.infoWindow !== 0) {
-        this.infoWindow.destroyInfoWindow();
-        crtOperatorDelete(this.infoWindow);
-        this.infoWindow = 0;
-      }
-      for (const field of SUB_WINDOW_FIELDS) {
-        closeSubWindow(this, field);
-      }
-      if (this.textEntryWidget !== 0) {
-        this.textEntryWidget.destructTextBox();
-        crtOperatorDelete(this.textEntryWidget);
-        this.textEntryWidget = 0;
-      }
-      this.bloodSurface = 0;
-      this.menuSurface = 0;
-      this.syncSurface = 0;
-      this.backSurface = 0;
-      this.buttonSurface = 0;
-      this.minimapSurface = 0;
-      if (this.sprites !== 0) {
-        this.sprites.destroyTileSet();
-        crtOperatorDelete(this.sprites);
-        this.sprites = 0;
-      }
-      destroyUnitGroupLists(this.unitGroups);
-      this.messageLog.clearMessages();
-      const selList = this.selectionList;
-      setClass(selList, CObList);
-      selList.items.destroyList();
-      destroySmallHudButtons(this.hudButtons.slice(6));
-      destroyLargeHudButtons(this.hudButtons);
+        for (const field of SUB_WINDOW_FIELDS) {
+            closeSubWindow(this, field);
+        }
+        if (this.textEntryWidget !== 0) {
+            this.textEntryWidget.destructTextBox();
+            crtOperatorDelete(this.textEntryWidget);
+            this.textEntryWidget = 0;
+        }
+        this.bloodSurface = 0;
+        this.menuSurface = 0;
+        this.syncSurface = 0;
+        this.backSurface = 0;
+        this.buttonSurface = 0;
+        this.minimapSurface = 0;
+        if (this.sprites !== 0) {
+            this.sprites.destroyTileSet();
+            crtOperatorDelete(this.sprites);
+            this.sprites = 0;
+        }
+        destroyUnitGroupLists(this.unitGroups);
+        this.messageLog.clearMessages();
+        const selList = this.selectionList;
+        setClass(selList, CObList);
+        selList.items.destroyList();
+        destroySmallHudButtons(this.hudButtons.slice(6));
+        destroyLargeHudButtons(this.hudButtons);
     }
 
     // Original: sub_408e20 at 0x408e20
     /** Clears the banner-visible flag. */
     hideBanner() {
-      this.isBannerShown = 0;
+        this.isBannerShown = 0;
     }
 
     /**
@@ -277,17 +277,17 @@ export class CGameScreen {
      * Split from: CGameScreen.initGameScreen (sub_4094b0).
      */
     private constructMembers() {
-      // Construct the 6 large buttons (elements 0..5).
-      crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
-      // Construct the 12 small buttons (elements 6..17).
-      crtVecCtor(this.hudButtons.slice(6), 0x78, 12, (button: CHudButton) => button.initHudButton(), 0);
-      // Construct the embedded selection list.
-      const selList = this.selectionList;
-      selList.items.initList();
-      setClass(selList, CObList);
-      this.messageLog.initMsgLog();
-      // Construct the 10 unit-group lists.
-      crtVecCtor(this.unitGroups, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>) => list.initObList(), 0);
+        // Construct the 6 large buttons (elements 0..5).
+        crtVecCtor(this.hudButtons, 0x78, 6, (button: CHudButton) => button.initHudButton(), 0);
+        // Construct the 12 small buttons (elements 6..17).
+        crtVecCtor(this.hudButtons.slice(6), 0x78, 12, (button: CHudButton) => button.initHudButton(), 0);
+        // Construct the embedded selection list.
+        const selList = this.selectionList;
+        selList.items.initList();
+        setClass(selList, CObList);
+        this.messageLog.initMsgLog();
+        // Construct the 10 unit-group lists.
+        crtVecCtor(this.unitGroups, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>) => list.initObList(), 0);
     }
 
     /**
@@ -296,18 +296,18 @@ export class CGameScreen {
      * Split from: CGameScreen.initGameScreen (sub_4094b0).
      */
     private layOutHudButtons() {
-      // Large buttons.
-      let i = 0;
-      do {
-        this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 43, 43);
-        i = i + 1;
-      } while (i < 6);
-      i = 6;
-      // Small buttons.
-      do {
-        this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 30, 30);
-        i = i + 1;
-      } while (i < 18);
+        // Large buttons.
+        let i = 0;
+        do {
+            this.hudButtons[i].setIdAndRect(i, LARGE_BUTTONS[i].x, LARGE_BUTTONS[i].y, 43, 43);
+            i = i + 1;
+        } while (i < 6);
+        i = 6;
+        // Small buttons.
+        do {
+            this.hudButtons[i].setIdAndRect(i, SMALL_BUTTONS[i - 6].x, SMALL_BUTTONS[i - 6].y, 30, 30);
+            i = i + 1;
+        } while (i < 18);
     }
 
     /**
@@ -316,16 +316,16 @@ export class CGameScreen {
      * Split from: CGameScreen.initGameScreen (sub_4094b0).
      */
     private fillColorTable() {
-      this.colorTable[0] = 0xf2;
-      this.colorTable[1] = 7;
-      this.colorTable[2] = 0xf9;
-      this.colorTable[3] = 0xfa;
-      this.colorTable[4] = 0xfc;
-      this.colorTable[5] = 0xf8;
-      this.colorTable[6] = 0xfe;
-      this.colorTable[7] = 0;
-      this.colorTable[8] = 0xfb;
-      this.colorTable[9] = 0xfd;
+        this.colorTable[0] = 0xf2;
+        this.colorTable[1] = 7;
+        this.colorTable[2] = 0xf9;
+        this.colorTable[3] = 0xfa;
+        this.colorTable[4] = 0xfc;
+        this.colorTable[5] = 0xf8;
+        this.colorTable[6] = 0xfe;
+        this.colorTable[7] = 0;
+        this.colorTable[8] = 0xfb;
+        this.colorTable[9] = 0xfd;
     }
 
     /**
@@ -335,31 +335,31 @@ export class CGameScreen {
      * Split from: CGameScreen.initGameScreen (sub_4094b0).
      */
     private initMapViewRect() {
-      const viewInset = G.app.getConfig().getViewInset();
-      this.mapViewLeft = viewInset | 0;
-      this.mapViewTop = ((viewInset | 0) / 2) | 0;
-      this.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
-      this.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((this.mapViewTop + this.mapViewTop) | 0)) | 0;
-      if (this.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
-        this.mapViewWidth = MAP_VIEW.MIN_WIDTH;
-      }
-      if (this.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
-        this.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
-      }
-      if (this.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
-        this.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
-      }
+        const viewInset = G.app.getConfig().getViewInset();
+        this.mapViewLeft = viewInset | 0;
+        this.mapViewTop = ((viewInset | 0) / 2) | 0;
+        this.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((this.mapViewLeft + this.mapViewLeft) | 0)) | 0;
+        this.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((this.mapViewTop + this.mapViewTop) | 0)) | 0;
+        if (this.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
+            this.mapViewWidth = MAP_VIEW.MIN_WIDTH;
+        }
+        if (this.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
+            this.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
+        }
+        if (this.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
+            this.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
+        }
     }
 
     // Original: sub_409c23 at 0x409c23
     /** Every 250 ms sets the redraw flag and advances the sprite set's animation counter. */
     tickSpriteAnimation() {
-      const now = readTickCount();
-      if (((this.lastAnimTick + 250) | 0) < (now | 0)) {
-        this.isAnimFrameDue = 1;
-        (this.sprites as CTileSet).advanceGlobalFrame();
-        this.lastAnimTick = now >>> 0;
-      }
+        const now = readTickCount();
+        if (((this.lastAnimTick + 250) | 0) < (now | 0)) {
+            this.isAnimFrameDue = 1;
+            (this.sprites as CTileSet).advanceGlobalFrame();
+            this.lastAnimTick = now >>> 0;
+        }
     }
 
     // Original: sub_40a118 at 0x40a118
@@ -369,15 +369,15 @@ export class CGameScreen {
      * Only its command is cleared.
      */
     clearHudButton(buttonIndex: number) {
-      const idx = buttonIndex | 0;
-      if (idx < 6) {
+        const idx = buttonIndex | 0;
+        if (idx < 6) {
         // Original bug: a negative index addresses memory before hudButtons in the original. That is not
         // representable: here the element lookup below yields undefined and the call throws.
-        this.hudButtons[idx].clearCommand();
-      }
-      if (idx > 5 && idx < 18) {
-        this.hudButtons[idx].clearCommand();
-      }
+            this.hudButtons[idx].clearCommand();
+        }
+        if (idx > 5 && idx < 18) {
+            this.hudButtons[idx].clearCommand();
+        }
     }
 
     // Original: sub_40a160 at 0x40a160
@@ -388,23 +388,23 @@ export class CGameScreen {
      * LOCAL_CHARACTERS); it also starts the game. 0 means failure.
      */
     startScreen(display: Display): 0 | 1 {
-      this.minimapSurface = display.createSurface(200, 200);
-      if (!this.loadScreenResources()) {
-        return 0;
-      }
-      let list: CObList<CMapObject> = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
-      let first = list.seek(LIST_OP.FIRST, 0);
-      if (first === 0) {
-        list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
-        first = list.seek(LIST_OP.FIRST, 0);
-      }
-      selectionOps.selectOnly(this, first);
-      mapView.centerViewOnCell(this, (first as CMapObject).getPosition());     // the original assumes one of the lists is not empty
-      setCdMusicMode(MUSIC_MODE.GAME, 1);
-      if (G.app.getCommObject() === 0) {
-        this.openInfoWindow(1);
-      }
-      return 1;
+        this.minimapSurface = display.createSurface(200, 200);
+        if (!this.loadScreenResources()) {
+            return 0;
+        }
+        let list: CObList<CMapObject> = this.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
+        let first = list.seek(LIST_OP.FIRST, 0);
+        if (first === 0) {
+            list = this.world.getCategoryList(WORLD_LIST.LOCAL_CHARACTERS);
+            first = list.seek(LIST_OP.FIRST, 0);
+        }
+        selectionOps.selectOnly(this, first);
+        mapView.centerViewOnCell(this, (first as CMapObject).getPosition());     // the original assumes one of the lists is not empty
+        setCdMusicMode(MUSIC_MODE.GAME, 1);
+        if (G.app.getCommObject() === 0) {
+            this.openInfoWindow(1);
+        }
+        return 1;
     }
 
     // Original: sub_40f290 at 0x40f290
@@ -500,51 +500,51 @@ export class CGameScreen {
      * phaseChanged: the sync phase (the turn) changed since the last frame; the minimap terrain is then redrawn.
      */
     runFrame(phaseChanged: number) {
-      const backBuffer = G.app.getBackBuffer() as Surface;
-      if (phaseChanged !== 0) {
-        this.isMinimapTerrainReady = 0;
-      }
-      const blitRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
-      // clear the map view to black
-      blitRect.left = 0;
-      blitRect.top = 0;
-      blitRect.right = 800;
-      blitRect.bottom = 381;
-      backBuffer.fill(blitRect, 0);
-      blitRect.left = 0;
-      blitRect.top = 0;
-      blitRect.right = 800;
-      blitRect.bottom = 220;
-      backBuffer.drawSurface(this.backSurface, blitRect, 0, 380);
-      pruneSelection(this);
-      pruneUnitGroups(this);
-      drawSelectionInfo(this);
-      drawCommandPanel(this);
-      mapView.drawMapView(this);
-      drawMinimap(this);
-      if ((this.world.getLocalPlayer() as CLocalPlayer).isRacketEconomyEnabled() !== 0) {
-        drawBudgetPanel(this);
-      }
-      messages.drawMessagesAndTooltips(this);
-      drawMenuStrip(this);
-      for (const field of SUB_WINDOW_FIELDS) {
-        const win = this[field];
-        if (win !== 0) {
-          win.drawWindow();
+        const backBuffer = G.app.getBackBuffer() as Surface;
+        if (phaseChanged !== 0) {
+            this.isMinimapTerrainReady = 0;
         }
-      }
-      if (this.infoWindow !== 0) {
-        this.infoWindow.drawWindow();
-      }
-      this.isAnimFrameDue = 0;
-      this.tickSpriteAnimation();
-      this.bloodAnimFrame = (this.bloodAnimFrame + 1) | 0;
-      this.bloodAnimFrame = (this.bloodAnimFrame % 6) | 0;
-      this.messageLog.expireOldMessages();
-      updateEdgeScroll(this);
-      advanceCharacterAnimations(this);
-      G.app.getStats().recordSamples(this.world);
-      updateSyncWait(this, backBuffer, blitRect);
+        const blitRect = new Rect();                          // Win32 RECT {left, top, right, bottom}
+        // clear the map view to black
+        blitRect.left = 0;
+        blitRect.top = 0;
+        blitRect.right = 800;
+        blitRect.bottom = 381;
+        backBuffer.fill(blitRect, 0);
+        blitRect.left = 0;
+        blitRect.top = 0;
+        blitRect.right = 800;
+        blitRect.bottom = 220;
+        backBuffer.drawSurface(this.backSurface, blitRect, 0, 380);
+        pruneSelection(this);
+        pruneUnitGroups(this);
+        drawSelectionInfo(this);
+        drawCommandPanel(this);
+        mapView.drawMapView(this);
+        drawMinimap(this);
+        if ((this.world.getLocalPlayer() as CLocalPlayer).isRacketEconomyEnabled() !== 0) {
+            drawBudgetPanel(this);
+        }
+        messages.drawMessagesAndTooltips(this);
+        drawMenuStrip(this);
+        for (const field of SUB_WINDOW_FIELDS) {
+            const win = this[field];
+            if (win !== 0) {
+                win.drawWindow();
+            }
+        }
+        if (this.infoWindow !== 0) {
+            this.infoWindow.drawWindow();
+        }
+        this.isAnimFrameDue = 0;
+        this.tickSpriteAnimation();
+        this.bloodAnimFrame = (this.bloodAnimFrame + 1) | 0;
+        this.bloodAnimFrame = (this.bloodAnimFrame % 6) | 0;
+        this.messageLog.expireOldMessages();
+        updateEdgeScroll(this);
+        advanceCharacterAnimations(this);
+        G.app.getStats().recordSamples(this.world);
+        updateSyncWait(this, backBuffer, blitRect);
     }
 
     /** Left-click handler for HUD, minimap and map; returns 1 if the info window failed, else 0. */
@@ -569,15 +569,15 @@ export class CGameScreen {
      * Forwards commandCode, spriteIndex, text and hotkey to setCommand of the HUD button.
      */
     setHudButton(commandCode: number, buttonIndex: number, spriteIndex: number, text: CText | 0, hotkey: number) {
-      const btnIndex = buttonIndex | 0;
-      if (btnIndex < 6) {
+        const btnIndex = buttonIndex | 0;
+        if (btnIndex < 6) {
         // Original bug: a negative index addresses memory before hudButtons in the original. That is not
         // representable: here the element lookup below yields undefined and the call throws.
-        this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
-      }
-      if (btnIndex > 5 && btnIndex < 18) {
-        this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
-      }
+            this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
+        }
+        if (btnIndex > 5 && btnIndex < 18) {
+            this.hudButtons[btnIndex].setCommand(commandCode, spriteIndex, text, hotkey);
+        }
     }
 
     // Original: sub_414760 at 0x414760
@@ -587,37 +587,37 @@ export class CGameScreen {
      * mode != 0 creates a tip window for the current episode, otherwise a plain info window. No return value.
      */
     openInfoWindow(mode: number) {
-      if (this.infoWindow !== 0) {
-        return;
-      }
-      if (mode !== 0) {
-        let wnd = new CInfoWindow();
-        const config = G.app.getConfig();
-        const episode = config.getCurrentEpisode();
-        const tipIndex = EPISODE_TIP_INDEX[episode];
-        const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
-        wnd = wnd.initTipWindow(str, 1, tipIndex);
-        this.infoWindow = wnd;
-      } else {
-        let wnd = new CInfoWindow();
-        const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
-        wnd = wnd.initInfoWindow(str, 1);
-        this.infoWindow = wnd;
-      }
-      // (the original tests the new window for NULL here and below; it always exists)
-      if (this.infoWindow.openWindow()) {
-        return;
-      }
-      this.infoWindow.destroyInfoWindow();
-      crtOperatorDelete(this.infoWindow);
-      this.infoWindow = 0;
+        if (this.infoWindow !== 0) {
+            return;
+        }
+        if (mode !== 0) {
+            let wnd = new CInfoWindow();
+            const config = G.app.getConfig();
+            const episode = config.getCurrentEpisode();
+            const tipIndex = EPISODE_TIP_INDEX[episode];
+            const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
+            wnd = wnd.initTipWindow(str, 1, tipIndex);
+            this.infoWindow = wnd;
+        } else {
+            let wnd = new CInfoWindow();
+            const str = G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x55);   // "Tip of the Lesson"
+            wnd = wnd.initInfoWindow(str, 1);
+            this.infoWindow = wnd;
+        }
+        // (the original tests the new window for NULL here and below; it always exists)
+        if (this.infoWindow.openWindow()) {
+            return;
+        }
+        this.infoWindow.destroyInfoWindow();
+        crtOperatorDelete(this.infoWindow);
+        this.infoWindow = 0;
     }
 
     // Original: sub_408df0 at 0x408df0
     /** Copies the banner text into bannerText and sets the banner-visible flag. */
     setBannerText(text: CText | 0) {
-      this.bannerText = cString(text);
-      this.isBannerShown = 1;
+        this.bannerText = cString(text);
+        this.isBannerShown = 1;
     }
 
     /** Opens the chat widget, or closes it and sends the typed text as chat packet(s) unless cancelled. */
@@ -649,27 +649,27 @@ export class CGameScreen {
  * Split from: CGameScreen.runFrame (sub_410110).
  */
 function pruneSelection(screen: CGameScreen) {
-  const selection = screen.selectionList;
-  let selected = selection.seek(LIST_OP.FIRST, 0);
-  if (selected !== 0) {
-    for (;;) {
-      let removeIt = false;
-      if (selected.isMobileObject()) {
-        // Only mobile objects reach this call; their getHostObject takes no arguments.
-        const host = (selected as CMobileObject).getHostObject();
-        if (!host.isVisible() || !selected.isAlive()) {
-          removeIt = true;
+    const selection = screen.selectionList;
+    let selected = selection.seek(LIST_OP.FIRST, 0);
+    if (selected !== 0) {
+        for (;;) {
+            let removeIt = false;
+            if (selected.isMobileObject()) {
+                // Only mobile objects reach this call; their getHostObject takes no arguments.
+                const host = (selected as CMobileObject).getHostObject();
+                if (!host.isVisible() || !selected.isAlive()) {
+                    removeIt = true;
+                }
+            }
+            if (removeIt) {
+                selection.removeCurrent();
+                selected = selection.seek(LIST_OP.FIRST, 0);
+            } else {
+                selected = selection.seek(LIST_OP.NEXT, 0);
+            }
+            if (selected === 0) break;
         }
-      }
-      if (removeIt) {
-        selection.removeCurrent();
-        selected = selection.seek(LIST_OP.FIRST, 0);
-      } else {
-        selected = selection.seek(LIST_OP.NEXT, 0);
-      }
-      if (selected === 0) break;
     }
-  }
 }
 
 /**
@@ -678,26 +678,26 @@ function pruneSelection(screen: CGameScreen) {
  * Split from: CGameScreen.runFrame (sub_410110).
  */
 function pruneUnitGroups(screen: CGameScreen) {
-  const groups = screen.unitGroups;
-  let gi = 0;
-  do {
-    const group = groups[gi];
-    let member = group.seek(LIST_OP.FIRST, 0);
-    while (member !== 0) {
-      if (member.isMobileObject() && !member.isAlive()) {
-        group.removeCurrent();
-        member = group.seek(LIST_OP.FIRST, 0);
-      } else {
-        member = group.seek(LIST_OP.NEXT, 0);
-      }
-    }
-    gi = (gi + 1) | 0;
-  } while (gi < selectionOps.UNIT_GROUP_COUNT);
+    const groups = screen.unitGroups;
+    let gi = 0;
+    do {
+        const group = groups[gi];
+        let member = group.seek(LIST_OP.FIRST, 0);
+        while (member !== 0) {
+            if (member.isMobileObject() && !member.isAlive()) {
+                group.removeCurrent();
+                member = group.seek(LIST_OP.FIRST, 0);
+            } else {
+                member = group.seek(LIST_OP.NEXT, 0);
+            }
+        }
+        gi = (gi + 1) | 0;
+    } while (gi < selectionOps.UNIT_GROUP_COUNT);
 }
 
 /** The map's width plus height in cells (its diamond's diagonal), from the two getters in this order. */
 function mapDiagonalCells(screen: CGameScreen): number {
-  return int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight());
+    return int16(screen.world.getMapWidth()) + int16(screen.world.getMapHeight());
 }
 
 /**
@@ -707,49 +707,49 @@ function mapDiagonalCells(screen: CGameScreen): number {
  * Split from: CGameScreen.runFrame (sub_410110).
  */
 function updateEdgeScroll(screen: CGameScreen) {
-  const now = readTickCount();
-  // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
-  // always >= 3.
-  if ((now | 0) > ((screen.lastEdgeScrollTick + EDGE_SCROLL_PAUSE_MS) | 0)) {
-    screen.edgeScrollSpeed = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
-  } else {
-    const speedStep = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
-    screen.edgeScrollSpeed = (screen.edgeScrollSpeed + speedStep) | 0;
-    const maxSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
-    if (maxSpeed < screen.edgeScrollSpeed) {
-      screen.edgeScrollSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
+    const now = readTickCount();
+    // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
+    // always >= 3.
+    if ((now | 0) > ((screen.lastEdgeScrollTick + EDGE_SCROLL_PAUSE_MS) | 0)) {
+        screen.edgeScrollSpeed = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
+    } else {
+        const speedStep = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
+        screen.edgeScrollSpeed = (screen.edgeScrollSpeed + speedStep) | 0;
+        const maxSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
+        if (maxSpeed < screen.edgeScrollSpeed) {
+            screen.edgeScrollSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
+        }
     }
-  }
-  if (screen.edgeScrollDirX >= 0 || screen.edgeScrollDirY >= 0) {
-    screen.lastEdgeScrollTick = readTickCount() | 0;
-  }
-  const dirX = screen.edgeScrollDirX;
-  if (dirX === 0) {
-    screen.scrollX = (screen.scrollX - screen.edgeScrollSpeed) | 0;
-    if (screen.scrollX < 0) {
-      screen.scrollX = 0;
+    if (screen.edgeScrollDirX >= 0 || screen.edgeScrollDirY >= 0) {
+        screen.lastEdgeScrollTick = readTickCount() | 0;
     }
-  } else if (dirX === 1) {
-    screen.scrollX = (screen.scrollX + screen.edgeScrollSpeed) | 0;
-    const maxScrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
-    if (maxScrollX < screen.scrollX) {
-      screen.scrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
+    const dirX = screen.edgeScrollDirX;
+    if (dirX === 0) {
+        screen.scrollX = (screen.scrollX - screen.edgeScrollSpeed) | 0;
+        if (screen.scrollX < 0) {
+            screen.scrollX = 0;
+        }
+    } else if (dirX === 1) {
+        screen.scrollX = (screen.scrollX + screen.edgeScrollSpeed) | 0;
+        const maxScrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
+        if (maxScrollX < screen.scrollX) {
+            screen.scrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
+        }
     }
-  }
-  const dirY = screen.edgeScrollDirY;
-  if (dirY === 0) {
-    screen.scrollY = (screen.scrollY - screen.edgeScrollSpeed) | 0;
-    const minScrollY = (-TILE.overhang) | 0;
-    if (screen.scrollY < minScrollY) {
-      screen.scrollY = minScrollY;
+    const dirY = screen.edgeScrollDirY;
+    if (dirY === 0) {
+        screen.scrollY = (screen.scrollY - screen.edgeScrollSpeed) | 0;
+        const minScrollY = (-TILE.overhang) | 0;
+        if (screen.scrollY < minScrollY) {
+            screen.scrollY = minScrollY;
+        }
+    } else if (dirY === 1) {
+        screen.scrollY = (screen.scrollY + screen.edgeScrollSpeed) | 0;
+        const maxScrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
+        if (maxScrollY < screen.scrollY) {
+            screen.scrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
+        }
     }
-  } else if (dirY === 1) {
-    screen.scrollY = (screen.scrollY + screen.edgeScrollSpeed) | 0;
-    const maxScrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
-    if (maxScrollY < screen.scrollY) {
-      screen.scrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
-    }
-  }
 }
 
 /**
@@ -758,12 +758,12 @@ function updateEdgeScroll(screen: CGameScreen) {
  * Split from: CGameScreen.runFrame (sub_410110).
  */
 function advanceCharacterAnimations(screen: CGameScreen) {
-  const chars = screen.world.getCategoryList(WORLD_LIST.CHARACTERS);
-  for (let character = chars.seek(LIST_OP.FIRST, 0); character !== 0; character = chars.seek(LIST_OP.NEXT, 0)) {
+    const chars = screen.world.getCategoryList(WORLD_LIST.CHARACTERS);
+    for (let character = chars.seek(LIST_OP.FIRST, 0); character !== 0; character = chars.seek(LIST_OP.NEXT, 0)) {
     // WORLD_LIST.CHARACTERS holds only CCharacter / CCadillac objects; both implement advanceAnimation(sprites,
     // flag).
-    character.advanceAnimation(screen.sprites as CTileSet, screen.isAnimFrameDue);
-  }
+        character.advanceAnimation(screen.sprites as CTileSet, screen.isAnimFrameDue);
+    }
 }
 
 /**
@@ -773,17 +773,17 @@ function advanceCharacterAnimations(screen: CGameScreen) {
  * and the FBI raid banner.
  */
 function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
-  if (screen.syncSurface === 0) {
-    screen.loadSyncWindow();
-  }
-  blitRect.left = 0;
-  blitRect.top = 0;
-  blitRect.right = 400;
-  blitRect.bottom = 244;
-  // ui.css .sync-panel places the text over the panel at this position: move both together
-  if (backBuffer.drawSurface(screen.syncSurface, blitRect, 200, 100) === 0) {
-    coverBlit(blitRect, 200, 100);   // it hides the text of a message box drawn before it
-  }
+    if (screen.syncSurface === 0) {
+        screen.loadSyncWindow();
+    }
+    blitRect.left = 0;
+    blitRect.top = 0;
+    blitRect.right = 400;
+    blitRect.bottom = 244;
+    // ui.css .sync-panel places the text over the panel at this position: move both together
+    if (backBuffer.drawSurface(screen.syncSurface, blitRect, 200, 100) === 0) {
+        coverBlit(blitRect, 200, 100);   // it hides the text of a message box drawn before it
+    }
 }
 
 /**
@@ -794,17 +794,17 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
  * and the FBI raid banner.
  */
 function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect, barHeight: number, text: CText) {
-  const frameLeft = Math.imul(screen.bloodAnimFrame, 60);
-  blitRect.left = frameLeft;
-  blitRect.right = (frameLeft + 60) | 0;
-  blitRect.top = 0;
-  blitRect.bottom = barHeight;
-  const barTop = (210 - barHeight) | 0;
-  backBuffer.drawSurface(screen.bloodSurface, blitRect, 208, (barTop + 127) | 0);
-  backBuffer.drawSurface(screen.bloodSurface, blitRect, 532, (barTop + 127) | 0);
-  // The text goes into the HTML layer (ui/screenMessages.ts). The original draws it here with sub_40f126
-  // (showShadowedText) in ARIAL24_BOLD green, centred on x 400 at y 215, at most 250 wide.
-  showSyncPanelText(cString(text));
+    const frameLeft = Math.imul(screen.bloodAnimFrame, 60);
+    blitRect.left = frameLeft;
+    blitRect.right = (frameLeft + 60) | 0;
+    blitRect.top = 0;
+    blitRect.bottom = barHeight;
+    const barTop = (210 - barHeight) | 0;
+    backBuffer.drawSurface(screen.bloodSurface, blitRect, 208, (barTop + 127) | 0);
+    backBuffer.drawSurface(screen.bloodSurface, blitRect, 532, (barTop + 127) | 0);
+    // The text goes into the HTML layer (ui/screenMessages.ts). The original draws it here with sub_40f126
+    // (showShadowedText) in ARIAL24_BOLD green, centred on x 400 at y 215, at most 250 wide.
+    showSyncPanelText(cString(text));
 }
 
 /**
@@ -814,54 +814,54 @@ function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
  * Split from: CGameScreen.runFrame (sub_410110), its tail.
  */
 function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
-  L_restartSyncWait: {
-    if (screen.isSyncWindowShown !== 0) {
-      if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow()) {
-        if (screen.syncSurface === 0) {
-          screen.isSyncWindowShown = 0;
-        } else {
-          screen.releaseSyncWindow();
+    L_restartSyncWait: {
+        if (screen.isSyncWindowShown !== 0) {
+            if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow()) {
+                if (screen.syncSurface === 0) {
+                    screen.isSyncWindowShown = 0;
+                } else {
+                    screen.releaseSyncWindow();
+                }
+                break L_restartSyncWait;
+            }
+            drawSyncPanel(screen, backBuffer, blitRect);
+            const waited = (readTickCount() - screen.syncWaitStartTick) | 0;
+            const minutes = (((waited / SYNC_METER_PERIOD_MS) | 0) + 1) | 0;
+            // Original bug: divides by 0 after about 49.7 days of waiting (waited wraps to -119999..-60000, so minutes is 0).
+            let percent = idiv32(Math.imul(waited, 100), Math.imul(minutes, SYNC_METER_PERIOD_MS), 0x410737);
+            if (percent > 100) {
+                percent = 100;
+            }
+            if (percent < 0) {
+                percent = 0;
+            }
+            // (the original computes the bar height after the meter's first rectangle writes; it reads none of them)
+            const barHeight = (Math.imul(percent, 210) / 100) | 0;
+            drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.syncWindowText);
+            return;
         }
-        break L_restartSyncWait;
-      }
-      drawSyncPanel(screen, backBuffer, blitRect);
-      const waited = (readTickCount() - screen.syncWaitStartTick) | 0;
-      const minutes = (((waited / SYNC_METER_PERIOD_MS) | 0) + 1) | 0;
-      // Original bug: divides by 0 after about 49.7 days of waiting (waited wraps to -119999..-60000, so minutes is 0).
-      let percent = idiv32(Math.imul(waited, 100), Math.imul(minutes, SYNC_METER_PERIOD_MS), 0x410737);
-      if (percent > 100) {
-        percent = 100;
-      }
-      if (percent < 0) {
-        percent = 0;
-      }
-      // (the original computes the bar height after the meter's first rectangle writes; it reads none of them)
-      const barHeight = (Math.imul(percent, 210) / 100) | 0;
-      drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.syncWindowText);
-      return;
+        const bannerShown = screen.isBannerShown;
+        if (bannerShown === 0 && screen.isSyncWindowShown === 0 && screen.syncSurface !== 0) {
+            screen.releaseSyncWindow();
+        } else if (bannerShown !== 0) {
+            drawSyncPanel(screen, backBuffer, blitRect);
+            const localPlayer = screen.world.getLocalPlayer();
+            const raidProgress = (localPlayer as CLocalPlayer).getFbiRaidProgress();
+            const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
+            drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.bannerText);
+        }
+        if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow()) {
+            break L_restartSyncWait;
+        }
+        if ((readTickCount() | 0) <= ((screen.syncWaitStartTick + SYNC_WINDOW_DELAY_MS) | 0)) {
+            return;
+        }
+        screen.isSyncWindowShown = 1;
+        screen.syncWindowText = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x51));   // "Waiting player!"
+        return;
     }
-    const bannerShown = screen.isBannerShown;
-    if (bannerShown === 0 && screen.isSyncWindowShown === 0 && screen.syncSurface !== 0) {
-      screen.releaseSyncWindow();
-    } else if (bannerShown !== 0) {
-      drawSyncPanel(screen, backBuffer, blitRect);
-      const localPlayer = screen.world.getLocalPlayer();
-      const raidProgress = (localPlayer as CLocalPlayer).getFbiRaidProgress();
-      const barHeight = crtFtol(mul(fromDouble(raidProgress), fromDouble(FBI_RAID_METER_SCALE)));   // truncate to int32
-      drawBloodMeter(screen, backBuffer, blitRect, barHeight, screen.bannerText);
-    }
-    if ((screen.world.getSyncPhase() & 0xff) !== screen.syncPhaseSnapshot || G.app.hasInfoWindow()) {
-      break L_restartSyncWait;
-    }
-    if ((readTickCount() | 0) <= ((screen.syncWaitStartTick + SYNC_WINDOW_DELAY_MS) | 0)) {
-      return;
-    }
-    screen.isSyncWindowShown = 1;
-    screen.syncWindowText = cString(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x51));   // "Waiting player!"
-    return;
-  }
-  screen.syncWaitStartTick = readTickCount() >>> 0;
-  screen.syncPhaseSnapshot = screen.world.getSyncPhase() & 0xff;
+    screen.syncWaitStartTick = readTickCount() >>> 0;
+    screen.syncPhaseSnapshot = screen.world.getSyncPhase() & 0xff;
 }
 
 // Original: sub_414be0 at 0x414be0
@@ -871,7 +871,7 @@ function updateSyncWait(screen: CGameScreen, backBuffer: Surface, blitRect: Rect
  * The original's array destructor.
  */
 export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
-  crtVecDtor(groupLists, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>, flags: number) => list.destroyList(flags));
+    crtVecDtor(groupLists, 0x14, selectionOps.UNIT_GROUP_COUNT, (list: CObList<CMapObject>, flags: number) => list.destroyList(flags));
 }
 
 // Original: sub_414c00 at 0x414c00
@@ -881,7 +881,7 @@ export function destroyUnitGroupLists(groupLists: CObList<CMapObject>[]) {
  * The original's array destructor.
  */
 export function destroySmallHudButtons(buttons: CHudButton[]) {
-  crtVecDtor(buttons, 0x78, 12, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
+    crtVecDtor(buttons, 0x78, 12, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
 }
 
 // Original: sub_414c20 at 0x414c20
@@ -891,5 +891,5 @@ export function destroySmallHudButtons(buttons: CHudButton[]) {
  * The original's array destructor.
  */
 export function destroyLargeHudButtons(buttons: CHudButton[]) {
-  crtVecDtor(buttons, 0x78, 6, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
+    crtVecDtor(buttons, 0x78, 6, (button: CHudButton, flags: number) => button.destroyHudButton(flags));
 }

@@ -31,25 +31,25 @@ export class CRelayPlayer {
     // Original: sub_442870 at 0x442870
     /** Returns the previous player node in the session list. */
     getPrev() {
-      return this.prevNode;
+        return this.prevNode;
     }
 
     // Original: sub_442890 at 0x442890
     /** Returns the next player node in the session list. */
     getNext() {
-      return this.nextNode;
+        return this.nextNode;
     }
 
     // Original: sub_4428b0 at 0x4428b0
     /** Sets the next-node link of a player node. */
     setNext(next: CRelayPlayer | 0) {
-      this.nextNode = next;
+        this.nextNode = next;
     }
 
     // Original: sub_4428d0 at 0x4428d0
     /** Sets the previous-node link of a player node. */
     setPrev(prev: CRelayPlayer | 0) {
-      this.prevNode = prev;
+        this.prevNode = prev;
     }
 
     // Original: sub_442945 at 0x442945
@@ -59,28 +59,28 @@ export class CRelayPlayer {
      * Returns this.
      */
     markFree() {
-      this.nodeState = 0;
-      return this;
+        this.nodeState = 0;
+        return this;
     }
 
     // Original: sub_442aa1 at 0x442aa1
     /** Returns the player's last acknowledged turn byte. */
     getAckedTurn() {
-      // The original returns only a byte; its only caller compares that byte.
-      return this.ackedTurn & 0xff;
+        // The original returns only a byte; its only caller compares that byte.
+        return this.ackedTurn & 0xff;
     }
 
     // Original: sub_442ab2 at 0x442ab2
     /** Sets a player node's state (0 free, 1 joining, 2 active, 3 disconnected). */
     setState(state: number) {
-      this.nodeState = state | 0;
+        this.nodeState = state | 0;
     }
 
     // Original: sub_442ac8 at 0x442ac8
     /** Returns a player node's player id word. */
     getPlayerId() {
-      // The original returns only a 16-bit word; its only caller stores that word.
-      return this.playerId;
+        // The original returns only a 16-bit word; its only caller stores that word.
+        return this.playerId;
     }
 
 }

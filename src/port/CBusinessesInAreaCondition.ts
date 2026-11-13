@@ -28,15 +28,15 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
      * Only the low word of required is kept.
      */
     initBusinessesInAreaCondition(ownerPlayer: CPlayer | 0, minCorner: PackedPos, maxCorner: PackedPos, kind: number, required: number): this {
-      this.initVictoryCondition();
-      setClass(this, CBusinessesInAreaCondition);
-      this.player = ownerPlayer;
-      // (ownerPlayer is a player object, compared with each object's owner in isEpisodeEndMet)
-      this.boxMin = minCorner | 0;
-      this.boxMax = maxCorner | 0;
-      this.illegalKind = kind | 0;
-      this.requiredCount = int16(required);
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CBusinessesInAreaCondition);
+        this.player = ownerPlayer;
+        // (ownerPlayer is a player object, compared with each object's owner in isEpisodeEndMet)
+        this.boxMin = minCorner | 0;
+        this.boxMax = maxCorner | 0;
+        this.illegalKind = kind | 0;
+        this.requiredCount = int16(required);
+        return this;
     }
 
     // Original: sub_463cd8 at 0x463cd8
@@ -48,43 +48,43 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
      * Returns 1 once the count reaches requiredCount, else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      let count = 0;
-      const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let obj = objList.seek(LIST_OP.FIRST, 0);
-      if (obj === 0) {
-        return 0;
-      }
-      while (obj !== 0) {
-        const pos = obj.getPosition();
-        if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
-          let kindMatches = false;
-          if ((obj as CBusinessBuilding).getIllegalKind() === this.illegalKind) {
-            kindMatches = true;
-          } else {
-            if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
-                this.illegalKind === ANY_ILLEGAL_KIND) {
-              kindMatches = true;
-            }
-          }
-          if (kindMatches && posX(this.boxMin) <= posX(pos) && posX(this.boxMax) >= posX(pos) &&
-              posY(this.boxMin) <= posY(pos) && posY(this.boxMax) >= posY(pos)) {
-            count = int16(count + 1);
-            if (this.requiredCount <= count) {
-              return 1;
-            }
-          }
+        let count = 0;
+        const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
+        let obj = objList.seek(LIST_OP.FIRST, 0);
+        if (obj === 0) {
+            return 0;
         }
-        obj = objList.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
+        while (obj !== 0) {
+            const pos = obj.getPosition();
+            if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
+                let kindMatches = false;
+                if ((obj as CBusinessBuilding).getIllegalKind() === this.illegalKind) {
+                    kindMatches = true;
+                } else {
+                    if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
+                this.illegalKind === ANY_ILLEGAL_KIND) {
+                        kindMatches = true;
+                    }
+                }
+                if (kindMatches && posX(this.boxMin) <= posX(pos) && posX(this.boxMax) >= posX(pos) &&
+              posY(this.boxMin) <= posY(pos) && posY(this.boxMax) >= posY(pos)) {
+                    count = int16(count + 1);
+                    if (this.requiredCount <= count) {
+                        return 1;
+                    }
+                }
+            }
+            obj = objList.seek(LIST_OP.NEXT, 0);
+        }
+        return 0;
     }
 
     // Original: sub_463db8 at 0x463db8
     /** Returns 1 if player is this.player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      if (this.player === player) {
-        return 1;
-      }
-      return 0;
+        if (this.player === player) {
+            return 1;
+        }
+        return 0;
     }
 }

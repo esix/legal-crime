@@ -22,44 +22,44 @@ import type { PixelRect, Surface } from "../../host/display.ts";
  * not fit the 200 x 200 minimap is drawn at half scale, or not at all when even the half-scale diamond does not fit.
  */
 export function drawMinimap(screen: CGameScreen) {
-  const backBuf = G.app.getBackBuffer() as Surface;
-  (screen.sprites as CTileSet).setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
-  const mapWidth = int16(screen.world.getMapWidth());
-  const mapHeight = int16(screen.world.getMapHeight());
-  const mapSpan = mapWidth + mapHeight;
-  const halfMapSpan = Math.trunc(mapSpan / 2);
-  if (screen.isMinimapTerrainReady === 0) {
-    const terrain = (screen.minimapSurface as Surface).readPixels(0, 0, 200, 200);
-    if (mapSpan > terrain.width || mapSpan > terrain.height) {
-      if (halfMapSpan <= terrain.width && halfMapSpan <= terrain.height) {
-        renderMinimapTerrainHalfScale(screen, terrain);
-      }
+    const backBuf = G.app.getBackBuffer() as Surface;
+    (screen.sprites as CTileSet).setClipRect(HUD.minimap.left, HUD.minimap.top, HUD.minimap.right, HUD.minimap.bottom);
+    const mapWidth = int16(screen.world.getMapWidth());
+    const mapHeight = int16(screen.world.getMapHeight());
+    const mapSpan = mapWidth + mapHeight;
+    const halfMapSpan = Math.trunc(mapSpan / 2);
+    if (screen.isMinimapTerrainReady === 0) {
+        const terrain = (screen.minimapSurface as Surface).readPixels(0, 0, 200, 200);
+        if (mapSpan > terrain.width || mapSpan > terrain.height) {
+            if (halfMapSpan <= terrain.width && halfMapSpan <= terrain.height) {
+                renderMinimapTerrainHalfScale(screen, terrain);
+            }
+        } else {
+            renderMinimapTerrain(screen, terrain);
+        }
+        terrain.commit();
+        screen.isMinimapTerrainReady = 1;
+    }
+    const srcRect = new Rect();
+    srcRect.left = 0;
+    srcRect.top = 0;
+    srcRect.right = 200;
+    srcRect.bottom = 200;
+    backBuf.drawSurface(screen.minimapSurface, srcRect, HUD.minimap.left, HUD.minimap.top);
+    // the minimap area of the back buffer
+    const left = HUD.minimap.left;
+    const top = HUD.minimap.top;
+    const live = backBuf.readPixels(left, top, (HUD.minimap.right - left) | 0, (HUD.minimap.bottom - top) | 0);
+    if (live.width < mapSpan || live.height < mapSpan) {
+        if (halfMapSpan <= live.width && halfMapSpan <= live.height) {
+            plotMinimapObjectsHalfScale(screen, live);
+        }
     } else {
-      renderMinimapTerrain(screen, terrain);
+        plotMinimapObjects(screen, live);
     }
-    terrain.commit();
-    screen.isMinimapTerrainReady = 1;
-  }
-  const srcRect = new Rect();
-  srcRect.left = 0;
-  srcRect.top = 0;
-  srcRect.right = 200;
-  srcRect.bottom = 200;
-  backBuf.drawSurface(screen.minimapSurface, srcRect, HUD.minimap.left, HUD.minimap.top);
-  // the minimap area of the back buffer
-  const left = HUD.minimap.left;
-  const top = HUD.minimap.top;
-  const live = backBuf.readPixels(left, top, (HUD.minimap.right - left) | 0, (HUD.minimap.bottom - top) | 0);
-  if (live.width < mapSpan || live.height < mapSpan) {
-    if (halfMapSpan <= live.width && halfMapSpan <= live.height) {
-      plotMinimapObjectsHalfScale(screen, live);
-    }
-  } else {
-    plotMinimapObjects(screen, live);
-  }
-  live.commit();
-  const value = (1 - G.blinkPhase) | 0;
-  G.blinkPhase = value;
+    live.commit();
+    const value = (1 - G.blinkPhase) | 0;
+    G.blinkPhase = value;
 }
 
 // Original: sub_40df43 at 0x40df43
@@ -73,74 +73,74 @@ export function drawMinimap(screen: CGameScreen) {
  * (mapHeight - 1), mapWidth - 1).
  */
 export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: PixelRect) {
-  const colors = Array.from(screen.colorTable, rgbaFromRgb565);
-  const fogColor = rgbaFromRgb565(G.fogColor);
-  const mapWidth = int16(screen.world.getMapWidth());
-  const mapHeight = int16(screen.world.getMapHeight());
-  const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
-  const originX = Math.trunc((pixels.width - mapSpan) / 2);
-  const originY = Math.trunc((pixels.height - mapSpan) / 2);
-  const halfSpan = Math.trunc(mapSpan / 2);
-  const halfHeight = Math.trunc(mapHeight / 2);
-  // Plots the pixel for the cell pair at (cellX, cellY); oddStep is the row-position parity the fog pattern uses.
-  const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
-    let cellObj: CStaticObject | 0;
-    let kind;
-    if (screen.world.isCellInMapBounds(packPos(cellX, cellY))) {
-      cellObj = screen.world.getStaticObjectAt(packPos(cellX, cellY));
-      kind = cellObj.getKind();
-    } else {
-      cellObj = 0;
-      kind = KIND.ROAD;
+    const colors = Array.from(screen.colorTable, rgbaFromRgb565);
+    const fogColor = rgbaFromRgb565(G.fogColor);
+    const mapWidth = int16(screen.world.getMapWidth());
+    const mapHeight = int16(screen.world.getMapHeight());
+    const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
+    const originX = Math.trunc((pixels.width - mapSpan) / 2);
+    const originY = Math.trunc((pixels.height - mapSpan) / 2);
+    const halfSpan = Math.trunc(mapSpan / 2);
+    const halfHeight = Math.trunc(mapHeight / 2);
+    // Plots the pixel for the cell pair at (cellX, cellY); oddStep is the row-position parity the fog pattern uses.
+    const plotCellPair = (x: number, y: number, cellX: number, cellY: number, oddStep: boolean) => {
+        let cellObj: CStaticObject | 0;
+        let kind;
+        if (screen.world.isCellInMapBounds(packPos(cellX, cellY))) {
+            cellObj = screen.world.getStaticObjectAt(packPos(cellX, cellY));
+            kind = cellObj.getKind();
+        } else {
+            cellObj = 0;
+            kind = KIND.ROAD;
+        }
+        const nextX = (cellX + 1) & 0xffff;
+        if (screen.world.isCellInMapBounds(packPos(nextX, cellY))) {
+            const nextObj = screen.world.getStaticObjectAt(packPos(nextX, cellY));
+            if (!cellObj) {
+                cellObj = nextObj;
+            }
+            if (nextObj.getKind() !== KIND.ROAD && kind !== KIND.POLICE_STATION) {
+                kind = nextObj.getKind();
+                cellObj = nextObj;
+            }
+        }
+        if (!cellObj) {
+            return;
+        }
+        if (kind === KIND.ROAD) {
+            pixels.set(x, y, cellObj.isVisible() || oddStep ? colors[5] : fogColor);
+        } else if (kind === KIND.POLICE_STATION) {
+            pixels.set(x, y, colors[4]);
+        } else {
+            pixels.set(x, y, cellObj.isVisible() || oddStep ? colors[1] : fogColor);
+        }
+    };
+    for (let row = 0; row < mapSpan; row++) {
+        const y = originY + row;
+        if (halfHeight > row) {
+            // steps -1 .. 2 * row
+            let x = originX + halfSpan - row;
+            let cellX = 0;
+            let cellY = (row * 2) & 0xffff;
+            for (let step = -1; step <= row * 2; step++) {
+                plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
+                cellX = (cellX + 1) & 0xffff;
+                cellY = (cellY - 1) & 0xffff;
+                x++;
+            }
+        } else {
+            let x = originX + row - (halfHeight - 1);
+            let cellX = (row * 2 - (mapHeight - 1)) & 0xffff;      // only the low 16 bits are kept
+            let cellY = (mapWidth - 1) & 0xffff;
+            const rowLength = (mapSpan - row) * 2;
+            for (let step = 0; step < rowLength; step++) {
+                plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
+                cellX = (cellX + 1) & 0xffff;
+                cellY = (cellY - 1) & 0xffff;
+                x++;
+            }
+        }
     }
-    const nextX = (cellX + 1) & 0xffff;
-    if (screen.world.isCellInMapBounds(packPos(nextX, cellY))) {
-      const nextObj = screen.world.getStaticObjectAt(packPos(nextX, cellY));
-      if (!cellObj) {
-        cellObj = nextObj;
-      }
-      if (nextObj.getKind() !== KIND.ROAD && kind !== KIND.POLICE_STATION) {
-        kind = nextObj.getKind();
-        cellObj = nextObj;
-      }
-    }
-    if (!cellObj) {
-      return;
-    }
-    if (kind === KIND.ROAD) {
-      pixels.set(x, y, cellObj.isVisible() || oddStep ? colors[5] : fogColor);
-    } else if (kind === KIND.POLICE_STATION) {
-      pixels.set(x, y, colors[4]);
-    } else {
-      pixels.set(x, y, cellObj.isVisible() || oddStep ? colors[1] : fogColor);
-    }
-  };
-  for (let row = 0; row < mapSpan; row++) {
-    const y = originY + row;
-    if (halfHeight > row) {
-      // steps -1 .. 2 * row
-      let x = originX + halfSpan - row;
-      let cellX = 0;
-      let cellY = (row * 2) & 0xffff;
-      for (let step = -1; step <= row * 2; step++) {
-        plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
-        cellX = (cellX + 1) & 0xffff;
-        cellY = (cellY - 1) & 0xffff;
-        x++;
-      }
-    } else {
-      let x = originX + row - (halfHeight - 1);
-      let cellX = (row * 2 - (mapHeight - 1)) & 0xffff;      // only the low 16 bits are kept
-      let cellY = (mapWidth - 1) & 0xffff;
-      const rowLength = (mapSpan - row) * 2;
-      for (let step = 0; step < rowLength; step++) {
-        plotCellPair(x, y, cellX, cellY, step % 2 !== 0);
-        cellX = (cellX + 1) & 0xffff;
-        cellY = (cellY - 1) & 0xffff;
-        x++;
-      }
-    }
-  }
 }
 
 // Original: sub_40e378 at 0x40e378
@@ -154,53 +154,53 @@ export function renderMinimapTerrainHalfScale(screen: CGameScreen, pixels: Pixel
  * - 1).
  */
 export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
-  const colors = Array.from(screen.colorTable, rgbaFromRgb565);
-  const fogColor = rgbaFromRgb565(G.fogColor);
-  const mapWidth = int16(screen.world.getMapWidth());
-  const mapHeight = int16(screen.world.getMapHeight());
-  const mapSpan = mapWidth + mapHeight;
-  const originX = Math.trunc((pixels.width - mapSpan) / 2);
-  const originY = Math.trunc((pixels.height - mapSpan) / 2);
-  const halfSpan = Math.trunc(mapSpan / 2);
-  const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
-    const cellObject = screen.world.getStaticObjectAt(packPos(cellX, cellY));
-    const kind = cellObject.getKind();
-    if (kind === KIND.ROAD) {
-      pixels.set(x, y, colors[5]);
-      pixels.set(x + 1, y, cellObject.isVisible() ? colors[5] : fogColor);
-    } else if (kind === KIND.POLICE_STATION) {
-      pixels.set(x, y, colors[4]);
-      pixels.set(x + 1, y, colors[4]);
-    } else {
-      pixels.set(x, y, colors[1]);
-      pixels.set(x + 1, y, cellObject.isVisible() ? colors[1] : fogColor);
+    const colors = Array.from(screen.colorTable, rgbaFromRgb565);
+    const fogColor = rgbaFromRgb565(G.fogColor);
+    const mapWidth = int16(screen.world.getMapWidth());
+    const mapHeight = int16(screen.world.getMapHeight());
+    const mapSpan = mapWidth + mapHeight;
+    const originX = Math.trunc((pixels.width - mapSpan) / 2);
+    const originY = Math.trunc((pixels.height - mapSpan) / 2);
+    const halfSpan = Math.trunc(mapSpan / 2);
+    const plotCell = (x: number, y: number, cellX: number, cellY: number) => {
+        const cellObject = screen.world.getStaticObjectAt(packPos(cellX, cellY));
+        const kind = cellObject.getKind();
+        if (kind === KIND.ROAD) {
+            pixels.set(x, y, colors[5]);
+            pixels.set(x + 1, y, cellObject.isVisible() ? colors[5] : fogColor);
+        } else if (kind === KIND.POLICE_STATION) {
+            pixels.set(x, y, colors[4]);
+            pixels.set(x + 1, y, colors[4]);
+        } else {
+            pixels.set(x, y, colors[1]);
+            pixels.set(x + 1, y, cellObject.isVisible() ? colors[1] : fogColor);
+        }
+    };
+    for (let row = 0; row < mapSpan; row++) {
+        const y = originY + row;
+        if (mapHeight > row) {
+            let x = originX + halfSpan - row;
+            let cellX = 0;
+            let cellY = row & 0xffff;
+            for (let step = 0; step <= row; step++) {
+                plotCell(x, y, cellX, cellY);
+                cellX = (cellX + 1) & 0xffff;
+                cellY = (cellY - 1) & 0xffff;
+                x += 2;
+            }
+        } else {
+            let x = originX + row - (mapHeight - 2);
+            let cellX = (row - (mapHeight - 1)) & 0xffff;          // only the low 16 bits are kept
+            let cellY = (mapWidth - 1) & 0xffff;
+            const rowLength = mapSpan - (row + 1);
+            for (let step = 0; step < rowLength; step++) {
+                plotCell(x, y, cellX, cellY);
+                cellX = (cellX + 1) & 0xffff;
+                cellY = (cellY - 1) & 0xffff;
+                x += 2;
+            }
+        }
     }
-  };
-  for (let row = 0; row < mapSpan; row++) {
-    const y = originY + row;
-    if (mapHeight > row) {
-      let x = originX + halfSpan - row;
-      let cellX = 0;
-      let cellY = row & 0xffff;
-      for (let step = 0; step <= row; step++) {
-        plotCell(x, y, cellX, cellY);
-        cellX = (cellX + 1) & 0xffff;
-        cellY = (cellY - 1) & 0xffff;
-        x += 2;
-      }
-    } else {
-      let x = originX + row - (mapHeight - 2);
-      let cellX = (row - (mapHeight - 1)) & 0xffff;          // only the low 16 bits are kept
-      let cellY = (mapWidth - 1) & 0xffff;
-      const rowLength = mapSpan - (row + 1);
-      for (let step = 0; step < rowLength; step++) {
-        plotCell(x, y, cellX, cellY);
-        cellX = (cellX + 1) & 0xffff;
-        cellY = (cellY - 1) & 0xffff;
-        x += 2;
-      }
-    }
-  }
 }
 
 // Original: sub_40e665 at 0x40e665
@@ -211,31 +211,31 @@ export function renderMinimapTerrain(screen: CGameScreen, pixels: PixelRect) {
  * divided by TILE.stepX, TILE.height, in colour G.minimapFrameColor.
  */
 export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRect) {
-  const colors = Array.from(screen.colorTable, rgbaFromRgb565);
-  const mapWidth = int16(screen.world.getMapWidth());
-  const mapHeight = int16(screen.world.getMapHeight());
-  const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
-  const originX = Math.trunc((pixels.width - mapSpan) / 2);
-  const originY = Math.trunc((pixels.height - mapSpan) / 2);
-  const halfSpan = Math.trunc(mapSpan / 2);
-  for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
-    const objList = screen.world.getCategoryList(list);
-    for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
-      const pos = mapObject.getPosition();
-      const halfCellY = Math.trunc(posY(pos) / 2);
-      const halfCellX = Math.trunc(posX(pos) / 2);
-      const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, screen.world, colors);
-      if (color !== null) {
-        pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
-      }
+    const colors = Array.from(screen.colorTable, rgbaFromRgb565);
+    const mapWidth = int16(screen.world.getMapWidth());
+    const mapHeight = int16(screen.world.getMapHeight());
+    const mapSpan = Math.trunc((mapWidth + mapHeight) / 2);
+    const originX = Math.trunc((pixels.width - mapSpan) / 2);
+    const originY = Math.trunc((pixels.height - mapSpan) / 2);
+    const halfSpan = Math.trunc(mapSpan / 2);
+    for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
+        const objList = screen.world.getCategoryList(list);
+        for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
+            const pos = mapObject.getPosition();
+            const halfCellY = Math.trunc(posY(pos) / 2);
+            const halfCellX = Math.trunc(posX(pos) / 2);
+            const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, screen.world, colors);
+            if (color !== null) {
+                pixels.set(originX + halfSpan + halfCellX - halfCellY, originY + halfCellX + halfCellY, color);
+            }
+        }
     }
-  }
-  // viewport rectangle: scroll position and view size divided by the tile step (signed division)
-  const left = (((screen.scrollX / TILE.stepX) | 0) + originX) | 0;
-  const top = (((screen.scrollY / TILE.height) | 0) + originY) | 0;
-  const right = (((screen.mapViewWidth / TILE.stepX) | 0) + left) | 0;
-  const bottom = (((screen.mapViewHeight / TILE.height) | 0) + top) | 0;
-  drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
+    // viewport rectangle: scroll position and view size divided by the tile step (signed division)
+    const left = (((screen.scrollX / TILE.stepX) | 0) + originX) | 0;
+    const top = (((screen.scrollY / TILE.height) | 0) + originY) | 0;
+    const right = (((screen.mapViewWidth / TILE.stepX) | 0) + left) | 0;
+    const bottom = (((screen.mapViewHeight / TILE.height) | 0) + top) | 0;
+    drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
 }
 
 // Original: sub_40ebd0 at 0x40ebd0
@@ -246,34 +246,34 @@ export function plotMinimapObjectsHalfScale(screen: CGameScreen, pixels: PixelRe
  * and view size divided by TILE.stepX, TILE.halfHeight (the horizontal ones doubled), in colour G.minimapFrameColor.
  */
 export function plotMinimapObjects(screen: CGameScreen, pixels: PixelRect) {
-  const colors = Array.from(screen.colorTable, rgbaFromRgb565);
-  const mapWidth = int16(screen.world.getMapWidth());
-  const mapHeight = int16(screen.world.getMapHeight());
-  const mapSpan = mapWidth + mapHeight;
-  const originX = Math.trunc((pixels.width - mapSpan) / 2);
-  const originY = Math.trunc((pixels.height - mapSpan) / 2);
-  const halfSpan = Math.trunc(mapSpan / 2);
-  for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
-    const objList = screen.world.getCategoryList(list);
-    for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
-      const pos = mapObject.getPosition();
-      const cellX = posX(pos);
-      const cellY = posY(pos);
-      const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, screen.world, colors);
-      if (color !== null) {
-        const x = originX + halfSpan - cellY + cellX;
-        const y = originY + cellX + cellY;
-        pixels.set(x, y, color);
-        pixels.set(x + 1, y, color);
-      }
+    const colors = Array.from(screen.colorTable, rgbaFromRgb565);
+    const mapWidth = int16(screen.world.getMapWidth());
+    const mapHeight = int16(screen.world.getMapHeight());
+    const mapSpan = mapWidth + mapHeight;
+    const originX = Math.trunc((pixels.width - mapSpan) / 2);
+    const originY = Math.trunc((pixels.height - mapSpan) / 2);
+    const halfSpan = Math.trunc(mapSpan / 2);
+    for (const list of [WORLD_LIST.BUILDINGS, WORLD_LIST.CHARACTERS]) {
+        const objList = screen.world.getCategoryList(list);
+        for (let mapObject = objList.seek(LIST_OP.FIRST, 0); mapObject !== 0; mapObject = objList.seek(LIST_OP.NEXT, 0)) {
+            const pos = mapObject.getPosition();
+            const cellX = posX(pos);
+            const cellY = posY(pos);
+            const color = list === WORLD_LIST.BUILDINGS ? minimapBuildingColor(mapObject, colors) : minimapUnitColor(mapObject as CCharacter, screen.world, colors);
+            if (color !== null) {
+                const x = originX + halfSpan - cellY + cellX;
+                const y = originY + cellX + cellY;
+                pixels.set(x, y, color);
+                pixels.set(x + 1, y, color);
+            }
+        }
     }
-  }
-  // viewport rectangle: scroll position and view size divided by the tile steps (signed division)
-  const left = (originX + 2 * ((screen.scrollX / TILE.stepX) | 0)) | 0;
-  const top = (((screen.scrollY / TILE.halfHeight) | 0) + originY) | 0;
-  const right = (left + 2 * ((screen.mapViewWidth / TILE.stepX) | 0)) | 0;
-  const bottom = (((screen.mapViewHeight / TILE.halfHeight) | 0) + top) | 0;
-  drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
+    // viewport rectangle: scroll position and view size divided by the tile steps (signed division)
+    const left = (originX + 2 * ((screen.scrollX / TILE.stepX) | 0)) | 0;
+    const top = (((screen.scrollY / TILE.halfHeight) | 0) + originY) | 0;
+    const right = (left + 2 * ((screen.mapViewWidth / TILE.stepX) | 0)) | 0;
+    const bottom = (((screen.mapViewHeight / TILE.halfHeight) | 0) + top) | 0;
+    drawMinimapViewportFrame(pixels, left, Math.max(top, 0), right, bottom, rgbaFromRgb565(G.minimapFrameColor));
 }
 
 /**
@@ -293,14 +293,14 @@ function minimapBuildingColor(building: CMapObject, colors: number[]) {
         return colors[7];
     }
     switch (relation) {
-    case RELATION.ENEMY:
-        return colors[2];
-    case RELATION.ALLY:
-        return colors[8];
-    case RELATION.NO_OWNER:
-        return colors[4];
-    default:                                                // 0 and 4
-        return colors[3];
+        case RELATION.ENEMY:
+            return colors[2];
+        case RELATION.ALLY:
+            return colors[8];
+        case RELATION.NO_OWNER:
+            return colors[4];
+        default:                                                // 0 and 4
+            return colors[3];
     }
 }
 

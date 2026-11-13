@@ -157,7 +157,7 @@ export class CList<T extends CRefItem = CRefItem> {
             case LIST_OP.NEXT: return this.moveNext();
             case LIST_OP.PREV: return this.movePrev();
             case LIST_OP.LAST: return this.moveLast();
-            default: throw new Error('CList.navigate: no handler for op ' + op);
+            default: throw new Error("CList.navigate: no handler for op " + op);
         }
     }
 

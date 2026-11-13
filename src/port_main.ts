@@ -133,13 +133,12 @@
 //     files                                     files.ts (through port/gameFiles.ts)
 //   the safety net                              test/replay.mjs (headless replays compared with golden runs; see
 //                                               "Safety net" in port/classes.ts)
-import { boot } from './host/winmain.ts';
-import { cheat } from './dev/cheat.ts';   // user-requested developer cheat console (not part of the port)
-import { SCREEN_H, SCREEN_W } from './runtime/winsdk.ts';
+import { boot } from "./host/winmain.ts";
+import { cheat } from "./dev/cheat.ts";   // user-requested developer cheat console (not part of the port)
+import { SCREEN_H, SCREEN_W } from "./runtime/winsdk.ts";
 
-
-const canvas = document.getElementById('screen') as HTMLCanvasElement;
-const ui = document.getElementById('ui') as HTMLElement;
+const canvas = document.getElementById("screen") as HTMLCanvasElement;
+const ui = document.getElementById("ui") as HTMLElement;
 
 /**
  * The scale that fits the viewport: in a window a whole factor (at least 1x), so every pixel of the picture is the
@@ -152,18 +151,18 @@ const ui = document.getElementById('ui') as HTMLElement;
 function fit(): void {
     const fill = Math.min(window.innerWidth / SCREEN_W, window.innerHeight / SCREEN_H);
     const k = document.fullscreenElement ? fill : Math.max(1, Math.floor(fill));
-    canvas.style.width = (SCREEN_W * k) + 'px';
-    canvas.style.height = (SCREEN_H * k) + 'px';
-    ui.style.transform = 'scale(' + k + ')';
+    canvas.style.width = (SCREEN_W * k) + "px";
+    canvas.style.height = (SCREEN_H * k) + "px";
+    ui.style.transform = "scale(" + k + ")";
 }
-window.addEventListener('resize', fit);
-document.addEventListener('fullscreenchange', fit);
+window.addEventListener("resize", fit);
+document.addEventListener("fullscreenchange", fit);
 fit();
 
 // Errors that stop the boot (a failed asset, picture or sound fetch, or an exception before the message loop
 // starts) are shown as text; nothing is shown otherwise.
 boot(canvas).catch((e) => {
-    const el = document.getElementById('err') as HTMLElement;
+    const el = document.getElementById("err") as HTMLElement;
     el.textContent = String(e && e.stack ? e.stack : e);
     el.hidden = false;
     throw e;

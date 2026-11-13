@@ -15,15 +15,15 @@ export class CStartGameControl extends CControl {
     // Original: sub_404660 at 0x404660
     /** Constructor (CStartGameControl). */
     initStartGameControl(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CStartGameControl);
-      return this;
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CStartGameControl);
+        return this;
     }
 
     // Original: sub_404622 at 0x404622
     getFactoryId() {
-      return FACTORY_ID.START_GAME;
+        return FACTORY_ID.START_GAME;
     }
 
     // Original: sub_404630 at 0x404630
@@ -33,20 +33,20 @@ export class CStartGameControl extends CControl {
      * The event code is never read.
      */
     onTimerEvent(eventCode: number) {
-      this.world.showWelcomeMessageAtLocalHq();
-      return 1;
+        this.world.showWelcomeMessageAtLocalHq();
+        return 1;
     }
 
     // Original: sub_404650 at 0x404650
     /** Writes nothing. */
     writeToStream(stream: CGameOutput) {
-      return;
+        return;
     }
 
     // Original: sub_404657 at 0x404657
     /** Reads nothing. */
     readFromStream(stream: CGameInput) {
-      return;
+        return;
     }
 }
 

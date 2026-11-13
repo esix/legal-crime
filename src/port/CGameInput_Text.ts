@@ -8,6 +8,6 @@ import { CGameInput_File } from "./classes.ts";
 // vtable 0x4764ec
 export class CGameInput_Text extends CGameInput_File {
     maxStringLen = 0;   // +0x34 int16
-    readString(..._args: unknown[]) { return deadCode('CGameInput_Text.readString'); }   // Original: sub_404ef3 (dead code, not ported)
+    readString(..._args: unknown[]) { return deadCode("CGameInput_Text.readString"); }   // Original: sub_404ef3 (dead code, not ported)
 
 }

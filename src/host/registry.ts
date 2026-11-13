@@ -7,10 +7,10 @@
 // lc.err, exactly as with the key absent.
 //
 // Owns the H key `registry` (src/host/state.ts).
-import { H } from './state.ts';
-import { cstrToJs } from './text.ts';
-import type { RegistryKey } from './state.ts';
-import type { CText, Ref } from '../runtime/mem.ts';
+import { H } from "./state.ts";
+import { cstrToJs } from "./text.ts";
+import type { RegistryKey } from "./state.ts";
+import type { CText, Ref } from "../runtime/mem.ts";
 
 // Static host registry: full key path (root name + '\' + subkey, compared case-insensitively) ->
 // { values: { NAME: { type, data: Uint8Array } } }. Empty: video is treated as not installed.
@@ -18,10 +18,10 @@ const HOST_REGISTRY: Record<string, RegistryKey> = {};
 H.registry = HOST_REGISTRY;                            // state.ts "registry"
 
 const ROOTS: Record<number, string> = {                                        // predefined HKEY values (winreg.h)
-    0x80000000: 'HKEY_CLASSES_ROOT',
-    0x80000001: 'HKEY_CURRENT_USER',
-    0x80000002: 'HKEY_LOCAL_MACHINE',
-    0x80000003: 'HKEY_USERS',
+    0x80000000: "HKEY_CLASSES_ROOT",
+    0x80000001: "HKEY_CURRENT_USER",
+    0x80000002: "HKEY_LOCAL_MACHINE",
+    0x80000003: "HKEY_USERS",
 };
 
 const ERROR_SUCCESS = 0;
@@ -54,8 +54,8 @@ export function RegOpenKeyA(hKey: HostHKey | number, lpSubKey: CText | 0, phkRes
     if (hKey instanceof HostHKey) base = hKey.path;
     else if (ROOTS[(hKey as number) >>> 0] !== undefined) base = ROOTS[(hKey as number) >>> 0];
     else return ERROR_INVALID_HANDLE;
-    const sub = (lpSubKey === 0) ? '' : cstrToJs(lpSubKey);
-    const path = sub === '' ? base : base + '\\' + sub;
+    const sub = (lpSubKey === 0) ? "" : cstrToJs(lpSubKey);
+    const path = sub === "" ? base : base + "\\" + sub;
     const hit = lookupKey(path);
     if (hit === null) return ERROR_FILE_NOT_FOUND;
     phkResult.set(new HostHKey(hit[0], hit[1]));
@@ -72,9 +72,9 @@ export function RegOpenKeyA(hKey: HostHKey | number, lpSubKey: CText | 0, phkRes
  * longer than cbData -> ERROR_MORE_DATA (234) without NUL-terminating; missing -> ERROR_FILE_NOT_FOUND (2).
  */
 export function RegQueryValueExA(hKey: HostHKey | number, lpValueName: CText | 0, lpReserved: number, lpType: Ref<number> | 0,
-                                 lpData: ArrayBufferView | 0, lpcbData: Ref<number> | 0): number {
+    lpData: ArrayBufferView | 0, lpcbData: Ref<number> | 0): number {
     if (!(hKey instanceof HostHKey)) return ERROR_INVALID_HANDLE;
-    const name = (lpValueName === 0) ? '' : cstrToJs(lpValueName).toLowerCase();
+    const name = (lpValueName === 0) ? "" : cstrToJs(lpValueName).toLowerCase();
     let v: { type: number, data: Uint8Array } | null = null;
     for (const k of Object.keys(hKey.entry.values || {})) if (k.toLowerCase() === name) v = hKey.entry.values![k];
     if (v === null) return ERROR_FILE_NOT_FOUND;

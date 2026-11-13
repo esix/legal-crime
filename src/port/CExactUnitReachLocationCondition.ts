@@ -15,7 +15,7 @@ export class CExactUnitReachLocationCondition extends CVictoryCondition {
     maxDistance = 0;           // +0x0c float
     unitType = 0;              // +0x10
 
-    isEpisodeEndMet(..._args: unknown[]): 0 | 1 { return deadCode('CExactUnitReachLocationCondition.isEpisodeEndMet'); }   // Original: sub_463e07 (dead code, not ported)
+    isEpisodeEndMet(..._args: unknown[]): 0 | 1 { return deadCode("CExactUnitReachLocationCondition.isEpisodeEndMet"); }   // Original: sub_463e07 (dead code, not ported)
 
-    isVictoryFor(..._args: unknown[]): 0 | 1 { return deadCode('CExactUnitReachLocationCondition.isVictoryFor'); }   // Original: sub_463ec0 (dead code, not ported)
+    isVictoryFor(..._args: unknown[]): 0 | 1 { return deadCode("CExactUnitReachLocationCondition.isVictoryFor"); }   // Original: sub_463ec0 (dead code, not ported)
 }

@@ -29,17 +29,17 @@ export function countLobbyPlayers(playerList: CList<CLobbyPlayer>): number {
 // Original: sub_45f400 at 0x45f400
 /** Initializes a list of pending reliable network messages and returns it. */
 export function initReliableMessageList(list: CList<CPendingLobbyMessage>): CList<CPendingLobbyMessage> {
-  list.initList();
-  return list;
+    list.initList();
+    return list;
 }
 
 // Original: sub_45f416 at 0x45f416
 /** Deletes every pending reliable message in the list, then destroys the list. */
 export function destroyReliableMessageList(list: CList<CPendingLobbyMessage>): void {
-  // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
-  list.deleteAllItems();
-  list.destroyList();
-  return;
+    // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+    list.deleteAllItems();
+    list.destroyList();
+    return;
 }
 
 // Original: sub_45f460 at 0x45f460

@@ -2,16 +2,16 @@
 // LoadCursorA / LoadIconA / SetCursor (user32.ts). The cursors are PNG files in assets/cursors/ and are shown as
 // CSS cursors; the window icon is the page icon (index.html links assets/icon.png).
 
-import type { CursorHandle, HostModule, IconHandle } from './state.ts';
+import type { CursorHandle, HostModule, IconHandle } from "./state.ts";
 
 // Resource name (upper case) → picture and hotspot. All four are 32x32.
 const CURSORS: Record<string, { url: string, hotX: number, hotY: number }> = {
-    ARROWCUR: { url: 'assets/cursors/arrow.png', hotX: 1, hotY: 1 },
-    GOTOCUR: { url: 'assets/cursors/goto.png', hotX: 1, hotY: 1 },
-    ATTACKCU: { url: 'assets/cursors/attack.png', hotX: 10, hotY: 10 },
-    PROTECTCU: { url: 'assets/cursors/protect.png', hotX: 1, hotY: 1 },
+    ARROWCUR: { url: "assets/cursors/arrow.png", hotX: 1, hotY: 1 },
+    GOTOCUR: { url: "assets/cursors/goto.png", hotX: 1, hotY: 1 },
+    ATTACKCU: { url: "assets/cursors/attack.png", hotX: 10, hotY: 10 },
+    PROTECTCU: { url: "assets/cursors/protect.png", hotX: 1, hotY: 1 },
 };
-const ICONS = ['LCICON'];
+const ICONS = ["LCICON"];
 
 const cursorCache = new Map<string, CursorHandle | 0>();                         // LoadCursor returns the same shared handle per resource
 const iconCache = new Map<string, IconHandle | 0>();
@@ -24,15 +24,15 @@ const iconCache = new Map<string, IconHandle | 0>();
  * handle { kind: 'cursor', name, url, hotX, hotY } or 0.
  */
 export function loadCursor(hInstance: HostModule | 0, cursorName: string | number): CursorHandle | 0 {
-    if (typeof cursorName !== 'string') {
+    if (typeof cursorName !== "string") {
         // Assumption: cursors by number (system IDC_* or resource ids) are never requested by the game.
-        throw new Error('LoadCursorA: cursor id ' + cursorName + ' is not used by the game');
+        throw new Error("LoadCursorA: cursor id " + cursorName + " is not used by the game");
     }
     if (hInstance === 0) return 0;
     const name = cursorName.toUpperCase();
     if (!cursorCache.has(name)) {
         const c = CURSORS[name];
-        cursorCache.set(name, c ? { kind: 'cursor', name, ...c } : 0);
+        cursorCache.set(name, c ? { kind: "cursor", name, ...c } : 0);
     }
     return cursorCache.get(name) as CursorHandle | 0;
 }
@@ -43,13 +43,13 @@ export function loadCursor(hInstance: HostModule | 0, cursorName: string | numbe
  * The game loads "LCICON" only for its window class. Returns an icon handle { kind: 'icon', name } or 0.
  */
 export function loadIcon(hInstance: HostModule | 0, iconName: string | number): IconHandle | 0 {
-    if (typeof iconName !== 'string') {
+    if (typeof iconName !== "string") {
         // Assumption: icons by number (system IDI_* or resource ids) are never requested by the game.
-        throw new Error('LoadIconA: icon id ' + iconName + ' is not used by the game');
+        throw new Error("LoadIconA: icon id " + iconName + " is not used by the game");
     }
     if (hInstance === 0) return 0;
     const name = iconName.toUpperCase();
-    if (!iconCache.has(name)) iconCache.set(name, ICONS.includes(name) ? { kind: 'icon', name } : 0);
+    if (!iconCache.has(name)) iconCache.set(name, ICONS.includes(name) ? { kind: "icon", name } : 0);
     return iconCache.get(name) as IconHandle | 0;
 }
 
@@ -60,6 +60,6 @@ export function loadIcon(hInstance: HostModule | 0, iconName: string | number): 
  * showed it at 32x32 on the 800x600 mode.
  */
 export function cursorCss(cur: CursorHandle | 0): string {
-    if (cur === 0) return 'none';
-    return 'url(' + cur.url + ') ' + cur.hotX + ' ' + cur.hotY + ', auto';
+    if (cur === 0) return "none";
+    return "url(" + cur.url + ") " + cur.hotX + " " + cur.hotY + ", auto";
 }

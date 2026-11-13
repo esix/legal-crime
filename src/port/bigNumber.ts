@@ -20,24 +20,24 @@ const OP_SQUARE = 2;
  * 16-bit value. The only caller passes a 20-byte buffer.
  */
 export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
-  for (let i = int16(length) - 1; i >= 0; i--) {
-    bytes[i] = (cbyte(bytes, i) >> 1) & 0xff;
-    if (i > 0 && (cbyte(bytes, i - 1) & 1) !== 0) {
-      bytes[i] = (cbyte(bytes, i) | 0x80) & 0xff;
+    for (let i = int16(length) - 1; i >= 0; i--) {
+        bytes[i] = (cbyte(bytes, i) >> 1) & 0xff;
+        if (i > 0 && (cbyte(bytes, i - 1) & 1) !== 0) {
+            bytes[i] = (cbyte(bytes, i) | 0x80) & 0xff;
+        }
     }
-  }
 }
 
 // Original: sub_440430 at 0x440430
 /** Returns 1 if any of the first (int16) count bytes is nonzero, else 0. */
 export function hasNonZeroByte(buffer: Uint8Array, count: number): 0 | 1 {
-  const n = int16(count);
-  for (let i = 0; i < n; i++) {
-    if (cbyte(buffer, i) !== 0) {
-      return 1;
+    const n = int16(count);
+    for (let i = 0; i < n; i++) {
+        if (cbyte(buffer, i) !== 0) {
+            return 1;
+        }
     }
-  }
-  return 0;
+    return 0;
 }
 
 // Original: sub_440462 at 0x440462
@@ -49,58 +49,58 @@ export function hasNonZeroByte(buffer: Uint8Array, count: number): 0 | 1 {
  * with 64-bit multiply and signed 64-bit modulo. Returns the low dword.
  */
 export function modularExponentiate(base: number, exponentWords: ArrayLike<number>, modulus: number): number {
-  let opCount = 0;
-  const expBytes = new Uint8Array(EXPONENT_BYTES);
-  for (let word = 0; word < 5; word++) {
-    const dw = exponentWords[word] | 0;
-    const at = word << 2;
-    expBytes[at + 3] = dw & 0xff;
-    expBytes[at + 2] = (dw & 0xff00) >>> 8;
-    expBytes[at + 1] = (dw & 0xff0000) >>> 16;
-    expBytes[at] = (dw & 0xff000000) >>> 24;
-  }
-  let nonZero = hasNonZeroByte(expBytes, EXPONENT_BYTES);
-  while (nonZero) {
+    let opCount = 0;
+    const expBytes = new Uint8Array(EXPONENT_BYTES);
+    for (let word = 0; word < 5; word++) {
+        const dw = exponentWords[word] | 0;
+        const at = word << 2;
+        expBytes[at + 3] = dw & 0xff;
+        expBytes[at + 2] = (dw & 0xff00) >>> 8;
+        expBytes[at + 1] = (dw & 0xff0000) >>> 16;
+        expBytes[at] = (dw & 0xff000000) >>> 24;
+    }
+    let nonZero = hasNonZeroByte(expBytes, EXPONENT_BYTES);
+    while (nonZero) {
     // last byte of the buffer = exponent LSB
-    if ((expBytes[EXPONENT_LSB_BYTE] & 1) !== 0) {
-      G.bigNumberOpBuffer[opCount] = OP_MULTIPLY;
-      opCount++;
-      expBytes[EXPONENT_LSB_BYTE] = expBytes[EXPONENT_LSB_BYTE] & 0xfe;
-    } else {
-      G.bigNumberOpBuffer[opCount] = OP_SQUARE;
-      opCount++;
-      shiftBytesRightOneBit(expBytes, EXPONENT_BYTES);
+        if ((expBytes[EXPONENT_LSB_BYTE] & 1) !== 0) {
+            G.bigNumberOpBuffer[opCount] = OP_MULTIPLY;
+            opCount++;
+            expBytes[EXPONENT_LSB_BYTE] = expBytes[EXPONENT_LSB_BYTE] & 0xfe;
+        } else {
+            G.bigNumberOpBuffer[opCount] = OP_SQUARE;
+            opCount++;
+            shiftBytesRightOneBit(expBytes, EXPONENT_BYTES);
+        }
+        if (opCount >= 0x100) {
+            printf("OPBUF exceeded.\n");
+            crtExit(1);
+        }
+        nonZero = hasNonZeroByte(expBytes, EXPONENT_BYTES);
     }
-    if (opCount >= 0x100) {
-      printf("OPBUF exceeded.\n");
-      crtExit(1);
+    // 64-bit values: result = 1, base and modulus zero-extended
+    let resultLo = 1;
+    let resultHi = 0;
+    const baseLo = base | 0;
+    const baseHi = 0;
+    const modLo = modulus | 0;
+    const modHi = 0;
+    // replay the recorded operations from the last one (the exponent's most significant bit) down
+    for (let op = opCount - 1; op >= 0; op--) {
+        if (G.bigNumberOpBuffer[op] === OP_MULTIPLY) {
+            const m = crtMul64(resultLo, resultHi, baseLo, baseHi);
+            resultLo = m[0];
+            resultHi = m[1];
+            const d = crtDiv64(resultLo, resultHi, modLo, modHi);
+            resultLo = d[2];
+            resultHi = d[3];
+        } else {
+            const m = crtMul64(resultLo, resultHi, resultLo, resultHi);
+            resultLo = m[0];
+            resultHi = m[1];
+            const d = crtDiv64(resultLo, resultHi, modLo, modHi);
+            resultLo = d[2];
+            resultHi = d[3];
+        }
     }
-    nonZero = hasNonZeroByte(expBytes, EXPONENT_BYTES);
-  }
-  // 64-bit values: result = 1, base and modulus zero-extended
-  let resultLo = 1;
-  let resultHi = 0;
-  const baseLo = base | 0;
-  const baseHi = 0;
-  const modLo = modulus | 0;
-  const modHi = 0;
-  // replay the recorded operations from the last one (the exponent's most significant bit) down
-  for (let op = opCount - 1; op >= 0; op--) {
-    if (G.bigNumberOpBuffer[op] === OP_MULTIPLY) {
-      const m = crtMul64(resultLo, resultHi, baseLo, baseHi);
-      resultLo = m[0];
-      resultHi = m[1];
-      const d = crtDiv64(resultLo, resultHi, modLo, modHi);
-      resultLo = d[2];
-      resultHi = d[3];
-    } else {
-      const m = crtMul64(resultLo, resultHi, resultLo, resultHi);
-      resultLo = m[0];
-      resultHi = m[1];
-      const d = crtDiv64(resultLo, resultHi, modLo, modHi);
-      resultLo = d[2];
-      resultHi = d[3];
-    }
-  }
-  return resultLo;
+    return resultLo;
 }

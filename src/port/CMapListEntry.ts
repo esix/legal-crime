@@ -21,13 +21,13 @@ export class CMapListEntry extends CRefItem {
      * Copies name into both mapName and displayText.
      */
     initMapListEntry(name: string): this {
-      this.initRefItem(1);
-      setClass(this, CMapListEntry);
-      this.mapName = cString(name);
-      this.displayText = this.mapName;
-      this.selected = 0;
-      this.playerCount = 2;
-      return this;
+        this.initRefItem(1);
+        setClass(this, CMapListEntry);
+        this.mapName = cString(name);
+        this.displayText = this.mapName;
+        this.selected = 0;
+        this.playerCount = 2;
+        return this;
     }
 
     // Original: sub_448610 at 0x448610
@@ -50,7 +50,7 @@ export class CMapListEntry extends CRefItem {
     // Original: sub_426930 at 0x426930
     /** Returns the map entry's display text. */
     getDisplayText() {
-      return this.displayText;
+        return this.displayText;
     }
 
     // Original: sub_426950 at 0x426950
@@ -62,7 +62,7 @@ export class CMapListEntry extends CRefItem {
     // Original: sub_426a30 at 0x426a30
     /** Sets the map entry's selected flag. */
     setSelected(selected: number) {
-      this.selected = selected | 0;
+        this.selected = selected | 0;
     }
 
     // Original: sub_448250 at 0x448250
@@ -73,24 +73,24 @@ export class CMapListEntry extends CRefItem {
      * displayText. The path is built in displayText, so it stays there when the map does not load.
      */
     loadMapInfo(): 0 | 1 {
-      const mapCtl = new CMapSetupControl().initMapSetupControlDefault();
-      this.displayText = format("Maps\\%s.map", this.mapName);
-      if (!mapCtl.loadMapFile(this.displayText)) {
+        const mapCtl = new CMapSetupControl().initMapSetupControlDefault();
+        this.displayText = format("Maps\\%s.map", this.mapName);
+        if (!mapCtl.loadMapFile(this.displayText)) {
+            crtOperatorDelete(mapCtl);
+            return 0;
+        }
+        if (int16(mapCtl.getStartPointCount()) < 2) {
+            crtOperatorDelete(mapCtl);
+            return 0;
+        }
+        const startPoints = int16(mapCtl.getStartPointCount());
+        const height = int16(mapCtl.getMapHeight());
+        const width = int16(mapCtl.getMapWidth());
+        const fmt = G.stringTable.getString(TEXT_GROUP.MAP_LIST_ENTRY, 0);   // "%s (%d, %d) Max %d gamers"
+        this.displayText = format(fmt, this.mapName, width, height, startPoints);
+        this.playerCount = int16(mapCtl.getStartPointCount());
         crtOperatorDelete(mapCtl);
-        return 0;
-      }
-      if (int16(mapCtl.getStartPointCount()) < 2) {
-        crtOperatorDelete(mapCtl);
-        return 0;
-      }
-      const startPoints = int16(mapCtl.getStartPointCount());
-      const height = int16(mapCtl.getMapHeight());
-      const width = int16(mapCtl.getMapWidth());
-      const fmt = G.stringTable.getString(TEXT_GROUP.MAP_LIST_ENTRY, 0);   // "%s (%d, %d) Max %d gamers"
-      this.displayText = format(fmt, this.mapName, width, height, startPoints);
-      this.playerCount = int16(mapCtl.getStartPointCount());
-      crtOperatorDelete(mapCtl);
-      return 1;
+        return 1;
     }
 
     // Original: sub_4269d0 at 0x4269d0

@@ -24,27 +24,27 @@ import type { Surface } from "../../host/display.ts";
  * pos is packed (x low 16 bits, y high 16 bits). (The original stores x and y through pointers and returns y.)
  */
 export function cellToScreen(screen: CGameScreen, pos: PackedPos): { x: number; y: number } {
-  let coord = int16(screen.world.getHalfMapWidth());
-  coord = Math.imul(coord, TILE.stepX);
-  const cellX = posX(pos);
-  let term = Math.imul(cellX, TILE.halfWidth);
-  coord = (coord + term) | 0;
-  const cellY = posY(pos);
-  term = Math.imul(cellY, TILE.halfWidth);
-  const x = (coord - term) | 0;
-  let y = cellX + cellY;
-  y = Math.imul(y, TILE.halfHeight);
-  y = (y + TILE.height) | 0;
-  return { x, y };
+    let coord = int16(screen.world.getHalfMapWidth());
+    coord = Math.imul(coord, TILE.stepX);
+    const cellX = posX(pos);
+    let term = Math.imul(cellX, TILE.halfWidth);
+    coord = (coord + term) | 0;
+    const cellY = posY(pos);
+    term = Math.imul(cellY, TILE.halfWidth);
+    const x = (coord - term) | 0;
+    let y = cellX + cellY;
+    y = Math.imul(y, TILE.halfHeight);
+    y = (y + TILE.height) | 0;
+    return { x, y };
 }
 
 /** Map-space (scrolled) screen coordinates to coordinates in the map view on the back buffer. */
 export function viewX(screen: CGameScreen, x: number): number {
-  return (((x - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
+    return (((x - screen.scrollX) | 0) + screen.mapViewLeft) | 0;
 }
 
 export function viewY(screen: CGameScreen, y: number): number {
-  return (((y - screen.scrollY) | 0) + screen.mapViewTop) | 0;
+    return (((y - screen.scrollY) | 0) + screen.mapViewTop) | 0;
 }
 
 // Original: sub_414a94 at 0x414a94
@@ -54,13 +54,13 @@ export function viewY(screen: CGameScreen, y: number): number {
  * (The original stores the cell through a pointer and returns the x quotient.)
  */
 export function screenToCell(screen: CGameScreen, screenX: number, screenY: number): PackedPos {
-  const halfX = (screenX / 2) | 0;
-  const rowOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.height);
-  const cellY = (((rowOrigin + ((screenY - halfX) | 0)) | 0) / TILE.height) | 0;
-  const rowStart = Math.imul(int16(cellY), TILE.height);
-  const columnOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.stepX);
-  const cellX = (((((rowStart + ((screenX - columnOrigin) | 0)) | 0) + TILE.halfHeight) | 0) / TILE.height) | 0;
-  return packPos(cellX, cellY);
+    const halfX = (screenX / 2) | 0;
+    const rowOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.height);
+    const cellY = (((rowOrigin + ((screenY - halfX) | 0)) | 0) / TILE.height) | 0;
+    const rowStart = Math.imul(int16(cellY), TILE.height);
+    const columnOrigin = Math.imul(int16(screen.world.getHalfMapWidth()), TILE.stepX);
+    const cellX = (((((rowStart + ((screenX - columnOrigin) | 0)) | 0) + TILE.halfHeight) | 0) / TILE.height) | 0;
+    return packPos(cellX, cellY);
 }
 
 // Original: sub_40f701 at 0x40f701
@@ -173,97 +173,97 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
  * clamped to [0, (W+H)*TILE.halfWidth - mapViewWidth] x [-TILE.overhang, (W+H)*TILE.halfHeight - mapViewHeight].
  */
 export function centerViewOnCell(screen: CGameScreen, pos: PackedPos) {
-  let { x: screenX, y: screenY } = cellToScreen(screen, pos);
-  screenX = (screenX - ((screen.mapViewWidth / 2) | 0)) | 0;
-  screenY = (screenY - ((screen.mapViewHeight / 2) | 0)) | 0;
-  if (screenX < 0) {
-    screenX = 0;
-  }
-  let limit = int16(screen.world.getMapWidth());
-  limit = (limit + int16(screen.world.getMapHeight())) | 0;
-  limit = Math.imul(limit, TILE.halfWidth);
-  limit = (limit - screen.mapViewWidth) | 0;
-  if (limit < screenX) {
-    // the same expression is recomputed (both getters called again)
-    limit = int16(screen.world.getMapWidth());
+    let { x: screenX, y: screenY } = cellToScreen(screen, pos);
+    screenX = (screenX - ((screen.mapViewWidth / 2) | 0)) | 0;
+    screenY = (screenY - ((screen.mapViewHeight / 2) | 0)) | 0;
+    if (screenX < 0) {
+        screenX = 0;
+    }
+    let limit = int16(screen.world.getMapWidth());
     limit = (limit + int16(screen.world.getMapHeight())) | 0;
     limit = Math.imul(limit, TILE.halfWidth);
     limit = (limit - screen.mapViewWidth) | 0;
-    screenX = limit;
-  }
-  limit = (-TILE.overhang) | 0;
-  if (limit > screenY) {
-    screenY = limit;
-  }
-  limit = int16(screen.world.getMapWidth());
-  limit = (limit + int16(screen.world.getMapHeight())) | 0;
-  limit = Math.imul(limit, TILE.halfHeight);
-  limit = (limit - screen.mapViewHeight) | 0;
-  if (limit < screenY) {
+    if (limit < screenX) {
+    // the same expression is recomputed (both getters called again)
+        limit = int16(screen.world.getMapWidth());
+        limit = (limit + int16(screen.world.getMapHeight())) | 0;
+        limit = Math.imul(limit, TILE.halfWidth);
+        limit = (limit - screen.mapViewWidth) | 0;
+        screenX = limit;
+    }
+    limit = (-TILE.overhang) | 0;
+    if (limit > screenY) {
+        screenY = limit;
+    }
     limit = int16(screen.world.getMapWidth());
     limit = (limit + int16(screen.world.getMapHeight())) | 0;
     limit = Math.imul(limit, TILE.halfHeight);
     limit = (limit - screen.mapViewHeight) | 0;
-    screenY = limit;
-  }
-  screen.scrollX = screenX | 0;
-  limit = screenY | 0;
-  screen.scrollY = limit;
+    if (limit < screenY) {
+        limit = int16(screen.world.getMapWidth());
+        limit = (limit + int16(screen.world.getMapHeight())) | 0;
+        limit = Math.imul(limit, TILE.halfHeight);
+        limit = (limit - screen.mapViewHeight) | 0;
+        screenY = limit;
+    }
+    screen.scrollX = screenX | 0;
+    limit = screenY | 0;
+    screen.scrollY = limit;
 }
 
 // Original: sub_413725 at 0x413725
 /** Scrolls the map view by half its size in direction 0..3 (up/right/down/left), clamped. */
 export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
-  if (direction > 3) {
-    return;
-  }
-  switch (direction) {
-    case 0: {
-      const halfPage = (screen.mapViewHeight / 2) | 0;
-      screen.scrollY = (screen.scrollY - halfPage) | 0;
-      const minY = (-TILE.overhang) | 0;
-      if (screen.scrollY < minY) {
-        screen.scrollY = minY;
-      }
-      break;
+    if (direction > 3) {
+        return;
     }
-    case 1: {
-      const halfPage = (screen.mapViewWidth / 2) | 0;
-      screen.scrollX = (screen.scrollX + halfPage) | 0;
-      let w = int16(screen.world.getMapWidth());
-      let h = int16(screen.world.getMapHeight());
-      let lim = (Math.imul(w + h, TILE.halfWidth) - screen.mapViewWidth) | 0;
-      if (lim < screen.scrollX) {
-        w = int16(screen.world.getMapWidth());
-        h = int16(screen.world.getMapHeight());
-        lim = (Math.imul(w + h, TILE.halfWidth) - screen.mapViewWidth) | 0;
-        screen.scrollX = lim;
-      }
-      break;
+    switch (direction) {
+        case 0: {
+            const halfPage = (screen.mapViewHeight / 2) | 0;
+            screen.scrollY = (screen.scrollY - halfPage) | 0;
+            const minY = (-TILE.overhang) | 0;
+            if (screen.scrollY < minY) {
+                screen.scrollY = minY;
+            }
+            break;
+        }
+        case 1: {
+            const halfPage = (screen.mapViewWidth / 2) | 0;
+            screen.scrollX = (screen.scrollX + halfPage) | 0;
+            let w = int16(screen.world.getMapWidth());
+            let h = int16(screen.world.getMapHeight());
+            let lim = (Math.imul(w + h, TILE.halfWidth) - screen.mapViewWidth) | 0;
+            if (lim < screen.scrollX) {
+                w = int16(screen.world.getMapWidth());
+                h = int16(screen.world.getMapHeight());
+                lim = (Math.imul(w + h, TILE.halfWidth) - screen.mapViewWidth) | 0;
+                screen.scrollX = lim;
+            }
+            break;
+        }
+        case 2: {
+            const halfPage = (screen.mapViewHeight / 2) | 0;
+            screen.scrollY = (screen.scrollY + halfPage) | 0;
+            let w = int16(screen.world.getMapWidth());
+            let h = int16(screen.world.getMapHeight());
+            let lim = (Math.imul(w + h, TILE.halfHeight) - screen.mapViewHeight) | 0;
+            if (lim < screen.scrollY) {
+                w = int16(screen.world.getMapWidth());
+                h = int16(screen.world.getMapHeight());
+                lim = (Math.imul(w + h, TILE.halfHeight) - screen.mapViewHeight) | 0;
+                screen.scrollY = lim;
+            }
+            break;
+        }
+        case 3: {
+            const halfPage = (screen.mapViewWidth / 2) | 0;
+            screen.scrollX = (screen.scrollX - halfPage) | 0;
+            if (screen.scrollX < 0) {
+                screen.scrollX = 0;
+            }
+            break;
+        }
     }
-    case 2: {
-      const halfPage = (screen.mapViewHeight / 2) | 0;
-      screen.scrollY = (screen.scrollY + halfPage) | 0;
-      let w = int16(screen.world.getMapWidth());
-      let h = int16(screen.world.getMapHeight());
-      let lim = (Math.imul(w + h, TILE.halfHeight) - screen.mapViewHeight) | 0;
-      if (lim < screen.scrollY) {
-        w = int16(screen.world.getMapWidth());
-        h = int16(screen.world.getMapHeight());
-        lim = (Math.imul(w + h, TILE.halfHeight) - screen.mapViewHeight) | 0;
-        screen.scrollY = lim;
-      }
-      break;
-    }
-    case 3: {
-      const halfPage = (screen.mapViewWidth / 2) | 0;
-      screen.scrollX = (screen.scrollX - halfPage) | 0;
-      if (screen.scrollX < 0) {
-        screen.scrollX = 0;
-      }
-      break;
-    }
-  }
 }
 
 // Original: sub_4138a6 at 0x4138a6
@@ -274,64 +274,64 @@ export function scrollViewHalfPage(screen: CGameScreen, direction: number) {
  * margins, VK_NEXT larger margins, VK_END the smallest view and VK_HOME the full view.
  */
 export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
-  const keyIndex = uint16(keyCode) - VK_PRIOR;
-  if (keyIndex > 3) {
-    return;
-  }
-  switch (keyIndex) {
-    case 0: {
-      screen.mapViewLeft = (screen.mapViewLeft - MAP_VIEW.ZOOM_STEP_X) | 0;
-      screen.mapViewTop = (screen.mapViewTop - MAP_VIEW.ZOOM_STEP_Y) | 0;
-      screen.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
-      screen.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
-      if (screen.mapViewLeft < 0) {
-        screen.mapViewLeft = 0;
-      }
-      if (screen.mapViewTop < 0) {
-        screen.mapViewTop = 0;
-      }
-      if (screen.mapViewWidth > MAP_VIEW.FULL_WIDTH) {
-        screen.mapViewWidth = MAP_VIEW.FULL_WIDTH;
-      }
-      if (screen.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
-        screen.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
-      }
-      break;
+    const keyIndex = uint16(keyCode) - VK_PRIOR;
+    if (keyIndex > 3) {
+        return;
     }
-    case 1: {
-      screen.mapViewLeft = (screen.mapViewLeft + MAP_VIEW.ZOOM_STEP_X) | 0;
-      screen.mapViewTop = (screen.mapViewTop + MAP_VIEW.ZOOM_STEP_Y) | 0;
-      screen.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
-      screen.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
-      if (screen.mapViewLeft > MAP_VIEW.MAX_LEFT) {
-        screen.mapViewLeft = MAP_VIEW.MAX_LEFT;
-      }
-      if (screen.mapViewTop > MAP_VIEW.MAX_TOP) {
-        screen.mapViewTop = MAP_VIEW.MAX_TOP;
-      }
-      if (screen.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
-        screen.mapViewWidth = MAP_VIEW.MIN_WIDTH;
-      }
-      if (screen.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
-        screen.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
-      }
-      break;
+    switch (keyIndex) {
+        case 0: {
+            screen.mapViewLeft = (screen.mapViewLeft - MAP_VIEW.ZOOM_STEP_X) | 0;
+            screen.mapViewTop = (screen.mapViewTop - MAP_VIEW.ZOOM_STEP_Y) | 0;
+            screen.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
+            screen.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
+            if (screen.mapViewLeft < 0) {
+                screen.mapViewLeft = 0;
+            }
+            if (screen.mapViewTop < 0) {
+                screen.mapViewTop = 0;
+            }
+            if (screen.mapViewWidth > MAP_VIEW.FULL_WIDTH) {
+                screen.mapViewWidth = MAP_VIEW.FULL_WIDTH;
+            }
+            if (screen.mapViewHeight > MAP_VIEW.FULL_HEIGHT) {
+                screen.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
+            }
+            break;
+        }
+        case 1: {
+            screen.mapViewLeft = (screen.mapViewLeft + MAP_VIEW.ZOOM_STEP_X) | 0;
+            screen.mapViewTop = (screen.mapViewTop + MAP_VIEW.ZOOM_STEP_Y) | 0;
+            screen.mapViewWidth = (MAP_VIEW.MARGIN_BASE_WIDTH - ((screen.mapViewLeft + screen.mapViewLeft) | 0)) | 0;
+            screen.mapViewHeight = (MAP_VIEW.MARGIN_BASE_HEIGHT - ((screen.mapViewTop + screen.mapViewTop) | 0)) | 0;
+            if (screen.mapViewLeft > MAP_VIEW.MAX_LEFT) {
+                screen.mapViewLeft = MAP_VIEW.MAX_LEFT;
+            }
+            if (screen.mapViewTop > MAP_VIEW.MAX_TOP) {
+                screen.mapViewTop = MAP_VIEW.MAX_TOP;
+            }
+            if (screen.mapViewWidth < MAP_VIEW.MIN_WIDTH) {
+                screen.mapViewWidth = MAP_VIEW.MIN_WIDTH;
+            }
+            if (screen.mapViewHeight < MAP_VIEW.MIN_HEIGHT) {
+                screen.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
+            }
+            break;
+        }
+        case 2: {
+            screen.mapViewLeft = MAP_VIEW.MAX_LEFT;
+            screen.mapViewTop = MAP_VIEW.MAX_TOP;
+            screen.mapViewWidth = MAP_VIEW.MIN_WIDTH;
+            screen.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
+            break;
+        }
+        case 3: {
+            screen.mapViewLeft = 0;
+            screen.mapViewTop = 0;
+            screen.mapViewWidth = MAP_VIEW.FULL_WIDTH;
+            screen.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
+            break;
+        }
     }
-    case 2: {
-      screen.mapViewLeft = MAP_VIEW.MAX_LEFT;
-      screen.mapViewTop = MAP_VIEW.MAX_TOP;
-      screen.mapViewWidth = MAP_VIEW.MIN_WIDTH;
-      screen.mapViewHeight = MAP_VIEW.MIN_HEIGHT;
-      break;
-    }
-    case 3: {
-      screen.mapViewLeft = 0;
-      screen.mapViewTop = 0;
-      screen.mapViewWidth = MAP_VIEW.FULL_WIDTH;
-      screen.mapViewHeight = MAP_VIEW.FULL_HEIGHT;
-      break;
-    }
-  }
 }
 
 /**
@@ -339,17 +339,17 @@ export function zoomViewByKey(screen: CGameScreen, keyCode: number) {
  * mobileDy (a mobile object) or staticDy (any other object).
  */
 function objectDrawPoint(screen: CGameScreen, object: CMapObject, mobileDy: number, staticDy: number) {
-  const { x, y } = cellToScreen(screen, object.getPosition());
-  const drawY = viewY(screen, y);
-  const drawX = viewX(screen, x);
-  let dx = 0;
-  let dy = staticDy;
-  if (object.isMobileObject()) {
-    const offset = (object as CMobileObject).getDrawOffset(1);
-    dx = offset.dx;
-    dy = (offset.dy + mobileDy) | 0;
-  }
-  return { x: (drawX + dx) | 0, y: (drawY + dy) | 0 };
+    const { x, y } = cellToScreen(screen, object.getPosition());
+    const drawY = viewY(screen, y);
+    const drawX = viewX(screen, x);
+    let dx = 0;
+    let dy = staticDy;
+    if (object.isMobileObject()) {
+        const offset = (object as CMobileObject).getDrawOffset(1);
+        dx = offset.dx;
+        dy = (offset.dy + mobileDy) | 0;
+    }
+    return { x: (drawX + dx) | 0, y: (drawY + dy) | 0 };
 }
 
 /**
@@ -358,46 +358,46 @@ function objectDrawPoint(screen: CGameScreen, object: CMapObject, mobileDy: numb
  * Split from: drawMapView (sub_40b914), part 1.
  */
 function drawMapCells(screen: CGameScreen) {
-  let stepX = 0;
-  const viewTopY = screen.scrollY;
-  const viewBottomY = (viewTopY + screen.mapViewHeight) | 0;
-  const bottomRowY = (viewBottomY + ((TILE.halfHeight - (viewBottomY % TILE.halfHeight)) | 0)) | 0;
-  const endY = (bottomRowY + TILE.overhang) | 0;
-  const viewLeftX = screen.scrollX;
-  const viewRightX = (viewLeftX + screen.mapViewWidth) | 0;
-  const halfTileW = (TILE.width / 2) | 0;
-  const startX = (viewRightX + ((halfTileW - (viewRightX % halfTileW)) | 0)) | 0;
-  const endX = (((viewLeftX - (viewLeftX % TILE.stepX)) | 0) - TILE.stepX) | 0;
-  const startY = (((viewTopY - (viewTopY % TILE.halfHeight)) | 0) - TILE.height) | 0;
-  let cellScreenY = startY;
-  let cellScreenX = 0;
-  // packed map cell (x | y<<16)
-  let rowPos = 0;
-  rowPos = screenToCell(screen, startX, startY);
-  while (cellScreenY <= endY) {
-    let pos = rowPos;
-    if (stepX === 0) {
-      rowPos = withPosX(rowPos, posXu(rowPos) + 1);
-    } else {
-      rowPos = withPosY(rowPos, posYu(rowPos) + 1);
+    let stepX = 0;
+    const viewTopY = screen.scrollY;
+    const viewBottomY = (viewTopY + screen.mapViewHeight) | 0;
+    const bottomRowY = (viewBottomY + ((TILE.halfHeight - (viewBottomY % TILE.halfHeight)) | 0)) | 0;
+    const endY = (bottomRowY + TILE.overhang) | 0;
+    const viewLeftX = screen.scrollX;
+    const viewRightX = (viewLeftX + screen.mapViewWidth) | 0;
+    const halfTileW = (TILE.width / 2) | 0;
+    const startX = (viewRightX + ((halfTileW - (viewRightX % halfTileW)) | 0)) | 0;
+    const endX = (((viewLeftX - (viewLeftX % TILE.stepX)) | 0) - TILE.stepX) | 0;
+    const startY = (((viewTopY - (viewTopY % TILE.halfHeight)) | 0) - TILE.height) | 0;
+    let cellScreenY = startY;
+    let cellScreenX = 0;
+    // packed map cell (x | y<<16)
+    let rowPos = 0;
+    rowPos = screenToCell(screen, startX, startY);
+    while (cellScreenY <= endY) {
+        let pos = rowPos;
+        if (stepX === 0) {
+            rowPos = withPosX(rowPos, posXu(rowPos) + 1);
+        } else {
+            rowPos = withPosY(rowPos, posYu(rowPos) + 1);
+        }
+        stepX ^= 1;
+        ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
+        let drawY = viewY(screen, cellScreenY);
+        let drawX = viewX(screen, cellScreenX);
+        while (cellScreenX >= endX) {
+            if (screen.world.isCellInMapBounds(pos)) {
+                const cellObj = screen.world.getStaticObjectAt(pos);
+                cellObj.draw(screen.sprites as CTileSet, drawX, drawY, pos, screen.isAnimFrameDue);
+            }
+            const tileStepX = TILE.stepX;
+            cellScreenX = (cellScreenX - tileStepX) | 0;
+            drawX = (drawX - tileStepX) | 0;
+            pos = withPosX(pos, posXu(pos) - 1);
+            pos = withPosY(pos, posYu(pos) + 1);
+        }
+        cellScreenY = (cellScreenY + TILE.halfHeight) | 0;
     }
-    stepX ^= 1;
-    ({ x: cellScreenX, y: cellScreenY } = cellToScreen(screen, pos));
-    let drawY = viewY(screen, cellScreenY);
-    let drawX = viewX(screen, cellScreenX);
-    while (cellScreenX >= endX) {
-      if (screen.world.isCellInMapBounds(pos)) {
-        const cellObj = screen.world.getStaticObjectAt(pos);
-        cellObj.draw(screen.sprites as CTileSet, drawX, drawY, pos, screen.isAnimFrameDue);
-      }
-      const tileStepX = TILE.stepX;
-      cellScreenX = (cellScreenX - tileStepX) | 0;
-      drawX = (drawX - tileStepX) | 0;
-      pos = withPosX(pos, posXu(pos) - 1);
-      pos = withPosY(pos, posYu(pos) + 1);
-    }
-    cellScreenY = (cellScreenY + TILE.halfHeight) | 0;
-  }
 }
 
 /**
@@ -406,11 +406,11 @@ function drawMapCells(screen: CGameScreen) {
  * Split from: drawMapView (sub_40b914), part 2.
  */
 function drawSelectionMarkers(screen: CGameScreen) {
-  const selList = screen.selectionList;
-  for (let selected = selList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = selList.seek(LIST_OP.NEXT, 0)) {
-    const point = objectDrawPoint(screen, selected, -1, 2);
-    selected.drawSelectionMarker(screen.sprites as CTileSet, point.x, point.y, screen.isAnimFrameDue);
-  }
+    const selList = screen.selectionList;
+    for (let selected = selList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = selList.seek(LIST_OP.NEXT, 0)) {
+        const point = objectDrawPoint(screen, selected, -1, 2);
+        selected.drawSelectionMarker(screen.sprites as CTileSet, point.x, point.y, screen.isAnimFrameDue);
+    }
 }
 
 /**
@@ -419,16 +419,16 @@ function drawSelectionMarkers(screen: CGameScreen) {
  * Split from: drawMapView (sub_40b914), part 3.
  */
 function drawOrderTargetMarker(screen: CGameScreen) {
-  const marked = screen.markedObject;
-  if (marked !== 0) {
-    const point = objectDrawPoint(screen, marked, -2, 1);
-    (screen.sprites as CTileSet).drawSprite(MAP_SPRITE.ORDER_TARGET_MARKER, point.x, point.y, screen.markerAnimFrame);
-    screen.markerAnimFrame = (screen.markerAnimFrame + 1) | 0;
-    if (!((screen.sprites as CTileSet).getTileFrameCount(MAP_SPRITE.ORDER_TARGET_MARKER) > screen.markerAnimFrame)) {
-      screen.markerAnimFrame = 0;
-      screen.markedObject = 0;
+    const marked = screen.markedObject;
+    if (marked !== 0) {
+        const point = objectDrawPoint(screen, marked, -2, 1);
+        (screen.sprites as CTileSet).drawSprite(MAP_SPRITE.ORDER_TARGET_MARKER, point.x, point.y, screen.markerAnimFrame);
+        screen.markerAnimFrame = (screen.markerAnimFrame + 1) | 0;
+        if (!((screen.sprites as CTileSet).getTileFrameCount(MAP_SPRITE.ORDER_TARGET_MARKER) > screen.markerAnimFrame)) {
+            screen.markerAnimFrame = 0;
+            screen.markedObject = 0;
+        }
     }
-  }
 }
 
 /**
@@ -437,22 +437,22 @@ function drawOrderTargetMarker(screen: CGameScreen) {
  * Split from: drawMapView (sub_40b914), part 4.
  */
 function drawGroupNumbers(screen: CGameScreen) {
-  const groupNum = screen.selectedGroupNumber;
-  if (groupNum >= 0) {
-    const numText = format("%ld", groupNum);
-    const groupList = screen.selectionList;
-    for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {
-      const label = objectDrawPoint(screen, selected, -8, 0);
-      if (((label.x - 15) | 0) > screen.mapViewLeft &&
+    const groupNum = screen.selectedGroupNumber;
+    if (groupNum >= 0) {
+        const numText = format("%ld", groupNum);
+        const groupList = screen.selectionList;
+        for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {
+            const label = objectDrawPoint(screen, selected, -8, 0);
+            if (((label.x - 15) | 0) > screen.mapViewLeft &&
           ((label.x + 15) | 0) < ((screen.mapViewLeft + screen.mapViewWidth) | 0)) {
-        const viewTop = screen.mapViewTop;
-        if (((label.y - 30) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
-          showShadowedText(numText, label.x, (label.y - 20) | 0, 25,
-              FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+                const viewTop = screen.mapViewTop;
+                if (((label.y - 30) | 0) > viewTop && label.y < ((viewTop + screen.mapViewHeight) | 0)) {
+                    showShadowedText(numText, label.x, (label.y - 20) | 0, 25,
+                        FONT.ARIAL16_BOLD, TEXT_COLOR.GREEN + ALIGN_CENTER);
+                }
+            }
         }
-      }
     }
-  }
 }
 
 /**
@@ -461,26 +461,26 @@ function drawGroupNumbers(screen: CGameScreen) {
  * Split from: drawMapView (sub_40b914), part 5.
  */
 function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
-  if (screen.rubberBandState === 2) {
-    let left, top, right, bottom;
-    if (screen.rubberBandStartX > screen.rubberBandEndX) {
-      right = screen.rubberBandStartX;
-      left = screen.rubberBandEndX;
-    } else {
-      left = screen.rubberBandStartX;
-      right = screen.rubberBandEndX;
+    if (screen.rubberBandState === 2) {
+        let left, top, right, bottom;
+        if (screen.rubberBandStartX > screen.rubberBandEndX) {
+            right = screen.rubberBandStartX;
+            left = screen.rubberBandEndX;
+        } else {
+            left = screen.rubberBandStartX;
+            right = screen.rubberBandEndX;
+        }
+        if (screen.rubberBandStartY > screen.rubberBandEndY) {
+            bottom = screen.rubberBandStartY;
+            top = screen.rubberBandEndY;
+        } else {
+            top = screen.rubberBandStartY;
+            bottom = screen.rubberBandEndY;
+        }
+        // white frame with a black frame just inside it
+        frameRect(backBuf, left, top, right, bottom, 0xffffff);
+        frameRect(backBuf, (left + 1) | 0, (top + 1) | 0, (right - 1) | 0, (bottom - 1) | 0, 0x000000);
     }
-    if (screen.rubberBandStartY > screen.rubberBandEndY) {
-      bottom = screen.rubberBandStartY;
-      top = screen.rubberBandEndY;
-    } else {
-      top = screen.rubberBandStartY;
-      bottom = screen.rubberBandEndY;
-    }
-    // white frame with a black frame just inside it
-    frameRect(backBuf, left, top, right, bottom, 0xffffff);
-    frameRect(backBuf, (left + 1) | 0, (top + 1) | 0, (right - 1) | 0, (bottom - 1) | 0, 0x000000);
-  }
 }
 
 // Original: sub_40b914 at 0x40b914
@@ -491,15 +491,15 @@ function drawRubberBand(screen: CGameScreen, backBuf: Surface) {
  * list; the marker is MAP_SPRITE.ORDER_TARGET_MARKER; a group number is drawn above a selected unit.
  */
 export function drawMapView(screen: CGameScreen) {
-  const backBuf = G.app.getBackBuffer() as Surface;
-  const clipTop = screen.mapViewTop;
-  const clipBottom = (clipTop + screen.mapViewHeight) | 0;
-  const clipLeft = screen.mapViewLeft;
-  const clipRight = (clipLeft + screen.mapViewWidth) | 0;
-  (screen.sprites as CTileSet).setClipRect(clipLeft, clipTop, clipRight, clipBottom);
-  drawMapCells(screen);
-  drawSelectionMarkers(screen);
-  drawOrderTargetMarker(screen);
-  drawGroupNumbers(screen);
-  drawRubberBand(screen, backBuf);
+    const backBuf = G.app.getBackBuffer() as Surface;
+    const clipTop = screen.mapViewTop;
+    const clipBottom = (clipTop + screen.mapViewHeight) | 0;
+    const clipLeft = screen.mapViewLeft;
+    const clipRight = (clipLeft + screen.mapViewWidth) | 0;
+    (screen.sprites as CTileSet).setClipRect(clipLeft, clipTop, clipRight, clipBottom);
+    drawMapCells(screen);
+    drawSelectionMarkers(screen);
+    drawOrderTargetMarker(screen);
+    drawGroupNumbers(screen);
+    drawRubberBand(screen, backBuf);
 }

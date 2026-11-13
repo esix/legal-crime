@@ -16,9 +16,9 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
     // Original: sub_402753 at 0x402753
     /** Constructor (CResidentialBuilding2). */
     initResidentialBuilding2(world: CWorld, packedPos: PackedPos, inhabitants: number): this {
-      this.initResidentialBuilding(world, packedPos, inhabitants);
-      setClass(this, CResidentialBuilding2);
-      return this;
+        this.initResidentialBuilding(world, packedPos, inhabitants);
+        setClass(this, CResidentialBuilding2);
+        return this;
     }
 
     // Original: sub_402740 at 0x402740
@@ -28,7 +28,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
      * vtable slot +0x24. Calls CMapObject's version directly, so these buildings never schedule the shopping event.
      */
     onAddedToWorld() {
-      CMapObject.prototype.onAddedToWorld.call(this);
+        CMapObject.prototype.onAddedToWorld.call(this);
     }
 
     // Original: sub_402782 at 0x402782
@@ -38,7 +38,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
      * vtable slot +0x154; this is never read.
      */
     computeIncomeForType(businessType: number) {
-      return BUSINESS_TYPES[businessType].income;
+        return BUSINESS_TYPES[businessType].income;
     }
 
     // Original: sub_402795 at 0x402795
@@ -48,9 +48,9 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
      * vtable slot +0x10; shiftHeld is never read.
      */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      clearLargeHudButtons();
-      const spriteId = this.getSpriteId();
-      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+        clearLargeHudButtons();
+        const spriteId = this.getSpriteId();
+        surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_4027d6 at 0x4027d6
@@ -60,7 +60,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
      * vtable slot +0xbc; reads neither this nor its argument.
      */
     issueHudCommand(commandId: number) {
-      return;
+        return;
     }
 
     // Original: sub_402776 at 0x402776
@@ -70,7 +70,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
      * vtable slot +0x2c; reads neither this nor its argument.
      */
     onTimerEvent(eventCode: number) {
-      return 1;
+        return 1;
     }
 
     // Original: sub_402d70 at 0x402d70
@@ -80,7 +80,7 @@ export class CResidentialBuilding2 extends CResidentialBuilding {
      * vtable slot +0x158.
      */
     getStructureKind() {
-      return STRUCTURE_KIND.RESIDENTIAL_2;
+        return STRUCTURE_KIND.RESIDENTIAL_2;
     }
 }
 

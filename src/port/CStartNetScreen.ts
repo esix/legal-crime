@@ -35,14 +35,14 @@ import type { CCListCommunication, CGameList, CLobbyChatLine, CLobbyPlayer, CPen
  * Split from: CStartNetScreen.initStartNetScreen (sub_433db0), which writes it out three times.
  */
 function setUpListScrollBar(bar: CScrollBar, step: number, left: number, top: number, right: number, bottom: number) {
-  bar.setMaxValue(0);
-  bar.setValue(0);
-  bar.setStep(step);
-  bar.setVertical(1);
-  bar.setBarRect(left, top, right, bottom, 1);
-  bar.setThumbSrcRect(290, 0, 310, 20);
-  bar.setDecButtonSrcRects(250, 0, 270, 20, 20);
-  bar.setIncButtonSrcRects(310, 0, 330, 20, 20);
+    bar.setMaxValue(0);
+    bar.setValue(0);
+    bar.setStep(step);
+    bar.setVertical(1);
+    bar.setBarRect(left, top, right, bottom, 1);
+    bar.setThumbSrcRect(290, 0, 310, 20);
+    bar.setDecButtonSrcRects(250, 0, 270, 20, 20);
+    bar.setIncButtonSrcRects(310, 0, 330, 20, 20);
 }
 
 // CStartNetScreen has no vtable; its member functions are methods of this class (create one with new
@@ -94,109 +94,109 @@ export class CStartNetScreen {
      * Also fills G.gameTypeNames[0..5] with strings 0..5 of TEXT_GROUP.START_NET.
      */
     initStartNetScreen(): this {
-      this.sessionScrollBar.initScrollBar();
-      this.tickerMessages.initTickerTextList();
-      this.serverScrollBar.initScrollBar();
-      this.lobbyScrollBar.initScrollBar();
-      this.chatInput.initTextWidget();
-      initChatLineList(this.chatLines);
-      initPlayerList(this.lobbyPlayers);
-      initReliableMessageList(this.pendingMessages);
-      const gameList = G.app.getGameList();
-      G.gameTypeNames[0] = G.stringTable.getString(TEXT_GROUP.START_NET, 0);   // "Newbie"
-      G.gameTypeNames[1] = G.stringTable.getString(TEXT_GROUP.START_NET, 1);   // "Intermediate"
-      G.gameTypeNames[2] = G.stringTable.getString(TEXT_GROUP.START_NET, 2);   // "Any"
-      G.gameTypeNames[3] = G.stringTable.getString(TEXT_GROUP.START_NET, 3);   // "Professional"
-      G.gameTypeNames[4] = G.stringTable.getString(TEXT_GROUP.START_NET, 4);   // "Ranked"
-      G.gameTypeNames[5] = G.stringTable.getString(TEXT_GROUP.START_NET, 5);   // "Demo game"
-      this.backgroundSurface = 0;
-      this.buttonsSurface = 0;
-      this.palette = 0;
-      this.hoveredButton = -1;
-      this.hasChosenSession = 0;
-      this.isServerListOpen = 0;
-      this.serverStatus = 0;
-      this.leaveState = -1;
-      this.chosenButton = -1;
-      let session = gameList.getFirstOrNextItem(1);
-      if (session !== 0 && this.hasChosenSession === 0) {
-        for (;;) {
-          if (session.isSessionChosen() !== 0) {
-            this.hasChosenSession = 1;
-          }
-          session = gameList.getFirstOrNextItem(0);
-          if (session === 0) break;
-          if (this.hasChosenSession !== 0) break;
+        this.sessionScrollBar.initScrollBar();
+        this.tickerMessages.initTickerTextList();
+        this.serverScrollBar.initScrollBar();
+        this.lobbyScrollBar.initScrollBar();
+        this.chatInput.initTextWidget();
+        initChatLineList(this.chatLines);
+        initPlayerList(this.lobbyPlayers);
+        initReliableMessageList(this.pendingMessages);
+        const gameList = G.app.getGameList();
+        G.gameTypeNames[0] = G.stringTable.getString(TEXT_GROUP.START_NET, 0);   // "Newbie"
+        G.gameTypeNames[1] = G.stringTable.getString(TEXT_GROUP.START_NET, 1);   // "Intermediate"
+        G.gameTypeNames[2] = G.stringTable.getString(TEXT_GROUP.START_NET, 2);   // "Any"
+        G.gameTypeNames[3] = G.stringTable.getString(TEXT_GROUP.START_NET, 3);   // "Professional"
+        G.gameTypeNames[4] = G.stringTable.getString(TEXT_GROUP.START_NET, 4);   // "Ranked"
+        G.gameTypeNames[5] = G.stringTable.getString(TEXT_GROUP.START_NET, 5);   // "Demo game"
+        this.backgroundSurface = 0;
+        this.buttonsSurface = 0;
+        this.palette = 0;
+        this.hoveredButton = -1;
+        this.hasChosenSession = 0;
+        this.isServerListOpen = 0;
+        this.serverStatus = 0;
+        this.leaveState = -1;
+        this.chosenButton = -1;
+        let session = gameList.getFirstOrNextItem(1);
+        if (session !== 0 && this.hasChosenSession === 0) {
+            for (;;) {
+                if (session.isSessionChosen() !== 0) {
+                    this.hasChosenSession = 1;
+                }
+                session = gameList.getFirstOrNextItem(0);
+                if (session === 0) break;
+                if (this.hasChosenSession !== 0) break;
+            }
         }
-      }
-      this.serverList = G.app.getServerList();
-      if (G.app.isListServerConnected()) {
-        this.isListServerConnected = 1;
-      } else {
-        this.isListServerConnected = 0;
-      }
-      this.silentTickCount = 0;
-      this.isUnreachableWindowShown = 0;
-      setUpListScrollBar(this.sessionScrollBar, 7, (SESSION_LIST.right + 5) | 0, SESSION_LIST.top, (SESSION_LIST.right + 25) | 0,
-        (SESSION_LIST.bottom + 8) | 0);
-      this.tickerX = TICKER_STRIP.right;
-      this.tickerCharIndex = 0;
-      const localAddress = G.app.getConfig().getLocalAddress();
-      if (cbyte(localAddress, 0) !== 0) {
-        G.netTickerText = cString(G.stringTable.getString(TEXT_GROUP.START_NET, 6));   // "This game client is run local list server mode!..."
-      } else {
-        G.netTickerText = cString(this.tickerMessages.getCurrentMessage());
-      }
-      this.animFrame = 0;
-      this.lastAnimTick = readTickCount() >>> 0;
-      setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.right + 3) | 0, SERVER_LIST.top, (SERVER_LIST.right + 23) | 0,
-        SERVER_LIST.bottom);
-      this.onlinePlayerCount = 0;
-      clearSockAddr(this.lobbyServerAddress);
-      this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
-      setUpListScrollBar(this.lobbyScrollBar, 6, 217, 109, 237, 312);
-      const chatBox = this.chatInput;
-      chatBox.configureTextBox(79, 243, 283, 521, 102, 24);
-      chatBox.setScrollWhenFull(0);
-      chatBox.setText("");
-      chatBox.setFocused(0);
-      chatBox.setNextWidget(chatBox);
-      chatBox.setPrevWidget(chatBox);
-      this.keepaliveCounter = 0;
-      this.lobbySlot = -1;
-      this.pruneCounter = 0;
-      this.messageSequence = 0;
-      this.lastKeepaliveTick = 0;
-      this.serverSelectTick = readTickCount() >>> 0;
-      return this;
+        this.serverList = G.app.getServerList();
+        if (G.app.isListServerConnected()) {
+            this.isListServerConnected = 1;
+        } else {
+            this.isListServerConnected = 0;
+        }
+        this.silentTickCount = 0;
+        this.isUnreachableWindowShown = 0;
+        setUpListScrollBar(this.sessionScrollBar, 7, (SESSION_LIST.right + 5) | 0, SESSION_LIST.top, (SESSION_LIST.right + 25) | 0,
+            (SESSION_LIST.bottom + 8) | 0);
+        this.tickerX = TICKER_STRIP.right;
+        this.tickerCharIndex = 0;
+        const localAddress = G.app.getConfig().getLocalAddress();
+        if (cbyte(localAddress, 0) !== 0) {
+            G.netTickerText = cString(G.stringTable.getString(TEXT_GROUP.START_NET, 6));   // "This game client is run local list server mode!..."
+        } else {
+            G.netTickerText = cString(this.tickerMessages.getCurrentMessage());
+        }
+        this.animFrame = 0;
+        this.lastAnimTick = readTickCount() >>> 0;
+        setUpListScrollBar(this.serverScrollBar, 7, (SERVER_LIST.right + 3) | 0, SERVER_LIST.top, (SERVER_LIST.right + 23) | 0,
+            SERVER_LIST.bottom);
+        this.onlinePlayerCount = 0;
+        clearSockAddr(this.lobbyServerAddress);
+        this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
+        setUpListScrollBar(this.lobbyScrollBar, 6, 217, 109, 237, 312);
+        const chatBox = this.chatInput;
+        chatBox.configureTextBox(79, 243, 283, 521, 102, 24);
+        chatBox.setScrollWhenFull(0);
+        chatBox.setText("");
+        chatBox.setFocused(0);
+        chatBox.setNextWidget(chatBox);
+        chatBox.setPrevWidget(chatBox);
+        this.keepaliveCounter = 0;
+        this.lobbySlot = -1;
+        this.pruneCounter = 0;
+        this.messageSequence = 0;
+        this.lastKeepaliveTick = 0;
+        this.serverSelectTick = readTickCount() >>> 0;
+        return this;
     }
 
     // Original: sub_434260 at 0x434260
     /** Destructor (CStartNetScreen): clears the surface fields, destroys embedded lists, widgets and the name list. */
     destroyStartNetScreen() {
-      G.app.setFocusedWidget(0);
-      this.backgroundSurface = 0;
-      this.buttonsSurface = 0;
-      destroyReliableMessageList(this.pendingMessages);
-      destroyPlayerList(this.lobbyPlayers);
-      destroyChatLineList(this.chatLines);
-      this.chatInput.destructTextBox();
-      this.lobbyScrollBar.destructSlider();
-      this.serverScrollBar.destructSlider();
-      this.tickerMessages.destroyTickerTextList();
-      this.sessionScrollBar.destructSlider();
+        G.app.setFocusedWidget(0);
+        this.backgroundSurface = 0;
+        this.buttonsSurface = 0;
+        destroyReliableMessageList(this.pendingMessages);
+        destroyPlayerList(this.lobbyPlayers);
+        destroyChatLineList(this.chatLines);
+        this.chatInput.destructTextBox();
+        this.lobbyScrollBar.destructSlider();
+        this.serverScrollBar.destructSlider();
+        this.tickerMessages.destroyTickerTextList();
+        this.sessionScrollBar.destructSlider();
     }
 
     // Original: sub_41f070 at 0x41f070
     /** Stores the server-reported player count shown on the screen. */
     setOnlinePlayerCount(playerCount: number) {
-      this.onlinePlayerCount = playerCount | 0;
+        this.onlinePlayerCount = playerCount | 0;
     }
 
     // Original: sub_434322 at 0x434322
     /** Resets the chosen menu button to -1. */
     clearChosenButton() {
-      this.chosenButton = -1;
+        this.chosenButton = -1;
     }
 
     // Original: sub_434366 at 0x434366
@@ -207,33 +207,33 @@ export class CStartNetScreen {
      * pendingMessages; then clears the input.
      */
     sendChatInput() {
-      const text = this.chatInput.getText();
-      const config = G.app.getConfig();
-      G.app.getListCommunication();                       // kept: the original calls it and ignores the result
-      if (cbyte(text, 0) !== 0) {
-        let msg = new CDatagram().initDatagram();
-        const seq = this.nextMessageSequence();
-        const location = config.getLocationName();
-        const playerName = config.getPlayerName();
-        msg.buildLobbyChat(seq, int16(this.lobbySlot), playerName, location, text as string);
-        msg.setPeerAddress(this.lobbyServerAddress);
-        addPendingPacket(this.pendingMessages, msg, seq);
-      }
-      this.chatInput.setText("");
+        const text = this.chatInput.getText();
+        const config = G.app.getConfig();
+        G.app.getListCommunication();                       // kept: the original calls it and ignores the result
+        if (cbyte(text, 0) !== 0) {
+            let msg = new CDatagram().initDatagram();
+            const seq = this.nextMessageSequence();
+            const location = config.getLocationName();
+            const playerName = config.getPlayerName();
+            msg.buildLobbyChat(seq, int16(this.lobbySlot), playerName, location, text as string);
+            msg.setPeerAddress(this.lobbyServerAddress);
+            addPendingPacket(this.pendingMessages, msg, seq);
+        }
+        this.chatInput.setText("");
     }
 
     // Original: sub_434420 at 0x434420
     /** Clears the chat text input widget. */
     clearChatInput() {
-      this.chatInput.setText("");
+        this.chatInput.setText("");
     }
 
     // Original: sub_434440 at 0x434440
     /** Returns the outgoing message sequence counter and post-increments it. */
     nextMessageSequence() {
-      const seq = this.messageSequence;
-      this.messageSequence = (this.messageSequence + 1) | 0;
-      return seq;
+        const seq = this.messageSequence;
+        this.messageSequence = (this.messageSequence + 1) | 0;
+        return seq;
     }
 
     // Original: sub_434460 at 0x434460
@@ -244,23 +244,23 @@ export class CStartNetScreen {
      * bars get. 0 means a load failed.
      */
     loadScreenSurfaces(): 0 | 1 {
-      // "Pics\StartNet.bmp"
-      let surface = loadPictureSurface("Pics\\StartNet.bmp");
-      this.backgroundSurface = surface;
-      if (surface !== 0) {
-        // "Pics\StartNBu.bmp"
-        surface = loadPictureSurface("Pics\\StartNBu.bmp");
-        this.buttonsSurface = surface;
+        // "Pics\StartNet.bmp"
+        let surface = loadPictureSurface("Pics\\StartNet.bmp");
+        this.backgroundSurface = surface;
         if (surface !== 0) {
-          this.sessionScrollBar.setSourceSurface(this.buttonsSurface);
-          this.serverScrollBar.setSourceSurface(this.buttonsSurface);
-          this.lobbyScrollBar.setSourceSurface(this.buttonsSurface);
-          return 1;
+        // "Pics\StartNBu.bmp"
+            surface = loadPictureSurface("Pics\\StartNBu.bmp");
+            this.buttonsSurface = surface;
+            if (surface !== 0) {
+                this.sessionScrollBar.setSourceSurface(this.buttonsSurface);
+                this.serverScrollBar.setSourceSurface(this.buttonsSurface);
+                this.lobbyScrollBar.setSourceSurface(this.buttonsSurface);
+                return 1;
+            }
         }
-      }
-      // "Couldn't load surface"
-      appendErrorLog("Couldn't load surface", 0);
-      return 0;
+        // "Couldn't load surface"
+        appendErrorLog("Couldn't load surface", 0);
+        return 0;
     }
 
     // Original: sub_4345f1 at 0x4345f1
@@ -273,40 +273,40 @@ export class CStartNetScreen {
      * is non-empty (the leave message is still queued, so on the next call) and waits only while the queue is empty.
      */
     stepLobbyLeave(): void {
-      readTickCount();                                    // kept: the original calls it and ignores the result
-      // sign of the 16-bit value
-      if (int16(this.lobbySlot) < 0) {
-        this.leaveState = -1;
-        return;
-      }
-      const state = this.leaveState;
-      if (state !== 0) {
-        if (state !== 1) {
-          return;
+        readTickCount();                                    // kept: the original calls it and ignores the result
+        // sign of the 16-bit value
+        if (int16(this.lobbySlot) < 0) {
+            this.leaveState = -1;
+            return;
         }
-        if ((countPendingPackets(this.pendingMessages) | 0) <= 0) {   // (sic) waits while nothing is pending; see above
-          return;
+        const state = this.leaveState;
+        if (state !== 0) {
+            if (state !== 1) {
+                return;
+            }
+            if ((countPendingPackets(this.pendingMessages) | 0) <= 0) {   // (sic) waits while nothing is pending; see above
+                return;
+            }
+            this.chatLines.deleteAllItems();
+            this.lobbySlot = -1;
+            clearSockAddr(this.lobbyServerAddress);
+            this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
+            this.leaveState = -1;
+            return;
         }
-        this.chatLines.deleteAllItems();
-        this.lobbySlot = -1;
-        clearSockAddr(this.lobbyServerAddress);
-        this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
-        this.leaveState = -1;
-        return;
-      }
-      const msg = new CDatagram().initDatagram();
-      const seq = this.nextMessageSequence();
-      const slot = this.getLobbySlot();
-      msg.buildLobbyLeave(seq, slot);
-      msg.setPeerAddress(this.lobbyServerAddress);
-      addPendingPacket(this.pendingMessages, msg, seq);
-      this.leaveState = 1;
+        const msg = new CDatagram().initDatagram();
+        const seq = this.nextMessageSequence();
+        const slot = this.getLobbySlot();
+        msg.buildLobbyLeave(seq, slot);
+        msg.setPeerAddress(this.lobbyServerAddress);
+        addPendingPacket(this.pendingMessages, msg, seq);
+        this.leaveState = 1;
     }
 
     // Original: sub_434700 at 0x434700
     /** Runs the resend check on every queued reliable outgoing message. */
     resendPendingMessages() {
-      resendDuePackets(this.pendingMessages);
+        resendDuePackets(this.pendingMessages);
     }
 
     // Original: sub_434720 at 0x434720
@@ -317,51 +317,51 @@ export class CStartNetScreen {
      * stepLobbyLeave, else 0.
      */
     updateAndDraw() {
-      const backBuffer = G.app.getBackBuffer();
-      const gameList = G.app.getGameList();
-      const listServerLink = G.app.getListServerLink();
+        const backBuffer = G.app.getBackBuffer();
+        const gameList = G.app.getGameList();
+        const listServerLink = G.app.getListServerLink();
 
-      updateListScrollRanges(this, gameList);
-      updateServerStatusBlink(this);
+        updateListScrollRanges(this, gameList);
+        updateServerStatusBlink(this);
 
-      const rect = new Rect();                         // stack-local SDK struct
-      rect.left = 0;
-      rect.top = 0;
-      rect.right = 800;
-      rect.bottom = 600;
-      if (backBuffer === 0 || this.backgroundSurface === 0 || this.buttonsSurface === 0) {
-        return 3;
-      }
+        const rect = new Rect();                         // stack-local SDK struct
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = 800;
+        rect.bottom = 600;
+        if (backBuffer === 0 || this.backgroundSurface === 0 || this.buttonsSurface === 0) {
+            return 3;
+        }
 
-      updateHasChosenSession(this, gameList);
+        updateHasChosenSession(this, gameList);
 
-      // background (the original retried the blit while the surface was still drawing and restored a lost surface;
-      // the host surfaces are never busy or lost)
-      backBuffer.drawSurface(this.backgroundSurface, rect, 0, 0);
+        // background (the original retried the blit while the surface was still drawing and restored a lost surface;
+        // the host surfaces are never busy or lost)
+        backBuffer.drawSurface(this.backgroundSurface, rect, 0, 0);
 
-      drawButtonHighlights(this, backBuffer, rect);
-      drawAnimation(this, backBuffer, rect);
-      this.sessionScrollBar.draw();
-      this.chatInput.draw();
-      this.lobbyScrollBar.draw();
+        drawButtonHighlights(this, backBuffer, rect);
+        drawAnimation(this, backBuffer, rect);
+        this.sessionScrollBar.draw();
+        this.chatInput.draw();
+        this.lobbyScrollBar.draw();
 
-      drawSelectedServerStatus(this);
-      drawLobbyPlayers(this);
-      drawChatLines(this);
-      drawSessionRows(this, backBuffer, gameList);
-      drawTicker(this);
-      drawLinkedServerComment(this, listServerLink);
-      drawOnlinePlayerCount(this);
-      redrawTickerStripEdges(this, backBuffer, rect);
-      drawServerListPanel(this, backBuffer, rect);
-      drawConnectStatusPanel(this, backBuffer, rect);
-      drawLeavePanelOrFocusChat(this, backBuffer, rect);
+        drawSelectedServerStatus(this);
+        drawLobbyPlayers(this);
+        drawChatLines(this);
+        drawSessionRows(this, backBuffer, gameList);
+        drawTicker(this);
+        drawLinkedServerComment(this, listServerLink);
+        drawOnlinePlayerCount(this);
+        redrawTickerStripEdges(this, backBuffer, rect);
+        drawServerListPanel(this, backBuffer, rect);
+        drawConnectStatusPanel(this, backBuffer, rect);
+        drawLeavePanelOrFocusChat(this, backBuffer, rect);
 
-      this.stepLobbyLeave();
-      if (this.leaveState < 0) {
-        return this.chosenButton;
-      }
-      return 0;
+        this.stepLobbyLeave();
+        if (this.leaveState < 0) {
+            return this.chosenButton;
+        }
+        return 0;
     }
 
     // Original: sub_435f75 at 0x435f75
@@ -371,62 +371,62 @@ export class CStartNetScreen {
      * x and y are read as zero-extended words. Every exit returns 0.
      */
     handleMouseDown(x: number, y: number) {
-      const mouseY = uint16(y);
-      const gameList = G.app.getGameList();
-      const primary = G.app.getPrimarySurface();
-      if ((this.chosenButton | 0) >= 0) {
-        return 0;
-      }
-      if (this.isServerListOpen !== 0) {
-        const clickX = uint16(x);
-        if (clickX >= SERVER_LIST.left && clickX <= SERVER_LIST.right && mouseY >= SERVER_LIST.top && mouseY <= SERVER_LIST.bottom) {
-          return selectServerRow(this, mouseY);
-        }
-        if (this.serverScrollBar.handleMouseDown(clickX, mouseY) !== 0) {
-          return 0;
-        }
-      }
-      const pointX = uint16(x);
-      if (pointX >= SERVER_BUTTON.left && pointX <= SERVER_BUTTON.right && mouseY >= SERVER_BUTTON.top && mouseY <= SERVER_BUTTON.bottom &&
-          (this.leaveState | 0) < 0) {
-        if (this.isServerListOpen === 0) {
-          const now = readTickCount();
-          if ((now | 0) < ((this.serverSelectTick + SERVER_SELECT_LOCK_MS) | 0)) {
+        const mouseY = uint16(y);
+        const gameList = G.app.getGameList();
+        const primary = G.app.getPrimarySurface();
+        if ((this.chosenButton | 0) >= 0) {
             return 0;
-          }
         }
-        this.isServerListOpen = (1 - this.isServerListOpen) | 0;
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        return 0;
-      }
-      this.isServerListOpen = 0;
-      if (pointX >= SESSION_LIST.left && pointX <= SESSION_LIST.right && mouseY >= SESSION_LIST.top && mouseY <= SESSION_LIST.bottom) {
-        return chooseSessionRow(this, gameList, mouseY);
-      }
-      if (this.lobbyScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
-        return 0;
-      }
-      if (this.sessionScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
-        return 0;
-      }
-      let index = 1;
-      if (this.hasChosenSession !== 0) {
-        index = 0;
-      }
-      let i = index;
-      if (index < 3) {
-        const mouseX = uint16(x);
-        do {
-          const button = AREAS[i];
-          if (button.left <= mouseX && uint16(x) <= button.right && mouseY >= button.top &&
+        if (this.isServerListOpen !== 0) {
+            const clickX = uint16(x);
+            if (clickX >= SERVER_LIST.left && clickX <= SERVER_LIST.right && mouseY >= SERVER_LIST.top && mouseY <= SERVER_LIST.bottom) {
+                return selectServerRow(this, mouseY);
+            }
+            if (this.serverScrollBar.handleMouseDown(clickX, mouseY) !== 0) {
+                return 0;
+            }
+        }
+        const pointX = uint16(x);
+        if (pointX >= SERVER_BUTTON.left && pointX <= SERVER_BUTTON.right && mouseY >= SERVER_BUTTON.top && mouseY <= SERVER_BUTTON.bottom &&
+          (this.leaveState | 0) < 0) {
+            if (this.isServerListOpen === 0) {
+                const now = readTickCount();
+                if ((now | 0) < ((this.serverSelectTick + SERVER_SELECT_LOCK_MS) | 0)) {
+                    return 0;
+                }
+            }
+            this.isServerListOpen = (1 - this.isServerListOpen) | 0;
+            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+            return 0;
+        }
+        this.isServerListOpen = 0;
+        if (pointX >= SESSION_LIST.left && pointX <= SESSION_LIST.right && mouseY >= SESSION_LIST.top && mouseY <= SESSION_LIST.bottom) {
+            return chooseSessionRow(this, gameList, mouseY);
+        }
+        if (this.lobbyScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
+            return 0;
+        }
+        if (this.sessionScrollBar.handleMouseDown(pointX, mouseY) !== 0) {
+            return 0;
+        }
+        let index = 1;
+        if (this.hasChosenSession !== 0) {
+            index = 0;
+        }
+        let i = index;
+        if (index < 3) {
+            const mouseX = uint16(x);
+            do {
+                const button = AREAS[i];
+                if (button.left <= mouseX && uint16(x) <= button.right && mouseY >= button.top &&
               mouseY <= button.bottom) {
-            return pressButtonAndLeaveLobby(this, i, primary);
-          }
-          i = (i + 1) | 0;
-        } while (i < 3);
-      }
-      const headerX = uint16(x);
-      return clickSortHeader(gameList, headerX, mouseY);
+                    return pressButtonAndLeaveLobby(this, i, primary);
+                }
+                i = (i + 1) | 0;
+            } while (i < 3);
+        }
+        const headerX = uint16(x);
+        return clickSortHeader(gameList, headerX, mouseY);
     }
 
     // Original: sub_436502 at 0x436502
@@ -436,11 +436,11 @@ export class CStartNetScreen {
      * x and y are read as words.
      */
     handleMouseUp(x: number, y: number) {
-      const mouseX = uint16(x);
-      const mouseY = uint16(y);
-      this.sessionScrollBar.dragThumb(mouseX, mouseY, 1);
-      this.serverScrollBar.dragThumb(mouseX, mouseY, 1);
-      this.lobbyScrollBar.dragThumb(mouseX, mouseY, 1);
+        const mouseX = uint16(x);
+        const mouseY = uint16(y);
+        this.sessionScrollBar.dragThumb(mouseX, mouseY, 1);
+        this.serverScrollBar.dragThumb(mouseX, mouseY, 1);
+        this.lobbyScrollBar.dragThumb(mouseX, mouseY, 1);
     }
 
     // Original: sub_436560 at 0x436560
@@ -450,36 +450,36 @@ export class CStartNetScreen {
      * x and y are read as words.
      */
     handleMouseMove(x: number, y: number) {
-      const mouseX = uint16(x);
-      const mouseY = uint16(y);
-      let hovered = -1;
-      let firstButton = 1;
-      if ((this.chosenButton | 0) >= 0) {
-        return;
-      }
-      if (this.hasChosenSession !== 0) {
-        firstButton = 0;
-      }
-      let i = firstButton;
-      if (firstButton < 3) {
-        do {
-          const button = AREAS[i];
-          if (button.left <= mouseX && mouseX <= button.right && mouseY >= button.top &&
+        const mouseX = uint16(x);
+        const mouseY = uint16(y);
+        let hovered = -1;
+        let firstButton = 1;
+        if ((this.chosenButton | 0) >= 0) {
+            return;
+        }
+        if (this.hasChosenSession !== 0) {
+            firstButton = 0;
+        }
+        let i = firstButton;
+        if (firstButton < 3) {
+            do {
+                const button = AREAS[i];
+                if (button.left <= mouseX && mouseX <= button.right && mouseY >= button.top &&
               mouseY <= button.bottom && (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0)) {
-            hovered = i;
-          }
-          i = (i + 1) | 0;
-        } while (i < 3);
-      }
-      const newHover = hovered;
-      if (newHover !== -1 && (this.hoveredButton | 0) !== newHover) {
-        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
-      }
-      this.hoveredButton = hovered;
-      this.sessionScrollBar.dragThumb(mouseX, mouseY, 0);
-      this.serverScrollBar.dragThumb(mouseX, mouseY, 0);
-      this.lobbyScrollBar.dragThumb(mouseX, mouseY, 0);
-      return;
+                    hovered = i;
+                }
+                i = (i + 1) | 0;
+            } while (i < 3);
+        }
+        const newHover = hovered;
+        if (newHover !== -1 && (this.hoveredButton | 0) !== newHover) {
+            G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
+        }
+        this.hoveredButton = hovered;
+        this.sessionScrollBar.dragThumb(mouseX, mouseY, 0);
+        this.serverScrollBar.dragThumb(mouseX, mouseY, 0);
+        this.lobbyScrollBar.dragThumb(mouseX, mouseY, 0);
+        return;
     }
 
     // Original: sub_4366a5 at 0x4366a5
@@ -489,51 +489,51 @@ export class CStartNetScreen {
      * packet is a CDatagram.
      */
     handleNetworkPacket(packet: CDatagram): void {
-      const listComm = G.app.getListCommunication();
-      // Original bug: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
-      // then sends its stack garbage; 0 is sent here.
-      const peerAddr = new SockAddrIn();
-      if ((packet.getMessageType() | 0) >= DATAGRAM_TYPE.LOBBY_JOIN && (packet.getMessageType() | 0) < DATAGRAM_TYPE.LOBBY_ACK) {
-        let reply = new CDatagram().initDatagram();
-        const sequence = packet.readLobbySequence();
-        packet.copyPeerAddressTo(peerAddr);
-        reply.buildLobbyAck(sequence ?? 0);
-        reply.setPeerAddress(peerAddr);
-        if (!(listComm as CCListCommunication).queueOutgoingMessage(reply)) {
-          reply.destroy(1);
+        const listComm = G.app.getListCommunication();
+        // Original bug: readLobbySequence returns nothing when the packet is shorter than 4 bytes, and the original
+        // then sends its stack garbage; 0 is sent here.
+        const peerAddr = new SockAddrIn();
+        if ((packet.getMessageType() | 0) >= DATAGRAM_TYPE.LOBBY_JOIN && (packet.getMessageType() | 0) < DATAGRAM_TYPE.LOBBY_ACK) {
+            let reply = new CDatagram().initDatagram();
+            const sequence = packet.readLobbySequence();
+            packet.copyPeerAddressTo(peerAddr);
+            reply.buildLobbyAck(sequence ?? 0);
+            reply.setPeerAddress(peerAddr);
+            if (!(listComm as CCListCommunication).queueOutgoingMessage(reply)) {
+                reply.destroy(1);
+            }
         }
-      }
-      const messageType = packet.getMessageType();
-      if (messageType === DATAGRAM_TYPE.CONNECT_STATUS) {
-        if (this.isListServerConnected === 0) {
-          this.silentTickCount = 0;
+        const messageType = packet.getMessageType();
+        if (messageType === DATAGRAM_TYPE.CONNECT_STATUS) {
+            if (this.isListServerConnected === 0) {
+                this.silentTickCount = 0;
+            }
+            const status = packet.readConnectStatus();
+            if (status !== null) {
+                this.serverStatus = status;
+            }
+        } else if (messageType === DATAGRAM_TYPE.TICKER_MESSAGE) {
+            this.tickerMessages.addItemIfAbsent(packet);
+            return;
+        } else if (messageType === DATAGRAM_TYPE.LIST_RECORD || messageType === DATAGRAM_TYPE.LIST_REMOVE) {
+            return;
+        } else if (messageType === DATAGRAM_TYPE.LOBBY_PLAYER) {
+            addOrUpdatePlayer(this.lobbyPlayers, packet);
+            return;
+        } else if (messageType === DATAGRAM_TYPE.LOBBY_CHAT) {
+            const info = packet.readLobbyChat();
+            if (info !== null) {
+                const chatList = this.chatLines;
+                // the chat line keeps the record's sequence number, so a resent record (its ack was lost) is shown once
+                if (!hasChatMessageId(chatList, info.sequence)) {
+                    addChatLine(chatList, format("%s: %s", info.name, info.text), info.sequence);
+                }
+            }
+        } else if (messageType === DATAGRAM_TYPE.LOBBY_ACK) {
+            removeAckedPacket(this.pendingMessages, packet);
+            return;
         }
-        const status = packet.readConnectStatus();
-        if (status !== null) {
-          this.serverStatus = status;
-        }
-      } else if (messageType === DATAGRAM_TYPE.TICKER_MESSAGE) {
-        this.tickerMessages.addItemIfAbsent(packet);
-        return;
-      } else if (messageType === DATAGRAM_TYPE.LIST_RECORD || messageType === DATAGRAM_TYPE.LIST_REMOVE) {
-        return;
-      } else if (messageType === DATAGRAM_TYPE.LOBBY_PLAYER) {
-        addOrUpdatePlayer(this.lobbyPlayers, packet);
-        return;
-      } else if (messageType === DATAGRAM_TYPE.LOBBY_CHAT) {
-        const info = packet.readLobbyChat();
-        if (info !== null) {
-          const chatList = this.chatLines;
-          // the chat line keeps the record's sequence number, so a resent record (its ack was lost) is shown once
-          if (!hasChatMessageId(chatList, info.sequence)) {
-            addChatLine(chatList, format("%s: %s", info.name, info.text), info.sequence);
-          }
-        }
-      } else if (messageType === DATAGRAM_TYPE.LOBBY_ACK) {
-        removeAckedPacket(this.pendingMessages, packet);
-        return;
-      }
-      packet.destroy(1);
+        packet.destroy(1);
     }
 
     // Original: sub_4368a0 at 0x4368a0
@@ -543,67 +543,67 @@ export class CStartNetScreen {
      * Periodic connect/retry step.
      */
     updateLobbyConnection(): void {
-      const config = G.app.getConfig();
-      G.app.getListCommunication();                       // kept: the original calls it and ignores the result
-      if ((this.leaveState | 0) >= 0) {
-        pruneAbsentPlayers(this.lobbyPlayers);
-        return;
-      }
-      // sign of the 16-bit value
-      if (int16(this.lobbySlot) >= 0) {
-        if ((readTickCount() | 0) <= ((this.lastKeepaliveTick + LOBBY_KEEPALIVE_MS) | 0)) {
-          return;
+        const config = G.app.getConfig();
+        G.app.getListCommunication();                       // kept: the original calls it and ignores the result
+        if ((this.leaveState | 0) >= 0) {
+            pruneAbsentPlayers(this.lobbyPlayers);
+            return;
         }
-        this.lastKeepaliveTick = readTickCount() | 0;
-        if ((this.keepaliveCounter | 0) > 2) {
-          this.keepaliveCounter = 0;
-          const keepalive = new CDatagram().initDatagram();
-          const seq = this.nextMessageSequence();
-          const locationName = config.getLocationName();
-          const playerName = config.getPlayerName();
-          keepalive.buildLobbyPlayer(seq, int16(this.lobbySlot), playerName, locationName);
-          keepalive.setPeerAddress(this.lobbyServerAddress);
-          addPendingPacket(this.pendingMessages, keepalive, seq);
-        } else {
-          this.keepaliveCounter = (this.keepaliveCounter + 1) | 0;
+        // sign of the 16-bit value
+        if (int16(this.lobbySlot) >= 0) {
+            if ((readTickCount() | 0) <= ((this.lastKeepaliveTick + LOBBY_KEEPALIVE_MS) | 0)) {
+                return;
+            }
+            this.lastKeepaliveTick = readTickCount() | 0;
+            if ((this.keepaliveCounter | 0) > 2) {
+                this.keepaliveCounter = 0;
+                const keepalive = new CDatagram().initDatagram();
+                const seq = this.nextMessageSequence();
+                const locationName = config.getLocationName();
+                const playerName = config.getPlayerName();
+                keepalive.buildLobbyPlayer(seq, int16(this.lobbySlot), playerName, locationName);
+                keepalive.setPeerAddress(this.lobbyServerAddress);
+                addPendingPacket(this.pendingMessages, keepalive, seq);
+            } else {
+                this.keepaliveCounter = (this.keepaliveCounter + 1) | 0;
+            }
+            if ((this.pruneCounter | 0) > 3) {
+                this.pruneCounter = 0;
+                pruneAbsentPlayers(this.lobbyPlayers);
+                return;
+            }
+            this.pruneCounter = (this.pruneCounter + 1) | 0;
+            return;
         }
-        if ((this.pruneCounter | 0) > 3) {
-          this.pruneCounter = 0;
-          pruneAbsentPlayers(this.lobbyPlayers);
-          return;
+        let entry = this.serverList.iterateEntries(1);
+        if (entry !== 0 && entry.isSelected() === 0) {
+            for (;;) {
+                entry = this.serverList.iterateEntries(0);
+                if (entry === 0) break;
+                if (entry.isSelected() !== 0) break;
+            }
         }
-        this.pruneCounter = (this.pruneCounter + 1) | 0;
-        return;
-      }
-      let entry = this.serverList.iterateEntries(1);
-      if (entry !== 0 && entry.isSelected() === 0) {
-        for (;;) {
-          entry = this.serverList.iterateEntries(0);
-          if (entry === 0) break;
-          if (entry.isSelected() !== 0) break;
+        if (entry === 0) {
+            const lastEntry = this.serverList.getLastEntry();
+            if (lastEntry !== 0) {
+                lastEntry.setSelected(1);
+            }
+            return;
         }
-      }
-      if (entry === 0) {
-        const lastEntry = this.serverList.getLastEntry();
-        if (lastEntry !== 0) {
-          lastEntry.setSelected(1);
-        }
-        return;
-      }
-      const entryAddr = entry.getSockAddr();
-      const lobbyAddr = this.lobbyServerAddress;
-      copySockAddr(lobbyAddr, entryAddr);
-      this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
-      this.lobbySlot = 0;
-      const msg = new CDatagram().initDatagram();
-      const seq = this.nextMessageSequence();
-      const locationName = config.getLocationName();
-      const playerName = config.getPlayerName();
-      msg.buildLobbyJoin(seq, playerName, locationName);
-      msg.setPeerAddress(lobbyAddr);
-      addPendingPacket(this.pendingMessages, msg, seq);
-      this.keepaliveCounter = 3;
-      this.pruneCounter = 0;
+        const entryAddr = entry.getSockAddr();
+        const lobbyAddr = this.lobbyServerAddress;
+        copySockAddr(lobbyAddr, entryAddr);
+        this.lobbyServerAddress.sinPort = unportedHtons(NET_PORT.LOBBY) & 0xffff;
+        this.lobbySlot = 0;
+        const msg = new CDatagram().initDatagram();
+        const seq = this.nextMessageSequence();
+        const locationName = config.getLocationName();
+        const playerName = config.getPlayerName();
+        msg.buildLobbyJoin(seq, playerName, locationName);
+        msg.setPeerAddress(lobbyAddr);
+        addPendingPacket(this.pendingMessages, msg, seq);
+        this.keepaliveCounter = 3;
+        this.pruneCounter = 0;
     }
 
     // Original: sub_436ae2 at 0x436ae2
@@ -613,38 +613,38 @@ export class CStartNetScreen {
      * Periodic state check.
      */
     checkServerReachable(): void {
-      G.app.getListCommunication();                       // kept: the original calls these two getters and
-      G.app.getGameList();                                // ignores the results
-      if (G.app.isListServerConnected()) {
-        this.silentTickCount = 0;
-        this.isListServerConnected = 1;
-      } else {
-        this.isListServerConnected = 0;
-      }
-      this.silentTickCount = (this.silentTickCount + 1) | 0;
-      if (!((this.silentTickCount | 0) > 5 && this.isListServerConnected === 0 && this.isUnreachableWindowShown === 0)) {
-        if (G.app.hasInfoWindow() && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {
-          G.app.replaceInfoWindow(0, INFO_WINDOW_MODE.NONE);
-          this.isUnreachableWindowShown = 0;
+        G.app.getListCommunication();                       // kept: the original calls these two getters and
+        G.app.getGameList();                                // ignores the results
+        if (G.app.isListServerConnected()) {
+            this.silentTickCount = 0;
+            this.isListServerConnected = 1;
+        } else {
+            this.isListServerConnected = 0;
         }
-        return;
-      }
-      this.isUnreachableWindowShown = 1;
-      const newWindow = new CInfoWindow();
-      const titleText = G.stringTable.getString(TEXT_GROUP.START_NET, 0xf);   // "Error!"
-      const infoWindow = newWindow.initInfoWindow(titleText, 1);
-      if (!infoWindow.openWindow()) {
-        infoWindow.destroyInfoWindow();
-        crtOperatorDelete(infoWindow);
-        return;
-      }
-      const firstLineFormat = G.stringTable.getString(TEXT_GROUP.START_NET, 0x10);   // "Game list server doesn't answer!"
-      const message = format(firstLineFormat);
-      // sprintf with no extra arguments
-      infoWindow.setBodyLine(0, message);
-      const thirdLine = G.stringTable.getString(TEXT_GROUP.START_NET, 0x11);   // "Press OK to return to main menu!"
-      infoWindow.setBodyLine(2, thirdLine);
-      G.app.replaceInfoWindow(infoWindow, INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU);
+        this.silentTickCount = (this.silentTickCount + 1) | 0;
+        if (!((this.silentTickCount | 0) > 5 && this.isListServerConnected === 0 && this.isUnreachableWindowShown === 0)) {
+            if (G.app.hasInfoWindow() && this.isListServerConnected !== 0 && this.isUnreachableWindowShown === 1) {
+                G.app.replaceInfoWindow(0, INFO_WINDOW_MODE.NONE);
+                this.isUnreachableWindowShown = 0;
+            }
+            return;
+        }
+        this.isUnreachableWindowShown = 1;
+        const newWindow = new CInfoWindow();
+        const titleText = G.stringTable.getString(TEXT_GROUP.START_NET, 0xf);   // "Error!"
+        const infoWindow = newWindow.initInfoWindow(titleText, 1);
+        if (!infoWindow.openWindow()) {
+            infoWindow.destroyInfoWindow();
+            crtOperatorDelete(infoWindow);
+            return;
+        }
+        const firstLineFormat = G.stringTable.getString(TEXT_GROUP.START_NET, 0x10);   // "Game list server doesn't answer!"
+        const message = format(firstLineFormat);
+        // sprintf with no extra arguments
+        infoWindow.setBodyLine(0, message);
+        const thirdLine = G.stringTable.getString(TEXT_GROUP.START_NET, 0x11);   // "Press OK to return to main menu!"
+        infoWindow.setBodyLine(2, thirdLine);
+        G.app.replaceInfoWindow(infoWindow, INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU);
     }
 
     // Original: sub_436c70 at 0x436c70
@@ -662,9 +662,9 @@ export class CStartNetScreen {
  * called by application/menuScreens.ts and windowMessages.ts.
  */
 export function prepareStartNetScreen(screen: CStartNetScreen): 0 | 1 {
-  const loaded = screen.loadScreenSurfaces();
-  // 0 if loaded == 0, else 1
-  return loaded === 0 ? 0 : 1;
+    const loaded = screen.loadScreenSurfaces();
+    // 0 if loaded == 0, else 1
+    return loaded === 0 ? 0 : 1;
 }
 
 /**
@@ -676,37 +676,37 @@ export function prepareStartNetScreen(screen: CStartNetScreen): 0 | 1 {
  * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
-  let index = screen.serverScrollBar.getValue();
-  const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 15 | 0;
-  index = (index + rowOffset) | 0;
-  // serverList points to a CServerList whose CList is its records
-  if ((screen.serverList.records.getCountSigned() | 0) <= index) {
-    return 0;
-  }
-  let i = 0;
-  let entry = screen.serverList.iterateEntries(1);
-  if (entry === 0) {
-    return 0;
-  }
-  for (;;) {
-    if (i === index) {
-      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-      // sign of the 16-bit value
-      if (entry.isSelected() === 0 && int16(screen.lobbySlot) >= 0) {
-        screen.serverSelectTick = readTickCount() >>> 0;
-        screen.leaveState = 0;
-      }
-      entry.setSelected(1);
-      screen.isServerListOpen = 0;
-    } else {
-      entry.setSelected(0);
+    let index = screen.serverScrollBar.getValue();
+    const rowOffset = ((mouseY - SERVER_LIST.top) | 0) / 15 | 0;
+    index = (index + rowOffset) | 0;
+    // serverList points to a CServerList whose CList is its records
+    if ((screen.serverList.records.getCountSigned() | 0) <= index) {
+        return 0;
     }
-    i = (i + 1) | 0;
-    entry = screen.serverList.iterateEntries(0);
+    let i = 0;
+    let entry = screen.serverList.iterateEntries(1);
     if (entry === 0) {
-      return 0;
+        return 0;
     }
-  }
+    for (;;) {
+        if (i === index) {
+            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+            // sign of the 16-bit value
+            if (entry.isSelected() === 0 && int16(screen.lobbySlot) >= 0) {
+                screen.serverSelectTick = readTickCount() >>> 0;
+                screen.leaveState = 0;
+            }
+            entry.setSelected(1);
+            screen.isServerListOpen = 0;
+        } else {
+            entry.setSelected(0);
+        }
+        i = (i + 1) | 0;
+        entry = screen.serverList.iterateEntries(0);
+        if (entry === 0) {
+            return 0;
+        }
+    }
 }
 
 /**
@@ -716,30 +716,30 @@ function selectServerRow(screen: CStartNetScreen, mouseY: number): number {
  * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: number): number {
-  let index = screen.sessionScrollBar.getValue();
-  const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 15 | 0;
-  index = (index + rowOffset) | 0;
-  if ((gameList.getItemCount() | 0) <= index) {
-    return 0;
-  }
-  let entry = gameList.getFirstOrNextItem(1);
-  let i = 0;
-  screen.hasChosenSession = i;
-  if (entry !== 0) {
-    for (;;) {
-      if (i === index) {
-        screen.hasChosenSession = 1;
-        entry.setSessionChosen(1);
-      } else {
-        entry.setSessionChosen(0);
-      }
-      i = (i + 1) | 0;
-      entry = gameList.getFirstOrNextItem(0);
-      if (entry === 0) break;
+    let index = screen.sessionScrollBar.getValue();
+    const rowOffset = ((mouseY - SESSION_LIST.top) | 0) / 15 | 0;
+    index = (index + rowOffset) | 0;
+    if ((gameList.getItemCount() | 0) <= index) {
+        return 0;
     }
-  }
-  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-  return 0;
+    let entry = gameList.getFirstOrNextItem(1);
+    let i = 0;
+    screen.hasChosenSession = i;
+    if (entry !== 0) {
+        for (;;) {
+            if (i === index) {
+                screen.hasChosenSession = 1;
+                entry.setSessionChosen(1);
+            } else {
+                entry.setSessionChosen(0);
+            }
+            i = (i + 1) | 0;
+            entry = gameList.getFirstOrNextItem(0);
+            if (entry === 0) break;
+        }
+    }
+    G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+    return 0;
 }
 
 /**
@@ -751,28 +751,28 @@ function chooseSessionRow(screen: CStartNetScreen, gameList: CGameList, mouseY: 
  * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: Surface): number {
-  let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
-  if (i === START_NET_BUTTON.JOIN) {
-    spriteRow = BUTTON_SPRITE.JOIN_PRESSED;
-  } else if (i === START_NET_BUTTON.HOST) {
-    if (screen.isListServerConnected === 0) {
-      return 0;
+    let spriteRow: number = BUTTON_SPRITE.BACK_PRESSED;
+    if (i === START_NET_BUTTON.JOIN) {
+        spriteRow = BUTTON_SPRITE.JOIN_PRESSED;
+    } else if (i === START_NET_BUTTON.HOST) {
+        if (screen.isListServerConnected === 0) {
+            return 0;
+        }
+        spriteRow = BUTTON_SPRITE.HOST_PRESSED;
+    } else if (i === START_NET_BUTTON.BACK) {
+        spriteRow = BUTTON_SPRITE.BACK_PRESSED;
     }
-    spriteRow = BUTTON_SPRITE.HOST_PRESSED;
-  } else if (i === START_NET_BUTTON.BACK) {
-    spriteRow = BUTTON_SPRITE.BACK_PRESSED;
-  }
-  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-  const srcRect = new Rect();                    // stack-local SDK struct
-  srcRect.left = AREAS[spriteRow].left;
-  srcRect.top = AREAS[spriteRow].top;
-  srcRect.right = AREAS[spriteRow].right;
-  srcRect.bottom = AREAS[spriteRow].bottom;
-  primary.drawSurface(screen.buttonsSurface, srcRect, AREAS[i].left, AREAS[i].top);
-  screen.leaveState = 0;
-  Sleep(BUTTON_PRESS_MS);
-  screen.chosenButton = (i + 1) | 0;
-  return 0;
+    G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+    const srcRect = new Rect();                    // stack-local SDK struct
+    srcRect.left = AREAS[spriteRow].left;
+    srcRect.top = AREAS[spriteRow].top;
+    srcRect.right = AREAS[spriteRow].right;
+    srcRect.bottom = AREAS[spriteRow].bottom;
+    primary.drawSurface(screen.buttonsSurface, srcRect, AREAS[i].left, AREAS[i].top);
+    screen.leaveState = 0;
+    Sleep(BUTTON_PRESS_MS);
+    screen.chosenButton = (i + 1) | 0;
+    return 0;
 }
 
 /**
@@ -782,32 +782,32 @@ function pressButtonAndLeaveLobby(screen: CStartNetScreen, i: number, primary: S
  * Split from: CStartNetScreen.handleMouseDown (sub_435f75).
  */
 function clickSortHeader(gameList: CGameList, headerX: number, mouseY: number): number {
-  // sort mode buttons
-  if (headerX >= SORT_HOST_HEADER.left && headerX <= SORT_HOST_HEADER.right && mouseY >= SORT_HOST_HEADER.top && mouseY <= SORT_HOST_HEADER.bottom) {
-    G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-    if (gameList.getSortMode() !== GAME_SORT.HOST_LOCATION) {
-      gameList.setSortMode(GAME_SORT.HOST_LOCATION);
-    } else {
-      gameList.setSortMode(GAME_SORT.HOST_NAME);
+    // sort mode buttons
+    if (headerX >= SORT_HOST_HEADER.left && headerX <= SORT_HOST_HEADER.right && mouseY >= SORT_HOST_HEADER.top && mouseY <= SORT_HOST_HEADER.bottom) {
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        if (gameList.getSortMode() !== GAME_SORT.HOST_LOCATION) {
+            gameList.setSortMode(GAME_SORT.HOST_LOCATION);
+        } else {
+            gameList.setSortMode(GAME_SORT.HOST_NAME);
+        }
+        return 0;
     }
-    return 0;
-  }
-  // The rows of this column show "(players/max) mapName": the sort key is CGameSessionInfo.mapName, never the player
-  // count.
-  if (headerX >= SORT_MAP_HEADER.left && headerX <= SORT_MAP_HEADER.right && mouseY >= SORT_MAP_HEADER.top && mouseY <= SORT_MAP_HEADER.bottom) {
+    // The rows of this column show "(players/max) mapName": the sort key is CGameSessionInfo.mapName, never the player
+    // count.
+    if (headerX >= SORT_MAP_HEADER.left && headerX <= SORT_MAP_HEADER.right && mouseY >= SORT_MAP_HEADER.top && mouseY <= SORT_MAP_HEADER.bottom) {
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        gameList.setSortMode(GAME_SORT.MAP_NAME);
+        return 0;
+    }
+    if (headerX >= SORT_OPTION_HEADER.left && headerX <= SORT_OPTION_HEADER.right && mouseY >= SORT_OPTION_HEADER.top && mouseY <= SORT_OPTION_HEADER.bottom) {
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        gameList.setSortMode(GAME_SORT.GAME_TYPE);
+        return 0;
+    }
+    if (headerX < SORT_DESCRIPTION_HEADER.left || headerX > SORT_DESCRIPTION_HEADER.right || mouseY < SORT_DESCRIPTION_HEADER.top || mouseY > SORT_DESCRIPTION_HEADER.bottom) {
+        return 0;
+    }
     G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-    gameList.setSortMode(GAME_SORT.MAP_NAME);
+    gameList.setSortMode(GAME_SORT.DESCRIPTION);
     return 0;
-  }
-  if (headerX >= SORT_OPTION_HEADER.left && headerX <= SORT_OPTION_HEADER.right && mouseY >= SORT_OPTION_HEADER.top && mouseY <= SORT_OPTION_HEADER.bottom) {
-    G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-    gameList.setSortMode(GAME_SORT.GAME_TYPE);
-    return 0;
-  }
-  if (headerX < SORT_DESCRIPTION_HEADER.left || headerX > SORT_DESCRIPTION_HEADER.right || mouseY < SORT_DESCRIPTION_HEADER.top || mouseY > SORT_DESCRIPTION_HEADER.bottom) {
-    return 0;
-  }
-  G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-  gameList.setSortMode(GAME_SORT.DESCRIPTION);
-  return 0;
 }

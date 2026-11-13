@@ -37,15 +37,15 @@ export class CUnitOrderCommand extends CMovementCommand {
     // Original: sub_4284b0 at 0x4284b0
     /** Constructor (CUnitOrderCommand). */
     initUnitOrderCommand(world: CWorld, target: CMapObject, actor: CCharacter, mode: number): this {
-      this.initMovementCommand(world);
-      setClass(this, CUnitOrderCommand);
-      this.allocArgLists(1, 1, 1);               // 1 actor, 1 target, 1 param
-      const actorId = actor.getObjectId();
-      this.setActorId(0, actorId);
-      const targetId = target.getObjectId();
-      this.setTargetId(0, targetId);
-      this.setParam(0, mode);
-      return this;
+        this.initMovementCommand(world);
+        setClass(this, CUnitOrderCommand);
+        this.allocArgLists(1, 1, 1);               // 1 actor, 1 target, 1 param
+        const actorId = actor.getObjectId();
+        this.setActorId(0, actorId);
+        const targetId = target.getObjectId();
+        this.setTargetId(0, targetId);
+        this.setParam(0, mode);
+        return this;
     }
 
     // Original: sub_429ae0 at 0x429ae0
@@ -55,9 +55,9 @@ export class CUnitOrderCommand extends CMovementCommand {
      * Used by the command factory.
      */
     initUnitOrderCommandDefault(): this {
-      this.initMovementCommandDefault();
-      setClass(this, CUnitOrderCommand);
-      return this;
+        this.initMovementCommandDefault();
+        setClass(this, CUnitOrderCommand);
+        return this;
     }
 
     // Original: sub_428500 at 0x428500
@@ -68,99 +68,99 @@ export class CUnitOrderCommand extends CMovementCommand {
      * target and mode; then the movement runs until the target or actor dies.
      */
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
-        this.actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
-        this.destination = this.world.getObjectById(this.targetId(0)) as CMapObject | 0;
-        this.actionMode = this.param(0) | 0;
-        if (!this.actor) {
-          return 1;
-        }
-        if (!this.destination) {
-          return 1;
-        }
-        if (!this.world.isInNetworkGame()) {
-          const host = this.actor.getHostObject();
-          if (host) {
-            if (host.getKind() === KIND.COP) {
-              return 1;
+        if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
+            this.actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
+            this.destination = this.world.getObjectById(this.targetId(0)) as CMapObject | 0;
+            this.actionMode = this.param(0) | 0;
+            if (!this.actor) {
+                return 1;
             }
-            if (host.getKind() === KIND.CHARACTER) {
-              return 1;
+            if (!this.destination) {
+                return 1;
             }
-          }
-        }
-        if (this.actor.getCurrentCommand() !== 0) {
-          const previous = this.actor.getCurrentCommand() as CUnitOrderCommand;
-          if (previous.getFactoryId() === FACTORY_ID.EXTORT && this.getFactoryId() === FACTORY_ID.EXTORT &&
+            if (!this.world.isInNetworkGame()) {
+                const host = this.actor.getHostObject();
+                if (host) {
+                    if (host.getKind() === KIND.COP) {
+                        return 1;
+                    }
+                    if (host.getKind() === KIND.CHARACTER) {
+                        return 1;
+                    }
+                }
+            }
+            if (this.actor.getCurrentCommand() !== 0) {
+                const previous = this.actor.getCurrentCommand() as CUnitOrderCommand;
+                if (previous.getFactoryId() === FACTORY_ID.EXTORT && this.getFactoryId() === FACTORY_ID.EXTORT &&
               previous.getTargetObject() === this.destination) {
-            // FACTORY_ID.EXTORT is CExtortCommand
-            const attempts = (previous as CExtortCommand).getAttemptCount();
-            (this as CUnitOrderCommand as CExtortCommand).setAttemptCount(attempts);
-          }
-          (this.actor.getCurrentCommand() as CUnitOrderCommand).cancelCommand();
-          this.resumeStepPending = 1;
+                    // FACTORY_ID.EXTORT is CExtortCommand
+                    const attempts = (previous as CExtortCommand).getAttemptCount();
+                    (this as CUnitOrderCommand as CExtortCommand).setAttemptCount(attempts);
+                }
+                (this.actor.getCurrentCommand() as CUnitOrderCommand).cancelCommand();
+                this.resumeStepPending = 1;
+            }
+            this.actor.setCurrentCommand(this);
+            const mode = this.actionMode;
+            switch (mode) {
+                case ORDER_ACTION.ATTACK_TARGET:
+                    this.actor.setOrderTarget(this.destination);
+                    this.actor.setOrderMode(ORDER_MODE.DEFAULT);
+                    break;
+                case ORDER_ACTION.MOVE:
+                case ORDER_ACTION.MOVE_ENGAGE:
+                    this.actor.setOrderTarget(0);
+                    this.actor.setOrderMode(ORDER_MODE.DEFAULT);
+                    break;
+                case ORDER_ACTION.ATTACK:
+                    this.actor.setOrderTarget(this.destination);
+                    this.actor.setOrderMode(ORDER_MODE.PURSUE);
+                    break;
+                case ORDER_ACTION.FRENZY:
+                    this.actor.setOrderTarget(this.destination);
+                    this.actor.setOrderMode(ORDER_MODE.FRENZY);
+                    break;
+            }
         }
-        this.actor.setCurrentCommand(this);
-        const mode = this.actionMode;
-        switch (mode) {
-          case ORDER_ACTION.ATTACK_TARGET:
-            this.actor.setOrderTarget(this.destination);
-            this.actor.setOrderMode(ORDER_MODE.DEFAULT);
-            break;
-          case ORDER_ACTION.MOVE:
-          case ORDER_ACTION.MOVE_ENGAGE:
-            this.actor.setOrderTarget(0);
-            this.actor.setOrderMode(ORDER_MODE.DEFAULT);
-            break;
-          case ORDER_ACTION.ATTACK:
-            this.actor.setOrderTarget(this.destination);
-            this.actor.setOrderMode(ORDER_MODE.PURSUE);
-            break;
-          case ORDER_ACTION.FRENZY:
-            this.actor.setOrderTarget(this.destination);
-            this.actor.setOrderMode(ORDER_MODE.FRENZY);
-            break;
+        const target = this.destination;
+        if (target && target.isAlive() && (this.actor as CCharacter).isAlive()) {
+            return super.onTimerEvent(eventCode);
         }
-      }
-      const target = this.destination;
-      if (target && target.isAlive() && (this.actor as CCharacter).isAlive()) {
-        return super.onTimerEvent(eventCode);
-      }
-      this.finishCommand();
-      return 1;
+        this.finishCommand();
+        return 1;
     }
 
     // Original: sub_4286f0 at 0x4286f0
     /** Queues the command for deletion (WORLD_LIST.DELETE_QUEUE) and clears the actor's current command. */
     finishCommand() {
-      this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
-      (this.actor as CCharacter).setCurrentCommand(0);
+        this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
+        (this.actor as CCharacter).setCurrentCommand(0);
     }
 
     // Original: sub_428711 at 0x428711
     /** Plays the actor's order voice (SOUND_EVENT.ORDER_ACK) when the actor belongs to the local player. */
     onBeforeIssue() {
-      const actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
-      if (!actor) {
-        return;
-      }
-      const owner = actor.getOwner();
-      const localPlayer = this.world.getLocalPlayer();
-      if (owner !== localPlayer) {
-        return;
-      }
-      actor.playEventSound(SOUND_EVENT.ORDER_ACK);
+        const actor = this.world.getObjectById(this.actorId(0)) as CCharacter | 0;
+        if (!actor) {
+            return;
+        }
+        const owner = actor.getOwner();
+        const localPlayer = this.world.getLocalPlayer();
+        if (owner !== localPlayer) {
+            return;
+        }
+        actor.playEventSound(SOUND_EVENT.ORDER_ACK);
     }
 
     // Original: sub_4298e0 at 0x4298e0
     getFactoryId(): number {
-      return FACTORY_ID.UNIT_ORDER;
+        return FACTORY_ID.UNIT_ORDER;
     }
 
     // Original: sub_429930 at 0x429930
     /** Returns the action mode copied from the param list at execute. */
     getActionMode() {
-      return this.actionMode;
+        return this.actionMode;
     }
 
     // Original: sub_4298b0 at 0x4298b0

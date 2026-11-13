@@ -13,8 +13,8 @@ export class CStringTable {
     // Original: sub_466db0 at 0x466db0
     /** Constructor (CStringTable): sets the language (0 English, 1 Spanish, 2 Russian). */
     initStringTable(language: number): this {
-      this.language = language | 0;
-      return this;
+        this.language = language | 0;
+        return this;
     }
 
     // Original: sub_467000 at 0x467000
@@ -25,13 +25,13 @@ export class CStringTable {
      * Original bug: a negative group or index reads outside the tables in the original; here it throws.
      */
     getString(group: number, index: number): string | 0 {
-      if (group >= GAME_TEXT.length) {
-        return NO_TEXT;
-      }
-      const messages = GAME_TEXT[group];
-      if (messages.length <= index) {
-        return NO_TEXT;
-      }
-      return messages[index][this.language] ?? 0;
+        if (group >= GAME_TEXT.length) {
+            return NO_TEXT;
+        }
+        const messages = GAME_TEXT[group];
+        if (messages.length <= index) {
+            return NO_TEXT;
+        }
+        return messages[index][this.language] ?? 0;
     }
 }

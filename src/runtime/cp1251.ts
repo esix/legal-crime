@@ -1,6 +1,6 @@
 // The game's text encoding, Windows-1251 (Cyrillic). Game text in JS is a normal string; files, network packets
 // and the remaining byte buffers hold cp1251 bytes, one per character.
-const DECODER = new TextDecoder('windows-1251');
+const DECODER = new TextDecoder("windows-1251");
 let encodeTable: Map<string, number> | null = null;     // character -> byte
 
 /** cp1251 byte -> character, for measuring and drawing text one byte at a time (host/draw.ts). */
@@ -36,7 +36,7 @@ export function encodeCp1251(text: string): Uint8Array {
     const out = new Uint8Array(text.length);
     for (let i = 0; i < text.length; i++) {
         const b = cp1251Byte(text[i]);
-        if (b < 0) throw new Error('cp1251: no byte for ' + JSON.stringify(text[i]));
+        if (b < 0) throw new Error("cp1251: no byte for " + JSON.stringify(text[i]));
         out[i] = b;
     }
     return out;

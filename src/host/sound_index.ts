@@ -8,7 +8,7 @@ export interface SoundEntry {
     bytes: number;
     fmt: string;
 }
-export const SOUND_SPRITE = 'sounds.ogg';
+export const SOUND_SPRITE = "sounds.ogg";
 export const SOUND_SPRITE_RATE = 22050;
 export const SOUNDS: Record<string, SoundEntry> = {
     "bang.wav": { start: 0, frames: 58600, bytes: 58600, fmt: "01000100225600002256000001000800" },

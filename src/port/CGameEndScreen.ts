@@ -104,27 +104,27 @@ export class CGameEndScreen {
      * maximum.
      */
     initGameEndScreen(startingMoney: number): this {
-      this.chatInput.initTextWidget();
-      this.chatLog.initMsgLog();
-      this.backgroundSurface = 0;
-      this.buttonSurface = 0;
-      this.animSurface = 0;
-      this.palette = 0;
-      this.hoveredButton = -1;
-      this.animFrame = 0;
-      this.animId = -1;
-      this.lastAnimTick = readTickCount() >>> 0;
-      const input = this.chatInput;
-      input.configureTextBox(101, 91, 575, 700, FONT.ARIAL16_BOLD, 10);
-      if (G.app.getCommObject() !== 0) {
-        input.setFocused(1);
-        G.app.setFocusedWidget(input);
-      } else {
-        this.chatInput.setFocused(0);
-      }
-      this.graphMode = GRAPH_MODE.INCOME;
-      this.graphMaxValue = startingMoney | 0;
-      return this;
+        this.chatInput.initTextWidget();
+        this.chatLog.initMsgLog();
+        this.backgroundSurface = 0;
+        this.buttonSurface = 0;
+        this.animSurface = 0;
+        this.palette = 0;
+        this.hoveredButton = -1;
+        this.animFrame = 0;
+        this.animId = -1;
+        this.lastAnimTick = readTickCount() >>> 0;
+        const input = this.chatInput;
+        input.configureTextBox(101, 91, 575, 700, FONT.ARIAL16_BOLD, 10);
+        if (G.app.getCommObject() !== 0) {
+            input.setFocused(1);
+            G.app.setFocusedWidget(input);
+        } else {
+            this.chatInput.setFocused(0);
+        }
+        this.graphMode = GRAPH_MODE.INCOME;
+        this.graphMaxValue = startingMoney | 0;
+        return this;
     }
 
     // Original: sub_43c891 at 0x43c891
@@ -136,13 +136,13 @@ export class CGameEndScreen {
      * the text box is chatInput (destructTextBox).
      */
     destroyGameEndScreen() {
-      G.app.setFocusedWidget(0);
-      this.backgroundSurface = 0;
-      this.buttonSurface = 0;
-      this.animSurface = 0;
-      setCdMusicMode(MUSIC_MODE.MENU, 1);
-      this.chatLog.clearMessages();
-      this.chatInput.destructTextBox();
+        G.app.setFocusedWidget(0);
+        this.backgroundSurface = 0;
+        this.buttonSurface = 0;
+        this.animSurface = 0;
+        setCdMusicMode(MUSIC_MODE.MENU, 1);
+        this.chatLog.clearMessages();
+        this.chatInput.destructTextBox();
     }
 
     // Original: sub_43c930 at 0x43c930
@@ -153,32 +153,32 @@ export class CGameEndScreen {
      * Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned 0.
      */
     openScreen(): 0 | 1 {
-      if (G.app.isGameWon()) {
-        setCdMusicMode(MUSIC_MODE.VICTORY, 1);
-        if (G.app.getCommObject() === 0) {
-          const config = G.app.getConfig();
-          config.setCurrentEpisode((config.getCurrentEpisode() + 1) | 0);
-          const highest = config.getHighestEpisode();
-          const current = config.getCurrentEpisode();
-          if ((highest | 0) < (current | 0)) {
-            config.setHighestEpisode(config.getCurrentEpisode());
-          }
-          config.saveConfigFile(CONFIG_FILE_PATH);
+        if (G.app.isGameWon()) {
+            setCdMusicMode(MUSIC_MODE.VICTORY, 1);
+            if (G.app.getCommObject() === 0) {
+                const config = G.app.getConfig();
+                config.setCurrentEpisode((config.getCurrentEpisode() + 1) | 0);
+                const highest = config.getHighestEpisode();
+                const current = config.getCurrentEpisode();
+                if ((highest | 0) < (current | 0)) {
+                    config.setHighestEpisode(config.getCurrentEpisode());
+                }
+                config.saveConfigFile(CONFIG_FILE_PATH);
+            }
+        } else {
+            setCdMusicMode(MUSIC_MODE.DEFEAT, 1);
         }
-      } else {
-        setCdMusicMode(MUSIC_MODE.DEFEAT, 1);
-      }
-      // (loadSurfaces' success value is a stale stack value in the original, nonzero on every path here; see the
-      // note there.)
-      if (!this.loadSurfaces()) {
-        return 0;
-      }
-      if (G.app.isGameWon()) {
-        playGameSound(MENU_SOUND.WIN_EFFECT, 0);
-      } else {
-        playGameSound(MENU_SOUND.LOSE_EFFECT, 0);
-      }
-      return 1;
+        // (loadSurfaces' success value is a stale stack value in the original, nonzero on every path here; see the
+        // note there.)
+        if (!this.loadSurfaces()) {
+            return 0;
+        }
+        if (G.app.isGameWon()) {
+            playGameSound(MENU_SOUND.WIN_EFFECT, 0);
+        } else {
+            playGameSound(MENU_SOUND.LOSE_EFFECT, 0);
+        }
+        return 1;
     }
 
     // Original: sub_43cab5 at 0x43cab5
@@ -188,35 +188,35 @@ export class CGameEndScreen {
      * They go into backgroundSurface / buttonSurface / animSurface.
      */
     loadSurfaces(): 0 | 1 {
-      if (G.app.isGameWon()) {
-        this.backgroundSurface = loadPictureSurface("Pics\\GameWin.bmp");
-      } else {
-        this.backgroundSurface = loadPictureSurface("Pics\\GameOver.bmp");
-      }
-      if (this.backgroundSurface !== 0) {
         if (G.app.isGameWon()) {
-          this.buttonSurface = loadPictureSurface("Pics\\GameWinB.bmp");
+            this.backgroundSurface = loadPictureSurface("Pics\\GameWin.bmp");
         } else {
-          this.buttonSurface = loadPictureSurface("Pics\\GameOvBu.bmp");
+            this.backgroundSurface = loadPictureSurface("Pics\\GameOver.bmp");
         }
-        const btnSurf = this.buttonSurface;
-        if (btnSurf !== 0) {
-          if (G.app.isGameWon()) {
-            this.animSurface = loadPictureSurface("Pics\\GameWinA.bmp");
-          } else {
-            this.animSurface = loadPictureSurface("Pics\\GameOvAn.bmp");
-          }
-          if (this.animSurface !== 0) {
-            // The original returns a stale, never-written stack value here. The only caller that reads the result
-            // (openScreen) just tests it against 0, and on every path through openScreen that stack slot holds a
-            // nonzero value left by earlier calls. So 1 reproduces the only test made
-            // on it.
-            return 1;
-          }
+        if (this.backgroundSurface !== 0) {
+            if (G.app.isGameWon()) {
+                this.buttonSurface = loadPictureSurface("Pics\\GameWinB.bmp");
+            } else {
+                this.buttonSurface = loadPictureSurface("Pics\\GameOvBu.bmp");
+            }
+            const btnSurf = this.buttonSurface;
+            if (btnSurf !== 0) {
+                if (G.app.isGameWon()) {
+                    this.animSurface = loadPictureSurface("Pics\\GameWinA.bmp");
+                } else {
+                    this.animSurface = loadPictureSurface("Pics\\GameOvAn.bmp");
+                }
+                if (this.animSurface !== 0) {
+                    // The original returns a stale, never-written stack value here. The only caller that reads the result
+                    // (openScreen) just tests it against 0, and on every path through openScreen that stack slot holds a
+                    // nonzero value left by earlier calls. So 1 reproduces the only test made
+                    // on it.
+                    return 1;
+                }
+            }
         }
-      }
-      appendErrorLog("Couldn't load bitmap", 0);
-      return 0;
+        appendErrorLog("Couldn't load bitmap", 0);
+        return 0;
     }
 
     // Original: sub_43ccd0 at 0x43ccd0
@@ -230,46 +230,46 @@ export class CGameEndScreen {
      * original draws one says where and how.
      */
     drawScreen() {
-      const backBuffer = G.app.getBackBuffer();
-      const commObj = G.app.getCommObject();
-      const stats = G.app.getStats();
-      if (commObj !== 0) {
+        const backBuffer = G.app.getBackBuffer();
+        const commObj = G.app.getCommObject();
+        const stats = G.app.getStats();
+        if (commObj !== 0) {
         // Drop the game packets that are still queued.
-        for (let packet = commObj.receiveGamePacket(); packet !== 0; packet = commObj.receiveGamePacket()) {
-          packet.destroy(1);
+            for (let packet = commObj.receiveGamePacket(); packet !== 0; packet = commObj.receiveGamePacket()) {
+                packet.destroy(1);
+            }
         }
-      }
-      const srcRect = new Rect();
-      srcRect.left = 0;
-      srcRect.top = 0;
-      srcRect.right = SCREEN_W;
-      srcRect.bottom = SCREEN_H;
-      if (backBuffer === 0) {
-        return;
-      }
-      if (this.backgroundSurface === 0) {
-        return;
-      }
-      if (this.buttonSurface === 0) {
-        return;
-      }
-      backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
-      if (this.hoveredButton === 0) {
+        const srcRect = new Rect();
         srcRect.left = 0;
         srcRect.top = 0;
-        srcRect.right = 283;
-        srcRect.bottom = BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, srcRect, EXIT_BUTTON.left, EXIT_BUTTON.top);
-      }
-      this.drawEndAnimation(backBuffer, srcRect);
-      this.drawGraphTabs(backBuffer, srcRect);
-      this.chatInput.draw();
-      const text = emptyGameEndText();
-      this.drawMessageLog(text, commObj);
-      // the original: ARIAL24_BOLD yellow, centred on x 400 at y 105, at most 790 wide
-      text.title = G.app.getGameEndText();
-      this.drawHistoryGraph(backBuffer, stats, commObj, text);
-      showGameEndText(text);
+        srcRect.right = SCREEN_W;
+        srcRect.bottom = SCREEN_H;
+        if (backBuffer === 0) {
+            return;
+        }
+        if (this.backgroundSurface === 0) {
+            return;
+        }
+        if (this.buttonSurface === 0) {
+            return;
+        }
+        backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
+        if (this.hoveredButton === 0) {
+            srcRect.left = 0;
+            srcRect.top = 0;
+            srcRect.right = 283;
+            srcRect.bottom = BUTTON_HEIGHT;
+            backBuffer.drawSurface(this.buttonSurface, srcRect, EXIT_BUTTON.left, EXIT_BUTTON.top);
+        }
+        this.drawEndAnimation(backBuffer, srcRect);
+        this.drawGraphTabs(backBuffer, srcRect);
+        this.chatInput.draw();
+        const text = emptyGameEndText();
+        this.drawMessageLog(text, commObj);
+        // the original: ARIAL24_BOLD yellow, centred on x 400 at y 105, at most 790 wide
+        text.title = G.app.getGameEndText();
+        this.drawHistoryGraph(backBuffer, stats, commObj, text);
+        showGameEndText(text);
     }
 
     /**
@@ -280,64 +280,64 @@ export class CGameEndScreen {
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 1.
      */
     private drawEndAnimation(backBuffer: Surface, srcRect: Rect) {
-      if (this.animId === -1) {
-        if (G.app.isGameWon()) {
-          const tickMod = (readTickCount() | 0) % 10;
-          if (tickMod > 3) {
-            this.animId = (readTickCount() | 0) % 3;
-            srcRect.left = 0;
-            srcRect.top = Math.imul(this.animId, 100);
-            srcRect.right = 100;
-            srcRect.bottom = (srcRect.top + 100) | 0;
-            const animPos = GAME_END_RECTS[3 + this.animId];
-            backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
-            this.lastAnimTick = readTickCount() >>> 0;
-            this.animFrame = 0;
-          }
-        } else {
-          this.animId = 0;
-          srcRect.left = 0;
-          srcRect.top = 0;
-          srcRect.right = 30;
-          srcRect.bottom = 40;
-          backBuffer.drawSurface(this.animSurface, srcRect, 750, 470);
-          this.lastAnimTick = readTickCount() >>> 0;
-          this.animFrame = 0;
-        }
-      } else {
-        const tick = readTickCount();
-        if ((tick | 0) > ((this.lastAnimTick + 250) | 0)) {
-          this.animFrame = (this.animFrame + 1) | 0;
-          if (this.animFrame > 5) {
+        if (this.animId === -1) {
             if (G.app.isGameWon()) {
-              this.animId = -1;
+                const tickMod = (readTickCount() | 0) % 10;
+                if (tickMod > 3) {
+                    this.animId = (readTickCount() | 0) % 3;
+                    srcRect.left = 0;
+                    srcRect.top = Math.imul(this.animId, 100);
+                    srcRect.right = 100;
+                    srcRect.bottom = (srcRect.top + 100) | 0;
+                    const animPos = GAME_END_RECTS[3 + this.animId];
+                    backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
+                    this.lastAnimTick = readTickCount() >>> 0;
+                    this.animFrame = 0;
+                }
             } else {
-              this.animFrame = 0;
+                this.animId = 0;
+                srcRect.left = 0;
+                srcRect.top = 0;
+                srcRect.right = 30;
+                srcRect.bottom = 40;
+                backBuffer.drawSurface(this.animSurface, srcRect, 750, 470);
+                this.lastAnimTick = readTickCount() >>> 0;
+                this.animFrame = 0;
             }
-          }
-          this.lastAnimTick = readTickCount() >>> 0;
-        }
-        if (this.animId > -1) {
-          if (G.app.isGameWon()) {
-            if (this.animFrame === 3) {
-              srcRect.left = 400;
-            } else {
-              srcRect.left = Math.imul(this.animFrame, 100);
+        } else {
+            const tick = readTickCount();
+            if ((tick | 0) > ((this.lastAnimTick + 250) | 0)) {
+                this.animFrame = (this.animFrame + 1) | 0;
+                if (this.animFrame > 5) {
+                    if (G.app.isGameWon()) {
+                        this.animId = -1;
+                    } else {
+                        this.animFrame = 0;
+                    }
+                }
+                this.lastAnimTick = readTickCount() >>> 0;
             }
-            srcRect.top = Math.imul(this.animId, 100);
-            srcRect.right = (srcRect.left + 100) | 0;
-            srcRect.bottom = (srcRect.top + 100) | 0;
-            const animPos = GAME_END_RECTS[3 + this.animId];
-            backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
-          } else {
-            srcRect.left = Math.imul(this.animFrame, 30);
-            srcRect.top = 0;
-            srcRect.right = (srcRect.left + 30) | 0;
-            srcRect.bottom = 40;
-            backBuffer.drawSurface(this.animSurface, srcRect, 750, 470);
-          }
+            if (this.animId > -1) {
+                if (G.app.isGameWon()) {
+                    if (this.animFrame === 3) {
+                        srcRect.left = 400;
+                    } else {
+                        srcRect.left = Math.imul(this.animFrame, 100);
+                    }
+                    srcRect.top = Math.imul(this.animId, 100);
+                    srcRect.right = (srcRect.left + 100) | 0;
+                    srcRect.bottom = (srcRect.top + 100) | 0;
+                    const animPos = GAME_END_RECTS[3 + this.animId];
+                    backBuffer.drawSurface(this.animSurface, srcRect, animPos.left, animPos.top);
+                } else {
+                    srcRect.left = Math.imul(this.animFrame, 30);
+                    srcRect.top = 0;
+                    srcRect.right = (srcRect.left + 30) | 0;
+                    srcRect.bottom = 40;
+                    backBuffer.drawSurface(this.animSurface, srcRect, 750, 470);
+                }
+            }
         }
-      }
     }
 
     /**
@@ -347,24 +347,24 @@ export class CGameEndScreen {
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 2.
      */
     private drawGraphTabs(backBuffer: Surface, srcRect: Rect) {
-      const tabMode = this.graphMode;
-      if (tabMode === GRAPH_MODE.INCOME) {
-        srcRect.left = 0;
-        srcRect.top = 84;
-        srcRect.right = 267;
-        srcRect.bottom = 110;
-      } else if (tabMode === GRAPH_MODE.CASH) {
-        srcRect.left = 0;
-        srcRect.top = 110;
-        srcRect.right = 267;
-        srcRect.bottom = 136;
-      } else if (tabMode === GRAPH_MODE.UNITS) {
-        srcRect.left = 0;
-        srcRect.top = 136;
-        srcRect.right = 267;
-        srcRect.bottom = 162;
-      }
-      backBuffer.drawSurface(this.buttonSurface, srcRect, 40, 145);
+        const tabMode = this.graphMode;
+        if (tabMode === GRAPH_MODE.INCOME) {
+            srcRect.left = 0;
+            srcRect.top = 84;
+            srcRect.right = 267;
+            srcRect.bottom = 110;
+        } else if (tabMode === GRAPH_MODE.CASH) {
+            srcRect.left = 0;
+            srcRect.top = 110;
+            srcRect.right = 267;
+            srcRect.bottom = 136;
+        } else if (tabMode === GRAPH_MODE.UNITS) {
+            srcRect.left = 0;
+            srcRect.top = 136;
+            srcRect.right = 267;
+            srcRect.bottom = 162;
+        }
+        backBuffer.drawSurface(this.buttonSurface, srcRect, 40, 145);
     }
 
     /**
@@ -377,30 +377,30 @@ export class CGameEndScreen {
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 3.
      */
     private drawMessageLog(text: GameEndText, commObj: GameCommunication | 0) {
-      const msgLog = this.chatLog;
-      msgLog.expireOldMessages();
-      let msg = msgLog.iterateMessages(1);
-      while (msg !== null) {
-        const cur = msg.text;
-        // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
-        switch (msg.kind) {
-          case MESSAGE_KIND.CHAT:
-            text.log.push({ text: cur, tone: "chat" });   // green
-            break;
-          case MESSAGE_KIND.DEFEAT:
-          case MESSAGE_KIND.VICTORY:
-          case MESSAGE_KIND.ELIMINATED:
-            text.log.push({ text: cur, tone: "alert" });  // red
-            break;
-          default:                                      // INFO, WARNING and unknown kinds
-            text.log.push({ text: cur, tone: "info" });   // yellow
-            break;
+        const msgLog = this.chatLog;
+        msgLog.expireOldMessages();
+        let msg = msgLog.iterateMessages(1);
+        while (msg !== null) {
+            const cur = msg.text;
+            // The text colour by message kind (an int32: CMessageLogEntry stores kind | 0).
+            switch (msg.kind) {
+                case MESSAGE_KIND.CHAT:
+                    text.log.push({ text: cur, tone: "chat" });   // green
+                    break;
+                case MESSAGE_KIND.DEFEAT:
+                case MESSAGE_KIND.VICTORY:
+                case MESSAGE_KIND.ELIMINATED:
+                    text.log.push({ text: cur, tone: "alert" });  // red
+                    break;
+                default:                                      // INFO, WARNING and unknown kinds
+                    text.log.push({ text: cur, tone: "info" });   // yellow
+                    break;
+            }
+            msg = msgLog.iterateMessages(0);
         }
-        msg = msgLog.iterateMessages(0);
-      }
-      if (commObj !== 0) {
-        text.chatLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0) || "";   // "Message:"
-      }
+        if (commObj !== 0) {
+            text.chatLabel = G.stringTable.getString(TEXT_GROUP.GAME_END, 0) || "";   // "Message:"
+        }
     }
 
     /**
@@ -411,36 +411,36 @@ export class CGameEndScreen {
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), part 4.
      */
     private drawHistoryGraph(backBuffer: Surface, stats: CAppStats, commObj: GameCommunication | 0, text: GameEndText) {
-      const { graphMin, graphMax } = this.graphValueRange(stats);
-      this.drawGraphAxis(backBuffer, graphMin, graphMax, text);
-      const maxD = graphMax;                            // double max
-      const minD = graphMin;                            // double min
-      const rangeD = graphMax - graphMin;               // double range (max - min)
-      this.drawGraphZeroLine(backBuffer, graphMin, graphMax, minD, maxD, text);
-      let cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
-      if (cur >= 0) {
-        const startY = this.graphStartY(minD, rangeD);
-        const hasComm = commObj !== 0;
-        // legend row y
-        let legendY = (Math.imul(cur, 15) + 187) | 0;
-        do {
-          this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD, text);
-          if (hasComm) {
-            const pingPlayer = stats.getPlayer(cur);
-            // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
-            // slot lookup compares the slot ids' low byte with the low byte of the player's heap address.
-            // Divergence: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids start
-            // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
-            const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
-            if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
-              // the original: ARIAL16_BOLD yellow at x 700 from y 0, 15 apart, at most 90 wide
-              text.connected.push(stats.getPlayerName(cur));
-            }
-          }
-          legendY = (legendY - 15) | 0;
-          cur = (cur - 1) | 0;
-        } while (cur >= 0);
-      }
+        const { graphMin, graphMax } = this.graphValueRange(stats);
+        this.drawGraphAxis(backBuffer, graphMin, graphMax, text);
+        const maxD = graphMax;                            // double max
+        const minD = graphMin;                            // double min
+        const rangeD = graphMax - graphMin;               // double range (max - min)
+        this.drawGraphZeroLine(backBuffer, graphMin, graphMax, minD, maxD, text);
+        let cur = (stats.getCounter(STATS_COUNTER.PLAYER_COUNT) - 1) | 0;
+        if (cur >= 0) {
+            const startY = this.graphStartY(minD, rangeD);
+            const hasComm = commObj !== 0;
+            // legend row y
+            let legendY = (Math.imul(cur, 15) + 187) | 0;
+            do {
+                this.drawPlayerLine(backBuffer, stats, cur, legendY, startY, minD, rangeD, text);
+                if (hasComm) {
+                    const pingPlayer = stats.getPlayer(cur);
+                    // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so the
+                    // slot lookup compares the slot ids' low byte with the low byte of the player's heap address.
+                    // Divergence: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids start
+                    // at 1, so a player matches no slot. The stats table's -1 marker passes through as in the original.
+                    const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
+                    if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
+                        // the original: ARIAL16_BOLD yellow at x 700 from y 0, 15 apart, at most 90 wide
+                        text.connected.push(stats.getPlayerName(cur));
+                    }
+                }
+                legendY = (legendY - 15) | 0;
+                cur = (cur - 1) | 0;
+            } while (cur >= 0);
+        }
     }
 
     /**
@@ -449,52 +449,52 @@ export class CGameEndScreen {
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
      */
     private graphValueRange(stats: CAppStats) {
-      let graphMin = 0;
-      let graphMax = 10;
-      // the starting range (any other mode keeps 0..10)
-      {
-        const rangeMode = this.graphMode;
-        if (rangeMode === GRAPH_MODE.INCOME) {
-          graphMin = INCOME_GRAPH_MIN;
-          graphMax = 0;
-        } else if (rangeMode === GRAPH_MODE.CASH) {
-          graphMin = 0;
-          const maxValue = this.graphMaxValue;
-          if (maxValue > 0) {
-            graphMax = maxValue;
-          } else {
-            graphMax = DEFAULT_CASH_GRAPH_MAX;
-          }
-        } else if (rangeMode === GRAPH_MODE.UNITS) {
-          graphMin = 0;
-          graphMax = 5;
-        }
-      }
-      // widened to every sample of every player (the getter is called again for each test and store)
-      let cur = 0;
-      while ((stats.getCounter(STATS_COUNTER.PLAYER_COUNT) | 0) > cur) {
-        let sample = 0;
-        while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
-          const scanMode = this.graphMode;
-          if (scanMode === GRAPH_MODE.INCOME || scanMode === GRAPH_MODE.CASH || scanMode === GRAPH_MODE.UNITS) {
-            if ((sampleOf(stats, scanMode, cur, sample) | 0) < graphMin) {
-              graphMin = sampleOf(stats, scanMode, cur, sample);
+        let graphMin = 0;
+        let graphMax = 10;
+        // the starting range (any other mode keeps 0..10)
+        {
+            const rangeMode = this.graphMode;
+            if (rangeMode === GRAPH_MODE.INCOME) {
+                graphMin = INCOME_GRAPH_MIN;
+                graphMax = 0;
+            } else if (rangeMode === GRAPH_MODE.CASH) {
+                graphMin = 0;
+                const maxValue = this.graphMaxValue;
+                if (maxValue > 0) {
+                    graphMax = maxValue;
+                } else {
+                    graphMax = DEFAULT_CASH_GRAPH_MAX;
+                }
+            } else if (rangeMode === GRAPH_MODE.UNITS) {
+                graphMin = 0;
+                graphMax = 5;
             }
-            if ((sampleOf(stats, scanMode, cur, sample) | 0) > graphMax) {
-              graphMax = sampleOf(stats, scanMode, cur, sample);
+        }
+        // widened to every sample of every player (the getter is called again for each test and store)
+        let cur = 0;
+        while ((stats.getCounter(STATS_COUNTER.PLAYER_COUNT) | 0) > cur) {
+            let sample = 0;
+            while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
+                const scanMode = this.graphMode;
+                if (scanMode === GRAPH_MODE.INCOME || scanMode === GRAPH_MODE.CASH || scanMode === GRAPH_MODE.UNITS) {
+                    if ((sampleOf(stats, scanMode, cur, sample) | 0) < graphMin) {
+                        graphMin = sampleOf(stats, scanMode, cur, sample);
+                    }
+                    if ((sampleOf(stats, scanMode, cur, sample) | 0) > graphMax) {
+                        graphMax = sampleOf(stats, scanMode, cur, sample);
+                    }
+                }
+                sample = (sample + 1) | 0;
             }
-          }
-          sample = (sample + 1) | 0;
+            cur = (cur + 1) | 0;
         }
-        cur = (cur + 1) | 0;
-      }
-      {
-        const minPlus5 = (graphMin + 5) | 0;
-        if (minPlus5 > graphMax) {
-          graphMax = minPlus5;
+        {
+            const minPlus5 = (graphMin + 5) | 0;
+            if (minPlus5 > graphMax) {
+                graphMax = minPlus5;
+            }
         }
-      }
-      return { graphMin, graphMax };
+        return { graphMin, graphMax };
     }
 
     /**
@@ -506,9 +506,9 @@ export class CGameEndScreen {
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
      */
     private drawGraphAxis(backBuffer: Surface, graphMin: number, graphMax: number, text: GameEndText) {
-      text.axisMin = format("%ld", graphMin);
-      text.axisMax = format("%ld", graphMax);
-      drawLine(backBuffer, 241, GRAPH.top, 241, GRAPH.bottom, AXIS_COLOR);
+        text.axisMin = format("%ld", graphMin);
+        text.axisMax = format("%ld", graphMax);
+        drawLine(backBuffer, 241, GRAPH.top, 241, GRAPH.bottom, AXIS_COLOR);
     }
 
     /**
@@ -518,28 +518,28 @@ export class CGameEndScreen {
      */
     private drawGraphZeroLine(backBuffer: Surface, graphMin: number, graphMax: number, minD: number, maxD: number,
         text: GameEndText) {
-      if (graphMin < 0 && graphMax > 0) {
+        if (graphMin < 0 && graphMax > 0) {
         // 457.0 - (-min * 280.0) / (max - min)
-        const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
-          div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
-        const zeroLabelY = crtFtol(zeroLabelY80);
-        text.zeroLabelY = zeroLabelY;   // the original: "0" like the axis labels, at y zeroLabelY
-        // 465.0 - (-min * 280.0) / (max - min)
-        const zeroLineY80 = sub(fromDouble(GRAPH.bottom),
-          div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
-        const zeroLineD = toDouble(zeroLineY80);
-        const zeroLineY = crtFtol(zeroLineY80);
-        // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
-        const zeroLineY2 = crtFtolOf(zeroLineD);
-        drawLine(backBuffer, 241, zeroLineY, 490, zeroLineY2, AXIS_COLOR);
-      } else {
-        if (graphMin === 0) {
-          drawLine(backBuffer, 241, GRAPH.bottom, 490, GRAPH.bottom, AXIS_COLOR);
+            const zeroLabelY80 = sub(fromDouble(GRAPH.zeroLabelBaseY),
+                div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
+            const zeroLabelY = crtFtol(zeroLabelY80);
+            text.zeroLabelY = zeroLabelY;   // the original: "0" like the axis labels, at y zeroLabelY
+            // 465.0 - (-min * 280.0) / (max - min)
+            const zeroLineY80 = sub(fromDouble(GRAPH.bottom),
+                div(mul(neg(fromDouble(minD)), fromDouble(GRAPH.height)), sub(fromDouble(maxD), fromDouble(minD))));
+            const zeroLineD = toDouble(zeroLineY80);
+            const zeroLineY = crtFtol(zeroLineY80);
+            // the line's right end rounds the stored double, its left end the 80-bit value (they can differ by one)
+            const zeroLineY2 = crtFtolOf(zeroLineD);
+            drawLine(backBuffer, 241, zeroLineY, 490, zeroLineY2, AXIS_COLOR);
+        } else {
+            if (graphMin === 0) {
+                drawLine(backBuffer, 241, GRAPH.bottom, 490, GRAPH.bottom, AXIS_COLOR);
+            }
+            if (graphMax === 0) {
+                drawLine(backBuffer, 241, GRAPH.top, 490, GRAPH.top, AXIS_COLOR);
+            }
         }
-        if (graphMax === 0) {
-          drawLine(backBuffer, 241, GRAPH.top, 490, GRAPH.top, AXIS_COLOR);
-        }
-      }
     }
 
     /**
@@ -550,24 +550,24 @@ export class CGameEndScreen {
      * Split from: CGameEndScreen.drawScreen (sub_43ccd0), by way of drawHistoryGraph.
      */
     private graphStartY(minD: number, rangeD: number) {
-      let lineY: number;
-      if (this.graphMode === GRAPH_MODE.INCOME) {
-        lineY = toDouble(sub(fromDouble(GRAPH.bottom),
-          div(mul(sub(fromDouble(GRAPH.incomeStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
-      } else if (this.graphMode === GRAPH_MODE.CASH) {
-        lineY = toDouble(sub(fromDouble(GRAPH.bottom),
-          div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
-      } else {
-        lineY = toDouble(sub(fromDouble(GRAPH.bottom),
-          div(mul(sub(fromDouble(GRAPH.unitStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
-      }
-      if (lineY < GRAPH.top) {
-        lineY = GRAPH.top;
-      }
-      if (lineY > GRAPH.bottom) {
-        lineY = GRAPH.bottom;
-      }
-      return crtFtolOf(lineY);
+        let lineY: number;
+        if (this.graphMode === GRAPH_MODE.INCOME) {
+            lineY = toDouble(sub(fromDouble(GRAPH.bottom),
+                div(mul(sub(fromDouble(GRAPH.incomeStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
+        } else if (this.graphMode === GRAPH_MODE.CASH) {
+            lineY = toDouble(sub(fromDouble(GRAPH.bottom),
+                div(mul(sub(fromInt32(this.graphMaxValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
+        } else {
+            lineY = toDouble(sub(fromDouble(GRAPH.bottom),
+                div(mul(sub(fromDouble(GRAPH.unitStartValue), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD))));
+        }
+        if (lineY < GRAPH.top) {
+            lineY = GRAPH.top;
+        }
+        if (lineY > GRAPH.bottom) {
+            lineY = GRAPH.bottom;
+        }
+        return crtFtolOf(lineY);
     }
 
     /**
@@ -577,56 +577,56 @@ export class CGameEndScreen {
      */
     private drawPlayerLine(backBuffer: Surface, stats: CAppStats, player: number, legendY: number, startY: number, minD: number, rangeD: number,
         text: GameEndText) {
-      // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
-      // DC's default opaque white background, so the gaps of dotted and dashed lines are filled with white.
-      let lineStyle: LineStyle;
-      let lineColor = 0;
-      const gapColor = 0xffffff;
-      if (player < 11) {
-        lineStyle = 'solid';
-      } else if (player < 22) {
-        lineStyle = 'dot';
-      } else {
-        lineStyle = 'dash';
-      }
-      const colorIndex = player % 11;
-      if (colorIndex <= 10) {                        // always true: player is 0 or more here
-        lineColor = PLAYER_LINE_COLORS[colorIndex];
-      }
-      // the original: the name in ARIAL14 yellow at (54, legendY - 7), at most 90 wide
-      text.legend.push({ name: stats.getPlayerName(player), y: (legendY - 7) | 0 });
-      drawLine(backBuffer, 145, legendY, 175, legendY, lineColor, lineStyle, gapColor);
-      // The graph is a polyline starting at (242, startY).
-      let penX = 242;
-      let penY = startY;
-      let sample = 0;
-      if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
-        let sampleX = 250;
-        do {
-          const plotMode = this.graphMode;
-          if (plotMode === GRAPH_MODE.INCOME || plotMode === GRAPH_MODE.CASH || plotMode === GRAPH_MODE.UNITS) {
-            const baseY = fromDouble(GRAPH.bottom);  // kept as an 80-bit x87 value
-            const sampleVal = sampleOf(stats, plotMode, player, sample);
-            // 465.0 - (v - min) * 280.0 / range
-            const sampleY80 = sub(baseY,
-              div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
-            let lineY = toDouble(sampleY80);
-            // compared with 185.0 before rounding
-            if (x87Lt(sampleY80, fromDouble(GRAPH.top))) {
-              lineY = GRAPH.top;
-            }
-            if (lineY > GRAPH.bottom) {
-              lineY = GRAPH.bottom;
-            }
-            const sampleY = crtFtolOf(lineY);
-            drawLine(backBuffer, penX, penY, sampleX, sampleY, lineColor, lineStyle, gapColor);
-            penX = sampleX;
-            penY = sampleY;
-          }
-          sampleX = (sampleX + 8) | 0;
-          sample = (sample + 1) | 0;
-        } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
-      }
+        // Player lines: solid for players 0-10, dotted for 11-21, dashed after that. The original draws them with the
+        // DC's default opaque white background, so the gaps of dotted and dashed lines are filled with white.
+        let lineStyle: LineStyle;
+        let lineColor = 0;
+        const gapColor = 0xffffff;
+        if (player < 11) {
+            lineStyle = "solid";
+        } else if (player < 22) {
+            lineStyle = "dot";
+        } else {
+            lineStyle = "dash";
+        }
+        const colorIndex = player % 11;
+        if (colorIndex <= 10) {                        // always true: player is 0 or more here
+            lineColor = PLAYER_LINE_COLORS[colorIndex];
+        }
+        // the original: the name in ARIAL14 yellow at (54, legendY - 7), at most 90 wide
+        text.legend.push({ name: stats.getPlayerName(player), y: (legendY - 7) | 0 });
+        drawLine(backBuffer, 145, legendY, 175, legendY, lineColor, lineStyle, gapColor);
+        // The graph is a polyline starting at (242, startY).
+        let penX = 242;
+        let penY = startY;
+        let sample = 0;
+        if ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample) {
+            let sampleX = 250;
+            do {
+                const plotMode = this.graphMode;
+                if (plotMode === GRAPH_MODE.INCOME || plotMode === GRAPH_MODE.CASH || plotMode === GRAPH_MODE.UNITS) {
+                    const baseY = fromDouble(GRAPH.bottom);  // kept as an 80-bit x87 value
+                    const sampleVal = sampleOf(stats, plotMode, player, sample);
+                    // 465.0 - (v - min) * 280.0 / range
+                    const sampleY80 = sub(baseY,
+                        div(mul(sub(fromInt32(sampleVal), fromDouble(minD)), fromDouble(GRAPH.height)), fromDouble(rangeD)));
+                    let lineY = toDouble(sampleY80);
+                    // compared with 185.0 before rounding
+                    if (x87Lt(sampleY80, fromDouble(GRAPH.top))) {
+                        lineY = GRAPH.top;
+                    }
+                    if (lineY > GRAPH.bottom) {
+                        lineY = GRAPH.bottom;
+                    }
+                    const sampleY = crtFtolOf(lineY);
+                    drawLine(backBuffer, penX, penY, sampleX, sampleY, lineColor, lineStyle, gapColor);
+                    penX = sampleX;
+                    penY = sampleY;
+                }
+                sampleX = (sampleX + 8) | 0;
+                sample = (sample + 1) | 0;
+            } while ((stats.getCounter(STATS_COUNTER.SAMPLE_COLUMN) | 0) > sample);
+        }
     }
 
     // Original: sub_43db50 at 0x43db50
@@ -638,56 +638,56 @@ export class CGameEndScreen {
      * switches the graph mode by x and plays ButtonClick.wav when it changed; returns 0.
      */
     handleMouseDown(x: number, y: number) {
-      const clickX = uint16(x);
-      const clickY = uint16(y);
-      const primarySurf = G.app.getPrimarySurface();
-      const oldMode = this.graphMode;
-      if (clickX >= EXIT_BUTTON.left && clickX <= EXIT_BUTTON.right && clickY >= EXIT_BUTTON.top && clickY <= EXIT_BUTTON.bottom) {
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-        const srcRect = new Rect();
-        srcRect.left = 0;
-        srcRect.top = BUTTON_HEIGHT;
-        srcRect.right = 283;
-        srcRect.bottom = (srcRect.top + BUTTON_HEIGHT) | 0;
-        // hoveredButton is only ever 0 or -1
-        const pressedPos = this.hoveredButton === 0 ? EXIT_BUTTON : EXIT_BUTTON_UNHOVERED_POS;
-        primarySurf.drawSurface(this.buttonSurface, srcRect, pressedPos.left, pressedPos.top);
-        Sleep(BUTTON_PRESS_MS);
-        return 1;
-      }
-      if (clickY <= 144) {
+        const clickX = uint16(x);
+        const clickY = uint16(y);
+        const primarySurf = G.app.getPrimarySurface();
+        const oldMode = this.graphMode;
+        if (clickX >= EXIT_BUTTON.left && clickX <= EXIT_BUTTON.right && clickY >= EXIT_BUTTON.top && clickY <= EXIT_BUTTON.bottom) {
+            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+            const srcRect = new Rect();
+            srcRect.left = 0;
+            srcRect.top = BUTTON_HEIGHT;
+            srcRect.right = 283;
+            srcRect.bottom = (srcRect.top + BUTTON_HEIGHT) | 0;
+            // hoveredButton is only ever 0 or -1
+            const pressedPos = this.hoveredButton === 0 ? EXIT_BUTTON : EXIT_BUTTON_UNHOVERED_POS;
+            primarySurf.drawSurface(this.buttonSurface, srcRect, pressedPos.left, pressedPos.top);
+            Sleep(BUTTON_PRESS_MS);
+            return 1;
+        }
+        if (clickY <= 144) {
+            return 0;
+        }
+        if (clickY >= 170) {
+            return 0;
+        }
+        // (any other mode stays unchanged)
+        const mode = this.graphMode;
+        if (mode === GRAPH_MODE.INCOME || mode === GRAPH_MODE.CASH) {
+            if (mode === GRAPH_MODE.INCOME) {
+                if (clickX > 136 && clickX < 206) {
+                    this.graphMode = GRAPH_MODE.CASH;
+                }
+            } else {
+                if (clickX > 40 && clickX < 122) {
+                    this.graphMode = GRAPH_MODE.INCOME;
+                }
+            }
+            if (clickX > 206 && clickX < 300) {
+                this.graphMode = GRAPH_MODE.UNITS;
+            }
+        } else if (mode === GRAPH_MODE.UNITS) {
+            if (clickX > 50 && clickX < 122) {
+                this.graphMode = GRAPH_MODE.INCOME;
+            }
+            if (clickX > 122 && clickX < 204) {
+                this.graphMode = GRAPH_MODE.CASH;
+            }
+        }
+        if (this.graphMode !== oldMode) {
+            G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        }
         return 0;
-      }
-      if (clickY >= 170) {
-        return 0;
-      }
-      // (any other mode stays unchanged)
-      const mode = this.graphMode;
-      if (mode === GRAPH_MODE.INCOME || mode === GRAPH_MODE.CASH) {
-        if (mode === GRAPH_MODE.INCOME) {
-          if (clickX > 136 && clickX < 206) {
-            this.graphMode = GRAPH_MODE.CASH;
-          }
-        } else {
-          if (clickX > 40 && clickX < 122) {
-            this.graphMode = GRAPH_MODE.INCOME;
-          }
-        }
-        if (clickX > 206 && clickX < 300) {
-          this.graphMode = GRAPH_MODE.UNITS;
-        }
-      } else if (mode === GRAPH_MODE.UNITS) {
-        if (clickX > 50 && clickX < 122) {
-          this.graphMode = GRAPH_MODE.INCOME;
-        }
-        if (clickX > 122 && clickX < 204) {
-          this.graphMode = GRAPH_MODE.CASH;
-        }
-      }
-      if (this.graphMode !== oldMode) {
-        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-      }
-      return 0;
     }
 
     // Original: sub_43dcc0 at 0x43dcc0
@@ -698,18 +698,18 @@ export class CGameEndScreen {
      * Sets hoveredButton to 0 over the button, else -1; plays OverButton.wav when entering the button.
      */
     handleMouseMove(x: number, y: number) {
-      let hovered = -1;
-      let coord = uint16(x);
-      if (coord >= EXIT_BUTTON.left && coord <= EXIT_BUTTON.right) {
-        coord = uint16(y);
-        if (coord >= EXIT_BUTTON.top && coord <= EXIT_BUTTON.bottom) {
-          hovered = 0;
+        let hovered = -1;
+        let coord = uint16(x);
+        if (coord >= EXIT_BUTTON.left && coord <= EXIT_BUTTON.right) {
+            coord = uint16(y);
+            if (coord >= EXIT_BUTTON.top && coord <= EXIT_BUTTON.bottom) {
+                hovered = 0;
+            }
         }
-      }
-      if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
-      }
-      this.hoveredButton = hovered;
+        if (hovered !== -1 && this.hoveredButton !== hovered) {
+            G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
+        }
+        this.hoveredButton = hovered;
     }
 
     // Original: sub_43ca14 at 0x43ca14
@@ -720,28 +720,27 @@ export class CGameEndScreen {
      * 0. The box is cleared to "".
      */
     submitChatText(cancel: number) {
-      const commObj = G.app.getCommObject();
-      if (cancel === 0) {
-        const input = this.chatInput;
-        if (cbyte(input.getText(), 0) !== 0 && commObj !== 0) {
-          const packet = new CPacket().initPacket();
-          const chatText = input.getText();
-          const playerName = G.app.getConfig().getPlayerName();
-          packet.writeChatMessage(playerName, chatText as string);
-          if (!commObj.sendPacket(packet)) {
-            packet.destroy(1);
-          }
+        const commObj = G.app.getCommObject();
+        if (cancel === 0) {
+            const input = this.chatInput;
+            if (cbyte(input.getText(), 0) !== 0 && commObj !== 0) {
+                const packet = new CPacket().initPacket();
+                const chatText = input.getText();
+                const playerName = G.app.getConfig().getPlayerName();
+                packet.writeChatMessage(playerName, chatText as string);
+                if (!commObj.sendPacket(packet)) {
+                    packet.destroy(1);
+                }
+            }
         }
-      }
-      this.chatInput.setText("");
+        this.chatInput.setText("");
     }
 
     // Original: sub_43ccb0 at 0x43ccb0
     /** Appends a MESSAGE_KIND.CHAT message to the screen's message log. */
     addChatMessage(text: string, location: PackedPos) {
-      this.chatLog.addMessage(text, location, MESSAGE_KIND.CHAT);
+        this.chatLog.addMessage(text, location, MESSAGE_KIND.CHAT);
     }
 
 }
-
 

@@ -16,13 +16,13 @@ export class CMarketShareCondition extends CVictoryCondition {
     // Original: sub_463980 at 0x463980
     /** Constructor (CMarketShareCondition). */
     initMarketShareCondition(ownerPlayer: CPlayer | 0, threshold: number, market: number): this {
-      this.initVictoryCondition();
-      setClass(this, CMarketShareCondition);
-      this.player = ownerPlayer;
-      // The threshold is stored as float32
-      this.marketShareThreshold = Math.fround(threshold);
-      this.marketIndex = market | 0;
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CMarketShareCondition);
+        this.player = ownerPlayer;
+        // The threshold is stored as float32
+        this.marketShareThreshold = Math.fround(threshold);
+        this.marketIndex = market | 0;
+        return this;
     }
 
     // Original: sub_4639b0 at 0x4639b0
@@ -34,19 +34,19 @@ export class CMarketShareCondition extends CVictoryCondition {
      * names.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
-      // The original does not test for NULL here; an empty player list dereferences NULL, ported literally.
-      const playerObj = objList.seek(LIST_OP.FIRST, 0) as CPlayer;
-      const shareOut = playerObj.getMarketShare(this.marketIndex);
-      if (this.marketShareThreshold < shareOut) {
-        return 1;
-      }
-      return 0;
+        const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
+        // The original does not test for NULL here; an empty player list dereferences NULL, ported literally.
+        const playerObj = objList.seek(LIST_OP.FIRST, 0) as CPlayer;
+        const shareOut = playerObj.getMarketShare(this.marketIndex);
+        if (this.marketShareThreshold < shareOut) {
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_463a07 at 0x463a07
     /** Always returns 1; the player is not read. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      return 1;
+        return 1;
     }
 }

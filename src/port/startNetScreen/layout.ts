@@ -9,30 +9,30 @@
 // its clicks sort (x from 189, drawSessionRows), only partly over row 13's rectangle, "Описание" (description) over
 // row 15, none over row 14.
 export const AREAS = [
-  { left: 35, top: 539, right: 234, bottom: 581 },    // 0: button 0
-  { left: 301, top: 539, right: 500, bottom: 581 },   // 1: button 1
-  { left: 569, top: 539, right: 768, bottom: 581 },   // 2: button 2
-  { left: 36, top: 378, right: 747, bottom: 498 },    // 3: game session list
-  { left: 402, top: 288, right: 600, bottom: 330 },   // 4: sprite, button 0 hovered
-  { left: 402, top: 330, right: 600, bottom: 372 },   // 5: sprite, button 0 pressed
-  { left: 402, top: 414, right: 600, bottom: 456 },   // 6: sprite, button 1 hovered
-  { left: 402, top: 456, right: 600, bottom: 498 },   // 7: sprite, button 1 pressed
-  { left: 402, top: 498, right: 600, bottom: 540 },   // 8: sprite, button 2 hovered
-  { left: 402, top: 540, right: 600, bottom: 582 },   // 9: sprite, button 2 pressed
-  { left: 402, top: 246, right: 600, bottom: 288 },   // 10: sprite, button 0 enabled
-  { left: 35, top: 340, right: 141, bottom: 364 },    // 11: sort header, host/location column
-  { left: 705, top: 340, right: 753, bottom: 364 },   // 12: (not read)
-  { left: 190, top: 340, right: 243, bottom: 364 },   // 13: sort header, map column
-  { left: 322, top: 340, right: 381, bottom: 364 },   // 14: sort header, game option column
-  { left: 409, top: 340, right: 753, bottom: 364 },   // 15: sort header, description column
-  { left: 25, top: 585, right: 775, bottom: 600 },    // 16: ticker strip
-  { left: 402, top: 372, right: 600, bottom: 414 },   // 17: sprite, button 1 enabled
-  { left: 36, top: 155, right: 747, bottom: 275 },    // 18: (not read)
-  { left: 350, top: 0, right: 600, bottom: 210 },     // 19: sprite, open server list panel
-  { left: 114, top: 86, right: 364, bottom: 106 },    // 20: server selector line (click toggles the server list)
-  { left: 120, top: 109, right: 337, bottom: 313 },   // 21: server list
-  { left: 38, top: 121, right: 211, bottom: 301 },    // 22: lobby player list
-  { left: 243, top: 121, right: 764, bottom: 271 },   // 23: chat text
+    { left: 35, top: 539, right: 234, bottom: 581 },    // 0: button 0
+    { left: 301, top: 539, right: 500, bottom: 581 },   // 1: button 1
+    { left: 569, top: 539, right: 768, bottom: 581 },   // 2: button 2
+    { left: 36, top: 378, right: 747, bottom: 498 },    // 3: game session list
+    { left: 402, top: 288, right: 600, bottom: 330 },   // 4: sprite, button 0 hovered
+    { left: 402, top: 330, right: 600, bottom: 372 },   // 5: sprite, button 0 pressed
+    { left: 402, top: 414, right: 600, bottom: 456 },   // 6: sprite, button 1 hovered
+    { left: 402, top: 456, right: 600, bottom: 498 },   // 7: sprite, button 1 pressed
+    { left: 402, top: 498, right: 600, bottom: 540 },   // 8: sprite, button 2 hovered
+    { left: 402, top: 540, right: 600, bottom: 582 },   // 9: sprite, button 2 pressed
+    { left: 402, top: 246, right: 600, bottom: 288 },   // 10: sprite, button 0 enabled
+    { left: 35, top: 340, right: 141, bottom: 364 },    // 11: sort header, host/location column
+    { left: 705, top: 340, right: 753, bottom: 364 },   // 12: (not read)
+    { left: 190, top: 340, right: 243, bottom: 364 },   // 13: sort header, map column
+    { left: 322, top: 340, right: 381, bottom: 364 },   // 14: sort header, game option column
+    { left: 409, top: 340, right: 753, bottom: 364 },   // 15: sort header, description column
+    { left: 25, top: 585, right: 775, bottom: 600 },    // 16: ticker strip
+    { left: 402, top: 372, right: 600, bottom: 414 },   // 17: sprite, button 1 enabled
+    { left: 36, top: 155, right: 747, bottom: 275 },    // 18: (not read)
+    { left: 350, top: 0, right: 600, bottom: 210 },     // 19: sprite, open server list panel
+    { left: 114, top: 86, right: 364, bottom: 106 },    // 20: server selector line (click toggles the server list)
+    { left: 120, top: 109, right: 337, bottom: 313 },   // 21: server list
+    { left: 38, top: 121, right: 211, bottom: 301 },    // 22: lobby player list
+    { left: 243, top: 121, right: 764, bottom: 271 },   // 23: chat text
 ];
 /**
  * The three bottom buttons (rows of AREAS); chosenButton is button + 1, which menuScreens reads as START_NET_RESULT.
@@ -42,9 +42,9 @@ export const START_NET_BUTTON = { JOIN: 0, HOST: 1, BACK: 2 } as const;
  * The rows of AREAS that are source rectangles in buttonsSurface.
  */
 export const BUTTON_SPRITE = {
-  JOIN_HOVER: 4, JOIN_PRESSED: 5, JOIN_ENABLED: 10,
-  HOST_HOVER: 6, HOST_PRESSED: 7, HOST_ENABLED: 17,
-  BACK_HOVER: 8, BACK_PRESSED: 9,
+    JOIN_HOVER: 4, JOIN_PRESSED: 5, JOIN_ENABLED: 10,
+    HOST_HOVER: 6, HOST_PRESSED: 7, HOST_ENABLED: 17,
+    BACK_HOVER: 8, BACK_PRESSED: 9,
 } as const;
 export const SESSION_LIST = AREAS[3];
 export const SORT_HOST_HEADER = AREAS[11];

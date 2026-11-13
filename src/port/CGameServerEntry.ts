@@ -59,11 +59,11 @@ export class CGameServerEntry extends CRefItem {
     // Original: sub_45f290 at 0x45f290
     /** Deleting destructor (CGameServerEntry). */
     destroy(flags: number) {
-            setClass(this, CGameServerEntry);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CGameServerEntry);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
@@ -158,22 +158,22 @@ export class CGameServerEntry extends CRefItem {
      * after deleting the packet.
      */
     refreshHostFromPacket(packet: CDatagram) {
-      // Original bug: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
-      // "" here.
-      const addr = new SockAddrIn();
-      const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };
-      if (!this.resolvesToOwnAddress(addr, hostPort.hostName, hostPort.port)) {
-        return 0;
-      }
-      // the fields are CGameServerEntry's
-      const texts = packet.readServerEntryTexts();
-      this.lastParseOk = texts !== null ? 1 : 0;
-      if (texts !== null) {
-        this.nameText = texts.name;
-        this.commentText = texts.comment;
-        this.entryNumber = int16(texts.number);
-      }
-      packet.destroy(1);
-      return this.lastParseOk;
+        // Original bug: in the original the port and host are uninitialised locals when readServerEntryHost fails; 0 and
+        // "" here.
+        const addr = new SockAddrIn();
+        const hostPort = packet.readServerEntryHost() ?? { port: 0, hostName: "" };
+        if (!this.resolvesToOwnAddress(addr, hostPort.hostName, hostPort.port)) {
+            return 0;
+        }
+        // the fields are CGameServerEntry's
+        const texts = packet.readServerEntryTexts();
+        this.lastParseOk = texts !== null ? 1 : 0;
+        if (texts !== null) {
+            this.nameText = texts.name;
+            this.commentText = texts.comment;
+            this.entryNumber = int16(texts.number);
+        }
+        packet.destroy(1);
+        return this.lastParseOk;
     }
 }

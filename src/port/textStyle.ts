@@ -90,10 +90,10 @@ export function fontClass(fontIndex: number): string {
  * one of showShadowedTextAligned.
  */
 export function showShadowedText(text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
-    let align: 'left' | 'center' = 'left';
+    let align: "left" | "center" = "left";
     if (colorIndex >= ALIGN_CENTER) {
         colorIndex -= ALIGN_CENTER;
-        align = 'center';
+        align = "center";
     }
     const COLORS = [0x00ff00, 0x4a4ad6, 0x7bf7ff, 0xc6ef8c, 0x184252];   // TEXT_COLOR, as COLORREFs
     showLabel({ text: cString(text as CText), x, y, width: maxWidth, font: fontClass(fontIndex),
@@ -111,13 +111,13 @@ export function showShadowedText(text: CText | 0, x: number, y: number, maxWidth
  * colorIndex an ALIGNED_TEXT_COLOR (above); this colour table is not the one of showShadowedText.
  */
 export function showShadowedTextAligned(text: CText | 0, x: number, y: number, maxWidth: number, fontIndex: number, colorIndex: number): void {
-    let align: 'left' | 'center' | 'right' = 'left';
+    let align: "left" | "center" | "right" = "left";
     if (fontIndex >= ALIGN_RIGHT) {
         fontIndex -= ALIGN_RIGHT;
-        align = 'right';
+        align = "right";
     } else if (fontIndex >= ALIGN_CENTER) {
         fontIndex -= ALIGN_CENTER;
-        align = 'center';
+        align = "center";
     }
     const COLORS = [0x00ff00, 0x0000ff, 0x00ffff, 0xff0000, 0x184252, 0x184252];   // ALIGNED_TEXT_COLOR, as COLORREFs
     showLabel({ text: cString(text as CText), x, y, width: maxWidth, font: fontClass(fontIndex),

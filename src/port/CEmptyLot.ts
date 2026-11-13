@@ -16,9 +16,9 @@ export class CEmptyLot extends CStaticObject {
     // Original: sub_420940 at 0x420940
     /** Constructor (CEmptyLot). */
     initEmptyLot(world: CWorld, packedPos: PackedPos): this {
-      this.initStaticObject(world, packedPos);
-      setClass(this, CEmptyLot);
-      return this;
+        this.initStaticObject(world, packedPos);
+        setClass(this, CEmptyLot);
+        return this;
     }
 
     // Original: sub_430280 at 0x430280
@@ -28,40 +28,40 @@ export class CEmptyLot extends CStaticObject {
      * Deserialisation constructor.
      */
     initEmptyLotDefault(): this {
-      this.initStaticObjectDefault();
-      setClass(this, CEmptyLot);
-      return this;
+        this.initStaticObjectDefault();
+        setClass(this, CEmptyLot);
+        return this;
     }
 
     // Original: sub_409430 at 0x409430
     getKind() {
-      return KIND.EMPTY_LOT;
+        return KIND.EMPTY_LOT;
     }
 
     // Original: sub_409450 at 0x409450
     /** The "FRPL" tag. */
     getSaveTag() {
-      return MAP_OBJECT_TAG_FREE_LOT;
+        return MAP_OBJECT_TAG_FREE_LOT;
     }
 
     // Original: sub_409460 at 0x409460
     /** shiftHeld is never read. */
     drawInfoPanel(surface: CTileSet, shiftHeld: number) {
-      clearLargeHudButtons();
-      // CEmptyLotSprite overrides getSpriteId.
-      const spriteId = this.getSpriteId();
-      surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
+        clearLargeHudButtons();
+        // CEmptyLotSprite overrides getSpriteId.
+        const spriteId = this.getSpriteId();
+        surface.drawSprite(int16(spriteId), HUD_PORTRAIT.X, HUD_PORTRAIT.Y, -1);
     }
 
     // Original: sub_420a70 at 0x420a70
     getFootprintSize() {
-      return 1;
+        return 1;
     }
 
     // Original: sub_420a80 at 0x420a80
     /** Sprite index. */
     getSpriteId() {
-      return BUILDING_PORTRAIT.GROUND;
+        return BUILDING_PORTRAIT.GROUND;
     }
 }
 

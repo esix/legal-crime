@@ -17,32 +17,32 @@
  * already written.)
  */
 export function spreadVisibility(visGrid: Uint8Array, probeGrid: Uint8Array, radius: number): void {
-  const size = 2 * radius + 1;
-  const at = (dx: number, dy: number) => (dy + radius) * size + dx + radius;
-  const reach = (dx: number, dy: number) => visGrid[at(dx, dy)] & probeGrid[at(dx, dy)];
-  for (let ring = 0; ring <= radius; ring++) {
-    for (let dy = -ring; dy <= ring; dy++) {
-      for (let dx = -ring; dx <= ring; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) {
-          continue;
+    const size = 2 * radius + 1;
+    const at = (dx: number, dy: number) => (dy + radius) * size + dx + radius;
+    const reach = (dx: number, dy: number) => visGrid[at(dx, dy)] & probeGrid[at(dx, dy)];
+    for (let ring = 0; ring <= radius; ring++) {
+        for (let dy = -ring; dy <= ring; dy++) {
+            for (let dx = -ring; dx <= ring; dx++) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) {
+                    continue;
+                }
+                let visible: number;
+                if (ring <= 1) {
+                    visible = 1;
+                } else if (dx * dx + dy * dy >= radius * radius) {
+                    visible = 0;
+                } else {
+                    const sx = Math.sign(dx), sy = Math.sign(dy);
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        visible = reach(dx - sx, dy) | (dy !== 0 ? reach(dx - sx, dy - sy) : 0);
+                    } else if (Math.abs(dy) > Math.abs(dx)) {
+                        visible = reach(dx, dy - sy) | (dx !== 0 ? reach(dx - sx, dy - sy) : 0);
+                    } else {
+                        visible = reach(dx - sx, dy - sy);
+                    }
+                }
+                visGrid[at(dx, dy)] = visible;
+            }
         }
-        let visible: number;
-        if (ring <= 1) {
-          visible = 1;
-        } else if (dx * dx + dy * dy >= radius * radius) {
-          visible = 0;
-        } else {
-          const sx = Math.sign(dx), sy = Math.sign(dy);
-          if (Math.abs(dx) > Math.abs(dy)) {
-            visible = reach(dx - sx, dy) | (dy !== 0 ? reach(dx - sx, dy - sy) : 0);
-          } else if (Math.abs(dy) > Math.abs(dx)) {
-            visible = reach(dx, dy - sy) | (dx !== 0 ? reach(dx - sx, dy - sy) : 0);
-          } else {
-            visible = reach(dx - sx, dy - sy);
-          }
-        }
-        visGrid[at(dx, dy)] = visible;
-      }
     }
-  }
 }

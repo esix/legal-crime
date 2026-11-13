@@ -405,7 +405,7 @@ export class CWorld {
         const count16 = int16(count);
         // Original bug: the original can overflow startPositions here when count > 200; the port has no memory past the
         // array, so the overwrite is not reproduced: it throws, before storing anything.
-        if (count16 < 0 || count16 > points.length) throw new Error('setStartPositions: count ' + count16);
+        if (count16 < 0 || count16 > points.length) throw new Error("setStartPositions: count " + count16);
         // The only caller passes the CMapSetupControl's array of {int16, int16} records: each one's 4 bytes are one
         // packed position.
         for (let i = 0; i < count16; i++) this.startPositions[i] = packPos(points[i].x, points[i].y);

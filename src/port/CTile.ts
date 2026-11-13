@@ -18,13 +18,13 @@ export class CTile {
     // Original: sub_4372c0 at 0x4372c0
     /** Constructor (CTile): zeroes size, frame count, image index and frame arrays. */
     initTile(): this {
-      this.width = 0;
-      this.height = 0;
-      this.frameCount = 0;
-      this.imageIndex = 0;
-      this.frameX = 0;
-      this.frameY = 0;
-      return this;
+        this.width = 0;
+        this.height = 0;
+        this.frameCount = 0;
+        this.imageIndex = 0;
+        this.frameX = 0;
+        this.frameY = 0;
+        return this;
     }
 
     // Original: sub_4372e0 at 0x4372e0
@@ -34,57 +34,57 @@ export class CTile {
      * operator delete is a no-op shim here; the pointers stay dangling, as in the original.
      */
     destroyTile(): void {
-      const frameX = this.frameX;
-      if (frameX !== 0) {
-        crtOperatorDelete(frameX);
-      }
-      const frameY = this.frameY;
-      if (frameY !== 0) {
-        crtOperatorDelete(frameY);
-      }
+        const frameX = this.frameX;
+        if (frameX !== 0) {
+            crtOperatorDelete(frameX);
+        }
+        const frameY = this.frameY;
+        if (frameY !== 0) {
+            crtOperatorDelete(frameY);
+        }
     }
 
     // Original: sub_437310 at 0x437310
     /** Returns the sprite width. */
     getWidth() {
-      return this.width;
+        return this.width;
     }
 
     // Original: sub_437320 at 0x437320
     /** Returns the sprite height. */
     getHeight() {
-      return this.height;
+        return this.height;
     }
 
     // Original: sub_437331 at 0x437331
     /** Returns the source image index. */
     getImageIndex() {
-      return this.imageIndex;
+        return this.imageIndex;
     }
 
     // Original: sub_437342 at 0x437342
     /** Returns the number of animation frames. */
     getFrameCount() {
-      return this.frameCount;
+        return this.frameCount;
     }
 
     // Original: sub_437353 at 0x437353
     /** Returns the source X of frame (frame modulo frame count). */
     getFrameX(frame: number) {
-      // signed remainder
-      // (parseTileLine rejects frame counts < 1.)
-      const index = irem32(frame, this.frameCount, 0x437361);
-      const frames = this.frameX as Int32Array;
-      return frames[index];
+        // signed remainder
+        // (parseTileLine rejects frame counts < 1.)
+        const index = irem32(frame, this.frameCount, 0x437361);
+        const frames = this.frameX as Int32Array;
+        return frames[index];
     }
 
     // Original: sub_437370 at 0x437370
     /** Returns the source Y of frame (frame modulo frame count). */
     getFrameY(frame: number) {
-      // signed remainder
-      const index = irem32(frame, this.frameCount, 0x43737e);
-      const frames = this.frameY as Int32Array;
-      return frames[index];
+        // signed remainder
+        const index = irem32(frame, this.frameCount, 0x43737e);
+        const frames = this.frameY as Int32Array;
+        return frames[index];
     }
 
     // Original: sub_437450 at 0x437450
@@ -95,54 +95,54 @@ export class CTile {
      * Returns 0 on success, or error code 1..8 (5 and 6 were allocation failures).
      */
     parseTileLine(line: string) {
-      if (line.length < 12) {
-        return 1;
-      }
-      let pos = 0;
-      const next = () => {
-        const found = nextToken(line, pos);
-        if (found === null) return null;
-        pos = found.end;
-        return atoi(found.token) | 0;
-      };
-      const imageIndex = next();
-      if (imageIndex === null) {
-        return 2;
-      }
-      this.imageIndex = imageIndex;
-      const width = next();
-      if (width === null) {
-        return 3;
-      }
-      this.width = width;
-      const height = next();
-      if (height === null) {
-        return 3;
-      }
-      this.height = height;
-      const frameCount = next();
-      if (frameCount === null) {
-        return 3;
-      }
-      this.frameCount = frameCount;
-      if (frameCount < 1) {
-        return 4;
-      }
-      this.frameX = new Int32Array(frameCount);
-      this.frameY = new Int32Array(frameCount);
-      for (let i = 0; i < frameCount; i++) {
-        const x = next();
-        if (x === null) {
-          return 7;
+        if (line.length < 12) {
+            return 1;
         }
-        this.frameX[i] = x;
-        const y = next();
-        if (y === null) {
-          return 8;
+        let pos = 0;
+        const next = () => {
+            const found = nextToken(line, pos);
+            if (found === null) return null;
+            pos = found.end;
+            return atoi(found.token) | 0;
+        };
+        const imageIndex = next();
+        if (imageIndex === null) {
+            return 2;
         }
-        this.frameY[i] = y;
-      }
-      return 0;
+        this.imageIndex = imageIndex;
+        const width = next();
+        if (width === null) {
+            return 3;
+        }
+        this.width = width;
+        const height = next();
+        if (height === null) {
+            return 3;
+        }
+        this.height = height;
+        const frameCount = next();
+        if (frameCount === null) {
+            return 3;
+        }
+        this.frameCount = frameCount;
+        if (frameCount < 1) {
+            return 4;
+        }
+        this.frameX = new Int32Array(frameCount);
+        this.frameY = new Int32Array(frameCount);
+        for (let i = 0; i < frameCount; i++) {
+            const x = next();
+            if (x === null) {
+                return 7;
+            }
+            this.frameX[i] = x;
+            const y = next();
+            if (y === null) {
+                return 8;
+            }
+            this.frameY[i] = y;
+        }
+        return 0;
     }
 }
 

@@ -72,11 +72,11 @@ export class CTextWidget extends CTextWidgetBase {
      * Element destructor of a CTextWidget array (called by the vector destructor with flags 2).
      */
     destroyArrayElement(deleteFlags: number) {
-      this.destructTextBox();
-      if ((deleteFlags & 1) !== 0) {
-        crtOperatorDelete(this);
-      }
-      return this;
+        this.destructTextBox();
+        if ((deleteFlags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
+        return this;
     }
 
     // Original: sub_406133 at 0x406133

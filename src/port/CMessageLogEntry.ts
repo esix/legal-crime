@@ -38,11 +38,11 @@ export class CMessageLogEntry extends CRefItem {
     // Original: sub_43c740 at 0x43c740
     /** Deleting destructor (CMessageLogEntry). */
     destroy(flags: number) {
-            setClass(this, CMessageLogEntry);
-            this.destructRefItem();                                      // CRefItem dtor
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CMessageLogEntry);
+        this.destructRefItem();                                      // CRefItem dtor
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 

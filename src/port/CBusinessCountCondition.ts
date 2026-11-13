@@ -21,12 +21,12 @@ export class CBusinessCountCondition extends CVictoryCondition {
      * Stores the player, the required count (low 16 bits) and the illegal kind.
      */
     initBusinessCountCondition(ownerPlayer: CPlayer | 0, required: number, kind: number): this {
-      this.initVictoryCondition();
-      setClass(this, CBusinessCountCondition);
-      this.player = ownerPlayer;
-      this.requiredCount = int16(required);
-      this.illegalKind = kind | 0;
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CBusinessCountCondition);
+        this.player = ownerPlayer;
+        this.requiredCount = int16(required);
+        this.illegalKind = kind | 0;
+        return this;
     }
 
     // Original: sub_463a40 at 0x463a40
@@ -35,26 +35,26 @@ export class CBusinessCountCondition extends CVictoryCondition {
      * illegal kind; returns 1 if the required count (signed 16-bit) <= count, else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      let count = 0;
-      const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
-      for (let obj = objList.seek(LIST_OP.FIRST, 0); obj !== 0; obj = objList.seek(LIST_OP.NEXT, 0)) {
-        if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player &&   // owner object identity compare
+        let count = 0;
+        const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
+        for (let obj = objList.seek(LIST_OP.FIRST, 0); obj !== 0; obj = objList.seek(LIST_OP.NEXT, 0)) {
+            if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player &&   // owner object identity compare
             ((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
-          count = int16(count + 1);
+                count = int16(count + 1);
+            }
         }
-      }
-      if (int16(this.requiredCount) <= count) {
-        return 1;
-      }
-      return 0;
+        if (int16(this.requiredCount) <= count) {
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_463ac0 at 0x463ac0
     /** Returns 1 if the condition belongs to the given player, else 0. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      if (this.player === player) {                       // player object identity compare
-        return 1;
-      }
-      return 0;
+        if (this.player === player) {                       // player object identity compare
+            return 1;
+        }
+        return 0;
     }
 }

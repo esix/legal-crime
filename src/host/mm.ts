@@ -11,16 +11,16 @@
 // GetWindowRect, MoveWindow.
 // Helpers: isMciWnd, mciWndGetWindowRect, mciWndMoveWindow, mciWndSendMessage (the window's hostWndProc, reached
 // through user32.ts SendMessageA), mciWndDestroyWindow (its hostDestroy, reached through user32.ts DestroyWindow).
-import { PostMessageA, hostRegisterChildWindow } from './user32.ts';
-import { cstrToJs } from './text.ts';
-import { MCI_MODE_NOT_READY, MCI_MODE_STOP, MCI_OPEN, MCI_OPEN_TYPE, MCI_OPEN_TYPE_ID, MCI_PLAY, MCIWNDM_NOTIFYMODE } from '../runtime/winsdk.ts';
-import type { ChildWindow, HostModule, Hwnd, LParam, MainWindow, WParam } from './state.ts';
-import type { CText } from '../runtime/mem.ts';
-import type { Rect } from '../port/structs.ts';
+import { PostMessageA, hostRegisterChildWindow } from "./user32.ts";
+import { cstrToJs } from "./text.ts";
+import { MCI_MODE_NOT_READY, MCI_MODE_STOP, MCI_OPEN, MCI_OPEN_TYPE, MCI_OPEN_TYPE_ID, MCI_PLAY, MCIWNDM_NOTIFYMODE } from "../runtime/winsdk.ts";
+import type { ChildWindow, HostModule, Hwnd, LParam, MainWindow, WParam } from "./state.ts";
+import type { CText } from "../runtime/mem.ts";
+import type { Rect } from "../port/structs.ts";
 
 // The MCIWnd host window object (MCIWndCreateA).
 export interface MciWindow extends ChildWindow {
-    kind: 'MCIWnd';
+    kind: "MCIWnd";
     style: number;
     file: string;
     mode: number;
@@ -60,10 +60,10 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
     if (uMsg === MCI_OPEN) {
         if ((fdwCommand & MCI_OPEN_TYPE) && !(fdwCommand & MCI_OPEN_TYPE_ID)) {
             const type = (dwParam as MciOpenParms).deviceType;
-            if (type.toLowerCase() === 'cdaudio') return MCIERR_INVALID_DEVICE_NAME;
+            if (type.toLowerCase() === "cdaudio") return MCIERR_INVALID_DEVICE_NAME;
         }
         // Assumption: the game opens no other MCI device.
-        throw new Error('mciSendCommandA: MCI_OPEN form not used by the game (flags 0x' + (fdwCommand >>> 0).toString(16) + ')');
+        throw new Error("mciSendCommandA: MCI_OPEN form not used by the game (flags 0x" + (fdwCommand >>> 0).toString(16) + ")");
     }
     return MCIERR_INVALID_DEVICE_ID;
 }
@@ -84,7 +84,7 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
  */
 export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule | 0, dwStyle: number, szFile: CText): MciWindow {
     const w = {
-        kind: 'MCIWnd' as const,
+        kind: "MCIWnd" as const,
         parent: hwndParent,
         hInstance,
         style: dwStyle >>> 0,                 // 0x10a = NOPLAYBAR 2 | NOMENU 8 | NOTIFYMODE 0x100
@@ -111,7 +111,7 @@ export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule 
  * Helper (not an original function).
  */
 export function isMciWnd(hwnd: Hwnd): hwnd is MciWindow {
-    return typeof hwnd === 'object' && hwnd !== null && hwnd.kind === 'MCIWnd';
+    return typeof hwnd === "object" && hwnd !== null && hwnd.kind === "MCIWnd";
 }
 
 /** Helper for USER32 GetWindowRect: screen rectangle; returns TRUE. */
@@ -150,7 +150,7 @@ export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, 
         // Assumption: the MCIERR value MCIWnd returns with no open device is not recorded; any nonzero is equivalent.
         return MCIERR_INVALID_DEVICE_ID;
     }
-    throw new Error('mciWndSendMessage: message 0x' + (Msg >>> 0).toString(16) + ' has no game call site');
+    throw new Error("mciWndSendMessage: message 0x" + (Msg >>> 0).toString(16) + " has no game call site");
 }
 
 /** Helper for USER32 DestroyWindow (after the video ends or is skipped by a key); returns TRUE. */
@@ -168,7 +168,7 @@ export function GetWindowRect(hWnd: Hwnd, lpRect: Rect): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndGetWindowRect(hWnd, lpRect);
     // Assumption: no game call site passes another window.
-    throw new Error('GetWindowRect: only the MCIWnd window is queried by the game (CVideoPlayer.openVideoWindow)');
+    throw new Error("GetWindowRect: only the MCIWnd window is queried by the game (CVideoPlayer.openVideoWindow)");
 }
 
 /**
@@ -181,5 +181,5 @@ export function MoveWindow(hWnd: Hwnd, X: number, Y: number, nWidth: number, nHe
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndMoveWindow(hWnd, X, Y, nWidth, nHeight, bRepaint);
     // Assumption: no game call site moves another window.
-    throw new Error('MoveWindow: only the MCIWnd window is moved by the game (CVideoPlayer.openVideoWindow)');
+    throw new Error("MoveWindow: only the MCIWnd window is moved by the game (CVideoPlayer.openVideoWindow)");
 }

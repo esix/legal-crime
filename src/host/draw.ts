@@ -4,21 +4,20 @@
 // Colours are COLORREF numbers (0x00BBGGRR; the PALETTERGB flag byte 0x02 the game sets is ignored). Text is a C
 // string (a JS string or a cp1251 byte view) plus a character count; fonts are the game's font objects
 // (CApp.getFont). Widths are sums of whole-pixel advances, as GDI measures them.
-import { CP1251_CHARS } from '../runtime/cp1251.ts';
-import { cbyte } from '../runtime/mem.ts';
-import { cssFromColorref } from './colors.ts';
-import { makeFont } from './dc.ts';
-import type { CText } from '../runtime/mem.ts';
-import type { GdiFont } from './dc.ts';
-import type { Surface } from './display.ts';
+import { CP1251_CHARS } from "../runtime/cp1251.ts";
+import { cbyte } from "../runtime/mem.ts";
+import { cssFromColorref } from "./colors.ts";
+import { makeFont } from "./dc.ts";
+import type { CText } from "../runtime/mem.ts";
+import type { GdiFont } from "./dc.ts";
+import type { Surface } from "./display.ts";
 
 /** A font object (dc.ts makeFont): CSS font and lazily measured advance widths. */
 export type Font = GdiFont;
 
-
 /** An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold). */
 export function createFont(height: number, weight: number): Font {
-    return makeFont(height, weight, 0, 'Arial');
+    return makeFont(height, weight, 0, "Arial");
 }
 
 // Canvas used only for measuring glyphs.
@@ -34,7 +33,7 @@ export function advance(font: Font, b: number): number {
     if (font.adv === null) font.adv = new Int32Array(256).fill(-1);
     let a = font.adv[b];
     if (a < 0) {
-        if (measureCtx === null) measureCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+        if (measureCtx === null) measureCtx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
         measureCtx.font = font.css;
         a = Math.round(measureCtx.measureText(CP1251_CHARS[b]).width);
         font.adv[b] = a;
@@ -70,7 +69,7 @@ export function frameRect(surface: Surface, left: number, top: number, right: nu
 // Line dash patterns (on, off, ... in pixels), as Windows draws cosmetic dashed and dotted pens.
 // Assumption: Windows cosmetic pens draw PS_DASH as 18 on / 6 off and PS_DOT as 3 on / 3 off.
 const DASHES = { dash: [18, 6], dot: [3, 3] };
-export type LineStyle = 'solid' | keyof typeof DASHES;
+export type LineStyle = "solid" | keyof typeof DASHES;
 
 /**
  * A 1-pixel line from (x0, y0) to (x1, y1), excluding the end pixel.
@@ -78,10 +77,10 @@ export type LineStyle = 'solid' | keyof typeof DASHES;
  * style: 'solid', 'dash' or 'dot'; the gaps of a styled line are filled with gapColor unless it is null.
  */
 export function drawLine(surface: Surface, x0: number, y0: number, x1: number, y1: number, color: number,
-    style: LineStyle = 'solid', gapColor: number | null = null): void {
+    style: LineStyle = "solid", gapColor: number | null = null): void {
     const ctx = surface.ctx;
     const fg = cssFromColorref(color), bg = gapColor === null ? null : cssFromColorref(gapColor);
-    const pattern = style === 'solid' ? null : DASHES[style];
+    const pattern = style === "solid" ? null : DASHES[style];
     const period = pattern === null ? 0 : pattern[0] + pattern[1];
     x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
     const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);

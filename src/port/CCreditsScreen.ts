@@ -34,37 +34,37 @@ export class CCreditsScreen {
      * nothing reads: drawScreen draws no text (dead in the original).
      */
     initCreditsScreen(): this {
-      this.backgroundSurface = 0;
-      this.buttonSurface = 0;
-      this.palette = 0;
-      this.hoveredButton = -1;
-      this.unused10 = -10;
-      this.unused14 = 0;
-      G.creditLines[0] = G.stringTable.getString(TEXT_GROUP.CREDITS, 0);   // "Music"
-      G.creditLines[5] = G.stringTable.getString(TEXT_GROUP.CREDITS, 1);   // "Voices"
-      G.creditLines[12] = G.stringTable.getString(TEXT_GROUP.CREDITS, 2);   // "Sound Effects"
-      G.creditLines[17] = G.stringTable.getString(TEXT_GROUP.CREDITS, 3);   // "Graphics Assistant"
-      G.creditLines[22] = G.stringTable.getString(TEXT_GROUP.CREDITS, 4);   // "Quality Assurance"
-      G.creditLines[29] = G.stringTable.getString(TEXT_GROUP.CREDITS, 5);   // "Spanish Version"
-      return this;
+        this.backgroundSurface = 0;
+        this.buttonSurface = 0;
+        this.palette = 0;
+        this.hoveredButton = -1;
+        this.unused10 = -10;
+        this.unused14 = 0;
+        G.creditLines[0] = G.stringTable.getString(TEXT_GROUP.CREDITS, 0);   // "Music"
+        G.creditLines[5] = G.stringTable.getString(TEXT_GROUP.CREDITS, 1);   // "Voices"
+        G.creditLines[12] = G.stringTable.getString(TEXT_GROUP.CREDITS, 2);   // "Sound Effects"
+        G.creditLines[17] = G.stringTable.getString(TEXT_GROUP.CREDITS, 3);   // "Graphics Assistant"
+        G.creditLines[22] = G.stringTable.getString(TEXT_GROUP.CREDITS, 4);   // "Quality Assurance"
+        G.creditLines[29] = G.stringTable.getString(TEXT_GROUP.CREDITS, 5);   // "Spanish Version"
+        return this;
     }
 
     // Original: sub_407397 at 0x407397
     /** Destructor (CCreditsScreen): clears the credits and button surface fields; called before operator delete. */
     destroyCreditsScreen() {
-      if (this.backgroundSurface !== 0) {
-        this.backgroundSurface = 0;
-      }
-      if (this.buttonSurface !== 0) {
-        this.buttonSurface = 0;
-      }
+        if (this.backgroundSurface !== 0) {
+            this.backgroundSurface = 0;
+        }
+        if (this.buttonSurface !== 0) {
+            this.buttonSurface = 0;
+        }
     }
 
     // Original: sub_4073f7 at 0x4073f7
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
     openScreen(): 0 | 1 {
-      const loaded = this.loadSurfaces();
-      return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
+        const loaded = this.loadSurfaces();
+        return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_407420 at 0x407420
@@ -74,17 +74,17 @@ export class CCreditsScreen {
      * Both are in Pics\; 0 means a load failed.
      */
     loadSurfaces(): 0 | 1 {
-      let surf = loadPictureSurface("Pics\\Credit.bmp");
-      this.backgroundSurface = surf;
-      if (surf !== 0) {
-        surf = loadPictureSurface("Pics\\CreditBu.bmp");
-        this.buttonSurface = surf;
+        let surf = loadPictureSurface("Pics\\Credit.bmp");
+        this.backgroundSurface = surf;
         if (surf !== 0) {
-          return 1;
+            surf = loadPictureSurface("Pics\\CreditBu.bmp");
+            this.buttonSurface = surf;
+            if (surf !== 0) {
+                return 1;
+            }
         }
-      }
-      appendErrorLog("Couldn't load surface", 0);
-      return 0;
+        appendErrorLog("Couldn't load surface", 0);
+        return 0;
     }
 
     // Original: sub_407573 at 0x407573
@@ -95,39 +95,39 @@ export class CCreditsScreen {
      * no text is drawn (G.creditLines is never read).
      */
     drawScreen() {
-      const backBuffer = G.app.getBackBuffer();
-      const blitRect = new Rect();                          // stack-local SDK struct
-      blitRect.left = 0;
-      blitRect.top = 0;
-      blitRect.right = SCREEN_W;
-      blitRect.bottom = SCREEN_H;
-      if (backBuffer === 0) {
-        return;
-      }
-      if (this.backgroundSurface === 0) {
-        return;
-      }
-      if (this.buttonSurface === 0) {
-        return;
-      }
-      backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
-      if (this.hoveredButton === 0) {
+        const backBuffer = G.app.getBackBuffer();
+        const blitRect = new Rect();                          // stack-local SDK struct
         blitRect.left = 0;
         blitRect.top = 0;
-        blitRect.right = 200;
-        blitRect.bottom = BUTTON_HEIGHT;
-        backBuffer.drawSurface(this.buttonSurface, blitRect, BUTTON.left, BUTTON.top);
-      }
-      blitRect.left = 100;
-      blitRect.top = 345;
-      blitRect.right = 700;
-      blitRect.bottom = 370;
-      backBuffer.drawSurface(this.backgroundSurface, blitRect, 100, 345);
-      blitRect.left = 100;
-      blitRect.top = 500;
-      blitRect.right = 700;
-      blitRect.bottom = 535;
-      backBuffer.drawSurface(this.backgroundSurface, blitRect, 100, 500);
+        blitRect.right = SCREEN_W;
+        blitRect.bottom = SCREEN_H;
+        if (backBuffer === 0) {
+            return;
+        }
+        if (this.backgroundSurface === 0) {
+            return;
+        }
+        if (this.buttonSurface === 0) {
+            return;
+        }
+        backBuffer.drawSurface(this.backgroundSurface, blitRect, 0, 0);
+        if (this.hoveredButton === 0) {
+            blitRect.left = 0;
+            blitRect.top = 0;
+            blitRect.right = 200;
+            blitRect.bottom = BUTTON_HEIGHT;
+            backBuffer.drawSurface(this.buttonSurface, blitRect, BUTTON.left, BUTTON.top);
+        }
+        blitRect.left = 100;
+        blitRect.top = 345;
+        blitRect.right = 700;
+        blitRect.bottom = 370;
+        backBuffer.drawSurface(this.backgroundSurface, blitRect, 100, 345);
+        blitRect.left = 100;
+        blitRect.top = 500;
+        blitRect.right = 700;
+        blitRect.bottom = 535;
+        backBuffer.drawSurface(this.backgroundSurface, blitRect, 100, 500);
     }
 
     // Original: sub_4076c0 at 0x4076c0
@@ -138,30 +138,30 @@ export class CCreditsScreen {
      * 540 < y < 582): plays ButtonClick.wav, blits the pressed button, sleeps 250 ms and returns 1.
      */
     handleMouseDown(x: number, y: number) {
-      const primarySurf = G.app.getPrimarySurface();
-      let coord = uint16(y);
-      if (coord <= BUTTON.top) {
-        return 0;
-      }
-      if (coord >= BUTTON.bottom) {
-        return 0;
-      }
-      coord = uint16(x);
-      if (coord <= BUTTON.left) {
-        return 0;
-      }
-      if (coord >= BUTTON.right) {
-        return 0;
-      }
-      G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-      const blitRect = new Rect();                          // stack-local SDK struct
-      blitRect.left = 0;
-      blitRect.top = BUTTON_HEIGHT;
-      blitRect.right = 200;
-      blitRect.bottom = 2 * BUTTON_HEIGHT;
-      primarySurf.drawSurface(this.buttonSurface, blitRect, BUTTON.left, BUTTON.top);
-      Sleep(BUTTON_PRESS_MS);
-      return 1;
+        const primarySurf = G.app.getPrimarySurface();
+        let coord = uint16(y);
+        if (coord <= BUTTON.top) {
+            return 0;
+        }
+        if (coord >= BUTTON.bottom) {
+            return 0;
+        }
+        coord = uint16(x);
+        if (coord <= BUTTON.left) {
+            return 0;
+        }
+        if (coord >= BUTTON.right) {
+            return 0;
+        }
+        G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        const blitRect = new Rect();                          // stack-local SDK struct
+        blitRect.left = 0;
+        blitRect.top = BUTTON_HEIGHT;
+        blitRect.right = 200;
+        blitRect.bottom = 2 * BUTTON_HEIGHT;
+        primarySurf.drawSurface(this.buttonSurface, blitRect, BUTTON.left, BUTTON.top);
+        Sleep(BUTTON_PRESS_MS);
+        return 1;
     }
 
     // Original: sub_407760 at 0x407760
@@ -172,18 +172,18 @@ export class CCreditsScreen {
      * plays OverButton.wav when it changes to the button.
      */
     handleMouseMove(x: number, y: number) {
-      let hovered = -1;
-      let coord = uint16(y);
-      if (coord > BUTTON.top && coord < BUTTON.bottom) {
-        coord = uint16(x);
-        if (coord > BUTTON.left && coord < BUTTON.right) {
-          hovered = 0;
+        let hovered = -1;
+        let coord = uint16(y);
+        if (coord > BUTTON.top && coord < BUTTON.bottom) {
+            coord = uint16(x);
+            if (coord > BUTTON.left && coord < BUTTON.right) {
+                hovered = 0;
+            }
         }
-      }
-      if (hovered !== -1 && this.hoveredButton !== hovered) {
-        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
-      }
-      this.hoveredButton = hovered;
+        if (hovered !== -1 && this.hoveredButton !== hovered) {
+            G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
+        }
+        this.hoveredButton = hovered;
     }
 
 }

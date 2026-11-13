@@ -11,7 +11,7 @@ export class COwnInDistrictCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;   // +0x04
     districtClass = 0;         // +0x08
 
-    isEpisodeEndMet(..._args: unknown[]): 0 | 1 { return deadCode('COwnInDistrictCondition.isEpisodeEndMet'); }   // Original: sub_463814 (dead code, not ported)
+    isEpisodeEndMet(..._args: unknown[]): 0 | 1 { return deadCode("COwnInDistrictCondition.isEpisodeEndMet"); }   // Original: sub_463814 (dead code, not ported)
 
-    isVictoryFor(..._args: unknown[]): 0 | 1 { return deadCode('COwnInDistrictCondition.isVictoryFor'); }   // Original: sub_463887 (dead code, not ported)
+    isVictoryFor(..._args: unknown[]): 0 | 1 { return deadCode("COwnInDistrictCondition.isVictoryFor"); }   // Original: sub_463887 (dead code, not ported)
 }

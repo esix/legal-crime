@@ -35,10 +35,10 @@ export class CPendingLobbyMessage extends CRefItem {
     // Original: sub_45f570 at 0x45f570
     /** Deleting destructor (CPendingLobbyMessage). */
     destroy(flags: number) {
-            this.destructPendingLobbyMessage();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        this.destructPendingLobbyMessage();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 

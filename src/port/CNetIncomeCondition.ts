@@ -15,11 +15,11 @@ export class CNetIncomeCondition extends CVictoryCondition {
     // Original: sub_4635e7 at 0x4635e7
     /** Constructor (CNetIncomeCondition). */
     initNetIncomeCondition(ownerPlayer: CPlayer | 0, threshold: number): this {
-      this.initVictoryCondition();
-      setClass(this, CNetIncomeCondition);
-      this.player = ownerPlayer;
-      this.netIncomeThreshold = threshold | 0;
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CNetIncomeCondition);
+        this.player = ownerPlayer;
+        this.netIncomeThreshold = threshold | 0;
+        return this;
     }
 
     // Original: sub_463610 at 0x463610
@@ -30,19 +30,19 @@ export class CNetIncomeCondition extends CVictoryCondition {
      * player the episode file names.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
-      // the original does not check for a null player
-      const playerObj = objList.seek(LIST_OP.FIRST, 0) as CPlayer;
-      const netIncome = playerObj.getNetIncome();
-      if ((netIncome | 0) > (this.netIncomeThreshold | 0)) {
-        return 1;
-      }
-      return 0;
+        const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
+        // the original does not check for a null player
+        const playerObj = objList.seek(LIST_OP.FIRST, 0) as CPlayer;
+        const netIncome = playerObj.getNetIncome();
+        if ((netIncome | 0) > (this.netIncomeThreshold | 0)) {
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_463650 at 0x463650
     /** Always returns 1; neither this nor the player is read. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      return 1;
+        return 1;
     }
 }

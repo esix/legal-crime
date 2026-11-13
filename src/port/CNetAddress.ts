@@ -20,7 +20,7 @@ import type { HostEnt } from "./sockets.ts";
  */
 function setItemSinAddr(item: CNetAddress, bytes: Uint8Array, length: number): void {
     if (length === 0) return;
-    if (length < 4 || (length > 12 && length !== 16)) throw new Error('setItemSinAddr: length ' + length);
+    if (length < 4 || (length > 12 && length !== 16)) throw new Error("setItemSinAddr: length " + length);
     const image = memmove(new Uint8Array(length), bytes, length);
     item.sinAddr = rd32(image, 0);
     if (length === 16) item.isActive = rd32(image, 12);
@@ -35,10 +35,10 @@ export class CNetAddress extends CRefItem {
     // Original: sub_43e580 at 0x43e580
     /** Constructor (CNetAddress). */
     initNetAddress(): this {
-      this.initRefItem(0);
-      setClass(this, CNetAddress);
-      this.isActive = 0;
-      return this;
+        this.initRefItem(0);
+        setClass(this, CNetAddress);
+        this.isActive = 0;
+        return this;
     }
 
     // Original: sub_442110 at 0x442110
@@ -47,9 +47,9 @@ export class CNetAddress extends CRefItem {
         setClass(this, CNetAddress);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
+            crtOperatorDelete(this);
         }
-      return this;
+        return this;
     }
 
     // Original: sub_43e5a1 at 0x43e5a1
@@ -59,23 +59,23 @@ export class CNetAddress extends CRefItem {
      * Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
      */
     resolveAddress(host: string, port: number): 0 | 1 {
-      // The steps of resolveHostInto (sockets.ts), into this object's own address fields (sinAddr kept signed).
-      let hostEnt: HostEnt | 0 = 0;                   // set only on the gethostbyname path, read only there
-      if (!isDottedQuad(host)) {
-        hostEnt = gethostbyname(host);
-        if (hostEnt === 0) {
-          return 0;
+        // The steps of resolveHostInto (sockets.ts), into this object's own address fields (sinAddr kept signed).
+        let hostEnt: HostEnt | 0 = 0;                   // set only on the gethostbyname path, read only there
+        if (!isDottedQuad(host)) {
+            hostEnt = gethostbyname(host);
+            if (hostEnt === 0) {
+                return 0;
+            }
         }
-      }
-      this.sinFamily = AF_INET;
-      if (!isDottedQuad(host)) {
+        this.sinFamily = AF_INET;
+        if (!isDottedQuad(host)) {
         // Copies h_addr_list[0] into sinAddr. Assumption: the hostent shape comes from the WSOCK32 host stub.
-        setItemSinAddr(this, (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
-      } else {
-        this.sinAddr = inet_addr(host) | 0;
-      }
-      this.sinPort = int16(htons(port));
-      return 1;
+            setItemSinAddr(this, (hostEnt as HostEnt).h_addr_list[0], int16((hostEnt as HostEnt).h_length));
+        } else {
+            this.sinAddr = inet_addr(host) | 0;
+        }
+        this.sinPort = int16(htons(port));
+        return 1;
     }
 
     /**
@@ -85,9 +85,9 @@ export class CNetAddress extends CRefItem {
      * SOCKADDR_IN, done field by field.
      */
     copyAddressTo(addr: SockAddrIn): void {
-      addr.sinFamily = this.sinFamily & 0xffff;
-      addr.sinPort = this.sinPort & 0xffff;
-      addr.sinAddr = this.sinAddr >>> 0;
+        addr.sinFamily = this.sinFamily & 0xffff;
+        addr.sinPort = this.sinPort & 0xffff;
+        addr.sinAddr = this.sinAddr >>> 0;
     }
 
     /**
@@ -98,10 +98,10 @@ export class CNetAddress extends CRefItem {
      * Helper (not an original function). The original uses the item's fields as a SOCKADDR_IN in place.
      */
     getSockAddr(): SockAddrIn {
-      const addr = new SockAddrIn();
-      addr.sinFamily = this.sinFamily;
-      addr.sinPort = this.sinPort & 0xffff;
-      addr.sinAddr = this.sinAddr >>> 0;
-      return addr;
+        const addr = new SockAddrIn();
+        addr.sinFamily = this.sinFamily;
+        addr.sinPort = this.sinPort & 0xffff;
+        addr.sinAddr = this.sinAddr >>> 0;
+        return addr;
     }
 }

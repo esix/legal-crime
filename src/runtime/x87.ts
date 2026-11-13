@@ -127,7 +127,7 @@ function fromScaled(sign: number, man: bigint, exp: number, sticky: boolean): X8
         // A sticky remainder below a significand shorter than 64 bits would have to be
         // represented, not rounded: the caller did not supply enough bits. No caller does this
         // (sqrt supplies >= 96 bits, fyl2x/exp2m1/log2 >= 128 for every finite pow input).
-        if (sticky) throw new Error('x87 fromScaled: inexact value with a short significand');
+        if (sticky) throw new Error("x87 fromScaled: inexact value with a short significand");
         const up = 64 - L;
         man <<= BigInt(up);
         exp -= up;

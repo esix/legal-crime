@@ -126,8 +126,8 @@ export class CGameCommunication {
     // Original: sub_444770 at 0x444770
     /** Constructor (CGameCommunication). */
     initGameCommunication(): this {
-      setClass(this, CGameCommunication);
-      return this;
+        setClass(this, CGameCommunication);
+        return this;
     }
 
     // Original: sub_444810 at 0x444810
@@ -135,40 +135,40 @@ export class CGameCommunication {
     destroy(flags: number) {
         this.destructGameCommunication();
         if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
+            crtOperatorDelete(this);
         }
-      return this;
+        return this;
     }
 
     // Original: sub_444840 at 0x444840
     /** Destructor (CGameCommunication): does not free the object. */
     destructGameCommunication(): this {
-      setClass(this, CGameCommunication);
-      return this;
+        setClass(this, CGameCommunication);
+        return this;
     }
 
     // Original: sub_4447d0 at 0x4447d0
     /** Returns average round-trip time of the given player's slot, or 0. */
     getPlayerPing(playerId: number) {
-      return 0;
+        return 0;
     }
 
     // Original: sub_4447e0 at 0x4447e0
     /** Stores the max-player count under the mutex (base: no-op). */
     setMaxPlayers(count: number) {
-      return;
+        return;
     }
 
     // Original: sub_4447f0 at 0x4447f0
     /** Stub that always returns 0. */
     getCommStatus() {
-      return 0;
+        return 0;
     }
 
     // Original: sub_444800 at 0x444800
     /** Stub that always returns 0. */
     getCommError() {
-      return 0;
+        return 0;
     }
 }
 

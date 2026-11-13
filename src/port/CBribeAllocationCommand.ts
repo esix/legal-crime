@@ -21,23 +21,23 @@ export class CBribeAllocationCommand extends CCommand {
      * values is a float[5].
      */
     initBribeAllocationCommand(world: CWorld, values: Float32Array): this {
-      this.initCommand(world);
-      setClass(this, CBribeAllocationCommand);
-      this.allocArgLists(0, 0, 5);              // no actors or targets, 5 params
-      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
-        const product = mul(fromDouble(values[body]), fromDouble(PARAM_SCALE));
-        const scaled = crtFtol(product);          // truncates
-        this.setParam(body, scaled);
-      }
-      return this;
+        this.initCommand(world);
+        setClass(this, CBribeAllocationCommand);
+        this.allocArgLists(0, 0, 5);              // no actors or targets, 5 params
+        for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+            const product = mul(fromDouble(values[body]), fromDouble(PARAM_SCALE));
+            const scaled = crtFtol(product);          // truncates
+            this.setParam(body, scaled);
+        }
+        return this;
     }
 
     // Original: sub_430360 at 0x430360
     /** Default constructor (CBribeAllocationCommand). */
     initBribeAllocationCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CBribeAllocationCommand);
-      return this;
+        this.initCommand(0);
+        setClass(this, CBribeAllocationCommand);
+        return this;
     }
 
     // Original: sub_428851 at 0x428851
@@ -47,22 +47,22 @@ export class CBribeAllocationCommand extends CCommand {
      * eventCode is never read.
      */
     onTimerEvent(eventCode: number) {
-      const player = this.getIssuingPlayer();
-      if (!player) {
+        const player = this.getIssuingPlayer();
+        if (!player) {
+            return 1;
+        }
+        for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+            const q = div(fromInt32(this.param(body)), fromDouble(PARAM_SCALE));
+            const share = toFloat32(q);            // passed as float32
+            player.setBribeShare(body, share);
+        }
+        this.finishCommand();
         return 1;
-      }
-      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
-        const q = div(fromInt32(this.param(body)), fromDouble(PARAM_SCALE));
-        const share = toFloat32(q);            // passed as float32
-        player.setBribeShare(body, share);
-      }
-      this.finishCommand();
-      return 1;
     }
 
     // Original: sub_429990 at 0x429990
     getFactoryId() {
-      return FACTORY_ID.BRIBE_ALLOCATION;
+        return FACTORY_ID.BRIBE_ALLOCATION;
     }
 }
 

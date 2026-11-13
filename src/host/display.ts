@@ -12,11 +12,11 @@
 //
 // H keys owned here: H.ctx2d (canvas 2D context, created lazily from H.canvas at the first Flip) and H.primary
 // (primary surface, set by createDisplay). H.canvas is read only.
-import { H } from './state.ts';
-import { findPicture } from './pictures.ts';
-import { presentOverlay } from './overlay.ts';
-import { cstrToJs } from './text.ts';
-import { cssFromPixel } from './colors.ts';
+import { H } from "./state.ts";
+import { findPicture } from "./pictures.ts";
+import { presentOverlay } from "./overlay.ts";
+import { cstrToJs } from "./text.ts";
+import { cssFromPixel } from "./colors.ts";
 
 /** A RECT (the game passes its Rect structs). */
 export interface RectLike {
@@ -59,9 +59,9 @@ export class Surface {
         this.w = w;
         this.h = h;
         this.canvas = new OffscreenCanvas(w, h);
-        this.ctx = this.canvas.getContext('2d', { willReadFrequently: true })!;
+        this.ctx = this.canvas.getContext("2d", { willReadFrequently: true })!;
         this.ctx.imageSmoothingEnabled = false;
-        this.ctx.fillStyle = '#000000';    // new video memory: black
+        this.ctx.fillStyle = "#000000";    // new video memory: black
         this.ctx.fillRect(0, 0, w, h);
         this.isPrimary = isPrimary;
         this.back = 0;                     // the primary's back buffer
@@ -118,7 +118,7 @@ export class Surface {
      */
     flip(override: Surface | 0, flags: number): number {
         if (!this.isPrimary || this.back === 0 || override !== 0) {
-            throw new Error('Surface.flip: only Flip(primary, NULL, ...) is used by the game');
+            throw new Error("Surface.flip: only Flip(primary, NULL, ...) is used by the game");
         }
         const back = this.back;
         const canvas = this.canvas, ctx = this.ctx;
@@ -143,11 +143,11 @@ export class Surface {
 /** The page canvas backing store is the surface size (800 x 600). */
 function presentPrimary(surf: Surface): void {
     const canvas = H.canvas;
-    if (!canvas) throw new Error('display: H.canvas is not set before the first Flip');
+    if (!canvas) throw new Error("display: H.canvas is not set before the first Flip");
     if (canvas.width !== surf.w) canvas.width = surf.w;
     if (canvas.height !== surf.h) canvas.height = surf.h;
     if (!H.ctx2d) {
-        H.ctx2d = canvas.getContext('2d')!;
+        H.ctx2d = canvas.getContext("2d")!;
         H.ctx2d.imageSmoothingEnabled = false;
     }
     H.ctx2d.drawImage(surf.canvas, 0, 0);

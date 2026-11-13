@@ -14,7 +14,7 @@
 //     CRT block functions in port/crt.ts (memmove, memset) work on byte buffers only.
 // Integer division is plain JS where the divisor is never 0: (a / b) | 0 and a % b, or ((a >>> 0) / b) >>> 0 for an
 // unsigned dividend; elsewhere it goes through idiv32 / irem32, which fault where the x86 instruction would.
-import { cp1251Byte } from './cp1251.ts';
+import { cp1251Byte } from "./cp1251.ts";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Truncation to C integer types
@@ -70,12 +70,12 @@ export const uge = (a: number, b: number): boolean => (a >>> 0) >= (b >>> 0);
 // ---------------------------------------------------------------------------------------------------------------
 /** A stand-in for an unported callee: calling it throws. */
 export function unported(name: string): (..._args: unknown[]) => never {
-    return function (..._args: unknown[]): never { throw new Error('unported ' + name); };
+    return function (..._args: unknown[]): never { throw new Error("unported " + name); };
 }
 
 /** Body of a method whose original function is dead code and was never ported: reaching it throws. */
 export function deadCode(name: string): never {
-    throw new Error('dead code reached: ' + name);
+    throw new Error("dead code reached: " + name);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -101,38 +101,38 @@ export type CharPtr = string | ArrayBufferView;
 function byteView(p: ArrayBufferView | 0): Uint8Array | Int8Array {
     if (p instanceof Uint8Array || p instanceof Int8Array) return p;
     if (ArrayBuffer.isView(p)) return new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
-    throw new Error('cbyte: operand is neither a string nor a typed array');
+    throw new Error("cbyte: operand is neither a string nor a typed array");
 }
 /** Byte i of a JS string as a C string: its cp1251 code, the NUL at the end. */
 function stringByte(s: string, i: number): number {
     if (i === s.length) return 0;
-    if (i < 0 || i > s.length) throw new Error('cbyte: read outside the string (index ' + i + ')');
+    if (i < 0 || i > s.length) throw new Error("cbyte: read outside the string (index " + i + ")");
     const b = cp1251Byte(s[i]);
-    if (b < 0) throw new Error('cbyte: no cp1251 byte for ' + JSON.stringify(s[i]));
+    if (b < 0) throw new Error("cbyte: no cp1251 byte for " + JSON.stringify(s[i]));
     return b;
 }
 /** Unsigned byte p[i] (movzx). */
 export function cbyte(p: string | ArrayBufferView | 0, i: number): number {
-    if (typeof p === 'string') return stringByte(p, i);
+    if (typeof p === "string") return stringByte(p, i);
     const b = byteView(p);
     // Divergence: the original would read memory beyond the buffer here; JS has no adjacent memory, so it throws.
-    if (i < 0 || i >= b.length) throw new Error('cbyte: read outside the buffer (index ' + i + ')');
+    if (i < 0 || i >= b.length) throw new Error("cbyte: read outside the buffer (index " + i + ")");
     return b[i] & 0xff;
 }
 /**
  * char* + n: a string gives its slice(n), a byte view its subarray(n) (an alias). Moving before a view's start throws.
  */
 export function cadd(p: string | ArrayBufferView | 0, n: number): CText {
-    if (typeof p === 'string') return p.slice(n);
-    if (n < 0) throw new Error('cadd: pointer before the start of a byte view');
+    if (typeof p === "string") return p.slice(n);
+    if (n < 0) throw new Error("cadd: pointer before the start of a byte view");
     return byteView(p).subarray(n);
 }
 /** Signed byte p[i] (movsx). */
 export function csbyte(p: string | ArrayBufferView | 0, i: number): number {
-    if (typeof p === 'string') return int8(stringByte(p, i));
+    if (typeof p === "string") return int8(stringByte(p, i));
     const b = byteView(p);
     // Divergence: the original would read memory beyond the buffer here; JS has no adjacent memory, so it throws.
-    if (i < 0 || i >= b.length) throw new Error('csbyte: read outside the buffer (index ' + i + ')');
+    if (i < 0 || i >= b.length) throw new Error("csbyte: read outside the buffer (index " + i + ")");
     return int8(b[i]);
 }
 
@@ -144,11 +144,11 @@ export function csbyte(p: string | ArrayBufferView | 0, i: number): number {
 /** Checks that buf is a byte array and that [off, off + n) lies inside it; returns buf. */
 function rawBytes(buf: unknown, off: number, n: number): Uint8Array | Int8Array {
     if (!(buf instanceof Uint8Array || buf instanceof Int8Array)) {
-        throw new Error('rd/wr: buffer is not a Uint8Array/Int8Array');
+        throw new Error("rd/wr: buffer is not a Uint8Array/Int8Array");
     }
     // Divergence: an out-of-range access in the original touches adjacent memory; that cannot be reproduced, so it
     // throws.
-    if (off < 0 || off + n > buf.length) throw new Error('rd/wr: access outside the buffer (offset ' + off + ')');
+    if (off < 0 || off + n > buf.length) throw new Error("rd/wr: access outside the buffer (offset " + off + ")");
     return buf;
 }
 export function rd16u(buf: Uint8Array | Int8Array, off: number): number {
@@ -183,7 +183,7 @@ export function wr32(buf: Uint8Array | Int8Array, off: number, v: number): void 
 // overflows (INT_MIN / -1). These helpers throw a visible error instead of JS's silent 0 / NaN. `addr` is the
 // address of the division instruction, for the error message.
 export class DivideError extends Error {
-    constructor(addr: number) { super('divide error (#DE) at 0x' + ((addr >>> 0).toString(16))); this.name = 'DivideError'; }
+    constructor(addr: number) { super("divide error (#DE) at 0x" + ((addr >>> 0).toString(16))); this.name = "DivideError"; }
 }
 /** Signed 32-bit idiv quotient (truncated toward zero). */
 export function idiv32(a: number, b: number, addr: number): number {

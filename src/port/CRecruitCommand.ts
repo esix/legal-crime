@@ -58,15 +58,15 @@ export class CRecruitCommand extends CCommand {
     // Original: sub_4274b5 at 0x4274b5
     /** Constructor (CRecruitCommand). */
     initRecruitCommand(world: CWorld, site: CHotelHQ | CBusinessBuilding, unitType: number): this {
-      this.initCommand(world);
-      this.startTime.clearValue();
-      this.endTime.clearValue();
-      setClass(this, CRecruitCommand);
-      this.allocArgLists(1, 0, 1);              // 1 actor id, 0 target ids, 1 param
-      const id = site.getObjectId();      // 16-bit id
-      this.setActorId(0, id);
-      this.setParam(0, unitType);
-      return this;
+        this.initCommand(world);
+        this.startTime.clearValue();
+        this.endTime.clearValue();
+        setClass(this, CRecruitCommand);
+        this.allocArgLists(1, 0, 1);              // 1 actor id, 0 target ids, 1 param
+        const id = site.getObjectId();      // 16-bit id
+        this.setActorId(0, id);
+        this.setParam(0, unitType);
+        return this;
     }
 
     // Original: sub_430310 at 0x430310
@@ -76,11 +76,11 @@ export class CRecruitCommand extends CCommand {
      * Used by the object factory.
      */
     initRecruitCommandDefault(): this {
-      this.initCommand(0);
-      this.startTime.clearValue();
-      this.endTime.clearValue();
-      setClass(this, CRecruitCommand);
-      return this;
+        this.initCommand(0);
+        this.startTime.clearValue();
+        this.endTime.clearValue();
+        setClass(this, CRecruitCommand);
+        return this;
     }
 
     // Original: sub_427505 at 0x427505
@@ -91,93 +91,93 @@ export class CRecruitCommand extends CCommand {
      * (UNIT_TYPES).
      */
     onTimerEvent(eventCode: number) {
-      // getObjectById reads only the low word of the id
-      if (!this.world.getObjectById(this.actorId(0))) {
-        return 1;
-      }
-      if (!this.getIssuingPlayer()) {
-        return 1;
-      }
-      const code = eventCode & 0xffff;
-      if (code === FACTORY_EVENT.EXECUTE) {
-        this.recruitSite = this.world.getObjectById(this.actorId(0)) as CHotelHQ | CBusinessBuilding | 0;
-        const player = this.getIssuingPlayer() as CPlayer;   // tested above
-        if (!player.isAlive()) {
-          return 1;
+        // getObjectById reads only the low word of the id
+        if (!this.world.getObjectById(this.actorId(0))) {
+            return 1;
         }
-        if (!this.recruitSite) {
-          return 1;
+        if (!this.getIssuingPlayer()) {
+            return 1;
         }
-        if (this.recruitSite.getCurrentCommand() !== 0) {
-          return 1;
+        const code = eventCode & 0xffff;
+        if (code === FACTORY_EVENT.EXECUTE) {
+            this.recruitSite = this.world.getObjectById(this.actorId(0)) as CHotelHQ | CBusinessBuilding | 0;
+            const player = this.getIssuingPlayer() as CPlayer;   // tested above
+            if (!player.isAlive()) {
+                return 1;
+            }
+            if (!this.recruitSite) {
+                return 1;
+            }
+            if (this.recruitSite.getCurrentCommand() !== 0) {
+                return 1;
+            }
+            this.recruitUnitType = this.param(0) | 0;
+            this.startTime.setValue(this.world.getGameTimeValue());
+            const now = this.world.getGameTimeValue();
+            const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
+            // (The original asks for the issuing player again.)
+            const bases = int16((this.getIssuingPlayer() as CPlayer).countRecruitSlots());
+            // signed 32-bit division, truncates toward zero
+            const scaledDuration = (duration / bases) | 0;
+            const endValue = (now + scaledDuration) | 0;
+            this.endTime.setValue(endValue >>> 0);
+            this.recruitSite.setCurrentCommand(this);
+            const end = this.endTime.getValue();
+            this.world.scheduleEvent(this, RECRUIT_EVENT.READY, (end >>> 0));
+            return 1;
         }
-        this.recruitUnitType = this.param(0) | 0;
-        this.startTime.setValue(this.world.getGameTimeValue());
-        const now = this.world.getGameTimeValue();
-        const duration = UNIT_TYPES[this.recruitUnitType].recruitTime;
-        // (The original asks for the issuing player again.)
-        const bases = int16((this.getIssuingPlayer() as CPlayer).countRecruitSlots());
-        // signed 32-bit division, truncates toward zero
-        const scaledDuration = (duration / bases) | 0;
-        const endValue = (now + scaledDuration) | 0;
-        this.endTime.setValue(endValue >>> 0);
-        this.recruitSite.setCurrentCommand(this);
-        const end = this.endTime.getValue();
-        this.world.scheduleEvent(this, RECRUIT_EVENT.READY, (end >>> 0));
-        return 1;
-      }
-      if (code !== RECRUIT_EVENT.READY) {
-        return 1;
-      }
-      const player = this.getIssuingPlayer() as CPlayer;
-      if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
+        if (code !== RECRUIT_EVENT.READY) {
+            return 1;
+        }
+        const player = this.getIssuingPlayer() as CPlayer;
+        if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
         // Favour required per unit type; FAVOUR.NONE = none. (The original copies RECRUIT_FAVOURS to the stack first.)
         // Original bug: no bounds check; a type >= 12 reads past the stack copy (here the lookup yields undefined).
-        const favourId = RECRUIT_FAVOURS[this.recruitUnitType];
-        let ok = true;
-        if (favourId !== FAVOUR.NONE && !player.spendFavoursFor(favourId)) {
-          ok = false;
+            const favourId = RECRUIT_FAVOURS[this.recruitUnitType];
+            let ok = true;
+            if (favourId !== FAVOUR.NONE && !player.spendFavoursFor(favourId)) {
+                ok = false;
+            }
+            if (ok) {
+                player.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);
+                let unit;
+                if (this.recruitUnitType !== UNIT_TYPE.CADILLAC) {
+                    let newUnit = new CCharacter();
+                    const owner = this.getIssuingPlayer() as CPlayer;
+                    // type, read before the cell search
+                    const type = this.recruitUnitType;
+                    const road = this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
+                    newUnit = newUnit.initCharacter(this.world, road, type, owner);
+                    unit = newUnit;
+                } else {
+                    let newUnit = new CCadillac();
+                    const owner = this.getIssuingPlayer() as CPlayer;
+                    const road = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
+                    newUnit = newUnit.initCadillac(this.world, road, owner);
+                    unit = newUnit;
+                }
+                this.world.registerObject(unit);
+                if (this.world.getLocalPlayer() === player) {
+                    const type = this.recruitUnitType;
+                    // The thug's sound for the types above HITMAN.
+                    playGameSound((type >>> 0) > UNIT_TYPE.HITMAN ? SOUND.THUG_ARRIVE : RECRUIT_SOUNDS[type], 0);
+                }
+            }
         }
-        if (ok) {
-          player.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);
-          let unit;
-          if (this.recruitUnitType !== UNIT_TYPE.CADILLAC) {
-            let newUnit = new CCharacter();
-            const owner = this.getIssuingPlayer() as CPlayer;
-            // type, read before the cell search
-            const type = this.recruitUnitType;
-            const road = this.world.findFreeRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
-            newUnit = newUnit.initCharacter(this.world, road, type, owner);
-            unit = newUnit;
-          } else {
-            let newUnit = new CCadillac();
-            const owner = this.getIssuingPlayer() as CPlayer;
-            const road = this.world.findFreeUnrestrictedRoadCellNearObject(this.recruitSite as CHotelHQ | CBusinessBuilding);
-            newUnit = newUnit.initCadillac(this.world, road, owner);
-            unit = newUnit;
-          }
-          this.world.registerObject(unit);
-          if (this.world.getLocalPlayer() === player) {
-            const type = this.recruitUnitType;
-            // The thug's sound for the types above HITMAN.
-            playGameSound((type >>> 0) > UNIT_TYPE.HITMAN ? SOUND.THUG_ARRIVE : RECRUIT_SOUNDS[type], 0);
-          }
-        }
-      }
-      this.finishCommand();
-      (this.recruitSite as CHotelHQ | CBusinessBuilding).setCurrentCommand(0);
-      return 1;
+        this.finishCommand();
+        (this.recruitSite as CHotelHQ | CBusinessBuilding).setCurrentCommand(0);
+        return 1;
     }
 
     // Original: sub_427850 at 0x427850
     /** The elapsed fraction of the recruit time (elapsedFraction). */
     getProgress(): number {
-      return elapsedFraction(this.world, this.startTime, this.endTime);
+        return elapsedFraction(this.world, this.startTime, this.endTime);
     }
 
     // Original: sub_429830 at 0x429830
     getFactoryId() {
-      return FACTORY_ID.RECRUIT;
+        return FACTORY_ID.RECRUIT;
     }
 }
 

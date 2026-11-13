@@ -12,16 +12,16 @@
 // Not implemented here: GetWindowRect / MoveWindow / MCIWndCreateA (mm.ts). SendMessageA / DestroyWindow /
 // DispatchMessageA forward to a child window's host procedure (contract in state.ts) for the MCIWnd video window
 // (mm.ts registers it as a child).
-import { H } from './state.ts';
-import { int16 } from '../runtime/mem.ts';
-import { enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from './msgqueue.ts';
-import { SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER } from '../runtime/winsdk.ts';
-import { cursorCss, loadCursor, loadIcon } from './cursor.ts';
-import { cp1251Byte, cstrToJs } from './text.ts';
-import type { CText } from '../runtime/mem.ts';
-import type { GdiBrush, GdiFont, GdiPen } from './dc.ts';
-import type { ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam, WndProc } from './state.ts';
-import type { Point, WinMsg, WndClass } from '../port/structs.ts';
+import { H } from "./state.ts";
+import { int16 } from "../runtime/mem.ts";
+import { enqueuePosted, hostSend, lastRetrievedMessage, timerKill, timerSet, timersKillWindow, wakeHost } from "./msgqueue.ts";
+import { SCREEN_H, SCREEN_W, SM_CXSCREEN, SM_CYSCREEN, WM_ACTIVATEAPP, WM_CHAR, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_KEYDOWN, WM_PAINT, WM_TIMER } from "../runtime/winsdk.ts";
+import { cursorCss, loadCursor, loadIcon } from "./cursor.ts";
+import { cp1251Byte, cstrToJs } from "./text.ts";
+import type { CText } from "../runtime/mem.ts";
+import type { GdiBrush, GdiFont, GdiPen } from "./dc.ts";
+import type { ChildWindow, CursorHandle, HostModule, Hwnd, IconHandle, LParam, MainWindow, TimerProc, WParam, WndProc } from "./state.ts";
+import type { Point, WinMsg, WndClass } from "../port/structs.ts";
 
 let nextWindowId = 1;   // host window identity (timer keys); not visible to the game
 
@@ -34,7 +34,7 @@ let nextWindowId = 1;   // host window identity (timer keys); not visible to the
  */
 export function hostRegisterChildWindow(parent: MainWindow | 0, child: Partial<ChildWindow>): ChildWindow {
     child.hostId = nextWindowId++;
-    if (!child.kind) child.kind = 'child';
+    if (!child.kind) child.kind = "child";
     child.parent = parent;
     child.destroyed = false;
     if (parent !== 0 && parent.children) parent.children.push(child as ChildWindow);
@@ -72,12 +72,12 @@ export function RegisterClassA(wc: WndClass): number {
  * returns the HWND (a non-zero object). The title does not change document.title.
  */
 export function CreateWindowExA(dwExStyle: number, lpClassName: CText, lpWindowName: CText, dwStyle: number, x: number, y: number,
-                                nWidth: number, nHeight: number, hWndParent: Hwnd, hMenu: number, hInstance: HostModule | 0, lpParam: number): MainWindow | 0 {
+    nWidth: number, nHeight: number, hWndParent: Hwnd, hMenu: number, hInstance: HostModule | 0, lpParam: number): MainWindow | 0 {
     if (!H.wndClass || cstrToJs(lpClassName).toUpperCase() !== H.wndClass.name.toUpperCase()) {
         return 0;                                          // class not registered (Win32 ERROR_CANNOT_FIND_WND_CLASS)
     }
     const hwnd: MainWindow = {
-        hostId: nextWindowId++, kind: 'main', className: H.wndClass.name, title: cstrToJs(lpWindowName),
+        hostId: nextWindowId++, kind: "main", className: H.wndClass.name, title: cstrToJs(lpWindowName),
         exStyle: dwExStyle, style: dwStyle, x, y, cx: nWidth, cy: nHeight, parent: hWndParent, hInstance,
         visible: false, destroyed: false, children: [],
     };
@@ -129,7 +129,7 @@ export function UpdateWindow(hWnd: Hwnd): number {
  */
 export function DestroyWindow(hWnd: Hwnd): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;            // invalid window handle → FALSE
-    if (hWnd.kind === 'main') {
+    if (hWnd.kind === "main") {
         hostSend(hWnd, WM_DESTROY, 0, 0);
         // Win32 order: WM_DESTROY to the parent first, then the children are destroyed.
         for (const c of hWnd.children.slice()) DestroyWindow(c);
@@ -171,7 +171,7 @@ export function DefWindowProcA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: 
  * the main thread.
  */
 export function GetMessageA(lpMsg: WinMsg, hWnd: Hwnd, wMsgFilterMin: number, wMsgFilterMax: number): never {
-    throw new Error('GetMessageA: use winmain pump');
+    throw new Error("GetMessageA: use winmain pump");
 }
 
 /**
@@ -192,13 +192,13 @@ export function TranslateMessage(lpMsg: WinMsg): number {
         // Ctrl+letter → 0x01..0x1A, by virtual key (layout-independent, as Win32 ToAscii with Ctrl down).
         if (vk >= 0x41 && vk <= 0x5a) ch = vk - 0x40;
         // Assumption: other Ctrl combinations (Ctrl+[ etc.) produce no character here.
-    } else if (rec.key === 'Enter') {
+    } else if (rec.key === "Enter") {
         ch = 0x0d;
-    } else if (rec.key === 'Escape') {
+    } else if (rec.key === "Escape") {
         ch = 0x1b;
-    } else if (rec.key === 'Backspace') {
+    } else if (rec.key === "Backspace") {
         ch = 0x08;
-    } else if (rec.key === 'Tab') {
+    } else if (rec.key === "Tab") {
         ch = 0x09;
     } else if (rec.key.length === 1) {
         ch = cp1251Byte(rec.key);
@@ -230,7 +230,7 @@ export function DispatchMessageA(lpMsg: WinMsg): number {
  * Appends {hwnd, msg, wParam, lParam} to the posted queue (hwnd 0 = thread message), wakes the host, returns 1.
  */
 export function PostMessageA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LParam): number {
-    if (hWnd !== 0 && (typeof hWnd !== 'object' || hWnd.destroyed)) return 0;  // invalid window handle (Win32)
+    if (hWnd !== 0 && (typeof hWnd !== "object" || hWnd.destroyed)) return 0;  // invalid window handle (Win32)
     enqueuePosted(hWnd, Msg, wParam, lParam);
     return 1;
 }
@@ -311,7 +311,7 @@ export function SetCursor(hCursor: CursorHandle | 0): CursorHandle | 0 {
     }
     return prev;
 }
-let lastCursorCss = '';
+let lastCursorCss = "";
 
 /**
  * LoadCursorA — the game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its module at startup, and

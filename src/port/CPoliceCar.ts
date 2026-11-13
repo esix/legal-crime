@@ -23,67 +23,67 @@ export class CPoliceCar extends CMobileObject {
     // Original: sub_4459d0 at 0x4459d0
     /** Constructor (CPoliceCar). */
     initPoliceCar(world: CWorld, host: CMapObject): this {
-      this.initMobileObject(world, host);
-      setClass(this, CPoliceCar);
-      this.facing = 0;
-      this.isMinimapFlashing = 0;
-      this.mobileCellPos = this.hostObject.getPosition() | 0;
-      this.hostObject.addOccupant(this);
-      return this;
+        this.initMobileObject(world, host);
+        setClass(this, CPoliceCar);
+        this.facing = 0;
+        this.isMinimapFlashing = 0;
+        this.mobileCellPos = this.hostObject.getPosition() | 0;
+        this.hostObject.addOccupant(this);
+        return this;
     }
 
     // Original: sub_445a10 at 0x445a10..0x445bb2
     /** Draw offset for the facing direction. */
     getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
-      this.animFrame = (1 - this.animFrame) | 0;
-      // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
-      const stepX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
-      const stepY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
-      // (A jump table for facings 0..3 in the original.)
-      const stepOffset = carStepOffset(this.facing, stepX, stepY, fromOwnCell);
-      if (stepOffset !== null) {
-        return stepOffset;
-      }
-      // Facing outside 0..3 (stepInDirection never sets one).
-      return carBlockSideOffset(this);
+        this.animFrame = (1 - this.animFrame) | 0;
+        // The divisors are never 0: getAppTicksPerSecond always returns a value in 3..10.
+        const stepX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
+        const stepY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
+        // (A jump table for facings 0..3 in the original.)
+        const stepOffset = carStepOffset(this.facing, stepX, stepY, fromOwnCell);
+        if (stepOffset !== null) {
+            return stepOffset;
+        }
+        // Facing outside 0..3 (stepInDirection never sets one).
+        return carBlockSideOffset(this);
     }
 
     // Original: sub_445bb4 at 0x445bb4
     /** Sprite base for the facing direction. */
     getSpriteId() {
-      const dir = this.facing;
-      return dir >= 0 && dir < FACING_SPRITES.length ? FACING_SPRITES[dir] : OTHER_FACING_SPRITE;
+        const dir = this.facing;
+        return dir >= 0 && dir < FACING_SPRITES.length ? FACING_SPRITES[dir] : OTHER_FACING_SPRITE;
     }
 
     // Original: sub_445bf6 at 0x445bf6
     /** Moves one step in a direction (only the low 16 bits of direction are used, signed). */
     stepInDirection(direction: number, unused: number) {
-      const dir = int16(direction);
-      // (A jump table for directions 0..3 in the original.) The facing is 3 - direction.
-      switch (dir) {
-        case DIRECTION.X_MINUS:
-          this.facing = CAR_FACING.X_MINUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        case DIRECTION.Y_PLUS:
-          this.facing = CAR_FACING.Y_PLUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        case DIRECTION.X_PLUS:
-          this.facing = CAR_FACING.X_PLUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        case DIRECTION.Y_MINUS:
-          this.facing = CAR_FACING.Y_MINUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        default:
-          this.facing = CAR_FACING.X_PLUS;
-          this.stepCountdown = 0;
-          break;
-      }
-      super.stepInDirection(direction, unused);
-      return 20;
+        const dir = int16(direction);
+        // (A jump table for directions 0..3 in the original.) The facing is 3 - direction.
+        switch (dir) {
+            case DIRECTION.X_MINUS:
+                this.facing = CAR_FACING.X_MINUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            case DIRECTION.Y_PLUS:
+                this.facing = CAR_FACING.Y_PLUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            case DIRECTION.X_PLUS:
+                this.facing = CAR_FACING.X_PLUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            case DIRECTION.Y_MINUS:
+                this.facing = CAR_FACING.Y_MINUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            default:
+                this.facing = CAR_FACING.X_PLUS;
+                this.stepCountdown = 0;
+                break;
+        }
+        super.stepInDirection(direction, unused);
+        return 20;
     }
 
     // Original: sub_445c80 at 0x445c80
@@ -93,38 +93,38 @@ export class CPoliceCar extends CMobileObject {
      * Neither argument is used.
      */
     advanceAnimation(tileSet: CTileSet, force: number) {
-      if (this.stepCountdown > 0) {
-        this.stepCountdown = int16(this.stepCountdown - 3);
-        if (this.stepCountdown < 0) {
-          this.stepCountdown = 0;
+        if (this.stepCountdown > 0) {
+            this.stepCountdown = int16(this.stepCountdown - 3);
+            if (this.stepCountdown < 0) {
+                this.stepCountdown = 0;
+            }
         }
-      }
     }
 
     // Original: sub_446650 at 0x446650
     getKind() {
-      return KIND.COP;
+        return KIND.COP;
     }
 
     // Original: sub_446660 at 0x446660
     getTypeName() {
-      return G.stringTable.getString(TEXT_GROUP.POLICE_CAR_NAME, 0);   // "Cop"
+        return G.stringTable.getString(TEXT_GROUP.POLICE_CAR_NAME, 0);   // "Cop"
     }
 
     // Original: sub_446680 at 0x446680
     getFootprintSize() {
-      return 0;
+        return 0;
     }
 
     // Original: sub_446690 at 0x446690
     /** Flashes on the minimap while isMinimapFlashing is set. */
     shouldFlashOnMinimap() {
-      return this.isMinimapFlashing;
+        return this.isMinimapFlashing;
     }
 
     // Original: sub_4466b0 at 0x4466b0
     /** Sets the minimap flag; when nonzero the minimap draws this vehicle blinking. */
     setMinimapFlash(flashing: number) {
-      this.isMinimapFlashing = flashing | 0;
+        this.isMinimapFlashing = flashing | 0;
     }
 }

@@ -30,10 +30,10 @@ export class CPendingServerPacket extends CRefItem {
     // Original: sub_4614c0 at 0x4614c0
     /** Deleting destructor (CPendingServerPacket). */
     destroy(flags: number) {
-            this.destructPendingServerPacket();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        this.destructPendingServerPacket();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 

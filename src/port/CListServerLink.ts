@@ -34,27 +34,27 @@ export class CListServerLink {
      * replyTick is not written.
      */
     initListServerLink(): this {
-      this.pendingPackets.initList();
-      this.sequenceNumber = 1;
-      this.lastKeepaliveTick = 0;
-      this.connected = 0;
-      memset(this.serverAddressBlock, 0, 0x10);
-      return this;
+        this.pendingPackets.initList();
+        this.sequenceNumber = 1;
+        this.lastKeepaliveTick = 0;
+        this.connected = 0;
+        memset(this.serverAddressBlock, 0, 0x10);
+        return this;
     }
 
     // Original: sub_4611b0 at 0x4611b0
     /** Destructor (CListServerLink): deletes every pending packet, then destroys the list. */
     destroyListServerLink() {
-      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
-      this.pendingPackets.deleteAllItems();
-      this.pendingPackets.destroyList();
-      return;
+        // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+        this.pendingPackets.deleteAllItems();
+        this.pendingPackets.destroyList();
+        return;
     }
 
     // Original: sub_41ee70 at 0x41ee70
     /** Returns 1 if the link is connected (the connected flag). */
     isConnected(): 0 | 1 {
-      return this.connected;
+        return this.connected;
     }
 
     // Original: sub_41ee90 at 0x41ee90
@@ -64,27 +64,27 @@ export class CListServerLink {
      * The bytes are a SOCKADDR_IN, copied in by writeSockAddr or CDatagram.copyPeerAddressTo.
      */
     getServerAddress(): Uint8Array {
-      return this.serverAddressBlock;
+        return this.serverAddressBlock;
     }
 
     // Original: sub_41f090 at 0x41f090
     /** Sets the connected flag and zeroes the keepalive timestamp so a ping is sent at once. */
     markConnected() {
-      this.connected = 1;
-      this.lastKeepaliveTick = 0;
+        this.connected = 1;
+        this.lastKeepaliveTick = 0;
     }
 
     // Original: sub_4611f3 at 0x4611f3
     /** Stamps a packet with the next sequence number and server address and queues it for resend. */
     enqueuePacket(packet: CDatagram) {
-      packet.stampServerSequence(this.sequenceNumber);
-      this.sequenceNumber = (this.sequenceNumber + 1) | 0;
-      if (this.sequenceNumber < 0) {
-        this.sequenceNumber = 1;
-      }
-      const entry = new CPendingServerPacket().initPendingServerPacket(packet);
-      packet.setPeerAddress(this.serverAddressBlock);
-      this.pendingPackets.insertItem(LIST_INSERT.BACK, entry);
+        packet.stampServerSequence(this.sequenceNumber);
+        this.sequenceNumber = (this.sequenceNumber + 1) | 0;
+        if (this.sequenceNumber < 0) {
+            this.sequenceNumber = 1;
+        }
+        const entry = new CPendingServerPacket().initPendingServerPacket(packet);
+        packet.setPeerAddress(this.serverAddressBlock);
+        this.pendingPackets.insertItem(LIST_INSERT.BACK, entry);
     }
 
     // Original: sub_461288 at 0x461288
@@ -94,65 +94,65 @@ export class CListServerLink {
      * The received packet is deleted here.
      */
     handleServerReply(packet: CDatagram): void {
-      const type = packet.getMessageType();
-      if (type === DATAGRAM_TYPE.SERVER_ACK) {
-        let entry = this.pendingPackets.moveFirst();
-        while (entry !== 0) {
-          if (entry.matchesPendingPacketSequence(packet)) {
-            packet.destroy(1);
-            this.pendingPackets.removeCurrent();
-            entry.destroy(1);
-            return;
-          }
-          entry = this.pendingPackets.moveNext();
+        const type = packet.getMessageType();
+        if (type === DATAGRAM_TYPE.SERVER_ACK) {
+            let entry = this.pendingPackets.moveFirst();
+            while (entry !== 0) {
+                if (entry.matchesPendingPacketSequence(packet)) {
+                    packet.destroy(1);
+                    this.pendingPackets.removeCurrent();
+                    entry.destroy(1);
+                    return;
+                }
+                entry = this.pendingPackets.moveNext();
+            }
+        } else if (type === DATAGRAM_TYPE.SERVER_PRESENCE) {
+            const reply = packet.readServerPresence();
+            if (reply !== null) {
+                if (reply.status === 1) {
+                    this.connected = 1;
+                    this.replyTick = readTickCount() | 0;
+                } else {
+                    this.connected = 0;
+                }
+            }
         }
-      } else if (type === DATAGRAM_TYPE.SERVER_PRESENCE) {
-        const reply = packet.readServerPresence();
-        if (reply !== null) {
-          if (reply.status === 1) {
-            this.connected = 1;
-            this.replyTick = readTickCount() | 0;
-          } else {
-            this.connected = 0;
-          }
-        }
-      }
-      // any other packet type
-      packet.destroy(1);
+        // any other packet type
+        packet.destroy(1);
     }
 
     // Original: sub_461350 at 0x461350
     /** Periodic tick: sends keepalives, resends queued packets and drops all after too many retries. */
     updateQueue(): void {
-      if (G.app.getListCommunication() === 0) {
+        if (G.app.getListCommunication() === 0) {
         // (the original's inline loops here and below make the calls of CList.deleteAllItems)
-        this.pendingPackets.deleteAllItems();
-        return;
-      }
-      // The tick count is unsigned but the original compares it as signed 32-bit
-      if (this.connected !== 0 && (readTickCount() | 0) > ((this.lastKeepaliveTick + KEEPALIVE_PERIOD_MS) | 0)) {
-        const keepalive = new CDatagram().initDatagram();
-        keepalive.buildServerPresence(1);
-        this.enqueuePacket(keepalive);
-        this.lastKeepaliveTick = readTickCount() | 0;
-      }
-      let entry = this.pendingPackets.moveFirst();
-      while (entry !== 0) {
-        entry.resendPendingPacketIfDue();
-        entry = this.pendingPackets.moveNext();
-      }
-      entry = this.pendingPackets.moveFirst();
-      while (entry !== 0) {
-        if (entry.getPendingResendCount() > MAX_RESENDS) {
-          // too many resends: the connection is lost and the whole queue dropped
-          this.connected = 0;
-          this.pendingPackets.removeCurrent();
-          entry.destroy(1);
-          entry = this.pendingPackets.deleteAllItems();
-        } else {
-          entry = this.pendingPackets.moveNext();
+            this.pendingPackets.deleteAllItems();
+            return;
         }
-      }
+        // The tick count is unsigned but the original compares it as signed 32-bit
+        if (this.connected !== 0 && (readTickCount() | 0) > ((this.lastKeepaliveTick + KEEPALIVE_PERIOD_MS) | 0)) {
+            const keepalive = new CDatagram().initDatagram();
+            keepalive.buildServerPresence(1);
+            this.enqueuePacket(keepalive);
+            this.lastKeepaliveTick = readTickCount() | 0;
+        }
+        let entry = this.pendingPackets.moveFirst();
+        while (entry !== 0) {
+            entry.resendPendingPacketIfDue();
+            entry = this.pendingPackets.moveNext();
+        }
+        entry = this.pendingPackets.moveFirst();
+        while (entry !== 0) {
+            if (entry.getPendingResendCount() > MAX_RESENDS) {
+                // too many resends: the connection is lost and the whole queue dropped
+                this.connected = 0;
+                this.pendingPackets.removeCurrent();
+                entry.destroy(1);
+                entry = this.pendingPackets.deleteAllItems();
+            } else {
+                entry = this.pendingPackets.moveNext();
+            }
+        }
     }
 }
 

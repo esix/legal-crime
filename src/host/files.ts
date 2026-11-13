@@ -4,22 +4,22 @@
 // Keys are paths relative to the game directory with '\' separators, in their on-disk case. Lookup is
 // case-insensitive with '/' == '\', like the Windows file system. Game pictures and sounds are not in this store:
 // see pictures.ts and audio.ts. Port code reads and writes files through port/gameFiles.ts.
-import { H } from './state.ts';
-import { ASSET_MANIFEST } from './asset_manifest.ts';
+import { H } from "./state.ts";
+import { ASSET_MANIFEST } from "./asset_manifest.ts";
 
 const files: Record<string, Uint8Array> = {};                                      // store key -> file bytes
 H.files = files;
 
 /** The case-insensitive comparison form of a path: '\' separators, lower case. */
 function normName(name: string): string {
-    return name.replace(/\//g, '\\').toLowerCase();
+    return name.replace(/\//g, "\\").toLowerCase();
 }
 
 /** The store key of an existing file, or '' when there is none. */
 function fileKey(name: string): string {
     const n = normName(name);
     for (const k of Object.keys(files)) if (normName(k) === n) return k;
-    return '';
+    return "";
 }
 
 /**
@@ -29,13 +29,13 @@ function fileKey(name: string): string {
  */
 export function readFile(name: string): Uint8Array | null {
     const k = fileKey(name);
-    return k === '' ? null : files[k];
+    return k === "" ? null : files[k];
 }
 
 /** Creates or replaces a file (an existing file keeps its key) and saves it in IndexedDB. */
 export function writeFile(name: string, bytes: Uint8Array): void {
     const k = fileKey(name);
-    const key = k !== '' ? k : name;
+    const key = k !== "" ? k : name;
     files[key] = bytes;
     persistFile(key);
 }
@@ -50,12 +50,12 @@ function wildMatch(pat: string, name: string): boolean {
     const p = pat.toLowerCase(), s = name.toLowerCase();
     let pi = 0, si = 0, starP = -1, starS = 0;
     while (si < s.length) {
-        if (pi < p.length && (p[pi] === '?' || p[pi] === s[si])) { pi++; si++; }
-        else if (pi < p.length && p[pi] === '*') { starP = pi++; starS = si; }
+        if (pi < p.length && (p[pi] === "?" || p[pi] === s[si])) { pi++; si++; }
+        else if (pi < p.length && p[pi] === "*") { starP = pi++; starS = si; }
         else if (starP >= 0) { pi = starP + 1; si = ++starS; }
         else return false;
     }
-    while (pi < p.length && p[pi] === '*') pi++;
+    while (pi < p.length && p[pi] === "*") pi++;
     return pi === p.length;
 }
 
@@ -80,8 +80,8 @@ export function listFiles(dir: string, pattern: string): string[] {
     const d = normName(dir);
     const names: string[] = [];
     for (const k of Object.keys(files)) {
-        const cut = k.lastIndexOf('\\');
-        if (normName(cut >= 0 ? k.slice(0, cut) : '') === d && wildMatch(pattern, k.slice(cut + 1))) names.push(k.slice(cut + 1));
+        const cut = k.lastIndexOf("\\");
+        if (normName(cut >= 0 ? k.slice(0, cut) : "") === d && wildMatch(pattern, k.slice(cut + 1))) names.push(k.slice(cut + 1));
     }
     return names.sort(ntfsCompare);
 }
@@ -90,8 +90,8 @@ export function listFiles(dir: string, pattern: string): string[] {
 // Persistence (IndexedDB "capone-files", key = store key)
 // ---------------------------------------------------------------------------------------------------------------
 
-const IDB_NAME = 'capone-files';
-const IDB_STORE = 'files';
+const IDB_NAME = "capone-files";
+const IDB_STORE = "files";
 let idb: IDBDatabase | null = null;                                        // IDBDatabase, null when unavailable
 
 function idbOpen(): Promise<IDBDatabase | null> {
@@ -101,14 +101,14 @@ function idbOpen(): Promise<IDBDatabase | null> {
             req = indexedDB.open(IDB_NAME, 1);
         } catch (e) {
             // No persistence when IndexedDB is unavailable (private mode / blocked storage).
-            console.warn('files: IndexedDB unavailable, writes will not persist', e);
+            console.warn("files: IndexedDB unavailable, writes will not persist", e);
             resolve(null);
             return;
         }
         req.onupgradeneeded = () => { req.result.createObjectStore(IDB_STORE); };
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => { console.warn('files: IndexedDB open failed, writes will not persist', req.error); resolve(null); };
-        req.onblocked = () => { console.warn('files: IndexedDB open blocked, writes will not persist'); resolve(null); };
+        req.onerror = () => { console.warn("files: IndexedDB open failed, writes will not persist", req.error); resolve(null); };
+        req.onblocked = () => { console.warn("files: IndexedDB open blocked, writes will not persist"); resolve(null); };
     });
 }
 
@@ -118,9 +118,9 @@ function idbReadAll(db: IDBDatabase): Promise<[string, unknown][]> {
         const out: [string, unknown][] = [];
         let tx: IDBTransaction;
         try {
-            tx = db.transaction(IDB_STORE, 'readonly');
+            tx = db.transaction(IDB_STORE, "readonly");
         } catch (e) {
-            console.warn('files: IndexedDB read failed', e);
+            console.warn("files: IndexedDB read failed", e);
             resolve(out);
             return;
         }
@@ -131,7 +131,7 @@ function idbReadAll(db: IDBDatabase): Promise<[string, unknown][]> {
             out.push([String(c.key), c.value]);
             c.continue();
         };
-        req.onerror = () => { console.warn('files: IndexedDB read failed', req.error); resolve(out); };
+        req.onerror = () => { console.warn("files: IndexedDB read failed", req.error); resolve(out); };
     });
 }
 
@@ -139,11 +139,11 @@ function idbReadAll(db: IDBDatabase): Promise<[string, unknown][]> {
 function persistFile(key: string): void {
     if (!idb) return;
     try {
-        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        const tx = idb.transaction(IDB_STORE, "readwrite");
         tx.objectStore(IDB_STORE).put(files[key].slice(), key);
-        tx.onerror = () => console.warn('files: IndexedDB write failed for ' + key, tx.error);
+        tx.onerror = () => console.warn("files: IndexedDB write failed for " + key, tx.error);
     } catch (e) {
-        console.warn('files: IndexedDB write failed for ' + key, e);
+        console.warn("files: IndexedDB write failed for " + key, e);
     }
 }
 
@@ -165,10 +165,10 @@ export async function preloadAssets(onProgress?: (done: number, total: number) =
     const worker = async () => {
         while (next < total) {
             const path = ASSET_MANIFEST[next++];
-            const url = 'assets/' + path.split('/').map(encodeURIComponent).join('/');
+            const url = "assets/" + path.split("/").map(encodeURIComponent).join("/");
             const resp = await fetch(url);
-            if (!resp.ok) throw new Error('preloadAssets: ' + url + ' -> HTTP ' + resp.status);
-            files[path.replace(/\//g, '\\')] = new Uint8Array(await resp.arrayBuffer());
+            if (!resp.ok) throw new Error("preloadAssets: " + url + " -> HTTP " + resp.status);
+            files[path.replace(/\//g, "\\")] = new Uint8Array(await resp.arrayBuffer());
             done++;
             if (onProgress) onProgress(done, total);
         }
@@ -177,12 +177,12 @@ export async function preloadAssets(onProgress?: (done: number, total: number) =
     for (let i = 0; i < FETCH_PARALLEL; i++) workers.push(worker());
     await Promise.all(workers);
 
-    idb = (typeof indexedDB !== 'undefined') ? await idbOpen() : null;
+    idb = (typeof indexedDB !== "undefined") ? await idbOpen() : null;
     if (idb) {
         for (const [k, v] of await idbReadAll(idb)) {
             if (!(v instanceof Uint8Array)) continue;
             const existing = fileKey(k);
-            files[existing !== '' ? existing : k] = v;
+            files[existing !== "" ? existing : k] = v;
         }
     }
 }

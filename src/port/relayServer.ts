@@ -10,11 +10,11 @@ import type { CRelayGame, CRelayPlayer } from "./classes.ts";
 // Original: sub_442840 at 0x442840
 /** Static initializer: constructs the 1000 game session slots. */
 export function initGameSessionPool(): void {
-  crtVecCtor(G.relayGamePool, 0x8c, 1000, (game: CRelayGame) => game.initPoolEntry(), 0);
+    crtVecCtor(G.relayGamePool, 0x8c, 1000, (game: CRelayGame) => game.initPoolEntry(), 0);
 }
 
 // Original: sub_442b26 at 0x442b26
 /** Static initializer: constructs the 1000 player node slots. */
 export function initPlayerNodePool(): void {
-  crtVecCtor(G.relayPlayerPool, 0x80, 1000, (player: CRelayPlayer) => player.initPoolEntry(), 0);
+    crtVecCtor(G.relayPlayerPool, 0x80, 1000, (player: CRelayPlayer) => player.initPoolEntry(), 0);
 }

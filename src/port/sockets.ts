@@ -88,7 +88,7 @@ export function readSockAddr(addr: SockAddrIn, bytes: Uint8Array | Int8Array): v
  */
 export function setSinAddr(addr: SockAddrIn, bytes: Uint8Array, length: number): void {
     if (length === 0) return;
-    if (length !== 4 && length !== 12) throw new Error('setSinAddr: length ' + length);
+    if (length !== 4 && length !== 12) throw new Error("setSinAddr: length " + length);
     const image = memmove(new Uint8Array(length), bytes, length);
     addr.sinAddr = rd32(image, 0) >>> 0;
     if (length === 12) addr.sinZero.set(image.subarray(4));
@@ -118,9 +118,9 @@ export function setSocketNonBlocking(socket: number): number {
  * _endthread never returns.
  */
 export function listCommNetworkThreadMain(owner: CCListCommunication): void {
-  owner.runNetworkThread();
-  crtEndThread();
-  return; // unreachable
+    owner.runNetworkThread();
+    crtEndThread();
+    return; // unreachable
 }
 
 /**

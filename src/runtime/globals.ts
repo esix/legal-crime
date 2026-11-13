@@ -12,10 +12,10 @@
 // seen before that does not show what else changed: compare() (test/replay.mjs) checks the error, the frames and the
 // cursor first (with --logic only the frame count), then stops at the first state difference, before it reaches the
 // audio events.
-import type { HostModule, MainWindow } from '../host/state.ts';
-import type * as Classes from '../port/classes.ts';
+import type { HostModule, MainWindow } from "../host/state.ts";
+import type * as Classes from "../port/classes.ts";
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObject, CMapSetupControl, CRelayGame,
-    CRelayPlayer, CStringTable } from '../port/classes.ts';
+    CRelayPlayer, CStringTable } from "../port/classes.ts";
 
 /**
  * A C string pointer: a string-table entry or another text, or 0 (NULL).

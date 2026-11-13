@@ -126,70 +126,70 @@ function closeChatEntry(screen: CGameScreen) {
  * in textEntryMode.
  */
 export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void {
-  if (G.app.getCommObject() === 0) {
-    return;
-  }
-  if (int16(screen.textEntryMode) >= 0) {
-    return;
-  }
-  const mode = int16(keyCode);
-  // The three keys run the same code (one copy per key in the original); they differ only in the message group
-  // of the addressee and the x position of the text-entry widget.
-  let messageGroup;
-  let widgetX;
-  if (mode === CHAT_TARGET.GROUP_1) {
-    messageGroup = 1;
-    widgetX = 100;
-  } else if (mode === CHAT_TARGET.GROUP_2) {
-    messageGroup = 2;
-    widgetX = 105;
-  } else if (mode === CHAT_TARGET.GROUP_3) {
-    messageGroup = 3;
-    widgetX = 105;
-  } else {
-    return;                                                // no case matched
-  }
-  if (screen.textEntryWidget !== 0) {
-    return;
-  }
-
-  // the first live player of the message group
-  const players = screen.world.getCategoryList(WORLD_LIST.PLAYERS);
-  let player = players.seek(LIST_OP.FIRST, 0);
-  if (player !== 0) {
-    let found = false;
-    if (player.getMessageGroup() === messageGroup && player.isAlive()) found = true;
-    if (!found) {
-      for (;;) {
-        player = players.seek(LIST_OP.NEXT, 0);
-        if (player === 0) break;
-        if (player.getMessageGroup() !== messageGroup) continue;
-        if (player.isAlive()) break;
-      }
+    if (G.app.getCommObject() === 0) {
+        return;
     }
-  }
-  if (player === 0) {
-    return;
-  }
-
-  // the local player itself: the next one
-  if (screen.world.getLocalPlayer() === player) {
-    for (;;) {
-      player = players.seek(LIST_OP.NEXT, 0);
-      if (player === 0) break;
-      if (player.getMessageGroup() !== messageGroup) continue;
-      if (player.isAlive()) break;
+    if (int16(screen.textEntryMode) >= 0) {
+        return;
     }
-  }
-  if (player === 0) {
-    return;
-  }
+    const mode = int16(keyCode);
+    // The three keys run the same code (one copy per key in the original); they differ only in the message group
+    // of the addressee and the x position of the text-entry widget.
+    let messageGroup;
+    let widgetX;
+    if (mode === CHAT_TARGET.GROUP_1) {
+        messageGroup = 1;
+        widgetX = 100;
+    } else if (mode === CHAT_TARGET.GROUP_2) {
+        messageGroup = 2;
+        widgetX = 105;
+    } else if (mode === CHAT_TARGET.GROUP_3) {
+        messageGroup = 3;
+        widgetX = 105;
+    } else {
+        return;                                                // no case matched
+    }
+    if (screen.textEntryWidget !== 0) {
+        return;
+    }
 
-  const widget = new CTextWidget().initTextWidget();
-  screen.textEntryWidget = widget;
+    // the first live player of the message group
+    const players = screen.world.getCategoryList(WORLD_LIST.PLAYERS);
+    let player = players.seek(LIST_OP.FIRST, 0);
+    if (player !== 0) {
+        let found = false;
+        if (player.getMessageGroup() === messageGroup && player.isAlive()) found = true;
+        if (!found) {
+            for (;;) {
+                player = players.seek(LIST_OP.NEXT, 0);
+                if (player === 0) break;
+                if (player.getMessageGroup() !== messageGroup) continue;
+                if (player.isAlive()) break;
+            }
+        }
+    }
+    if (player === 0) {
+        return;
+    }
 
-  widget.configureTextBox(95, widgetX, (HUD.minimap.top - 30) | 0, 620, FONT.ARIAL16_BOLD, 10);
-  (screen.textEntryWidget as CTextWidget).setFocused(1);
-  G.app.setFocusedWidget(screen.textEntryWidget);
-  screen.textEntryMode = mode;
+    // the local player itself: the next one
+    if (screen.world.getLocalPlayer() === player) {
+        for (;;) {
+            player = players.seek(LIST_OP.NEXT, 0);
+            if (player === 0) break;
+            if (player.getMessageGroup() !== messageGroup) continue;
+            if (player.isAlive()) break;
+        }
+    }
+    if (player === 0) {
+        return;
+    }
+
+    const widget = new CTextWidget().initTextWidget();
+    screen.textEntryWidget = widget;
+
+    widget.configureTextBox(95, widgetX, (HUD.minimap.top - 30) | 0, 620, FONT.ARIAL16_BOLD, 10);
+    (screen.textEntryWidget as CTextWidget).setFocused(1);
+    G.app.setFocusedWidget(screen.textEntryWidget);
+    screen.textEntryMode = mode;
 }

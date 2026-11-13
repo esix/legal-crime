@@ -4,8 +4,8 @@ export class HostExit extends Error {
     readonly code: number;
 
     constructor(code: number, reason: string) {
-        super(reason + ' (exit code ' + (code | 0) + ')');
-        this.name = 'HostExit';
+        super(reason + " (exit code " + (code | 0) + ")");
+        this.name = "HostExit";
         this.code = code | 0;
     }
 }

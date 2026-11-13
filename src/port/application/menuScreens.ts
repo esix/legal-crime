@@ -221,63 +221,63 @@ export function handleMainMenuClick(app: CApp, hwnd: Hwnd, x: number, y: number)
     const button = (app.mainMenu as CMainMenuScreen).handleMouseDown(x, y);
     // (handleMouseDown returns 0..5; the original tests button - 1 > 4 unsigned, then switches on button - 1.)
     switch (button) {
-    case MAIN_MENU_BUTTON.MULTIPLAYER: {
-        const licenceFile = TextFile.open("LCData.bin");
-        if (licenceFile === null) {
-            app.licenceScreen = new CLicenceScreen().initLicenceScreen();
-            app.clearScreen(1, 0, 0);
-            closeMainMenu(app);
-            const screen = app.licenceScreen;
-            if (!screen) {
-                appendErrorLog("Out of memory while allocation memory to licence input!", 1398);
+        case MAIN_MENU_BUTTON.MULTIPLAYER: {
+            const licenceFile = TextFile.open("LCData.bin");
+            if (licenceFile === null) {
+                app.licenceScreen = new CLicenceScreen().initLicenceScreen();
+                app.clearScreen(1, 0, 0);
+                closeMainMenu(app);
+                const screen = app.licenceScreen;
+                if (!screen) {
+                    appendErrorLog("Out of memory while allocation memory to licence input!", 1398);
+                    return;
+                }
+                if (screen.openScreen()) {
+                    return;
+                }
+                appendErrorLog("Licence input initialization failed!", 1403);
                 return;
             }
+            licenceFile.close();
+            openStartNetWithListServer(app, hwnd, () => closeMainMenu(app));
+            return;
+        }
+        case MAIN_MENU_BUTTON.SINGLE_PLAYER: {
+            closeMainMenu(app);
+            app.clearScreen(1, 0, 0);
+            const screen = new CScenarioScreen().initScenarioScreen();
+            app.scenarioScreen = screen;
             if (screen.openScreen()) {
                 return;
             }
-            appendErrorLog("Licence input initialization failed!", 1403);
-            return;
+            break;
         }
-        licenceFile.close();
-        openStartNetWithListServer(app, hwnd, () => closeMainMenu(app));
-        return;
-    }
-    case MAIN_MENU_BUTTON.SINGLE_PLAYER: {
-        closeMainMenu(app);
-        app.clearScreen(1, 0, 0);
-        const screen = new CScenarioScreen().initScenarioScreen();
-        app.scenarioScreen = screen;
-        if (screen.openScreen()) {
-            return;
+        case MAIN_MENU_BUTTON.PREFERENCES: {
+            app.clearScreen(1, 0, 0);
+            closeMainMenu(app);
+            const screen = new CPreferencesScreen().initPreferencesScreen();
+            app.preferencesScreen = screen;
+            if (screen.openScreen()) {
+                return;
+            }
+            break;
         }
-        break;
-    }
-    case MAIN_MENU_BUTTON.PREFERENCES: {
-        app.clearScreen(1, 0, 0);
-        closeMainMenu(app);
-        const screen = new CPreferencesScreen().initPreferencesScreen();
-        app.preferencesScreen = screen;
-        if (screen.openScreen()) {
-            return;
+        case MAIN_MENU_BUTTON.CREDITS: {
+            app.clearScreen(1, 0, 0);
+            closeMainMenu(app);
+            const screen = new CCreditsScreen().initCreditsScreen();
+            app.creditsScreen = screen;
+            if (screen.openScreen()) {
+                return;
+            }
+            break;
         }
-        break;
-    }
-    case MAIN_MENU_BUTTON.CREDITS: {
-        app.clearScreen(1, 0, 0);
-        closeMainMenu(app);
-        const screen = new CCreditsScreen().initCreditsScreen();
-        app.creditsScreen = screen;
-        if (screen.openScreen()) {
+        case MAIN_MENU_BUTTON.EXIT:
+            deleteListCommunication(app);
+            G.cdAudio.stop();
+            break;
+        default:
             return;
-        }
-        break;
-    }
-    case MAIN_MENU_BUTTON.EXIT:
-        deleteListCommunication(app);
-        G.cdAudio.stop();
-        break;
-    default:
-        return;
     }
     postCloseToHwnd(hwnd);
 }

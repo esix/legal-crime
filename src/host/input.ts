@@ -9,12 +9,12 @@
 // KeyboardEvent.code (layout-independent US-101 table); lParam = repeat 1 | Set-1 scancode << 16 | KF_EXTENDED
 // (bit 24, read by the game's key handling) | bit 30 previous state | bit 31 transition (key up) | bit 29 Alt.
 // The KeyboardEvent.key and Ctrl/Alt state are stored with the record for TranslateMessage (WM_CHAR).
-import { H } from './state.ts';
-import { enqueueInput } from './msgqueue.ts';
+import { H } from "./state.ts";
+import { enqueueInput } from "./msgqueue.ts";
 import {
     SCREEN_H, SCREEN_W, VK_CONTROL, VK_F10, VK_MENU, VK_SHIFT, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
     WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN,
-} from '../runtime/winsdk.ts';
+} from "../runtime/winsdk.ts";
 
 // KeyboardEvent.code → [VK, Set-1 make code, KF_EXTENDED]. Keys the game uses: letters 0x41..0x5A, digits 0x30..0x39,
 // F1..F12 0x70..0x7B, Esc 0x1B, Enter 0x0D, Tab 0x09, Backspace 0x08, Space 0x20, PgUp/PgDn/End/Home/arrows
@@ -64,7 +64,7 @@ const NUMPAD: Record<string, [number, number, number]> = {
 export function mapKey(code: string, key: string): { vk: number, sc: number, ext: number } | null {
     const n = NUMPAD[code];
     if (n) {
-        const numOn = key.length === 1 && ((key >= '0' && key <= '9') || key === '.' || key === ',');
+        const numOn = key.length === 1 && ((key >= "0" && key <= "9") || key === "." || key === ",");
         return { vk: numOn ? n[0] : n[1], sc: n[2], ext: 0 };
     }
     const m = KEYMAP[code];
@@ -102,7 +102,7 @@ function mkFlags(e: MouseEvent): number {
 // would leave the key "down" for good; Win32 resynchronises a thread's key state with the physical keyboard, so the
 // game never sees that. Every DOM mouse / keydown event carries the physical Shift / Ctrl / Alt state, so a
 // modifier the event reports released has its down bit (0x80) cleared; the toggle bit is kept. No message is posted.
-const MOD_VKS: [number, 'shiftKey' | 'ctrlKey' | 'altKey'][] = [[VK_SHIFT, 'shiftKey'], [VK_CONTROL, 'ctrlKey'], [VK_MENU, 'altKey']];
+const MOD_VKS: [number, "shiftKey" | "ctrlKey" | "altKey"][] = [[VK_SHIFT, "shiftKey"], [VK_CONTROL, "ctrlKey"], [VK_MENU, "altKey"]];
 function resyncModifiers(e: MouseEvent | KeyboardEvent): void {
     for (const [vk, prop] of MOD_VKS) if (!e[prop]) H.keyState[vk] &= ~0x80;
 }
@@ -118,7 +118,7 @@ function mouseRecord(message: number, canvas: HTMLCanvasElement, e: MouseEvent):
     H.cursorPos.y = y;
     if (!windowReady()) return;
     enqueueInput({ hwnd: H.hwnd, message, wParam: mkFlags(e), lParam: ((x & 0xffff) | ((y & 0xffff) << 16)) | 0,
-                   key: '', ctrl: false, alt: false });
+        key: "", ctrl: false, alt: false });
 }
 
 /** Enters the page's fullscreen mode, or leaves it (port_main.ts fits the canvas to the new size). */
@@ -137,24 +137,24 @@ function toggleFullscreen(): void {
  * and is never deactivated).
  */
 export function installInput(canvas: HTMLCanvasElement): void {
-    canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); });
-    canvas.addEventListener('mousedown', (e) => {
+    canvas.addEventListener("contextmenu", (e) => { e.preventDefault(); });
+    canvas.addEventListener("mousedown", (e) => {
         if (e.button === 0) mouseRecord(WM_LBUTTONDOWN, canvas, e);
         else if (e.button === 2) mouseRecord(WM_RBUTTONDOWN, canvas, e);
         else return;                                   // middle button: no handled message
         e.preventDefault();
     });
-    window.addEventListener('mouseup', (e) => {
+    window.addEventListener("mouseup", (e) => {
         if (e.button === 0) mouseRecord(WM_LBUTTONUP, canvas, e);
     });
-    window.addEventListener('mousemove', (e) => {
+    window.addEventListener("mousemove", (e) => {
         mouseRecord(WM_MOUSEMOVE, canvas, e);
     });
     let fullscreenKeyHeld = false;                     // Alt+Enter went down: its Enter key-up is not the game's
     const onKey = (e: KeyboardEvent, up: boolean) => {
         // Alt+Enter toggles the page's fullscreen mode, a browser feature: the game never sees the Enter (the
         // original ignores WM_SYSKEYDOWN; Windows handles it), only the Alt.
-        if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+        if (e.code === "Enter" || e.code === "NumpadEnter") {
             if (!up && e.altKey && !e.ctrlKey) {
                 e.preventDefault();
                 if (!e.repeat) toggleFullscreen();
@@ -177,13 +177,13 @@ export function installInput(canvas: HTMLCanvasElement): void {
         const sys = k.vk === VK_F10 || (k.vk === VK_MENU && !ctrl) || (alt && !ctrl);
         const message = up ? (sys ? WM_SYSKEYUP : WM_KEYUP) : (sys ? WM_SYSKEYDOWN : WM_KEYDOWN);
         const lParam = keyLParam(k.sc, k.ext, sys && alt, up ? true : e.repeat, up);
-        enqueueInput({ hwnd: H.hwnd, message, wParam: k.vk, lParam, key: up ? '' : e.key, ctrl, alt });
+        enqueueInput({ hwnd: H.hwnd, message, wParam: k.vk, lParam, key: up ? "" : e.key, ctrl, alt });
     };
-    window.addEventListener('keydown', (e) => onKey(e, false));
-    window.addEventListener('keyup', (e) => onKey(e, true));
+    window.addEventListener("keydown", (e) => onKey(e, false));
+    window.addEventListener("keyup", (e) => onKey(e, true));
     // Page lost the focus: key-ups from now on go elsewhere, so every held key is released (down bits cleared,
     // toggle bits kept), as Win32 resynchronises the key state of a thread that is no longer receiving input.
-    window.addEventListener('blur', () => {
+    window.addEventListener("blur", () => {
         for (let vk = 0; vk < 256; vk++) H.keyState[vk] &= ~0x80;
         fullscreenKeyHeld = false;
     });

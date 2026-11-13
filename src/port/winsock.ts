@@ -12,7 +12,7 @@
 import { unported } from "../runtime/mem.ts";
 // </imports>
 
-export const unportedHtonl = unported('htonl');
-export const unportedHtons = unported('htons');
-export const unportedNtohl = unported('ntohl');
-export const unportedNtohs = unported('ntohs');
+export const unportedHtonl = unported("htonl");
+export const unportedHtons = unported("htons");
+export const unportedNtohl = unported("ntohl");
+export const unportedNtohs = unported("ntohs");

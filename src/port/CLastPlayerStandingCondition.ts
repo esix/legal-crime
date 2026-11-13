@@ -12,9 +12,9 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
     // Original: sub_463f81 at 0x463f81
     /** Constructor (CLastPlayerStandingCondition). */
     initLastPlayerStandingCondition(): this {
-      this.initVictoryCondition();
-      setClass(this, CLastPlayerStandingCondition);
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CLastPlayerStandingCondition);
+        return this;
     }
 
     // Original: sub_463f97 at 0x463f97
@@ -24,32 +24,32 @@ export class CLastPlayerStandingCondition extends CVictoryCondition {
      * Returns 1 if none are alive, or if exactly one is alive and the list holds more than one player; else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      let aliveCount = 0;
-      const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
-      let playerObj = objList.seek(LIST_OP.FIRST, 0);
-      while (playerObj !== 0) {
-        if (playerObj.isAlive()) {
-          aliveCount = int16(aliveCount + 1);
+        let aliveCount = 0;
+        const objList = world.getCategoryList(WORLD_LIST.PLAYERS);
+        let playerObj = objList.seek(LIST_OP.FIRST, 0);
+        while (playerObj !== 0) {
+            if (playerObj.isAlive()) {
+                aliveCount = int16(aliveCount + 1);
+            }
+            playerObj = objList.seek(LIST_OP.NEXT, 0);
         }
-        playerObj = objList.seek(LIST_OP.NEXT, 0);
-      }
-      if (aliveCount !== 0) {
-        if (aliveCount !== 1) {
-          return 0;
+        if (aliveCount !== 0) {
+            if (aliveCount !== 1) {
+                return 0;
+            }
+            // the CObList's embedded CList
+            const count = objList.items.getCount();
+            if (int16(count) <= 1) {
+                return 0;
+            }
         }
-        // the CObList's embedded CList
-        const count = objList.items.getCount();
-        if (int16(count) <= 1) {
-          return 0;
-        }
-      }
-      return 1;
+        return 1;
     }
 
     // Original: sub_464010 at 0x464010
     /** Returns 1 if the player is alive, else 0. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      const alive = (player as CPlayer).isAlive();
-      return alive !== 0 ? 1 : 0;           // CPlayer.alive is 0 or 1
+        const alive = (player as CPlayer).isAlive();
+        return alive !== 0 ? 1 : 0;           // CPlayer.alive is 0 or 1
     }
 }

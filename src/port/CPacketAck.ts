@@ -95,10 +95,10 @@ export class CPacketAck extends CPacket {
     // Original: sub_45b410 at 0x45b410
     /** Deleting destructor (CPacketAck). */
     destroy(flags: number) {
-            this.destructPacketAck();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        this.destructPacketAck();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
@@ -406,10 +406,10 @@ export class CPacketAck extends CPacket {
      * (The original stores them through pointers; its return value is not used.)
      */
     readPlayerDroppedNotice(): { slotId: number; dropTurn: number; reason: number } {
-      // Original bug: the three values are uninitialised locals in the original (stack garbage where sscanf assigns
-      // nothing); 0 here.
-      const [slotId = 0, dropTurn = 0, reason = 0] = scanText(this.payload.subarray(1), "%*d %*ld %u %u %d").values;
-      return { slotId: slotId & 0xff, dropTurn: dropTurn & 0xff, reason: reason & 0xffff };
+        // Original bug: the three values are uninitialised locals in the original (stack garbage where sscanf assigns
+        // nothing); 0 here.
+        const [slotId = 0, dropTurn = 0, reason = 0] = scanText(this.payload.subarray(1), "%*d %*ld %u %u %d").values;
+        return { slotId: slotId & 0xff, dropTurn: dropTurn & 0xff, reason: reason & 0xffff };
     }
 
     // Original: sub_45a320 at 0x45a320
@@ -421,16 +421,16 @@ export class CPacketAck extends CPacket {
      * low bytes of the two numbers (which the original stores through pointers).
      */
     unwrapRelayedPacket(): { packet: CPacketAck | 0; recoveryPeerId: number; slotId: number } {
-      // Original bug: the two values are uninitialised locals in the original (garbage if sscanf does not assign
-      // them); 0 here.
-      const text = this.payload.subarray(1);
-      const [peerId = 0, slotId = 0] = scanText(text, "%*d %*ld %u %u").values;
-      const textLen = strlen(text);
-      let ack = new CPacketAck().initPacketAck();
-      const textOff = int16(textLen);
-      const len = int8(this.payload[2 + textOff]);
-      ack.setPayloadBytes(this.payload.subarray(3 + textOff), len);
-      return { packet: ack, recoveryPeerId: peerId & 0xff, slotId: slotId & 0xff };
+        // Original bug: the two values are uninitialised locals in the original (garbage if sscanf does not assign
+        // them); 0 here.
+        const text = this.payload.subarray(1);
+        const [peerId = 0, slotId = 0] = scanText(text, "%*d %*ld %u %u").values;
+        const textLen = strlen(text);
+        let ack = new CPacketAck().initPacketAck();
+        const textOff = int16(textLen);
+        const len = int8(this.payload[2 + textOff]);
+        ack.setPayloadBytes(this.payload.subarray(3 + textOff), len);
+        return { packet: ack, recoveryPeerId: peerId & 0xff, slotId: slotId & 0xff };
     }
 
     // Original: sub_45a6e0 at 0x45a6e0
@@ -441,8 +441,8 @@ export class CPacketAck extends CPacket {
      * count; no caller reads that.)
      */
     readControlPlayerId(): number {
-      // Original bug: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0 here.
-      return (scanText(this.payload.subarray(1), "%*d %*ld %u").values[0] ?? 0) & 0xff;
+        // Original bug: the id is an uninitialised local in the original (garbage if sscanf does not assign it); 0 here.
+        return (scanText(this.payload.subarray(1), "%*d %*ld %u").values[0] ?? 0) & 0xff;
     }
 
     // Original: sub_45a710 at 0x45a710
@@ -454,60 +454,60 @@ export class CPacketAck extends CPacket {
      * SOCKADDR_IN) marks the slot found by id or creates one, then deletes the slots that stayed unmarked.
      */
     applyPlayerTable(comm: CCUDPGameCommunication, ownPlayerId: number): void {
-      const slotList: CList<CNetPlayerSlot> = comm.getSlotList();
-      let slotItem: CNetPlayerSlot | 0 = slotList.moveFirst();
-      // first pass: unmark every slot
-      while (slotItem !== 0) {
-        slotItem.setListed(0);
-        slotItem = slotList.moveNext();
-      }
-      const textEnd = (strlen(this.payload.subarray(1)) + 2) | 0;
-      let readPos = textEnd & 0xffff;
-      const recordCount = rd16s(this.payload, int16(textEnd));
-      readPos = (readPos + 2) & 0xffff;
-      let recordIndex = 0;
-      let slotId = 0;
-      let searchId = 0;
-      if (recordCount > 0) {
-        for (;;) {
-          const recId = this.payload[int16(readPos)];
-          slotId = recId;
-          readPos = (readPos + 1) & 0xffff;
-          slotItem = comm.findSlotById(recId);
-          if (slotItem !== 0) {
-            slotItem.setListed(1);
-          } else {
-            searchId = (slotId - 1) & 0xff;
-            // search downward for an id that has a slot
-            while (slotItem === 0) {
-              slotItem = comm.findSlotById(searchId);
-              searchId = (searchId - 1) & 0xff;
+        const slotList: CList<CNetPlayerSlot> = comm.getSlotList();
+        let slotItem: CNetPlayerSlot | 0 = slotList.moveFirst();
+        // first pass: unmark every slot
+        while (slotItem !== 0) {
+            slotItem.setListed(0);
+            slotItem = slotList.moveNext();
+        }
+        const textEnd = (strlen(this.payload.subarray(1)) + 2) | 0;
+        let readPos = textEnd & 0xffff;
+        const recordCount = rd16s(this.payload, int16(textEnd));
+        readPos = (readPos + 2) & 0xffff;
+        let recordIndex = 0;
+        let slotId = 0;
+        let searchId = 0;
+        if (recordCount > 0) {
+            for (;;) {
+                const recId = this.payload[int16(readPos)];
+                slotId = recId;
+                readPos = (readPos + 1) & 0xffff;
+                slotItem = comm.findSlotById(recId);
+                if (slotItem !== 0) {
+                    slotItem.setListed(1);
+                } else {
+                    searchId = (slotId - 1) & 0xff;
+                    // search downward for an id that has a slot
+                    while (slotItem === 0) {
+                        slotItem = comm.findSlotById(searchId);
+                        searchId = (searchId - 1) & 0xff;
+                    }
+                    const slotMemory = new CNetPlayerSlot();
+                    const off = int16(readPos);
+                    // the 16 payload bytes are the by-value SOCKADDR_IN, passed as four dwords
+                    const newSlot = slotMemory.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
+                        rd32(this.payload, off + 8), rd32(this.payload, off + 0xc), ownPlayerId);
+                    slotList.insertItem(LIST_INSERT.AFTER, newSlot);
+                    newSlot.setListed(1);
+                }
+                readPos = (readPos + 0x10) & 0xffff;
+                recordIndex = (recordIndex + 1) & 0xffff;
+                if (int16(recordIndex) >= recordCount) break;
             }
-            const slotMemory = new CNetPlayerSlot();
-            const off = int16(readPos);
-            // the 16 payload bytes are the by-value SOCKADDR_IN, passed as four dwords
-            const newSlot = slotMemory.initNetPlayerSlot(slotId, rd32(this.payload, off), rd32(this.payload, off + 4),
-              rd32(this.payload, off + 8), rd32(this.payload, off + 0xc), ownPlayerId);
-            slotList.insertItem(LIST_INSERT.AFTER, newSlot);
-            newSlot.setListed(1);
-          }
-          readPos = (readPos + 0x10) & 0xffff;
-          recordIndex = (recordIndex + 1) & 0xffff;
-          if (int16(recordIndex) >= recordCount) break;
         }
-      }
-      // second pass: delete the slots that stayed unmarked
-      // Original quirk: after a deletion the pass restarts at the head and then steps to the next slot at once, so
-      // the new head is never tested; an unlisted slot there survives this rebuild.
-      slotItem = slotList.moveFirst();
-      while (slotItem !== 0) {
-        if (slotItem.isListed() === 0) {
-          slotList.removeCurrent();
-          slotItem.destroy(1);
-          slotList.moveFirst();
+        // second pass: delete the slots that stayed unmarked
+        // Original quirk: after a deletion the pass restarts at the head and then steps to the next slot at once, so
+        // the new head is never tested; an unlisted slot there survives this rebuild.
+        slotItem = slotList.moveFirst();
+        while (slotItem !== 0) {
+            if (slotItem.isListed() === 0) {
+                slotList.removeCurrent();
+                slotItem.destroy(1);
+                slotList.moveFirst();
+            }
+            slotItem = slotList.moveNext();
         }
-        slotItem = slotList.moveNext();
-      }
     }
 
     // Original: sub_45a908 at 0x45a908
@@ -517,7 +517,7 @@ export class CPacketAck extends CPacket {
      * (The original stores them through pointers and returns the ack sequence.)
      */
     readHeader(): { sequence: number; playerId: number; ackSequence: number } {
-      return { sequence: this.sequence, playerId: this.playerId, ackSequence: this.ackNumber };
+        return { sequence: this.sequence, playerId: this.playerId, ackSequence: this.ackNumber };
     }
 
 }

@@ -166,39 +166,39 @@ export class CAIPlayer extends CPlayer {
      * The arguments are forwarded to the CPlayer constructor.
      */
     initAIPlayer(cash: number, world: CWorld, playerId: number): this {
-      this.initPlayer(cash, world, playerId);
-      setClass(this, CAIPlayer);
-      this.wantsRecruitThug = 0;
-      this.wantsRecruitBest = 0;
-      this.isOutgunned = 0;
-      this.wantsOpenBusiness = 0;
-      // CRT clock(), not rand()
-      const ticks = clock();
-      this.businessPreference = (((ticks | 0) % 3) + 1) | 0;
-      // AI LCG seed (see aiRand), from clock() read again
-      G.aiRandomState = ((clock() | 0) % 9999) | 0;
-      this.foreignUnitTarget = 0;
-      this.weakerLocalPlayer = 0;
-      this.isAttackingForeignUnit = 0;
-      this.isAttackingWeakerLocalPlayer = 0;
-      this.isInLocalPlayerAttackPhase = 0;
-      // Original quirk: these starting shares are fractions, while bribe shares are percents everywhere else
-      // (initPlayer sets the kept share to 100; applyBribeAllocation later passes AI_PARAM.SAVINGS_SHARE..POLICE_SHARE,
-      // 60/30/0/0/10 by default). So until the first AI_EVENT.APPLY_BRIBES, three game hours in, an AI bribes the army
-      // and the police 0.2% of its bribe pool each (CPlayer.addIncome).
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.KEPT, Math.fround(0.6));        // float32 bits 0x3f19999a = 0.6f
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.ARMY, Math.fround(0.2));        // float32 bits 0x3e4ccccd = 0.2f
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.FBI, 0);
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLITICIAN, 0);
-      CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLICE, Math.fround(0.2));      // float32 bits 0x3e4ccccd = 0.2f
-      for (let i = 0; i < AI_PARAM_COUNT; i++) {
-        this.aiParams[i] = 0;
-      }
-      // (The original writes out each store.)
-      for (const [param, value] of DEFAULT_AI_PARAMS) {
-        this.aiParams[param] = value;
-      }
-      return this;
+        this.initPlayer(cash, world, playerId);
+        setClass(this, CAIPlayer);
+        this.wantsRecruitThug = 0;
+        this.wantsRecruitBest = 0;
+        this.isOutgunned = 0;
+        this.wantsOpenBusiness = 0;
+        // CRT clock(), not rand()
+        const ticks = clock();
+        this.businessPreference = (((ticks | 0) % 3) + 1) | 0;
+        // AI LCG seed (see aiRand), from clock() read again
+        G.aiRandomState = ((clock() | 0) % 9999) | 0;
+        this.foreignUnitTarget = 0;
+        this.weakerLocalPlayer = 0;
+        this.isAttackingForeignUnit = 0;
+        this.isAttackingWeakerLocalPlayer = 0;
+        this.isInLocalPlayerAttackPhase = 0;
+        // Original quirk: these starting shares are fractions, while bribe shares are percents everywhere else
+        // (initPlayer sets the kept share to 100; applyBribeAllocation later passes AI_PARAM.SAVINGS_SHARE..POLICE_SHARE,
+        // 60/30/0/0/10 by default). So until the first AI_EVENT.APPLY_BRIBES, three game hours in, an AI bribes the army
+        // and the police 0.2% of its bribe pool each (CPlayer.addIncome).
+        CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.KEPT, Math.fround(0.6));        // float32 bits 0x3f19999a = 0.6f
+        CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.ARMY, Math.fround(0.2));        // float32 bits 0x3e4ccccd = 0.2f
+        CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.FBI, 0);
+        CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLITICIAN, 0);
+        CPlayer.prototype.setBribeShare.call(this, BRIBE_BODY.POLICE, Math.fround(0.2));      // float32 bits 0x3e4ccccd = 0.2f
+        for (let i = 0; i < AI_PARAM_COUNT; i++) {
+            this.aiParams[i] = 0;
+        }
+        // (The original writes out each store.)
+        for (const [param, value] of DEFAULT_AI_PARAMS) {
+            this.aiParams[param] = value;
+        }
+        return this;
     }
 
     // Original: sub_461690 at 0x461690
@@ -210,31 +210,31 @@ export class CAIPlayer extends CPlayer {
      * CENTER: posts a CExtortCommand and returns 1. Extorting unowned businesses is how an AI gets its legal buildings.
      */
     tryTargetBusinessAt(pos: PackedPos, unit: CCharacter): 0 | 1 {
-      if (!this.world.isCellInMapBounds(pos)) {
-        return 0;
-      }
-      const building = this.world.getStaticObjectAt(pos);
-      if (building.getKind() !== KIND.BUSINESS) {
-        return 0;
-      }
-      if (building.getOwner() === this) {
-        return 0;
-      }
-      const owner = building.getOwner();
-      if (this.getRelation(owner) === RELATION.ALLY) {
-        return 0;
-      }
-      // The original tests rnd % 2 (signed), which is non-zero exactly when rnd is odd.
-      const rnd = aiRand();               // AI LCG
-      if ((rnd & 1) !== 0) {
-        return 0;
-      }
-      if (building.getDistrictClass() === DISTRICT_CLASS.CENTER) {
-        return 0;
-      }
-      const cmd = new CExtortCommand().initExtortCommand(this.world, building as CBusinessBuilding, unit);   // KIND.BUSINESS
-      this.issueAsSelf(cmd);
-      return 1;
+        if (!this.world.isCellInMapBounds(pos)) {
+            return 0;
+        }
+        const building = this.world.getStaticObjectAt(pos);
+        if (building.getKind() !== KIND.BUSINESS) {
+            return 0;
+        }
+        if (building.getOwner() === this) {
+            return 0;
+        }
+        const owner = building.getOwner();
+        if (this.getRelation(owner) === RELATION.ALLY) {
+            return 0;
+        }
+        // The original tests rnd % 2 (signed), which is non-zero exactly when rnd is odd.
+        const rnd = aiRand();               // AI LCG
+        if ((rnd & 1) !== 0) {
+            return 0;
+        }
+        if (building.getDistrictClass() === DISTRICT_CLASS.CENTER) {
+            return 0;
+        }
+        const cmd = new CExtortCommand().initExtortCommand(this.world, building as CBusinessBuilding, unit);   // KIND.BUSINESS
+        this.issueAsSelf(cmd);
+        return 1;
     }
 
     // Original: sub_461781 at 0x461781
@@ -245,58 +245,58 @@ export class CAIPlayer extends CPlayer {
      * BUSINESS_SEARCH_RINGS rings.
      */
     searchBusinessTargetNear(unit: CCharacter) {
-      const pos = unit.getPosition();
-      const unitX = posX(pos);               // low half; only 16-bit sums are used
-      const unitY = posY(pos);               // high half; only 16-bit sums are used
-      let ringMax = 1;
-      let ringCount = 0;
-      let ringMin = -1;
-      let lastResult;
-      let coord;
-      for (;;) {
-        if (ringMin <= ringMax) {
-          // rows y = unitY + ringMin and y = unitY + ringMax, x from unitX + ringMin to unitX + ringMax
-          coord = int16(ringMin + unitX);
-          const xEnd = int16(ringMax + unitX);
-          const yTop = int16(ringMin + unitY);
-          const yBottom = int16(ringMax + unitY);
-          do {
-            lastResult = this.tryTargetBusinessAt(packPos(coord, yTop), unit);
-            if (lastResult) {
-              return;
+        const pos = unit.getPosition();
+        const unitX = posX(pos);               // low half; only 16-bit sums are used
+        const unitY = posY(pos);               // high half; only 16-bit sums are used
+        let ringMax = 1;
+        let ringCount = 0;
+        let ringMin = -1;
+        let lastResult;
+        let coord;
+        for (;;) {
+            if (ringMin <= ringMax) {
+                // rows y = unitY + ringMin and y = unitY + ringMax, x from unitX + ringMin to unitX + ringMax
+                coord = int16(ringMin + unitX);
+                const xEnd = int16(ringMax + unitX);
+                const yTop = int16(ringMin + unitY);
+                const yBottom = int16(ringMax + unitY);
+                do {
+                    lastResult = this.tryTargetBusinessAt(packPos(coord, yTop), unit);
+                    if (lastResult) {
+                        return;
+                    }
+                    lastResult = this.tryTargetBusinessAt(packPos(coord, yBottom), unit);
+                    if (lastResult) {
+                        return;
+                    }
+                    coord = int16(coord + 1);
+                } while (xEnd >= coord);
             }
-            lastResult = this.tryTargetBusinessAt(packPos(coord, yBottom), unit);
-            if (lastResult) {
-              return;
+            if (ringMin <= ringMax) {
+                // columns x = unitX + ringMin and x = unitX + ringMax, y from unitY + ringMin to unitY + ringMax
+                coord = int16(ringMin + unitY);
+                const yEnd = int16(ringMax + unitY);
+                const xLeft = int16(ringMin + unitX);
+                const xRight = int16(ringMax + unitX);
+                do {
+                    lastResult = this.tryTargetBusinessAt(packPos(xLeft, coord), unit);
+                    if (lastResult) {
+                        return;
+                    }
+                    lastResult = this.tryTargetBusinessAt(packPos(xRight, coord), unit);
+                    if (lastResult) {
+                        return;
+                    }
+                    coord = int16(coord + 1);
+                } while (yEnd >= coord);
             }
-            coord = int16(coord + 1);
-          } while (xEnd >= coord);
+            ringCount++;
+            if (ringCount > BUSINESS_SEARCH_RINGS) {
+                return;
+            }
+            ringMin--;
+            ringMax++;
         }
-        if (ringMin <= ringMax) {
-          // columns x = unitX + ringMin and x = unitX + ringMax, y from unitY + ringMin to unitY + ringMax
-          coord = int16(ringMin + unitY);
-          const yEnd = int16(ringMax + unitY);
-          const xLeft = int16(ringMin + unitX);
-          const xRight = int16(ringMax + unitX);
-          do {
-            lastResult = this.tryTargetBusinessAt(packPos(xLeft, coord), unit);
-            if (lastResult) {
-              return;
-            }
-            lastResult = this.tryTargetBusinessAt(packPos(xRight, coord), unit);
-            if (lastResult) {
-              return;
-            }
-            coord = int16(coord + 1);
-          } while (yEnd >= coord);
-        }
-        ringCount++;
-        if (ringCount > BUSINESS_SEARCH_RINGS) {
-          return;
-        }
-        ringMin--;
-        ringMax++;
-      }
     }
 
     // Original: sub_4618d0 at 0x4618d0
@@ -311,79 +311,79 @@ export class CAIPlayer extends CPlayer {
      * extort a business (the search's CExtortCommand), never to attack.
      */
     assignUnitOrder(unit: CCharacter) {
-      const disabled = unit.isAiControlDisabled();
-      if (disabled !== 0) {
-        return;
-      }
-      let unitType = unit.getUnitType();
-      let toBusinessSearch = false;
-      if (unitType === UNIT_TYPE.THUG) {
-        toBusinessSearch = true;
-      } else {
-        if (this.isAttackingForeignUnit !== 0) {
-          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.foreignUnitTarget as CCharacter, unit, ORDER_ACTION.ATTACK);
-          this.issueAsSelf(cmd);
-          return;
+        const disabled = unit.isAiControlDisabled();
+        if (disabled !== 0) {
+            return;
         }
-        if (this.isInLocalPlayerAttackPhase !== 0) {
-          const localPlayer = this.world.getLocalPlayer();
-          if (this.getRelation(localPlayer) !== RELATION.ALLY) {
-            // (The original reads the world's local player again here.)
-            const localBase = (localPlayer as CLocalPlayer).findRecruitBase();
-            if (localBase === 0) {
-              return;
+        let unitType = unit.getUnitType();
+        let toBusinessSearch = false;
+        if (unitType === UNIT_TYPE.THUG) {
+            toBusinessSearch = true;
+        } else {
+            if (this.isAttackingForeignUnit !== 0) {
+                const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, this.foreignUnitTarget as CCharacter, unit, ORDER_ACTION.ATTACK);
+                this.issueAsSelf(cmd);
+                return;
             }
-            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localBase, unit, ORDER_ACTION.ATTACK);
-            this.issueAsSelf(cmd);
-            return;
-          }
-        }
-        if (this.isAttackingWeakerLocalPlayer !== 0 && this.getRelation(this.weakerLocalPlayer) !== RELATION.ALLY) {
-          // weakerLocalPlayer is set whenever this flag is
-          const weakerPlayerBase = (this.weakerLocalPlayer as CPlayer).findRecruitBase();
-          if (weakerPlayerBase === 0) {
-            return;
-          }
-          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, weakerPlayerBase, unit,
-            ORDER_ACTION.ATTACK);
-          this.issueAsSelf(cmd);
-          return;
-        }
-        if (this.getNetIncome() < this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME] &&
+            if (this.isInLocalPlayerAttackPhase !== 0) {
+                const localPlayer = this.world.getLocalPlayer();
+                if (this.getRelation(localPlayer) !== RELATION.ALLY) {
+                    // (The original reads the world's local player again here.)
+                    const localBase = (localPlayer as CLocalPlayer).findRecruitBase();
+                    if (localBase === 0) {
+                        return;
+                    }
+                    const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, localBase, unit, ORDER_ACTION.ATTACK);
+                    this.issueAsSelf(cmd);
+                    return;
+                }
+            }
+            if (this.isAttackingWeakerLocalPlayer !== 0 && this.getRelation(this.weakerLocalPlayer) !== RELATION.ALLY) {
+                // weakerLocalPlayer is set whenever this flag is
+                const weakerPlayerBase = (this.weakerLocalPlayer as CPlayer).findRecruitBase();
+                if (weakerPlayerBase === 0) {
+                    return;
+                }
+                const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, weakerPlayerBase, unit,
+                    ORDER_ACTION.ATTACK);
+                this.issueAsSelf(cmd);
+                return;
+            }
+            if (this.getNetIncome() < this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME] &&
             unit.getUnitType() !== UNIT_TYPE.CADILLAC) {
-          toBusinessSearch = true;
+                toBusinessSearch = true;
+            }
         }
-      }
-      if (toBusinessSearch) {
-        this.searchBusinessTargetNear(unit);
-        return;
-      }
-      unitType = unit.getUnitType();
-      if (unitType === UNIT_TYPE.CADILLAC) {
-        return;
-      }
-      const base = this.findRecruitBase();
-      if (base === 0) {
-        return;
-      }
-      const distance = base.getDistanceTo(unit);
-      // already near the base
-      if (distance < BASE_RETURN_DISTANCE) {
-        return;
-      }
-      const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, base, unit, ORDER_ACTION.MOVE_ENGAGE);
-      this.issueAsSelf(cmd);
+        if (toBusinessSearch) {
+            this.searchBusinessTargetNear(unit);
+            return;
+        }
+        unitType = unit.getUnitType();
+        if (unitType === UNIT_TYPE.CADILLAC) {
+            return;
+        }
+        const base = this.findRecruitBase();
+        if (base === 0) {
+            return;
+        }
+        const distance = base.getDistanceTo(unit);
+        // already near the base
+        if (distance < BASE_RETURN_DISTANCE) {
+            return;
+        }
+        const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, base, unit, ORDER_ACTION.MOVE_ENGAGE);
+        this.issueAsSelf(cmd);
     }
 
     // Original: sub_461b80 at 0x461b80
     /** Posts a recruit command for a thug at the recruit base. */
     recruitThug() {
-      const base = this.findRecruitBase();
-      if (base === 0) {
-        return;
-      }
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, UNIT_TYPE.THUG);
-      this.issueAsSelf(cmd);
+        const base = this.findRecruitBase();
+        if (base === 0) {
+            return;
+        }
+        const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, UNIT_TYPE.THUG);
+        this.issueAsSelf(cmd);
     }
 
     // Original: sub_461bd7 at 0x461bd7
@@ -393,29 +393,29 @@ export class CAIPlayer extends CPlayer {
      * Thompson man, hit man, shotgun man or pistol man, the first whose recruit favour the player has; else thug.
      */
     chooseRecruitType() {
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN)) {
-        return UNIT_TYPE.THOMPSON_MAN;
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN)) {
-        return UNIT_TYPE.HITMAN;
-      }
-      if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN)) {
-        return UNIT_TYPE.SHOTGUN_MAN;
-      }
-      const favours = this.hasFavoursFor(FAVOUR.RECRUIT_PISTOL_MAN);
-      return !favours ? UNIT_TYPE.THUG : UNIT_TYPE.PISTOL_MAN;
+        if (this.hasFavoursFor(FAVOUR.RECRUIT_THOMPSON_MAN)) {
+            return UNIT_TYPE.THOMPSON_MAN;
+        }
+        if (this.hasFavoursFor(FAVOUR.RECRUIT_HITMAN)) {
+            return UNIT_TYPE.HITMAN;
+        }
+        if (this.hasFavoursFor(FAVOUR.RECRUIT_SHOTGUN_MAN)) {
+            return UNIT_TYPE.SHOTGUN_MAN;
+        }
+        const favours = this.hasFavoursFor(FAVOUR.RECRUIT_PISTOL_MAN);
+        return !favours ? UNIT_TYPE.THUG : UNIT_TYPE.PISTOL_MAN;
     }
 
     // Original: sub_461c40 at 0x461c40
     /** Posts a recruit command at the recruit base for the type chosen by chooseRecruitType. */
     recruitBestUnit() {
-      const base = this.findRecruitBase();
-      if (base === 0) {
-        return;
-      }
-      const unitType = this.chooseRecruitType();
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, unitType);
-      this.issueAsSelf(cmd);
+        const base = this.findRecruitBase();
+        if (base === 0) {
+            return;
+        }
+        const unitType = this.chooseRecruitType();
+        const cmd = new CRecruitCommand().initRecruitCommand(this.world, base, unitType);
+        this.issueAsSelf(cmd);
     }
 
     // Original: sub_461ca8 at 0x461ca8
@@ -425,14 +425,14 @@ export class CAIPlayer extends CPlayer {
      * Skips money collectors, units of type AI_PARAM.UNORDERED_UNIT_TYPE, busy units and units under attack.
      */
     orderIdleUnits() {
-      const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
-        if (unit.isAlive() && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
+        const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+        for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
+            if (unit.isAlive() && unit.getUnitType() !== UNIT_TYPE.COLLECTOR &&
             unit.getUnitType() !== this.aiParams[AI_PARAM.UNORDERED_UNIT_TYPE] && unit.getOwner() === this &&
             unit.getCurrentCommand() === 0 && !unit.isInCombat()) {
-          this.assignUnitOrder(unit);
+                this.assignUnitOrder(unit);
+            }
         }
-      }
     }
 
     // Original: sub_461d40 at 0x461d40
@@ -457,28 +457,28 @@ export class CAIPlayer extends CPlayer {
      * So a new row, unless it is a slum row priced below 100000, can only be opened by the 9 level 4 AIs.
      */
     chooseBusinessType(building: CBusinessBuilding) {
-      const curType = building.getBusinessType();
-      let bestCost = 0;
-      let bestType = 0;
-      // (A 16-bit do-while counter in the original; 0..160 fit, and the first test passes.)
-      for (let bizType = 0; bizType < BUSINESS_TYPE_COUNT; bizType++) {
-        const bizEntry = BUSINESS_TYPES[bizType];
-        const districtClass = bizEntry.districtClass;
-        let match = true;
-        if (districtClass !== DISTRICT_CLASS.ANY && building.getDistrictClass() !== districtClass) {
-          match = false;
-        }
-        if (match && bizEntry.tier === BUSINESS_TYPES[curType].tier &&
+        const curType = building.getBusinessType();
+        let bestCost = 0;
+        let bestType = 0;
+        // (A 16-bit do-while counter in the original; 0..160 fit, and the first test passes.)
+        for (let bizType = 0; bizType < BUSINESS_TYPE_COUNT; bizType++) {
+            const bizEntry = BUSINESS_TYPES[bizType];
+            const districtClass = bizEntry.districtClass;
+            let match = true;
+            if (districtClass !== DISTRICT_CLASS.ANY && building.getDistrictClass() !== districtClass) {
+                match = false;
+            }
+            if (match && bizEntry.tier === BUSINESS_TYPES[curType].tier &&
             bizEntry.illegalKind === this.businessPreference && this.canOpenBusiness(bizType)) {
-          const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
-          const cost = bizEntry.price;
-          if (ugt(budget, cost) && cost > bestCost) {
-            bestType = bizType;
-            bestCost = bizEntry.price;
-          }
+                const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
+                const cost = bizEntry.price;
+                if (ugt(budget, cost) && cost > bestCost) {
+                    bestType = bizType;
+                    bestCost = bizEntry.price;
+                }
+            }
         }
-      }
-      return bestType;
+        return bestType;
     }
 
     // Original: sub_461e10 at 0x461e10
@@ -490,35 +490,35 @@ export class CAIPlayer extends CPlayer {
      * CUpgradeBusinessCommand with that type.
      */
     openBusinessNearBase() {
-      let bestBuilding: CBusinessBuilding | 0 = 0;
-      let bestDist = BUSINESS_SEARCH_START_DISTANCE;
-      let bestType = 0;
-      const base = this.findRecruitBase();
-      if (base === 0) {
-        return;
-      }
-      const objList = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let building = objList.seek(LIST_OP.FIRST, 0);
-      while (building !== 0) {
-        if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).getIllegalKind() === ILLEGAL_KIND.LEGAL &&
-            building.getCurrentCommand() === 0) {
-          const distance = building.getDistanceTo(base);
-          if (distance < bestDist) {
-            const bizType = this.chooseBusinessType(building as CBusinessBuilding);
-            if (bizType !== 0) {
-              bestType = bizType;
-              bestDist = distance;
-              bestBuilding = building as CBusinessBuilding;
-            }
-          }
+        let bestBuilding: CBusinessBuilding | 0 = 0;
+        let bestDist = BUSINESS_SEARCH_START_DISTANCE;
+        let bestType = 0;
+        const base = this.findRecruitBase();
+        if (base === 0) {
+            return;
         }
-        building = objList.seek(LIST_OP.NEXT, 0);
-      }
-      if (bestBuilding === 0) {
-        return;
-      }
-      const cmd = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);
-      this.issueAsSelf(cmd);
+        const objList = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+        let building = objList.seek(LIST_OP.FIRST, 0);
+        while (building !== 0) {
+            if (building.getOwner() === this && building.getKind() === KIND.BUSINESS && (building as CBusinessBuilding).getIllegalKind() === ILLEGAL_KIND.LEGAL &&
+            building.getCurrentCommand() === 0) {
+                const distance = building.getDistanceTo(base);
+                if (distance < bestDist) {
+                    const bizType = this.chooseBusinessType(building as CBusinessBuilding);
+                    if (bizType !== 0) {
+                        bestType = bizType;
+                        bestDist = distance;
+                        bestBuilding = building as CBusinessBuilding;
+                    }
+                }
+            }
+            building = objList.seek(LIST_OP.NEXT, 0);
+        }
+        if (bestBuilding === 0) {
+            return;
+        }
+        const cmd = new CUpgradeBusinessCommand().initUpgradeBusinessCommand(this.world, bestBuilding, bestType);
+        this.issueAsSelf(cmd);
     }
 
     // Original: sub_461f24 at 0x461f24
@@ -528,17 +528,17 @@ export class CAIPlayer extends CPlayer {
      * Executes the plan flags set by updatePlan.
      */
     executePlan() {
-      const base = this.findRecruitBase();
-      if (base !== 0 && base.getCurrentCommand() === 0) {
-        if (this.wantsRecruitBest !== 0) {
-          this.recruitBestUnit();
-        } else if (this.wantsRecruitThug !== 0) {
-          this.recruitThug();
+        const base = this.findRecruitBase();
+        if (base !== 0 && base.getCurrentCommand() === 0) {
+            if (this.wantsRecruitBest !== 0) {
+                this.recruitBestUnit();
+            } else if (this.wantsRecruitThug !== 0) {
+                this.recruitThug();
+            }
         }
-      }
-      if (this.wantsOpenBusiness !== 0) {
-        this.openBusinessNearBase();
-      }
+        if (this.wantsOpenBusiness !== 0) {
+            this.openBusinessNearBase();
+        }
     }
 
     // Original: sub_461f88 at 0x461f88
@@ -550,24 +550,24 @@ export class CAIPlayer extends CPlayer {
      * two through pointers.)
      */
     measureArmyStrength(player: CPlayer): { strength: number; thugCount: number; salaryTotal: number } {
-      let strength = 0;
-      let thugCount = 0;
-      let salaryTotal = 0;
-      const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(LIST_OP.FIRST, 0);
-      while (unit !== 0) {
-        if (unit.isAlive() && unit.getOwner() === player) {
-          const unitType = unit.getUnitType();
-          strength = (strength + UNIT_STRENGTH[unitType]) | 0;
-          const salary = unit.getSalary();
-          salaryTotal = (salaryTotal + salary) | 0;
-          if (unit.getUnitType() === UNIT_TYPE.THUG) {
-            thugCount = int16(thugCount + 1);
-          }
+        let strength = 0;
+        let thugCount = 0;
+        let salaryTotal = 0;
+        const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+        let unit = objList.seek(LIST_OP.FIRST, 0);
+        while (unit !== 0) {
+            if (unit.isAlive() && unit.getOwner() === player) {
+                const unitType = unit.getUnitType();
+                strength = (strength + UNIT_STRENGTH[unitType]) | 0;
+                const salary = unit.getSalary();
+                salaryTotal = (salaryTotal + salary) | 0;
+                if (unit.getUnitType() === UNIT_TYPE.THUG) {
+                    thugCount = int16(thugCount + 1);
+                }
+            }
+            unit = objList.seek(LIST_OP.NEXT, 0);
         }
-        unit = objList.seek(LIST_OP.NEXT, 0);
-      }
-      return { strength, thugCount, salaryTotal };
+        return { strength, thugCount, salaryTotal };
     }
 
     // Original: sub_462028 at 0x462028
@@ -578,23 +578,23 @@ export class CAIPlayer extends CPlayer {
      * so allied units and ownerless units (owner 0) count too.
      */
     findForeignUnitNearBase(): CCharacter | 0 {
-      const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(LIST_OP.FIRST, 0);
-      const base = this.findRecruitBase();
-      if (base === 0) {
-        return 0;
-      }
-      let foreignUnit: CCharacter | 0 = 0;
-      while (unit !== 0) {
-        if (unit.isAlive() && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-          const distance = base.getDistanceTo(unit);
-          if (distance < FOREIGN_UNIT_DISTANCE) {
-            foreignUnit = unit;
-          }
+        const objList = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+        let unit = objList.seek(LIST_OP.FIRST, 0);
+        const base = this.findRecruitBase();
+        if (base === 0) {
+            return 0;
         }
-        unit = objList.seek(LIST_OP.NEXT, 0);
-      }
-      return foreignUnit;
+        let foreignUnit: CCharacter | 0 = 0;
+        while (unit !== 0) {
+            if (unit.isAlive() && unit.getOwner() !== this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+                const distance = base.getDistanceTo(unit);
+                if (distance < FOREIGN_UNIT_DISTANCE) {
+                    foreignUnit = unit;
+                }
+            }
+            unit = objList.seek(LIST_OP.NEXT, 0);
+        }
+        return foreignUnit;
     }
 
     // Original: sub_4620d7 at 0x4620d7
@@ -606,86 +606,86 @@ export class CAIPlayer extends CPlayer {
      * tryTargetBusinessAt extorts any non-allied business and foreignUnitTarget is any unit not this AI's.
      */
     updatePlan() {
-      // isInLocalPlayerAttackPhase is not cleared here
-      this.wantsRecruitBest = 0;
-      this.wantsRecruitThug = 0;
-      this.wantsOpenBusiness = 0;
-      this.isOutgunned = 0;
-      this.isAttackingForeignUnit = 0;
-      this.isAttackingWeakerLocalPlayer = 0;
-      this.foreignUnitTarget = 0;
-      this.weakerLocalPlayer = 0;
-      const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
-      let incomeGap = INCOME_GAP_START;
-      const objList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let player = objList.seek(LIST_OP.FIRST, 0);
-      if (player !== 0) {
-        const halfStrength = (strength / 2) | 0;
-        do {
-          if (player !== this && player.isAlive() && this.world.getLocalPlayer() === player) {
-            const localStrength = this.measureArmyStrength(player).strength;
-            if (((localStrength + OUTGUNNED_MARGIN) | 0) > strength) {
-              this.isOutgunned = 1;
-            } else if (halfStrength > localStrength) {
-              this.weakerLocalPlayer = player;
-            }
-            const myIncome = this.getNetIncome();
-            if (((myIncome - player.getNetIncome()) | 0) < incomeGap) {
-              incomeGap = this.getNetIncome();
-              incomeGap = (incomeGap - player.getNetIncome()) | 0;
-            }
-          }
-          player = objList.seek(LIST_OP.NEXT, 0);
-        } while (player !== 0);
-      }
-      this.foreignUnitTarget = this.findForeignUnitNearBase();
-      // cash left after the planned recruits
-      let budget = this.getCash();
-      if (this.chooseRecruitType() !== UNIT_TYPE.THUG &&
+        // isInLocalPlayerAttackPhase is not cleared here
+        this.wantsRecruitBest = 0;
+        this.wantsRecruitThug = 0;
+        this.wantsOpenBusiness = 0;
+        this.isOutgunned = 0;
+        this.isAttackingForeignUnit = 0;
+        this.isAttackingWeakerLocalPlayer = 0;
+        this.foreignUnitTarget = 0;
+        this.weakerLocalPlayer = 0;
+        const { strength, thugCount, salaryTotal } = this.measureArmyStrength(this);
+        let incomeGap = INCOME_GAP_START;
+        const objList = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+        let player = objList.seek(LIST_OP.FIRST, 0);
+        if (player !== 0) {
+            const halfStrength = (strength / 2) | 0;
+            do {
+                if (player !== this && player.isAlive() && this.world.getLocalPlayer() === player) {
+                    const localStrength = this.measureArmyStrength(player).strength;
+                    if (((localStrength + OUTGUNNED_MARGIN) | 0) > strength) {
+                        this.isOutgunned = 1;
+                    } else if (halfStrength > localStrength) {
+                        this.weakerLocalPlayer = player;
+                    }
+                    const myIncome = this.getNetIncome();
+                    if (((myIncome - player.getNetIncome()) | 0) < incomeGap) {
+                        incomeGap = this.getNetIncome();
+                        incomeGap = (incomeGap - player.getNetIncome()) | 0;
+                    }
+                }
+                player = objList.seek(LIST_OP.NEXT, 0);
+            } while (player !== 0);
+        }
+        this.foreignUnitTarget = this.findForeignUnitNearBase();
+        // cash left after the planned recruits
+        let budget = this.getCash();
+        if (this.chooseRecruitType() !== UNIT_TYPE.THUG &&
           ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
            this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0)) {
-        const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
-        if (minCash < budget || (budget > -RECRUIT_DEBT_LIMIT && this.foreignUnitTarget !== 0)) {
-          this.wantsRecruitBest = 1;
-          budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
+            const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
+            if (minCash < budget || (budget > -RECRUIT_DEBT_LIMIT && this.foreignUnitTarget !== 0)) {
+                this.wantsRecruitBest = 1;
+                budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
+            }
         }
-      }
-      if (thugCount < this.aiParams[AI_PARAM.THUG_TARGET] && this.aiParams[AI_PARAM.CASH_RESERVE] < budget &&
+        if (thugCount < this.aiParams[AI_PARAM.THUG_TARGET] && this.aiParams[AI_PARAM.CASH_RESERVE] < budget &&
           this.wantsRecruitBest === 0) {
-        this.wantsRecruitThug = 1;
-        budget = (budget - UNIT_TYPES[UNIT_TYPE.THUG].cost) | 0;
-      }
-      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 &&
+            this.wantsRecruitThug = 1;
+            budget = (budget - UNIT_TYPES[UNIT_TYPE.THUG].cost) | 0;
+        }
+        if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 &&
           this.aiParams[AI_PARAM.CASH_RESERVE] < budget) {
         // Recruit while the salaries stay below AI_PARAM.SALARY_PERCENT percent of the gross income.
-        const fraction = div(fromInt32(this.aiParams[AI_PARAM.SALARY_PERCENT]), fromDouble(PERCENT));
-        const salaryBudget = mul(fraction, fromInt32(this.grossIncome));
-        if (x87Lt(fromInt32(salaryTotal), salaryBudget)) {
-          this.wantsRecruitBest = 1;
-          budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
+            const fraction = div(fromInt32(this.aiParams[AI_PARAM.SALARY_PERCENT]), fromDouble(PERCENT));
+            const salaryBudget = mul(fraction, fromInt32(this.grossIncome));
+            if (x87Lt(fromInt32(salaryTotal), salaryBudget)) {
+                this.wantsRecruitBest = 1;
+                budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
+            }
         }
-      }
-      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && this.getNetIncome() > RICH_NET_INCOME &&
+        if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && this.getNetIncome() > RICH_NET_INCOME &&
           this.aiParams[AI_PARAM.CASH_RESERVE] < budget && ((incomeGap / 2) | 0) > salaryTotal) {
-        this.wantsRecruitBest = 1;
-        budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
-      }
-      if (this.aiParams[AI_PARAM.CASH_RESERVE] < budget && this.aiParams[AI_PARAM.OPEN_BUSINESSES] !== 0) {
-        this.wantsOpenBusiness = 1;
-      }
-      if (this.foreignUnitTarget !== 0) {
-        this.isAttackingForeignUnit = 1;
-      } else if (this.weakerLocalPlayer !== 0) {
-        this.isAttackingWeakerLocalPlayer = 1;
-      }
-      if (this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
-        const strengthWithoutThugs = (strength - thugCount) | 0;
-        if (strengthWithoutThugs >= ATTACK_START_STRENGTH) {
-          this.isInLocalPlayerAttackPhase = 1;
-        } else if (strengthWithoutThugs < ATTACK_STOP_STRENGTH) {
-          this.isInLocalPlayerAttackPhase = 0;
+            this.wantsRecruitBest = 1;
+            budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
         }
-      }
+        if (this.aiParams[AI_PARAM.CASH_RESERVE] < budget && this.aiParams[AI_PARAM.OPEN_BUSINESSES] !== 0) {
+            this.wantsOpenBusiness = 1;
+        }
+        if (this.foreignUnitTarget !== 0) {
+            this.isAttackingForeignUnit = 1;
+        } else if (this.weakerLocalPlayer !== 0) {
+            this.isAttackingWeakerLocalPlayer = 1;
+        }
+        if (this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
+            const strengthWithoutThugs = (strength - thugCount) | 0;
+            if (strengthWithoutThugs >= ATTACK_START_STRENGTH) {
+                this.isInLocalPlayerAttackPhase = 1;
+            } else if (strengthWithoutThugs < ATTACK_STOP_STRENGTH) {
+                this.isInLocalPlayerAttackPhase = 0;
+            }
+        }
     }
 
     // Original: sub_4623e4 at 0x4623e4
@@ -695,21 +695,21 @@ export class CAIPlayer extends CPlayer {
      * The command is a CBribeAllocationCommand with the shares as float[5].
      */
     applyBribeAllocation() {
-      const shares = new Float32Array(BRIBE_BODY_COUNT);  // float[5] stack local
-      shares[BRIBE_BODY.KEPT] = this.aiParams[AI_PARAM.SAVINGS_SHARE];
-      shares[BRIBE_BODY.ARMY] = this.aiParams[AI_PARAM.ARMY_SHARE];
-      shares[BRIBE_BODY.FBI] = this.aiParams[AI_PARAM.FBI_SHARE];
-      shares[BRIBE_BODY.POLITICIAN] = this.aiParams[AI_PARAM.POLITICIAN_SHARE];
-      shares[BRIBE_BODY.POLICE] = this.aiParams[AI_PARAM.POLICE_SHARE];
-      const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
-      this.issueAsSelf(cmd);
+        const shares = new Float32Array(BRIBE_BODY_COUNT);  // float[5] stack local
+        shares[BRIBE_BODY.KEPT] = this.aiParams[AI_PARAM.SAVINGS_SHARE];
+        shares[BRIBE_BODY.ARMY] = this.aiParams[AI_PARAM.ARMY_SHARE];
+        shares[BRIBE_BODY.FBI] = this.aiParams[AI_PARAM.FBI_SHARE];
+        shares[BRIBE_BODY.POLITICIAN] = this.aiParams[AI_PARAM.POLITICIAN_SHARE];
+        shares[BRIBE_BODY.POLICE] = this.aiParams[AI_PARAM.POLICE_SHARE];
+        const cmd = new CBribeAllocationCommand().initBribeAllocationCommand(this.world, shares);
+        this.issueAsSelf(cmd);
     }
 
     // Original: sub_462460 at 0x462460
     /** Sets an AI tuning parameter (aiParams[index], index an AI_PARAM). */
     setAiParam(index: number, value: number) {
-      // Original bug: no bounds check; an index outside 0..12 writes past aiParams. All callers use 0..11.
-      this.aiParams[index] = value | 0;
+        // Original bug: no bounds check; an index outside 0..12 writes past aiParams. All callers use 0..11.
+        this.aiParams[index] = value | 0;
     }
 
     // Original: sub_462480 at 0x462480
@@ -717,11 +717,11 @@ export class CAIPlayer extends CPlayer {
      * Calls the CPlayer base, then schedules AI_EVENT.ORDER_UNITS .. APPLY_BRIBES 1, 2, 3 and 3 game hours from now.
      */
     onAddedToWorld() {
-      super.onAddedToWorld();
-      this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, 1);
-      this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, 2);
-      this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, AI_THINK_HOURS);
-      this.scheduleAfterHours(AI_EVENT.APPLY_BRIBES, AI_THINK_HOURS);
+        super.onAddedToWorld();
+        this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, 1);
+        this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, 2);
+        this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, AI_THINK_HOURS);
+        this.scheduleAfterHours(AI_EVENT.APPLY_BRIBES, AI_THINK_HOURS);
     }
 
     /**
@@ -731,9 +731,9 @@ export class CAIPlayer extends CPlayer {
      * original repeats at each place.
      */
     private scheduleAfterHours(eventCode: number, hours: number) {
-      const time = this.world.getGameTimeValue();
-      const interval = getMinutesPerHour();
-      scheduleFrom(this.world, this, eventCode, time, Math.imul(hours, interval));
+        const time = this.world.getGameTimeValue();
+        const interval = getMinutesPerHour();
+        scheduleFrom(this.world, this, eventCode, time, Math.imul(hours, interval));
     }
 
     /**
@@ -742,9 +742,9 @@ export class CAIPlayer extends CPlayer {
      * Helper (not an original function). The original repeats this command issuing code of the AI at each place.
      */
     private issueAsSelf(cmd: CCommand) {
-      const issuerId = this.getObjectId();
-      cmd.setIssuingPlayerId(issuerId);
-      this.world.issueCommand(cmd);
+        const issuerId = this.getObjectId();
+        cmd.setIssuingPlayerId(issuerId);
+        this.world.issueCommand(cmd);
     }
 
     // Original: sub_462590 at 0x462590
@@ -755,26 +755,26 @@ export class CAIPlayer extends CPlayer {
      * (The original switches through a jump table on code - ORDER_UNITS.)
      */
     onTimerEvent(eventCode: number) {
-      switch (int16(eventCode)) {
-        case AI_EVENT.ORDER_UNITS:
-          this.orderIdleUnits();
-          this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, AI_THINK_HOURS);
-          break;
-        case AI_EVENT.EXECUTE_PLAN:
-          this.executePlan();
-          this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, AI_THINK_HOURS);
-          break;
-        case AI_EVENT.UPDATE_PLAN:
-          this.updatePlan();
-          this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, AI_THINK_HOURS);
-          break;
-        case AI_EVENT.APPLY_BRIBES:
-          this.applyBribeAllocation();
-          break;
-        default:
-          return super.onTimerEvent(eventCode);
-      }
-      return 1;
+        switch (int16(eventCode)) {
+            case AI_EVENT.ORDER_UNITS:
+                this.orderIdleUnits();
+                this.scheduleAfterHours(AI_EVENT.ORDER_UNITS, AI_THINK_HOURS);
+                break;
+            case AI_EVENT.EXECUTE_PLAN:
+                this.executePlan();
+                this.scheduleAfterHours(AI_EVENT.EXECUTE_PLAN, AI_THINK_HOURS);
+                break;
+            case AI_EVENT.UPDATE_PLAN:
+                this.updatePlan();
+                this.scheduleAfterHours(AI_EVENT.UPDATE_PLAN, AI_THINK_HOURS);
+                break;
+            case AI_EVENT.APPLY_BRIBES:
+                this.applyBribeAllocation();
+                break;
+            default:
+                return super.onTimerEvent(eventCode);
+        }
+        return 1;
     }
 
     // Original: sub_4626b5 at 0x4626b5
@@ -785,22 +785,22 @@ export class CAIPlayer extends CPlayer {
      * order; other levels change nothing.
      */
     applyDifficulty(level: number) {
-      const preset = DIFFICULTY_PRESETS[uint16(level)];
-      if (preset === undefined) {
-        return;
-      }
-      // (The original writes out the setAiParam calls of each level.)
-      for (const [param, value] of preset) {
-        this.setAiParam(param, value);
-      }
+        const preset = DIFFICULTY_PRESETS[uint16(level)];
+        if (preset === undefined) {
+            return;
+        }
+        // (The original writes out the setAiParam calls of each level.)
+        for (const [param, value] of preset) {
+            this.setAiParam(param, value);
+        }
     }
 
     // Original: sub_462940 at 0x462940
     /** Returns player index + 1. */
     getPlayerNumber() {
-      // Divergence: the original computes only a 16-bit value and leaves the upper half of the return register
-      // stale; the port returns the 16-bit value. Each caller extends it itself, so nothing differs.
-      return int16(this.playerIndex + 1);
+        // Divergence: the original computes only a 16-bit value and leaves the upper half of the return register
+        // stale; the port returns the 16-bit value. Each caller extends it itself, so nothing differs.
+        return int16(this.playerIndex + 1);
     }
 
 }

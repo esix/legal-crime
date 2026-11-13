@@ -28,7 +28,7 @@
 // classes.ts class nor a known host class.
 //
 // The layer takes no input (pointer-events: none): clicks reach the canvas and the game's own hit tests, as before.
-import type { RectLike } from './display.ts';
+import type { RectLike } from "./display.ts";
 
 type Rect = [left: number, top: number, right: number, bottom: number];
 
@@ -49,9 +49,9 @@ const presentHooks: (() => void)[] = [];
 export function addToFrame(el: HTMLElement): void {
     let part = parts.get(el);
     if (part === undefined) {
-        root ??= document.getElementById('ui');
-        if (root === null) throw new Error('overlay: the page has no #ui element');
-        part = { wrapper: makeElement('div', 'part'), covers: [] };
+        root ??= document.getElementById("ui");
+        if (root === null) throw new Error("overlay: the page has no #ui element");
+        part = { wrapper: makeElement("div", "part"), covers: [] };
         part.wrapper.hidden = true;
         part.wrapper.appendChild(el);
         root.appendChild(part.wrapper);
@@ -109,7 +109,7 @@ export function coverBlit(src: RectLike, x: number, y: number): void {
  * is filled once).
  */
 function clipPath(covers: Rect[]): string {
-    if (covers.length === 0) return '';
+    if (covers.length === 0) return "";
     const edges = (i: number, j: number, size: number) => [...new Set([0, size, ...covers.flatMap((c) => [c[i], c[j]])])]
         .map((v) => Math.min(Math.max(v, 0), size)).sort((p, q) => p - q);
     const xs = edges(0, 2, 800), ys = edges(1, 3, 600);
@@ -122,8 +122,8 @@ function clipPath(covers: Rect[]): string {
             loops.push(`${l}px ${t}px, ${r}px ${t}px, ${r}px ${b}px, ${l}px ${b}px, ${l}px ${t}px`);
         }
     }
-    if (loops.length === 0) return 'inset(50%)';   // covered entirely
-    return `polygon(evenodd, 0px 0px, ${loops.join(', 0px 0px, ')}, 0px 0px)`;
+    if (loops.length === 0) return "inset(50%)";   // covered entirely
+    return `polygon(evenodd, 0px 0px, ${loops.join(", 0px 0px, ")}, 0px 0px)`;
 }
 
 /**
@@ -152,7 +152,7 @@ export function presentOverlay(): void {
 
 /** Sets each element's text to the string at the same index ('' past the end of texts). */
 export function setTexts(els: HTMLElement[], texts: string[]): void {
-    els.forEach((el, i) => setText(el, texts[i] ?? ''));
+    els.forEach((el, i) => setText(el, texts[i] ?? ""));
 }
 
 /** Sets el's text if it differs (so an unchanged frame does not touch the page). */
@@ -166,7 +166,7 @@ export function setClass(el: HTMLElement, className: string): void {
 }
 
 /** Sets an inline style property of el (such as a position, '12px') if it differs. */
-export function setStyle(el: HTMLElement, name: 'left' | 'top' | 'width' | 'color', value: string): void {
+export function setStyle(el: HTMLElement, name: "left" | "top" | "width" | "color", value: string): void {
     if (el.style[name] !== value) el.style[name] = value;
 }
 
@@ -180,7 +180,7 @@ export function setHidden(el: HTMLElement, hidden: boolean): void {
  * at the end.
  */
 export function resizeList(parent: HTMLElement, list: HTMLElement[], n: number, className: string): void {
-    while (list.length < n) list.push(makeElement('div', className, parent));
+    while (list.length < n) list.push(makeElement("div", className, parent));
     while (list.length > n) parent.removeChild(list.pop()!);
 }
 

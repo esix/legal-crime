@@ -10,19 +10,19 @@
  * joiner between the hyphens).
  */
 export function joinLines(lines: string[]): string {
-    let text = '';
+    let text = "";
     lines.forEach((line, i) => {
-        const prev = i > 0 ? lines[i - 1].trimEnd() : '';
+        const prev = i > 0 ? lines[i - 1].trimEnd() : "";
         line = line.trim();
         if (i === 0) {
             text = line;
-        } else if (prev === '' || line === '') {
-            text += '\n' + line;
+        } else if (prev === "" || line === "") {
+            text += "\n" + line;
         } else if (/[^\s-]-$/.test(prev) && /^\p{Ll}/u.test(line)) {
             text = text.slice(0, -1) + line;   // the hyphen was the last character added
         } else {
-            text += ' ' + line;
+            text += " " + line;
         }
     });
-    return text.trimEnd().replace(/ --(?=\s|$)/g, '\u00a0-\u2060-');
+    return text.trimEnd().replace(/ --(?=\s|$)/g, "\u00a0-\u2060-");
 }

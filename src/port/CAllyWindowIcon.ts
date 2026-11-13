@@ -18,13 +18,13 @@ export class CAllyWindowIcon extends CRefItem {
     // Original: sub_45b700 at 0x45b700
     /** Constructor (CAllyWindowIcon). */
     initAllyWindowIcon(playerObj: CPlayer, worldObj: CWorld): this {
-      this.initRefItem(0);
-      setClass(this, CAllyWindowIcon);
-      this.player = playerObj;
-      this.world = worldObj;
-      this.iconX = 400;
-      this.iconY = 300;
-      return this;
+        this.initRefItem(0);
+        setClass(this, CAllyWindowIcon);
+        this.player = playerObj;
+        this.world = worldObj;
+        this.iconX = 400;
+        this.iconY = 300;
+        return this;
     }
 
     // Original: sub_45c210 at 0x45c210
@@ -33,52 +33,52 @@ export class CAllyWindowIcon extends CRefItem {
         setClass(this, CAllyWindowIcon);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
+            crtOperatorDelete(this);
         }
-      return this;
+        return this;
     }
 
     // Original: sub_45b736 at 0x45b736
     /** Returns the player's name if the player is still in the world's player list, else 0. */
     getPlayerNameIfPresent() {
-      if (this.player === 0) {
-        return 0;
-      }
-      const list = this.world.getCategoryList(WORLD_LIST.PLAYERS);
-      let item = list.seek(LIST_OP.FIRST, 0);
-      while (item !== 0 && this.player !== item) {
-        item = list.seek(LIST_OP.NEXT, 0);
-      }
-      const owner = this.player;
-      if (owner !== item) {
-        return 0;
-      }
-      return owner.getName();
+        if (this.player === 0) {
+            return 0;
+        }
+        const list = this.world.getCategoryList(WORLD_LIST.PLAYERS);
+        let item = list.seek(LIST_OP.FIRST, 0);
+        while (item !== 0 && this.player !== item) {
+            item = list.seek(LIST_OP.NEXT, 0);
+        }
+        const owner = this.player;
+        if (owner !== item) {
+            return 0;
+        }
+        return owner.getName();
     }
 
     // Original: sub_45c240 at 0x45c240
     /** Sets the alliance-window icon position. */
     setIconPosition(x: number, y: number) {
-      this.iconX = x | 0;
-      this.iconY = y | 0;
+        this.iconX = x | 0;
+        this.iconY = y | 0;
     }
 
     // Original: sub_45c260 at 0x45c260
     /** Returns the icon's y position. */
     getIconY() {
-      return this.iconY;
+        return this.iconY;
     }
 
     // Original: sub_45c280 at 0x45c280
     /** Returns the icon's x position. */
     getIconX() {
-      return this.iconX;
+        return this.iconX;
     }
 
     // Original: sub_45c2a0 at 0x45c2a0
     /** Returns the player object represented by this alliance-window icon. */
     getPlayer() {
-      return this.player;
+        return this.player;
     }
 }
 

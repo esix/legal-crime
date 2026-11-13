@@ -11,26 +11,26 @@
 // static constructors in table order, WinMain, CRT exit (crtExit throws HostExit; only the top level here
 // catches it).
 // <imports>
-import { CMDLINE_OPTION, destroyGlobalApp, GAME_TITLE, parseCommandLineOption } from '../port/app.ts';
-import { initMapObjectTagTable } from '../port/cityMap.ts';
-import * as classes from '../port/classes.ts';
-import { CApp, constructCDAudioGlobal, WinMsg } from '../port/classes.ts';
-import { clock, crtExit } from '../port/crt.ts';
-import { initStringTableAndCountdown } from '../port/random.ts';
-import { initGameSessionPool, initPlayerNodePool } from '../port/relayServer.ts';
-import { TEXT_GROUP } from '../port/textGroups.ts';
-import { G, initGlobals } from '../runtime/globals.ts';
-import { HostExit } from '../runtime/hostexit.ts';
-import { csbyte } from '../runtime/mem.ts';
-import { WM_TIMER } from '../runtime/winsdk.ts';
-import { preloadSounds } from './audio.ts';
-import { preloadAssets } from './files.ts';
-import { installInput } from './input.ts';
-import { hostGetMessage, hostNextTimerDelay, hostPeekMessage } from './msgqueue.ts';
-import { preloadPictures } from './pictures.ts';
-import { H } from './state.ts';
-import { DispatchMessageA, MessageBoxA, TranslateMessage } from './user32.ts';
-import type { HostModule } from './state.ts';
+import { CMDLINE_OPTION, destroyGlobalApp, GAME_TITLE, parseCommandLineOption } from "../port/app.ts";
+import { initMapObjectTagTable } from "../port/cityMap.ts";
+import * as classes from "../port/classes.ts";
+import { CApp, constructCDAudioGlobal, WinMsg } from "../port/classes.ts";
+import { clock, crtExit } from "../port/crt.ts";
+import { initStringTableAndCountdown } from "../port/random.ts";
+import { initGameSessionPool, initPlayerNodePool } from "../port/relayServer.ts";
+import { TEXT_GROUP } from "../port/textGroups.ts";
+import { G, initGlobals } from "../runtime/globals.ts";
+import { HostExit } from "../runtime/hostexit.ts";
+import { csbyte } from "../runtime/mem.ts";
+import { WM_TIMER } from "../runtime/winsdk.ts";
+import { preloadSounds } from "./audio.ts";
+import { preloadAssets } from "./files.ts";
+import { installInput } from "./input.ts";
+import { hostGetMessage, hostNextTimerDelay, hostPeekMessage } from "./msgqueue.ts";
+import { preloadPictures } from "./pictures.ts";
+import { H } from "./state.ts";
+import { DispatchMessageA, MessageBoxA, TranslateMessage } from "./user32.ts";
+import type { HostModule } from "./state.ts";
 // </imports>
 
 // WinMain stack frame kept across pump calls (WinMain's locals).
@@ -243,7 +243,7 @@ export async function boot(canvas: HTMLCanvasElement): Promise<void> {
     await preloadAssets();
     await Promise.all([preloadPictures(), preloadSounds()]);
     // hInstance = host module object (non-zero; the module LoadCursorA / LoadIconA load from).
-    H.hInstance = { kind: 'module', name: 'Capone.EXE' };
+    H.hInstance = { kind: "module", name: "Capone.EXE" };
     installInput(canvas);
     H.wake = requestPump;
     try {

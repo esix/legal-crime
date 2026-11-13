@@ -60,7 +60,7 @@ const SF_LONG = 0x8;            // 'l'
 const SF_LONG_DOUBLE = 0x10;    // 'L'
 const SF_LONGLONG = 0x20;       // 'll'
 // An out-arg of _doscan: where a number goes (only set is called), or a byte operand for text.
-type CrtScanArg = Pick<Ref, 'set'> | CharPtr;
+type CrtScanArg = Pick<Ref, "set"> | CharPtr;
 // The state of one _doscan call (shared with the scanset and float-hook routines).
 interface CrtScanState {
     F: Uint8Array;          // the format
@@ -87,9 +87,9 @@ function crtByteView(p: CharPtr | 0): CrtBytes {
 }
 /** char* operand -> a typed array starting at the pointed-to byte. */
 function crtTypedView(p: CharPtr | 0): ArrayBufferView {
-    if (typeof p === 'string') return crtStringBytes(p);                   // JS string (read-only)
+    if (typeof p === "string") return crtStringBytes(p);                   // JS string (read-only)
     if (ArrayBuffer.isView(p)) return p;
-    throw new Error('crt: operand is not a byte buffer or string');
+    throw new Error("crt: operand is not a byte buffer or string");
 }
 
 /** A JS string as a read-only char* operand: its cp1251 bytes and the NUL. */
@@ -106,7 +106,7 @@ function crtStringBytes(s: string): CrtBytes {
  */
 function crtBlockBytes(p: ArrayBufferView | 0): CrtBytes {
     if (ArrayBuffer.isView(p)) return crtByteView(p);
-    throw new Error('crt: block operand is not a byte buffer');
+    throw new Error("crt: block operand is not a byte buffer");
 }
 /** View of the typed array `arr` starting at byte offset `rel` (keeps the element type when aligned). */
 function crtTypedAt(arr: CrtTypedArray, rel: number): ArrayBufferView {
@@ -121,10 +121,10 @@ function crtTypedAt(arr: CrtTypedArray, rel: number): ArrayBufferView {
 
 /** b[i] = v, refusing a read-only string and a write outside the buffer. */
 function crtWr(b: CrtBytes, i: number, v: number): void {
-    if (b.readOnly) throw new Error('crt: write to a read-only JS string');
+    if (b.readOnly) throw new Error("crt: write to a read-only JS string");
     // Divergence: a write past the end overflows the destination in the original; JS has no adjacent memory, so it
     // throws.
-    if (i < 0 || i >= b.length) throw new Error('crt: write past the end of a buffer (index ' + i + ')');
+    if (i < 0 || i >= b.length) throw new Error("crt: write past the end of a buffer (index " + i + ")");
     b[i] = v & 0xff;
 }
 // String-write sink for the unbounded CRT string writers (strcpy, strncpy, sprintf): when the original
@@ -136,11 +136,11 @@ function crtWr(b: CrtBytes, i: number, v: number): void {
 // reproduced, and readers that in the original ran past the field see the truncated text.
 const crtWarned = new Set<string>();
 function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void, end(): void } {
-    if (b.readOnly) throw new Error('crt: ' + who + ' to a read-only JS string');
+    if (b.readOnly) throw new Error("crt: " + who + " to a read-only JS string");
     let over = false;
     return {
         put(i, v) {
-            if (i < 0) throw new Error('crt: ' + who + ' write before the start of a buffer (index ' + i + ')');
+            if (i < 0) throw new Error("crt: " + who + " write before the start of a buffer (index " + i + ")");
             if (i >= b.length) { over = true; return; }
             b[i] = v & 0xff;
         },
@@ -149,7 +149,7 @@ function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void
             if (b.length > 0) b[b.length - 1] = 0;
             if (!crtWarned.has(who)) {
                 crtWarned.add(who);
-                console.warn('crt: ' + who + ' overflowed a ' + b.length + '-byte buffer; truncated');
+                console.warn("crt: " + who + " overflowed a " + b.length + "-byte buffer; truncated");
             }
         },
     };
@@ -236,7 +236,7 @@ export function strncpy<T extends CharPtr | 0>(dst: T, src: CharPtr | 0, n: numb
     n = n >>> 0;
     const lenp1 = crtStrlenB(s) + 1;
     const copy = (n > lenp1) ? lenp1 : n;
-    const w = crtStrSink(d, 'strncpy');
+    const w = crtStrSink(d, "strncpy");
     let i = 0;
     for (; i < copy; i++) w.put(i, cbyte(s, i));              // rep movsd / movsb
     for (; i < n; i++) w.put(i, 0);                           // rep stosd / stosb (edx - ecx bytes)
@@ -259,7 +259,7 @@ export function strcmp(a: CharPtr | 0, b: CharPtr | 0): number {
 /** CRT strcpy: copies the NUL-terminated src into dst; returns dst. */
 export function strcpy<T extends CharPtr | 0>(dst: T, src: CharPtr | 0): T {
     const d = crtByteView(dst), s = crtByteView(src);
-    const w = crtStrSink(d, 'strcpy');
+    const w = crtStrSink(d, "strcpy");
     for (let i = 0; ; i++) { const c = cbyte(s, i); w.put(i, c); if (c === 0) break; }
     w.end();
     return dst;
@@ -321,7 +321,7 @@ export function strstr<T extends CharPtr | 0>(haystack: T, needle: CharPtr | 0):
     for (let i = 0; i + nlen <= hlen; i++) {
         let j = 0;
         while (j < nlen && cbyte(h, i + j) === cbyte(nb, j)) j++;
-        if (j === nlen) return (typeof haystack === 'string') ? haystack.slice(i) : crtTypedAt(hv as CrtTypedArray, i);
+        if (j === nlen) return (typeof haystack === "string") ? haystack.slice(i) : crtTypedAt(hv as CrtTypedArray, i);
     }
     return 0;
 }
@@ -505,7 +505,7 @@ function crtFloatHook(conv: number, flags: number, prec: number, x: number): { p
     }
     if (conv !== 0x66) {
         // e/E/g/G (0x46d31e / 0x46d40d) are not used by any game format.
-        throw new Error('crt _doprnt: %' + String.fromCharCode(conv) + ' float format is not ported');
+        throw new Error("crt _doprnt: %" + String.fromCharCode(conv) + " float format is not ported");
     }
     const r = crtFloatDigits(x, prec, 1);                     // sub_470dac(..., mode 1)
     const prefix = crtSignPrefix(flags, r.sign);
@@ -521,7 +521,7 @@ function crtFloatHook(conv: number, flags: number, prec: number, x: number): { p
         for (let k = 0; k < n; k++) {                         // memmove(p, digits, n)
             // Original bug: past the generated digits the original copies stale stack bytes of the
             // 32-byte digit buffer (only when prec + decpt exceeds the 30-digit clamp); here it throws.
-            if (digitIdx >= r.digits.length) throw new Error('crt _doprnt: %f reads past the digit buffer');
+            if (digitIdx >= r.digits.length) throw new Error("crt _doprnt: %f reads past the digit buffer");
             out.push(r.digits[digitIdx++]);
         }
     }
@@ -604,7 +604,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: CharPtr | 0, args: unknown[
         } else if (c === 0x63) {                              // 'c' 0x469954
             content = [(args[ai++] as number) & 0xff]; clen = 1;
         } else if (c === 0x64 || c === 0x69) {                // 'd' / 'i' 0x469979
-            if (flags & PF_LONGLONG) throw new Error('crt _doprnt: %lld (64-bit) argument has no JS form');
+            if (flags & PF_LONGLONG) throw new Error("crt _doprnt: %lld (64-bit) argument has no JS form");
             let v = (args[ai++] as number) | 0;
             if (flags & PF_SHORT) v = int16(v);           // 'h': movsx word
             const neg = v < 0;
@@ -612,7 +612,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: CharPtr | 0, args: unknown[
             prefix = crtSignPrefix(flags, neg);
             base = 10; isInt = true;
         } else if (c === 0x62 || c === 0x6f || c === 0x75 || c === 0x78 || c === 0x58) { // b o u x X
-            if (flags & PF_LONGLONG) throw new Error('crt _doprnt: %ll (64-bit) argument has no JS form');
+            if (flags & PF_LONGLONG) throw new Error("crt _doprnt: %ll (64-bit) argument has no JS form");
             if (c === 0x58) flags |= PF_UPPER;                   // uppercase
             let v = (args[ai++] as number) >>> 0;             // flag 0x200: zero-extend
             if (flags & PF_SHORT) v = v & 0xffff;                // 'h' with 0x200: movsx then & 0xffff
@@ -632,7 +632,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: CharPtr | 0, args: unknown[
             c = next();
             continue;
         } else if (c === 0x70) {                              // 'p' 0x4699ff
-            throw new Error('crt _doprnt: %p (pointer value) has no JS form');
+            throw new Error("crt _doprnt: %p (pointer value) has no JS form");
         } else {
             return -1;                                        // bad conversion
         }
@@ -692,7 +692,7 @@ function crtDoprnt(putc: (c: number) => number, fmt: CharPtr | 0, args: unknown[
 export function sprintf(buf: CharPtr | 0, format: CharPtr | 0, ...args: unknown[]): number {
     const b = crtByteView(buf);
     let k = 0;
-    const w = crtStrSink(b, 'sprintf');
+    const w = crtStrSink(b, "sprintf");
     let n = crtDoprnt((c) => { w.put(k++, c); return c & 0xff; }, format, args);
     if (n < 0) n = 0;
     w.put(n, 0);
@@ -709,7 +709,7 @@ export function sprintf(buf: CharPtr | 0, format: CharPtr | 0, ...args: unknown[
 export function format(fmt: CharPtr | 0, ...args: unknown[]): string {
     const bytes: number[] = [];
     const n = crtDoprnt((c) => { bytes.push(c & 0xff); return c & 0xff; }, fmt, args);
-    return n < 0 ? '' : decodeCp1251(Uint8Array.from(bytes));
+    return n < 0 ? "" : decodeCp1251(Uint8Array.from(bytes));
 }
 
 /**
@@ -719,7 +719,7 @@ export function format(fmt: CharPtr | 0, ...args: unknown[]): string {
  * same.)
  */
 export function cString(p: CharPtr | 0): string {
-    if (typeof p === 'string') return p;
+    if (typeof p === "string") return p;
     const b = crtByteView(p);
     const end = b.indexOf(0);
     return decodeCp1251(end < 0 ? b : b.subarray(0, end));
@@ -733,7 +733,7 @@ export function cString(p: CharPtr | 0): string {
  */
 export function printf(fmt: CharPtr | 0, ...args: unknown[]): number {
     const text = format(fmt, ...args);
-    console.log(text.replace(/\n$/, ''));
+    console.log(text.replace(/\n$/, ""));
     return text.length;
 }
 
@@ -774,7 +774,7 @@ function crtStrtod(s: number[]): X87 {
         if (nicmp(p, "nans", 4) === 0) { p += 4; value = crtBitsDbl(0, 0x7ff02000); regular = false; }      // sNaN
         else if (nicmp(p, "nans", 3) === 0) { p += 3; value = crtBitsDbl(0, 0x7ff80000); regular = false; } // qNaN
     }
-    let compute: false | 'exp' | 'now' = false;
+    let compute: false | "exp" | "now" = false;
     if (regular) {
         if (at(p) === 0x30 && (at(p + 1) === 0x78 || at(p + 1) === 0x58)) { // hex
             p += 2; hex = 1;
@@ -794,7 +794,7 @@ function crtStrtod(s: number[]): X87 {
             }
             decExp = decExp << 2;
             if (seen) {
-                if (at(p) === 0x70 || at(p) === 0x50) compute = 'exp';
+                if (at(p) === 0x70 || at(p) === 0x50) compute = "exp";
                 else seen = 0;                                // hex float needs 'p'
             }
         } else {                                              // decimal
@@ -811,9 +811,9 @@ function crtStrtod(s: number[]): X87 {
                 if (c === 0x2e && !dot) { p++; dot++; continue; }
                 break;
             }
-            if (seen) compute = (at(p) === 0x65 || at(p) === 0x45) ? 'exp' : 'now';
+            if (seen) compute = (at(p) === 0x65 || at(p) === 0x45) ? "exp" : "now";
         }
-        if (compute === 'exp') {                              // exponent
+        if (compute === "exp") {                              // exponent
             p++;
             let eneg = 0;
             if (at(p) === 0x2d) { eneg = 1; p++; } else if (at(p) === 0x2b) p++;
@@ -825,9 +825,9 @@ function crtStrtod(s: number[]): X87 {
                 p++;
             }
             decExp = (decExp + (eneg ? -e : e)) | 0;
-            compute = seen ? 'now' : false;
+            compute = seen ? "now" : false;
         }
-        if (compute === 'now') {
+        if (compute === "now") {
             value = crtUint32ToDouble(mant);    // (double)(uint32)mant
             if (extraScale !== 1) {
                 // (double)extraScale * value + (double)extraMant
@@ -955,7 +955,7 @@ function crtScanset(st: CrtScanState): number {
         let i = (sl < sh) ? sl : sh;
         const top = (sl > sh) ? sl : sh;
         // Original bug: a range ending at 0x7f never terminates in the original (signed byte wrap); here it throws.
-        if (top === 0x7f) throw new Error('crt _doscan: %[ range ending at 0x7f never terminates');
+        if (top === 0x7f) throw new Error("crt _doscan: %[ range ending at 0x7f never terminates");
         while (top >= i) { tbl[i & 0xff] = member; i++; } // also table[0] on pass 1
         c = cbyte(st.F, st.fi++);
         lo = c; hi = c; first = 0;
@@ -964,7 +964,7 @@ function crtScanset(st: CrtScanState): number {
     const inSet = (chr: number) => {
         if (chr === -1) return 0;
         // Original bug: negative chars (sscanf, bytes >= 0x80) index stack bytes below the table; here it throws.
-        if (chr < -1) throw new Error('crt _doscan: %[ with a negative character reads below the table');
+        if (chr < -1) throw new Error("crt _doscan: %[ with a negative character reads below the table");
         return tbl[chr];
     };
     let matched = 0;
@@ -989,7 +989,7 @@ function crtScanset(st: CrtScanState): number {
 /** Scans like _doscan(ungetc, getc, ctx, fmt, args): returns the assignment count or -1. */
 function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: CharPtr | 0, args: CrtScanArg[]): number {
     const st: CrtScanState = { F: crtByteView(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
-                 dst: 0, dstB: 0, getc };
+        dst: 0, dstB: 0, getc };
     let ai = 0;
     const eofRet = () => (st.nassigned ? st.nassigned : -1);
     const isWs = (b: number) => b === 0x20 || b === 9 || b === 0x0a;
@@ -1081,7 +1081,7 @@ function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: CharPtr
                 const w = Number(acc & 0xffffn);
                 (st.dst as Ref).set(signed ? int16(w) : w);
             } else if (!(st.flags & SF_LONG) && (st.flags & SF_LONGLONG)) {
-                throw new Error('crt _doscan: %ll (64-bit) destination has no JS form');
+                throw new Error("crt _doscan: %ll (64-bit) destination has no JS form");
             } else {                                          // dword store
                 const v = Number(acc & 0xffffffffn);
                 (st.dst as Ref).set(signed ? (v | 0) : (v >>> 0));
@@ -1178,27 +1178,27 @@ type ScanResultOf<T extends unknown[]> =
     | { count: FewerFields<T>; values: { [K in keyof T]: T[K] | undefined } };
 
 /** The kind of each assigning conversion of a scanf format, in order: 'number' or 'text'. */
-function conversionKinds(format: string): ('number' | 'text')[] {
-    const kinds: ('number' | 'text')[] = [];
+function conversionKinds(format: string): ("number" | "text")[] {
+    const kinds: ("number" | "text")[] = [];
     let i = 0;
     while (i < format.length) {
-        if (format[i++] !== '%') continue;
-        if (format[i] === '%') {
+        if (format[i++] !== "%") continue;
+        if (format[i] === "%") {
             i++;
             continue;
         }
-        const assigns = format[i] !== '*';
+        const assigns = format[i] !== "*";
         if (!assigns) i++;
-        while (/[0-9hlL]/.test(format[i] ?? '')) i++;
+        while (/[0-9hlL]/.test(format[i] ?? "")) i++;
         const type = format[i++];
-        if (type === '[') {
-            if (format[i] === '^') i++;
-            if (format[i] === ']') i++;
-            while (i < format.length && format[i] !== ']') i++;
+        if (type === "[") {
+            if (format[i] === "^") i++;
+            if (format[i] === "]") i++;
+            while (i < format.length && format[i] !== "]") i++;
             i++;
         }
-        if (type === 'n') throw new Error('scanFields: %n is not supported');
-        if (assigns) kinds.push(type === 's' || type === 'c' || type === '[' ? 'text' : 'number');
+        if (type === "n") throw new Error("scanFields: %n is not supported");
+        if (assigns) kinds.push(type === "s" || type === "c" || type === "[" ? "text" : "number");
     }
     return kinds;
 }
@@ -1219,7 +1219,7 @@ export function scanFields<F extends string>(getc: () => number, ungetc: (c: num
     const texts: Uint8Array[] = [];
     let numbersAssigned = 0;
     const args = kinds.map((kind, i) => {
-        if (kind === 'text') {
+        if (kind === "text") {
             const buffer = new Uint8Array(textCapacity);
             texts.push(buffer);
             return buffer;
@@ -1236,7 +1236,7 @@ export function scanFields<F extends string>(getc: () => number, ungetc: (c: num
     let textsAssigned = Math.max(0, count - numbersAssigned);
     let t = 0;
     kinds.forEach((kind, i) => {
-        if (kind !== 'text') return;
+        if (kind !== "text") return;
         if (textsAssigned > 0) {
             values[i] = cString(texts[t]);
             textsAssigned--;
@@ -1398,7 +1398,7 @@ function crtIsOddInt(y: number): 0 | 1 {
 function crtPowError(addr: number): never {
     // crt-internal _matherr / error-result paths (sub_46d9bc, sub_46da2c, sub_46ba70); never
     // reached by the game, which always passes y = 2.0 and finite x.
-    throw new Error('unported pow error path 0x' + addr.toString(16));
+    throw new Error("unported pow error path 0x" + addr.toString(16));
 }
 
 // Original: sub_469fd4 at 0x469fd4
@@ -1657,7 +1657,7 @@ export function crtMul64(aLow: number, aHigh: number, bLow: number, bHigh: numbe
 function crtUDiv64(dvdLo: number, dvdHi: number, divHi: number, divLo: number): [number, number, number, number] {
     dvdLo >>>= 0; dvdHi >>>= 0; divHi >>>= 0; divLo >>>= 0;
     if ((divHi & 0xffff) === 0) {                               // jcxz 0x46cb2a
-        if (divLo === 0) throw new Error('__LDIV: divide by zero (#DE)');
+        if (divLo === 0) throw new Error("__LDIV: divide by zero (#DE)");
         if (dvdHi === 0) {
             const q = Math.floor(dvdLo / divLo), r = dvdLo % divLo;
             return [q >>> 0, divHi, r >>> 0, divHi];              // quot.hi and rem.hi keep the divisor's high dword
@@ -1770,7 +1770,7 @@ const CRT_ATEXIT: (() => void)[] = [];
  */
 export function crtExit(exitCode: number): never {
     while (CRT_ATEXIT.length > 0) (CRT_ATEXIT.pop() as () => void)();
-    throw new HostExit(exitCode, 'Capone exit (crtExit: ExitProcess)');
+    throw new HostExit(exitCode, "Capone exit (crtExit: ExitProcess)");
 }
 
 /**
@@ -1779,7 +1779,7 @@ export function crtExit(exitCode: number): never {
  */
 function crtAbort(): never {
     console.error("\nabnormal program termination\n");
-    throw new HostExit(1, 'Capone abort (0x46eae0: abnormal program termination)');
+    throw new HostExit(1, "Capone abort (0x46eae0: abnormal program termination)");
 }
 
 // Original: sub_46afe8 at 0x46afe8
@@ -1802,7 +1802,7 @@ export function crtAssert(expr: CText | 0, file: CText | 0, line: number): never
  * CCUDPGameCommunication and CCUDPGameServerComm); the original's other two, sub_444258 and sub_445820, are not ported.
  */
 export function crtBeginThread(_startAddress: unknown, _stackSize: unknown, _argList: unknown): never {
-    throw new Error('crtBeginThread (_beginthread): network threads are not ported (single-threaded host)');
+    throw new Error("crtBeginThread (_beginthread): network threads are not ported (single-threaded host)");
 }
 
 // Original: sub_46cd58 at 0x46cd58
@@ -1812,5 +1812,5 @@ export function crtBeginThread(_startAddress: unknown, _stackSize: unknown, _arg
  * Not ported: noreturn; only network threads call it.
  */
 export function crtEndThread(): never {
-    throw new Error('crtEndThread (_endthread): network threads are not ported (single-threaded host)');
+    throw new Error("crtEndThread (_endthread): network threads are not ported (single-threaded host)");
 }

@@ -55,47 +55,47 @@ export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
  * A unit on foot in a cell with combat never qualifies.
  */
 export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 0 | 1 {
-  const host = character.hostObject;
-  if (host.getKind() !== KIND.CHARACTER &&
+    const host = character.hostObject;
+    if (host.getKind() !== KIND.CHARACTER &&
       character.isCombatInCell(character.hostObject as CStaticObject)) {   // not KIND.CHARACTER: a static object
-    return 0;
-  }
-  if (target === 0) {
-    return 0;
-  }
-  const targetPos = target.getPosition();
-  character.getVisionRadius();                 // result unused (kept: the original makes this virtual call)
-  const maskX = int16(posX(targetPos) - character.visionCenterX + character.visionMaskRadius);
-  const maskY = int16(posY(targetPos) - character.visionCenterY + character.visionMaskRadius);
-  if (maskX < 0) {
-    return 0;
-  }
-  if (maskY < 0) {
-    return 0;
-  }
-  const maskSize = 2 * int16(character.getMaxVisionRadius()) + 1;
-  if (maskSize < maskX) {
-    return 0;
-  }
-  const maskSizeForY = 2 * int16(character.getMaxVisionRadius()) + 1;
-  if (maskSizeForY < maskY) {
-    return 0;
-  }
-  // Original bug: the original can read past the end of the vision mask here: the bound checks accept up to 2R+1
-  // inclusive for the maximum radius R, while the row stride uses the current radius. Ported literally: the JS
-  // read past the end yields undefined, which counts as nonzero.
-  const idx = (Math.imul((2 * character.visionMaskRadius + 1) | 0, maskY) + maskX) | 0;
-  if (character.visionMask[idx] === 0) {
-    return 0;
-  }
-  const distance = character.getDistanceTo(target);
-  if (UNIT_TYPES[character.unitType].range < distance) {
-    return 0;
-  }
-  if (!target.isAlive()) {
-    return 0;
-  }
-  return 1;
+        return 0;
+    }
+    if (target === 0) {
+        return 0;
+    }
+    const targetPos = target.getPosition();
+    character.getVisionRadius();                 // result unused (kept: the original makes this virtual call)
+    const maskX = int16(posX(targetPos) - character.visionCenterX + character.visionMaskRadius);
+    const maskY = int16(posY(targetPos) - character.visionCenterY + character.visionMaskRadius);
+    if (maskX < 0) {
+        return 0;
+    }
+    if (maskY < 0) {
+        return 0;
+    }
+    const maskSize = 2 * int16(character.getMaxVisionRadius()) + 1;
+    if (maskSize < maskX) {
+        return 0;
+    }
+    const maskSizeForY = 2 * int16(character.getMaxVisionRadius()) + 1;
+    if (maskSizeForY < maskY) {
+        return 0;
+    }
+    // Original bug: the original can read past the end of the vision mask here: the bound checks accept up to 2R+1
+    // inclusive for the maximum radius R, while the row stride uses the current radius. Ported literally: the JS
+    // read past the end yields undefined, which counts as nonzero.
+    const idx = (Math.imul((2 * character.visionMaskRadius + 1) | 0, maskY) + maskX) | 0;
+    if (character.visionMask[idx] === 0) {
+        return 0;
+    }
+    const distance = character.getDistanceTo(target);
+    if (UNIT_TYPES[character.unitType].range < distance) {
+        return 0;
+    }
+    if (!target.isAlive()) {
+        return 0;
+    }
+    return 1;
 }
 
 // Original: sub_42b8a3 at 0x42b8a3
@@ -107,65 +107,65 @@ export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 
  * list (unless the host is a character: a car). A terrorist instead attacks its host when killed by someone.
  */
 export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void {
-  if (character.unitType === UNIT_TYPE.TERRORIST && killer !== 0) {
-    const hostA = character.getHostObject();
-    character.attack(hostA);
-    return;
-  }
-  if (killer !== 0) {
-    const hostB = character.getHostObject();
-    if (isFightVisible(hostB, killer) && character.isOwnedByLocalPlayer()) {
-      playGameSound(forType(DEATH_SOUNDS, character.unitType), 0);
+    if (character.unitType === UNIT_TYPE.TERRORIST && killer !== 0) {
+        const hostA = character.getHostObject();
+        character.attack(hostA);
+        return;
     }
-  }
-  if (character.carriedMoney !== 0 && killer !== 0 && killer.getOwner() !== 0) {
-    const money = character.carriedMoney;
-    const payee = killer.getOwner() as CPlayer;
-    payee.addIncome(money);
-    const killerOwner = killer.getOwner();
-    const localPlayer = character.world.getLocalPlayer();
-    let killedByLocalPlayer = false;
-    if (killerOwner === localPlayer && character.owner !== 0) {
-      killedByLocalPlayer = true;
-    }
-    if (killedByLocalPlayer) {
-      const moneyStr = formatNumberWithSpaces(character.carriedMoney);
-      const victimOwner = character.owner as CPlayer;
-      const nameStr = victimOwner.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
-      const message = format(fmt, nameStr, moneyStr);
-      const pos = killer.getPosition();
-      postGameMessage(MESSAGE_KIND.INFO, pos, message);
-    } else {
-      const localPl = character.world.getLocalPlayer();
-      const myOwner = character.owner;
-      if (localPl === myOwner && myOwner !== 0) {
-        let warning: string;
-        if (killer.getOwner() === 0) {
-          const moneyStr = formatNumberWithSpaces(character.carriedMoney);
-          const nameStr = killer.getTypeName();
-          const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x11);   // "%s stole $%s."
-          warning = format(fmt, nameStr, moneyStr);
-        } else {
-          const moneyStr = formatNumberWithSpaces(character.carriedMoney);
-          const rival = killer.getOwner() as CPlayer;
-          const nameStr = rival.getName();
-          const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x12);   // "%s stole $%s."
-          warning = format(fmt, nameStr, moneyStr);
+    if (killer !== 0) {
+        const hostB = character.getHostObject();
+        if (isFightVisible(hostB, killer) && character.isOwnedByLocalPlayer()) {
+            playGameSound(forType(DEATH_SOUNDS, character.unitType), 0);
         }
-        const pos = character.getPosition();
-        postGameMessage(MESSAGE_KIND.WARNING, pos, warning);
-      }
     }
-  }
-  scheduleAfter(character.world, character, CHARACTER_EVENT.DEATH_ANIMATION, 1);
-  character.actionState = ACTION_STATE.DYING_FIRST;
-  character.animFrame = 0;
-  const host = character.hostObject;
-  if (host.getKind() !== KIND.CHARACTER) {
-    const staticHost = character.hostObject as CStaticObject;   // not KIND.CHARACTER: a static object
-    staticHost.moveOccupantToBack(character);
-  }
+    if (character.carriedMoney !== 0 && killer !== 0 && killer.getOwner() !== 0) {
+        const money = character.carriedMoney;
+        const payee = killer.getOwner() as CPlayer;
+        payee.addIncome(money);
+        const killerOwner = killer.getOwner();
+        const localPlayer = character.world.getLocalPlayer();
+        let killedByLocalPlayer = false;
+        if (killerOwner === localPlayer && character.owner !== 0) {
+            killedByLocalPlayer = true;
+        }
+        if (killedByLocalPlayer) {
+            const moneyStr = formatNumberWithSpaces(character.carriedMoney);
+            const victimOwner = character.owner as CPlayer;
+            const nameStr = victimOwner.getName();
+            const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
+            const message = format(fmt, nameStr, moneyStr);
+            const pos = killer.getPosition();
+            postGameMessage(MESSAGE_KIND.INFO, pos, message);
+        } else {
+            const localPl = character.world.getLocalPlayer();
+            const myOwner = character.owner;
+            if (localPl === myOwner && myOwner !== 0) {
+                let warning: string;
+                if (killer.getOwner() === 0) {
+                    const moneyStr = formatNumberWithSpaces(character.carriedMoney);
+                    const nameStr = killer.getTypeName();
+                    const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x11);   // "%s stole $%s."
+                    warning = format(fmt, nameStr, moneyStr);
+                } else {
+                    const moneyStr = formatNumberWithSpaces(character.carriedMoney);
+                    const rival = killer.getOwner() as CPlayer;
+                    const nameStr = rival.getName();
+                    const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x12);   // "%s stole $%s."
+                    warning = format(fmt, nameStr, moneyStr);
+                }
+                const pos = character.getPosition();
+                postGameMessage(MESSAGE_KIND.WARNING, pos, warning);
+            }
+        }
+    }
+    scheduleAfter(character.world, character, CHARACTER_EVENT.DEATH_ANIMATION, 1);
+    character.actionState = ACTION_STATE.DYING_FIRST;
+    character.animFrame = 0;
+    const host = character.hostObject;
+    if (host.getKind() !== KIND.CHARACTER) {
+        const staticHost = character.hostObject as CStaticObject;   // not KIND.CHARACTER: a static object
+        staticHost.moveOccupantToBack(character);
+    }
 }
 
 // Original: sub_42bc00 at 0x42bc00
@@ -174,26 +174,26 @@ export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void
  * the local player's collector when HP drops through half of max HP, and records the time of the hit in lastHitTime.
  */
 export function adjustHitPoints(character: CCharacter, delta: number, source: CMapObject | 0) {
-  const oldHp = character.hitPoints;              // u16
-  CMobileObject.prototype.adjustHitPoints.call(character, delta, source);
-  character.attackTickCount = 0;
-  if (int16(character.getFireInterval()) > character.fireAnimCounter && int16(character.getFireInterval()) > 1) {
-    character.fireAnimCounter = 0;
-  }
-  if (character.unitType === UNIT_TYPE.COLLECTOR && character.isOwnedByLocalPlayer() &&
+    const oldHp = character.hitPoints;              // u16
+    CMobileObject.prototype.adjustHitPoints.call(character, delta, source);
+    character.attackTickCount = 0;
+    if (int16(character.getFireInterval()) > character.fireAnimCounter && int16(character.getFireInterval()) > 1) {
+        character.fireAnimCounter = 0;
+    }
+    if (character.unitType === UNIT_TYPE.COLLECTOR && character.isOwnedByLocalPlayer() &&
       (character.getMaxHitPoints() >>> 1) < uint16(oldHp) &&
       (character.getMaxHitPoints() >>> 1) >= uint16(character.hitPoints)) {
     // signed remainder
-    const soundIdx = (readTickCount() | 0) % 3;
-    if (soundIdx === 0) {
-      playGameSound(SOUND.COLLECTOR_HIT1, 0);
-    } else if (soundIdx === 1) {
-      playGameSound(SOUND.COLLECTOR_HIT2, 0);
-    } else if (soundIdx === 2) {
-      playGameSound(SOUND.COLLECTOR_HIT3, 0);
+        const soundIdx = (readTickCount() | 0) % 3;
+        if (soundIdx === 0) {
+            playGameSound(SOUND.COLLECTOR_HIT1, 0);
+        } else if (soundIdx === 1) {
+            playGameSound(SOUND.COLLECTOR_HIT2, 0);
+        } else if (soundIdx === 2) {
+            playGameSound(SOUND.COLLECTOR_HIT3, 0);
+        }
     }
-  }
-  character.lastHitTime.setValue(character.world.getGameTimeValue());
+    character.lastHitTime.setValue(character.world.getGameTimeValue());
 }
 
 // Original: sub_42bd15 at 0x42bd15
@@ -202,88 +202,88 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
  * interval and reload time have passed, then faces the target (actionState 5..8).
  */
 export function attack(character: CCharacter, target: CMapObject): void {
-  let host = character.getHostObject();
-  if (host.getKind() === KIND.CHARACTER && character.canFireFromCar() === 0) {
-    return;
-  }
-  const myHost = character.getHostObject();
-  if (myHost.getKind() === KIND.COP) {
-    return;
-  }
-  if (character.getMaxDamage(target) === 0) {
-    return;
-  }
-  if (character.getUnitType() === UNIT_TYPE.SNIPER) {
-    const prevTarget = character.orderTarget;
-    if (prevTarget === 0 || prevTarget !== target) {
-      character.orderTarget = target;
-      character.isAutoTargeting = 0;
-      character.attackTickCount = 0;
+    let host = character.getHostObject();
+    if (host.getKind() === KIND.CHARACTER && character.canFireFromCar() === 0) {
+        return;
     }
-  }
-  if (character.attackTickCount === 0) {
-    character.animFrame = 0;
-  }
-  character.attackTickCount = int16(character.attackTickCount + 1);
-  let advanceFireCounter = true;          // false: a shotgun man still reloading
-  if (character.getUnitType() === UNIT_TYPE.SHOTGUN_MAN) {
-    const reload = (int16(character.getReloadTime())) >>> 0;
-    const readyTime = addGameTime(character.lastShotTime.value, reload);
-    const now = character.world.getGameTimeValue();
-    if (ugt(readyTime, now)) {
-      advanceFireCounter = false;
+    const myHost = character.getHostObject();
+    if (myHost.getKind() === KIND.COP) {
+        return;
     }
-  }
-  if (advanceFireCounter) {
-    character.fireAnimCounter = int16(character.fireAnimCounter + 1);
-  }
-  if (character.getUnitType() === UNIT_TYPE.SNIPER) {
-    const fireInterval = int16(character.getFireInterval());
-    const half = (fireInterval / 2) | 0;
-    if (half < character.attackTickCount) {
-      const targetOwner = target.getOwner();
-      if (targetOwner === character.world.getLocalPlayer()) {
-        host = character.getHostObject();
-        host.markSeen();
-        character.markSeen();
-      }
+    if (character.getMaxDamage(target) === 0) {
+        return;
     }
-  }
-  if (int16(character.getFireInterval()) <= character.attackTickCount) {
-    const reload = (int16(character.getReloadTime())) >>> 0;
-    const readyTime = addGameTime(character.lastShotTime.value, reload);
-    const now = character.world.getGameTimeValue();
-    if (!ugt(readyTime, now)) {
-      CMobileObject.prototype.attack.call(character, target);
-      host = character.getHostObject();
-      if (isFightVisible(host, target)) {
-        playGameSound(UNIT_SHOT_SOUNDS[character.unitType], 0);
-      }
-      const shotTime = character.world.getGameTimeValue();
-      character.lastShotTime.setValue(shotTime);
-      character.attackTickCount = 0;
-      const shooterType = character.getUnitType();
-      if (shooterType === UNIT_TYPE.SNIPER) {
-        character.shotEffectFrame = SHOT_EFFECT.SNIPER_FIRST;
-      } else if (shooterType === UNIT_TYPE.SHOTGUN_MAN) {
-        character.shotEffectFrame = SHOT_EFFECT.SHOTGUN_FIRST;
-      } else {
-        character.shotEffectFrame = SHOT_EFFECT.NONE;
-      }
+    if (character.getUnitType() === UNIT_TYPE.SNIPER) {
+        const prevTarget = character.orderTarget;
+        if (prevTarget === 0 || prevTarget !== target) {
+            character.orderTarget = target;
+            character.isAutoTargeting = 0;
+            character.attackTickCount = 0;
+        }
     }
-  }
-  const myX = posX(character.mobileCellPos);
-  const deltaX = int16(myX - posX(target.getPosition()));
-  const myY = posY(character.mobileCellPos);
-  // (The original calls getPosition again for y.)
-  const deltaY = int16(myY - posY(target.getPosition()));
-  // face the target: actionState 5..8
-  character.actionState = attackFacing(deltaX, deltaY);
-  // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.
-  if (character.unitType === UNIT_TYPE.TERRORIST) {
-    character.hitPoints = 0;
-    character.onDestroyed(0);
-  }
+    if (character.attackTickCount === 0) {
+        character.animFrame = 0;
+    }
+    character.attackTickCount = int16(character.attackTickCount + 1);
+    let advanceFireCounter = true;          // false: a shotgun man still reloading
+    if (character.getUnitType() === UNIT_TYPE.SHOTGUN_MAN) {
+        const reload = (int16(character.getReloadTime())) >>> 0;
+        const readyTime = addGameTime(character.lastShotTime.value, reload);
+        const now = character.world.getGameTimeValue();
+        if (ugt(readyTime, now)) {
+            advanceFireCounter = false;
+        }
+    }
+    if (advanceFireCounter) {
+        character.fireAnimCounter = int16(character.fireAnimCounter + 1);
+    }
+    if (character.getUnitType() === UNIT_TYPE.SNIPER) {
+        const fireInterval = int16(character.getFireInterval());
+        const half = (fireInterval / 2) | 0;
+        if (half < character.attackTickCount) {
+            const targetOwner = target.getOwner();
+            if (targetOwner === character.world.getLocalPlayer()) {
+                host = character.getHostObject();
+                host.markSeen();
+                character.markSeen();
+            }
+        }
+    }
+    if (int16(character.getFireInterval()) <= character.attackTickCount) {
+        const reload = (int16(character.getReloadTime())) >>> 0;
+        const readyTime = addGameTime(character.lastShotTime.value, reload);
+        const now = character.world.getGameTimeValue();
+        if (!ugt(readyTime, now)) {
+            CMobileObject.prototype.attack.call(character, target);
+            host = character.getHostObject();
+            if (isFightVisible(host, target)) {
+                playGameSound(UNIT_SHOT_SOUNDS[character.unitType], 0);
+            }
+            const shotTime = character.world.getGameTimeValue();
+            character.lastShotTime.setValue(shotTime);
+            character.attackTickCount = 0;
+            const shooterType = character.getUnitType();
+            if (shooterType === UNIT_TYPE.SNIPER) {
+                character.shotEffectFrame = SHOT_EFFECT.SNIPER_FIRST;
+            } else if (shooterType === UNIT_TYPE.SHOTGUN_MAN) {
+                character.shotEffectFrame = SHOT_EFFECT.SHOTGUN_FIRST;
+            } else {
+                character.shotEffectFrame = SHOT_EFFECT.NONE;
+            }
+        }
+    }
+    const myX = posX(character.mobileCellPos);
+    const deltaX = int16(myX - posX(target.getPosition()));
+    const myY = posY(character.mobileCellPos);
+    // (The original calls getPosition again for y.)
+    const deltaY = int16(myY - posY(target.getPosition()));
+    // face the target: actionState 5..8
+    character.actionState = attackFacing(deltaX, deltaY);
+    // A terrorist blows himself up on every attack call that gets this far, whether or not the volley fired.
+    if (character.unitType === UNIT_TYPE.TERRORIST) {
+        character.hitPoints = 0;
+        character.onDestroyed(0);
+    }
 }
 
 /**
@@ -292,69 +292,69 @@ export function attack(character: CCharacter, target: CMapObject): void {
  * Split from: attack (sub_42bd15).
  */
 function attackFacing(deltaX: number, deltaY: number): number {
-  let facingState;
-  if (deltaX === 0) {
-    facingState = (deltaY < 0) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
-  } else if (deltaY === 0) {
-    facingState = (deltaX < 0) ? ACTION_STATE.ATTACK_X_PLUS : ACTION_STATE.ATTACK_X_MINUS;
-  } else if (deltaX > 0) {
-    if (deltaY >= deltaX) {
-      facingState = ACTION_STATE.ATTACK_Y_MINUS;
+    let facingState;
+    if (deltaX === 0) {
+        facingState = (deltaY < 0) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
+    } else if (deltaY === 0) {
+        facingState = (deltaX < 0) ? ACTION_STATE.ATTACK_X_PLUS : ACTION_STATE.ATTACK_X_MINUS;
+    } else if (deltaX > 0) {
+        if (deltaY >= deltaX) {
+            facingState = ACTION_STATE.ATTACK_Y_MINUS;
+        } else {
+            facingState = (((-deltaY) | 0) >= deltaX) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_X_MINUS;
+        }
     } else {
-      facingState = (((-deltaY) | 0) >= deltaX) ? ACTION_STATE.ATTACK_Y_PLUS : ACTION_STATE.ATTACK_X_MINUS;
+        if (deltaY > deltaX) {
+            facingState = (((-deltaY) | 0) > deltaX) ? ACTION_STATE.ATTACK_X_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
+        } else {
+            facingState = ACTION_STATE.ATTACK_Y_PLUS;
+        }
     }
-  } else {
-    if (deltaY > deltaX) {
-      facingState = (((-deltaY) | 0) > deltaX) ? ACTION_STATE.ATTACK_X_PLUS : ACTION_STATE.ATTACK_Y_MINUS;
-    } else {
-      facingState = ACTION_STATE.ATTACK_Y_PLUS;
-    }
-  }
-  return facingState;
+    return facingState;
 }
 
 // Original: sub_42c890 at 0x42c890
 /** A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot. */
 export function getMinDamage(character: CCharacter, target: CMapObject) {
-  if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
-    if (character.getUnitType() === UNIT_TYPE.HITMAN) {
-      // fired within the last RECENT_SHOT_HOURS
-      const now = character.world.getGameTimeValue();
-      const windowEnd = recentShotWindowEnd(character) >>> 0;
-      if (isUnsignedGreater(windowEnd, now)) {
-        return HITMAN_FIXED_MIN_DAMAGE;
-      }
+    if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
+        if (character.getUnitType() === UNIT_TYPE.HITMAN) {
+            // fired within the last RECENT_SHOT_HOURS
+            const now = character.world.getGameTimeValue();
+            const windowEnd = recentShotWindowEnd(character) >>> 0;
+            if (isUnsignedGreater(windowEnd, now)) {
+                return HITMAN_FIXED_MIN_DAMAGE;
+            }
+        }
+        return UNIT_TYPES[character.unitType].minDamageVsPerson;
     }
-    return UNIT_TYPES[character.unitType].minDamageVsPerson;
-  }
-  return UNIT_TYPES[character.unitType].minDamage;
+    return UNIT_TYPES[character.unitType].minDamage;
 }
 
 // Original: sub_42c960 at 0x42c960
 /** A recently-fired UNIT_TYPE.HITMAN uses a fixed value against units on foot. */
 export function getMaxDamage(character: CCharacter, target: CMapObject) {
-  if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
-    if (character.getUnitType() === UNIT_TYPE.HITMAN) {
-      // fired within the last RECENT_SHOT_HOURS
-      const now = character.world.getGameTimeValue();
-      const windowEnd = recentShotWindowEnd(character) >>> 0;
-      if (isUnsignedGreater(windowEnd, now)) {
-        return HITMAN_FIXED_MAX_DAMAGE;
-      }
+    if (target && target.getKind() === KIND.CHARACTER && (target as CCharacter).getUnitType() !== UNIT_TYPE.CADILLAC) {
+        if (character.getUnitType() === UNIT_TYPE.HITMAN) {
+            // fired within the last RECENT_SHOT_HOURS
+            const now = character.world.getGameTimeValue();
+            const windowEnd = recentShotWindowEnd(character) >>> 0;
+            if (isUnsignedGreater(windowEnd, now)) {
+                return HITMAN_FIXED_MAX_DAMAGE;
+            }
+        }
+        return UNIT_TYPES[character.unitType].maxDamageVsPerson;
     }
-    return UNIT_TYPES[character.unitType].maxDamageVsPerson;
-  }
-  return UNIT_TYPES[character.unitType].maxDamage;
+    return UNIT_TYPES[character.unitType].maxDamage;
 }
 
 // Original: sub_42e4c1 at 0x42e4c1
 /** Zeroes HP, notifies current command, posts NOTIFY.UNIT_REMOVED, removes unit from world. */
 export function arrest(character: CCharacter) {
-  character.hitPoints = 0;
-  const command = character.currentCommand;
-  if (command !== 0) {
-    command.cancelCommand();
-  }
-  character.notifyChange(NOTIFY.UNIT_REMOVED);
-  character.world.unregisterObject(character);
+    character.hitPoints = 0;
+    const command = character.currentCommand;
+    if (command !== 0) {
+        command.cancelCommand();
+    }
+    character.notifyChange(NOTIFY.UNIT_REMOVED);
+    character.world.unregisterObject(character);
 }

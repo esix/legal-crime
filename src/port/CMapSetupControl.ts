@@ -42,7 +42,7 @@ export class MapStartPoint {
  * Helper (not an original function). The original calls memmove at each place.
  */
 export function copyBlockRecords(dst: MapBlockRecord[], dstIndex: number, src: MapBlockRecord[], srcIndex: number, count: number) {
-    if (count < 0) throw new Error('copyBlockRecords: negative count ' + count);
+    if (count < 0) throw new Error("copyBlockRecords: negative count " + count);
     for (let k = 0; k < count; k++) {
         const to = dst[dstIndex + k], from = src[srcIndex + k];
         to.x = from.x;
@@ -57,7 +57,7 @@ export function copyBlockRecords(dst: MapBlockRecord[], dstIndex: number, src: M
  * Helper (not an original function). The original calls memmove at each place.
  */
 export function copyStartPoints(dst: MapStartPoint[], dstIndex: number, src: MapStartPoint[], srcIndex: number, count: number) {
-    if (count < 0) throw new Error('copyStartPoints: negative count ' + count);
+    if (count < 0) throw new Error("copyStartPoints: negative count " + count);
     for (let k = 0; k < count; k++) {
         const to = dst[dstIndex + k], from = src[srcIndex + k];
         to.x = from.x;
@@ -85,17 +85,17 @@ const MAX_MAP_SIZE = 200;
 function issueInChunks(getCount: () => number, chunkSize: number, issueChunk: (first: number, count: number) => void) {
     let start = 0;
     if (getCount() <= start) {
-      return;
+        return;
     }
     do {
-      const remaining = getCount() - start;
-      if (remaining > chunkSize) {
-        issueChunk(start, chunkSize);
-        start = int16(start + chunkSize);
-      } else {
-        issueChunk(start, int16(getCount() - start));
-        start = getCount();
-      }
+        const remaining = getCount() - start;
+        if (remaining > chunkSize) {
+            issueChunk(start, chunkSize);
+            start = int16(start + chunkSize);
+        } else {
+            issueChunk(start, int16(getCount() - start));
+            start = getCount();
+        }
     } while (getCount() > start);
 }
 
@@ -128,40 +128,40 @@ export class CMapSetupControl extends CControl {
      * Used by the object factory.
      */
     initMapSetupControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CMapSetupControl);
-      (this as CGameObject).world = 0;
-      this.blockRecordCount = 0;
-      this.blockRecordCursor = 0;
-      this.startPointCount = 0;
-      this.startPointCursor = 0;
-      this.randomSeed = int16((clock() | 0) % 0x8000);
-      this.alliedVictoryMode = 0;
-      this.startingMoney = 0;
-      return this;
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CMapSetupControl);
+        (this as CGameObject).world = 0;
+        this.blockRecordCount = 0;
+        this.blockRecordCursor = 0;
+        this.startPointCount = 0;
+        this.startPointCursor = 0;
+        this.randomSeed = int16((clock() | 0) % 0x8000);
+        this.alliedVictoryMode = 0;
+        this.startingMoney = 0;
+        return this;
     }
 
     // Original: sub_403d46 at 0x403d46
     /** Constructor (CMapSetupControl). */
     initMapSetupControl(world: CWorld, startingMoney: number, alliedVictoryMode: number): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CMapSetupControl);
-      this.world = world;
-      this.blockRecordCount = 0;
-      this.blockRecordCursor = 0;
-      this.startPointCount = 0;
-      this.startPointCursor = 0;
-      this.randomSeed = int16((clock() | 0) % 0x8000);
-      this.alliedVictoryMode = alliedVictoryMode | 0;
-      this.startingMoney = startingMoney | 0;
-      return this;
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CMapSetupControl);
+        this.world = world;
+        this.blockRecordCount = 0;
+        this.blockRecordCursor = 0;
+        this.startPointCount = 0;
+        this.startPointCursor = 0;
+        this.randomSeed = int16((clock() | 0) % 0x8000);
+        this.alliedVictoryMode = alliedVictoryMode | 0;
+        this.startingMoney = startingMoney | 0;
+        return this;
     }
 
     // Original: sub_403450 at 0x403450
     getFactoryId() {
-      return FACTORY_ID.MAP_SETUP;
+        return FACTORY_ID.MAP_SETUP;
     }
 
     // Original: sub_403457 at 0x403457
@@ -172,9 +172,9 @@ export class CMapSetupControl extends CControl {
      * only on a non-zero result, so this keeps the control alive as G.currentMapSetupControl.
      */
     onTimerEvent(eventCode: number) {
-      srand(this.randomSeed);
-      G.currentMapSetupControl = this;           // global current map setup control
-      return 0;
+        srand(this.randomSeed);
+        G.currentMapSetupControl = this;           // global current map setup control
+        return 0;
     }
 
     // Original: sub_403480 at 0x403480
@@ -183,15 +183,15 @@ export class CMapSetupControl extends CControl {
      * CMapStartPointChunkControl chunks of <= START_POINT_CHUNK_SIZE, and issues each chunk to the world.
      */
     onAfterIssue() {
-      issueInChunks(() => this.blockRecordCount, BLOCK_CHUNK_SIZE, (first, count) => {
-        let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(this.blockRecords, first, count);
-        this.world.issueCommand(cmd);
-      });
-      issueInChunks(() => this.startPointCount, START_POINT_CHUNK_SIZE, (first, count) => {
-        let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(this.startPoints, first, count);
-        this.world.issueCommand(cmd);
-      });
-      return;
+        issueInChunks(() => this.blockRecordCount, BLOCK_CHUNK_SIZE, (first, count) => {
+            let cmd = new CMapBlockChunkControl().initMapBlockChunkControl(this.blockRecords, first, count);
+            this.world.issueCommand(cmd);
+        });
+        issueInChunks(() => this.startPointCount, START_POINT_CHUNK_SIZE, (first, count) => {
+            let cmd = new CMapStartPointChunkControl().initMapStartPointChunkControl(this.startPoints, first, count);
+            this.world.issueCommand(cmd);
+        });
+        return;
     }
 
     // Original: sub_403607 at 0x403607
@@ -201,10 +201,10 @@ export class CMapSetupControl extends CControl {
      * count is read as int16.
      */
     appendBlockRecords(records: MapBlockRecord[], count: number) {
-      // Original bug: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS); the
-      // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
-      copyBlockRecords(this.blockRecords, this.blockRecordCursor, records, 0, int16(count));
-      this.blockRecordCursor = int16(this.blockRecordCursor + int16(count));
+        // Original bug: the original can overflow blockRecords here (no bound check against MAX_BLOCK_RECORDS); the
+        // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
+        copyBlockRecords(this.blockRecords, this.blockRecordCursor, records, 0, int16(count));
+        this.blockRecordCursor = int16(this.blockRecordCursor + int16(count));
     }
 
     // Original: sub_403640 at 0x403640
@@ -214,35 +214,35 @@ export class CMapSetupControl extends CControl {
      * count is read as int16.
      */
     appendStartPoints(points: MapStartPoint[], count: number) {
-      // Original bug: the original can overflow startPoints here (no bound check against MAX_START_POINTS); the
-      // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
-      copyStartPoints(this.startPoints, this.startPointCursor, points, 0, int16(count));
-      this.startPointCursor = int16(this.startPointCursor + int16(count));
-      if (this.startPointCursor === this.startPointCount) {
-        this.buildCity();
-        this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
-      }
-      return;
+        // Original bug: the original can overflow startPoints here (no bound check against MAX_START_POINTS); the
+        // port has no memory past the array, so the overwrite is not reproduced: the copy throws there.
+        copyStartPoints(this.startPoints, this.startPointCursor, points, 0, int16(count));
+        this.startPointCursor = int16(this.startPointCursor + int16(count));
+        if (this.startPointCursor === this.startPointCount) {
+            this.buildCity();
+            this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
+        }
+        return;
     }
 
     // Original: sub_403690 at 0x403690
     /** Allocates the map grid, places start points and creates all city blocks. */
     buildCity() {
-      this.world.initMapGrid(this.mapWidth, this.mapHeight);
-      this.world.setStartPositions(this.startPoints, this.startPointCount);
-      for (let i = 0; i < this.blockRecordCount; i++) {
+        this.world.initMapGrid(this.mapWidth, this.mapHeight);
+        this.world.setStartPositions(this.startPoints, this.startPointCount);
+        for (let i = 0; i < this.blockRecordCount; i++) {
         // (The original has two identical copies of this code, for i <= 0x7f and for larger i.)
-        const rec = this.blockRecords[i];
-        const packedPos = packPos(rec.x, rec.y);
-        let block = new CCityBlock();
-        block = block.initCityBlock(this.world, packedPos, rec.blockType);
-        this.world.registerObject(block);
-      }
-      this.world.setAlliedVictoryMode(this.alliedVictoryMode);
-      this.world.setStartingMoney(this.startingMoney);
-      this.world.startWorldTimers();
-      this.world.markMapLoaded();
-      return;
+            const rec = this.blockRecords[i];
+            const packedPos = packPos(rec.x, rec.y);
+            let block = new CCityBlock();
+            block = block.initCityBlock(this.world, packedPos, rec.blockType);
+            this.world.registerObject(block);
+        }
+        this.world.setAlliedVictoryMode(this.alliedVictoryMode);
+        this.world.setStartingMoney(this.startingMoney);
+        this.world.startWorldTimers();
+        this.world.markMapLoaded();
+        return;
     }
 
     // Original: sub_4037b6 at 0x4037b6
@@ -259,134 +259,134 @@ export class CMapSetupControl extends CControl {
      * fields.
      */
     loadMapFile(fileName: string): 0 | 1 {
-      const file = TextFile.open(fileName);
-      this.blockRecordCount = 0;
-      if (!file) {
-        return 0;
-      }
-      file.scanValues("%*[^\n]\n");
-      const [xLabel = "", width = 0] = file.scanValues("%20s %d\n").values;
-      const [yLabel = "", height = 0] = file.scanValues("%20s %d\n").values;
-      let x = int16(width);
-      let y = int16(height);
-      if (xLabel !== "XDIM" || yLabel !== "YDIM" || x !== y || x < MIN_MAP_SIZE || x > MAX_MAP_SIZE) {
-        return 0;
-      }
-      this.mapWidth = x;
-      this.mapHeight = y;
-      if (file.scanValues("%20s\n").values[0] !== "BLOCKS") {
-        return 0;
-      }
-      // The block type code of each cell, 0 where no block is.
-      const cells = new Uint8Array(Math.imul(this.mapHeight, this.mapWidth) >>> 0);
+        const file = TextFile.open(fileName);
+        this.blockRecordCount = 0;
+        if (!file) {
+            return 0;
+        }
+        file.scanValues("%*[^\n]\n");
+        const [xLabel = "", width = 0] = file.scanValues("%20s %d\n").values;
+        const [yLabel = "", height = 0] = file.scanValues("%20s %d\n").values;
+        let x = int16(width);
+        let y = int16(height);
+        if (xLabel !== "XDIM" || yLabel !== "YDIM" || x !== y || x < MIN_MAP_SIZE || x > MAX_MAP_SIZE) {
+            return 0;
+        }
+        this.mapWidth = x;
+        this.mapHeight = y;
+        if (file.scanValues("%20s\n").values[0] !== "BLOCKS") {
+            return 0;
+        }
+        // The block type code of each cell, 0 where no block is.
+        const cells = new Uint8Array(Math.imul(this.mapHeight, this.mapWidth) >>> 0);
 
-      let blockType = 0;
-      x = 0;
-      while (x !== -1 && !file.eof) {
-        const fields = file.scanValues("%d %d %d\n").values;
-        x = fields[0] === undefined ? x : int16(fields[0]);
-        y = fields[1] === undefined ? y : int16(fields[1]);
-        blockType = fields[2] === undefined ? blockType : int16(fields[2]);
-        if (x === -1) {
-          break;
+        let blockType = 0;
+        x = 0;
+        while (x !== -1 && !file.eof) {
+            const fields = file.scanValues("%d %d %d\n").values;
+            x = fields[0] === undefined ? x : int16(fields[0]);
+            y = fields[1] === undefined ? y : int16(fields[1]);
+            blockType = fields[2] === undefined ? blockType : int16(fields[2]);
+            if (x === -1) {
+                break;
+            }
+            if (blockType >= int16(getBlockTypeCount()) || x < 0 || y < 0) {
+                return 0;
+            }
+            if (x + int16(getBlockTypeWidth(blockType)) > this.mapWidth || y + int16(getBlockTypeHeight(blockType)) > this.mapHeight) {
+                return 0;
+            }
+            if (!stampBlockTypeGrid(blockType, cells, this.mapWidth, this.mapHeight, x, y)) {
+                return 0;
+            }
+            const record = this.blockRecords[this.blockRecordCount];
+            record.x = x;
+            record.y = y;
+            record.blockType = blockType;
+            this.blockRecordCount = int16(this.blockRecordCount + 1);
+            if (this.blockRecordCount >= MAX_BLOCK_RECORDS) {
+                return 0;
+            }
         }
-        if (blockType >= int16(getBlockTypeCount()) || x < 0 || y < 0) {
-          return 0;
-        }
-        if (x + int16(getBlockTypeWidth(blockType)) > this.mapWidth || y + int16(getBlockTypeHeight(blockType)) > this.mapHeight) {
-          return 0;
-        }
-        if (!stampBlockTypeGrid(blockType, cells, this.mapWidth, this.mapHeight, x, y)) {
-          return 0;
-        }
-        const record = this.blockRecords[this.blockRecordCount];
-        record.x = x;
-        record.y = y;
-        record.blockType = blockType;
-        this.blockRecordCount = int16(this.blockRecordCount + 1);
-        if (this.blockRecordCount >= MAX_BLOCK_RECORDS) {
-          return 0;
-        }
-      }
 
-      if (cells.includes(0)) {
-        return 0;
-      }
-      if (file.scanValues("%20s\n").values[0] !== "STARTPOINTS") {
-        return 0;
-      }
+        if (cells.includes(0)) {
+            return 0;
+        }
+        if (file.scanValues("%20s\n").values[0] !== "STARTPOINTS") {
+            return 0;
+        }
 
-      x = 0;
-      while (x !== -1 && !file.eof) {
-        const fields = file.scanValues("%d %d\n").values;
-        x = fields[0] === undefined ? x : int16(fields[0]);
-        y = fields[1] === undefined ? y : int16(fields[1]);
-        if (x === -1) {
-          break;
+        x = 0;
+        while (x !== -1 && !file.eof) {
+            const fields = file.scanValues("%d %d\n").values;
+            x = fields[0] === undefined ? x : int16(fields[0]);
+            y = fields[1] === undefined ? y : int16(fields[1]);
+            if (x === -1) {
+                break;
+            }
+            if (x < 0 || y < 0 || x >= this.mapWidth || y >= this.mapHeight) {
+                return 0;
+            }
+            if ("RFSG".includes(String.fromCharCode(cells[y * this.mapWidth + x]))) {
+                return 0;
+            }
+            const point = this.startPoints[this.startPointCount];
+            point.x = x;
+            point.y = y;
+            this.startPointCount = int16(this.startPointCount + 1);
+            if (this.startPointCount >= MAX_START_POINTS) {
+                return 0;
+            }
         }
-        if (x < 0 || y < 0 || x >= this.mapWidth || y >= this.mapHeight) {
-          return 0;
-        }
-        if ("RFSG".includes(String.fromCharCode(cells[y * this.mapWidth + x]))) {
-          return 0;
-        }
-        const point = this.startPoints[this.startPointCount];
-        point.x = x;
-        point.y = y;
-        this.startPointCount = int16(this.startPointCount + 1);
-        if (this.startPointCount >= MAX_START_POINTS) {
-          return 0;
-        }
-      }
 
-      if (this.startPointCount < 1) {
-        return 0;
-      }
-      file.close();
-      return 1;
+        if (this.startPointCount < 1) {
+            return 0;
+        }
+        file.close();
+        return 1;
     }
 
     // Original: sub_403c20 at 0x403c20
     /** Serializes the control: six int16 fields (randomSeed .. alliedVictoryMode), then startingMoney (int32). */
     writeToStream(stream: CGameOutput) {
-      stream.writeInt16(this.randomSeed);
-      stream.writeInt16(this.mapWidth);
-      stream.writeInt16(this.mapHeight);
-      stream.writeInt16(this.blockRecordCount);
-      stream.writeInt16(this.startPointCount);
-      stream.writeInt16(this.alliedVictoryMode);
-      stream.writeInt32(this.startingMoney);
-      return;
+        stream.writeInt16(this.randomSeed);
+        stream.writeInt16(this.mapWidth);
+        stream.writeInt16(this.mapHeight);
+        stream.writeInt16(this.blockRecordCount);
+        stream.writeInt16(this.startPointCount);
+        stream.writeInt16(this.alliedVictoryMode);
+        stream.writeInt32(this.startingMoney);
+        return;
     }
 
     // Original: sub_403c80 at 0x403c80
     /** Deserializes the control (see writeToStream). */
     readFromStream(stream: CGameInput) {
-      this.randomSeed = stream.readInt16();
-      this.mapWidth = stream.readInt16();
-      this.mapHeight = stream.readInt16();
-      this.blockRecordCount = stream.readInt16();
-      this.startPointCount = stream.readInt16();
-      this.alliedVictoryMode = stream.readInt16();
-      this.startingMoney = stream.readInt32();
+        this.randomSeed = stream.readInt16();
+        this.mapWidth = stream.readInt16();
+        this.mapHeight = stream.readInt16();
+        this.blockRecordCount = stream.readInt16();
+        this.startPointCount = stream.readInt16();
+        this.alliedVictoryMode = stream.readInt16();
+        this.startingMoney = stream.readInt32();
     }
 
     // Original: sub_404af0 at 0x404af0
     /** Returns the map YDIM. */
     getMapHeight() {
-      return this.mapHeight;         // the original returns only 16 defined bits
+        return this.mapHeight;         // the original returns only 16 defined bits
     }
 
     // Original: sub_404b10 at 0x404b10
     /** Returns the map XDIM. */
     getMapWidth() {
-      return this.mapWidth;
+        return this.mapWidth;
     }
 
     // Original: sub_404b30 at 0x404b30
     /** Returns the number of start points. */
     getStartPointCount() {
-      return this.startPointCount;
+        return this.startPointCount;
     }
 
 }

@@ -14,7 +14,7 @@ interface IllegalBuildingSprites {
     collectionCenter: number;
     fortification: number;
     other: number;                   // a racket category with illegal kind 5 or above (no shipped type: the support
-                                     // rows, kind 5, are picked by category); also gives the frame count
+    // rows, kind 5, are picked by category); also gives the frame count
     bootlegging: number;
     entertainment: number;
     gambling: number;
@@ -67,49 +67,49 @@ const UNOWNED_Y_OFFSET = -15;
  * when animate is set.
  */
 export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, x: number, y: number, cellPos: PackedPos, animate: number) {
-  const parent = building.parentBlock as CCityBlock;
-  const groundSprite = parent.getCellSpriteIndex(cellPos);
-  tileDrawer.drawSprite(int16(groundSprite), x, y, -1);
+    const parent = building.parentBlock as CCityBlock;
+    const groundSprite = parent.getCellSpriteIndex(cellPos);
+    tileDrawer.drawSprite(int16(groundSprite), x, y, -1);
 
-  if (building.localRelation === RELATION.NO_OWNER) {
+    if (building.localRelation === RELATION.NO_OWNER) {
+        if (animate !== 0) {
+            advanceBuildingAnimFrame(building, tileDrawer, UNOWNED_FRAMES_SPRITE, 0x4222c5);
+        }
+        const blk = building.parentBlock as CCityBlock;
+        blk.isBrownoutOver();   // the original calls it here and ignores the result (it only reads the clock)
+        tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + UNOWNED_Y_OFFSET) | 0, building.buildingAnimFrame);
+        return;
+    }
+
+    const relation = building.localRelation;
+    let sprites: RelationSprites;
+    if (relation === RELATION.SELF) {
+        sprites = SELF_RELATION_SPRITES;
+    } else if (relation === RELATION.ENEMY) {
+        sprites = ENEMY_RELATION_SPRITES;
+    } else if (relation === RELATION.ALLY) {
+        sprites = ALLY_RELATION_SPRITES;
+    } else {
+        return;
+    }
+    const isLegal = BUSINESS_TYPES[building.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL;
     if (animate !== 0) {
-      advanceBuildingAnimFrame(building, tileDrawer, UNOWNED_FRAMES_SPRITE, 0x4222c5);
+        if (isLegal) {
+            advanceBuildingAnimFrame(building, tileDrawer, sprites.legal, sprites.legalFault);
+        } else {
+            advanceBuildingAnimFrame(building, tileDrawer, sprites.illegal.other, sprites.illegalFault);
+        }
     }
     const blk = building.parentBlock as CCityBlock;
-    blk.isBrownoutOver();   // the original calls it here and ignores the result (it only reads the clock)
-    tileDrawer.drawSprite(UNOWNED_SPRITE, x, (y + UNOWNED_Y_OFFSET) | 0, building.buildingAnimFrame);
-    return;
-  }
-
-  const relation = building.localRelation;
-  let sprites: RelationSprites;
-  if (relation === RELATION.SELF) {
-    sprites = SELF_RELATION_SPRITES;
-  } else if (relation === RELATION.ENEMY) {
-    sprites = ENEMY_RELATION_SPRITES;
-  } else if (relation === RELATION.ALLY) {
-    sprites = ALLY_RELATION_SPRITES;
-  } else {
-    return;
-  }
-  const isLegal = BUSINESS_TYPES[building.displayedBusinessType].illegalKind === ILLEGAL_KIND.LEGAL;
-  if (animate !== 0) {
-    if (isLegal) {
-      advanceBuildingAnimFrame(building, tileDrawer, sprites.legal, sprites.legalFault);
-    } else {
-      advanceBuildingAnimFrame(building, tileDrawer, sprites.illegal.other, sprites.illegalFault);
+    if (!blk.isBrownoutOver()) {
+        const brownoutSprite = isLegal ? LEGAL_BROWNOUT_SPRITE : pickIllegalBuildingSprite(building, BROWNOUT_SPRITES);
+        tileDrawer.drawSprite(brownoutSprite, x, (y + BUILDING_Y_OFFSET) | 0, -1);
+        return;
     }
-  }
-  const blk = building.parentBlock as CCityBlock;
-  if (!blk.isBrownoutOver()) {
-    const brownoutSprite = isLegal ? LEGAL_BROWNOUT_SPRITE : pickIllegalBuildingSprite(building, BROWNOUT_SPRITES);
-    tileDrawer.drawSprite(brownoutSprite, x, (y + BUILDING_Y_OFFSET) | 0, -1);
-    return;
-  }
-  // While collectorActive is 0 (its owner's collector was lost) the local player's own building is drawn with frame 0.
-  const frame = (relation === RELATION.SELF && building.collectorActive === 0) ? 0 : building.buildingAnimFrame;
-  const sprite = isLegal ? sprites.legal : pickIllegalBuildingSprite(building, sprites.illegal);
-  tileDrawer.drawSprite(sprite, x, (y + BUILDING_Y_OFFSET) | 0, frame);
+    // While collectorActive is 0 (its owner's collector was lost) the local player's own building is drawn with frame 0.
+    const frame = (relation === RELATION.SELF && building.collectorActive === 0) ? 0 : building.buildingAnimFrame;
+    const sprite = isLegal ? sprites.legal : pickIllegalBuildingSprite(building, sprites.illegal);
+    tileDrawer.drawSprite(sprite, x, (y + BUILDING_Y_OFFSET) | 0, frame);
 }
 
 /**
@@ -120,8 +120,8 @@ export function drawBusiness(building: CBusinessBuilding, tileDrawer: CTileSet, 
  * Split from: drawBusiness (sub_422276), its animation step.
  */
 function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet, spriteId: number, faultAddress: number) {
-  const nextFrame = (building.buildingAnimFrame + 1) | 0;
-  building.buildingAnimFrame = irem32(nextFrame, surface.getTileFrameCount(spriteId), faultAddress);
+    const nextFrame = (building.buildingAnimFrame + 1) | 0;
+    building.buildingAnimFrame = irem32(nextFrame, surface.getTileFrameCount(spriteId), faultAddress);
 }
 
 /**
@@ -131,21 +131,21 @@ function advanceBuildingAnimFrame(building: CBusinessBuilding, surface: CTileSet
  * (0x422aac is the shared copy for the block's brownout).
  */
 function pickIllegalBuildingSprite(building: CBusinessBuilding, sprites: IllegalBuildingSprites) {
-  const category = BUSINESS_TYPES[building.displayedBusinessType].category;
-  if (category === BUSINESS_CATEGORY.TRAINING_CENTER) {
-    return sprites.trainingCenter;
-  }
-  if (category === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-    return sprites.collectionCenter;
-  }
-  if (category === BUSINESS_CATEGORY.FORTIFICATION) {
-    return sprites.fortification;
-  }
-  switch (BUSINESS_TYPES[building.displayedBusinessType].illegalKind) {
-    case ILLEGAL_KIND.BOOTLEGGING: return sprites.bootlegging;
-    case ILLEGAL_KIND.ENTERTAINMENT: return sprites.entertainment;
-    case ILLEGAL_KIND.GAMBLING: return sprites.gambling;
-    case ILLEGAL_KIND.TROUBLESHOOTING: return sprites.troubleshooting;
-    default: return sprites.other;
-  }
+    const category = BUSINESS_TYPES[building.displayedBusinessType].category;
+    if (category === BUSINESS_CATEGORY.TRAINING_CENTER) {
+        return sprites.trainingCenter;
+    }
+    if (category === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+        return sprites.collectionCenter;
+    }
+    if (category === BUSINESS_CATEGORY.FORTIFICATION) {
+        return sprites.fortification;
+    }
+    switch (BUSINESS_TYPES[building.displayedBusinessType].illegalKind) {
+        case ILLEGAL_KIND.BOOTLEGGING: return sprites.bootlegging;
+        case ILLEGAL_KIND.ENTERTAINMENT: return sprites.entertainment;
+        case ILLEGAL_KIND.GAMBLING: return sprites.gambling;
+        case ILLEGAL_KIND.TROUBLESHOOTING: return sprites.troubleshooting;
+        default: return sprites.other;
+    }
 }

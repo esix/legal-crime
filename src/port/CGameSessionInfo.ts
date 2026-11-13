@@ -41,22 +41,22 @@ export class CGameSessionInfo extends CRefItem {
      * the datagram is not deleted (nor chosenFlag set).
      */
     initGameSessionInfo(packet: CDatagram): this {
-      this.initRefItem(0);
-      setClass(this, CGameSessionInfo);
-      const record = packet.readGameRecord();
-      this.isValid = record !== null ? 1 : 0;
-      if (record !== null) {
-        Object.assign(this, record);                      // the record's fields are named after this class's
-      }
-      if (!resolveHostInto(this.address, this.hostName)) {
-        this.isValid = 0;
+        this.initRefItem(0);
+        setClass(this, CGameSessionInfo);
+        const record = packet.readGameRecord();
+        this.isValid = record !== null ? 1 : 0;
+        if (record !== null) {
+            Object.assign(this, record);                      // the record's fields are named after this class's
+        }
+        if (!resolveHostInto(this.address, this.hostName)) {
+            this.isValid = 0;
+            return this;
+        }
+        // htons reads only the low 16 bits of the port dword.
+        this.address.sinPort = htons(this.port) & 0xffff;
+        packet.destroy(1);
+        this.chosenFlag = 0;
         return this;
-      }
-      // htons reads only the low 16 bits of the port dword.
-      this.address.sinPort = htons(this.port) & 0xffff;
-      packet.destroy(1);
-      this.chosenFlag = 0;
-      return this;
     }
 
     // Original: sub_43e510 at 0x43e510
@@ -65,9 +65,9 @@ export class CGameSessionInfo extends CRefItem {
         setClass(this, CGameSessionInfo);
         this.destructRefItem();
         if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
+            crtOperatorDelete(this);
         }
-      return this;
+        return this;
     }
 
     // Original: sub_4191a0 at 0x4191a0
@@ -128,24 +128,24 @@ export class CGameSessionInfo extends CRefItem {
      * Returns 0 if the packet does not match (the packet is kept).
      */
     refreshSessionFromPacket(packet: CDatagram): 0 | 1 {
-      const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
-      if (!matched) {
-        return 0;
-      }
-      // the record's fields are named after CGameSessionInfo's (see initGameSessionInfo)
-      const record = packet.readGameRecord();
-      if (record !== null) {
-        Object.assign(this, record);
-      }
-      packet.destroy(1);
-      return 1;
+        const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
+        if (!matched) {
+            return 0;
+        }
+        // the record's fields are named after CGameSessionInfo's (see initGameSessionInfo)
+        const record = packet.readGameRecord();
+        if (record !== null) {
+            Object.assign(this, record);
+        }
+        packet.destroy(1);
+        return 1;
     }
 
     // Original: sub_43e080 at 0x43e080
     /** Returns 1 if the packet's session id, host name and port match this game-session record. */
     matchesSessionPacket(packet: CDatagram): 0 | 1 {
-      const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
-      return matched !== 0 ? 1 : 0;
+        const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
+        return matched !== 0 ? 1 : 0;
     }
 
     // Original: sub_4643a0 at 0x4643a0
@@ -171,37 +171,37 @@ export class CGameSessionInfo extends CRefItem {
     // Original: sub_426a70 at 0x426a70
     /** Returns the game-session record's description string buffer (see the field). */
     getSessionDescription() {
-      return this.description;                            // pointer to the embedded char[0x28]
+        return this.description;                            // pointer to the embedded char[0x28]
     }
 
     // Original: sub_436e40 at 0x436e40
     /** Returns the game-session record's host player name buffer. */
     getHostPlayerName() {
-      return this.hostPlayerName;                             // pointer to the embedded char[0x14]
+        return this.hostPlayerName;                             // pointer to the embedded char[0x14]
     }
 
     // Original: sub_436e60 at 0x436e60
     /** Returns the game-session record's host location string buffer. */
     getHostLocation() {
-      return this.hostLocation;                            // pointer to the embedded char[0xa]
+        return this.hostLocation;                            // pointer to the embedded char[0xa]
     }
 
     // Original: sub_436e80 at 0x436e80
     /** Returns the game-session record's map name string buffer (see the field). */
     getSessionMapName() {
-      return this.mapName;                            // pointer to the embedded char[0x36]
+        return this.mapName;                            // pointer to the embedded char[0x36]
     }
 
     // Original: sub_436ee0 at 0x436ee0
     /** Returns the game-session record's int16 game option index. */
     getSessionGameOption() {
-      // Divergence: the original leaves garbage in the upper 16 bits; its callers use the low 16 bits only.
-      return this.gameType;
+        // Divergence: the original leaves garbage in the upper 16 bits; its callers use the low 16 bits only.
+        return this.gameType;
     }
 
     // Original: sub_436f00 at 0x436f00
     /** Returns the game-session record's short text shown on version mismatch. */
     getSessionVersionText() {
-      return this.versionText;                            // pointer to the embedded char[0xa]
+        return this.versionText;                            // pointer to the embedded char[0xa]
     }
 }

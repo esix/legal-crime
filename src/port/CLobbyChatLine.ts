@@ -70,11 +70,11 @@ export class CLobbyChatLine extends CRefItem {
     // Original: sub_45f980 at 0x45f980
     /** Deleting destructor (CLobbyChatLine). */
     destroy(flags: number) {
-            setClass(this, CLobbyChatLine);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CLobbyChatLine);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 

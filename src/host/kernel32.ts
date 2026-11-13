@@ -4,10 +4,10 @@
 // The game runs on the browser main thread with no threads of its own, so time is the host tick
 // (runtime/hosttime.ts) and Sleep busy-waits. The thread / mutex imports, used only by the network code, and the
 // Global* memory imports, which nothing in the port calls, throw.
-import { H } from './state.ts';
-import { hostTickMs } from '../runtime/hosttime.ts';
-import { cstrToJs } from './text.ts';
-import type { CText } from '../runtime/mem.ts';
+import { H } from "./state.ts";
+import { hostTickMs } from "../runtime/hosttime.ts";
+import { cstrToJs } from "./text.ts";
+import type { CText } from "../runtime/mem.ts";
 
 // ---- time ----
 
@@ -53,7 +53,7 @@ export function GetLastError(): number {
  * "What stops it running", CGameCommunication.ts).
  */
 export function CloseHandle(hObject: unknown): never {
-    throw new Error('CloseHandle: network handles are not implemented');
+    throw new Error("CloseHandle: network handles are not implemented");
 }
 
 // ---- misc ----
@@ -72,29 +72,29 @@ export function OutputDebugStringA(lpOutputString: CText): void {
 // callers are the wave loaders (CSoundSlot, sub_439830, sub_439fa0), replaced by host/audio.ts loadSound, and the
 // dead CMidiStream (sub_439ec3).
 
-export function GlobalAlloc(..._args: unknown[]): never { throw new Error('unported GlobalAlloc'); }               // dead code
-export function GlobalFree(..._args: unknown[]): never { throw new Error('unported GlobalFree'); }                 // dead code
-export function GlobalLock(..._args: unknown[]): never { throw new Error('unported GlobalLock'); }                 // dead code
-export function GlobalUnlock(..._args: unknown[]): never { throw new Error('unported GlobalUnlock'); }             // dead code
-export function GlobalHandle(..._args: unknown[]): never { throw new Error('unported GlobalHandle'); }             // dead code
+export function GlobalAlloc(..._args: unknown[]): never { throw new Error("unported GlobalAlloc"); }               // dead code
+export function GlobalFree(..._args: unknown[]): never { throw new Error("unported GlobalFree"); }                 // dead code
+export function GlobalLock(..._args: unknown[]): never { throw new Error("unported GlobalLock"); }                 // dead code
+export function GlobalUnlock(..._args: unknown[]): never { throw new Error("unported GlobalUnlock"); }             // dead code
+export function GlobalHandle(..._args: unknown[]): never { throw new Error("unported GlobalHandle"); }             // dead code
 
 // ---- network synchronisation ----
 // CreateMutexA, ReleaseMutex and WaitForSingleObject are called only by the three network comms
 // (CCListCommunication etc.); GetCurrentThread and SetThreadPriority by nothing in the port (their caller in the
 // original, sub_4455f2, is not ported). OS calls not implemented (see "What stops it running", CGameCommunication.ts).
 
-export function CreateMutexA(..._args: unknown[]): number { throw new Error('unported CreateMutexA'); }
-export function ReleaseMutex(..._args: unknown[]): number { throw new Error('unported ReleaseMutex'); }
-export function WaitForSingleObject(..._args: unknown[]): number { throw new Error('unported WaitForSingleObject'); }
-export function GetCurrentThread(..._args: unknown[]): never { throw new Error('unported GetCurrentThread'); }
-export function SetThreadPriority(..._args: unknown[]): never { throw new Error('unported SetThreadPriority'); }
+export function CreateMutexA(..._args: unknown[]): number { throw new Error("unported CreateMutexA"); }
+export function ReleaseMutex(..._args: unknown[]): number { throw new Error("unported ReleaseMutex"); }
+export function WaitForSingleObject(..._args: unknown[]): number { throw new Error("unported WaitForSingleObject"); }
+export function GetCurrentThread(..._args: unknown[]): never { throw new Error("unported GetCurrentThread"); }
+export function SetThreadPriority(..._args: unknown[]): never { throw new Error("unported SetThreadPriority"); }
 
 // ---- WINMM multimedia timers (dead) ----
 // timeSetEvent / timeKillEvent / timeBeginPeriod / timeEndPeriod are called only by CDSoundStream (dead code,
 // sub_468670 / sub_468716); InterlockedExchange likewise (sub_468670 / sub_4688a0). timeGetTime is not imported.
 
-export function timeSetEvent(..._args: unknown[]): never { throw new Error('unported timeSetEvent'); }             // dead code
-export function timeKillEvent(..._args: unknown[]): never { throw new Error('unported timeKillEvent'); }           // dead code
-export function timeBeginPeriod(..._args: unknown[]): never { throw new Error('unported timeBeginPeriod'); }       // dead code
-export function timeEndPeriod(..._args: unknown[]): never { throw new Error('unported timeEndPeriod'); }           // dead code
-export function InterlockedExchange(..._args: unknown[]): never { throw new Error('unported InterlockedExchange'); } // dead code
+export function timeSetEvent(..._args: unknown[]): never { throw new Error("unported timeSetEvent"); }             // dead code
+export function timeKillEvent(..._args: unknown[]): never { throw new Error("unported timeKillEvent"); }           // dead code
+export function timeBeginPeriod(..._args: unknown[]): never { throw new Error("unported timeBeginPeriod"); }       // dead code
+export function timeEndPeriod(..._args: unknown[]): never { throw new Error("unported timeEndPeriod"); }           // dead code
+export function InterlockedExchange(..._args: unknown[]): never { throw new Error("unported InterlockedExchange"); } // dead code

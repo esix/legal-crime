@@ -223,72 +223,72 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a150 at 0x42a150
     /** Constructor (CCharacter). */
     initCharacter(world: CWorld, host: CRoad, type: number, player: CPlayer): this {
-      this.initMobileObject(world, host);
-      this.lastHitTime.clearValue();
-      this.lastShotTime.clearValue();
-      setClass(this, CCharacter);
-      // command button labels from the string table
-      G.commandLabelGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0);
-      G.commandLabelAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 1);
-      G.commandLabelExtort = G.stringTable.getString(TEXT_GROUP.CHARACTER, 3);
-      G.commandLabelStandGround = G.stringTable.getString(TEXT_GROUP.CHARACTER, 4);
-      G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);   // never read: no button carries FRENZY
-      G.commandLabelForceGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 6);
-      G.commandLabelForceAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 7);
-      G.commandLabelEmpty = "";
-      G.commandLabelPatrol = G.stringTable.getString(TEXT_GROUP.CHARACTER, 8);
-      G.commandLabelUnload = G.stringTable.getString(TEXT_GROUP.CHARACTER, 9);
-      G.commandLabelDisguise = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xa);
-      G.commandLabelAskCopsToArrest = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xb);
-      G.commandLabelPaySnitch = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xc);
-      if (type !== UNIT_TYPE.COLLECTOR) {
-        const name = world.pickUniqueRandomName(NAME_KIND.GANGSTER, player);
-        CCharacter.prototype.setUnitName.call(this, name);
-      } else {
-        const name = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xd);   // "Collector"
-        CCharacter.prototype.setUnitName.call(this, name);
-      }
-      this.unitType = type | 0;
-      // salary from the unit-type table
-      this.salary = UNIT_TYPES[type].salary;
-      this.carriedMoney = 0;
-      this.currentCommand = 0;
-      this.owner = player;
-      this.mobileCellPos = this.hostObject.getPosition() | 0;
-      this.hostObject.addOccupant(this);
-      this.monthsServed = 0;
-      this.hitPoints = UNIT_TYPES[this.unitType].maxHitPoints;
-      this.unusedB4 = 0;
-      this.orderTarget = 0;
-      this.actionState = ACTION_STATE.STANDING;
-      this.orderMode = CCharacter.prototype.getDefaultOrderMode.call(this) | 0;
-      this.isAutoTargeting = 1;
-      this.attackTickCount = 0;
-      const width = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
-      const height = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
-      const n = Math.imul(width, height) >>> 0;
-      // the vision mask, (2R+1)^2 bytes for the maximum vision radius R
-      this.visionMask = new Uint8Array(n);
-      this.visionCenterX = -1;
-      this.visionCenterY = -1;
-      this.visionMaskRadius = 0;
-      this.fireAnimCounter = 0;
-      this.idleFidgetCount = 0;
-      this.lastVoiceTick = NO_VOICE_YET_TICK;
-      this.lastHitTime.setValue((-10) >>> 0);
-      this.lastShotTime.setValue(0);
-      this.disguiseStartTime = (-Math.imul(getMinutesPerHour(), DISGUISE_HOURS) - 1) | 0;
-      this.exposedTime = NEVER_EXPOSED_TIME;
-      this.isActive = 1;
-      this.shotEffectFrame = SHOT_EFFECT.NONE;
-      this.aiControlDisabled = 0;
-      return this;
+        this.initMobileObject(world, host);
+        this.lastHitTime.clearValue();
+        this.lastShotTime.clearValue();
+        setClass(this, CCharacter);
+        // command button labels from the string table
+        G.commandLabelGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0);
+        G.commandLabelAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 1);
+        G.commandLabelExtort = G.stringTable.getString(TEXT_GROUP.CHARACTER, 3);
+        G.commandLabelStandGround = G.stringTable.getString(TEXT_GROUP.CHARACTER, 4);
+        G.commandLabelFrenzy = G.stringTable.getString(TEXT_GROUP.CHARACTER, 5);   // never read: no button carries FRENZY
+        G.commandLabelForceGoTo = G.stringTable.getString(TEXT_GROUP.CHARACTER, 6);
+        G.commandLabelForceAttack = G.stringTable.getString(TEXT_GROUP.CHARACTER, 7);
+        G.commandLabelEmpty = "";
+        G.commandLabelPatrol = G.stringTable.getString(TEXT_GROUP.CHARACTER, 8);
+        G.commandLabelUnload = G.stringTable.getString(TEXT_GROUP.CHARACTER, 9);
+        G.commandLabelDisguise = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xa);
+        G.commandLabelAskCopsToArrest = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xb);
+        G.commandLabelPaySnitch = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xc);
+        if (type !== UNIT_TYPE.COLLECTOR) {
+            const name = world.pickUniqueRandomName(NAME_KIND.GANGSTER, player);
+            CCharacter.prototype.setUnitName.call(this, name);
+        } else {
+            const name = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0xd);   // "Collector"
+            CCharacter.prototype.setUnitName.call(this, name);
+        }
+        this.unitType = type | 0;
+        // salary from the unit-type table
+        this.salary = UNIT_TYPES[type].salary;
+        this.carriedMoney = 0;
+        this.currentCommand = 0;
+        this.owner = player;
+        this.mobileCellPos = this.hostObject.getPosition() | 0;
+        this.hostObject.addOccupant(this);
+        this.monthsServed = 0;
+        this.hitPoints = UNIT_TYPES[this.unitType].maxHitPoints;
+        this.unusedB4 = 0;
+        this.orderTarget = 0;
+        this.actionState = ACTION_STATE.STANDING;
+        this.orderMode = CCharacter.prototype.getDefaultOrderMode.call(this) | 0;
+        this.isAutoTargeting = 1;
+        this.attackTickCount = 0;
+        const width = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
+        const height = 2 * int16(CCharacter.prototype.getMaxVisionRadius.call(this)) + 1;
+        const n = Math.imul(width, height) >>> 0;
+        // the vision mask, (2R+1)^2 bytes for the maximum vision radius R
+        this.visionMask = new Uint8Array(n);
+        this.visionCenterX = -1;
+        this.visionCenterY = -1;
+        this.visionMaskRadius = 0;
+        this.fireAnimCounter = 0;
+        this.idleFidgetCount = 0;
+        this.lastVoiceTick = NO_VOICE_YET_TICK;
+        this.lastHitTime.setValue((-10) >>> 0);
+        this.lastShotTime.setValue(0);
+        this.disguiseStartTime = (-Math.imul(getMinutesPerHour(), DISGUISE_HOURS) - 1) | 0;
+        this.exposedTime = NEVER_EXPOSED_TIME;
+        this.isActive = 1;
+        this.shotEffectFrame = SHOT_EFFECT.NONE;
+        this.aiControlDisabled = 0;
+        return this;
     }
 
     // Original: sub_42a438 at 0x42a438
     /** Returns default order mode: ORDER_MODE.PASSIVE for a UNIT_TYPE.TERRORIST, else ORDER_MODE.DEFAULT. */
     getDefaultOrderMode() {
-      return this.unitType === UNIT_TYPE.TERRORIST ? ORDER_MODE.PASSIVE : ORDER_MODE.DEFAULT;
+        return this.unitType === UNIT_TYPE.TERRORIST ? ORDER_MODE.PASSIVE : ORDER_MODE.DEFAULT;
     }
 
     // Original: sub_42a477 at 0x42a477
@@ -297,18 +297,18 @@ export class CCharacter extends CMobileObject {
      * player's WORLD_LIST.LOCAL_CHARACTERS).
      */
     onAddedToWorld() {
-      super.onAddedToWorld();
-      scheduleAfter(this.world, this, CHARACTER_EVENT.PAY_SALARY, 1);
-      const now = this.world.getGameTimeValue();
-      scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, SERVICE_MONTH_WEEKS * getMinutesPerWeek());
-      this.world.addToCategoryList(this, WORLD_LIST.CHARACTERS);
-      if ((this.owner as CPlayer).isPlayer()) {
-        this.auxFlag = 1;
-      }
-      if (this.isOwnedByLocalPlayer()) {
-        this.world.addToCategoryList(this, WORLD_LIST.LOCAL_CHARACTERS);
-        this.auxFlag = 1;
-      }
+        super.onAddedToWorld();
+        scheduleAfter(this.world, this, CHARACTER_EVENT.PAY_SALARY, 1);
+        const now = this.world.getGameTimeValue();
+        scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now, SERVICE_MONTH_WEEKS * getMinutesPerWeek());
+        this.world.addToCategoryList(this, WORLD_LIST.CHARACTERS);
+        if ((this.owner as CPlayer).isPlayer()) {
+            this.auxFlag = 1;
+        }
+        if (this.isOwnedByLocalPlayer()) {
+            this.world.addToCategoryList(this, WORLD_LIST.LOCAL_CHARACTERS);
+            this.auxFlag = 1;
+        }
     }
 
     // Original: sub_42a8c0 at 0x42a8c0
@@ -319,11 +319,11 @@ export class CCharacter extends CMobileObject {
      * removing a selected unit sends no NOTIFY.SELECTION_REMOVED. Do not turn this into super.onRemovedFromWorld().
      */
     onRemovedFromWorld() {
-      CGameObject.prototype.onRemovedFromWorld.call(this);
-      const command = this.currentCommand;
-      if (command !== 0) {
-        command.cancelCommand();
-      }
+        CGameObject.prototype.onRemovedFromWorld.call(this);
+        const command = this.currentCommand;
+        if (command !== 0) {
+            command.cancelCommand();
+        }
     }
 
     // Original: sub_42a535 at 0x42a535
@@ -335,42 +335,42 @@ export class CCharacter extends CMobileObject {
      * Always returns 1.
      */
     onTimerEvent(eventCode: number) {
-      // (A jump table for codes 1..6 in the original; codes 3, 4 and the others go to the base class.)
-      switch (int16(eventCode)) {
-        case CHARACTER_EVENT.PAY_SALARY:
-          this.paySalaryAndHeal();
-          break;
-        case CHARACTER_EVENT.MONTH_OF_SERVICE: {
-          this.monthsServed = int16(this.monthsServed + 1);
-          const now = this.world.getGameTimeValue();
-          scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now,
-              SERVICE_MONTH_WEEKS * getMinutesPerWeek());
-          break;
+        // (A jump table for codes 1..6 in the original; codes 3, 4 and the others go to the base class.)
+        switch (int16(eventCode)) {
+            case CHARACTER_EVENT.PAY_SALARY:
+                this.paySalaryAndHeal();
+                break;
+            case CHARACTER_EVENT.MONTH_OF_SERVICE: {
+                this.monthsServed = int16(this.monthsServed + 1);
+                const now = this.world.getGameTimeValue();
+                scheduleFrom(this.world, this, CHARACTER_EVENT.MONTH_OF_SERVICE, now,
+                    SERVICE_MONTH_WEEKS * getMinutesPerWeek());
+                break;
+            }
+            case CHARACTER_EVENT.DEATH_ANIMATION: {
+                this.actionState = (this.actionState + 1) | 0;
+                if (this.actionState >= ACTION_STATE.GONE) {
+                    this.world.unregisterObject(this);
+                    this.notifyChange(NOTIFY.UNIT_REMOVED);
+                    break;
+                }
+                const now = this.world.getGameTimeValue();
+                scheduleFrom(this.world, this, CHARACTER_EVENT.DEATH_ANIMATION, now, getMinutesPerHour());
+                break;
+            }
+            case MOBILE_EVENT.SCAN: {
+                if (this.actionState >= ACTION_STATE.GONE) {
+                    break;
+                }
+                this.scanSurroundings();
+                scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
+                break;
+            }
+            default:
+                super.onTimerEvent(eventCode);
+                break;
         }
-        case CHARACTER_EVENT.DEATH_ANIMATION: {
-          this.actionState = (this.actionState + 1) | 0;
-          if (this.actionState >= ACTION_STATE.GONE) {
-            this.world.unregisterObject(this);
-            this.notifyChange(NOTIFY.UNIT_REMOVED);
-            break;
-          }
-          const now = this.world.getGameTimeValue();
-          scheduleFrom(this.world, this, CHARACTER_EVENT.DEATH_ANIMATION, now, getMinutesPerHour());
-          break;
-        }
-        case MOBILE_EVENT.SCAN: {
-          if (this.actionState >= ACTION_STATE.GONE) {
-            break;
-          }
-          this.scanSurroundings();
-          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
-          break;
-        }
-        default:
-          super.onTimerEvent(eventCode);
-          break;
-      }
-      return 1;
+        return 1;
     }
 
     // Original: sub_42ece0 at 0x42ece0
@@ -381,56 +381,56 @@ export class CCharacter extends CMobileObject {
      * after removing the entry, drops it.
      */
     canBeDeleted(): 0 | 1 {
-      if (this.isActive !== 0) {
-        return 1;
-      }
-      this.hitPoints = 0;
-      return 0;
+        if (this.isActive !== 0) {
+            return 1;
+        }
+        this.hitPoints = 0;
+        return 0;
     }
 
     // Original: sub_42fbc0 at 0x42fbc0
     /** Clears isActive (a retiring collector): the delete queue then drops the unit without deleting it. */
     markForRemoval() {
-      this.isActive = 0;
+        this.isActive = 0;
     }
 
     // ---- Identity ----
 
     // Original: sub_42f9f0 at 0x42f9f0
     getKind(): number {
-      return KIND.CHARACTER;
+        return KIND.CHARACTER;
     }
 
     // Original: sub_42fac0 at 0x42fac0
     /** Returns the unit type index into the unit stats table. */
     getUnitType() {
-      return this.unitType;
+        return this.unitType;
     }
 
     // Original: sub_42fa00 at 0x42fa00
     /** Returns the unit's own name. */
     getTypeName(): string | 0 {
-      return this.unitName;
+        return this.unitName;
     }
 
     // Original: sub_42f9c0 at 0x42f9c0
     /** Sets the unit's name (up to 100 chars). */
     setUnitName(name: string | 0) {
-      this.unitName = cString(name).slice(0, 100);         // strncpy into char[0x64]
+        this.unitName = cString(name).slice(0, 100);         // strncpy into char[0x64]
     }
 
     // Original: sub_42fa20 at 0x42fa20
     getFootprintSize() {
-      return 0;
+        return 0;
     }
 
     // ---- Salary and carried money ----
 
     /** Schedules CHARACTER_EVENT.PAY_SALARY a day (a seventh of a week) from now. */
     private scheduleNextSalary() {
-      const now = this.world.getGameTimeValue();
-      const weekLen = getMinutesPerWeekIndirect();
-      scheduleFrom(this.world, this, CHARACTER_EVENT.PAY_SALARY, now, ((weekLen >>> 0) / DAYS_PER_WEEK) >>> 0);
+        const now = this.world.getGameTimeValue();
+        const weekLen = getMinutesPerWeekIndirect();
+        scheduleFrom(this.world, this, CHARACTER_EVENT.PAY_SALARY, now, ((weekLen >>> 0) / DAYS_PER_WEEK) >>> 0);
     }
 
     /**
@@ -441,76 +441,76 @@ export class CCharacter extends CMobileObject {
      * Split from: CCharacter.onTimerEvent (sub_42a535), the CHARACTER_EVENT.PAY_SALARY case.
      */
     paySalaryAndHeal() {
-      if (this.owner === 0) {
-        return;
-      }
-      if (!this.isAlive()) {
-        return;
-      }
-      const canPay = this.owner.canAfford((this.salary / DAYS_PER_WEEK) | 0);
-      if (!canPay) {
-        if (this.unitType !== UNIT_TYPE.COLLECTOR) {
-          const localPlayer = this.world.getLocalPlayer();
-          if (localPlayer === this.owner) {
-            playGameSound(forType(RESIGN_SOUNDS, this.unitType), 0);
-          }
-          this.setOwner(0);
-        } else {
-          // a collector: try again later
-          this.scheduleNextSalary();
+        if (this.owner === 0) {
+            return;
         }
-      } else {
-        this.owner.spendMoney((this.salary / DAYS_PER_WEEK) | 0);
-        this.scheduleNextSalary();
-      }
-      const maxHp = this.getMaxHitPoints();
-      if (maxHp <= uint16(this.hitPoints)) {
-        return;
-      }
-      // Heal 10% of max HP once a day has passed since the last hit.
-      const healNow = this.world.getGameTimeValue();
-      const dayLen = getMinutesPerDay();
-      const healReady = addGameTime(this.lastHitTime.value, dayLen);
-      const canHeal = isUnsignedLess(healReady >>> 0, healNow);
-      if (!canHeal) {
-        return;
-      }
-      const maxHpInt = this.getMaxHitPoints() | 0;
-      const healAmount = crtFtoUint16(mul(fromInt32(maxHpInt), fromDouble(HEAL_FRACTION)));  // truncated to uint16
-      // The heal goes to CMapObject's adjustHitPoints, skipping CCharacter's own, which would reset the attack
-      // counters and set lastHitTime (which gates the next heal); its collector hurt voice needs the hit points to
-      // drop, which a heal never does. Do not turn this into this.adjustHitPoints().
-      super.adjustHitPoints(healAmount, 0);
+        if (!this.isAlive()) {
+            return;
+        }
+        const canPay = this.owner.canAfford((this.salary / DAYS_PER_WEEK) | 0);
+        if (!canPay) {
+            if (this.unitType !== UNIT_TYPE.COLLECTOR) {
+                const localPlayer = this.world.getLocalPlayer();
+                if (localPlayer === this.owner) {
+                    playGameSound(forType(RESIGN_SOUNDS, this.unitType), 0);
+                }
+                this.setOwner(0);
+            } else {
+                // a collector: try again later
+                this.scheduleNextSalary();
+            }
+        } else {
+            this.owner.spendMoney((this.salary / DAYS_PER_WEEK) | 0);
+            this.scheduleNextSalary();
+        }
+        const maxHp = this.getMaxHitPoints();
+        if (maxHp <= uint16(this.hitPoints)) {
+            return;
+        }
+        // Heal 10% of max HP once a day has passed since the last hit.
+        const healNow = this.world.getGameTimeValue();
+        const dayLen = getMinutesPerDay();
+        const healReady = addGameTime(this.lastHitTime.value, dayLen);
+        const canHeal = isUnsignedLess(healReady >>> 0, healNow);
+        if (!canHeal) {
+            return;
+        }
+        const maxHpInt = this.getMaxHitPoints() | 0;
+        const healAmount = crtFtoUint16(mul(fromInt32(maxHpInt), fromDouble(HEAL_FRACTION)));  // truncated to uint16
+        // The heal goes to CMapObject's adjustHitPoints, skipping CCharacter's own, which would reset the attack
+        // counters and set lastHitTime (which gates the next heal); its collector hurt voice needs the hit points to
+        // drop, which a heal never does. Do not turn this into this.adjustHitPoints().
+        super.adjustHitPoints(healAmount, 0);
     }
 
     // Original: sub_42fa80 at 0x42fa80
     /** Returns the unit's salary. */
     getSalary() {
-      return this.salary;
+        return this.salary;
     }
 
     // Original: sub_42faa0 at 0x42faa0
     /** Sets the unit's salary. */
     setSalary(salary: number) {
-      this.salary = salary | 0;
+        this.salary = salary | 0;
     }
 
     // Original: sub_42fb60 at 0x42fb60
     /** Returns money the unit is carrying. */
     getCarriedMoney() {
-      return this.carriedMoney;
+        return this.carriedMoney;
     }
 
     // Original: sub_42fb80 at 0x42fb80
     /** Adds amount to the carried money. */
     addCarriedMoney(amount: number) {
-      this.carriedMoney = (this.carriedMoney + amount) | 0;
+        this.carriedMoney = (this.carriedMoney + amount) | 0;
     }
 
     // Original: sub_42fba0 at 0x42fba0
     /** Resets carried money to zero. */
     clearCarriedMoney() {
-      this.carriedMoney = 0;
+        this.carriedMoney = 0;
     }
 
     // ---- Movement ----
@@ -518,37 +518,37 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a9d0 at 0x42a9d0
     /** Starts one step in a DIRECTION (16-bit); returns the step duration. */
     stepInDirection(direction: number, unused: number) {
-      const dir = int16(direction);
-      switch (dir) {
-        case DIRECTION.X_MINUS:
-          this.actionState = ACTION_STATE.WALK_X_MINUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        case DIRECTION.Y_PLUS:
-          this.actionState = ACTION_STATE.WALK_Y_PLUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        case DIRECTION.X_PLUS:
-          this.actionState = ACTION_STATE.WALK_X_PLUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        case DIRECTION.Y_MINUS:
-          this.actionState = ACTION_STATE.WALK_Y_MINUS;
-          this.stepCountdown = int16(getAppTicksPerSecond());
-          break;
-        default:
-          this.actionState = ACTION_STATE.WALK_Y_PLUS;
-          this.stepCountdown = 0;
-          break;
-      }
-      super.stepInDirection(direction, unused);
-      return this.getStepDuration();
+        const dir = int16(direction);
+        switch (dir) {
+            case DIRECTION.X_MINUS:
+                this.actionState = ACTION_STATE.WALK_X_MINUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            case DIRECTION.Y_PLUS:
+                this.actionState = ACTION_STATE.WALK_Y_PLUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            case DIRECTION.X_PLUS:
+                this.actionState = ACTION_STATE.WALK_X_PLUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            case DIRECTION.Y_MINUS:
+                this.actionState = ACTION_STATE.WALK_Y_MINUS;
+                this.stepCountdown = int16(getAppTicksPerSecond());
+                break;
+            default:
+                this.actionState = ACTION_STATE.WALK_Y_PLUS;
+                this.stepCountdown = 0;
+                break;
+        }
+        super.stepInDirection(direction, unused);
+        return this.getStepDuration();
     }
 
     // Original: sub_42aa68 at 0x42aa68
     /** Returns per-type movement step delay (UNIT_TYPES[type].stepDuration). */
     getStepDuration() {
-      return UNIT_TYPES[this.unitType].stepDuration;
+        return UNIT_TYPES[this.unitType].stepDuration;
     }
 
     // ---- Vision and stealth ----
@@ -564,23 +564,23 @@ export class CCharacter extends CMobileObject {
      * What the radius drives: the world/vision.ts header.
      */
     getVisionRadius() {
-      const state = this.actionState;
-      if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||
+        const state = this.actionState;
+        if (state === ACTION_STATE.WALK_Y_MINUS || state === ACTION_STATE.WALK_Y_PLUS || state === ACTION_STATE.WALK_X_MINUS ||
           state === ACTION_STATE.WALK_X_PLUS) {
-        return UNIT_TYPES[this.unitType].walkVisionRadius;
-      }
-      if (this.actionState < ACTION_STATE.DYING_FIRST) {
-        return UNIT_TYPES[this.unitType].visionRadius;
-      }
-      let scaled = sub(fromDouble(DEATH_END_STATE), fromInt32(this.actionState));   // 27 - actionState
-      scaled = div(scaled, fromDouble(DEATH_STATE_SPAN));
-      const baseRadius = UNIT_TYPES[this.unitType].visionRadius;
-      scaled = mul(scaled, fromInt32(baseRadius));
-      const radius = crtFtoUint16(scaled);
-      if (int16(radius) > 0) {
-        return radius;
-      }
-      return 1;
+            return UNIT_TYPES[this.unitType].walkVisionRadius;
+        }
+        if (this.actionState < ACTION_STATE.DYING_FIRST) {
+            return UNIT_TYPES[this.unitType].visionRadius;
+        }
+        let scaled = sub(fromDouble(DEATH_END_STATE), fromInt32(this.actionState));   // 27 - actionState
+        scaled = div(scaled, fromDouble(DEATH_STATE_SPAN));
+        const baseRadius = UNIT_TYPES[this.unitType].visionRadius;
+        scaled = mul(scaled, fromInt32(baseRadius));
+        const radius = crtFtoUint16(scaled);
+        if (int16(radius) > 0) {
+            return radius;
+        }
+        return 1;
     }
 
     // Original: sub_42e420 at 0x42e420
@@ -590,13 +590,13 @@ export class CCharacter extends CMobileObject {
      * Callers use only the low 16 bits of the result.
      */
     getMaxVisionRadius() {
-      const maxRadius = UNIT_TYPES[this.unitType].walkVisionRadius;
-      if (maxRadius > UNIT_TYPES[this.unitType].visionRadius) {
+        const maxRadius = UNIT_TYPES[this.unitType].walkVisionRadius;
+        if (maxRadius > UNIT_TYPES[this.unitType].visionRadius) {
         // Divergence: the upper 16 bits of the original's result are garbage here; the port returns only the 16-bit
         // value.
-        return maxRadius & 0xffff;
-      }
-      return UNIT_TYPES[this.unitType].visionRadius;
+            return maxRadius & 0xffff;
+        }
+        return UNIT_TYPES[this.unitType].visionRadius;
     }
 
     // Original: sub_42b3c0 at 0x42b3c0
@@ -607,62 +607,62 @@ export class CCharacter extends CMobileObject {
      * treated that way. (The original takes an observer argument that it never reads.)
      */
     isRevealed(): 0 | 1 {
-      if (this.unitType === UNIT_TYPE.HITMAN) {
+        if (this.unitType === UNIT_TYPE.HITMAN) {
         // fired within the last RECENT_SHOT_HOURS
-        const now = this.world.getGameTimeValue();
-        const windowEnd = recentShotWindowEnd(this) >>> 0;
-        if (!isUnsignedGreater(windowEnd, now)) {
-          return 0;
+            const now = this.world.getGameTimeValue();
+            const windowEnd = recentShotWindowEnd(this) >>> 0;
+            if (!isUnsignedGreater(windowEnd, now)) {
+                return 0;
+            }
+            return 1;
         }
-        return 1;
-      }
-      const now = this.world.getGameTimeValue();
-      const disguiseEnd = disguiseEndTime(this);
-      if ((now | 0) >= disguiseEnd) {
-        return 1;                           // no disguise running
-      }
-      const windowEnd = recentShotWindowEnd(this);
-      // fired within the last RECENT_SHOT_HOURS (the original reads the time again here)
-      if (uge(windowEnd, this.world.getGameTimeValue())) {
-        return 1;
-      }
-      return 0;
+        const now = this.world.getGameTimeValue();
+        const disguiseEnd = disguiseEndTime(this);
+        if ((now | 0) >= disguiseEnd) {
+            return 1;                           // no disguise running
+        }
+        const windowEnd = recentShotWindowEnd(this);
+        // fired within the last RECENT_SHOT_HOURS (the original reads the time again here)
+        if (uge(windowEnd, this.world.getGameTimeValue())) {
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_42ec08 at 0x42ec08
     /** Returns 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
     isDisguised(): 0 | 1 {
-      const now = this.world.getGameTimeValue();
-      const disguiseEnd = disguiseEndTime(this);
-      if ((now | 0) >= disguiseEnd) {          // a signed compare in the original
-        return 0;
-      }
-      const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS) >>> 0);
-      return ult(readyTime, this.world.getGameTimeValue()) ? 1 : 0;
+        const now = this.world.getGameTimeValue();
+        const disguiseEnd = disguiseEndTime(this);
+        if ((now | 0) >= disguiseEnd) {          // a signed compare in the original
+            return 0;
+        }
+        const readyTime = addGameTime(this.lastShotTime.value, Math.imul(getMinutesPerHour(), RECENT_SHOT_HOURS) >>> 0);
+        return ult(readyTime, this.world.getGameTimeValue()) ? 1 : 0;
     }
 
     // Original: sub_42ec88 at 0x42ec88
     /** Returns 1 while now < exposure time + SEEN_VISIBLE_MINUTES (61), i.e. location revealed. */
     isExposed(): 0 | 1 {
-      const now = this.world.getGameTimeValue();
-      const deadline = (this.exposedTime + SEEN_VISIBLE_MINUTES) | 0;
-      if (now < deadline) {
-        return 1;
-      }
-      return 0;
+        const now = this.world.getGameTimeValue();
+        const deadline = (this.exposedTime + SEEN_VISIBLE_MINUTES) | 0;
+        if (now < deadline) {
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_42ecc2 at 0x42ecc2
     /** Sets the exposure timestamp; INFORMANT_EXPOSED_TIME marks a permanent informant. */
     setExposedTime(time: number) {
-      this.exposedTime = time | 0;
+        this.exposedTime = time | 0;
     }
 
     // Original: sub_42ced7 at 0x42ced7
     /** Returns 1 if the exposure time is the INFORMANT_EXPOSED_TIME sentinel. */
     isInformant(): 0 | 1 {
-      if (this.exposedTime === INFORMANT_EXPOSED_TIME) return 1;
-      return 0;
+        if (this.exposedTime === INFORMANT_EXPOSED_TIME) return 1;
+        return 0;
     }
 
     // ---- Combat ----
@@ -677,22 +677,22 @@ export class CCharacter extends CMobileObject {
      * f = UNIT_TYPES[type].fireRate (float32): returns 1 if 1.0 <= f, else 1.0 / f truncated to uint16.
      */
     getFireInterval() {
-      if (1 <= UNIT_TYPES[this.unitType].fireRate) {
-        return 1;
-      }
-      return crtFtoUint16(div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate)));
+        if (1 <= UNIT_TYPES[this.unitType].fireRate) {
+            return 1;
+        }
+        return crtFtoUint16(div(fromInt32(1), fromDouble(UNIT_TYPES[this.unitType].fireRate)));
     }
 
     // Original: sub_42bcf7 at 0x42bcf7
     /** Returns per-type game-time delay between shots (UNIT_TYPES[type].reloadTime). */
     getReloadTime() {
-      return UNIT_TYPES[this.unitType].reloadTime;
+        return UNIT_TYPES[this.unitType].reloadTime;
     }
 
     // Original: sub_42e4f3 at 0x42e4f3
     /** Per-type flag (UNIT_TYPES[type].canFireFromCar); gates attacking while riding in a car. */
     canFireFromCar() {
-      return UNIT_TYPES[this.unitType].canFireFromCar;
+        return UNIT_TYPES[this.unitType].canFireFromCar;
     }
 
     /** Returns 1 if the target is in the vision mask, within the type's range and alive (character/combat.ts). */
@@ -701,7 +701,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42c868 at 0x42c868
     /** Returns UNIT_TYPES[type].fireRate (float32) truncated to uint16. */
     getShotsPerAttack() {
-      return crtFtoUint16Of(UNIT_TYPES[this.unitType].fireRate);
+        return crtFtoUint16Of(UNIT_TYPES[this.unitType].fireRate);
     }
 
     /** Minimum damage against the target; a hit man's fixed value after a recent shot (character/combat.ts). */
@@ -717,34 +717,34 @@ export class CCharacter extends CMobileObject {
      * distance is never read. Shooting from a car scales the value by 0.2.
      */
     getHitChance(distance: number) {
-      const host = this.getHostObject();
-      if (host.getKind() === KIND.CHARACTER) {
-        const hitChance = UNIT_TYPES[this.unitType].hitChance;
-        return crtFtoUint16(mul(fromInt32(hitChance), fromDouble(CAR_HIT_CHANCE_FACTOR)));
-      }
-      return UNIT_TYPES[this.unitType].hitChance;
+        const host = this.getHostObject();
+        if (host.getKind() === KIND.CHARACTER) {
+            const hitChance = UNIT_TYPES[this.unitType].hitChance;
+            return crtFtoUint16(mul(fromInt32(hitChance), fromDouble(CAR_HIT_CHANCE_FACTOR)));
+        }
+        return UNIT_TYPES[this.unitType].hitChance;
     }
 
     // Original: sub_42cab0 at 0x42cab0
     getAttackRadius() {
-      return UNIT_TYPES[this.unitType].attackRadius;
+        return UNIT_TYPES[this.unitType].attackRadius;
     }
 
     // Original: sub_42cad0 at 0x42cad0
     getScatterChance() {
-      return UNIT_TYPES[this.unitType].scatterChance;
+        return UNIT_TYPES[this.unitType].scatterChance;
     }
 
     // Original: sub_42ca90 at 0x42ca90
     getMaxHitPoints() {
-      return UNIT_TYPES[this.unitType].maxHitPoints;
+        return UNIT_TYPES[this.unitType].maxHitPoints;
     }
 
     // Original: sub_42fb20 at 0x42fb20
     /** Sets current hit points (16-bit). */
     setCurrentHp(hp: number) {
-      const value = hp & 0xffff;
-      this.hitPoints = value;
+        const value = hp & 0xffff;
+        this.hitPoints = value;
     }
 
     /** Takes damage or healing, resets the attack counters, records the hit time (character/combat.ts). */
@@ -756,34 +756,34 @@ export class CCharacter extends CMobileObject {
      * (getMinutesPerHour()), else 0.
      */
     isInCombat(): 0 | 1 {
-      const state = this.actionState;
-      if (state === ACTION_STATE.ATTACK_Y_MINUS || state === ACTION_STATE.ATTACK_X_PLUS || state === ACTION_STATE.ATTACK_Y_PLUS ||
+        const state = this.actionState;
+        if (state === ACTION_STATE.ATTACK_Y_MINUS || state === ACTION_STATE.ATTACK_X_PLUS || state === ACTION_STATE.ATTACK_Y_PLUS ||
           state === ACTION_STATE.ATTACK_X_MINUS) {
+            return 1;
+        }
+        const expireTime = addGameTime(this.lastHitTime.value, getMinutesPerHour());
+        const now = this.world.getGameTimeValue();
+        if (ult(expireTime, now)) {
+            return 0;
+        }
         return 1;
-      }
-      const expireTime = addGameTime(this.lastHitTime.value, getMinutesPerHour());
-      const now = this.world.getGameTimeValue();
-      if (ult(expireTime, now)) {
-        return 0;
-      }
-      return 1;
     }
 
     // Original: sub_42b6f0 at 0x42b6f0
     /** Returns 1 if another object in the cell is in combat (isInCombat). */
     isCombatInCell(cellObject: CStaticObject): 0 | 1 {
-      const list = cellObject.getOccupantList();
-      let unit = list.seek(LIST_OP.FIRST, 0);
-      if (unit === 0) {
-        return 0;
-      }
-      while (unit !== 0) {
-        if (unit !== this && unit.isInCombat()) {
-          return 1;
+        const list = cellObject.getOccupantList();
+        let unit = list.seek(LIST_OP.FIRST, 0);
+        if (unit === 0) {
+            return 0;
         }
-        unit = list.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
+        while (unit !== 0) {
+            if (unit !== this && unit.isInCombat()) {
+                return 1;
+            }
+            unit = list.seek(LIST_OP.NEXT, 0);
+        }
+        return 0;
     }
 
     /** Death: sound, carried money to the killer's owner, the death animation (character/combat.ts). */
@@ -799,7 +799,7 @@ export class CCharacter extends CMobileObject {
      * created (see CPoliceStation), so this never runs.
      */
     arrestSlot(unusedArg: number) {
-      this.arrest();
+        this.arrest();
     }
 
     // ---- Orders and HUD commands ----
@@ -807,43 +807,43 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42a890 at 0x42a890
     /** Sets the current command and clears unusedB4; a non-zero command also clears orderTarget. */
     setCurrentCommand(command: CUnitOrderCommand | 0) {
-      this.currentCommand = command;
-      this.unusedB4 = 0;
-      if (this.currentCommand !== 0) {
-        this.orderTarget = 0;
-      }
+        this.currentCommand = command;
+        this.unusedB4 = 0;
+        if (this.currentCommand !== 0) {
+            this.orderTarget = 0;
+        }
     }
 
     // Original: sub_42fa30 at 0x42fa30
     getCurrentCommand() {
-      return this.currentCommand;
+        return this.currentCommand;
     }
 
     // Original: sub_42fae0 at 0x42fae0
     /** Sets the behaviour/order mode used by the vision/target scan. */
     setOrderMode(mode: number) {
-      this.orderMode = mode | 0;
+        this.orderMode = mode | 0;
     }
 
     // Original: sub_42fb00 at 0x42fb00
     /** Sets the order/attack target object. */
     setOrderTarget(target: CMapObject | 0) {
-      this.orderTarget = target;
+        this.orderTarget = target;
     }
 
     // Original: sub_42fbe0 at 0x42fbe0
     /** Sets aiControlDisabled (scenario flag; nonzero makes AI skip ordering this unit). */
     setAiControlDisabled(disabled: number) {
-      const value = disabled & 0xffff;
-      this.aiControlDisabled = int16(value);
+        const value = disabled & 0xffff;
+        this.aiControlDisabled = int16(value);
     }
 
     // Original: sub_42fc00 at 0x42fc00
     /** Returns aiControlDisabled; AI gives no orders to units with it set. */
     isAiControlDisabled() {
-      // Divergence: the upper 16 bits of the original's result are garbage here; the port returns the int16 field
-      // value.
-      return this.aiControlDisabled;
+        // Divergence: the upper 16 bits of the original's result are garbage here; the port returns the int16 field
+        // value.
+        return this.aiControlDisabled;
     }
 
     /** Runs a HUD command that needs no target cell (character/commands.ts). */
@@ -887,11 +887,11 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42eb70 at 0x42eb70
     /** Portrait sprite per unit type (a jump table in the original); types 6, 10 and unknown ones use getSpriteId(). */
     getPortraitSprite() {
-      const portrait = forType(PORTRAIT_SPRITES, this.unitType);
-      if (portrait === USE_SPRITE_ID) {
-        return this.getSpriteId();
-      }
-      return portrait;
+        const portrait = forType(PORTRAIT_SPRITES, this.unitType);
+        if (portrait === USE_SPRITE_ID) {
+            return this.getSpriteId();
+        }
+        return portrait;
     }
 
     // ---- Drawing and animation ----
@@ -905,21 +905,21 @@ export class CCharacter extends CMobileObject {
      * ATTACKING, STANDING (or any other state without a command), DYING.
      */
     getAnimationKind() {
-      // (A jump table for states 0..8 in the original.)
-      const state = this.actionState;
-      if (state === ACTION_STATE.STANDING) {
-        return ANIMATION_KIND.STANDING;
-      }
-      if (state >= ACTION_STATE.WALK_Y_MINUS && state <= ACTION_STATE.WALK_X_MINUS) {
-        return ANIMATION_KIND.WALKING;
-      }
-      if (state >= ACTION_STATE.ATTACK_Y_MINUS && state <= ACTION_STATE.ATTACK_X_MINUS) {
-        return ANIMATION_KIND.ATTACKING;
-      }
-      if (state >= ACTION_STATE.DYING_FIRST && state < ACTION_STATE.GONE) {
-        return ANIMATION_KIND.DYING;
-      }
-      return this.currentCommand !== 0 ? ANIMATION_KIND.WALKING : ANIMATION_KIND.STANDING;
+        // (A jump table for states 0..8 in the original.)
+        const state = this.actionState;
+        if (state === ACTION_STATE.STANDING) {
+            return ANIMATION_KIND.STANDING;
+        }
+        if (state >= ACTION_STATE.WALK_Y_MINUS && state <= ACTION_STATE.WALK_X_MINUS) {
+            return ANIMATION_KIND.WALKING;
+        }
+        if (state >= ACTION_STATE.ATTACK_Y_MINUS && state <= ACTION_STATE.ATTACK_X_MINUS) {
+            return ANIMATION_KIND.ATTACKING;
+        }
+        if (state >= ACTION_STATE.DYING_FIRST && state < ACTION_STATE.GONE) {
+            return ANIMATION_KIND.DYING;
+        }
+        return this.currentCommand !== 0 ? ANIMATION_KIND.WALKING : ANIMATION_KIND.STANDING;
     }
 
     /** Animation tick (character/animation.ts). */
@@ -935,54 +935,54 @@ export class CCharacter extends CMobileObject {
      * (The original stores the offsets through pointers.)
      */
     getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
-      let dx = 0;
-      let dy = 0;
-      // The step offset shrinks as stepCountdown runs down: 20 px in x and 10 px in y per step.
-      const offX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
-      const offY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
-      // Walking states 1..4 (a jump table in the original); other states have no offset.
-      switch (this.actionState) {
-        case ACTION_STATE.WALK_X_MINUS:
-          dx = offX;
-          dy = offY;
-          if (fromOwnCell !== 0) break;
-          if (offX <= 10) break;
-          dx = (dx - 20) | 0;
-          dy = (dy - 10) | 0;
-          break;
-        case ACTION_STATE.WALK_Y_PLUS:
-          dx = offX;
-          dy = (-offY) | 0;
-          if (fromOwnCell !== 0) break;
-          if (offX <= 10) break;
-          dx = (dx - 20) | 0;
-          dy = (dy + 10) | 0;
-          break;
-        case ACTION_STATE.WALK_X_PLUS:
-          dx = (-offX) | 0;
-          dy = (-offY) | 0;
-          if (fromOwnCell !== 0) break;
-          if (offX <= 10) break;
-          dx = (dx + 20) | 0;
-          dy = (dy + 10) | 0;
-          break;
-        case ACTION_STATE.WALK_Y_MINUS:
-          dx = (-offX) | 0;
-          dy = offY;
-          if (fromOwnCell !== 0) break;
-          if (offX <= 10) break;
-          dx = (dx + 20) | 0;
-          dy = (dy - 10) | 0;
-          break;
-        default:
-          break;
-      }
-      return { dx, dy };
+        let dx = 0;
+        let dy = 0;
+        // The step offset shrinks as stepCountdown runs down: 20 px in x and 10 px in y per step.
+        const offX = (Math.imul(this.stepCountdown, 20) / getAppTicksPerSecond()) | 0;
+        const offY = (Math.imul(this.stepCountdown, 10) / getAppTicksPerSecond()) | 0;
+        // Walking states 1..4 (a jump table in the original); other states have no offset.
+        switch (this.actionState) {
+            case ACTION_STATE.WALK_X_MINUS:
+                dx = offX;
+                dy = offY;
+                if (fromOwnCell !== 0) break;
+                if (offX <= 10) break;
+                dx = (dx - 20) | 0;
+                dy = (dy - 10) | 0;
+                break;
+            case ACTION_STATE.WALK_Y_PLUS:
+                dx = offX;
+                dy = (-offY) | 0;
+                if (fromOwnCell !== 0) break;
+                if (offX <= 10) break;
+                dx = (dx - 20) | 0;
+                dy = (dy + 10) | 0;
+                break;
+            case ACTION_STATE.WALK_X_PLUS:
+                dx = (-offX) | 0;
+                dy = (-offY) | 0;
+                if (fromOwnCell !== 0) break;
+                if (offX <= 10) break;
+                dx = (dx + 20) | 0;
+                dy = (dy + 10) | 0;
+                break;
+            case ACTION_STATE.WALK_Y_MINUS:
+                dx = (-offX) | 0;
+                dy = offY;
+                if (fromOwnCell !== 0) break;
+                if (offX <= 10) break;
+                dx = (dx + 20) | 0;
+                dy = (dy - 10) | 0;
+                break;
+            default:
+                break;
+        }
+        return { dx, dy };
     }
 
     // Original: sub_42e600 at 0x42e600
     getPickHeight() {
-      return UNIT_PICK_HEIGHT;
+        return UNIT_PICK_HEIGHT;
     }
 
 }

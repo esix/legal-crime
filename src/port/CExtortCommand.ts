@@ -16,10 +16,10 @@ export class CExtortCommand extends CUnitOrderCommand {
     // Original: sub_428bc8 at 0x428bc8
     /** Constructor (CExtortCommand). */
     initExtortCommand(world: CWorld, target: CBusinessBuilding, actor: CCharacter): this {
-      this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE_ENGAGE);
-      setClass(this, CExtortCommand);
-      this.attemptCount = 0;
-      return this;
+        this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE_ENGAGE);
+        setClass(this, CExtortCommand);
+        this.attemptCount = 0;
+        return this;
     }
 
     // Original: sub_428bf3 at 0x428bf3
@@ -29,10 +29,10 @@ export class CExtortCommand extends CUnitOrderCommand {
      * Used by the command factory.
      */
     initExtortCommandDefault(): this {
-      this.initUnitOrderCommandDefault();
-      setClass(this, CExtortCommand);
-      this.attemptCount = 0;
-      return this;
+        this.initUnitOrderCommandDefault();
+        setClass(this, CExtortCommand);
+        this.attemptCount = 0;
+        return this;
     }
 
     // Original: sub_428c11 at 0x428c11
@@ -41,31 +41,31 @@ export class CExtortCommand extends CUnitOrderCommand {
      * attempt attacks and reschedules itself.
      */
     finishCommand() {
-      const actor = this.actor as CCharacter;
-      if (!actor.isAlive()) {
-        super.finishCommand();
-        return;
-      }
-      const target = this.destination;
-      if (!target) {
-        super.finishCommand();
-        return;
-      }
-      if (!isWithinOneCell(actor, target)) {
-        super.finishCommand();
-        return;
-      }
-      if ((this.destination as CBusinessBuilding).attemptCapture(actor, this.attemptCount)) {
-        super.finishCommand();
-        return;
-      }
-      this.attemptCount = int16(this.attemptCount + 1);
-      actor.attack(this.destination as CBusinessBuilding);
-      if (!actor.isAlive()) {
-        return;
-      }
-      const now = this.world.getGameTimeValue();
-      scheduleFrom(this.world, this, MOVEMENT_EVENT.STEP, now, getMinutesPerHour());
+        const actor = this.actor as CCharacter;
+        if (!actor.isAlive()) {
+            super.finishCommand();
+            return;
+        }
+        const target = this.destination;
+        if (!target) {
+            super.finishCommand();
+            return;
+        }
+        if (!isWithinOneCell(actor, target)) {
+            super.finishCommand();
+            return;
+        }
+        if ((this.destination as CBusinessBuilding).attemptCapture(actor, this.attemptCount)) {
+            super.finishCommand();
+            return;
+        }
+        this.attemptCount = int16(this.attemptCount + 1);
+        actor.attack(this.destination as CBusinessBuilding);
+        if (!actor.isAlive()) {
+            return;
+        }
+        const now = this.world.getGameTimeValue();
+        scheduleFrom(this.world, this, MOVEMENT_EVENT.STEP, now, getMinutesPerHour());
     }
 
     // Original: sub_428cd5 at 0x428cd5
@@ -76,25 +76,25 @@ export class CExtortCommand extends CUnitOrderCommand {
      * Do not simplify it to the inherited version.
      */
     cancelCommand() {
-      this.world.unregisterObject(this);
-      super.finishCommand();
+        this.world.unregisterObject(this);
+        super.finishCommand();
     }
 
     // Original: sub_429a50 at 0x429a50
     getFactoryId() {
-      return FACTORY_ID.EXTORT;
+        return FACTORY_ID.EXTORT;
     }
 
     // Original: sub_429aa0 at 0x429aa0
     /** Returns the failed-attempt counter. */
     getAttemptCount() {
-      return this.attemptCount;
+        return this.attemptCount;
     }
 
     // Original: sub_429ac0 at 0x429ac0
     /** Sets the failed-attempt counter. */
     setAttemptCount(count: number) {
-      this.attemptCount = int16(count);
+        this.attemptCount = int16(count);
     }
 
 }

@@ -10,7 +10,7 @@ export class CAnyMarketShareCondition extends CVictoryCondition {
     player: CPlayer | 0 = 0;    // +0x04
     marketShareThreshold = 0;   // +0x08 float
 
-    isEpisodeEndMet(..._args: unknown[]): 0 | 1 { return deadCode('CAnyMarketShareCondition.isEpisodeEndMet'); }   // Original: sub_463684 (dead code, not ported)
+    isEpisodeEndMet(..._args: unknown[]): 0 | 1 { return deadCode("CAnyMarketShareCondition.isEpisodeEndMet"); }   // Original: sub_463684 (dead code, not ported)
 
-    isVictoryFor(..._args: unknown[]): 0 | 1 { return deadCode('CAnyMarketShareCondition.isVictoryFor'); }   // Original: sub_463740 (dead code, not ported)
+    isVictoryFor(..._args: unknown[]): 0 | 1 { return deadCode("CAnyMarketShareCondition.isVictoryFor"); }   // Original: sub_463740 (dead code, not ported)
 }

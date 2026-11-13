@@ -11,33 +11,33 @@ export class CNoOpControl extends CControl {
     // Original: sub_404a80 at 0x404a80
     /** Constructor (CNoOpControl). */
     initNoOpControl(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CNoOpControl);
-      return this;
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CNoOpControl);
+        return this;
     }
 
     // Original: sub_404a56 at 0x404a56
     getFactoryId() {
-      return FACTORY_ID.NO_OP;
+        return FACTORY_ID.NO_OP;
     }
 
     // Original: sub_404a60 at 0x404a60
     /** Execute: does nothing; returns 1. */
     onTimerEvent(eventCode: number) {
-      return 1;
+        return 1;
     }
 
     // Original: sub_404a70 at 0x404a70
     /** Writes nothing. */
     writeToStream(stream: CGameOutput) {
-      return;
+        return;
     }
 
     // Original: sub_404a77 at 0x404a77
     /** Reads nothing. */
     readFromStream(stream: CGameInput) {
-      return;
+        return;
     }
 }
 

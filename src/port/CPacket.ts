@@ -59,78 +59,78 @@ export const CONTROL_MSG = {
 // the payload), as the game-settings, targeted-chat and isForPlayer code does.
 
 function skipSpaces(buf: Uint8Array, pos: number, n: number): { pos: number; spaces: number } {
-  let spaces = 0;
-  if (cbyte(buf, pos) !== 0) {
-    let p = pos;
-    for (;;) {
-      if (cbyte(buf, p) === 0x20) {
-        spaces = spaces + 1;
-      }
-      p = p + 1;
-      pos = pos + 1;
-      if (spaces >= n) break;
-      if (cbyte(buf, p) === 0) break;
+    let spaces = 0;
+    if (cbyte(buf, pos) !== 0) {
+        let p = pos;
+        for (;;) {
+            if (cbyte(buf, p) === 0x20) {
+                spaces = spaces + 1;
+            }
+            p = p + 1;
+            pos = pos + 1;
+            if (spaces >= n) break;
+            if (cbyte(buf, p) === 0) break;
+        }
     }
-  }
-  return { pos, spaces };
+    return { pos, spaces };
 }
 
 function nextField(buf: Uint8Array, pos: number, n: number): number {
-  const skip = skipSpaces(buf, pos, n);
-  if (skip.spaces !== n) return -1;
-  if (cbyte(buf, skip.pos) === 0) return -1;
-  return skip.pos;
+    const skip = skipSpaces(buf, pos, n);
+    if (skip.spaces !== n) return -1;
+    if (cbyte(buf, skip.pos) === 0) return -1;
+    return skip.pos;
 }
 
 function copyCounted(buf: Uint8Array, pos: number, len: number): string {
-  const bytes: number[] = [];
-  let count = 0;
-  if (len > count) {
-    let src = pos;
-    do {
-      bytes.push(cbyte(buf, src));
-      src = src + 1;
-      count = count + 1;
-    } while (count < len);
-  }
-  return cString(Uint8Array.from(bytes));
+    const bytes: number[] = [];
+    let count = 0;
+    if (len > count) {
+        let src = pos;
+        do {
+            bytes.push(cbyte(buf, src));
+            src = src + 1;
+            count = count + 1;
+        } while (count < len);
+    }
+    return cString(Uint8Array.from(bytes));
 }
 
 function skipSpacesUnchecked(buf: Uint8Array, pos: number, n: number): { pos: number; spaces: number } {
-  let spaces = 0;
-  if (buf[pos] !== 0) {
-    let p = pos;
-    do {
-      if (buf[p] === 0x20) {
-        spaces = (spaces + 1) | 0;
-      }
-      p = (p + 1) | 0;
-      pos = (pos + 1) | 0;
-      if (spaces >= n) break;
-    } while (buf[p] !== 0);
-  }
-  return { pos, spaces };
+    let spaces = 0;
+    if (buf[pos] !== 0) {
+        let p = pos;
+        do {
+            if (buf[p] === 0x20) {
+                spaces = (spaces + 1) | 0;
+            }
+            p = (p + 1) | 0;
+            pos = (pos + 1) | 0;
+            if (spaces >= n) break;
+        } while (buf[p] !== 0);
+    }
+    return { pos, spaces };
 }
 
 function nextFieldUnchecked(buf: Uint8Array, pos: number, n: number): number {
-  const skip = skipSpacesUnchecked(buf, pos, n);
-  if (skip.spaces !== n) return -1;
-  if (buf[skip.pos] === 0) return -1;
-  return skip.pos;
+    const skip = skipSpacesUnchecked(buf, pos, n);
+    if (skip.spaces !== n) return -1;
+    if (buf[skip.pos] === 0) return -1;
+    return skip.pos;
 }
 
 function copyCountedUnchecked(buf: Uint8Array, pos: number, len: number): string {
-  const bytes: number[] = [];
-  let count = 0;
-  if (len > count) {
-    let src = pos;
-    do {
-      bytes.push(buf[src]);
-      src = (src + 1) | 0;
-      count = (count + 1) | 0;
-    } while (count < len);
-  }
-  return cString(Uint8Array.from(bytes));
+    const bytes: number[] = [];
+    let count = 0;
+    if (len > count) {
+        let src = pos;
+        do {
+            bytes.push(buf[src]);
+            src = (src + 1) | 0;
+            count = (count + 1) | 0;
+        } while (count < len);
+    }
+    return cString(Uint8Array.from(bytes));
 }
 
 // vtable 0x48d81c
@@ -150,10 +150,10 @@ export class CPacket extends CRefItem {
     // Original: sub_444740 at 0x444740
     /** Deleting destructor (CPacket). */
     destroy(flags: number) {
-            this.destructPacket();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        this.destructPacket();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
@@ -206,7 +206,7 @@ export class CPacket extends CRefItem {
         if (len < 0) {
             // Original bug: a negative length makes the original write before the payload buffer. A pointer before
             // the start of a buffer cannot be represented, so the port throws.
-            throw new Error('CPacket.appendChatRecipientId: negative payloadLength ' + len);
+            throw new Error("CPacket.appendChatRecipientId: negative payloadLength " + len);
         }
 
         storeText(this.payload, len, format(" %d", int16(recipientId)));
@@ -345,16 +345,16 @@ export class CPacket extends CRefItem {
      * playerNumber; else 0.
      */
     isForPlayer(playerNumber: number): 0 | 1 {
-      // Original bug: if the payload holds no NUL after [1] before the second space, the original reads past the
-      // 256-byte array (into payloadLength and beyond) here.
-      const { pos, spaces } = skipSpacesUnchecked(this.payload, 1, 2);
-      if (spaces === 2 && this.payload[pos] !== 0) {
-        const value = atoi(this.payload.subarray(pos));
-        if ((value & 0xffff) === (playerNumber & 0xffff)) {
-          return 1;
+        // Original bug: if the payload holds no NUL after [1] before the second space, the original reads past the
+        // 256-byte array (into payloadLength and beyond) here.
+        const { pos, spaces } = skipSpacesUnchecked(this.payload, 1, 2);
+        if (spaces === 2 && this.payload[pos] !== 0) {
+            const value = atoi(this.payload.subarray(pos));
+            if ((value & 0xffff) === (playerNumber & 0xffff)) {
+                return 1;
+            }
         }
-      }
-      return 0;
+        return 0;
     }
 
     // Original: sub_4431c0 at 0x4431c0
@@ -365,16 +365,16 @@ export class CPacket extends CRefItem {
      * (The original stores it through a pointer and returns 1, or 0 for another message.)
      */
     readPlayerIdMessage(): number | null {
-      const msgType = this.getControlMessageType();
-      if (msgType !== CONTROL_MSG.PLAYER_ID) {
-        return null;
-      }
-      const { pos, spaces } = skipSpaces(this.payload, 1, 2);
-      if (spaces !== 2) {
-        return null;
-      }
-      const playerId = atoi(cadd(this.payload, pos));
-      return int16(playerId);
+        const msgType = this.getControlMessageType();
+        if (msgType !== CONTROL_MSG.PLAYER_ID) {
+            return null;
+        }
+        const { pos, spaces } = skipSpaces(this.payload, 1, 2);
+        if (spaces !== 2) {
+            return null;
+        }
+        const playerId = atoi(cadd(this.payload, pos));
+        return int16(playerId);
     }
 
     // Original: sub_443230 at 0x443230
@@ -385,11 +385,11 @@ export class CPacket extends CRefItem {
      * (The original stores the two values through out-pointers and returns 1, or 0 for another message type.)
      */
     readDropPlayerMessage(): (number | undefined)[] | null {
-      const msgType = this.getControlMessageType();
-      if (msgType !== CONTROL_MSG.DROP_PLAYER) {
-        return null;
-      }
-      return scanText(cadd(this.payload, 1), "%*d %*ld %d %d\n").values;
+        const msgType = this.getControlMessageType();
+        if (msgType !== CONTROL_MSG.DROP_PLAYER) {
+            return null;
+        }
+        return scanText(cadd(this.payload, 1), "%*d %*ld %d %d\n").values;
     }
 
     // Original: sub_443271 at 0x443271
@@ -402,40 +402,40 @@ export class CPacket extends CRefItem {
      */
     readPlayerInfoMessage(): { ok: number; playerSlot?: number; readyFlag?: number; playerName?: string; unusedValue?: number;
         infoText?: string; clientId?: number } {
-      let playerSlot: number | undefined;
-      let readyFlag: number | undefined;
-      let playerName: string | undefined;
-      let unusedValue: number | undefined;
-      let infoText: string | undefined;
-      let clientId: number | undefined;
-      const result = (ok: number) => ({ ok, playerSlot, readyFlag, playerName, unusedValue, infoText, clientId });
-      if (this.getControlMessageType() !== CONTROL_MSG.PLAYER_INFO) {
-        return result(0);
-      }
-      const buf = this.payload;
-      let pos = nextField(buf, 1, 2);
-      if (pos < 0) return result(0);
-      playerSlot = int16(atoi(cadd(buf, pos)));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return result(0);
-      readyFlag = int16(atoi(cadd(buf, pos)));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return result(0);
-      let strLen = atol(cadd(buf, pos));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return result(0);
-      playerName = copyCounted(buf, pos, strLen);
-      pos = (pos + (strLen + 1)) | 0;
-      unusedValue = atol(cadd(buf, pos)) | 0;
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return result(0);
-      strLen = atol(cadd(buf, pos));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return result(0);
-      infoText = copyCounted(buf, pos, strLen);
-      pos = (pos + (strLen + 1)) | 0;
-      clientId = atol(cadd(buf, pos)) | 0;
-      return result(1);
+        let playerSlot: number | undefined;
+        let readyFlag: number | undefined;
+        let playerName: string | undefined;
+        let unusedValue: number | undefined;
+        let infoText: string | undefined;
+        let clientId: number | undefined;
+        const result = (ok: number) => ({ ok, playerSlot, readyFlag, playerName, unusedValue, infoText, clientId });
+        if (this.getControlMessageType() !== CONTROL_MSG.PLAYER_INFO) {
+            return result(0);
+        }
+        const buf = this.payload;
+        let pos = nextField(buf, 1, 2);
+        if (pos < 0) return result(0);
+        playerSlot = int16(atoi(cadd(buf, pos)));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return result(0);
+        readyFlag = int16(atoi(cadd(buf, pos)));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return result(0);
+        let strLen = atol(cadd(buf, pos));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return result(0);
+        playerName = copyCounted(buf, pos, strLen);
+        pos = (pos + (strLen + 1)) | 0;
+        unusedValue = atol(cadd(buf, pos)) | 0;
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return result(0);
+        strLen = atol(cadd(buf, pos));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return result(0);
+        infoText = copyCounted(buf, pos, strLen);
+        pos = (pos + (strLen + 1)) | 0;
+        clientId = atol(cadd(buf, pos)) | 0;
+        return result(1);
     }
 
     // Original: sub_443550 at 0x443550
@@ -448,36 +448,36 @@ export class CPacket extends CRefItem {
      * through it, a word store to address 0; so the value is never returned.
      */
     readNoticeMessage(): { ok: number; senderName?: string; text?: string } {
-      let senderName: string | undefined;
-      let text: string | undefined;
-      const fail = () => ({ ok: 0, senderName, text });
-      if (this.getControlMessageType() !== CONTROL_MSG.NOTICE) {
-        return fail();
-      }
-      const buf = this.payload;
-      let pos = nextField(buf, 1, 2);
-      if (pos < 0) return fail();
-      let strLen = atol(cadd(buf, pos));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return fail();
-      senderName = copyCounted(buf, pos, strLen);
-      pos = (pos + (strLen + 1)) | 0;
-      strLen = atol(cadd(buf, pos));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return fail();
-      text = copyCounted(buf, pos, strLen);
-      pos = (pos + (strLen + 1)) | 0;
+        let senderName: string | undefined;
+        let text: string | undefined;
+        const fail = () => ({ ok: 0, senderName, text });
+        if (this.getControlMessageType() !== CONTROL_MSG.NOTICE) {
+            return fail();
+        }
+        const buf = this.payload;
+        let pos = nextField(buf, 1, 2);
+        if (pos < 0) return fail();
+        let strLen = atol(cadd(buf, pos));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return fail();
+        senderName = copyCounted(buf, pos, strLen);
+        pos = (pos + (strLen + 1)) | 0;
+        strLen = atol(cadd(buf, pos));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return fail();
+        text = copyCounted(buf, pos, strLen);
+        pos = (pos + (strLen + 1)) | 0;
 
-      // ---- optional trailing int ----
-      const valuePtr = 0;                               // the third argument is overwritten with 0
-      const trailing = skipSpaces(buf, pos, 1);
-      if (trailing.spaces === 1 && cbyte(buf, trailing.pos) !== 0) {
-        const value = atoi(cadd(buf, trailing.pos));
-        // Original bug: the original stores a word to address 0 here (an access violation in Win32); a store
-        // through NULL cannot be represented, so the port throws.
-        throw new Error('CPacket.readNoticeMessage: word store of the trailing value through NULL at 0x4436ab (pointer = ' + valuePtr + ', value = ' + (value & 0xffff) + ')');
-      }
-      return { ok: 1, senderName, text };
+        // ---- optional trailing int ----
+        const valuePtr = 0;                               // the third argument is overwritten with 0
+        const trailing = skipSpaces(buf, pos, 1);
+        if (trailing.spaces === 1 && cbyte(buf, trailing.pos) !== 0) {
+            const value = atoi(cadd(buf, trailing.pos));
+            // Original bug: the original stores a word to address 0 here (an access violation in Win32); a store
+            // through NULL cannot be represented, so the port throws.
+            throw new Error("CPacket.readNoticeMessage: word store of the trailing value through NULL at 0x4436ab (pointer = " + valuePtr + ", value = " + (value & 0xffff) + ")");
+        }
+        return { ok: 1, senderName, text };
     }
 
     /**
@@ -489,19 +489,19 @@ export class CPacket extends CRefItem {
      * identical copy.
      */
     readIdAndTick(type: number): { ok: number; playerId?: number; tick?: number } {
-      let playerId: number | undefined;
-      let tick: number | undefined;
-      if (this.getControlMessageType() !== type) {
-        return { ok: 0, playerId, tick };
-      }
-      const buf = this.payload;
-      let pos = nextField(buf, 1, 2);
-      if (pos < 0) return { ok: 0, playerId, tick };
-      playerId = int16(atoi(cadd(buf, pos)));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return { ok: 0, playerId, tick };
-      tick = atol(cadd(buf, pos)) | 0;
-      return { ok: 1, playerId, tick };
+        let playerId: number | undefined;
+        let tick: number | undefined;
+        if (this.getControlMessageType() !== type) {
+            return { ok: 0, playerId, tick };
+        }
+        const buf = this.payload;
+        let pos = nextField(buf, 1, 2);
+        if (pos < 0) return { ok: 0, playerId, tick };
+        playerId = int16(atoi(cadd(buf, pos)));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return { ok: 0, playerId, tick };
+        tick = atol(cadd(buf, pos)) | 0;
+        return { ok: 1, playerId, tick };
     }
 
     // Original: sub_443752 at 0x443752
@@ -511,8 +511,8 @@ export class CPacket extends CRefItem {
      * (The original returns ok and stores the fields through pointers.)
      */
     readPingMessage(): { ok: number; playerId?: number; sendTick?: number } {
-      const ping = this.readIdAndTick(CONTROL_MSG.PING);
-      return { ok: ping.ok, playerId: ping.playerId, sendTick: ping.tick };
+        const ping = this.readIdAndTick(CONTROL_MSG.PING);
+        return { ok: ping.ok, playerId: ping.playerId, sendTick: ping.tick };
     }
 
     // Original: sub_443814 at 0x443814
@@ -522,8 +522,8 @@ export class CPacket extends CRefItem {
      * Same as readPingMessage for a PING_REPLY message.
      */
     readPingReplyMessage(): { ok: number; playerId?: number; echoedTick?: number } {
-      const reply = this.readIdAndTick(CONTROL_MSG.PING_REPLY);
-      return { ok: reply.ok, playerId: reply.playerId, echoedTick: reply.tick };
+        const reply = this.readIdAndTick(CONTROL_MSG.PING_REPLY);
+        return { ok: reply.ok, playerId: reply.playerId, echoedTick: reply.tick };
     }
 
     // Original: sub_4438d6 at 0x4438d6
@@ -534,15 +534,15 @@ export class CPacket extends CRefItem {
      * (The original stores it through a pointer and returns 1, or 0 for another message.)
      */
     readKickPlayerMessage(): number | null {
-      const msgType = this.getControlMessageType();
-      if (msgType !== CONTROL_MSG.KICK_PLAYER) {
-        return null;
-      }
-      const { pos, spaces } = skipSpaces(this.payload, 1, 2);
-      if (spaces !== 2) {
-        return null;
-      }
-      return int16(atoi(cadd(this.payload, pos)));
+        const msgType = this.getControlMessageType();
+        if (msgType !== CONTROL_MSG.KICK_PLAYER) {
+            return null;
+        }
+        const { pos, spaces } = skipSpaces(this.payload, 1, 2);
+        if (spaces !== 2) {
+            return null;
+        }
+        return int16(atoi(cadd(this.payload, pos)));
     }
 
     // Original: sub_443946 at 0x443946
@@ -553,26 +553,26 @@ export class CPacket extends CRefItem {
      * ok is 1 on success, else 0; the fields parsed before a failure are still set.
      */
     readChatMessage(): { ok: number; senderName?: string; text?: string } {
-      let senderName: string | undefined;
-      let text: string | undefined;
-      const fail = () => ({ ok: 0, senderName, text });
-      const msgType = this.getControlMessageType();
-      if (msgType !== CONTROL_MSG.CHAT) {
-        return fail();
-      }
-      const buf = this.payload;
-      let pos = nextField(buf, 1, 2);
-      if (pos < 0) return fail();
-      let fieldLen = atol(cadd(buf, pos));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return fail();
-      senderName = copyCounted(buf, pos, fieldLen);
-      pos = (pos + (fieldLen + 1)) | 0;
-      fieldLen = atol(cadd(buf, pos));
-      pos = nextField(buf, pos, 1);
-      if (pos < 0) return fail();
-      text = copyCounted(buf, pos, fieldLen);
-      return { ok: 1, senderName, text };
+        let senderName: string | undefined;
+        let text: string | undefined;
+        const fail = () => ({ ok: 0, senderName, text });
+        const msgType = this.getControlMessageType();
+        if (msgType !== CONTROL_MSG.CHAT) {
+            return fail();
+        }
+        const buf = this.payload;
+        let pos = nextField(buf, 1, 2);
+        if (pos < 0) return fail();
+        let fieldLen = atol(cadd(buf, pos));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return fail();
+        senderName = copyCounted(buf, pos, fieldLen);
+        pos = (pos + (fieldLen + 1)) | 0;
+        fieldLen = atol(cadd(buf, pos));
+        pos = nextField(buf, pos, 1);
+        if (pos < 0) return fail();
+        text = copyCounted(buf, pos, fieldLen);
+        return { ok: 1, senderName, text };
     }
 
     // Original: sub_443ae4 at 0x443ae4
@@ -588,50 +588,50 @@ export class CPacket extends CRefItem {
      */
     readGameSettingsMessage(): { ok: number; gameType?: number; maxPlayers?: number; mapName?: string; description?: string;
         startingCash?: number; alliedVictory?: number } {
-      let gameType: number | undefined;
-      let maxPlayers: number | undefined;
-      let mapName: string | undefined;
-      let description: string | undefined;
-      let startingCash: number | undefined;
-      let alliedVictory: number | undefined;
-      const result = (ok: number) => ({ ok, gameType, maxPlayers, mapName, description, startingCash, alliedVictory });
-      if (this.getControlMessageType() !== CONTROL_MSG.GAME_SETTINGS) {
-        return result(0);
-      }
-      const buf = this.payload;
-      let pos = nextFieldUnchecked(buf, 1, 2);
-      if (pos < 0) return result(0);
-      gameType = atoi(buf.subarray(pos));
-      pos = nextFieldUnchecked(buf, pos, 1);
-      if (pos < 0) return result(0);
-      maxPlayers = atoi(buf.subarray(pos));
-      pos = nextFieldUnchecked(buf, pos, 1);
-      if (pos < 0) return result(0);
-      let fieldLen = atoi(buf.subarray(pos));
-      pos = nextFieldUnchecked(buf, pos, 1);
-      if (pos < 0) return result(0);
-      mapName = copyCountedUnchecked(buf, pos, fieldLen);
-      pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view
-      // cannot represent that pointer.
-      if (pos < 0) {
-        throw new Error('CPacket.readGameSettingsMessage: position before the start of payload');
-      }
-      fieldLen = atoi(buf.subarray(pos));
-      pos = nextFieldUnchecked(buf, pos, 1);
-      if (pos < 0) return result(0);
-      description = copyCountedUnchecked(buf, pos, fieldLen);
-      pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view
-      // cannot represent that pointer.
-      if (pos < 0) {
-        throw new Error('CPacket.readGameSettingsMessage: position before the start of payload');
-      }
-      startingCash = atol(buf.subarray(pos));
-      pos = nextFieldUnchecked(buf, pos, 1);
-      if (pos < 0) return result(0);
-      alliedVictory = atol(buf.subarray(pos));
-      return result(1);
+        let gameType: number | undefined;
+        let maxPlayers: number | undefined;
+        let mapName: string | undefined;
+        let description: string | undefined;
+        let startingCash: number | undefined;
+        let alliedVictory: number | undefined;
+        const result = (ok: number) => ({ ok, gameType, maxPlayers, mapName, description, startingCash, alliedVictory });
+        if (this.getControlMessageType() !== CONTROL_MSG.GAME_SETTINGS) {
+            return result(0);
+        }
+        const buf = this.payload;
+        let pos = nextFieldUnchecked(buf, 1, 2);
+        if (pos < 0) return result(0);
+        gameType = atoi(buf.subarray(pos));
+        pos = nextFieldUnchecked(buf, pos, 1);
+        if (pos < 0) return result(0);
+        maxPlayers = atoi(buf.subarray(pos));
+        pos = nextFieldUnchecked(buf, pos, 1);
+        if (pos < 0) return result(0);
+        let fieldLen = atoi(buf.subarray(pos));
+        pos = nextFieldUnchecked(buf, pos, 1);
+        if (pos < 0) return result(0);
+        mapName = copyCountedUnchecked(buf, pos, fieldLen);
+        pos = (pos + ((fieldLen + 1) | 0)) | 0;
+        // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view
+        // cannot represent that pointer.
+        if (pos < 0) {
+            throw new Error("CPacket.readGameSettingsMessage: position before the start of payload");
+        }
+        fieldLen = atoi(buf.subarray(pos));
+        pos = nextFieldUnchecked(buf, pos, 1);
+        if (pos < 0) return result(0);
+        description = copyCountedUnchecked(buf, pos, fieldLen);
+        pos = (pos + ((fieldLen + 1) | 0)) | 0;
+        // A negative n2 can move the position before the start of the payload (into the CPacket header); a byte view
+        // cannot represent that pointer.
+        if (pos < 0) {
+            throw new Error("CPacket.readGameSettingsMessage: position before the start of payload");
+        }
+        startingCash = atol(buf.subarray(pos));
+        pos = nextFieldUnchecked(buf, pos, 1);
+        if (pos < 0) return result(0);
+        alliedVictory = atol(buf.subarray(pos));
+        return result(1);
     }
 
     // Original: sub_443dc2 at 0x443dc2
@@ -645,80 +645,80 @@ export class CPacket extends CRefItem {
      * Original bug: the sender/text copies are unbounded (the original can overflow the caller's buffers).
      */
     readTargetedChatMessage(playerId: number): { ok: number; sender?: string; text?: string } {
-      let sender: string | undefined;
-      let text: string | undefined;
-      const fail = () => ({ ok: 0, sender, text });
-      if (this.getControlMessageType() !== CONTROL_MSG.TARGETED_CHAT) {
-        return fail();
-      }
-      const buf = this.payload;
-      let pos = nextFieldUnchecked(buf, 1, 2);
-      if (pos < 0) return fail();
-      let fieldLen = atol(buf.subarray(pos));
-      pos = nextFieldUnchecked(buf, pos, 1);
-      if (pos < 0) return fail();
-      sender = copyCountedUnchecked(buf, pos, fieldLen);
-      pos = (pos + ((fieldLen + 1) | 0)) | 0;
-      // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view
-      // cannot represent that pointer.
-      if (pos < 0) {
-        throw new Error('CPacket.readTargetedChatMessage: position before the start of payload');
-      }
-      fieldLen = atol(buf.subarray(pos));
-      pos = nextFieldUnchecked(buf, pos, 1);
-      if (pos < 0) return fail();
-      // ---- the text: copied here, since the position then advances by the number of bytes copied, not by n2 ----
-      const textBytes: number[] = [];
-      let count = 0;
-      if (fieldLen > count) {
-        let textSrc = pos;
-        do {
-          const ch = buf[textSrc];
-          textBytes.push(ch);
-          textSrc = (textSrc + 1) | 0;
-          count = (count + 1) | 0;
-        } while (count < fieldLen);
-      }
-      text = cString(Uint8Array.from(textBytes));
-      pos = (pos + ((count + 1) | 0)) | 0;
-      if (buf[pos] === 0) {
-        return fail();
-      }
-      // ---- scan the remaining words for playerId ----
-      for (;;) {
-        if (buf[pos] === 0x20) {
-          let idx = pos;
-          do {
-            idx = (idx + 1) | 0;
-            pos = (pos + 1) | 0;
-          } while (buf[idx] === 0x20);
+        let sender: string | undefined;
+        let text: string | undefined;
+        const fail = () => ({ ok: 0, sender, text });
+        if (this.getControlMessageType() !== CONTROL_MSG.TARGETED_CHAT) {
+            return fail();
         }
+        const buf = this.payload;
+        let pos = nextFieldUnchecked(buf, 1, 2);
+        if (pos < 0) return fail();
+        let fieldLen = atol(buf.subarray(pos));
+        pos = nextFieldUnchecked(buf, pos, 1);
+        if (pos < 0) return fail();
+        sender = copyCountedUnchecked(buf, pos, fieldLen);
+        pos = (pos + ((fieldLen + 1) | 0)) | 0;
+        // A negative n1 can move the position before the start of the payload (into the CPacket header); a byte view
+        // cannot represent that pointer.
+        if (pos < 0) {
+            throw new Error("CPacket.readTargetedChatMessage: position before the start of payload");
+        }
+        fieldLen = atol(buf.subarray(pos));
+        pos = nextFieldUnchecked(buf, pos, 1);
+        if (pos < 0) return fail();
+        // ---- the text: copied here, since the position then advances by the number of bytes copied, not by n2 ----
+        const textBytes: number[] = [];
+        let count = 0;
+        if (fieldLen > count) {
+            let textSrc = pos;
+            do {
+                const ch = buf[textSrc];
+                textBytes.push(ch);
+                textSrc = (textSrc + 1) | 0;
+                count = (count + 1) | 0;
+            } while (count < fieldLen);
+        }
+        text = cString(Uint8Array.from(textBytes));
+        pos = (pos + ((count + 1) | 0)) | 0;
         if (buf[pos] === 0) {
-          return fail();
+            return fail();
         }
-        const word = atoi(buf.subarray(pos));
-        if ((word & 0xffff) === (playerId & 0xffff)) {
-          return { ok: 1, sender, text };
-        }
-        const cur = buf[pos];
-        if (cur !== 0 && cur !== 0x20) {
-          let idx = pos;
-          for (;;) {
-            idx = (idx + 1) | 0;
-            pos = (pos + 1) | 0;
-            const ch = buf[idx];
-            if (ch === 0) {
-              break;
+        // ---- scan the remaining words for playerId ----
+        for (;;) {
+            if (buf[pos] === 0x20) {
+                let idx = pos;
+                do {
+                    idx = (idx + 1) | 0;
+                    pos = (pos + 1) | 0;
+                } while (buf[idx] === 0x20);
             }
-            if (ch === 0x20) {
-              break;
+            if (buf[pos] === 0) {
+                return fail();
             }
-          }
+            const word = atoi(buf.subarray(pos));
+            if ((word & 0xffff) === (playerId & 0xffff)) {
+                return { ok: 1, sender, text };
+            }
+            const cur = buf[pos];
+            if (cur !== 0 && cur !== 0x20) {
+                let idx = pos;
+                for (;;) {
+                    idx = (idx + 1) | 0;
+                    pos = (pos + 1) | 0;
+                    const ch = buf[idx];
+                    if (ch === 0) {
+                        break;
+                    }
+                    if (ch === 0x20) {
+                        break;
+                    }
+                }
+            }
+            if (buf[pos] === 0) {
+                return fail();
+            }
         }
-        if (buf[pos] === 0) {
-          return fail();
-        }
-      }
     }
 
     // Original: sub_45a530 at 0x45a530
@@ -729,8 +729,8 @@ export class CPacket extends CRefItem {
      * (The original stores the low byte through a pointer and returns it merged into the sscanf count.)
      */
     readTurnAckPhase(): number {
-      // Original bug: the value is an uninitialised local (garbage if sscanf does not assign it); 0 here.
-      return (scanText(this.payload.subarray(1), "%*d %*d %d").values[0] ?? 0) & 0xff;
+        // Original bug: the value is an uninitialised local (garbage if sscanf does not assign it); 0 here.
+        return (scanText(this.payload.subarray(1), "%*d %*d %d").values[0] ?? 0) & 0xff;
     }
 
     // Original: sub_45a560 at 0x45a560
@@ -740,9 +740,9 @@ export class CPacket extends CRefItem {
      * Compares the low 16 bits of the first number (the factory id).
      */
     isTurnAck(): 0 | 1 {
-      // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
-      const type = scanText(this.payload.subarray(1), "%d").values[0] ?? 0;
-      return (type & 0xffff) === FACTORY_ID.TURN_ACK ? 1 : 0;
+        // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
+        const type = scanText(this.payload.subarray(1), "%d").values[0] ?? 0;
+        return (type & 0xffff) === FACTORY_ID.TURN_ACK ? 1 : 0;
     }
 
     // Original: sub_45a593 at 0x45a593
@@ -753,10 +753,10 @@ export class CPacket extends CRefItem {
      * players, the start) or do nothing; the comm queues them at once instead of with the turn they arrive in.
      */
     isSetupControl(): 0 | 1 {
-      // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
-      const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
-      let result: 0 | 1;
-      if (type === FACTORY_ID.MAP_SETUP ||
+        // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
+        const type = (scanText(this.payload.subarray(1), "%d").values[0] ?? 0) & 0xffff;
+        let result: 0 | 1;
+        if (type === FACTORY_ID.MAP_SETUP ||
           type === FACTORY_ID.MAP_BLOCK_CHUNK ||
           type === FACTORY_ID.MAP_START_POINT_CHUNK ||
           type === FACTORY_ID.ADD_PLAYER ||
@@ -764,11 +764,11 @@ export class CPacket extends CRefItem {
           type === FACTORY_ID.ASSIGN_PLAYER_NUMBER ||
           type === FACTORY_ID.JOIN_CONFIRMED ||
           type === FACTORY_ID.NO_OP) {
-        result = 1;
-      } else {
-        result = 0;
-      }
-      return result;
+            result = 1;
+        } else {
+            result = 0;
+        }
+        return result;
     }
 
     // Original: sub_4651b0 at 0x4651b0
@@ -778,11 +778,11 @@ export class CPacket extends CRefItem {
      * Checks for payload length >= 3 with '5' at [1] and ' ' at [2]: the text starts with FACTORY_ID.TURN_BEGIN.
      */
     isTurnBegin(): 0 | 1 {
-      const payload = this.getPayloadBuffer();
-      const len = this.getPayloadLength();
-      if ((len | 0) >= 3 && cbyte(payload, 1) === 0x35 && cbyte(payload, 2) === 0x20) {
-        return 1;
-      }
-      return 0;
+        const payload = this.getPayloadBuffer();
+        const len = this.getPayloadLength();
+        if ((len | 0) >= 3 && cbyte(payload, 1) === 0x35 && cbyte(payload, 2) === 0x20) {
+            return 1;
+        }
+        return 0;
     }
 }

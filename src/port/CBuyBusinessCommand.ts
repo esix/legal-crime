@@ -17,9 +17,9 @@ export class CBuyBusinessCommand extends CCommand {
      * Used by the command factory.
      */
     initBuyBusinessCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CBuyBusinessCommand);
-      return this;
+        this.initCommand(0);
+        setClass(this, CBuyBusinessCommand);
+        return this;
     }
 
     // Original: sub_426f98 at 0x426f98
@@ -29,21 +29,21 @@ export class CBuyBusinessCommand extends CCommand {
      * The event code is not used.
      */
     onTimerEvent(eventCode: number) {
-      const player = this.getIssuingPlayer() as CPlayer;
-      const building = this.world.getObjectById(this.targetId(0)) as CBusinessBuilding;
-      const price = building.getBusinessPrice();
-      if (player.canAfford(price)) {
-        building.setOwner(player);
-        // (The original asks for the price again, after the owner change.)
-        player.spendMoney(building.getBusinessPrice());
-      }
-      this.finishCommand();
-      return 1;
+        const player = this.getIssuingPlayer() as CPlayer;
+        const building = this.world.getObjectById(this.targetId(0)) as CBusinessBuilding;
+        const price = building.getBusinessPrice();
+        if (player.canAfford(price)) {
+            building.setOwner(player);
+            // (The original asks for the price again, after the owner change.)
+            player.spendMoney(building.getBusinessPrice());
+        }
+        this.finishCommand();
+        return 1;
     }
 
     // Original: sub_4297b0 at 0x4297b0
     getFactoryId() {
-      return FACTORY_ID.BUY_BUSINESS;
+        return FACTORY_ID.BUY_BUSINESS;
     }
 }
 

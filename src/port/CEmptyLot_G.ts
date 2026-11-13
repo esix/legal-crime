@@ -10,13 +10,13 @@ export class CEmptyLot_G extends CEmptyLot {
     // Original: sub_420bb0 at 0x420bb0
     /** Constructor (CEmptyLot_G). */
     initEmptyLotG(world: CWorld, packedPos: PackedPos): this {
-      this.initEmptyLot(world, packedPos);
-      setClass(this, CEmptyLot_G);
-      return this;
+        this.initEmptyLot(world, packedPos);
+        setClass(this, CEmptyLot_G);
+        return this;
     }
 
     // Original: sub_420c70 at 0x420c70
     isSeeThrough(): 0 | 1 {
-      return 0;
+        return 0;
     }
 }

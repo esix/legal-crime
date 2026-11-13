@@ -17,41 +17,41 @@ export class CCopMoveCommand extends CMovementCommand {
     // Original: sub_423eb0 at 0x423eb0
     /** Constructor (CCopMoveCommand). */
     initCopMoveCommand(world: CWorld, dest: CMapObject, actor: CCop): this {
-      this.initMovementCommand(world);
-      setClass(this, CCopMoveCommand);
-      this.actor = actor;
-      this.destination = dest;
-      return this;
+        this.initMovementCommand(world);
+        setClass(this, CCopMoveCommand);
+        this.actor = actor;
+        this.destination = dest;
+        return this;
     }
 
     // Original: sub_423ee0 at 0x423ee0
     /** Execute. */
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
+        if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         // replace the actor's current command
-        if (this.actor.getCurrentCommand() !== 0) {
-          const cmd = this.actor.getCurrentCommand() as CCopMoveCommand;
-          cmd.cancelCommand();
+            if (this.actor.getCurrentCommand() !== 0) {
+                const cmd = this.actor.getCurrentCommand() as CCopMoveCommand;
+                cmd.cancelCommand();
+            }
+            // assign this command
+            this.actor.setCurrentCommand(this);
         }
-        // assign this command
-        this.actor.setCurrentCommand(this);
-      }
-      if (this.destination.isAlive()) {
-        return super.onTimerEvent(eventCode);
-      }
-      this.finishCommand();
-      return 1;
+        if (this.destination.isAlive()) {
+            return super.onTimerEvent(eventCode);
+        }
+        this.finishCommand();
+        return 1;
     }
 
     // Original: sub_423f50 at 0x423f50
     /** Queues the command for deletion (WORLD_LIST.DELETE_QUEUE) and clears the cop's command. */
     finishCommand() {
-      this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
-      this.actor.setCurrentCommand(0);
+        this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
+        this.actor.setCurrentCommand(0);
     }
 
     // Original: sub_424270 at 0x424270
     getFactoryId() {
-      return FACTORY_ID.COP_MOVE;
+        return FACTORY_ID.COP_MOVE;
     }
 }

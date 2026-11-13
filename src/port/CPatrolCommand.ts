@@ -18,21 +18,21 @@ export class CPatrolCommand extends CUnitOrderCommand {
     // Original: sub_4292e0 at 0x4292e0
     /** Constructor (CPatrolCommand). */
     initPatrolCommand(world: CWorld, unit: CCharacter, firstPoint: CMapObject, secondPoint: CMapObject): this {
-      const host = unit.getHostObject();
-      this.initUnitOrderCommand(world, host, unit, ORDER_ACTION.ATTACK);
-      setClass(this, CPatrolCommand);
-      this.freeArgLists();                       // free the base class's argument lists
-      this.allocArgLists(1, 3, 1);              // 1 actor, 3 targets, 1 param
-      const unitId = unit.getObjectId();
-      this.setActorId(0, unitId);
-      const secondId = secondPoint.getObjectId();
-      this.setTargetId(0, secondId);
-      const firstId = firstPoint.getObjectId();
-      this.setTargetId(1, firstId);
-      const thirdTargetId = secondPoint.getObjectId();
-      this.setTargetId(2, thirdTargetId);
-      this.setParam(0, ORDER_ACTION.ATTACK);
-      return this;
+        const host = unit.getHostObject();
+        this.initUnitOrderCommand(world, host, unit, ORDER_ACTION.ATTACK);
+        setClass(this, CPatrolCommand);
+        this.freeArgLists();                       // free the base class's argument lists
+        this.allocArgLists(1, 3, 1);              // 1 actor, 3 targets, 1 param
+        const unitId = unit.getObjectId();
+        this.setActorId(0, unitId);
+        const secondId = secondPoint.getObjectId();
+        this.setTargetId(0, secondId);
+        const firstId = firstPoint.getObjectId();
+        this.setTargetId(1, firstId);
+        const thirdTargetId = secondPoint.getObjectId();
+        this.setTargetId(2, thirdTargetId);
+        this.setParam(0, ORDER_ACTION.ATTACK);
+        return this;
     }
 
     // Original: sub_430450 at 0x430450
@@ -42,42 +42,42 @@ export class CPatrolCommand extends CUnitOrderCommand {
      * Used by the command factory.
      */
     initPatrolCommandDefault(): this {
-      this.initUnitOrderCommandDefault();
-      setClass(this, CPatrolCommand);
-      return this;
+        this.initUnitOrderCommandDefault();
+        setClass(this, CPatrolCommand);
+        return this;
     }
 
     // Original: sub_429375 at 0x429375
     /** Execute. */
     onTimerEvent(eventCode: number) {
-      if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
-        this.waypointA = this.world.getObjectById(this.targetId(1)) as CMapObject | 0;
-        const pointB = this.world.getObjectById(this.targetId(2)) as CMapObject | 0;
-        this.waypointB = pointB;
-        if (this.waypointA === 0) {
-          return 1;
+        if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
+            this.waypointA = this.world.getObjectById(this.targetId(1)) as CMapObject | 0;
+            const pointB = this.world.getObjectById(this.targetId(2)) as CMapObject | 0;
+            this.waypointB = pointB;
+            if (this.waypointA === 0) {
+                return 1;
+            }
+            if (!pointB) {
+                return 1;
+            }
         }
-        if (!pointB) {
-          return 1;
-        }
-      }
-      return super.onTimerEvent(eventCode);
+        return super.onTimerEvent(eventCode);
     }
 
     // Original: sub_4293c7 at 0x4293c7
     /** Called when the unit arrives: swaps to the other waypoint and reschedules itself. */
     finishCommand() {
-      this.resetPositionHistory();
-      if (!(this.actor as CCharacter).isAlive()) {
-        super.finishCommand();
-        return;
-      }
-      if (this.destination === this.waypointB) {
-        this.destination = this.waypointA;
-      } else {
-        this.destination = this.waypointB;
-      }
-      scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, getMinutesPerHour());
+        this.resetPositionHistory();
+        if (!(this.actor as CCharacter).isAlive()) {
+            super.finishCommand();
+            return;
+        }
+        if (this.destination === this.waypointB) {
+            this.destination = this.waypointA;
+        } else {
+            this.destination = this.waypointB;
+        }
+        scheduleAfter(this.world, this, MOVEMENT_EVENT.STEP, getMinutesPerHour());
     }
 
     // Original: sub_429450 at 0x429450
@@ -88,13 +88,13 @@ export class CPatrolCommand extends CUnitOrderCommand {
      * Do not simplify it to the inherited version.
      */
     cancelCommand() {
-      this.world.unregisterObject(this);
-      super.finishCommand();
+        this.world.unregisterObject(this);
+        super.finishCommand();
     }
 
     // Original: sub_429b70 at 0x429b70
     getFactoryId() {
-      return FACTORY_ID.PATROL;
+        return FACTORY_ID.PATROL;
     }
 }
 

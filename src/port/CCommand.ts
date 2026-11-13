@@ -54,12 +54,12 @@ export function elapsedFraction(world: CWorld, start: CGameTimeValue, end: CGame
  */
 function writeArgList(stream: CGameOutput, list: Int16Array | Int32Array | 0, count: number, element: (value: number) => number) {
     if (list === 0) {
-      stream.writeInt32(0);
-      return;
+        stream.writeInt32(0);
+        return;
     }
     stream.writeInt16(count);
     for (let i = 0; i < count; i++) {
-      stream.writeInt32(element(list[i]));
+        stream.writeInt32(element(list[i]));
     }
 }
 
@@ -79,40 +79,40 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426a90 at 0x426a90
     /** Constructor (CCommand). */
     initCommand(world: CWorld | 0): this {
-      this.initFactoryObject();
-      setClass(this, CCommand);
-      this.world = world as CWorld;                   // 0 only until setWorld (see above)
-      if (world && world.getLocalPlayer() !== 0) {
-        const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
-        this.issuingPlayerId = localPlayer.getObjectId() & 0xffff;
-      } else {
-        this.issuingPlayerId = 0;
-      }
-      this.actorIds = 0;
-      this.targetIds = 0;
-      this.params = 0;
-      this.actorCount = 0;
-      this.targetCount = 0;
-      this.paramCount = 0;
-      return this;
+        this.initFactoryObject();
+        setClass(this, CCommand);
+        this.world = world as CWorld;                   // 0 only until setWorld (see above)
+        if (world && world.getLocalPlayer() !== 0) {
+            const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
+            this.issuingPlayerId = localPlayer.getObjectId() & 0xffff;
+        } else {
+            this.issuingPlayerId = 0;
+        }
+        this.actorIds = 0;
+        this.targetIds = 0;
+        this.params = 0;
+        this.actorCount = 0;
+        this.targetCount = 0;
+        this.paramCount = 0;
+        return this;
     }
 
     // Original: sub_424280 at 0x424280
     executesImmediately(): 0 | 1 {
-      return 0;
+        return 0;
     }
 
     // Original: sub_4242d0 at 0x4242d0
     /** Returns the elapsed fraction (now-start)/(end-start) of the command; the base returns -1.0. */
     getProgress(): number {
-      return NO_PROGRESS;
+        return NO_PROGRESS;
     }
 
     // Original: sub_4242f0 at 0x4242f0
     /** Stores the issuing player's id (a word). */
     setIssuingPlayerId(playerId: number) {
-      const id16 = playerId & 0xffff;
-      this.issuingPlayerId = id16;
+        const id16 = playerId & 0xffff;
+        this.issuingPlayerId = id16;
     }
 
     // Original: sub_426b11 at 0x426b11
@@ -120,27 +120,27 @@ export class CCommand extends CFactoryObject {
      * Frees the actor-id, target-id and param heap buffers; the pointers stay dangling, as in the original.
      */
     freeArgLists(): void {
-      const actorIds = this.actorIds;
-      if (actorIds !== 0) {
-        crtOperatorDelete(actorIds);
-      }
-      const targetIds = this.targetIds;
-      if (targetIds !== 0) {
-        crtOperatorDelete(targetIds);
-      }
-      const params = this.params;
-      if (params !== 0) {
-        crtOperatorDelete(params);
-      }
+        const actorIds = this.actorIds;
+        if (actorIds !== 0) {
+            crtOperatorDelete(actorIds);
+        }
+        const targetIds = this.targetIds;
+        if (targetIds !== 0) {
+            crtOperatorDelete(targetIds);
+        }
+        const params = this.params;
+        if (params !== 0) {
+            crtOperatorDelete(params);
+        }
     }
 
     // Original: sub_426b50 at 0x426b50
     /** The issuing player, then the actor ids, the target ids and the params (see writeArgList). */
     writeToStream(stream: CGameOutput) {
-      stream.writeInt32(this.issuingPlayerId & 0xffff);
-      writeArgList(stream, this.actorIds, this.actorCount, (id) => id & 0xffff);
-      writeArgList(stream, this.targetIds, this.targetCount, (id) => id & 0xffff);
-      writeArgList(stream, this.params, this.paramCount, (value) => value | 0);
+        stream.writeInt32(this.issuingPlayerId & 0xffff);
+        writeArgList(stream, this.actorIds, this.actorCount, (id) => id & 0xffff);
+        writeArgList(stream, this.targetIds, this.targetCount, (id) => id & 0xffff);
+        writeArgList(stream, this.params, this.paramCount, (value) => value | 0);
     }
 
     // Original: sub_426c60 at 0x426c60
@@ -153,28 +153,28 @@ export class CCommand extends CFactoryObject {
      * fill loop is skipped either way. Here `new Int16Array(negative)` throws a RangeError.
      */
     readFromStream(stream: CGameInput) {
-      this.issuingPlayerId = stream.readInt32() & 0xffff;
-      this.actorCount = stream.readInt16();
-      if (this.actorCount !== 0) {
-        this.actorIds = new Int16Array(this.actorCount);
-        for (let i = 0; i < this.actorCount; i++) {
-          this.actorIds[i] = stream.readInt32();
+        this.issuingPlayerId = stream.readInt32() & 0xffff;
+        this.actorCount = stream.readInt16();
+        if (this.actorCount !== 0) {
+            this.actorIds = new Int16Array(this.actorCount);
+            for (let i = 0; i < this.actorCount; i++) {
+                this.actorIds[i] = stream.readInt32();
+            }
         }
-      }
-      this.targetCount = stream.readInt16();
-      if (this.targetCount !== 0) {
-        this.targetIds = new Int16Array(this.targetCount);
-        for (let i = 0; i < this.targetCount; i++) {
-          this.targetIds[i] = stream.readInt32();
+        this.targetCount = stream.readInt16();
+        if (this.targetCount !== 0) {
+            this.targetIds = new Int16Array(this.targetCount);
+            for (let i = 0; i < this.targetCount; i++) {
+                this.targetIds[i] = stream.readInt32();
+            }
         }
-      }
-      this.paramCount = stream.readInt16();
-      if (this.paramCount !== 0) {
-        this.params = new Int32Array(this.paramCount);
-        for (let i = 0; i < this.paramCount; i++) {
-          this.params[i] = stream.readInt32();
+        this.paramCount = stream.readInt16();
+        if (this.paramCount !== 0) {
+            this.params = new Int32Array(this.paramCount);
+            for (let i = 0; i < this.paramCount; i++) {
+                this.params[i] = stream.readInt32();
+            }
         }
-      }
     }
 
     // Original: sub_426da4 at 0x426da4
@@ -185,64 +185,64 @@ export class CCommand extends CFactoryObject {
      * Returns 1 if valid, else 0.
      */
     validateCommand(): 0 | 1 {
-      const player = this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
-      if (!player) {
-        return 0;
-      }
-      if (!player.isAlive()) {
-        return 0;
-      }
-      if (this.actorIds !== 0) {
-        const count = this.actorCount;
+        const player = this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
+        if (!player) {
+            return 0;
+        }
+        if (!player.isAlive()) {
+            return 0;
+        }
+        if (this.actorIds !== 0) {
+            const count = this.actorCount;
+            for (let i = 0; i < count; i++) {
+                const actor = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
+                if (!actor) {
+                    return 0;
+                }
+                if (!actor.isAlive()) {
+                    return 0;
+                }
+                if (actor.getOwner() !== player) {
+                    return 0;
+                }
+            }
+        }
+        if (this.targetIds === 0) {
+            return 1;
+        }
+        const count = this.targetCount;
         for (let i = 0; i < count; i++) {
-          const actor = this.world.getObjectById(this.actorIds[i]) as CMapObject | 0;
-          if (!actor) {
-            return 0;
-          }
-          if (!actor.isAlive()) {
-            return 0;
-          }
-          if (actor.getOwner() !== player) {
-            return 0;
-          }
+            const target = this.world.getObjectById(this.targetIds[i]);
+            if (!target) {
+                return 0;
+            }
+            if (!target.isAlive()) {
+                return 0;
+            }
         }
-      }
-      if (this.targetIds === 0) {
         return 1;
-      }
-      const count = this.targetCount;
-      for (let i = 0; i < count; i++) {
-        const target = this.world.getObjectById(this.targetIds[i]);
-        if (!target) {
-          return 0;
-        }
-        if (!target.isAlive()) {
-          return 0;
-        }
-      }
-      return 1;
     }
 
     // Original: sub_426ea0 at 0x426ea0
     /** Sets list counts and allocates actor-id, target-id (int16) and param (int32) buffers. */
     allocArgLists(actorCount: number, targetCount: number, paramCount: number) {
-      const numActors = int16(actorCount);
-      const numTargets = int16(targetCount);
-      this.actorCount = numActors;
-      this.targetCount = numTargets;
-      const numParams = int16(paramCount);
-      this.paramCount = numParams;
-      if (numActors > 0) {
-        this.actorIds = new Int16Array(numActors);
-      }
-      if (numTargets > 0) {
-        this.targetIds = new Int16Array(numTargets);
-      }
-      const paramLen = int16(paramCount);
-      if (paramLen > 0) {
-        const buf = new Int32Array(paramLen);
-        this.params = buf;
-      }
+        const numActors = int16(actorCount);
+        const numTargets = int16(targetCount);
+        this.actorCount = numActors;
+        this.targetCount = numTargets;
+        const numParams = int16(paramCount);
+        this.paramCount = numParams;
+        if (numActors > 0) {
+            this.actorIds = new Int16Array(numActors);
+        }
+        if (numTargets > 0) {
+            this.targetIds = new Int16Array(numTargets);
+        }
+        const paramLen = int16(paramCount);
+        if (paramLen > 0) {
+            const buf = new Int32Array(paramLen);
+            this.params = buf;
+        }
     }
 
     // Element access to the argument lists (actorId, targetId, param and the setters below). A command only reads and
@@ -250,43 +250,43 @@ export class CCommand extends CFactoryObject {
 
     /** Actor id i. */
     actorId(i: number) {
-      return (this.actorIds as Int16Array)[i];
+        return (this.actorIds as Int16Array)[i];
     }
 
     /** Target id i. */
     targetId(i: number) {
-      return (this.targetIds as Int16Array)[i];
+        return (this.targetIds as Int16Array)[i];
     }
 
     /** Parameter i. */
     param(i: number) {
-      return (this.params as Int32Array)[i];
+        return (this.params as Int32Array)[i];
     }
 
     /** The setters store as the list's element type (int16 ids, int32 params). */
     setActorId(i: number, id: number) {
-      (this.actorIds as Int16Array)[i] = id;
+        (this.actorIds as Int16Array)[i] = id;
     }
 
     setTargetId(i: number, id: number) {
-      (this.targetIds as Int16Array)[i] = id;
+        (this.targetIds as Int16Array)[i] = id;
     }
 
     setParam(i: number, value: number) {
-      (this.params as Int32Array)[i] = value;
+        (this.params as Int32Array)[i] = value;
     }
 
     // Original: sub_426f10 at 0x426f10
     /** Looks up the issuing player object in the world by stored player id. */
     getIssuingPlayer() {
-      return this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
+        return this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
     }
 
     // Original: sub_426f24 at 0x426f24
     /** Removes the command from world table/scheduler, then finishes it. */
     cancelCommand(): void {
-      this.world.unregisterObject(this);
-      this.finishCommand();
+        this.world.unregisterObject(this);
+        this.finishCommand();
     }
 
     // Original: sub_426f40 at 0x426f40
@@ -294,7 +294,7 @@ export class CCommand extends CFactoryObject {
      * Completes the command: queues it on the world's delete queue (the unit orders also clear the actor's command).
      */
     finishCommand(): void {
-      this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
+        this.world.addToCategoryList(this, WORLD_LIST.DELETE_QUEUE);
     }
 
 }

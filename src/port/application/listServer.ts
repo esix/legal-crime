@@ -47,7 +47,6 @@ const licenceWindows = () => [
     },
 ];
 
-
 // Original: sub_419a92 at 0x419a92
 /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
 export function tickMenusAndNetwork(app: CApp): void {

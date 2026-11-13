@@ -11,14 +11,14 @@
 //   time = GetTickCount at enqueue, (x, y) = cursor position at enqueue (MSG.pt, never read by the game),
 //   key/ctrl/alt = KeyboardEvent.key and modifiers captured with a keyboard message (used only by
 //   TranslateMessage).
-import { H } from './state.ts';
-import { hostTickMs } from '../runtime/hosttime.ts';
-import { HTCLIENT, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_SETCURSOR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER } from '../runtime/winsdk.ts';
-import type { ChildWindow, Hwnd, LParam, QueuedMessage, TimerProc, WParam, WndProc } from './state.ts';
-import type { WinMsg } from '../port/structs.ts';
+import { H } from "./state.ts";
+import { hostTickMs } from "../runtime/hosttime.ts";
+import { HTCLIENT, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_SETCURSOR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER } from "../runtime/winsdk.ts";
+import type { ChildWindow, Hwnd, LParam, QueuedMessage, TimerProc, WParam, WndProc } from "./state.ts";
+import type { WinMsg } from "../port/structs.ts";
 
 // An input record before enqueueInput stamps its time and cursor position.
-export type InputRecord = Omit<QueuedMessage, 'time' | 'x' | 'y'> & Partial<Pick<QueuedMessage, 'time' | 'x' | 'y'>>;
+export type InputRecord = Omit<QueuedMessage, "time" | "x" | "y"> & Partial<Pick<QueuedMessage, "time" | "x" | "y">>;
 
 // ---- window send (SendMessage semantics) ----
 /**
@@ -50,7 +50,7 @@ export function wakeHost(): void {
 export function enqueuePosted(hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam): void {
     H.msgQueue.posted.push({
         hwnd, message, wParam, lParam, time: hostTickMs(), x: H.cursorPos.x, y: H.cursorPos.y,
-        key: '', ctrl: false, alt: false,
+        key: "", ctrl: false, alt: false,
     });
     wakeHost();
 }
@@ -75,7 +75,7 @@ export function enqueueInput(rec: InputRecord): void {
 
 // ---- timers: {hwnd, id, period, proc, nextDue, ready} (state.ts HostTimer), keyed by window and id ----
 function timerKey(hwnd: Hwnd, id: number): string {
-    return hwnd === 0 ? '0:' + (id >>> 0) : 'w' + hwnd.hostId + ':' + (id >>> 0);
+    return hwnd === 0 ? "0:" + (id >>> 0) : "w" + hwnd.hostId + ":" + (id >>> 0);
 }
 export function timerSet(hwnd: Hwnd, id: number, period: number, proc: TimerProc | 0): void {
     const now = hostTickMs();

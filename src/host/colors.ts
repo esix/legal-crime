@@ -17,11 +17,11 @@ function colorrefFromRgb565(p: number): number {
     return r | (g << 8) | (b << 16);
 }
 
-const hex2 = (v: number): string => v.toString(16).padStart(2, '0');
+const hex2 = (v: number): string => v.toString(16).padStart(2, "0");
 
 /** CSS colour of a COLORREF (the PALETTERGB flag byte 0x02 the game sets is ignored). */
 export function cssFromColorref(c: number): string {
-    return '#' + hex2(c & 0xff) + hex2((c >>> 8) & 0xff) + hex2((c >>> 16) & 0xff);
+    return "#" + hex2(c & 0xff) + hex2((c >>> 8) & 0xff) + hex2((c >>> 16) & 0xff);
 }
 
 /** CSS colour of an RGB565 value. */

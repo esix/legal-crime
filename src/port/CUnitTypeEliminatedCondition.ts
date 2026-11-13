@@ -14,36 +14,36 @@ export class CUnitTypeEliminatedCondition extends CVictoryCondition {
     // Original: sub_463ae0 at 0x463ae0
     /** Constructor (CUnitTypeEliminatedCondition). */
     initUnitTypeEliminatedCondition(ownerPlayer: CPlayer | 0, unitTypeId: number): this {
-      this.initVictoryCondition();
-      setClass(this, CUnitTypeEliminatedCondition);
-      this.player = ownerPlayer;
-      this.unitType = unitTypeId | 0;
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CUnitTypeEliminatedCondition);
+        this.player = ownerPlayer;
+        this.unitType = unitTypeId | 0;
+        return this;
     }
 
     // Original: sub_463b04 at 0x463b04
     /** Walks the world's unit list; returns 0 as soon as a living unit of the wanted type is found, else 1. */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(LIST_OP.FIRST, 0);
-      if (unit === 0) {
-        return 1;
-      }
-      while (unit !== 0) {
-        if ((unit.getUnitType() | 0) === this.unitType && unit.isAlive()) {
-          return 0;
+        const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
+        let unit = objList.seek(LIST_OP.FIRST, 0);
+        if (unit === 0) {
+            return 1;
         }
-        unit = objList.seek(LIST_OP.NEXT, 0);
-      }
-      return 1;
+        while (unit !== 0) {
+            if ((unit.getUnitType() | 0) === this.unitType && unit.isAlive()) {
+                return 0;
+            }
+            unit = objList.seek(LIST_OP.NEXT, 0);
+        }
+        return 1;
     }
 
     // Original: sub_463b74 at 0x463b74
     /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      if (this.player === player) {
-        return 1;
-      }
-      return 0;
+        if (this.player === player) {
+            return 1;
+        }
+        return 0;
     }
 }

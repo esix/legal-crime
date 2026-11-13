@@ -53,28 +53,28 @@ export class CPoliceRaidCommand extends CMovementCommand {
      * Used by the object factory.
      */
     initPoliceRaidCommandDefault(): this {
-      this.initMovementCommandDefault();
-      setClass(this, CPoliceRaidCommand);
-      return this;
+        this.initMovementCommandDefault();
+        setClass(this, CPoliceRaidCommand);
+        return this;
     }
 
     // Original: sub_445ca4 at 0x445ca4
     /** Constructor (CPoliceRaidCommand). */
     initPoliceRaidCommand(world: CWorld, target: CBusinessBuilding, payWithFavours: number): this {
-      this.initMovementCommand(world);
-      setClass(this, CPoliceRaidCommand);
-      this.allocArgLists(0, 1, 1);               // one target id, one param
-      this.destination = target;
-      this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
-      const id = target.getObjectId();
-      this.setTargetId(0, id);
-      this.setParam(0, payWithFavours);
-      return this;
+        this.initMovementCommand(world);
+        setClass(this, CPoliceRaidCommand);
+        this.allocArgLists(0, 1, 1);               // one target id, one param
+        this.destination = target;
+        this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
+        const id = target.getObjectId();
+        this.setTargetId(0, id);
+        this.setParam(0, payWithFavours);
+        return this;
     }
 
     // Original: sub_4304d0 at 0x4304d0
     getFactoryId() {
-      return FACTORY_ID.POLICE_RAID;
+        return FACTORY_ID.POLICE_RAID;
     }
 
     // Original: sub_445cf1 at 0x445cf1
@@ -83,7 +83,7 @@ export class CPoliceRaidCommand extends CMovementCommand {
      * below 10000.0f), or 0.
      */
     findNearestPoliceStation() {
-      return findNearestPoliceStation(this.world, this.raidTarget as CBusinessBuilding);
+        return findNearestPoliceStation(this.world, this.raidTarget as CBusinessBuilding);
     }
 
     // Original: sub_445d72 at 0x445d72
@@ -94,52 +94,52 @@ export class CPoliceRaidCommand extends CMovementCommand {
      * POLICE_RAID_EVENT.REROLL = reroll the business type and drive back to the police station.
      */
     onTimerEvent(eventCode: number) {
-      const code = int16(eventCode);
-      if (code === FACTORY_EVENT.EXECUTE) {
-        const target = this.world.getObjectById(this.targetId(0)) as CBusinessBuilding | 0;
-        this.destination = target;
-        if (!target) {
-          return 1;
+        const code = int16(eventCode);
+        if (code === FACTORY_EVENT.EXECUTE) {
+            const target = this.world.getObjectById(this.targetId(0)) as CBusinessBuilding | 0;
+            this.destination = target;
+            if (!target) {
+                return 1;
+            }
+            if (!target.isAlive()) {
+                return 1;
+            }
+            if (!this.payRaidFavours()) {
+                return 1;
+            }
+            if (this.param(0) !== 0) {
+                playGameSound(0x1d, 0);                    // slot 0x1d has no wave file, so this is silent
+            }
+            this.startRaid();
+            return super.onTimerEvent(eventCode);
         }
-        if (!target.isAlive()) {
-          return 1;
+        if (code === MOVEMENT_EVENT.STEP) {
+            return super.onTimerEvent(eventCode);
         }
-        if (!this.payRaidFavours()) {
-          return 1;
+        if (code === POLICE_RAID_EVENT.ARRIVED) {
+            stopGameSound(SOUND.POLICE_S);
+            const owner = (this.raidTarget as CBusinessBuilding).getOwner();
+            const localPlayer = this.world.getLocalPlayer();
+            if (owner === localPlayer) {
+                playGameSound(SOUND.POLICE_RAID, 0);
+                const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 0);   // "Cops raid your business !"
+                const pos = (this.raidTarget as CBusinessBuilding).getPosition();
+                postGameMessage(MESSAGE_KIND.WARNING, pos, msg);
+            }
+            const now = this.world.getGameTimeValue();
+            const interval = getMinutesPerHour();
+            const delay = Math.imul(interval, RAID_WAIT_HOURS);
+            scheduleFrom(this.world, this, POLICE_RAID_EVENT.REROLL, now, delay);
+            return 1;
         }
-        if (this.param(0) !== 0) {
-          playGameSound(0x1d, 0);                    // slot 0x1d has no wave file, so this is silent
+        if (code !== POLICE_RAID_EVENT.REROLL) {
+            return 1;
         }
-        this.startRaid();
+        (this.raidTarget as CBusinessBuilding).rerollBusinessType();
+        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
+        this.raidPhase = RAID_PHASE.RETURN;
+        (this.policeCar as CPoliceCar).setMinimapFlash(0);
         return super.onTimerEvent(eventCode);
-      }
-      if (code === MOVEMENT_EVENT.STEP) {
-        return super.onTimerEvent(eventCode);
-      }
-      if (code === POLICE_RAID_EVENT.ARRIVED) {
-        stopGameSound(SOUND.POLICE_S);
-        const owner = (this.raidTarget as CBusinessBuilding).getOwner();
-        const localPlayer = this.world.getLocalPlayer();
-        if (owner === localPlayer) {
-          playGameSound(SOUND.POLICE_RAID, 0);
-          const msg = G.stringTable.getString(TEXT_GROUP.POLICE_COMMANDS, 0);   // "Cops raid your business !"
-          const pos = (this.raidTarget as CBusinessBuilding).getPosition();
-          postGameMessage(MESSAGE_KIND.WARNING, pos, msg);
-        }
-        const now = this.world.getGameTimeValue();
-        const interval = getMinutesPerHour();
-        const delay = Math.imul(interval, RAID_WAIT_HOURS);
-        scheduleFrom(this.world, this, POLICE_RAID_EVENT.REROLL, now, delay);
-        return 1;
-      }
-      if (code !== POLICE_RAID_EVENT.REROLL) {
-        return 1;
-      }
-      (this.raidTarget as CBusinessBuilding).rerollBusinessType();
-      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(this.policeStation as CPoliceStation);
-      this.raidPhase = RAID_PHASE.RETURN;
-      (this.policeCar as CPoliceCar).setMinimapFlash(0);
-      return super.onTimerEvent(eventCode);
     }
 
     /**
@@ -148,23 +148,23 @@ export class CPoliceRaidCommand extends CMovementCommand {
      * Split from: CPoliceRaidCommand.onTimerEvent (sub_445d72), the FACTORY_EVENT.EXECUTE case.
      */
     private payRaidFavours(): boolean {
-      if (this.param(0) !== 0) {
-        const district = (this.destination as CBusinessBuilding).getDistrictClass();
-        const bizType = (this.destination as CBusinessBuilding).getBusinessType();
-        const tier = getBusinessValueTier(bizType);
-        const player = this.getIssuingPlayer();
-        if (!player) {
-          return false;
+        if (this.param(0) !== 0) {
+            const district = (this.destination as CBusinessBuilding).getDistrictClass();
+            const bizType = (this.destination as CBusinessBuilding).getBusinessType();
+            const tier = getBusinessValueTier(bizType);
+            const player = this.getIssuingPlayer();
+            if (!player) {
+                return false;
+            }
+            // The rung of the district class and tier read above, if any (the original tests each district and tier in
+            // turn, the slums as district < MIDDLE_CLASS unsigned; at most one test matches). Unlike the button's
+            // findFavourLadderStep walk, the district and tier are read once, before the issuing player.
+            const step = RAID_FAVOURS.find((rung) => rung.districtClass === district && rung.tier === tier);
+            if (step !== undefined && !player.spendFavoursFor(step.favour)) {
+                return false;
+            }
         }
-        // The rung of the district class and tier read above, if any (the original tests each district and tier in
-        // turn, the slums as district < MIDDLE_CLASS unsigned; at most one test matches). Unlike the button's
-        // findFavourLadderStep walk, the district and tier are read once, before the issuing player.
-        const step = RAID_FAVOURS.find((rung) => rung.districtClass === district && rung.tier === tier);
-        if (step !== undefined && !player.spendFavoursFor(step.favour)) {
-          return false;
-        }
-      }
-      return true;
+        return true;
     }
 
     /**
@@ -173,34 +173,34 @@ export class CPoliceRaidCommand extends CMovementCommand {
      * Split from: CPoliceRaidCommand.onTimerEvent (sub_445d72), the FACTORY_EVENT.EXECUTE case.
      */
     private startRaid() {
-      const business = this.destination as CBusinessBuilding;
-      this.raidTarget = business;
-      this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);
-      this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
-      // The original assumes a station exists; with none, the next call throws.
-      const station = this.findNearestPoliceStation() as CPoliceStation;
-      this.policeStation = station;
-      const spawnRoad = this.world.findFreeUnrestrictedRoadCellNearObject(station);
-      const car = new CPoliceCar().initPoliceCar(this.world, spawnRoad);
-      this.policeCar = car;
-      this.world.registerObject(car);
-      (this.policeCar as CPoliceCar).setMinimapFlash(1);
-      playGameSound(SOUND.POLICE_S, 1);
-      this.actor = this.policeCar;
+        const business = this.destination as CBusinessBuilding;
+        this.raidTarget = business;
+        this.destination = this.world.findFreeUnrestrictedRoadCellNearObject(business);
+        this.raidPhase = RAID_PHASE.DRIVE_TO_TARGET;
+        // The original assumes a station exists; with none, the next call throws.
+        const station = this.findNearestPoliceStation() as CPoliceStation;
+        this.policeStation = station;
+        const spawnRoad = this.world.findFreeUnrestrictedRoadCellNearObject(station);
+        const car = new CPoliceCar().initPoliceCar(this.world, spawnRoad);
+        this.policeCar = car;
+        this.world.registerObject(car);
+        (this.policeCar as CPoliceCar).setMinimapFlash(1);
+        playGameSound(SOUND.POLICE_S, 1);
+        this.actor = this.policeCar;
     }
 
     // Original: sub_446060 at 0x446060
     /** Arrival hook: at the target schedules POLICE_RAID_EVENT.ARRIVED; else finishes and removes the police car. */
     finishCommand() {
-      if (this.raidPhase === RAID_PHASE.DRIVE_TO_TARGET) {
-        this.raidPhase = RAID_PHASE.AT_TARGET;
-        const now = this.world.getGameTimeValue();
-        this.world.scheduleEvent(this, POLICE_RAID_EVENT.ARRIVED, now >>> 0);
-        return;
-      }
-      super.finishCommand();
-      this.world.unregisterObject(this.policeCar as CPoliceCar);
-      this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
+        if (this.raidPhase === RAID_PHASE.DRIVE_TO_TARGET) {
+            this.raidPhase = RAID_PHASE.AT_TARGET;
+            const now = this.world.getGameTimeValue();
+            this.world.scheduleEvent(this, POLICE_RAID_EVENT.ARRIVED, now >>> 0);
+            return;
+        }
+        super.finishCommand();
+        this.world.unregisterObject(this.policeCar as CPoliceCar);
+        this.world.addToCategoryList(this.policeCar as CPoliceCar, WORLD_LIST.DELETE_QUEUE);
     }
 }
 

@@ -29,18 +29,18 @@ export class CTileSet {
     // Original: sub_437693 at 0x437693
     /** Constructor (CTileSet): zeroes the tile set, frame max 1, colour key 0xf2. */
     initTileSet(): this {
-      this.imageSurfaces = 0;
-      this.imageCount = 0;
-      this.tiles = 0;
-      this.tileCount = 0;
-      this.globalFrame = 0;
-      this.maxFrameCount = 1;
-      this.clipLeft = 0;
-      this.clipTop = 0;
-      this.clipRight = 0;
-      this.clipBottom = 0;
-      this.colorKey = 0xf2;
-      return this;
+        this.imageSurfaces = 0;
+        this.imageCount = 0;
+        this.tiles = 0;
+        this.tileCount = 0;
+        this.globalFrame = 0;
+        this.maxFrameCount = 1;
+        this.clipLeft = 0;
+        this.clipTop = 0;
+        this.clipRight = 0;
+        this.clipBottom = 0;
+        this.colorKey = 0xf2;
+        return this;
     }
 
     // Original: sub_4376c3 at 0x4376c3
@@ -50,44 +50,44 @@ export class CTileSet {
      * operator delete is a no-op shim and the freed pointers stay in the object.
      */
     destroyTileSet(): void {
-      const tiles = this.tiles;
-      if (tiles !== 0) {
-        for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {
-          const tile = tiles[i];
-          if (tile !== 0) {
-            tile.destroyTile();
-            crtOperatorDelete(tiles[i]);
-          }
+        const tiles = this.tiles;
+        if (tiles !== 0) {
+            for (let i = 0; this.tileCount > i; i = (i + 1) | 0) {
+                const tile = tiles[i];
+                if (tile !== 0) {
+                    tile.destroyTile();
+                    crtOperatorDelete(tiles[i]);
+                }
+            }
+            crtOperatorDelete(this.tiles);
         }
-        crtOperatorDelete(this.tiles);
-      }
-      if (this.imageSurfaces !== 0) {
-        crtOperatorDelete(this.imageSurfaces);
-      }
+        if (this.imageSurfaces !== 0) {
+            crtOperatorDelete(this.imageSurfaces);
+        }
     }
 
     // Original: sub_414ca0 at 0x414ca0
     /** Advances the global animation frame modulo the max frame count. */
     advanceGlobalFrame() {
-      const next = (this.globalFrame + 1) | 0;
-      // signed remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only raises it)
-      this.globalFrame = next % this.maxFrameCount;
+        const next = (this.globalFrame + 1) | 0;
+        // signed remainder (maxFrameCount is never 0: the constructor sets 1 and loadTileFile only raises it)
+        this.globalFrame = next % this.maxFrameCount;
     }
 
     // Original: sub_414d10 at 0x414d10
     /** Sets the sprite clipping rectangle (left, top, right, bottom). */
     setClipRect(left: number, top: number, right: number, bottom: number) {
-      this.clipLeft = left | 0;
-      this.clipTop = top | 0;
-      this.clipRight = right | 0;
-      this.clipBottom = bottom | 0;
+        this.clipLeft = left | 0;
+        this.clipTop = top | 0;
+        this.clipRight = right | 0;
+        this.clipBottom = bottom | 0;
     }
 
     // Original: sub_414e30 at 0x414e30
     /** Sets the colour-key palette index byte used for transparency. */
     setColorKey(colorKey: number) {
-      const keyByte = colorKey & 0xff;
-      this.colorKey = keyByte;
+        const keyByte = colorKey & 0xff;
+        this.colorKey = keyByte;
     }
 
     // Original: sub_437780 at 0x437780
@@ -97,83 +97,83 @@ export class CTileSet {
      * Clips against the clip rectangle and draws onto the app's back buffer.
      */
     drawSprite(tileIndex: number, centerX: number, bottomY: number, frame: number) {
-      let destX = centerX | 0;
-      let destY = bottomY | 0;
-      let frameIndex = frame | 0;
-      // source RECT: left, top, right, bottom
-      const rect = new Rect();               // every field is written before drawSurface reads it
-      const backBuffer = G.app.getBackBuffer() as Surface;
-      const tileObj = (this.tiles as (CTile | 0)[])[tileIndex] as CTile;
-      const srcSurface = (this.imageSurfaces as (Surface | 0)[])[tileObj.getImageIndex()];
-      if (frameIndex === -1) {
-        rect.left = tileObj.getFrameX(this.globalFrame);
-        rect.right = (tileObj.getWidth() + rect.left) | 0;
-        rect.top = tileObj.getFrameY(this.globalFrame);
-        rect.bottom = (tileObj.getHeight() + rect.top) | 0;
-      } else {
-        if (!(tileObj.getFrameCount() > frameIndex)) {
-          frameIndex = 0;
+        let destX = centerX | 0;
+        let destY = bottomY | 0;
+        let frameIndex = frame | 0;
+        // source RECT: left, top, right, bottom
+        const rect = new Rect();               // every field is written before drawSurface reads it
+        const backBuffer = G.app.getBackBuffer() as Surface;
+        const tileObj = (this.tiles as (CTile | 0)[])[tileIndex] as CTile;
+        const srcSurface = (this.imageSurfaces as (Surface | 0)[])[tileObj.getImageIndex()];
+        if (frameIndex === -1) {
+            rect.left = tileObj.getFrameX(this.globalFrame);
+            rect.right = (tileObj.getWidth() + rect.left) | 0;
+            rect.top = tileObj.getFrameY(this.globalFrame);
+            rect.bottom = (tileObj.getHeight() + rect.top) | 0;
+        } else {
+            if (!(tileObj.getFrameCount() > frameIndex)) {
+                frameIndex = 0;
+            }
+            rect.left = tileObj.getFrameX(frameIndex);
+            rect.right = (tileObj.getWidth() + rect.left) | 0;
+            rect.top = tileObj.getFrameY(frameIndex);
+            rect.bottom = (tileObj.getHeight() + rect.top) | 0;
         }
-        rect.left = tileObj.getFrameX(frameIndex);
-        rect.right = (tileObj.getWidth() + rect.left) | 0;
-        rect.top = tileObj.getFrameY(frameIndex);
-        rect.bottom = (tileObj.getHeight() + rect.top) | 0;
-      }
-      const width = tileObj.getWidth();
-      // x -= width / 2, signed, toward zero
-      destX = (destX - ((width / 2) | 0)) | 0;
-      const height = tileObj.getHeight();
-      destY = (destY - height) | 0;
-      if (this.clipRight < destX) {
-        return;
-      }
-      const spriteRight = (tileObj.getWidth() + destX) | 0;
-      if (spriteRight < this.clipLeft) {
-        return;
-      }
-      if (this.clipBottom < destY) {
-        return;
-      }
-      const spriteBottom = (tileObj.getHeight() + destY) | 0;
-      if (spriteBottom < this.clipTop) {
-        return;
-      }
-      const clipLeft = this.clipLeft;
-      if (clipLeft > destX) {
-        const cut = (clipLeft - destX) | 0;
-        destX = (destX + cut) | 0;
-        rect.left = (rect.left + cut) | 0;
-      }
-      const drawRight = (((rect.right - rect.left) | 0) + destX) | 0;
-      const clipRight = this.clipRight;
-      if (drawRight > clipRight) {
-        rect.right = (rect.right - ((drawRight - clipRight) | 0)) | 0;
-      }
-      const clipTop = this.clipTop;
-      if (clipTop > destY) {
-        const cut = (clipTop - destY) | 0;
-        destY = (destY + cut) | 0;
-        rect.top = (rect.top + cut) | 0;
-      }
-      const drawBottom = (((rect.bottom - rect.top) | 0) + destY) | 0;
-      const clipBottom = this.clipBottom;
-      if (drawBottom > clipBottom) {
-        rect.bottom = (rect.bottom - ((drawBottom - clipBottom) | 0)) | 0;
-      }
-      backBuffer.drawSurface(srcSurface, rect, destX, destY);
+        const width = tileObj.getWidth();
+        // x -= width / 2, signed, toward zero
+        destX = (destX - ((width / 2) | 0)) | 0;
+        const height = tileObj.getHeight();
+        destY = (destY - height) | 0;
+        if (this.clipRight < destX) {
+            return;
+        }
+        const spriteRight = (tileObj.getWidth() + destX) | 0;
+        if (spriteRight < this.clipLeft) {
+            return;
+        }
+        if (this.clipBottom < destY) {
+            return;
+        }
+        const spriteBottom = (tileObj.getHeight() + destY) | 0;
+        if (spriteBottom < this.clipTop) {
+            return;
+        }
+        const clipLeft = this.clipLeft;
+        if (clipLeft > destX) {
+            const cut = (clipLeft - destX) | 0;
+            destX = (destX + cut) | 0;
+            rect.left = (rect.left + cut) | 0;
+        }
+        const drawRight = (((rect.right - rect.left) | 0) + destX) | 0;
+        const clipRight = this.clipRight;
+        if (drawRight > clipRight) {
+            rect.right = (rect.right - ((drawRight - clipRight) | 0)) | 0;
+        }
+        const clipTop = this.clipTop;
+        if (clipTop > destY) {
+            const cut = (clipTop - destY) | 0;
+            destY = (destY + cut) | 0;
+            rect.top = (rect.top + cut) | 0;
+        }
+        const drawBottom = (((rect.bottom - rect.top) | 0) + destY) | 0;
+        const clipBottom = this.clipBottom;
+        if (drawBottom > clipBottom) {
+            rect.bottom = (rect.bottom - ((drawBottom - clipBottom) | 0)) | 0;
+        }
+        backBuffer.drawSurface(srcSurface, rect, destX, destY);
     }
 
     // Original: sub_437910 at 0x437910
     /** Returns a tile's frame count, logging and using tile 0 if the index is out of range. */
     getTileFrameCount(tileIndex: number) {
-      let index = tileIndex | 0;
-      const count = this.tileCount;
-      if (count <= index) {
-        appendErrorLog("Too big icon number", index);
-        appendErrorLog("Max icon number", this.tileCount);
-        index = 0;
-      }
-      return ((this.tiles as (CTile | 0)[])[index] as CTile).getFrameCount();
+        let index = tileIndex | 0;
+        const count = this.tileCount;
+        if (count <= index) {
+            appendErrorLog("Too big icon number", index);
+            appendErrorLog("Max icon number", this.tileCount);
+            index = 0;
+        }
+        return ((this.tiles as (CTile | 0)[])[index] as CTile).getFrameCount();
     }
 
     // Original: sub_437950 at 0x437950
@@ -185,77 +185,77 @@ export class CTileSet {
      * line number.
      */
     loadTileFile(fileName: string) {
-      const file = TextFile.open(fileName);
-      if (!file) {
-        appendErrorLog(format("File %s do not open!", fileName), 0);
-        return 1;
-      }
-      const fail = (code: number, message: string, lineNo: number) => {
+        const file = TextFile.open(fileName);
+        if (!file) {
+            appendErrorLog(format("File %s do not open!", fileName), 0);
+            return 1;
+        }
+        const fail = (code: number, message: string, lineNo: number) => {
+            file.close();
+            appendErrorLog(message, lineNo);
+            return code;
+        };
+        let line = file.readLine(1000);
+        if (line === null) {
+            return fail(2, "Can't read first line (image count)!", 0);
+        }
+        this.imageCount = atol(line) | 0;
+        if (this.imageCount < 1) {
+            return fail(3, format("Image count is wrong (%ld)!", this.imageCount), 0);
+        }
+        this.imageSurfaces = new Array(this.imageCount).fill(0);
+        let lineNo = 1;
+        for (let i = 0; i < this.imageCount; i++) {
+            line = file.readLine(1000);
+            if (line === null) {
+                return fail(5, "Can't read line!", lineNo);
+            }
+            if (line.length < 7) {
+                return fail(6, "Line is too short!", lineNo);
+            }
+            const name = nextToken(line, 0);
+            if (name === null) {
+                return fail(7, "Can't find file name!", lineNo);
+            }
+            const surface = loadPictureSurface("Pics\\" + name.token);
+            if (surface === 0) {
+                appendErrorLog("Couldn't load surface", 0);   // the file is left open, as in the original
+                return 9;
+            }
+            this.imageSurfaces[i] = surface;
+            lineNo++;
+        }
+        line = file.readLine(1000);
+        if (line === null) {
+            return fail(2, "Can't read tile count!", lineNo);
+        }
+        this.tileCount = atoi(line) | 0;
+        if (this.tileCount < 2) {
+            return fail(0xa, format("Tile count is wrong (%ld)!", this.tileCount), lineNo);
+        }
+        this.tiles = new Array(this.tileCount).fill(0);
+        lineNo++;
+        for (let i = 0; i < this.tileCount; i++) {
+            line = file.readLine(1000);
+            if (line === null) {
+                return fail(0xc, "Can't read tile line!", lineNo);
+            }
+            if (line.length < 12) {
+                return fail(0xd, "Tile line is too short!", lineNo);
+            }
+            const tile = new CTile().initTile();
+            this.tiles[i] = tile;
+            const parseErr = tile.parseTileLine(line);
+            if (parseErr !== 0) {
+                return fail(0xf, format("Tile loading failed (%ld)!", parseErr), lineNo);
+            }
+            if (tile.getFrameCount() > this.maxFrameCount) {
+                this.maxFrameCount = tile.getFrameCount();
+            }
+            lineNo++;
+        }
         file.close();
-        appendErrorLog(message, lineNo);
-        return code;
-      };
-      let line = file.readLine(1000);
-      if (line === null) {
-        return fail(2, "Can't read first line (image count)!", 0);
-      }
-      this.imageCount = atol(line) | 0;
-      if (this.imageCount < 1) {
-        return fail(3, format("Image count is wrong (%ld)!", this.imageCount), 0);
-      }
-      this.imageSurfaces = new Array(this.imageCount).fill(0);
-      let lineNo = 1;
-      for (let i = 0; i < this.imageCount; i++) {
-        line = file.readLine(1000);
-        if (line === null) {
-          return fail(5, "Can't read line!", lineNo);
-        }
-        if (line.length < 7) {
-          return fail(6, "Line is too short!", lineNo);
-        }
-        const name = nextToken(line, 0);
-        if (name === null) {
-          return fail(7, "Can't find file name!", lineNo);
-        }
-        const surface = loadPictureSurface("Pics\\" + name.token);
-        if (surface === 0) {
-          appendErrorLog("Couldn't load surface", 0);   // the file is left open, as in the original
-          return 9;
-        }
-        this.imageSurfaces[i] = surface;
-        lineNo++;
-      }
-      line = file.readLine(1000);
-      if (line === null) {
-        return fail(2, "Can't read tile count!", lineNo);
-      }
-      this.tileCount = atoi(line) | 0;
-      if (this.tileCount < 2) {
-        return fail(0xa, format("Tile count is wrong (%ld)!", this.tileCount), lineNo);
-      }
-      this.tiles = new Array(this.tileCount).fill(0);
-      lineNo++;
-      for (let i = 0; i < this.tileCount; i++) {
-        line = file.readLine(1000);
-        if (line === null) {
-          return fail(0xc, "Can't read tile line!", lineNo);
-        }
-        if (line.length < 12) {
-          return fail(0xd, "Tile line is too short!", lineNo);
-        }
-        const tile = new CTile().initTile();
-        this.tiles[i] = tile;
-        const parseErr = tile.parseTileLine(line);
-        if (parseErr !== 0) {
-          return fail(0xf, format("Tile loading failed (%ld)!", parseErr), lineNo);
-        }
-        if (tile.getFrameCount() > this.maxFrameCount) {
-          this.maxFrameCount = tile.getFrameCount();
-        }
-        lineNo++;
-      }
-      file.close();
-      return 0;
+        return 0;
     }
 
     // Original: sub_438085 at 0x438085
@@ -267,42 +267,42 @@ export class CTileSet {
      * success or an error code (1, 2, 5..8).
      */
     reloadTileImages(fileName: string) {
-      const file = TextFile.open(fileName);
-      if (!file) {
-        appendErrorLog(format("File %s do not open!", fileName), 0);
-        return 1;
-      }
-      const fail = (code: number, message: string, lineNo: number) => {
+        const file = TextFile.open(fileName);
+        if (!file) {
+            appendErrorLog(format("File %s do not open!", fileName), 0);
+            return 1;
+        }
+        const fail = (code: number, message: string, lineNo: number) => {
+            file.close();
+            appendErrorLog(message, lineNo);
+            return code;
+        };
+        if (file.readLine(1000) === null) {
+            return fail(2, "Can't read first line (image count)!", 0);
+        }
+        let lineNo = 1;
+        for (let i = 0; i < this.imageCount; i++) {
+            const line = file.readLine(1000);
+            if (line === null) {
+                return fail(5, "Can't read line!", lineNo);
+            }
+            if (line.length < 7) {
+                return fail(6, "Line is too short!", lineNo);
+            }
+            const name = nextToken(line, 0);
+            if (name === null) {
+                return fail(7, "Can't find file name!", lineNo);
+            }
+            const path = "Pics\\" + name.token;
+            const surface = loadPictureSurface(path);
+            if (surface === 0) {
+                return fail(8, format("Image load failed (%s)!", path), lineNo);
+            }
+            (this.imageSurfaces as (Surface | 0)[])[i] = surface;   // the array of the first load
+            lineNo++;
+        }
         file.close();
-        appendErrorLog(message, lineNo);
-        return code;
-      };
-      if (file.readLine(1000) === null) {
-        return fail(2, "Can't read first line (image count)!", 0);
-      }
-      let lineNo = 1;
-      for (let i = 0; i < this.imageCount; i++) {
-        const line = file.readLine(1000);
-        if (line === null) {
-          return fail(5, "Can't read line!", lineNo);
-        }
-        if (line.length < 7) {
-          return fail(6, "Line is too short!", lineNo);
-        }
-        const name = nextToken(line, 0);
-        if (name === null) {
-          return fail(7, "Can't find file name!", lineNo);
-        }
-        const path = "Pics\\" + name.token;
-        const surface = loadPictureSurface(path);
-        if (surface === 0) {
-          return fail(8, format("Image load failed (%s)!", path), lineNo);
-        }
-        (this.imageSurfaces as (Surface | 0)[])[i] = surface;   // the array of the first load
-        lineNo++;
-      }
-      file.close();
-      return 0;
+        return 0;
     }
 }
 

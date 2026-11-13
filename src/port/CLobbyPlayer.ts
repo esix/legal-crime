@@ -47,11 +47,11 @@ export class CLobbyPlayer extends CRefItem {
     // Original: sub_45fce0 at 0x45fce0
     /** Deleting destructor (CLobbyPlayer). */
     destroy(flags: number) {
-            setClass(this, CLobbyPlayer);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CLobbyPlayer);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 

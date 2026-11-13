@@ -14,11 +14,11 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
     // Original: sub_4638a6 at 0x4638a6
     /** Constructor (CCaptureInDistrictCondition). */
     initCaptureInDistrictCondition(ownerPlayer: CPlayer | 0, district: number): this {
-      this.initVictoryCondition();
-      setClass(this, CCaptureInDistrictCondition);
-      this.player = ownerPlayer;
-      this.districtClass = district | 0;
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CCaptureInDistrictCondition);
+        this.player = ownerPlayer;
+        this.districtClass = district | 0;
+        return this;
     }
 
     // Original: sub_4638d0 at 0x4638d0
@@ -27,30 +27,30 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
      * illegal kind is neither LEGAL nor SUPPORT and whose district class matches; else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let obj = objList.seek(LIST_OP.FIRST, 0);
-      if (obj === 0) {
-        return 0;
-      }
-      while (obj !== 0) {
-        if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
-          if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
+        const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
+        let obj = objList.seek(LIST_OP.FIRST, 0);
+        if (obj === 0) {
+            return 0;
+        }
+        while (obj !== 0) {
+            if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
+                if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
               ((obj as CBusinessBuilding).getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT &&
               (obj.getDistrictClass() | 0) === this.districtClass) {
-            return 1;
-          }
+                    return 1;
+                }
+            }
+            obj = objList.seek(LIST_OP.NEXT, 0);
         }
-        obj = objList.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
+        return 0;
     }
 
     // Original: sub_463960 at 0x463960
     /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      if (this.player === player) {
-        return 1;
-      }
-      return 0;
+        if (this.player === player) {
+            return 1;
+        }
+        return 0;
     }
 }

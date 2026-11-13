@@ -47,11 +47,11 @@ export class CCDAudio {
      * Called from the static initializer constructCDAudioGlobal.
      */
     initCDAudio(): this {
-      setClass(this, CCDAudio);
-      this.isDeviceOpen = 0;
-      this.currentTrack = 2;
-      this.trackCount = 14;
-      return this;
+        setClass(this, CCDAudio);
+        this.isDeviceOpen = 0;
+        this.currentTrack = 2;
+        this.trackCount = 14;
+        return this;
     }
 
     // Original: sub_460868 at 0x460868
@@ -61,11 +61,11 @@ export class CCDAudio {
      * Called by the atexit callback destroyCdAudioAtExit.
      */
     destroy() {
-      setClass(this, CCDAudio);
-      if (this.isDeviceOpen !== 0) {
-        mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
-      }
-      return;
+        setClass(this, CCDAudio);
+        if (this.isDeviceOpen !== 0) {
+            mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
+        }
+        return;
     }
 
     // Original: sub_460990 at 0x460990
@@ -76,23 +76,23 @@ export class CCDAudio {
      * Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).
      */
     play(unused: number): 0 | 1 {
-      if (this.isDeviceOpen === 0) {
+        if (this.isDeviceOpen === 0) {
+            return 0;
+        }
+        const playParms = new Uint8Array(0xc); // MCI_PLAY_PARMS
+        wr32(playParms, 4, 0);                                            // dwFrom
+        wr32(playParms, 8, 0);                                            // dwTo
+        wr32(playParms, 4, byteN(this.currentTrack, 0));                  // dwFrom = TMSF track
+        wr32(playParms, 8, (byteN(this.currentTrack, 0) + 1) & 0xff);     // dwTo = next track
+        // dwCallback = the main HWND. Divergence: a host window is an object, so the bytes written are 0 (the host's CD
+        // audio fails at MCI_OPEN, so this is not reached).
+        wr32(playParms, 0, G.mainWindow as unknown as number);
+        const err = mciSendCommandA(this.deviceId, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, playParms);
+        if (err === 0) {
+            return 1;
+        }
+        mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
         return 0;
-      }
-      const playParms = new Uint8Array(0xc); // MCI_PLAY_PARMS
-      wr32(playParms, 4, 0);                                            // dwFrom
-      wr32(playParms, 8, 0);                                            // dwTo
-      wr32(playParms, 4, byteN(this.currentTrack, 0));                  // dwFrom = TMSF track
-      wr32(playParms, 8, (byteN(this.currentTrack, 0) + 1) & 0xff);     // dwTo = next track
-      // dwCallback = the main HWND. Divergence: a host window is an object, so the bytes written are 0 (the host's CD
-      // audio fails at MCI_OPEN, so this is not reached).
-      wr32(playParms, 0, G.mainWindow as unknown as number);
-      const err = mciSendCommandA(this.deviceId, MCI_PLAY, MCI_NOTIFY | MCI_FROM | MCI_TO, playParms);
-      if (err === 0) {
-        return 1;
-      }
-      mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
-      return 0;
     }
 
     // Original: sub_460a91 at 0x460a91
@@ -103,15 +103,15 @@ export class CCDAudio {
      * closes the device and returns 0. Returns 0 if the device was never opened.
      */
     stop(): 0 | 1 {
-      if (this.isDeviceOpen === 0) {
+        if (this.isDeviceOpen === 0) {
+            return 0;
+        }
+        const err = mciSendCommandA(this.deviceId, MCI_STOP, 0, 0);
+        if (err === 0) {
+            return 1;
+        }
+        mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
         return 0;
-      }
-      const err = mciSendCommandA(this.deviceId, MCI_STOP, 0, 0);
-      if (err === 0) {
-        return 1;
-      }
-      mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
-      return 0;
     }
 
     // Original: sub_460890 at 0x460890
@@ -121,39 +121,39 @@ export class CCDAudio {
      * Called during app window init. Returns 1 on success, 0 on failure.
      */
     openDevice(): 0 | 1 {
-      // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
-      // in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
-      // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
-      const openParms = { deviceId: 0, deviceType: "cdaudio" }; // MCI_OPEN_PARMS
-      let err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE, openParms);
-      if (err !== 0) {
-        return 0;
-      }
-      this.deviceId = openParms.deviceId >>> 0;
-      // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags
-      // 0x400 (MCI_SET_TIME_FORMAT) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
-      const setParms = new Uint8Array(0xc); // MCI_SET_PARMS
-      wr32(setParms, 4, MCI_FORMAT_TMSF);   // dwTimeFormat
-      err = mciSendCommandA(this.deviceId, MCI_SET, MCI_SET_TIME_FORMAT, setParms);
-      if (err === 0) {
+        // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
+        // in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
+        // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
+        const openParms = { deviceId: 0, deviceType: "cdaudio" }; // MCI_OPEN_PARMS
+        let err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE, openParms);
+        if (err !== 0) {
+            return 0;
+        }
+        this.deviceId = openParms.deviceId >>> 0;
+        // MCI_SET_PARMS.dwCallback (+0x0) and dwAudio (+0x8) are never written (stack garbage) and never read: flags
+        // 0x400 (MCI_SET_TIME_FORMAT) only, no MCI_NOTIFY (0x1) or MCI_SET_AUDIO (0x800). Kept as 0.
+        const setParms = new Uint8Array(0xc); // MCI_SET_PARMS
+        wr32(setParms, 4, MCI_FORMAT_TMSF);   // dwTimeFormat
+        err = mciSendCommandA(this.deviceId, MCI_SET, MCI_SET_TIME_FORMAT, setParms);
+        if (err === 0) {
         // MCI_STATUS_PARMS.dwCallback (+0x0) and dwTrack (+0xc) are never written (stack garbage) and never read: flags
         // 0x100 (MCI_STATUS_ITEM) only, no MCI_NOTIFY (0x1) or MCI_TRACK (0x10). Kept as 0.
-        const statusParms = new Uint8Array(0x10); // MCI_STATUS_PARMS
-        wr32(statusParms, 8, MCI_STATUS_NUMBER_OF_TRACKS);   // dwItem
-        err = mciSendCommandA(this.deviceId, MCI_STATUS, MCI_STATUS_ITEM, statusParms);
-        if (err === 0) {
-          let trackCount = rd32(statusParms, 4);   // dwReturn
-          this.trackCount = trackCount | 0;   // raw track count
-          if (trackCount >= MAX_TRACK_COUNT) {
-            trackCount = MAX_TRACK_COUNT;
-          }
-          this.trackCount = trackCount | 0;
-          this.isDeviceOpen = 1;
-          return 1;
+            const statusParms = new Uint8Array(0x10); // MCI_STATUS_PARMS
+            wr32(statusParms, 8, MCI_STATUS_NUMBER_OF_TRACKS);   // dwItem
+            err = mciSendCommandA(this.deviceId, MCI_STATUS, MCI_STATUS_ITEM, statusParms);
+            if (err === 0) {
+                let trackCount = rd32(statusParms, 4);   // dwReturn
+                this.trackCount = trackCount | 0;   // raw track count
+                if (trackCount >= MAX_TRACK_COUNT) {
+                    trackCount = MAX_TRACK_COUNT;
+                }
+                this.trackCount = trackCount | 0;
+                this.isDeviceOpen = 1;
+                return 1;
+            }
         }
-      }
-      mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
-      return 0;
+        mciSendCommandA(this.deviceId, MCI_CLOSE, 0, 0);
+        return 0;
     }
 
     // Original: sub_460950 at 0x460950
@@ -163,31 +163,31 @@ export class CCDAudio {
      * Called from setMusicMode.
      */
     pickNextTrack() {
-      const mode = this.musicMode;
-      if (mode === MUSIC_MODE.VICTORY) {
-        this.currentTrack = 2;
-      } else if (this.trackCount < 2) {
-        this.currentTrack = 1;
-      } else {
-        const ticks = clock();       // CRT clock
-        const range = (this.trackCount - 1) | 0;
-        const roll = ticks % range;
-        this.currentTrack = (roll + 1) | 0;
-      }
+        const mode = this.musicMode;
+        if (mode === MUSIC_MODE.VICTORY) {
+            this.currentTrack = 2;
+        } else if (this.trackCount < 2) {
+            this.currentTrack = 1;
+        } else {
+            const ticks = clock();       // CRT clock
+            const range = (this.trackCount - 1) | 0;
+            const roll = ticks % range;
+            this.currentTrack = (roll + 1) | 0;
+        }
     }
 
     // Original: sub_460a10 at 0x460a10
     /** Stores the music mode (MUSIC_MODE); if restart, stops and plays a newly picked track when music is on. */
     setMusicMode(mode: number, restart: number) {
-      this.musicMode = mode | 0;
-      if (restart === 0) {
-        return;
-      }
-      this.stop();
-      if (this.musicLevel > 0) {
-        this.pickNextTrack();
-        this.play(0);
-      }
+        this.musicMode = mode | 0;
+        if (restart === 0) {
+            return;
+        }
+        this.stop();
+        if (this.musicLevel > 0) {
+            this.pickNextTrack();
+            this.play(0);
+        }
     }
 
     // Original: sub_460a44 at 0x460a44
@@ -198,22 +198,22 @@ export class CCDAudio {
      * dispatches levels 1..14 through a jump table whose 15 entries all exit).
      */
     setMusicLevel(level: number) {
-      const newLevel = level | 0;
-      if (newLevel === 0) {
+        const newLevel = level | 0;
+        if (newLevel === 0) {
+            this.musicLevel = newLevel;
+            this.stop();
+            return;
+        }
+        if (this.musicLevel === 0) {
+            this.musicLevel = newLevel;
+            this.play(0);
+            return;
+        }
+        const oldLevel = this.musicLevel;
+        if (oldLevel === newLevel) {
+            return;
+        }
         this.musicLevel = newLevel;
-        this.stop();
-        return;
-      }
-      if (this.musicLevel === 0) {
-        this.musicLevel = newLevel;
-        this.play(0);
-        return;
-      }
-      const oldLevel = this.musicLevel;
-      if (oldLevel === newLevel) {
-        return;
-      }
-      this.musicLevel = newLevel;
     }
 
 }

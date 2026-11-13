@@ -8,7 +8,6 @@ import { CEmptyLot, CResidentialBuilding, CRoad } from "./classes.ts";
 import { BLOCK_TYPES, BLOCK_TYPE_COUNT, MAP_OBJECT_TAG_BUILDING, MAP_OBJECT_TAG_FREE_LOT, MAP_OBJECT_TAG_ROAD } from "./gameData.ts";
 // </imports>
 
-
 // Original: sub_4207d0 at 0x4207d0
 /**
  * Returns the number of city block types (16-bit).

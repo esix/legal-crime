@@ -22,17 +22,17 @@ export class CJoinRequestControl extends CControl {
      * Used by the object factory (id 6).
      */
     initJoinRequestControlDefault(): this {
-      this.initFactoryObject();
-      setClass(this, CControl);                // the CControl constructor, inlined
-      setClass(this, CJoinRequestControl);
-      this.unused10 = 0;
-      this.sessionId = 0;
-      return this;
+        this.initFactoryObject();
+        setClass(this, CControl);                // the CControl constructor, inlined
+        setClass(this, CJoinRequestControl);
+        this.unused10 = 0;
+        this.sessionId = 0;
+        return this;
     }
 
     // Original: sub_404808 at 0x404808
     getFactoryId() {
-      return FACTORY_ID.JOIN_REQUEST;
+        return FACTORY_ID.JOIN_REQUEST;
     }
 
     // Original: sub_404810 at 0x404810
@@ -42,22 +42,22 @@ export class CJoinRequestControl extends CControl {
      * The event code is never read.
      */
     onTimerEvent(eventCode: number) {
-      this.world.addNetworkPlayer(this.sessionId);
-      return 1;
+        this.world.addNetworkPlayer(this.sessionId);
+        return 1;
     }
 
     // Original: sub_404830 at 0x404830
     /** Serializes the control: unused10 (int16), sessionId (int32). */
     writeToStream(stream: CGameOutput) {
-      stream.writeInt16(this.unused10);
-      stream.writeInt32(this.sessionId);
+        stream.writeInt16(this.unused10);
+        stream.writeInt32(this.sessionId);
     }
 
     // Original: sub_404860 at 0x404860
     /** Deserializes the control (see writeToStream). */
     readFromStream(stream: CGameInput) {
-      this.unused10 = stream.readInt16();
-      this.sessionId = stream.readInt32();
+        this.unused10 = stream.readInt16();
+        this.sessionId = stream.readInt32();
     }
 
 }

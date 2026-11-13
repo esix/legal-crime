@@ -2,8 +2,8 @@
 // name. The background, the buttons and the episode index marks are still drawn into the frame
 // (CScenarioScreen.drawScreen), which calls showScenarioText each time it draws the screen. Positions, fonts and
 // colours are in ui.css (.scenario-screen).
-import { addToFrame, makeElement, setText } from '../host/overlay.ts';
-import { joinLines } from './prose.ts';
+import { addToFrame, makeElement, setText } from "../host/overlay.ts";
+import { joinLines } from "./prose.ts";
 
 export interface ScenarioText {
     name: string;
@@ -19,11 +19,11 @@ let objectives: HTMLElement;
 let mapName: HTMLElement;
 
 function build(): HTMLElement {
-    const el = makeElement('div', 'scenario-screen');
-    name = makeElement('div', 'name', el);
-    story = makeElement('div', 'story', el);
-    objectives = makeElement('div', 'objectives', el);
-    mapName = makeElement('div', 'map-name', el);
+    const el = makeElement("div", "scenario-screen");
+    name = makeElement("div", "name", el);
+    story = makeElement("div", "story", el);
+    objectives = makeElement("div", "objectives", el);
+    mapName = makeElement("div", "map-name", el);
     return el;
 }
 

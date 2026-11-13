@@ -21,9 +21,9 @@ export class CTcpClientConnection extends CRefItem {
     destroy(flags: number) {
         this.destructTcpClientConnection();
         if ((flags & 1) !== 0) {
-          crtOperatorDelete(this);
+            crtOperatorDelete(this);
         }
-      return this;
+        return this;
     }
 
     // Original: sub_444dc3 at 0x444dc3
@@ -33,12 +33,12 @@ export class CTcpClientConnection extends CRefItem {
      * Closes the socket unless it is -1.
      */
     destructTcpClientConnection(): void {
-      setClass(this, CTcpClientConnection);
-      const sock = this.socket;
-      if (sock !== -1) {
-        closesocket(sock);
-      }
-      this.destructRefItem();
+        setClass(this, CTcpClientConnection);
+        const sock = this.socket;
+        if (sock !== -1) {
+            closesocket(sock);
+        }
+        this.destructRefItem();
     }
 
 }

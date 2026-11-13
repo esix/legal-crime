@@ -22,12 +22,12 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
      * The limit is stored as a 16-bit value.
      */
     initUnitTypeBelowCountCondition(ownerPlayer: CPlayer | 0, unitTypeId: number, limit: number): this {
-      this.initVictoryCondition();
-      setClass(this, CUnitTypeBelowCountCondition);
-      this.player = ownerPlayer;
-      this.unitType = unitTypeId | 0;
-      this.countLimit = int16(limit);
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CUnitTypeBelowCountCondition);
+        this.player = ownerPlayer;
+        this.unitType = unitTypeId | 0;
+        this.countLimit = int16(limit);
+        return this;
     }
 
     // Original: sub_464051 at 0x464051
@@ -36,25 +36,25 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
      * greater than that count, else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      let aliveCount = 0;
-      const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
-        if (unit.getUnitType() === this.unitType && unit.isAlive()) {
-          aliveCount = int16(aliveCount + 1);
+        let aliveCount = 0;
+        const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
+        for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
+            if (unit.getUnitType() === this.unitType && unit.isAlive()) {
+                aliveCount = int16(aliveCount + 1);
+            }
         }
-      }
-      if (this.countLimit > aliveCount) {
-        return 1;
-      }
-      return 0;
+        if (this.countLimit > aliveCount) {
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_4640d0 at 0x4640d0
     /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      if (this.player === player) {
-        return 1;
-      }
-      return 0;
+        if (this.player === player) {
+            return 1;
+        }
+        return 0;
     }
 }

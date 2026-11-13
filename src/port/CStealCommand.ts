@@ -23,9 +23,9 @@ export class CStealCommand extends CUnitOrderCommand {
      * The fourth argument is never read.
      */
     initStealCommand(world: CWorld, target: CMapObject, actor: CCharacter, unused: number): this {
-      this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE);
-      setClass(this, CStealCommand);
-      return this;
+        this.initUnitOrderCommand(world, target, actor, ORDER_ACTION.MOVE);
+        setClass(this, CStealCommand);
+        return this;
     }
 
     // Original: sub_430470 at 0x430470
@@ -35,9 +35,9 @@ export class CStealCommand extends CUnitOrderCommand {
      * Used by the command factory.
      */
     initStealCommandDefault(): this {
-      this.initUnitOrderCommandDefault();
-      setClass(this, CStealCommand);
-      return this;
+        this.initUnitOrderCommandDefault();
+        setClass(this, CStealCommand);
+        return this;
     }
 
     // Original: sub_42f6e0 at 0x42f6e0
@@ -47,21 +47,21 @@ export class CStealCommand extends CUnitOrderCommand {
      * The inherited cancelCommand runs it too (see CMovementCommand).
      */
     finishCommand() {
-      const actor = this.actor as CCharacter;
-      if (actor.isAlive()) {
-        const dest = this.destination;
-        if (dest && isWithinOneCell(actor, dest)) {
-          // A destination owned by another player is robbed. One with the thief's own owner gets the carried money
-          // (if it is a depot); an ownerless destination does nothing for an owned thief.
-          if ((this.destination as CMapObject).getOwner() &&
+        const actor = this.actor as CCharacter;
+        if (actor.isAlive()) {
+            const dest = this.destination;
+            if (dest && isWithinOneCell(actor, dest)) {
+                // A destination owned by another player is robbed. One with the thief's own owner gets the carried money
+                // (if it is a depot); an ownerless destination does nothing for an owned thief.
+                if ((this.destination as CMapObject).getOwner() &&
               (this.destination as CMapObject).getOwner() !== actor.getOwner()) {
-            this.stealFromDestination();
-          } else if ((this.destination as CMapObject).getOwner() === actor.getOwner()) {
-            this.depositCarriedMoney();
-          }
+                    this.stealFromDestination();
+                } else if ((this.destination as CMapObject).getOwner() === actor.getOwner()) {
+                    this.depositCarriedMoney();
+                }
+            }
         }
-      }
-      super.finishCommand();
+        super.finishCommand();
     }
 
     /**
@@ -71,31 +71,31 @@ export class CStealCommand extends CUnitOrderCommand {
      * Split from: CStealCommand.finishCommand (sub_42f6e0).
      */
     depositCarriedMoney() {
-      const destination = this.destination as CMapObject;
-      if (destination.getKind() !== KIND.HQ) {
-        if (destination.getKind() !== KIND.BUSINESS) {
-          return;
+        const destination = this.destination as CMapObject;
+        if (destination.getKind() !== KIND.HQ) {
+            if (destination.getKind() !== KIND.BUSINESS) {
+                return;
+            }
+            if ((destination as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.COLLECTION_CENTER) {
+                return;
+            }
         }
-        if ((destination as CBusinessBuilding).getBusinessCategory() !== BUSINESS_CATEGORY.COLLECTION_CENTER) {
-          return;
+        const actor = this.actor as CCharacter;
+        const carried = actor.getCarriedMoney();
+        const owner = actor.getOwner() as CPlayer;
+        owner.addIncome(carried);
+        actor.clearCarriedMoney();
+        if (actor.getOwner() !== this.world.getLocalPlayer()) {
+            return;
         }
-      }
-      const actor = this.actor as CCharacter;
-      const carried = actor.getCarriedMoney();
-      const owner = actor.getOwner() as CPlayer;
-      owner.addIncome(carried);
-      actor.clearCarriedMoney();
-      if (actor.getOwner() !== this.world.getLocalPlayer()) {
-        return;
-      }
-      if (carried <= 0) {
-        return;
-      }
-      const typeName = actor.getTypeName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x16);   // "%s brought $%ld."
-      const message = format(fmt, typeName, carried);
-      const pos = destination.getPosition();
-      postGameMessage(MESSAGE_KIND.INFO, pos, message);
+        if (carried <= 0) {
+            return;
+        }
+        const typeName = actor.getTypeName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x16);   // "%s brought $%ld."
+        const message = format(fmt, typeName, carried);
+        const pos = destination.getPosition();
+        postGameMessage(MESSAGE_KIND.INFO, pos, message);
     }
 
     /**
@@ -105,53 +105,53 @@ export class CStealCommand extends CUnitOrderCommand {
      * Split from: CStealCommand.finishCommand (sub_42f6e0).
      */
     stealFromDestination() {
-      let amount = 0;
-      const destination = this.destination as CMapObject;
-      if (destination.getKind() === KIND.BUSINESS) {
-        amount = (destination as CBusinessBuilding).collectIncome();
-      } else if (destination.getKind() === KIND.HQ) {
-        let victim = destination.getOwner() as CPlayer;
-        amount = victim.getCash();
-        if (amount > 0) {
-          victim = destination.getOwner() as CPlayer;
-          victim.spendMoney(amount);
-        } else {
-          amount = 0;
+        let amount = 0;
+        const destination = this.destination as CMapObject;
+        if (destination.getKind() === KIND.BUSINESS) {
+            amount = (destination as CBusinessBuilding).collectIncome();
+        } else if (destination.getKind() === KIND.HQ) {
+            let victim = destination.getOwner() as CPlayer;
+            amount = victim.getCash();
+            if (amount > 0) {
+                victim = destination.getOwner() as CPlayer;
+                victim.spendMoney(amount);
+            } else {
+                amount = 0;
+            }
         }
-      }
-      if (!amount) {
-        return;
-      }
-      const actor = this.actor as CCharacter;
-      actor.addCarriedMoney(amount);
-      if (actor.getOwner() !== this.world.getLocalPlayer()) {
+        if (!amount) {
+            return;
+        }
+        const actor = this.actor as CCharacter;
+        actor.addCarriedMoney(amount);
+        if (actor.getOwner() !== this.world.getLocalPlayer()) {
         // a rival's thief: a message only when the local player is the victim
-        if (destination.getOwner() !== this.world.getLocalPlayer()) {
-          return;
+            if (destination.getOwner() !== this.world.getLocalPlayer()) {
+                return;
+            }
+            const amountText = formatNumberWithSpaces(amount);
+            const thiefOwner = actor.getOwner() as CPlayer;
+            const thiefOwnerName = thiefOwner.getName();
+            const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x15);   // "%s stole $%s."
+            const message = format(fmt, thiefOwnerName, amountText);
+            playGameSound(SOUND.THIEF_STEAL, 0);
+            const pos = destination.getPosition();
+            postGameMessage(MESSAGE_KIND.WARNING, pos, message);
+            return;
         }
         const amountText = formatNumberWithSpaces(amount);
-        const thiefOwner = actor.getOwner() as CPlayer;
-        const thiefOwnerName = thiefOwner.getName();
-        const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x15);   // "%s stole $%s."
-        const message = format(fmt, thiefOwnerName, amountText);
+        const victimOwner = destination.getOwner() as CPlayer;
+        const victimName = victimOwner.getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x14);   // "$%s stolen from %s."
+        const message = format(fmt, victimName, amountText);
         playGameSound(SOUND.THIEF_STEAL, 0);
         const pos = destination.getPosition();
-        postGameMessage(MESSAGE_KIND.WARNING, pos, message);
-        return;
-      }
-      const amountText = formatNumberWithSpaces(amount);
-      const victimOwner = destination.getOwner() as CPlayer;
-      const victimName = victimOwner.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x14);   // "$%s stolen from %s."
-      const message = format(fmt, victimName, amountText);
-      playGameSound(SOUND.THIEF_STEAL, 0);
-      const pos = destination.getPosition();
-      postGameMessage(MESSAGE_KIND.INFO, pos, message);
+        postGameMessage(MESSAGE_KIND.INFO, pos, message);
     }
 
     // Original: sub_42fce0 at 0x42fce0
     getFactoryId() {
-      return FACTORY_ID.STEAL;
+        return FACTORY_ID.STEAL;
     }
 }
 

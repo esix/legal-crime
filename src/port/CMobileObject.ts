@@ -86,40 +86,40 @@ export function carStepOffset(facing: number, stepX: number, stepY: number, from
     let dx;
     let dy;
     switch (facing) {
-      case CAR_FACING.X_MINUS:
-        dx = (stepX - 12) | 0;
-        dy = stepY;
-        if (fromOwnCell === 0 && stepX > 10) {
-          dx = (dx - 20) | 0;
-          dy = (dy - 10) | 0;
-        }
-        return { dx, dy };
-      case CAR_FACING.Y_PLUS:
-        dx = (stepX + 11) | 0;
-        dy = (-stepY) | 0;
-        if (fromOwnCell === 0 && stepX > 10) {
-          dx = (dx - 20) | 0;
-          dy = (dy + 10) | 0;
-        }
-        return { dx, dy };
-      case CAR_FACING.X_PLUS:
-        dx = (-((stepX + 12) | 0)) | 0;
-        dy = (-stepY) | 0;
-        if (fromOwnCell === 0 && stepX > 10) {
-          dx = (dx + 20) | 0;
-          dy = (dy + 10) | 0;
-        }
-        return { dx, dy };
-      case CAR_FACING.Y_MINUS:
-        dx = (11 - stepX) | 0;
-        dy = stepY;
-        if (fromOwnCell === 0 && stepX > 10) {
-          dx = (dx + 20) | 0;
-          dy = (dy - 10) | 0;
-        }
-        return { dx, dy };
-      default:
-        return null;
+        case CAR_FACING.X_MINUS:
+            dx = (stepX - 12) | 0;
+            dy = stepY;
+            if (fromOwnCell === 0 && stepX > 10) {
+                dx = (dx - 20) | 0;
+                dy = (dy - 10) | 0;
+            }
+            return { dx, dy };
+        case CAR_FACING.Y_PLUS:
+            dx = (stepX + 11) | 0;
+            dy = (-stepY) | 0;
+            if (fromOwnCell === 0 && stepX > 10) {
+                dx = (dx - 20) | 0;
+                dy = (dy + 10) | 0;
+            }
+            return { dx, dy };
+        case CAR_FACING.X_PLUS:
+            dx = (-((stepX + 12) | 0)) | 0;
+            dy = (-stepY) | 0;
+            if (fromOwnCell === 0 && stepX > 10) {
+                dx = (dx + 20) | 0;
+                dy = (dy + 10) | 0;
+            }
+            return { dx, dy };
+        case CAR_FACING.Y_MINUS:
+            dx = (11 - stepX) | 0;
+            dy = stepY;
+            if (fromOwnCell === 0 && stepX > 10) {
+                dx = (dx + 20) | 0;
+                dy = (dy - 10) | 0;
+            }
+            return { dx, dy };
+        default:
+            return null;
     }
 }
 
@@ -156,12 +156,12 @@ export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number
     const { toRight, toBottom, width } = carBlockEdgeDistances(car);
     let offsetRight;
     if (toRight > toBottom) {
-      offsetRight = ((toRight + toBottom) | 0) >= width;
+        offsetRight = ((toRight + toBottom) | 0) >= width;
     } else {
-      offsetRight = ((toRight + toBottom) | 0) < ((width + 1) | 0);
+        offsetRight = ((toRight + toBottom) | 0) < ((width + 1) | 0);
     }
     if (offsetRight) {
-      return { dx: 11, dy: 0 };
+        return { dx: 11, dy: 0 };
     }
     return { dx: -12, dy: 0 };
 }
@@ -179,52 +179,52 @@ export abstract class CMobileObject extends CMapObject {
     // Original: sub_423f80 at 0x423f80
     /** Constructor (CMobileObject). */
     initMobileObject(world: CWorld, host: CMapObject): this {
-      this.initMapObject(world);
-      this.hostObject = host;
-      this.stepCountdown = 0;
-      setClass(this, CMobileObject);
-      this.unused30 = 0;
-      this.animFrame = 0;
-      return this;
+        this.initMapObject(world);
+        this.hostObject = host;
+        this.stepCountdown = 0;
+        setClass(this, CMobileObject);
+        this.unused30 = 0;
+        this.animFrame = 0;
+        return this;
     }
 
     // Original: sub_423fd0 at 0x423fd0
     getPlacementKind(): number {
-      return PLACEMENT_KIND.MOBILE;
+        return PLACEMENT_KIND.MOBILE;
     }
 
     // Original: sub_424040 at 0x424040
     isInRangeOfCell(cellPos: PackedPos): 0 | 1 {
-      return 0;
+        return 0;
     }
 
     // Original: sub_424080 at 0x424080
     /** Forwards to the host. */
     getParentBlock() {
-      return this.hostObject.getParentBlock();
+        return this.hostObject.getParentBlock();
     }
 
     // Original: sub_4240b0 at 0x4240b0
     isMobileObject(): 0 | 1 {
-      return 1;
+        return 1;
     }
 
     // Original: sub_424100 at 0x424100
     /** Flashes on the minimap while in combat (isInCombat). */
     shouldFlashOnMinimap(): number {
-      return this.isInCombat();
+        return this.isInCombat();
     }
 
     // Original: sub_424120 at 0x424120
     /** Returns the map object the mobile currently stands in or rides in. */
     getHostObject() {
-      return this.hostObject;
+        return this.hostObject;
     }
 
     // Original: sub_424140 at 0x424140
     /** Sets the map object the mobile stands in or rides in. */
     setHostObject(host: CMapObject) {
-      this.hostObject = host;
+        this.hostObject = host;
     }
 
     // Original: sub_4241f0 at 0x4241f0
@@ -235,26 +235,26 @@ export abstract class CMobileObject extends CMapObject {
      * The base class has no step offset; fromOwnCell is not read. (The original stores the offsets through pointers.)
      */
     getDrawOffset(fromOwnCell: number): { dx: number; dy: number } {
-      return { dx: 0, dy: 0 };
+        return { dx: 0, dy: 0 };
     }
 
     // Original: sub_424210 at 0x424210
     /** Animation class of the current state (ANIMATION_KIND); the base returns WALKING, so the frames loop. */
     getAnimationKind(): number {
-      return ANIMATION_KIND.WALKING;
+        return ANIMATION_KIND.WALKING;
     }
 
     // Original: sub_424230 at 0x424230
     /** Returns the packed cell position. */
     getPosition(): PackedPos {
-      return this.mobileCellPos;
+        return this.mobileCellPos;
     }
 
     // Original: sub_424250 at 0x424250
     /** Stores the packed {x,y} map cell position. */
     setCellPosition(packedPos: PackedPos) {
-      const cellPos = packedPos | 0;
-      this.mobileCellPos = cellPos;
+        const cellPos = packedPos | 0;
+        this.mobileCellPos = cellPos;
     }
 
     // Original: sub_4395c0 at 0x4395c0
@@ -262,12 +262,12 @@ export abstract class CMobileObject extends CMapObject {
      * Schedules MOBILE_EVENT.SCAN for this object at a random 16-bit delay below one game hour (getMinutesPerHour()).
      */
     onAddedToWorld() {
-      super.onAddedToWorld();
-      const now = this.world.getGameTimeValue();
-      const baseInterval = getMinutesPerHour();
-      const jitter = randomBelow(baseInterval);
-      const jitter16 = int16(jitter);
-      scheduleFrom(this.world, this, MOBILE_EVENT.SCAN, now, jitter16);
+        super.onAddedToWorld();
+        const now = this.world.getGameTimeValue();
+        const baseInterval = getMinutesPerHour();
+        const jitter = randomBelow(baseInterval);
+        const jitter16 = int16(jitter);
+        scheduleFrom(this.world, this, MOBILE_EVENT.SCAN, now, jitter16);
     }
 
     // Original: sub_439620 at 0x439620
@@ -275,11 +275,11 @@ export abstract class CMobileObject extends CMapObject {
      * MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getMinutesPerHour()).
      */
     onTimerEvent(eventCode: number) {
-      if (eventCode === MOBILE_EVENT.SCAN && this.isAlive()) {
-        this.scanSurroundings();
-        scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
-      }
-      return 1;
+        if (eventCode === MOBILE_EVENT.SCAN && this.isAlive()) {
+            this.scanSurroundings();
+            scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
+        }
+        return 1;
     }
 
     // Original: sub_439690 at 0x439690
@@ -290,71 +290,71 @@ export abstract class CMobileObject extends CMapObject {
      * object at the new position. The step countdown is set by the overrides (CCharacter, CPoliceCar), not here.
      */
     stepInDirection(direction: number, unused: number) {
-      // Original bug: for a direction outside 0..3 the original reads its x step past the x half and its y step into
-      // the x half or past the table copy (stack garbage); here a read past the table throws.
-      const tableStep = (index: number) => {
-        if (index < 0 || index >= DIRECTION_STEPS.length) {
-          throw new Error('CMobileObject.stepInDirection: index ' + index + ' outside DIRECTION_STEPS');
-        }
-        return DIRECTION_STEPS[index];
-      };
-      // detach from host
-      const host = this.hostObject;
-      host.removeOccupant(this);
-      const dir = int16(direction);
-      const stepX = tableStep(4 + dir);
-      this.mobileCellPos = withPosX(this.mobileCellPos, posX(this.mobileCellPos) + stepX);
-      const stepY = tableStep(dir);
-      this.mobileCellPos = withPosY(this.mobileCellPos, posY(this.mobileCellPos) + stepY);
-      const newHost = this.world.getStaticObjectAt(this.mobileCellPos);
-      this.hostObject = newHost;
-      // attach to new host
-      newHost.addOccupant(this);
-      return 60;
+        // Original bug: for a direction outside 0..3 the original reads its x step past the x half and its y step into
+        // the x half or past the table copy (stack garbage); here a read past the table throws.
+        const tableStep = (index: number) => {
+            if (index < 0 || index >= DIRECTION_STEPS.length) {
+                throw new Error("CMobileObject.stepInDirection: index " + index + " outside DIRECTION_STEPS");
+            }
+            return DIRECTION_STEPS[index];
+        };
+        // detach from host
+        const host = this.hostObject;
+        host.removeOccupant(this);
+        const dir = int16(direction);
+        const stepX = tableStep(4 + dir);
+        this.mobileCellPos = withPosX(this.mobileCellPos, posX(this.mobileCellPos) + stepX);
+        const stepY = tableStep(dir);
+        this.mobileCellPos = withPosY(this.mobileCellPos, posY(this.mobileCellPos) + stepY);
+        const newHost = this.world.getStaticObjectAt(this.mobileCellPos);
+        this.hostObject = newHost;
+        // attach to new host
+        newHost.addOccupant(this);
+        return 60;
     }
 
     // Original: sub_439710 at 0x439710
     /** Draws MAP_SPRITE.SELECTION_MARKER with frame selectionMarkerFrame and advances the frame until the last one. */
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
-      if (this.selected !== 0 && this.isVisible()) {
-        tileDrawer.drawSprite(MAP_SPRITE.SELECTION_MARKER, x, y, this.selectionMarkerFrame);
-        const lastFrame = (tileDrawer.getTileFrameCount(MAP_SPRITE.SELECTION_MARKER) - 1) | 0;
-        if (lastFrame > this.selectionMarkerFrame) {
-          this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0;
+        if (this.selected !== 0 && this.isVisible()) {
+            tileDrawer.drawSprite(MAP_SPRITE.SELECTION_MARKER, x, y, this.selectionMarkerFrame);
+            const lastFrame = (tileDrawer.getTileFrameCount(MAP_SPRITE.SELECTION_MARKER) - 1) | 0;
+            if (lastFrame > this.selectionMarkerFrame) {
+                this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0;
+            }
         }
-      }
-      return;
+        return;
     }
 
     // Original: sub_439764 at 0x439764
     /** Per-tick update: decrements step countdown and advances the animation frame. */
     advanceAnimation(tileSet: CTileSet, force: number) {
-      if (this.stepCountdown > 0) {
-        this.stepCountdown = int16(this.stepCountdown - 1);
-      }
-      const spriteId = int16(this.getSpriteId());
-      // The original tests the sign of the kind: true for every ANIMATION_KIND.
-      if (int16(this.getAnimationKind()) >= 0 || force !== 0) {
-        const nextFrame = (this.animFrame + 1) | 0;
-        const frameCount = tileSet.getTileFrameCount(spriteId);
-        this.animFrame = irem32(nextFrame, frameCount, 0x4397a9);
-      }
+        if (this.stepCountdown > 0) {
+            this.stepCountdown = int16(this.stepCountdown - 1);
+        }
+        const spriteId = int16(this.getSpriteId());
+        // The original tests the sign of the kind: true for every ANIMATION_KIND.
+        if (int16(this.getAnimationKind()) >= 0 || force !== 0) {
+            const nextFrame = (this.animFrame + 1) | 0;
+            const frameCount = tileSet.getTileFrameCount(spriteId);
+            this.animFrame = irem32(nextFrame, frameCount, 0x4397a9);
+        }
     }
 
     // Original: sub_4397b4 at 0x4397b4
     /** Draws the mobile's sprite at screen x,y with its movement offset. */
     drawMobile(tileSet: CTileSet, x: number, y: number, animate: number) {
-      const baseY = (y - 8) | 0;
-      const offset = this.getDrawOffset(0);
-      const visible = this.isVisible();
-      if (!visible) {
-        return;
-      }
-      const frame = this.animFrame;
-      const drawY = (baseY + offset.dy) | 0;
-      const drawX = (x + offset.dx) | 0;
-      const spriteId = int16(this.getSpriteId());
-      tileSet.drawSprite(spriteId, drawX, drawY, frame);
+        const baseY = (y - 8) | 0;
+        const offset = this.getDrawOffset(0);
+        const visible = this.isVisible();
+        if (!visible) {
+            return;
+        }
+        const frame = this.animFrame;
+        const drawY = (baseY + offset.dy) | 0;
+        const drawX = (x + offset.dx) | 0;
+        const spriteId = int16(this.getSpriteId());
+        tileSet.drawSprite(spriteId, drawX, drawY, frame);
     }
 
 }

@@ -87,24 +87,24 @@ const MIN_MARKET_TOTAL = 5000000;
  * formula these totals sum and the kind multiplier rules set here: the header of this file.
  */
 export function recomputeEconomy(player: CPlayer) {
-  let net = 0;
-  for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
-    player.kindIncome[kind] = 0;
-    player.kindBuildingCount[kind] = 0;
-  }
-  player.salaryExpenses = 0;
-  player.grossIncome = 0;
-  net = addSalaries(player, net);
-  net = addBusinessIncome(player, net);
-  const curCash = player.cash;
-  if (curCash < 0) {
+    let net = 0;
+    for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
+        player.kindIncome[kind] = 0;
+        player.kindBuildingCount[kind] = 0;
+    }
+    player.salaryExpenses = 0;
+    player.grossIncome = 0;
+    net = addSalaries(player, net);
+    net = addBusinessIncome(player, net);
+    const curCash = player.cash;
+    if (curCash < 0) {
     // a negative cash balance counts once against netIncome and salaryExpenses in each recompute (both start from 0)
-    net = (net + curCash) | 0;
-    player.salaryExpenses = crtFtolOf(player.salaryExpenses - curCash);
-  }
-  player.netIncome = net;
-  computeMarketShares(player);
-  applyIncomeFactors(player);
+        net = (net + curCash) | 0;
+        player.salaryExpenses = crtFtolOf(player.salaryExpenses - curCash);
+    }
+    player.netIncome = net;
+    computeMarketShares(player);
+    applyIncomeFactors(player);
 }
 
 /**
@@ -113,15 +113,15 @@ export function recomputeEconomy(player: CPlayer) {
  * Split from: recomputeEconomy (sub_430c30).
  */
 function addSalaries(player: CPlayer, net: number) {
-  const characters = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
-  for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
-      character = characters.seek(LIST_OP.NEXT, 0)) {
-    if (character.getOwner() === player) {
-      net = (net - character.getSalary()) | 0;
-      player.salaryExpenses = (player.salaryExpenses + character.getSalary()) | 0;
+    const characters = player.world.getCategoryList(WORLD_LIST.CHARACTERS);
+    for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
+        character = characters.seek(LIST_OP.NEXT, 0)) {
+        if (character.getOwner() === player) {
+            net = (net - character.getSalary()) | 0;
+            player.salaryExpenses = (player.salaryExpenses + character.getSalary()) | 0;
+        }
     }
-  }
-  return net;
+    return net;
 }
 
 /**
@@ -134,37 +134,37 @@ function addSalaries(player: CPlayer, net: number) {
  * Split from: recomputeEconomy (sub_430c30).
  */
 function addBusinessIncome(player: CPlayer, net: number) {
-  player.totalPropertyValue = 0;
-  const buildings = player.world.getCategoryList(WORLD_LIST.BUILDINGS);
-  for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0; building = buildings.seek(LIST_OP.NEXT, 0)) {
-    if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
-      const business = building as CBusinessBuilding;
-      if (business.getCollectorStatus() !== 0) {
-        const block = business.getParentBlock() as CCityBlock;
-        if (block.isBrownoutOver() && business.getCurrentCommand() === 0) {
-          net = (net + business.computeIncome()) | 0;
-          player.grossIncome = (player.grossIncome + business.computeIncome()) | 0;
-          const baseIncome = business.computeIncomeWithoutKindMultiplier();
-          const kind = business.getIllegalKind();
-          // Original bug: the index is getIllegalKind(), with no range check, and it can be 5 (ILLEGAL_KIND.SUPPORT):
-          // an owned, finished training centre, collection centre or fortification with collectorActive set in a block
-          // without a brownout passes every test above. The original (sub_430c30) then writes past the 5-element
-          // arrays: kindIncome[5] is kindBuildingCount[0] (+= the negative upkeep) and kindBuildingCount[5] is
-          // kindMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing observes the
-          // difference: kindMarketShare[0] is rewritten by computeMarketShares before any read (the total is at least
-          // MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for the LEGAL kind multiplier, whose step
-          // table is all 1.0 and which is then set to 1. Only the constructor, recomputeEconomy (which zeroes it first)
-          // and this function write kindBuildingCount (+0xe4); computeMarketShares reads it. Only the value left in
-          // kindBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
-          player.kindIncome[kind] = (player.kindIncome[kind] + baseIncome) | 0;
-          const sameKind = business.getIllegalKind();
-          player.kindBuildingCount[sameKind] = (player.kindBuildingCount[sameKind] + 1) | 0;
+    player.totalPropertyValue = 0;
+    const buildings = player.world.getCategoryList(WORLD_LIST.BUILDINGS);
+    for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0; building = buildings.seek(LIST_OP.NEXT, 0)) {
+        if (building.getOwner() === player && building.getKind() === KIND.BUSINESS) {
+            const business = building as CBusinessBuilding;
+            if (business.getCollectorStatus() !== 0) {
+                const block = business.getParentBlock() as CCityBlock;
+                if (block.isBrownoutOver() && business.getCurrentCommand() === 0) {
+                    net = (net + business.computeIncome()) | 0;
+                    player.grossIncome = (player.grossIncome + business.computeIncome()) | 0;
+                    const baseIncome = business.computeIncomeWithoutKindMultiplier();
+                    const kind = business.getIllegalKind();
+                    // Original bug: the index is getIllegalKind(), with no range check, and it can be 5 (ILLEGAL_KIND.SUPPORT):
+                    // an owned, finished training centre, collection centre or fortification with collectorActive set in a block
+                    // without a brownout passes every test above. The original (sub_430c30) then writes past the 5-element
+                    // arrays: kindIncome[5] is kindBuildingCount[0] (+= the negative upkeep) and kindBuildingCount[5] is
+                    // kindMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing observes the
+                    // difference: kindMarketShare[0] is rewritten by computeMarketShares before any read (the total is at least
+                    // MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for the LEGAL kind multiplier, whose step
+                    // table is all 1.0 and which is then set to 1. Only the constructor, recomputeEconomy (which zeroes it first)
+                    // and this function write kindBuildingCount (+0xe4); computeMarketShares reads it. Only the value left in
+                    // kindBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
+                    player.kindIncome[kind] = (player.kindIncome[kind] + baseIncome) | 0;
+                    const sameKind = business.getIllegalKind();
+                    player.kindBuildingCount[sameKind] = (player.kindBuildingCount[sameKind] + 1) | 0;
+                }
+            }
+            player.totalPropertyValue = (player.totalPropertyValue + business.getPropertyValue()) | 0;
         }
-      }
-      player.totalPropertyValue = (player.totalPropertyValue + business.getPropertyValue()) | 0;
     }
-  }
-  return net;
+    return net;
 }
 
 /**
@@ -174,30 +174,30 @@ function addBusinessIncome(player: CPlayer, net: number) {
  * Split from: recomputeEconomy (sub_430c30).
  */
 function computeMarketShares(player: CPlayer) {
-  const totals = new Int32Array(MARKET_KIND_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
-  const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
-  for (let listedPlayer = players.seek(LIST_OP.FIRST, 0); listedPlayer !== 0;
-      listedPlayer = players.seek(LIST_OP.NEXT, 0)) {
-    for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
-      totals[kind] = (totals[kind] + listedPlayer.getKindIncome(kind)) | 0;
+    const totals = new Int32Array(MARKET_KIND_COUNT);   // local int32[5], zeroed (the original zeroes it in a loop)
+    const players = player.world.getCategoryList(WORLD_LIST.PLAYERS);
+    for (let listedPlayer = players.seek(LIST_OP.FIRST, 0); listedPlayer !== 0;
+        listedPlayer = players.seek(LIST_OP.NEXT, 0)) {
+        for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
+            totals[kind] = (totals[kind] + listedPlayer.getKindIncome(kind)) | 0;
+        }
     }
-  }
-  for (let i = 0; i < MARKET_KIND_COUNT; i++) {
-    if (totals[i] < MIN_MARKET_TOTAL) {
-      totals[i] = MIN_MARKET_TOTAL;
+    for (let i = 0; i < MARKET_KIND_COUNT; i++) {
+        if (totals[i] < MIN_MARKET_TOTAL) {
+            totals[i] = MIN_MARKET_TOTAL;
+        }
+        const total = totals[i];
+        if (total !== 0) {                 // always true after the clamp above
+            player.kindMarketShare[i] = toFloat32(div(fromInt32(player.kindIncome[i]), fromInt32(total)));
+        } else {
+            player.kindMarketShare[i] = 0;
+        }
+        const countFactor = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, player.kindBuildingCount[i]);
+        const sharePct = crtFtol(mul(fromDouble(player.kindMarketShare[i]), fromDouble(PERCENT)));
+        // countFactor is kept at full x87 precision
+        const shareFactor = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
+        player.kindIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
     }
-    const total = totals[i];
-    if (total !== 0) {                 // always true after the clamp above
-      player.kindMarketShare[i] = toFloat32(div(fromInt32(player.kindIncome[i]), fromInt32(total)));
-    } else {
-      player.kindMarketShare[i] = 0;
-    }
-    const countFactor = lookupStepTable(BUILDING_COUNT_INCOME_STEPS, player.kindBuildingCount[i]);
-    const sharePct = crtFtol(mul(fromDouble(player.kindMarketShare[i]), fromDouble(PERCENT)));
-    // countFactor is kept at full x87 precision
-    const shareFactor = lookupStepTable(MARKET_SHARE_INCOME_STEPS, sharePct);
-    player.kindIncomeMultiplier[i] = toFloat32(mul(shareFactor, countFactor));
-  }
 }
 
 /**
@@ -207,16 +207,16 @@ function computeMarketShares(player: CPlayer) {
  * Split from: recomputeEconomy (sub_430c30).
  */
 function applyIncomeFactors(player: CPlayer) {
-  player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = 1;
-  player.kindIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = 1;
-  for (let kind = 1; kind < MARKET_KIND_COUNT; kind++) {
-    if (player.isRumourActive()) {
-      player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(player.kindIncomeMultiplier[kind])));
+    player.kindIncomeMultiplier[ILLEGAL_KIND.LEGAL] = 1;
+    player.kindIncomeMultiplier[ILLEGAL_KIND.TROUBLESHOOTING] = 1;
+    for (let kind = 1; kind < MARKET_KIND_COUNT; kind++) {
+        if (player.isRumourActive()) {
+            player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(RUMOUR_INCOME_FACTOR), fromDouble(player.kindIncomeMultiplier[kind])));
+        }
+        if (player.isInvestigationActive()) {
+            player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(player.kindIncomeMultiplier[kind])));
+        }
+        const level = int16(player.world.getLegalizationLevel(kind));
+        player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(LEGALIZATION_INCOME_FACTOR[level]), fromDouble(player.kindIncomeMultiplier[kind])));
     }
-    if (player.isInvestigationActive()) {
-      player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(INVESTIGATION_INCOME_FACTOR), fromDouble(player.kindIncomeMultiplier[kind])));
-    }
-    const level = int16(player.world.getLegalizationLevel(kind));
-    player.kindIncomeMultiplier[kind] = toFloat32(mul(fromDouble(LEGALIZATION_INCOME_FACTOR[level]), fromDouble(player.kindIncomeMultiplier[kind])));
-  }
 }

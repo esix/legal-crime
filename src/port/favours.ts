@@ -45,11 +45,11 @@ export function getBusinessValueTier(businessIndex: number): number {
  * CBusinessBuilding and CHotelHQ, which build the text this way.
  */
 export function favourButtonText(favour: number, group: number, pluralMsg: number, singularMsg: number): string {
-  const favourCost = crtFtolOf(FAVOUR_ACTIONS[favour].points);
-  if (favourCost > 1) {
-    return format(G.stringTable.getString(group, pluralMsg), favourCost);
-  }
-  return format(G.stringTable.getString(group, singularMsg));
+    const favourCost = crtFtolOf(FAVOUR_ACTIONS[favour].points);
+    if (favourCost > 1) {
+        return format(G.stringTable.getString(group, pluralMsg), favourCost);
+    }
+    return format(G.stringTable.getString(group, singularMsg));
 }
 
 /** One rung of a favour ladder: the favour that a business of this district class and value tier needs. */

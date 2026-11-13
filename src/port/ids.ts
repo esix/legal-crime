@@ -480,7 +480,6 @@ export const RELATION = {
     UNSEEN: 5,
 } as const;
 
-
 // ---- List cursor ops and insert modes ----
 /**
  * Cursor ops of CList.navigate and the seek wrappers: which item to return.

@@ -25,13 +25,13 @@ export class CReachLocationCondition extends CVictoryCondition {
      * maxDist is a float32.
      */
     initReachLocationCondition(ownerPlayer: CPlayer | 0, targetPos: PackedPos, maxDist: number, unitTypeId: number): this {
-      this.initVictoryCondition();
-      setClass(this, CReachLocationCondition);
-      this.player = ownerPlayer;
-      this.targetPosition = targetPos | 0;
-      this.maxDistance = Math.fround(maxDist);
-      this.unitType = unitTypeId | 0;
-      return this;
+        this.initVictoryCondition();
+        setClass(this, CReachLocationCondition);
+        this.player = ownerPlayer;
+        this.targetPosition = targetPos | 0;
+        this.maxDistance = Math.fround(maxDist);
+        this.unitType = unitTypeId | 0;
+        return this;
     }
 
     // Original: sub_463bc3 at 0x463bc3
@@ -41,34 +41,34 @@ export class CReachLocationCondition extends CVictoryCondition {
      * and whose type matches (ANY_UNIT_TYPE = any type); else 0.
      */
     isEpisodeEndMet(world: CWorld): 0 | 1 {
-      const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = objList.seek(LIST_OP.FIRST, 0);
-      const target = world.getStaticObjectAt(this.targetPosition);
-      if (unit === 0) {
-        return 0;
-      }
-      while (unit !== 0) {
-        if (unit.getOwner() === this.player && unit.isAlive()) {
-          const distance = unit.getDistanceTo(target);
-          if (this.maxDistance >= distance) {
-            const foundType = unit.getUnitType() | 0;
-            const wantedType = this.unitType;
-            if (foundType === wantedType || wantedType === ANY_UNIT_TYPE) {
-              return 1;
-            }
-          }
+        const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
+        let unit = objList.seek(LIST_OP.FIRST, 0);
+        const target = world.getStaticObjectAt(this.targetPosition);
+        if (unit === 0) {
+            return 0;
         }
-        unit = objList.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
+        while (unit !== 0) {
+            if (unit.getOwner() === this.player && unit.isAlive()) {
+                const distance = unit.getDistanceTo(target);
+                if (this.maxDistance >= distance) {
+                    const foundType = unit.getUnitType() | 0;
+                    const wantedType = this.unitType;
+                    if (foundType === wantedType || wantedType === ANY_UNIT_TYPE) {
+                        return 1;
+                    }
+                }
+            }
+            unit = objList.seek(LIST_OP.NEXT, 0);
+        }
+        return 0;
     }
 
     // Original: sub_463c80 at 0x463c80
     /** Returns 1 if this condition belongs to the given player. */
     isVictoryFor(player: CPlayer | 0): 0 | 1 {
-      if (this.player === player) {
-        return 1;
-      }
-      return 0;
+        if (this.player === player) {
+            return 1;
+        }
+        return 0;
     }
 }

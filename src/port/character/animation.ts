@@ -84,62 +84,62 @@ const IDLE_VOICE_SOUNDS = [
  * player's idle units sometimes say a random line.
  */
 export function advanceAnimation(character: CCharacter, tileSet: CTileSet, force: number): void {
-  if (character.stepCountdown > 0) {
-    character.stepCountdown = int16(character.stepCountdown - 1);
-  }
-  const spriteId = int16(character.getSpriteId());
-  switch (int16(character.getAnimationKind())) {
-    case ANIMATION_KIND.WALKING:          // 0x42e6a1: loop through the sprite's frames
-      character.idleFidgetCount = 0;
-      if (tileSet.getTileFrameCount(spriteId) > character.animFrame) {
-        advanceTileFrame(character, tileSet, spriteId);
-      } else {
-        character.animFrame = 0;
-      }
-      return;
-    case ANIMATION_KIND.ATTACKING: {      // 0x42e6be: steps once fireAnimCounter reaches the interval
-      character.idleFidgetCount = 0;
-      if (getAppTicksPerSecond() <= character.animFrame || int16(character.getFireInterval()) > character.fireAnimCounter) {
-        character.animFrame = 0;
-        return;
-      }
-      const ticksPerSecond = getAppTicksPerSecond();
-      if (ticksPerSecond === ((character.animFrame + 1) | 0)) {
-        character.fireAnimCounter = 0;
-      }
-      const nextFrame = (character.animFrame + 1) | 0;
-      character.animFrame = nextFrame % getAppTicksPerSecond();
-      return;
+    if (character.stepCountdown > 0) {
+        character.stepCountdown = int16(character.stepCountdown - 1);
     }
-    case ANIMATION_KIND.STANDING: {       // idle (0x42e712)
-      const frameCount = tileSet.getTileFrameCount(spriteId);
-      const frame = character.animFrame;
-      if (!(frameCount > frame)) {
-        character.animFrame = 0;
-      } else if (frame <= 0) {
-        startIdleFidget(character);
-      } else if (force !== 0) {
-        advanceTileFrame(character, tileSet, spriteId);
-      }
-      return;
+    const spriteId = int16(character.getSpriteId());
+    switch (int16(character.getAnimationKind())) {
+        case ANIMATION_KIND.WALKING:          // 0x42e6a1: loop through the sprite's frames
+            character.idleFidgetCount = 0;
+            if (tileSet.getTileFrameCount(spriteId) > character.animFrame) {
+                advanceTileFrame(character, tileSet, spriteId);
+            } else {
+                character.animFrame = 0;
+            }
+            return;
+        case ANIMATION_KIND.ATTACKING: {      // 0x42e6be: steps once fireAnimCounter reaches the interval
+            character.idleFidgetCount = 0;
+            if (getAppTicksPerSecond() <= character.animFrame || int16(character.getFireInterval()) > character.fireAnimCounter) {
+                character.animFrame = 0;
+                return;
+            }
+            const ticksPerSecond = getAppTicksPerSecond();
+            if (ticksPerSecond === ((character.animFrame + 1) | 0)) {
+                character.fireAnimCounter = 0;
+            }
+            const nextFrame = (character.animFrame + 1) | 0;
+            character.animFrame = nextFrame % getAppTicksPerSecond();
+            return;
+        }
+        case ANIMATION_KIND.STANDING: {       // idle (0x42e712)
+            const frameCount = tileSet.getTileFrameCount(spriteId);
+            const frame = character.animFrame;
+            if (!(frameCount > frame)) {
+                character.animFrame = 0;
+            } else if (frame <= 0) {
+                startIdleFidget(character);
+            } else if (force !== 0) {
+                advanceTileFrame(character, tileSet, spriteId);
+            }
+            return;
+        }
+        case ANIMATION_KIND.DYING:            // 0x42e8a7: run up to frame 4 and stay there
+            character.idleFidgetCount = 0;
+            if (character.animFrame >= 4) {
+                character.animFrame = 4;
+            } else {
+                character.animFrame = (character.animFrame + 1) | 0;
+            }
+            return;
+        default:
+            return;
     }
-    case ANIMATION_KIND.DYING:            // 0x42e8a7: run up to frame 4 and stay there
-      character.idleFidgetCount = 0;
-      if (character.animFrame >= 4) {
-        character.animFrame = 4;
-      } else {
-        character.animFrame = (character.animFrame + 1) | 0;
-      }
-      return;
-    default:
-      return;
-  }
 }
 
 /** Steps animFrame to the next frame of the sprite, wrapping at its frame count (advanceAnimation, 0x42e73c). */
 function advanceTileFrame(character: CCharacter, tileSet: CTileSet, spriteId: number) {
-  const nextFrame = (character.animFrame + 1) | 0;
-  character.animFrame = irem32(nextFrame, tileSet.getTileFrameCount(spriteId), 0x42e74e);
+    const nextFrame = (character.animFrame + 1) | 0;
+    character.animFrame = irem32(nextFrame, tileSet.getTileFrameCount(spriteId), 0x42e74e);
 }
 
 /**
@@ -148,22 +148,22 @@ function advanceTileFrame(character: CCharacter, tileSet: CTileSet, spriteId: nu
  * one of its five idle voices.
  */
 function startIdleFidget(character: CCharacter) {
-  if (!tickRandomCountdown()) {
-    return;
-  }
-  character.idleFidgetCount = int16(character.idleFidgetCount + 1);
-  character.animFrame = 1;
-  if (!character.isOwnedByLocalPlayer()) {
-    return;
-  }
-  if (character.idleFidgetCount <= 15) {
-    return;
-  }
-  character.idleFidgetCount = 0;
-  const type = character.unitType;
-  const firstSound = type >= 0 && type < IDLE_VOICE_SOUNDS.length ? IDLE_VOICE_SOUNDS[type] : SOUND.THUG_IDLE1;
-  // (The original passes a register that is 0 here as the second argument.)
-  playGameSound((((readTickCount() | 0) % 5) + firstSound) | 0, 0);
+    if (!tickRandomCountdown()) {
+        return;
+    }
+    character.idleFidgetCount = int16(character.idleFidgetCount + 1);
+    character.animFrame = 1;
+    if (!character.isOwnedByLocalPlayer()) {
+        return;
+    }
+    if (character.idleFidgetCount <= 15) {
+        return;
+    }
+    character.idleFidgetCount = 0;
+    const type = character.unitType;
+    const firstSound = type >= 0 && type < IDLE_VOICE_SOUNDS.length ? IDLE_VOICE_SOUNDS[type] : SOUND.THUG_IDLE1;
+    // (The original passes a register that is 0 here as the second argument.)
+    playGameSound((((readTickCount() | 0) % 5) + firstSound) | 0, 0);
 }
 
 // Original: sub_42e8d0 at 0x42e8d0..0x42eb6b
@@ -174,80 +174,80 @@ function startIdleFidget(character: CCharacter) {
  * animate is never read.
  */
 export function drawMobile(character: CCharacter, tileSet: CTileSet, drawX: number, drawY: number, animate: number) {
-  let baseY = drawY;
-  if (character.getAnimationKind() === ANIMATION_KIND.DYING) {
-    baseY = (baseY - 4) | 0;
-  } else {
-    baseY = (baseY - 8) | 0;
-  }
-  const offset = character.getDrawOffset(0);
-  const visible = character.isVisible();
-  if (!visible) {
-    return;
-  }
-  let frame: number;
-  let showsShotEffect = false;            // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
-  if (int16(character.getAnimationKind()) === ANIMATION_KIND.ATTACKING) {
-    switch (character.unitType) {              // attacking: a jump table for types 0..9
-      case UNIT_TYPE.THUG:                // 0x42e947
-        frame = attackFrame(character, ATTACK_FRAMES_THUG);
-        break;
-      case UNIT_TYPE.PISTOL_MAN:          // 0x42e98b
-        frame = attackFrame(character, ATTACK_FRAMES_PISTOL_MAN);
-        break;
-      case UNIT_TYPE.THOMPSON_MAN:        // 0x42e9cf
-        frame = attackFrame(character, ATTACK_FRAMES_THOMPSON_MAN);
-        break;
-      case UNIT_TYPE.HITMAN:              // 0x42ea65
-        frame = attackFrame(character, ATTACK_FRAMES_HITMAN);
-        break;
-      case UNIT_TYPE.SNIPER:              // 0x42ea13
-        if (character.animFrame > 9) {
-          character.animFrame = 0;
-        }
-        if (character.shotEffectFrame > SHOT_EFFECT.SNIPER_LAST) {
-          character.shotEffectFrame = SHOT_EFFECT.NONE;
-        }
-        showsShotEffect = character.shotEffectFrame > 0;
-        frame = showsShotEffect ? character.shotEffectFrame : 0;
-        break;
-      case UNIT_TYPE.SHOTGUN_MAN:         // 0x42eb14
-        if (character.animFrame > 9) {
-          character.animFrame = 0;
-        }
-        if (character.shotEffectFrame > SHOT_EFFECT.SHOTGUN_LAST) {
-          character.shotEffectFrame = SHOT_EFFECT.NONE;
-        }
-        showsShotEffect = character.shotEffectFrame > 0;
-        frame = showsShotEffect ? character.shotEffectFrame : 0;
-        break;
-      default:                            // 0x42eaea: the other types (and types past 9)
-        frame = character.animFrame;
-        break;
-    }
-  } else {
-    // 0x42eaa6: dying units use the death table (the original's test includes state 0x1b here).
-    const state = character.actionState;
-    if (state < ACTION_STATE.DYING_FIRST || state > ACTION_STATE.GONE) {
-      frame = character.animFrame;
+    let baseY = drawY;
+    if (character.getAnimationKind() === ANIMATION_KIND.DYING) {
+        baseY = (baseY - 4) | 0;
     } else {
-      frame = DEATH_FRAMES[getAppTicksPerSecond()][character.animFrame];
+        baseY = (baseY - 8) | 0;
     }
-  }
-  // 0x42eb06 (0x42eb41 with the muzzle flash)
-  const y = (baseY + offset.dy) | 0;
-  const x = (drawX + offset.dx) | 0;
-  const spriteId = character.getSpriteId();
-  tileSet.drawSprite(int16(spriteId), x, y, frame);
-  if (showsShotEffect) {
-    character.shotEffectFrame = (character.shotEffectFrame + 1) | 0;
-  }
+    const offset = character.getDrawOffset(0);
+    const visible = character.isVisible();
+    if (!visible) {
+        return;
+    }
+    let frame: number;
+    let showsShotEffect = false;            // the sniper's and shotgun man's muzzle flash: frame = shotEffectFrame
+    if (int16(character.getAnimationKind()) === ANIMATION_KIND.ATTACKING) {
+        switch (character.unitType) {              // attacking: a jump table for types 0..9
+            case UNIT_TYPE.THUG:                // 0x42e947
+                frame = attackFrame(character, ATTACK_FRAMES_THUG);
+                break;
+            case UNIT_TYPE.PISTOL_MAN:          // 0x42e98b
+                frame = attackFrame(character, ATTACK_FRAMES_PISTOL_MAN);
+                break;
+            case UNIT_TYPE.THOMPSON_MAN:        // 0x42e9cf
+                frame = attackFrame(character, ATTACK_FRAMES_THOMPSON_MAN);
+                break;
+            case UNIT_TYPE.HITMAN:              // 0x42ea65
+                frame = attackFrame(character, ATTACK_FRAMES_HITMAN);
+                break;
+            case UNIT_TYPE.SNIPER:              // 0x42ea13
+                if (character.animFrame > 9) {
+                    character.animFrame = 0;
+                }
+                if (character.shotEffectFrame > SHOT_EFFECT.SNIPER_LAST) {
+                    character.shotEffectFrame = SHOT_EFFECT.NONE;
+                }
+                showsShotEffect = character.shotEffectFrame > 0;
+                frame = showsShotEffect ? character.shotEffectFrame : 0;
+                break;
+            case UNIT_TYPE.SHOTGUN_MAN:         // 0x42eb14
+                if (character.animFrame > 9) {
+                    character.animFrame = 0;
+                }
+                if (character.shotEffectFrame > SHOT_EFFECT.SHOTGUN_LAST) {
+                    character.shotEffectFrame = SHOT_EFFECT.NONE;
+                }
+                showsShotEffect = character.shotEffectFrame > 0;
+                frame = showsShotEffect ? character.shotEffectFrame : 0;
+                break;
+            default:                            // 0x42eaea: the other types (and types past 9)
+                frame = character.animFrame;
+                break;
+        }
+    } else {
+    // 0x42eaa6: dying units use the death table (the original's test includes state 0x1b here).
+        const state = character.actionState;
+        if (state < ACTION_STATE.DYING_FIRST || state > ACTION_STATE.GONE) {
+            frame = character.animFrame;
+        } else {
+            frame = DEATH_FRAMES[getAppTicksPerSecond()][character.animFrame];
+        }
+    }
+    // 0x42eb06 (0x42eb41 with the muzzle flash)
+    const y = (baseY + offset.dy) | 0;
+    const x = (drawX + offset.dx) | 0;
+    const spriteId = character.getSpriteId();
+    tileSet.drawSprite(int16(spriteId), x, y, frame);
+    if (showsShotEffect) {
+        character.shotEffectFrame = (character.shotEffectFrame + 1) | 0;
+    }
 }
 
 /** drawMobile's attack frame from a per-type table, indexed [ticksPerSecond][animFrame]; animFrame wraps past 9. */
 function attackFrame(character: CCharacter, frames: number[][]): number {
-  if (character.animFrame > 9) {
-    character.animFrame = 0;
-  }
-  return frames[getAppTicksPerSecond()][character.animFrame];
+    if (character.animFrame > 9) {
+        character.animFrame = 0;
+    }
+    return frames[getAppTicksPerSecond()][character.animFrame];
 }

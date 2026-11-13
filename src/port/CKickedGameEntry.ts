@@ -32,11 +32,11 @@ export class CKickedGameEntry extends CRefItem {
     // Original: sub_464370 at 0x464370
     /** Deleting destructor (CKickedGameEntry). */
     destroy(flags: number) {
-            setClass(this, CKickedGameEntry);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CKickedGameEntry);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 

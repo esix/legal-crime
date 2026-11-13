@@ -15,25 +15,25 @@ export class CTextWidgetBase {
     // Original: sub_406080 at 0x406080
     /** Constructor (CTextWidgetBase). */
     initTextWidgetBase(kind: number): this {
-      setClass(this, CTextWidgetBase);
-      this.isFocused = 0;
-      this.widgetKind = kind | 0;
-      this.nextWidget = this;
-      this.prevWidget = this;
-      return this;
+        setClass(this, CTextWidgetBase);
+        this.isFocused = 0;
+        this.widgetKind = kind | 0;
+        this.nextWidget = this;
+        this.prevWidget = this;
+        return this;
     }
 
     // Original: sub_4072a0 at 0x4072a0
     /** Draws the widget (text box with caret, or scroll bar). */
     draw() {
-      // empty body
-      return;
+        // empty body
+        return;
     }
 
     // Original: sub_4072b0 at 0x4072b0
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
     handleKey(keyCode: number, keyFlags: number): 0 | 1 {
-      return 0;
+        return 0;
     }
 
 }

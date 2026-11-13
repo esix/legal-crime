@@ -23,24 +23,24 @@ export class CVoiceMessageCommand extends CCommand {
      * Used by the factory.
      */
     initVoiceMessageCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CVoiceMessageCommand);
-      return this;
+        this.initCommand(0);
+        setClass(this, CVoiceMessageCommand);
+        return this;
     }
 
     // Original: sub_447930 at 0x447930
     /** Constructor (CVoiceMessageCommand). */
     initVoiceMessageCommand(world: CWorld, soundIndex: number): this {
-      this.initCommand(world);
-      setClass(this, CVoiceMessageCommand);
-      this.allocArgLists(0, 0, 1);               // no actors or targets, one param
-      this.setParam(0, soundIndex);
-      return this;
+        this.initCommand(world);
+        setClass(this, CVoiceMessageCommand);
+        this.allocArgLists(0, 0, 1);               // no actors or targets, one param
+        this.setParam(0, soundIndex);
+        return this;
     }
 
     // Original: sub_430520 at 0x430520
     getFactoryId() {
-      return FACTORY_ID.VOICE_MESSAGE;
+        return FACTORY_ID.VOICE_MESSAGE;
     }
 
     // Original: sub_447962 at 0x447962
@@ -51,17 +51,17 @@ export class CVoiceMessageCommand extends CCommand {
      * delete queue.
      */
     onTimerEvent(eventCode: number) {
-      const soundIndex = this.param(0);
-      if ((soundIndex >>> 0) <= 7) {
-        const sound = VOICE_MESSAGE_SOUNDS[soundIndex];
-        if (sound === undefined) {
-          // not an index: a command read from a packet without params has params 0, so param(0) is undefined (the
-          // original's jump table has only the eight entries)
-          throw new Error('CVoiceMessageCommand: bad sound index ' + soundIndex);
+        const soundIndex = this.param(0);
+        if ((soundIndex >>> 0) <= 7) {
+            const sound = VOICE_MESSAGE_SOUNDS[soundIndex];
+            if (sound === undefined) {
+                // not an index: a command read from a packet without params has params 0, so param(0) is undefined (the
+                // original's jump table has only the eight entries)
+                throw new Error("CVoiceMessageCommand: bad sound index " + soundIndex);
+            }
+            playGameSound(sound, 0);
         }
-        playGameSound(sound, 0);
-      }
-      return 1;
+        return 1;
     }
 }
 

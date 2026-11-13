@@ -89,58 +89,58 @@ const ATTACK_SPRITES: Record<SpriteView, SpriteTable> = {
  * attacking) and by how the local player sees the unit, then looks up the unit type.
  */
 export function getSpriteId(character: CCharacter) {
-  // Facing offset of the walking and attacking sprites, in the sprite sheets' facing order (not a DIRECTION)
-  // (0x42d8d0: a jump table on actionState - 1 for states 1..8; actionState is always an int32, so the switch on the
-  // state itself matches it).
-  let facingOffset = 0;
-  let attacking = false;
-  switch (character.actionState) {
-    case ACTION_STATE.WALK_Y_MINUS: facingOffset = 1; break;
-    case ACTION_STATE.WALK_Y_PLUS: facingOffset = 3; break;
-    case ACTION_STATE.WALK_X_MINUS: facingOffset = 2; break;
-    case ACTION_STATE.ATTACK_Y_MINUS: facingOffset = 1; attacking = true; break;
-    case ACTION_STATE.ATTACK_X_PLUS: attacking = true; break;
-    case ACTION_STATE.ATTACK_Y_PLUS: facingOffset = 3; attacking = true; break;
-    case ACTION_STATE.ATTACK_X_MINUS: facingOffset = 2; attacking = true; break;
-    default:                                            // WALK_X_PLUS and states outside 1..8 (0x42e249)
-      if (character.actionState >= ACTION_STATE.DYING_FIRST && character.actionState < ACTION_STATE.GONE) {
-        return spriteFromTable(character, DEATH_SPRITES, getSpriteView(character));
-      }
-  }
-  if (character.currentCommand === 0 && !attacking) {   // 0x42d907
-    const sprite = spriteFromTable(character, IDLE_SPRITES, getSpriteView(character));
-    if (sprite !== USE_WALK_SPRITE) {
-      return sprite;
+    // Facing offset of the walking and attacking sprites, in the sprite sheets' facing order (not a DIRECTION)
+    // (0x42d8d0: a jump table on actionState - 1 for states 1..8; actionState is always an int32, so the switch on the
+    // state itself matches it).
+    let facingOffset = 0;
+    let attacking = false;
+    switch (character.actionState) {
+        case ACTION_STATE.WALK_Y_MINUS: facingOffset = 1; break;
+        case ACTION_STATE.WALK_Y_PLUS: facingOffset = 3; break;
+        case ACTION_STATE.WALK_X_MINUS: facingOffset = 2; break;
+        case ACTION_STATE.ATTACK_Y_MINUS: facingOffset = 1; attacking = true; break;
+        case ACTION_STATE.ATTACK_X_PLUS: attacking = true; break;
+        case ACTION_STATE.ATTACK_Y_PLUS: facingOffset = 3; attacking = true; break;
+        case ACTION_STATE.ATTACK_X_MINUS: facingOffset = 2; attacking = true; break;
+        default:                                            // WALK_X_PLUS and states outside 1..8 (0x42e249)
+            if (character.actionState >= ACTION_STATE.DYING_FIRST && character.actionState < ACTION_STATE.GONE) {
+                return spriteFromTable(character, DEATH_SPRITES, getSpriteView(character));
+            }
     }
-  }
-  // 0x42da67
-  const view = getSpriteView(character);
-  const first = spriteFromTable(character, attacking ? ATTACK_SPRITES : WALK_SPRITES, view);
-  // Divergence: the original sets only the low 16 bits of the result and leaves the upper bits stale; the port
-  // returns the 16-bit value (callers sign-extend it).
-  return int16(first + facingOffset) & 0xffff;
+    if (character.currentCommand === 0 && !attacking) {   // 0x42d907
+        const sprite = spriteFromTable(character, IDLE_SPRITES, getSpriteView(character));
+        if (sprite !== USE_WALK_SPRITE) {
+            return sprite;
+        }
+    }
+    // 0x42da67
+    const view = getSpriteView(character);
+    const first = spriteFromTable(character, attacking ? ATTACK_SPRITES : WALK_SPRITES, view);
+    // Divergence: the original sets only the low 16 bits of the result and leaves the upper bits stale; the port
+    // returns the 16-bit value (callers sign-extend it).
+    return int16(first + facingOffset) & 0xffff;
 }
 
 /** How the local player sees this unit (getSpriteId): a disguised enemy looks like one of its own. */
 function getSpriteView(character: CCharacter): SpriteView {
-  if (character.isOwnedByLocalPlayer() || character.isDisguised()) {
-    return "own";
-  }
-  return (character.world.getLocalPlayer() as CLocalPlayer).getRelation(character.owner) === RELATION.ALLY ? "ally" : "enemy";
+    if (character.isOwnedByLocalPlayer() || character.isDisguised()) {
+        return "own";
+    }
+    return (character.world.getLocalPlayer() as CLocalPlayer).getRelation(character.owner) === RELATION.ALLY ? "ally" : "enemy";
 }
 
 /** Looks up this unit's type in one of getSpriteId's tables for the given view. */
 function spriteFromTable(character: CCharacter, tables: Record<SpriteView, SpriteTable>, view: SpriteView): number {
-  const table = tables[view];
-  const type = character.unitType;
-  const entry = type >= 0 && type < table.byType.length ? table.byType[type] : table.other;
-  if (entry === CADILLAC) {
-    return cadillacSpriteId(character, CADILLAC_SPRITES[view]);
-  }
-  if (typeof entry === "number") {
-    return entry;
-  }
-  return character.carriedMoney !== 0 ? entry[0] : entry[1];
+    const table = tables[view];
+    const type = character.unitType;
+    const entry = type >= 0 && type < table.byType.length ? table.byType[type] : table.other;
+    if (entry === CADILLAC) {
+        return cadillacSpriteId(character, CADILLAC_SPRITES[view]);
+    }
+    if (typeof entry === "number") {
+        return entry;
+    }
+    return character.carriedMoney !== 0 ? entry[0] : entry[1];
 }
 
 /**
@@ -148,10 +148,10 @@ function spriteFromTable(character: CCharacter, tables: Record<SpriteView, Sprit
  * right and bottom edges of its city block with the block's width.
  */
 function cadillacSpriteId(character: CCharacter, first: number): number {
-  const { toRight, toBottom, width } = carBlockEdgeDistances(character);
-  const sum = (toRight + toBottom) | 0;
-  if (toRight <= toBottom) {
-    return sum < ((width + 1) | 0) ? first + 1 : first + 2;
-  }
-  return sum < width ? first : first + 3;
+    const { toRight, toBottom, width } = carBlockEdgeDistances(character);
+    const sum = (toRight + toBottom) | 0;
+    if (toRight <= toBottom) {
+        return sum < ((width + 1) | 0) ? first + 1 : first + 2;
+    }
+    return sum < width ? first : first + 3;
 }

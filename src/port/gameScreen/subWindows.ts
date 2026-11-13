@@ -24,18 +24,18 @@ type SubWindow = CAllyWindow | CMessageSendWindow | CRankWindow | CMoneyWindow;
 
 /** Destroys and clears the window in the field, if one is open. */
 export function closeSubWindow(screen: CGameScreen, field: SubWindowField) {
-  const win = screen[field];
-  if (win !== 0) {
-    win.destroyWindow();
-    crtOperatorDelete(win);
-    screen[field] = 0;
-  }
+    const win = screen[field];
+    if (win !== 0) {
+        win.destroyWindow();
+        crtOperatorDelete(win);
+        screen[field] = 0;
+    }
 }
 
 /** Puts a new window in the field and loads it; one that fails to load is closed again. */
 export function openSubWindow<F extends SubWindowField>(screen: CGameScreen, field: F, win: CGameScreen[F] & SubWindow) {
-  screen[field] = win;
-  if (!win.openWindow()) {
-    closeSubWindow(screen, field);
-  }
+    screen[field] = win;
+    if (!win.openWindow()) {
+        closeSubWindow(screen, field);
+    }
 }

@@ -11,9 +11,9 @@
 // Audio unlock: H.audioCtx is created lazily inside the first user gesture (or later, when the page already has
 // user activation) and resumed there; until it runs, play requests are dropped while the state machine behaves as
 // if they played. This module owns H.audioCtx.
-import { H } from './state.ts';
-import { hostTickMs } from '../runtime/hosttime.ts';
-import { SOUNDS, SOUND_SPRITE, SOUND_SPRITE_RATE } from './sound_index.ts';
+import { H } from "./state.ts";
+import { hostTickMs } from "../runtime/hosttime.ts";
+import { SOUNDS, SOUND_SPRITE, SOUND_SPRITE_RATE } from "./sound_index.ts";
 
 // ---------------------------------------------------------------------------------------------
 // AudioContext and master volume
@@ -33,8 +33,8 @@ function dbToGain(v: number): number {
 }
 
 function hasWebAudio(): boolean {
-    return typeof window !== 'undefined' && (typeof window.AudioContext === 'function' ||
-        typeof (window as WebkitWindow).webkitAudioContext === 'function');
+    return typeof window !== "undefined" && (typeof window.AudioContext === "function" ||
+        typeof (window as WebkitWindow).webkitAudioContext === "function");
 }
 
 /**
@@ -54,25 +54,25 @@ function createAudioContext(): void {
 
 /** Returns the AudioContext only when it is running; null means "silent" (drop play requests). */
 function audioContextIfRunning(): AudioContext | null {
-    if (!H.audioCtx && typeof navigator !== 'undefined' && navigator.userActivation &&
+    if (!H.audioCtx && typeof navigator !== "undefined" && navigator.userActivation &&
         navigator.userActivation.hasBeenActive) {
         createAudioContext();                // a gesture already happened before this module saw one
     }
     const ctx = H.audioCtx;
-    return (ctx && ctx.state === 'running') ? ctx : null;
+    return (ctx && ctx.state === "running") ? ctx : null;
 }
 
 // First-gesture hook, installed at module load so a gesture made before the game starts its sound (e.g. the key
 // that skips the intro) also unlocks audio. Passive: it never consumes the event.
-const GESTURES = ['pointerdown', 'mousedown', 'keydown', 'touchend'];
+const GESTURES = ["pointerdown", "mousedown", "keydown", "touchend"];
 function onGesture(): void {
     createAudioContext();
     const ctx = H.audioCtx;
     if (!ctx) return;
-    if (ctx.state !== 'running') ctx.resume();
+    if (ctx.state !== "running") ctx.resume();
     for (const t of GESTURES) window.removeEventListener(t, onGesture, true);
 }
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     for (const t of GESTURES) window.addEventListener(t, onGesture, { capture: true, passive: true });
 }
 
@@ -98,7 +98,7 @@ const buffers = new Map<string, AudioBuffer>();  // lower-case file name ("hitma
 
 /** Fetches and decodes the sound sprite and cuts it into one AudioBuffer per sound (before the game starts). */
 export async function preloadSounds(): Promise<void> {
-    const resp = await fetch('assets/' + SOUND_SPRITE);
+    const resp = await fetch("assets/" + SOUND_SPRITE);
     if (!resp.ok) throw new Error(`audio: assets/${SOUND_SPRITE} -> HTTP ${resp.status}`);
     // Decoded once, at the sprite's own rate; AudioBuffers are not tied to a context.
     const sprite = await new OfflineAudioContext(1, 1, SOUND_SPRITE_RATE).decodeAudioData(await resp.arrayBuffer());
@@ -264,7 +264,7 @@ export class Sound {
  * such sound.
  */
 export function loadSound(path: string): Sound | null {
-    const file = path.slice(Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')) + 1).toLowerCase();
+    const file = path.slice(Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/")) + 1).toLowerCase();
     const entry = Object.entries(SOUNDS).find(([name]) => name.toLowerCase() === file);
     if (!entry) return null;
     const [name, s] = entry;
@@ -292,7 +292,7 @@ export function Beep(dwFreq: number, dwDuration: number): number {
     if (ctx) {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
-        osc.type = 'square';
+        osc.type = "square";
         osc.frequency.value = dwFreq >>> 0;
         // Assumption: the PC-speaker loudness has no equivalent; 0.25 linear gain is a placeholder level.
         g.gain.value = 0.25;

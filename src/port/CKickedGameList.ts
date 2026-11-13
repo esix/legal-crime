@@ -20,51 +20,51 @@ export class CKickedGameList {
     // Original: sub_4641b4 at 0x4641b4
     /** Constructor (CKickedGameList): initializes the kicked-games list. */
     initKickedGameList(): this {
-      this.entries.initList();
-      return this;
+        this.entries.initList();
+        return this;
     }
 
     // Original: sub_4641d0 at 0x4641d0
     /** Destructor (CKickedGameList): deletes every entry, then destroys the list. */
     destroyKickedGameList() {
-      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
-      this.entries.deleteAllItems();
-      this.entries.destroyList();
-      return;
+        // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+        this.entries.deleteAllItems();
+        this.entries.destroyList();
+        return;
     }
 
     // Original: sub_464213 at 0x464213
     /** Records being kicked from the session (id, host name, port). */
     recordKick(session: CGameSessionInfo): void {
-      const newEntry = new CKickedGameEntry();
-      const port = session.getSessionPort();
-      const hostName = session.getSessionHostName();
-      const sessionId = session.getSessionId();
-      const entry = newEntry.initKickedGameEntry(sessionId, hostName, port);
-      this.entries.insertItem(LIST_INSERT.BACK, entry);
+        const newEntry = new CKickedGameEntry();
+        const port = session.getSessionPort();
+        const hostName = session.getSessionHostName();
+        const sessionId = session.getSessionId();
+        const entry = newEntry.initKickedGameEntry(sessionId, hostName, port);
+        this.entries.insertItem(LIST_INSERT.BACK, entry);
     }
 
     // Original: sub_464280 at 0x464280
     /** Returns 1 if the session (id, host name, port) is on the kicked list, else 0. */
     isKickedFrom(session: CGameSessionInfo): 0 | 1 {
-      let entry = this.entries.moveFirst();
-      while (entry !== 0) {
-        const entryId = entry.getKickedSessionId();
-        const msgId = session.getSessionId();
-        if ((entryId | 0) === (msgId | 0)) {
-          const entryPort = entry.getKickedPort();
-          const msgPort = session.getSessionPort();
-          if (entryPort === msgPort) {
-            const msgHost = session.getSessionHostName();
-            const entryHost = entry.getKickedHostName();
-            if (strcmp(entryHost, msgHost) === 0) {
-              return 1;
+        let entry = this.entries.moveFirst();
+        while (entry !== 0) {
+            const entryId = entry.getKickedSessionId();
+            const msgId = session.getSessionId();
+            if ((entryId | 0) === (msgId | 0)) {
+                const entryPort = entry.getKickedPort();
+                const msgPort = session.getSessionPort();
+                if (entryPort === msgPort) {
+                    const msgHost = session.getSessionHostName();
+                    const entryHost = entry.getKickedHostName();
+                    if (strcmp(entryHost, msgHost) === 0) {
+                        return 1;
+                    }
+                }
             }
-          }
+            entry = this.entries.moveNext();
         }
-        entry = this.entries.moveNext();
-      }
-      return 0;
+        return 0;
     }
 
     // Original: sub_464307 at 0x464307
@@ -74,18 +74,18 @@ export class CKickedGameList {
      * The timestamp comparison is signed.
      */
     expireOldEntries(): void {
-      let entry = this.entries.moveFirst();
-      while (entry !== 0) {
-        const t = readTickCount();
-        const expiry = (entry.getKickTick() + KICK_MEMORY_MS) | 0;
-        if ((t | 0) > expiry) {
-          this.entries.removeCurrent();
-          entry.destroy(1);
-          entry = this.entries.moveFirst();
-        } else {
-          entry = this.entries.moveNext();
+        let entry = this.entries.moveFirst();
+        while (entry !== 0) {
+            const t = readTickCount();
+            const expiry = (entry.getKickTick() + KICK_MEMORY_MS) | 0;
+            if ((t | 0) > expiry) {
+                this.entries.removeCurrent();
+                entry.destroy(1);
+                entry = this.entries.moveFirst();
+            } else {
+                entry = this.entries.moveNext();
+            }
         }
-      }
     }
 }
 

@@ -21,23 +21,23 @@ export class CGameSetupPlayerList {
     // Original: sub_444920 at 0x444920
     /** Constructor (CGameSetupPlayerList): initializes the embedded CList. */
     initSetupPlayerList(): this {
-      this.items.initList();          // CList init
-      return this;
+        this.items.initList();          // CList init
+        return this;
     }
 
     // Original: sub_444936 at 0x444936
     /** Destructor (CGameSetupPlayerList): pops and deletes every item, then destroys the CList. */
     destroySetupPlayerList() {
-      // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
-      this.items.deleteAllItems();
-      this.items.destroyList();
-      return;
+        // (the original drains the list with an inline loop: the calls of CList.deleteAllItems)
+        this.items.deleteAllItems();
+        this.items.destroyList();
+        return;
     }
 
     // Original: sub_4449b0 at 0x4449b0
     /** Pops and deletes every item, keeping the list itself alive. */
     clearItems() {
-      this.items.deleteAllItems();               // the original's inline loop makes the same calls
+        this.items.deleteAllItems();               // the original's inline loop makes the same calls
     }
 
     // Original: sub_444a21 at 0x444a21
@@ -47,40 +47,40 @@ export class CGameSetupPlayerList {
      * Only the low word of id is compared.
      */
     findItemById(id: number) {
-      const key = id & 0xffff;
-      let item = this.getFirstOrNextItem(1);
-      while (item !== 0) {
-        if ((item.getPlayerId() & 0xffff) === key) {
-          return item;
+        const key = id & 0xffff;
+        let item = this.getFirstOrNextItem(1);
+        while (item !== 0) {
+            if ((item.getPlayerId() & 0xffff) === key) {
+                return item;
+            }
+            item = this.getFirstOrNextItem(0);
         }
-        item = this.getFirstOrNextItem(0);
-      }
-      return 0;
+        return 0;
     }
 
     // Original: sub_444a70 at 0x444a70
     /** Returns the first list item if fromStart is nonzero, else the next item. */
     getFirstOrNextItem(fromStart: number) {
-      if (fromStart !== 0) {
-        return this.items.moveFirst();
-      }
-      return this.items.moveNext();
+        if (fromStart !== 0) {
+            return this.items.moveFirst();
+        }
+        return this.items.moveNext();
     }
 
     // Original: sub_444980 at 0x444980
     /** Appends the item to the list. */
     appendItem(item: CGameSetupPlayer): void {
-      this.items.insertItem(LIST_INSERT.BACK, item);
+        this.items.insertItem(LIST_INSERT.BACK, item);
     }
 
     // Original: sub_4449f0 at 0x4449f0
     /** Unlinks the first list item and deletes it, if the list is non-empty. */
     deleteFirstItem(): void {
-      const item = this.items.moveFirst();
-      if (item !== 0) {
-        this.items.removeCurrent();
-        item.destroy(1);
-      }
+        const item = this.items.moveFirst();
+        if (item !== 0) {
+            this.items.removeCurrent();
+            item.destroy(1);
+        }
     }
 
     // Original: sub_444aa0 at 0x444aa0
@@ -93,59 +93,59 @@ export class CGameSetupPlayerList {
      * appended (with a sound/beep when the list was non-empty). The packet is deleted when not kept.
      */
     applyPlayerPacket(packet: CPacket): void {
-      let msg: CPacket | 0 = packet;
-      // Original bug: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
-      // it with 0 and stores its trailing atoi result through that NULL pointer, so both reads of the id see stack
-      // garbage. It is kept as 0 here, so every NOTICE packet fails the id >= 1 check and is deleted.
-      const noticeId = 0;
-      let item: CGameSetupPlayer | 0;
-      dropPacket: {
-        if (msg.getControlMessageType() === CONTROL_MSG.NOTICE) {
-          if (msg.readNoticeMessage().ok === 0) {
-            break dropPacket;
-          }
-          if (int16(noticeId) < 1) {
-            break dropPacket;
-          }
-        }
-        item = this.items.moveFirst();
-        for (;;) {
-          if (item === 0) {
-            if (msg === 0) {
-              return;
-            }
+        let msg: CPacket | 0 = packet;
+        // Original bug: the id is never written in the original. readNoticeMessage overwrites the pointer it gets for
+        // it with 0 and stores its trailing atoi result through that NULL pointer, so both reads of the id see stack
+        // garbage. It is kept as 0 here, so every NOTICE packet fails the id >= 1 check and is deleted.
+        const noticeId = 0;
+        let item: CGameSetupPlayer | 0;
+        dropPacket: {
             if (msg.getControlMessageType() === CONTROL_MSG.NOTICE) {
-              break dropPacket;
+                if (msg.readNoticeMessage().ok === 0) {
+                    break dropPacket;
+                }
+                if (int16(noticeId) < 1) {
+                    break dropPacket;
+                }
             }
-            item = new CGameSetupPlayer();
-            item = item.initGameSetupPlayer(msg);
-            if (int16(this.items.getCount()) > 0) {
-              if (G.app.isAppActive() !== 0) {
-                playGameSound(MENU_SOUND.NEW_GAMER, 0);
-              } else {
-                Beep(1500, 250);
-              }
+            item = this.items.moveFirst();
+            for (;;) {
+                if (item === 0) {
+                    if (msg === 0) {
+                        return;
+                    }
+                    if (msg.getControlMessageType() === CONTROL_MSG.NOTICE) {
+                        break dropPacket;
+                    }
+                    item = new CGameSetupPlayer();
+                    item = item.initGameSetupPlayer(msg);
+                    if (int16(this.items.getCount()) > 0) {
+                        if (G.app.isAppActive() !== 0) {
+                            playGameSound(MENU_SOUND.NEW_GAMER, 0);
+                        } else {
+                            Beep(1500, 250);
+                        }
+                    }
+                    this.items.insertItem(LIST_INSERT.BACK, item);
+                    return;
+                }
+                if ((msg as CPacket).getControlMessageType() !== CONTROL_MSG.NOTICE) {
+                    if (item.updateFromPacket(msg as CPacket)) {
+                        msg = 0;
+                        item = 0;
+                        continue;
+                    }
+                } else if (item.getPlayerId() === noticeId) {
+                    this.items.removeCurrent();
+                    item.destroy(1);
+                    // msg is still the packet: it is cleared only just before the loop top returns
+                    (msg as CPacket).destroy(1);
+                    return;
+                }
+                item = this.items.moveNext();
             }
-            this.items.insertItem(LIST_INSERT.BACK, item);
-            return;
-          }
-          if ((msg as CPacket).getControlMessageType() !== CONTROL_MSG.NOTICE) {
-            if (item.updateFromPacket(msg as CPacket)) {
-              msg = 0;
-              item = 0;
-              continue;
-            }
-          } else if (item.getPlayerId() === noticeId) {
-            this.items.removeCurrent();
-            item.destroy(1);
-            // msg is still the packet: it is cleared only just before the loop top returns
-            (msg as CPacket).destroy(1);
-            return;
-          }
-          item = this.items.moveNext();
         }
-      }
-      msg.destroy(1);
+        msg.destroy(1);
     }
 
     // Original: sub_444c20 at 0x444c20
@@ -155,18 +155,18 @@ export class CGameSetupPlayerList {
      * The count is read as a signed low word.
      */
     areAllItemsReady() {
-      let allReady = 1;
-      if (int16(this.items.getCount()) < 1) {
-        return 0;
-      }
-      let item: CGameSetupPlayer | 0 = this.items.moveFirst();
-      while (item !== 0) {
-        if (item.getReadyFlag() === 0) {
-          allReady = 0;
+        let allReady = 1;
+        if (int16(this.items.getCount()) < 1) {
+            return 0;
         }
-        item = this.items.moveNext();
-      }
-      return allReady;
+        let item: CGameSetupPlayer | 0 = this.items.moveFirst();
+        while (item !== 0) {
+            if (item.getReadyFlag() === 0) {
+                allReady = 0;
+            }
+            item = this.items.moveNext();
+        }
+        return allReady;
     }
 
     // Original: sub_444c75 at 0x444c75
@@ -176,27 +176,27 @@ export class CGameSetupPlayerList {
      * Restarts from the first item after each removal.
      */
     pruneStaleItems(): void {
-      let item = this.items.moveFirst();
-      while (item !== 0) {
-        if (!item.isPresent()) {
-          this.items.removeCurrent();
-          item.destroy(1);
-          item = this.items.moveFirst();
-        } else {
-          item = this.items.moveNext();
+        let item = this.items.moveFirst();
+        while (item !== 0) {
+            if (!item.isPresent()) {
+                this.items.removeCurrent();
+                item.destroy(1);
+                item = this.items.moveFirst();
+            } else {
+                item = this.items.moveNext();
+            }
         }
-      }
-      for (item = this.items.moveFirst(); item !== 0; item = this.items.moveNext()) {
-        item.clearPresent();
-      }
+        for (item = this.items.moveFirst(); item !== 0; item = this.items.moveNext()) {
+            item.clearPresent();
+        }
     }
 
     // Original: sub_444cf0 at 0x444cf0
     /** Unlinks and returns the first item of the player list (not deleted), or 0. */
     popFirstItem() {
-      const item = this.items.moveFirst();
-      this.items.removeCurrent();
-      return item;
+        const item = this.items.moveFirst();
+        this.items.removeCurrent();
+        return item;
     }
 }
 

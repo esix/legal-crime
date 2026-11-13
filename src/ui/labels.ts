@@ -6,7 +6,7 @@
 // a window or a covering picture in between starts a new run, so each label stacks and is covered like the text it
 // replaces. Runs and their label elements are reused from frame to frame.
 import { addToFrame, beforePresent, frameNumber, frameStamp, makeElement, resizeList, setClass, setStyle, setText }
-    from '../host/overlay.ts';
+    from "../host/overlay.ts";
 
 export interface Label {
     text: string;
@@ -17,7 +17,7 @@ export interface Label {
     color: string;                            // CSS colour
     // Divergence: a centred or right-aligned text too wide for its width starts at the box's left edge and is cut
     // with "…"; the original centres (or right-aligns) the shortened text instead.
-    align: 'left' | 'center' | 'right';
+    align: "left" | "center" | "right";
     shadow: boolean;                          // the game's 2-pixel dark shadow
 }
 
@@ -41,28 +41,28 @@ export function showLabel(label: Label): void {
         current = null;
     }
     if (current === null || frameStamp() !== stampAfter) {
-        current = runs[runsUsed] ??= { el: makeElement('div', 'labels'), labels: [], used: 0 };
+        current = runs[runsUsed] ??= { el: makeElement("div", "labels"), labels: [], used: 0 };
         runsUsed++;
         current.used = 0;
         addToFrame(current.el);
     }
-    if (current.used === current.labels.length) resizeList(current.el, current.labels, current.used + 1, 'label');
+    if (current.used === current.labels.length) resizeList(current.el, current.labels, current.used + 1, "label");
     const el = current.labels[current.used++];
     setText(el, label.text);
-    setClass(el, `label ${label.font} ${label.align}${label.shadow ? '' : ' no-shadow'}`);
-    setStyle(el, 'color', label.color);
+    setClass(el, `label ${label.font} ${label.align}${label.shadow ? "" : " no-shadow"}`);
+    setStyle(el, "color", label.color);
     // the box spans the width the text may take, so align positions the text in it as the game does
     const width = label.width ?? 0;
-    const left = label.align === 'center' ? label.x - width / 2 : label.align === 'right' ? label.x - width : label.x;
-    setStyle(el, 'left', left + 'px');
-    setStyle(el, 'top', label.y + 'px');
-    setStyle(el, 'width', label.width === null ? '' : width + 'px');
+    const left = label.align === "center" ? label.x - width / 2 : label.align === "right" ? label.x - width : label.x;
+    setStyle(el, "left", left + "px");
+    setStyle(el, "top", label.y + "px");
+    setStyle(el, "width", label.width === null ? "" : width + "px");
     stampAfter = frameStamp();
 }
 
 // At the end of a frame, each run drops the labels it did not use (a run not used at all is hidden with its part).
 beforePresent(() => {
     for (let i = 0; i < runsUsed && frame === frameNumber(); i++) {
-        resizeList(runs[i].el, runs[i].labels, runs[i].used, 'label');
+        resizeList(runs[i].el, runs[i].labels, runs[i].used, "label");
     }
 });

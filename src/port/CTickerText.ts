@@ -28,11 +28,11 @@ export class CTickerText extends CRefItem {
     // Original: sub_45c590 at 0x45c590
     /** Deleting destructor (CTickerText). */
     destroy(flags: number) {
-            setClass(this, CTickerText);
-            this.destructRefItem();
-            if ((flags & 1) !== 0) {
-                crtOperatorDelete(this);
-            }
+        setClass(this, CTickerText);
+        this.destructRefItem();
+        if ((flags & 1) !== 0) {
+            crtOperatorDelete(this);
+        }
         return this;
     }
 
@@ -45,11 +45,11 @@ export class CTickerText extends CRefItem {
     // Original: sub_45c2f8 at 0x45c2f8
     /** Returns 1 if the record's extracted text equals this message, else 0. */
     matchesRecord(record: CDatagram): 0 | 1 {
-      const text = record.readTickerMessage();
-      if (text !== null && text === this.messageText) {
-        return 1;
-      }
-      return 0;
+        const text = record.readTickerMessage();
+        if (text !== null && text === this.messageText) {
+            return 1;
+        }
+        return 0;
     }
 }
 

@@ -96,7 +96,7 @@ export function nextToken(text: string, pos: number): { token: string, end: numb
     const isSpace = (ch: string) => (ctypeFlags(int8(cp1251Byte(ch))) & CTYPE.SPACE) !== 0;
     while (pos < text.length && isSpace(text[pos])) pos++;
     const start = pos;
-    while (pos < text.length && !isSpace(text[pos]) && text[pos] !== ';') pos++;
+    while (pos < text.length && !isSpace(text[pos]) && text[pos] !== ";") pos++;
     if (pos === start) return null;
     return { token: text.slice(start, pos), end: pos };
 }

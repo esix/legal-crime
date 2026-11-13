@@ -21,9 +21,9 @@ export class CBuildHQCommand extends CCommand {
      * Used by the command factory.
      */
     initBuildHQCommandDefault(): this {
-      this.initCommand(0);
-      setClass(this, CBuildHQCommand);
-      return this;
+        this.initCommand(0);
+        setClass(this, CBuildHQCommand);
+        return this;
     }
 
     // Original: sub_428901 at 0x428901
@@ -33,24 +33,24 @@ export class CBuildHQCommand extends CCommand {
      * The event code is not used.
      */
     onTimerEvent(eventCode: number) {
-      if (this.param(0) === 1) {
-        const player = this.getIssuingPlayer() as CPlayer;
-        const building = this.world.getObjectById(this.targetId(0)) as CMapObject;
-        if (player.canAfford(HQ_PRICE)) {
-          player.spendMoney(HQ_PRICE);
-          let hq = new CHotelHQ();
-          const pos = building.getPosition();
-          hq = hq.initHotelHQ(this.world, pos, player);
-          this.world.registerObject(hq);
+        if (this.param(0) === 1) {
+            const player = this.getIssuingPlayer() as CPlayer;
+            const building = this.world.getObjectById(this.targetId(0)) as CMapObject;
+            if (player.canAfford(HQ_PRICE)) {
+                player.spendMoney(HQ_PRICE);
+                let hq = new CHotelHQ();
+                const pos = building.getPosition();
+                hq = hq.initHotelHQ(this.world, pos, player);
+                this.world.registerObject(hq);
+            }
         }
-      }
-      this.finishCommand();
-      return 1;
+        this.finishCommand();
+        return 1;
     }
 
     // Original: sub_4299d0 at 0x4299d0
     getFactoryId() {
-      return FACTORY_ID.BUILD_HQ;
+        return FACTORY_ID.BUILD_HQ;
     }
 }
 

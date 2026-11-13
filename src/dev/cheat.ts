@@ -25,17 +25,17 @@
 //     network game would desync. The module is DOM-free at top level (only `console` is used).
 //   * Fields are addressed by their property names (each class field's comment gives its original offset).
 // <imports>
-import { NO_MESSAGE_POS, playGameSound, postGameMessage } from '../port/app.ts';
-import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CGameTimeValue, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from '../port/classes.ts';
-import { readEpisodeSection } from '../port/episode.ts';
-import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES } from '../port/gameData.ts';
-import { UNIT_NAME_TEXT } from '../port/gameScreen/selectionInfo.ts';
-import { KIND, LIST_OP, MESSAGE_KIND, UNIT_TYPE, WORLD_LIST } from '../port/ids.ts';
-import { SOUND } from '../port/soundIds.ts';
-import { TEXT_GROUP } from '../port/textGroups.ts';
-import { packPos } from '../port/world/pos.ts';
-import { G } from '../runtime/globals.ts';
-import { int16 } from '../runtime/mem.ts';
+import { NO_MESSAGE_POS, playGameSound, postGameMessage } from "../port/app.ts";
+import { CBusinessCountCondition, CBusinessesInAreaCondition, CCadillac, CCaptureInDistrictCondition, CCharacter, CGameTimeValue, CHotelHQ, CLastPlayerStandingCondition, CLocalPlayerDeadCondition, CMapObject, CMarketShareCondition, CNetIncomeCondition, CPlayerEliminatedCondition, CReachLocationCondition, CRecruitCommand, CRecruitUnitTypeCondition, CRepairCommand, CUnitTypeBelowCountCondition, CUnitTypeEliminatedCondition, CUpgradeBusinessCommand } from "../port/classes.ts";
+import { readEpisodeSection } from "../port/episode.ts";
+import { EPISODE_FILE_NAMES, FAVOUR_ACTIONS, FAVOUR_POINT_PRICE, POLICE_RELIEF_CURVE, UNIT_TYPES } from "../port/gameData.ts";
+import { UNIT_NAME_TEXT } from "../port/gameScreen/selectionInfo.ts";
+import { KIND, LIST_OP, MESSAGE_KIND, UNIT_TYPE, WORLD_LIST } from "../port/ids.ts";
+import { SOUND } from "../port/soundIds.ts";
+import { TEXT_GROUP } from "../port/textGroups.ts";
+import { packPos } from "../port/world/pos.ts";
+import { G } from "../runtime/globals.ts";
+import { int16 } from "../runtime/mem.ts";
 // </imports>
 
 // The CApp and the string table under the port's global names, or under the reference tree's address names, so the
@@ -45,7 +45,7 @@ import { int16 } from '../runtime/mem.ts';
 const appObj = (): any => G.app ?? (G as any).data_477994;
 const strings = (): any => G.stringTable ?? (G as any).data_4a0cc0;
 
-const TAG = '[cheat]';
+const TAG = "[cheat]";
 const log = (...args: unknown[]): void => console.log(TAG, ...args);
 /** Prints an error and returns false (the cheats return it on bad input). */
 const err = (...args: unknown[]): false => { console.error(TAG, ...args); return false; };
@@ -62,12 +62,12 @@ const err = (...args: unknown[]): false => { console.error(TAG, ...args); return
  */
 function game(needAliveLocal = true): { app: any, world: any, local: any } | null {
     const app = appObj();
-    if (!app || typeof app !== 'object') { err('the game is not initialised yet'); return null; }
+    if (!app || typeof app !== "object") { err("the game is not initialised yet"); return null; }
     const world = app.world;
-    if (!world || typeof world !== 'object') { err('no mission is running (CApp +0xd878 world is NULL)'); return null; }
+    if (!world || typeof world !== "object") { err("no mission is running (CApp +0xd878 world is NULL)"); return null; }
     const local = world.getLocalPlayer();
-    if (!local) { err('no local player in this world (CWorld +0x162 is NULL)'); return null; }
-    if (needAliveLocal && !local.isAlive()) { err('the local player has been eliminated'); return null; }
+    if (!local) { err("no local player in this world (CWorld +0x162 is NULL)"); return null; }
+    if (needAliveLocal && !local.isAlive()) { err("the local player has been eliminated"); return null; }
     return { app, world, local };
 }
 
@@ -83,7 +83,7 @@ function worldList(world: any, k: number): any[] {
     return out;
 }
 
-function isInt(v: unknown): v is number { return typeof v === 'number' && Number.isInteger(v); }
+function isInt(v: unknown): v is number { return typeof v === "number" && Number.isInteger(v); }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Unit types
@@ -104,7 +104,7 @@ function unitTypeName(t: number): string {
 }
 
 function parseType(type: unknown): number {
-    if (typeof type === 'string') {
+    if (typeof type === "string") {
         const want = type.trim().toLowerCase();
         for (let t = 0; t <= UNIT_TYPE_MAX; t++) if (unitTypeName(t).toLowerCase() === want) return t;
         return -1;
@@ -123,27 +123,27 @@ const RECRUIT_SOUND = [
 // ---------------------------------------------------------------------------------------------------------------
 
 function addMoney(amount: unknown) {
-    if (!isInt(amount)) return err('addMoney(amount): amount must be an integer, e.g. cheat.addMoney(1000000)');
+    if (!isInt(amount)) return err("addMoney(amount): amount must be an integer, e.g. cheat.addMoney(1000000)");
     const g = game(); if (!g) return false;
     const p = g.local;
     const next = p.cash + amount;   // CPlayer +0x10 = cash (int32)
-    if (next > 0x7fffffff || next < -0x80000000) return err('addMoney: result would overflow the int32 cash field');
+    if (next > 0x7fffffff || next < -0x80000000) return err("addMoney: result would overflow the int32 cash field");
     // Same store as the cash update at the end of the player's income method (sub_430790). That method itself is
     // not used because it diverts part of the sum into the category budgets. The HUD picks the cash up on its next
     // redraw.
     p.cash = next | 0;
-    log('cash is now $' + p.cash);
+    log("cash is now $" + p.cash);
     return p.cash;
 }
 
 function troopTypes() {
-    if (!strings()) return err('the string table is not loaded yet');
+    if (!strings()) return err("the string table is not loaded yet");
     const rows = [];
     for (let t = 0; t <= UNIT_TYPE_MAX; t++) {
         rows.push({ type: t, name: unitTypeName(t), cost: unitCost(t), hp: UNIT_TYPES[t].maxHitPoints });
     }
     console.table(rows);
-    log('recruitable at the HQ: 0,1,2,3,4,8,9,5,11 (sub_4323f0 table 0x48881c); 7 = courier; 6/10 have no name in the game');
+    log("recruitable at the HQ: 0,1,2,3,4,8,9,5,11 (sub_4323f0 table 0x48881c); 7 = courier; 6/10 have no name in the game");
     return rows;
 }
 
@@ -156,20 +156,20 @@ function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what:
     if (scr && scr.selectionList) {
         const sel = scr.selectionList;
         for (let o = sel.seek(LIST_OP.FIRST, 0); o; o = sel.seek(LIST_OP.NEXT, 0)) {
-            if (o.getOwner() === g.local) return { obj: o, what: 'selected object' };
+            if (o.getOwner() === g.local) return { obj: o, what: "selected object" };
         }
     }
     const hq = g.local.findRecruitBase();
-    return hq ? { obj: hq, what: 'HQ' } : null;
+    return hq ? { obj: hq, what: "HQ" } : null;
 }
 
 function addTroop(type: unknown, count: unknown = 1) {
-    if (!isInt(count) || count < 1 || count > 100) return err('addTroop: count must be an integer 1..100');
+    if (!isInt(count) || count < 1 || count > 100) return err("addTroop: count must be an integer 1..100");
     const g = game(); if (!g) return false;   // also guarantees the string table is loaded (for names)
     const t = parseType(type);
-    if (t < 0) return err('addTroop(type, count): type must be 0..' + UNIT_TYPE_MAX + ' or a name from cheat.troopTypes()');
+    if (t < 0) return err("addTroop(type, count): type must be 0.." + UNIT_TYPE_MAX + " or a name from cheat.troopTypes()");
     const anchor = troopAnchor(g);
-    if (!anchor) return err('addTroop: no own selected object and no HQ to place the troops next to');
+    if (!anchor) return err("addTroop: no own selected object and no HQ to place the troops next to");
     const { world, local } = g;
     // Creation = the completion branch of the HQ recruit command (CRecruitCommand Execute(0x3e8), sub_427505),
     // without its cost / requirement checks.
@@ -188,7 +188,7 @@ function addTroop(type: unknown, count: unknown = 1) {
     }
     // recruit voice for the local player (played once per call here).
     playGameSound(t > 9 ? SOUND.THUG_ARRIVE : RECRUIT_SOUND[t], 0);
-    log('added ' + count + ' x ' + unitTypeName(t) + ' (type ' + t + ') next to the ' + anchor.what);
+    log("added " + count + " x " + unitTypeName(t) + " (type " + t + ") next to the " + anchor.what);
     return true;
 }
 
@@ -199,7 +199,7 @@ function addTroop(type: unknown, count: unknown = 1) {
 function win() {
     const g = game(); if (!g) return false;
     const { app, world, local } = g;
-    if (app.infoWindow) return err('win: a game dialog is already open (CApp +0xd884); close it first');
+    if (app.infoWindow) return err("win: a game dialog is already open (CApp +0xd884); close it first");
     const rivals = worldList(world, WORLD_LIST.PLAYERS).filter((p) => p !== local && p.isAlive());
     for (const p of rivals) {
         const hq = p.findRecruitBase();
@@ -226,9 +226,9 @@ function win() {
         postGameMessage(MESSAGE_KIND.VICTORY, NO_MESSAGE_POS, readEpisodeSection("SUCCESSTEXT", fileName, 0x1000));
         world.gameRunning = 0;
         world.notifyCallback = 0;
-        log('win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)');
+        log("win: no rival elimination produced a victory; posted the episode SUCCESSTEXT (sub_43c1b2 branch)");
     } else {
-        log('win: eliminated ' + rivals.length + ' rival(s); the game posted its victory window');
+        log("win: eliminated " + rivals.length + " rival(s); the game posted its victory window");
     }
     return true;
 }
@@ -246,7 +246,7 @@ function killEnemyUnits() {
         let guard = 4;
         while (u.isAlive() && guard--) u.adjustHitPoints(-Math.min(u.getHitPoints(), 0x7fff), 0);
     }
-    log('killed ' + victims.length + ' enemy unit(s)');
+    log("killed " + victims.length + " enemy unit(s)");
     return victims.length;
 }
 
@@ -261,7 +261,7 @@ function heal() {
         CMapObject.prototype.adjustHitPoints.call(u, Math.min(max, 0x7fff), 0);
         n++;
     }
-    log('healed ' + n + ' of ' + units.length + ' own unit(s)');
+    log("healed " + n + " of " + units.length + " own unit(s)");
     return n;
 }
 
@@ -275,7 +275,7 @@ let revealTimer: ReturnType<typeof setInterval> | 0 = 0;
 function revealPass(quiet: boolean): boolean {
     const app = appObj();
     const world = app && app.world;
-    if (!world || !world.getLocalPlayer()) { if (!quiet) err('revealMap: no mission is running'); return false; }
+    if (!world || !world.getLocalPlayer()) { if (!quiet) err("revealMap: no mission is running"); return false; }
     const seen = new Set();   // multi-cell buildings: the vision loop would call them once per cell; once is enough
     const touch = (o: any) => { if (!o || seen.has(o)) return; seen.add(o); o.markSeen(); o.updateRelation(); };
     const W = int16(world.mapWidth), H = int16(world.mapHeight);   // map bounds used by isCellInMapBounds
@@ -293,10 +293,10 @@ function revealPass(quiet: boolean): boolean {
 }
 function revealMap(on = true) {
     if (revealTimer) { clearInterval(revealTimer); revealTimer = 0; }
-    if (!on) { log('revealMap off (objects fade back to fog 0x3d game minutes after their last stamp)'); return false; }
+    if (!on) { log("revealMap off (objects fade back to fog 0x3d game minutes after their last stamp)"); return false; }
     if (!revealPass(false)) return false;
-    revealTimer = setInterval(() => { try { revealPass(true); } catch (e) { console.error(TAG, 'revealMap stopped:', e); clearInterval(revealTimer); revealTimer = 0; } }, 500);
-    log('revealMap on (re-applied every 500 ms; cheat.revealMap(false) to stop)');
+    revealTimer = setInterval(() => { try { revealPass(true); } catch (e) { console.error(TAG, "revealMap stopped:", e); clearInterval(revealTimer); revealTimer = 0; } }, 500);
+    log("revealMap on (re-applied every 500 ms; cheat.revealMap(false) to stop)");
     return true;
 }
 
@@ -317,7 +317,7 @@ function buildPass(quiet: boolean): number {
     const app = appObj();
     const world = app && app.world;
     const local = world && world.getLocalPlayer();
-    if (!local) { if (!quiet) err('instantBuild: no mission is running'); return -1; }
+    if (!local) { if (!quiet) err("instantBuild: no mission is running"); return -1; }
     const sched = world.scheduler;                                            // CScheduler
     let n = 0;
     for (const obj of worldList(world, WORLD_LIST.BUILDINGS)) {
@@ -328,9 +328,9 @@ function buildPass(quiet: boolean): number {
         if (rushed.has(cmd) && now < (rushed.get(cmd) as number)) continue;                 // already moved, not yet due
         sched.removeEventsFor(cmd);                                         // drop its pending event(s)
         const head = sched.getCurrentEvent();                                  // first record of the due bucket
-        if (!head) { if (!quiet) err('instantBuild: the scheduler is empty'); return n; }
+        if (!head) { if (!quiet) err("instantBuild: the scheduler is empty"); return n; }
         const time = head.getEventTime(new CGameTimeValue());               // a number here; a CGameTimeValue (CPtr) in the reference tree
-        const when = (typeof time === 'number' ? time : time.value) >>> 0;  // its time
+        const when = (typeof time === "number" ? time : time.value) >>> 0;  // its time
         if (Object.getPrototypeOf(cmd) !== CRepairCommand.prototype) cmd.endTime.setValue(when);   // end stamp (+0x34)
         world.scheduleEvent(cmd, TIMED.get(Object.getPrototypeOf(cmd)), when);
         rushed.set(cmd, when);
@@ -340,11 +340,11 @@ function buildPass(quiet: boolean): number {
 }
 function instantBuild(on = true) {
     if (buildTimer) { clearInterval(buildTimer); buildTimer = 0; }
-    if (!on) { log('instantBuild off'); return false; }
+    if (!on) { log("instantBuild off"); return false; }
     const n = buildPass(false);
     if (n < 0) return false;
-    buildTimer = setInterval(() => { try { buildPass(true); } catch (e) { console.error(TAG, 'instantBuild stopped:', e); clearInterval(buildTimer); buildTimer = 0; } }, 250);
-    log('instantBuild on (' + n + ' action(s) rushed now; re-applied every 250 ms; cheat.instantBuild(false) to stop)');
+    buildTimer = setInterval(() => { try { buildPass(true); } catch (e) { console.error(TAG, "instantBuild stopped:", e); clearInterval(buildTimer); buildTimer = 0; } }, 250);
+    log("instantBuild on (" + n + " action(s) rushed now; re-applied every 250 ms; cheat.instantBuild(false) to stop)");
     return true;
 }
 
@@ -353,18 +353,18 @@ function instantBuild(on = true) {
 // episode result check ends the episode at the first goal whose isEpisodeEndMet(world) is non-zero; its
 // isVictoryFor(local player) then picks SUCCESSTEXT (1) or FAILURETEXT (0).
 const GOAL_DESC = new Map<object, string>([
-    [CNetIncomeCondition.prototype, 'first player (list 2) vt+0x64 > value'], [CBusinessCountCondition.prototype, 'VCOND 2: player owns >= N businesses of a kind'],
-    [CUnitTypeEliminatedCondition.prototype, 'VCOND 3: no living unit of a type'], [CRecruitUnitTypeCondition.prototype, 'VCOND 4: a unit of a type exists'],
-    [CMarketShareCondition.prototype, 'VCOND 5: first player category value > f'], [CCaptureInDistrictCondition.prototype, 'VCOND 6: player owns a business of a kind'],
-    [CReachLocationCondition.prototype, 'VCOND 7: player unit near a map position'], [CBusinessesInAreaCondition.prototype, 'player businesses inside a map box >= N'],
-    [CPlayerEliminatedCondition.prototype, 'player has no units left'], [CLastPlayerStandingCondition.prototype, 'last player standing'],
-    [CUnitTypeBelowCountCondition.prototype, 'fewer than N living units of a type'], [CLocalPlayerDeadCondition.prototype, 'local player eliminated'],
+    [CNetIncomeCondition.prototype, "first player (list 2) vt+0x64 > value"], [CBusinessCountCondition.prototype, "VCOND 2: player owns >= N businesses of a kind"],
+    [CUnitTypeEliminatedCondition.prototype, "VCOND 3: no living unit of a type"], [CRecruitUnitTypeCondition.prototype, "VCOND 4: a unit of a type exists"],
+    [CMarketShareCondition.prototype, "VCOND 5: first player category value > f"], [CCaptureInDistrictCondition.prototype, "VCOND 6: player owns a business of a kind"],
+    [CReachLocationCondition.prototype, "VCOND 7: player unit near a map position"], [CBusinessesInAreaCondition.prototype, "player businesses inside a map box >= N"],
+    [CPlayerEliminatedCondition.prototype, "player has no units left"], [CLastPlayerStandingCondition.prototype, "last player standing"],
+    [CUnitTypeBelowCountCondition.prototype, "fewer than N living units of a type"], [CLocalPlayerDeadCondition.prototype, "local player eliminated"],
 ]);
 function goals() {
     const g = game(false); if (!g) return false;
     const rows = worldList(g.world, WORLD_LIST.VICTORY_CONDITIONS).map((c: any) => ({
         class: Object.getPrototypeOf(c).constructor.name,
-        goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || '?',
+        goal: GOAL_DESC.get(Object.getPrototypeOf(c)) || "?",
         reachedNow: c.isEpisodeEndMet(g.world),
         localWins: c.isVictoryFor(g.local),
     }));
@@ -385,10 +385,10 @@ function goals() {
 // Income is split by the slider weights +0x90[i] (%) in the player's income method: +0xa4[i] += share and
 // +0xb8[i] += share / FAVOUR_POINT_PRICE[i] (= 5000 $ per point). The game applies NO cap to either value.
 const FACTIONS = [
-    { cat: 1, keys: ['army'], many: 0x41, one: 0x42 },
-    { cat: 2, keys: ['fbi'], many: 0x44, one: 0x45 },
-    { cat: 3, keys: ['politician', 'mayor', 'politics', 'cityhall'], many: 0x47, one: 0x48 },
-    { cat: 4, keys: ['police', 'cops'], many: 0x4a, one: 0x4b },
+    { cat: 1, keys: ["army"], many: 0x41, one: 0x42 },
+    { cat: 2, keys: ["fbi"], many: 0x44, one: 0x45 },
+    { cat: 3, keys: ["politician", "mayor", "politics", "cityhall"], many: 0x47, one: 0x48 },
+    { cat: 4, keys: ["police", "cops"], many: 0x4a, one: 0x4b },
 ];
 function favourRows(cat: number): { minLevel: number, points: number }[] {
     const out: { minLevel: number, points: number }[] = [];
@@ -399,13 +399,13 @@ function favourRows(cat: number): { minLevel: number, points: number }[] {
 }
 function parseFaction(f: unknown): (typeof FACTIONS)[number] | null {
     if (isInt(f)) return FACTIONS.find((x) => x.cat === f) || null;
-    if (typeof f === 'string') { const k = f.trim().toLowerCase(); return FACTIONS.find((x) => x.keys.includes(k)) || null; }
+    if (typeof f === "string") { const k = f.trim().toLowerCase(); return FACTIONS.find((x) => x.keys.includes(k)) || null; }
     return null;
 }
 function favourLine(fac: (typeof FACTIONS)[number], points: number): string {
     const shown = Math.floor(points);
     const id = shown > 1.5 ? fac.many : fac.one;                         // compared with the double 1.5 at 0x476e70
-    return strings().getString(TEXT_GROUP.GAME_SCREEN, id).replace('%1.0f', String(shown)).replace('%%', '%');
+    return strings().getString(TEXT_GROUP.GAME_SCREEN, id).replace("%1.0f", String(shown)).replace("%%", "%");
 }
 
 function influence() {
@@ -432,8 +432,8 @@ function influence() {
  * With a single number, cheat.addInfluence(1000) adds that many points to each of the four factions.
  */
 function addInfluence(faction: unknown, amount?: unknown) {
-    if (amount === undefined && typeof faction === 'number') {
-        if (!Number.isFinite(faction)) return err('addInfluence(amount): amount (favour points) must be a number');
+    if (amount === undefined && typeof faction === "number") {
+        if (!Number.isFinite(faction)) return err("addInfluence(amount): amount (favour points) must be a number");
         if (!game()) return false;
         for (const fac of FACTIONS) {
             addInfluence(fac.cat, faction);
@@ -442,7 +442,7 @@ function addInfluence(faction: unknown, amount?: unknown) {
     }
     const fac = parseFaction(faction);
     if (!fac) return err("addInfluence(faction, amount): faction is 'army' | 'fbi' | 'politician' (mayor) | 'police' or 1..4; or addInfluence(amount) for all four");
-    if (typeof amount !== 'number' || !Number.isFinite(amount)) return err('addInfluence: amount (favour points) must be a number');
+    if (typeof amount !== "number" || !Number.isFinite(amount)) return err("addInfluence: amount (favour points) must be a number");
     const g = game(); if (!g) return false;
     const p = g.local;
     const perPoint = FAVOUR_POINT_PRICE[fac.cat];                    // 5000 $ per point for categories 1..4
@@ -450,7 +450,7 @@ function addInfluence(faction: unknown, amount?: unknown) {
     const points = Math.max(0, p.favourPoints[fac.cat] + amount);
     p.bribeTotals[fac.cat] = level | 0;
     p.favourPoints[fac.cat] = Math.fround(points);
-    log(favourLine(fac, p.favourPoints[fac.cat]) + ' (bribe level ' + p.bribeTotals[fac.cat] + ')');
+    log(favourLine(fac, p.favourPoints[fac.cat]) + " (bribe level " + p.bribeTotals[fac.cat] + ")");
     return p.favourPoints[fac.cat];
 }
 
@@ -478,22 +478,22 @@ function maxInfluence() {
 
 function help() {
     console.log([
-        'Capone dev cheats (single-player testing only):',
-        '  cheat.addMoney(amount)        add cash to the local player (negative subtracts); alias cheat.money(amount)',
-        '  cheat.troopTypes()            list unit type index -> name, cost, hp',
-        '  cheat.addTroop(type, count=1) create units (type index or name) next to the selected own object, else the HQ',
-        '  cheat.win()                   destroy every rival HQ / eliminate rivals -> the game\'s own victory window',
-        '  cheat.killEnemyUnits()        kill every unit owned by another player',
-        '  cheat.heal()                  restore full HP to your own units',
-        '  cheat.revealMap(on=true)      keep the whole map revealed; cheat.revealMap(false) stops',
-        '  cheat.instantBuild(on=true)   finish recruits / business conversions / repairs on the next tick; (false) stops',
-        '  cheat.goals()                 show this episode\'s goal objects and whether they are met',
-        '  cheat.influence()             favour points / bribe level with army, FBI, politician (Mayor), police',
-        '  cheat.addInfluence(f, pts)    add favour points to a faction (\'army\'|\'fbi\'|\'politician\'|\'police\' or 1..4)',
-        '  cheat.addInfluence(pts)       add favour points to each of the four factions',
-        '  cheat.maxInfluence()          raise every faction to the highest level/points the game ever checks',
-        '  cheat.help()                  this list',
-    ].join('\n'));
+        "Capone dev cheats (single-player testing only):",
+        "  cheat.addMoney(amount)        add cash to the local player (negative subtracts); alias cheat.money(amount)",
+        "  cheat.troopTypes()            list unit type index -> name, cost, hp",
+        "  cheat.addTroop(type, count=1) create units (type index or name) next to the selected own object, else the HQ",
+        "  cheat.win()                   destroy every rival HQ / eliminate rivals -> the game's own victory window",
+        "  cheat.killEnemyUnits()        kill every unit owned by another player",
+        "  cheat.heal()                  restore full HP to your own units",
+        "  cheat.revealMap(on=true)      keep the whole map revealed; cheat.revealMap(false) stops",
+        "  cheat.instantBuild(on=true)   finish recruits / business conversions / repairs on the next tick; (false) stops",
+        "  cheat.goals()                 show this episode's goal objects and whether they are met",
+        "  cheat.influence()             favour points / bribe level with army, FBI, politician (Mayor), police",
+        "  cheat.addInfluence(f, pts)    add favour points to a faction ('army'|'fbi'|'politician'|'police' or 1..4)",
+        "  cheat.addInfluence(pts)       add favour points to each of the four factions",
+        "  cheat.maxInfluence()          raise every faction to the highest level/points the game ever checks",
+        "  cheat.help()                  this list",
+    ].join("\n"));
 }
 
 /**
@@ -504,10 +504,10 @@ function help() {
  */
 function ownSelected() {
     const app = appObj(), world = app && app.world, local = world && world.localPlayer;
-    if (!local || !app.gameScreen) return err('no mission is running');
+    if (!local || !app.gameScreen) return err("no mission is running");
     let n = 0;
     for (let node = app.gameScreen.selectionList.items.head; node; node = node.next) { node.item.target.owner = local; n++; }
-    log('the local player now owns ' + n + ' selected object(s)');
+    log("the local player now owns " + n + " selected object(s)");
     return true;
 }
 
@@ -517,9 +517,9 @@ function ownSelected() {
  */
 function unlockEpisodes(highest: number = 20) {
     const app = appObj(), config = app && app.config;
-    if (!config) return err('no app config');
+    if (!config) return err("no app config");
     config.highestEpisode = highest | 0;
-    log('episodes up to ' + ((highest | 0) + 1) + ' can be selected');
+    log("episodes up to " + ((highest | 0) + 1) + " can be selected");
     return true;
 }
 

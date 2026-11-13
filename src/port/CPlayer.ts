@@ -73,7 +73,7 @@ const RELATION_TABLE_SIZE = 16;
  * Helper (not an original function). The original writes the test out at each place.
  */
 export function isRecruitCommand(command: CCommand): boolean {
-  return command.getFactoryId() === FACTORY_ID.RECRUIT;
+    return command.getFactoryId() === FACTORY_ID.RECRUIT;
 }
 
 /**
@@ -84,10 +84,10 @@ export function isRecruitCommand(command: CCommand): boolean {
  * Helper (not an original function). The original writes the test out at each place.
  */
 export function isIdleOrRecruiting(building: CHotelHQ | CBusinessBuilding): boolean {
-  if (building.getCurrentCommand() === 0) {
-    return true;
-  }
-  return isRecruitCommand(building.getCurrentCommand() as CCommand);
+    if (building.getCurrentCommand() === 0) {
+        return true;
+    }
+    return isRecruitCommand(building.getCurrentCommand() as CCommand);
 }
 
 /** One entry of a player's relation table: another player's id and the relation to them. No vtable, size 0x8. */
@@ -95,7 +95,6 @@ export class PlayerRelation {
     playerId = 0;   // +0x00 int16
     relation = 0;   // +0x04
 }
-
 
 /** Timer event codes of CPlayer. */
 const PLAYER_EVENT = {
@@ -144,77 +143,77 @@ export class CPlayer extends CGameObject {
      * index is read as int16.
      */
     initPlayer(cash: number, world: CWorld, index: number): this {
-      this.initGameObjectDefault();                                    // CGameObject ctor
-      this.cash = cash | 0;
-      this.netIncome = 0;
-      this.grossIncome = 0;
-      this.salaryExpenses = 0;
-      this.totalPropertyValue = 0;
-      // construct the 8 CGameTimeValue timed-effect timestamps
-      crtVecCtor(this.timedEffectTimes, 4, 8, (time: CGameTimeValue) => time.clearValue(), 0);
-      setClass(this, CPlayer);
-      // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
-      G.illegalKindNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
-      G.illegalKindNames[1] = G.stringTable.getString(TEXT_GROUP.PLAYER, 4);   // "Bootlegging"
-      G.illegalKindNames[2] = G.stringTable.getString(TEXT_GROUP.PLAYER, 5);   // "Entertainment"
-      G.illegalKindNames[3] = G.stringTable.getString(TEXT_GROUP.PLAYER, 6);   // "Gambling"
-      G.illegalKindNames[4] = G.stringTable.getString(TEXT_GROUP.PLAYER, 7);   // "Troubleshooting"
-      G.illegalKindNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
-      this.playerName = "Unknown";
-      this.world = world;
-      this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
-      this.alive = 1;
-      this.playerIndex = int16(index);
-      for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
-        this.bribeShares[body] = 0;
-        this.bribeTotals[body] = 0;
-        this.favourPoints[body] = 0;
-      }
-      this.bribeShares[BRIBE_BODY.KEPT] = PERCENT;
-      for (let i = 0; i < RELATION_TABLE_SIZE; i++) {
-        this.relationTable[i].playerId = 0;
-      }
-      for (let slot = 0; slot < 8; slot++) {
-        this.timedEffectTimes[slot].setValue(NEVER_FIRED);
-      }
-      const baseInterval = getMinutesPerHour();
-      this.fbiRaidStartTime = ((-Math.imul(baseInterval, FBI_RAID_HOURS)) - 1) | 0;   // the raid period is over
-      // two weeks and a minute in the past (INVESTIGATION_WEEKS / RUMOUR_WEEKS), so neither effect runs at the start;
-      // the week length is read for each
-      let weekMinutes = getMinutesPerWeek();
-      this.investigationStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
-      weekMinutes = getMinutesPerWeek();
-      this.rumourStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
-      this.messageGroup = 0;
-      this.grossIncome = 0;                                 // second store (the original sets it twice)
-      this.recruitBaseId = NO_RECRUIT_BASE_ID;
-      for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
-        this.kindMarketShare[kind] = 0;
-        this.kindBuildingCount[kind] = 0;
-        this.kindIncome[kind] = 0;
-        this.kindIncomeMultiplier[kind] = 0;
-      }
-      this.racketEconomyEnabled = 1;
-      return this;
+        this.initGameObjectDefault();                                    // CGameObject ctor
+        this.cash = cash | 0;
+        this.netIncome = 0;
+        this.grossIncome = 0;
+        this.salaryExpenses = 0;
+        this.totalPropertyValue = 0;
+        // construct the 8 CGameTimeValue timed-effect timestamps
+        crtVecCtor(this.timedEffectTimes, 4, 8, (time: CGameTimeValue) => time.clearValue(), 0);
+        setClass(this, CPlayer);
+        // six string-table lookups (TEXT_GROUP.PLAYER, idx 3..8) into the char*[6] global 0x4a139c
+        G.illegalKindNames[0] = G.stringTable.getString(TEXT_GROUP.PLAYER, 3);   // "Legal"
+        G.illegalKindNames[1] = G.stringTable.getString(TEXT_GROUP.PLAYER, 4);   // "Bootlegging"
+        G.illegalKindNames[2] = G.stringTable.getString(TEXT_GROUP.PLAYER, 5);   // "Entertainment"
+        G.illegalKindNames[3] = G.stringTable.getString(TEXT_GROUP.PLAYER, 6);   // "Gambling"
+        G.illegalKindNames[4] = G.stringTable.getString(TEXT_GROUP.PLAYER, 7);   // "Troubleshooting"
+        G.illegalKindNames[5] = G.stringTable.getString(TEXT_GROUP.PLAYER, 8);   // "Support"
+        this.playerName = "Unknown";
+        this.world = world;
+        this.auxFlag = 1;                     // written, never read (getAuxFlag has no caller)
+        this.alive = 1;
+        this.playerIndex = int16(index);
+        for (let body = 0; body < BRIBE_BODY_COUNT; body++) {
+            this.bribeShares[body] = 0;
+            this.bribeTotals[body] = 0;
+            this.favourPoints[body] = 0;
+        }
+        this.bribeShares[BRIBE_BODY.KEPT] = PERCENT;
+        for (let i = 0; i < RELATION_TABLE_SIZE; i++) {
+            this.relationTable[i].playerId = 0;
+        }
+        for (let slot = 0; slot < 8; slot++) {
+            this.timedEffectTimes[slot].setValue(NEVER_FIRED);
+        }
+        const baseInterval = getMinutesPerHour();
+        this.fbiRaidStartTime = ((-Math.imul(baseInterval, FBI_RAID_HOURS)) - 1) | 0;   // the raid period is over
+        // two weeks and a minute in the past (INVESTIGATION_WEEKS / RUMOUR_WEEKS), so neither effect runs at the start;
+        // the week length is read for each
+        let weekMinutes = getMinutesPerWeek();
+        this.investigationStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
+        weekMinutes = getMinutesPerWeek();
+        this.rumourStartTime = ((-((weekMinutes + weekMinutes) | 0)) - 1) | 0;
+        this.messageGroup = 0;
+        this.grossIncome = 0;                                 // second store (the original sets it twice)
+        this.recruitBaseId = NO_RECRUIT_BASE_ID;
+        for (let kind = 0; kind < MARKET_KIND_COUNT; kind++) {
+            this.kindMarketShare[kind] = 0;
+            this.kindBuildingCount[kind] = 0;
+            this.kindIncome[kind] = 0;
+            this.kindIncomeMultiplier[kind] = 0;
+        }
+        this.racketEconomyEnabled = 1;
+        return this;
     }
 
     // Original: sub_430980 at 0x430980
     /** Schedules PLAYER_EVENT.ECONOMY, PLAYER_EVENT.DEBT_PAYMENT and PLAYER_EVENT.TIMED_EFFECTS. */
     onAddedToWorld() {
-      this.world.addToCategoryList(this, WORLD_LIST.PLAYERS);
-      // one minute from now each (the time is read for each)
-      scheduleFrom(this.world, this, PLAYER_EVENT.ECONOMY, this.world.getGameTimeValue(), 1);
-      scheduleFrom(this.world, this, PLAYER_EVENT.DEBT_PAYMENT, this.world.getGameTimeValue(), 1);
-      // the timed effects start at a random minute of the coming week
-      const now = this.world.getGameTimeValue();
-      const jitter = readTickCount() % getMinutesPerWeek();
-      scheduleFrom(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, now, jitter);
+        this.world.addToCategoryList(this, WORLD_LIST.PLAYERS);
+        // one minute from now each (the time is read for each)
+        scheduleFrom(this.world, this, PLAYER_EVENT.ECONOMY, this.world.getGameTimeValue(), 1);
+        scheduleFrom(this.world, this, PLAYER_EVENT.DEBT_PAYMENT, this.world.getGameTimeValue(), 1);
+        // the timed effects start at a random minute of the coming week
+        const now = this.world.getGameTimeValue();
+        const jitter = readTickCount() % getMinutesPerWeek();
+        scheduleFrom(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, now, jitter);
     }
 
     // Original: sub_430a40 at 0x430a40
     /** Marks the player dead (alive = 0). */
     onRemovedFromWorld() {
-      this.alive = 0;
+        this.alive = 0;
     }
 
     // Original: sub_430a58 at 0x430a58
@@ -224,53 +223,53 @@ export class CPlayer extends CGameObject {
      * Returns 1.
      */
     onTimerEvent(eventCode: number) {
-      const code = uint16(eventCode);
-      if (code === PLAYER_EVENT.DEBT_PAYMENT) {
-        let debt = this.cash;
-        if (debt < 0) {
-          debt = (-debt) | 0;
-          const payment = crtFtol(div(fromInt32(debt), fromDouble(DEBT_PAYMENT_DIVISOR)));
-          this.spendMoney(payment);
+        const code = uint16(eventCode);
+        if (code === PLAYER_EVENT.DEBT_PAYMENT) {
+            let debt = this.cash;
+            if (debt < 0) {
+                debt = (-debt) | 0;
+                const payment = crtFtol(div(fromInt32(debt), fromDouble(DEBT_PAYMENT_DIVISOR)));
+                this.spendMoney(payment);
+            }
+            const tenthOfWeek = (getMinutesPerWeek() / 10) >>> 0;
+            scheduleAfter(this.world, this, PLAYER_EVENT.DEBT_PAYMENT, tenthOfWeek);
+            return 1;
         }
-        const tenthOfWeek = (getMinutesPerWeek() / 10) >>> 0;
-        scheduleAfter(this.world, this, PLAYER_EVENT.DEBT_PAYMENT, tenthOfWeek);
-        return 1;
-      }
-      if (code === PLAYER_EVENT.ECONOMY) {
-        recomputeEconomy(this);
-        if (this.isLocalPlayer()) {
-          if (this.isFbiRaidActive()) {
-            showBannerText(G.stringTable.getString(TEXT_GROUP.PLAYER, 2));   // "FBI \"visits\" you ..."
-          } else {
-            hideBannerText();
-          }
+        if (code === PLAYER_EVENT.ECONOMY) {
+            recomputeEconomy(this);
+            if (this.isLocalPlayer()) {
+                if (this.isFbiRaidActive()) {
+                    showBannerText(G.stringTable.getString(TEXT_GROUP.PLAYER, 2));   // "FBI \"visits\" you ..."
+                } else {
+                    hideBannerText();
+                }
+            }
+            scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getMinutesPerHour());
+            return 1;
         }
-        scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getMinutesPerHour());
+        if (code === PLAYER_EVENT.TIMED_EFFECTS && this.isLocalPlayer()) {
+            runTimedFavourEffects(this);
+            scheduleAfter(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, getMinutesPerDay());
+        }
         return 1;
-      }
-      if (code === PLAYER_EVENT.TIMED_EFFECTS && this.isLocalPlayer()) {
-        runTimedFavourEffects(this);
-        scheduleAfter(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, getMinutesPerDay());
-      }
-      return 1;
     }
 
     // ---- Identity ----
 
     // Original: sub_432b50 at 0x432b50
     getKind() {
-      return KIND.PLAYER;
+        return KIND.PLAYER;
     }
 
     // Original: sub_432bf0 at 0x432bf0
     /** Always returns 1. */
     isPlayer(): 0 | 1 {
-      return 1;
+        return 1;
     }
 
     // Original: sub_432b60 at 0x432b60
     isAlive(): 0 | 1 {
-      return this.alive;
+        return this.alive;
     }
 
     /**
@@ -279,57 +278,57 @@ export class CPlayer extends CGameObject {
      * Helper (not an original function). The original compares the world's local player with this inline.
      */
     private isLocalPlayer(): boolean {
-      return this.world.getLocalPlayer() === (this as CPlayer);
+        return this.world.getLocalPlayer() === (this as CPlayer);
     }
 
     // Original: sub_432ba0 at 0x432ba0
     /** Returns the player's name. */
     getName() {
-      return this.playerName;
+        return this.playerName;
     }
 
     // Original: sub_432bc0 at 0x432bc0
     /** Sets the player's name (up to 100 chars). */
     setName(name: string) {
-      this.playerName = cString(name).slice(0, 100);       // strncpy into char[0x64]
+        this.playerName = cString(name).slice(0, 100);       // strncpy into char[0x64]
     }
 
     // Original: sub_432c00 at 0x432c00
     /** Returns the player's setup index (AI returns index + 1). */
     getPlayerNumber() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.playerIndex;
+        // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+        // 16-bit value. The original's callers extend it themselves, so nothing differs.
+        return this.playerIndex;
     }
 
     // Original: sub_432c20 at 0x432c20
     /** Stores the episode-file player id used to look players up. */
     setEpisodeId(id: number) {
-      const id16 = int16(id);
-      this.episodePlayerId = id16;
+        const id16 = int16(id);
+        this.episodePlayerId = id16;
     }
 
     // Original: sub_432c40 at 0x432c40
     /** Returns the episode-file player id. */
     getEpisodeId() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.episodePlayerId;
+        // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+        // 16-bit value. The original's callers extend it themselves, so nothing differs.
+        return this.episodePlayerId;
     }
 
     // Original: sub_432d80 at 0x432d80
     /** Returns the MessSend dialog drop-zone index (0..3) assigned to this player. */
     getMessageGroup() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.messageGroup;
+        // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+        // 16-bit value. The original's callers extend it themselves, so nothing differs.
+        return this.messageGroup;
     }
 
     // Original: sub_432da0 at 0x432da0
     /** Sets the MessSend dialog drop-zone index (0..3) for this player. */
     setMessageGroup(group: number) {
-      const group16 = int16(group);
-      this.messageGroup = group16;
+        const group16 = int16(group);
+        this.messageGroup = group16;
     }
 
     // ---- Money and income ----
@@ -337,21 +336,21 @@ export class CPlayer extends CGameObject {
     // Original: sub_432b80 at 0x432b80
     /** Returns the player's cash. */
     getCash() {
-      return this.cash;
+        return this.cash;
     }
 
     // Original: sub_430951 at 0x430951
     /** Returns 1 if cash minus amount stays at or above -CREDIT_LIMIT. */
     canAfford(amount: number): 0 | 1 {
-      let balance = (this.cash - amount) | 0;
-      if (balance >= 0) {
+        let balance = (this.cash - amount) | 0;
+        if (balance >= 0) {
+            return 1;
+        }
+        balance = (balance + CREDIT_LIMIT) | 0;
+        if (balance < 0) {
+            return 0;
+        }
         return 1;
-      }
-      balance = (balance + CREDIT_LIMIT) | 0;
-      if (balance < 0) {
-        return 0;
-      }
-      return 1;
     }
 
     // Original: sub_430860 at 0x430860
@@ -363,44 +362,44 @@ export class CPlayer extends CGameObject {
      * addIncome is not the inverse: it takes the bribe shares.
      */
     spendMoney(amount: number) {
-      let doSub;
-      if (this.canAfford(amount)) {
-        doSub = true;
-      } else if (!this.isAlive()) {
-        doSub = false;
-      } else if (this.netIncome >= 0) {
-        doSub = true;
-      } else if (this.hasGangsters()) {
-        doSub = true;
-      } else {
-        if (this.isLocalPlayer()) {
-          playGameSound(SOUND.OUT_OF_FUNDS, 0);
-          const msg = G.stringTable.getString(TEXT_GROUP.PLAYER, 0);   // "You're out of funds."
-          postGameMessage(MESSAGE_KIND.WARNING, BANKRUPTCY_MESSAGE_POS, msg);
+        let doSub;
+        if (this.canAfford(amount)) {
+            doSub = true;
+        } else if (!this.isAlive()) {
+            doSub = false;
+        } else if (this.netIncome >= 0) {
+            doSub = true;
+        } else if (this.hasGangsters()) {
+            doSub = true;
+        } else {
+            if (this.isLocalPlayer()) {
+                playGameSound(SOUND.OUT_OF_FUNDS, 0);
+                const msg = G.stringTable.getString(TEXT_GROUP.PLAYER, 0);   // "You're out of funds."
+                postGameMessage(MESSAGE_KIND.WARNING, BANKRUPTCY_MESSAGE_POS, msg);
+            }
+            this.world.eliminatePlayerWithMessage(this);
+            doSub = false;
         }
-        this.world.eliminatePlayerWithMessage(this);
-        doSub = false;
-      }
-      if (doSub) {
-        this.cash = (this.cash - amount) | 0;
-      }
+        if (doSub) {
+            this.cash = (this.cash - amount) | 0;
+        }
     }
 
     // Original: sub_4308f0 at 0x4308f0
     /** Returns 1 if the player owns any unit that is not a money collector. */
     hasGangsters(): 0 | 1 {
-      const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      let unit = list.seek(LIST_OP.FIRST, 0);
-      if (unit === 0) {
-        return 0;
-      }
-      while (unit !== 0) {
-        if (unit.getOwner() === this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-          return 1;
+        const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+        let unit = list.seek(LIST_OP.FIRST, 0);
+        if (unit === 0) {
+            return 0;
         }
-        unit = list.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
+        while (unit !== 0) {
+            if (unit.getOwner() === this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+                return 1;
+            }
+            unit = list.seek(LIST_OP.NEXT, 0);
+        }
+        return 0;
     }
 
     // Original: sub_430790 at 0x430790
@@ -413,28 +412,28 @@ export class CPlayer extends CGameObject {
      * after each subtraction). Otherwise the cash gets the whole amount.
      */
     addIncome(amount: number) {
-      let adjusted = amount | 0;
-      const net = this.netIncome;
-      if (net > 0) {
-        const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(adjusted)));
-        let remaining = bribePool;
-        // the bribed bodies ARMY..POLICE (not KEPT); a 16-bit counter in the original, which 1..5 fit
-        let body: number = BRIBE_BODY.ARMY;
-        const poolF32 = Math.fround(bribePool);
-        let leftover;
-        do {
-          this.bribeTotals[body] = crtFtol(add(this.bribeShareOfPool(body, poolF32),
-            fromInt32(this.bribeTotals[body])));
-          this.favourPoints[body] = toFloat32(add(div(this.bribeShareOfPool(body, poolF32),
-            fromInt32(FAVOUR_POINT_PRICE[body])), fromDouble(this.favourPoints[body])));
-          leftover = crtFtol(sub(fromInt32(remaining), this.bribeShareOfPool(body, poolF32)));
-          remaining = leftover;
-          body++;
-        } while (body < BRIBE_BODY_COUNT);
-        adjusted = (adjusted - bribePool) | 0;
-        adjusted = (adjusted + leftover) | 0;
-      }
-      this.cash = (this.cash + adjusted) | 0;
+        let adjusted = amount | 0;
+        const net = this.netIncome;
+        if (net > 0) {
+            const bribePool = crtFtol(mul(div(fromInt32(net), fromInt32(this.grossIncome)), fromInt32(adjusted)));
+            let remaining = bribePool;
+            // the bribed bodies ARMY..POLICE (not KEPT); a 16-bit counter in the original, which 1..5 fit
+            let body: number = BRIBE_BODY.ARMY;
+            const poolF32 = Math.fround(bribePool);
+            let leftover;
+            do {
+                this.bribeTotals[body] = crtFtol(add(this.bribeShareOfPool(body, poolF32),
+                    fromInt32(this.bribeTotals[body])));
+                this.favourPoints[body] = toFloat32(add(div(this.bribeShareOfPool(body, poolF32),
+                    fromInt32(FAVOUR_POINT_PRICE[body])), fromDouble(this.favourPoints[body])));
+                leftover = crtFtol(sub(fromInt32(remaining), this.bribeShareOfPool(body, poolF32)));
+                remaining = leftover;
+                body++;
+            } while (body < BRIBE_BODY_COUNT);
+            adjusted = (adjusted - bribePool) | 0;
+            adjusted = (adjusted + leftover) | 0;
+        }
+        this.cash = (this.cash + adjusted) | 0;
     }
 
     /**
@@ -443,20 +442,20 @@ export class CPlayer extends CGameObject {
      * Split from: CPlayer.addIncome (sub_430790), an x87 expression it computes three times per body.
      */
     private bribeShareOfPool(body: number, poolF32: number): X87 {
-      return div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)), fromDouble(PERCENT));
+        return div(mul(fromDouble(this.bribeShares[body]), fromDouble(poolF32)), fromDouble(PERCENT));
     }
 
     // Original: sub_430bd7 at 0x430bd7
     /** Returns net income computed by the last economy recompute. */
     getNetIncome() {
-      return this.netIncome;
+        return this.netIncome;
     }
 
     // Original: sub_432c60 at 0x432c60
     /** Sets the flag of isRacketEconomyEnabled; cleared when the episode gives the player no HQ. */
     setRacketEconomyEnabled(enabled: number) {
-      const flag = int16(enabled);
-      this.racketEconomyEnabled = flag;
+        const flag = int16(enabled);
+        this.racketEconomyEnabled = flag;
     }
 
     // Original: sub_432c80 at 0x432c80
@@ -467,24 +466,24 @@ export class CPlayer extends CGameObject {
      * (issueHudCommandAtCell, issueOrderOnTarget).
      */
     isRacketEconomyEnabled() {
-      // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
-      // 16-bit value. The original's callers extend it themselves, so nothing differs.
-      return this.racketEconomyEnabled;
+        // Divergence: the original returns only 16 defined bits (the upper half is garbage); the port returns the
+        // 16-bit value. The original's callers extend it themselves, so nothing differs.
+        return this.racketEconomyEnabled;
     }
 
     // Original: sub_432ca0 at 0x432ca0
     /** Returns the player's market share for an illegal kind. */
     getMarketShare(kind: number): number {
-      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
-      // Math.fround); the original reads the memory after the array. No shipped episode names such a kind.
-      const value = fromDouble(this.kindMarketShare[kind]);
-      return toFloat32(value);
+        // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
+        // Math.fround); the original reads the memory after the array. No shipped episode names such a kind.
+        const value = fromDouble(this.kindMarketShare[kind]);
+        return toFloat32(value);
     }
 
     // Original: sub_432cc0 at 0x432cc0
     /** Returns the player's income for an illegal kind. */
     getKindIncome(kind: number) {
-      return this.kindIncome[kind];
+        return this.kindIncome[kind];
     }
 
     // Original: sub_432ce0 at 0x432ce0
@@ -493,13 +492,13 @@ export class CPlayer extends CGameObject {
      * player/economy.ts).
      */
     getKindMultiplier(kind: number): number {
-      // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
-      // Math.fround); the original reads the memory after the array. The only caller,
-      // CBusinessBuilding.computeIncomeForType, passes the business's illegal kind and only for a type with income
-      // >= 0; the shipped rows of kind 5 (ILLEGAL_KIND.SUPPORT, the one kind past the array) all have a negative
-      // income, so none gets here.
-      const value = fromDouble(this.kindIncomeMultiplier[kind]);
-      return toFloat32(value);
+        // Divergence: a kind outside the array gives Infinity (fromDouble and toFloat32 of undefined, so not
+        // Math.fround); the original reads the memory after the array. The only caller,
+        // CBusinessBuilding.computeIncomeForType, passes the business's illegal kind and only for a type with income
+        // >= 0; the shipped rows of kind 5 (ILLEGAL_KIND.SUPPORT, the one kind past the array) all have a negative
+        // income, so none gets here.
+        const value = fromDouble(this.kindIncomeMultiplier[kind]);
+        return toFloat32(value);
     }
 
     // ---- Bribes and favours ----
@@ -507,14 +506,14 @@ export class CPlayer extends CGameObject {
     // Original: sub_432d00 at 0x432d00
     /** Sets the percentage of income allocated to a body (0 kept, then army/FBI/politician/police). */
     setBribeShare(body: number, percent: number) {
-      const bodyIdx = int16(body);
-      this.bribeShares[bodyIdx] = percent;
+        const bodyIdx = int16(body);
+        this.bribeShares[bodyIdx] = percent;
     }
 
     // Original: sub_432d60 at 0x432d60
     /** Sets the cumulative money bribed to a body. */
     setBribeTotal(body: number, amount: number) {
-      this.bribeTotals[body] = amount | 0;
+        this.bribeTotals[body] = amount | 0;
     }
 
     // Original: sub_432a61 at 0x432a61
@@ -524,61 +523,61 @@ export class CPlayer extends CGameObject {
      * bribeTotals[i] = ftol(bribeTotals[i] * 0.75) for every body i except BRIBE_BODY.POLITICIAN.
      */
     cutBribeTotals() {
-      let body = 0;                         // a 16-bit counter in the original, which 0..5 fit
-      const totals = this.bribeTotals;
-      let result;
-      do {
-        if (body !== BRIBE_BODY.POLITICIAN) {
-          result = crtFtol(mul(fromInt32(totals[body]), fromDouble(BRIBE_CUT_FACTOR)));
-          totals[body] = result;
-        }
-        body++;
-      } while (body < BRIBE_BODY_COUNT);
+        let body = 0;                         // a 16-bit counter in the original, which 0..5 fit
+        const totals = this.bribeTotals;
+        let result;
+        do {
+            if (body !== BRIBE_BODY.POLITICIAN) {
+                result = crtFtol(mul(fromInt32(totals[body]), fromDouble(BRIBE_CUT_FACTOR)));
+                totals[body] = result;
+            }
+            body++;
+        } while (body < BRIBE_BODY_COUNT);
     }
 
     // Original: sub_432d20 at 0x432d20
     /** Returns the favour points accumulated with a body. */
     getFavourPoints(body: number): number {
-      return this.favourPoints[body];
+        return this.favourPoints[body];
     }
 
     // Original: sub_432d40 at 0x432d40
     /** Sets the favour points accumulated with a body. */
     setFavourPoints(body: number, points: number) {
-      this.favourPoints[body] = points;
+        this.favourPoints[body] = points;
     }
 
     // Original: sub_4310a0 at 0x4310a0
     /** Returns 1 if bribe total and favour points for the action's body meet FAVOUR_ACTIONS[actionId]. */
     hasFavoursFor(actionId: number): 0 | 1 {
-      const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
-      const body = FAVOUR_ACTIONS[actionId].body;     // the bribed body, 1..4
-      // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the 5-element arrays;
-      // only an actionId > 0x35 (the bytes after the table are other data) would index past bribeTotals /
-      // favourPoints.
-      let result: 0 | 1;
-      if (minTotal > this.bribeTotals[body]) {
-        result = 0;
-      } else if (this.favourPoints[body] >= FAVOUR_ACTIONS[actionId].points) {
-        result = 1;
-      } else {
-        result = 0;
-      }
-      return result;
+        const minTotal = FAVOUR_ACTIONS[actionId].minTotal;
+        const body = FAVOUR_ACTIONS[actionId].body;     // the bribed body, 1..4
+        // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4, inside the 5-element arrays;
+        // only an actionId > 0x35 (the bytes after the table are other data) would index past bribeTotals /
+        // favourPoints.
+        let result: 0 | 1;
+        if (minTotal > this.bribeTotals[body]) {
+            result = 0;
+        } else if (this.favourPoints[body] >= FAVOUR_ACTIONS[actionId].points) {
+            result = 1;
+        } else {
+            result = 0;
+        }
+        return result;
     }
 
     // Original: sub_4310f6 at 0x4310f6
     /** Returns 1 if the requirements are met, after subtracting the action's favour-point cost; else 0. */
     spendFavoursFor(actionId: number): 0 | 1 {
-      if (this.hasFavoursFor(actionId)) {
-        const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
-        const body = FAVOUR_ACTIONS[actionId].body;   // the bribed body, 1..4
-        // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4 (inside the 5-element
-        // favourPoints); only an actionId > 0x35 would index past it.
-        this.favourPoints[body] = toFloat32(sub(fromDouble(this.favourPoints[body]), cost));
-        return 1;
-      }
-      return 0;
+        if (this.hasFavoursFor(actionId)) {
+            const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
+            const body = FAVOUR_ACTIONS[actionId].body;   // the bribed body, 1..4
+            // Original bug: no range check. Rows 0..0x35 of FAVOUR_ACTIONS all hold body 1..4 (inside the 5-element
+            // favourPoints); only an actionId > 0x35 would index past it.
+            this.favourPoints[body] = toFloat32(sub(fromDouble(this.favourPoints[body]), cost));
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_431244 at 0x431244
@@ -589,17 +588,17 @@ export class CPlayer extends CGameObject {
      * DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
      */
     canOpenBusiness(businessType: number): 0 | 1 {
-      const districtClass = BUSINESS_TYPES[businessType].districtClass;
-      if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 0) {
-        return 1;                           // slum tier 0 needs no favour
-      }
-      if (findFavourLadderStep(PERMIT_FAVOURS, () => districtClass, businessType, (favour) => this.hasFavoursFor(favour)) !== null) {
-        return 1;
-      }
-      if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.SUPPORT) {
-        return 1;
-      }
-      return 0;
+        const districtClass = BUSINESS_TYPES[businessType].districtClass;
+        if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 0) {
+            return 1;                           // slum tier 0 needs no favour
+        }
+        if (findFavourLadderStep(PERMIT_FAVOURS, () => districtClass, businessType, (favour) => this.hasFavoursFor(favour)) !== null) {
+            return 1;
+        }
+        if (BUSINESS_TYPES[businessType].illegalKind === ILLEGAL_KIND.SUPPORT) {
+            return 1;
+        }
+        return 0;
     }
 
     // Original: sub_4313c6 at 0x4313c6
@@ -611,11 +610,11 @@ export class CPlayer extends CGameObject {
      * favour.
      */
     getPermitFavourCost(businessType: number) {
-      const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
-      if (step !== null) {
-        return crtFtolOf(FAVOUR_ACTIONS[step.favour].points);
-      }
-      return 0;
+        const step = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[businessType].districtClass, businessType);
+        if (step !== null) {
+            return crtFtolOf(FAVOUR_ACTIONS[step.favour].points);
+        }
+        return 0;
     }
 
     // ---- Relations ----
@@ -627,18 +626,18 @@ export class CPlayer extends CGameObject {
      * relationTable: RELATION_TABLE_SIZE entries {int16 id, int32 value}, keyed by the other player's object id.
      */
     setRelation(otherPlayer: CPlayer | 0, relation: number) {
-      if (otherPlayer === 0) {
-        return;
-      }
-      const otherId = otherPlayer.getObjectId();
-      const slot = this.findRelationSlot(otherId);
-      if (slot < RELATION_TABLE_SIZE) {
-        const entry = this.relationTable[slot];
-        if (entry.playerId === 0) {
-          entry.playerId = int16(otherId);
+        if (otherPlayer === 0) {
+            return;
         }
-        entry.relation = relation | 0;
-      }
+        const otherId = otherPlayer.getObjectId();
+        const slot = this.findRelationSlot(otherId);
+        if (slot < RELATION_TABLE_SIZE) {
+            const entry = this.relationTable[slot];
+            if (entry.playerId === 0) {
+                entry.playerId = int16(otherId);
+            }
+            entry.relation = relation | 0;
+        }
     }
 
     // Original: sub_4311c3 at 0x4311c3
@@ -648,17 +647,17 @@ export class CPlayer extends CGameObject {
      * Returns 3 for NULL, 0 for self, the stored value if present, 1 if absent.
      */
     getRelation(otherPlayer: CPlayer | 0) {
-      if (otherPlayer === 0) {
-        return RELATION.NO_OWNER;
-      }
-      if (otherPlayer === this) {
-        return RELATION.SELF;
-      }
-      const slot = this.findRelationSlot(otherPlayer.getObjectId());
-      if (slot === RELATION_TABLE_SIZE || this.relationTable[slot].playerId === 0) {
-        return RELATION.ENEMY;
-      }
-      return this.relationTable[slot].relation;
+        if (otherPlayer === 0) {
+            return RELATION.NO_OWNER;
+        }
+        if (otherPlayer === this) {
+            return RELATION.SELF;
+        }
+        const slot = this.findRelationSlot(otherPlayer.getObjectId());
+        if (slot === RELATION_TABLE_SIZE || this.relationTable[slot].playerId === 0) {
+            return RELATION.ENEMY;
+        }
+        return this.relationTable[slot].relation;
     }
 
     /**
@@ -671,13 +670,13 @@ export class CPlayer extends CGameObject {
      * search.
      */
     private findRelationSlot(otherId: number) {
-      for (let idx = 0; idx < RELATION_TABLE_SIZE; idx++) {
-        const entryId = this.relationTable[idx].playerId;
-        if (entryId === 0 || entryId === otherId) {
-          return idx;
+        for (let idx = 0; idx < RELATION_TABLE_SIZE; idx++) {
+            const entryId = this.relationTable[idx].playerId;
+            if (entryId === 0 || entryId === otherId) {
+                return idx;
+            }
         }
-      }
-      return RELATION_TABLE_SIZE;
+        return RELATION_TABLE_SIZE;
     }
 
     // ---- Recruiting ----
@@ -689,16 +688,16 @@ export class CPlayer extends CGameObject {
      * The count is incremented as a 16-bit value. CRecruitCommand divides the recruit time by it.
      */
     countRecruitSlots() {
-      let count = 1;
-      const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let entry = list.seek(LIST_OP.FIRST, 0);
-      while (entry !== 0) {
-        if (entry.getKind() === KIND.BUSINESS && (entry as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
-          count = count + 1;                      // a 16-bit add in the original; the count stays far below 0x10000
+        let count = 1;
+        const list = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+        let entry = list.seek(LIST_OP.FIRST, 0);
+        while (entry !== 0) {
+            if (entry.getKind() === KIND.BUSINESS && (entry as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER && entry.getOwner() === this) {
+                count = count + 1;                      // a 16-bit add in the original; the count stays far below 0x10000
+            }
+            entry = list.seek(LIST_OP.NEXT, 0);
         }
-        entry = list.seek(LIST_OP.NEXT, 0);
-      }
-      return count;
+        return count;
     }
 
     // Original: sub_431e63 at 0x431e63
@@ -710,26 +709,26 @@ export class CPlayer extends CGameObject {
      * first such training centre, whose id is then cached. Returns 0 when there is none.
      */
     findRecruitBase(): CHotelHQ | CBusinessBuilding | 0 {
-      // getObjectById reads only the low 16 bits of the id
-      const world = this.world;
-      // recruitBaseId names a building of this list (or a removed object, whose table slot is 0)
-      const cached = world.getObjectById(this.recruitBaseId) as CHotelHQ | CBusinessBuilding | 0;
-      if (cached !== 0 && cached.isAlive() && cached.getOwner() === this && isIdleOrRecruiting(cached)) {
-        return cached;
-      }
-      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      let base = this.findFirstBase(buildings,
-        (candidate) => candidate.getOwner() === this && candidate.getKind() === KIND.HQ);
-      if (base === 0) {
-        base = this.findFirstBase(buildings,
-          (candidate) => candidate.getOwner() === this && candidate.getKind() === KIND.BUSINESS &&
-            (candidate as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER);
-        if (base === 0) {
-          return 0;
+        // getObjectById reads only the low 16 bits of the id
+        const world = this.world;
+        // recruitBaseId names a building of this list (or a removed object, whose table slot is 0)
+        const cached = world.getObjectById(this.recruitBaseId) as CHotelHQ | CBusinessBuilding | 0;
+        if (cached !== 0 && cached.isAlive() && cached.getOwner() === this && isIdleOrRecruiting(cached)) {
+            return cached;
         }
-      }
-      this.recruitBaseId = base.getObjectId() & 0xffff;
-      return base;
+        const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+        let base = this.findFirstBase(buildings,
+            (candidate) => candidate.getOwner() === this && candidate.getKind() === KIND.HQ);
+        if (base === 0) {
+            base = this.findFirstBase(buildings,
+                (candidate) => candidate.getOwner() === this && candidate.getKind() === KIND.BUSINESS &&
+            (candidate as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.TRAINING_CENTER);
+            if (base === 0) {
+                return 0;
+            }
+        }
+        this.recruitBaseId = base.getObjectId() & 0xffff;
+        return base;
     }
 
     /**
@@ -739,21 +738,21 @@ export class CPlayer extends CGameObject {
      */
     private findFirstBase(buildings: CObList<CHotelHQ | CBusinessBuilding>,
         isCandidate: (candidate: CHotelHQ | CBusinessBuilding) => boolean): CHotelHQ | CBusinessBuilding | 0 {
-      let candidate = buildings.seek(LIST_OP.FIRST, 0);
-      while (candidate !== 0) {
-        if (isCandidate(candidate) && isIdleOrRecruiting(candidate)) {
-          return candidate;
+        let candidate = buildings.seek(LIST_OP.FIRST, 0);
+        while (candidate !== 0) {
+            if (isCandidate(candidate) && isIdleOrRecruiting(candidate)) {
+                return candidate;
+            }
+            candidate = buildings.seek(LIST_OP.NEXT, 0);
         }
-        candidate = buildings.seek(LIST_OP.NEXT, 0);
-      }
-      return 0;
+        return 0;
     }
 
     // Original: sub_431fb4 at 0x431fb4
     /** Makes the given building (an HQ or a training centre) the player's recruit base. */
     setRecruitBase(building: CHotelHQ | CBusinessBuilding) {
-      const baseId = building.getObjectId();
-      this.recruitBaseId = baseId & 0xffff;
+        const baseId = building.getObjectId();
+        this.recruitBaseId = baseId & 0xffff;
     }
 
     // Original: sub_431fd3 at 0x431fd3
@@ -763,50 +762,50 @@ export class CPlayer extends CGameObject {
      * menu and reserved are not read.
      */
     fillRecruitMenu(menu: CTileSet, reserved: number) {
-      // Original bug: the unbounded sprintf can overflow the 0x98-byte message buffer; the port formats into JS
-      // strings, so nothing is overwritten.
-      let button = FIRST_SMALL_BUTTON;
-      do {
-        clearGameHudButton(button);
-        button = (button + 1) | 0;
-      } while (button < SMALL_BUTTON_END);
-      if (this.findRecruitBase() === 0) {
-        return;
-      }
-      // Only while no recruit command runs (progress -1).
-      const p = this.getRecruitProgress();
-      if (!(p < 0)) {
-        return;
-      }
-      const thugPrice = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
-      const thugFmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
-      const thugMessage = format(thugFmt, thugPrice);
-      setGameHudButton(RECRUIT_SLOT.THUG, FIRST_SMALL_BUTTON + RECRUIT_SLOT.THUG, HUD_SPRITE.RECRUIT_THUG, thugMessage,
-        0x62);
-      // (The original has a copy of this code for each button.)
-      for (const entry of RECRUIT_MENU_BUTTONS) {
-        if (this.hasFavoursFor(entry.favour)) {
-          const dbl = FAVOUR_ACTIONS[entry.favour].points;
-          const priceText = formatNumberWithSpaces(UNIT_TYPES[RECRUIT_SLOT_UNIT_TYPES[entry.slot]].cost);
-          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, entry.text);
-          const message = format(fmt, priceText, dbl);
-          setGameHudButton(entry.slot, FIRST_SMALL_BUTTON + entry.slot, entry.sprite, message, entry.hotkey);
+        // Original bug: the unbounded sprintf can overflow the 0x98-byte message buffer; the port formats into JS
+        // strings, so nothing is overwritten.
+        let button = FIRST_SMALL_BUTTON;
+        do {
+            clearGameHudButton(button);
+            button = (button + 1) | 0;
+        } while (button < SMALL_BUTTON_END);
+        if (this.findRecruitBase() === 0) {
+            return;
         }
-      }
-      return;
+        // Only while no recruit command runs (progress -1).
+        const p = this.getRecruitProgress();
+        if (!(p < 0)) {
+            return;
+        }
+        const thugPrice = formatNumberWithSpaces(UNIT_TYPES[UNIT_TYPE.THUG].cost);
+        const thugFmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x11);     // "Recruit thug ($%s)"
+        const thugMessage = format(thugFmt, thugPrice);
+        setGameHudButton(RECRUIT_SLOT.THUG, FIRST_SMALL_BUTTON + RECRUIT_SLOT.THUG, HUD_SPRITE.RECRUIT_THUG, thugMessage,
+            0x62);
+        // (The original has a copy of this code for each button.)
+        for (const entry of RECRUIT_MENU_BUTTONS) {
+            if (this.hasFavoursFor(entry.favour)) {
+                const dbl = FAVOUR_ACTIONS[entry.favour].points;
+                const priceText = formatNumberWithSpaces(UNIT_TYPES[RECRUIT_SLOT_UNIT_TYPES[entry.slot]].cost);
+                const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, entry.text);
+                const message = format(fmt, priceText, dbl);
+                setGameHudButton(entry.slot, FIRST_SMALL_BUTTON + entry.slot, entry.sprite, message, entry.hotkey);
+            }
+        }
+        return;
     }
 
     // Original: sub_432384 at 0x432384
     /** Returns the recruit base's current recruit command progress, or -1 if there is none. */
     getRecruitProgress(): number {
-      const base = this.findRecruitBase();
-      if (base !== 0) {
-        const command = base.getCurrentCommand();
-        if (command !== 0 && isRecruitCommand(command)) {
-          return command.getProgress();
+        const base = this.findRecruitBase();
+        if (base !== 0) {
+            const command = base.getCurrentCommand();
+            if (command !== 0 && isRecruitCommand(command)) {
+                return command.getProgress();
+            }
         }
-      }
-      return NO_RECRUIT_PROGRESS;
+        return NO_RECRUIT_PROGRESS;
     }
 
     // Original: sub_4323f0 at 0x4323f0
@@ -816,21 +815,21 @@ export class CPlayer extends CGameObject {
      * slot is read as int16.
      */
     orderRecruit(slot: number) {
-      const alive = this.isAlive();
-      if (!alive) {
-        return;
-      }
-      const base = this.findRecruitBase();
-      if (base === 0) {
-        return;
-      }
-      const recruitBase = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
-      const slotIdx = int16(slot);
-      if (slotIdx > RECRUIT_SLOT.THIEF) {             // past the last slot
-        return;
-      }
-      const cmd = new CRecruitCommand().initRecruitCommand(this.world, recruitBase, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
-      this.world.issueCommand(cmd);
+        const alive = this.isAlive();
+        if (!alive) {
+            return;
+        }
+        const base = this.findRecruitBase();
+        if (base === 0) {
+            return;
+        }
+        const recruitBase = this.findRecruitBase() as CHotelHQ | CBusinessBuilding;   // found just above
+        const slotIdx = int16(slot);
+        if (slotIdx > RECRUIT_SLOT.THIEF) {             // past the last slot
+            return;
+        }
+        const cmd = new CRecruitCommand().initRecruitCommand(this.world, recruitBase, RECRUIT_SLOT_UNIT_TYPES[slotIdx]);
+        this.world.issueCommand(cmd);
     }
 
     // ---- Rumour, investigation, FBI raid, snitch and death ----
@@ -842,15 +841,15 @@ export class CPlayer extends CGameObject {
      * Shows a message, then rumourStartTime = now.
      */
     startBlackmailRumour() {
-      // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer; the port formats into a JS
-      // string, so nothing is overwritten.
-      playGameSound(SOUND.FBI_INFORMS, 0);
-      const name = this.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1a);   // "A rumour : %s blackmails ..."
-      const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
-      const now = this.world.getGameTimeValue();
-      this.rumourStartTime = now | 0;
+        // Original bug: the unbounded sprintf can overflow the 0x100-byte stack buffer; the port formats into a JS
+        // string, so nothing is overwritten.
+        playGameSound(SOUND.FBI_INFORMS, 0);
+        const name = this.getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1a);   // "A rumour : %s blackmails ..."
+        const message = format(fmt, name);
+        postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS, message);
+        const now = this.world.getGameTimeValue();
+        this.rumourStartTime = now | 0;
     }
 
     // Original: sub_4325c7 at 0x4325c7
@@ -860,10 +859,10 @@ export class CPlayer extends CGameObject {
      * now < rumourStartTime + RUMOUR_WEEKS weeks (signed).
      */
     isRumourActive(): 0 | 1 {
-      const now = this.world.getGameTimeValue();
-      const weekMinutes = getMinutesPerWeek();
-      const endTime = (this.rumourStartTime + RUMOUR_WEEKS * weekMinutes) | 0;
-      return ((now | 0) < endTime) ? 1 : 0;
+        const now = this.world.getGameTimeValue();
+        const weekMinutes = getMinutesPerWeek();
+        const endTime = (this.rumourStartTime + RUMOUR_WEEKS * weekMinutes) | 0;
+        return ((now | 0) < endTime) ? 1 : 0;
     }
 
     // Original: sub_432793 at 0x432793
@@ -873,12 +872,12 @@ export class CPlayer extends CGameObject {
      * Posts message TEXT_GROUP.PLAYER 0x1b, then investigationStartTime = now.
      */
     startInvestigation() {
-      const name = this.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
-      const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
-      const now = this.world.getGameTimeValue();
-      this.investigationStartTime = now | 0;
+        const name = this.getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1b);   // "Mayor declares that %s's affairs ..."
+        const message = format(fmt, name);
+        postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
+        const now = this.world.getGameTimeValue();
+        this.investigationStartTime = now | 0;
     }
 
     // Original: sub_432608 at 0x432608
@@ -888,10 +887,10 @@ export class CPlayer extends CGameObject {
      * now < investigationStartTime + INVESTIGATION_WEEKS weeks (signed).
      */
     isInvestigationActive(): 0 | 1 {
-      const now = this.world.getGameTimeValue();
-      const weekMinutes = getMinutesPerWeek();
-      const endTime = (this.investigationStartTime + INVESTIGATION_WEEKS * weekMinutes) | 0;
-      return ((now | 0) < endTime) ? 1 : 0;
+        const now = this.world.getGameTimeValue();
+        const weekMinutes = getMinutesPerWeek();
+        const endTime = (this.investigationStartTime + INVESTIGATION_WEEKS * weekMinutes) | 0;
+        return ((now | 0) < endTime) ? 1 : 0;
     }
 
     // Original: sub_432a35 at 0x432a35
@@ -903,8 +902,8 @@ export class CPlayer extends CGameObject {
      * after the raid's end hides it; the game menu still works. An AI target is not affected.
      */
     startFbiRaid() {
-      const now = this.world.getGameTimeValue();
-      this.fbiRaidStartTime = now | 0;
+        const now = this.world.getGameTimeValue();
+        this.fbiRaidStartTime = now | 0;
     }
 
     // Original: sub_432650 at 0x432650
@@ -914,10 +913,10 @@ export class CPlayer extends CGameObject {
      * now < fbiRaidStartTime + FBI_RAID_HOURS (signed).
      */
     isFbiRaidActive(): 0 | 1 {
-      const now = this.world.getGameTimeValue();
-      let raidEnd = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
-      raidEnd = (raidEnd + this.fbiRaidStartTime) | 0;
-      return ((now | 0) < raidEnd) ? 1 : 0;
+        const now = this.world.getGameTimeValue();
+        let raidEnd = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
+        raidEnd = (raidEnd + this.fbiRaidStartTime) | 0;
+        return ((now | 0) < raidEnd) ? 1 : 0;
     }
 
     // Original: sub_432691 at 0x432691
@@ -928,22 +927,22 @@ export class CPlayer extends CGameObject {
      * 0, 1).
      */
     getFbiRaidProgress(): number {
-      const gameTime = this.world.getGameTimeValue();
-      let elapsed = gameTime;
-      elapsed = (elapsed - this.fbiRaidStartTime) | 0;
-      // (double)(uint32)elapsed
-      let ratio = crtUint32ToDouble(elapsed);
-      if (ratio < 0) {        // never true: the value is unsigned
-        return 0;
-      }
-      const raidDuration = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
-      const durationFp = crtLoadDouble(crtUint32ToDouble(raidDuration));
-      const quotient = div(fromDouble(ratio), durationFp);
-      ratio = toDouble(quotient);
-      if (1 < ratio) {
-        return 1;
-      }
-      return ratio;
+        const gameTime = this.world.getGameTimeValue();
+        let elapsed = gameTime;
+        elapsed = (elapsed - this.fbiRaidStartTime) | 0;
+        // (double)(uint32)elapsed
+        let ratio = crtUint32ToDouble(elapsed);
+        if (ratio < 0) {        // never true: the value is unsigned
+            return 0;
+        }
+        const raidDuration = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
+        const durationFp = crtLoadDouble(crtUint32ToDouble(raidDuration));
+        const quotient = div(fromDouble(ratio), durationFp);
+        ratio = toDouble(quotient);
+        if (1 < ratio) {
+            return 1;
+        }
+        return ratio;
     }
 
     // Original: sub_432800 at 0x432800
@@ -954,20 +953,20 @@ export class CPlayer extends CGameObject {
      * owner with a 30% roll (silent sound 0x2c first if this is the local player).
      */
     exposeAsSnitch() {
-      const name = this.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1c);   // "Former FBI agent reveals ..."
-      const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
-      const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      for (let entry = list.seek(LIST_OP.FIRST, 0); entry !== 0; entry = list.seek(LIST_OP.NEXT, 0)) {
-        if (entry.isAlive() && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this &&
+        const name = this.getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1c);   // "Former FBI agent reveals ..."
+        const message = format(fmt, name);
+        postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
+        const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+        for (let entry = list.seek(LIST_OP.FIRST, 0); entry !== 0; entry = list.seek(LIST_OP.NEXT, 0)) {
+            if (entry.isAlive() && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this &&
             int16(randomBelow(100)) < 30) {
-          if (this.isLocalPlayer()) {
-            playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
-          }
-          entry.setOwner(0);
+                if (this.isLocalPlayer()) {
+                    playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
+                }
+                entry.setOwner(0);
+            }
         }
-      }
     }
 
     // Original: sub_4328e7 at 0x4328e7
@@ -978,28 +977,28 @@ export class CPlayer extends CGameObject {
      * Buildings: every business (KIND.BUSINESS) of this player loses its owner with a 25% roll.
      */
     announceDeath() {
-      const name = this.getName();
-      const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1d);   // "Mayor announces that ... died ..."
-      const message = format(fmt, name);
-      postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
-      const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
-      for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
-          character = characters.seek(LIST_OP.NEXT, 0)) {
-        if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this &&
+        const name = this.getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0x1d);   // "Mayor announces that ... died ..."
+        const message = format(fmt, name);
+        postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
+        const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
+        for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
+            character = characters.seek(LIST_OP.NEXT, 0)) {
+            if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this &&
             int16(randomBelow(100)) < 50) {
-          if (this.isLocalPlayer()) {
-            playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
-          }
-          character.setOwner(0);
+                if (this.isLocalPlayer()) {
+                    playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
+                }
+                character.setOwner(0);
+            }
         }
-      }
-      const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
-      for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0;
-          building = buildings.seek(LIST_OP.NEXT, 0)) {
-        if (building.getKind() === KIND.BUSINESS && building.getOwner() === this && int16(randomBelow(100)) < 25) {
-          building.setOwner(0);
+        const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
+        for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0;
+            building = buildings.seek(LIST_OP.NEXT, 0)) {
+            if (building.getKind() === KIND.BUSINESS && building.getOwner() === this && int16(randomBelow(100)) < 25) {
+                building.setOwner(0);
+            }
         }
-      }
     }
 
 }

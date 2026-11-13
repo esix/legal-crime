@@ -53,35 +53,35 @@ export class CAppConfig {
     // Original: sub_405610 at 0x405610
     /** Constructor (CAppConfig): sets config defaults (name, server IPs, location, volumes, net params). */
     initAppConfig(): this {
-      this.playerName = "Mobster";
-      this.gameType = 1;
-      this.viewInset = 0;
-      this.serverAddressCount = 4;
-      this.serverAddresses.fill("");
-      this.serverAddresses[0] = "194.100.92.99";
-      this.serverAddresses[1] = "207.226.185.80";
-      this.serverAddresses[2] = "194.100.92.102";
-      this.serverAddresses[3] = "208.194.67.16";
-      this.locationName = "Earth";
-      this.soundVolume = MAX_VOLUME_LEVEL;
-      this.musicVolume = MAX_VOLUME_LEVEL;
-      this.commSettings[COMM_SETTING.RETRY0_MS] = 99;
-      this.commSettings[COMM_SETTING.RETRY1_MS] = 2000;
-      this.commSettings[COMM_SETTING.RETRY2_MS] = 2000;
-      this.commSettings[COMM_SETTING.KEEPALIVE_MS] = 1500;
-      this.commSettings[COMM_SETTING.SEND_WINDOW] = 2;
-      this.localAddress = "";
-      this.currentEpisode = 0;
-      this.highestEpisode = 0;
-      this.hostAddress = "";
-      this.serverPort = 0x31d9;
-      // The original's loop steps a byte offset over usageFlags (+0x41a..+0x422) and clears the counter 8 bytes
-      // before each flag.
-      for (let i = 0; i < 4; i++) {
-        this.usageCounters[i] = 0;
-        this.usageFlags[i] = 0;
-      }
-      return this;
+        this.playerName = "Mobster";
+        this.gameType = 1;
+        this.viewInset = 0;
+        this.serverAddressCount = 4;
+        this.serverAddresses.fill("");
+        this.serverAddresses[0] = "194.100.92.99";
+        this.serverAddresses[1] = "207.226.185.80";
+        this.serverAddresses[2] = "194.100.92.102";
+        this.serverAddresses[3] = "208.194.67.16";
+        this.locationName = "Earth";
+        this.soundVolume = MAX_VOLUME_LEVEL;
+        this.musicVolume = MAX_VOLUME_LEVEL;
+        this.commSettings[COMM_SETTING.RETRY0_MS] = 99;
+        this.commSettings[COMM_SETTING.RETRY1_MS] = 2000;
+        this.commSettings[COMM_SETTING.RETRY2_MS] = 2000;
+        this.commSettings[COMM_SETTING.KEEPALIVE_MS] = 1500;
+        this.commSettings[COMM_SETTING.SEND_WINDOW] = 2;
+        this.localAddress = "";
+        this.currentEpisode = 0;
+        this.highestEpisode = 0;
+        this.hostAddress = "";
+        this.serverPort = 0x31d9;
+        // The original's loop steps a byte offset over usageFlags (+0x41a..+0x422) and clears the counter 8 bytes
+        // before each flag.
+        for (let i = 0; i < 4; i++) {
+            this.usageCounters[i] = 0;
+            this.usageFlags[i] = 0;
+        }
+        return this;
     }
 
     // Original: sub_405770 at 0x405770
@@ -92,29 +92,29 @@ export class CAppConfig {
      * "LOCAL" token is copied to localAddress, and the result is 1 if the last of them was "LOCAL", else 0.
      */
     parseLocalAddressLine(line: string) {
-      let sawLocal = 0;
-      let pos = 0;
-      while (pos < line.length) {
-        while (line[pos] === " ") {
-          pos++;
-        }
-        const start = pos;
-        while (pos < line.length && line[pos] !== " " && pos - start < 79) {
-          pos++;
-        }
-        const token = line.slice(start, pos);
-        if (token.length > 4) {
-          if (token === "LOCAL") {
-            sawLocal = 1;
-          } else {
-            if (sawLocal !== 0) {
-              this.localAddress = token;
+        let sawLocal = 0;
+        let pos = 0;
+        while (pos < line.length) {
+            while (line[pos] === " ") {
+                pos++;
             }
-            sawLocal = 0;
-          }
+            const start = pos;
+            while (pos < line.length && line[pos] !== " " && pos - start < 79) {
+                pos++;
+            }
+            const token = line.slice(start, pos);
+            if (token.length > 4) {
+                if (token === "LOCAL") {
+                    sawLocal = 1;
+                } else {
+                    if (sawLocal !== 0) {
+                        this.localAddress = token;
+                    }
+                    sawLocal = 0;
+                }
+            }
         }
-      }
-      return sawLocal;
+        return sawLocal;
     }
 
     // Original: sub_405850 at 0x405850
@@ -126,121 +126,121 @@ export class CAppConfig {
      * saveConfigFile's result.
      */
     loadConfigFile(path: string) {
-      if (!path) {
-        return 1;
-      }
-      const file = TextFile.open(path);
-      if (!file) {
-        return this.saveConfigFile(path);
-      }
-      const rewrite = () => {
+        if (!path) {
+            return 1;
+        }
+        const file = TextFile.open(path);
+        if (!file) {
+            return this.saveConfigFile(path);
+        }
+        const rewrite = () => {
+            file.close();
+            return this.saveConfigFile(path);
+        };
+
+        // ---- line 1: playerName ----
+        let line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length > 1) {
+            this.setPlayerName(line.slice(0, -1));
+        }
+
+        // ---- line 2: gameType (1..4) ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length > 1) {
+            const value = atol(line.slice(0, -1));
+            this.gameType = value < 1 ? 1 : value > 4 ? 4 : value;
+        }
+
+        // ---- line 3: viewInset (0..MAX_VIEW_INSET) ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length > 1) {
+            const value = atol(line.slice(0, -1));
+            this.viewInset = value < 0 ? 0 : value > MAX_VIEW_INSET ? MAX_VIEW_INSET : value;
+        }
+
+        // ---- line 4: address list (" LOCAL <addr>") ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length > 10 && this.parseLocalAddressLine(line.slice(0, -1)) !== 0) {
+            return rewrite();
+        }
+
+        // ---- line 5: locationName (server name) ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length > 2) {
+            this.setLocationName(line.slice(0, -1));
+        }
+
+        // ---- line 6: soundVolume (0..MAX_VOLUME_LEVEL) ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length > 1) {
+            const value = atol(line.slice(0, -1));
+            this.soundVolume = value < 0 ? 0 : value > MAX_VOLUME_LEVEL ? MAX_VOLUME_LEVEL : value;
+        }
+
+        // ---- line 7: musicVolume (0..MAX_VOLUME_LEVEL) ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length > 1) {
+            const value = atol(line.slice(0, -1));
+            this.musicVolume = value < 0 ? 0 : value > MAX_VOLUME_LEVEL ? MAX_VOLUME_LEVEL : value;
+        }
+
+        // ---- line 8: commSettings[0..4] ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        this.applyCommSettingsLine(line);
+
+        // ---- line 9: currentEpisode (0..20) ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length !== 0) {
+            const value = atol(line);
+            this.currentEpisode = value < 0 ? 0 : value >= 21 ? 20 : value;
+        }
+
+        // ---- line 10: usageCounters[0..3] ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            this.usageCounters[3] = 100;
+            return rewrite();
+        }
+        this.applyUsageCountersLine(line);
+
+        // ---- line 11: highestEpisode ----
+        line = file.readLine(0xff);
+        if (line === null) {
+            return rewrite();
+        }
+        if (line.length !== 0) {
+            const { count, values } = scanText(line.slice(0, -1), "%d");
+            this.highestEpisode = count === 1 ? values[0] : 0;
+        }
         file.close();
-        return this.saveConfigFile(path);
-      };
-
-      // ---- line 1: playerName ----
-      let line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length > 1) {
-        this.setPlayerName(line.slice(0, -1));
-      }
-
-      // ---- line 2: gameType (1..4) ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length > 1) {
-        const value = atol(line.slice(0, -1));
-        this.gameType = value < 1 ? 1 : value > 4 ? 4 : value;
-      }
-
-      // ---- line 3: viewInset (0..MAX_VIEW_INSET) ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length > 1) {
-        const value = atol(line.slice(0, -1));
-        this.viewInset = value < 0 ? 0 : value > MAX_VIEW_INSET ? MAX_VIEW_INSET : value;
-      }
-
-      // ---- line 4: address list (" LOCAL <addr>") ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length > 10 && this.parseLocalAddressLine(line.slice(0, -1)) !== 0) {
-        return rewrite();
-      }
-
-      // ---- line 5: locationName (server name) ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length > 2) {
-        this.setLocationName(line.slice(0, -1));
-      }
-
-      // ---- line 6: soundVolume (0..MAX_VOLUME_LEVEL) ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length > 1) {
-        const value = atol(line.slice(0, -1));
-        this.soundVolume = value < 0 ? 0 : value > MAX_VOLUME_LEVEL ? MAX_VOLUME_LEVEL : value;
-      }
-
-      // ---- line 7: musicVolume (0..MAX_VOLUME_LEVEL) ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length > 1) {
-        const value = atol(line.slice(0, -1));
-        this.musicVolume = value < 0 ? 0 : value > MAX_VOLUME_LEVEL ? MAX_VOLUME_LEVEL : value;
-      }
-
-      // ---- line 8: commSettings[0..4] ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      this.applyCommSettingsLine(line);
-
-      // ---- line 9: currentEpisode (0..20) ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length !== 0) {
-        const value = atol(line);
-        this.currentEpisode = value < 0 ? 0 : value >= 21 ? 20 : value;
-      }
-
-      // ---- line 10: usageCounters[0..3] ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        this.usageCounters[3] = 100;
-        return rewrite();
-      }
-      this.applyUsageCountersLine(line);
-
-      // ---- line 11: highestEpisode ----
-      line = file.readLine(0xff);
-      if (line === null) {
-        return rewrite();
-      }
-      if (line.length !== 0) {
-        const { count, values } = scanText(line.slice(0, -1), "%d");
-        this.highestEpisode = count === 1 ? values[0] : 0;
-      }
-      file.close();
-      return 0;
+        return 0;
     }
 
     /**
@@ -249,16 +249,16 @@ export class CAppConfig {
      * Split from: CAppConfig.loadConfigFile (sub_405850).
      */
     private applyCommSettingsLine(line: string) {
-      if (line.length > 8) {
+        if (line.length > 8) {
         // The original's format has six "%ld" for five settings; a sixth number lands in the line buffer, which is
         // not read again.
-        const values = scanText(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld").values;
-        for (let i = 0; i < 5; i++) {
-          if (values[i] !== undefined) {
-            this.commSettings[i] = values[i]!;
-          }
+            const values = scanText(line.slice(0, -1), "%ld %ld %ld %ld %ld %ld").values;
+            for (let i = 0; i < 5; i++) {
+                if (values[i] !== undefined) {
+                    this.commSettings[i] = values[i]!;
+                }
+            }
         }
-      }
     }
 
     /**
@@ -268,27 +268,27 @@ export class CAppConfig {
      * Split from: CAppConfig.loadConfigFile (sub_405850).
      */
     private applyUsageCountersLine(line: string) {
-      if (line.length !== 0) {
+        if (line.length !== 0) {
         // Each %d stores 32 bits into a 16-bit counter, so its high half lands in the next word: the next counter
         // (until that one is read too) or, after the last counter, usageFlags[0].
-        const { count, values } = scanText(line.slice(0, -1), "%d %d %d %d");
-        values.forEach((value, i) => {
-          if (value === undefined) {
-            return;
-          }
-          this.usageCounters[i] = value;
-          if (i < 3) {
-            this.usageCounters[i + 1] = value >> 16;
-          } else {
-            this.usageFlags[0] = value >> 16;
-          }
-        });
-        if (count !== 4) {
-          this.usageCounters[3] = 100;
+            const { count, values } = scanText(line.slice(0, -1), "%d %d %d %d");
+            values.forEach((value, i) => {
+                if (value === undefined) {
+                    return;
+                }
+                this.usageCounters[i] = value;
+                if (i < 3) {
+                    this.usageCounters[i + 1] = value >> 16;
+                } else {
+                    this.usageFlags[0] = value >> 16;
+                }
+            });
+            if (count !== 4) {
+                this.usageCounters[3] = 100;
+            }
+        } else {
+            this.usageCounters[3] = 100;
         }
-      } else {
-        this.usageCounters[3] = 100;
-      }
     }
 
     // Original: sub_405d95 at 0x405d95
@@ -298,39 +298,39 @@ export class CAppConfig {
      * path is always "Capone.config". Returns 1 (null/empty path), 2 (the file could not be opened), 0 (written).
      */
     saveConfigFile(path: string) {
-      if (!path) {
-        return 1;
-      }
-      let text = format("%s\n%ld\n%ld\n", this.playerName, this.gameType, this.viewInset);
-      text += this.localAddress !== "" ? format(" LOCAL %s\n", this.localAddress) : "\n";
-      text += format("%s\n%ld\n%ld\n", this.locationName, this.soundVolume, this.musicVolume);
-      text += format("%ld %ld %ld %ld %ld\n", this.commSettings[0], this.commSettings[1], this.commSettings[2],
-        this.commSettings[3], this.commSettings[4]);
-      text += format("%ld\n", this.currentEpisode);
-      text += format("%d %d %d %d\n", int16(this.usageCounters[0]), int16(this.usageCounters[1]),
-        int16(this.usageCounters[2]), int16(this.usageCounters[3]));
-      text += format("%d\n", this.highestEpisode);
-      return writeTextFile(path, text) ? 0 : 2;
+        if (!path) {
+            return 1;
+        }
+        let text = format("%s\n%ld\n%ld\n", this.playerName, this.gameType, this.viewInset);
+        text += this.localAddress !== "" ? format(" LOCAL %s\n", this.localAddress) : "\n";
+        text += format("%s\n%ld\n%ld\n", this.locationName, this.soundVolume, this.musicVolume);
+        text += format("%ld %ld %ld %ld %ld\n", this.commSettings[0], this.commSettings[1], this.commSettings[2],
+            this.commSettings[3], this.commSettings[4]);
+        text += format("%ld\n", this.currentEpisode);
+        text += format("%d %d %d %d\n", int16(this.usageCounters[0]), int16(this.usageCounters[1]),
+            int16(this.usageCounters[2]), int16(this.usageCounters[3]));
+        text += format("%d\n", this.highestEpisode);
+        return writeTextFile(path, text) ? 0 : 2;
     }
 
     // Original: sub_405f12 at 0x405f12
     /** Sets a non-empty location name (default "Earth"), cut to 9 chars. */
     setLocationName(name: string | 0) {
-      const text = name ? cString(name) : "";
-      if (text === "") {
-        return;
-      }
-      this.locationName = text.slice(0, 9);
+        const text = name ? cString(name) : "";
+        if (text === "") {
+            return;
+        }
+        this.locationName = text.slice(0, 9);
     }
 
     // Original: sub_405fc7 at 0x405fc7
     /** Sets a non-empty player name, cut to 19 chars. */
     setPlayerName(name: string | 0) {
-      const text = name ? cString(name) : "";
-      if (text === "") {
-        return;
-      }
-      this.playerName = text.slice(0, 19);
+        const text = name ? cString(name) : "";
+        if (text === "") {
+            return;
+        }
+        this.playerName = text.slice(0, 19);
     }
 
     // Original: sub_406010 at 0x406010
@@ -340,15 +340,15 @@ export class CAppConfig {
      * Signed compare, no lower bound.
      */
     setCurrentEpisode(episode: number) {
-      if (episode < 21) {
-        this.currentEpisode = episode | 0;
-      }
+        if (episode < 21) {
+            this.currentEpisode = episode | 0;
+        }
     }
 
     // Original: sub_414b60 at 0x414b60
     /** Returns the game view border inset (0..200) set by the preferences slider. */
     getViewInset() {
-      return this.viewInset;
+        return this.viewInset;
     }
 
     // Original: sub_414e20 at 0x414e20
@@ -358,70 +358,70 @@ export class CAppConfig {
      * The original returns `this`, which every caller uses as the name (it is at offset 0).
      */
     getPlayerName() {
-      return this.playerName;
+        return this.playerName;
     }
 
     // Original: sub_414eb0 at 0x414eb0
     /** Returns the current episode index (0..20). */
     getCurrentEpisode() {
-      return this.currentEpisode;
+        return this.currentEpisode;
     }
 
     // Original: sub_41eeb0 at 0x41eeb0
     /** Returns the location name (default "Earth"). */
     getLocationName() {
-      return this.locationName;
+        return this.locationName;
     }
 
     // Original: sub_41ef50 at 0x41ef50
     /** Returns the saved music volume level (0..15). */
     getMusicVolume() {
-      return this.musicVolume;
+        return this.musicVolume;
     }
 
     // Original: sub_41ef70 at 0x41ef70
     /** Returns the saved sound-effects volume level (0..15). */
     getSoundVolume() {
-      return this.soundVolume;
+        return this.soundVolume;
     }
 
     // Original: sub_43dd90 at 0x43dd90
     /** Returns the highest unlocked episode index. */
     getHighestEpisode() {
-      return this.highestEpisode;
+        return this.highestEpisode;
     }
 
     // Original: sub_43ddb0 at 0x43ddb0
     /** Stores the highest unlocked episode index (no range check). */
     setHighestEpisode(episode: number) {
-      this.highestEpisode = episode | 0;
+        this.highestEpisode = episode | 0;
     }
 
     // Original: sub_405ef0 at 0x405ef0
     /** Sets the sound volume if it is within 0..15. */
     setSoundVolume(volume: number) {
-      if (volume < 0 || volume >= 16) {
-        return;
-      }
-      this.soundVolume = volume | 0;
+        if (volume < 0 || volume >= 16) {
+            return;
+        }
+        this.soundVolume = volume | 0;
     }
 
     // Original: sub_405f64 at 0x405f64
     /** Sets the view inset value if it is within 0..MAX_VIEW_INSET. */
     setViewInset(inset: number) {
-      if (inset < 0 || inset > MAX_VIEW_INSET) {
-        return;
-      }
-      this.viewInset = inset | 0;
+        if (inset < 0 || inset > MAX_VIEW_INSET) {
+            return;
+        }
+        this.viewInset = inset | 0;
     }
 
     // Original: sub_405f86 at 0x405f86
     /** Sets the music volume if it is within 0..15. */
     setMusicVolume(volume: number) {
-      if (volume < 0 || volume >= 16) {
-        return;
-      }
-      this.musicVolume = volume | 0;
+        if (volume < 0 || volume >= 16) {
+            return;
+        }
+        this.musicVolume = volume | 0;
     }
 
     // Original: sub_405fa8 at 0x405fa8
@@ -434,75 +434,75 @@ export class CAppConfig {
      * announcement also keeps the last saved type; only its GAME_SETTINGS message sends Newbie.
      */
     setGameType(value: number) {
-      if (value <= 0 || value >= 5) {
-        return;
-      }
-      this.gameType = value | 0;
+        if (value <= 0 || value >= 5) {
+            return;
+        }
+        this.gameType = value | 0;
     }
 
     // Original: sub_41efb0 at 0x41efb0
     /** Returns the 16-bit server port (default 0x31d9). */
     getServerPort() {
-      return this.serverPort;
+        return this.serverPort;
     }
 
     // Original: sub_41efd0 at 0x41efd0
     /** Returns the configured host address. */
     getHostAddress() {
-      return this.hostAddress;
+        return this.hostAddress;
     }
 
     // Original: sub_41f010 at 0x41f010
     /** Returns comm tuning value index (0..5, >5 -> 0) from commSettings. */
     getCommSetting(index: number) {
-      let slot = index;
-      if (slot > 5) {
-        slot = 0;
-      }
-      if (slot === 5) {
+        let slot = index;
+        if (slot > 5) {
+            slot = 0;
+        }
+        if (slot === 5) {
         // Index 5 is past the end of commSettings: the original reads localAddress[0..3] as a little-endian dword.
-        const bytes = encodeCp1251(this.localAddress.slice(0, 4));
-        return (bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24) | 0;   // past the text: its NUL and zeros
-      }
-      // Original bug: a negative index reads the fields before commSettings in the original; ported literally as
-      // arr[idx]. All known callers pass constants 0..4.
-      return this.commSettings[slot];
+            const bytes = encodeCp1251(this.localAddress.slice(0, 4));
+            return (bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24) | 0;   // past the text: its NUL and zeros
+        }
+        // Original bug: a negative index reads the fields before commSettings in the original; ported literally as
+        // arr[idx]. All known callers pass constants 0..4.
+        return this.commSettings[slot];
     }
 
     // Original: sub_4268d0 at 0x4268d0
     /** Returns the saved game type (1..4), the new-game screen's spinner start value. */
     getGameType() {
-      return this.gameType;
+        return this.gameType;
     }
 
     // Original: sub_436c50 at 0x436c50
     /** Returns the LOCAL address. */
     getLocalAddress() {
-      return this.localAddress;
+        return this.localAddress;
     }
 
     // Original: sub_442170 at 0x442170
     /** Returns the 16-bit usage counter for the given index (no bound check). */
     getUsageCounter(index: number) {
-      // Original bug: no bound check in the original; i >= 4 would read usageFlags / beyond, i < 0 before the
-      // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
-      return this.usageCounters[index];
+        // Original bug: no bound check in the original; i >= 4 would read usageFlags / beyond, i < 0 before the
+        // array. Ported literally as arr[idx]. All known callers pass constants 0..3.
+        return this.usageCounters[index];
     }
 
     // Original: sub_442190 at 0x442190
     /** Returns the number of initialised server address rows. */
     getServerAddressCount() {
-      return this.serverAddressCount;
+        return this.serverAddressCount;
     }
 
     // Original: sub_4421b0 at 0x4421b0
     /** Returns the server address at the given index. */
     getServerAddress(index: number) {
-      // Original bug: there is no bound check; an index outside 0..9 yields a pointer outside serverAddresses. That
-      // pointer cannot be represented here, so the port throws instead of yielding undefined. CCListCommunication
-      // passes (GetTickCount() | 0) % 4, a signed remainder that is negative (-3..-1) once the tick count passes
-      // 2^31 ms (about 24.8 days of uptime); the original then reads before the array.
-      if (index < 0 || index >= 10) throw new Error('CAppConfig.getServerAddress: row index ' + index + ' outside serverAddresses');
-      return this.serverAddresses[index];
+        // Original bug: there is no bound check; an index outside 0..9 yields a pointer outside serverAddresses. That
+        // pointer cannot be represented here, so the port throws instead of yielding undefined. CCListCommunication
+        // passes (GetTickCount() | 0) % 4, a signed remainder that is negative (-3..-1) once the tick count passes
+        // 2^31 ms (about 24.8 days of uptime); the original then reads before the array.
+        if (index < 0 || index >= 10) throw new Error("CAppConfig.getServerAddress: row index " + index + " outside serverAddresses");
+        return this.serverAddresses[index];
     }
 }
