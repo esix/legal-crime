@@ -24,8 +24,11 @@ export class PositionHistoryEntry {
     y = 0;   // +0x02 int16
 }
 
-// Source of truth: CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) and onTimerEvent below.
-/** CWorld.chooseStepDirectionTowardGoal's results besides a DIRECTION (0..3). */
+/**
+ * CWorld.chooseStepDirectionTowardGoal's results besides a DIRECTION (0..3).
+ *
+ * Source of truth: CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) and onTimerEvent below.
+ */
 export const STEP_RESULT = {
     /** At the goal, or next to it but the goal cell cannot be entered: the movement ends (or a detour does). */
     AT_GOAL: 4,

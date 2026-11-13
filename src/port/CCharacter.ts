@@ -72,11 +72,14 @@ export const SHOT_EFFECT = {
     SNIPER_LAST: 0xb,
 } as const;
 
-// Source of truth: the actionState stores (stepInDirection, attack, onDestroyed, the DEATH_ANIMATION event) and its
-// readers (getSpriteId, getVisionRadius, isInCombat, getAnimationKind). Directions are map axes: stepInDirection's
-// DIRECTION 0..3 moves by x - 1, y + 1, x + 1, y - 1. An attack state is the walk state of the same facing + 4.
-// States 9..0xb are never set.
-/** Values of CCharacter.actionState: standing, walking or attacking (with the facing), dying or gone. */
+/**
+ * Values of CCharacter.actionState: standing, walking or attacking (with the facing), dying or gone.
+ *
+ * Source of truth: the actionState stores (stepInDirection, attack, onDestroyed, the DEATH_ANIMATION event) and its
+ * readers (getSpriteId, getVisionRadius, isInCombat, getAnimationKind). Directions are map axes: stepInDirection's
+ * DIRECTION 0..3 moves by x - 1, y + 1, x + 1, y - 1. An attack state is the walk state of the same facing + 4. States
+ * 9..0xb are never set.
+ */
 export const ACTION_STATE = {
     /** Standing: set by the constructor and when a scan finds nothing to do. */
     STANDING: 0,
@@ -102,9 +105,12 @@ export const ACTION_STATE = {
     GONE: 0x1b,
 } as const;
 
-// Source of truth: the orderMode stores (getDefaultOrderMode, CUnitOrderCommand's execute, scanSurroundings) and its
-// readers in scanSurroundings.
-/** Values of CCharacter.orderMode: how the unit picks fights on its own when it has no order to follow. */
+/**
+ * Values of CCharacter.orderMode: how the unit picks fights on its own when it has no order to follow.
+ *
+ * Source of truth: the orderMode stores (getDefaultOrderMode, CUnitOrderCommand's execute, scanSurroundings) and its
+ * readers in scanSurroundings.
+ */
 export const ORDER_MODE = {
     /** Every unit but the terrorist: attacks enemy units in range, goes after one within CLOSE_ATTACK_DISTANCE. */
     DEFAULT: 1,

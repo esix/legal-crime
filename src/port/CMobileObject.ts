@@ -15,9 +15,12 @@ import type { PackedPos } from "./world/pos.ts";
 // </imports>
 import type { CCityBlock, CTileSet, CWorld } from "./classes.ts";
 
-// Source of truth: stepInDirection's direction table (DIRECTION_STEPS below) and the directions that
-// CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) picks toward a goal.
-/** Map step directions 0..3 (stepInDirection, chooseStepDirectionTowardGoal), named by the axis they move along. */
+/**
+ * Map step directions 0..3 (stepInDirection, chooseStepDirectionTowardGoal), named by the axis they move along.
+ *
+ * Source of truth: stepInDirection's direction table (DIRECTION_STEPS below) and the directions that
+ * CWorld.chooseStepDirectionTowardGoal (world/pathfinding.ts) picks toward a goal.
+ */
 export const DIRECTION = {
     /** x - 1. */
     X_MINUS: 0,
@@ -47,9 +50,12 @@ export const CAR_FACING = {
     X_MINUS: 3,
 } as const;
 
-// Source of truth: CMobileObject.advanceAnimation and the overrides of getAnimationKind and advanceAnimation
-// (CCharacter, character/animation.ts, CCadillac).
-/** getAnimationKind results: how advanceAnimation animates a mobile and how drawMobile picks its frame. */
+/**
+ * getAnimationKind results: how advanceAnimation animates a mobile and how drawMobile picks its frame.
+ *
+ * Source of truth: CMobileObject.advanceAnimation and the overrides of getAnimationKind and advanceAnimation
+ * (CCharacter, character/animation.ts, CCadillac).
+ */
 export const ANIMATION_KIND = {
     /** Walking, or any other state with a command: the frames loop. The base class returns it for every state. */
     WALKING: 0,

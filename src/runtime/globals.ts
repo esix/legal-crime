@@ -107,6 +107,7 @@ export interface Globals {
     businessVisionGrid: Uint8Array;
     // The labels of the unit command buttons: char* string-table entries (TEXT_GROUP.CHARACTER, 0x1d; the English
     // text quoted), set by every CCharacter constructor.
+
     /** Message 0, "Go To" (0x4a1368). */
     commandLabelGoTo: TextPtr;
     /** Message 1, "Attack" (0x4a136c). */

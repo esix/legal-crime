@@ -1,9 +1,13 @@
 // String table groups: the first argument of CStringTable.getString(group, index).
-// Source of truth: GAME_TEXT (gameText.ts), 37 groups. The original keeps one group per source file, so most groups
-// hold the texts of one class; a group is named after that class, or after its content when it has no single
-// reader. "No reader" means no getString call in the port reads the group. Individual messages stay numbers:
-// write getString(TEXT_GROUP.X, 3) with the English text in a trailing comment where it helps.
-/** Groups of the string table (GAME_TEXT), passed as getString's first argument. */
+
+/**
+ * Groups of the string table (GAME_TEXT), passed as getString's first argument.
+ *
+ * Source of truth: GAME_TEXT (gameText.ts), 37 groups. The original keeps one group per source file, so most groups
+ * hold the texts of one class; a group is named after that class, or after its content when it has no single reader.
+ * "No reader" means no getString call in the port reads the group. Individual messages stay numbers: write
+ * getString(TEXT_GROUP.X, 3) with the English text in a trailing comment where it helps.
+ */
 export const TEXT_GROUP = {
     /** Lobby ticker lines ("Welcome to Byte Enchanters gamers heaven!"): CTickerTextList. */
     TICKER: 0x00,

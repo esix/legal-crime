@@ -36,11 +36,14 @@
 //   G.stringTable.getString at draw time does not.
 
 // ---- Unit commands ----
-// Source of truth: CCharacter (issueHudCommand, issueHudCommandAtCell, canExecuteCommand, hasCommandButton,
-// onObjectAction, drawInfoPanel) and CCadillac; the labels are GAME_TEXT group 0x1d (TEXT_GROUP.CHARACTER)
-// assigned in initCharacter. COMMAND_BUTTON_SPRITES and COMMAND_HOTKEYS (gameData.ts) are indexed by these ids. Id 7
-// (EMPTY) has an empty label; canExecuteCommand and hasCommandButton return 0 for it, so no unit shows or runs it.
-/** HUD command ids of units (CCharacter, CCadillac): issueHudCommand, issueHudCommandAtCell, onObjectAction. */
+/**
+ * HUD command ids of units (CCharacter, CCadillac): issueHudCommand, issueHudCommandAtCell, onObjectAction.
+ *
+ * Source of truth: CCharacter (issueHudCommand, issueHudCommandAtCell, canExecuteCommand, hasCommandButton,
+ * onObjectAction, drawInfoPanel) and CCadillac; the labels are GAME_TEXT group 0x1d (TEXT_GROUP.CHARACTER) assigned in
+ * initCharacter. COMMAND_BUTTON_SPRITES and COMMAND_HOTKEYS (gameData.ts) are indexed by these ids. Id 7 (EMPTY) has an
+ * empty label; canExecuteCommand and hasCommandButton return 0 for it, so no unit shows or runs it.
+ */
 export const UNIT_COMMAND = {
     /** "Go To": move (board a cadillac, steal, extort or move-and-engage, by the target). */
     GO_TO: 0,
@@ -77,10 +80,13 @@ export const UNIT_COMMAND = {
 } as const;
 
 // ---- Building commands ----
-// Source of truth: CBusinessBuilding (drawInfoPanel, issueHudCommand, onObjectAction) and CHotelHQ (the same three);
-// the labels are GAME_TEXT groups 0x1e (TEXT_GROUP.BUSINESS) and 0x11 (TEXT_GROUP.HQ). The two classes share one id
-// space: REPAIR, SET_TRAINING_CENTER and CANCEL_RECRUIT mean the same on both. Ids 0xa and 0xf..0x13 are unused.
-/** HUD command ids of businesses and HQs: issueHudCommand, onObjectAction. */
+/**
+ * HUD command ids of businesses and HQs: issueHudCommand, onObjectAction.
+ *
+ * Source of truth: CBusinessBuilding (drawInfoPanel, issueHudCommand, onObjectAction) and CHotelHQ (the same three);
+ * the labels are GAME_TEXT groups 0x1e (TEXT_GROUP.BUSINESS) and 0x11 (TEXT_GROUP.HQ). The two classes share one id
+ * space: REPAIR, SET_TRAINING_CENTER and CANCEL_RECRUIT mean the same on both. Ids 0xa and 0xf..0x13 are unused.
+ */
 export const BUILDING_COMMAND = {
     /** "Repair". */
     REPAIR: 1,
@@ -132,17 +138,23 @@ export const BUILDING_COMMAND = {
     UPGRADE_FIRST: 0x1e,
 } as const;
 
-// Source of truth: CBlockBase.onObjectAction and its one sender, CBusinessBuilding.issueHudCommand
-// (BUILDING_COMMAND.BROWNOUT).
-/** Action codes of a city block (CBlockBase.onObjectAction), sent by a CObjectActionCommand. */
+/**
+ * Action codes of a city block (CBlockBase.onObjectAction), sent by a CObjectActionCommand.
+ *
+ * Source of truth: CBlockBase.onObjectAction and its one sender, CBusinessBuilding.issueHudCommand
+ * (BUILDING_COMMAND.BROWNOUT).
+ */
 export const BLOCK_COMMAND = {
     /** Arrange a brownout: spends a brownout favour; the block's businesses earn nothing until it ends. */
     BROWNOUT: 1,
 } as const;
 
 // ---- Recruit slots ----
-// Source of truth: CPlayer.fillRecruitMenu (buttons 6..14) and CPlayer.orderRecruit.
-/** Command ids of the recruit buttons: the slot passed to CPlayer.orderRecruit; each recruits one unit type. */
+/**
+ * Command ids of the recruit buttons: the slot passed to CPlayer.orderRecruit; each recruits one unit type.
+ *
+ * Source of truth: CPlayer.fillRecruitMenu (buttons 6..14) and CPlayer.orderRecruit.
+ */
 export const RECRUIT_SLOT = {
     THUG: 0,
     PISTOL_MAN: 1,
@@ -156,9 +168,12 @@ export const RECRUIT_SLOT = {
 } as const;
 
 // ---- Sprites ----
-// Source of truth: the setGameHudButton calls (the button that shows each sprite) and the info panel drawing. Sprite
-// ids index the Chicago.tile sprite table (CTileSet). A recruit button's pressed icon is its sprite + 1.
-/** HUD sprites: command button icons and the multi-selection portrait. */
+/**
+ * HUD sprites: command button icons and the multi-selection portrait.
+ *
+ * Source of truth: the setGameHudButton calls (the button that shows each sprite) and the info panel drawing. Sprite
+ * ids index the Chicago.tile sprite table (CTileSet). A recruit button's pressed icon is its sprite + 1.
+ */
 export const HUD_SPRITE = {
     /** "Upgrade to %s" (the business type menu entries). */
     UPGRADE: 0xad4,
@@ -204,18 +219,24 @@ export const HUD_SPRITE = {
     RECRUIT_THIEF: 0xd8b,
 } as const;
 
-// Source of truth: every drawInfoPanel (and drawSelectionInfo for a group) draws its portrait at this point.
-/** Screen position of the info panel's portrait sprite (inside HUD.selectionPanel). */
+/**
+ * Screen position of the info panel's portrait sprite (inside HUD.selectionPanel).
+ *
+ * Source of truth: every drawInfoPanel (and drawSelectionInfo for a group) draws its portrait at this point.
+ */
 export const HUD_PORTRAIT = {
     X: 0x113,
     Y: 0x1e8,
 } as const;
 
 // ---- Map sprites ----
-// Source of truth: the drawSprite calls of the map drawing (CStaticObject.draw, the drawSelectionMarker methods,
-// CHotelHQ.draw, gameScreen/mapView.ts) and CCop.getSpriteId. The business building sprites are tables in
-// business/drawing.ts.
-/** Sprites drawn on the map view. */
+/**
+ * Sprites drawn on the map view.
+ *
+ * Source of truth: the drawSprite calls of the map drawing (CStaticObject.draw, the drawSelectionMarker methods,
+ * CHotelHQ.draw, gameScreen/mapView.ts) and CCop.getSpriteId. The business building sprites are tables in
+ * business/drawing.ts.
+ */
 export const MAP_SPRITE = {
     /** The animated marker under a selected object (the drawSelectionMarker methods). */
     SELECTION_MARKER: 0xad2,
@@ -235,9 +256,12 @@ export const MAP_SPRITE = {
     HQ_BROWNOUT: 0xdcc,
 } as const;
 
-// Source of truth: the getSpriteId overrides of the buildings, roads and lots; drawInfoPanel draws it at HUD_PORTRAIT.
-// CBusinessBuilding picks a sprite per value tier for a seen business in a middle-class or center block.
-/** Info panel portraits of static map objects (getSpriteId). */
+/**
+ * Info panel portraits of static map objects (getSpriteId).
+ *
+ * Source of truth: the getSpriteId overrides of the buildings, roads and lots; drawInfoPanel draws it at HUD_PORTRAIT.
+ * CBusinessBuilding picks a sprite per value tier for a seen business in a middle-class or center block.
+ */
 export const BUILDING_PORTRAIT = {
     /** An HQ without a city block, or in a block of no known district class (a business shows
      *  BUSINESS_PORTRAIT.NO_DISTRICT there). */
@@ -256,9 +280,12 @@ export const BUILDING_PORTRAIT = {
     GROUND: 0xc1f,
 } as const;
 
-// Source of truth: CBusinessBuilding.getSpriteId. A business not seen yet shows BUILDING_PORTRAIT.MIDDLE_CLASS or
-// CENTER, and a slum business BUILDING_PORTRAIT.SLUM.
-/** Info panel portraits of a seen business in a middle-class or center block, by its tier (BUSINESS_TYPES tier). */
+/**
+ * Info panel portraits of a seen business in a middle-class or center block, by its tier (BUSINESS_TYPES tier).
+ *
+ * Source of truth: CBusinessBuilding.getSpriteId. A business not seen yet shows BUILDING_PORTRAIT.MIDDLE_CLASS or
+ * CENTER, and a slum business BUILDING_PORTRAIT.SLUM.
+ */
 export const BUSINESS_PORTRAIT = {
     /** A business without a city block, or in a block of no known district class. */
     NO_DISTRICT: 0xc14,

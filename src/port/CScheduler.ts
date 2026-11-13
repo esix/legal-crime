@@ -14,6 +14,7 @@ import type { CGameObject } from "./classes.ts";
 
 // The time wheel's geometry. Times are game minutes; scheduleEvent gets each time's day of the year and hour from
 // gmtime, which takes seconds.
+
 /** Pages of day slots (only page 0 is scheduled into). */
 export const SCHED_PAGE_COUNT = 5;
 /** Day slots per page. */

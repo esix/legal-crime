@@ -13,11 +13,12 @@ import type { PackedPos } from "./pos.ts";
 // </imports>
 import type { CMobileObject, CMovementCommand, CUnitOrderCommand, CWorld } from "../classes.ts";
 
-// Source of truth: classifyPathCellForMover's returns and its readers (findSidestepDirection,
-// chooseStepDirectionTowardGoal).
 /**
  * The classes of a path cell (classifyPathCellForMover). A class above OCCUPANT_BUSY (> 3) means the cell can be
  * stepped into now; the larger, the better.
+ *
+ * Source of truth: classifyPathCellForMover's returns and its readers (findSidestepDirection,
+ * chooseStepDirectionTowardGoal).
  */
 const PATH_CELL_CLASS = {
     /** Off the map, or the mover cannot enter it. */

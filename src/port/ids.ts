@@ -4,10 +4,13 @@
 // Timer event codes belong to the class that handles them and stay in that class's file.
 
 // ---- Object kinds ----
-// Source of truth: the getKind() overrides (CMapObject declares it; CPlayer and CTurnSyncTimer also have one).
-// Subclasses inherit their base's kind: CCadillac is a CHARACTER, CResidentialBuilding2 RESIDENTIAL, CRoad_S
-// ROAD, CEmptyLot_G / CEmptyLot_I / CEmptyLotSprite and CCityBlock EMPTY_LOT. Kinds 4 and 0xa are never returned.
-/** getKind() values: what kind of game object this is. */
+/**
+ * getKind() values: what kind of game object this is.
+ *
+ * Source of truth: the getKind() overrides (CMapObject declares it; CPlayer and CTurnSyncTimer also have one).
+ * Subclasses inherit their base's kind: CCadillac is a CHARACTER, CResidentialBuilding2 RESIDENTIAL, CRoad_S ROAD,
+ * CEmptyLot_G / CEmptyLot_I / CEmptyLotSprite and CCityBlock EMPTY_LOT. Kinds 4 and 0xa are never returned.
+ */
 export const KIND = {
     /** CBusinessBuilding: a business (legal or racket). */
     BUSINESS: 0,
@@ -34,8 +37,11 @@ export const KIND = {
 } as const;
 
 // ---- Structure kinds ----
-// Source of truth: the getStructureKind() overrides of the CStaticObject subclasses.
-/** getStructureKind() values of static map objects. */
+/**
+ * getStructureKind() values of static map objects.
+ *
+ * Source of truth: the getStructureKind() overrides of the CStaticObject subclasses.
+ */
 export const STRUCTURE_KIND = {
     /** CStaticObject's default: empty lots and CResidentialBuilding. */
     OTHER: 0,
@@ -52,10 +58,13 @@ export const STRUCTURE_KIND = {
 } as const;
 
 // ---- Unit types ----
-// Source of truth: the indices of UNIT_TYPES (gameData.ts) and the unit names the info panel shows for each type
-// (UNIT_NAME_TEXT in gameScreen/selectionInfo.ts -> GAME_TEXT group 5, messages 1..11 and 0x57). Types 6 and 10 show
-// "Unknown" and are left out.
-/** Unit types: indices into UNIT_TYPES (getUnitType(), unitType). */
+/**
+ * Unit types: indices into UNIT_TYPES (getUnitType(), unitType).
+ *
+ * Source of truth: the indices of UNIT_TYPES (gameData.ts) and the unit names the info panel shows for each type
+ * (UNIT_NAME_TEXT in gameScreen/selectionInfo.ts -> GAME_TEXT group 5, messages 1..11 and 0x57). Types 6 and 10 show
+ * "Unknown" and are left out.
+ */
 export const UNIT_TYPE = {
     /** "Thug". */
     THUG: 0,
@@ -82,8 +91,11 @@ export const UNIT_TYPE = {
 } as const;
 
 // ---- Businesses ----
-// Source of truth: BUSINESS_TYPES (gameData.ts) and the kind names of GAME_TEXT group 0x14 (messages 3..8).
-/** Illegal kinds: BUSINESS_TYPES illegalKind, getIllegalKind(); also the indices of the per-kind market arrays. */
+/**
+ * Illegal kinds: BUSINESS_TYPES illegalKind, getIllegalKind(); also the indices of the per-kind market arrays.
+ *
+ * Source of truth: BUSINESS_TYPES (gameData.ts) and the kind names of GAME_TEXT group 0x14 (messages 3..8).
+ */
 export const ILLEGAL_KIND = {
     /** A legal business. */
     LEGAL: 0,
@@ -99,8 +111,11 @@ export const ILLEGAL_KIND = {
     SUPPORT: 5,
 } as const;
 
-// No business type has category 1, 5 or 6.
-/** Business categories: BUSINESS_TYPES category, getBusinessCategory(). */
+/**
+ * Business categories: BUSINESS_TYPES category, getBusinessCategory().
+ *
+ * No business type has category 1, 5 or 6.
+ */
 export const BUSINESS_CATEGORY = {
     /** Legal businesses. */
     LEGAL: 0,
@@ -114,8 +129,11 @@ export const BUSINESS_CATEGORY = {
     FORTIFICATION: 7,
 } as const;
 
-// Source of truth: BUSINESS_TYPES districtClass and the info panel labels of GAME_TEXT group 5 (messages 15..17).
-/** District wealth classes: BUSINESS_TYPES districtClass, getDistrictClass(). */
+/**
+ * District wealth classes: BUSINESS_TYPES districtClass, getDistrictClass().
+ *
+ * Source of truth: BUSINESS_TYPES districtClass and the info panel labels of GAME_TEXT group 5 (messages 15..17).
+ */
 export const DISTRICT_CLASS = {
     /** "Slum". */
     SLUM: 0,
@@ -130,17 +148,23 @@ export const DISTRICT_CLASS = {
     ANY: 3,
 } as const;
 
-// The market share arrays cover the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.
-/** Number of market share kinds: the length of CPlayer's per-kind arrays (kindIncome, ...). */
+/**
+ * Number of market share kinds: the length of CPlayer's per-kind arrays (kindIncome, ...).
+ *
+ * The market share arrays cover the illegal kinds LEGAL..TROUBLESHOOTING; SUPPORT has no market share.
+ */
 export const MARKET_KIND_COUNT = 5;
 /** 100 (float32 where it is loaded): bribe shares, market shares and the AI's salary limit are percentages. */
 export const PERCENT = 100;
 
 // ---- Bribes ----
-// Source of truth: CPlayer.addIncome (the bribe pool is split over bodies 1..4), FAVOUR_POINT_PRICE (gameData.ts,
-// indexed by body), the body column of FAVOUR_ACTIONS (1..4) and the bribe panel (gameScreen/budget.ts,
-// gameScreen/messages.ts), which draws the four bodies in this order.
-/** Bribed bodies: indices into CPlayer's bribeShares, bribeTotals and favourPoints, and FAVOUR_ACTIONS' body. */
+/**
+ * Bribed bodies: indices into CPlayer's bribeShares, bribeTotals and favourPoints, and FAVOUR_ACTIONS' body.
+ *
+ * Source of truth: CPlayer.addIncome (the bribe pool is split over bodies 1..4), FAVOUR_POINT_PRICE (gameData.ts,
+ * indexed by body), the body column of FAVOUR_ACTIONS (1..4) and the bribe panel (gameScreen/budget.ts,
+ * gameScreen/messages.ts), which draws the four bodies in this order.
+ */
 export const BRIBE_BODY = {
     /** The share the player keeps (bribeShares[0]); not a body, it has no favour points. */
     KEPT: 0,
@@ -158,6 +182,7 @@ export const BRIBE_BODY_COUNT = 5;
 
 // Source of truth: CPlayer.isRumourActive / isInvestigationActive (now < start + 2 weeks) and initPlayer, which
 // backdates both start times by two weeks and a minute so neither runs at the start.
+
 /** How long the mayor's evil rumour lasts, in weeks of game time. */
 export const RUMOUR_WEEKS = 2;
 /** How long the mayor's investigation lasts, in weeks of game time. */
@@ -168,10 +193,13 @@ export const INVESTIGATION_WEEKS = 2;
 export const FAR_DISTANCE = 10000;
 
 // ---- Favour actions ----
-// Source of truth: FAVOUR_ACTIONS (gameData.ts; body 1 army, 2 FBI, 3 politician, 4 police) and the menu texts
-// and effects at the hasFavoursFor / spendFavoursFor call sites. "Tier" is getBusinessValueTier() (0..2) and the
-// district names are DISTRICT_CLASS. Actions 0xc, 0x10 and 0x2d have no effect in the code and are left out.
-/** Favour actions: indices into FAVOUR_ACTIONS, passed to hasFavoursFor / spendFavoursFor. */
+/**
+ * Favour actions: indices into FAVOUR_ACTIONS, passed to hasFavoursFor / spendFavoursFor.
+ *
+ * Source of truth: FAVOUR_ACTIONS (gameData.ts; body 1 army, 2 FBI, 3 politician, 4 police) and the menu texts and
+ * effects at the hasFavoursFor / spendFavoursFor call sites. "Tier" is getBusinessValueTier() (0..2) and the district
+ * names are DISTRICT_CLASS. Actions 0xc, 0x10 and 0x2d have no effect in the code and are left out.
+ */
 export const FAVOUR = {
     // army
     /** Recruit a pistol man. */
@@ -287,10 +315,13 @@ export const FAVOUR = {
 } as const;
 
 // ---- Factory ids ----
-// Source of truth: the getFactoryId() overrides and createObjectByTypeId (objectFactory.ts). Two pairs of classes share
-// an id: CUnitOrderCommand and CCollectorCommand (0x17), CPoliceRaidCommand and CPoliceArrestCommand (0x21); the
-// factory builds the first of each pair. COP_MOVE has no factory case.
-/** Command and control type ids: getFactoryId(), createObjectByTypeId(). */
+/**
+ * Command and control type ids: getFactoryId(), createObjectByTypeId().
+ *
+ * Source of truth: the getFactoryId() overrides and createObjectByTypeId (objectFactory.ts). Two pairs of classes share
+ * an id: CUnitOrderCommand and CCollectorCommand (0x17), CPoliceRaidCommand and CPoliceArrestCommand (0x21); the
+ * factory builds the first of each pair. COP_MOVE has no factory case.
+ */
 export const FACTORY_ID = {
     /** CMapSetupControl. */
     MAP_SETUP: 1,
@@ -353,8 +384,11 @@ export const FACTORY_ID = {
 } as const;
 
 // ---- World category lists ----
-// Source of truth: the addToCategoryList calls (CWorld keeps 16 lists of 0x14 bytes each; the others are never used).
-/** Indices of CWorld's category lists: addToCategoryList / getCategoryList / removeFromCategoryList. */
+/**
+ * Indices of CWorld's category lists: addToCategoryList / getCategoryList / removeFromCategoryList.
+ *
+ * Source of truth: the addToCategoryList calls (CWorld keeps 16 lists of 0x14 bytes each; the others are never used).
+ */
 export const WORLD_LIST = {
     /** Every business and HQ. */
     BUILDINGS: 0,
@@ -375,15 +409,19 @@ export const WORLD_LIST = {
 } as const;
 
 // ---- Relations ----
-// Source of truth: CPlayer.getRelation (0 for itself, 3 for no player, the stored value, else 1), its setRelation
-// callers and CMapObject.localRelation. CAllyWindow's OK sends 1 for an icon in AllyWin.bmp's "Не сотрудничаем"
-// ("we do not cooperate") column and 2 for one in its "Сотрудничаем" ("we cooperate") column; an episode's ALLIANCE
-// line stores 2 both ways. localRelation holds 5 until the local player has seen the object. The info panel draws
-// names in text colour = relation (0 green, 1 red, 2 yellow, 3 light blue; 5 and above are drawn like 3); the
-// minimap uses the same colours.
-// Relation 4 is tested together with 0 everywhere (same name colour, minimap colour and hover text), but nothing
-// stores it: setRelation only ever receives 1 or 2. It is left unnamed.
-/** Relations: CPlayer.getRelation(other) and CMapObject.localRelation (the local player's view of the owner). */
+/**
+ * Relations: CPlayer.getRelation(other) and CMapObject.localRelation (the local player's view of the owner).
+ *
+ * Source of truth: CPlayer.getRelation (0 for itself, 3 for no player, the stored value, else 1), its setRelation
+ * callers and CMapObject.localRelation. CAllyWindow's OK sends 1 for an icon in AllyWin.bmp's "Не сотрудничаем" ("we do
+ * not cooperate") column and 2 for one in its "Сотрудничаем" ("we cooperate") column; an episode's ALLIANCE line stores
+ * 2 both ways. localRelation holds 5 until the local player has seen the object. The info panel draws names in text
+ * colour = relation (0 green, 1 red, 2 yellow, 3 light blue; 5 and above are drawn like 3); the minimap uses the same
+ * colours.
+ *
+ * Relation 4 is tested together with 0 everywhere (same name colour, minimap colour and hover text), but nothing
+ * stores it: setRelation only ever receives 1 or 2. It is left unnamed.
+ */
 export const RELATION = {
     /** The player itself (getRelation(this)); also the local player's own objects. */
     SELF: 0,
@@ -406,10 +444,13 @@ export const RELATION = {
 
 
 // ---- List cursor ops and insert modes ----
-// Source of truth: CList.navigate and CList.insertItem (the original dispatches both through tables at 0x478f30 and
-// 0x478f5c). The wrappers pass the op or mode through: CObList, CCollectorList and the scheduler buckets (seek,
-// seekRecord, insert). The second argument of seek is never read.
-/** Cursor ops of CList.navigate and the seek wrappers: which item to return. */
+/**
+ * Cursor ops of CList.navigate and the seek wrappers: which item to return.
+ *
+ * Source of truth: CList.navigate and CList.insertItem (the original dispatches both through tables at 0x478f30 and
+ * 0x478f5c). The wrappers pass the op or mode through: CObList, CCollectorList and the scheduler buckets (seek,
+ * seekRecord, insert). The second argument of seek is never read.
+ */
 export const LIST_OP = {
     /** The item at the cursor (the cursor does not move). */
     CURRENT: 3,
@@ -423,8 +464,11 @@ export const LIST_OP = {
     LAST: 8,
 } as const;
 
-// The same numbers as LIST_OP, with a different meaning. Every mode puts the cursor on the new node.
-/** Insert modes of CList.insertItem and the insert wrappers: where the new item goes. */
+/**
+ * Insert modes of CList.insertItem and the insert wrappers: where the new item goes.
+ *
+ * The same numbers as LIST_OP, with a different meaning. Every mode puts the cursor on the new node.
+ */
 export const LIST_INSERT = {
     /** Before the head. */
     FRONT: 4,
@@ -439,9 +483,12 @@ export const LIST_INSERT = {
 } as const;
 
 // ---- World notifications ----
-// Source of truth: the invokeNotifyCallback and notifyChange calls, the CApp callbacks that receive them
-// (onWorldLoadNotify, forwardWorldNotify) and the game screen's handleObjectNotification, which tests them as flags.
-/** Codes of the world's notify callback: CWorld.invokeNotifyCallback, CGameObject.notifyChange. */
+/**
+ * Codes of the world's notify callback: CWorld.invokeNotifyCallback, CGameObject.notifyChange.
+ *
+ * Source of truth: the invokeNotifyCallback and notifyChange calls, the CApp callbacks that receive them
+ * (onWorldLoadNotify, forwardWorldNotify) and the game screen's handleObjectNotification, which tests them as flags.
+ */
 export const NOTIFY = {
     /** A unit is gone (its death animation ended, or it was arrested): it leaves the selection and the unit groups. */
     UNIT_REMOVED: 8,
@@ -456,10 +503,13 @@ export const NOTIFY = {
 } as const;
 
 // ---- Game message kinds ----
-// Source of truth: CApp.showGameMessage (DEFEAT and VICTORY open the "Game Over!" window), the game screen's addMessage
-// (CHAT plays Message.wav) and the two message log drawers (the game screen and CGameEndScreen pick the text colour by
-// kind - 2; INFO and WARNING look the same there). The kinds of the senders: postGameMessage calls.
-/** Kinds of the on-screen game messages: postGameMessage, CApp.showGameMessage, CMsgLog.addMessage. */
+/**
+ * Kinds of the on-screen game messages: postGameMessage, CApp.showGameMessage, CMsgLog.addMessage.
+ *
+ * Source of truth: CApp.showGameMessage (DEFEAT and VICTORY open the "Game Over!" window), the game screen's addMessage
+ * (CHAT plays Message.wav) and the two message log drawers (the game screen and CGameEndScreen pick the text colour by
+ * kind - 2; INFO and WARNING look the same there). The kinds of the senders: postGameMessage calls.
+ */
 export const MESSAGE_KIND = {
     /** News for everyone or good news ("Beer has been legalized.", FBI reports). */
     INFO: 0,
@@ -478,8 +528,11 @@ export const MESSAGE_KIND = {
 } as const;
 
 // ---- Placement kinds ----
-// Source of truth: the getPlacementKind() overrides and their two readers, CWorld.registerObject and unregisterObject.
-/** getPlacementKind() values: how an object sits on the map grid. */
+/**
+ * getPlacementKind() values: how an object sits on the map grid.
+ *
+ * Source of truth: the getPlacementKind() overrides and their two readers, CWorld.registerObject and unregisterObject.
+ */
 export const PLACEMENT_KIND = {
     /** Not on the grid: CGameObject's default (players, commands, ...) and the city blocks (CBlockBase). */
     NONE: 0,
