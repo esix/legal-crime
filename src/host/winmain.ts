@@ -48,6 +48,8 @@ let winMainResult = 0;
  *
  * Returns { done: true, ret } when WinMain returns before the loop (option errors, allocation failure, window/display
  * init failure), else { done: false }. hPrevInstance is always 0 (Win32) and not read.
+ *
+ * Split from: WinMain (sub_41ebd5).
  */
 export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, lpCmdLine: Uint8Array, nCmdShow: number): { done: true, ret: number } | { done: false } {
     F.msg = new WinMsg();
@@ -115,6 +117,8 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
  *
  * Returns PUMP_IDLE (no message: the original blocks in GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd
  * ran) or the dispatched message number.
+ *
+ * Split from: WinMain (sub_41ebd5).
  */
 export function winMainPump(): number {
     const msg = F.msg as WinMsg;                        // set by winMainBegin
@@ -131,7 +135,11 @@ export function winMainPump(): number {
     return message;
 }
 
-/** WinMain after the loop. */
+/**
+ * WinMain after the loop.
+ *
+ * Split from: WinMain (sub_41ebd5).
+ */
 export function winMainEnd(msg: WinMsg): number {
     destroyGlobalApp();
     return msg.wParam as number;                     // MSG.wParam: the WM_QUIT exit code

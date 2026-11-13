@@ -26,7 +26,12 @@ const DEFAULT_KEEPALIVE_MS = 1500;
 const DEFAULT_SEND_WINDOW = 2;
 const COMM_SETUP_SLEEP_MS = 100;          // the pause after opening the socket
 
-/** The default tuning of a peer-to-peer comm (the original repeats these five calls in two places). */
+/**
+ * Applies the default tuning of a peer-to-peer comm.
+ *
+ * Split from: startNetSession (sub_41c250), by way of hostNetSession, and tryJoinByAddress (sub_41c9c3): the original
+ * repeats these five calls in two places.
+ */
 function applyDefaultTuning(comm: CCUDPGameCommunication) {
     comm.setRetryTimeout(0, DEFAULT_RETRY0_MS);
     comm.setRetryTimeout(1, DEFAULT_RETRY1_MS);
@@ -36,8 +41,10 @@ function applyDefaultTuning(comm: CCUDPGameCommunication) {
 }
 
 /**
- * The tuning from the config (the original repeats it in two places); sendWindowSetting is the comm setting read for
- * the send window, which differs between them.
+ * Applies the tuning from the config; sendWindowSetting is the comm setting read for the send window, which differs
+ * between the two places.
+ *
+ * Split from: startNetworkFromCommandLine (sub_41cd36), which repeats it in two places.
  */
 function applyConfigTuning(comm: CCUDPGameCommunication, config: CAppConfig, sendWindowSetting: number) {
     let r = config.getCommSetting(COMM_SETTING.RETRY0_MS);
