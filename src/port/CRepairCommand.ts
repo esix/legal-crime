@@ -17,6 +17,11 @@ const REPAIR_EVENT = {
     STEP: 0x3eb,
 } as const;
 
+// Hit points a repair step restores. A step runs every game hour (REPAIR_EVENT.STEP), and repairEndTime (the progress
+// bar) assumes that rate: one game hour per REPAIR_STEP_HP missing hit points. (A business also heals by the same
+// amount at its hourly scan, SCAN_HEAL_HP in CBusinessBuilding.ts.)
+const REPAIR_STEP_HP = 5;
+
 export class CRepairCommand extends CCommand {
     repairStartTime = new CGameTimeValue(); // +0x28 CGameTimeValue
     repairEndTime = new CGameTimeValue();   // +0x2c CGameTimeValue
@@ -45,7 +50,7 @@ export class CRepairCommand extends CCommand {
 
     // Original: sub_4289e8 at 0x4289e8
     /**
-     * Execute: each step restores 5 hit points, charges the repair cost and reschedules itself
+     * Execute: each step restores REPAIR_STEP_HP hit points, charges the repair cost and reschedules itself
      * (REPAIR_EVENT.STEP) until the building is at full health.
      *
      * FACTORY_EVENT.EXECUTE marks the start of the repair.
@@ -68,14 +73,15 @@ export class CRepairCommand extends CCommand {
         building.setCurrentCommand(0);
         return 1;
       }
-      // The repair ends after one game hour per 5 missing hit points (the original reads the hit points again).
+      // The repair ends after one game hour per REPAIR_STEP_HP missing hit points (the original reads the hit points
+      // again).
       const interval = getMinutesPerHour();
       const missingHp = (building.getMaxHitPoints() - building.getHitPoints()) | 0;
       // unsigned multiply, low 32 bits kept
-      const delay = ((Math.imul(interval, missingHp) >>> 0) / 5) >>> 0;
+      const delay = ((Math.imul(interval, missingHp) >>> 0) / REPAIR_STEP_HP) >>> 0;
       const endTime = addGameTime(this.world.getGameTimeValue(), delay);
       this.repairEndTime.setValue(endTime >>> 0);
-      building.adjustHitPoints(5, 0);
+      building.adjustHitPoints(REPAIR_STEP_HP, 0);
       player.spendMoney(building.getRepairCost());
       scheduleFrom(this.world, this, REPAIR_EVENT.STEP, this.world.getGameTimeValue(), getMinutesPerHour());
       return 1;

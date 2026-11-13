@@ -59,6 +59,9 @@ const CONDITION_ZERO_FRACTION = 0.75;
 const CONDITION_RAMP_FRACTION = 0.25;
 // Repair cost per HP is (price / max HP) * REPAIR_COST_FACTOR (float32).
 const REPAIR_COST_FACTOR = 0.5;
+// Hit points a business below its maximum regains at each hourly BUSINESS_EVENT.SCAN, unless it is owned and illegal.
+// A repair (CRepairCommand, REPAIR_STEP_HP) adds the same amount per hour on its own schedule.
+const SCAN_HEAL_HP = 5;
 
 export class CBusinessBuilding extends CStaticObject {
     businessName = "";                  // +0x44 int8[100]
@@ -132,8 +135,8 @@ export class CBusinessBuilding extends CStaticObject {
     /**
      * Handles the building's timer events.
      *
-     * BUSINESS_EVENT.SCAN: refreshes the collector flag, scans around, heals 5 HP (unless owned and illegal) and
-     * reschedules.
+     * BUSINESS_EVENT.SCAN: refreshes the collector flag, scans around, heals SCAN_HEAL_HP hit points (unless owned and
+     * illegal) and reschedules.
      *
      * BUSINESS_EVENT.INCOME_SLOT: income tick (onIncomeSlotEvent). BUSINESS_EVENT.WEEKLY_RESET: weekly reset of the
      * income percentage. Returns 1.
@@ -151,7 +154,7 @@ export class CBusinessBuilding extends CStaticObject {
         if (!skip) {
           const maxHp = this.getMaxHitPoints();
           if (maxHp > uint16(this.hitPoints)) {
-            this.adjustHitPoints(5, 0);
+            this.adjustHitPoints(SCAN_HEAL_HP, 0);
           }
         }
         scheduleAfter(this.world, this, BUSINESS_EVENT.SCAN, getMinutesPerHour());
