@@ -185,7 +185,10 @@ export class CCadillac extends CCharacter {
     }
 
     // Original: sub_42f220 at 0x42f220
-    /** Same logic as canExecuteCommand (separate code in the original). */
+    /**
+     * Returns 1 if the car shows a HUD button for commandId: GO_TO, or UNLOAD with passengers, for a living car of the
+     * local player. Same logic as canExecuteCommand (separate code in the original).
+     */
     hasCommandButton(commandId: number): 0 | 1 {
       if (!this.isOwnedByLocalPlayer()) {
         return 0;

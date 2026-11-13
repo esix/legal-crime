@@ -62,7 +62,7 @@
 //   where the original deletes; it frees nothing. `new` cannot fail here, so the original's NULL tests of a new object
 //   are not ported. Every constructor method returns this, so its JSDoc does not say so; the summary reads
 //   `Constructor (X).` or `Constructor (X): what it sets up.` (`Default constructor (X)` for the argument-less one the
-//   factories use, `Element constructor (X)` for one a vector constructor runs on each array element). A destructor's
+//   factories use, `Element constructor (X)` for one a vector constructor runs on each array element). A destructor
 //   reads `Destructor (X): ...` when it does not free the object. One that takes a flags argument and frees the object
 //   when bit 0 is set reads `Deleting destructor (X)`, `Scalar deleting destructor (X)` or, when a vector destructor
 //   runs it on each array element, `Element destructor (X)`; it returns this, which its JSDoc does not repeat.

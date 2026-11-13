@@ -154,7 +154,8 @@ function crtStrSink(b: CrtBytes, who: string): { put(i: number, v: number): void
         },
     };
 }
-/** Byte length up to the NUL (strlen, sub_469274). */
+// Original: sub_469274 at 0x469274
+/** Returns the byte length up to the NUL (strlen). */
 function crtStrlenB(b: CrtBytes): number {
     let n = 0;
     while (cbyte(b, n) !== 0) n++;
@@ -527,8 +528,9 @@ function crtFloatHook(conv: number, flags: number, prec: number, x: number): { p
     return { prefix, bytes: out };
 }
 
+// Original: sub_4695b8 at 0x4695b8
 /**
- * _doprnt (sub_4695b8): putc(c) returns -1 on error.
+ * Formats like _doprnt: putc(c) returns -1 on error.
  *
  * Returns the character count or -1.
  */
@@ -742,7 +744,8 @@ export function printf(fmt: CharPtr | 0, ...args: unknown[]): number {
 // The game reads through scanFields (file streams, gameFiles.ts) and scanText (sscanf).
 // ===================================================================================
 
-/** strtod (sub_472638) on a NUL-terminated JS byte array; returns ST0 as an X87 value. */
+// Original: sub_472638 at 0x472638
+/** strtod on a NUL-terminated JS byte array; returns ST0 as an X87 value. */
 function crtStrtod(s: number[]): X87 {
     const at = (i: number) => (i < s.length ? int8(s[i]) : 0);
     const nicmp = (p: number, pattern: string, n: number) => {                        // sub_472af0: case-insensitive, n chars
@@ -858,7 +861,8 @@ function crtStrtod(s: number[]): X87 {
     return isNeg ? neg(fromDouble(value)) : fromDouble(value); // fld qword value; fchs if neg
 }
 
-/** scanf float hook sub_46d4e8(state): returns 1 (converted) or 0. */
+// Original: sub_46d4e8 at 0x46d4e8
+/** Converts a float for scanf (the float hook): returns 1 (converted) or 0. */
 function crtScanFloat(st: CrtScanState): 0 | 1 {
     if (st.width > 0x41) st.width = 0x41;
     const buf: number[] = [];
@@ -928,7 +932,8 @@ function crtScanFloat(st: CrtScanState): 0 | 1 {
     return 1;
 }
 
-/** scanset sub_46ac04(state): returns the matched flag (0/1). */
+// Original: sub_46ac04 at 0x46ac04
+/** Matches a scanf scanset (%[...]): returns the matched flag (0/1). */
 function crtScanset(st: CrtScanState): number {
     const tbl = new Uint8Array(256);                          // [esp+0x19..]; table[-1] = 0 (0x46ac76)
     let lo = 0, hi = 0;                                       // [0x11b] / [0x11c] = 0 (0x46ac16)
@@ -980,7 +985,8 @@ function crtScanset(st: CrtScanState): number {
     return matched;
 }
 
-/** _doscan (sub_46a428)(ungetc, getc, ctx, fmt, args): returns the assignment count or -1. */
+// Original: sub_46a428 at 0x46a428
+/** Scans like _doscan(ungetc, getc, ctx, fmt, args): returns the assignment count or -1. */
 function crtDoscan(ungetc: (c: number) => void, getc: () => number, fmt: CharPtr | 0, args: CrtScanArg[]): number {
     const st: CrtScanState = { F: crtByteView(fmt), fi: 0, nread: 0, nassigned: 0, width: 0, flags: 0, ch: 0x20,
                  dst: 0, dstB: 0, getc };
