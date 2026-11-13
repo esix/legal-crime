@@ -57,9 +57,10 @@ export function drawCommandPanel(screen: CGameScreen): void {
 }
 
 /**
- * drawCommandPanel, while a recruit is in progress (progress >= 0): the blood meter and the icon of the recruit on its
- * small button slot; drawing the icon sets isRecruitInProgress, so drawRecruitButtons clears the slot once the
- * recruit is done.
+ * Draws the blood meter and the icon of the recruit on its small button slot while a recruit is in progress (progress
+ * >= 0); drawing the icon sets isRecruitInProgress, so drawRecruitButtons clears the slot once the recruit is done.
+ *
+ * Split from: drawCommandPanel (sub_40a660).
  */
 function drawRecruitProgress(screen: CGameScreen, backBuffer: Surface, progress: number) {
   const srcRect = new Rect();                      // Win32 RECT {left, top, right, bottom}
@@ -87,8 +88,10 @@ function drawRecruitProgress(screen: CGameScreen, backBuffer: Surface, progress:
 }
 
 /**
- * drawCommandPanel, with no recruit in progress: the pending recruit's icon (its slot is cleared 10 s after the order)
- * or else the 12 small buttons, then a small button's tooltip.
+ * Draws, with no recruit in progress, the pending recruit's icon (its slot is cleared 10 s after the order) or else the
+ * 12 small buttons, then a small button's tooltip.
+ *
+ * Split from: drawCommandPanel (sub_40a660).
  */
 function drawRecruitButtons(screen: CGameScreen) {
   if (screen.isRecruitInProgress !== 0) {
@@ -121,8 +124,10 @@ function drawRecruitButtons(screen: CGameScreen) {
 }
 
 /**
- * drawCommandPanel, with a selection: the 6 large buttons in the selection frame and their tooltip, and with no armed
- * command their release.
+ * Draws, with a selection, the 6 large buttons in the selection frame and their tooltip, and with no armed command
+ * their release.
+ *
+ * Split from: drawCommandPanel (sub_40a660).
  */
 function drawLargeButtons(screen: CGameScreen) {
   (screen.sprites as CTileSet).setClipRect(HUD.selectionPanel.left, (HUD.selectionPanel.bottom - 53) | 0, HUD.selectionPanel.right, HUD.selectionPanel.bottom);

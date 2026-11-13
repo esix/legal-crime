@@ -183,10 +183,12 @@ function percentsToSliders(screen: CGameScreen, changedIndex: number, percents: 
 }
 
 /**
- * A slider's pixel value px, in curve segment `segment`, as a percentage (float32).
+ * Converts a slider's pixel value px, in curve segment `segment`, to a percentage (float32).
  *
- * Segment 0 starts at 0 pixels and 0%, so the original skips its subtraction and addition. (The original's five copies,
- * one per segment.)
+ * Segment 0 starts at 0 pixels and 0%, so the original skips its subtraction and addition.
+ *
+ * Split from: rebalanceSliders (sub_409c60), by way of slidersToPercents; the original has five copies, one per
+ * segment.
  */
 function sliderPixelsToPercent(px: number, segment: number): number {
   let st = fromInt32(px);
@@ -202,9 +204,10 @@ function sliderPixelsToPercent(px: number, segment: number): number {
 }
 
 /**
- * The inverse: a percentage in curve segment `segment` as a slider pixel value, truncated to int32 (crtFtol).
+ * Converts a percentage in curve segment `segment` to a slider pixel value, truncated to int32 (crtFtol): the inverse
+ * of sliderPixelsToPercent.
  *
- * (The original's five copies.)
+ * Split from: rebalanceSliders (sub_409c60), by way of percentsToSliders; the original has five copies.
  */
 function sliderPercentToPixels(percent: number, segment: number): number {
   let st = fromDouble(percent);

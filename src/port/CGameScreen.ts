@@ -765,9 +765,10 @@ function advanceCharacterAnimations(screen: CGameScreen) {
 }
 
 /**
- * The sync window's panel (SyncWin.bmp, loaded on first use).
+ * Draws the sync window's panel (SyncWin.bmp, loaded on first use).
  *
- * (The original's copies for the sync window and the FBI raid banner.)
+ * Split from: CGameScreen.runFrame (sub_410110), by way of updateSyncWait; the original has copies for the sync window
+ * and the FBI raid banner.
  */
 function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect) {
   if (screen.syncSurface === 0) {
@@ -784,10 +785,11 @@ function drawSyncPanel(screen: CGameScreen, backBuffer: Surface, blitRect: Rect)
 }
 
 /**
- * The sync panel's two blood meters, barHeight (0..210) pixels high, in the current blood animation frame, and its
- * text (as HTML).
+ * Draws the sync panel's two blood meters, barHeight (0..210) pixels high, in the current blood animation frame, and
+ * its text (as HTML).
  *
- * (The original's copies for the sync window and the FBI raid banner.)
+ * Split from: CGameScreen.runFrame (sub_410110), by way of updateSyncWait; the original has copies for the sync window
+ * and the FBI raid banner.
  */
 function drawBloodMeter(screen: CGameScreen, backBuffer: Surface, blitRect: Rect, barHeight: number, text: CText) {
   const frameLeft = Math.imul(screen.bloodAnimFrame, 60);

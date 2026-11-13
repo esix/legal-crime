@@ -54,15 +54,20 @@ const ARMED_COMMAND_TEXTS: Record<string, ArmedCommandTexts> = {
     UNIT_ALLY: { hq: 0, byCommand: [0x3b, 0x3c, 0x3d, 0, 0x3e, 0x3b, 0x3c] },
 };
 
-/** The hover label's position: the object's cell in screen coordinates (the original's three copies). */
+/**
+ * Returns the hover label's position: the object's cell in screen coordinates.
+ *
+ * Split from: drawMessagesAndTooltips (sub_40c2c2), by way of drawMapHoverLabel; the original has three copies.
+ */
 function hoverLabelPosition(screen: CGameScreen, hovered: CMapObject): { x: number; y: number } {
   const { x, y } = cellToScreen(screen, hovered.getPosition());
   return { x: viewX(screen, x), y: viewY(screen, y) };
 }
 
 /**
- * The hover label test: (x, y) lies strictly inside the map view (all four bounds exclusive; the original's three
- * copies).
+ * Returns true if (x, y) lies strictly inside the map view (all four bounds exclusive): the hover label test.
+ *
+ * Split from: drawMessagesAndTooltips (sub_40c2c2), by way of drawMapHoverLabel; the original has three copies.
  */
 function isInsideMapView(screen: CGameScreen, x: number, y: number): boolean {
   return !(screen.mapViewLeft >= x) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
@@ -70,11 +75,14 @@ function isInsideMapView(screen: CGameScreen, x: number, y: number): boolean {
 }
 
 /**
- * The text of the command armed for the selection over `hovered`, or null when there is none: nothing is selected,
- * the first selected object is not a unit, no command is armed, the code of hudButtons[armedCommand] (not the armed
- * button's, see below) is past FORCE_ATTACK, or `texts` has no text for it.
+ * Returns the text of the command armed for the selection over `hovered`, or null when there is none: nothing is
+ * selected, the first selected object is not a unit, no command is armed, the code of hudButtons[armedCommand] (not the
+ * armed button's, see below) is past FORCE_ATTACK, or `texts` has no text for it.
  *
- * (The original's five copies, each a switch on the code; the caller keeps textBuf on null.)
+ * The caller keeps textBuf on null.
+ *
+ * Split from: drawMessagesAndTooltips (sub_40c2c2), by way of drawMapHoverLabel; the original has five copies, each a
+ * switch on the code.
  */
 function formatArmedCommandText(screen: CGameScreen, hovered: CMapObject, texts: ArmedCommandTexts): string | null {
   const lst = screen.selectionList;

@@ -105,7 +105,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
 /**
  * Deletes the text-entry widget and marks the chat entry closed.
  *
- * (The original's three copies in toggleChatEntry.)
+ * Split from: toggleChatEntry (sub_40f2b7), which has three copies.
  */
 function closeChatEntry(screen: CGameScreen) {
     const p = screen.textEntryWidget;

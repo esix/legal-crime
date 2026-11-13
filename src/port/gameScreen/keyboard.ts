@@ -230,8 +230,10 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
 // original.
 
 /**
- * onKeyDown, recruit hotkey: orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending
- * (localPlayer is the local player when the key came).
+ * Orders the unit of small button FIRST_SMALL_BUTTON + slot unless a recruit is pending (localPlayer is the local
+ * player when the key came).
+ *
+ * Split from: onKeyDown (sub_410ec3), its recruit hotkeys.
  */
 function orderRecruitSlot(screen: CGameScreen, localPlayer: CLocalPlayer | 0, slot: number) {
   if (screen.recruitButtonSlot >= 0) {
@@ -251,10 +253,11 @@ function orderRecruitSlot(screen: CGameScreen, localPlayer: CLocalPlayer | 0, sl
 }
 
 /**
- * onKeyDown, large-button hotkey: arms the command of large button buttonIndex for the local player's selected unit
- * and sets cursor cursorIndex.
+ * Arms the command of large button buttonIndex for the local player's selected unit and sets cursor cursorIndex.
  *
  * Unlike a click it does not ask needsTargetCell.
+ *
+ * Split from: onKeyDown (sub_410ec3), its large-button hotkeys.
  */
 function armLargeButton(screen: CGameScreen, buttonIndex: number, cursorIndex: number) {
   const unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
@@ -277,7 +280,11 @@ function armLargeButton(screen: CGameScreen, buttonIndex: number, cursorIndex: n
   G.app.setCursor(cursorIndex);
 }
 
-/** onKeyDown, 'H': centres the view on the local player's first HQ. */
+/**
+ * Centres the view on the local player's first HQ.
+ *
+ * Split from: onKeyDown (sub_410ec3), key 'H'.
+ */
 function centerViewOnFirstHq(screen: CGameScreen) {
   // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
   const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
@@ -298,8 +305,9 @@ function centerViewOnFirstHq(screen: CGameScreen) {
 }
 
 /**
- * onKeyDown, 'D': issues large button 4's command to the first selected object, if it is one of the local player's
- * units.
+ * Issues large button 4's command to the first selected object, if it is one of the local player's units.
+ *
+ * Split from: onKeyDown (sub_410ec3), key 'D'.
  */
 function issueUnitButton4(screen: CGameScreen) {
   const selected = screen.selectionList.seek(LIST_OP.FIRST, 0);
@@ -323,7 +331,9 @@ function issueUnitButton4(screen: CGameScreen) {
 }
 
 /**
- * onKeyDown, 'R': issues large button 5's command to the one selected business, if it is the local player's and idle.
+ * Issues large button 5's command to the one selected business, if it is the local player's and idle.
+ *
+ * Split from: onKeyDown (sub_410ec3), key 'R'.
  */
 function issueBusinessButton5(screen: CGameScreen) {
   // selection count
@@ -352,8 +362,10 @@ function issueBusinessButton5(screen: CGameScreen) {
 }
 
 /**
- * onKeyDown, Ctrl+'0'..'9': assigns the selection to unit group groupIdx (own units except collectors,
- * removed from the other groups; or one building).
+ * Assigns the selection to unit group groupIdx (own units except collectors, removed from the other groups; or one
+ * building).
+ *
+ * Split from: onKeyDown (sub_410ec3), keys Ctrl+'0'..'9'.
  */
 function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   let entry = screen.selectionList.seek(LIST_OP.FIRST, 0);
@@ -416,8 +428,9 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
 }
 
 /**
- * onKeyDown, '0'..'9' without Ctrl: selects unit group groupIdx (a building group centres the view on it; Shift
- * also centres on the first unit).
+ * Selects unit group groupIdx (a building group centres the view on it; Shift also centres on the first unit).
+ *
+ * Split from: onKeyDown (sub_410ec3), keys '0'..'9' without Ctrl.
  */
 function recallUnitGroup(screen: CGameScreen, groupIdx: number) {
   if (int16(screen.unitGroups[groupIdx].items.getCount()) <= 0) {
