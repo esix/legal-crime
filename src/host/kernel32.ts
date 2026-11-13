@@ -11,15 +11,22 @@ import type { CText } from '../runtime/mem.ts';
 
 // ---- time ----
 
-// GetTickCount — used by the game's tick getter. hostTickMs() (src/runtime/hosttime.ts): exact milliseconds,
-// 1 ms resolution, unsigned 32-bit.
+/**
+ * GetTickCount — used by the game's tick getter.
+ *
+ * hostTickMs() (src/runtime/hosttime.ts): exact milliseconds,
+ * 1 ms resolution, unsigned 32-bit.
+ */
 export function GetTickCount(): number {
     return hostTickMs();
 }
 
-// Sleep — called by the menu screens, CApp, crtSleep and the network code (250 ms, 1000 ms, 500 ms, ...).
-// Busy-waits on hostTickMs() until `ms` have elapsed, without yielding. Input arriving meanwhile is queued by the
-// browser and delivered when the current task returns; timers coalesce (one WM_TIMER at most).
+/**
+ * Sleep — called by the menu screens, CApp, crtSleep and the network code (250 ms, 1000 ms, 500 ms, ...).
+ *
+ * Busy-waits on hostTickMs() until `ms` have elapsed, without yielding. Input arriving meanwhile is queued by the
+ * browser and delivered when the current task returns; timers coalesce (one WM_TIMER at most).
+ */
 export function Sleep(dwMilliseconds: number): void {
     const ms = dwMilliseconds >>> 0;
     const start = hostTickMs();
@@ -30,29 +37,45 @@ export function Sleep(dwMilliseconds: number): void {
 
 // ---- last error ----
 
-// GetLastError — used by the three network comms' stop(), after a failed WaitForSingleObject (CCListCommunication,
-// CCUDPGameCommunication, CCUDPGameServerComm). No implemented import sets an error, so it stays 0.
+/**
+ * GetLastError — used by the three network comms' stop(), after a failed WaitForSingleObject (CCListCommunication,
+ * CCUDPGameCommunication, CCUDPGameServerComm).
+ *
+ * No implemented import sets an error, so it stays 0.
+ */
 export function GetLastError(): number {
     return H.lastError;
 }
 
-// CloseHandle. Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication). OS call not
-// implemented (see "What stops it running", CGameCommunication.ts).
+/**
+ * CloseHandle.
+ *
+ * Only the network classes call it (mutex/thread handles, e.g. in CCListCommunication). OS call not
+ * implemented (see "What stops it running", CGameCommunication.ts).
+ */
 export function CloseHandle(hObject: unknown): never {
     throw new Error('CloseHandle: network handles are not implemented');
 }
 
 // ---- misc ----
 
-// OutputDebugStringA — nothing in the port calls it (the original's callers, sub_4078d2, sub_407932 and sub_407a35,
-// are not ported). Decodes cp1251 and writes to console.debug. No game-visible effect.
+/**
+ * OutputDebugStringA — nothing in the port calls it (the original's callers, sub_4078d2, sub_407932 and sub_407a35,
+ * are not ported).
+ *
+ * Decodes cp1251 and writes to console.debug. No game-visible effect.
+ */
 export function OutputDebugStringA(lpOutputString: CText): void {
     console.debug(cstrToJs(lpOutputString));
 }
 
-// GlobalAlloc / GlobalFree / GlobalLock / GlobalUnlock / GlobalHandle — not called by the port. The original's
-// callers are the wave loaders (CSoundSlot, sub_439830, sub_439fa0), replaced by host/audio.ts loadSound, and the
-// dead CMidiStream (sub_439ec3).
+/**
+ * GlobalAlloc / GlobalFree / GlobalLock / GlobalUnlock / GlobalHandle — not called by the port.
+ *
+ * The original's
+ * callers are the wave loaders (CSoundSlot, sub_439830, sub_439fa0), replaced by host/audio.ts loadSound, and the
+ * dead CMidiStream (sub_439ec3).
+ */
 export function GlobalAlloc(..._args: unknown[]): never { throw new Error('unported GlobalAlloc'); }               // dead code
 export function GlobalFree(..._args: unknown[]): never { throw new Error('unported GlobalFree'); }                 // dead code
 export function GlobalLock(..._args: unknown[]): never { throw new Error('unported GlobalLock'); }                 // dead code

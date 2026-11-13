@@ -16,7 +16,7 @@ import type { Surface } from './display.ts';
 export type Font = GdiFont;
 
 
-// An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold).
+/** An Arial font whose character cell is `height` pixels tall, with a CSS font weight (400 regular, 700 bold). */
 export function createFont(height: number, weight: number): Font {
     return makeFont(height, weight, 0, 'Arial');
 }
@@ -24,9 +24,12 @@ export function createFont(height: number, weight: number): Font {
 // Canvas used only for measuring glyphs.
 let measureCtx: CanvasRenderingContext2D | null = null;
 
-// Advance width of one cp1251 byte in `font`: the canvas width rounded to whole pixels (GDI sums whole-pixel
-// advances without kerning).
-// Divergence: canvas widths differ from Windows GDI Arial widths.
+/**
+ * Advance width of one cp1251 byte in `font`: the canvas width rounded to whole pixels (GDI sums whole-pixel
+ * advances without kerning).
+ *
+ * Divergence: canvas widths differ from Windows GDI Arial widths.
+ */
 export function advance(font: Font, b: number): number {
     if (font.adv === null) font.adv = new Int32Array(256).fill(-1);
     let a = font.adv[b];
@@ -39,21 +42,21 @@ export function advance(font: Font, b: number): number {
     return a;
 }
 
-// Width in pixels of the first `count` characters of `text`.
+/** Width in pixels of the first `count` characters of `text`. */
 export function textWidth(font: Font, text: CText, count: number): number {
     let w = 0;
     for (let i = 0; i < count; i++) w += advance(font, cbyte(text, i));
     return w;
 }
 
-// Fills [left, right) x [top, bottom).
+/** Fills [left, right) x [top, bottom). */
 export function fillRect(surface: Surface, left: number, top: number, right: number, bottom: number, color: number): void {
     if (right <= left || bottom <= top) return;
     surface.ctx.fillStyle = cssFromColorref(color);
     surface.ctx.fillRect(left, top, right - left, bottom - top);
 }
 
-// The 1-pixel border of [left, right) x [top, bottom).
+/** The 1-pixel border of [left, right) x [top, bottom). */
 export function frameRect(surface: Surface, left: number, top: number, right: number, bottom: number, color: number): void {
     if (right <= left || bottom <= top) return;
     const ctx = surface.ctx;
@@ -69,8 +72,12 @@ export function frameRect(surface: Surface, left: number, top: number, right: nu
 const DASHES = { dash: [18, 6], dot: [3, 3] };
 export type LineStyle = 'solid' | keyof typeof DASHES;
 
-// A 1-pixel line from (x0, y0) to (x1, y1), excluding the end pixel. style: 'solid', 'dash' or 'dot'; the gaps of
-// a styled line are filled with gapColor unless it is null.
+/**
+ * A 1-pixel line from (x0, y0) to (x1, y1), excluding the end pixel.
+ *
+ * style: 'solid', 'dash' or 'dot'; the gaps of
+ * a styled line are filled with gapColor unless it is null.
+ */
 export function drawLine(surface: Surface, x0: number, y0: number, x1: number, y1: number, color: number,
     style: LineStyle = 'solid', gapColor: number | null = null): void {
     const ctx = surface.ctx;

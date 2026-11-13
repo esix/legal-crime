@@ -7,14 +7,14 @@ import { addToFrame, makeElement, setText } from '../host/overlay.ts';
 let syncPanel: HTMLElement | null = null;
 let loadingMessage: HTMLElement | null = null;
 
-// Puts the sync panel's text into the frame being drawn.
+/** Puts the sync panel's text into the frame being drawn. */
 export function showSyncPanelText(text: string): void {
     syncPanel ??= makeElement('div', 'sync-panel');
     setText(syncPanel, text);
     addToFrame(syncPanel);
 }
 
-// Puts the loading message into the frame being drawn.
+/** Puts the loading message into the frame being drawn. */
 export function showLoadingMessage(text: string): void {
     loadingMessage ??= makeElement('div', 'loading-message');
     setText(loadingMessage, text);

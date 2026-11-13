@@ -141,11 +141,15 @@ import { SCREEN_H, SCREEN_W } from './runtime/winsdk.ts';
 const canvas = document.getElementById('screen') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
 
-// The scale that fits the viewport: in a window a whole factor (at least 1x), so every pixel of the picture is the
-// same size; in fullscreen (Alt+Enter, host/input.ts) the largest that fits, whole or not, to fill the screen. Mouse
-// coordinates are mapped back to 800x600 by src/host/input.ts from the canvas bounding rectangle. The HTML layer
-// keeps its 800x600 layout and is scaled by the same factor, so its text is drawn at the screen's resolution rather
-// than enlarged.
+/**
+ * The scale that fits the viewport: in a window a whole factor (at least 1x), so every pixel of the picture is the
+ * same size; in fullscreen (Alt+Enter, host/input.ts) the largest that fits, whole or not, to fill the screen.
+ *
+ * Mouse
+ * coordinates are mapped back to 800x600 by src/host/input.ts from the canvas bounding rectangle. The HTML layer
+ * keeps its 800x600 layout and is scaled by the same factor, so its text is drawn at the screen's resolution rather
+ * than enlarged.
+ */
 function fit(): void {
     const fill = Math.min(window.innerWidth / SCREEN_W, window.innerHeight / SCREEN_H);
     const k = document.fullscreenElement ? fill : Math.max(1, Math.floor(fill));

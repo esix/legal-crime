@@ -31,7 +31,7 @@ export const uint8  = (v: number): number => v & 0xff;
 // High half of a 32-bit value (e.g. y of a packed x | y << 16 position).
 export const highInt16 = (v: number): number => v >> 16;
 export const highUint16 = (v: number): number => (v >>> 16) & 0xffff;
-// Byte n (0..3) of a 32-bit value, little-endian: byte 0 is the one at the lowest address.
+/** Byte n (0..3) of a 32-bit value, little-endian: byte 0 is the one at the lowest address. */
 export const byteN  = (v: number, n: number): number => (v >>> (n * 8)) & 0xff;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -97,13 +97,13 @@ export type CharPtr = string | ArrayBufferView;
 // A char* operand is a JS string (a constant C string; reading index length gives its NUL) or a typed array. A NULL
 // pointer (0) throws, where the original would fault.
 
-// Any typed array as a byte view (Uint8Array / Int8Array as they are).
+/** Any typed array as a byte view (Uint8Array / Int8Array as they are). */
 function byteView(p: ArrayBufferView | 0): Uint8Array | Int8Array {
     if (p instanceof Uint8Array || p instanceof Int8Array) return p;
     if (ArrayBuffer.isView(p)) return new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
     throw new Error('cbyte: operand is neither a string nor a typed array');
 }
-// Byte i of a JS string as a C string: its cp1251 code, the NUL at the end.
+/** Byte i of a JS string as a C string: its cp1251 code, the NUL at the end. */
 function stringByte(s: string, i: number): number {
     if (i === s.length) return 0;
     if (i < 0 || i > s.length) throw new Error('cbyte: read outside the string (index ' + i + ')');
@@ -141,7 +141,7 @@ export function csbyte(p: string | ArrayBufferView | 0, i: number): number {
 // ---------------------------------------------------------------------------------------------------------------
 // buf is a Uint8Array or Int8Array (or a subarray of one); off is a byte offset into it.
 
-// Checks that buf is a byte array and that [off, off + n) lies inside it; returns buf.
+/** Checks that buf is a byte array and that [off, off + n) lies inside it; returns buf. */
 function rawBytes(buf: unknown, off: number, n: number): Uint8Array | Int8Array {
     if (!(buf instanceof Uint8Array || buf instanceof Int8Array)) {
         throw new Error('rd/wr: buffer is not a Uint8Array/Int8Array');

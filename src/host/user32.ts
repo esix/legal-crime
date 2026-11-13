@@ -25,10 +25,13 @@ import type { Point, WinMsg, WndClass } from '../port/structs.ts';
 
 let nextWindowId = 1;   // host window identity (timer keys); not visible to the game
 
-// Child host windows (the MCIWnd video window) are created by the video module, which calls this helper so
-// that DestroyWindow of the main window also destroys them.
-// Required child shape: { destroyed: false, hostWndProc(hwnd, msg, wParam, lParam), hostDestroy(hwnd) }.
-// A child that already carries a `kind` (mm.ts MCIWndCreateA: kind 'MCIWnd', tested by mm.ts isMciWnd) keeps it.
+/**
+ * Child host windows (the MCIWnd video window) are created by the video module, which calls this helper so
+ * that DestroyWindow of the main window also destroys them.
+ *
+ * Required child shape: { destroyed: false, hostWndProc(hwnd, msg, wParam, lParam), hostDestroy(hwnd) }.
+ * A child that already carries a `kind` (mm.ts MCIWndCreateA: kind 'MCIWnd', tested by mm.ts isMciWnd) keeps it.
+ */
 export function hostRegisterChildWindow(parent: MainWindow | 0, child: Partial<ChildWindow>): ChildWindow {
     child.hostId = nextWindowId++;
     if (!child.kind) child.kind = 'child';
@@ -39,9 +42,13 @@ export function hostRegisterChildWindow(parent: MainWindow | 0, child: Partial<C
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// RegisterClassA — called once at startup with a WNDCLASSA: +0 style 3, +4 lpfnWndProc (mainWindowProc),
-// +0x10 hInstance, +0x14 hIcon, +0x18 hCursor, +0x1c hbrBackground, +0x20 lpszMenuName 0,
-// +0x24 lpszClassName "Legal Crime". The game ignores the result.
+/**
+ * RegisterClassA — called once at startup with a WNDCLASSA: +0 style 3, +4 lpfnWndProc (mainWindowProc),
+ * +0x10 hInstance, +0x14 hIcon, +0x18 hCursor, +0x1c hbrBackground, +0x20 lpszMenuName 0,
+ * +0x24 lpszClassName "Legal Crime".
+ *
+ * The game ignores the result.
+ */
 export function RegisterClassA(wc: WndClass): number {
     H.wndClass = {
         name: cstrToJs(wc.lpszClassName as CText),
@@ -57,10 +64,13 @@ export function RegisterClassA(wc: WndClass): number {
     return 0xc000;
 }
 
-// CreateWindowExA — the game calls
-// CreateWindowExA(0, "Legal Crime", title, WS_POPUP 0x80000000, 0, 0, cx, cy, 0, 0, hInst, 0).
-// Creates the window object, synchronously sends WM_CREATE (the game forwards it to DefWindowProcA → 0) and
-// returns the HWND (a non-zero object). The title does not change document.title.
+/**
+ * CreateWindowExA — the game calls
+ * CreateWindowExA(0, "Legal Crime", title, WS_POPUP 0x80000000, 0, 0, cx, cy, 0, 0, hInst, 0).
+ *
+ * Creates the window object, synchronously sends WM_CREATE (the game forwards it to DefWindowProcA → 0) and
+ * returns the HWND (a non-zero object). The title does not change document.title.
+ */
 export function CreateWindowExA(dwExStyle: number, lpClassName: CText, lpWindowName: CText, dwStyle: number, x: number, y: number,
                                 nWidth: number, nHeight: number, hWndParent: Hwnd, hMenu: number, hInstance: HostModule | 0, lpParam: number): MainWindow | 0 {
     if (!H.wndClass || cstrToJs(lpClassName).toUpperCase() !== H.wndClass.name.toUpperCase()) {
@@ -82,9 +92,13 @@ export function CreateWindowExA(dwExStyle: number, lpClassName: CText, lpWindowN
     return hwnd;
 }
 
-// ShowWindow — the game calls ShowWindow(hwnd, 10) once. Marks the window visible and synchronously sends
-// WM_ACTIVATEAPP wParam 1 (the game stores it in its app-active flag; WM_TIMER skips drawing while it is 0).
-// Returns 0 (window was hidden). The window is never deactivated afterwards.
+/**
+ * ShowWindow — the game calls ShowWindow(hwnd, 10) once.
+ *
+ * Marks the window visible and synchronously sends
+ * WM_ACTIVATEAPP wParam 1 (the game stores it in its app-active flag; WM_TIMER skips drawing while it is 0).
+ * Returns 0 (window was hidden). The window is never deactivated afterwards.
+ */
 export function ShowWindow(hWnd: MainWindow | 0, nCmdShow: number): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;
     const wasVisible = hWnd.visible ? 1 : 0;
@@ -96,17 +110,24 @@ export function ShowWindow(hWnd: MainWindow | 0, nCmdShow: number): number {
     return wasVisible;
 }
 
-// UpdateWindow — synchronously sends WM_PAINT once (forwarded to DefWindowProcA, which validates). Returns 1.
+/**
+ * UpdateWindow — synchronously sends WM_PAINT once (forwarded to DefWindowProcA, which validates).
+ *
+ * Returns 1.
+ */
 export function UpdateWindow(hWnd: Hwnd): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;
     hostSend(hWnd, WM_PAINT, 0, 0);
     return 1;
 }
 
-// DestroyWindow — called for the main window (after the app is freed) and for the MCIWnd video window.
-// Main window → sends WM_DESTROY synchronously (the game's handler clears its HWND global, stops the CD and calls
-// PostQuitMessage(0)), destroys child windows, marks it destroyed, returns 1.
-// MCIWnd window → its host module stops and removes the video overlay (child.hostDestroy), returns 1.
+/**
+ * DestroyWindow — called for the main window (after the app is freed) and for the MCIWnd video window.
+ *
+ * Main window → sends WM_DESTROY synchronously (the game's handler clears its HWND global, stops the CD and calls
+ * PostQuitMessage(0)), destroys child windows, marks it destroyed, returns 1.
+ * MCIWnd window → its host module stops and removes the video overlay (child.hostDestroy), returns 1.
+ */
 export function DestroyWindow(hWnd: Hwnd): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;            // invalid window handle → FALSE
     if (hWnd.kind === 'main') {
@@ -129,9 +150,13 @@ export function DestroyWindow(hWnd: Hwnd): number {
     return 1;
 }
 
-// DefWindowProcA — the game's window procedure forwards every message except WM_SETCURSOR here and returns the
-// result. WM_CLOSE (0x10) → DestroyWindow(hwnd), returns 0. Alt+F4 is not emulated. Everything else returns 0
-// with no side effect (WM_PAINT validates).
+/**
+ * DefWindowProcA — the game's window procedure forwards every message except WM_SETCURSOR here and returns the
+ * result.
+ *
+ * WM_CLOSE (0x10) → DestroyWindow(hwnd), returns 0. Alt+F4 is not emulated. Everything else returns 0
+ * with no side effect (WM_PAINT validates).
+ */
 export function DefWindowProcA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LParam): number {
     if (Msg === WM_CLOSE) {
         DestroyWindow(hWnd);
@@ -140,16 +165,24 @@ export function DefWindowProcA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: 
     return 0;
 }
 
-// GetMessageA — called only by WinMain. Replaced by the inverted loop in src/host/winmain.ts (hostGetMessage in
-// msgqueue.ts); a direct call cannot block on the main thread.
+/**
+ * GetMessageA — called only by WinMain.
+ *
+ * Replaced by the inverted loop in src/host/winmain.ts (hostGetMessage in
+ * msgqueue.ts); a direct call cannot block on the main thread.
+ */
 export function GetMessageA(lpMsg: WinMsg, hWnd: Hwnd, wMsgFilterMin: number, wMsgFilterMax: number): never {
     throw new Error('GetMessageA: use winmain pump');
 }
 
-// TranslateMessage — called by WinMain for every message. For WM_KEYDOWN carrying a character
-// (KeyboardEvent.key captured with the event) posts WM_CHAR (0x102), wParam = cp1251 byte, same lParam.
-// Enter 0x0D, Esc 0x1B, Backspace 0x08, Tab 0x09; Ctrl+letter → 0x01..0x1A; unmappable → none. No WM_DEADCHAR,
-// no WM_SYSCHAR. Returns 1 if posted else 0.
+/**
+ * TranslateMessage — called by WinMain for every message.
+ *
+ * For WM_KEYDOWN carrying a character
+ * (KeyboardEvent.key captured with the event) posts WM_CHAR (0x102), wParam = cp1251 byte, same lParam.
+ * Enter 0x0D, Esc 0x1B, Backspace 0x08, Tab 0x09; Ctrl+letter → 0x01..0x1A; unmappable → none. No WM_DEADCHAR,
+ * no WM_SYSCHAR. Returns 1 if posted else 0.
+ */
 export function TranslateMessage(lpMsg: WinMsg): number {
     if (lpMsg.message !== WM_KEYDOWN) return 0;
     const rec = lastRetrievedMessage();
@@ -177,9 +210,13 @@ export function TranslateMessage(lpMsg: WinMsg): number {
     return 1;
 }
 
-// DispatchMessageA — game window → its window procedure (mainWindowProc); MCIWnd window → its host procedure;
-// hwnd 0 → 0. WM_TIMER with lParam != 0 calls the TIMERPROC, a function (never the case: the game always passes
-// NULL).
+/**
+ * DispatchMessageA — game window → its window procedure (mainWindowProc); MCIWnd window → its host procedure;
+ * hwnd 0 → 0.
+ *
+ * WM_TIMER with lParam != 0 calls the TIMERPROC, a function (never the case: the game always passes
+ * NULL).
+ */
 export function DispatchMessageA(lpMsg: WinMsg): number {
     const hwnd = lpMsg.hwnd;
     if (lpMsg.message === WM_TIMER && lpMsg.lParam !== 0) {
@@ -190,32 +227,46 @@ export function DispatchMessageA(lpMsg: WinMsg): number {
     return hostSend(hwnd, lpMsg.message, lpMsg.wParam, lpMsg.lParam);
 }
 
-// PostMessageA — the game posts WM_CLOSE (0x10) to the main window from many places, and 0x3e9 from one.
-// Appends {hwnd, msg, wParam, lParam} to the posted queue (hwnd 0 = thread message), wakes the host, returns 1.
+/**
+ * PostMessageA — the game posts WM_CLOSE (0x10) to the main window from many places, and 0x3e9 from one.
+ *
+ * Appends {hwnd, msg, wParam, lParam} to the posted queue (hwnd 0 = thread message), wakes the host, returns 1.
+ */
 export function PostMessageA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LParam): number {
     if (hWnd !== 0 && (typeof hWnd !== 'object' || hWnd.destroyed)) return 0;  // invalid window handle (Win32)
     enqueuePosted(hWnd, Msg, wParam, lParam);
     return 1;
 }
 
-// PostQuitMessage — called with 0 by the WM_DESTROY handler. Sets quitPending and exitCode; message retrieval
-// returns WM_QUIT once the posted queue is empty.
+/**
+ * PostQuitMessage — called with 0 by the WM_DESTROY handler.
+ *
+ * Sets quitPending and exitCode; message retrieval
+ * returns WM_QUIT once the posted queue is empty.
+ */
 export function PostQuitMessage(nExitCode: number): void {
     H.msgQueue.quitPending = true;
     H.msgQueue.exitCode = nExitCode;
     wakeHost();
 }
 
-// SendMessageA — used only by the video player: SendMessageA(mciHwnd, 0x806 MCIWndPlay, 0, 0).
-// Synchronous send: main window → window procedure; child (MCIWnd) → its host procedure owned by the video
-// module. Invalid window → 0.
+/**
+ * SendMessageA — used only by the video player: SendMessageA(mciHwnd, 0x806 MCIWndPlay, 0, 0).
+ *
+ * Synchronous send: main window → window procedure; child (MCIWnd) → its host procedure owned by the video
+ * module. Invalid window → 0.
+ */
 export function SendMessageA(hWnd: Hwnd, Msg: number, wParam: WParam, lParam: LParam): number {
     return hostSend(hWnd, Msg, wParam, lParam);
 }
 
-// SetTimer — the game sets timer 1 with its frame period (initially 0x7e ms, NULL TIMERPROC) at startup and again
-// after KillTimer when the period changes. Creates/replaces the timer id for hwnd: next due = now + period;
-// WM_TIMER (wParam = id, lParam = 0) is synthesised by the message retrieval. Returns 1.
+/**
+ * SetTimer — the game sets timer 1 with its frame period (initially 0x7e ms, NULL TIMERPROC) at startup and again
+ * after KillTimer when the period changes.
+ *
+ * Creates/replaces the timer id for hwnd: next due = now + period;
+ * WM_TIMER (wParam = id, lParam = 0) is synthesised by the message retrieval. Returns 1.
+ */
 export function SetTimer(hWnd: Hwnd, nIDEvent: number, uElapse: number, lpTimerFunc: TimerProc | 0): number {
     if (hWnd !== 0 && hWnd.destroyed) return 0;
     timerSet(hWnd, nIDEvent, uElapse, lpTimerFunc);
@@ -223,22 +274,34 @@ export function SetTimer(hWnd: Hwnd, nIDEvent: number, uElapse: number, lpTimerF
     return 1;
 }
 
-// KillTimer — the game calls KillTimer(hwnd, 1) and ignores the result. Removes the timer and its pending WM_TIMER
-// flag. Returns 1 if a timer was removed, 0 otherwise (Win32; the game only reaches the first case).
+/**
+ * KillTimer — the game calls KillTimer(hwnd, 1) and ignores the result.
+ *
+ * Removes the timer and its pending WM_TIMER
+ * flag. Returns 1 if a timer was removed, 0 otherwise (Win32; the game only reaches the first case).
+ */
 export function KillTimer(hWnd: Hwnd, uIDEvent: number): number {
     return timerKill(hWnd, uIDEvent) ? 1 : 0;
 }
 
-// GetCursorPos — used by the game screen. Writes the last known pointer position in 800x600 screen pixels
-// (real-time, not message-time); returns 1.
+/**
+ * GetCursorPos — used by the game screen.
+ *
+ * Writes the last known pointer position in 800x600 screen pixels
+ * (real-time, not message-time); returns 1.
+ */
 export function GetCursorPos(lpPoint: Point): number {
     lpPoint.x = H.cursorPos.x;
     lpPoint.y = H.cursorPos.y;
     return 1;
 }
 
-// SetCursor — called by the WM_SETCURSOR handler and the cursor-shape helper. Sets the visible cursor shape
-// (canvas.style.cursor = cursor picture + hotspot; NULL hides it); returns the previous cursor.
+/**
+ * SetCursor — called by the WM_SETCURSOR handler and the cursor-shape helper.
+ *
+ * Sets the visible cursor shape
+ * (canvas.style.cursor = cursor picture + hotspot; NULL hides it); returns the previous cursor.
+ */
 export function SetCursor(hCursor: CursorHandle | 0): CursorHandle | 0 {
     const prev = H.cursor;
     H.cursor = hCursor;
@@ -255,34 +318,48 @@ export function SetCursor(hCursor: CursorHandle | 0): CursorHandle | 0 {
 }
 let lastCursorCss = '';
 
-// LoadCursorA — the game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its module at startup, and
-// LoadCursorA(NULL, "ARRORCUR") for the window class. hInst = game module → case-insensitive lookup of the game's
-// cursors; returns a shared cursor object. hInst = NULL with a string that is not a system cursor id → 0. See
-// cursor.ts loadCursor.
+/**
+ * LoadCursorA — the game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its module at startup, and
+ * LoadCursorA(NULL, "ARRORCUR") for the window class.
+ *
+ * hInst = game module → case-insensitive lookup of the game's
+ * cursors; returns a shared cursor object. hInst = NULL with a string that is not a system cursor id → 0. See
+ * cursor.ts loadCursor.
+ */
 export function LoadCursorA(hInstance: HostModule | 0, lpCursorName: string | number): CursorHandle | 0 {
     // Assumption: the game never passes a non-NULL hInstance other than its module; that is treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
     return loadCursor(hInstance, lpCursorName);
 }
 
-// LoadIconA — the game calls LoadIconA(hInst, "LCICON") for the window class only. Returns an icon object (the
-// page shows the icon as its favicon). See cursor.ts loadIcon.
+/**
+ * LoadIconA — the game calls LoadIconA(hInst, "LCICON") for the window class only.
+ *
+ * Returns an icon object (the
+ * page shows the icon as its favicon). See cursor.ts loadIcon.
+ */
 export function LoadIconA(hInstance: HostModule | 0, lpIconName: string | number): IconHandle | 0 {
     // Assumption: the game never passes a non-NULL hInstance other than its module; that is treated as a failed load.
     if (hInstance !== 0 && hInstance !== H.hInstance) return 0;
     return loadIcon(hInstance, lpIconName);
 }
 
-// GetKeyState — the game queries VK_SHIFT 0x10 / VK_CONTROL 0x11 and tests bit 15 of the SHORT. Message-time
-// state (updated when hostGetMessage retrieves keyboard messages): 0xff80 as SHORT when down, bit 0 = toggle;
-// returned sign-extended (int16).
+/**
+ * GetKeyState — the game queries VK_SHIFT 0x10 / VK_CONTROL 0x11 and tests bit 15 of the SHORT.
+ *
+ * Message-time
+ * state (updated when hostGetMessage retrieves keyboard messages): 0xff80 as SHORT when down, bit 0 = toggle;
+ * returned sign-extended (int16).
+ */
 export function GetKeyState(nVirtKey: number): number {
     const s = H.keyState[nVirtKey & 0xff];
     return int16(((s & 0x80) ? 0xff80 : 0) | (s & 0x01));
 }
 
-// GetSystemMetrics — the game queries SM_CYSCREEN (1) and SM_CXSCREEN (0), used only as the popup window size:
-// 600 / 800.
+/**
+ * GetSystemMetrics — the game queries SM_CYSCREEN (1) and SM_CXSCREEN (0), used only as the popup window size:
+ * 600 / 800.
+ */
 export function GetSystemMetrics(nIndex: number): number {
     if (nIndex === SM_CXSCREEN) return SCREEN_W;
     if (nIndex === SM_CYSCREEN) return SCREEN_H;
@@ -290,9 +367,13 @@ export function GetSystemMetrics(nIndex: number): number {
     return 0;
 }
 
-// MessageBoxA — used on WinMain's error paths: MessageBoxA(0, string-table text 9 / 0x44..0x47, caption, MB_OK 0);
-// result ignored. Shown with window.alert (blocking) using the cp1251-decoded text; returns IDOK (1).
-// Divergence: alert() has no caption; the caption string is not shown.
+/**
+ * MessageBoxA — used on WinMain's error paths: MessageBoxA(0, string-table text 9 / 0x44..0x47, caption, MB_OK 0);
+ * result ignored.
+ *
+ * Shown with window.alert (blocking) using the cp1251-decoded text; returns IDOK (1).
+ * Divergence: alert() has no caption; the caption string is not shown.
+ */
 export function MessageBoxA(hWnd: Hwnd, lpText: CText, lpCaption: CText, uType: number): number {
     window.alert(cstrToJs(lpText));
     return 1;                                              // IDOK

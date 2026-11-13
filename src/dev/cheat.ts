@@ -38,23 +38,31 @@ import { G } from '../runtime/globals.ts';
 import { int16 } from '../runtime/mem.ts';
 // </imports>
 
-// The CApp and the string table under the port's global names, or under the reference tree's address names, so the
-// cheats run in both trees. For the same reason the game objects in this module are typed any: the cheats are
-// duck-typed over both trees (whose names and return types differ, e.g. getEventTime below).
+/**
+ * The CApp and the string table under the port's global names, or under the reference tree's address names, so the
+ * cheats run in both trees.
+ *
+ * For the same reason the game objects in this module are typed any: the cheats are
+ * duck-typed over both trees (whose names and return types differ, e.g. getEventTime below).
+ */
 const appObj = (): any => G.app ?? (G as any).data_477994;
 const strings = (): any => G.stringTable ?? (G as any).data_4a0cc0;
 
 const TAG = '[cheat]';
 const log = (...args: unknown[]): void => console.log(TAG, ...args);
-// Prints an error and returns false (the cheats return it on bad input).
+/** Prints an error and returns false (the cheats return it on bad input). */
 const err = (...args: unknown[]): false => { console.error(TAG, ...args); return false; };
 
 // ---------------------------------------------------------------------------------------------------------------
 // State access
 // ---------------------------------------------------------------------------------------------------------------
 
-// appObj() is the CApp. Returns { app, world, local } or null (after printing why) when no mission is
-// running.
+/**
+ * Finds the running mission's app, world and local player.
+ *
+ * appObj() is the CApp. Returns { app, world, local } or null (after printing why) when no mission is
+ * running.
+ */
 function game(needAliveLocal = true): { app: any, world: any, local: any } | null {
     const app = appObj();
     if (!app || typeof app !== 'object') { err('the game is not initialised yet'); return null; }
@@ -66,8 +74,12 @@ function game(needAliveLocal = true): { app: any, world: any, local: any } | nul
     return { app, world, local };
 }
 
-// Iterates CWorld list k exactly as the game does: seek(LIST_OP.FIRST, 0), then seek(LIST_OP.NEXT, 0). Returns a JS array
-// snapshot so callers may change the world.
+/**
+ * Iterates CWorld list k exactly as the game does: seek(LIST_OP.FIRST, 0), then seek(LIST_OP.NEXT, 0).
+ *
+ * Returns a JS array
+ * snapshot so callers may change the world.
+ */
 function worldList(world: any, k: number): any[] {
     const list = world.getCategoryList(k);
     const out: any[] = [];
@@ -83,11 +95,13 @@ function isInt(v: unknown): v is number { return typeof v === 'number' && Number
 
 // Unit stats: UNIT_TYPES (gameData.ts) has rows for unit types 0..12.
 const UNIT_TYPE_MAX = 12;
-// Recruit cost (read by the recruit command, sub_427505).
+/** Recruit cost (read by the recruit command, sub_427505). */
 const unitCost = (t: number) => UNIT_TYPES[t].cost;
 
-// Type -> display name, as the unit info panel prints it: the TEXT_GROUP.GAME_SCREEN index by unit type 0..12; any
-// other type: 0xb "Unknown" (UNIT_NAME_TEXT, gameScreen/selectionInfo.ts).
+/**
+ * Type -> display name, as the unit info panel prints it: the TEXT_GROUP.GAME_SCREEN index by unit type 0..12; any
+ * other type: 0xb "Unknown" (UNIT_NAME_TEXT, gameScreen/selectionInfo.ts).
+ */
 function unitTypeName(t: number): string {
     const idx = t > 0xc ? 0xb : UNIT_NAME_TEXT[t];
     return strings().getString(TEXT_GROUP.GAME_SCREEN, idx);
@@ -137,8 +151,10 @@ function troopTypes() {
     return rows;
 }
 
-// Anchor for new troops: the first selected object owned by the local player (CGameScreen = CApp +0x4c, selection
-// CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it).
+/**
+ * Anchor for new troops: the first selected object owned by the local player (CGameScreen = CApp +0x4c, selection
+ * CObList at +0x8b8), else the player's HQ (as the HQ recruit panel finds it).
+ */
 function troopAnchor(g: { app: any, world: any, local: any }): { obj: any, what: string } | null {
     const scr = g.app.gameScreen;
     if (scr && scr.selectionList) {
@@ -180,8 +196,10 @@ function addTroop(type: unknown, count: unknown = 1) {
     return true;
 }
 
-// Win: destroy every rival's HQ through the game's own damage path, which eliminates the owner; the last
-// elimination makes the game post its own victory message.
+/**
+ * Win: destroy every rival's HQ through the game's own damage path, which eliminates the owner; the last
+ * elimination makes the game post its own victory message.
+ */
 function win() {
     const g = game(); if (!g) return false;
     const { app, world, local } = g;
@@ -219,7 +237,7 @@ function win() {
     return true;
 }
 
-// Characters/cars (WORLD_LIST.CHARACTERS, KIND.CHARACTER = CCharacter/CCadillac) owned by a player.
+/** Characters/cars (WORLD_LIST.CHARACTERS, KIND.CHARACTER = CCharacter/CCadillac) owned by a player. */
 function ownedUnits(world: any, pred: (owner: any) => any): any[] {
     return worldList(world, WORLD_LIST.CHARACTERS).filter((u) => u.getKind() === KIND.CHARACTER && u.isAlive() && pred(u.getOwner()));
 }
@@ -409,11 +427,14 @@ function influence() {
     return rows;
 }
 
-// Adds `amount` favour points to a faction exactly as if that much had been bribed through the income split:
-// points += amount (float store) and level += amount * FAVOUR_POINT_PRICE[cat] (int32 store).
-// Results are kept >= 0 and within int32: the game itself never produces negative values (spend only after the
-// minimum-level check, decay is x0.75).
-// With a single number, cheat.addInfluence(1000) adds that many points to each of the four factions.
+/**
+ * Adds `amount` favour points to a faction exactly as if that much had been bribed through the income split:
+ * points += amount (float store) and level += amount * FAVOUR_POINT_PRICE[cat] (int32 store).
+ *
+ * Results are kept >= 0 and within int32: the game itself never produces negative values (spend only after the
+ * minimum-level check, decay is x0.75).
+ * With a single number, cheat.addInfluence(1000) adds that many points to each of the four factions.
+ */
 function addInfluence(faction: unknown, amount?: unknown) {
     if (amount === undefined && typeof faction === 'number') {
         if (!Number.isFinite(faction)) return err('addInfluence(amount): amount (favour points) must be a number');
@@ -437,10 +458,14 @@ function addInfluence(faction: unknown, amount?: unknown) {
     return p.favourPoints[fac.cat];
 }
 
-// The game has no maximum, so "max" = everything the game ever checks is satisfied: level >= the highest minimum of
-// that faction's actions in FAVOUR_ACTIONS, and points >= the sum of all its action costs (every favour affordable
-// once). Values already higher are kept. The police level is also raised to 19 500 000, the last breakpoint of
-// POLICE_RELIEF_CURVE; the game never reads that curve, so no check needs it.
+/**
+ * The game has no maximum, so "max" = everything the game ever checks is satisfied: level >= the highest minimum of
+ * that faction's actions in FAVOUR_ACTIONS, and points >= the sum of all its action costs (every favour affordable
+ * once).
+ *
+ * Values already higher are kept. The police level is also raised to 19 500 000, the last breakpoint of
+ * POLICE_RELIEF_CURVE; the game never reads that curve, so no check needs it.
+ */
 function maxInfluence() {
     const g = game(); if (!g) return false;
     const p = g.local;
@@ -475,9 +500,12 @@ function help() {
     ].join('\n'));
 }
 
-// Gives the local player every selected object (owner field +0x14), to test the panels of owned buildings.
-// Fields only: each selection list node holds a CObjectRef whose target is the object; world.localPlayer is the
-// local player.
+/**
+ * Gives the local player every selected object (owner field +0x14), to test the panels of owned buildings.
+ *
+ * Fields only: each selection list node holds a CObjectRef whose target is the object; world.localPlayer is the
+ * local player.
+ */
 function ownSelected() {
     const app = appObj(), world = app && app.world, local = world && world.localPlayer;
     if (!local || !app.gameScreen) return err('no mission is running');
@@ -487,8 +515,10 @@ function ownSelected() {
     return true;
 }
 
-// config.highestEpisode is the highest episode reached (0-based), which caps the campaign screen's episode
-// selection.
+/**
+ * config.highestEpisode is the highest episode reached (0-based), which caps the campaign screen's episode
+ * selection.
+ */
 function unlockEpisodes(highest: number = 20) {
     const app = appObj(), config = app && app.config;
     if (!config) return err('no app config');

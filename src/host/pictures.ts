@@ -11,7 +11,7 @@ export interface Picture {
 
 const pictures = new Map<string, Picture>();      // pictureKey -> decoded picture
 
-// Lookup key of a picture path: the file name without folder and extension, lower case.
+/** Lookup key of a picture path: the file name without folder and extension, lower case. */
 function pictureKey(path: string): string {
     const name = path.slice(Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')) + 1);
     const dot = name.lastIndexOf('.');
@@ -25,7 +25,7 @@ async function decodePicture(url: string): Promise<Picture> {
     return { width: image.width, height: image.height, image };
 }
 
-// Fetches and decodes every picture (before the game starts).
+/** Fetches and decodes every picture (before the game starts). */
 export async function preloadPictures(): Promise<void> {
     await Promise.all(PICTURES.map(async (file) => {
         pictures.set(pictureKey(file), await decodePicture('assets/' + file.split('/').map(encodeURIComponent).join('/')));

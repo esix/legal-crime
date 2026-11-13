@@ -11,7 +11,7 @@ export interface IconName {
 
 const lists = new Map<string, { el: HTMLElement; labels: HTMLElement[] }>();   // by owner
 
-// Puts the names of a window (owner "ally" or "message") into the frame being drawn.
+/** Puts the names of a window (owner "ally" or "message") into the frame being drawn. */
 export function showIconNames(owner: string, names: IconName[]): void {
     let list = lists.get(owner);
     if (list === undefined) {

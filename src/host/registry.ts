@@ -41,11 +41,14 @@ function lookupKey(path: string): [string, RegistryKey] | null {
     return null;
 }
 
-// RegOpenKeyA — the only call is in the video player:
-//   RegOpenKeyA(HKEY_LOCAL_MACHINE 0x80000002, "SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime", &hkey);
-//   nonzero -> logs "Couldn't open registry key ...".
-// Looks the key up in the host registry table (empty -> ERROR_FILE_NOT_FOUND = 2); if present sets an
-// HKEY host object and returns 0. No RegCloseKey is imported (the key is leaked in the original).
+/**
+ * RegOpenKeyA — the only call is in the video player:
+ *   RegOpenKeyA(HKEY_LOCAL_MACHINE 0x80000002, "SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime", &hkey);
+ *   nonzero -> logs "Couldn't open registry key ...".
+ *
+ * Looks the key up in the host registry table (empty -> ERROR_FILE_NOT_FOUND = 2); if present sets an
+ * HKEY host object and returns 0. No RegCloseKey is imported (the key is leaked in the original).
+ */
 export function RegOpenKeyA(hKey: HostHKey | number, lpSubKey: CText | 0, phkResult: Ref<HostHKey | number>): number {
     let base: string;
     if (hKey instanceof HostHKey) base = hKey.path;
@@ -59,12 +62,15 @@ export function RegOpenKeyA(hKey: HostHKey | number, lpSubKey: CText | 0, phkRes
     return ERROR_SUCCESS;
 }
 
-// RegQueryValueExA — the only call is in the video player:
-//   RegQueryValueExA(hkey, "VIDEOLOC", 0, 0 (lpType NULL), data Int8Array(0x100), &cbData = 0xff);
-//   nonzero -> logs "Couldn't find video path.". Reached only after RegOpenKeyA succeeded, i.e. never with the
-//   empty host registry.
-// Value exists (REG_SZ): copies the bytes + NUL (at most cbData), sets cbData = length incl. NUL, returns 0;
-// longer than cbData -> ERROR_MORE_DATA (234) without NUL-terminating; missing -> ERROR_FILE_NOT_FOUND (2).
+/**
+ * RegQueryValueExA — the only call is in the video player:
+ *   RegQueryValueExA(hkey, "VIDEOLOC", 0, 0 (lpType NULL), data Int8Array(0x100), &cbData = 0xff);
+ *   nonzero -> logs "Couldn't find video path.".
+ *
+ * Reached only after RegOpenKeyA succeeded, i.e. never with the empty host registry.
+ * Value exists (REG_SZ): copies the bytes + NUL (at most cbData), sets cbData = length incl. NUL, returns 0;
+ * longer than cbData -> ERROR_MORE_DATA (234) without NUL-terminating; missing -> ERROR_FILE_NOT_FOUND (2).
+ */
 export function RegQueryValueExA(hKey: HostHKey | number, lpValueName: CText | 0, lpReserved: number, lpType: Ref<number> | 0,
                                  lpData: ArrayBufferView | 0, lpcbData: Ref<number> | 0): number {
     if (!(hKey instanceof HostHKey)) return ERROR_INVALID_HANDLE;

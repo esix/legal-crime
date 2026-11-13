@@ -45,7 +45,7 @@ let frameCount = 0;                           // frames presented so far
 let stamp = 0;                                // counts addToFrame and coverInFrame calls
 const presentHooks: (() => void)[] = [];
 
-// Adds el to the frame being drawn (and to the layer the first time).
+/** Adds el to the frame being drawn (and to the layer the first time). */
 export function addToFrame(el: HTMLElement): void {
     let part = parts.get(el);
     if (part === undefined) {
@@ -61,43 +61,53 @@ export function addToFrame(el: HTMLElement): void {
     stamp++;
 }
 
-// The number of frames presented so far: it changes when a new frame starts.
+/** The number of frames presented so far: it changes when a new frame starts. */
 export function frameNumber(): number {
     return frameCount;
 }
 
-// A number that changes with every addToFrame and coverInFrame: a caller that added the last part sees it unchanged
-// until something else is added or covered (ui/labels.ts keeps adding labels to that part until then).
+/**
+ * A number that changes with every addToFrame and coverInFrame: a caller that added the last part sees it unchanged
+ * until something else is added or covered (ui/labels.ts keeps adding labels to that part until then).
+ */
 export function frameStamp(): number {
     return stamp;
 }
 
-// Registers fn to run at each present, before the parts are shown (to finish what a frame left over).
+/** Registers fn to run at each present, before the parts are shown (to finish what a frame left over). */
 export function beforePresent(fn: () => void): void {
     presentHooks.push(fn);
 }
 
-// Whether el is a part of the frame being drawn.
+/** Whether el is a part of the frame being drawn. */
 export function isInFrame(el: HTMLElement): boolean {
     const part = parts.get(el);
     return part !== undefined && inFrame.includes(part);
 }
 
-// A picture covering [left, right) x [top, bottom) was drawn into the frame: the parts added so far are hidden there.
+/**
+ * A picture covering [left, right) x [top, bottom) was drawn into the frame: the parts added so far are hidden there.
+ */
 export function coverInFrame(left: number, top: number, right: number, bottom: number): void {
     for (const part of inFrame) part.covers.push([left, top, right, bottom]);
     stamp++;
 }
 
-// A picture blitted from the source rectangle src to (x, y) was drawn into the frame: coverInFrame for the rectangle
-// it fills.
+/**
+ * A picture blitted from the source rectangle src to (x, y) was drawn into the frame: coverInFrame for the rectangle
+ * it fills.
+ */
 export function coverBlit(src: RectLike, x: number, y: number): void {
     coverInFrame(x, y, (x + src.right - src.left) | 0, (y + src.bottom - src.top) | 0);
 }
 
-// The CSS clip-path showing the screen minus the covers ('' for none). The screen is cut into a grid along every
-// cover edge; the cells no cover contains are the visible area, listed as one polygon whose loops are joined at the
-// corner 0 0 and filled by the even-odd rule (the cells do not overlap, so each is filled once).
+/**
+ * The CSS clip-path showing the screen minus the covers ('' for none).
+ *
+ * The screen is cut into a grid along every
+ * cover edge; the cells no cover contains are the visible area, listed as one polygon whose loops are joined at the
+ * corner 0 0 and filled by the even-odd rule (the cells do not overlap, so each is filled once).
+ */
 function clipPath(covers: Rect[]): string {
     if (covers.length === 0) return '';
     const edges = (i: number, j: number, size: number) => [...new Set([0, size, ...covers.flatMap((c) => [c[i], c[j]])])]
@@ -116,8 +126,10 @@ function clipPath(covers: Rect[]): string {
     return `polygon(evenodd, 0px 0px, ${loops.join(', 0px 0px, ')}, 0px 0px)`;
 }
 
-// Shows the parts of the frame just drawn, in drawing order and clipped by what covers them, and hides the others;
-// starts the next frame.
+/**
+ * Shows the parts of the frame just drawn, in drawing order and clipped by what covers them, and hides the others;
+ * starts the next frame.
+ */
 export function presentOverlay(): void {
     for (const fn of presentHooks) fn();
     if (inFrame.length !== shown.length || inFrame.some((part, i) => part !== shown[i])) {
@@ -138,39 +150,41 @@ export function presentOverlay(): void {
     frameCount++;
 }
 
-// Sets each element's text to the string at the same index ('' past the end of texts).
+/** Sets each element's text to the string at the same index ('' past the end of texts). */
 export function setTexts(els: HTMLElement[], texts: string[]): void {
     els.forEach((el, i) => setText(el, texts[i] ?? ''));
 }
 
-// Sets el's text if it differs (so an unchanged frame does not touch the page).
+/** Sets el's text if it differs (so an unchanged frame does not touch the page). */
 export function setText(el: HTMLElement, text: string): void {
     if (el.textContent !== text) el.textContent = text;
 }
 
-// Sets el's class attribute if it differs.
+/** Sets el's class attribute if it differs. */
 export function setClass(el: HTMLElement, className: string): void {
     if (el.className !== className) el.className = className;
 }
 
-// Sets an inline style property of el (such as a position, '12px') if it differs.
+/** Sets an inline style property of el (such as a position, '12px') if it differs. */
 export function setStyle(el: HTMLElement, name: 'left' | 'top' | 'width' | 'color', value: string): void {
     if (el.style[name] !== value) el.style[name] = value;
 }
 
-// Shows or hides el.
+/** Shows or hides el. */
 export function setHidden(el: HTMLElement, hidden: boolean): void {
     if (el.hidden !== hidden) el.hidden = hidden;
 }
 
-// Makes list, the children of parent that the caller keeps, n <div class="className"> elements: adds or removes them
-// at the end.
+/**
+ * Makes list, the children of parent that the caller keeps, n <div class="className"> elements: adds or removes them
+ * at the end.
+ */
 export function resizeList(parent: HTMLElement, list: HTMLElement[], n: number, className: string): void {
     while (list.length < n) list.push(makeElement('div', className, parent));
     while (list.length > n) parent.removeChild(list.pop()!);
 }
 
-// A new element <tag class="className">, appended to parent when one is given.
+/** A new element <tag class="className">, appended to parent when one is given. */
 export function makeElement(tag: string, className: string, parent?: HTMLElement): HTMLElement {
     const el = document.createElement(tag);
     el.className = className;

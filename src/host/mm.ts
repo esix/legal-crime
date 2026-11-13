@@ -48,11 +48,14 @@ interface MciOpenParms {
     deviceType: string;
 }
 
-// mciSendCommandA — CCDAudio sends MCI_OPEN 0x803 / MCI_SET 0x80d / MCI_STATUS 0x814 / MCI_PLAY 0x806 /
-// MCI_STOP 0x808 / MCI_CLOSE 0x804; parameter blocks are raw Uint8Array, except MCI_OPEN's
-// { deviceId, deviceType }.
-// MCI_OPEN of "cdaudio" returns a nonzero MCIERR and writes nothing; every other command fails
-// because no device id is ever valid.
+/**
+ * mciSendCommandA — CCDAudio sends MCI_OPEN 0x803 / MCI_SET 0x80d / MCI_STATUS 0x814 / MCI_PLAY 0x806 /
+ * MCI_STOP 0x808 / MCI_CLOSE 0x804; parameter blocks are raw Uint8Array, except MCI_OPEN's
+ * { deviceId, deviceType }.
+ *
+ * MCI_OPEN of "cdaudio" returns a nonzero MCIERR and writes nothing; every other command fails
+ * because no device id is ever valid.
+ */
 export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: number, dwParam: MciOpenParms | Uint8Array | 0): number {
     if (uMsg === MCI_OPEN) {
         if ((fdwCommand & MCI_OPEN_TYPE) && !(fdwCommand & MCI_OPEN_TYPE_ID)) {
@@ -69,13 +72,16 @@ export function mciSendCommandA(IDDevice: number, uMsg: number, fdwCommand: numb
 // MCIWnd video window (CVideoPlayer.openVideoWindow) — the .avi cannot be opened
 // ---------------------------------------------------------------------------------------------
 
-// MCIWndCreateA (MSVFW32) — sole call site CVideoPlayer.openVideoWindow:
-// MCIWndCreateA(parent HWND, hInstance, 0x10a, szFile).
-// The result is passed to GetWindowRect (0 → "Out of memory ..."), MoveWindow, SendMessageA(0x806) and later
-// DestroyWindow. For a file that cannot be opened the child window is created anyway, mode MCI_MODE_NOT_READY;
-// the MCI_PLAY that follows posts MCIWNDM_NOTIFYMODE STOP (zero-length video, see mciWndSendMessage). Nothing is
-// rendered for it. Divergence: the real window shows its border and background and, because MCIWNDF_NOERRORDLG is
-// not in 0x10a, an MCI error box.
+/**
+ * MCIWndCreateA (MSVFW32) — sole call site CVideoPlayer.openVideoWindow:
+ * MCIWndCreateA(parent HWND, hInstance, 0x10a, szFile).
+ *
+ * The result is passed to GetWindowRect (0 → "Out of memory ..."), MoveWindow, SendMessageA(0x806) and later
+ * DestroyWindow. For a file that cannot be opened the child window is created anyway, mode MCI_MODE_NOT_READY;
+ * the MCI_PLAY that follows posts MCIWNDM_NOTIFYMODE STOP (zero-length video, see mciWndSendMessage). Nothing is
+ * rendered for it. Divergence: the real window shows its border and background and, because MCIWNDF_NOERRORDLG is
+ * not in 0x10a, an MCI error box.
+ */
 export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule | 0, dwStyle: number, szFile: CText): MciWindow {
     const w = {
         kind: 'MCIWnd' as const,
@@ -99,12 +105,12 @@ export function MCIWndCreateA(hwndParent: MainWindow | 0, hInstance: HostModule 
     return hostRegisterChildWindow(hwndParent, w) as MciWindow;
 }
 
-// Helper (not an original function): is `hwnd` an MCIWnd host object made by MCIWndCreateA?
+/** Helper (not an original function): is `hwnd` an MCIWnd host object made by MCIWndCreateA? */
 export function isMciWnd(hwnd: Hwnd): hwnd is MciWindow {
     return typeof hwnd === 'object' && hwnd !== null && hwnd.kind === 'MCIWnd';
 }
 
-// Helper for USER32 GetWindowRect: screen rectangle; returns TRUE.
+/** Helper for USER32 GetWindowRect: screen rectangle; returns TRUE. */
 export function mciWndGetWindowRect(hwnd: MciWindow, lpRect: Rect): number {
     lpRect.left = hwnd.x | 0;
     lpRect.top = hwnd.y | 0;
@@ -113,7 +119,7 @@ export function mciWndGetWindowRect(hwnd: MciWindow, lpRect: Rect): number {
     return 1;
 }
 
-// Helper for USER32 MoveWindow (called as MoveWindow(mci, X, Y, nWidth, nHeight, FALSE)); returns TRUE.
+/** Helper for USER32 MoveWindow (called as MoveWindow(mci, X, Y, nWidth, nHeight, FALSE)); returns TRUE. */
 export function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
     hwnd.x = X | 0;
     hwnd.y = Y | 0;
@@ -122,9 +128,13 @@ export function mciWndMoveWindow(hwnd: MciWindow, X: number, Y: number, nWidth: 
     return 1;
 }
 
-// Helper for USER32 SendMessageA to an MCIWnd. Only call site: SendMessageA(mci, 0x806, 0, 0) (MCIWndPlay; result
-// ignored). Returns an MCI error because the media is never open here; the video is treated as zero-length and
-// finished (STOP posted at once).
+/**
+ * Helper for USER32 SendMessageA to an MCIWnd.
+ *
+ * Only call site: SendMessageA(mci, 0x806, 0, 0) (MCIWndPlay; result
+ * ignored). Returns an MCI error because the media is never open here; the video is treated as zero-length and
+ * finished (STOP posted at once).
+ */
 export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, lParam: LParam): number {
     if (Msg === MCI_PLAY) {
         // Divergence: the absent .avi is treated as a video of zero length that has finished playing,
@@ -140,14 +150,17 @@ export function mciWndSendMessage(hwnd: MciWindow, Msg: number, wParam: WParam, 
     throw new Error('mciWndSendMessage: message 0x' + (Msg >>> 0).toString(16) + ' has no game call site');
 }
 
-// Helper for USER32 DestroyWindow (after the video ends or is skipped by a key); returns TRUE.
+/** Helper for USER32 DestroyWindow (after the video ends or is skipped by a key); returns TRUE. */
 export function mciWndDestroyWindow(hwnd: MciWindow): number {
     hwnd.destroyed = true;
     return 1;
 }
 
-// GetWindowRect (USER32) — sole call site CVideoPlayer.openVideoWindow passes the MCIWnd window; on 0 it returns 0.
-// Returns the MCIWnd rect in screen coordinates and 1; an invalid HWND (0) returns 0.
+/**
+ * GetWindowRect (USER32) — sole call site CVideoPlayer.openVideoWindow passes the MCIWnd window; on 0 it returns 0.
+ *
+ * Returns the MCIWnd rect in screen coordinates and 1; an invalid HWND (0) returns 0.
+ */
 export function GetWindowRect(hWnd: Hwnd, lpRect: Rect): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndGetWindowRect(hWnd, lpRect);
@@ -155,9 +168,12 @@ export function GetWindowRect(hWnd: Hwnd, lpRect: Rect): number {
     throw new Error('GetWindowRect: only the MCIWnd window is queried by the game (CVideoPlayer.openVideoWindow)');
 }
 
-// MoveWindow (USER32) — sole call site CVideoPlayer.openVideoWindow:
-// MoveWindow(mci, 0x190 - w/2, 0x12c - h/2, w, h, FALSE).
-// Sets the overlay rect; returns 1 (0 for an invalid HWND).
+/**
+ * MoveWindow (USER32) — sole call site CVideoPlayer.openVideoWindow:
+ * MoveWindow(mci, 0x190 - w/2, 0x12c - h/2, w, h, FALSE).
+ *
+ * Sets the overlay rect; returns 1 (0 for an invalid HWND).
+ */
 export function MoveWindow(hWnd: Hwnd, X: number, Y: number, nWidth: number, nHeight: number, bRepaint: number): number {
     if (hWnd === 0 || hWnd.destroyed) return 0;           // invalid HWND -> 0
     if (isMciWnd(hWnd)) return mciWndMoveWindow(hWnd, X, Y, nWidth, nHeight, bRepaint);

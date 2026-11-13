@@ -27,7 +27,7 @@ type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 // A decoded sound with its name attached, which the replay harness logs.
 type LabelledAudioBuffer = AudioBuffer & { label?: string };
 
-// Volume in hundredths of a dB (-10000 = silence, as DirectSound) → linear gain 10^(v/2000).
+/** Volume in hundredths of a dB (-10000 = silence, as DirectSound) → linear gain 10^(v/2000). */
 function dbToGain(v: number): number {
     return Math.pow(10, (v | 0) / 2000);
 }
@@ -37,8 +37,12 @@ function hasWebAudio(): boolean {
         typeof (window as WebkitWindow).webkitAudioContext === 'function');
 }
 
-// Create H.audioCtx (once). Called only from a user gesture or when the page already has user activation, so
-// the context starts running.
+/**
+ * Create H.audioCtx (once).
+ *
+ * Called only from a user gesture or when the page already has user activation, so
+ * the context starts running.
+ */
 function createAudioContext(): void {
     if (H.audioCtx || !hasWebAudio()) return;
     const Ctor: typeof AudioContext = window.AudioContext || (window as WebkitWindow).webkitAudioContext!;
@@ -49,7 +53,7 @@ function createAudioContext(): void {
     masterGain.connect(ctx.destination);
 }
 
-// Returns the AudioContext only when it is running; null means "silent" (drop play requests).
+/** Returns the AudioContext only when it is running; null means "silent" (drop play requests). */
 function audioContextIfRunning(): AudioContext | null {
     if (!H.audioCtx && typeof navigator !== 'undefined' && navigator.userActivation &&
         navigator.userActivation.hasBeenActive) {
@@ -75,13 +79,13 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
 // The game's sound system (its DirectSound object): master volume and shutdown.
 export class AudioSystem {
-    // Master volume in hundredths of a dB.
+    /** Master volume in hundredths of a dB. */
     setMasterVolume(volume: number): void {
         masterVolume = volume | 0;
         if (masterGain) masterGain.gain.value = dbToGain(masterVolume);
     }
 
-    // Stops every sound and silences them for good.
+    /** Stops every sound and silences them for good. */
     shutdown(): void {
         stopAllSounds();
     }
@@ -93,7 +97,7 @@ export class AudioSystem {
 
 const buffers = new Map<string, AudioBuffer>();  // lower-case file name ("hitmanclick.wav") → AudioBuffer
 
-// Fetches and decodes the sound sprite and cuts it into one AudioBuffer per sound (before the game starts).
+/** Fetches and decodes the sound sprite and cuts it into one AudioBuffer per sound (before the game starts). */
 export async function preloadSounds(): Promise<void> {
     const resp = await fetch('assets/' + SOUND_SPRITE);
     if (!resp.ok) throw new Error(`audio: assets/${SOUND_SPRITE} -> HTTP ${resp.status}`);
@@ -147,8 +151,10 @@ export class Sound {
         live.add(this);
     }
 
-    // Advance the state machine to `now`: a non-looping sound stops at startTick + (len - pos) / byteRate; at that
-    // moment pos resets to 0.
+    /**
+     * Advance the state machine to `now`: a non-looping sound stops at startTick + (len - pos) / byteRate; at that
+     * moment pos resets to 0.
+     */
     currentPos(now: number): number {
         if (!this.playing) return this.pos;
         const align = this.blockAlign || 1;
@@ -167,7 +173,7 @@ export class Sound {
         return this.pos + advanced;
     }
 
-    // The WAVEFORMATEX the original loader kept for the sound: the 'fmt ' chunk plus a zero cbSize.
+    /** The WAVEFORMATEX the original loader kept for the sound: the 'fmt ' chunk plus a zero cbSize. */
     formatBlock(): Uint8Array {
         const block = new Uint8Array(0x12);
         block.set(this.format);
@@ -179,7 +185,7 @@ export class Sound {
         return this.playing;
     }
 
-    // Starts from the current position (a playing sound keeps its cursor); loop repeats it.
+    /** Starts from the current position (a playing sound keeps its cursor); loop repeats it. */
     play(loop: number | boolean): void {
         const now = hostTickMs();
         this.pos = this.currentPos(now);
@@ -189,7 +195,7 @@ export class Sound {
         this.render();
     }
 
-    // Moves the play cursor back to the start (restarting the sound if it plays).
+    /** Moves the play cursor back to the start (restarting the sound if it plays). */
     rewind(): void {
         const now = hostTickMs();
         this.currentPos(now);
@@ -200,7 +206,7 @@ export class Sound {
         }
     }
 
-    // Stops and keeps the cursor where it was.
+    /** Stops and keeps the cursor where it was. */
     stop(): void {
         const now = hostTickMs();
         if (this.playing) {
@@ -210,20 +216,20 @@ export class Sound {
         this.stopSource();
     }
 
-    // Volume in hundredths of a dB.
+    /** Volume in hundredths of a dB. */
     setVolume(volume: number): void {
         this.volume = volume | 0;
         if (this.gain) this.gain.gain.value = dbToGain(this.volume);
     }
 
-    // Stops the sound for good; it is not rendered again.
+    /** Stops the sound for good; it is not rendered again. */
     release(): void {
         this.stopSource();
         this.released = true;
         live.delete(this);
     }
 
-    // Stops and drops the WebAudio source node, if any (the state machine is not touched).
+    /** Stops and drops the WebAudio source node, if any (the state machine is not touched). */
     stopSource(): void {
         if (this.src) {
             this.src.stop();
@@ -232,7 +238,7 @@ export class Sound {
         }
     }
 
-    // Render the state machine: start a source at pos when the context runs; otherwise drop.
+    /** Render the state machine: start a source at pos when the context runs; otherwise drop. */
     render(): void {
         this.stopSource();
         if (this.released || this.len === 0) return;
@@ -253,8 +259,10 @@ export class Sound {
     }
 }
 
-// The sound for a wave file path ("Sound\HitmanClick.wav"; folder and case ignored), or null when the game has no
-// such sound.
+/**
+ * The sound for a wave file path ("Sound\HitmanClick.wav"; folder and case ignored), or null when the game has no
+ * such sound.
+ */
 export function loadSound(path: string): Sound | null {
     const file = path.slice(Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')) + 1).toLowerCase();
     const entry = Object.entries(SOUNDS).find(([name]) => name.toLowerCase() === file);
@@ -278,7 +286,7 @@ function stopAllSounds(): void {
     live.clear();
 }
 
-// KERNEL32 Beep: a square wave on the speakers.
+/** KERNEL32 Beep: a square wave on the speakers. */
 export function Beep(dwFreq: number, dwDuration: number): number {
     const ctx = audioContextIfRunning();
     if (ctx) {

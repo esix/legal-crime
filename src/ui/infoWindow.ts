@@ -35,7 +35,7 @@ function build(): Box {
     return { el, title, buttons, lines, prose };
 }
 
-// Puts the text of a message box into the frame being drawn.
+/** Puts the text of a message box into the frame being drawn. */
 export function showInfoWindowText(text: InfoWindowText): void {
     let box = boxes.find((b) => !isInFrame(b.el));
     if (box === undefined) {

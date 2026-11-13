@@ -16,9 +16,13 @@ const ICONS = ['LCICON'];
 const cursorCache = new Map<string, CursorHandle | 0>();                         // LoadCursor returns the same shared handle per resource
 const iconCache = new Map<string, IconHandle | 0>();
 
-// Host behaviour of LoadCursorA. The game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its own
-// module (names are case-insensitive), and LoadCursorA(NULL, "ARRORCUR") for the window class, which fails: it is
-// not a system cursor. Returns a cursor handle { kind: 'cursor', name, url, hotX, hotY } or 0.
+/**
+ * Host behaviour of LoadCursorA.
+ *
+ * The game loads "ArrowCur", "GotoCur", "AttackCu" and "ProtectCu" from its own
+ * module (names are case-insensitive), and LoadCursorA(NULL, "ARRORCUR") for the window class, which fails: it is
+ * not a system cursor. Returns a cursor handle { kind: 'cursor', name, url, hotX, hotY } or 0.
+ */
 export function loadCursor(hInstance: HostModule | 0, cursorName: string | number): CursorHandle | 0 {
     if (typeof cursorName !== 'string') {
         // Assumption: cursors by number (system IDC_* or resource ids) are never requested by the game.
@@ -33,8 +37,12 @@ export function loadCursor(hInstance: HostModule | 0, cursorName: string | numbe
     return cursorCache.get(name) as CursorHandle | 0;
 }
 
-// Host behaviour of LoadIconA. The game loads "LCICON" only for its window class. Returns an icon handle
-// { kind: 'icon', name } or 0.
+/**
+ * Host behaviour of LoadIconA.
+ *
+ * The game loads "LCICON" only for its window class. Returns an icon handle
+ * { kind: 'icon', name } or 0.
+ */
 export function loadIcon(hInstance: HostModule | 0, iconName: string | number): IconHandle | 0 {
     if (typeof iconName !== 'string') {
         // Assumption: icons by number (system IDI_* or resource ids) are never requested by the game.
@@ -46,9 +54,12 @@ export function loadIcon(hInstance: HostModule | 0, iconName: string | number): 
     return iconCache.get(name) as IconHandle | 0;
 }
 
-// CSS value for canvas.style.cursor: the cursor picture plus hotspot; NULL hides the cursor.
-// Divergence: the CSS cursor is shown at 32x32 CSS pixels regardless of the canvas CSS scale, whereas the original
-// showed it at 32x32 on the 800x600 mode.
+/**
+ * CSS value for canvas.style.cursor: the cursor picture plus hotspot; NULL hides the cursor.
+ *
+ * Divergence: the CSS cursor is shown at 32x32 CSS pixels regardless of the canvas CSS scale, whereas the original
+ * showed it at 32x32 on the 800x600 mode.
+ */
 export function cursorCss(cur: CursorHandle | 0): string {
     if (cur === 0) return 'none';
     return 'url(' + cur.url + ') ' + cur.hotX + ' ' + cur.hotY + ', auto';

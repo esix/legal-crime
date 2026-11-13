@@ -113,8 +113,12 @@ export class X87 {
 function x87Inf(sign: number): X87 { return new X87(2, sign & 1, B0, 0); }
 function x87NaN(): X87 { return new X87(3, 0, B0, 0); }
 
-// value = man * 2^exp, man >= 0 BigInt; `sticky` = there are known nonzero bits below bit 0.
-// Rounds the significand to 64 bits (round-to-nearest-even) and returns a normal/zero X87.
+/**
+ * An X87 value from sign, man and exp, rounded to a 64-bit significand.
+ *
+ * value = man * 2^exp, man >= 0 BigInt; `sticky` = there are known nonzero bits below bit 0.
+ * Rounds the significand to 64 bits (round-to-nearest-even) and returns a normal/zero X87.
+ */
 function fromScaled(sign: number, man: bigint, exp: number, sticky: boolean): X87 {
     sign &= 1;
     if (man === B0) return new X87(1, sign, B0, 0);
@@ -215,9 +219,13 @@ export function toDouble(a: X87): number {
     return dv.getFloat64(0, true);
 }
 
-// fst/fstp dword: round the 64-bit significand ONCE to binary32 (RN-even, CW 0x13BF), including
-// gradual underflow to a denormal and overflow to inf (both masked). Never use
-// Math.fround(toDouble(a)) instead: it rounds twice. Returns the binary32 value as a JS number.
+/**
+ * fst/fstp dword: round the 64-bit significand ONCE to binary32 (RN-even, CW 0x13BF), including
+ * gradual underflow to a denormal and overflow to inf (both masked).
+ *
+ * Never use
+ * Math.fround(toDouble(a)) instead: it rounds twice. Returns the binary32 value as a JS number.
+ */
 export function toFloat32(a: X87): number {
     if (a.k === 1) return a.s ? -0 : 0;
     if (a.k === 2) return a.s ? -Infinity : Infinity;
@@ -303,9 +311,12 @@ export function mul(a: X87, b: X87): X87 {
     return fromScaled(sign, prod, exp, false);
 }
 
-// fdiv (and fdivr = div(b, a)): a / b correctly rounded to a 64-bit significand (RN-even).
-// CW 0x13BF masks every exception, so: x/0 (x finite nonzero) -> inf with sign a.s^b.s (ZE masked),
-// 0/0 and inf/inf -> NaN (IE masked, default indefinite), inf/x -> inf, x/inf -> signed zero.
+/**
+ * fdiv (and fdivr = div(b, a)): a / b correctly rounded to a 64-bit significand (RN-even).
+ *
+ * CW 0x13BF masks every exception, so: x/0 (x finite nonzero) -> inf with sign a.s^b.s (ZE masked),
+ * 0/0 and inf/inf -> NaN (IE masked, default indefinite), inf/x -> inf, x/inf -> signed zero.
+ */
 export function div(a: X87, b: X87): X87 {
     if (a.k === 3 || b.k === 3) return x87NaN();
     const sign = a.s ^ b.s;
@@ -321,7 +332,7 @@ export function div(a: X87, b: X87): X87 {
     return fromScaled(sign, q, (a.e - 63) - (b.e - 63) - 66, r !== B0);
 }
 
-// fabs: clear the sign bit (exact; also applies to zero / inf).
+/** fabs: clear the sign bit (exact; also applies to zero / inf). */
 export function abs(a: X87): X87 {
     if (a.k === 3) return a;
     return new X87(a.k, 0, a.m, a.e);
@@ -332,7 +343,11 @@ const FPU_C0 = 0x100;    // a < b (also set when unordered)
 const FPU_C2 = 0x400;    // unordered: a NaN operand
 const FPU_C3 = 0x4000;   // a == b (also set when unordered)
 
-// fcom family + fnstsw ax: condition bits C3/C2/C0. +0 and -0 compare equal.
+/**
+ * fcom family + fnstsw ax: condition bits C3/C2/C0.
+ *
+ * +0 and -0 compare equal.
+ */
 function fcomSW(a: X87, b: X87): number {
     if (a.k === 3 || b.k === 3) return FPU_C3 | FPU_C2 | FPU_C0;   // unordered
     const c = cmpX87(a, b);
@@ -367,7 +382,7 @@ export function x87Eq(a: X87, b: X87): boolean {
     return fcomSW(a, b) === FPU_C3;
 }
 
-// signed ordering of two non-NaN X87 values: -1 / 0 / +1.
+/** signed ordering of two non-NaN X87 values: -1 / 0 / +1. */
 function cmpX87(a: X87, b: X87): number {
     const za = a.k === 1, zb = b.k === 1;
     if (za && zb) return 0;
@@ -384,7 +399,11 @@ function cmpMag(a: X87, b: X87): number {                                // both
     return a.m === b.m ? 0 : (a.m < b.m ? -1 : 1);
 }
 
-// Integer square root of a nonnegative BigInt (floor). Returns [root, remainder].
+/**
+ * Integer square root of a nonnegative BigInt (floor).
+ *
+ * Returns [root, remainder].
+ */
 function isqrtRem(n: bigint): [bigint, bigint] {
     if (n < 2n) return [n, B0];
     let x = B1 << (BigInt(n.toString(2).length + 1) >> B1);
@@ -414,7 +433,11 @@ export function sqrt(a: X87): X87 {
 // pow primitives (used by pow / crtPowCore in port/crt.ts)
 // ---------------------------------------------------------------------------------------------------------------
 
-// floor to integer (x87 frndint with RC=down). Returns an integral X87 value.
+/**
+ * floor to integer (x87 frndint with RC=down).
+ *
+ * Returns an integral X87 value.
+ */
 export function floorDown(a: X87): X87 {
     if (a.k !== 0) return a;
     const exp = a.e - 63;
@@ -431,8 +454,12 @@ export function floorDown(a: X87): X87 {
     return fromScaled(a.s, intMag, 0, false);
 }
 
-// fprem of a by 0.5 (the float 0.5 at 0x49fb08). For a in [0,1) this yields r in [0,0.5)
-// and q = low bit of the truncated quotient a/0.5 (0 or 1). Exact.
+/**
+ * fprem of a by 0.5 (the float 0.5 at 0x49fb08).
+ *
+ * For a in [0,1) this yields r in [0,0.5)
+ * and q = low bit of the truncated quotient a/0.5 (0 or 1). Exact.
+ */
 export function fpremHalf(a: X87): { r: X87, q: number } {
     if (a.k === 1) return { r: a, q: 0 };
     // |a| = man * 2^exp, so |a| / 0.5 = man * 2^expH; the quotient is its integer part (truncated toward zero).
@@ -455,14 +482,18 @@ export function fpremHalf(a: X87): { r: X87, q: number } {
     return { r, q };
 }
 
-// a * 2^n (fscale), exact exponent adjustment.
+/** a * 2^n (fscale), exact exponent adjustment. */
 export function scale2(a: X87, n: number): X87 {
     if (a.k !== 0) return a;
     return new X87(0, a.s, a.m, a.e + (n | 0));
 }
 
-// log2(frac) for a normal a > 0, as a signed fixed-point BigInt scaled by 2^PREC
-// (i.e. the return value t means  log2(a) = t * 2^-PREC ). Not rounded to 64 bits.
+/**
+ * log2(frac) for a normal a > 0, as a signed fixed-point BigInt scaled by 2^PREC
+ * (i.e. the return value t means  log2(a) = t * 2^-PREC ).
+ *
+ * Not rounded to 64 bits.
+ */
 function log2Fix(a: X87): bigint {
     // value = frac * 2^E with frac = m/2^63 in [1,2), E = a.e. log2 = E + log2(frac).
     const E = a.e;
@@ -478,8 +509,12 @@ function log2Fix(a: X87): bigint {
     return (BigInt(E) << PREC) + res;                  // signed, * 2^-PREC
 }
 
-// fyl2x: y * log2(x), computed in PREC fixed point and rounded ONCE to a 64-bit significand
-// (the single x87 fyl2x instruction). x must be a normal value > 0.
+/**
+ * fyl2x: y * log2(x), computed in PREC fixed point and rounded ONCE to a 64-bit significand
+ * (the single x87 fyl2x instruction).
+ *
+ * x must be a normal value > 0.
+ */
 export function fyl2x(y: X87, x: X87): X87 {
     if (x.k === 3 || y.k === 3) return x87NaN();
     if (x.k === 1) return y.s ? x87Inf(0) : x87Inf(1); // log2(0) = -inf, * sign(y)
@@ -494,8 +529,11 @@ export function fyl2x(y: X87, x: X87): X87 {
     return fromScaled(sign, mag, Number(-2n * PREC), false);
 }
 
-// 2^a - 1 for a in [0, 0.5), correctly rounded to a 64-bit significand.
-// Computed as e^(a*ln2) via a fixed-point Taylor series, then minus 1.
+/**
+ * 2^a - 1 for a in [0, 0.5), correctly rounded to a 64-bit significand.
+ *
+ * Computed as e^(a*ln2) via a fixed-point Taylor series, then minus 1.
+ */
 export function exp2m1(a: X87): X87 {
     if (a.k === 1) return new X87(1, 0, B0, 0);        // 2^0 - 1 = 0
     // a (nonneg here) -> fixed point u = a * 2^PREC
@@ -519,7 +557,7 @@ export function exp2m1(a: X87): X87 {
     return fromScaled(0, m1, Number(-PREC), false);
 }
 
-// helper: a (normal, 0 <= a < 1 expected) as fixed-point BigInt a * 2^PREC.
+/** helper: a (normal, 0 <= a < 1 expected) as fixed-point BigInt a * 2^PREC. */
 function scaleToFix(a: X87): bigint {
     if (a.k !== 0) return B0;
     // a = m * 2^(e-63); a*2^PREC = m * 2^(e-63+PREC). shift amount:
@@ -528,7 +566,7 @@ function scaleToFix(a: X87): bigint {
     return a.m >> BigInt(-sh);
 }
 
-// signed variant: returns y * 2^PREC as a signed BigInt (used by fyl2x).
+/** signed variant: returns y * 2^PREC as a signed BigInt (used by fyl2x). */
 function scaleToFixSigned(y: X87): bigint {
     if (y.k !== 0) return B0;
     const sh = (y.e - 63) + Number(PREC);

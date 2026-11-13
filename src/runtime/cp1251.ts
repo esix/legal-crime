@@ -18,7 +18,7 @@ export function decodeCp1251(bytes: AllowSharedBufferSource): string {
     return DECODER.decode(bytes);
 }
 
-// One character -> its cp1251 byte, or -1 when the encoding has no such character.
+/** One character -> its cp1251 byte, or -1 when the encoding has no such character. */
 export function cp1251Byte(ch: string): number {
     if (encodeTable === null) {
         encodeTable = new Map();

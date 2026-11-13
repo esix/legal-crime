@@ -27,7 +27,7 @@ function build(): HTMLElement {
     return el;
 }
 
-// Puts the scenario screen text into the frame being drawn; the story and objectives are wrapped to their boxes.
+/** Puts the scenario screen text into the frame being drawn; the story and objectives are wrapped to their boxes. */
 export function showScenarioText(text: ScenarioText): void {
     screen ??= build();
     setText(name, text.name);

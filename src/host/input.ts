@@ -60,7 +60,7 @@ const NUMPAD: Record<string, [number, number, number]> = {
     Numpad8: [0x68, 0x26, 0x48], Numpad9: [0x69, 0x21, 0x49], NumpadDecimal: [0x6e, 0x2e, 0x53],
 };
 
-// → { vk, sc, ext } or null for an unmapped key (no message, as no VK exists for it in the table).
+/** → { vk, sc, ext } or null for an unmapped key (no message, as no VK exists for it in the table). */
 export function mapKey(code: string, key: string): { vk: number, sc: number, ext: number } | null {
     const n = NUMPAD[code];
     if (n) {
@@ -71,13 +71,17 @@ export function mapKey(code: string, key: string): { vk: number, sc: number, ext
     return m ? { vk: m[0], sc: m[1], ext: m[2] } : null;
 }
 
-// Keyboard lParam (WM_KEYDOWN / WM_KEYUP / WM_SYSKEY*): bits 0..15 repeat 1, 16..23 scancode, 24 extended,
-// 29 context (Alt down, SYS messages), 30 previous key state, 31 transition (1 = key up). Win32 keyboard docs.
+/**
+ * Keyboard lParam (WM_KEYDOWN / WM_KEYUP / WM_SYSKEY*): bits 0..15 repeat 1, 16..23 scancode, 24 extended,
+ * 29 context (Alt down, SYS messages), 30 previous key state, 31 transition (1 = key up).
+ *
+ * Win32 keyboard docs.
+ */
 export function keyLParam(sc: number, ext: number, altCtx: boolean, prevDown: boolean, up: boolean): number {
     return (1 | (sc << 16) | (ext ? 1 << 24 : 0) | (altCtx ? 1 << 29 : 0) | (prevDown ? 1 << 30 : 0) | (up ? 1 << 31 : 0)) | 0;
 }
 
-// Mouse coordinates in 800x600 surface space accounting for CSS scaling, clamped.
+/** Mouse coordinates in 800x600 surface space accounting for CSS scaling, clamped. */
 function surfacePos(canvas: HTMLCanvasElement, e: MouseEvent): [number, number] {
     const r = canvas.getBoundingClientRect();
     let x = Math.floor((e.clientX - r.left) * SCREEN_W / r.width);
@@ -87,7 +91,7 @@ function surfacePos(canvas: HTMLCanvasElement, e: MouseEvent): [number, number] 
     return [x, y];
 }
 
-// MK_ flags (winuser.h): MK_LBUTTON 1, MK_RBUTTON 2, MK_SHIFT 4, MK_CONTROL 8, MK_MBUTTON 0x10.
+/** MK_ flags (winuser.h): MK_LBUTTON 1, MK_RBUTTON 2, MK_SHIFT 4, MK_CONTROL 8, MK_MBUTTON 0x10. */
 function mkFlags(e: MouseEvent): number {
     return ((e.buttons & 1) ? 0x1 : 0) | ((e.buttons & 2) ? 0x2 : 0) | (e.shiftKey ? 0x4 : 0) |
            (e.ctrlKey ? 0x8 : 0) | ((e.buttons & 4) ? 0x10 : 0);
@@ -117,7 +121,7 @@ function mouseRecord(message: number, canvas: HTMLCanvasElement, e: MouseEvent):
                    key: '', ctrl: false, alt: false });
 }
 
-// Enters the page's fullscreen mode, or leaves it (port_main.ts fits the canvas to the new size).
+/** Enters the page's fullscreen mode, or leaves it (port_main.ts fits the canvas to the new size). */
 function toggleFullscreen(): void {
     if (document.fullscreenElement) void document.exitFullscreen();
     else if (document.documentElement.requestFullscreen) {   // missing in old Safari (prefixed only): no fullscreen
@@ -125,9 +129,13 @@ function toggleFullscreen(): void {
     }
 }
 
-// Install the DOM listeners. Mouse down on the canvas; move/up on the window so that positions outside the
-// canvas clamp to the screen edge (the original popup covers the whole 800x600 screen).
-// Keyboard on the window (the fullscreen popup always has the focus and is never deactivated).
+/**
+ * Install the DOM listeners.
+ *
+ * Mouse down on the canvas; move/up on the window so that positions outside the
+ * canvas clamp to the screen edge (the original popup covers the whole 800x600 screen).
+ * Keyboard on the window (the fullscreen popup always has the focus and is never deactivated).
+ */
 export function installInput(canvas: HTMLCanvasElement): void {
     canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); });
     canvas.addEventListener('mousedown', (e) => {

@@ -21,7 +21,7 @@ function build(): HTMLElement {
     return el;
 }
 
-// Puts the money window text into the frame being drawn.
+/** Puts the money window text into the frame being drawn. */
 export function showMoneyWindowText(text: MoneyWindowText): void {
     box ??= build();
     setTexts(names, text.names);

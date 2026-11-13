@@ -43,9 +43,13 @@ export const PUMP_IDLE = -1;   // GetMessageA would block (yield to the browser)
 export const PUMP_DONE = -2;   // WM_QUIT retrieved; winMainEnd ran; result in winMainResult
 let winMainResult = 0;
 
-// WinMain up to its message loop. Returns { done: true, ret } when WinMain returns before the loop
-// (option errors, allocation failure, window/display init failure), else { done: false }.
-// hPrevInstance is always 0 (Win32) and not read.
+/**
+ * WinMain up to its message loop.
+ *
+ * Returns { done: true, ret } when WinMain returns before the loop
+ * (option errors, allocation failure, window/display init failure), else { done: false }.
+ * hPrevInstance is always 0 (Win32) and not read.
+ */
 export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, lpCmdLine: Uint8Array, nCmdShow: number): { done: true, ret: number } | { done: false } {
     F.msg = new WinMsg();
     F.clientHost = 0;
@@ -107,8 +111,12 @@ export function winMainBegin(hInstance: HostModule | 0, hPrevInstance: number, l
     return { done: false };                             // the message loop follows (winMainPump)
 }
 
-// One iteration of WinMain's message loop. Returns PUMP_IDLE (no message: the original blocks in
-// GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd ran) or the dispatched message number.
+/**
+ * One iteration of WinMain's message loop.
+ *
+ * Returns PUMP_IDLE (no message: the original blocks in
+ * GetMessageA), PUMP_DONE (GetMessageA returned 0; winMainEnd ran) or the dispatched message number.
+ */
 export function winMainPump(): number {
     const msg = F.msg as WinMsg;                        // set by winMainBegin
     // GetMessageA, non-blocking host form
@@ -124,7 +132,7 @@ export function winMainPump(): number {
     return message;
 }
 
-// WinMain after the loop.
+/** WinMain after the loop. */
 export function winMainEnd(msg: WinMsg): number {
     destroyGlobalApp();
     return msg.wParam as number;                     // MSG.wParam: the WM_QUIT exit code
@@ -133,10 +141,13 @@ export function winMainEnd(msg: WinMsg): number {
 // ---- CRT pieces of the startup that have no JS port ----
 
 // Original: sub_46a398 at 0x46a398
-// Stores clock() into the clock base G.crtClockBase (0 from initGlobals at this point), i.e. the tick at startup,
-// so that clock() counts from the CRT start.
-// Divergence: hostTickMs() starts at page load and the asset preload runs before this point, so the clock base is
-// the tick after the preload rather than 0.
+/**
+ * Stores clock() into the clock base G.crtClockBase (0 from initGlobals at this point), i.e. the tick at startup,
+ * so that clock() counts from the CRT start.
+ *
+ * Divergence: hostTickMs() starts at page load and the asset preload runs before this point, so the clock base is
+ * the tick after the preload rather than 0.
+ */
 function initClockBase(): void {
     G.crtClockBase = clock();
 }
@@ -159,8 +170,12 @@ function requestPump(): void {
     channel.port2.postMessage(0);
 }
 
-// Wait for the earliest timer when nothing is due (yields to the browser until the next input event or the
-// earliest timer due time). Input/posts call H.wake → requestPump.
+/**
+ * Wait for the earliest timer when nothing is due (yields to the browser until the next input event or the
+ * earliest timer due time).
+ *
+ * Input/posts call H.wake → requestPump.
+ */
 function armTimer(): void {
     if (stopped) return;
     const d = hostNextTimerDelay();
@@ -169,9 +184,13 @@ function armTimer(): void {
     timerHandle = setTimeout(() => { timerHandle = 0; requestPump(); }, d);
 }
 
-// Runs winMainPump while a message or a due timer is available. Yields to the browser after every WM_TIMER
-// dispatch (the frame the WM_TIMER handler flipped is presented when the task returns), so that a
-// handler slower than the timer period cannot starve painting and input.
+/**
+ * Runs winMainPump while a message or a due timer is available.
+ *
+ * Yields to the browser after every WM_TIMER
+ * dispatch (the frame the WM_TIMER handler flipped is presented when the task returns), so that a
+ * handler slower than the timer period cannot starve painting and input.
+ */
 function runPump(): void {
     if (stopped) return;
     running = true;
@@ -196,8 +215,12 @@ function runPump(): void {
     else armTimer();
 }
 
-// Top level: only HostExit is caught; the canvas keeps its last frame. Any other error stops the
-// pump and propagates.
+/**
+ * Top level: only HostExit is caught; the canvas keeps its last frame.
+ *
+ * Any other error stops the
+ * pump and propagates.
+ */
 function topLevelCatch(e: unknown): void {
     stopped = true;
     H.wake = null;
@@ -206,7 +229,7 @@ function topLevelCatch(e: unknown): void {
     throw e;
 }
 
-// Host bootstrap.
+/** Host bootstrap. */
 export async function boot(canvas: HTMLCanvasElement): Promise<void> {
     H.canvas = canvas;
     // Step 1: globals.

@@ -33,7 +33,7 @@ let runsUsed = 0;          // runs used in that frame
 let current: Run | null = null;
 let stampAfter = -1;       // frameStamp() right after the current run took its last label
 
-// Puts a label into the frame being drawn.
+/** Puts a label into the frame being drawn. */
 export function showLabel(label: Label): void {
     if (frame !== frameNumber()) {
         frame = frameNumber();

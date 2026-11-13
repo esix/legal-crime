@@ -46,7 +46,7 @@ function build(): HTMLElement {
     return el;
 }
 
-// Puts the game end screen text into the frame being drawn.
+/** Puts the game end screen text into the frame being drawn. */
 export function showGameEndText(text: GameEndText): void {
     screen ??= build();
     setText(title, text.title);

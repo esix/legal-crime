@@ -21,10 +21,14 @@ import type { WinMsg } from '../port/structs.ts';
 export type InputRecord = Omit<QueuedMessage, 'time' | 'x' | 'y'> & Partial<Pick<QueuedMessage, 'time' | 'x' | 'y'>>;
 
 // ---- window send (SendMessage semantics) ----
-// Main game window: the registered window procedure (mainWindowProc, from RegisterClassA at 0x419fe4) called
-// synchronously. Child host windows (the MCIWnd video window owned by the video module)
-// carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.ts).
-// Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
+/**
+ * Main game window: the registered window procedure (mainWindowProc, from RegisterClassA at 0x419fe4) called
+ * synchronously.
+ *
+ * Child host windows (the MCIWnd video window owned by the video module)
+ * carry their own host procedure `hostWndProc(hwnd, msg, wParam, lParam)` (contract documented in state.ts).
+ * Anything else (0, destroyed window) → 0 without a call, as SendMessage to an invalid window fails.
+ */
 export function hostSend(hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam): number {
     if (hwnd === 0 || hwnd.destroyed) return 0;
     if (hwnd === H.hwnd) return (H.wndProc as WndProc)(hwnd, message, wParam, lParam);
@@ -33,14 +37,16 @@ export function hostSend(hwnd: Hwnd, message: number, wParam: WParam, lParam: LP
     return 0;
 }
 
-// The pump scheduler (winmain.ts) installs H.wake; producers call it after queueing (the scheduler yields to
-// the browser until the next input event or the earliest timer due time).
+/**
+ * The pump scheduler (winmain.ts) installs H.wake; producers call it after queueing (the scheduler yields to
+ * the browser until the next input event or the earliest timer due time).
+ */
 export function wakeHost(): void {
     if (H.wake) H.wake();
 }
 
 // ---- producers ----
-// Posted FIFO: PostMessageA and TranslateMessage's WM_CHAR.
+/** Posted FIFO: PostMessageA and TranslateMessage's WM_CHAR. */
 export function enqueuePosted(hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam): void {
     H.msgQueue.posted.push({
         hwnd, message, wParam, lParam, time: hostTickMs(), x: H.cursorPos.x, y: H.cursorPos.y,
@@ -49,8 +55,11 @@ export function enqueuePosted(hwnd: Hwnd, message: number, wParam: WParam, lPara
     wakeHost();
 }
 
-// Input FIFO, filled by the DOM handlers in input.ts.
-// Step 1: if the last queued input message is WM_MOUSEMOVE, a new WM_MOUSEMOVE replaces it.
+/**
+ * Input FIFO, filled by the DOM handlers in input.ts.
+ *
+ * Step 1: if the last queued input message is WM_MOUSEMOVE, a new WM_MOUSEMOVE replaces it.
+ */
 export function enqueueInput(rec: InputRecord): void {
     const q = H.msgQueue.input;
     rec.time = hostTickMs();                                  // MSG.time = GetTickCount at enqueue
@@ -85,8 +94,12 @@ export function timerKill(hwnd: Hwnd, id: number): boolean {
 export function timersKillWindow(hwnd: Hwnd): void {
     for (const [k, t] of H.timers) if (t.hwnd === hwnd) H.timers.delete(k);
 }
-// Step 2: for each timer with now >= nextDue: ready = true; nextDue = now + period (one pending WM_TIMER at
-// most; expirations during a long handler/Sleep coalesce). Assumption: an approximation of USER32 internals.
+/**
+ * Step 2: for each timer with now >= nextDue: ready = true; nextDue = now + period (one pending WM_TIMER at
+ * most; expirations during a long handler/Sleep coalesce).
+ *
+ * Assumption: an approximation of USER32 internals.
+ */
 function updateTimers(now: number): void {
     for (const t of H.timers.values()) {
         if (((now - t.nextDue) | 0) >= 0) {                   // wrap-safe now >= nextDue on the 32-bit tick
@@ -115,8 +128,10 @@ export function lastRetrievedMessage(): QueuedMessage | null {
     return lastRetrieved;
 }
 
-// Fill a MSG struct (+0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
-// +0x14 POINT pt).
+/**
+ * Fill a MSG struct (+0 hwnd, +4 message, +8 wParam, +0xc lParam, +0x10 time,
+ * +0x14 POINT pt).
+ */
 function fillMsg(msg: WinMsg, hwnd: Hwnd, message: number, wParam: WParam, lParam: LParam, time: number, x: number, y: number): void {
     msg.hwnd = hwnd;
     msg.message = message;
@@ -127,8 +142,12 @@ function fillMsg(msg: WinMsg, hwnd: Hwnd, message: number, wParam: WParam, lPara
     msg.pt.y = y | 0;
 }
 
-// Non-blocking GetMessageA(msg, 0, 0, 0) (steps 1..6). Returns 1 (message filled), 0 (WM_QUIT
-// filled) or -1 (nothing available: the original would block here; the caller yields to the browser).
+/**
+ * Non-blocking GetMessageA(msg, 0, 0, 0) (steps 1..6).
+ *
+ * Returns 1 (message filled), 0 (WM_QUIT
+ * filled) or -1 (nothing available: the original would block here; the caller yields to the browser).
+ */
 export function hostGetMessage(msg: WinMsg): number {
     const q = H.msgQueue;
     const now = hostTickMs();
@@ -170,8 +189,12 @@ export function hostGetMessage(msg: WinMsg): number {
     return -1;                                                // step 7 replaced by the scheduler
 }
 
-// True when hostGetMessage would return a message now (a queued message or a due timer). Runs the same timer
-// update as step 2.
+/**
+ * True when hostGetMessage would return a message now (a queued message or a due timer).
+ *
+ * Runs the same timer
+ * update as step 2.
+ */
 export function hostPeekMessage(): boolean {
     const q = H.msgQueue;
     if (q.posted.length > 0 || q.quitPending || q.input.length > 0) return true;
@@ -180,7 +203,7 @@ export function hostPeekMessage(): boolean {
     return false;
 }
 
-// Milliseconds until the earliest timer falls due (0 if one is ready), or -1 if there is no timer.
+/** Milliseconds until the earliest timer falls due (0 if one is ready), or -1 if there is no timer. */
 export function hostNextTimerDelay(): number {
     const now = hostTickMs();
     let best = -1;

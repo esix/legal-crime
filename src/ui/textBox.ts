@@ -29,7 +29,7 @@ function build(): Box {
     return { el, before: makeElement('span', 'before', el), caret: makeElement('span', 'caret', el), after: makeElement('span', 'after', el) };
 }
 
-// Puts a text box into the frame being drawn.
+/** Puts a text box into the frame being drawn. */
 export function showTextBox(view: TextBoxView): void {
     let box = boxes.find((b) => !isInFrame(b.el));
     if (box === undefined) {
