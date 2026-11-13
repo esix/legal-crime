@@ -62,7 +62,7 @@ export class CMapList {
      * Builds one item per file, named after the file without its last 4 characters (".map"), drops the maps that
      * fail to load, keeps the list sorted by the items' display text (strcmp) and finally selects the first item.
      */
-    scanMapFiles() {
+    scanMapFiles(): 0 | 1 {
       const fileNames = listFiles("Maps", "*.map");
       if (fileNames.length === 0) {
         return 0;

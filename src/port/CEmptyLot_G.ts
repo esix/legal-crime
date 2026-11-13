@@ -8,7 +8,7 @@ import type { CWorld } from "./classes.ts";
 
 export class CEmptyLot_G extends CEmptyLot {
     // Original: sub_420c70 at 0x420c70
-    isSeeThrough() {
+    isSeeThrough(): 0 | 1 {
       return 0;
     }
 

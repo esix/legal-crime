@@ -233,7 +233,7 @@ export class CStartNetScreen {
      * Both are in Pics\: StartNet.bmp becomes backgroundSurface, StartNBu.bmp buttonsSurface, which the three scroll
      * bars get. 0 means a load failed.
      */
-    loadScreenSurfaces() {
+    loadScreenSurfaces(): 0 | 1 {
       // "Pics\StartNet.bmp"
       let surface = loadPictureSurface("Pics\\StartNet.bmp");
       this.backgroundSurface = surface;
@@ -653,7 +653,7 @@ export class CStartNetScreen {
  * A member function of the screen in the original (like CJoinGameScreen.prepareSurfaces); a free function here,
  * called by application/menuScreens.ts and windowMessages.ts.
  */
-export function prepareStartNetScreen(screen: CStartNetScreen) {
+export function prepareStartNetScreen(screen: CStartNetScreen): 0 | 1 {
   const loaded = screen.loadScreenSurfaces();
   // 0 if loaded == 0, else 1
   return loaded === 0 ? 0 : 1;

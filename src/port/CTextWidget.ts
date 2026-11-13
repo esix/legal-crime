@@ -92,7 +92,7 @@ export class CTextWidget extends CTextWidgetBase {
     // Original: sub_406470 at 0x406470
     // Key input. keyFlags bit KEY_EXTENDED_FLAG marks an extended key (left/right arrow). Tab moves the focus to
     // nextWidget, KEY_PREV_FIELD to prevWidget. Returns 1 after an extended key, else 0.
-    handleKey(keyCode: number, keyFlags: number) {
+    handleKey(keyCode: number, keyFlags: number): 0 | 1 {
         const font = G.app.getFont(this.fontIndex);
         let text = this.text || "";
         if ((keyFlags & KEY_EXTENDED_FLAG) !== 0) {

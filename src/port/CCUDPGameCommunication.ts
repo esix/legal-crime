@@ -580,7 +580,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_459e06 at 0x459e06
     // Under the mutex, wraps the packet in a new CPacketAck and broadcasts it. Returns 1, or 0 if the lock failed.
-    sendPacket(packet: CPacket) {
+    sendPacket(packet: CPacket): 0 | 1 {
       if (this.lock() === 0) {
         return 0;
       }
@@ -719,7 +719,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_458b50 at 0x458b50
     /** Waits up to 2500 ms for the comm mutex; returns 1 if acquired, else 0. */
-    lock() {
+    lock(): 0 | 1 {
       let result = this.mutex;
       if (result !== 0) {
         result = WaitForSingleObject(result, MUTEX_WAIT_MS);
@@ -1142,7 +1142,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
      * Datagram: [dword sequence][byte player id][dword ack number][payload]. Returns 0 if sendto returned <= 0.
      * Traffic to other players adds (length + 0x1d) to bytesSent and counts in packetsSent.
      */
-    transmitPacketToSlot(packet: CPacketAck, slot: CNetPlayerSlot) {
+    transmitPacketToSlot(packet: CPacketAck, slot: CNetPlayerSlot): 0 | 1 {
       // written at mixed widths as raw bytes
       const sendBuf = new Uint8Array(0x10c);
       wr32(sendBuf, 0, packet.getSequence());

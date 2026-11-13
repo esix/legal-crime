@@ -371,7 +371,7 @@ export class CGameScreen {
      * The surface is 200 x 200 (minimapSurface); the first object is the first of WORLD_LIST.LOCAL_BUILDINGS (or of
      * LOCAL_CHARACTERS); it also starts the game. 0 means failure.
      */
-    startScreen(display: Display) {
+    startScreen(display: Display): 0 | 1 {
       this.minimapSurface = display.createSurface(200, 200);
       if (this.loadScreenResources() === 0) {
         return 0;
@@ -405,7 +405,7 @@ export class CGameScreen {
      * Game-screen loader: loads the GameBack/GameButt/Blood/Menu surfaces, clears the minimap surface, loads
      * Chicago.tile and builds colorTable and G.minimapFrameColor/G.fogColor.
      */
-    loadScreenResources() {
+    loadScreenResources(): 0 | 1 {
         let loadedSurf = loadPictureSurface("Pics\\GameBack.bmp");
         this.backSurface = loadedSurf;
         if (loadedSurf === 0) {

@@ -41,7 +41,7 @@ const NO_DIRECTION = 5;
 
 // Original: sub_427be3 at 0x427be3
 /** Returns 1 if the cell is in bounds and its grid object lets mover enter, else 0. */
-function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: PackedPos) {
+function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: PackedPos): 0 | 1 {
     if (world.isCellInMapBounds(packedCell) !== 0) {
         const cellObj = world.getStaticObjectAt(packedCell);
         if (cellObj.canBeEnteredBy(mover) !== 0) {
@@ -53,7 +53,7 @@ function canObjectEnterCell(world: CWorld, mover: CMobileObject, packedCell: Pac
 
 // Original: sub_427c58 at 0x427c58
 /** Returns whether mover can enter the cell one step from its position in direction. */
-function canObjectStepInDirection(world: CWorld, mover: CMobileObject, direction: number) {
+function canObjectStepInDirection(world: CWorld, mover: CMobileObject, direction: number): 0 | 1 {
     const pos = mover.getPosition();
     const nextPos = stepCellInDirection(pos, direction);
     return canObjectEnterCell(world, mover, nextPos);

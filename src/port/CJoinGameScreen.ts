@@ -117,7 +117,7 @@ export class CJoinGameScreen {
 
     // Original: sub_417b13 at 0x417b13
     /** Loads JoinGame.bmp and JoinGaBu.bmp surfaces and hands buttons to the scroll bar; 1 on success. */
-    loadScreenSurfaces() {
+    loadScreenSurfaces(): 0 | 1 {
       // "Pics\JoinGame.bmp"
       let surf = loadPictureSurface("Pics\\JoinGame.bmp");
       this.backgroundSurface = surf;
@@ -373,7 +373,7 @@ export class CJoinGameScreen {
 
     // Original: sub_417ac0 at 0x417ac0
     /** Touches the primary surface and loads screen surfaces; returns 1 on success, else 0. */
-    prepareSurfaces() {
+    prepareSurfaces(): 0 | 1 {
       const loaded = this.loadScreenSurfaces();
       return loaded === 0 ? 0 : 1;
     }

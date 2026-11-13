@@ -75,7 +75,7 @@ export class CCommand extends CFactoryObject {
     paramCount = 0;                  // +0x24 int16
 
     // Original: sub_424280 at 0x424280
-    executesImmediately() {
+    executesImmediately(): 0 | 1 {
       return 0;
     }
 
@@ -154,7 +154,7 @@ export class CCommand extends CFactoryObject {
     // Original: sub_426da4 at 0x426da4
     // Checks that the issuing player is alive, every actor is alive and owned by that player, and every target is
     // alive. Returns 1 if valid, else 0.
-    validateCommand() {
+    validateCommand(): 0 | 1 {
       const player = this.world.getObjectById(this.issuingPlayerId) as CPlayer | 0;
       if (!player) {
         return 0;

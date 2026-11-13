@@ -122,14 +122,14 @@ export class CAllyWindow {
 
     // Original: sub_45b9d4 at 0x45b9d4
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow() {
+    openWindow(): 0 | 1 {
       const loaded = this.loadSurface();
       return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_45ba00 at 0x45ba00
     /** Loads Pics\AllyWin.bmp; returns 1, or 0 on failure. */
-    loadSurface() {
+    loadSurface(): 0 | 1 {
       const surf = loadPictureSurface("Pics\\AllyWin.bmp");
       this.surface = surf;
       if (surf === 0) {

@@ -464,7 +464,7 @@ export class CDatagram extends CRefItem {
      * The message must also be at least 0x1e bytes long; the 16 host name bytes are compared with hostName, and the
      * port is the signed low word.
      */
-    matchesGameHostKey(sessionId: number, hostName: string, port: number) {
+    matchesGameHostKey(sessionId: number, hostName: string, port: number): 0 | 1 {
       if (this.payloadLength < 0x1e) {
         return 0;
       }

@@ -40,7 +40,7 @@ import type { CWorld } from "../classes.ts";
  *
  * The visibility buffer is (2r+1)^2 bytes; cell (dx, dy) is at (dy+r)*(2r+1) + dx + r.
  */
-function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter: PackedPos, dx: number, dy: number, radius: number) {
+function isVisibilityCellLit(world: CWorld, visBuffer: Uint8Array, packedCenter: PackedPos, dx: number, dy: number, radius: number): 0 | 1 {
     const rad = int16(radius);
     let bufIdx = int16(dy);
     bufIdx = (bufIdx + rad) | 0;

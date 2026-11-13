@@ -216,7 +216,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4308f0 at 0x4308f0
     /** True if the player owns any unit that is not a money collector. */
-    hasGangsters() {
+    hasGangsters(): 0 | 1 {
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = list.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
@@ -235,7 +235,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_430951 at 0x430951
     /** True if cash minus amount stays at or above -CREDIT_LIMIT. */
-    canAfford(amount: number) {
+    canAfford(amount: number): 0 | 1 {
       let balance = (this.cash - amount) | 0;
       if (balance >= 0) {
         return 1;
@@ -328,7 +328,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_4310f6 at 0x4310f6
     /** If requirements met, subtract the action's favour-point cost and return 1; else 0. */
-    spendFavoursFor(actionId: number) {
+    spendFavoursFor(actionId: number): 0 | 1 {
       if (this.hasFavoursFor(actionId) !== 0) {
         const cost = fromDouble(FAVOUR_ACTIONS[actionId].points);
         const body = FAVOUR_ACTIONS[actionId].body;   // the bribed body, 1..4
@@ -402,7 +402,7 @@ export class CPlayer extends CGameObject {
      * Slum value tier 0 and ILLEGAL_KIND.SUPPORT need no favour. Any other type needs its PERMIT_FAVOURS rung, and
      * DISTRICT_CLASS.ANY has none, so a type of kind 1..4 with ANY is always refused.
      */
-    canOpenBusiness(businessType: number) {
+    canOpenBusiness(businessType: number): 0 | 1 {
       const districtClass = BUSINESS_TYPES[businessType].districtClass;
       if (districtClass === DISTRICT_CLASS.SLUM && getBusinessValueTier(businessType) === 0) {
         return 1;                           // slum tier 0 needs no favour
@@ -592,7 +592,7 @@ export class CPlayer extends CGameObject {
      *
      * now < rumourStartTime + RUMOUR_WEEKS weeks (signed).
      */
-    isRumourActive() {
+    isRumourActive(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const weekMinutes = getMinutesPerWeek();
       const endTime = (this.rumourStartTime + RUMOUR_WEEKS * weekMinutes) | 0;
@@ -605,7 +605,7 @@ export class CPlayer extends CGameObject {
      *
      * now < investigationStartTime + INVESTIGATION_WEEKS weeks (signed).
      */
-    isInvestigationActive() {
+    isInvestigationActive(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const weekMinutes = getMinutesPerWeek();
       const endTime = (this.investigationStartTime + INVESTIGATION_WEEKS * weekMinutes) | 0;
@@ -618,7 +618,7 @@ export class CPlayer extends CGameObject {
      *
      * now < fbiRaidStartTime + FBI_RAID_HOURS (signed).
      */
-    isFbiRaidActive() {
+    isFbiRaidActive(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       let raidEnd = Math.imul(getMinutesPerHour(), FBI_RAID_HOURS);
       raidEnd = (raidEnd + this.fbiRaidStartTime) | 0;
@@ -806,7 +806,7 @@ export class CPlayer extends CGameObject {
 
     // Original: sub_432bf0 at 0x432bf0
     /** Always returns 1. */
-    isPlayer() {
+    isPlayer(): 0 | 1 {
       return 1;
     }
 

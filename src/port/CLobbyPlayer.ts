@@ -86,7 +86,7 @@ export class CLobbyPlayer extends CRefItem {
      * Decodes the packet; when it succeeds and its player key matches playerKey, refreshes the item (present mark,
      * name, info text), deletes the packet and returns 1. Otherwise returns 0 and the packet is not deleted.
      */
-    updateFromPacket(packet: CDatagram) {
+    updateFromPacket(packet: CDatagram): 0 | 1 {
         const info = packet.readLobbyPlayer();
         if (info === null) {
             return 0;

@@ -166,7 +166,7 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_424040 at 0x424040
-    isInRangeOfCell(cellPos: PackedPos) {
+    isInRangeOfCell(cellPos: PackedPos): 0 | 1 {
       return 0;
     }
 
@@ -177,12 +177,12 @@ export abstract class CMobileObject extends CMapObject {
     }
 
     // Original: sub_4240b0 at 0x4240b0
-    isMobileObject() {
+    isMobileObject(): 0 | 1 {
       return 1;
     }
 
     // Original: sub_424100 at 0x424100
-    shouldFlashOnMinimap() {
+    shouldFlashOnMinimap(): number {
       return this.isInCombat();
     }
 

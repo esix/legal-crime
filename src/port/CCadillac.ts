@@ -55,7 +55,7 @@ export class CCadillac extends CCharacter {
     passengers: (CCharacter | 0)[] = new Array(4).fill(0);   // +0xfc ptr[4]
     // Original: sub_42ee30 at 0x42ee30
     /** 1 if candidate has same owner, is not a car, and a seat is free. */
-    canBoard(passenger: CCharacter) {
+    canBoard(passenger: CCharacter): 0 | 1 {
       const passengerOwner = passenger.getOwner();
       const myOwner = this.getOwner();
       if (passengerOwner !== myOwner) {
@@ -78,7 +78,7 @@ export class CCadillac extends CCharacter {
      *
      * Returns 1 if the passenger was taken in.
      */
-    boardPassenger(passenger: CCharacter) {
+    boardPassenger(passenger: CCharacter): 0 | 1 {
       if (this.canBoard(passenger) === 0) {
         return 0;
       }
@@ -152,7 +152,7 @@ export class CCadillac extends CCharacter {
     // Original: sub_42f1d3 at 0x42f1d3
     // Returns 1 when the car belongs to the local player, is alive and the command is GO_TO, or UNLOAD with
     // passengers aboard.
-    canExecuteCommand(commandId: number) {
+    canExecuteCommand(commandId: number): 0 | 1 {
       if (!this.isOwnedByLocalPlayer()) {
         return 0;
       }
@@ -172,7 +172,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f220 at 0x42f220
     // Same logic as canExecuteCommand (separate code in the original).
-    hasCommandButton(commandId: number) {
+    hasCommandButton(commandId: number): 0 | 1 {
       if (!this.isOwnedByLocalPlayer()) {
         return 0;
       }
@@ -289,7 +289,7 @@ export class CCadillac extends CCharacter {
 
     // Original: sub_42f4e0 at 0x42f4e0
     // Returns 1 if any live passenger is in combat, otherwise the CCharacter result.
-    isInCombat() {
+    isInCombat(): 0 | 1 {
       for (let slot = 0; slot < CADILLAC_SEATS; slot++) {
         const passenger = this.passengers[slot];
         if (!passenger) continue;

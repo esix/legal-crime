@@ -82,7 +82,7 @@ export class CLicenceScreen {
 
     // Original: sub_45c920 at 0x45c920
     /** Loads the licence screen surfaces; returns 1 on success, 0 on failure. */
-    openScreen() {
+    openScreen(): 0 | 1 {
       const loaded = this.loadSurfaces();
       return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
@@ -93,7 +93,7 @@ export class CLicenceScreen {
      *
      * Both are in Pics\: Licence.bmp becomes backgroundSurface, LicencB.bmp buttonSurface. 0 means a load failed.
      */
-    loadSurfaces() {
+    loadSurfaces(): 0 | 1 {
       let surf = loadPictureSurface("Pics\\Licence.bmp");
       this.backgroundSurface = surf;
       if (surf === 0) {

@@ -10,7 +10,7 @@ import type { CMobileObject, CWorld } from "./classes.ts";
 export class CEmptyLot_I extends CEmptyLot {
     // Original: sub_420c80 at 0x420c80
     // Always 1; the unit is not looked at.
-    canBeEnteredBy(mobile: CMobileObject) {
+    canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       return 1;
     }
 

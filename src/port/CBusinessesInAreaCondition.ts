@@ -26,7 +26,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
     // illegalKind (or is not LEGAL when illegalKind == ANY_ILLEGAL_KIND) and whose position lies inside the box
     // [x(boxMin)..x(boxMax)] x [y(boxMin)..y(boxMax)] (signed words). Returns 1 once the count reaches
     // requiredCount, else 0.
-    isEpisodeEndMet(world: CWorld) {
+    isEpisodeEndMet(world: CWorld): 0 | 1 {
       let count = 0;
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
       let obj = objList.seek(LIST_OP.FIRST, 0);
@@ -70,7 +70,7 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
 
     // Original: sub_463db8 at 0x463db8
     // Returns this.player == player.
-    isVictoryFor(player: CPlayer | 0) {
+    isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player === player) {
         return 1;
       }

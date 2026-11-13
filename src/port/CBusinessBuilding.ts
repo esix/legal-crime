@@ -571,12 +571,12 @@ export class CBusinessBuilding extends CStaticObject {
      * Always 0. CCop.scanSurroundings asks it about each owned illegal business in range before reporting the business
      * (COP_REPORT.SAW_RACKET), so cops never report a racket. (No cop is ever created anyway: see CPoliceStation.)
      */
-    isReportableToCops() {
+    isReportableToCops(): 0 | 1 {
       return 0;
     }
 
     // Original: sub_422e57 at 0x422e57
-    canBeEnteredBy(mobile: CMobileObject) {
+    canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       return 0;
     }
 
@@ -621,7 +621,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     /** A capture attempt by attacker: 1 if not capturable or captured, else 0 (business/capture.ts). */
-    attemptCapture(attacker: CCharacter, attemptCount: number) { return attemptBusinessCapture(this, attacker, attemptCount); }
+    attemptCapture(attacker: CCharacter, attemptCount: number): 0 | 1 { return attemptBusinessCapture(this, attacker, attemptCount); }
 
     // Original: sub_4234a3 at 0x4234a3
     // BUSINESS_TYPES maxHitPoints.
@@ -734,7 +734,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4237b0 at 0x4237b0
     // Returns 1 iff lastDamageTime + one game hour >= now (unsigned).
-    isInCombat() {
+    isInCombat(): 0 | 1 {
       const interval = getMinutesPerHour();
       const expiry = addGameTime(this.lastDamageTime.value, interval);
       const now = this.world.getGameTimeValue();
@@ -750,7 +750,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_423840 at 0x423840
     /** True when the business type's illegal kind is nonzero. */
-    isIllegal() {
+    isIllegal(): 0 | 1 {
       return BUSINESS_TYPES[this.businessType].illegalKind >= 1 ? 1 : 0;
     }
 
@@ -822,7 +822,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423990 at 0x423990
-    isInRangeOfCell(cellPos: PackedPos) {
+    isInRangeOfCell(cellPos: PackedPos): 0 | 1 {
       return 1;
     }
 
@@ -837,7 +837,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_4239e0 at 0x4239e0
-    shouldFlashOnMinimap() {
+    shouldFlashOnMinimap(): 0 | 1 {
       return this.isInCombat();
     }
 
@@ -847,7 +847,7 @@ export class CBusinessBuilding extends CStaticObject {
     }
 
     // Original: sub_423a10 at 0x423a10
-    isSeeThrough() {
+    isSeeThrough(): 0 | 1 {
       return 0;
     }
 

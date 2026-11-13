@@ -152,7 +152,7 @@ export class CGameEndScreen {
      * A single-player win advances the config's current episode (and the highest episode) and writes the config file.
      * Returns 1 after playing WinEffect.wav or LoseEffect.wav, or 0 when loadSurfaces returned 0.
      */
-    openScreen() {
+    openScreen(): 0 | 1 {
       if (G.app.isGameWon() !== 0) {
         setCdMusicMode(MUSIC_MODE.VICTORY, 1);
         if (G.app.getCommObject() === 0) {
@@ -187,7 +187,7 @@ export class CGameEndScreen {
      *
      * They go into backgroundSurface / buttonSurface / animSurface.
      */
-    loadSurfaces() {
+    loadSurfaces(): 0 | 1 {
       if (G.app.isGameWon() !== 0) {
         this.backgroundSurface = loadPictureSurface("Pics\\GameWin.bmp");
       } else {

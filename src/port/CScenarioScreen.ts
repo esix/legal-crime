@@ -119,7 +119,7 @@ export class CScenarioScreen {
      *
      * The maps are Maps\*.map.
      */
-    openScreen() {
+    openScreen(): 0 | 1 {
       let res = this.mapList.scanMapFiles();
       if (res === 0) {
         appendErrorLog("Scenarion map list loading failed!", 480);
@@ -165,7 +165,7 @@ export class CScenarioScreen {
      * Loads Pics\ScenDisp.bmp into backgroundSurface and Pics\ScenDiBu.bmp into buttonSurface. Returns 1, or 0 on
      * failure.
      */
-    loadScenarioSurfaces() {
+    loadScenarioSurfaces(): 0 | 1 {
       let surf = loadPictureSurface("Pics\\ScenDisp.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {

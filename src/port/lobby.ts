@@ -152,7 +152,7 @@ export function iterateChatLines(chatList: CList<CLobbyChatLine>, first: number)
 
 // Original: sub_45f935 at 0x45f935
 /** Returns 1 if a chat item with the given message id is already in the list. */
-export function hasChatMessageId(chatList: CList<CLobbyChatLine>, messageId: number): number {
+export function hasChatMessageId(chatList: CList<CLobbyChatLine>, messageId: number): 0 | 1 {
     let item = iterateChatLines(chatList, 1);
     while (item !== 0) {
         if (item.getMessageId() === messageId) {

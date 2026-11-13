@@ -115,14 +115,14 @@ export class CMessageSendWindow {
 
     // Original: sub_45d330 at 0x45d330
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow() {
+    openWindow(): 0 | 1 {
       const loaded = this.loadSurface();
       return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_45d356 at 0x45d356
     /** Loads Pics\MessSend.bmp; returns 1, or 0 on failure. */
-    loadSurface() {
+    loadSurface(): 0 | 1 {
       const surf = loadPictureSurface("Pics\\MessSend.bmp");
       this.surface = surf;
       if (surf === 0) {

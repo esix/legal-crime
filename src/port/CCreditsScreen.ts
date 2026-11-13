@@ -61,7 +61,7 @@ export class CCreditsScreen {
 
     // Original: sub_4073f7 at 0x4073f7
     /** Loads the credits bitmaps; returns 1 on success, 0 on failure. */
-    openScreen() {
+    openScreen(): 0 | 1 {
       const loaded = this.loadSurfaces();
       return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
@@ -72,7 +72,7 @@ export class CCreditsScreen {
      *
      * Both are in Pics\; 0 means a load failed.
      */
-    loadSurfaces() {
+    loadSurfaces(): 0 | 1 {
       let surf = loadPictureSurface("Pics\\Credit.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {

@@ -101,14 +101,14 @@ export class CMoneyWindow {
 
     // Original: sub_462b60 at 0x462b60
     /** Prepares the window by loading its bitmap; returns 1 on success, 0 on failure. */
-    openWindow() {
+    openWindow(): 0 | 1 {
       const loaded = this.loadSurface();
       return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_462b86 at 0x462b86
     /** Loads Pics\MoneyWin.bmp and gives it to the slider; returns 1 or 0. */
-    loadSurface() {
+    loadSurface(): 0 | 1 {
       const loadedSurf = loadPictureSurface("Pics\\MoneyWin.bmp");
       this.surface = loadedSurf;
       if (loadedSurf === 0) {

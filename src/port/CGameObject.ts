@@ -170,7 +170,7 @@ export class CGameObject {
 
     // Original: sub_402900 at 0x402900
     /** Asked before freeing a purged object; nonzero allows deletion. */
-    canBeDeleted() {
+    canBeDeleted(): 0 | 1 {
         return 1;
     }
 

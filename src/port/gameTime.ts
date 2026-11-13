@@ -73,7 +73,7 @@ export function getMinutesPerWeekIndirect(): number {
 
 // Original: sub_432dc0 at 0x432dc0
 /** Returns 1 if the two time dwords are equal, else 0. */
-export function isGameTimeEqual(firstTime: number, secondTime: number): number {
+export function isGameTimeEqual(firstTime: number, secondTime: number): 0 | 1 {
     if (firstTime === secondTime) {
         return 1;
     }

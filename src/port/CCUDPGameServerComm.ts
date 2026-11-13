@@ -344,7 +344,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      * 0xffffffff), id 0 and ack receiveSequence, and appends it to sendQueue. Returns 1, or 0 if the mutex was not
      * acquired.
      */
-    sendPacket(packet: CPacket) {
+    sendPacket(packet: CPacket): 0 | 1 {
       const locked = this.lock();
       if (locked === 0) {
         return 0;
@@ -539,7 +539,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      *
      * Returns 1 if the mutex exists and WaitForSingleObject returns WAIT_OBJECT_0 (0), else 0.
      */
-    lock() {
+    lock(): 0 | 1 {
       let result = this.mutex;
       if (result !== 0) {
         result = WaitForSingleObject(result, MUTEX_WAIT_MS);
@@ -595,7 +595,7 @@ export class CCUDPGameServerComm implements GameCommunication {
      * Builds the datagram [htonl(seq) dword, id byte, htonl(ack) dword, payload] in a stack buffer and sendto()s it to
      * serverAddress. On success stamps the packet's send time and returns 1, else 0.
      */
-    transmitToServer(packet: CPacketAck) {
+    transmitToServer(packet: CPacketAck): 0 | 1 {
       const sendBuf = new Uint8Array(0x10c);
       let value = packet.getSequence();
       value = htonl(value);

@@ -86,7 +86,7 @@ export class CGameSetupPlayer extends CRefItem {
      *
      * The match is the packet's number field against playerId. Returns 1 then, else 0.
      */
-    updateFromPacket(packet: CPacket) {
+    updateFromPacket(packet: CPacket): 0 | 1 {
       // isForPlayer reads only the low word of the id
       const matches = packet.isForPlayer(this.playerId);
       if (matches === 0) {

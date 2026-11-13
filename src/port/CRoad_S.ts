@@ -10,12 +10,12 @@ import type { CCharacter, CMobileObject, CWorld } from "./classes.ts";
 // vtable 0x47d230
 export class CRoad_S extends CRoad {
     // Original: sub_420c60 at 0x420c60
-    isRestrictedRoad() {
+    isRestrictedRoad(): 0 | 1 {
       return 1;
     }
 
     // Original: sub_432e80 at 0x432e80
-    canBeEnteredBy(mobile: CMobileObject) {
+    canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       if (mobile.getKind() === KIND.CHARACTER) {
         if ((mobile as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {   // KIND.CHARACTER is a CCharacter
           return 0;

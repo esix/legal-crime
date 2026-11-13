@@ -66,13 +66,13 @@ export function isSequenceAtOrBefore(sequence: number, reference: number): numbe
  *
  * Unsigned on purpose, as isSequenceAtOrBefore.
  */
-export function isSequenceBefore(sequence: number, reference: number): number {
+export function isSequenceBefore(sequence: number, reference: number): 0 | 1 {
   return ult(sequence, reference) ? 1 : 0;
 }
 
 // Original: sub_465186 at 0x465186
 /** Returns 1 when sequence == previous + 1 (or 0 after -2), else 0. */
-export function isSequenceSuccessor(sequence: number, previous: number): number {
+export function isSequenceSuccessor(sequence: number, previous: number): 0 | 1 {
   if (sequence === 0 && (previous | 0) === -2) {
     return 1;
   }

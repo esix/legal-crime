@@ -303,7 +303,7 @@ export function tryJoinByAddress(app: CApp): void {
  * screen, copy hostAddress to this.hostAddress, comm object connected to (hostAddress, NET_PORT.GAME).
  * Returns 1 on success, else 0.
  */
-export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0) {
+export function startNetworkFromCommandLine(app: CApp, hostAddress: string | 0): 0 | 1 {
     let msgBuf = "";
     if (app.listCommunication === 0) {
         const listComm = new CCListCommunication().initListCommunication(NET_PORT.DISCOVERY_SERVER);

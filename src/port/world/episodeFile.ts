@@ -36,7 +36,7 @@ const VCOND_TYPE = {
  *
  * The second argument is never read. The episode file names are EPISODE_FILE_NAMES.
  */
-export function loadEpisode(world: CWorld, episode: number, unused: string | 0) {
+export function loadEpisode(world: CWorld, episode: number, unused: string | 0): 0 | 1 {
     world.isRandomStart = 0;
     const epIndex = int16(episode);
     world.episodeIndex = epIndex;
@@ -96,7 +96,7 @@ function failParse(reader: EpisodeReader, message: string, lineNumber: number) {
  * Original bug: a field a scan leaves unassigned is stack garbage in the original; it reads as 0 here. Every scan of
  * every shipped episode file assigns all its fields.
  */
-function parseEpisodeFile(world: CWorld, fileName: string) {
+function parseEpisodeFile(world: CWorld, fileName: string): 0 | 1 {
     const epFile = TextFile.open(fileName);
     if (epFile === null) {
         appendErrorLog("Couldn't open episode file.", 38);

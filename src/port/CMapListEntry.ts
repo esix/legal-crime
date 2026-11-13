@@ -56,7 +56,7 @@ export class CMapListEntry extends CRefItem {
      * The map is loaded into a temporary CMapSetupControl; the text is string-table group 0x24, index 0, formatted into
      * displayText. The path is built in displayText, so it stays there when the map does not load.
      */
-    loadMapInfo() {
+    loadMapInfo(): 0 | 1 {
       const mapCtl = new CMapSetupControl().initMapSetupControlDefault();
       this.displayText = format("Maps\\%s.map", this.mapName);
       if (mapCtl.loadMapFile(this.displayText) === 0) {

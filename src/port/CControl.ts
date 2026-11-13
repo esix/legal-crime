@@ -6,7 +6,7 @@ import { CFactoryObject } from "./classes.ts";
 
 export class CControl extends CFactoryObject {
     // Original: sub_403440 at 0x403440
-    executesImmediately() {
+    executesImmediately(): 0 | 1 {
       return 1;
     }
 

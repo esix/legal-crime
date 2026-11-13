@@ -13,7 +13,7 @@ export class CGameInput_File extends CGameInput {
     fileName = "";   // +0x10 int8[32]
     endRead(..._args: unknown[]) { return deadCode('CGameInput_File.endRead'); }   // Original: sub_404da7 (dead code, not ported)
 
-    beginRead(..._args: unknown[]) { return deadCode('CGameInput_File.beginRead'); }   // Original: sub_404d01 (dead code, not ported)
+    beginRead(..._args: unknown[]): 0 | 1 { return deadCode('CGameInput_File.beginRead'); }   // Original: sub_404d01 (dead code, not ported)
 
     readInt16(..._args: unknown[]) { return deadCode('CGameInput_File.readInt16'); }   // Original: sub_404e23 (dead code, not ported)
 

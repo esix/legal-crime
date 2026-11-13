@@ -18,7 +18,7 @@ import { readTickCount } from "./gameTime.ts";
 
 // Original: sub_408bb2 at 0x408bb2
 /** Decrements the global countdown; on expiry reloads it from tick count % 100 and returns 1. */
-export function tickRandomCountdown(): number {
+export function tickRandomCountdown(): 0 | 1 {
     G.randomCountdown = (G.randomCountdown - 1) | 0;
     if (G.randomCountdown < 1) {
         const ticks = readTickCount() | 0;

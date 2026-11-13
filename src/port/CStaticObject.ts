@@ -90,7 +90,7 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_402c10 at 0x402c10
     /** Whether a mobile may be placed/enter this cell (roads: no blocking live occupant). */
-    canBeEnteredBy(mobile: CMobileObject) {
+    canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       return 0;
     }
 
@@ -102,13 +102,13 @@ export abstract class CStaticObject extends CMapObject {
 
     // Original: sub_402c30 at 0x402c30
     /** One capture attempt by a unit; returns 1 when done (captured or not capturable). */
-    attemptCapture(attacker: CCharacter, attemptCount: number) {
+    attemptCapture(attacker: CCharacter, attemptCount: number): 0 | 1 {
       return 1;
     }
 
     // Original: sub_402c90 at 0x402c90
     /** Whether the cell does not block line of sight (1 default, 0 for buildings). */
-    isSeeThrough() {
+    isSeeThrough(): 0 | 1 {
       return 1;
     }
 
@@ -321,7 +321,7 @@ export abstract class CStaticObject extends CMapObject {
     }
 
     // Original: sub_4029c0 at 0x4029c0
-    isStaticObject() {
+    isStaticObject(): 0 | 1 {
       return 1;
     }
 

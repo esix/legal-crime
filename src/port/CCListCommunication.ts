@@ -504,7 +504,7 @@ export class CCListCommunication {
      *
      * Returns 0 also when there is no mutex.
      */
-    lockQueues() {
+    lockQueues(): 0 | 1 {
       const mutex = this.queueMutex;
       if (mutex !== 0) {
         if (WaitForSingleObject(mutex, MUTEX_WAIT_MS) === 0) {
@@ -768,7 +768,7 @@ export class CCListCommunication {
 
     // Sends the whole message to address `to` with sendto: 1 when sendto reports the message's length, else 0. (Not
     // an original function: the step every destination of the three send methods below repeats.)
-    sendWhole(message: CDatagram, to: SockAddrIn) {
+    sendWhole(message: CDatagram, to: SockAddrIn): 0 | 1 {
       const len = message.getPayloadLength();
       const buf = message.getPayloadBytes();
       const sent = sendto(this.socket, buf, len, 0, to, 0x10);
@@ -786,7 +786,7 @@ export class CCListCommunication {
      * (only the first one when firstOnly != 0). Returns 1 when every sendto sent the whole message (or nothing was
      * sent), else 0.
      */
-    sendToListServers(message: CDatagram, firstOnly: number) {
+    sendToListServers(message: CDatagram, firstOnly: number): 0 | 1 {
       const storedAddr = new SockAddrIn();
       const type = message.getMessageType();
       if (type === DATAGRAM_TYPE.JOIN_REQUEST || type === DATAGRAM_TYPE.UNUSED_2 || type === DATAGRAM_TYPE.UNUSED_3 ||
@@ -829,7 +829,7 @@ export class CCListCommunication {
      * licenceServerAddress, anything else to the local list server's address if its port is nonzero. Returns 1 when the
      * whole message was sent (or nothing was sent), else 0.
      */
-    sendToLocalListServer(message: CDatagram, unused1: number) {
+    sendToLocalListServer(message: CDatagram, unused1: number): 0 | 1 {
       const addr = new SockAddrIn();
       const type = message.getMessageType();
       if (type === DATAGRAM_TYPE.LOBBY_JOIN || type === DATAGRAM_TYPE.LOBBY_LEAVE ||
@@ -974,7 +974,7 @@ export class CCListCommunication {
      *
      * Returns 0 without inserting if the lock could not be taken.
      */
-    queueOutgoingMessage(message: CDatagram) {
+    queueOutgoingMessage(message: CDatagram): 0 | 1 {
       if (this.lockQueues() === 0) {
         return 0;
       }

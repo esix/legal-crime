@@ -44,7 +44,7 @@ export class CTickerText extends CRefItem {
 
     // Original: sub_45c2f8 at 0x45c2f8
     /** Returns 1 if the record's extracted text equals this message, else 0. */
-    matchesRecord(record: CDatagram) {
+    matchesRecord(record: CDatagram): 0 | 1 {
       const text = record.readTickerMessage();
       if (text !== null && text === this.messageText) {
         return 1;

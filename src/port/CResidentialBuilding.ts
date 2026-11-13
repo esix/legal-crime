@@ -155,13 +155,13 @@ export class CResidentialBuilding extends CStaticObject {
     }
 
     // Original: sub_402c40 at 0x402c40
-    isSeeThrough() {
+    isSeeThrough(): 0 | 1 {
       return 0;
     }
 
     // Original: sub_4025d0 at 0x4025d0
     /** Whether residents may spend at the given business (always 1). */
-    canShopAt(business: CStaticObject) {
+    canShopAt(business: CStaticObject): 0 | 1 {
       return 1;
     }
 

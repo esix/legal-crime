@@ -211,7 +211,7 @@ export class CBlockBase extends CStaticObject {
      *
      * Returns 1 if brownoutUntil <= now (unsigned).
      */
-    isBrownoutOver() {
+    isBrownoutOver(): 0 | 1 {
       const brownoutEnd = this.brownoutUntil.getValue();
       const now = this.world.getGameTimeValue();
       if ((brownoutEnd >>> 0) <= (now >>> 0)) {

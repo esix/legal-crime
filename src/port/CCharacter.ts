@@ -394,7 +394,7 @@ export class CCharacter extends CMobileObject {
      * A disguised unit is visible only within RECENT_SHOT_HOURS of its last shot; a UNIT_TYPE.HITMAN is always
      * treated that way. (The original takes an observer argument that it never reads.)
      */
-    isRevealed() {
+    isRevealed(): 0 | 1 {
       if (this.unitType === UNIT_TYPE.HITMAN) {
         // fired within the last RECENT_SHOT_HOURS
         const now = this.world.getGameTimeValue();
@@ -419,7 +419,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42b6f0 at 0x42b6f0
     /** Returns 1 if another object in the cell is in combat (isInCombat). */
-    isCombatInCell(cellObject: CStaticObject) {
+    isCombatInCell(cellObject: CStaticObject): 0 | 1 {
       const list = cellObject.getOccupantList();
       let unit = list.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
@@ -437,7 +437,7 @@ export class CCharacter extends CMobileObject {
     }
 
     /** 1 if the target is in the vision mask, within the type's range and alive (character/combat.ts). */
-    isTargetInRange(target: CMapObject | 0) { return combat.isTargetInRange(this, target); }
+    isTargetInRange(target: CMapObject | 0): 0 | 1 { return combat.isTargetInRange(this, target); }
 
     /** Death: sound, carried money to the killer's owner, the death animation (character/combat.ts). */
     onDestroyed(killer: CMapObject | 0): void { combat.onDestroyed(this, killer); }
@@ -471,7 +471,7 @@ export class CCharacter extends CMobileObject {
     issueHudCommand(commandId: number) { commands.issueHudCommand(this, commandId); }
 
     /** 1 if the cell holds an HQ, business or unit of another owner, allied or not (character/commands.ts). */
-    isEnemyAt(pos: PackedPos) { return commands.isEnemyAt(this, pos); }
+    isEnemyAt(pos: PackedPos): 0 | 1 { return commands.isEnemyAt(this, pos); }
 
     /** Runs an armed HUD command at a map cell (character/commands.ts). */
     issueHudCommandAtCell(commandId: number, cellPos: PackedPos) { commands.issueHudCommandAtCell(this, commandId, cellPos); }
@@ -524,14 +524,14 @@ export class CCharacter extends CMobileObject {
     }
 
     /** Returns 1 if the given command id may be executed by this unit now (character/commands.ts). */
-    canExecuteCommand(commandId: number) { return commands.canExecuteCommand(this, commandId); }
+    canExecuteCommand(commandId: number): 0 | 1 { return commands.canExecuteCommand(this, commandId); }
 
     /** Returns 1 if the command panel shows the button for this command id (character/commands.ts). */
-    hasCommandButton(commandId: number) { return commands.hasCommandButton(this, commandId); }
+    hasCommandButton(commandId: number): 0 | 1 { return commands.hasCommandButton(this, commandId); }
 
     // Original: sub_42ced7 at 0x42ced7
     /** Returns 1 if the exposure time is the INFORMANT_EXPOSED_TIME sentinel. */
-    isInformant() {
+    isInformant(): 0 | 1 {
       if (this.exposedTime === INFORMANT_EXPOSED_TIME) return 1;
       return 0;
     }
@@ -546,7 +546,7 @@ export class CCharacter extends CMobileObject {
     drawGroupPanel(surface: CTileSet, shiftHeld: number) { commands.drawGroupPanel(this, surface, shiftHeld); }
 
     /** 1 if the HUD command needs a target cell (see CMapObject.needsTargetCell) (character/commands.ts). */
-    needsTargetCell(commandId: number) { return commands.needsTargetCell(this, commandId); }
+    needsTargetCell(commandId: number): 0 | 1 { return commands.needsTargetCell(this, commandId); }
 
     /** Sprite index for the current state (character/sprites.ts). */
     getSpriteId() { return sprites.getSpriteId(this); }
@@ -593,7 +593,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42e454 at 0x42e454
     // 1 while attacking (actionState 5..8) or when the last hit is no older than one game hour (getMinutesPerHour()),
     // else 0.
-    isInCombat() {
+    isInCombat(): 0 | 1 {
       const state = this.actionState;
       if (state === ACTION_STATE.ATTACK_Y_MINUS || state === ACTION_STATE.ATTACK_X_PLUS || state === ACTION_STATE.ATTACK_Y_PLUS ||
           state === ACTION_STATE.ATTACK_X_MINUS) {
@@ -708,7 +708,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42ec08 at 0x42ec08
     /** 1 if disguised within the last DISGUISE_HOURS and not fired within the last RECENT_SHOT_HOURS. */
-    isDisguised() {
+    isDisguised(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const disguiseEnd = disguiseEndTime(this);
       if ((now | 0) >= disguiseEnd) {          // a signed compare in the original
@@ -720,7 +720,7 @@ export class CCharacter extends CMobileObject {
 
     // Original: sub_42ec88 at 0x42ec88
     /** 1 while now < exposure time + SEEN_VISIBLE_MINUTES (61), i.e. location revealed. */
-    isExposed() {
+    isExposed(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const deadline = (this.exposedTime + SEEN_VISIBLE_MINUTES) | 0;
       if (now < deadline) {
@@ -738,7 +738,7 @@ export class CCharacter extends CMobileObject {
     // Original: sub_42ece0 at 0x42ece0
     // An inactive unit (markForRemoval) is never deleted: its HP is set to 0 and the delete queue, which asks this
     // after removing the entry, drops it.
-    canBeDeleted() {
+    canBeDeleted(): 0 | 1 {
       if (this.isActive !== 0) {
         return 1;
       }

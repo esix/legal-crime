@@ -843,7 +843,7 @@ function crtStrtod(s: number[]): X87 {
 }
 
 // scanf float hook sub_46d4e8(state): returns 1 (converted) or 0.
-function crtScanFloat(st: CrtScanState): number {
+function crtScanFloat(st: CrtScanState): 0 | 1 {
     if (st.width > 0x41) st.width = 0x41;
     const buf: number[] = [];
     let valid = 0, state = 10, hexf = 0, nanp = 0, nanPattern = "";
@@ -1351,7 +1351,7 @@ function crtFpClass(x: number): number {
 }
 
 // sub_469f58: y is an odd integer — y == truncf((float)y) and |fmod(t, 2)| == 1.
-function crtIsOddInt(y: number): number {
+function crtIsOddInt(y: number): 0 | 1 {
     const f = Math.fround(y);                                 // fld qword y
     // sub_46babc(f): rint with RC = chop (0x46bac4 push 0xc00), fstp dword, fld dword (0x46bad7..0x46bae4).
     // The chopped value of a binary32 is itself a binary32, so both roundings are exact.

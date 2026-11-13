@@ -168,7 +168,7 @@ export class CWorld {
     }
 
     /** Store episode index and load its episode\epN.epi file (world/episodeFile.ts) */
-    loadEpisode(episode: number, unused: string | 0) { return episodeFile.loadEpisode(this, episode, unused); }
+    loadEpisode(episode: number, unused: string | 0): 0 | 1 { return episodeFile.loadEpisode(this, episode, unused); }
 
     // Original: sub_404b50 at 0x404b50
     /** Stores the allied-victory flag checked by the end-of-game test */
@@ -615,7 +615,7 @@ export class CWorld {
 
     // Original: sub_43b248 at 0x43b248
     /** Returns 1 if isEpisodeLoaded and isLocalPlayerJoined are both set, else 0 */
-    isEpisodeLoadedAndJoined() {
+    isEpisodeLoadedAndJoined(): 0 | 1 {
         if (this.isLocalPlayerJoined !== 0 && this.isEpisodeLoaded !== 0) {
             return 1;
         }
@@ -675,7 +675,7 @@ export class CWorld {
      *
      * Does nothing outside a network game.
      */
-    receiveNetworkCommand() {
+    receiveNetworkCommand(): 0 | 1 {
         if (this.isNetworkGame === 0) {
             return 0;
         }
@@ -986,7 +986,7 @@ export class CWorld {
 
     // Original: sub_43bfb0 at 0x43bfb0
     /** Returns 1 if packed (x, y) satisfies 0 <= x < width and 0 <= y < height, else 0. */
-    isCellInMapBounds(packedCell: PackedPos) {
+    isCellInMapBounds(packedCell: PackedPos): 0 | 1 {
         const x = posX(packedCell);
         if (x < 0) {
             return 0;

@@ -91,7 +91,7 @@ function setOwnUnitButtons(character: CCharacter, shiftHeld: number) {
  * UNIT_COMMAND.ASK_COPS_TO_ARREST on a rival unit (canExecuteCommand and hasCommandButton): 1 if the local player has
  * the favours for this unit type's arrest.
  */
-function canAskCopsToArrest(character: CCharacter) {
+function canAskCopsToArrest(character: CCharacter): 0 | 1 {
     let type = character.unitType;
     if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
       if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW) !== 0) return 1;
@@ -104,7 +104,7 @@ function canAskCopsToArrest(character: CCharacter) {
     return 1;
 }
 /** UNIT_COMMAND.DISGUISE (canExecuteCommand, hasCommandButton): 1 if the owner has the favour and no disguise runs. */
-function canStartDisguise(character: CCharacter) {
+function canStartDisguise(character: CCharacter): 0 | 1 {
     if ((character.owner as CPlayer).hasFavoursFor(FAVOUR.DISGUISE) === 0) return 0;
     // the previous disguise has run out
     const now = character.world.getGameTimeValue();
@@ -142,7 +142,7 @@ export function issueHudCommand(character: CCharacter, commandId: number) {
  * pos is a packed cell position. The building test uses STRUCTURE_KIND; of the units only the cell's first occupant
  * is tested, and only if it is a KIND.CHARACTER.
  */
-export function isEnemyAt(character: CCharacter, pos: PackedPos) {
+export function isEnemyAt(character: CCharacter, pos: PackedPos): 0 | 1 {
   const cellObj = character.world.getStaticObjectAt(pos);
   let check = false;
   if (cellObj.getStructureKind() === STRUCTURE_KIND.BUSINESS) {
@@ -402,7 +402,7 @@ export function issueOrderOnTarget(character: CCharacter, target: CMapObject, mo
 
 // The shared start of canExecuteCommand and hasCommandButton (the original has two copies): 1 if the unit can take a
 // command at all: not a collector, alive, and its host is neither a KIND.CHARACTER (a car) nor a KIND.COP (a police car).
-function isCommandableUnit(character: CCharacter) {
+function isCommandableUnit(character: CCharacter): 0 | 1 {
   if (character.unitType === UNIT_TYPE.COLLECTOR) return 0;
   if (character.isAlive() === 0) return 0;
   if (character.getHostObject().getKind() === KIND.CHARACTER) return 0;
@@ -425,7 +425,7 @@ function refusedAsNonFighter(character: CCharacter, cmd: number) {
  * Beyond hasCommandButton it allows STAND_GROUND, FRENZY, FORCE_GO_TO and FORCE_ATTACK and skips the extort gate. A
  * new id goes in both functions.
  */
-export function canExecuteCommand(character: CCharacter, commandId: number) {
+export function canExecuteCommand(character: CCharacter, commandId: number): 0 | 1 {
   const cmd = int16(commandId);
   if (isCommandableUnit(character) === 0) return 0;
   if (character.isOwnedByLocalPlayer()) {
@@ -452,7 +452,7 @@ export function canExecuteCommand(character: CCharacter, commandId: number) {
  * gate (isRacketEconomyEnabled) and refuses STAND_GROUND, FRENZY, FORCE_GO_TO and FORCE_ATTACK. A new id goes in both
  * functions.
  */
-export function hasCommandButton(character: CCharacter, commandId: number) {
+export function hasCommandButton(character: CCharacter, commandId: number): 0 | 1 {
   const cmd = int16(commandId);
   if (isCommandableUnit(character) === 0) return 0;
   if (character.isOwnedByLocalPlayer()) {
@@ -561,7 +561,7 @@ export function drawGroupPanel(character: CCharacter, surface: CTileSet, shiftHe
 // Original: sub_42d890 at 0x42d890
 // Commands 0..8 but STAND_GROUND (3) and UNIT_COMMAND.EMPTY (7) need a target cell, if the unit can execute them
 // (canExecuteCommand); the others (STAND_GROUND, DISGUISE, ASK_COPS_TO_ARREST, PAY_SNITCH) are issued at once.
-export function needsTargetCell(character: CCharacter, commandId: number) {
+export function needsTargetCell(character: CCharacter, commandId: number): 0 | 1 {
   if (character.canExecuteCommand(commandId) === 0) return 0;
   const cmd = int16(commandId);
   // (A jump table for commands 0..8 in the original.)

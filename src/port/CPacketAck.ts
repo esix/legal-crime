@@ -147,7 +147,7 @@ export class CPacketAck extends CPacket {
      *
      * Length >= 6 (signed) and the text starts with "-2".
      */
-    isLinkControlMessage() {
+    isLinkControlMessage(): 0 | 1 {
         if ((this.payloadLength | 0) >= 6) {
             if (this.payload[1] === 0x2d) {
                 if (this.payload[2] === 0x32) {

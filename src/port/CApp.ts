@@ -223,7 +223,7 @@ export class CApp {
 
     // Original: sub_414e70 at 0x414e70
     /** Returns 1 if an info window is open, else 0. */
-    hasInfoWindow() {
+    hasInfoWindow(): 0 | 1 {
         return this.infoWindow !== 0 ? 1 : 0;
     }
 

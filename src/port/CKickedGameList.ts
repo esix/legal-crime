@@ -45,7 +45,7 @@ export class CKickedGameList {
 
     // Original: sub_464280 at 0x464280
     /** Returns 1 if the session (id, host name, port) is on the kicked list, else 0. */
-    isKickedFrom(session: CGameSessionInfo) {
+    isKickedFrom(session: CGameSessionInfo): 0 | 1 {
       let entry = this.entries.moveFirst();
       while (entry !== 0) {
         const entryId = entry.getKickedSessionId();

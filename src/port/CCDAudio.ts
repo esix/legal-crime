@@ -43,7 +43,7 @@ export class CCDAudio {
      * vtable slot +0x0. Plays currentTrack; the argument is never read.
      * Returns 1 if MCI_PLAY succeeded, else 0 (and closes the device on failure).
      */
-    play(unused: number) {
+    play(unused: number): 0 | 1 {
       if (this.isDeviceOpen === 0) {
         return 0;
       }
@@ -70,7 +70,7 @@ export class CCDAudio {
      * vtable slot +0x4. Returns 1 if MCI_STOP succeeded; on failure it
      * closes the device and returns 0. Returns 0 if the device was never opened.
      */
-    stop() {
+    stop(): 0 | 1 {
       if (this.isDeviceOpen === 0) {
         return 0;
       }
@@ -102,7 +102,7 @@ export class CCDAudio {
      *
      * Called during app window init. Returns 1 on success, 0 on failure.
      */
-    openDevice() {
+    openDevice(): 0 | 1 {
       // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack garbage
       // in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
       // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.

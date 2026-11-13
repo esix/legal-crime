@@ -70,7 +70,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_4029d0 at 0x4029d0
     /** Returns 1 for mobile map objects (units, vehicles), 0 otherwise. */
-    isMobileObject() {
+    isMobileObject(): 0 | 1 {
       return 0;
     }
 
@@ -102,7 +102,7 @@ export abstract class CMapObject extends CGameObject {
      * (issueHudCommand).
      * See gameScreen/mouse.ts and the hudIds.ts header.
      */
-    needsTargetCell(commandId: number) {
+    needsTargetCell(commandId: number): 0 | 1 {
       return 0;
     }
 
@@ -174,7 +174,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_402b10 at 0x402b10
     /** Returns 1 if recently hit or currently fighting. */
-    isInCombat() {
+    isInCombat(): 0 | 1 {
       return 0;
     }
 
@@ -216,7 +216,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_4240a0 at 0x4240a0
     /** Returns 1 for static map objects (buildings, lots), 0 otherwise. */
-    isStaticObject() {
+    isStaticObject(): 0 | 1 {
       return 0;
     }
 
@@ -351,7 +351,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_4387a2 at 0x4387a2
     // Returns 1 while hit points are non-zero.
-    isAlive() {
+    isAlive(): 0 | 1 {
       const hp = this.hitPoints & 0xffff;
       return hp !== 0 ? 1 : 0;
     }
@@ -480,7 +480,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_438af7 at 0x438af7
     /** Returns 1 if the target is visible, alive and within attack range. */
-    isTargetInRange(target: CMapObject | 0) {
+    isTargetInRange(target: CMapObject | 0): 0 | 1 {
       return 0;
     }
 
@@ -501,7 +501,7 @@ export abstract class CMapObject extends CGameObject {
 
     // Original: sub_438b80 at 0x438b80
     /** True if seen within the last SEEN_VISIBLE_MINUTES (61) game minutes or owned by the local player. */
-    isVisible() {
+    isVisible(): 0 | 1 {
       const now = this.world.getGameTimeValue();
       const visibleUntil = (this.lastSeenTime + SEEN_VISIBLE_MINUTES) | 0;
       if ((now | 0) < visibleUntil) {
@@ -531,7 +531,7 @@ export abstract class CMapObject extends CGameObject {
      *
      * Only CCop.scanSurroundings asks, and no cop is ever created (see CPoliceStation).
      */
-    isInRangeOfCell(cellPos: PackedPos) {
+    isInRangeOfCell(cellPos: PackedPos): 0 | 1 {
       return 1;
     }
 

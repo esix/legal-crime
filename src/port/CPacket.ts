@@ -174,7 +174,7 @@ export class CPacket extends CRefItem {
      *
      * Only the low 16 bits of the recipient id are used.
      */
-    appendChatRecipientId(recipientId: number) {
+    appendChatRecipientId(recipientId: number): 0 | 1 {
         const msgType = this.getControlMessageType();
         if (msgType !== CONTROL_MSG.TARGETED_CHAT) {
             return 0;
@@ -298,7 +298,7 @@ export class CPacket extends CRefItem {
 
     // Original: sub_443197 at 0x443197
     /** Returns 1 if the payload is a "-1 ..." text control message of length >= 6. */
-    isTextControlMessage() {
+    isTextControlMessage(): 0 | 1 {
         if (this.payloadLength < 6) {
             return 0;
         }
@@ -325,7 +325,7 @@ export class CPacket extends CRefItem {
      * Returns 1 if the packet text contains two spaces and the number after the second one equals the low word of
      * playerNumber; else 0.
      */
-    isForPlayer(playerNumber: number) {
+    isForPlayer(playerNumber: number): 0 | 1 {
       // Original bug: if the payload holds no NUL after [1] before the second space, the original reads past the
       // 256-byte array (into payloadLength and beyond) here.
       const { pos, spaces } = skipSpacesUnchecked(this.payload, 1, 2);
@@ -721,7 +721,7 @@ export class CPacket extends CRefItem {
      *
      * Compares the low 16 bits of the first number (the factory id).
      */
-    isTurnAck() {
+    isTurnAck(): 0 | 1 {
       // Original bug: the type is an uninitialised local (garbage if sscanf does not assign it); 0 here.
       const type = scanText(this.payload.subarray(1), "%d").values[0] ?? 0;
       return (type & 0xffff) === FACTORY_ID.TURN_ACK ? 1 : 0;
@@ -759,7 +759,7 @@ export class CPacket extends CRefItem {
      *
      * Checks for payload length >= 3 with '5' at [1] and ' ' at [2]: the text starts with FACTORY_ID.TURN_BEGIN.
      */
-    isTurnBegin() {
+    isTurnBegin(): 0 | 1 {
       const payload = this.getPayloadBuffer();
       const len = this.getPayloadLength();
       if ((len | 0) >= 3 && cbyte(payload, 1) === 0x35 && cbyte(payload, 2) === 0x20) {

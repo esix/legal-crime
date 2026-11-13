@@ -127,7 +127,7 @@ export class CGameSessionInfo extends CRefItem {
      *
      * Returns 0 if the packet does not match (the packet is kept).
      */
-    refreshSessionFromPacket(packet: CDatagram) {
+    refreshSessionFromPacket(packet: CDatagram): 0 | 1 {
       const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
       if (matched === 0) {
         return 0;
@@ -143,7 +143,7 @@ export class CGameSessionInfo extends CRefItem {
 
     // Original: sub_43e080 at 0x43e080
     /** Returns 1 if the packet's session id, host name and port match this game-session record. */
-    matchesSessionPacket(packet: CDatagram) {
+    matchesSessionPacket(packet: CDatagram): 0 | 1 {
       const matched = packet.matchesGameHostKey(this.sessionId, this.hostName, this.port);
       return matched !== 0 ? 1 : 0;
     }

@@ -123,7 +123,7 @@ export class CHudButton {
      *
      * The first argument is never read.
      */
-    containsPoint(unused1: CTileSet, x: number, y: number, ignoreEmpty: number) {
+    containsPoint(unused1: CTileSet, x: number, y: number, ignoreEmpty: number): 0 | 1 {
       if (ignoreEmpty === 0) {
         if (this.spriteIndex < 0) {
           return 0;
@@ -178,7 +178,7 @@ export class CHudButton {
 
     // Original: sub_414d40 at 0x414d40
     /** Returns 1 if a command sprite is assigned (sprite index >= 0), else 0. */
-    hasCommand() {
+    hasCommand(): 0 | 1 {
       return this.spriteIndex >= 0 ? 1 : 0;
     }
 

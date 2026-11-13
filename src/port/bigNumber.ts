@@ -32,7 +32,7 @@ export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
 
 // Original: sub_440430 at 0x440430
 /** Returns 1 if any of the first (int16) count bytes is nonzero, else 0. */
-export function hasNonZeroByte(buffer: Uint8Array, count: number): number {
+export function hasNonZeroByte(buffer: Uint8Array, count: number): 0 | 1 {
   const n = int16(count);
   for (let i = 0; i < n; i++) {
     if (cbyte(buffer, i) !== 0) {

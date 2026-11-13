@@ -37,7 +37,7 @@ export class CVideoPlayer {
      * The directory is the VIDEOLOC value of HKLM\SOFTWARE\Byte Enchanters Oy Inc.\Legal Crime; the window plays
      * "<dir><file>", centred on (400, 300), started with MCI_PLAY.
      */
-    openVideoWindow(parentHwnd: MainWindow | 0, hInstance: HostModule | 0) {
+    openVideoWindow(parentHwnd: MainWindow | 0, hInstance: HostModule | 0): 0 | 1 {
       // cbData (out-param of RegQueryValueExA)
       const dataSize = localRef(0xff);
       // Only byte 0 is initialised by the original.

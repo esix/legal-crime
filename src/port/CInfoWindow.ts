@@ -88,7 +88,7 @@ export class CInfoWindow {
 
     // Original: sub_447c10 at 0x447c10
     /** Loads the window bitmap; returns 1 on success, 0 on failure. */
-    openWindow() {
+    openWindow(): 0 | 1 {
       let loaded = this.loadWindowBitmap();
       loaded = (loaded === 0) ? 0 : 1;
       return loaded;
@@ -96,7 +96,7 @@ export class CInfoWindow {
 
     // Original: sub_447c36 at 0x447c36
     /** Loads Pics\InfoWin.bmp into a surface; returns 1 or 0. */
-    loadWindowBitmap() {
+    loadWindowBitmap(): 0 | 1 {
       const surf = loadPictureSurface("Pics\\InfoWin.bmp");
       this.surface = surf;
       if (surf === 0) {

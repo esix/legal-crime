@@ -76,7 +76,7 @@ export class CRankWindow {
 
     // Original: sub_4601e0 at 0x4601e0
     /** Loads the rank bitmap; returns 1 on success, 0 on failure. */
-    openWindow() {
+    openWindow(): 0 | 1 {
       const loaded = this.loadSurface();
       return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
@@ -87,7 +87,7 @@ export class CRankWindow {
      *
      * The file is Pics\GameRank.bmp and goes into surface.
      */
-    loadSurface() {
+    loadSurface(): 0 | 1 {
       const surf = loadPictureSurface("Pics\\GameRank.bmp");
       this.surface = surf;
       if (surf === 0) {

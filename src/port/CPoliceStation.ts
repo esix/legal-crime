@@ -80,7 +80,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_420a60 at 0x420a60
-    isSeeThrough() {
+    isSeeThrough(): 0 | 1 {
       return 0;
     }
 
@@ -255,7 +255,7 @@ export class CPoliceStation extends CStaticObject {
     }
 
     // Original: sub_42a143 at 0x42a143
-    canBeEnteredBy(mobile: CMobileObject) {
+    canBeEnteredBy(mobile: CMobileObject): 0 | 1 {
       return 0;
     }
 

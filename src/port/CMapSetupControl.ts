@@ -200,7 +200,7 @@ export class CMapSetupControl extends CControl {
      * of x or y would land in the next variable. Not observable: every scan of every shipped map assigns all its
      * fields.
      */
-    loadMapFile(fileName: string) {
+    loadMapFile(fileName: string): 0 | 1 {
       const file = TextFile.open(fileName);
       this.blockRecordCount = 0;
       if (!file) {

@@ -252,7 +252,7 @@ export class CNewGameScreen {
      *
      * If the map list fails to load, logs "Game map list loading failed!".
      */
-    loadMapListAndBitmaps() {
+    loadMapListAndBitmaps(): 0 | 1 {
       const scanned = this.mapList.scanMapFiles();
       if (scanned === 0) {
         // "Game map list loading failed!"
@@ -327,7 +327,7 @@ export class CNewGameScreen {
      * Both are in Pics\: NewGame.bmp becomes backgroundSurface, NewGameB.bmp buttonSurface, which the five CScrollBar
      * widgets get. Returns 1, or 0 on failure (both load failures report "Couldn't load Pics\NewGame.bmp").
      */
-    loadScreenBitmaps() {
+    loadScreenBitmaps(): 0 | 1 {
       // "Pics\NewGame.bmp"
       let surface = loadPictureSurface("Pics\\NewGame.bmp");
       this.backgroundSurface = surface;

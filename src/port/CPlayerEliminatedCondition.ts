@@ -13,7 +13,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
 
     // Original: sub_463f00 at 0x463f00
     // Returns 0 if some object of WORLD_LIST.CHARACTERS is owned by player, else 1.
-    isEpisodeEndMet(world: CWorld) {
+    isEpisodeEndMet(world: CWorld): 0 | 1 {
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       let unit = objList.seek(LIST_OP.FIRST, 0);
       if (unit === 0) {
@@ -30,7 +30,7 @@ export class CPlayerEliminatedCondition extends CVictoryCondition {
 
     // Original: sub_463f62 at 0x463f62
     // Returns this.player != player.
-    isVictoryFor(player: CPlayer | 0) {
+    isVictoryFor(player: CPlayer | 0): 0 | 1 {
       if (this.player !== player) {
         return 1;
       }

@@ -34,7 +34,7 @@ export class CCollectorList {
 
     // Original: sub_41f906 at 0x41f906
     /** Return 1 if any element's 16-bit object id equals objectId, else 0 */
-    containsObjectId(objectId: number) {
+    containsObjectId(objectId: number): 0 | 1 {
         const key = objectId & 0xffff;
         let item = this.seek(LIST_OP.FIRST, 0);
         if (item === 0) {

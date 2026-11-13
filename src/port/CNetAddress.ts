@@ -52,7 +52,7 @@ export class CNetAddress extends CRefItem {
      *
      * Fills family/addr/port. Returns 0 if gethostbyname fails, else 1.
      */
-    resolveAddress(host: string, port: number) {
+    resolveAddress(host: string, port: number): 0 | 1 {
       // The steps of resolveHostInto (sockets.ts), into this object's own address fields (sinAddr kept signed).
       let hostEnt: HostEnt | 0 = 0;                   // set only on the gethostbyname path, read only there
       if (!isDottedQuad(host)) {

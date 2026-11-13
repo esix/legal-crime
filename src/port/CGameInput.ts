@@ -53,7 +53,7 @@ export class CGameInput {
 
     // Original: sub_404ce0 at 0x404ce0
     /** Starts a read pass (packet: receive into buffer; file: open and seek); 1 if data. */
-    beginRead() {
+    beginRead(): 0 | 1 {
       return 0;
     }
 

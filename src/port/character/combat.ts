@@ -48,7 +48,7 @@ export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
 // Original: sub_42b750 at 0x42b750
 // Returns 1 if the target lies inside the vision mask, is within the unit type's range (float32 at
 // UNIT_TYPES[type].range) and is alive; else 0. A unit on foot in a cell with combat never qualifies.
-export function isTargetInRange(character: CCharacter, target: CMapObject | 0) {
+export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 0 | 1 {
   const host = character.hostObject;
   if (host.getKind() !== KIND.CHARACTER) {
     if (character.isCombatInCell(character.hostObject as CStaticObject) !== 0) {   // not KIND.CHARACTER: a static object

@@ -17,7 +17,7 @@ export class CGameInput_Packet extends CGameInput {
     readCursor = 0;                    // +0x110
     // Original: sub_404f58 at 0x404f58
     // Fetches the next packet into packetData.
-    beginRead() {
+    beginRead(): 0 | 1 {
         const packet = this.comm.receiveGamePacket();
         if (packet === 0) {
             return 0;

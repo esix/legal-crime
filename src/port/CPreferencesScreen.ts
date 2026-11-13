@@ -126,7 +126,7 @@ export class CPreferencesScreen {
 
     // Original: sub_4332f0 at 0x4332f0
     /** Loads the screen's bitmaps; returns 1 on success, 0 on failure. */
-    openScreen() {
+    openScreen(): 0 | 1 {
       const ok = this.loadSurfaces();
       return ok !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
@@ -138,7 +138,7 @@ export class CPreferencesScreen {
      * Both are in Pics\: Preferen.bmp is the background, PreferBu.bmp the button surface, which the three sliders get.
      * 0 means a load failed.
      */
-    loadSurfaces() {
+    loadSurfaces(): 0 | 1 {
       let bmpSurface = loadPictureSurface("Pics\\Preferen.bmp");
       this.backgroundSurface = bmpSurface;
       if (bmpSurface === 0) {

@@ -101,7 +101,7 @@ export interface GameCommunication {
     /** Deleting destructor (frees the object when flags bit 0 is set); returns the object. */
     destroy(flags: number): this;
     /** Queue a copy of the packet: 1, or 0 when the mutex was not taken. */
-    sendPacket(packet: CPacket): number;
+    sendPacket(packet: CPacket): 0 | 1;
     /** The next queued game packet as a new CPacket, or 0. */
     receiveGamePacket(): CPacket | 0;
     /** The next queued message/control packet as a new CPacket, or 0. */

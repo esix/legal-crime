@@ -116,7 +116,7 @@ export class CGameServerEntry extends CRefItem {
      *
      * The packet is a LIST_REMOVE record and is not deleted here.
      */
-    isPacketFromHostAddress(packet: CDatagram) {
+    isPacketFromHostAddress(packet: CDatagram): 0 | 1 {
         // Original bug: in the original the host and port are uninitialised locals when readListRemoveKey fails; ""
         // and 0 here.
         const addr = new SockAddrIn();
@@ -130,7 +130,7 @@ export class CGameServerEntry extends CRefItem {
      * Not an original function: the check isPacketFromHostAddress and refreshHostFromPacket write inline. Resolves
      * host into addr (with htons(port)) and compares the address and the port with this entry's address.
      */
-    private resolvesToOwnAddress(addr: SockAddrIn, host: string, port: number) {
+    private resolvesToOwnAddress(addr: SockAddrIn, host: string, port: number): 0 | 1 {
         if (resolveHostInto(addr, host) === 0) {
             return 0;
         }

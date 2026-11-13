@@ -73,14 +73,14 @@ export class CMainMenuScreen {
 
     // Original: sub_408f60 at 0x408f60
     /** Loads the main menu bitmaps; returns 1 on success, 0 on failure. */
-    openScreen() {
+    openScreen(): 0 | 1 {
       const loaded = this.loadSurfaces();
       return loaded !== 0 ? 1 : 0;   // (the loader returns 0 or 1)
     }
 
     // Original: sub_408f86 at 0x408f86
     /** Loads MainMenu.bmp and MainMeBu.bmp; returns 1 or 0. */
-    loadSurfaces() {
+    loadSurfaces(): 0 | 1 {
       let surf = loadPictureSurface("Pics\\MainMenu.bmp");
       this.backgroundSurface = surf;
       if (surf !== 0) {

@@ -11,7 +11,7 @@ import type { X87 } from "../runtime/x87.ts";
 
 // Original: sub_420b10 at 0x420b10
 /** Returns 1 if a < b as unsigned 32-bit values, else 0. */
-export function isUnsignedLess(a: number, b: number): number {
+export function isUnsignedLess(a: number, b: number): 0 | 1 {
     return ult(a, b) ? 1 : 0;
 }
 
@@ -98,7 +98,7 @@ export function pointToLineDistance(packedLineA: PackedPos, packedLineB: PackedP
 
 // Original: sub_429b50 at 0x429b50
 /** Returns 1 if a > b as unsigned 32-bit values, else 0. */
-export function isUnsignedGreater(lhs: number, rhs: number): number {
+export function isUnsignedGreater(lhs: number, rhs: number): 0 | 1 {
     if (ugt(lhs, rhs)) {
         return 1;
     }

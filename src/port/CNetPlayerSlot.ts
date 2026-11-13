@@ -297,7 +297,7 @@ export class CNetPlayerSlot extends CRefItem {
      * isSequenceSuccessor (the server comm uses those).
      * Unsigned on purpose: sequence numbers are int32 counters that run to 0xfffffffe (negative past 0x7fffffff).
      */
-    isSeqAtOrBefore(seq: number, ref: number) {
+    isSeqAtOrBefore(seq: number, ref: number): 0 | 1 {
       if (ule(seq, ref)) {
         return 1;
       }
@@ -310,7 +310,7 @@ export class CNetPlayerSlot extends CRefItem {
      *
      * Unsigned on purpose, as isSeqAtOrBefore.
      */
-    isSeqBefore(seq: number, ref: number) {
+    isSeqBefore(seq: number, ref: number): 0 | 1 {
       return ult(seq, ref) ? 1 : 0;
     }
 
@@ -320,7 +320,7 @@ export class CNetPlayerSlot extends CRefItem {
      *
      * seq == ref + 1, or the wrap case seq == 0 && ref == -2.
      */
-    isNextSeq(seq: number, ref: number) {
+    isNextSeq(seq: number, ref: number): 0 | 1 {
       if ((seq | 0) === 0 && (ref | 0) === -2) {
         return 1;
       }

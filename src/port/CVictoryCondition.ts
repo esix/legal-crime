@@ -22,13 +22,13 @@ import type { CPlayer, CWorld } from "./classes.ts";
 export class CVictoryCondition {
     // Original: sub_4635c4 at 0x4635c4
     /** Episode end condition: returns 1 when this goal/condition is satisfied in the world. */
-    isEpisodeEndMet(world: CWorld) {
+    isEpisodeEndMet(world: CWorld): 0 | 1 {
       return 0;
     }
 
     // Original: sub_4635d0 at 0x4635d0
     /** Given the local player, nonzero selects SUCCESSTEXT, zero selects FAILURETEXT. */
-    isVictoryFor(player: CPlayer | 0) {
+    isVictoryFor(player: CPlayer | 0): 0 | 1 {
       return 0;
     }
 

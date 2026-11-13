@@ -22,7 +22,7 @@ export class CFactoryObject extends CGameObject {
 
     // Original: sub_4055e0 at 0x4055e0
     /** 1 if executed at once when issued (controls), 0 if scheduled to next hour. */
-    executesImmediately() {
+    executesImmediately(): 0 | 1 {
       return 0;
     }
 
@@ -34,7 +34,7 @@ export class CFactoryObject extends CGameObject {
 
     // Original: sub_4055f0 at 0x4055f0
     /** Checks the issuing player and referenced units still exist and are alive. */
-    validateCommand() {
+    validateCommand(): 0 | 1 {
       return 1;
     }
 

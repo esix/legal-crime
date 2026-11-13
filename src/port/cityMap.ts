@@ -49,7 +49,7 @@ export function getBlockTypeHeight(blockType: number): number {
  * Stamps the block's character grid (BLOCK_TYPES[type].rows) into grid at (column, row);
  * returns 0 as soon as a destination byte is already non-zero, 1 when done. mapHeight is never read.
  */
-export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Array, rowStride: number, mapHeight: number, column: number, row: number): number {
+export function stampBlockTypeGrid(blockType: number, grid: Uint8Array | Int8Array, rowStride: number, mapHeight: number, column: number, row: number): 0 | 1 {
     const baseRow = int16(row);
     const stride = int16(rowStride);
     const baseCol = int16(column);

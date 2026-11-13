@@ -21,7 +21,7 @@ export class CTextWidgetBase {
 
     // Original: sub_4072b0 at 0x4072b0
     /** Handles a keyboard key (edit/caret movement); returns 1 after an extended key. */
-    handleKey(keyCode: number, keyFlags: number) {
+    handleKey(keyCode: number, keyFlags: number): 0 | 1 {
       return 0;
     }
 

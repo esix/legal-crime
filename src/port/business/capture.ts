@@ -70,7 +70,7 @@ function getAttemptsBeforeAlarm(building: CBusinessBuilding, unitType: number) {
 // Original: sub_422fb4 at 0x422fb4
 // attemptCount is read as 16 bits. Unowned businesses call the police after a number of attempts.
 // Returns 1 (not capturable, or captured by the attacker) or 0.
-export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CCharacter, attemptCount: number) {
+export function attemptBusinessCapture(building: CBusinessBuilding, attacker: CCharacter, attemptCount: number): 0 | 1 {
   let attempts = int16(attemptCount);
   if (attacker.getKind() !== KIND.CHARACTER) {
     return 1;
