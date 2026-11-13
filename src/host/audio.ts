@@ -180,6 +180,7 @@ export class Sound {
         return block;
     }
 
+    /** Advances the state machine to the current tick and returns whether the sound is playing. */
     isPlaying(): boolean {
         this.currentPos(hostTickMs());
         return this.playing;

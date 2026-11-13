@@ -263,6 +263,7 @@ export class CPlayer extends CGameObject {
     }
 
     // Original: sub_430a40 at 0x430a40
+    /** Marks the player dead (alive = 0). */
     onRemovedFromWorld() {
       this.alive = 0;
     }
