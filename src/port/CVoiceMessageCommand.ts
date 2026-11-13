@@ -30,7 +30,7 @@ export class CVoiceMessageCommand extends CCommand {
      */
     onTimerEvent(eventCode: number) {
       const soundIndex = this.param(0);
-      if (!((soundIndex >>> 0) > 7)) {
+      if ((soundIndex >>> 0) <= 7) {
         const sound = VOICE_MESSAGE_SOUNDS[soundIndex];
         if (sound === undefined) {
           // not an index: a command read from a packet without params has params 0, so param(0) is undefined (the

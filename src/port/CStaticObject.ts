@@ -194,7 +194,7 @@ export abstract class CStaticObject extends CMapObject {
       // --- neighbour cell (x, y+1): children whose a.dx < b.dx and a.dy > b.dy ---
       neighbourPos = packPos(posX(this.cellPos), posY(this.cellPos) + 1);
       const mapHeight = this.world.getMapHeight();
-      if (!(int16(mapHeight) > posY(neighbourPos))) {
+      if (int16(mapHeight) <= posY(neighbourPos)) {
         return;
       }
       drawNeighbourOccupants(this, neighbourPos, tileDrawer, x, y, animate, (a, b) => a.dx < b.dx && a.dy > b.dy);

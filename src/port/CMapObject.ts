@@ -465,7 +465,7 @@ export abstract class CMapObject extends CGameObject {
               if (victim !== this) {
                 const hitRoll = randomBelow(100);
                 const hitChance = this.getHitChance(dist);
-                if (!(int16(hitRoll) > int16(hitChance))) {
+                if (int16(hitRoll) <= int16(hitChance)) {
                   // damage = min + rand(max - min)
                   const negMinDamage = (-this.getMinDamage(victim)) | 0;
                   const damageRange = (this.getMaxDamage(victim) - this.getMinDamage(victim)) | 0;

@@ -154,7 +154,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           for (const tier of ARREST_RELEASE_TIERS) {
             if (owner.hasFavoursFor(tier.favour)) {
               owner.spendFavoursFor(tier.favour);
-              if (!(int16(randomBelow(100)) > tier.releaseMax)) {
+              if (int16(randomBelow(100)) <= tier.releaseMax) {
                 doArrest = false;
               }
               break;

@@ -422,7 +422,7 @@ function drawOrderTargetMarker(screen: CGameScreen) {
 /** drawMapView, part 4: the selected group's number above each of its objects that is well inside the view. */
 function drawGroupNumbers(screen: CGameScreen) {
   const groupNum = screen.selectedGroupNumber;
-  if (!(groupNum < 0)) {
+  if (groupNum >= 0) {
     const numText = format("%ld", groupNum);
     const groupList = screen.selectionList;
     for (let selected = groupList.seek(LIST_OP.FIRST, 0); selected !== 0; selected = groupList.seek(LIST_OP.NEXT, 0)) {

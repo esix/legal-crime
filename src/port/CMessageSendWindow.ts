@@ -270,7 +270,7 @@ export class CMessageSendWindow {
         for (let item = okList.moveFirst(); item !== 0; item = okList.moveNext()) {
           // the zone of the icon's x (the original reads the x once per zone it tests)
           let group = 0;
-          while (group < 3 && !((item.getIconX() | 0) < ZONES[group].right)) {
+          while (group < 3 && (item.getIconX() | 0) >= ZONES[group].right) {
             group++;
           }
           const recipient = item.getPlayer() as CPlayer;     // (every icon was made for a player)

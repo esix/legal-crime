@@ -690,13 +690,13 @@ function updateEdgeScroll(screen: CGameScreen) {
   const now = readTickCount();
   // The divisors below (getTicksPerSecond) are never 0: given the values the application ever stores, they are
   // always >= 3.
-  if (!((now | 0) <= ((screen.lastEdgeScrollTick + EDGE_SCROLL_PAUSE_MS) | 0))) {
+  if ((now | 0) > ((screen.lastEdgeScrollTick + EDGE_SCROLL_PAUSE_MS) | 0)) {
     screen.edgeScrollSpeed = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
   } else {
     const speedStep = (EDGE_SCROLL_STEP_PER_SECOND / G.app.getTicksPerSecond()) | 0;
     screen.edgeScrollSpeed = (screen.edgeScrollSpeed + speedStep) | 0;
     const maxSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
-    if (!(maxSpeed >= screen.edgeScrollSpeed)) {
+    if (maxSpeed < screen.edgeScrollSpeed) {
       screen.edgeScrollSpeed = (EDGE_SCROLL_MAX_PER_SECOND / G.app.getTicksPerSecond()) | 0;
     }
   }
@@ -712,7 +712,7 @@ function updateEdgeScroll(screen: CGameScreen) {
   } else if (dirX === 1) {
     screen.scrollX = (screen.scrollX + screen.edgeScrollSpeed) | 0;
     const maxScrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
-    if (!(maxScrollX >= screen.scrollX)) {
+    if (maxScrollX < screen.scrollX) {
       screen.scrollX = (Math.imul(mapDiagonalCells(screen), TILE.halfWidth) - screen.mapViewWidth) | 0;
     }
   }
@@ -726,7 +726,7 @@ function updateEdgeScroll(screen: CGameScreen) {
   } else if (dirY === 1) {
     screen.scrollY = (screen.scrollY + screen.edgeScrollSpeed) | 0;
     const maxScrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
-    if (!(maxScrollY >= screen.scrollY)) {
+    if (maxScrollY < screen.scrollY) {
       screen.scrollY = (Math.imul(mapDiagonalCells(screen), TILE.halfHeight) - screen.mapViewHeight) | 0;
     }
   }

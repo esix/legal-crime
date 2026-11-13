@@ -410,8 +410,8 @@ export class CStartNetScreen {
         const mouseX = uint16(x);
         do {
           const button = AREAS[i];
-          if (!(button.left > mouseX) && !(uint16(x) > button.right) && !(mouseY < button.top) &&
-              !(mouseY > button.bottom)) {
+          if (button.left <= mouseX && uint16(x) <= button.right && mouseY >= button.top &&
+              mouseY <= button.bottom) {
             return pressButtonAndLeaveLobby(this, i, primary);
           }
           i = (i + 1) | 0;
@@ -456,8 +456,8 @@ export class CStartNetScreen {
       if (firstButton < 3) {
         do {
           const button = AREAS[i];
-          if (!(button.left > mouseX) && !(mouseX > button.right) && !(mouseY < button.top) &&
-              !(mouseY > button.bottom) && (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0)) {
+          if (button.left <= mouseX && mouseX <= button.right && mouseY >= button.top &&
+              mouseY <= button.bottom && (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0)) {
             hovered = i;
           }
           i = (i + 1) | 0;

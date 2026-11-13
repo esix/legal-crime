@@ -302,7 +302,7 @@ export class CScrollBar extends CTextWidgetBase {
      */
     handleMouseDown(mouseX: number, mouseY: number) {
       if (this.minValue === this.maxValue || this.barLeft >= mouseX || this.barRight <= mouseX ||
-          this.barTop >= mouseY || !(this.barBottom > mouseY)) {
+          this.barTop >= mouseY || this.barBottom <= mouseY) {
         return 0;
       }
       this.lastRepeatTick = readTickCount() >>> 0;

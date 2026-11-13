@@ -93,8 +93,8 @@ function dragActiveSlider(screen: CGameScreen, mx: number) {
  * (The original's copies in onMouseButtonUp and onMouseMove.)
  */
 function isInMapView(screen: CGameScreen, x: number, y: number): boolean {
-  return !(x < screen.mapViewLeft) && !(((screen.mapViewLeft + screen.mapViewWidth) | 0) <= x)
-      && !(y < screen.mapViewTop) && !(((screen.mapViewTop + screen.mapViewHeight) | 0) <= y);
+  return x >= screen.mapViewLeft && ((screen.mapViewLeft + screen.mapViewWidth) | 0) > x
+      && y >= screen.mapViewTop && ((screen.mapViewTop + screen.mapViewHeight) | 0) > y;
 }
 
 /**
@@ -256,7 +256,7 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
  */
 function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
   const recruitSlot = screen.recruitButtonSlot;
-  if (!(recruitSlot < 0) &&
+  if (recruitSlot >= 0 &&
       screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1)) {
     if (!localPlayer) {
       return 0;
@@ -304,7 +304,7 @@ function clickBudgetSliders(screen: CGameScreen, x: number, y: number): number {
   for (;;) {
     // hit test against slider entry {left, top, right, bottom} (signed)
     const rect = SLIDER_HIT_RECTS[sliderIndex];
-    if (!(rect.left > x) && !(x > rect.right) && !(y < rect.top) && !(y > rect.bottom)) {
+    if (rect.left <= x && x <= rect.right && y >= rect.top && y <= rect.bottom) {
       screen.activeSlider = sliderIndex;
       const value = (x - rect.left) | 0;
       // Original bug: the original writes past the end of sliderValues (int32[5]) for table entry 5
@@ -401,10 +401,10 @@ function clickMinimap(screen: CGameScreen, x: number, y: number): number {
   if (posY(clickPos) < 0) {
     clickPos = withPosY(clickPos, 0);
   }
-  if (!(int16(screen.world.getMapWidth()) > posX(clickPos))) {
+  if (int16(screen.world.getMapWidth()) <= posX(clickPos)) {
     clickPos = withPosX(clickPos, (screen.world.getMapWidth() + 0xffff) | 0);
   }
-  if (!(int16(screen.world.getMapHeight()) > posY(clickPos))) {
+  if (int16(screen.world.getMapHeight()) <= posY(clickPos)) {
     clickPos = withPosY(clickPos, (screen.world.getMapHeight() + 0xffff) | 0);
   }
   const cellX = posX(clickPos);
@@ -506,10 +506,10 @@ function minimapPointToCell(screen: CGameScreen, x: number, y: number, big: bool
  */
 function clickMapView(screen: CGameScreen, x: number, y: number): number {
   // click on a message icon
-  if (!(x <= 5) && !(x >= 21) && !(y <= HUD.menuButton.bottom)) {
+  if (x > 5 && x < 21 && y > HUD.menuButton.bottom) {
     const row = (((y - HUD.menuButton.bottom) | 0) / 16) | 0;
     const messagePos = screen.messageLog.getMessageCell(row);
-    if (!(posX(messagePos) < 0) && !(posY(messagePos) < 0)) {
+    if (posX(messagePos) >= 0 && posY(messagePos) >= 0) {
       centerViewOnCell(screen, messagePos);
       selectOnly(screen, screen.world.getStaticObjectAt(messagePos));
       return 0;
@@ -755,7 +755,7 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
     const y = uint16(mouseY);
     // the last item containing the point wins (inclusive bounds, signed)
     for (const { item, hover } of MENU_HOVER_ZONES) {
-      if (!(mx < item.left) && !(mx > item.right) && !(y < item.top) && !(y > item.bottom)) {
+      if (mx >= item.left && mx <= item.right && y >= item.top && y <= item.bottom) {
         screen.hoveredMenuButton = hover;
       }
     }
@@ -800,14 +800,14 @@ export function onMouseMove(screen: CGameScreen, mouseX: number, mouseY: number)
   }
   screen.edgeScrollDirX = -1;
   screen.edgeScrollDirY = -1;
-  if (!(mx > 1)) {
+  if (mx <= 1) {
     screen.edgeScrollDirX = 0;
-  } else if (!(mx < 798)) {                          // SCREEN_W - 2
+  } else if (mx >= 798) {                          // SCREEN_W - 2
     screen.edgeScrollDirX = 1;
   }
-  if (!(uint16(mouseY) > 1)) {
+  if (uint16(mouseY) <= 1) {
     screen.edgeScrollDirY = 0;
-  } else if (!(uint16(mouseY) < 598)) {             // SCREEN_H - 2
+  } else if (uint16(mouseY) >= 598) {             // SCREEN_H - 2
     screen.edgeScrollDirY = 1;
   }
 }
@@ -833,8 +833,8 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
   if (screen.isBannerShown !== 0) return;
   if (screen.moneyWindow !== 0) return;
   const mx = uint16(mouseX);
-  if (!(mx < HUD.minimap.left) && !(mx > HUD.minimap.right)
-      && !(uint16(mouseY) < HUD.minimap.top) && uint16(mouseY) <= HUD.minimap.bottom) {
+  if (mx >= HUD.minimap.left && mx <= HUD.minimap.right
+      && uint16(mouseY) >= HUD.minimap.top && uint16(mouseY) <= HUD.minimap.bottom) {
     // click on the minimap rectangle
     const big = int16(screen.world.getMapWidth()) > 100;
     const pos = minimapPointToCell(screen, mx, uint16(mouseY), big);

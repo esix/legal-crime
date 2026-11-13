@@ -138,7 +138,7 @@ export class CAppStats {
         }
       }
       // GetTickCount is unsigned, but the original compares as signed 32-bit
-      if (!((readTickCount() | 0) > ((this.lastSampleTick + 30000) | 0))) {
+      if ((readTickCount() | 0) <= ((this.lastSampleTick + 30000) | 0)) {
         return;
       }
       this.lastSampleTick = readTickCount() | 0;

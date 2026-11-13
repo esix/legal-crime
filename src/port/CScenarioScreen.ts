@@ -276,8 +276,8 @@ export class CScenarioScreen {
       const my = uint16(y);
       const primarySurf = G.app.getPrimarySurface();
       // index-up area (signed compares)
-      if (!(mx < SCEN_INDEX_UP.left) && !(mx > SCEN_INDEX_UP.right) && !(my < SCEN_INDEX_UP.top) &&
-          !(my > SCEN_INDEX_UP.bottom)) {
+      if (mx >= SCEN_INDEX_UP.left && mx <= SCEN_INDEX_UP.right && my >= SCEN_INDEX_UP.top &&
+          my <= SCEN_INDEX_UP.bottom) {
         if ((this.selectedScenario | 0) < SCENARIO.FINAL_EPISODE) {
           const highestEpisode = G.app.getConfig().getHighestEpisode();
           if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
@@ -288,7 +288,7 @@ export class CScenarioScreen {
         return 0;
       }
       // index-down area (signed compares)
-      if (!(mx < SCEN_INDEX_DOWN.left) && !(mx > SCEN_INDEX_DOWN.right) && !(my < SCEN_INDEX_DOWN.top) &&
+      if (mx >= SCEN_INDEX_DOWN.left && mx <= SCEN_INDEX_DOWN.right && my >= SCEN_INDEX_DOWN.top &&
           my <= SCEN_INDEX_DOWN.bottom) {
         if ((this.selectedScenario | 0) > 0) {
           this.selectedScenario = (this.selectedScenario - 1) | 0;
@@ -300,7 +300,7 @@ export class CScenarioScreen {
       for (;;) {
         // left <= x <= right, top <= y <= bottom (signed)
         const r = SCEN_BUTTONS[btnIndex];
-        if (!(r.left > mx) && !(mx > r.right) && !(my < r.top) && !(my > r.bottom)) {
+        if (r.left <= mx && mx <= r.right && my >= r.top && my <= r.bottom) {
           G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           const blitRect = new Rect();                      // stack-local SDK struct
           blitRect.left = 0;
@@ -349,7 +349,7 @@ export class CScenarioScreen {
       do {
         // left <= x <= right, top <= y <= bottom (signed)
         const r = SCEN_BUTTONS[i];
-        if (!(r.left > mx) && !(uint16(x) > r.right) && !(my < r.top) && !(my > r.bottom)) {
+        if (r.left <= mx && uint16(x) <= r.right && my >= r.top && my <= r.bottom) {
           hovered = i;
         }
         i = (i + 1) | 0;

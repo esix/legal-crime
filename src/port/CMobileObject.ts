@@ -143,7 +143,7 @@ export function carBlockSideOffset(car: CMobileObject): { dx: number; dy: number
     if (toRight > toBottom) {
       offsetRight = ((toRight + toBottom) | 0) >= width;
     } else {
-      offsetRight = !(((toRight + toBottom) | 0) >= ((width + 1) | 0));
+      offsetRight = ((toRight + toBottom) | 0) < ((width + 1) | 0);
     }
     if (offsetRight) {
       return { dx: 11, dy: 0 };

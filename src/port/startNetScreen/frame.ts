@@ -287,7 +287,7 @@ export function drawLobbyPlayers(screen: CStartNetScreen) {
       textY = (textY + 15) | 0;
       player = iteratePlayerList(screen.lobbyPlayers, 0);
       if (player === 0) break;
-      if (!(((LOBBY_LIST.bottom - 14) | 0) > textY)) break;
+      if (((LOBBY_LIST.bottom - 14) | 0) <= textY) break;
     }
   }
 }
@@ -425,7 +425,7 @@ export function drawSessionRows(screen: CStartNetScreen, backBuffer: Surface, ga
       rowY = (rowY + 15) | 0;
       session = gameList.getFirstOrNextItem(0);
       if (session === 0) break;
-      if (!(((SESSION_LIST.bottom - 14) | 0) > rowY)) break;
+      if (((SESSION_LIST.bottom - 14) | 0) <= rowY) break;
     }
   }
 }
@@ -538,7 +538,7 @@ export function drawServerListPanel(screen: CStartNetScreen, backBuffer: Surface
         serverRowY = (serverRowY + 15) | 0;
         listEntry = screen.serverList.iterateEntries(0);
         if (listEntry === 0) break;
-        if (!(((SERVER_LIST.bottom - 14) | 0) > serverRowY)) break;
+        if (((SERVER_LIST.bottom - 14) | 0) <= serverRowY) break;
       }
     }
   }

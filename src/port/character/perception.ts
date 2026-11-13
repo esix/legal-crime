@@ -122,7 +122,7 @@ function findTargets(character: CCharacter): ScanTargets {
     const centerY = posY(character.mobileCellPos);
     const maxY = centerY + radius;
     let cellY = int16(centerY - radius);
-    if (!(maxY < cellY)) {
+    if (maxY >= cellY) {
       const maskStride = 2 * radius + 1;
       do {
         // inner loop (row y)

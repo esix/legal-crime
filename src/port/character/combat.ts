@@ -247,7 +247,7 @@ export function attack(character: CCharacter, target: CMapObject): void {
       }
     }
   }
-  if (!(int16(character.getFireInterval()) > character.attackTickCount)) {
+  if (int16(character.getFireInterval()) <= character.attackTickCount) {
     const reload = (int16(character.getReloadTime())) >>> 0;
     const readyTime = addGameTime(character.lastShotTime.value, reload);
     const now = character.world.getGameTimeValue();

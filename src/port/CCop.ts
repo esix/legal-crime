@@ -141,7 +141,7 @@ export class CCop extends CMobileObject {
       do {
         const centerY = posY(this.mobileCellPos);
         cellY = int16(centerY - COP_SCAN_RADIUS);
-        if (!((centerY + COP_SCAN_RADIUS) < cellY)) {
+        if ((centerY + COP_SCAN_RADIUS) >= cellY) {
           do {
             if (this.world.isCellInMapBounds(packPos(cellX, cellY))) {
               const cellObj = this.world.getStaticObjectAt(packPos(cellX, cellY));

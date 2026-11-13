@@ -177,7 +177,7 @@ export function playSound(app: CApp, slotIndex: number, loop: number) {
 export function stopSound(app: CApp, slotIndex: number) {
     let idx = slotIndex;
     if (app.audio !== 0) {
-        if (!((idx | 0) < SOUND_SLOT_COUNT)) {
+        if ((idx | 0) >= SOUND_SLOT_COUNT) {
             idx = 0;
         }
         // Original bug: a negative index passes the signed bound check and indexes before the start of the

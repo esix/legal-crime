@@ -234,7 +234,7 @@ export function onKeyDown(screen: CGameScreen, keyCode: number, unused1: number)
  * (localPlayer is the local player when the key came).
  */
 function orderRecruitSlot(screen: CGameScreen, localPlayer: CLocalPlayer | 0, slot: number) {
-  if (!(screen.recruitButtonSlot < 0)) {
+  if (screen.recruitButtonSlot >= 0) {
     return;
   }
   if (!screen.hudButtons[FIRST_SMALL_BUTTON + slot].hasCommand()) {

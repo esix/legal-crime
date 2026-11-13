@@ -168,7 +168,7 @@ export class CTileSet {
     getTileFrameCount(tileIndex: number) {
       let index = tileIndex | 0;
       const count = this.tileCount;
-      if (!(count > index)) {
+      if (count <= index) {
         appendErrorLog("Too big icon number", index);
         appendErrorLog("Max icon number", this.tileCount);
         index = 0;

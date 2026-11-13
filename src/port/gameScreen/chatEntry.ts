@@ -54,7 +54,7 @@ export function toggleChatEntry(screen: CGameScreen, cancel: number): void {
     let message = "";
     let packet: CPacket | 0 = 0;                                    // set on every path below before it is read
     if (cancel === 0 && cbyte(text, 0) !== 0) {
-        if (!(int16(screen.textEntryMode) > 0)) {
+        if (int16(screen.textEntryMode) <= 0) {
             packet = new CPacket().initPacket();
             packet.writeChatMessage(G.app.getConfig().getPlayerName(), text as string);   // cbyte above already read it
             if (!comm.sendPacket(packet)) {
@@ -129,7 +129,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void
   if (G.app.getCommObject() === 0) {
     return;
   }
-  if (!(int16(screen.textEntryMode) < 0)) {
+  if (int16(screen.textEntryMode) >= 0) {
     return;
   }
   const mode = int16(keyCode);

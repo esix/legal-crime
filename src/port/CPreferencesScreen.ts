@@ -188,7 +188,7 @@ export class CPreferencesScreen {
       G.app.clearScreen(0, 0, 0);
       backBuffer.drawSurface(this.backgroundSurface, srcRect, 0, 0);
       const hovered = this.hoveredButton;
-      if (!(hovered < 0)) {
+      if (hovered >= 0) {
         // drawSurface destination x / y. For hoveredButton >= 2 the original would blit with them unwritten, but that
         // cannot happen: hoveredButton is written only by the ctor (-1) and handleMouseMove (-1/0/1). 0 is only a
         // placeholder.
@@ -271,7 +271,7 @@ export class CPreferencesScreen {
       let button = 0;
       do {
         const r = PREFS_BUTTONS[button];
-        if (!(r.left > px) && !(px > r.right) && !(py < r.top) && !(py > r.bottom)) {
+        if (r.left <= px && px <= r.right && py >= r.top && py <= r.bottom) {
           G.app.setFocusedWidget(0);
           if (button === 0) {
             const cfg = G.app.getConfig();
@@ -327,7 +327,7 @@ export class CPreferencesScreen {
       let i = 0;
       do {
         const r = PREFS_BUTTONS[i];
-        if (!(r.left > px) && !(px > r.right) && !(py < r.top) && !(py > r.bottom)) {
+        if (r.left <= px && px <= r.right && py >= r.top && py <= r.bottom) {
           hovered = i;
         }
         i = (i + 1) | 0;

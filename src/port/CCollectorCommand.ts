@@ -194,7 +194,7 @@ export class CCollectorCommand extends CUnitOrderCommand {
       const height = int16(highInt16(rectY) - y0 + 1);
       const cellCount = width * height;
       for (;;) {
-        if (!(this.blockScanIndex < cellCount)) {
+        if (this.blockScanIndex >= cellCount) {
           return 0;
         }
         const index = this.blockScanIndex;

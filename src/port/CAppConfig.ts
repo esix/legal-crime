@@ -449,7 +449,7 @@ export class CAppConfig {
     /** Returns comm tuning value index (0..5, >5 -> 0) from commSettings. */
     getCommSetting(index: number) {
       let slot = index;
-      if (!(slot <= 5)) {
+      if (slot > 5) {
         slot = 0;
       }
       if (slot === 5) {

@@ -358,7 +358,7 @@ export class CWorld {
      * Objects of PLACEMENT_KIND.STATIC have their id stamped over their map footprint.
      */
     registerObject(object: CGameObject) {
-        if (!(uint16(this.objectCount) < MAX_OBJECTS)) {
+        if (uint16(this.objectCount) >= MAX_OBJECTS) {
             appendErrorLog("Maximum number of objects exceeded.", 1317);
             crtExit(1);
         }
@@ -528,7 +528,7 @@ export class CWorld {
             }
             const pendingNow = this.scheduler.countPendingEventsInHour();
             processed = (pendingAtStart - pendingNow) | 0;
-            if (!(processed < (this.eventsPerTickBudget | 0))) {
+            if (processed >= (this.eventsPerTickBudget | 0)) {
                 keepGoing = false;
             }
         } while (keepGoing);
@@ -843,13 +843,13 @@ export class CWorld {
         let radius = 1;
         let negRadius = -1;
         for (;;) {
-            if (!(negRadius > radius)) {
+            if (negRadius <= radius) {
                 const maxY = int16(radius + originY);
                 let cellX = int16(negRadius + originX);
                 const minY = int16(negRadius + originY);
                 const maxX = int16(radius + originX);
                 do {
-                    if (!(negRadius > radius)) {
+                    if (negRadius <= radius) {
                         let cellY = minY;
                         do {
                             const pos = packPos(cellX, cellY);
@@ -931,7 +931,7 @@ export class CWorld {
             } while (cellObj.getOwner() !== 0);
         } else {
             idx = 0;
-            if (!(this.startPositionCount > 0)) {
+            if (this.startPositionCount <= 0) {
                 return null;
             }
             for (;;) {

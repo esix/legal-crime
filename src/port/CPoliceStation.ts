@@ -199,7 +199,7 @@ export class CPoliceStation extends CStaticObject {
                 break;
               case 1:                          // x + 25
                 destX = int16(posX(this.cellPos) + PATROL_DISTANCE);
-                if (!(int16(this.world.getMapWidth()) > destX)) {
+                if (int16(this.world.getMapWidth()) <= destX) {
                   destX = int16(this.world.getMapWidth() - 1);
                 }
                 // as in the first case
@@ -216,7 +216,7 @@ export class CPoliceStation extends CStaticObject {
               case 3:                          // y + 25
                 destY = int16(posY(this.cellPos) + PATROL_DISTANCE);
                 // Original quirk: y is clamped to the map width, not its height.
-                if (!(int16(this.world.getMapWidth()) > destY)) {
+                if (int16(this.world.getMapWidth()) <= destY) {
                   destY = int16(this.world.getMapWidth() - 1);
                 }
                 // as in the previous case
