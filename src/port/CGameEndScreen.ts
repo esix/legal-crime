@@ -680,14 +680,10 @@ export class CGameEndScreen {
     handleMouseMove(x: number, y: number) {
       let hovered = -1;
       let coord = uint16(x);
-      if (coord >= EXIT_BUTTON.left) {
-        if (coord <= EXIT_BUTTON.right) {
-          coord = uint16(y);
-          if (coord >= EXIT_BUTTON.top) {
-            if (coord <= EXIT_BUTTON.bottom) {
-              hovered = 0;
-            }
-          }
+      if (coord >= EXIT_BUTTON.left && coord <= EXIT_BUTTON.right) {
+        coord = uint16(y);
+        if (coord >= EXIT_BUTTON.top && coord <= EXIT_BUTTON.bottom) {
+          hovered = 0;
         }
       }
       if (hovered !== -1 && this.hoveredButton !== hovered) {
@@ -707,15 +703,13 @@ export class CGameEndScreen {
       const commObj = G.app.getCommObject();
       if (cancel === 0) {
         const input = this.chatInput;
-        if (cbyte(input.getText(), 0) !== 0) {
-          if (commObj !== 0) {
-            const packet = new CPacket().initPacket();
-            const chatText = input.getText();
-            const playerName = G.app.getConfig().getPlayerName();
-            packet.writeChatMessage(playerName, chatText as string);
-            if (!commObj.sendPacket(packet)) {
-              packet.destroy(1);
-            }
+        if (cbyte(input.getText(), 0) !== 0 && commObj !== 0) {
+          const packet = new CPacket().initPacket();
+          const chatText = input.getText();
+          const playerName = G.app.getConfig().getPlayerName();
+          packet.writeChatMessage(playerName, chatText as string);
+          if (!commObj.sendPacket(packet)) {
+            packet.destroy(1);
           }
         }
       }

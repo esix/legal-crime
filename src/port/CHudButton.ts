@@ -124,10 +124,8 @@ export class CHudButton {
      * The first argument is never read.
      */
     containsPoint(unused1: CTileSet, x: number, y: number, ignoreEmpty: number): 0 | 1 {
-      if (ignoreEmpty === 0) {
-        if (this.spriteIndex < 0) {
-          return 0;
-        }
+      if (ignoreEmpty === 0 && this.spriteIndex < 0) {
+        return 0;
       }
       let edge = this.x;
       if (edge > x) return 0;

@@ -134,10 +134,8 @@ export class CPoliceRaidCommand extends CMovementCommand {
         // turn, the slums as district < MIDDLE_CLASS unsigned; at most one test matches). Unlike the button's
         // findFavourLadderStep walk, the district and tier are read once, before the issuing player.
         const step = RAID_FAVOURS.find((rung) => rung.districtClass === district && rung.tier === tier);
-        if (step !== undefined) {
-          if (!player.spendFavoursFor(step.favour)) {
-            return false;
-          }
+        if (step !== undefined && !player.spendFavoursFor(step.favour)) {
+          return false;
         }
       }
       return true;

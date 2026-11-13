@@ -23,15 +23,11 @@ export class CCaptureInDistrictCondition extends CVictoryCondition {
         return 0;
       }
       do {
-        if (obj.getKind() === KIND.BUSINESS) {
-          if (obj.getOwner() === this.player) {
-            if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-              if (((obj as CBusinessBuilding).getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT) {
-                if ((obj.getDistrictClass() | 0) === this.districtClass) {
-                  return 1;
-                }
-              }
-            }
+        if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
+          if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
+              ((obj as CBusinessBuilding).getIllegalKind() | 0) !== ILLEGAL_KIND.SUPPORT &&
+              (obj.getDistrictClass() | 0) === this.districtClass) {
+            return 1;
           }
         }
         obj = objList.seek(LIST_OP.NEXT, 0);

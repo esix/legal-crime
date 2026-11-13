@@ -114,23 +114,20 @@ function fillOwnBuildingButtons(building: CBusinessBuilding) {
   }
   const hp = building.getHitPoints();
   const maxHp = building.getMaxHitPoints();
-  if (hp < maxHp) {
-    if (building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-      const repairCostPerHp = building.getRepairCost();
-      const missingHp = (building.getMaxHitPoints() - building.getHitPoints()) | 0;   // both asked again
-      const repairTotal = Math.imul(repairCostPerHp, missingHp);  // low 32 bits used
-      const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 6);   // "Repair ($%ld)"
-      const message = format(fmt, repairTotal);
-      setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);
-    }
+  if (hp < maxHp && building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+    const repairCostPerHp = building.getRepairCost();
+    const missingHp = (building.getMaxHitPoints() - building.getHitPoints()) | 0;   // both asked again
+    const repairTotal = Math.imul(repairCostPerHp, missingHp);  // low 32 bits used
+    const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 6);   // "Repair ($%ld)"
+    const message = format(fmt, repairTotal);
+    setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, message, 0x72);
   }
-  if (building.getHitPoints() === building.getMaxHitPoints()) {   // both asked again
-    if (building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-      const salePrice = building.getSalePrice();
-      const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
-      const message = format(fmt, salePrice);
-      setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);
-    }
+  if (building.getHitPoints() === building.getMaxHitPoints() &&   // both asked again
+      building.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+    const salePrice = building.getSalePrice();
+    const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 7);   // "Sell for $%ld"
+    const message = format(fmt, salePrice);
+    setGameHudButton(BUILDING_COMMAND.SELL, 5, HUD_SPRITE.SELL, message, 0x73);
   }
   if (building.getBusinessCategory() !== BUSINESS_CATEGORY.TRAINING_CENTER) {
     return;

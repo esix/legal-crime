@@ -80,14 +80,11 @@ export class CCop extends CMobileObject {
             if (!isWithinOneCell(this, target)) {
               break defaultOrder;
             }
-            if (target.getKind() === KIND.BUSINESS) {
-              if (target.getOwner()) {
-                if ((target as CBusinessBuilding).getIllegalKind()) {   // KIND.BUSINESS is a CBusinessBuilding
-                  this.raidBuilding(target as CBusinessBuilding);
-                  this.policeStation.issueCopOrders(this, COP_REPORT.RAID_DONE, 0);
-                  break handled;
-                }
-              }
+            if (target.getKind() === KIND.BUSINESS && target.getOwner() &&
+                (target as CBusinessBuilding).getIllegalKind()) {   // KIND.BUSINESS is a CBusinessBuilding
+              this.raidBuilding(target as CBusinessBuilding);
+              this.policeStation.issueCopOrders(this, COP_REPORT.RAID_DONE, 0);
+              break handled;
             }
             if (target.getKind() === KIND.POLICE_STATION) {
               this.pursuitState = COP_PURSUIT.IDLE;
@@ -159,13 +156,11 @@ export class CCop extends CMobileObject {
                 return;
               }
               const occupant = cellObj.getFirstOccupant();
-              if (occupant) {
-                if (occupant.isInCombat()) {
-                  this.policeStation.issueCopOrders(this, COP_REPORT.SAW_FIGHT, occupant);
-                  this.pursuitState = COP_PURSUIT.FIGHT_REPORTED;
-                  playGameSound(SOUND.POLICE_ARREST1, 0);
-                  return;
-                }
+              if (occupant && occupant.isInCombat()) {
+                this.policeStation.issueCopOrders(this, COP_REPORT.SAW_FIGHT, occupant);
+                this.pursuitState = COP_PURSUIT.FIGHT_REPORTED;
+                playGameSound(SOUND.POLICE_ARREST1, 0);
+                return;
               }
             }
             cellY = int16(cellY + 1);

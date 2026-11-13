@@ -136,26 +136,24 @@ function addBusinessIncome(player: CPlayer, net: number) {
       const business = building as CBusinessBuilding;
       if (business.getCollectorStatus() !== 0) {
         const block = business.getParentBlock() as CCityBlock;
-        if (block.isBrownoutOver()) {
-          if (business.getCurrentCommand() === 0) {
-            net = (net + business.computeIncome()) | 0;
-            player.grossIncome = (player.grossIncome + business.computeIncome()) | 0;
-            const baseIncome = business.computeIncomeWithoutOwnerBonus();
-            const kind = business.getIllegalKind();
-            // Original bug: the index is getIllegalKind(), with no range check, and it can be 5 (ILLEGAL_KIND.SUPPORT):
-            // an owned, finished training centre, collection centre or fortification with collectorActive set in a
-            // block without a brownout passes every test above. The original (sub_430c30) then writes past the
-            // 5-element arrays: kindIncome[5] is kindBuildingCount[0] (+= the negative upkeep) and kindBuildingCount[5]
-            // is kindMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing observes
-            // the difference: kindMarketShare[0] is rewritten by computeMarketShares before any read (the total is at
-            // least MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for the LEGAL multiplier, whose
-            // step table is all 1.0 and which is then set to 1. Only the constructor, recomputeEconomy (which zeroes it
-            // first) and this function write kindBuildingCount (+0xe4); computeMarketShares reads it. Only the value
-            // left in kindBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
-            player.kindIncome[kind] = (player.kindIncome[kind] + baseIncome) | 0;
-            const sameKind = business.getIllegalKind();
-            player.kindBuildingCount[sameKind] = (player.kindBuildingCount[sameKind] + 1) | 0;
-          }
+        if (block.isBrownoutOver() && business.getCurrentCommand() === 0) {
+          net = (net + business.computeIncome()) | 0;
+          player.grossIncome = (player.grossIncome + business.computeIncome()) | 0;
+          const baseIncome = business.computeIncomeWithoutOwnerBonus();
+          const kind = business.getIllegalKind();
+          // Original bug: the index is getIllegalKind(), with no range check, and it can be 5 (ILLEGAL_KIND.SUPPORT):
+          // an owned, finished training centre, collection centre or fortification with collectorActive set in a
+          // block without a brownout passes every test above. The original (sub_430c30) then writes past the
+          // 5-element arrays: kindIncome[5] is kindBuildingCount[0] (+= the negative upkeep) and kindBuildingCount[5]
+          // is kindMarketShare[0] (+1 on its float bits). The typed arrays here drop both writes. Nothing observes
+          // the difference: kindMarketShare[0] is rewritten by computeMarketShares before any read (the total is at
+          // least MIN_MARKET_TOTAL, never 0), and kindBuildingCount[0] is read only for the LEGAL multiplier, whose
+          // step table is all 1.0 and which is then set to 1. Only the constructor, recomputeEconomy (which zeroes it
+          // first) and this function write kindBuildingCount (+0xe4); computeMarketShares reads it. Only the value
+          // left in kindBuildingCount[0] between recomputes differs (legal count + upkeep there, legal count here).
+          player.kindIncome[kind] = (player.kindIncome[kind] + baseIncome) | 0;
+          const sameKind = business.getIllegalKind();
+          player.kindBuildingCount[sameKind] = (player.kindBuildingCount[sameKind] + 1) | 0;
         }
       }
       player.totalPropertyValue = (player.totalPropertyValue + business.getPropertyValue()) | 0;

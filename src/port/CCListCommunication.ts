@@ -514,10 +514,8 @@ export class CCListCommunication {
      */
     lockQueues(): 0 | 1 {
       const mutex = this.queueMutex;
-      if (mutex !== 0) {
-        if (WaitForSingleObject(mutex, MUTEX_WAIT_MS) === 0) {
-          return 1;
-        }
+      if (mutex !== 0 && WaitForSingleObject(mutex, MUTEX_WAIT_MS) === 0) {
+        return 1;
       }
       return 0;
     }
@@ -888,10 +886,8 @@ export class CCListCommunication {
       if ((message.getMessageType() | 0) >= LICENCE_REPLY_TYPES_FIRST) {
         toStoredAddress = (message.getMessageType() | 0) <= LICENCE_REPLY_TYPES_LAST;
       }
-      if (!toStoredAddress) {
-        if ((message.getMessageType() | 0) >= LICENCE_HANDSHAKE_TYPES_FIRST) {
-          toStoredAddress = (message.getMessageType() | 0) <= LICENCE_HANDSHAKE_TYPES_LAST;
-        }
+      if (!toStoredAddress && (message.getMessageType() | 0) >= LICENCE_HANDSHAKE_TYPES_FIRST) {
+        toStoredAddress = (message.getMessageType() | 0) <= LICENCE_HANDSHAKE_TYPES_LAST;
       }
       if (toStoredAddress) {
         message.copyPeerAddressTo(addr);
@@ -968,20 +964,18 @@ export class CCListCommunication {
         if (!logoutAcked) {
           for (;;) {
             waiting = !logoutAcked;
-            if (waiting) {
-              if ((msg = this.receiveDatagram()) !== 0) {
-                if (msg.getMessageType() === DATAGRAM_TYPE.LOGOUT_ACK) {
-                  logoutAcked = true;
-                  msg.destroy(1);
-                  continue;
-                }
-                if (msg.getMessageType() === DATAGRAM_TYPE.SERVER_PRESENCE) {
-                  listServerLink.handleServerReply(msg);
-                  continue;
-                }
+            if (waiting && (msg = this.receiveDatagram()) !== 0) {
+              if (msg.getMessageType() === DATAGRAM_TYPE.LOGOUT_ACK) {
+                logoutAcked = true;
                 msg.destroy(1);
                 continue;
               }
+              if (msg.getMessageType() === DATAGRAM_TYPE.SERVER_PRESENCE) {
+                listServerLink.handleServerReply(msg);
+                continue;
+              }
+              msg.destroy(1);
+              continue;
             }
             Sleep(POLL_SLEEP_MS);
             sleepCount = (sleepCount + 1) | 0;

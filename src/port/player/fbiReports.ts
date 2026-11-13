@@ -135,20 +135,19 @@ function revealRivalBusiness(player: CPlayer) {
   for (;;) {
     if (item.getKind() === KIND.BUSINESS && (item as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL && item.getOwner() === rival) {
       const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-      if (o.isAlive() && item.getLocalRelation() !== RELATION.ENEMY) {
-        if (player.getRelation(item.getOwner()) === RELATION.ENEMY) {
-          playGameSound(SOUND.FBI_INFORMS, 0);
-          item.updateRelation();
-          const owner = item.getOwner() as CPlayer;
-          const name = owner.getName();
-          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 9);   // "%s has a business at ..."
-          // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
-          // port formats into a JS string, so nothing is overwritten.
-          const message = format(fmt, name);
-          const pos = item.getPosition();
-          postGameMessage(MESSAGE_KIND.INFO, pos, message);
-          return;
-        }
+      if (o.isAlive() && item.getLocalRelation() !== RELATION.ENEMY &&
+          player.getRelation(item.getOwner()) === RELATION.ENEMY) {
+        playGameSound(SOUND.FBI_INFORMS, 0);
+        item.updateRelation();
+        const owner = item.getOwner() as CPlayer;
+        const name = owner.getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 9);   // "%s has a business at ..."
+        // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+        // port formats into a JS string, so nothing is overwritten.
+        const message = format(fmt, name);
+        const pos = item.getPosition();
+        postGameMessage(MESSAGE_KIND.INFO, pos, message);
+        return;
       }
     }
     item = buildings.seek(LIST_OP.NEXT, 0);
@@ -279,23 +278,22 @@ function revealRivalGangster(player: CPlayer) {
     if (item.getKind() === KIND.CHARACTER && item.getUnitType() !== UNIT_TYPE.COLLECTOR && item.isAlive() &&
         item.getOwner() === rival) {
       const o = item.getOwner() as CPlayer;     // the rival, never 0 here
-      if (o.isAlive() && item.getLocalRelation() !== RELATION.ENEMY) {
-        if (player.getRelation(item.getOwner()) === RELATION.ENEMY) {
-          playGameSound(SOUND.FBI_INFORMS, 0);
-          const delayMin = Math.imul(getMinutesPerHour(), GANGSTER_REVEAL_HOURS);
-          const now = player.world.getGameTimeValue();
-          const exposeUntil = addGameTime(now, delayMin);
-          item.setExposedTime(exposeUntil);
-          const unitOwner = item.getOwner() as CPlayer;
-          const name = unitOwner.getName();
-          const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xe);   // "%s has a gangster at ..."
-          // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
-          // port formats into a JS string, so nothing is overwritten.
-          const message = format(fmt, name);
-          const pos = item.getPosition();
-          postGameMessage(MESSAGE_KIND.INFO, pos, message);
-          return;
-        }
+      if (o.isAlive() && item.getLocalRelation() !== RELATION.ENEMY &&
+          player.getRelation(item.getOwner()) === RELATION.ENEMY) {
+        playGameSound(SOUND.FBI_INFORMS, 0);
+        const delayMin = Math.imul(getMinutesPerHour(), GANGSTER_REVEAL_HOURS);
+        const now = player.world.getGameTimeValue();
+        const exposeUntil = addGameTime(now, delayMin);
+        item.setExposedTime(exposeUntil);
+        const unitOwner = item.getOwner() as CPlayer;
+        const name = unitOwner.getName();
+        const fmt = G.stringTable.getString(TEXT_GROUP.PLAYER, 0xe);   // "%s has a gangster at ..."
+        // Original bug: the unbounded sprintf with player names can overflow the 0x100-byte message buffer; the
+        // port formats into a JS string, so nothing is overwritten.
+        const message = format(fmt, name);
+        const pos = item.getPosition();
+        postGameMessage(MESSAGE_KIND.INFO, pos, message);
+        return;
       }
     }
     item = units.seek(LIST_OP.NEXT, 0);

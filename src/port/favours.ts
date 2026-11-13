@@ -105,12 +105,9 @@ export const DEMOLISH_FAVOURS: FavourLadderStep[] = [
 export function findFavourLadderStep(ladder: FavourLadderStep[], districtClassOf: () => number, businessType: number,
     tryFavour?: (favour: number) => number): FavourLadderStep | null {
     for (const step of ladder) {
-        if (districtClassOf() === step.districtClass) {
-            if (getBusinessValueTier(businessType) === step.tier) {
-                if (tryFavour === undefined || tryFavour(step.favour) !== 0) {
-                    return step;
-                }
-            }
+        if (districtClassOf() === step.districtClass && getBusinessValueTier(businessType) === step.tier &&
+            (tryFavour === undefined || tryFavour(step.favour) !== 0)) {
+            return step;
         }
     }
     return null;

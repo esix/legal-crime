@@ -191,10 +191,8 @@ export class CBlockBase extends CStaticObject {
           records.removeCurrent();         // remove cursor item
         } else {
           let skip = false;
-          if (collector !== 0) {
-            if (collector.isAlive()) {
-              skip = true;
-            }
+          if (collector !== 0 && collector.isAlive()) {
+            skip = true;
           }
           if (!skip) {
             const now = this.world.getGameTimeValue();
@@ -330,10 +328,8 @@ export class CBlockBase extends CStaticObject {
         return 0;
       }
       for (;;) {
-        if (candidate.getKind() === KIND.HQ) {
-          if (candidate.getOwner() === owner) {
-            return candidate as CHotelHQ;
-          }
+        if (candidate.getKind() === KIND.HQ && candidate.getOwner() === owner) {
+          return candidate as CHotelHQ;
         }
         candidate = list.seek(LIST_OP.NEXT, 0);
         if (candidate === 0) {

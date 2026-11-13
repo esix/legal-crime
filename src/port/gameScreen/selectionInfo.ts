@@ -210,12 +210,10 @@ function drawOwnObjectDetails(localPlayer: CLocalPlayer | 0, selected: CMapObjec
       drawInfoText(textBuf, INFO_ROW.MARKET_SHARE, FONT.ARIAL16, TEXT_COLOR.GREEN);
     }
   }
-  if (selected.getKind() === KIND.CHARACTER) {
-    if (character.getUnitType() === UNIT_TYPE.COLLECTOR) {
-      const carried = formatNumberWithSpaces(character.getCarriedMoney());
-      textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x25), carried);   // "Money carried: $%s"
-      drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
-    }
+  if (selected.getKind() === KIND.CHARACTER && character.getUnitType() === UNIT_TYPE.COLLECTOR) {
+    const carried = formatNumberWithSpaces(character.getCarriedMoney());
+    textBuf = format(G.stringTable.getString(TEXT_GROUP.GAME_SCREEN, 0x25), carried);   // "Money carried: $%s"
+    drawInfoText(textBuf, INFO_ROW.MONEY, FONT.ARIAL16, TEXT_COLOR.GREEN);
   }
   if (selected.getKind() === KIND.CHARACTER && character.getUnitType() === UNIT_TYPE.THIEF && !(character.getCarriedMoney() <= 0)) {
     const carried = formatNumberWithSpaces(character.getCarriedMoney());

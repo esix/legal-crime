@@ -196,10 +196,8 @@ export class CMovementCommand extends CCommand {
       let count = 0;
       for (let i = 0; i < POSITION_HISTORY_LENGTH; i++) {
         const e = this.positionHistory[i];
-        if (e.x === posX(packedPos)) {
-          if (e.y === posY(packedPos)) {
-            count++;                          // at most 6, so the original's 16-bit increment never wraps
-          }
+        if (e.x === posX(packedPos) && e.y === posY(packedPos)) {
+          count++;                          // at most 6, so the original's 16-bit increment never wraps
         }
       }
       return count;

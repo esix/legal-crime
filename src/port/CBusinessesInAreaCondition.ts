@@ -38,31 +38,21 @@ export class CBusinessesInAreaCondition extends CVictoryCondition {
       }
       do {
         const pos = obj.getPosition();
-        if (obj.getKind() === KIND.BUSINESS) {
-          if (obj.getOwner() === this.player) {
-            let kindMatches = false;
-            if ((obj as CBusinessBuilding).getIllegalKind() === this.illegalKind) {
+        if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player) {
+          let kindMatches = false;
+          if ((obj as CBusinessBuilding).getIllegalKind() === this.illegalKind) {
+            kindMatches = true;
+          } else {
+            if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL &&
+                this.illegalKind === ANY_ILLEGAL_KIND) {
               kindMatches = true;
-            } else {
-              if ((obj as CBusinessBuilding).getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-                if (this.illegalKind === ANY_ILLEGAL_KIND) {
-                  kindMatches = true;
-                }
-              }
             }
-            if (kindMatches) {
-              if (!(posX(this.boxMin) > posX(pos))) {
-                if (!(posX(this.boxMax) < posX(pos))) {
-                  if (!(posY(this.boxMin) > posY(pos))) {
-                    if (!(posY(this.boxMax) < posY(pos))) {
-                      count = int16(count + 1);
-                      if (!(this.requiredCount > count)) {
-                        return 1;
-                      }
-                    }
-                  }
-                }
-              }
+          }
+          if (kindMatches && !(posX(this.boxMin) > posX(pos)) && !(posX(this.boxMax) < posX(pos)) &&
+              !(posY(this.boxMin) > posY(pos)) && !(posY(this.boxMax) < posY(pos))) {
+            count = int16(count + 1);
+            if (!(this.requiredCount > count)) {
+              return 1;
             }
           }
         }

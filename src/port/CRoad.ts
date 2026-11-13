@@ -56,10 +56,8 @@ export class CRoad extends CStaticObject {
         return 1;
       }
       for (;;) {
-        if (occupant.isAlive()) {
-          if (occupant.isInCombat()) {
-            return 0;
-          }
+        if (occupant.isAlive() && occupant.isInCombat()) {
+          return 0;
         }
         occupant = list.seek(LIST_OP.NEXT, 0);
         if (!occupant) {

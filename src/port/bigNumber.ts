@@ -22,10 +22,8 @@ const OP_SQUARE = 2;
 export function shiftBytesRightOneBit(bytes: Uint8Array, length: number): void {
   for (let i = int16(length) - 1; i >= 0; i--) {
     bytes[i] = (cbyte(bytes, i) >> 1) & 0xff;
-    if (i > 0) {
-      if ((cbyte(bytes, i - 1) & 1) !== 0) {
-        bytes[i] = (cbyte(bytes, i) | 0x80) & 0xff;
-      }
+    if (i > 0 && (cbyte(bytes, i - 1) & 1) !== 0) {
+      bytes[i] = (cbyte(bytes, i) | 0x80) & 0xff;
     }
   }
 }

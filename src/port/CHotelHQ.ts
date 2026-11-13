@@ -235,12 +235,11 @@ export class CHotelHQ extends CStaticObject {
         for (const entry of LEGALIZE_KINDS) {
           for (let level = 0; level < 3; level++) {
             const favour = LEGALIZE_FAVOURS[level];
-            if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour)) {
-              if (this.world.getLegalizationLevel(entry.kind) === level) {
-                const [pluralMsg, singularMsg] = entry.buttonTexts[level];
-                const line = favourButtonText(favour, TEXT_GROUP.HQ, pluralMsg, singularMsg);
-                setGameHudButton(entry.command, entry.slot, entry.sprite, line, 0x72);
-              }
+            if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(favour) &&
+                this.world.getLegalizationLevel(entry.kind) === level) {
+              const [pluralMsg, singularMsg] = entry.buttonTexts[level];
+              const line = favourButtonText(favour, TEXT_GROUP.HQ, pluralMsg, singularMsg);
+              setGameHudButton(entry.command, entry.slot, entry.sprite, line, 0x72);
             }
           }
         }
@@ -252,22 +251,19 @@ export class CHotelHQ extends CStaticObject {
             setGameHudButton(BUILDING_COMMAND.REPAIR, 5, HUD_SPRITE.REPAIR, repairText, 0x72);
           }
         }
-        if (this.owner.findRecruitBase() !== this) {
-          if (isIdleOrRecruiting(this)) {
-            const label = G.stringTable.getString(TEXT_GROUP.HQ, 0x18);   // "Set as primary training center"
-            setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);
-          }
+        if (this.owner.findRecruitBase() !== this && isIdleOrRecruiting(this)) {
+          const label = G.stringTable.getString(TEXT_GROUP.HQ, 0x18);   // "Set as primary training center"
+          setGameHudButton(BUILDING_COMMAND.SET_TRAINING_CENTER, 4, HUD_SPRITE.TRAINING_CENTER, label, 0x70);
         }
       } else {
         if (!this.isOwnedByLocalPlayer() && this.localRelation !== RELATION.UNSEEN) {
           // ---- a rival's HQ that the local player has seen ----
           // (The original writes out the code of each button.)
           for (const action of RIVAL_HQ_ACTIONS) {
-            if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(action.favour)) {
-              if (action.isActive === undefined || !action.isActive(this.owner)) {
-                const line = favourButtonText(action.favour, TEXT_GROUP.HQ, action.buttonText[0], action.buttonText[1]);
-                setGameHudButton(action.command, action.slot, action.sprite, line, 0x72);
-              }
+            if ((this.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(action.favour) &&
+                (action.isActive === undefined || !action.isActive(this.owner))) {
+              const line = favourButtonText(action.favour, TEXT_GROUP.HQ, action.buttonText[0], action.buttonText[1]);
+              setGameHudButton(action.command, action.slot, action.sprite, line, 0x72);
             }
           }
         }

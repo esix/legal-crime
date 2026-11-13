@@ -101,13 +101,11 @@ export function findObjectAtScreen(screen: CGameScreen, screenX: number, screenY
         const occupants = obj.getOccupantList();
         obj = occupants.seek(LIST_OP.FIRST, 0);
         while (obj !== 0) {
-            if ((obj.getLocalRelation() | 0) !== RELATION.UNSEEN) {
-                if ((obj.getKind() | 0) === KIND.CHARACTER) {
-                    if (((obj as CCharacter).getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
-                        return obj;
-                    }
-                    candidate = obj;
+            if ((obj.getLocalRelation() | 0) !== RELATION.UNSEEN && (obj.getKind() | 0) === KIND.CHARACTER) {
+                if (((obj as CCharacter).getUnitType() | 0) !== UNIT_TYPE.COLLECTOR) {
+                    return obj;
                 }
+                candidate = obj;
             }
             obj = occupants.seek(LIST_OP.NEXT, 0);
         }

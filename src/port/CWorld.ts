@@ -505,11 +505,9 @@ export class CWorld {
                     // the original compares the stale upper 16 bits too.
                     const handlerResult = eventTarget.onTimerEvent(eventCode);
                     handled = handlerResult;
-                    if (handlerResult !== 0) {
-                        if (this.scheduler.getCurrentEvent() === curEvent) {
-                            // delete current event
-                            this.scheduler.removeCurrentEvent();
-                        }
+                    if (handlerResult !== 0 && this.scheduler.getCurrentEvent() === curEvent) {
+                        // delete current event
+                        this.scheduler.removeCurrentEvent();
                     }
                     if ((readTickCount() | 0) >= deadline) {
                         break;
@@ -703,16 +701,12 @@ export class CWorld {
      * The first argument is never read.
      */
     acknowledgeSyncPhase(unused1: number, phase: number) {
-        if (this.startsOwnTurns !== 0) {
-            if (this.syncPhase === phase) {
-                this.phaseAckCount = int16(this.phaseAckCount + 1);
-                if (this.phaseAckCount === this.playerCount) {
-                    if (this.isLocalTurnDone !== 0) {
-                        const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
-                        const cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);
-                        this.issueCommand(cmd);
-                    }
-                }
+        if (this.startsOwnTurns !== 0 && this.syncPhase === phase) {
+            this.phaseAckCount = int16(this.phaseAckCount + 1);
+            if (this.phaseAckCount === this.playerCount && this.isLocalTurnDone !== 0) {
+                const nextPhase = int8((int8(this.syncPhase) + 1) % 0x80);
+                const cmd = new CTurnBeginControl().initTurnBeginControl(nextPhase);
+                this.issueCommand(cmd);
             }
         }
         return;
@@ -1277,10 +1271,8 @@ export class CWorld {
     // Original: sub_43b5b0 at 0x43b5b0
     /** Only while startsOwnTurns is clear (network games): stores the player number for the local session id. */
     assignLocalPlayerNumber(sessionId: number, playerNumber: number) {
-        if (this.startsOwnTurns === 0) {
-            if ((this.localSessionId | 0) === (sessionId | 0)) {
-                this.localPlayerNumber = int16(playerNumber);
-            }
+        if (this.startsOwnTurns === 0 && (this.localSessionId | 0) === (sessionId | 0)) {
+            this.localPlayerNumber = int16(playerNumber);
         }
         return;
     }

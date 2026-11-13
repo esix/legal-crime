@@ -282,15 +282,13 @@ function centerViewOnFirstHq(screen: CGameScreen) {
   // the first HQ of WORLD_LIST.LOCAL_BUILDINGS
   const list = screen.world.getCategoryList(WORLD_LIST.LOCAL_BUILDINGS);
   let headquarters = list.seek(LIST_OP.FIRST, 0);
-  if (headquarters !== 0) {
-    if (headquarters.getKind() !== KIND.HQ) {
-      do {
-        headquarters = list.seek(LIST_OP.NEXT, 0);
-        if (headquarters === 0) {
-          break;
-        }
-      } while (headquarters.getKind() !== KIND.HQ);
-    }
+  if (headquarters !== 0 && headquarters.getKind() !== KIND.HQ) {
+    do {
+      headquarters = list.seek(LIST_OP.NEXT, 0);
+      if (headquarters === 0) {
+        break;
+      }
+    } while (headquarters.getKind() !== KIND.HQ);
   }
   if (headquarters === 0) {
     return;
@@ -362,53 +360,50 @@ function assignUnitGroup(screen: CGameScreen, groupIdx: number) {
   if (entry === 0) {
     return;
   }
-  if (entry.isMobileObject()) {
-    if (entry.getOwner() === screen.world.getLocalPlayer()) {
-      if ((entry as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {   // a mobile of the local player is a CCharacter
-        playGameSound(SOUND.CLICK, 0);
-        const grp = screen.unitGroups[groupIdx];
-        if (grp.seek(LIST_OP.FIRST, 0) !== 0) {
-          do {
-            grp.removeCurrent();
-          } while (grp.seek(LIST_OP.FIRST, 0) !== 0);
-        }
-        if ((entry as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
-          const targetGroup = screen.unitGroups[groupIdx];
-          const allGroups = screen.unitGroups;
-          const selList = screen.selectionList;
-          for (;;) {
-            targetGroup.insert(LIST_INSERT.BACK, entry);
-            let gi = 0;
-            do {
-              if (gi !== groupIdx) {
-                const otherGroup = allGroups[gi];
-                let member = otherGroup.seek(LIST_OP.FIRST, 0);
-                if (member !== 0) {
-                  for (;;) {
-                    if (member === entry) {
-                      otherGroup.removeCurrent();
-                      member = 0;
-                    } else {
-                      member = otherGroup.seek(LIST_OP.NEXT, 0);
-                    }
-                    if (member === 0) {
-                      break;
-                    }
-                  }
+  if (entry.isMobileObject() && entry.getOwner() === screen.world.getLocalPlayer() &&
+      (entry as CCharacter).getUnitType() !== UNIT_TYPE.COLLECTOR) {   // a mobile of the local player is a CCharacter
+    playGameSound(SOUND.CLICK, 0);
+    const grp = screen.unitGroups[groupIdx];
+    if (grp.seek(LIST_OP.FIRST, 0) !== 0) {
+      do {
+        grp.removeCurrent();
+      } while (grp.seek(LIST_OP.FIRST, 0) !== 0);
+    }
+    if ((entry as CMapObject | 0) !== 0) {   // always true (tested above); the cast lets the redundant test compile
+      const targetGroup = screen.unitGroups[groupIdx];
+      const allGroups = screen.unitGroups;
+      const selList = screen.selectionList;
+      for (;;) {
+        targetGroup.insert(LIST_INSERT.BACK, entry);
+        let gi = 0;
+        do {
+          if (gi !== groupIdx) {
+            const otherGroup = allGroups[gi];
+            let member = otherGroup.seek(LIST_OP.FIRST, 0);
+            if (member !== 0) {
+              for (;;) {
+                if (member === entry) {
+                  otherGroup.removeCurrent();
+                  member = 0;
+                } else {
+                  member = otherGroup.seek(LIST_OP.NEXT, 0);
+                }
+                if (member === 0) {
+                  break;
                 }
               }
-              gi = (gi + 1) | 0;
-            } while (gi < UNIT_GROUP_COUNT);
-            entry = selList.seek(LIST_OP.NEXT, 0);
-            if (entry === 0) {
-              break;
             }
           }
+          gi = (gi + 1) | 0;
+        } while (gi < UNIT_GROUP_COUNT);
+        entry = selList.seek(LIST_OP.NEXT, 0);
+        if (entry === 0) {
+          break;
         }
-        screen.selectedGroupNumber = groupIdx;
-        return;
       }
     }
+    screen.selectedGroupNumber = groupIdx;
+    return;
   }
   if (!entry.isStaticObject()) {
     return;

@@ -24,10 +24,8 @@ export class CUnitTypeBelowCountCondition extends CVictoryCondition {
       let aliveCount = 0;
       const objList = world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let unit = objList.seek(LIST_OP.FIRST, 0); unit !== 0; unit = objList.seek(LIST_OP.NEXT, 0)) {
-        if (unit.getUnitType() === this.unitType) {
-          if (unit.isAlive()) {
-            aliveCount = int16(aliveCount + 1);
-          }
+        if (unit.getUnitType() === this.unitType && unit.isAlive()) {
+          aliveCount = int16(aliveCount + 1);
         }
       }
       if (this.countLimit > aliveCount) {

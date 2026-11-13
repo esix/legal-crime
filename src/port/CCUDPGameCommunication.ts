@@ -306,10 +306,8 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
       }
       do {
         const slotAddr = slot.getAddress();
-        if ((address.sinAddr >>> 0) === (slotAddr.sinAddr >>> 0)) {
-          if (address.sinPort === slotAddr.sinPort) {
-            return slot;
-          }
+        if ((address.sinAddr >>> 0) === (slotAddr.sinAddr >>> 0) && address.sinPort === slotAddr.sinPort) {
+          return slot;
         }
         slot = slots.moveNext();
       } while (slot !== 0);
@@ -989,11 +987,9 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
           const fromAddr = packet.copyAddressTo(senderAddr);
           copySockAddr(addrCopy, fromAddr);
           slot = this.findSlotByAddress(addrCopy);
-          if (slot !== 0) {
-            if (slot.isConnected() !== 0) {
-              this.dropPlayer(slot, 1);
-              slot.setDropTurn(this.turnSequence);
-            }
+          if (slot !== 0 && slot.isConnected() !== 0) {
+            this.dropPlayer(slot, 1);
+            slot.setDropTurn(this.turnSequence);
           }
         }
         this.messagePacketQueue.insertItem(LIST_INSERT.BACK, packet);

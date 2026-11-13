@@ -247,11 +247,9 @@ export abstract class CMobileObject extends CMapObject {
      * MOBILE_EVENT.SCAN: while alive, scan the surroundings and reschedule after one game hour (getMinutesPerHour()).
      */
     onTimerEvent(eventCode: number) {
-      if (eventCode === MOBILE_EVENT.SCAN) {
-        if (this.isAlive()) {
-          this.scanSurroundings();
-          scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
-        }
+      if (eventCode === MOBILE_EVENT.SCAN && this.isAlive()) {
+        this.scanSurroundings();
+        scheduleAfter(this.world, this, MOBILE_EVENT.SCAN, getMinutesPerHour());
       }
       return 1;
     }
@@ -290,13 +288,11 @@ export abstract class CMobileObject extends CMapObject {
     // Original: sub_439710 at 0x439710
     /** Draws MAP_SPRITE.SELECTION_MARKER with frame selectionMarkerFrame and advances the frame until the last one. */
     drawSelectionMarker(tileDrawer: CTileSet, x: number, y: number, unused: number) {
-      if (this.selected !== 0) {
-        if (this.isVisible()) {
-          tileDrawer.drawSprite(MAP_SPRITE.SELECTION_MARKER, x, y, this.selectionMarkerFrame);
-          const lastFrame = (tileDrawer.getTileFrameCount(MAP_SPRITE.SELECTION_MARKER) - 1) | 0;
-          if (lastFrame > this.selectionMarkerFrame) {
-            this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0;
-          }
+      if (this.selected !== 0 && this.isVisible()) {
+        tileDrawer.drawSprite(MAP_SPRITE.SELECTION_MARKER, x, y, this.selectionMarkerFrame);
+        const lastFrame = (tileDrawer.getTileFrameCount(MAP_SPRITE.SELECTION_MARKER) - 1) | 0;
+        if (lastFrame > this.selectionMarkerFrame) {
+          this.selectionMarkerFrame = (this.selectionMarkerFrame + 1) | 0;
         }
       }
       return;

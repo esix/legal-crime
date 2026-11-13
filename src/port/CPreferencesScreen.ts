@@ -293,10 +293,8 @@ export class CPreferencesScreen {
         }
         button = button + 1;
       } while (button < 2);
-      if (this.viewInsetSlider.handleMouseDown(px, py) === 0) {
-        if (this.soundVolumeSlider.handleMouseDown(px, py) === 0) {
-          this.musicVolumeSlider.handleMouseDown(px, py);
-        }
+      if (this.viewInsetSlider.handleMouseDown(px, py) === 0 && this.soundVolumeSlider.handleMouseDown(px, py) === 0) {
+        this.musicVolumeSlider.handleMouseDown(px, py);
       }
       return 0;
     }

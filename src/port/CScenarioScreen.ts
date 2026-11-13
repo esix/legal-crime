@@ -140,13 +140,11 @@ export class CScenarioScreen {
     getSelectedMapText(wantDisplayText: number) {
       const maps = this.mapList;
       let item = maps.iterateMaps(1);
-      if (item !== 0) {
-        if (item.isSelected() === 0) {
-          for (;;) {
-            item = maps.iterateMaps(0);
-            if (item === 0) break;
-            if (item.isSelected() !== 0) break;
-          }
+      if (item !== 0 && item.isSelected() === 0) {
+        for (;;) {
+          item = maps.iterateMaps(0);
+          if (item === 0) break;
+          if (item.isSelected() !== 0) break;
         }
       }
       if (item === 0) {
@@ -278,27 +276,25 @@ export class CScenarioScreen {
       const my = uint16(y);
       const primarySurf = G.app.getPrimarySurface();
       // index-up area (signed compares)
-      if (!(mx < SCEN_INDEX_UP.left) && !(mx > SCEN_INDEX_UP.right)) {
-        if (!(my < SCEN_INDEX_UP.top) && !(my > SCEN_INDEX_UP.bottom)) {
-          if ((this.selectedScenario | 0) < SCENARIO.FINAL_EPISODE) {
-            const highestEpisode = G.app.getConfig().getHighestEpisode();
-            if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
-              this.selectedScenario = (this.selectedScenario + 1) | 0;
-              G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
-            }
-          }
-          return 0;
-        }
-      }
-      // index-down area (signed compares)
-      if (!(mx < SCEN_INDEX_DOWN.left) && !(mx > SCEN_INDEX_DOWN.right)) {
-        if (!(my < SCEN_INDEX_DOWN.top) && my <= SCEN_INDEX_DOWN.bottom) {
-          if ((this.selectedScenario | 0) > 0) {
-            this.selectedScenario = (this.selectedScenario - 1) | 0;
+      if (!(mx < SCEN_INDEX_UP.left) && !(mx > SCEN_INDEX_UP.right) && !(my < SCEN_INDEX_UP.top) &&
+          !(my > SCEN_INDEX_UP.bottom)) {
+        if ((this.selectedScenario | 0) < SCENARIO.FINAL_EPISODE) {
+          const highestEpisode = G.app.getConfig().getHighestEpisode();
+          if ((highestEpisode | 0) > (this.selectedScenario | 0)) {
+            this.selectedScenario = (this.selectedScenario + 1) | 0;
             G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
           }
-          return 0;
         }
+        return 0;
+      }
+      // index-down area (signed compares)
+      if (!(mx < SCEN_INDEX_DOWN.left) && !(mx > SCEN_INDEX_DOWN.right) && !(my < SCEN_INDEX_DOWN.top) &&
+          my <= SCEN_INDEX_DOWN.bottom) {
+        if ((this.selectedScenario | 0) > 0) {
+          this.selectedScenario = (this.selectedScenario - 1) | 0;
+          G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
+        }
+        return 0;
       }
       let btnIndex = 0;
       for (;;) {
@@ -359,10 +355,8 @@ export class CScenarioScreen {
         i = (i + 1) | 0;
       } while (i < 2);
       const newHover = hovered;
-      if (newHover !== -1) {
-        if (this.hoveredButton !== newHover) {
-          G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
-        }
+      if (newHover !== -1 && this.hoveredButton !== newHover) {
+        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hovered;
     }

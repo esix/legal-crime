@@ -32,15 +32,13 @@ export class CReachLocationCondition extends CVictoryCondition {
         return 0;
       }
       do {
-        if (unit.getOwner() === this.player) {
-          if (unit.isAlive()) {
-            const distance = unit.getDistanceTo(target);
-            if (this.maxDistance >= distance) {
-              const foundType = unit.getUnitType() | 0;
-              const wantedType = this.unitType;
-              if (foundType === wantedType || wantedType === ANY_UNIT_TYPE) {
-                return 1;
-              }
+        if (unit.getOwner() === this.player && unit.isAlive()) {
+          const distance = unit.getDistanceTo(target);
+          if (this.maxDistance >= distance) {
+            const foundType = unit.getUnitType() | 0;
+            const wantedType = this.unitType;
+            if (foundType === wantedType || wantedType === ANY_UNIT_TYPE) {
+              return 1;
             }
           }
         }

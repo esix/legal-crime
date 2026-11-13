@@ -330,12 +330,10 @@ export class CPacket extends CRefItem {
       // Original bug: if the payload holds no NUL after [1] before the second space, the original reads past the
       // 256-byte array (into payloadLength and beyond) here.
       const { pos, spaces } = skipSpacesUnchecked(this.payload, 1, 2);
-      if (spaces === 2) {
-        if (this.payload[pos] !== 0) {
-          const value = atoi(this.payload.subarray(pos));
-          if ((value & 0xffff) === (playerNumber & 0xffff)) {
-            return 1;
-          }
+      if (spaces === 2 && this.payload[pos] !== 0) {
+        const value = atoi(this.payload.subarray(pos));
+        if ((value & 0xffff) === (playerNumber & 0xffff)) {
+          return 1;
         }
       }
       return 0;
@@ -455,13 +453,11 @@ export class CPacket extends CRefItem {
       // ---- optional trailing int ----
       const valuePtr = 0;                               // the third argument is overwritten with 0
       const trailing = skipSpaces(buf, pos, 1);
-      if (trailing.spaces === 1) {
-        if (cbyte(buf, trailing.pos) !== 0) {
-          const value = atoi(cadd(buf, trailing.pos));
-          // Original bug: the original stores a word to address 0 here (an access violation in Win32); a store
-          // through NULL cannot be represented, so the port throws.
-          throw new Error('CPacket.readNoticeMessage: word store of the trailing value through NULL at 0x4436ab (pointer = ' + valuePtr + ', value = ' + (value & 0xffff) + ')');
-        }
+      if (trailing.spaces === 1 && cbyte(buf, trailing.pos) !== 0) {
+        const value = atoi(cadd(buf, trailing.pos));
+        // Original bug: the original stores a word to address 0 here (an access violation in Win32); a store
+        // through NULL cannot be represented, so the port throws.
+        throw new Error('CPacket.readNoticeMessage: word store of the trailing value through NULL at 0x4436ab (pointer = ' + valuePtr + ', value = ' + (value & 0xffff) + ')');
       }
       return { ok: 1, senderName, text };
     }
@@ -685,19 +681,17 @@ export class CPacket extends CRefItem {
           return { ok: 1, sender, text };
         }
         const cur = buf[pos];
-        if (cur !== 0) {
-          if (cur !== 0x20) {
-            let idx = pos;
-            for (;;) {
-              idx = (idx + 1) | 0;
-              pos = (pos + 1) | 0;
-              const ch = buf[idx];
-              if (ch === 0) {
-                break;
-              }
-              if (ch === 0x20) {
-                break;
-              }
+        if (cur !== 0 && cur !== 0x20) {
+          let idx = pos;
+          for (;;) {
+            idx = (idx + 1) | 0;
+            pos = (pos + 1) | 0;
+            const ch = buf[idx];
+            if (ch === 0) {
+              break;
+            }
+            if (ch === 0x20) {
+              break;
             }
           }
         }

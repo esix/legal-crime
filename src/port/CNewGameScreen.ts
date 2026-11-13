@@ -289,13 +289,11 @@ export class CNewGameScreen {
     getSelectedMapName(wantDisplayText: number) {
       const maps = this.mapList;
       let entry = maps.iterateMaps(1);
-      if (entry !== 0) {
-        if (entry.isSelected() === 0) {
-          do {
-            entry = maps.iterateMaps(0);
-            if (entry === 0) break;
-          } while (entry.isSelected() === 0);
-        }
+      if (entry !== 0 && entry.isSelected() === 0) {
+        do {
+          entry = maps.iterateMaps(0);
+          if (entry === 0) break;
+        } while (entry.isSelected() === 0);
       }
       if (entry === 0) {
         return "Panic";
@@ -516,10 +514,8 @@ export class CNewGameScreen {
         }
         i = i + 1;
       } while (i < 3);
-      if (hit !== -1) {
-        if (this.hoveredButton !== hit) {
-          G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
-        }
+      if (hit !== -1 && this.hoveredButton !== hit) {
+        G.app.playSound(MENU_SOUND.OVER_BUTTON, 0);
       }
       this.hoveredButton = hit;
       this.gameTypeSpinner.dragThumb(px, py, 0);
@@ -776,15 +772,11 @@ function refreshTitleFromGameList(screen: CNewGameScreen) {
  * Kick stays on this screen; start and back return their button's number, which the caller acts on.
  */
 function pressSetupButton(screen: CNewGameScreen, index: number, comm: GameCommunication | 0, primary: Surface): number {
-  if (index === NG_BUTTON.START) {
-    if (screen.canStartGame === 0) {
-      return 0;
-    }
+  if (index === NG_BUTTON.START && screen.canStartGame === 0) {
+    return 0;
   }
-  if (index === NG_BUTTON.KICK) {
-    if (screen.hasSelectedPlayer === 0) {
-      return 0;
-    }
+  if (index === NG_BUTTON.KICK && screen.hasSelectedPlayer === 0) {
+    return 0;
   }
   G.app.playSound(MENU_SOUND.BUTTON_CLICK, 0);
   const srcRect = new Rect();

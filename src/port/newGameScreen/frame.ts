@@ -26,15 +26,11 @@ const PING_COLUMN_WIDTH = 94;
 export function updateButtonFlags(screen: CNewGameScreen) {
   const entries = screen.playerEntries;
   let canStart = false;
-  if (entries.areAllItemsReady() !== 0) {
-    if ((screen.registeredSessionId | 0) !== -1 || G.networkFromCommandLine !== 0) {
-      const count = entries.items.getSignedCount();
-      const playersSpin = screen.maxPlayersSpinner;
-      if ((playersSpin.getMinValue() | 0) <= count) {
-        if ((playersSpin.getValue() | 0) >= count) {
-          canStart = true;
-        }
-      }
+  if (entries.areAllItemsReady() !== 0 && ((screen.registeredSessionId | 0) !== -1 || G.networkFromCommandLine !== 0)) {
+    const count = entries.items.getSignedCount();
+    const playersSpin = screen.maxPlayersSpinner;
+    if ((playersSpin.getMinValue() | 0) <= count && (playersSpin.getValue() | 0) >= count) {
+      canStart = true;
     }
   }
   if (canStart) {
@@ -44,13 +40,11 @@ export function updateButtonFlags(screen: CNewGameScreen) {
   }
   let item = entries.getFirstOrNextItem(1);
   screen.hasSelectedPlayer = 0;
-  if (item !== 0) {
-    if (item.isSelected() === 0) {
-      do {
-        item = entries.getFirstOrNextItem(0);
-        if (item === 0) break;
-      } while (item.isSelected() === 0);
-    }
+  if (item !== 0 && item.isSelected() === 0) {
+    do {
+      item = entries.getFirstOrNextItem(0);
+      if (item === 0) break;
+    } while (item.isSelected() === 0);
   }
   if (item !== 0) {
     screen.hasSelectedPlayer = 1;
@@ -87,13 +81,11 @@ export function updateListScrollRanges(screen: CNewGameScreen) {
 export function clampMaxPlayersToMap(screen: CNewGameScreen, comm: GameCommunication | 0) {
   const maps = screen.mapList;
   let mapEntry = maps.iterateMaps(1);
-  if (mapEntry !== 0) {
-    if (mapEntry.isSelected() === 0) {
-      do {
-        mapEntry = maps.iterateMaps(0);
-        if (mapEntry === 0) break;
-      } while (mapEntry.isSelected() === 0);
-    }
+  if (mapEntry !== 0 && mapEntry.isSelected() === 0) {
+    do {
+      mapEntry = maps.iterateMaps(0);
+      if (mapEntry === 0) break;
+    } while (mapEntry.isSelected() === 0);
   }
   if (mapEntry !== 0) {
     const mapPlayers = mapEntry.getMapPlayerCount();

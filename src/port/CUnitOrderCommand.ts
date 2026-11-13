@@ -62,14 +62,11 @@ export class CUnitOrderCommand extends CMovementCommand {
         }
         if (this.actor.getCurrentCommand()) {
           const previous = this.actor.getCurrentCommand() as CUnitOrderCommand;
-          if (previous.getFactoryId() === FACTORY_ID.EXTORT) {
-            if (this.getFactoryId() === FACTORY_ID.EXTORT) {
-              if (previous.getTargetObject() === this.destination) {
-                // FACTORY_ID.EXTORT is CExtortCommand
-                const attempts = (previous as CExtortCommand).getAttemptCount();
-                (this as CUnitOrderCommand as CExtortCommand).setAttemptCount(attempts);
-              }
-            }
+          if (previous.getFactoryId() === FACTORY_ID.EXTORT && this.getFactoryId() === FACTORY_ID.EXTORT &&
+              previous.getTargetObject() === this.destination) {
+            // FACTORY_ID.EXTORT is CExtortCommand
+            const attempts = (previous as CExtortCommand).getAttemptCount();
+            (this as CUnitOrderCommand as CExtortCommand).setAttemptCount(attempts);
           }
           (this.actor.getCurrentCommand() as CUnitOrderCommand).cancelCommand();
           this.resumeStepPending = 1;
@@ -97,12 +94,8 @@ export class CUnitOrderCommand extends CMovementCommand {
         }
       }
       const target = this.destination;
-      if (target) {
-        if (target.isAlive()) {
-          if ((this.actor as CCharacter).isAlive()) {
-            return super.onTimerEvent(eventCode);
-          }
-        }
+      if (target && target.isAlive() && (this.actor as CCharacter).isAlive()) {
+        return super.onTimerEvent(eventCode);
       }
       this.finishCommand();
       return 1;

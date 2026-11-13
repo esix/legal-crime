@@ -468,10 +468,8 @@ export class CDatagram extends CRefItem {
       if (this.payloadLength < 0x1e) {
         return 0;
       }
-      if (this.getMessageType() !== DATAGRAM_TYPE.LIST_RECORD) {
-        if (this.getMessageType() !== DATAGRAM_TYPE.LIST_REMOVE) {
-          return 0;
-        }
+      if (this.getMessageType() !== DATAGRAM_TYPE.LIST_RECORD && this.getMessageType() !== DATAGRAM_TYPE.LIST_REMOVE) {
+        return 0;
       }
       if (this.getMessageType() === DATAGRAM_TYPE.LIST_RECORD) {
         if ((ntohl(rd32(this.payload, LIST_RECORD_LAYOUT.sessionId)) | 0) !== (sessionId | 0)) {

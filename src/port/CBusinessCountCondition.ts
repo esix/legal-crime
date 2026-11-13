@@ -23,12 +23,9 @@ export class CBusinessCountCondition extends CVictoryCondition {
       let count = 0;
       const objList = world.getCategoryList(WORLD_LIST.BUILDINGS);
       for (let obj = objList.seek(LIST_OP.FIRST, 0); obj !== 0; obj = objList.seek(LIST_OP.NEXT, 0)) {
-        if (obj.getKind() === KIND.BUSINESS) {
-          if (obj.getOwner() === this.player) {   // owner object identity compare
-            if (((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
-              count = int16(count + 1);
-            }
-          }
+        if (obj.getKind() === KIND.BUSINESS && obj.getOwner() === this.player &&   // owner object identity compare
+            ((obj as CBusinessBuilding).getIllegalKind() | 0) === this.illegalKind) {
+          count = int16(count + 1);
         }
       }
       if (int16(this.requiredCount) <= count) {

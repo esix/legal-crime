@@ -222,10 +222,8 @@ function sampleTrackedPlayers(stats: CAppStats, world: CWorld, playerList: CObLi
     const unitList = world.getCategoryList(WORLD_LIST.CHARACTERS);
     let unit = unitList.seek(LIST_OP.FIRST, 0);
     while (unit !== 0) {
-      if (unit.getOwner() === playerObj) {
-        if (unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-          unitCount = (unitCount + 1) | 0;
-        }
+      if (unit.getOwner() === playerObj && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+        unitCount = (unitCount + 1) | 0;
       }
       unit = unitList.seek(LIST_OP.NEXT, 0);
     }

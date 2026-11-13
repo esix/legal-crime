@@ -457,10 +457,8 @@ export class CStartNetScreen {
         do {
           const button = AREAS[i];
           if (!(button.left > mouseX) && !(mouseX > button.right) && !(mouseY < button.top) &&
-              !(mouseY > button.bottom)) {
-            if (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0) {
-              hovered = i;
-            }
+              !(mouseY > button.bottom) && (i !== START_NET_BUTTON.HOST || this.isListServerConnected !== 0)) {
+            hovered = i;
           }
           i = (i + 1) | 0;
         } while (i < 3);

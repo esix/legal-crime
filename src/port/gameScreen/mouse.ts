@@ -215,11 +215,10 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
     return 0;
   }
   // menu item: restart
-  if (menuOpen && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top && y <= MENU_ITEMS.restart.bottom) {
-    if (!screen.world.isInNetworkGame()) {
-      screen.hoveredMenuButton = noButton;
-      return openExitConfirmWindow(INFO_WINDOW_MODE.RESTART_EPISODE);
-    }
+  if (menuOpen && x >= MENU_ITEMS.restart.left && x <= MENU_ITEMS.restart.right && y >= MENU_ITEMS.restart.top &&
+      y <= MENU_ITEMS.restart.bottom && !screen.world.isInNetworkGame()) {
+    screen.hoveredMenuButton = noButton;
+    return openExitConfirmWindow(INFO_WINDOW_MODE.RESTART_EPISODE);
   }
   // menu item: quit
   if (menuHover > noButton && x >= MENU_ITEMS.quit.left && x <= MENU_ITEMS.quit.right && y >= MENU_ITEMS.quit.top && y <= MENU_ITEMS.quit.bottom) {
@@ -257,22 +256,21 @@ function clickLowerHud(screen: CGameScreen, x: number, y: number, localPlayer: C
  */
 function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlayer: CLocalPlayer | 0): number {
   const recruitSlot = screen.recruitButtonSlot;
-  if (!(recruitSlot < 0)) {
-    if (screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1)) {
-      if (!localPlayer) {
-        return 0;
-      }
-      if (localPlayer.findRecruitBase() === 0) {
-        return 0;
-      }
-      screen.recruitButtonSlot = -1;
-      screen.recruitIconSprite = -1;
-      const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findRecruitBase() as CBusinessBuilding | CHotelHQ,
-        BUILDING_COMMAND.CANCEL_RECRUIT);
-      screen.world.issueCommand(command);
-      playGameSound(SOUND.CLICK, 0);
+  if (!(recruitSlot < 0) &&
+      screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1)) {
+    if (!localPlayer) {
       return 0;
     }
+    if (localPlayer.findRecruitBase() === 0) {
+      return 0;
+    }
+    screen.recruitButtonSlot = -1;
+    screen.recruitIconSprite = -1;
+    const command = new CObjectActionCommand().initObjectActionCommand(screen.world, localPlayer.findRecruitBase() as CBusinessBuilding | CHotelHQ,
+      BUILDING_COMMAND.CANCEL_RECRUIT);
+    screen.world.issueCommand(command);
+    playGameSound(SOUND.CLICK, 0);
+    return 0;
   }
   let slot = 0;
   const hasPlayer = localPlayer !== 0;
@@ -628,11 +626,9 @@ export function onMouseButtonUp(screen: CGameScreen, mouseX: number, mouseY: num
     dragActiveSlider(screen, mx);
     screen.activeSlider = -1;
   }
-  if (!isInMapView(screen, mx, uint16(mouseY))) {
-    if (screen.rubberBandState !== 2) {
-      screen.rubberBandState = 0;
-      return;
-    }
+  if (!isInMapView(screen, mx, uint16(mouseY)) && screen.rubberBandState !== 2) {
+    screen.rubberBandState = 0;
+    return;
   }
   const state = screen.rubberBandState;
   if (state === 1) {
@@ -850,11 +846,9 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     if (int16(screen.world.getMapWidth()) <= cellX) return;
     if (int16(screen.world.getMapHeight()) <= cellY) return;
     let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
-    if (unit !== 0) {
-      if (unit.isMobileObject()) {
-        screen.markedObject = screen.world.getStaticObjectAt(packPos(cellX, cellY));
-        screen.markerAnimFrame = 0;
-      }
+    if (unit !== 0 && unit.isMobileObject()) {
+      screen.markedObject = screen.world.getStaticObjectAt(packPos(cellX, cellY));
+      screen.markerAnimFrame = 0;
     }
     if (unit === 0) {
       return;
@@ -878,11 +872,9 @@ export function onRightButtonDown(screen: CGameScreen, mouseX: number, mouseY: n
     return;
   }
   let unit = screen.selectionList.seek(LIST_OP.FIRST, 0);
-  if (unit !== 0) {
-    if (unit.isMobileObject()) {
-      screen.markedObject = clickedObj;
-      screen.markerAnimFrame = 0;
-    }
+  if (unit !== 0 && unit.isMobileObject()) {
+    screen.markedObject = clickedObj;
+    screen.markerAnimFrame = 0;
   }
   if (unit === 0) {
     return;

@@ -61,10 +61,8 @@ export class CPendingLobbyMessage extends CRefItem {
     /** Returns 1 if the packet is a LOBBY_ACK record whose id equals this item's id. */
     matchesAckPacket(packet: CDatagram): 0 | 1 {
         const ackId = packet.readLobbyAck();
-        if (ackId !== null) {
-            if (this.ackId === ackId) {
-                return 1;
-            }
+        if (ackId !== null && this.ackId === ackId) {
+            return 1;
         }
         return 0;
     }

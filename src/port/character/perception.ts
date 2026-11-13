@@ -52,10 +52,8 @@ export function scanSurroundings(character: CCharacter): void {
     return;
   }
   const orderTarget = character.orderTarget;
-  if (orderTarget) {
-    if (!orderTarget.isAlive()) {
-      character.orderTarget = 0;
-    }
+  if (orderTarget && !orderTarget.isAlive()) {
+    character.orderTarget = 0;
   }
   if (steerByCurrentCommand(character, nearestUnit, targets.nearestCellObj)) {
     return;
@@ -310,18 +308,12 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
     case ORDER_ACTION.ATTACK: {
       attackOrderTarget: {
         const mobileTarget = character.orderTarget;
-        if (mobileTarget) {
-          if (mobileTarget.isMobileObject()) {
-            if (character.isTargetInRange(character.orderTarget)) {
-              break attackOrderTarget;
-            }
-          }
+        if (mobileTarget && mobileTarget.isMobileObject() && character.isTargetInRange(character.orderTarget)) {
+          break attackOrderTarget;
         }
-        if (nearestUnit) {
-          if (character.isTargetInRange(nearestUnit)) {
-            engage(character, 1, ORDER_MODE.PURSUE, nearestUnit, false);
-            return true;
-          }
+        if (nearestUnit && character.isTargetInRange(nearestUnit)) {
+          engage(character, 1, ORDER_MODE.PURSUE, nearestUnit, false);
+          return true;
         }
         const ownedTarget = character.orderTarget;
         if (!ownedTarget) {
@@ -370,33 +362,24 @@ function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 
 function actOnOwnInitiative(character: CCharacter, nearestUnit: CCharacter | 0, nearestFighter: CCharacter | 0) {
   const orderTarget = character.orderTarget;
   if (orderTarget) {
-    if (character.isTargetInRange(orderTarget)) {
-      if (character.isAutoTargeting === 0 || (character.orderTarget as CMapObject).isMobileObject()) {
-        character.attack(character.orderTarget as CMapObject);
-        return;
-      }
+    if (character.isTargetInRange(orderTarget) &&
+        (character.isAutoTargeting === 0 || (character.orderTarget as CMapObject).isMobileObject())) {
+      character.attack(character.orderTarget as CMapObject);
+      return;
     }
     if (character.getUnitType() === UNIT_TYPE.SNIPER) {
       character.orderTarget = 0;
       character.attackTickCount = 0;
     }
   }
-  if (nearestUnit) {
-    if (character.isTargetInRange(nearestUnit)) {
-      if (character.orderMode !== ORDER_MODE.PASSIVE) {
-        character.attack(nearestUnit);
-        return;
-      }
-    }
+  if (nearestUnit && character.isTargetInRange(nearestUnit) && character.orderMode !== ORDER_MODE.PASSIVE) {
+    character.attack(nearestUnit);
+    return;
   }
   const ownedTarget = character.orderTarget;
-  if (ownedTarget) {
-    if (ownedTarget.getOwner()) {
-      if (character.isTargetInRange(character.orderTarget)) {
-        character.attack(character.orderTarget as CMapObject);
-        return;
-      }
-    }
+  if (ownedTarget && ownedTarget.getOwner() && character.isTargetInRange(character.orderTarget)) {
+    character.attack(character.orderTarget as CMapObject);
+    return;
   }
   character.attackTickCount = 0;
   orderAttackOnNearest: {
@@ -514,10 +497,9 @@ function findNeighbourRoad(character: CCharacter, startDir: number, requireFree:
     const newPos = packPos(newX, newY);
     if (character.world.isCellInMapBounds(newPos)) {
       const neighbor = character.world.getStaticObjectAt(newPos);
-      if (neighbor.getStructureKind() === STRUCTURE_KIND.ROAD) {
-        if (!requireFree || isCellFreeOfIdleUnits(character, neighbor)) {
-          return dir;
-        }
+      if (neighbor.getStructureKind() === STRUCTURE_KIND.ROAD &&
+          (!requireFree || isCellFreeOfIdleUnits(character, neighbor))) {
+        return dir;
       }
     }
   }
@@ -534,12 +516,8 @@ function isCellFreeOfIdleUnits(character: CCharacter, cellObject: CStaticObject)
     return isFree;
   }
   do {
-    if (unit !== character) {
-      if (unit.getCurrentCommand() === 0) {
-        if (unit.isAlive()) {
-          isFree = 0;
-        }
-      }
+    if (unit !== character && unit.getCurrentCommand() === 0 && unit.isAlive()) {
+      isFree = 0;
     }
     unit = list.seek(LIST_OP.NEXT, 0);
   } while (unit !== 0);

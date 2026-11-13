@@ -243,10 +243,9 @@ export class CCollectorCommand extends CUnitOrderCommand {
           let match = false;
           if (obj.getKind() === KIND.HQ) {
             match = true;
-          } else if (obj.getKind() === KIND.BUSINESS) {
-            if ((obj as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
-              match = true;
-            }
+          } else if (obj.getKind() === KIND.BUSINESS &&
+              (obj as CBusinessBuilding).getBusinessCategory() === BUSINESS_CATEGORY.COLLECTION_CENTER) {
+            match = true;
           }
           if (match) {
             const distance = this.actor.getDistanceTo(obj);

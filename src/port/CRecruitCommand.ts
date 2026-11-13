@@ -106,10 +106,8 @@ export class CRecruitCommand extends CCommand {
         // Original bug: no bounds check; a type >= 12 reads past the stack copy (here the lookup yields undefined).
         const favourId = RECRUIT_FAVOURS[this.recruitUnitType];
         let ok = true;
-        if (favourId !== FAVOUR.NONE) {
-          if (!player.spendFavoursFor(favourId)) {
-            ok = false;
-          }
+        if (favourId !== FAVOUR.NONE && !player.spendFavoursFor(favourId)) {
+          ok = false;
         }
         if (ok) {
           player.spendMoney(UNIT_TYPES[this.recruitUnitType].cost);

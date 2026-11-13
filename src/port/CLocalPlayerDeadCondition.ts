@@ -13,10 +13,8 @@ export class CLocalPlayerDeadCondition extends CVictoryCondition {
     isEpisodeEndMet(world: CWorld): 0 | 1 {
       const localPlayer = world.getLocalPlayer();
       let alive = false;
-      if (localPlayer !== 0) {
-        if (localPlayer.isAlive()) {
-          alive = true;
-        }
+      if (localPlayer !== 0 && localPlayer.isAlive()) {
+        alive = true;
       }
       return !alive ? 1 : 0;
     }

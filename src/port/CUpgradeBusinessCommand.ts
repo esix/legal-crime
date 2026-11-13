@@ -69,14 +69,12 @@ export class CUpgradeBusinessCommand extends CCommand {
           take = findFavourLadderStep(PERMIT_FAVOURS, () => BUSINESS_TYPES[this.newBusinessType].districtClass, this.newBusinessType,
               (favour) => player.spendFavoursFor(favour)) !== null;
         }
-        if (!take) {
-          if (BUSINESS_TYPES[this.newBusinessType].illegalKind !== ILLEGAL_KIND.SUPPORT) {
-            if (this.world.getLocalPlayer() === player) {
-              const message = G.stringTable.getString(TEXT_GROUP.COMMANDS, 0);   // "Not enough IOU points ..."
-              postGameMessage(MESSAGE_KIND.WARNING, this.targetBuilding.getPosition(), message);
-            }
-            return 1;
+        if (!take && BUSINESS_TYPES[this.newBusinessType].illegalKind !== ILLEGAL_KIND.SUPPORT) {
+          if (this.world.getLocalPlayer() === player) {
+            const message = G.stringTable.getString(TEXT_GROUP.COMMANDS, 0);   // "Not enough IOU points ..."
+            postGameMessage(MESSAGE_KIND.WARNING, this.targetBuilding.getPosition(), message);
           }
+          return 1;
         }
         // (The original asks for the price again.)
         player.spendMoney(this.targetBuilding.getPriceOfType(this.newBusinessType));

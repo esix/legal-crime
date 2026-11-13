@@ -48,10 +48,8 @@ export class CTextWidget extends CTextWidgetBase {
      * centred.
      */
     draw() {
-        if (this.text === 0) {
-            if (this.isFocused === 0) {
-                return;
-            }
+        if (this.text === 0 && this.isFocused === 0) {
+            return;
         }
         const font = G.app.getFont(this.fontIndex);
         // text vertically centred in the box

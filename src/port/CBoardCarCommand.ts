@@ -17,30 +17,26 @@ export class CBoardCarCommand extends CUnitOrderCommand {
      */
     finishCommand() {
       const mover = this.actor;
-      if (mover) {
-        if (mover.isAlive()) {
-          const host = (this.actor as CCharacter).getHostObject();
-          if (host.getKind() !== KIND.CHARACTER) {
-            const occupants = (this.actor as CCharacter).getHostObject().getOccupantList();
-            if (occupants) {
-              let boarded = false;
-              let occupant = occupants.seek(LIST_OP.FIRST, 0);
-              if (occupant) {
-                do {
-                  if (occupant.getKind() === KIND.CHARACTER) {
-                    if ((occupant as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {
-                      // A UNIT_TYPE.CADILLAC character is always a CCadillac, the only class with boardPassenger.
-                      if ((occupant as CCadillac).boardPassenger(this.actor as CCharacter)) {
-                        boarded = true;
-                      }
-                    }
-                  }
-                  occupant = occupants.seek(LIST_OP.NEXT, 0);
-                  if (!occupant) {
-                    break;
-                  }
-                } while (!boarded);
-              }
+      if (mover && mover.isAlive()) {
+        const host = (this.actor as CCharacter).getHostObject();
+        if (host.getKind() !== KIND.CHARACTER) {
+          const occupants = (this.actor as CCharacter).getHostObject().getOccupantList();
+          if (occupants) {
+            let boarded = false;
+            let occupant = occupants.seek(LIST_OP.FIRST, 0);
+            if (occupant) {
+              do {
+                // A UNIT_TYPE.CADILLAC character is always a CCadillac, the only class with boardPassenger.
+                if (occupant.getKind() === KIND.CHARACTER &&
+                    (occupant as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC &&
+                    (occupant as CCadillac).boardPassenger(this.actor as CCharacter)) {
+                  boarded = true;
+                }
+                occupant = occupants.seek(LIST_OP.NEXT, 0);
+                if (!occupant) {
+                  break;
+                }
+              } while (!boarded);
             }
           }
         }

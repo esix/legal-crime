@@ -292,23 +292,20 @@ export class CAIPlayer extends CPlayer {
             return;
           }
         }
-        if (this.isAttackingWeakerLocalPlayer !== 0) {
-          if (this.getRelation(this.weakerLocalPlayer) !== RELATION.ALLY) {
-            // weakerLocalPlayer is set whenever this flag is
-            const weakerPlayerBase = (this.weakerLocalPlayer as CPlayer).findRecruitBase();
-            if (weakerPlayerBase === 0) {
-              return;
-            }
-            const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, weakerPlayerBase, unit,
-              ORDER_ACTION.ATTACK);
-            this.issueAsSelf(cmd);
+        if (this.isAttackingWeakerLocalPlayer !== 0 && this.getRelation(this.weakerLocalPlayer) !== RELATION.ALLY) {
+          // weakerLocalPlayer is set whenever this flag is
+          const weakerPlayerBase = (this.weakerLocalPlayer as CPlayer).findRecruitBase();
+          if (weakerPlayerBase === 0) {
             return;
           }
+          const cmd = new CUnitOrderCommand().initUnitOrderCommand(this.world, weakerPlayerBase, unit,
+            ORDER_ACTION.ATTACK);
+          this.issueAsSelf(cmd);
+          return;
         }
-        if (this.getNetIncome() < this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME]) {
-          if (unit.getUnitType() !== UNIT_TYPE.CADILLAC) {
-            toBusinessSearch = true;
-          }
+        if (this.getNetIncome() < this.aiParams[AI_PARAM.BUSINESS_HUNT_INCOME] &&
+            unit.getUnitType() !== UNIT_TYPE.CADILLAC) {
+          toBusinessSearch = true;
         }
       }
       if (toBusinessSearch) {
@@ -422,21 +419,16 @@ export class CAIPlayer extends CPlayer {
         const bizEntry = BUSINESS_TYPES[bizType];
         const districtClass = bizEntry.districtClass;
         let match = true;
-        if (districtClass !== DISTRICT_CLASS.ANY) {
-          if (building.getDistrictClass() !== districtClass) {
-            match = false;
-          }
+        if (districtClass !== DISTRICT_CLASS.ANY && building.getDistrictClass() !== districtClass) {
+          match = false;
         }
-        if (match) {
-          if (bizEntry.tier === BUSINESS_TYPES[curType].tier &&
-              bizEntry.illegalKind === this.businessPreference &&
-              this.canOpenBusiness(bizType)) {
-            const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
-            const cost = bizEntry.price;
-            if (ugt(budget, cost) && cost > bestCost) {
-              bestType = bizType;
-              bestCost = bizEntry.price;
-            }
+        if (match && bizEntry.tier === BUSINESS_TYPES[curType].tier &&
+            bizEntry.illegalKind === this.businessPreference && this.canOpenBusiness(bizType)) {
+          const budget = (this.getCash() + BUSINESS_BUDGET_SLACK) | 0;
+          const cost = bizEntry.price;
+          if (ugt(budget, cost) && cost > bestCost) {
+            bestType = bizType;
+            bestCost = bizEntry.price;
           }
         }
       }
@@ -603,14 +595,13 @@ export class CAIPlayer extends CPlayer {
       this.foreignUnitTarget = this.findForeignUnitNearBase();
       // cash left after the planned recruits
       let budget = this.getCash();
-      if (this.chooseRecruitType() !== UNIT_TYPE.THUG) {
-        if ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
-            this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0) {
-          const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
-          if (minCash < budget || (budget > -RECRUIT_DEBT_LIMIT && this.foreignUnitTarget !== 0)) {
-            this.wantsRecruitBest = 1;
-            budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
-          }
+      if (this.chooseRecruitType() !== UNIT_TYPE.THUG &&
+          ((this.isOutgunned !== 0 && this.aiParams[AI_PARAM.RECRUIT_WHEN_OUTGUNNED] !== 0) ||
+           this.aiParams[AI_PARAM.ATTACK_LOCAL_PLAYER] !== 0)) {
+        const minCash = this.aiParams[AI_PARAM.CASH_RESERVE];
+        if (minCash < budget || (budget > -RECRUIT_DEBT_LIMIT && this.foreignUnitTarget !== 0)) {
+          this.wantsRecruitBest = 1;
+          budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
         }
       }
       if (thugCount < this.aiParams[AI_PARAM.THUG_TARGET] && this.aiParams[AI_PARAM.CASH_RESERVE] < budget &&
@@ -628,13 +619,10 @@ export class CAIPlayer extends CPlayer {
           budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
         }
       }
-      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0) {
-        if (this.getNetIncome() > RICH_NET_INCOME && this.aiParams[AI_PARAM.CASH_RESERVE] < budget) {
-          if (((incomeGap / 2) | 0) > salaryTotal) {
-            this.wantsRecruitBest = 1;
-            budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
-          }
-        }
+      if (this.wantsRecruitBest === 0 && this.wantsRecruitThug === 0 && this.getNetIncome() > RICH_NET_INCOME &&
+          this.aiParams[AI_PARAM.CASH_RESERVE] < budget && ((incomeGap / 2) | 0) > salaryTotal) {
+        this.wantsRecruitBest = 1;
+        budget = (budget - UNIT_TYPES[this.chooseRecruitType()].cost) | 0;
       }
       if (this.aiParams[AI_PARAM.CASH_RESERVE] < budget && this.aiParams[AI_PARAM.OPEN_BUSINESSES] !== 0) {
         this.wantsOpenBusiness = 1;

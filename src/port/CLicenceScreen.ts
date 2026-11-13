@@ -143,10 +143,9 @@ export class CLicenceScreen {
         const n = atol(input.getText());
         this.licenceNumbers[i] = n | 0;
         numText = format("%ld", n);
-        if (strcmp(numText, input.getText()) !== 0) {
-          if (this.licenceNumbers[i] !== 0 || cbyte(input.getText(), 0) !== 0) {
-            input.setText(numText);
-          }
+        if (strcmp(numText, input.getText()) !== 0 &&
+            (this.licenceNumbers[i] !== 0 || cbyte(input.getText(), 0) !== 0)) {
+          input.setText(numText);
         }
         input.draw();
       }

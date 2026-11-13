@@ -65,22 +65,18 @@ export function setCdMusicMode(mode: number, restart: number) {
 // Original: sub_408c10 at 0x408c10
 /** Sets the game screen's banner text, if the app and game screen exist. */
 export function showBannerText(text: CText | 0): void {
-    if ((G.app as CApp | 0) !== 0) {
-        if (G.app.getGameScreen() !== 0) {
-            const screen = G.app.getGameScreen() as CGameScreen;
-            screen.setBannerText(text);
-        }
+    if ((G.app as CApp | 0) !== 0 && G.app.getGameScreen() !== 0) {
+        const screen = G.app.getGameScreen() as CGameScreen;
+        screen.setBannerText(text);
     }
 }
 
 // Original: sub_408c42 at 0x408c42
 /** Hides the game screen's banner, if the app and game screen exist. */
 export function hideBannerText(): void {
-    if ((G.app as CApp | 0) !== 0) {
-        if (G.app.getGameScreen() !== 0) {
-            const screen = G.app.getGameScreen() as CGameScreen;
-            screen.hideBanner();
-        }
+    if ((G.app as CApp | 0) !== 0 && G.app.getGameScreen() !== 0) {
+        const screen = G.app.getGameScreen() as CGameScreen;
+        screen.hideBanner();
     }
 }
 
@@ -89,10 +85,8 @@ export function hideBannerText(): void {
 export function isNetPlayerDemo(playerId: number): 0 | 1 {
     if ((G.app as CApp | 0) !== 0) {
         const player = G.app.findPlayerById(playerId);
-        if (player !== 0) {
-            if (player.isDemoPlayer() !== 0) {
-                return 1;
-            }
+        if (player !== 0 && player.isDemoPlayer() !== 0) {
+            return 1;
         }
     }
     return 0;
@@ -102,11 +96,9 @@ export function isNetPlayerDemo(playerId: number): 0 | 1 {
 /** The app comm object's getCommStatus(), or 0 without app/comm. */
 export function queryCommStatus(): number {
     let result = 0;
-    if ((G.app as CApp | 0) !== 0) {
-        if (G.app.getCommObject() !== 0) {
-            const comm = G.app.getCommObject() as GameCommunication;
-            result = comm.getCommStatus();
-        }
+    if ((G.app as CApp | 0) !== 0 && G.app.getCommObject() !== 0) {
+        const comm = G.app.getCommObject() as GameCommunication;
+        result = comm.getCommStatus();
     }
     return result;
 }
@@ -115,13 +107,11 @@ export function queryCommStatus(): number {
 /** The app comm object's getCommError(), or 0 without app/comm. */
 export function queryCommError(): number {
     let result = 0;
-    if ((G.app as CApp | 0) !== 0) {
-        if (G.app.getCommObject() !== 0) {
-            const comm = G.app.getCommObject() as GameCommunication;
-            // a CCUDPGameServerComm returns undefined here (see the Original bug note at its getCommError); the callers
-            // take uint16() of it, which is 0
-            result = comm.getCommError() as number;
-        }
+    if ((G.app as CApp | 0) !== 0 && G.app.getCommObject() !== 0) {
+        const comm = G.app.getCommObject() as GameCommunication;
+        // a CCUDPGameServerComm returns undefined here (see the Original bug note at its getCommError); the callers
+        // take uint16() of it, which is 0
+        result = comm.getCommError() as number;
     }
     return result;
 }

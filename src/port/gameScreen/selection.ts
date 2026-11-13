@@ -134,10 +134,8 @@ export function selectNextObject(screen: CGameScreen) {
     if (current.isMobileObject()) {
       const owner = current.getOwner();
       const localPlayer = screen.world.getLocalPlayer();
-      if (owner === localPlayer) {
-        if (current.isAlive()) {
-          keep = true;
-        }
+      if (owner === localPlayer && current.isAlive()) {
+        keep = true;
       }
     }
     if (!keep) {

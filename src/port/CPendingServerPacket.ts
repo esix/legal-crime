@@ -68,10 +68,8 @@ export class CPendingServerPacket extends CRefItem {
         // packet is always one of types SERVER_LOGIN..GAME_ANNOUNCE_WITH_HOST with length >= 6. The 0 is never observed.
         const pendingSeq = (this.packet as CDatagram).readServerSequence() ?? 0;
         const packetSeq = packet.readServerSequence();
-        if (packetSeq !== null) {
-            if (pendingSeq === packetSeq) {
-                return 1;
-            }
+        if (packetSeq !== null && pendingSeq === packetSeq) {
+            return 1;
         }
         return 0;
     }

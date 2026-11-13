@@ -221,12 +221,9 @@ export class CCadillac extends CCharacter {
       this.actionState = ACTION_STATE.DYING_FIRST;
       this.animFrame = 0;
       let randomDamage = true;                // false: killed by a UNIT_TYPE.TERRORIST, passengers take 1000
-      if (killer) {
-        if (killer.getKind() === KIND.CHARACTER) {
-          if ((killer as CCharacter).getUnitType() === UNIT_TYPE.TERRORIST) {
-            randomDamage = false;
-          }
-        }
+      if (killer && killer.getKind() === KIND.CHARACTER &&
+          (killer as CCharacter).getUnitType() === UNIT_TYPE.TERRORIST) {
+        randomDamage = false;
       }
       if (randomDamage) {
         const roll = randomBelow(CRASH_DAMAGE_SPREAD);

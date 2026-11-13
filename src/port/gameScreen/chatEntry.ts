@@ -158,9 +158,7 @@ export function openPrivateChatEntry(screen: CGameScreen, keyCode: number): void
   let player = players.seek(LIST_OP.FIRST, 0);
   if (player !== 0) {
     let found = false;
-    if (player.getMessageGroup() === messageGroup) {
-      if (player.isAlive()) found = true;
-    }
+    if (player.getMessageGroup() === messageGroup && player.isAlive()) found = true;
     if (!found) {
       for (;;) {
         player = players.seek(LIST_OP.NEXT, 0);

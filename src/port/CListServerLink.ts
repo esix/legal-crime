@@ -128,14 +128,12 @@ export class CListServerLink {
         this.pendingPackets.deleteAllItems();
         return;
       }
-      if (this.connected !== 0) {
-        // The tick count is unsigned but the original compares it as signed 32-bit
-        if ((readTickCount() | 0) > ((this.lastKeepaliveTick + KEEPALIVE_PERIOD_MS) | 0)) {
-          const keepalive = new CDatagram().initDatagram();
-          keepalive.buildServerPresence(1);
-          this.enqueuePacket(keepalive);
-          this.lastKeepaliveTick = readTickCount() | 0;
-        }
+      // The tick count is unsigned but the original compares it as signed 32-bit
+      if (this.connected !== 0 && (readTickCount() | 0) > ((this.lastKeepaliveTick + KEEPALIVE_PERIOD_MS) | 0)) {
+        const keepalive = new CDatagram().initDatagram();
+        keepalive.buildServerPresence(1);
+        this.enqueuePacket(keepalive);
+        this.lastKeepaliveTick = readTickCount() | 0;
       }
       let entry = this.pendingPackets.moveFirst();
       while (entry !== 0) {

@@ -54,10 +54,9 @@ export function isFightVisible(host: CMapObject, other: CMapObject): boolean {
  */
 export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 0 | 1 {
   const host = character.hostObject;
-  if (host.getKind() !== KIND.CHARACTER) {
-    if (character.isCombatInCell(character.hostObject as CStaticObject)) {   // not KIND.CHARACTER: a static object
-      return 0;
-    }
+  if (host.getKind() !== KIND.CHARACTER &&
+      character.isCombatInCell(character.hostObject as CStaticObject)) {   // not KIND.CHARACTER: a static object
+    return 0;
   }
   if (target === 0) {
     return 0;
@@ -106,62 +105,54 @@ export function isTargetInRange(character: CCharacter, target: CMapObject | 0): 
  * list (unless the host is a character: a car). A terrorist instead attacks its host when killed by someone.
  */
 export function onDestroyed(character: CCharacter, killer: CMapObject | 0): void {
-  if (character.unitType === UNIT_TYPE.TERRORIST) {
-    if (killer !== 0) {
-      const hostA = character.getHostObject();
-      character.attack(hostA);
-      return;
-    }
+  if (character.unitType === UNIT_TYPE.TERRORIST && killer !== 0) {
+    const hostA = character.getHostObject();
+    character.attack(hostA);
+    return;
   }
   if (killer !== 0) {
     const hostB = character.getHostObject();
-    if (isFightVisible(hostB, killer)) {
-      if (character.isOwnedByLocalPlayer()) {
-        playGameSound(forType(DEATH_SOUNDS, character.unitType), 0);
-      }
+    if (isFightVisible(hostB, killer) && character.isOwnedByLocalPlayer()) {
+      playGameSound(forType(DEATH_SOUNDS, character.unitType), 0);
     }
   }
-  if (character.carriedMoney !== 0 && killer !== 0) {
-    if (killer.getOwner() !== 0) {
-      const money = character.carriedMoney;
-      const payee = killer.getOwner() as CPlayer;
-      payee.addIncome(money);
-      const killerOwner = killer.getOwner();
-      const localPlayer = character.world.getLocalPlayer();
-      let killedByLocalPlayer = false;
-      if (killerOwner === localPlayer) {
-        if (character.owner !== 0) {
-          killedByLocalPlayer = true;
+  if (character.carriedMoney !== 0 && killer !== 0 && killer.getOwner() !== 0) {
+    const money = character.carriedMoney;
+    const payee = killer.getOwner() as CPlayer;
+    payee.addIncome(money);
+    const killerOwner = killer.getOwner();
+    const localPlayer = character.world.getLocalPlayer();
+    let killedByLocalPlayer = false;
+    if (killerOwner === localPlayer && character.owner !== 0) {
+      killedByLocalPlayer = true;
+    }
+    if (killedByLocalPlayer) {
+      const moneyStr = formatNumberWithSpaces(character.carriedMoney);
+      const victimOwner = character.owner as CPlayer;
+      const nameStr = victimOwner.getName();
+      const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
+      const message = format(fmt, nameStr, moneyStr);
+      const pos = killer.getPosition();
+      postGameMessage(MESSAGE_KIND.INFO, pos, message);
+    } else {
+      const localPl = character.world.getLocalPlayer();
+      const myOwner = character.owner;
+      if (localPl === myOwner && myOwner !== 0) {
+        let warning: string;
+        if (killer.getOwner() === 0) {
+          const moneyStr = formatNumberWithSpaces(character.carriedMoney);
+          const nameStr = killer.getTypeName();
+          const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x11);   // "%s stole $%s."
+          warning = format(fmt, nameStr, moneyStr);
+        } else {
+          const moneyStr = formatNumberWithSpaces(character.carriedMoney);
+          const rival = killer.getOwner() as CPlayer;
+          const nameStr = rival.getName();
+          const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x12);   // "%s stole $%s."
+          warning = format(fmt, nameStr, moneyStr);
         }
-      }
-      if (killedByLocalPlayer) {
-        const moneyStr = formatNumberWithSpaces(character.carriedMoney);
-        const victimOwner = character.owner as CPlayer;
-        const nameStr = victimOwner.getName();
-        const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x10);   // "$%s stolen from %s."
-        const message = format(fmt, nameStr, moneyStr);
-        const pos = killer.getPosition();
-        postGameMessage(MESSAGE_KIND.INFO, pos, message);
-      } else {
-        const localPl = character.world.getLocalPlayer();
-        const myOwner = character.owner;
-        if (localPl === myOwner && myOwner !== 0) {
-          let warning: string;
-          if (killer.getOwner() === 0) {
-            const moneyStr = formatNumberWithSpaces(character.carriedMoney);
-            const nameStr = killer.getTypeName();
-            const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x11);   // "%s stole $%s."
-            warning = format(fmt, nameStr, moneyStr);
-          } else {
-            const moneyStr = formatNumberWithSpaces(character.carriedMoney);
-            const rival = killer.getOwner() as CPlayer;
-            const nameStr = rival.getName();
-            const fmt = G.stringTable.getString(TEXT_GROUP.CHARACTER, 0x12);   // "%s stole $%s."
-            warning = format(fmt, nameStr, moneyStr);
-          }
-          const pos = character.getPosition();
-          postGameMessage(MESSAGE_KIND.WARNING, pos, warning);
-        }
+        const pos = character.getPosition();
+        postGameMessage(MESSAGE_KIND.WARNING, pos, warning);
       }
     }
   }
@@ -184,26 +175,20 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
   const oldHp = character.hitPoints;              // u16
   CMobileObject.prototype.adjustHitPoints.call(character, delta, source);
   character.attackTickCount = 0;
-  if (int16(character.getFireInterval()) > character.fireAnimCounter) {
-    if (int16(character.getFireInterval()) > 1) {
-      character.fireAnimCounter = 0;
-    }
+  if (int16(character.getFireInterval()) > character.fireAnimCounter && int16(character.getFireInterval()) > 1) {
+    character.fireAnimCounter = 0;
   }
-  if (character.unitType === UNIT_TYPE.COLLECTOR) {
-    if (character.isOwnedByLocalPlayer()) {
-      if ((character.getMaxHitPoints() >>> 1) < uint16(oldHp)) {
-        if ((character.getMaxHitPoints() >>> 1) >= uint16(character.hitPoints)) {
-          // signed remainder
-          const soundIdx = (readTickCount() | 0) % 3;
-          if (soundIdx === 0) {
-            playGameSound(SOUND.COLLECTOR_HIT1, 0);
-          } else if (soundIdx === 1) {
-            playGameSound(SOUND.COLLECTOR_HIT2, 0);
-          } else if (soundIdx === 2) {
-            playGameSound(SOUND.COLLECTOR_HIT3, 0);
-          }
-        }
-      }
+  if (character.unitType === UNIT_TYPE.COLLECTOR && character.isOwnedByLocalPlayer() &&
+      (character.getMaxHitPoints() >>> 1) < uint16(oldHp) &&
+      (character.getMaxHitPoints() >>> 1) >= uint16(character.hitPoints)) {
+    // signed remainder
+    const soundIdx = (readTickCount() | 0) % 3;
+    if (soundIdx === 0) {
+      playGameSound(SOUND.COLLECTOR_HIT1, 0);
+    } else if (soundIdx === 1) {
+      playGameSound(SOUND.COLLECTOR_HIT2, 0);
+    } else if (soundIdx === 2) {
+      playGameSound(SOUND.COLLECTOR_HIT3, 0);
     }
   }
   character.lastHitTime.setValue(character.world.getGameTimeValue());
@@ -216,10 +201,8 @@ export function adjustHitPoints(character: CCharacter, delta: number, source: CM
  */
 export function attack(character: CCharacter, target: CMapObject): void {
   let host = character.getHostObject();
-  if (host.getKind() === KIND.CHARACTER) {
-    if (character.canFireFromCar() === 0) {
-      return;
-    }
+  if (host.getKind() === KIND.CHARACTER && character.canFireFromCar() === 0) {
+    return;
   }
   const myHost = character.getHostObject();
   if (myHost.getKind() === KIND.COP) {

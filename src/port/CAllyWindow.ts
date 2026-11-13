@@ -91,20 +91,18 @@ export class CAllyWindow {
       }
       const items = this.playerItems;
       do {
-        if (player !== localPlayer) {
-          if (player.isAlive()) {
-            const item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
-            items.insertItem(LIST_INSERT.BACK, item);
-            // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither
-            let zone;
-            if (player.getRelation(localPlayer) === RELATION.ENEMY) {
-              zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 0 : 1;
-            } else {
-              zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
-            }
-            item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
-            zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 13;
+        if (player !== localPlayer && player.isAlive()) {
+          const item = new CAllyWindowIcon().initAllyWindowIcon(player, this.world);
+          items.insertItem(LIST_INSERT.BACK, item);
+          // the zone by the two relations: 0 enemies both ways, 1 only they to us, 2 only we to them, 3 neither
+          let zone;
+          if (player.getRelation(localPlayer) === RELATION.ENEMY) {
+            zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 0 : 1;
+          } else {
+            zone = localPlayer.getRelation(player) === RELATION.ENEMY ? 2 : 3;
           }
+          item.setIconPosition(ICON_SLOTS[zone][zoneCounters[zone]].x, ICON_SLOTS[zone][zoneCounters[zone]].y);
+          zoneCounters[zone] = ((zoneCounters[zone] + 1) | 0) % 13;
         }
         player = playerList.seek(LIST_OP.NEXT, 0);
       } while (player !== 0);
@@ -261,15 +259,10 @@ export class CAllyWindow {
         return 0;
       }
       do {
-        if ((item.getIconX() | 0) < clickX) {
-          if (((item.getIconX() + ICON_SIZE) | 0) > clickX) {
-            if ((item.getIconY() | 0) < clickY) {
-              if (((item.getIconY() + ICON_SIZE) | 0) > clickY) {
-                this.draggedItem = item;
-                return 0;
-              }
-            }
-          }
+        if ((item.getIconX() | 0) < clickX && ((item.getIconX() + ICON_SIZE) | 0) > clickX &&
+            (item.getIconY() | 0) < clickY && ((item.getIconY() + ICON_SIZE) | 0) > clickY) {
+          this.draggedItem = item;
+          return 0;
         }
         item = hitList.moveNext();
       } while (item !== 0);

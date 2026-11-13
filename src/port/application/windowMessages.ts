@@ -182,10 +182,8 @@ function pollNetwork(app: CApp) {
 function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
     if (app.hasGameStarted === 0) {
         const world = app.world;
-        if (world) {
-            if (int8(world.getSyncPhase()) > 0) {
-                app.hasGameStarted = 1;
-            }
+        if (world && int8(world.getSyncPhase()) > 0) {
+            app.hasGameStarted = 1;
         }
     }
     if (app.gameScreen === 0) {

@@ -77,11 +77,9 @@ export class CCityBlock extends CBlockBase {
             const district = bizType.districtClass;
             if (district === DISTRICT_CLASS.ANY || district === (districtKey | 0)) {
                 const tier = bizType.tier;
-                if (tier === 0 || tier === (sizeKey | 0)) {
-                    if (bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
-                        result = int16(pick);
-                        found = true;
-                    }
+                if ((tier === 0 || tier === (sizeKey | 0)) && bizType.illegalKind === ILLEGAL_KIND.LEGAL) {
+                    result = int16(pick);
+                    found = true;
                 }
             }
         } while (!found);

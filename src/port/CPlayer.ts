@@ -225,10 +225,8 @@ export class CPlayer extends CGameObject {
         return 0;
       }
       do {
-        if (unit.getOwner() === this) {
-          if (unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
-            return 1;
-          }
+        if (unit.getOwner() === this && unit.getUnitType() !== UNIT_TYPE.COLLECTOR) {
+          return 1;
         }
         unit = list.seek(LIST_OP.NEXT, 0);
       } while (unit !== 0);
@@ -299,11 +297,9 @@ export class CPlayer extends CGameObject {
         scheduleAfter(this.world, this, PLAYER_EVENT.ECONOMY, getMinutesPerHour());
         return 1;
       }
-      if (code === PLAYER_EVENT.TIMED_EFFECTS) {
-        if (this.isLocalPlayer()) {
-          runTimedFavourEffects(this);
-          scheduleAfter(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, getMinutesPerDay());
-        }
+      if (code === PLAYER_EVENT.TIMED_EFFECTS && this.isLocalPlayer()) {
+        runTimedFavourEffects(this);
+        scheduleAfter(this.world, this, PLAYER_EVENT.TIMED_EFFECTS, getMinutesPerDay());
       }
       return 1;
     }
@@ -474,10 +470,8 @@ export class CPlayer extends CGameObject {
       const world = this.world;
       // recruitBaseId names a building of this list (or a removed object, whose table slot is 0)
       const cached = world.getObjectById(this.recruitBaseId) as CHotelHQ | CBusinessBuilding | 0;
-      if (cached !== 0 && cached.isAlive() && cached.getOwner() === this) {
-        if (isIdleOrRecruiting(cached)) {
-          return cached;
-        }
+      if (cached !== 0 && cached.isAlive() && cached.getOwner() === this && isIdleOrRecruiting(cached)) {
+        return cached;
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       let base = this.findFirstBase(buildings,
@@ -503,10 +497,8 @@ export class CPlayer extends CGameObject {
         isCandidate: (candidate: CHotelHQ | CBusinessBuilding) => boolean): CHotelHQ | CBusinessBuilding | 0 {
       let candidate = buildings.seek(LIST_OP.FIRST, 0);
       while (candidate !== 0) {
-        if (isCandidate(candidate)) {
-          if (isIdleOrRecruiting(candidate)) {
-            return candidate;
-          }
+        if (isCandidate(candidate) && isIdleOrRecruiting(candidate)) {
+          return candidate;
         }
         candidate = buildings.seek(LIST_OP.NEXT, 0);
       }
@@ -566,10 +558,8 @@ export class CPlayer extends CGameObject {
       const base = this.findRecruitBase();
       if (base !== 0) {
         const command = base.getCurrentCommand();
-        if (command !== 0) {
-          if (isRecruitCommand(command)) {
-            return command.getProgress();
-          }
+        if (command !== 0 && isRecruitCommand(command)) {
+          return command.getProgress();
         }
       }
       return NO_RECRUIT_PROGRESS;
@@ -711,13 +701,12 @@ export class CPlayer extends CGameObject {
       postGameMessage(MESSAGE_KIND.INFO, NO_MESSAGE_POS_U32, message);
       const list = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let entry = list.seek(LIST_OP.FIRST, 0); entry !== 0; entry = list.seek(LIST_OP.NEXT, 0)) {
-        if (entry.isAlive() && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this) {
-          if (int16(randomBelow(100)) < 30) {
-            if (this.isLocalPlayer()) {
-              playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
-            }
-            entry.setOwner(0);
+        if (entry.isAlive() && entry.getUnitType() !== UNIT_TYPE.COLLECTOR && entry.getOwner() === this &&
+            int16(randomBelow(100)) < 30) {
+          if (this.isLocalPlayer()) {
+            playGameSound(0x2c, 0);                // slot 0x2c has no wave file, so this is silent
           }
+          entry.setOwner(0);
         }
       }
     }
@@ -737,22 +726,19 @@ export class CPlayer extends CGameObject {
       const characters = this.world.getCategoryList(WORLD_LIST.CHARACTERS);
       for (let character = characters.seek(LIST_OP.FIRST, 0); character !== 0;
           character = characters.seek(LIST_OP.NEXT, 0)) {
-        if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this) {
-          if (int16(randomBelow(100)) < 50) {
-            if (this.isLocalPlayer()) {
-              playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
-            }
-            character.setOwner(0);
+        if (character.isAlive() && character.getUnitType() !== UNIT_TYPE.COLLECTOR && character.getOwner() === this &&
+            int16(randomBelow(100)) < 50) {
+          if (this.isLocalPlayer()) {
+            playGameSound(0x2d, 0);                // slot 0x2d has no wave file, so this is silent
           }
+          character.setOwner(0);
         }
       }
       const buildings = this.world.getCategoryList(WORLD_LIST.BUILDINGS);
       for (let building = buildings.seek(LIST_OP.FIRST, 0); building !== 0;
           building = buildings.seek(LIST_OP.NEXT, 0)) {
-        if (building.getKind() === KIND.BUSINESS && building.getOwner() === this) {
-          if (int16(randomBelow(100)) < 25) {
-            building.setOwner(0);
-          }
+        if (building.getKind() === KIND.BUSINESS && building.getOwner() === this && int16(randomBelow(100)) < 25) {
+          building.setOwner(0);
         }
       }
     }

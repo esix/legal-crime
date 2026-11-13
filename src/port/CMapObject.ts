@@ -247,10 +247,8 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_4385d5 at 0x4385d5
     /** Sets the selection flag, playing the select sound and resetting the marker frame. */
     setSelected(selected: number) {
-      if (selected !== 0) {
-        if (this.selected === 0) {
-          this.playEventSound(SOUND_EVENT.SELECTED);
-        }
+      if (selected !== 0 && this.selected === 0) {
+        this.playEventSound(SOUND_EVENT.SELECTED);
       }
       this.selected = selected | 0;
       this.selectionMarkerFrame = 0;
@@ -278,11 +276,9 @@ export abstract class CMapObject extends CGameObject {
     // Original: sub_438630 at 0x438630
     /** Recomputes localRelation: SELF when the object is a KIND.CHARACTER owned by the local player, else UNSEEN. */
     onAddedToWorld() {
-      if (this.getKind() === KIND.CHARACTER) {
-        if (this.isOwnedByLocalPlayer()) {
-          this.localRelation = RELATION.SELF;
-          return;
-        }
+      if (this.getKind() === KIND.CHARACTER && this.isOwnedByLocalPlayer()) {
+        this.localRelation = RELATION.SELF;
+        return;
       }
       this.localRelation = RELATION.UNSEEN;
     }

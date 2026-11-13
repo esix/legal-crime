@@ -130,10 +130,8 @@ export class CBusinessBuilding extends CStaticObject {
         this.collectorActive = blk.getCollectorStatusFor(this) | 0;
         this.scanSurroundings();
         let skip = false;
-        if (this.owner !== 0) {
-          if (this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
-            skip = true;
-          }
+        if (this.owner !== 0 && this.getIllegalKind() !== ILLEGAL_KIND.LEGAL) {
+          skip = true;
         }
         if (!skip) {
           const maxHp = this.getMaxHitPoints();
@@ -146,21 +144,17 @@ export class CBusinessBuilding extends CStaticObject {
       }
       // INCOME_SLOT and WEEKLY_RESET reschedule themselves only for a nonzero income. No shipped business type has income
       // 0, so they always continue; a row with income 0 would stop both for good, even after a conversion.
-      if (code === BUSINESS_EVENT.INCOME_SLOT) {
-        if (BUSINESS_TYPES[this.businessType].income !== 0) {
-          return this.onIncomeSlotEvent();
-        }
+      if (code === BUSINESS_EVENT.INCOME_SLOT && BUSINESS_TYPES[this.businessType].income !== 0) {
+        return this.onIncomeSlotEvent();
       }
-      if (code === BUSINESS_EVENT.WEEKLY_RESET) {
-        if (BUSINESS_TYPES[this.businessType].income !== 0) {
-          this.incomePercent = FULL_INCOME_PERCENT;
-          // float32 100.0
-          this.incomePercentF = FULL_INCOME_PERCENT;
-          if (this.owner === 0) {
-            this.collectIncome();
-          }
-          scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek());
+      if (code === BUSINESS_EVENT.WEEKLY_RESET && BUSINESS_TYPES[this.businessType].income !== 0) {
+        this.incomePercent = FULL_INCOME_PERCENT;
+        // float32 100.0
+        this.incomePercentF = FULL_INCOME_PERCENT;
+        if (this.owner === 0) {
+          this.collectIncome();
         }
+        scheduleAfter(this.world, this, BUSINESS_EVENT.WEEKLY_RESET, getMinutesPerWeek());
       }
       return 1;
     }
@@ -177,17 +171,15 @@ export class CBusinessBuilding extends CStaticObject {
         if (oldOwner !== 0) {
           const localPlayer = this.world.getLocalPlayer();
           const own = this.owner as CPlayer;
-          if (localPlayer === own) {
-            if (own.isAlive()) {
-              this.world.removeFromCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
-              const typeName = this.getTypeName();
-              const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0);   // "'%s' is lost."
-              // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a
-              // JS string, so nothing is overwritten.
-              const message = format(fmt, typeName);
-              postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, message);
-              changed = true;
-            }
+          if (localPlayer === own && own.isAlive()) {
+            this.world.removeFromCategoryList(this, WORLD_LIST.LOCAL_BUILDINGS);
+            const typeName = this.getTypeName();
+            const fmt = G.stringTable.getString(TEXT_GROUP.BUSINESS, 0);   // "'%s' is lost."
+            // Original bug: the unbounded sprintf can overflow the 0x100-byte buffer here; the port formats into a
+            // JS string, so nothing is overwritten.
+            const message = format(fmt, typeName);
+            postGameMessage(MESSAGE_KIND.WARNING, this.cellPos, message);
+            changed = true;
           }
         }
         if (this.world.getLocalPlayer() === owner) {
@@ -694,15 +686,13 @@ export class CBusinessBuilding extends CStaticObject {
         return;
       }
       this.attack(target);
-      if (!this.isVisible()) {
-        if (!target.isVisible()) {
-          if (target.getKind() !== KIND.CHARACTER) {
-            return;
-          }
-          const host = target.getHostObject();
-          if (!host.isVisible()) {
-            return;
-          }
+      if (!this.isVisible() && !target.isVisible()) {
+        if (target.getKind() !== KIND.CHARACTER) {
+          return;
+        }
+        const host = target.getHostObject();
+        if (!host.isVisible()) {
+          return;
         }
       }
       playGameSound(SOUND.GUN, 0);
@@ -988,13 +978,9 @@ export class CBusinessBuilding extends CStaticObject {
       const slot = (minuteOfWeek / incomeSlotLength()) | 0;
       if (BUSINESS_TYPES[this.businessType].income > 0) {
         const blk = this.parentBlock as CCityBlock;
-        if (blk.isBrownoutOver()) {
-          if (this.getCurrentCommand() === 0) {
-            if (this.collectorActive !== 0) {
-              const income = this.computeIncome();
-              this.accumulatedIncome = (this.accumulatedIncome + (((income >>> 0) / INCOME_WEEK_DIVISOR) >>> 0)) | 0;
-            }
-          }
+        if (blk.isBrownoutOver() && this.getCurrentCommand() === 0 && this.collectorActive !== 0) {
+          const income = this.computeIncome();
+          this.accumulatedIncome = (this.accumulatedIncome + (((income >>> 0) / INCOME_WEEK_DIVISOR) >>> 0)) | 0;
         }
         this.scheduleNextIncomeSlot(nowValue, slot);
         return 1;

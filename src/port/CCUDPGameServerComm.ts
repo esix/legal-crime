@@ -269,16 +269,14 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     /** Helper (not an original function): one round of the network thread, with the mutex held. */
     private runRound(): void {
-      if (this.isPingEnabled !== 0) {
-        if ((readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
-          let ping = new CPacketAck().initPacketAck();
-          const now = readTickCount();
-          this.lastPingTick = now | 0;
-          ping.buildPingRequest(this.localPlayerId & 0xff, now);
-          ping.setHeader(0, 0, this.receiveSequence);
-          this.transmitToServer(ping);
-          this.recordPingSent(this.lastPingTick);
-        }
+      if (this.isPingEnabled !== 0 && (readTickCount() | 0) > ((this.lastPingTick + PING_INTERVAL_MS) | 0)) {
+        let ping = new CPacketAck().initPacketAck();
+        const now = readTickCount();
+        this.lastPingTick = now | 0;
+        ping.buildPingRequest(this.localPlayerId & 0xff, now);
+        ping.setHeader(0, 0, this.receiveSequence);
+        this.transmitToServer(ping);
+        this.recordPingSent(this.lastPingTick);
       }
       // receive every pending datagram
       for (let received = this.receiveDatagram(); received !== 0; received = this.receiveDatagram()) {
@@ -630,12 +628,10 @@ export class CCUDPGameServerComm implements GameCommunication {
      * deleted.
      */
     acceptIncomingPacket(packet: CPacketAck): void {
-      if (packet.isTextControlMessage()) {
-        if (packet.getControlMessageType() === CONTROL_MSG.PING_REPLY) {
-          // Original bug: when the stamp does not parse, the original uses stack garbage; 0 here.
-          this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
-          return;
-        }
+      if (packet.isTextControlMessage() && packet.getControlMessageType() === CONTROL_MSG.PING_REPLY) {
+        // Original bug: when the stamp does not parse, the original uses stack garbage; 0 here.
+        this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
+        return;
       }
       const { sequence, ackSequence } = packet.readHeader();
       this.releaseAckedPackets(ackSequence);
@@ -643,13 +639,11 @@ export class CCUDPGameServerComm implements GameCommunication {
         let queued: CPacketAck | 0;
         const queue = this.receiveQueue;
         queued = queue.moveFirst();
-        if (queued !== 0) {
-          if (isSequenceBefore(queued.getSequence(), sequence)) {
-            for (;;) {
-              queued = queue.moveNext();
-              if (queued === 0) break;
-              if (!isSequenceBefore(queued.getSequence(), sequence)) break;
-            }
+        if (queued !== 0 && isSequenceBefore(queued.getSequence(), sequence)) {
+          for (;;) {
+            queued = queue.moveNext();
+            if (queued === 0) break;
+            if (!isSequenceBefore(queued.getSequence(), sequence)) break;
           }
         }
         let isDuplicate = false;
@@ -744,14 +738,12 @@ export class CCUDPGameServerComm implements GameCommunication {
     releaseAckedPackets(ackSequence: number): void {
       const list = this.awaitingAckList;
       let packet = list.moveFirst();
-      if (packet !== 0) {
-        if (isSequenceAtOrBefore(packet.getSequence(), ackSequence)) {
-          for (;;) {
-            list.removeCurrent();
-            packet = list.moveFirst();
-            if (packet === 0) break;
-            if (!isSequenceAtOrBefore(packet.getSequence(), ackSequence)) break;
-          }
+      if (packet !== 0 && isSequenceAtOrBefore(packet.getSequence(), ackSequence)) {
+        for (;;) {
+          list.removeCurrent();
+          packet = list.moveFirst();
+          if (packet === 0) break;
+          if (!isSequenceAtOrBefore(packet.getSequence(), ackSequence)) break;
         }
       }
     }

@@ -93,13 +93,11 @@ function setOwnUnitButtons(character: CCharacter, shiftHeld: number) {
  */
 function canAskCopsToArrest(character: CCharacter): 0 | 1 {
     let type = character.unitType;
-    if (type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) {
-      if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW)) return 1;
-    }
+    if ((type === UNIT_TYPE.THUG || type === UNIT_TYPE.PISTOL_MAN) &&
+        (character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_LOW)) return 1;
     type = character.unitType;
-    if (type === UNIT_TYPE.SHOTGUN_MAN || type === UNIT_TYPE.TERRORIST || type === UNIT_TYPE.THOMPSON_MAN) {
-      if ((character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_MID)) return 1;
-    }
+    if ((type === UNIT_TYPE.SHOTGUN_MAN || type === UNIT_TYPE.TERRORIST || type === UNIT_TYPE.THOMPSON_MAN) &&
+        (character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_MID)) return 1;
     if (!(character.world.getLocalPlayer() as CLocalPlayer).hasFavoursFor(FAVOUR.ARREST_HIGH)) return 0;
     return 1;
 }
@@ -154,10 +152,8 @@ export function isEnemyAt(character: CCharacter, pos: PackedPos): 0 | 1 {
   } else if (cellObj.getStructureKind() === STRUCTURE_KIND.HQ) {
     check = true;
   }
-  if (check) {
-    if (cellObj.getOwner() !== character.owner) {
-      return 1;
-    }
+  if (check && cellObj.getOwner() !== character.owner) {
+    return 1;
   }
   const occupant = cellObj.getFirstOccupant();
   if (occupant === 0) {
@@ -248,12 +244,9 @@ export function issueHudCommandAtCell(character: CCharacter, commandId: number, 
  */
 function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMobileObject, cellObj: CStaticObject) {
   let boardCar = false;
-  if (targetObj.getKind() === KIND.CHARACTER) {
-    if ((targetObj as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC) {
-      if (character.getUnitType() !== UNIT_TYPE.CADILLAC) {
-        boardCar = true;
-      }
-    }
+  if (targetObj.getKind() === KIND.CHARACTER && (targetObj as CCharacter).getUnitType() === UNIT_TYPE.CADILLAC &&
+      character.getUnitType() !== UNIT_TYPE.CADILLAC) {
+    boardCar = true;
   }
   if (boardCar) {
     const command = new CBoardCarCommand().initBoardCarCommand(character.world, targetObj, character, ORDER_ACTION.MOVE_ENGAGE);
@@ -268,12 +261,10 @@ function issueGoToCommand(character: CCharacter, targetObj: CStaticObject | CMob
   if (cellObj.getKind() === KIND.BUSINESS) {
     const cellOwner = cellObj.getOwner();
     const myOwner = character.owner;
-    if (cellOwner !== myOwner && myOwner !== 0) {
-      if (myOwner.isRacketEconomyEnabled() !== 0) {
-        const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
-        character.world.issueCommand(command);
-        return;
-      }
+    if (cellOwner !== myOwner && myOwner !== 0 && myOwner.isRacketEconomyEnabled() !== 0) {
+      const command = new CExtortCommand().initExtortCommand(character.world, cellObj as CBusinessBuilding, character);
+      character.world.issueCommand(command);
+      return;
     }
   }
   let orderCommand;
@@ -319,19 +310,15 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
     }
     let favoursSpent = false;
     let typeId = character.unitType;
-    if (typeId === UNIT_TYPE.THUG || typeId === UNIT_TYPE.PISTOL_MAN) {
-      if (sender.spendFavoursFor(FAVOUR.ARREST_LOW)) favoursSpent = true;
-    }
+    if ((typeId === UNIT_TYPE.THUG || typeId === UNIT_TYPE.PISTOL_MAN) &&
+        sender.spendFavoursFor(FAVOUR.ARREST_LOW)) favoursSpent = true;
     if (!favoursSpent) {
       typeId = character.unitType;
-      if (typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) {
-        if (sender.spendFavoursFor(FAVOUR.ARREST_MID)) favoursSpent = true;
-      }
+      if ((typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) &&
+          sender.spendFavoursFor(FAVOUR.ARREST_MID)) favoursSpent = true;
     }
-    if (!favoursSpent) {
-      // only tested, never spent (see above)
-      if (!sender.hasFavoursFor(FAVOUR.ARREST_HIGH)) return;
-    }
+    // only tested, never spent (see above)
+    if (!favoursSpent && !sender.hasFavoursFor(FAVOUR.ARREST_HIGH)) return;
     const arrestCommand = new CPoliceArrestCommand().initPoliceArrestCommand(character.world, character, 1);
     const now = character.world.getGameTimeValue();
     character.world.scheduleEvent(arrestCommand, FACTORY_EVENT.EXECUTE, now);
@@ -430,9 +417,8 @@ function isCommandableUnit(character: CCharacter): 0 | 1 {
  * means a unit that cannot fight, which refuses ATTACK, EXTORT and PATROL.
  */
 function refusedAsNonFighter(character: CCharacter, cmd: number) {
-  if (character.getMaxDamage(character) === 0) {
-    if (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL) return true;
-  }
+  if (character.getMaxDamage(character) === 0 &&
+      (cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT || cmd === UNIT_COMMAND.PATROL)) return true;
   return false;
 }
 
@@ -474,9 +460,7 @@ export function hasCommandButton(character: CCharacter, commandId: number): 0 | 
   if (!isCommandableUnit(character)) return 0;
   if (character.isOwnedByLocalPlayer()) {
     if (refusedAsNonFighter(character, cmd)) return 0;
-    if (cmd === UNIT_COMMAND.EXTORT) {
-      if ((character.owner as CPlayer).isRacketEconomyEnabled() === 0) return 0;
-    }
+    if (cmd === UNIT_COMMAND.EXTORT && (character.owner as CPlayer).isRacketEconomyEnabled() === 0) return 0;
     if (cmd === UNIT_COMMAND.GO_TO || cmd === UNIT_COMMAND.ATTACK || cmd === UNIT_COMMAND.EXTORT ||
         cmd === UNIT_COMMAND.PATROL) return 1;
     if (cmd !== UNIT_COMMAND.DISGUISE) return 0;
