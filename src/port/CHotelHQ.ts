@@ -17,6 +17,7 @@ import { scheduleAfter } from "./schedule.ts";
 import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import type { PackedPos } from "./world/pos.ts";
+import { BUILDING_VISION_RADIUS } from "./world/vision.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CLocalPlayer, CMapObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -156,7 +157,7 @@ export class CHotelHQ extends CStaticObject {
 
     // Original: sub_415150 at 0x415150
     getVisionRadius() {
-      return 4;
+      return BUILDING_VISION_RADIUS;
     }
 
     // Original: sub_415160 at 0x415160

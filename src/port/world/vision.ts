@@ -4,7 +4,7 @@
 // A unit's vision radius, and what depends on it:
 //   - UNIT_TYPES (gameData.ts) gives each type visionRadius (standing or fighting) and walkVisionRadius (walking).
 //     CCharacter.getVisionRadius picks one by actionState and shrinks visionRadius during the death animation (never
-//     below 1). Buildings use 4 (CHotelHQ, CBusinessBuilding). A cop (CCop, never created) does not use a radius or
+//     below 1). Buildings use BUILDING_VISION_RADIUS (below). A cop (CCop, never created) does not use a radius or
 //     a mask: its scanSurroundings walks the 25 x 25 cells around it itself.
 //   - The unit's visionMask is allocated once, by the CCharacter constructor: (2R+1)^2 bytes for R =
 //     getMaxVisionRadius(), the larger of the two type radii. The current radius must never exceed R.
@@ -33,6 +33,17 @@ import { spreadVisibility } from "./visibility.ts";
 import type { PackedPos } from "./pos.ts";
 // </imports>
 import type { CWorld } from "../classes.ts";
+
+/**
+ * The vision radius of the buildings: CHotelHQ.getVisionRadius and CBusinessBuilding.getVisionRadius. The local
+ * player's HQ and buildings reveal the cells within it (CStaticObject.scanSurroundings), and a fortification looks for
+ * targets there (CBusinessBuilding's findFortificationTarget). computeVisibilityArea takes it from a precomputed shape.
+ *
+ * Their scratch grids, G.staticObjectVisionGrid and G.businessVisionGrid, hold 31 x 31 cells, so the radius must stay
+ * at or below 15: both scans index the grid with a row stride of 2 * radius + 1 and no bounds check (cbyte throws past
+ * the 964-byte buffer).
+ */
+export const BUILDING_VISION_RADIUS = 4;
 
 // Original: sub_4470d0 at 0x4470d0
 /**

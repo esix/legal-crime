@@ -26,6 +26,7 @@ import { SOUND } from "./soundIds.ts";
 import { TEXT_GROUP } from "./textGroups.ts";
 import { packPos, posX, posY } from "./world/pos.ts";
 import type { PackedPos } from "./world/pos.ts";
+import { BUILDING_VISION_RADIUS } from "./world/vision.ts";
 // </imports>
 import type { CCharacter, CCityBlock, CCommand, CMapObject, CMobileObject, CPlayer, CTileSet, CWorld } from "./classes.ts";
 
@@ -676,7 +677,7 @@ export class CBusinessBuilding extends CStaticObject {
 
     // Original: sub_4234c0 at 0x4234c0
     getVisionRadius() {
-      return 4;
+      return BUILDING_VISION_RADIUS;
     }
 
     // Original: sub_423500 at 0x423500
