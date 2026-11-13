@@ -204,8 +204,8 @@ function clickGameMenu(screen: CGameScreen, x: number, y: number, menuHover: num
     // menu item: message
     if (menuOpen && x >= MENU_ITEMS.message.left && x <= MENU_ITEMS.message.right && y >= MENU_ITEMS.message.top && y <= MENU_ITEMS.message.bottom) {
         screen.hoveredMenuButton = noButton;
-        // (the original first deletes an open messageSendWindow here; there is none: an open window takes the click
-        // above)
+        // (the original first deletes an open messageSendWindow here; there is none: an open window takes
+        // the click above)
         openSubWindow(screen, "messageSendWindow", new CMessageSendWindow().initMessSend(screen.world));
         return 0;
     }

@@ -209,8 +209,7 @@ export class CGameEndScreen {
                 if (this.animSurface !== 0) {
                     // The original returns a stale, never-written stack value here. The only caller that reads the
                     // result (openScreen) just tests it against 0, and on every path through openScreen that stack slot
-                    // holds a nonzero value left by earlier calls. So 1 reproduces the only test made
-                    // on it.
+                    // holds a nonzero value left by earlier calls. So 1 reproduces the only test made on it.
                     return 1;
                 }
             }
@@ -430,8 +429,8 @@ export class CGameEndScreen {
                     // The original passes the stats table's CPlayer pointer where getPlayerPing expects a player id, so
                     // the slot lookup compares the slot ids' low byte with the low byte of the player's heap address.
                     // Divergence: JS objects have no address; 0 stands in (as in CLocalPlayer.onAddedToWorld). Slot ids
-                    // start at 1, so a player matches no slot. The stats table's -1 marker passes through as in the
-                    // original.
+                    // start at 1, so a player matches no slot. The stats table's -1 marker passes through as
+                    // in the original.
                     const pingId = typeof pingPlayer === "number" ? pingPlayer : HEAP_ADDRESS_STAND_IN;
                     if (((commObj as GameCommunication).getPlayerPing(pingId) | 0) > 0) {
                         // the original: ARIAL16_BOLD yellow at x 700 from y 0, 15 apart, at most 90 wide

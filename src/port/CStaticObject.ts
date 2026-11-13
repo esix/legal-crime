@@ -305,8 +305,8 @@ export abstract class CStaticObject extends CMapObject {
                     const gridX = int16(scanX - posX(this.cellPos) + radius);
                     const gridY = int16(scanY - posY(this.cellPos) + radius);
                     if (this.world.isCellInMapBounds(packPos(scanX, scanY))) {
-                        // The original does no bounds check on this index; cbyte throws if it falls outside the
-                        // 964-byte buffer.
+                        // The original does no bounds check on this index; cbyte throws if it falls outside
+                        // the 964-byte buffer.
                         const idx = ((2 * radius + 1) * gridY) + gridX;
                         if (cbyte(G.staticObjectVisionGrid, idx) !== 0) {
                             const cellObj = this.world.getStaticObjectAt(packPos(scanX, scanY));

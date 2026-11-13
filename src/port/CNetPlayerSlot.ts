@@ -263,8 +263,8 @@ export class CNetPlayerSlot extends CRefItem {
             if (packet.getControlMessageType() !== CONTROL_MSG.PING_REPLY) {
                 return;
             }
-            // Original bug: when readPingReplyMessage fails to parse the stamp, the original uses stack garbage; 0
-            // here.
+            // Original bug: when readPingReplyMessage fails to parse the stamp, the original uses stack
+            // garbage; 0 here.
             this.recordPingReply(packet.readPingReplyMessage().echoedTick ?? 0);
             return;
         }

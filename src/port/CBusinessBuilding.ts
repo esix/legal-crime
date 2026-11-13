@@ -754,8 +754,8 @@ export class CBusinessBuilding extends CStaticObject {
                 }
                 const gridX = int16(x - centerX + radius);
                 const gridY = int16(y - centerY + radius);
-                // The original does no bounds check on this index; cbyte throws if it falls outside the 964-byte
-                // buffer.
+                // The original does no bounds check on this index; cbyte throws if it falls outside
+                // the 964-byte buffer.
                 const idx = ((2 * radius + 1) * gridY) + gridX;
                 if (cbyte(G.businessVisionGrid, idx) === 0) {
                     continue;
@@ -831,8 +831,8 @@ export class CBusinessBuilding extends CStaticObject {
         const category = this.getBusinessCategory();
         let result = -1;
         if (category === BUSINESS_CATEGORY.FORTIFICATION) {
-            // (The original replaces only the low 16 bits of the -1; the only caller, CMapObject.attack, reads only
-            // those.)
+            // (The original replaces only the low 16 bits of the -1; the only caller, CMapObject.attack,
+            // reads only those.)
             result = UNIT_TYPES[UNIT_TYPE.PISTOL_MAN].hitChance;
         }
         return result;

@@ -98,8 +98,8 @@ export function recomputeEconomy(player: CPlayer) {
     net = addBusinessIncome(player, net);
     const curCash = player.cash;
     if (curCash < 0) {
-        // a negative cash balance counts once against netIncome and salaryExpenses in each recompute (both start from
-        // 0)
+        // a negative cash balance counts once against netIncome and salaryExpenses in each recompute (both
+        // start from 0)
         net = (net + curCash) | 0;
         player.salaryExpenses = crtFtolOf(player.salaryExpenses - curCash);
     }

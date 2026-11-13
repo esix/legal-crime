@@ -133,8 +133,8 @@ export class CRecruitCommand extends CCommand {
         }
         const player = this.getIssuingPlayer() as CPlayer;
         if (player.canAfford(UNIT_TYPES[this.recruitUnitType].cost)) {
-            // Favour required per unit type; FAVOUR.NONE = none. (The original copies RECRUIT_FAVOURS to the stack
-            // first.)
+            // Favour required per unit type; FAVOUR.NONE = none. (The original copies RECRUIT_FAVOURS to
+            // the stack first.)
             // Original bug: no bounds check; a type >= 12 reads past the stack copy (here the lookup yields undefined).
             const favourId = RECRUIT_FAVOURS[this.recruitUnitType];
             let ok = true;

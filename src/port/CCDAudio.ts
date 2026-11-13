@@ -125,9 +125,8 @@ export class CCDAudio {
      */
     openDevice(): 0 | 1 {
         // MCI_OPEN_PARMS.dwCallback (+0x0), lpstrElementName (+0xc), lpstrAlias (+0x10) are never written (stack
-        // garbage in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without
-        // MCI_NOTIFY (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as
-        // 0.
+        // garbage in the original) and never read: the only flag passed is 0x2000 (MCI_OPEN_TYPE), without MCI_NOTIFY
+        // (0x1), MCI_OPEN_ELEMENT (0x200) or MCI_OPEN_ALIAS (0x400) that would make MCI read them. Kept as 0.
         const openParms = { deviceId: 0, deviceType: "cdaudio" }; // MCI_OPEN_PARMS
         let err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE, openParms);
         if (err !== 0) {

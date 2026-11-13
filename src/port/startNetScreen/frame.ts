@@ -332,8 +332,8 @@ export function drawChatLines(screen: CStartNetScreen) {
                 } else {
                     showShadowedTextAligned(lineText, CHAT_LIST.left, textY, (CHAT_LIST.right - CHAT_LIST.left) | 0, FONT.ARIAL16,
                         ALIGNED_TEXT_COLOR.GREEN);
-                    // the sender prefix up to and including the first ':' (the whole line without one), redrawn
-                    // highlighted
+                    // the sender prefix up to and including the first ':' (the whole line without
+                    // one), redrawn highlighted
                     const colon = lineText.indexOf(":");
                     const prefix = colon >= 0 ? lineText.slice(0, colon + 1) : lineText;
                     showShadowedTextAligned(prefix, CHAT_LIST.left, textY,
