@@ -311,11 +311,15 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
     let favoursSpent = false;
     let typeId = character.unitType;
     if ((typeId === UNIT_TYPE.THUG || typeId === UNIT_TYPE.PISTOL_MAN) &&
-        sender.spendFavoursFor(FAVOUR.ARREST_LOW)) favoursSpent = true;
+        sender.spendFavoursFor(FAVOUR.ARREST_LOW)) {
+      favoursSpent = true;
+    }
     if (!favoursSpent) {
       typeId = character.unitType;
       if ((typeId === UNIT_TYPE.SHOTGUN_MAN || typeId === UNIT_TYPE.TERRORIST || typeId === UNIT_TYPE.THOMPSON_MAN) &&
-          sender.spendFavoursFor(FAVOUR.ARREST_MID)) favoursSpent = true;
+          sender.spendFavoursFor(FAVOUR.ARREST_MID)) {
+        favoursSpent = true;
+      }
     }
     // only tested, never spent (see above)
     if (!favoursSpent && !sender.hasFavoursFor(FAVOUR.ARREST_HIGH)) return;
