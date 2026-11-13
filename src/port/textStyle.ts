@@ -30,14 +30,17 @@ export const FONT = {
     ARIAL28_BOLD: 4,
 };
 
-/** Added to the colour index (showShadowedText) or to the font index (showShadowedTextAligned): centre the text
- *  on x. */
+/**
+ * Added to the colour index (showShadowedText) or to the font index (showShadowedTextAligned): centre the text on x.
+ */
 export const ALIGN_CENTER = 100;
 /** Added to the font index of showShadowedTextAligned: right-align the text on x. */
 export const ALIGN_RIGHT = 200;
 
-/** Added to the font index of CTextWidget.configureTextBox: draw the text in the alternate colour (red instead of
- *  yellow). */
+/**
+ * Added to the font index of CTextWidget.configureTextBox: draw the text in the alternate colour (red instead of
+ * yellow).
+ */
 export const TEXT_BOX_ALT_COLOR = 100;
 
 /** Colour indices of showShadowedText; an index past the table draws PALE_YELLOW. */

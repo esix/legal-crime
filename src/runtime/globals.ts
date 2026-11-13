@@ -17,8 +17,11 @@ import type * as Classes from '../port/classes.ts';
 import type { CApp, CBusinessBuilding, CCDAudio, CCUDPGameCommunication, CMapObject, CMapSetupControl, CRelayGame,
     CRelayPlayer, CStringTable } from '../port/classes.ts';
 
-/** A C string pointer: a string-table entry or another text, or 0 (NULL). Narrower than CText | 0 (runtime/mem.ts):
- *  these globals hold JS strings, never byte views. */
+/**
+ * A C string pointer: a string-table entry or another text, or 0 (NULL).
+ *
+ * Narrower than CText | 0 (runtime/mem.ts): these globals hold JS strings, never byte views.
+ */
 type TextPtr = string | 0;
 
 /**

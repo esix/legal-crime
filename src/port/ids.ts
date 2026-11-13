@@ -425,20 +425,30 @@ export const WORLD_LIST = {
 export const RELATION = {
     /** The player itself (getRelation(this)); also the local player's own objects. */
     SELF: 0,
-    /** Not cooperating: the default for a player with no stored entry. Units target the units and buildings of
-     *  such players, the FBI reports their businesses and HQ, and an allied victory needs no living player to
-     *  have it toward another. */
+    /**
+     * Not cooperating: the default for a player with no stored entry.
+     *
+     * Units target the units and buildings of such players, the FBI reports their businesses and HQ, and an allied
+     * victory needs no living player to have it toward another.
+     */
     ENEMY: 1,
-    /** Cooperating (allied): set from the alliance window or an episode's ALLIANCE line. Such units use the "ally"
-     *  sprites. An AI does not extort such a player's businesses (tryTargetBusinessAt) or attack such a local
-     *  player's recruit base (assignUnitOrder), but it does order attacks on such units near its own recruit base:
-     *  CAIPlayer.findForeignUnitNearBase has no relation test. */
+    /**
+     * Cooperating (allied): set from the alliance window or an episode's ALLIANCE line.
+     *
+     * Such units use the "ally" sprites. An AI does not extort such a player's businesses (tryTargetBusinessAt) or
+     * attack such a local player's recruit base (assignUnitOrder), but it does order attacks on such units near its own
+     * recruit base: CAIPlayer.findForeignUnitNearBase has no relation test.
+     */
     ALLY: 2,
     /** No player: getRelation(0), the relation to an ownerless object. */
     NO_OWNER: 3,
-    /** localRelation only: the local player has not seen the object yet (the CMapObject constructors' value, and
-     *  every object but the local player's own units on entering the world). Its business type and owner stay
-     *  hidden and the minimap does not draw it (buildings; unit minimap colours depend on isVisible). */
+    /**
+     * localRelation only: the local player has not seen the object yet (the CMapObject constructors' value, and every
+     * object but the local player's own units on entering the world).
+     *
+     * Its business type and owner stay hidden and the minimap does not draw it (buildings; unit minimap colours depend
+     * on isVisible).
+     */
     UNSEEN: 5,
 } as const;
 
@@ -513,8 +523,10 @@ export const NOTIFY = {
 export const MESSAGE_KIND = {
     /** News for everyone or good news ("Beer has been legalized.", FBI reports). */
     INFO: 0,
-    /** Notices that concern the local player or another player: "Cops raid your business !", "You're out of
-     *  funds.", "%s has quit the game.", "%s has been dropped.", a rival's "%s founds a %s.". */
+    /**
+     * Notices that concern the local player or another player: "Cops raid your business !", "You're out of funds.", "%s
+     * has quit the game.", "%s has been dropped.", a rival's "%s founds a %s.".
+     */
     WARNING: 1,
     /** The local player has lost: opens the "Game Over!" window. */
     DEFEAT: 2,
@@ -522,8 +534,10 @@ export const MESSAGE_KIND = {
     VICTORY: 3,
     /** A chat line ("sender: text"); plays Message.wav. */
     CHAT: 4,
-    /** Another player was eliminated ("%s has been eliminated.") or reached the demo limit ("%s's demo limit is
-     *  up !", CDemoTimeoutCommand). */
+    /**
+     * Another player was eliminated ("%s has been eliminated.") or reached the demo limit ("%s's demo limit is up !",
+     * CDemoTimeoutCommand).
+     */
     ELIMINATED: 5,
 } as const;
 

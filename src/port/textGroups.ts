@@ -19,8 +19,10 @@ export const TEXT_GROUP = {
     CREDITS: 0x03,
     /** "This version is expired!", "This is a beta version!". No reader. */
     VERSION_NOTICE: 0x04,
-    /** Game screen HUD: unit names (1..11, 0x57), illegal kind names (18..23), info panel lines, attack and extort
-     *  hints, bribe summaries, message prompts, exit dialog: CGameScreen. */
+    /**
+     * Game screen HUD: unit names (1..11, 0x57), illegal kind names (18..23), info panel lines, attack and extort
+     * hints, bribe summaries, message prompts, exit dialog: CGameScreen.
+     */
     GAME_SCREEN: 0x05,
     /** "Message:": CGameEndScreen. */
     GAME_END: 0x06,
@@ -60,8 +62,9 @@ export const TEXT_GROUP = {
     ROAD_NAME: 0x17,
     /** "%s is dead.". No reader. */
     UNIT_DEAD: 0x18,
-    /** Upgrade, give money and demo timeout messages: CUpgradeBusinessCommand, CGiveMoneyCommand,
-     *  CDemoTimeoutCommand. */
+    /**
+     * Upgrade, give money and demo timeout messages: CUpgradeBusinessCommand, CGiveMoneyCommand, CDemoTimeoutCommand.
+     */
     COMMANDS: 0x19,
     /** "Police": CPoliceStation's type name. */
     POLICE_NAME: 0x1a,
@@ -69,8 +72,7 @@ export const TEXT_GROUP = {
     ROAD_NAME_PAIR: 0x1b,
     /** "Cops raid your business !", "Cops release the gangster.": CPoliceRaidCommand, CPoliceArrestCommand. */
     POLICE_COMMANDS: 0x1c,
-    /** Unit command names ("Go To", "Attack", ...), salary, theft and collector messages: CCharacter,
-     *  CStealCommand. */
+    /** Unit command names ("Go To", "Attack", ...), salary, theft and collector messages: CCharacter, CStealCommand. */
     CHARACTER: 0x1d,
     /** Business menu (upgrades, repair, sell, raid, demolish, brownout) and business messages: CBusinessBuilding. */
     BUSINESS: 0x1e,

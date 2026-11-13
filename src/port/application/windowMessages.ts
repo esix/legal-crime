@@ -279,8 +279,10 @@ function tickMenuScreens(app: CApp) {
     finishTimerTick(app);
 }
 
-/** WM_CHAR / WM_DEADCHAR (keyCode is wParam, already translated): to the focused text widget, or Tab selects the next
- *  object. */
+/**
+ * WM_CHAR / WM_DEADCHAR (keyCode is wParam, already translated): to the focused text widget, or Tab selects the next
+ * object.
+ */
 export function onCharMessage(app: CApp, keyCode: number, lParam: number) {
     const focused = app.focusedWidget;
     if (focused && focused.getWidgetKind() === 0 && (ctypeFlags(keyCode) & CTYPE.CONTROL) === 0) {
@@ -399,8 +401,10 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
 // scrollViewHalfPage direction (0 up, 1 right, 2 down, 3 left) for VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN.
 const ARROW_SCROLL_DIRECTIONS = [3, 0, 1, 2];
 
-/** Extended keys: the arrow keys scroll the map; PageUp / PageDown / End / Home set the sound / music volume with
- *  Ctrl / Shift, else the map view size. */
+/**
+ * Extended keys: the arrow keys scroll the map; PageUp / PageDown / End / Home set the sound / music volume with Ctrl /
+ * Shift, else the map view size.
+ */
 function onNavigationKey(app: CApp, keyCode: number) {
     // index into VK_PRIOR, VK_NEXT, VK_END, VK_HOME, VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
     const navKey = (keyCode - VK_PRIOR) | 0;

@@ -15,14 +15,20 @@ import type { CApp, CGameObject, CGameScreen, GameCommunication } from "./classe
 import type { Hwnd } from "../host/state.ts";
 import type { CText } from "../runtime/mem.ts";
 
-/** The game's title as this exe spells it (the Russian release's name): the window caption, the caption of
- *  WinMain's message boxes and the first argument of the episode welcome message. */
+/**
+ * The game's title as this exe spells it (the Russian release's name): the window caption, the caption of WinMain's
+ * message boxes and the first argument of the episode welcome message.
+ */
 export const GAME_TITLE = "«Чикаго, 1932: Дон Капоне»";
 
 /** The position argument of postGameMessage for "no map position" ((-1, -1) as a packed cell). */
 export const NO_MESSAGE_POS: PackedPos = -1;
-/** NO_MESSAGE_POS as the uint32 some routines pass. Both spellings act the same: the game screen's addMessage tests
- *  only the signed 16-bit halves and replaces a negative position before CMsgLog stores it. */
+/**
+ * NO_MESSAGE_POS as the uint32 some routines pass.
+ *
+ * Both spellings act the same: the game screen's addMessage tests only the signed 16-bit halves and replaces a negative
+ * position before CMsgLog stores it.
+ */
 export const NO_MESSAGE_POS_U32: PackedPos = 0xffffffff;
 
 // Original: sub_408a70 at 0x408a70

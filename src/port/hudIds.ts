@@ -263,8 +263,10 @@ export const MAP_SPRITE = {
  * CBusinessBuilding picks a sprite per value tier for a seen business in a middle-class or center block.
  */
 export const BUILDING_PORTRAIT = {
-    /** An HQ without a city block, or in a block of no known district class (a business shows
-     *  BUSINESS_PORTRAIT.NO_DISTRICT there). */
+    /**
+     * An HQ without a city block, or in a block of no known district class (a business shows
+     * BUSINESS_PORTRAIT.NO_DISTRICT there).
+     */
     DEFAULT: 0xc19,
     /** A building in a slum block. */
     SLUM: 0xc1e,
@@ -308,7 +310,10 @@ export const CURSOR = {
     GOTO: 1,
     /** An attack command is armed. */
     ATTACK: 2,
-    /** UNIT_COMMAND.EXTORT is armed (key E, CURSOR_BY_COMMAND in gameScreen/mouse.ts). PATROL shows GOTO. The exe
-     *  calls this cursor resource "ProtectCu". */
+    /**
+     * UNIT_COMMAND.EXTORT is armed (key E, CURSOR_BY_COMMAND in gameScreen/mouse.ts).
+     *
+     * PATROL shows GOTO. The exe calls this cursor resource "ProtectCu".
+     */
     EXTORT: 3,
 };
