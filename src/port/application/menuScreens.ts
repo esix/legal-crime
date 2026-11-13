@@ -90,7 +90,7 @@ export function openMainMenuOrClose(app: CApp, hwnd: Hwnd): boolean {
  * (The original re-reads the field after stop().)
  */
 export function deleteListCommunication(app: CApp) {
-    if (app.listCommunication) {
+    if (app.listCommunication !== 0) {
         app.listCommunication.stop();
         if (app.listCommunication) {
             app.listCommunication.destroyListCommunication();
@@ -165,7 +165,7 @@ export function handleLicenceScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
     }
     openStartNetWithListServer(app, hwnd, () => {
         const licence = app.licenceScreen;
-        if (licence) {
+        if (licence !== 0) {
             licence.destroyLicenceScreen();
             crtOperatorDelete(app.licenceScreen);
         }
@@ -182,7 +182,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
         const name = (app.scenarioScreen as CScenarioScreen).getSelectedMapText(0);
         G.selectedMapPath = format("Maps\\%s.map", name);
         const screen = app.scenarioScreen;
-        if (screen) {
+        if (screen !== 0) {
             screen.destroyScenarioScreen();
             crtOperatorDelete(app.scenarioScreen);
         }
@@ -193,7 +193,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
     if (res === SCENARIO_SCREEN_RESULT.BACK) {
         app.clearScreen(1, 0, 0);
         const screen = app.scenarioScreen;
-        if (screen) {
+        if (screen !== 0) {
             screen.destroyScenarioScreen();
             crtOperatorDelete(app.scenarioScreen);
         }
@@ -204,7 +204,7 @@ export function handleScenarioScreenClick(app: CApp, hwnd: Hwnd, x: number, y: n
 
 /** Deletes the main menu screen. */
 function closeMainMenu(app: CApp) {
-    if (app.mainMenu) {
+    if (app.mainMenu !== 0) {
         app.mainMenu.destroyMainMenuScreen();
         crtOperatorDelete(app.mainMenu);
     }
@@ -291,7 +291,7 @@ export function handleCreditsClick(app: CApp, hwnd: Hwnd, x: number, y: number) 
     }
     app.clearScreen(1, 0, 0);
     const credits = app.creditsScreen;
-    if (credits) {
+    if (credits !== 0) {
         credits.destroyCreditsScreen();
         crtOperatorDelete(app.creditsScreen);
     }
@@ -315,7 +315,7 @@ export function handlePreferencesScreenClick(app: CApp, hwnd: Hwnd, x: number, y
     playSound(app, MENU_SOUND.BUTTON_CLICK, 0);
     app.clearScreen(1, 0, 0);
     const prefs = app.preferencesScreen;
-    if (prefs) {
+    if (prefs !== 0) {
         prefs.destroyPreferencesScreen();
         crtOperatorDelete(app.preferencesScreen);
     }
@@ -401,7 +401,7 @@ export function handleGameEndScreenClick(app: CApp, hwnd: Hwnd, x: number, y: nu
         app.gameComm = 0;
         hadComm = true;
     }
-    if (app.gameEndScreen) {
+    if (app.gameEndScreen !== 0) {
         app.gameEndScreen.destroyGameEndScreen();
         crtOperatorDelete(app.gameEndScreen);
     }
@@ -446,7 +446,7 @@ export function pollStartNetScreen(app: CApp) {
     if (res === START_NET_RESULT.MAIN_MENU) {
         app.clearScreen(1, 0, 0);
         const screen = app.startNetScreen;
-        if (screen) {
+        if (screen !== 0) {
             screen.destroyStartNetScreen();
             crtOperatorDelete(app.startNetScreen);
         }

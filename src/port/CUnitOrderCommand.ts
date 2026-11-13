@@ -60,7 +60,7 @@ export class CUnitOrderCommand extends CMovementCommand {
             }
           }
         }
-        if (this.actor.getCurrentCommand()) {
+        if (this.actor.getCurrentCommand() !== 0) {
           const previous = this.actor.getCurrentCommand() as CUnitOrderCommand;
           if (previous.getFactoryId() === FACTORY_ID.EXTORT && this.getFactoryId() === FACTORY_ID.EXTORT &&
               previous.getTargetObject() === this.destination) {

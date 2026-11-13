@@ -105,7 +105,7 @@ function hostNetSession(app: CApp): number {
             return 5;
         }
     }
-    if (app.startNetScreen) {
+    if (app.startNetScreen !== 0) {
         app.startNetScreen.destroyStartNetScreen();
         crtOperatorDelete(app.startNetScreen);
     }
@@ -131,7 +131,7 @@ function hostNetSession(app: CApp): number {
  */
 function joinNetSession(app: CApp): number {
     const session = app.gameList.findChosenSession();
-    if (!session) {
+    if (session === 0) {
         return 1;
     }
     if (app.kickedGames.isKickedFrom(session)) {
@@ -162,7 +162,7 @@ function joinNetSession(app: CApp): number {
     (app.listCommunication as CCListCommunication).queueOutgoingMessage(datagram);
     app.hostAddress = "";
     app.clearScreen(1, 0, 0);
-    if (app.startNetScreen) {
+    if (app.startNetScreen !== 0) {
         app.startNetScreen.destroyStartNetScreen();
         crtOperatorDelete(app.startNetScreen);
     }
@@ -180,7 +180,7 @@ function joinNetSession(app: CApp): number {
 
 /** Helper (not an original function): the shared tail of the two error windows: deletes the window, then returns 1. */
 function discardFailedInfoWindow(infoWin: CInfoWindow | 0) {
-    if (!infoWin) {
+    if (infoWin === 0) {
         return 1;
     }
     infoWin.destroyInfoWindow();
@@ -418,18 +418,18 @@ export function processCommPackets(app: CApp) {
                     chatText = chat.text ?? chatText;
                     const chatLine = format("%s: %s", chatSender, chatText);
                     const gameScreen = app.gameScreen;
-                    if (gameScreen) {
+                    if (gameScreen !== 0) {
                         gameScreen.addMessage(MESSAGE_KIND.CHAT, chatLine, msgPos);
                     }
                     const endScreen = app.gameEndScreen;
-                    if (endScreen) {
+                    if (endScreen !== 0) {
                         endScreen.addChatMessage(chatLine, msgPos);
                     }
                 }
                 break;
             case CONTROL_MSG.TARGETED_CHAT: {
                 const gameScreen = app.gameScreen;
-                if (gameScreen) {
+                if (gameScreen !== 0) {
                     gameScreen.addChatPacketMessage(packet);
                 }
                 break;
@@ -450,7 +450,7 @@ export function processCommPackets(app: CApp) {
                     deletePacket = false;
                 } else {
                     const joinScreen = app.joinGameScreen;
-                    if (joinScreen) {
+                    if (joinScreen !== 0) {
                         joinScreen.handleNetworkPacket(packet);
                         deletePacket = false;
                     }
@@ -491,11 +491,11 @@ function createJoinerWorld(app: CApp): number {
     const slotList = (app.joinGameScreen as CJoinGameScreen).getPlayerSlotList();
     app.playerList.clearItems();
     let entry = slotList.popFirstItem();
-    while (entry) {
+    while (entry !== 0) {
         app.playerList.appendItem(entry);
         entry = slotList.popFirstItem();
     }
-    if (app.joinGameScreen) {
+    if (app.joinGameScreen !== 0) {
         app.joinGameScreen.destroyJoinGameScreen();
         crtOperatorDelete(app.joinGameScreen);
     }
@@ -539,7 +539,7 @@ function createHostWorld(app: CApp): number {
     (app.world as CWorld).issueCommand(setupControl);
     crtSleep(1);                                        // a second's pause (the original's; its reason is not known)
     addSetupPlayersToWorld(app);
-    if (app.newGameScreen) {
+    if (app.newGameScreen !== 0) {
         app.newGameScreen.destroyNewGameScreen();
         crtOperatorDelete(app.newGameScreen);
     }
@@ -576,7 +576,7 @@ function addSetupPlayersToWorld(app: CApp) {
     const entryList = (app.newGameScreen as CNewGameScreen).getPlayerEntryList();
     app.playerList.clearItems();
     let entry = entryList.popFirstItem();
-    while (entry) {
+    while (entry !== 0) {
         const control = new CAddPlayerControl();
         const playerName = entry.getPlayerName();
         const playerId = entry.getPlayerId();

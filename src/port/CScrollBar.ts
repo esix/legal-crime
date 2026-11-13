@@ -79,7 +79,7 @@ export class CScrollBar extends CTextWidgetBase {
         return;
       }
       const source = this.sourceSurface;
-      if (!source) {
+      if (source === 0) {
         return;
       }
       if (this.decButtonSrcRect.left !== this.decButtonSrcRect.right && this.pressedPart !== 2) {

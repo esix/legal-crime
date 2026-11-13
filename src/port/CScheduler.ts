@@ -164,7 +164,7 @@ export class CScheduler {
         // minutes -> seconds (32-bit multiply)
         const secondsRef = localRef(Math.imul(time, SCHED_SECONDS_PER_MINUTE));
         const tm = gmtime(secondsRef);
-        if (!tm) {
+        if (tm === 0) {
             crtAssert("r != NULL", "World\\ITERATOR.CPP", 329);      // does not return
         }
         // tm_yday is read as a word.

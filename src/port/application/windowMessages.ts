@@ -58,7 +58,7 @@ function applyMusicVolumeAndWelcome(app: CApp) {
 /** 0x41b174: tail of the WM_TIMER handler */
 function finishTimerTick(app: CApp) {
     const infoWin = app.infoWindow;
-    if (infoWin) {
+    if (infoWin !== 0) {
         infoWin.drawWindow();
     }
     app.flipPrimarySurface();
@@ -94,7 +94,7 @@ function openMainMenuWithWelcome(app: CApp, hwnd: Hwnd) {
 /** Deletes the video player (the intro video). */
 function deleteVideoPlayer(app: CApp) {
     const player = app.videoPlayer;
-    if (player) {
+    if (player !== 0) {
         player.destroyVideoWindow();
         crtOperatorDelete(app.videoPlayer);
     }
@@ -169,7 +169,7 @@ function pollNetwork(app: CApp) {
         tryJoinByAddress(app);
     }
     const netScreen = app.startNetScreen;
-    if (netScreen) {
+    if (netScreen !== 0) {
         netScreen.resendPendingMessages();
         (app.startNetScreen as CStartNetScreen).updateLobbyConnection();
     }
@@ -182,7 +182,7 @@ function pollNetwork(app: CApp) {
 function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
     if (app.hasGameStarted === 0) {
         const world = app.world;
-        if (world && int8(world.getSyncPhase()) > 0) {
+        if (world !== 0 && int8(world.getSyncPhase()) > 0) {
             app.hasGameStarted = 1;
         }
     }
@@ -222,34 +222,34 @@ function runGameFrame(app: CApp, hwnd: Hwnd, phaseChanged: number) {
  * onTimerMessage, no game running: draws the open menu screens and polls the start-net screen, then finishTimerTick.
  */
 function tickMenuScreens(app: CApp) {
-    if (app.scenarioScreen) {
+    if (app.scenarioScreen !== 0) {
         app.scenarioScreen.drawScreen();
     }
-    if (app.licenceScreen) {
+    if (app.licenceScreen !== 0) {
         app.licenceScreen.drawScreen();
     }
-    if (app.mainMenu) {
+    if (app.mainMenu !== 0) {
         app.mainMenu.drawScreen();
     }
-    if (app.creditsScreen) {
+    if (app.creditsScreen !== 0) {
         app.creditsScreen.drawScreen();
     }
-    if (app.preferencesScreen) {
+    if (app.preferencesScreen !== 0) {
         app.preferencesScreen.drawScreen();
     }
-    if (app.newGameScreen) {
+    if (app.newGameScreen !== 0) {
         app.newGameScreen.drawScreen();
     }
-    if (app.joinGameScreen) {
+    if (app.joinGameScreen !== 0) {
         app.joinGameScreen.drawScreen();
     }
-    if (app.videoPlayer) {
+    if (app.videoPlayer !== 0) {
         emptyProcedure();
     }
     if (app.startNetScreen !== 0) {
         pollStartNetScreen(app);
     }
-    if (app.gameEndScreen) {
+    if (app.gameEndScreen !== 0) {
         app.gameEndScreen.drawScreen();
     }
     finishTimerTick(app);
@@ -291,13 +291,13 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         return;
     }
     if (keyCode === VK_RETURN) {
-        if (app.gameScreen) {
+        if (app.gameScreen !== 0) {
             app.gameScreen.toggleChatEntry(0);
         }
-        if (app.startNetScreen) {
+        if (app.startNetScreen !== 0) {
             app.startNetScreen.sendChatInput();
         }
-        if (app.gameEndScreen) {
+        if (app.gameEndScreen !== 0) {
             app.gameEndScreen.submitChatText(0);
         }
     }
@@ -317,19 +317,19 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         if (app.mainMenu !== 0) {
             postCloseToHwnd(hwnd);
         }
-        if (app.gameScreen) {
+        if (app.gameScreen !== 0) {
             app.gameScreen.toggleChatEntry(1);
         }
-        if (app.gameEndScreen) {
+        if (app.gameEndScreen !== 0) {
             app.gameEndScreen.submitChatText(1);
         }
-        if (app.newGameScreen) {
+        if (app.newGameScreen !== 0) {
             app.newGameScreen.clearFocusedTextInput();
         }
-        if (app.joinGameScreen) {
+        if (app.joinGameScreen !== 0) {
             app.joinGameScreen.clearFocusedChatInput();
         }
-        if (app.startNetScreen) {
+        if (app.startNetScreen !== 0) {
             app.startNetScreen.clearChatInput();
         }
         return;
@@ -345,7 +345,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
         }
         if (k === 0 && app.gameComm === 0) {   // VK_F1 only
             const gameScreen = app.gameScreen;
-            if (gameScreen) {
+            if (gameScreen !== 0) {
                 gameScreen.openInfoWindow(0);
             }
             return;
@@ -356,7 +356,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
     if (keyCode === VK_F9 || keyCode === VK_F11 || keyCode === VK_F12) {
         const gameScreen = app.gameScreen;
-        if (gameScreen) {
+        if (gameScreen !== 0) {
             gameScreen.openPrivateChatEntry(keyCode === VK_F9 ? CHAT_TARGET.GROUP_1 : (keyCode === VK_F11 ? CHAT_TARGET.GROUP_2 : CHAT_TARGET.GROUP_3));
         }
         return;
@@ -367,7 +367,7 @@ export function onKeyDownMessage(app: CApp, hwnd: Hwnd, keyCode: number, lParam:
     }
     // other keys
     const gameScreen = app.gameScreen;
-    if (gameScreen) {
+    if (gameScreen !== 0) {
         gameScreen.onKeyDown(keyCode, lParam);
     }
 }
@@ -385,7 +385,7 @@ function onNavigationKey(app: CApp, keyCode: number) {
     }
     if (navKey >= 4) {                      // VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN
         const gameScreen = app.gameScreen;
-        if (gameScreen) {
+        if (gameScreen !== 0) {
             gameScreen.scrollViewHalfPage(ARROW_SCROLL_DIRECTIONS[navKey - 4]);
         }
         return;
@@ -441,7 +441,7 @@ function onNavigationKey(app: CApp, keyCode: number) {
         return;
     }
     const screen = app.gameScreen;
-    if (screen) {
+    if (screen !== 0) {
         screen.zoomViewByKey(keyCode);
     }
 }
@@ -461,7 +461,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
     }
     let handled = false;                            // set once a screen has taken the click
     const player = app.videoPlayer;
-    if (player) {
+    if (player !== 0) {
         deleteVideoPlayer(app);
         startAudio(app);
         handled = true;
@@ -498,7 +498,7 @@ export function onLButtonDownMessage(app: CApp, hwnd: Hwnd, lParam: number, mous
         handleJoinScreenClick(app, hwnd, lParam, mouseY);
     }
     const netScreen = app.startNetScreen;
-    if (netScreen && !handled) {
+    if (netScreen !== 0 && !handled) {
         handled = true;
         netScreen.handleMouseDown(lParam, mouseY);
     }
@@ -514,7 +514,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
         return;
     }
     const oldWindow = app.infoWindow;
-    if (oldWindow) {
+    if (oldWindow !== 0) {
         oldWindow.destroyInfoWindow();
         crtOperatorDelete(app.infoWindow);
     }
@@ -525,7 +525,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
         case INFO_WINDOW_MODE.START_NET_TO_MAIN_MENU: {
             app.clearScreen(1, 0, 0);
             const netScreen = app.startNetScreen;
-            if (netScreen) {
+            if (netScreen !== 0) {
                 netScreen.destroyStartNetScreen();
                 crtOperatorDelete(app.startNetScreen);
             }
@@ -580,7 +580,7 @@ function onInfoWindowClick(app: CApp, hwnd: Hwnd, lParam: number, mouseY: number
         case INFO_WINDOW_MODE.BACK_TO_MAIN_MENU: {
             teardownGameSession(app, 0);
             const netScreen = app.startNetScreen;
-            if (netScreen) {
+            if (netScreen !== 0) {
                 netScreen.destroyStartNetScreen();
                 crtOperatorDelete(app.startNetScreen);
                 app.startNetScreen = 0;
@@ -620,24 +620,24 @@ export function onLButtonUpMessage(app: CApp, buttonFlags: number, lParam: numbe
     }
     if (app.isInGame !== 0) {
         const gameScreen = app.gameScreen;
-        if (gameScreen) {
+        if (gameScreen !== 0) {
             gameScreen.onMouseButtonUp(lParam, mouseY, buttonFlags);
         }
         return;
     }
-    if (app.scenarioScreen) {
+    if (app.scenarioScreen !== 0) {
         app.scenarioScreen.handleMouseUp(lParam, mouseY);
     }
-    if (app.preferencesScreen) {
+    if (app.preferencesScreen !== 0) {
         app.preferencesScreen.handleMouseUp(lParam, mouseY);
     }
-    if (app.newGameScreen) {
+    if (app.newGameScreen !== 0) {
         app.newGameScreen.handleMouseUp(lParam, mouseY);
     }
-    if (app.joinGameScreen) {
+    if (app.joinGameScreen !== 0) {
         app.joinGameScreen.handleMouseUp(lParam, mouseY);
     }
-    if (app.startNetScreen) {
+    if (app.startNetScreen !== 0) {
         app.startNetScreen.handleMouseUp(lParam, mouseY);
     }
 }
@@ -650,36 +650,36 @@ export function onMouseMoveMessage(app: CApp, lParam: number, mouseY: number) {
     }
     if (app.isInGame !== 0) {
         const gameScreen = app.gameScreen;
-        if (gameScreen) {
+        if (gameScreen !== 0) {
             gameScreen.onMouseMove(lParam, mouseY);
         }
         return;
     }
-    if (app.scenarioScreen) {
+    if (app.scenarioScreen !== 0) {
         app.scenarioScreen.handleMouseMove(lParam, mouseY);
     }
-    if (app.licenceScreen) {
+    if (app.licenceScreen !== 0) {
         app.licenceScreen.handleMouseMove(lParam, mouseY);
     }
-    if (app.mainMenu) {
+    if (app.mainMenu !== 0) {
         app.mainMenu.handleMouseMove(lParam, mouseY);
     }
-    if (app.preferencesScreen) {
+    if (app.preferencesScreen !== 0) {
         app.preferencesScreen.handleMouseMove(lParam, mouseY);
     }
-    if (app.startNetScreen) {
+    if (app.startNetScreen !== 0) {
         app.startNetScreen.handleMouseMove(lParam, mouseY);
     }
-    if (app.newGameScreen) {
+    if (app.newGameScreen !== 0) {
         app.newGameScreen.handleMouseMove(lParam, mouseY);
     }
-    if (app.joinGameScreen) {
+    if (app.joinGameScreen !== 0) {
         app.joinGameScreen.handleMouseMove(lParam, mouseY);
     }
-    if (app.gameEndScreen) {
+    if (app.gameEndScreen !== 0) {
         app.gameEndScreen.handleMouseMove(lParam, mouseY);
     }
-    if (app.creditsScreen) {
+    if (app.creditsScreen !== 0) {
         app.creditsScreen.handleMouseMove(lParam, mouseY);
     }
 }

@@ -290,7 +290,7 @@ export function onObjectAction(character: CCharacter, commandId: number, sender:
   const code = commandId & 0xffff;
   if (code === UNIT_COMMAND.STAND_GROUND) {
     const command = character.currentCommand;
-    if (command) {
+    if (command !== 0) {
       command.cancelCommand();
     }
     character.unusedB4 = 0;

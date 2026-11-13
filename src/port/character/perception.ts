@@ -261,7 +261,7 @@ function engage(character: CCharacter, autoTargeting: number, mode: number | nul
  */
 function steerByCurrentCommand(character: CCharacter, nearestUnit: CCharacter | 0, nearestCellObj: CStaticObject | 0): boolean {
   const command = character.currentCommand;
-  if (!command) {
+  if (command === 0) {
     return false;
   }
   // Only unit order, extort, patrol and steal commands (factory ids compared as bytes) steer the attack.

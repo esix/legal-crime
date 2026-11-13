@@ -350,7 +350,7 @@ export function getMaxDamage(character: CCharacter, target: CMapObject) {
 export function arrest(character: CCharacter) {
   character.hitPoints = 0;
   const command = character.currentCommand;
-  if (command) {
+  if (command !== 0) {
     command.cancelCommand();
   }
   character.notifyChange(NOTIFY.UNIT_REMOVED);

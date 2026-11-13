@@ -99,7 +99,7 @@ export class CAddPlayerControl extends CControl {
           player = obj.initAIPlayer(money, gameWorld, playerId);
           this.world.registerObject(player);
         }
-        if (!this.world.getLocalPlayer() && this.createdPlayerKind === PLAYER_KIND.LOCAL_HUMAN) {
+        if (this.world.getLocalPlayer() === 0 && this.createdPlayerKind === PLAYER_KIND.LOCAL_HUMAN) {
           this.world.setLocalPlayer(player as CLocalPlayer);   // LOCAL_HUMAN made a CLocalPlayer above
         }
       }

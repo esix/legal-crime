@@ -263,7 +263,7 @@ export class CPoliceStation extends CStaticObject {
      */
     private cancelOrderAndSendCop(cop: CCop, target: CMapObject) {
       this.isCancellingOrder = 1;
-      if (cop.getCurrentCommand()) {
+      if (cop.getCurrentCommand() !== 0) {
         (cop.getCurrentCommand() as CCopMoveCommand).cancelCommand();
       }
       this.isCancellingOrder = 0;

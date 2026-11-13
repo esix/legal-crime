@@ -70,7 +70,7 @@ export class CCop extends CMobileObject {
         handled: {
           defaultOrder: {
             const current = this.assignedCommand;
-            if (!current) {
+            if (current === 0) {
               break defaultOrder;
             }
             if (current.getFactoryId() !== FACTORY_ID.COP_MOVE) {
@@ -116,7 +116,7 @@ export class CCop extends CMobileObject {
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       const cmd = this.assignedCommand;
-      if (cmd) {
+      if (cmd !== 0) {
         cmd.cancelCommand();
       }
     }

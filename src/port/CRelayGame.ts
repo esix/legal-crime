@@ -41,7 +41,7 @@ export class CRelayGame {
     /** Frees a game session: unlinks all its players and closes its log file. */
     closeSession() {
       this.useState = 0;
-      while (this.firstPlayer) {
+      while (this.firstPlayer !== 0) {
         this.unlinkPlayer(this.firstPlayer);
       }
       (this.logFile as BinaryFile).close();
@@ -52,16 +52,16 @@ export class CRelayGame {
     unlinkPlayer(player: CRelayPlayer) {
       const prev = player.getPrev();
       const next = player.getNext();
-      if (prev) {
+      if (prev !== 0) {
         prev.setNext(next);
       }
-      if (next) {
+      if (next !== 0) {
         next.setPrev(prev);
       }
-      if (!prev) {
+      if (prev === 0) {
         this.firstPlayer = next;
       }
-      if (!next) {
+      if (next === 0) {
         this.lastPlayer = prev;
       }
       player.markFree();
@@ -126,7 +126,7 @@ export class CRelayGame {
     recountTurnDone() {
       let node = this.firstPlayer;
       this.turnDoneCount = 0;
-      for (; node; node = node.getNext()) {
+      for (; node !== 0; node = node.getNext()) {
         const turn = node.getAckedTurn();
         if (turn === this.currentTurn) {
           this.turnDoneCount = int16(this.turnDoneCount + 1);

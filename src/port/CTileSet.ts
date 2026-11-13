@@ -218,7 +218,7 @@ export class CTileSet {
           return fail(7, "Can't find file name!", lineNo);
         }
         const surface = loadPictureSurface("Pics\\" + name.token);
-        if (!surface) {
+        if (surface === 0) {
           appendErrorLog("Couldn't load surface", 0);   // the file is left open, as in the original
           return 9;
         }
@@ -295,7 +295,7 @@ export class CTileSet {
         }
         const path = "Pics\\" + name.token;
         const surface = loadPictureSurface(path);
-        if (!surface) {
+        if (surface === 0) {
           return fail(8, format("Image load failed (%s)!", path), lineNo);
         }
         (this.imageSurfaces as (Surface | 0)[])[i] = surface;   // the array of the first load

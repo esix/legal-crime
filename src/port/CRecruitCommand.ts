@@ -79,7 +79,7 @@ export class CRecruitCommand extends CCommand {
         if (!this.recruitSite) {
           return 1;
         }
-        if (this.recruitSite.getCurrentCommand()) {
+        if (this.recruitSite.getCurrentCommand() !== 0) {
           return 1;
         }
         this.recruitUnitType = this.param(0) | 0;

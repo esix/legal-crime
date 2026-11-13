@@ -353,7 +353,7 @@ export class CCharacter extends CMobileObject {
     onRemovedFromWorld() {
       CGameObject.prototype.onRemovedFromWorld.call(this);
       const command = this.currentCommand;
-      if (command) {
+      if (command !== 0) {
         command.cancelCommand();
       }
     }

@@ -140,7 +140,7 @@ const MENU_HOVER_ZONES = [
  * Returns true when one is open.
  */
 function clickOpenWindow(screen: CGameScreen, mouseX: number, mouseY: number): boolean {
-  if (screen.infoWindow) {
+  if (screen.infoWindow !== 0) {
     if (screen.infoWindow.handleMouseDown(mouseX, mouseY) !== 0) {
       if (screen.infoWindow) {
         screen.infoWindow.destroyInfoWindow();
@@ -258,7 +258,7 @@ function clickRecruitPanel(screen: CGameScreen, x: number, y: number, localPlaye
   const recruitSlot = screen.recruitButtonSlot;
   if (recruitSlot >= 0 &&
       screen.hudButtons[FIRST_SMALL_BUTTON + recruitSlot].containsPoint((screen.sprites as CTileSet), x, y, 1)) {
-    if (!localPlayer) {
+    if (localPlayer === 0) {
       return 0;
     }
     if (localPlayer.findRecruitBase() === 0) {

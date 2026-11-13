@@ -135,7 +135,7 @@ export class CPoliceArrestCommand extends CMovementCommand {
           const host = this.suspect.getHostObject();
           host.removeOccupant(this.suspect);
           this.suspect.setHostObject(this.policeCar as CPoliceCar);
-          if (this.suspect.getCurrentCommand()) {
+          if (this.suspect.getCurrentCommand() !== 0) {
             const cmd = this.suspect.getCurrentCommand() as CUnitOrderCommand;
             cmd.cancelCommand();
           }

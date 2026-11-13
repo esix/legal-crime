@@ -21,7 +21,7 @@ export class CBoardCarCommand extends CUnitOrderCommand {
         const host = (this.actor as CCharacter).getHostObject();
         if (host.getKind() !== KIND.CHARACTER) {
           const occupants = (this.actor as CCharacter).getHostObject().getOccupantList();
-          if (occupants) {
+          if (occupants !== 0) {
             let boarded = false;
             let occupant = occupants.seek(LIST_OP.FIRST, 0);
             if (occupant) {

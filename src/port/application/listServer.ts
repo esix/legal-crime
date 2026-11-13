@@ -52,10 +52,10 @@ const licenceWindows = () => [
 /** Per-tick update of menu screens, server announce/keep-alive and the 5-second housekeeping. */
 export function tickMenusAndNetwork(app: CApp): void {
     const now = readTickCount() | 0;
-    if (app.newGameScreen) {
+    if (app.newGameScreen !== 0) {
         app.newGameScreen.updateNetworkAnnouncements();
     }
-    if (app.joinGameScreen) {
+    if (app.joinGameScreen !== 0) {
         app.joinGameScreen.updateJoinHandshake();
     }
 
@@ -65,7 +65,7 @@ export function tickMenusAndNetwork(app: CApp): void {
             const nextAnnounce = (app.lastAnnounceTick + ANNOUNCE_RETRY_MS) | 0;
             if (tick > nextAnnounce) {
                 const listServerAddr = app.listCommunication.findFirstActiveListServerAddress();
-                if (listServerAddr) {
+                if (listServerAddr !== 0) {
                     writeSockAddr(app.listServerLink.getServerAddress(), listServerAddr);
                     let packet = new CDatagram().initDatagram();
                     const locationName = app.config.getLocationName();
@@ -84,7 +84,7 @@ export function tickMenusAndNetwork(app: CApp): void {
 
     if (((app.lastHousekeepingTick + HOUSEKEEPING_PERIOD_MS) | 0) < now) {
         app.kickedGames.expireOldEntries();
-        if (app.startNetScreen) {
+        if (app.startNetScreen !== 0) {
             app.startNetScreen.checkServerReachable();
         }
         if (app.joinGameScreen !== 0 && app.isJoinPending !== 0) {
@@ -97,7 +97,7 @@ export function tickMenusAndNetwork(app: CApp): void {
         G.housekeepingCounter = (G.housekeepingCounter + 1) | 0;
     }
     const netScreen = app.startNetScreen;
-    if (netScreen) {
+    if (netScreen !== 0) {
         netScreen.resendPendingMessages();
     }
 }
@@ -157,7 +157,7 @@ export function dispatchListCommPackets(app: CApp): void {
                 app.newGameScreen.handleRegistrationMessage(message);
             } else {
                 const netScreen = app.startNetScreen;
-                if (netScreen) {
+                if (netScreen !== 0) {
                     netScreen.handleNetworkPacket(message);
                 } else {
                     deletePacket = true;
@@ -182,7 +182,7 @@ function discardNewInfoWindow(infoWin: CInfoWindow) {
 /** Helper (not an original function): deletes the open info window and clears the pointer. */
 function deleteInfoWindow(app: CApp) {
     const openWindow = app.infoWindow;
-    if (openWindow) {
+    if (openWindow !== 0) {
         (app.infoWindow as CInfoWindow).destroyInfoWindow();
         crtOperatorDelete(app.infoWindow);
     }
@@ -258,7 +258,7 @@ function handleServerPresence(app: CApp, message: CDatagram) {
     if (reply !== null) {
         if (int16(reply.status) === 1) {                // online
             const netScreen = app.startNetScreen;
-            if (netScreen) {
+            if (netScreen !== 0) {
                 netScreen.setOnlinePlayerCount(reply.count);
             }
             if (!app.listServerLink.isConnected()) {

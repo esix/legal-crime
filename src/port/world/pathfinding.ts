@@ -84,7 +84,7 @@ function classifyPathCellForMover(world: CWorld, mover: CMobileObject, packedCel
     }
     const occupant = cellObj.getFirstOccupant() as CMobileObject;   // occupantCount is 1
     const command = occupant.getCurrentCommand();
-    if (!command) {
+    if (command === 0) {
         return PATH_CELL_CLASS.OCCUPANT_IDLE;
     }
     if (command.getFactoryId() === FACTORY_ID.UNIT_ORDER) {

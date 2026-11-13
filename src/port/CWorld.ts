@@ -400,7 +400,7 @@ export class CWorld {
                         if (objectId !== EMPTY_CELL_ID) {
                             const occupant = this.getObjectById(objectId) as CStaticObject;
                             block = occupant.getParentBlock();
-                            if (block) {
+                            if (block !== 0) {
                                 block.removeOccupant(occupant);
                             }
                         }
@@ -412,7 +412,7 @@ export class CWorld {
             } while (cellX > minX);
         }
         placed.setParentBlock(block);
-        if (block) {
+        if (block !== 0) {
             block.addOccupant(placed);
         }
     }

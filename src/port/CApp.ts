@@ -337,18 +337,18 @@ export class CApp {
      */
     destroyApp() {
         // the info window, the list-server and game communication, the world
-        if (this.infoWindow) {
+        if (this.infoWindow !== 0) {
             this.infoWindow.destroyInfoWindow();
             crtOperatorDelete(this.infoWindow);
             this.infoWindow = 0;
         }
         deleteListCommunication(this);
-        if (this.gameComm) {
+        if (this.gameComm !== 0) {
             const comm = this.gameComm;
             comm.destroy(1);
             this.gameComm = 0;
         }
-        if (this.world) {
+        if (this.world !== 0) {
             this.world.destroy();
             crtOperatorDelete(this.world);
             this.world = 0;
@@ -359,63 +359,63 @@ export class CApp {
         this.font24Bold = 0;
         this.font16Bold = 0;
         this.font28Bold = 0;
-        if (this.audio) {
+        if (this.audio !== 0) {
             this.audio.shutdown();
             this.audio = 0;
         }
         if (this.display !== 0) {
             // the screens and the video player, then primarySurface and display
-            if (this.scenarioScreen) {
+            if (this.scenarioScreen !== 0) {
                 this.scenarioScreen.destroyScenarioScreen();
                 crtOperatorDelete(this.scenarioScreen);
                 this.scenarioScreen = 0;
             }
-            if (this.licenceScreen) {
+            if (this.licenceScreen !== 0) {
                 this.licenceScreen.destroyLicenceScreen();
                 crtOperatorDelete(this.licenceScreen);
                 this.licenceScreen = 0;
             }
-            if (this.mainMenu) {
+            if (this.mainMenu !== 0) {
                 this.mainMenu.destroyMainMenuScreen();
                 crtOperatorDelete(this.mainMenu);
                 this.mainMenu = 0;
             }
-            if (this.creditsScreen) {
+            if (this.creditsScreen !== 0) {
                 this.creditsScreen.destroyCreditsScreen();
                 crtOperatorDelete(this.creditsScreen);
                 this.creditsScreen = 0;
             }
-            if (this.preferencesScreen) {
+            if (this.preferencesScreen !== 0) {
                 this.preferencesScreen.destroyPreferencesScreen();
                 crtOperatorDelete(this.preferencesScreen);
                 this.preferencesScreen = 0;
             }
-            if (this.newGameScreen) {
+            if (this.newGameScreen !== 0) {
                 this.newGameScreen.destroyNewGameScreen();
                 crtOperatorDelete(this.newGameScreen);
                 this.newGameScreen = 0;
             }
-            if (this.joinGameScreen) {
+            if (this.joinGameScreen !== 0) {
                 this.joinGameScreen.destroyJoinGameScreen();
                 crtOperatorDelete(this.joinGameScreen);
                 this.joinGameScreen = 0;
             }
-            if (this.startNetScreen) {
+            if (this.startNetScreen !== 0) {
                 this.startNetScreen.destroyStartNetScreen();
                 crtOperatorDelete(this.startNetScreen);
                 this.startNetScreen = 0;
             }
-            if (this.gameEndScreen) {
+            if (this.gameEndScreen !== 0) {
                 this.gameEndScreen.destroyGameEndScreen();
                 crtOperatorDelete(this.gameEndScreen);
                 this.gameEndScreen = 0;
             }
-            if (this.gameScreen) {
+            if (this.gameScreen !== 0) {
                 this.gameScreen.destroyGameScreen();
                 crtOperatorDelete(this.gameScreen);
                 this.gameScreen = 0;
             }
-            if (this.videoPlayer) {
+            if (this.videoPlayer !== 0) {
                 this.videoPlayer.destroyVideoWindow();
                 crtOperatorDelete(this.videoPlayer);
                 this.videoPlayer = 0;
@@ -502,7 +502,7 @@ export class CApp {
         const screenH = GetSystemMetrics(SM_CYSCREEN);
         const screenW = GetSystemMetrics(SM_CXSCREEN);
         const hwnd = CreateWindowExA(0, "Legal Crime", GAME_TITLE, WS_POPUP, 0, 0, screenW, screenH, 0, 0, hInstance, 0);
-        if (!hwnd) {
+        if (hwnd === 0) {
             appendErrorLog("Window creation failed!", 919);
             return 0;
         }
@@ -622,7 +622,7 @@ export class CApp {
                     break dflt;
                 }
                 const gameScreen = this.gameScreen;
-                if (gameScreen) {
+                if (gameScreen !== 0) {
                     gameScreen.onRightButtonDown(lParamNum, mouseY);
                 }
                 break dflt;
@@ -636,7 +636,7 @@ export class CApp {
                     break dflt;
                 }
                 const gameScreen = this.gameScreen;
-                if (gameScreen) {
+                if (gameScreen !== 0) {
                     gameScreen.handleObjectNotification(wParam, lParam as CGameObject | 0);
                 }
                 break dflt;
@@ -725,7 +725,7 @@ export class CApp {
             }
         }
         const gameScreen = this.gameScreen;
-        if (gameScreen) {
+        if (gameScreen !== 0) {
             gameScreen.addMessage(kind, text, position);
         }
     }
@@ -768,7 +768,7 @@ export class CApp {
     /** Deletes the current info window and stores the new one and its mode (INFO_WINDOW_MODE). */
     replaceInfoWindow(infoWindow: CInfoWindow | 0, mode: number) {
         const oldWindow = this.infoWindow;
-        if (oldWindow) {
+        if (oldWindow !== 0) {
             oldWindow.destroyInfoWindow();
             crtOperatorDelete(this.infoWindow);
             this.infoWindow = 0;

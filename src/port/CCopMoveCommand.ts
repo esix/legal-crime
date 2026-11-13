@@ -19,7 +19,7 @@ export class CCopMoveCommand extends CMovementCommand {
     onTimerEvent(eventCode: number) {
       if (int16(eventCode) === FACTORY_EVENT.EXECUTE) {
         // replace the actor's current command
-        if (this.actor.getCurrentCommand()) {
+        if (this.actor.getCurrentCommand() !== 0) {
           const cmd = this.actor.getCurrentCommand() as CCopMoveCommand;
           cmd.cancelCommand();
         }

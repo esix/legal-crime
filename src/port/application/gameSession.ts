@@ -62,7 +62,7 @@ export function teardownGameSession(app: CApp, keepComm: number) {
     let sessionId = -1;
     if (app.isHost !== 0) {
         app.clearScreen(1, 0, 0);
-        if (app.gameComm && keepComm === 0) {
+        if (app.gameComm !== 0 && keepComm === 0) {
             const hostComm = app.gameComm;
             hostComm.stop();
             const stoppedComm = app.gameComm;      // re-read after stop()
@@ -71,7 +71,7 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             }
             app.gameComm = 0;
         }
-        if (app.newGameScreen) {
+        if (app.newGameScreen !== 0) {
             gameKey = app.newGameScreen.getRegisteredGameKey();
             sessionId = app.newGameScreen.getRegisteredSessionId();
         }
@@ -80,19 +80,19 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             packet.buildListRemove(sessionId, gameKey);
             app.listServerLink.enqueuePacket(packet);
         }
-        if (app.gameScreen) {
+        if (app.gameScreen !== 0) {
             app.gameScreen.destroyGameScreen();
             crtOperatorDelete(app.gameScreen);
             app.gameScreen = 0;
         }
-        if (app.newGameScreen) {
+        if (app.newGameScreen !== 0) {
             app.newGameScreen.destroyNewGameScreen();
             crtOperatorDelete(app.newGameScreen);
             app.newGameScreen = 0;
         }
     } else {
         app.clearScreen(1, 0, 0);
-        if (app.gameComm && keepComm === 0) {
+        if (app.gameComm !== 0 && keepComm === 0) {
             const joinComm = app.gameComm;
             joinComm.stop();
             const stoppedComm = app.gameComm;      // re-read after stop()
@@ -101,18 +101,18 @@ export function teardownGameSession(app: CApp, keepComm: number) {
             }
             app.gameComm = 0;
         }
-        if (app.joinGameScreen) {
+        if (app.joinGameScreen !== 0) {
             app.joinGameScreen.destroyJoinGameScreen();
             crtOperatorDelete(app.joinGameScreen);
             app.joinGameScreen = 0;
         }
-        if (app.gameScreen) {
+        if (app.gameScreen !== 0) {
             app.gameScreen.destroyGameScreen();
             crtOperatorDelete(app.gameScreen);
             app.gameScreen = 0;
         }
     }
-    if (app.world) {
+    if (app.world !== 0) {
         app.world.destroy();
         crtOperatorDelete(app.world);
         app.world = 0;

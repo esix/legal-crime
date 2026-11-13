@@ -98,15 +98,15 @@ export class CCommand extends CFactoryObject {
      */
     freeArgLists(): void {
       const actorIds = this.actorIds;
-      if (actorIds) {
+      if (actorIds !== 0) {
         crtOperatorDelete(actorIds);
       }
       const targetIds = this.targetIds;
-      if (targetIds) {
+      if (targetIds !== 0) {
         crtOperatorDelete(targetIds);
       }
       const params = this.params;
-      if (params) {
+      if (params !== 0) {
         crtOperatorDelete(params);
       }
     }
@@ -280,7 +280,7 @@ export class CCommand extends CFactoryObject {
       this.initFactoryObject();
       setClass(this, CCommand);
       this.world = world as CWorld;                   // 0 only until setWorld (see above)
-      if (world && world.getLocalPlayer()) {
+      if (world && world.getLocalPlayer() !== 0) {
         const localPlayer = this.world.getLocalPlayer() as CLocalPlayer;
         this.issuingPlayerId = localPlayer.getObjectId() & 0xffff;
       } else {

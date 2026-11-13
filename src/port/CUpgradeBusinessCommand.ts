@@ -46,7 +46,7 @@ export class CUpgradeBusinessCommand extends CCommand {
         if (!this.targetBuilding) {
           return 1;
         }
-        if (this.targetBuilding.getCurrentCommand()) {
+        if (this.targetBuilding.getCurrentCommand() !== 0) {
           return 1;
         }
         this.newBusinessType = this.param(0) | 0;
