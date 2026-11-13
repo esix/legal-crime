@@ -143,9 +143,9 @@ const HEAL_FRACTION = 0.10000000149011612;
 // Hit chance factor when shooting from a car (float32 0.2).
 const CAR_HIT_CHANCE_FACTOR = 0.20000000298023224;
 // Dying units: the vision radius is visionRadius multiplied by (DEATH_END_STATE - actionState) / DEATH_STATE_SPAN
-// (float32), which falls from 1 at ACTION_STATE.DYING_FIRST.
-const DEATH_END_STATE = 27;
-const DEATH_STATE_SPAN = 15;
+// (float32), which falls from 1 at ACTION_STATE.DYING_FIRST towards 0 at ACTION_STATE.GONE (27 and 15).
+const DEATH_END_STATE = ACTION_STATE.GONE;
+const DEATH_STATE_SPAN = ACTION_STATE.GONE - ACTION_STATE.DYING_FIRST;
 
 // Per-type sounds and sprites, indexed by unit type 0..12 (types outside the table use `other`). Each is a switch on a
 // jump table in the original (the case blocks' addresses noted).
