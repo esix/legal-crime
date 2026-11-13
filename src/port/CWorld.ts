@@ -284,7 +284,7 @@ export class CWorld {
     /**
      * Destructor (CWorld): frees all objects, object table, map grid, scheduler and category lists.
      *
-     * Non-deleting destructor.
+     * Does not free the object.
      */
     destroy() {
         setClass(this, CWorld);

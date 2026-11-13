@@ -103,7 +103,7 @@ export class CPacketAck extends CPacket {
     }
 
     // Original: sub_45a0b0 at 0x45a0b0
-    /** Destructor (CPacketAck); does not free the object. */
+    /** Destructor (CPacketAck): does not free the object. */
     destructPacketAck(): void {
         setClass(this, CPacketAck);
         this.destructPacket();

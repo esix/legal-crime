@@ -55,7 +55,7 @@ export class CInfoWindow {
 
     // Original: sub_447a97 at 0x447a97
     /**
-     * Constructor (CInfoWindow) with a tip index: builds the shared TIPTEXT table on first use.
+     * Constructor (CInfoWindow): a window with a tip index; builds the shared TIPTEXT table on first use.
      *
      * Unlike initInfoWindow, the original does not clear the body lines here. On first use (guard G.tipTableLoaded)
      * it builds the TIPTEXT table G.infoTipLines: 21 rows (keys from the read-only char* table 0x48dcf4..0x48dd48),

@@ -32,7 +32,7 @@ export class CRefItem {
     }
 
     // Original: sub_417710 at 0x417710
-    /** Non-deleting destructor: resets vtable to CRefItem and clears the tag. */
+    /** Destructor (CRefItem): resets vtable to CRefItem and clears the tag; does not free the object. */
     destructRefItem(): this {
         setClass(this, CRefItem);
         this.tag = 0;

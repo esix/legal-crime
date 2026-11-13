@@ -792,7 +792,7 @@ export class CCUDPGameServerComm implements GameCommunication {
 
     // Original: sub_4652f1 at 0x4652f1
     /**
-     * Destructor (CCUDPGameServerComm); does not free the object.
+     * Destructor (CCUDPGameServerComm): does not free the object.
      *
      * Stops the thread, drains the five queues (deleting each item), closes the socket and the mutex, then destroys
      * the five CLists.

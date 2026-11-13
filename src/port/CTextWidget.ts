@@ -176,7 +176,7 @@ export class CTextWidget extends CTextWidgetBase {
     }
 
     // Original: sub_406114 at 0x406114
-    /** Non-virtual dtor: restores the vtable and frees the text. */
+    /** Destructor (CTextWidget): non-virtual; restores the vtable and frees the text. */
     destructTextBox() {
         setClass(this, CTextWidget);
     }
@@ -308,7 +308,7 @@ export class CTextWidget extends CTextWidgetBase {
     /**
      * Element destructor (CTextWidget): runs the CTextWidget dtor and frees the object when bit 0 of the flags is set.
      *
-     * Element destructor of a CTextWidget array (called by the vector destructor with flags 2). Returns this.
+     * Element destructor of a CTextWidget array (called by the vector destructor with flags 2).
      */
     destroyArrayElement(deleteFlags: number) {
       this.destructTextBox();

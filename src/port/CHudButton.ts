@@ -161,7 +161,7 @@ export class CHudButton {
 
     // Original: sub_414c70 at 0x414c70
     /**
-     * Element destructor (CHudButton): runs cleanup and frees the button when flag bit 0 is set; returns this.
+     * Element destructor (CHudButton): runs cleanup and frees the button when flag bit 0 is set.
      *
      * Used by the array destructor of the game screen's button array.
      */

@@ -39,7 +39,7 @@ export class CPendingServerPacket extends CRefItem {
 
     // Original: sub_461060 at 0x461060
     /**
-     * Destructor (CPendingServerPacket); does not free the object.
+     * Destructor (CPendingServerPacket): does not free the object.
      *
      * Deletes the packet, then runs the CRefItem destructor.
      */

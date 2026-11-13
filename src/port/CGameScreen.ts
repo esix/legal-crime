@@ -293,7 +293,7 @@ export class CGameScreen {
 
     // Original: sub_409855 at 0x409855
     /**
-     * Destructor (CGameScreen), the cleanup before delete: clears selection/groups, deletes dialogs, clears the surface
+     * Destructor (CGameScreen): the cleanup before delete; clears selection/groups, deletes dialogs, clears the surface
      * fields, releases the sprite set.
      */
     destroyGameScreen() {

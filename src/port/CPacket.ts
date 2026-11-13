@@ -158,7 +158,7 @@ export class CPacket extends CRefItem {
     }
 
     // Original: sub_442ba4 at 0x442ba4
-    /** Destructor (CPacket); does not free the object. */
+    /** Destructor (CPacket): does not free the object. */
     destructPacket(): void {
         setClass(this, CPacket);
         this.destructRefItem();

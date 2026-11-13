@@ -165,7 +165,7 @@ export class CGameCommunication {
     }
 
     // Original: sub_444840 at 0x444840
-    /** Destructor (CGameCommunication); does not free the object. */
+    /** Destructor (CGameCommunication): does not free the object. */
     destructGameCommunication(): this {
       setClass(this, CGameCommunication);
       return this;

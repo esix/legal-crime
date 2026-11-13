@@ -30,7 +30,7 @@ export class CGameSetupPlayer extends CRefItem {
     selectedFlag = 0;    // +0x5c
     clientId = 0;        // +0x60
     // Original: sub_444d20 at 0x444d20
-    /** Deleting destructor (CGameSetupPlayer), vtable slot +0. */
+    /** Deleting destructor (CGameSetupPlayer): vtable slot +0. */
     destroy(flags: number) {
         setClass(this, CGameSetupPlayer);
         this.destructRefItem();

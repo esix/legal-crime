@@ -57,7 +57,7 @@ export class CMainMenuScreen {
     }
 
     // Original: sub_408ef5 at 0x408ef5
-    /** Destructor (CMainMenuScreen), called before operator delete: clears the main menu and button surface fields. */
+    /** Destructor (CMainMenuScreen): clears the main menu and button surface fields; called before operator delete. */
     destroyMainMenuScreen() {
       if (this.backgroundSurface !== 0) {
         this.backgroundSurface = 0;

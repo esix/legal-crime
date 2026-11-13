@@ -44,9 +44,9 @@ export class CPendingLobbyMessage extends CRefItem {
 
     // Original: sub_45f2f0 at 0x45f2f0
     /**
-     * Destructor (CPendingLobbyMessage); does not free the object.
+     * Destructor (CPendingLobbyMessage): does not free the object.
      *
-     * Non-deleting destructor. Deletes the packet, then runs the CRefItem destructor.
+     * Deletes the packet, then runs the CRefItem destructor.
      */
     destructPendingLobbyMessage(): void {
         setClass(this, CPendingLobbyMessage);

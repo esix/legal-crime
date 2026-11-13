@@ -62,7 +62,10 @@
 //   where the original deletes; it frees nothing. `new` cannot fail here, so the original's NULL tests of a new object
 //   are not ported. Every constructor method returns this, so its JSDoc does not say so; the summary reads
 //   `Constructor (X).` or `Constructor (X): what it sets up.` (`Default constructor (X)` for the argument-less one the
-//   factories use), and a destructor's `Destructor (X): ...` or `Deleting destructor (X): ...`.
+//   factories use, `Element constructor (X)` for one a vector constructor runs on each array element). A destructor's
+//   reads `Destructor (X): ...` when it does not free the object. One that takes a flags argument and frees the object
+//   when bit 0 is set reads `Deleting destructor (X)`, `Scalar deleting destructor (X)` or, when a vector destructor
+//   runs it on each array element, `Element destructor (X)`; it returns this, which its JSDoc does not repeat.
 // Fields: a class lists its own fields with their zero values (`foo = 0;`, `items = new CList();`). A field's comment
 //   starts with its byte offset in the original's object, then its C type unless that is a 32-bit int or a pointer:
 //   `palette = 0;   // +0x08 int16, only zeroed by the constructor`. Field order is state: it is the objects' property

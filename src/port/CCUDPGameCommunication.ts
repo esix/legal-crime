@@ -723,11 +723,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
     }
 
     // Original: sub_45b3a0 at 0x45b3a0
-    /**
-     * Deleting destructor (CCUDPGameCommunication).
-     *
-     * Returns this.
-     */
+    /** Deleting destructor (CCUDPGameCommunication). */
     destroy(flags: number) {
         this.destructCUDPGameCommunication();
         if ((flags & 1) !== 0) {
@@ -1165,7 +1161,7 @@ export class CCUDPGameCommunication extends CGameCommunication implements GameCo
 
     // Original: sub_458364 at 0x458364
     /**
-     * Destructor (CCUDPGameCommunication); does not free the object.
+     * Destructor (CCUDPGameCommunication): does not free the object.
      *
      * Stops the thread, deletes the items of the three packet lists, closes the socket and the mutex, destroys the
      * four CLists and runs the base destructor.

@@ -23,7 +23,7 @@ export class CListNode extends CRefItem {
     }
 
     // Original: sub_41f1e0 at 0x41f1e0
-    /** Non-virtual dtor: releases the held item and runs the CRefItem dtor; returns this. */
+    /** Destructor (CListNode): non-virtual; releases the held item and runs the CRefItem dtor; returns this. */
     destructNode(): this {
         setClass(this, CListNode);
         this.item.release();

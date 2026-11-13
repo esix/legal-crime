@@ -28,7 +28,7 @@ export class CTcpClientConnection extends CRefItem {
 
     // Original: sub_444dc3 at 0x444dc3
     /**
-     * Destructor (CTcpClientConnection); does not free the object.
+     * Destructor (CTcpClientConnection): does not free the object.
      *
      * Closes the socket unless it is -1.
      */

@@ -50,7 +50,7 @@ export class CCreditsScreen {
     }
 
     // Original: sub_407397 at 0x407397
-    /** Destructor (CCreditsScreen), called before operator delete: clears the credits and button surface fields. */
+    /** Destructor (CCreditsScreen): clears the credits and button surface fields; called before operator delete. */
     destroyCreditsScreen() {
       if (this.backgroundSurface !== 0) {
         this.backgroundSurface = 0;
